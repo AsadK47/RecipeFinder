@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// The meal planner's title bar with overflow menu; menu actions delegated via closures.
+/// Plan's title bar (named like its tab, Screen rule 9) with overflow menu; menu actions delegated via closures.
 struct MealPlannerHeader: View {
     let onAddMeal: () -> Void
     let onClearOldPlans: () -> Void
 
     var body: some View {
-        ScreenTitleHeader("Meal Planner") {
+        ScreenTitleHeader("Plan") {
             CircleMenuButton(accessibilityLabel: "More options") {
                 Button(action: onAddMeal) {
                     Label("Add Meal", systemImage: "plus.circle")

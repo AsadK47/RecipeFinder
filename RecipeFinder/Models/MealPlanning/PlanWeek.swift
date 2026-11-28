@@ -1,50 +1,70 @@
 import Foundation
 
-/// Plan's week: seven nights shown a week at a time, past nights folded (Screen rule 5), and the one main action.
-/// Pure, so the rules are testable with a fixed calendar.
+/// Plan's week (design pass 2026-11-28): a rolling seven nights from tonight — the window Today's "This week" uses —
+/// stepped a week at a time; past nights folded (Screen rule 5); and one main action (rule 1). Replaced the calendar
+/// week, which on a Saturday drew six of seven nights as past. Pure, so the rules are testable with a fixed calendar.
 enum PlanWeek {
-    /// What the main button does for the shown nights (Screen rule 1: one filled button).
+    /// What the main button does for the shown nights.
     enum Action: Equatable {
+        /// A night from tonight on has no dinner: deal the deck for them.
         case planMyWeek
+        /// Every night ahead has a dinner: shopping is the next step (Groceries turns the plan into a list).
         case getGroceries
         /// History: nothing to plan or buy for nights that have gone.
         case none
     }
 
-    /// The seven nights `weeksFromNow` weeks on.
+    /// The seven nights `weeksFromNow` weeks on: 0 is tonight on, 1 the seven after, -1 the seven before tonight.
     static func nights(weeksFromNow offset: Int, today: Date, calendar: Calendar = .current) -> [Date] {
-        let planner = MealPlanCalendar(calendar: calendar)
-        let day = calendar.date(byAdding: .weekOfYear, value: offset, to: today) ?? today
-        return planner.daysInWeek(containing: day)
+        let start = calendar.date(byAdding: .day, value: 7 * offset, to: calendar.startOfDay(for: today)) ?? today
+        return MealPlanCalendar(calendar: calendar).rollingWeek(from: start)
     }
 
-    /// The `weeksFromNow` whose nights hold `date`.
+    /// The `weeksFromNow` whose nights hold `date` (a Sunday nudge's Monday, say).
     static func offset(showing date: Date, today: Date, calendar: Calendar = .current) -> Int {
-        0
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: today),
+                                           to: calendar.startOfDay(for: date)).day ?? 0
+        // Floor, not truncate: the night before tonight is last week (-1), not this one.
+        return days >= 0 ? days / 7 : -((-days + 6) / 7)
     }
 
-    /// The nights Plan draws.
+    /// The nights Plan draws: every night from tonight on, and a past night only when it holds a dinner — Plan's
+    /// plans are already filtered to what was cooked (`MealPlanModel.isShown`). A missed night is never a dead tile.
     static func shown(_ nights: [WeekDinners.Night]) -> [WeekDinners.Night] {
-        nights
+        nights.filter { !$0.isPast || $0.plan != nil }
     }
 
-    /// Dinners cooked in the seven nights before the shown ones.
+    /// Dinners cooked in the seven nights before `weeksFromNow`'s, for "Last week: N cooked →"; one per night, so a
+    /// synced twin can't count twice. Weeks ahead fold nothing.
     static func cookedBefore(
         weeksFromNow offset: Int, plans: [MealPlanModel], recipes: [RecipeModel], today: Date,
         calendar: Calendar = .current
     ) -> Int {
-        0
+        guard offset <= 0 else { return 0 }
+        let startOfToday = calendar.startOfDay(for: today)
+        let before = Set(nights(weeksFromNow: offset - 1, today: today, calendar: calendar))
+        let cooked = plans.filter { plan in
+            plan.mealTime == .dinner && plan.date < startOfToday
+                && before.contains(calendar.startOfDay(for: plan.date))
+                && plan.wasCooked(in: recipes, calendar: calendar)
+        }
+        return Set(cooked.map { calendar.startOfDay(for: $0.date) }).count
     }
 
-    /// The folded line for `cookedBefore`.
+    /// The folded line for `cookedBefore`; nil hides it (Screen rule 6: no empty zeros).
     static func foldTitle(cooked: Int, weeksFromNow offset: Int) -> String? {
-        nil
+        guard cooked > 0 else { return nil }
+        return "\(offset == 0 ? "Last week" : "Week before"): \(cooked) cooked"
     }
 
-    /// The main button for `nights`.
+    /// The main button for `nights`. Plan my week shows exactly when the deck has a night to deal
+    /// (`PlanDeck.emptyDinnerDays`, which counts a weekly dinner's night as taken before its copy exists).
     static func action(
         nights: [Date], plans: [MealPlanModel], today: Date, calendar: Calendar = .current
     ) -> Action {
-        .planMyWeek
+        let startOfToday = calendar.startOfDay(for: today)
+        guard nights.contains(where: { calendar.startOfDay(for: $0) >= startOfToday }) else { return .none }
+        let empty = PlanDeck.emptyDinnerDays(week: nights, plans: plans, today: today, calendar: calendar)
+        return empty.isEmpty ? .getGroceries : .planMyWeek
     }
 }

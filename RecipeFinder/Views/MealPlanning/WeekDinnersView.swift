@@ -1,64 +1,109 @@
 import SwiftUI
 
-/// Plan's week as seven dinner photos. Tap a planned night to open its recipe; hold it to cook it, move it to another
-/// night (swapping with that night's dinner) or take it off. Tap an empty night from tonight on to plan its dinner.
+/// Plan's nights as dinner photos, tonight first and full width. Tap a planned night to open its recipe; hold it to
+/// cook it, move it to another night (swapping with that night's dinner) or take it off. Tap an empty night to plan its
+/// dinner. Tap a night's day row for its breakfast, lunch and snacks. Past nights come only when cooked (`PlanWeek`).
 struct WeekDinnersView: View {
     let nights: [WeekDinners.Night]
+    /// Meals other than dinner planned on a night, for its day row.
+    let otherMeals: (Date) -> [MealTime]
     /// Opens the recipe page (owner 2026-11-20: a tap is not a decision to cook now).
     let onOpen: (RecipeModel) -> Void
     let onCook: (RecipeModel) -> Void
     let onPlan: (Date) -> Void
+    let onOpenDay: (Date) -> Void
     let onMove: (MealPlanModel, Date) -> Void
     let onRemove: (MealPlanModel) -> Void
 
     @ScaledMetric(relativeTo: .body) private var photoHeight: CGFloat = 96
+    @ScaledMetric(relativeTo: .body) private var tonightPhotoHeight: CGFloat = 160
+
+    /// Tonight leads on its own row (design pass 2026-11-28); the rest pair up.
+    private var rows: [[Int]] {
+        var rows: [[Int]] = []
+        var rest = Array(nights.indices)
+        if let first = rest.first, nights[first].isToday {
+            rows.append([first])
+            rest.removeFirst()
+        }
+        for start in stride(from: 0, to: rest.count, by: 2) {
+            rows.append(Array(rest[start..<min(start + 2, rest.count)]))
+        }
+        return rows
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-            Text("This week's dinners")
-                .font(.system(size: AppTheme.fontSize20, weight: .bold))
-                .adaptiveForegroundColor()
-                .accessibilityAddTraits(.isHeader)
-                .padding(.horizontal, AppTheme.spacing4)
-
-            // Not lazy: seven tiles, and every night should be in the tree for VoiceOver and UI tests.
-            Grid(horizontalSpacing: AppTheme.spacing12, verticalSpacing: AppTheme.spacing12) {
-                ForEach(Array(stride(from: 0, to: nights.count, by: 2)), id: \.self) { start in
-                    GridRow {
-                        cell(start)
-                        if start + 1 < nights.count { cell(start + 1) } else { Color.clear }
-                    }
+        // Not lazy: seven tiles at most, and every night should be in the tree for VoiceOver and UI tests.
+        VStack(spacing: AppTheme.spacing12) {
+            ForEach(rows, id: \.self) { row in
+                HStack(alignment: .top, spacing: AppTheme.spacing12) {
+                    ForEach(row, id: \.self) { cell($0) }
+                    if row.count == 1, !nights[row[0]].isToday { Color.clear.frame(maxWidth: .infinity) }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
     private func cell(_ index: Int) -> some View {
-        tile(nights[index])
-            // A past night is dimmed whole (owner 2026-11-20); it holds a dinner only if it was cooked.
-            .opacity(nights[index].isPast ? 0.55 : 1)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        let night = nights[index]
+        let height = night.isToday ? tonightPhotoHeight : photoHeight
+        return VStack(alignment: .leading, spacing: AppTheme.spacing4) {
+            dayRow(night, index: index)
+            Group {
+                if let plan = night.plan {
+                    plannedTile(night, plan: plan, photoHeight: height)
+                } else {
+                    WeekDinnerEmptyTile(night: night, spokenDay: Self.spokenDay(night), photoHeight: height,
+                                        onPlan: onPlan)
+                }
+            }
             .accessibilityIdentifier("plan.dinner.\(index)")
+        }
+        .padding(AppTheme.spacing8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .appCard()
     }
 
+    /// The day itself: a tap opens its other meals. A past night is history, so its row is a plain label.
     @ViewBuilder
-    private func tile(_ night: WeekDinners.Night) -> some View {
-        if let plan = night.plan {
-            plannedTile(night, plan: plan)
+    private func dayRow(_ night: WeekDinners.Night, index: Int) -> some View {
+        let others = otherMeals(night.date)
+        if night.isPast {
+            dayLabel(night, others: others)
+                .frame(minHeight: AppTheme.height44, alignment: .leading)
         } else {
-            emptyTile(night)
+            Button {
+                HapticManager.shared.light()
+                onOpenDay(night.date)
+            } label: {
+                HStack(spacing: AppTheme.spacing4) {
+                    dayLabel(night, others: others)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .adaptiveSecondaryForeground()
+                }
+                .frame(minHeight: AppTheme.height44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Self.dayRowLabel(night, others: others))
+            .accessibilityHint("Shows this day's meals")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("plan.day.\(index)")
         }
     }
 
-    private func plannedTile(_ night: WeekDinners.Night, plan: MealPlanModel) -> some View {
+    private func plannedTile(_ night: WeekDinners.Night, plan: MealPlanModel, photoHeight: CGFloat) -> some View {
         Button {
             guard let recipe = night.recipe else { return }
             HapticManager.shared.light()
             onOpen(recipe)
         } label: {
             VStack(alignment: .leading, spacing: AppTheme.spacing8) {
-                photo(night, plan: plan)
-                dayLabel(night)
+                photo(night, plan: plan, height: photoHeight)
                 Text(plan.recipeName)
                     .font(.subheadline.weight(.semibold))
                     .adaptiveForegroundColor()
@@ -66,31 +111,28 @@ struct WeekDinnersView: View {
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(AppTheme.spacing8)
-            .frame(maxHeight: .infinity, alignment: .top)
-            .appCard()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .contextMenu { moveMenu(night, plan: plan) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(Self.spokenDay(night)), dinner: \(plan.recipeName)")
+        .accessibilityLabel("\(Self.spokenDay(night)), dinner: \(plan.recipeName)\(night.isPast ? ", cooked" : "")")
         .accessibilityHint(Self.dinnerHint(night, in: nights))
         .accessibilityAddTraits(night.recipe == nil ? [] : .isButton)
         .accessibilityActions { moveMenu(night, plan: plan) }
     }
 
     @ViewBuilder
-    private func photo(_ night: WeekDinners.Night, plan: MealPlanModel) -> some View {
+    private func photo(_ night: WeekDinners.Night, plan: MealPlanModel, height: CGFloat) -> some View {
         Group {
             if let recipe = night.recipe {
-                RecipeImageView(recipe: recipe, imageName: recipe.heroImageName, height: photoHeight)
+                RecipeImageView(recipe: recipe, imageName: recipe.heroImageName, height: height)
             } else {
-                RecipeImageView(imageName: nil, height: photoHeight, recipeName: plan.recipeName)
+                RecipeImageView(imageName: nil, height: height, recipeName: plan.recipeName)
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: photoHeight)
+        .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius12))
     }
 
@@ -116,22 +158,8 @@ struct WeekDinnersView: View {
         }
     }
 
-    private func emptyTile(_ night: WeekDinners.Night) -> some View {
-        WeekDinnerEmptyTile(night: night, spokenDay: Self.spokenDay(night), dayLabel: dayLabel(night), onPlan: onPlan)
-    }
-
-    private func dayLabel(_ night: WeekDinners.Night) -> some View {
+    private func dayLabel(_ night: WeekDinners.Night, others: [MealTime]) -> some View {
         HStack(spacing: AppTheme.spacing4) {
-            Text(night.date.formatted(.dateTime.weekday(.abbreviated).day()))
-                .font(.caption.weight(.semibold))
-                .adaptiveSecondaryForeground()
-            if night.isPast, night.plan != nil {
-                // Plan shows a past night's dinner only once cooked (MealPlanModel.isShown).
-                Label("Cooked", systemImage: "checkmark.circle.fill")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(AppTheme.accentColor)
-                    .labelStyle(.titleAndIcon)
-            }
             if night.isToday {
                 Text("Tonight")
                     .font(.caption2.weight(.bold))
@@ -140,9 +168,34 @@ struct WeekDinnersView: View {
                     .padding(.vertical, 2)
                     .background(Capsule().fill(AppTheme.accentColor))
             }
+            Text(night.date.formatted(.dateTime.weekday(.abbreviated).day()))
+                .font(.caption.weight(.semibold))
+                .adaptiveSecondaryForeground()
+            if night.isPast {
+                // Plan shows a past night only once its dinner was cooked (PlanWeek.shown).
+                Label("Cooked", systemImage: "checkmark.circle.fill")
+                    .font(.caption2.weight(.bold))
+                    .adaptiveSecondaryForeground()
+                    .labelStyle(.titleAndIcon)
+            }
+            if !others.isEmpty {
+                Text("+\(others.count)")
+                    .font(.caption2.weight(.semibold))
+                    .adaptiveSecondaryForeground()
+            }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)
+    }
+
+    /// "Saturday 28, also breakfast and lunch": what the day row's "+2" stands for.
+    nonisolated static func dayRowLabel(_ night: WeekDinners.Night, others: [MealTime]) -> String {
+        let day = night.date.formatted(.dateTime.weekday(.wide).day())
+        let lead = night.isToday ? "Tonight, \(day)" : day
+        guard !others.isEmpty else { return lead }
+        let names = others.map { $0.rawValue.lowercased() }
+        let list = names.count > 1 ? names.dropLast().joined(separator: ", ") + " and " + (names.last ?? "") : names.joined()
+        return "\(lead), also \(list)"
     }
 
     /// VoiceOver hint naming every action the hold menu (`moveMenu`) offers for this night, so it can't promise a

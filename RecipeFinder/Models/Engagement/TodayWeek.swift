@@ -38,13 +38,12 @@ struct TodayWeek: Equatable {
         calendar: Calendar = .current
     ) -> TodayWeek {
         let today = calendar.startOfDay(for: now)
-        let days = (0..<dayCount).compactMap { offset -> Day? in
-            guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { return nil }
+        let days = MealPlanCalendar(calendar: calendar).rollingWeek(from: today).map { date -> Day in
             let onDay = plans.filter { $0.isOn(date, calendar: calendar) }
             let mealTimes = Set(onDay.map(\.mealTime)).sorted { $0.sortOrder < $1.sortOrder }
             return Day(
                 date: date,
-                isToday: offset == 0,
+                isToday: calendar.isDate(date, inSameDayAs: today),
                 mealTimes: mealTimes,
                 dinnerName: onDay.first { $0.mealTime == .dinner }?.recipeName
             )

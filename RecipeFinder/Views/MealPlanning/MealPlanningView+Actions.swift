@@ -130,51 +130,48 @@ extension MealPlanningView {
         HapticManager.shared.light()
     }
 
-    // MARK: - Plan my week
+    // MARK: - Plan my week / Get groceries
 
-    /// The week the deck plans (see `PlanDeck.weekToPlan`); nil hides the button.
-    var deckWeek: Date? {
-        let today = Date()
-        // Plans from this week's start on (past weeks never count); four weeks ahead is as far as the deck looks.
-        guard let thisWeek = mealCalendar.weekRange(containing: today)?.start,
-              let shown = currentWeekStart else { return nil }
-        let first = max(thisWeek, shown)
-        let plans = (0...4).flatMap { offset in
-            Calendar.current.date(byAdding: .weekOfYear, value: offset, to: first)
-                .map { mealPlanningManager.mealPlansForWeek(starting: $0).meals } ?? []
-        }
-        // Weekly dinners count for weeks not yet filled with their copies, so the deck never opens on a full week.
-        return PlanDeck.weekToPlan(showing: selectedDate, plans: plans + mealPlanningManager.recurringMealPlans,
-                                   today: today)
+    /// Every plan on the shown nights (all meal times).
+    var shownPlansAll: [MealPlanModel] {
+        shownNights.flatMap { mealPlanningManager.mealPlans(for: $0) }
     }
 
-    /// "Plan my week" for the shown week, else names the week it will plan.
-    func deckTitle(for week: Date) -> String {
-        guard let shown = currentWeekStart, Calendar.current.isDate(week, inSameDayAs: shown) else {
-            return "Plan week of \(week.formatted(.dateTime.day().month(.abbreviated)))"
-        }
-        return "Plan my week"
+    /// Plan my week while a night ahead is empty, else Get groceries; nothing for history (`PlanWeek.action`).
+    /// Weekly dinners count for nights not yet filled with their copies, so the deck never opens on a full week.
+    var weekAction: PlanWeek.Action {
+        PlanWeek.action(nights: shownNights, plans: shownPlansAll + mealPlanningManager.recurringMealPlans,
+                        today: Date())
+    }
+
+    /// Dinners cooked in the seven nights before the shown ones, for "Last week: N cooked →".
+    var cookedBefore: Int {
+        let earlier = PlanWeek.nights(weeksFromNow: weeksFromNow - 1, today: Date())
+        return PlanWeek.cookedBefore(weeksFromNow: weeksFromNow,
+                                     plans: earlier.flatMap { mealPlanningManager.mealPlans(for: $0) },
+                                     recipes: recipes, today: Date())
     }
 
     func openPlanDeck() {
-        guard let week = deckWeek else { return }
-        if let shown = currentWeekStart, !Calendar.current.isDate(week, inSameDayAs: shown) {
-            // The shown week is planned (or past): move to the week being planned, so its dinners show under the deck.
-            showWeek(of: week)
-        }
-        guard let start = currentWeekStart else { return }
-        let plans = mealPlanningManager.mealPlansForWeek(starting: start).meals
+        let plans = shownPlansAll
+        let days = PlanDeck.emptyDinnerDays(week: shownNights, plans: plans + mealPlanningManager.recurringMealPlans,
+                                            today: Date())
+        guard !days.isEmpty else { return }
         let expiring = kitchenManager.inventoryItems
             .filter(\.isExpiringSoon)
             .sorted { ($0.daysUntilExpiry ?? .max) < ($1.daysUntilExpiry ?? .max) }
             .map(\.name)
         planDeck = PlanDeck(
-            days: PlanDeck.emptyDinnerDays(week: daysInCurrentWeek, plans: plans, today: Date()),
-            recipes: recipes, plannedThisWeek: plans, expiringItemNames: expiring,
+            days: days, recipes: recipes, plannedThisWeek: plans, expiringItemNames: expiring,
             recentlyPassed: mealPlanningManager.recentlyPassedDinners(),
             seed: UInt64.random(in: .min ... .max)
         )
         HapticManager.shared.light()
+    }
+
+    /// Every night is planned: Groceries' "From your plan" card turns the plan into the list (it owns plan → list).
+    func openGroceries() {
+        NotificationCenter.default.post(name: .openGroceries, object: nil, userInfo: GroceriesMode.openRequest(for: .toBuy))
     }
 
     /// Saved as each card is planned, so closing part-way keeps what was picked.
@@ -197,24 +194,18 @@ extension MealPlanningView {
 
     // MARK: - Week of dinners
 
-    /// Every plan in the shown week (all meal times).
-    var currentWeekPlans: [MealPlanModel] {
-        currentWeekStart.map { mealPlanningManager.mealPlansForWeek(starting: $0).meals } ?? []
-    }
-
     /// A day's plans as Plan shows them: past days only what was cooked (`MealPlanModel.isShown`).
     func shownPlans(for date: Date) -> [MealPlanModel] {
         let now = Date()
         return mealPlanningManager.mealPlans(for: date).filter { $0.isShown(now: now, recipes: recipes) }
     }
 
-    /// The shown week as seven dinner photos.
+    /// The shown nights as dinner photos; a past night only when its dinner was cooked (`PlanWeek.shown`).
     var weekNights: [WeekDinners.Night] {
         let now = Date()
-        // A past night shows its dinner only if it was cooked; an uncooked one is just a dimmed, empty night.
-        return WeekDinners.nights(week: daysInCurrentWeek,
-                                  plans: currentWeekPlans.filter { $0.isShown(now: now, recipes: recipes) },
-                                  recipes: recipes, today: now)
+        return PlanWeek.shown(WeekDinners.nights(week: shownNights,
+                                                 plans: shownPlansAll.filter { $0.isShown(now: now, recipes: recipes) },
+                                                 recipes: recipes, today: now))
     }
 
     /// An empty night's photo: picks that night and opens the recipe picker for its dinner.
@@ -225,7 +216,7 @@ extension MealPlanningView {
 
     /// Hold → move: the dinner takes the new night; a dinner already there swaps back to the old one.
     func moveDinner(_ dinner: MealPlanModel, to night: Date) {
-        let changed = WeekDinners.move(dinner, to: night, plans: currentWeekPlans, today: Date())
+        let changed = WeekDinners.move(dinner, to: night, plans: shownPlansAll, today: Date())
         guard !changed.isEmpty else { return }
         withAnimation(.appGentle) {
             for plan in changed { mealPlanningManager.updateMealPlan(plan) }
@@ -270,24 +261,29 @@ extension MealPlanningView {
 
     // MARK: - Week navigation
 
-    func previousWeek() {
-        moveWeek(by: -1)
+    /// "Next week ›", "This week" and "Last week: N cooked →": move the seven nights by `weeks`.
+    func stepWeeks(_ weeks: Int) {
+        showNights(weeksFromNow: weeksFromNow + weeks)
     }
 
-    func nextWeek() {
-        moveWeek(by: 1)
-    }
-
-    private func moveWeek(by weeks: Int) {
-        showWeek(of: Calendar.current.date(byAdding: .weekOfYear, value: weeks, to: selectedDate) ?? selectedDate)
-    }
-
+    /// Shows the seven nights holding `date` (a Sunday nudge's Monday, or the new today after midnight).
     func showWeek(of date: Date) {
-        selectedDate = date
-        if let start = currentWeekStart {
-            mealPlanningManager.propagateRecurring(toWeekStarting: start)
-        }
-        openDay(date)
-        HapticManager.shared.light()
+        showNights(weeksFromNow: PlanWeek.offset(showing: date, today: Date()), selecting: date)
+    }
+
+    /// A day's meals belong to the nights they were opened from, so moving closes them; the selected day becomes the
+    /// first night on show from tonight on, which the header's Add meal and the pantry suggestions plan for.
+    private func showNights(weeksFromNow offset: Int, selecting date: Date? = nil) {
+        weeksFromNow = min(offset, PlanWeekBar.furthestAhead)
+        dayOpen = false
+        propagateShownWeeks()
+        let today = Calendar.current.startOfDay(for: Date())
+        openDay(date ?? shownNights.first(where: { $0 >= today }) ?? today)
+    }
+
+    /// Fills weekly dinners into every calendar week the shown nights touch (a rolling week spans two).
+    func propagateShownWeeks() {
+        let starts = Set(shownNights.compactMap { mealCalendar.weekRange(containing: $0)?.start })
+        for start in starts.sorted() { mealPlanningManager.propagateRecurring(toWeekStarting: start) }
     }
 }

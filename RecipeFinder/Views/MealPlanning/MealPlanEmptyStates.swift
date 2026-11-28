@@ -36,7 +36,7 @@ struct SelectedDayEmptyStateView: View {
                     .adaptiveForegroundColor(opacity: AppTheme.subduedEmphasisOpacity)
                     .multilineTextAlignment(.center)
                 
-                PrimaryButton("Add Meal", systemImage: "plus.circle.fill", action: onAddMeal)
+                PrimaryButton("Add Meal", systemImage: "plus.circle.fill", variant: .secondary, action: onAddMeal)
             }
             .frame(maxWidth: .infinity)
             .padding(AppTheme.spacing40)
@@ -65,7 +65,7 @@ struct MealPlanEmptyStateView: View {
                 .adaptiveForegroundColor(opacity: AppTheme.subduedEmphasisOpacity)
                 .multilineTextAlignment(.center)
             
-            PrimaryButton("Plan a Meal", systemImage: "plus.circle.fill", action: onPlanMeal)
+            PrimaryButton("Plan a Meal", systemImage: "plus.circle.fill", variant: .secondary, action: onPlanMeal)
         }
         .frame(maxWidth: .infinity)
         .padding(AppTheme.spacing48)

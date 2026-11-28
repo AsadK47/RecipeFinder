@@ -6,6 +6,12 @@ struct MealPlanningView: View {
     @Environment(\.mealPlanning) var mealPlanningManager
     @Environment(\.kitchen) var kitchenManager
     @State var selectedDate: Date = Date()
+    /// Which seven nights show: 0 is tonight on (`PlanWeek`).
+    @State var weeksFromNow = 0
+    /// The tapped day's breakfast, lunch and snacks show under the nights; closed until a day is tapped.
+    @State var dayOpen = false
+    /// Set by a tapped day row, so the scroll view brings that day's meals into view once they're drawn.
+    @State private var dayScrollTarget: Date?
     /// Today as of the last look, so coming back after midnight moves a planner left on "today" to the new day.
     @State private var lastToday: Date = Date()
     @Environment(\.scenePhase) private var scenePhase
@@ -34,8 +40,10 @@ struct MealPlanningView: View {
     @State var openedDinner: OpenedDinner?
 
     let mealCalendar = MealPlanCalendar()
-    /// Set by a tapped Sunday nudge: show that day's week, then clear it.
+    /// Set by a tapped Sunday nudge: show the nights holding that day, then clear it.
     var weekRequest: Binding<Date?> = .constant(nil)
+
+    static let daySectionID = "plan.daySection"
 
     var body: some View {
         // A stack of its own so a dinner photo can push its recipe (or, from Cook, cooking — like Today's "Cook this").
@@ -61,45 +69,18 @@ struct MealPlanningView: View {
                     onClearOldPlans: askToClearPastPlans
                 )
 
-                ScrollView {
-                    VStack(spacing: AppTheme.spacing20) {
-                        weekStripView
-
-                        if let week = deckWeek {
-                            PrimaryButton(deckTitle(for: week), systemImage: "rectangle.stack.fill", fillWidth: true,
-                                          action: openPlanDeck)
-                                .accessibilityIdentifier("plan.planMyWeek")
-                        }
-
-                        weekDinnersSection
-
-                        if !pantryExpirySuggestions.isEmpty {
-                            ExpiryRecipeSuggestionsSection(
-                                suggestions: pantryExpirySuggestions,
-                                onPlan: { recipe in
-                                    pendingSuggestedRecipe = recipe
-                                    showMealTimeSelector = true
-                                    HapticManager.shared.light()
-                                }
-                            )
-                            .transition(.move(edge: .top).combined(with: .opacity))
-                        }
-
-                        switch dayContent {
-                        case .plannedMeals:
-                            selectedMealsSection
-                                .transition(.move(edge: .bottom).combined(with: .opacity))
-                        case .emptyDay:
-                            selectedDayEmptyState
-                                .transition(.opacity)
-                        case .emptyPast:
-                            emptyStateView
-                                .transition(.opacity)
-                        }
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        plannerContent
+                            .padding(.top, AppTheme.spacing16)
+                            .padding(.horizontal, AppTheme.spacing20)
+                            .padding(.bottom, AppTheme.spacing100)
                     }
-                    .padding(.top, AppTheme.spacing16)
-                    .padding(.horizontal, AppTheme.spacing20)
-                    .padding(.bottom, AppTheme.spacing100)
+                    .onChange(of: dayScrollTarget) { _, target in
+                        guard target != nil else { return }
+                        withAnimation(.appGentle) { proxy.scrollTo(Self.daySectionID, anchor: .top) }
+                        dayScrollTarget = nil
+                    }
                 }
             }
             // The deck is drawn over the planner, not presented, so keep VoiceOver from reaching what's under it; the
@@ -124,6 +105,7 @@ struct MealPlanningView: View {
         .appNavigationChrome()
         .animation(.appGentle, value: selectedMealTimes)
         .animation(.appGentle, value: pantryExpirySuggestions.count)
+        .animation(.appGentle, value: weeksFromNow)
         .confirmationDialog(clearPastTitle, isPresented: $showClearPastConfirm, titleVisibility: .visible) {
             Button("Clear Past Plans", role: .destructive, action: clearPastPlans)
             Button("Cancel", role: .cancel) {}
@@ -137,9 +119,7 @@ struct MealPlanningView: View {
         .onDisappear { undoNoteDelay.callOff { undoNote = nil } }
         .onAppear {
             rollOverToToday()
-            if let start = currentWeekStart {
-                mealPlanningManager.propagateRecurring(toWeekStarting: start)
-            }
+            propagateShownWeeks()
             updateSelectedMealTimes(for: selectedDate)
             orderedMealTimes = MealPlanningManager.sortedOrderedMealTimes(
                 existing: [], selected: selectedMealTimes, minuteOfDay: minuteOfDay)
@@ -213,34 +193,92 @@ struct MealPlanningView: View {
 
     // MARK: - Sections
 
-    private var weekStripView: some View {
-        WeekStripView(
-            week: daysInCurrentWeek,
-            selectedDate: selectedDate,
-            monthYearString: monthYearString,
-            mealTimesFor: { date in
-                shownPlans(for: date).map { $0.mealTime }
-            },
-            onSelectDate: { date in
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                    openDay(date)
-                }
-                HapticManager.shared.light()
-            },
-            onPreviousWeek: previousWeek,
-            onNextWeek: nextWeek
-        )
+    private var plannerContent: some View {
+        VStack(spacing: AppTheme.spacing20) {
+            PlanWeekBar(weeksFromNow: weeksFromNow, nights: shownNights, onStep: stepWeeks)
+
+            mainAction
+
+            weekDinnersSection
+
+            foldLink
+
+            if weeksFromNow >= 0, !pantryExpirySuggestions.isEmpty {
+                ExpiryRecipeSuggestionsSection(
+                    suggestions: pantryExpirySuggestions,
+                    onPlan: { recipe in
+                        pendingSuggestedRecipe = recipe
+                        showMealTimeSelector = true
+                        HapticManager.shared.light()
+                    }
+                )
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+
+            if dayOpen {
+                daySection
+                    .id(Self.daySectionID)
+            }
+        }
+    }
+
+    /// One filled button (Screen rule 1): the deck while a night ahead is empty, then the shop.
+    @ViewBuilder
+    private var mainAction: some View {
+        switch weekAction {
+        case .planMyWeek:
+            PrimaryButton("Plan my week", systemImage: "rectangle.stack.fill", fillWidth: true, action: openPlanDeck)
+                .accessibilityIdentifier("plan.planMyWeek")
+        case .getGroceries:
+            PrimaryButton("Get groceries", systemImage: "cart.fill", fillWidth: true, action: openGroceries)
+                .accessibilityHint("Opens your shopping list in Groceries")
+                .accessibilityIdentifier("plan.getGroceries")
+        case .none:
+            EmptyView()
+        }
+    }
+
+    /// Past is read-only and folded (Screen rule 5): one line, the cooked history one tap away.
+    @ViewBuilder
+    private var foldLink: some View {
+        if let title = PlanWeek.foldTitle(cooked: cookedBefore, weeksFromNow: weeksFromNow) {
+            PlanTextLink(title, systemImage: "arrow.right", leading: false, id: "plan.lastWeek") { stepWeeks(-1) }
+                .accessibilityHint("Shows the dinners you cooked")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, AppTheme.spacing4)
+        }
     }
 
     private var weekDinnersSection: some View {
         WeekDinnersView(
             nights: weekNights,
+            otherMeals: { date in shownPlans(for: date).map(\.mealTime).filter { $0 != .dinner } },
             onOpen: { openedDinner = OpenedDinner(recipe: $0, startsCooking: false) },
             onCook: { openedDinner = OpenedDinner(recipe: $0, startsCooking: true) },
             onPlan: planDinner,
+            onOpenDay: { date in
+                openDay(date)
+                dayOpen = true
+                dayScrollTarget = date
+            },
             onMove: moveDinner,
             onRemove: removeDinner
         )
+    }
+
+    @ViewBuilder
+    private var daySection: some View {
+        switch dayContent {
+        case .plannedMeals:
+            selectedMealsSection
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+        case .emptyDay:
+            selectedDayEmptyState
+                .transition(.opacity)
+        case .emptyPast:
+            emptyStateView
+                .transition(.opacity)
+        }
     }
 
     private var selectedMealsSection: some View {
@@ -314,22 +352,18 @@ struct MealPlanningView: View {
     // MARK: - Derived values
 
     // FormatStyle follows the user's locale (field order, month names); fixed dateFormat strings didn't.
-    private var monthYearString: String { selectedDate.formatted(.dateTime.month(.wide).year()) }
     private var selectedDateString: String { selectedDate.formatted(.dateTime.month(.abbreviated).day().year()) }
     private var shortDateString: String { selectedDate.formatted(.dateTime.month(.abbreviated).day()) }
 
-    var currentWeekStart: Date? {
-        mealCalendar.weekRange(containing: selectedDate)?.start
+    /// The seven nights on show (`PlanWeek`): tonight on, or a week either way.
+    var shownNights: [Date] {
+        PlanWeek.nights(weeksFromNow: weeksFromNow, today: Date())
     }
 
     private var dayContent: MealPlanDayContent {
         MealPlanDayContent.make(hasSelectedMeals: !selectedMealTimes.isEmpty,
                                 hasPlans: !shownPlans(for: selectedDate).isEmpty,
                                 date: selectedDate, now: Date())
-    }
-
-    var daysInCurrentWeek: [Date] {
-        mealCalendar.daysInWeek(containing: selectedDate)
     }
 }
 

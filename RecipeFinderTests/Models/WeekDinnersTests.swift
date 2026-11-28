@@ -220,4 +220,15 @@ import Foundation
         #expect(WeekDinners.moveTargets(from: nights[6], in: nights).isEmpty)
         #expect(!WeekDinnersView.dinnerHint(nights[6], in: nights).contains("move it"))
     }
+
+    // MARK: - Day row
+
+    /// The day row's "+2" is spoken as the meals it stands for; a night with only dinner says just the day.
+    @Test func dayRowNamesTheOtherMeals() {
+        let night = WeekDinners.Night(date: day(2, hour: 12), plan: nil, recipe: nil, isToday: true, isPast: false)
+        let label = WeekDinnersView.dayRowLabel(night, others: [.breakfast, .lunch])
+        #expect(label.hasPrefix("Tonight, "))
+        #expect(label.hasSuffix(", also breakfast and lunch"))
+        #expect(!WeekDinnersView.dayRowLabel(night, others: []).contains("also"))
+    }
 }
