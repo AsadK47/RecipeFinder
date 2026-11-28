@@ -196,6 +196,12 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		NotificationManager.shared.cancelExpiryNotification(for: item.id)
 	}
 	
+	// Red-run stubs (design pass 5).
+	func setUseBy(_ date: Date?, for item: KitchenItem) {}
+	func setUseBy(_ date: Date?, forTracked item: KitchenInventoryModel) {}
+	func answer(_ answer: UseByDate.PastAnswer, for row: UseByRow) {}
+	func repairSampleUseByDatesIfNeeded() {}
+
 	func hasInventoryItem(_ name: String) -> Bool {
 		inventoryNameSet.contains(name.nameKey)
 	}
