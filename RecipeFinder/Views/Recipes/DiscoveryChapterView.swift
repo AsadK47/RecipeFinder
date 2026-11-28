@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One discovery chapter: title, reason line and its recipes in the chapter's layout (feature, wall or swipe row).
+/// One discovery chapter: title, reason line (when there is one) and its recipes in the chapter's layout (feature, wall or swipe row).
 struct DiscoveryChapterView: View {
     let chapter: DiscoveryChapter
 
@@ -12,10 +12,12 @@ struct DiscoveryChapterView: View {
                     .adaptiveForegroundColor()
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text(chapter.reason)
-                    .font(.subheadline)
-                    .adaptiveSecondaryForeground()
-                    .fixedSize(horizontal: false, vertical: true)
+                if let reason = chapter.reason {
+                    Text(reason)
+                        .font(.subheadline)
+                        .adaptiveSecondaryForeground()
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             content
         }

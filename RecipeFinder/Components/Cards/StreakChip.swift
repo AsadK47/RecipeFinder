@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Compact flame + week-count pill for the Recipes header — a persistent, always-visible streak
+/// Compact flame + week-count pill beside Today's title — a persistent, always-visible streak
 /// indicator (Duolingo-style) that uses colour for loss aversion: warm orange when you've cooked
 /// this week, amber when the streak is at risk (not cooked yet this week).
 struct StreakChip: View {

@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Today's title: the greeting, with the streak chip once there is a streak (design pass, owner 2026-11-28 — no
-/// separate "Today" title; Screen rule 6, no "Start a streak" at zero). The chip opens the Cooking sheet, as on Recipes,
-/// now that "Your cooking" (its old way in from Today) has gone.
+/// separate "Today" title; Screen rule 6, no "Start a streak" at zero). The chip opens the Cooking sheet — its one way
+/// in now that "Your cooking" and the Recipes header chip have gone.
 struct TodayGreetingHeader: View {
     let greeting: String
     let streak: CookingStreak

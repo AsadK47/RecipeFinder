@@ -2,7 +2,7 @@ import Foundation
 
 /// One chapter of the endless discovery feed on Recipes: a titled set of recipes with a reason line and a layout.
 struct DiscoveryChapter: Identifiable, Equatable {
-    enum Kind: Hashable {
+    enum Kind: Hashable, Sendable {
         /// The row above the library (never dealt by the pager).
         case recentlyCooked
         case becauseYouLoved(String)
@@ -51,16 +51,13 @@ struct DiscoveryChapter: Identifiable, Equatable {
         }
     }
 
-    var reason: String {
+    /// The line under the title, only when it says *why* these recipes (design pass, Screen rule 8: no label that
+    /// restates its header — "Under 30 minutes" over "On the table fast" said it twice).
+    var reason: String? {
         switch kind {
-        case .recentlyCooked: "Pick up where you left off"
         case .becauseYouLoved: "Shares ingredients with a favourite of yours"
-        case .quick: "On the table fast"
-        case .usesWhatYouHave: "Most of it is already in your kitchen"
         case .cookAgain: "Dishes you've made and enjoyed"
-        case .newToYou: "Fresh ideas to try next"
-        case .cuisine(let cuisine): "Cook your way through \(cuisine) food"
-        case .category(let category): Self.categoryReason(category)
+        case .recentlyCooked, .quick, .usesWhatYouHave, .newToYou, .cuisine, .category: nil
         }
     }
 
@@ -104,19 +101,6 @@ struct DiscoveryChapter: Identifiable, Equatable {
         case "drink": "Something to sip"
         case "main": "Dinner ideas"
         default: category
-        }
-    }
-
-    private static func categoryReason(_ category: String) -> String {
-        switch category.lowercased() {
-        case "dessert": "Bakes and puddings worth the wait"
-        case "soup": "A warm bowl of something good"
-        case "breakfast": "Mornings worth getting up for"
-        case "side": "The bits that make the plate"
-        case "starter": "Small plates to begin with"
-        case "drink": "Pour yourself something nice"
-        case "main": "Mains for tonight and beyond"
-        default: "More \(category.lowercased()) to explore"
         }
     }
 }

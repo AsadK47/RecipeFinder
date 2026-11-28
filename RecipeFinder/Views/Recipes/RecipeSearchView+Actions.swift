@@ -112,7 +112,6 @@ extension RecipeSearchView {
         isSearchFocused = false
         showCollections = false
         showFilters = false
-        showCookingSheet = false
         // Rows push recipes with destination links, which aren't in `navigationPath`; a fresh stack pops them too.
         navigationPath = NavigationPath()
         stackID = UUID()

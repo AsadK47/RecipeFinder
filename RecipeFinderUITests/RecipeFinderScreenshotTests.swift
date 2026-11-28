@@ -49,6 +49,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
 
         // 1. Recipe library
         tab(app, "Recipes", shot: "01-recipes")
+        // Design pass: the title matches the tab, and the streak lives on Today and Me, not here.
+        XCTAssertFalse(app.staticTexts["RecipeFinder"].exists, "Recipes is titled after its tab.")
+        XCTAssertFalse(app.descendants(matching: .any)["streak.chip"].exists, "No streak chip in the Recipes header.")
 
         // 2. A recipe
         let row = app.descendants(matching: .any).matching(identifier: "recipe.row").firstMatch
@@ -945,6 +948,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let chapter = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH 'discovery.chapter.'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10), "Discover should show at least one chapter.")
+        XCTAssertFalse(app.staticTexts["On the table fast"].exists, "A chapter sub-line never restates its title.")
         for screen in 1...3 {
             app.swipeUp(velocity: .slow)
             settle()

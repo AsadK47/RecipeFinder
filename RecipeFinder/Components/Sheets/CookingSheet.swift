@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Opened from the Recipes-header streak chip — the home of the cooking reward loop. Explains the weekly
+/// Opened from Today's streak chip — the home of the cooking reward loop. Explains the weekly
 /// streak in plain language (so the flame isn't a mystery) and shows progress toward every cooking badge.
 struct CookingSheet: View {
     let streak: CookingStreak

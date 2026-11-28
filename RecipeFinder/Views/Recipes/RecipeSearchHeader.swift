@@ -1,17 +1,13 @@
 import SwiftUI
 
-/// The screen title with a menu button (Collections + Filters), search field with the "+" add-recipe button, and a
-/// one-time tip pointing at "+" (it replaced the Import tab).
+/// The screen title with one top-right menu (Collections + Filter recipes), the search field with the "+" add-recipe
+/// button, and a one-time tip pointing at "+". No filter-count badge (the chip bar under it shows active filters) and no
+/// streak chip (the streak lives on Today and Me) — design pass, Screen rules 3 and 4.
 struct RecipeSearchHeader: View {
     @Binding var searchText: String
     var isSearchFocused: FocusState<Bool>.Binding
-    let activeFilterCount: Int
-    /// Current cooking streak; the flame chip shows only when there's a live streak (nil/zero hides it).
-    var streak: CookingStreak?
     let onToggleFilters: () -> Void
     let onShowCollections: () -> Void
-    /// Tapping the streak chip opens the Cooking sheet (explains the streak + shows cooking-badge progress).
-    var onShowStreak: () -> Void = {}
     /// Opens the add-recipe sheet (link, web search, paste, photo/PDF, other apps, manual).
     var onAdd: () -> Void = {}
     var showsAddTip = false
@@ -25,47 +21,19 @@ struct RecipeSearchHeader: View {
     }
 
     private var headerSection: some View {
-        ScreenTitleHeader("RecipeFinder") {
+        ScreenTitleHeader("Recipes") {
             filterMenu
-        }
-        // A compact flame badge floats in the top-left gutter (title stays centred, menu top-right) —
-        // persistent + Duolingo-like, taking no vertical space of its own.
-        .overlay(alignment: .topLeading) {
-            if let streak, streak.currentWeeks > 0 {
-                Button(action: onShowStreak) {
-                    StreakChip(streak: streak)
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Shows what your cooking streak means and your badge progress")
-                .padding(.leading, AppTheme.spacing20)
-                .padding(.top, AppTheme.spacing16)
-            }
         }
     }
 
     private var filterMenu: some View {
-        CircleMenuButton(
-            accessibilityLabel: activeFilterCount > 0 ? "Menu, ^[\(activeFilterCount) active filter](inflect: true)" : "Menu",
-            badge: {
-                if activeFilterCount > 0 {
-                    Text("\(activeFilterCount)")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(.white)
-                        .padding(3)
-                        .background(.orange, in: Circle())
-                        .offset(x: 4, y: -4)
-                }
-            }
-        ) {
+        CircleMenuButton(accessibilityLabel: "Menu") {
             Button(action: onShowCollections) {
                 Label("Collections", systemImage: "square.stack")
             }
             Divider()
             Button(action: onToggleFilters) {
-                Label(
-                    activeFilterCount > 0 ? "Filters (\(activeFilterCount) active)" : "Filter Recipes",
-                    systemImage: "line.3.horizontal.decrease"
-                )
+                Label("Filter recipes", systemImage: "line.3.horizontal.decrease")
             }
         }
     }
@@ -94,9 +62,9 @@ struct RecipeSearchHeader: View {
         HStack(alignment: .top, spacing: AppTheme.spacing12) {
             Image(systemName: "plus.circle.fill")
                 .font(.title3)
-                .foregroundStyle(.orange)
+                .foregroundStyle(AppTheme.accentColor)
                 .accessibilityHidden(true)
-            Text("Add recipes with **+** — paste a link, search the web, scan a photo or PDF, bring your collection from another app, or write your own.")
+            Text("Add recipes with **+**")
                 .font(.caption)
                 .adaptiveForegroundColor()
                 .fixedSize(horizontal: false, vertical: true)

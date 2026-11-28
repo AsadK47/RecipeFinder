@@ -105,7 +105,7 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         XCTAssertTrue(element(app, id: "recipe.rating").waitForExistence(timeout: 5),
                       "Rating should appear after the recipe has been cooked.")
 
-        // …and the weekly-streak chip now shows in the Recipes header (a cook this week ⇒ streak ≥ 1).
+        // …and the weekly-streak chip now shows beside Today's greeting (a cook this week ⇒ streak ≥ 1).
         // Back to the Recipes home. The first nav-bar button isn't always Back while the detail settles after the
         // Made it sheet (flaked 2/5 runs 2026-11-10), so confirm we're home and retry Back once before asserting.
         let home = element(app, id: "recipe.row")
@@ -116,16 +116,20 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         }
         checkpoint(app, "after Back")
         XCTAssertTrue(home.waitForExistence(timeout: 5), "Back should return to the Recipes home.")
+        // The streak's homes are Today and Me, not the Recipes header (design pass: one home per fact).
         let chip = element(app, id: "streak.chip")
+        XCTAssertFalse(chip.exists, "The streak chip belongs on Today, not in the Recipes header.")
+
+        app.tabBars.buttons["Today"].tap()
         let chipShown = chip.waitForExistence(timeout: 10)
         if !chipShown {
             // CI logs are the only window into a cloud-run failure: dump what is on screen instead.
-            print("STREAK-DEBUG hierarchy on Recipes home after cooking:\n\(app.debugDescription)")
+            print("STREAK-DEBUG hierarchy on Today after cooking:\n\(app.debugDescription)")
         }
-        XCTAssertTrue(chipShown, "Streak chip should appear in the header after cooking.")
+        XCTAssertTrue(chipShown, "Streak chip should appear beside Today's greeting after cooking.")
 
         let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = "Recipes home — streak chip after cooking"
+        shot.name = "Today — streak chip after cooking"
         shot.lifetime = .keepAlways
         add(shot)
     }

@@ -5,7 +5,6 @@ struct RecipeCard: View {
     let viewMode: RecipeViewMode
 
     private enum Layout {
-        static let difficultyBarSize: CGFloat = 3.5
         static let nameLineLimit: Int = 2
         static let nameMinScaleFactor: CGFloat = 0.9
     }
@@ -45,23 +44,15 @@ struct RecipeCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .minimumScaleFactor(Layout.nameMinScaleFactor)
 
-                HStack(spacing: AppTheme.spacing10) {
-                    if recipe.hasTotalTime {
-                        HStack(spacing: AppTheme.spacing5) {
-                            Image(systemName: "clock.fill")
-                                .font(.system(size: AppTheme.fontSize12, weight: .medium))
-                                .foregroundStyle(.orange)
-                            Text(recipe.totalTime)
-                                .font(.system(size: AppTheme.fontSize13, weight: .medium))
-                                .foregroundStyle(AppTheme.adaptiveCardTextEmphasis)
+                let facts = RecipeRowFacts(recipe: recipe)
+                if facts.time != nil || facts.difficulty != nil {
+                    HStack(spacing: AppTheme.spacing10) {
+                        if let time = facts.time {
+                            fact(time, icon: "clock")
                         }
-                    }
-
-                    HStack(spacing: AppTheme.spacing6) {
-                        DifficultyBarsView(difficulty: recipe.difficulty, size: Layout.difficultyBarSize)
-                        Text(recipe.difficulty)
-                            .font(.system(size: AppTheme.fontSize13, weight: .medium))
-                            .foregroundStyle(AppTheme.adaptiveCardTextEmphasis)
+                        if let difficulty = facts.difficulty {
+                            fact(difficulty, icon: "chart.bar")
+                        }
                     }
                 }
             }
@@ -74,8 +65,20 @@ struct RecipeCard: View {
         .appCard(cornerRadius: AppTheme.cardCornerRadius)
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius))
         .accessibilityElement(children: .combine)
-        // Read the total time the card actually shows (it used to announce prep time only).
-        .accessibilityLabel("\(recipe.name), \(recipe.category), \(recipe.hasTotalTime ? "Total time: \(recipe.totalTime), " : "")Difficulty: \(recipe.difficulty)")
+        .accessibilityLabel(RecipeRowFacts(recipe: recipe).accessibilityLabel(name: recipe.name))
         .accessibilityHint("Double tap to view recipe details")
+    }
+
+    /// One neutral icon colour for every fact (Screen rule 7: no multi-colour icon sets).
+    private func fact(_ value: String, icon: String) -> some View {
+        HStack(spacing: AppTheme.spacing5) {
+            Image(systemName: icon)
+                .font(.system(size: AppTheme.fontSize12, weight: .medium))
+                .foregroundStyle(AppTheme.adaptiveSubtitle)
+                .accessibilityHidden(true)
+            Text(value)
+                .font(.system(size: AppTheme.fontSize13, weight: .medium))
+                .foregroundStyle(AppTheme.adaptiveCardTextEmphasis)
+        }
     }
 }

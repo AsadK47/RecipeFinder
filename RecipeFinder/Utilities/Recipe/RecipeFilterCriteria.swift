@@ -47,9 +47,10 @@ struct RecipeFilterCriteria: Hashable {
         (selectedCollectionRecipeIDs != nil ? 1 : 0)
     }
 
-    /// No-results clear-button label, or nil when nothing narrows the list; "Clear Search" only when the search is the sole narrowing.
+    /// No-results clear-button label: "Clear Search" when the search is the only narrowing, else nil — with filters on,
+    /// the chip bar's Clear All sits right above the empty state, so a second button would say it twice.
     var clearActionTitle: String? {
-        if activeCount > 0 { return "Clear All Filters" }
+        guard activeCount == 0 else { return nil }
         return searchText.isEmpty ? nil : "Clear Search"
     }
 

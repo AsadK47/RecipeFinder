@@ -25,7 +25,6 @@ struct RecipeSearchView: View {
     @State var facets = RecipeLibraryFacets()
     @FocusState var isSearchFocused: Bool
     @Environment(\.collections) var collectionManager
-    @Environment(\.cookingStreak) var cookingStreak
     @Environment(\.kitchen) var kitchen
     /// Endless chapters below the library while browsing; rebuilt on library/kitchen change, paged as you scroll.
     @State var discovery = DiscoveryFeedModel()
@@ -33,7 +32,6 @@ struct RecipeSearchView: View {
     /// Discover | My recipes; remembered, and set to Discover by Today's "Keep browsing →".
     @AppStorage(RecipeBrowse.modeKey) var browseMode: RecipeBrowse.Mode = RecipeBrowse.defaultMode
     @AppStorage(RecipeBrowse.discoverRequestKey) private var discoverRequests = 0
-    @State var showCookingSheet = false
     @State var selectedCollectionID: UUID? = nil
     @State var navigationPath = NavigationPath()
     /// Changed to rebuild the stack at its root (see `applyBrowseRequest`).
@@ -102,7 +100,6 @@ struct RecipeSearchView: View {
         }
         .id(stackID)
         .sheet(isPresented: $showCollections) { collectionsSheet }
-        .sheet(isPresented: $showCookingSheet) { CookingSheet(streak: cookingStreak.streak) }
         .onAppear {
             availableIngredients = Set(KitchenInventoryManager.shared.items.map { $0.name.lowercased() })
             updateFilterCache()

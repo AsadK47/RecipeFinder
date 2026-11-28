@@ -6,11 +6,8 @@ extension RecipeSearchView {
         RecipeSearchHeader(
             searchText: $filters.searchText,
             isSearchFocused: $isSearchFocused,
-            activeFilterCount: activeFilterCount,
-            streak: recipes.isEmpty ? nil : cookingStreak.streak,
             onToggleFilters: { showFilters.toggle() },
             onShowCollections: { showCollections = true },
-            onShowStreak: { showCookingSheet = true },
             onAdd: {
                 hasSeenAddRecipeTip = true
                 onAddRecipe()
