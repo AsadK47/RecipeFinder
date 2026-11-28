@@ -47,4 +47,18 @@ import ViewInspector
         let items = [ShoppingListModel(name: "Onion", isChecked: true), ShoppingListModel(name: "Leek")]
         #expect(GroceryCategoryHeader.remainingCount(items) == "(1/2)")
     }
+
+    /// "(1/1)" restates the one row under it.
+    @Test func singleItemAisleShowsNoCount() {
+        #expect(GroceryCategoryHeader.remainingCount([ShoppingListModel(name: "Leek")]).isEmpty)
+        #expect(GroceryCategoryHeader.remainingCount([ShoppingListModel(name: "Leek", isChecked: true)]).isEmpty)
+    }
+
+    @Test func voiceOverSaysHowManyAreLeft() {
+        let items = [ShoppingListModel(name: "Onion", isChecked: true), ShoppingListModel(name: "Leek"),
+                     ShoppingListModel(name: "Kale")]
+        #expect(GroceryCategoryHeader.remainingLabel(items) == "2 of 3 left")
+        #expect(GroceryCategoryHeader.remainingLabel([ShoppingListModel(name: "Leek")]) == "1 left")
+        #expect(GroceryCategoryHeader.remainingLabel([ShoppingListModel(name: "Leek", isChecked: true)]) == "All done")
+    }
 }

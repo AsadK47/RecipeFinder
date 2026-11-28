@@ -18,6 +18,11 @@ struct GroceryCategoryHeader: View {
         "(\(items.filter { !$0.isChecked }.count)/\(items.count))"
     }
 
+    /// What VoiceOver says for the count; red stub repeats the visible text.
+    static func remainingLabel(_ items: [ShoppingListModel]) -> String {
+        remainingCount(items)
+    }
+
     var body: some View {
         Button(
             action: {

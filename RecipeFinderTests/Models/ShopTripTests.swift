@@ -73,6 +73,12 @@ struct ShopTripTests {
         #expect(ShopTrip.amount(item("Lemon", "Produce", quantity: 2)) == "2")
     }
 
+    @Test("A lone 1 adds nothing to a row, so the list hides it; a unit or a bigger number stays")
+    func amountHidesALoneOne() {
+        #expect(ShopTrip.amount(item("Lemon", "Produce")).isEmpty)
+        #expect(ShopTrip.amount(item("Garlic", "Produce", quantity: 1, unit: "clove")) == "1 clove")
+    }
+
     @Test("More than one of a count unit reads as a plural; weights, volumes and spoons stay as they are",
           arguments: [
               (16, "clove", "16 cloves"), (2, "cup", "2 cups"), (4, "handful", "4 handfuls"), (3, "pinch", "3 pinches"),

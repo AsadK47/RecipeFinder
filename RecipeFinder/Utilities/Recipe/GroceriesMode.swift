@@ -85,6 +85,22 @@ enum GroceriesMode: String, CaseIterable, Identifiable {
         defaults.set(side(openedBy: type).rawValue, forKey: modeKey)
     }
 
+    /// To buy's one context card above the list (Screen rule 1: one question at a time).
+    enum ContextCard: Equatable {
+        case fromPlan, stillGot
+    }
+
+    /// At most one card shows; red stub keeps the old order (Still got first).
+    static func contextCard(showsPlan: Bool, hasStillGot: Bool) -> ContextCard? {
+        if hasStillGot { return .stillGot }
+        return showsPlan ? .fromPlan : nil
+    }
+
+    /// The progress bar; red stub keeps the old always-on bar.
+    static func showsProgress(checkedCount: Int) -> Bool {
+        true
+    }
+
     /// At home's "N ingredients": the plain items plus the use-by items it shows as alerts, once per name — so the
     /// number matches the rows on screen (use-by items with no alert aren't listed, so they aren't counted).
     static func atHomeCount(itemNames: [String], alertNames: [String]) -> Int {

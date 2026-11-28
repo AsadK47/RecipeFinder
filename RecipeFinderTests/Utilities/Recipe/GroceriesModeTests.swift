@@ -116,4 +116,26 @@ struct GroceriesModeTests {
     func atHomeCountsEachShownNameOnce(items: [String], alerts: [String], count: Int) {
         #expect(GroceriesMode.atHomeCount(itemNames: items, alertNames: alerts) == count)
     }
+
+    // MARK: To buy layout (design pass 2026-11-28, Screen rules 1 and 6)
+
+    /// One card above the list at a time, and the plan's card comes first.
+    @Test(arguments: [
+        (true, true, GroceriesMode.ContextCard.fromPlan),
+        (true, false, .fromPlan),
+        (false, true, .stillGot)
+    ] as [(Bool, Bool, GroceriesMode.ContextCard)])
+    func showsOneContextCardPlanFirst(showsPlan: Bool, hasStillGot: Bool, expected: GroceriesMode.ContextCard) {
+        #expect(GroceriesMode.contextCard(showsPlan: showsPlan, hasStillGot: hasStillGot) == expected)
+    }
+
+    @Test func showsNoCardWhenNothingAsks() {
+        #expect(GroceriesMode.contextCard(showsPlan: false, hasStillGot: false) == nil)
+    }
+
+    /// "0/5 completed" is an empty zero: the bar waits for the first tick.
+    @Test(arguments: [(0, false), (1, true), (5, true)])
+    func progressShowsFromTheFirstTick(checkedCount: Int, shows: Bool) {
+        #expect(GroceriesMode.showsProgress(checkedCount: checkedCount) == shows)
+    }
 }
