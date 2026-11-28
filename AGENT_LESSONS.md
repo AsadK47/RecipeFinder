@@ -105,3 +105,7 @@ recurring one into `CLAUDE.md` (a gate) or the `improve-loop` workflow (a step).
 44. **A new defaulted parameter breaks function references.** 2026-11-28: adding `allowsBareLinks: Bool = false` to
    `RecipeWebLink.first(in:)` broke `compactMap(RecipeWebLink.first(in:))` — a reference names the full signature and
    gets no default (run 46165515638). Grep for `name(label:)` references before adding a parameter. Check: Build & Test.
+45. **Check app drift before every fast-forward, even for a text-only change.** 2026-11-28: the privacy wording landed
+   on main over another lane's notification-settings fix without a rerun on the combined tree; main's run
+   (46195443777) passed, but only by luck. Step 7 allows skipping a rerun for `.md`-only drift, nothing else.
+   Check: queued — Kaizen (f) docs lint could flag a Log line whose base ≠ main's previous head.
