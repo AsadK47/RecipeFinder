@@ -16,10 +16,6 @@ enum RecipeDetailCopy {
         minutes > 0 ? (minutes / 60, minutes % 60) : nil
     }
 
-    static func addedToGroceries(name: String) -> String {
-        "\(name) added to Groceries"
-    }
-
     static func addedToGroceries(count: Int) -> String {
         "\(count == 1 ? "1 ingredient" : "\(count) ingredients") added to Groceries"
     }
@@ -36,7 +32,7 @@ enum RecipeDetailCopy {
         cookCount > 0
     }
 
-    /// "15 minutes" → "15 min" so four or five facts fit across one row.
+    /// "1 hr 30 minutes" → "1 hr 30 min" for the compact facts line.
     static func shortTime(_ display: String) -> String {
         display
             .replacingOccurrences(of: " minutes", with: " min")
@@ -45,58 +41,29 @@ enum RecipeDetailCopy {
             .replacingOccurrences(of: " hour", with: " hr")
     }
 
-    static func timesLine(prepMinutes: Int, cookMinutes: Int) -> String? { nil }
-    static func timesAccessibilityLabel(prepMinutes: Int, cookMinutes: Int) -> String { "" }
-    static func serves(_ servings: Int) -> String { "" }
-
-    /// Prep, cook, difficulty, category — and cuisine when the recipe has one.
-    static func facts(for recipe: RecipeModel) -> [RecipeFactText] {
-        var facts = [
-            RecipeFactText(kind: .prep, value: shortTime(recipe.prepTimeDisplay)),
-            RecipeFactText(kind: .cook, value: shortTime(recipe.cookTimeDisplay)),
-            RecipeFactText(kind: .difficulty, value: recipe.difficulty),
-            RecipeFactText(kind: .category, value: recipe.category),
-        ]
-        if let cuisine = recipe.cuisine, !cuisine.isEmpty {
-            facts.append(RecipeFactText(kind: .cuisine, value: cuisine))
+    /// Prep + cook as one neutral line: "10 + 50 min", "15 min + 1 hr 30 min", or one time when only one is known;
+    /// nil when neither is (Screen rule 6: no empty zeros).
+    static func timesLine(prepMinutes: Int, cookMinutes: Int) -> String? {
+        let times = [prepMinutes, cookMinutes].filter { $0 > 0 }
+        guard !times.isEmpty else { return nil }
+        if times.allSatisfy({ $0 < 60 }) {
+            return times.map(String.init).joined(separator: " + ") + " min"
         }
-        return facts
+        return times.map { shortTime(DurationFormatter.label(minutes: $0)) }.joined(separator: " + ")
     }
 
-    /// Indices for the two-row layout: 4 facts → 2 + 2, 5 → 3 + 2 (times stay together on the first row).
-    static func factRows(count: Int) -> [[Int]] {
-        guard count > 0 else { return [] }
-        let firstRow = (count + 1) / 2
-        return [Array(0..<firstRow), Array(firstRow..<count)].filter { !$0.isEmpty }
-    }
-}
-
-enum RecipeFactKind: Equatable, Sendable {
-    case prep, cook, difficulty, category, cuisine
-
-    var label: String {
-        switch self {
-        case .prep: "Prep"
-        case .cook: "Cook"
-        case .difficulty: "Difficulty"
-        case .category: "Category"
-        case .cuisine: "Cuisine"
+    /// What VoiceOver reads for the times line, which drops the "prep"/"cook" labels to stay one line.
+    static func timesAccessibilityLabel(prepMinutes: Int, cookMinutes: Int) -> String {
+        var parts: [String] = []
+        if prepMinutes > 0 { parts.append("Prep \(DurationFormatter.label(minutes: prepMinutes))") }
+        if cookMinutes > 0 {
+            parts.append("\(parts.isEmpty ? "Cook" : "cook") \(DurationFormatter.label(minutes: cookMinutes))")
         }
+        guard !parts.isEmpty else { return "No times set" }
+        return parts.joined(separator: ", ")
     }
 
-    var icon: String {
-        switch self {
-        case .prep: "clock"
-        case .cook: "flame"
-        case .difficulty: "chart.bar"
-        case .category: "fork.knife"
-        case .cuisine: "globe"
-        }
+    static func serves(_ servings: Int) -> String {
+        "Serves \(servings)"
     }
-}
-
-struct RecipeFactText: Equatable, Identifiable, Sendable {
-    let kind: RecipeFactKind
-    let value: String
-    var id: String { kind.label }
 }

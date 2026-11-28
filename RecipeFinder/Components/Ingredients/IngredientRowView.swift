@@ -6,8 +6,6 @@ struct IngredientRowView: View {
     let toggle: () -> Void
     var scaleFactor: Double = 1.0
     var measurementSystem: MeasurementSystem = .metric
-    var onAddToShopping: (() -> Void)?
-    var isInShoppingList: Bool = false
     var onTapQuantity: (() -> Void)?
     var onSubstitute: (() -> Void)?
 
@@ -160,19 +158,6 @@ struct IngredientRowView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Find substitute for \(ingredient.mainIngredientName)")
-        }
-
-        if let onAddToShopping {
-            Button(action: {
-                onAddToShopping()
-                HapticManager.shared.light()
-            }) {
-                Image(systemName: isInShoppingList ? "cart.fill" : "cart.badge.plus")
-                    .font(.system(size: AppTheme.fontSize16))
-                    .foregroundStyle(isInShoppingList ? .green : .secondary)
-            }
-            .buttonStyle(.plain)
-            .disabled(isInShoppingList)
         }
     }
 

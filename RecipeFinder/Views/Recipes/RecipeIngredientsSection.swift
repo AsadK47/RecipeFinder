@@ -12,9 +12,8 @@ struct RecipeIngredientsSection: View {
     let onToggleSection: () -> Void
     let onToggleMeasurement: () -> Void
     let onToggleIngredient: (Int) -> Void
-    let onAddToShopping: (Int) -> Void
+    /// The section's one cart: the header button opens the pre-ticked Add to Groceries sheet.
     let onAddAllToShopping: () -> Void
-    let isInShoppingList: (Ingredient) -> Bool
     let onEditIngredient: (Int) -> Void
     let onSubstitute: ((Int) -> Void)?
     /// Opens the full recipe editor on the ingredients section (add/remove/reorder).
@@ -135,14 +134,16 @@ struct RecipeIngredientsSection: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    /// Every ingredient ticked: the natural moment to start cooking.
+    /// Every ingredient ticked: the natural moment to start cooking. Secondary — Cook at the top is the page's one
+    /// filled button (Screen rule 1).
     private func allSetPrompt(_ onStartCooking: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: AppTheme.spacing12) {
             Text("All set — start cooking?")
                 .font(.headline)
                 .adaptiveForegroundColor()
                 .fixedSize(horizontal: false, vertical: true)
-            PrimaryButton("Start cooking", systemImage: "frying.pan.fill", fillWidth: true, action: onStartCooking)
+            PrimaryButton("Start cooking", systemImage: "frying.pan.fill", fillWidth: true, variant: .secondary,
+                          action: onStartCooking)
                 .accessibilityIdentifier("recipe.ingredients.startCooking")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -249,8 +250,6 @@ struct RecipeIngredientsSection: View {
                             },
                             scaleFactor: recipe.scaleFactor,
                             measurementSystem: measurementSystem,
-                            onAddToShopping: { onAddToShopping(index) },
-                            isInShoppingList: isInShoppingList(ingredient),
                             onTapQuantity: { onEditIngredient(index) },
                             onSubstitute: (substituteIDs.contains(ingredient.id) && onSubstitute != nil)
                                 ? { onSubstitute?(index) } : nil,

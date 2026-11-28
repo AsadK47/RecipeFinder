@@ -67,10 +67,6 @@ import Testing
 
     // Slice 4: grocery and re-import toasts moved out of RecipeDetailView into its +Actions extension.
 
-    @Test func oneIngredientAddedToast() {
-        #expect(RecipeDetailCopy.addedToGroceries(name: "flour") == "flour added to Groceries")
-    }
-
     @Test(arguments: [(1, "1 ingredient added to Groceries"), (2, "2 ingredients added to Groceries"),
                       (12, "12 ingredients added to Groceries")])
     func batchAddedToast(count: Int, expected: String) {

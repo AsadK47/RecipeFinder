@@ -120,7 +120,8 @@ struct CookingModeView: View {
                 CookingFinishedCard(recipeName: recipe.name) { dismiss() }
                 Spacer(minLength: 0)
             } else {
-                CookingProgressBar(progress: plan.progress(currentIndex))
+                CookingProgressBar(progress: plan.progress(currentIndex),
+                                   position: plan.positionDescription(at: currentIndex))
                 CookingTimerStrip()
                 Spacer(minLength: 0)
                 contentCard
@@ -133,7 +134,7 @@ struct CookingModeView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 // On the last step, Done counts as finishing — otherwise a user who cooked all the way
-                // through but tapped Done (not the green Finish) would silently lose streak/badge credit.
+                // through but tapped Done (not Finish) would silently lose streak/badge credit.
                 Button("Done") {
                     if showDoneCard { dismiss() } else if isLast { finishCooking() } else { dismiss() }
                 }
@@ -194,8 +195,6 @@ struct CookingModeView: View {
 
     private var stepCard: some View {
         VStack(spacing: AppTheme.spacing20) {
-            stepHeader
-
             ScrollView {
                 VStack(spacing: AppTheme.spacing16) {
                     Text(current.displayText)
@@ -219,24 +218,25 @@ struct CookingModeView: View {
             }
 
             if let minutes = stepTimerMinutes {
-                // Ticks so the button frees up the moment the step's timer finishes.
+                // Ticks so the button comes back the moment the step's timer finishes.
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    stepTimerButton(minutes: minutes, running: cookingTimers.timer(forKey: stepTimerKey, now: context.date))
+                    let running = cookingTimers.timer(forKey: stepTimerKey, now: context.date)
+                    if let title = Self.stepTimerOffer(minutes: minutes, running: running) {
+                        stepTimerButton(title: title, minutes: minutes)
+                    }
                 }
             }
         }
     }
 
-    private func stepTimerButton(minutes: Int, running: CookingTimerBoard.Timer?) -> some View {
+    private func stepTimerButton(title: String, minutes: Int) -> some View {
         Button {
-            // While the step's timer is on, the pill above is where it's paused or stopped.
-            guard running == nil else { return }
             withAnimation(.appSnappy) {
                 _ = cookingTimers.start(name: stepTimerName, minutes: minutes, key: stepTimerKey)
             }
             HapticManager.shared.success()
         } label: {
-            Label(Self.stepTimerTitle(minutes: minutes, running: running), systemImage: running == nil ? "timer" : "checkmark")
+            Label(title, systemImage: "timer")
                 .font(.headline)
                 .padding(.horizontal, AppTheme.spacing24)
                 .padding(.vertical, AppTheme.spacing14)
@@ -248,25 +248,11 @@ struct CookingModeView: View {
         .accessibilityIdentifier("cooking.startTimer")
     }
 
-    static func stepTimerOffer(minutes: Int?, running: CookingTimerBoard.Timer?) -> String? { nil }
-
-    static func stepTimerTitle(minutes: Int, running: CookingTimerBoard.Timer?) -> String {
-        guard let running else { return "Start \(minutes)-minute timer" }
-        return running.isPaused ? "\(running.name) timer paused" : "\(running.name) timer is on"
-    }
-
-    private var stepHeader: some View {
-        HStack {
-            let (label, total) = stepLabelAndTotal
-            Text(label)
-                .font(.subheadline.weight(.semibold))
-                .adaptiveSecondaryForeground()
-            Spacer()
-            Text("\(stepPositionInPhase) of \(total)")
-                .font(.subheadline.monospacedDigit())
-                .adaptiveSecondaryForeground()
-                .accessibilityIdentifier("cooking.stepPosition")
-        }
+    /// The step's "Start N-minute timer", or nil while its timer is on or paused: the pill at the top is then the
+    /// one place that shows it (and pauses or stops it).
+    static func stepTimerOffer(minutes: Int?, running: CookingTimerBoard.Timer?) -> String? {
+        guard let minutes, running == nil else { return nil }
+        return "Start \(minutes)-minute timer"
     }
 
     private var stepLabelAndTotal: (String, Int) { plan.phaseLabel(at: currentIndex) }
