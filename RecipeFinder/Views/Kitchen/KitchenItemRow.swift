@@ -30,17 +30,17 @@ struct KitchenItemRow: View {
 
     var body: some View {
         HStack(spacing: AppTheme.spacing12) {
-            Button(action: onEditUseBy) {
-                Text(item.name)
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .adaptiveForegroundColor()
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Sets the use-by date")
+            // A tap, not a Button, so the name stays text to VoiceOver and UI tests; the action and ⋯ › Use-by date
+            // reach the same sheet. 36 pt to see, 44 pt to hit (Screen rule 2).
+            Text(item.name)
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .adaptiveForegroundColor()
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                .contentShape(Rectangle().inset(by: -AppTheme.spacing4))
+                .onTapGesture(perform: onEditUseBy)
+                .accessibilityAction(named: "Use-by date", onEditUseBy)
 
             HStack(spacing: AppTheme.spacing8) {
                 Button(

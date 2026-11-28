@@ -65,13 +65,19 @@ struct UseBySheet: View {
                     .padding(AppTheme.spacing8)
                     .appCard()
                     .accessibilityIdentifier("useBy.picker")
-                PrimaryButton("Save", fillWidth: true, size: .large) { save(day) }
-                    .accessibilityIdentifier("useBy.save")
                 PrimaryButton("No date", fillWidth: true, variant: .secondary) { save(nil) }
                     .accessibilityIdentifier("useBy.none")
             }
             .padding(.horizontal, AppTheme.cardHorizontalPadding)
             .padding(.vertical, AppTheme.spacing8)
+        }
+        // An editor: Cancel and Save in the bar (Screen rule 9).
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") { save(day) }
+                    .fontWeight(.semibold)
+                    .accessibilityIdentifier("useBy.save")
+            }
         }
         .sheetDismissButton("Cancel", placement: .cancellationAction)
         .sheetScaffold(request.name)
