@@ -122,7 +122,7 @@ enum LegalDocument: CaseIterable {
     var lastUpdated: String {
         switch self {
         case .privacyPolicy: "27 November 2026"
-        case .termsOfService: "27 November 2026"
+        case .termsOfService: "15 November 2026"
         }
     }
 }
