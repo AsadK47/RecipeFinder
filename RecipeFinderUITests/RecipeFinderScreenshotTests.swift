@@ -1055,7 +1055,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let nights = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'plan.dinner.'"))
         XCTAssertTrue(app.descendants(matching: .any)["plan.dinner.6"].waitForExistence(timeout: 5),
                       "Plan should show the seventh night.")
-        XCTAssertEqual(nights.count, 7, "Plan should show seven nights ahead.")        let planned = nights.matching(NSPredicate(format: "label CONTAINS 'dinner:'"))
+        XCTAssertEqual(nights.count, 7, "Plan should show seven nights ahead.")
+        let planned = nights.matching(NSPredicate(format: "label CONTAINS 'dinner:'"))
         XCTAssertTrue(planned.firstMatch.waitForExistence(timeout: 5), "A planned night should show its dinner.")
         // Scroll until the whole planned photo clears the tab bar (isHittable is true at its first pixel).
         let tabBarTop = app.tabBars.firstMatch.frame.minY
