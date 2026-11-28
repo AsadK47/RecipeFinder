@@ -113,10 +113,18 @@ struct ComplianceBadge: View {
     }
 }
 
-/// When the Privacy Policy / Terms copy last changed — bump this when you edit either document.
-/// (Was `Date()` at render time, so the pages always claimed they were updated today.)
-enum LegalDocument {
-    static let lastUpdated = "27 November 2026"
+/// A legal document the app shows, with the date its own text last changed — bump a document's date when you edit
+/// that document's copy, and only that one. (Was one shared date, so editing the Privacy Policy re-dated the Terms.)
+enum LegalDocument: CaseIterable {
+    case privacyPolicy
+    case termsOfService
+
+    var lastUpdated: String {
+        switch self {
+        case .privacyPolicy: "27 November 2026"
+        case .termsOfService: "27 November 2026"
+        }
+    }
 }
 
 /// Shared frame for legal documents: themed background, title + subtitle header, scrolling body, Done button.
