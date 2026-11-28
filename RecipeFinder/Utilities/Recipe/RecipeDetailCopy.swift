@@ -45,6 +45,10 @@ enum RecipeDetailCopy {
             .replacingOccurrences(of: " hour", with: " hr")
     }
 
+    static func timesLine(prepMinutes: Int, cookMinutes: Int) -> String? { nil }
+    static func timesAccessibilityLabel(prepMinutes: Int, cookMinutes: Int) -> String { "" }
+    static func serves(_ servings: Int) -> String { "" }
+
     /// Prep, cook, difficulty, category — and cuisine when the recipe has one.
     static func facts(for recipe: RecipeModel) -> [RecipeFactText] {
         var facts = [

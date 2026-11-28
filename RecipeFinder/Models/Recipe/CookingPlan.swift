@@ -67,6 +67,8 @@ struct CookingPlan: Equatable {
         }
     }
 
+    func positionDescription(at index: Int) -> String { "" }
+
     /// One line per item for the Live Activity / Siri session (`CookingSession`).
     var sessionLines: [String] {
         items.map { $0.isIngredientList ? "First, gather your ingredients." : $0.displayText }

@@ -69,6 +69,15 @@ struct CookingPlanTests {
         #expect(p.positionInPhase(at: 5) == 3)
     }
 
+    @Test("The progress bar speaks the position the step header used to show")
+    func positionDescription() {
+        let p = plan(prePrep: ["p1", "p2"], steps: ["s1", "s2", "s3"])
+        #expect(p.positionDescription(at: 0) == "Ingredients")
+        #expect(p.positionDescription(at: 2) == "Pre-Prep 2 of 2")
+        #expect(p.positionDescription(at: 4) == "Step 2 of 3")
+        #expect(p.positionDescription(at: 99) == "")
+    }
+
     @Test("Out-of-range index is handled gracefully")
     func outOfRange() {
         let p = plan(steps: ["only"])

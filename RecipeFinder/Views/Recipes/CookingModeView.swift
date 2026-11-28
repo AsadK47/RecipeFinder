@@ -248,6 +248,8 @@ struct CookingModeView: View {
         .accessibilityIdentifier("cooking.startTimer")
     }
 
+    static func stepTimerOffer(minutes: Int?, running: CookingTimerBoard.Timer?) -> String? { nil }
+
     static func stepTimerTitle(minutes: Int, running: CookingTimerBoard.Timer?) -> String {
         guard let running else { return "Start \(minutes)-minute timer" }
         return running.isPaused ? "\(running.name) timer paused" : "\(running.name) timer is on"
