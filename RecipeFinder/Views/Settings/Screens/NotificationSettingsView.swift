@@ -72,7 +72,14 @@ struct NotificationSettingsView: View {
                             // with the note below, which points at iOS Settings.
                             isOn: Binding(
                                 get: { Self.shownIsOn(sundayPlanNudge, permission: notificationPermission) },
-                                set: { sundayPlanNudge = $0 }
+                                set: { isOn in
+                                    // Stored on but shown off: the write would change nothing, so say why here.
+                                    if isOn, sundayPlanNudge, Self.isBlockedByiOS(notificationPermission) {
+                                        sundayNudgeDenied = true
+                                    } else {
+                                        sundayPlanNudge = isOn
+                                    }
+                                }
                             )
                         )
                         .accessibilityIdentifier("settings.sundayPlanNudge")
