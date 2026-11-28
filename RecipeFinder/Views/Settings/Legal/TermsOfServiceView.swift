@@ -1,7 +1,7 @@
 import SwiftUI
 
-// NOTE: Updated 2026-11-10 alongside the Privacy Policy: current behaviour described without ruling out opt-in
-// sync, sharing or accounts later.
+// NOTE: Text last changed 2026-11-15 (clause 3.1 iCloud sync) — keep `LegalDocument.termsOfService` in step. Current
+// behaviour described without ruling out opt-in sync, sharing or accounts later.
 // Minimum age stated as 13 (UK age of digital consent). Have a solicitor review before App Store submission.
 struct TermsOfServiceView: View {
     var body: some View {
