@@ -77,8 +77,9 @@ struct TasteFingerprint: Equatable, Sendable {
         strongest.map { "You lean towards \($0.trait.headlinePhrase)" }
     }
 
-    /// The card's bars: the three biggest traits the cook has actually cooked, biggest first — no empty 0% rows.
-    var topShares: [TasteShare] { Array(ranked.prefix(3)) }
+    /// The card's bars: the three biggest traits the cook has actually cooked, biggest first — no 0% rows, not even
+    /// one cook in 250 that rounds down to "0%" (Screen rule 6).
+    var topShares: [TasteShare] { Array(ranked.filter { $0.percent > 0 }.prefix(3)) }
 
     /// Cooked traits, most cooks first; ties by `headlinePriority`, so the top bar is the one the headline names.
     private var ranked: [TasteShare] {
