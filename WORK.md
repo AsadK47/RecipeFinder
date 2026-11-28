@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-11-28 Inbox 🐞 DietaryInference quails eggs / goats cheese — `agent/dietary-quail-goat` (63bda77), red `agent/dietary-quail-goat-red` (fdeff06).
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds done — CloudKit Production schema has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25) — unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Cook: ✅ slice 1 landed (85bfddf). Next slice: cooking mode one step per screen + Next, progress, per-step ingredients, timers, resume, last step → Made it.
@@ -139,6 +140,15 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+
+- **Quails eggs / goats cheese** (`agent/dietary-quail-goat`, builder 2026-11-28): both Inbox 🐞 lines (:84 and :80)
+  are one rule in one function — "<animal> ['s] <what it gives>" isn't meat — so done as one item via a
+  `productsNamedAfter` table (quail → egg; goat → cheese/milk/butter/yoghurt/curd/kefir), singularised both sides,
+  skipping a split-off "s". Goat cheese counts as vegetarian like plain "cheese" (the list only rules out named
+  rennet cheeses). No bundled ingredient changes tag (checked recipes_seed.json), so no seed regen. **Pre-mortem:**
+  (1) a meat dish tagged Vegetarian ("goat cheese and lamb") → every meat word is checked, test `theAnimalIsStillMeat`;
+  (2) "goat curry" read as dairy → only listed product words exempt; (3) vegan leak → product words are animal
+  products, tests assert `!isVegan`.
 
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
