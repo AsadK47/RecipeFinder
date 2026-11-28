@@ -80,8 +80,8 @@ struct IngredientWordMatcherTests {
             ("blueberries", "blueberry"),
             ("anchovies", "anchovy"),
             ("bay leaves", "bay leaf"),
-            ("cheeses", "cheese"),
-            ("cookies", "cookie")
+            ("curries", "curry"),
+            ("loaves", "loaf")
         ]
     )
     func irregularPluralsMatch(text: String, keyword: String) {

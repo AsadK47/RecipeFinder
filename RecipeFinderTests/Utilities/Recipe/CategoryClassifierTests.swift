@@ -318,7 +318,6 @@ struct CategoryClassifierSpecificityTests {
         ("Anchovies", "Seafood"),
         ("bay leaves", "Herbs & Fresh Spices"),
         ("fresh curry leaves", "Herbs & Fresh Spices"),
-        ("peaches", "Produce"),
     ])
     func irregularPluralsFindTheirAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)

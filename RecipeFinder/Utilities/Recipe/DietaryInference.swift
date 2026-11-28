@@ -59,19 +59,25 @@ enum DietaryInference {
         text.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init)
     }
 
-    /// A word or its singular is in `list`, so a plural the list doesn't spell out ("whole chickens", "cheeses")
-    /// still rules the tag out.
-    private static func listed(_ word: String, in list: Set<String>) -> Bool {
-        list.contains(word) || list.contains(EnglishPlural.singular(word))
+    /// Whether `word` is in `list` in either number, so "whole chickens", "soft cheeses" and "1 mussel" rule the tag
+    /// out although the list spells each the other way.
+    private static func listed(_ word: String, in list: Set<String>, folded: Set<String>) -> Bool {
+        list.contains(word) || folded.contains(EnglishPlural.singular(word))
     }
 
+    // Folded once: the lists name some foods only in the plural ("mussels", "lardons", "ladyfingers").
+    private static let meatSingulars = Set(meatWords.map(EnglishPlural.singular))
+    private static let animalProductSingulars = Set(animalProductWords.map(EnglishPlural.singular))
+    private static let stockSingulars = Set(stockWords.map(EnglishPlural.singular))
+    private static let vegetableStockSingulars = Set(vegetableStockWords.map(EnglishPlural.singular))
+
     static func containsMeat(_ words: [String]) -> Bool {
-        if words.contains(where: { listed($0, in: stockWords) }),
-           !words.contains(where: { listed($0, in: vegetableStockWords) }) {
+        if words.contains(where: { listed($0, in: stockWords, folded: stockSingulars) }),
+           !words.contains(where: { listed($0, in: vegetableStockWords, folded: vegetableStockSingulars) }) {
             return true
         }
         return words.indices.contains { index in
-            guard listed(words[index], in: meatWords) else { return false }
+            guard listed(words[index], in: meatWords, folded: meatSingulars) else { return false }
             let next = words.indices.contains(index + 1) ? words[index + 1] : ""
             // "oyster mushrooms", "seafood mushrooms", "quail eggs"
             if ["mushroom", "mushrooms"].contains(next) { return false }
@@ -82,10 +88,11 @@ enum DietaryInference {
 
     static func containsAnimalProduct(_ words: [String]) -> Bool {
         words.indices.contains { index in
-            guard listed(words[index], in: animalProductWords) else { return false }
+            guard listed(words[index], in: animalProductWords, folded: animalProductSingulars) else { return false }
             if index > 0, plantQualifiers.contains(words[index - 1]) { return false }
             // "full-fat coconut milk": the fat is described, the next word decides.
-            if words[index] == "fat", index > 0, ["full", "half", "low", "reduced"].contains(words[index - 1]) {
+            if EnglishPlural.singular(words[index]) == "fat", index > 0,
+               ["full", "half", "low", "reduced"].contains(words[index - 1]) {
                 return false
             }
             // "cream of tartar"

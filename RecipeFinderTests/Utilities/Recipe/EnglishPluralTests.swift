@@ -12,6 +12,7 @@ struct EnglishPluralTests {
         ("carrots", "carrot"), ("eggs", "egg"), ("cheeses", "cheese"), ("glazes", "glaze"),
         ("olives", "olive"), ("cloves", "clove"), ("chives", "chive"),
         ("cookies", "cookie"), ("brownies", "brownie"), ("quiches", "quiche"), ("sloes", "sloe"),
+        ("ceviches", "ceviche"),
         ("pies", "pie"), ("chillies", "chilli"), ("chilies", "chili"), ("geese", "goose"),
     ])
     func foldsPlural(plural: String, singular: String) {
@@ -20,6 +21,7 @@ struct EnglishPluralTests {
 
     @Test("A word that only looks plural is left alone", arguments: [
         "hummus", "asparagus", "couscous", "molasses", "swiss", "glass", "watercress", "citrus", "series", "species",
+        "haggis",
     ])
     func keepsLookalikes(word: String) {
         #expect(EnglishPlural.singular(word) == word)
