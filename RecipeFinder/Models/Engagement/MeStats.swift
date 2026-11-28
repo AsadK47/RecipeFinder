@@ -19,7 +19,24 @@ struct MeStat: Identifiable, Equatable {
 /// Me's hero stats — meals cooked · week streak · cuisines tried — from the same counts the badges use, so the
 /// strip and the badge progress never disagree. "Meals", not "dinners": every cook counts,
 /// desserts and lunches too. Pure so the wording is pinned by tests.
+/// Me's header line under the name. Stub: red run first.
+struct MeSummary: Equatable {
+    let meals: Int
+    let streakWeeks: Int
+    let badges: Int
+    let text: String
+    let spoken: String
+}
+
 enum MeStats {
+    static func summary(recipes: [RecipeModel], streakWeeks: Int, badges: Int) -> MeSummary {
+        summary(meals: 0, streakWeeks: 0, badges: 0)
+    }
+
+    static func summary(meals: Int, streakWeeks: Int, badges: Int) -> MeSummary {
+        MeSummary(meals: meals, streakWeeks: streakWeeks, badges: badges, text: "", spoken: "")
+    }
+
     static func strip(recipes: [RecipeModel], streakWeeks: Int) -> [MeStat] {
         let metrics = BadgeMetrics.from(recipes: recipes, streakWeeks: streakWeeks)
         return strip(meals: metrics.recipesCooked, streakWeeks: metrics.weeklyStreak,

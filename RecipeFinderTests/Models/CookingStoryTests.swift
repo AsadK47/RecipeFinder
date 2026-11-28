@@ -170,4 +170,9 @@ struct CookingStoryTests {
     func yearLine(cooks: Int, expected: String?) {
         #expect(CookingStory.yearLine(cooksThisYear: cooks, now: day(), calendar: calendar) == expected)
     }
+
+    @Test("Me shows the latest three moments; the rest wait behind See all")
+    func previewsThree() {
+        #expect(CookingStory.previewCount == 3)
+    }
 }

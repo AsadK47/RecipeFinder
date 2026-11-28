@@ -202,11 +202,11 @@ struct TasteFingerprintTests {
         #expect(taste.share(.comforting)?.recipeIDs == [curry.id, soup.id, stew.id])
     }
 
-    @Test("the headline names the biggest trait with its count")
+    @Test("the headline names the biggest trait; the meal count lives once, in Me's header")
     func headline() {
         let taste = TasteFingerprint.from(recipes: [recipe("Spicy Noodles", cookCount: 6),
                                                     recipe("Boiled Rice", cookCount: 4)])
-        #expect(taste.headline == "You lean towards spicy food — 6 of 10 meals")
+        #expect(taste.headline == "You lean towards spicy food")
     }
 
     @Test("a tie goes by a fixed order, so the headline is stable", arguments: [
@@ -237,9 +237,33 @@ struct TasteFingerprintTests {
         #expect(taste.recipes(behind: .fresh, in: [rice, stew, curry]).isEmpty)
     }
 
-    @Test("one meal reads 'meal', not 'meals'")
-    func singularMeal() {
-        let taste = TasteFingerprint.from(recipes: [recipe("Beef Stew", cookCount: 1)])
-        #expect(taste.headline == "You lean towards comfort food — 1 of 1 meal")
+    // MARK: - Bars (top 3, no empty rows)
+
+    @Test("the bars are the three biggest traits, biggest first")
+    func topThree() {
+        let taste = TasteFingerprint.from(recipes: [
+            recipe("Spicy Noodles", cookCount: 5), recipe("Beef Stew", cookCount: 3),
+            recipe("Greek Salad", cookCount: 2), recipe("Banana Bread", category: "Dessert", cookCount: 1),
+        ])
+        #expect(taste.topShares.map(\.trait) == [.spicy, .comforting, .fresh])
+    }
+
+    @Test("a trait never cooked gets no bar")
+    func noEmptyBars() {
+        let taste = TasteFingerprint.from(recipes: [recipe("Beef Stew", cookCount: 2), recipe("Boiled Rice")])
+        #expect(taste.topShares.map(\.trait) == [.comforting])
+        #expect(taste.topShares.allSatisfy { $0.cooks > 0 })
+    }
+
+    @Test("equal bars follow the headline's order, so the top bar is the one the headline names")
+    func barTiesFollowHeadline() {
+        let taste = TasteFingerprint.from(recipes: [recipe("Spicy Rice", cookCount: 2), recipe("Greek Salad", cookCount: 2)])
+        #expect(taste.topShares.first?.trait == taste.strongest?.trait)
+        #expect(taste.topShares.map(\.trait) == [.fresh, .spicy])
+    }
+
+    @Test("nothing cooked → no bars")
+    func noBarsWhenEmpty() {
+        #expect(TasteFingerprint.empty.topShares.isEmpty)
     }
 }

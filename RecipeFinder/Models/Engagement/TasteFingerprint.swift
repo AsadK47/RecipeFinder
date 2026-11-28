@@ -83,6 +83,9 @@ struct TasteFingerprint: Equatable, Sendable {
         return "You lean towards \(top.trait.headlinePhrase) — \(top.cooks) of \(totalCooks) \(meals)"
     }
 
+    /// Stub: red run first.
+    var topShares: [TasteShare] { [] }
+
     func share(_ trait: TasteTrait) -> TasteShare? {
         shares.first { $0.trait == trait }
     }
