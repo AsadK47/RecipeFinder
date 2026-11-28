@@ -71,6 +71,12 @@ enum DietaryInference {
     private static let stockSingulars = Set(stockWords.map(EnglishPlural.singular))
     private static let vegetableStockSingulars = Set(vegetableStockWords.map(EnglishPlural.singular))
 
+    /// Meat words whose eggs or milk products read as "<animal> <product>".
+    private static let productsNamedAfter: [String: Set<String>] = [
+        "quail": ["egg"],
+        "goat": ["cheese", "milk", "butter", "yoghurt", "yogurt", "curd", "kefir"]
+    ]
+
     static func containsMeat(_ words: [String]) -> Bool {
         if words.contains(where: { listed($0, in: stockWords, folded: stockSingulars) }),
            !words.contains(where: { listed($0, in: vegetableStockWords, folded: vegetableStockSingulars) }) {
@@ -79,9 +85,13 @@ enum DietaryInference {
         return words.indices.contains { index in
             guard listed(words[index], in: meatWords, folded: meatSingulars) else { return false }
             let next = words.indices.contains(index + 1) ? words[index + 1] : ""
-            // "oyster mushrooms", "seafood mushrooms", "quail eggs"
+            // "oyster mushrooms", "seafood mushrooms"
             if ["mushroom", "mushrooms"].contains(next) { return false }
-            if words[index] == "quail", ["egg", "eggs"].contains(next) { return false }
+            // "quails eggs", "goat's cheese": what the animal gives, not the animal (the "s" is a split-off "'s").
+            if let products = productsNamedAfter[EnglishPlural.singular(words[index])] {
+                let after = words.dropFirst(index + 1).drop(while: { $0 == "s" }).first ?? ""
+                if products.contains(EnglishPlural.singular(after)) { return false }
+            }
             return true
         }
     }
