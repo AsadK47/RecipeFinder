@@ -1,11 +1,9 @@
 import SwiftUI
 
 /// Me's "Your cooking story": a timeline of the cook's moments, newest first — first cook, meal and streak milestones,
-/// badges. The newest few show; "Show all" opens the rest in place. A badge moment opens that badge on the shelf.
+/// badges. The latest three show; "See all" opens the rest in place. A badge moment opens that badge on the shelf.
 struct CookingStoryCard: View {
     let moments: [StoryMoment]
-    /// "14 meals cooked in 2026"; nil hides the line.
-    let yearLine: String?
     let onOpenBadge: (String) -> Void
 
     @State private var showsAll = false
@@ -16,19 +14,11 @@ struct CookingStoryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-            VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-                Label("Your cooking story", systemImage: "book.pages")
-                    .font(.headline)
-                    .adaptiveForegroundColor()
-                    .accessibilityAddTraits(.isHeader)
-                if let yearLine {
-                    Text(yearLine)
-                        .font(.subheadline.weight(.semibold))
-                        .adaptiveSecondaryForeground()
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("story.year")
-                }
-            }
+            // No year count under the title: Me's header says how many meals, once (Screen rule 4).
+            Label("Your cooking story", systemImage: "book.pages")
+                .font(.headline)
+                .adaptiveForegroundColor()
+                .accessibilityAddTraits(.isHeader)
 
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(visible.enumerated()), id: \.element.id) { index, moment in
@@ -40,14 +30,15 @@ struct CookingStoryCard: View {
                 Button {
                     withAnimation(.easeInOut(duration: 0.25)) { showsAll.toggle() }
                 } label: {
-                    Text(showsAll ? "Show less" : "Show all \(moments.count) moments")
+                    Text(showsAll ? "Show less" : "See all")
                         .font(.subheadline.weight(.semibold))
                         .adaptiveForegroundColor()
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, AppTheme.spacing8)
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityValue(showsAll ? "" : "\(moments.count) moments")
                 .accessibilityIdentifier("story.showAll")
             }
         }

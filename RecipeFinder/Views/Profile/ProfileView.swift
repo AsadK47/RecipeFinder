@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Me › Profile: photo, trophy shelf and chef type. The name is edited in place on Me's hero, or in Settings › Profile.
+/// Me › Badges: the trophy shelf and chef type (saved on tap). Name and photo are edited on Me's header only.
 struct ProfileView: View {
-    var title = "Profile"
     /// From Today's next-badge row: scroll to the trophy shelf and open that badge's card; cleared once handled.
     var shelfRequest: Binding<TrophyShelfRequest?> = .constant(nil)
 
@@ -11,9 +10,6 @@ struct ProfileView: View {
     @Environment(\.recipeStore) private var recipeStore
     @Environment(\.cookingStreak) private var cookingStreak
 
-    @State private var activeSheet: ProfileSheet?
-    @State private var profileImage: UIImage?
-    @State private var showSuccessFeedback = false
     @State private var badgeMetrics = BadgeMetrics()
     @State private var pagerStart: BadgePagerStart?
     /// The grouped shelf behind See all; opened by a deep link to a badge that's in neither row.
@@ -27,88 +23,39 @@ struct ProfileView: View {
         ZStack {
             AppBackground()
 
-            VStack(spacing: 0) {
-                ScreenTitleHeader(title) {}
-
-                ScrollViewReader { scroller in
-                    ScrollView {
-                        VStack(spacing: AppTheme.spacing24) {
-                            ProfileAvatar(
-                                image: profileImage,
-                                initials: getInitials(),
-                                chefType: selectedChefType,
-                                onTap: {
-                                    activeSheet = .imagePicker
-                                    HapticManager.shared.light()
-                                }
-                            )
-
-                            ProfileBadgesSection(
-                                sections: shelfSections,
-                                earned: earnedBadges,
-                                nextUp: nextUpBadges,
-                                metrics: badgeMetrics,
-                                showAll: $showFullShelf,
-                                onSelectBadge: { badge, row in
-                                    pagerStart = BadgePagerStart(badgeID: badge.id, row: row)
-                                },
-                                onStartCooking: {
-                                    NotificationCenter.default.post(name: BadgeEarnAction.cook.notification, object: nil)
-                                }
-                            )
-                            .id(Self.shelfAnchor)
-
-                            ProfileChefTypeSection(
-                                selectedChefType: $selectedChefType,
-                            )
-
-                            Button(action: saveProfile) {
-                                HStack {
-                                    Image(systemName: "checkmark.circle.fill")
-                                    Text("Save Profile")
-                                        .fontWeight(.semibold)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(AppTheme.accentColor)
-                                .foregroundStyle(AppTheme.onAccent)
-                                .cornerRadius(AppTheme.cornerRadius12)
+            ScrollViewReader { scroller in
+                ScrollView {
+                    VStack(spacing: AppTheme.spacing24) {
+                        ProfileBadgesSection(
+                            sections: shelfSections,
+                            earned: earnedBadges,
+                            nextUp: nextUpBadges,
+                            metrics: badgeMetrics,
+                            showAll: $showFullShelf,
+                            onSelectBadge: { badge, row in
+                                pagerStart = BadgePagerStart(badgeID: badge.id, row: row)
+                            },
+                            onStartCooking: {
+                                NotificationCenter.default.post(name: BadgeEarnAction.cook.notification, object: nil)
                             }
-                            .opacity(showSuccessFeedback ? 0.6 : 1)
-                            .disabled(showSuccessFeedback)
-                            .padding(.top, AppTheme.spacing8)
+                        )
+                        .id(Self.shelfAnchor)
 
-                            if showSuccessFeedback {
-                                HStack(spacing: AppTheme.spacing8) {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .foregroundStyle(.green)
-                                    Text("Profile saved successfully!")
-                                        .fontWeight(.medium)
-                                }
-                                .padding()
-                                .background(AppTheme.success.opacity(0.1))
-                                .cornerRadius(AppTheme.cornerRadius12)
-                                .transition(.scale.combined(with: .opacity))
-                            }
-                        }
-                        .padding(.top, AppTheme.spacing16)
-                        .padding(.horizontal, AppTheme.cardHorizontalPadding)
-                        .padding(.bottom, AppTheme.spacing100)
+                        ProfileChefTypeSection(selectedChefType: $selectedChefType)
                     }
-                    // Covers Profile appearing (fresh push) and a new request while it's already on screen.
-                    .task(id: shelfRequest.wrappedValue) { await handleShelfRequest(scroller) }
+                    .padding(.top, AppTheme.spacing16)
+                    .padding(.horizontal, AppTheme.cardHorizontalPadding)
+                    .padding(.bottom, AppTheme.spacing100)
                 }
+                // Covers Profile appearing (fresh push) and a new request while it's already on screen.
+                .task(id: shelfRequest.wrappedValue) { await handleShelfRequest(scroller) }
             }
+
+            NavigationBarScrollFade()
         }
-        .appNavigationTitle("")
-        .sheet(item: $activeSheet) { sheet in
-            switch sheet {
-            case .privacyPolicy:
-                PrivacyPolicyView()
-            case .imagePicker:
-                ImagePicker(image: $profileImage)
-            }
-        }
+        .appNavigationTitle("Badges")
+        // Me hides its bar for its own header; a pushed screen needs it back for the inline title and Back.
+        .toolbar(.visible, for: .navigationBar)
         // A sheet, not a full-screen cover, so the card closes with a swipe down as well as the ✕ (owner 2026-11-17).
         .sheet(item: $pagerStart, onDismiss: openPendingEarn) { start in
             BadgePagerView(
@@ -121,7 +68,6 @@ struct ProfileView: View {
             )
             .presentationDragIndicator(.visible)
         }
-        .animation(.appSpring, value: showSuccessFeedback)
         .onAppear {
             loadCurrentProfile()
             cookingStreak.reload()
@@ -131,8 +77,12 @@ struct ProfileView: View {
         .onChange(of: recipeStore.recipes) { _, _ in
             refreshBadgeMetrics()
         }
-        .onChange(of: profileImage) { _, newImage in
-            profileManager.saveProfileImage(newImage)
+        // Saves on tap — no Save button. The manager's current name goes with it, so an inline rename isn't clobbered.
+        .onChange(of: selectedChefType) { _, chefType in
+            guard chefType != profileManager.chefType else { return }
+            profileManager.updateProfile(
+                firstName: profileManager.firstName, lastName: profileManager.lastName, chefType: chefType
+            )
         }
     }
 
@@ -170,32 +120,7 @@ struct ProfileView: View {
         NotificationCenter.default.post(name: action.notification, object: nil)
     }
 
-    /// Empty with no name, like Me's hero — not "RC" from the "Recipe Chef" stand-in.
-    private func getInitials() -> String {
-        let firstInitial = profileManager.firstName.first.map(String.init) ?? ""
-        let lastInitial = profileManager.lastName.first.map(String.init) ?? ""
-        return "\(firstInitial)\(lastInitial)".uppercased()
-    }
-
     private func loadCurrentProfile() {
         selectedChefType = profileManager.chefType
-
-        profileImage = profileManager.loadProfileImage()
-    }
-
-    private func saveProfile() {
-        // The name is edited on Me's hero or in Settings › Profile; this screen saves the chef type.
-        profileManager.updateProfile(
-            firstName: profileManager.firstName,
-            lastName: profileManager.lastName,
-            chefType: selectedChefType
-        )
-
-        showSuccessFeedback = true
-        HapticManager.shared.success()
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + AppTheme.animationDelayFeedback) {
-            showSuccessFeedback = false
-        }
     }
 }

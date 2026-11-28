@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Me tab: who you are as a cook (hero: name you edit in place + stats), then your cookbook, your taste and your story. Badges and
-/// chef type are one tap deeper in Profile; Settings (with the name/photo form under Profile) is behind the gear.
+/// Me tab: a compact header (photo and name, edited in place, and one line of counts that opens Badges), then My
+/// Cookbook as the hero, your taste and your story. Badges and chef type are one tap deeper; Settings is behind the gear.
 struct MeView: View {
     /// Set by "View all badges": Me opens Profile (the trophy shelf) and clears it.
     var openProfile: Binding<Bool> = .constant(false)
@@ -19,17 +19,15 @@ struct MeView: View {
     /// My Cookbook's pages, rebuilt when recipes change rather than in `body`.
     @State private var cookbookPages: [CookbookPage] = []
     @State private var profileImage: UIImage?
-    /// The hero's meals · streak · cuisines, refreshed with the cookbook rather than in `body`.
-    @State private var stats: [MeStat] = []
-    /// "5 / 24" badges earned, refreshed with the cookbook rather than in `body`.
-    @State private var badgeCount = ""
-    /// "5 of 24 badges earned" for VoiceOver, which reads "/" as "slash".
-    @State private var spokenBadgeCount = ""
+    /// Set only by the photo picker, so loading the saved photo never writes it back.
+    @State private var pickedPhoto: UIImage?
+    @State private var choosingPhoto: ProfileSheet?
+    /// "15 meals · 4-week streak · 6 badges", refreshed with the cookbook rather than in `body`.
+    @State private var summary = MeStats.summary(meals: 0, streakWeeks: 0, badges: 0)
     /// What the cook makes (spicy, comforting…), refreshed with the cookbook rather than in `body`.
     @State private var taste = TasteFingerprint.empty
     /// First cook, milestones and badges, newest first — refreshed with the cookbook rather than in `body`.
     @State private var story: [StoryMoment] = []
-    @State private var storyYearLine: String?
 
     var body: some View {
         NavigationStack {
@@ -57,13 +55,11 @@ struct MeView: View {
                                     firstName: profileManager.firstName, lastName: profileManager.lastName
                                 ),
                                 chefType: profileManager.chefType,
-                                stats: stats,
-                                badgeCount: badgeCount,
-                                spokenBadgeCount: spokenBadgeCount,
-                                onRename: { rename(to: $0) }
-                            ) {
-                                showProfile = true
-                            }
+                                summary: summary,
+                                onRename: { rename(to: $0) },
+                                onChangePhoto: { choosingPhoto = .imagePicker },
+                                onOpenBadges: { showProfile = true }
+                            )
                             MyCookbookSection(pages: cookbookPages)
                             // No trait cooked yet → no card; the hero and the cookbook carry the first-cook invitation.
                             if !taste.isEmpty {
@@ -71,7 +67,7 @@ struct MeView: View {
                             }
                             // Empty until the first cook, like the taste card.
                             if !story.isEmpty {
-                                CookingStoryCard(moments: story, yearLine: storyYearLine) { badgeID in
+                                CookingStoryCard(moments: story) { badgeID in
                                     trophyShelfRequest.wrappedValue = TrophyShelfRequest(badgeID: badgeID)
                                     showProfile = true
                                 }
@@ -88,6 +84,15 @@ struct MeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showSettings) { SettingsTabView() }
             .navigationDestination(isPresented: $showProfile) { ProfileView(shelfRequest: trophyShelfRequest) }
+            .sheet(item: $choosingPhoto) { _ in
+                ImagePicker(image: $pickedPhoto)
+            }
+            .onChange(of: pickedPhoto) { _, photo in
+                guard let photo else { return }
+                profileManager.saveProfileImage(photo)
+                profileImage = photo
+                pickedPhoto = nil
+            }
             // A cookbook page opens its recipe, to cook it again.
             .navigationDestination(for: UUID.self) { id in
                 if let recipe = recipeStore.recipes.first(where: { $0.id == id }) {
@@ -105,10 +110,9 @@ struct MeView: View {
                 openProfileIfAsked()
             }
             .onChange(of: openProfile.wrappedValue) { _, _ in openProfileIfAsked() }
-            // Coming back from Profile: the photo may have changed.
+            // Coming back from Badges: the chef type (avatar colour) or the badge count may have changed.
             .onChange(of: showProfile) { _, showing in
                 guard !showing else { return }
-                profileImage = profileManager.loadProfileImage()
                 refreshCookbook()
             }
             .onChange(of: recipeStore.recipes) { _, _ in refreshCookbook() }
@@ -126,14 +130,11 @@ struct MeView: View {
 
     private func refreshCookbook() {
         cookbookPages = MyCookbook.pages(from: recipeStore.recipes)
-        stats = MeStats.strip(recipes: recipeStore.recipes, streakWeeks: cookingStreak.streak.currentWeeks)
         let badges = badgeManager.getAllBadges(recipeCount: recipeStore.recipes.count)
-        let shelf = BadgeShelf.sections(badges)
-        badgeCount = BadgeShelf.countText(shelf)
-        spokenBadgeCount = BadgeShelf.spokenCount(shelf)
+        summary = MeStats.summary(recipes: recipeStore.recipes, streakWeeks: cookingStreak.streak.currentWeeks,
+                                  badges: BadgeShelf.earned(badges).count)
         taste = TasteFingerprint.from(recipes: recipeStore.recipes)
         story = CookingStory.moments(cookDates: cookingStreak.recordedCookDates, badges: badges)
-        storyYearLine = CookingStory.yearLine(cooksThisYear: cookingStreak.streak.cooksThisYear)
     }
 
     /// The hero's inline name field: first word → first name, the rest → last name; chef type unchanged.

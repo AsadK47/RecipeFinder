@@ -5,8 +5,6 @@ struct SettingsTabView: View {
     @AppStorage("appearanceMode") private var appearanceMode: AppearanceMode = .system
     @AppStorage("measurementSystem") private var measurementSystem: MeasurementSystem = .metric
     @AppStorage("webSearchEngine") private var webSearchEngine = WebRecipeSearchEngine.default.rawValue
-    @Environment(\.profile) private var profileManager
-    @State private var profileImage: UIImage?
     @State private var debugResetMessage: String?
     
     /// Real version string from the bundle — can never drift from the build settings
@@ -22,34 +20,6 @@ struct SettingsTabView: View {
             
             ScrollView {
                 VStack(spacing: AppTheme.spacing20) {
-                    SettingsSectionHeader(title: "Profile")
-
-                    SettingsCard {
-                        NavigationLink(destination: ProfileSettingsView()) {
-                            HStack(spacing: AppTheme.spacing16) {
-                                profileAvatar
-
-                                VStack(alignment: .leading, spacing: AppTheme.spacing4) {
-                                    Text(profileManager.fullName.isEmpty ? "Profile" : profileManager.fullName)
-                                        .font(.headline)
-                                        .adaptiveForegroundColor()
-                                    
-                                    Text("Name & photo")
-                                        .font(.caption)
-                                        .adaptiveSecondaryForeground()
-                                }
-                                
-                                Spacer()
-                                
-                                Image(systemName: "chevron.right")
-                                    .adaptiveSecondaryForeground()
-                                    .font(.caption)
-                            }
-                            .padding(AppTheme.spacing20)
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                    }
-
                     SettingsSection(title: "Preferences", items: [
                         .init(
                             row: SettingsRow(icon: "paintpalette.fill", iconColor: .pink, title: "Appearance & Theme", value: ThemeStore.shared.theme.rawValue),
@@ -155,29 +125,6 @@ struct SettingsTabView: View {
             }
         }
         .appNavigationTitle("Settings")
-        .onAppear {
-            profileImage = profileManager.loadProfileImage()
-        }
-    }
-
-    @ViewBuilder
-    private var profileAvatar: some View {
-        if let profileImage {
-            Image(uiImage: profileImage)
-                .resizable()
-                .scaledToFill()
-                .frame(width: AppTheme.height54, height: AppTheme.height54)
-                .clipShape(Circle())
-        } else {
-            Circle()
-                .fill(AppTheme.accentColor)
-                .frame(width: AppTheme.height54, height: AppTheme.height54)
-                .overlay {
-                    Text(profileManager.initials)
-                        .font(.system(size: AppTheme.fontSize22, weight: .semibold))
-                        .foregroundStyle(AppTheme.onAccent)
-                }
-        }
     }
 
     private func resetOnboarding() {

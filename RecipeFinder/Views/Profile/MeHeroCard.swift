@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Top of Me: who you are as a cook — your name (tap to edit in place), photo or initials on your chef type's colour,
-/// chef type as a title, and one stats strip (meals cooked · week streak · cuisines tried). The rest of the card opens
-/// Profile, where the badges and chef type live; the name/photo form is in Settings › Profile.
+/// Top of Me, kept compact so My Cookbook is the hero: your photo (tap to change), your name (tap to edit in place) and
+/// one line — "15 meals · 4-week streak · 6 badges ›" — that opens Badges. Three sibling controls, never one inside
+/// another: nested buttons in one label are unreliable and VoiceOver can't reach them (DECISIONS: Me with character 1b).
+/// Name and photo are edited here and nowhere else.
 struct MeHeroCard: View {
     let image: UIImage?
     /// Empty when there's no name yet: the avatar shows a person symbol, not "RC" from the "Recipe Chef" stand-in.
@@ -11,56 +12,64 @@ struct MeHeroCard: View {
     /// What the name field starts with — empty when there's no name, so the stand-in isn't typed over.
     let editableName: String
     let chefType: ChefType
-    let stats: [MeStat]
-    let badgeCount: String
-    let spokenBadgeCount: String
+    let summary: MeSummary
     let onRename: (String) -> Void
-    let onTap: () -> Void
+    let onChangePhoto: () -> Void
+    let onOpenBadges: () -> Void
 
-    @ScaledMetric(relativeTo: .title) private var avatarSize: CGFloat = 72
+    @ScaledMetric(relativeTo: .title) private var avatarSize: CGFloat = 56
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var editing = false
     @State private var draft = ""
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-            nameRow
-            // The name is its own control above, so this button never nests one inside its label.
-            Button {
-                HapticManager.shared.light()
-                onTap()
-            } label: {
-                VStack(alignment: .leading, spacing: AppTheme.spacing16) {
-                    identity
-                    if MeStats.hasCooked(stats) {
-                        statsStrip
-                    } else {
-                        Text("Cook your first meal and your story starts here.")
-                            .font(.subheadline)
-                            .adaptiveSecondaryForeground()
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+        // At accessibility sizes the name goes under the photo so it isn't squeezed into a sliver.
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: AppTheme.spacing12) {
+                photoButton
+                details
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Your profile")
-            .accessibilityValue(spokenValue)
-            .accessibilityHint("Opens your badges and chef type")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityIdentifier("me.profile")
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(spacing: AppTheme.spacing12) {
+                photoButton
+                details
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(AppTheme.spacing16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard(cornerRadius: AppTheme.cornerRadius16, elevated: true)
     }
 
-    private var spokenValue: String {
-        let cooking = MeStats.hasCooked(stats) ? MeStats.spokenSummary(stats) : "Nothing cooked yet"
-        return "\(chefType.rawValue), \(cooking), \(spokenBadgeCount)"
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            nameRow
+            summaryButton
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: - Photo
+
+    private var photoButton: some View {
+        Button {
+            HapticManager.shared.light()
+            onChangePhoto()
+        } label: {
+            ChefAvatar(image: image, initials: initials, chefType: chefType, size: avatarSize)
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: "camera.fill")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(AppTheme.onAccent)
+                        .frame(width: 22, height: 22)
+                        .background(Circle().fill(AppTheme.accentColor))
+                        .accessibilityHidden(true)
+                }
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(image == nil ? "Add a photo" : "Change photo")
+        .accessibilityIdentifier("me.photo")
     }
 
     // MARK: - Name (tap to edit)
@@ -69,7 +78,7 @@ struct MeHeroCard: View {
         if editing {
             HStack(spacing: AppTheme.spacing8) {
                 TextField("Your name", text: $draft)
-                    .font(.title2.weight(.bold))
+                    .font(.title3.weight(.bold))
                     .textFieldStyle(.plain)
                     .appInputField()
                     .textContentType(.name)
@@ -84,6 +93,7 @@ struct MeHeroCard: View {
                 Button("Done", action: commit)
                     .font(.body.weight(.semibold))
                     .adaptiveForegroundColor()
+                    .frame(minHeight: 44)
                     .accessibilityIdentifier("me.name.done")
             }
             // Tapping away commits too, so a half-typed name isn't silently thrown away.
@@ -97,18 +107,18 @@ struct MeHeroCard: View {
                 draft = editableName
                 editing = true
             } label: {
-                HStack(alignment: .firstTextBaseline, spacing: AppTheme.spacing8) {
+                HStack(alignment: .firstTextBaseline, spacing: AppTheme.spacing6) {
                     Text(name)
-                        .font(.title2.weight(.bold))
+                        .font(.title3.weight(.bold))
                         .adaptiveForegroundColor()
                         .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
                     Image(systemName: "pencil")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.footnote.weight(.semibold))
                         .adaptiveSecondaryForeground()
                         .accessibilityHidden(true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -125,114 +135,73 @@ struct MeHeroCard: View {
         onRename(draft)
     }
 
-    // MARK: - Identity
+    // MARK: - Summary → Badges
 
-    @ViewBuilder private var identity: some View {
-        // At accessibility sizes the titles go under the avatar so they aren't squeezed into a sliver.
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-                avatar
-                titles
-            }
-        } else {
-            HStack(spacing: AppTheme.spacing16) {
-                avatar
-                titles
-                    .frame(maxWidth: .infinity, alignment: .leading)
+    private var summaryButton: some View {
+        Button {
+            HapticManager.shared.light()
+            onOpenBadges()
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: AppTheme.spacing4) {
+                Text(summary.text)
+                    .font(.subheadline.weight(.medium))
+                    .monospacedDigit()
+                    .adaptiveSecondaryForeground()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.leading)
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
+                    .font(.caption.weight(.semibold))
                     .adaptiveSecondaryForeground()
                     .accessibilityHidden(true)
             }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Badges")
+        .accessibilityValue(summary.spoken)
+        .accessibilityHint("Opens your badges and chef type")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("me.profile")
     }
+}
 
-    private var titles: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacing4) {
-            Label(chefType.rawValue, systemImage: chefType.icon)
-                .font(.subheadline.weight(.semibold))
-                .adaptiveForegroundColor()
-            Label(badgeCount, systemImage: "trophy.fill")
-                .font(.subheadline)
-                .adaptiveSecondaryForeground()
-        }
-    }
+/// The cook's photo, or initials (a person symbol before there's a name) on their chef type's colour.
+struct ChefAvatar: View {
+    let image: UIImage?
+    let initials: String
+    let chefType: ChefType
+    let size: CGFloat
 
-    @ViewBuilder private var avatar: some View {
-        if let image {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(width: avatarSize, height: avatarSize)
-                .clipShape(Circle())
-                .overlay(Circle().stroke(chefType.heroColor, lineWidth: 3))
-                .accessibilityHidden(true)
-        } else if initials.isEmpty {
-            IconBadge(systemName: "person.fill", tint: chefType.heroColor, diameter: avatarSize, style: .solid)
-                .accessibilityHidden(true)
-        } else {
-            Text(initials)
-                .font(.title.weight(.bold))
-                .minimumScaleFactor(0.6)
-                .lineLimit(1)
-                .padding(AppTheme.spacing6)
-                // Fixed white: every hero colour is deep enough for white text in both modes.
-                .foregroundStyle(.white)
-                .frame(width: avatarSize, height: avatarSize)
-                .background(Circle().fill(chefType.heroColor))
-                .accessibilityHidden(true)
-        }
-    }
-
-    // MARK: - Stats strip
-
-    @ViewBuilder private var statsStrip: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: AppTheme.spacing8) {
-                ForEach(stats) { stat in
-                    HStack(alignment: .firstTextBaseline, spacing: AppTheme.spacing8) {
-                        statValue(stat)
-                        statLabel(stat)
-                    }
-                }
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: size, height: size)
+                    .clipShape(Circle())
+            } else if initials.isEmpty {
+                IconBadge(systemName: "person.fill", tint: chefType.heroColor, diameter: size, style: .solid)
+            } else {
+                Text(initials)
+                    .font(.title3.weight(.bold))
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                    .padding(AppTheme.spacing6)
+                    // Fixed white: every hero colour is deep enough for white text in both modes.
+                    .foregroundStyle(.white)
+                    .frame(width: size, height: size)
+                    .background(Circle().fill(chefType.heroColor))
             }
-        } else {
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(Array(stats.enumerated()), id: \.element.id) { index, stat in
-                    if index > 0 {
-                        Rectangle()
-                            .fill(AppTheme.subtleStroke)
-                            .frame(width: 1)
-                            .frame(maxHeight: .infinity)
-                    }
-                    VStack(spacing: AppTheme.spacing2) {
-                        statValue(stat)
-                        statLabel(stat)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    private func statValue(_ stat: MeStat) -> some View {
-        Text("\(stat.value)")
-            .font(.title2.weight(.bold))
-            .monospacedDigit()
-            .adaptiveForegroundColor()
-    }
-
-    private func statLabel(_ stat: MeStat) -> some View {
-        Text(stat.label)
-            .font(.caption.weight(.medium))
-            .adaptiveSecondaryForeground()
+        .accessibilityHidden(true)
     }
 }
 
 extension ChefType {
-    /// The hero avatar's backdrop (`AppTheme` palette — deep enough for white initials).
+    /// The avatar's backdrop (`AppTheme` palette — deep enough for white initials).
     var heroColor: Color {
         switch self {
         case .homeCook:         AppTheme.chefHomeCook
@@ -247,16 +216,16 @@ extension ChefType {
 
 #Preview("Seasoned cook") {
     MeHeroCard(image: nil, initials: "AK", name: "Asad Khan", editableName: "Asad Khan", chefType: .grillMaster,
-               stats: MeStats.strip(meals: 42, streakWeeks: 6, cuisines: 9),
-               badgeCount: "7 / 24", spokenBadgeCount: "7 of 24 badges earned", onRename: { _ in }) {}
+               summary: MeStats.summary(meals: 42, streakWeeks: 6, badges: 9),
+               onRename: { _ in }, onChangePhoto: {}, onOpenBadges: {})
         .padding()
         .background(AppBackground())
 }
 
 #Preview("New cook") {
     MeHeroCard(image: nil, initials: "", name: "Recipe Chef", editableName: "", chefType: .homeCook,
-               stats: MeStats.strip(meals: 0, streakWeeks: 0, cuisines: 0),
-               badgeCount: "0 / 24", spokenBadgeCount: "0 of 24 badges earned", onRename: { _ in }) {}
+               summary: MeStats.summary(meals: 0, streakWeeks: 0, badges: 1),
+               onRename: { _ in }, onChangePhoto: {}, onOpenBadges: {})
         .padding()
         .background(AppBackground())
 }

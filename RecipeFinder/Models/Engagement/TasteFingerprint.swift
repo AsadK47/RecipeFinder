@@ -70,21 +70,22 @@ struct TasteFingerprint: Equatable, Sendable {
 
     /// The biggest share. Ties follow `headlinePriority`, so the headline is stable and the most common trait
     /// (spicy — chilli is in most curries) doesn't win every tie.
-    var strongest: TasteShare? {
-        shares.filter { $0.cooks > 0 }.max { lhs, rhs in
-            lhs.cooks == rhs.cooks ? priority(lhs.trait) > priority(rhs.trait) : lhs.cooks < rhs.cooks
+    var strongest: TasteShare? { ranked.first }
+
+    /// "You lean towards comfort food"; nil when there's no trait to name. No meal count: Me's header says it once.
+    var headline: String? {
+        strongest.map { "You lean towards \($0.trait.headlinePhrase)" }
+    }
+
+    /// The card's bars: the three biggest traits the cook has actually cooked, biggest first — no empty 0% rows.
+    var topShares: [TasteShare] { Array(ranked.prefix(3)) }
+
+    /// Cooked traits, most cooks first; ties by `headlinePriority`, so the top bar is the one the headline names.
+    private var ranked: [TasteShare] {
+        shares.filter { $0.cooks > 0 }.sorted { lhs, rhs in
+            lhs.cooks == rhs.cooks ? priority(lhs.trait) < priority(rhs.trait) : lhs.cooks > rhs.cooks
         }
     }
-
-    /// "You lean towards comfort food — 6 of 10 meals"; nil when there's no trait to name.
-    var headline: String? {
-        guard let top = strongest else { return nil }
-        let meals = totalCooks == 1 ? "meal" : "meals"
-        return "You lean towards \(top.trait.headlinePhrase) — \(top.cooks) of \(totalCooks) \(meals)"
-    }
-
-    /// Stub: red run first.
-    var topShares: [TasteShare] { [] }
 
     func share(_ trait: TasteTrait) -> TasteShare? {
         shares.first { $0.trait == trait }

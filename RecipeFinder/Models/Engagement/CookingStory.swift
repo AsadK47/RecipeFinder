@@ -129,13 +129,6 @@ enum CookingStory {
         return moments
     }
 
-    /// "14 meals cooked in 2026" under the card's title; nil before the first cook of the year.
-    static func yearLine(cooksThisYear: Int, now: Date = Date(), calendar: Calendar = .current) -> String? {
-        guard cooksThisYear > 0 else { return nil }
-        let year = calendar.component(.year, from: now)
-        return cooksThisYear == 1 ? "1 meal cooked in \(year)" : "\(cooksThisYear) meals cooked in \(year)"
-    }
-
     /// How many moments the card shows before "Show all".
-    static let previewCount = 5
+    static let previewCount = 3
 }

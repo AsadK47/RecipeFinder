@@ -816,10 +816,14 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
         tab(app, "Me", shot: nil)
-        // The shelf lives one tap deeper than Me, in Profile.
+        // The shelf lives one tap deeper than Me, in Badges, behind the header's "… badges ›" line.
         let profile = app.buttons["me.profile"]
         for _ in 0..<4 where !(profile.exists && profile.isHittable) { app.swipeUp() }
-        XCTAssertTrue(profile.waitForExistence(timeout: 5), "Me should show the profile hero.")
+        XCTAssertTrue(profile.waitForExistence(timeout: 5), "Me should show the header's badges line.")
+        // Name and photo are edited on Me's header and nowhere else: the photo is its own control beside the name.
+        let photo = app.buttons["me.photo"]
+        XCTAssertTrue(photo.exists && photo.isHittable, "Me's header should offer the photo as its own button.")
+        XCTAssertTrue(["Add a photo", "Change photo"].contains(photo.label), "Photo button label: \(photo.label)")
 
         // The name is edited in place on the hero: tap it, type, Done — no form, no Save.
         let name = app.buttons["me.name"]
@@ -843,6 +847,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertEqual(app.buttons["me.name"].label, newName, "The hero should show the new name.")
 
         profile.tap()
+        XCTAssertTrue(app.navigationBars["Badges"].waitForExistence(timeout: 5), "The badges line should open Badges.")
+        // Chef type saves on tap: no Save button, no success banner.
+        XCTAssertFalse(app.buttons["Save Profile"].exists, "Badges should have no Save button.")
 
         // Earned medals + "Next up" (closest three, with counts) come first; the full shelf is behind See all.
         let nextUp = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'me.nextUp.'"))
@@ -1342,15 +1349,15 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(pages.waitForExistence(timeout: 10), "Cooked recipes should fill My Cookbook.")
         settle()
         snap(app, "43-cookbook-many")
-        // Me's hero sits above the cookbook: with cooks recorded, its stats strip counts them.
+        // Me's header sits above the cookbook: with cooks recorded, its one line counts them.
         let profile = app.buttons["me.profile"]
-        XCTAssertTrue(profile.waitForExistence(timeout: 5), "Me should show the profile hero.")
+        XCTAssertTrue(profile.waitForExistence(timeout: 5), "Me should show the header's badges line.")
         let value = profile.value as? String ?? ""
-        // A count above zero, so "Nothing cooked yet" or "0 meals cooked" fail.
+        // A count above zero, so "No badges yet" or "0 meals cooked" fail.
         XCTAssertNotNil(value.range(of: #"[1-9]\d* meals cooked"#, options: .regularExpression),
-                        "Me's hero should count the seeded meals: \(value)")
-        XCTAssertNotNil(value.range(of: #"[1-9]\d* cuisines? tried"#, options: .regularExpression),
-                        "Me's hero should count cuisines tried: \(value)")
+                        "Me's header should count the seeded meals: \(value)")
+        // The meal count is said once on Me (Screen rule 4): not again under the cookbook's title.
+        XCTAssertFalse(app.staticTexts["cookbook.headline"].exists, "My Cookbook shouldn't repeat the meal count.")
         // A page shares as a picture: the share button on the page opens a preview of exactly what gets sent.
         let share = app.buttons["cookbook.page.share"].firstMatch
         checkpoint(app, "cookbook share button")
@@ -1373,12 +1380,16 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         let card = app.descendants(matching: .any).matching(identifier: "taste.card").firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 5), "Cooked meals should show Your taste on Me.")
-        // Scroll until the last trait row clears the tab bar, so the shot shows the whole card (hittable alone
+        // Scroll until the card's bottom clears the tab bar, so the shot shows the whole card (hittable alone
         // stops as soon as the card's top edge peeks in).
-        let lastRow = app.descendants(matching: .any).matching(identifier: "taste.row.fresh").firstMatch
         let tabBarTop = app.tabBars.firstMatch.frame.minY
-        for _ in 0..<6 where !lastRow.exists || lastRow.frame.maxY > tabBarTop { app.swipeUp(velocity: .slow) }
+        for _ in 0..<6 where card.frame.maxY > tabBarTop { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(app.staticTexts["taste.headline"].exists, "Your taste should say what the cook leans towards.")
+        // Bars only, the top three, and never an empty 0% row.
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'taste.row.'"))
+        XCTAssertTrue((1...3).contains(rows.count), "Your taste should show one to three bars, not \(rows.count).")
+        XCTAssertFalse(rows.allElementsBoundByIndex.contains { ($0.value as? String ?? "").hasPrefix("0 percent") },
+                       "Your taste shouldn't show a 0% row.")
         settle()
         snap(app, "48-me-taste")
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'taste.row.'")).firstMatch
@@ -1400,7 +1411,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let story = app.descendants(matching: .any).matching(identifier: "story.card").firstMatch
         let firstCook = app.descendants(matching: .any).matching(identifier: "story.row.first-cook").firstMatch
         let tabTop = app.tabBars.firstMatch.frame.minY
-        // The seeded story is longer than the preview: open it all, so the oldest moment (the first cook) shows.
+        // The seeded story is longer than the latest three: See all opens it, so the oldest moment (the first cook) shows.
         let showAll = app.buttons["story.showAll"]
         for _ in 0..<6 where !showAll.exists || showAll.frame.maxY > tabTop { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(story.waitForExistence(timeout: 5), "Cooked meals should show Your cooking story on Me.")

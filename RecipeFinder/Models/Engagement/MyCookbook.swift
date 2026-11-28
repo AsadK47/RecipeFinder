@@ -41,13 +41,6 @@ enum MyCookbook {
             .sorted(by: isBefore)
     }
 
-    /// "3 dishes · cooked 6 times" under the cookbook's title; nil while it's empty.
-    static func headline(for pages: [CookbookPage]) -> String? {
-        guard !pages.isEmpty else { return nil }
-        let dishes = pages.count == 1 ? "1 dish" : "\(pages.count) dishes"
-        return "\(dishes) · cooked \(timesText(pages.reduce(0) { $0 + $1.timesCooked }))"
-    }
-
     /// "Made 3 times · 2 Nov" on a page.
     static func pageLine(timesCooked: Int, lastCookedAt: Date?, now: Date, calendar: Calendar,
                          locale: Locale) -> String {

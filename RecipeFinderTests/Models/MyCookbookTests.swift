@@ -115,24 +115,6 @@ struct MyCookbookTests {
 
     // MARK: - Lines
 
-    @Test("the headline counts dishes and cooks", arguments: [
-        ([1], "1 dish · cooked once"),
-        ([3], "1 dish · cooked 3 times"),
-        ([1, 1], "2 dishes · cooked 2 times"),
-        ([2, 3, 1], "3 dishes · cooked 6 times"),
-    ])
-    func headline(counts: [Int], expected: String) {
-        let recipes = counts.enumerated().map { index, count in
-            recipe("Dish \(index)", cookCount: count, lastCookedAt: Self.date(2026, 11, 10))
-        }
-        #expect(MyCookbook.headline(for: MyCookbook.pages(from: recipes)) == expected)
-    }
-
-    @Test("an empty cookbook has no headline")
-    func noHeadline() {
-        #expect(MyCookbook.headline(for: []) == nil)
-    }
-
     @Test("a page line says how often and when", arguments: [
         (1, MyCookbookTests.date(2026, 11, 15, hour: 8), "Made once · today"),
         (2, MyCookbookTests.date(2026, 11, 14), "Made 2 times · yesterday"),

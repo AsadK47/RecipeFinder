@@ -164,13 +164,6 @@ struct CookingStoryTests {
         #expect(Set(story.map(\.id)).count == story.count)
     }
 
-    @Test("the year line counts this year's cooks; zero → none", arguments: [
-        (0, nil), (1, "1 meal cooked in 2026"), (14, "14 meals cooked in 2026"),
-    ] as [(Int, String?)])
-    func yearLine(cooks: Int, expected: String?) {
-        #expect(CookingStory.yearLine(cooksThisYear: cooks, now: day(), calendar: calendar) == expected)
-    }
-
     @Test("Me shows the latest three moments; the rest wait behind See all")
     func previewsThree() {
         #expect(CookingStory.previewCount == 3)

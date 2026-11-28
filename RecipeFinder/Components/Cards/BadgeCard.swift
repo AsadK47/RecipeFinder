@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// One badge on the trophy shelf. Earned: full colour + date. Locked: a grey silhouette with a ring showing how far
-/// along you are (threshold badges only).
+/// One badge on the trophy shelf. Earned: full colour. Locked: a grey silhouette with a ring showing how far along you
+/// are (threshold badges only).
 struct BadgeCard: View {
     let badge: Badge
     /// Share done (0…1) toward a locked threshold badge; nil hides the ring.
@@ -53,15 +53,9 @@ struct BadgeCard: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .frame(width: AppTheme.width88)
-            } else if badge.isUnlocked, let date = badge.dateEarned {
-                Text(date.formatted(.dateTime.day().month(.abbreviated).year(.twoDigits)))
-                    .font(.system(size: AppTheme.fontSize11))
-                    .adaptiveSecondaryForeground()
-            } else {
-                Text(badge.isUnlocked ? "Earned" : "Locked")
-                    .font(.system(size: AppTheme.fontSize11))
-                    .adaptiveSecondaryForeground()
             }
+            // No "Locked" or date line: the ring and grey already say locked, and badges earned together share one
+            // date, repeated under each — the badge card (tap) shows when it was earned.
         }
         .frame(width: AppTheme.width88)
     }

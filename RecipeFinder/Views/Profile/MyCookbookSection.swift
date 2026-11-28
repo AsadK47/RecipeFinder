@@ -1,30 +1,22 @@
 import SwiftUI
 
-/// Top of Me: a swipeable book of every dish the cook has made, built from cook history. Tap a page → the recipe,
-/// to cook it again. Empty → one button to go and pick something to cook.
+/// Me's hero: a swipeable book of every dish the cook has made, built from cook history, in big photo pages. Tap a
+/// page → the recipe, to cook it again. Empty → one card with one button to go and pick something to cook.
 struct MyCookbookSection: View {
     let pages: [CookbookPage]
 
     @State private var sharing: CookbookPage?
 
     /// Grows with Dynamic Type so the text over the picture is never clipped.
-    @ScaledMetric(relativeTo: .title3) private var pageHeight: CGFloat = 260
+    @ScaledMetric(relativeTo: .title3) private var pageHeight: CGFloat = 360
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-            // Headline under the title, so both stay whole at large text sizes.
-            VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-                Label("My Cookbook", systemImage: "book.closed.fill")
-                    .font(.headline)
-                    .adaptiveForegroundColor()
-                    .accessibilityAddTraits(.isHeader)
-                if let headline = MyCookbook.headline(for: pages) {
-                    Text(headline)
-                        .font(.subheadline.weight(.semibold))
-                        .adaptiveSecondaryForeground()
-                        .accessibilityIdentifier("cookbook.headline")
-                }
-            }
+            // No count under the title: Me's header says how many meals, once (Screen rule 4).
+            Label("My Cookbook", systemImage: "book.closed.fill")
+                .font(.headline)
+                .adaptiveForegroundColor()
+                .accessibilityAddTraits(.isHeader)
 
             if pages.isEmpty {
                 emptyPage
