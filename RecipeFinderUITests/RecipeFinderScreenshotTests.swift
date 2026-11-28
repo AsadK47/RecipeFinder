@@ -691,9 +691,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "47-today-kitchen-at-home")
 
         checkpoint(app, "open use-by sheet")
-        let row = app.buttons.matching(identifier: "useBy.row").firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "Use soon rows should open the use-by sheet.")
-        row.tap()
+        let useByRow = app.buttons.matching(identifier: "useBy.row").firstMatch
+        XCTAssertTrue(useByRow.waitForExistence(timeout: 5), "Use soon rows should open the use-by sheet.")
+        useByRow.tap()
         XCTAssertTrue(app.buttons["useBy.none"].waitForExistence(timeout: 5), "The use-by sheet should offer No date.")
         settle()
         snap(app, "65-at-home-use-by")
