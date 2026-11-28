@@ -48,7 +48,9 @@ enum DietaryInference {
     static func infer(_ recipe: RecipeModel) -> DietaryInfo {
         let lines = recipe.ingredients.map { words(in: $0.name) }
         guard !lines.isEmpty, lines != [["see", "recipe"]] else { return DietaryInfo() }
-        let vegetarian = !containsMeat(words(in: recipe.name)) && !lines.contains(where: containsMeat)
+        let meatLines = recipe.ingredients.map { words(in: withoutAnimalsNamingProducts($0.name)) }
+        let vegetarian = !containsMeat(words(in: withoutAnimalsNamingProducts(recipe.name)))
+            && !meatLines.contains(where: containsMeat)
         // A title that says "Vegan" is the author's own claim ("vegan butter", "dark chocolate" in their list).
         let titledVegan = words(in: recipe.name).contains("vegan")
         let vegan = vegetarian && (titledVegan || !lines.contains(where: containsAnimalProduct))
@@ -71,11 +73,19 @@ enum DietaryInference {
     private static let stockSingulars = Set(stockWords.map(EnglishPlural.singular))
     private static let vegetableStockSingulars = Set(vegetableStockWords.map(EnglishPlural.singular))
 
-    /// Meat words whose eggs or milk products read as "<animal> <product>".
-    private static let productsNamedAfter: [String: Set<String>] = [
-        "quail": ["egg"],
-        "goat": ["cheese", "milk", "butter", "yoghurt", "yogurt", "curd", "kefir"]
+    /// "quails eggs", "goat's cheese": what the animal gives, not the animal. The animal word is dropped only when it
+    /// touches the product (a space, hyphen or "'s"), so "goat, yoghurt-marinated" and "4 quail, eggs reserved" stay
+    /// meat; the product word stays, so the line is still not vegan.
+    private static let productsNamedAfterAnimals = [
+        #"\b(?:quails?)(?:['’]s|s['’]|['’])?[\s-]+(?=eggs?\b)"#,
+        #"\b(?:goats?)(?:['’]s|s['’]|['’])?[\s-]+(?=(?:cheeses?|milk|butter|yoghurts?|yogurts?|curds?|kefir)\b)"#
     ]
+
+    static func withoutAnimalsNamingProducts(_ text: String) -> String {
+        productsNamedAfterAnimals.reduce(text) { result, pattern in
+            result.replacingOccurrences(of: pattern, with: "", options: [.regularExpression, .caseInsensitive])
+        }
+    }
 
     static func containsMeat(_ words: [String]) -> Bool {
         if words.contains(where: { listed($0, in: stockWords, folded: stockSingulars) }),
@@ -87,11 +97,6 @@ enum DietaryInference {
             let next = words.indices.contains(index + 1) ? words[index + 1] : ""
             // "oyster mushrooms", "seafood mushrooms"
             if ["mushroom", "mushrooms"].contains(next) { return false }
-            // "quails eggs", "goat's cheese": what the animal gives, not the animal (the "s" is a split-off "'s").
-            if let products = productsNamedAfter[EnglishPlural.singular(words[index])] {
-                let after = words.dropFirst(index + 1).drop(while: { $0 == "s" }).first ?? ""
-                if products.contains(EnglishPlural.singular(after)) { return false }
-            }
             return true
         }
     }

@@ -64,7 +64,10 @@ struct DietaryInferenceTests {
     }
 
     @Test("the animal itself is still meat", arguments: [
-        "quails", "whole quail", "goat curry cuts", "diced goats", "goat meat"
+        "quails", "whole quail", "goat curry cuts", "diced goats", "goat shoulder", "500g goat, yoghurt-marinated",
+        "4 quail, eggs reserved for glaze", "diced goat (milk-fed)", "goat/butter", "goat's cheese and lamb",
+        "goat cheese-stuffed lamb", "goat marinated in yoghurt", "1 kg diced goat, yoghurt to marinate",
+        "quail eggs wrapped in bacon", "goat & cheese platter"
     ])
     func theAnimalIsStillMeat(ingredient: String) {
         #expect(!Self.infer([ingredient]).isVegetarian)

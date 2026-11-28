@@ -146,7 +146,7 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
   `productsNamedAfter` table (quail → egg; goat → cheese/milk/butter/yoghurt/curd/kefir), singularised both sides,
   skipping a split-off "s". Goat cheese counts as vegetarian like plain "cheese" (the list only rules out named
   rennet cheeses). No bundled ingredient changes tag (checked recipes_seed.json), so no seed regen. **Pre-mortem:**
-  (1) a meat dish tagged Vegetarian ("goat cheese and lamb") → every meat word is checked, test `theAnimalIsStillMeat`;
+  (1) a meat dish tagged Vegetarian ("goat cheese and lamb") → every meat word is checked, test `theAnimalIsStillMeat` (also "goat, yoghurt-marinated": the exemption is text-level and needs the words to touch, both reviewers 2026-11-28);
   (2) "goat curry" read as dairy → only listed product words exempt; (3) vegan leak → product words are animal
   products, tests assert `!isVegan`.
 
