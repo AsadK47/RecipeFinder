@@ -17,6 +17,7 @@ import SwiftUI
 // Updated 2026-11-27 (BACKLOG Inbox, reviewer 2026-11-25): 6.5 Apple can link its reference number too; 7.3 the
 // My Cookbook card shows the cook's latest photo (else the recipe picture or an illustration) and stars
 // (CookbookShareCard); 10.2 the Developer deletes the App Store Connect copy on request.
+// Updated 2026-11-28 (untrue copy): 4.2/4.3 name shop mode (Shop on Groceries), not "I'm in the shop".
 // (The 2026-11-23 public-issue/artifact design above is superseded by 2026-11-25.) Open legal questions: the US transfer
 // safeguard per provider, and a short written legitimate-interests assessment for beta feedback.
 // Flagged for legal review: minimum age is stated as 13 (UK age of digital consent under UK GDPR).
@@ -60,12 +61,12 @@ struct PrivacyPolicyView: View {
                 LegalBulletPoint("Your app preferences and settings")
                 LegalBulletPoint("Your recent web searches, so you can repeat them")
                 LegalBulletPoint("The dishes you passed on in Plan my week, kept for 30 days so your next week's cards lead with something fresh")
-                LegalBulletPoint("The order you usually shop the aisles in, for each shop you choose, and for trips with no shop chosen, learned from your ticks in I'm in the shop, so your list follows your route")
+                LegalBulletPoint("The order you usually shop the aisles in, for each shop you choose, and for trips with no shop chosen, learned from your ticks in shop mode (Shop on Groceries), so your list follows your route")
                 LegalBulletPoint("Copies of pictures from recipe websites, so imported recipes show their picture offline")
                 LegalBulletPoint("Up to three safety copies of your recipe database, made before an app update changes how it is stored, to help recover your recipes if an update goes wrong. Newer copies replace older ones after later updates, and they are kept out of device backups.")
                 LegalBulletPoint("If your recipe database can't be opened, a copy of it set aside so it can be recovered")
 
-                BodyText("4.3 Reset (Settings > Data Management) clears the information in Section 4.1, your recent web searches, the dishes you passed on in Plan my week, the aisle order learned in I'm in the shop, the copies of website pictures and your preferences (your iCloud sync choice is kept), and restores the sample recipes. The safety copies and set-aside database copies stay until you uninstall the Application.")
+                BodyText("4.3 Reset (Settings > Data Management) clears the information in Section 4.1, your recent web searches, the dishes you passed on in Plan my week, the aisle order learned in shop mode (Shop on Groceries), the copies of website pictures and your preferences (your iCloud sync choice is kept), and restores the sample recipes. The safety copies and set-aside database copies stay until you uninstall the Application.")
 
                 BodyText("4.4 Your Device's own backups (iCloud Backup or a computer) include this information, except the safety copies, and are managed by Apple or your computer.")
             }
