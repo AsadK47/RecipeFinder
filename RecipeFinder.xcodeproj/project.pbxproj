@@ -202,6 +202,7 @@
 		57A4DFFD68742C7D6ABD0DFC /* PlanDeck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F330DA5AB339890497B3D39 /* PlanDeck.swift */; };
 		2C1EF359ADB54B9FB8C4DF78 /* PlanDeckMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90CE01DCCAB54DF28A8CC137 /* PlanDeckMemory.swift */; };
 		064E05419FC988855C41F492 /* WeekDinners.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9993621BB9B9FDEC5C4A652 /* WeekDinners.swift */; };
+		81B00D2EFE654275296C8256 /* PlanWeek.swift in Sources */ = {isa = PBXBuildFile; fileRef = B510CB81A4C8B0FA5A37CFCA /* PlanWeek.swift */; };
 		A9D2F1A5433AB3B54FCC13BE /* SundayPlanNudge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C4C00DCC6E4C36EF59B4D5 /* SundayPlanNudge.swift */; };
 		0E0FA5F1E0AF65426E294F2D /* MealPlanDayContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E032F56E9EA23A08E64F0E2 /* MealPlanDayContent.swift */; };
 		7B1235F49C0CEA88C7EF1600 /* WeekGroceryPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB1D5FC8CE467CED0C2471E0 /* WeekGroceryPlan.swift */; };
@@ -306,6 +307,7 @@
 		AB5601EDB01A434906CDB11D /* TonightTimingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7EFF4E5E7A027CC4DB7A26 /* TonightTimingTests.swift */; };
 		12BCE99BC0045C919CD07056 /* UseSoonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF7C7C5D1346D15F4F10C84E /* UseSoonTests.swift */; };
 		D264E282CB491A6866369AA7 /* TodayWeekTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51B7E4039911E356666ED70C /* TodayWeekTests.swift */; };
+		27441208C780DE77DDD5B57C /* PlanWeekTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9439818486C4E97DE364D57 /* PlanWeekTests.swift */; };
 		3F80C6BC0621CA22D6A0CD6C /* TodayProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 038755EE92A6E70598C3A798 /* TodayProgressTests.swift */; };
 		9EAB6F20FADCB261B5CEA96D /* MadeItMomentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B7716BC9CCE76DAA467B0AB /* MadeItMomentTests.swift */; };
 		49EB2BFE60B4FE4D948560A6 /* MyCookbookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C5EA3F34841901176DD6F2 /* MyCookbookTests.swift */; };
@@ -859,6 +861,7 @@
 		3F330DA5AB339890497B3D39 /* PlanDeck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanDeck.swift; sourceTree = "<group>"; };
 		90CE01DCCAB54DF28A8CC137 /* PlanDeckMemory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanDeckMemory.swift; sourceTree = "<group>"; };
 		A9993621BB9B9FDEC5C4A652 /* WeekDinners.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekDinners.swift; sourceTree = "<group>"; };
+		B510CB81A4C8B0FA5A37CFCA /* PlanWeek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanWeek.swift; sourceTree = "<group>"; };
 		D9C4C00DCC6E4C36EF59B4D5 /* SundayPlanNudge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SundayPlanNudge.swift; sourceTree = "<group>"; };
 		1E032F56E9EA23A08E64F0E2 /* MealPlanDayContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPlanDayContent.swift; sourceTree = "<group>"; };
 		CB1D5FC8CE467CED0C2471E0 /* WeekGroceryPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekGroceryPlan.swift; sourceTree = "<group>"; };
@@ -970,6 +973,7 @@
 		CD7EFF4E5E7A027CC4DB7A26 /* TonightTimingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TonightTimingTests.swift; sourceTree = "<group>"; };
 		AF7C7C5D1346D15F4F10C84E /* UseSoonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UseSoonTests.swift; sourceTree = "<group>"; };
 		51B7E4039911E356666ED70C /* TodayWeekTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayWeekTests.swift; sourceTree = "<group>"; };
+		A9439818486C4E97DE364D57 /* PlanWeekTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanWeekTests.swift; sourceTree = "<group>"; };
 		038755EE92A6E70598C3A798 /* TodayProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayProgressTests.swift; sourceTree = "<group>"; };
 		4B7716BC9CCE76DAA467B0AB /* MadeItMomentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MadeItMomentTests.swift; sourceTree = "<group>"; };
 		B2C5EA3F34841901176DD6F2 /* MyCookbookTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyCookbookTests.swift; sourceTree = "<group>"; };
@@ -1539,6 +1543,7 @@
 				CD7EFF4E5E7A027CC4DB7A26 /* TonightTimingTests.swift */,
 				AF7C7C5D1346D15F4F10C84E /* UseSoonTests.swift */,
 				51B7E4039911E356666ED70C /* TodayWeekTests.swift */,
+				A9439818486C4E97DE364D57 /* PlanWeekTests.swift */,
 				038755EE92A6E70598C3A798 /* TodayProgressTests.swift */,
 				4B7716BC9CCE76DAA467B0AB /* MadeItMomentTests.swift */,
 				B2C5EA3F34841901176DD6F2 /* MyCookbookTests.swift */,
@@ -2285,6 +2290,7 @@
 				3F330DA5AB339890497B3D39 /* PlanDeck.swift */,
 				90CE01DCCAB54DF28A8CC137 /* PlanDeckMemory.swift */,
 				A9993621BB9B9FDEC5C4A652 /* WeekDinners.swift */,
+				B510CB81A4C8B0FA5A37CFCA /* PlanWeek.swift */,
 				D9C4C00DCC6E4C36EF59B4D5 /* SundayPlanNudge.swift */,
 				1E032F56E9EA23A08E64F0E2 /* MealPlanDayContent.swift */,
 				CB1D5FC8CE467CED0C2471E0 /* WeekGroceryPlan.swift */,
@@ -3159,6 +3165,7 @@
 				57A4DFFD68742C7D6ABD0DFC /* PlanDeck.swift in Sources */,
 				2C1EF359ADB54B9FB8C4DF78 /* PlanDeckMemory.swift in Sources */,
 				064E05419FC988855C41F492 /* WeekDinners.swift in Sources */,
+				81B00D2EFE654275296C8256 /* PlanWeek.swift in Sources */,
 				A9D2F1A5433AB3B54FCC13BE /* SundayPlanNudge.swift in Sources */,
 				0E0FA5F1E0AF65426E294F2D /* MealPlanDayContent.swift in Sources */,
 				7B1235F49C0CEA88C7EF1600 /* WeekGroceryPlan.swift in Sources */,
@@ -3237,6 +3244,7 @@
 				AB5601EDB01A434906CDB11D /* TonightTimingTests.swift in Sources */,
 				12BCE99BC0045C919CD07056 /* UseSoonTests.swift in Sources */,
 				D264E282CB491A6866369AA7 /* TodayWeekTests.swift in Sources */,
+				27441208C780DE77DDD5B57C /* PlanWeekTests.swift in Sources */,
 				3F80C6BC0621CA22D6A0CD6C /* TodayProgressTests.swift in Sources */,
 				9EAB6F20FADCB261B5CEA96D /* MadeItMomentTests.swift in Sources */,
 				49EB2BFE60B4FE4D948560A6 /* MyCookbookTests.swift in Sources */,
