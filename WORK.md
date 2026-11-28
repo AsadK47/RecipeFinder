@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-11-28 Inbox 🔴 Terms app date — `agent/terms-date` (fix) + `agent/terms-date-red` (red run), CI running; website terms.html half is the website session's.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds done — CloudKit Production schema has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25) — unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Cook: ✅ slice 1 landed (85bfddf). Next slice: cooking mode one step per screen + Next, progress, per-step ingredients, timers, resume, last step → Made it.
@@ -69,6 +68,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🔴 Terms app date landed 13841cf..3c4094d (builder 2026-11-28). Next: next item on BACKLOG "Next (owner order)" line; terms.html clauses stay with the website session.
 ✅ Inbox 🐞 Shop mode slice 2 merge same-name rows landed a2c74b9..ba89a33 (builder 2026-11-28; leftover branches agent/shop-merge-rows-2 auto-cleanup, agent/shop-merge-rows unmerged pre-rebase — delete). Next: Shop mode slice 3 — Done bar bottom inset (needs a scrolled-to-end shot first) or 🐞 shared list drops units (ShoppingListGrouping.swift:73 → `ShopTrip.amount`); list view still shows same-name rows apart.
 ✅ Inbox 🐞 Shop mode slice 1 plural units landed a8be9f1 (builder 2026-11-28; leftover branch agent/shop-unit-plurals unmerged pre-rebase SHA — delete). Next: Shop mode slice 2 — merge same-name rows in `ShopTrip` (Carrots 454 g + 2 cups → one row, tick toggles both; model test first), unless Declutter 1/2 / Baking Soda lanes (other sessions) still need landing.
 ✅ Launch lane (a) *Recipes in our own words* batch 2 landed 7ba1220..981d2db (builder 2026-11-28; 52/332 flagged; leftover branches agent/own-words-2 + agent/own-words-2b unmerged — delete, agent/own-words-2-land auto-cleanup). Next: batch 3 — next 25 by 7-word overlap (method in docs/DECISIONS.md *Own words batch 2*), raise the `>= 52` pin; squash before regenerating history.
