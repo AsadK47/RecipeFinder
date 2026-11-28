@@ -2,9 +2,11 @@ import SwiftUI
 
 // Pieces of `CookingModeView`, split out so the screen reads as layout + state only.
 
-/// Thin bar across the top: how far through the cook you are.
+/// Thin bar across the top: how far through the cook you are. It's the one place that says so (no "Step 3 of 8"
+/// header), so VoiceOver reads the position from it.
 struct CookingProgressBar: View {
     let progress: Double
+    let position: String
 
     var body: some View {
         GeometryReader { geo in
@@ -19,6 +21,10 @@ struct CookingProgressBar: View {
             }
         }
         .frame(height: 4)
+        .accessibilityElement()
+        .accessibilityLabel("Progress")
+        .accessibilityValue(position)
+        .accessibilityIdentifier("cooking.progress")
         .padding(.top, AppTheme.spacing8)
         .padding(.bottom, AppTheme.spacing16)
     }
@@ -57,7 +63,7 @@ struct CookingIngredientChecklist: View {
             HStack(spacing: AppTheme.spacing16) {
                 Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(isChecked ? .green : .white.opacity(0.6))
+                    .foregroundStyle(isChecked ? AppTheme.accentColor : .white.opacity(0.6))
                     .frame(width: AppTheme.iconSize28)
 
                 Text(IngredientLineText.line(for: recipe.ingredients[i], scaleFactor: recipe.scaleFactor, system: measurementSystem))
@@ -80,7 +86,8 @@ struct CookingIngredientChecklist: View {
     }
 }
 
-/// Back / Next (or Finish on the last item) along the bottom.
+/// Back / Next (or Finish on the last item) along the bottom: Next/Finish is the screen's one large filled button;
+/// Back is secondary at the same height (Screen rules 1–2).
 struct CookingNavigationRow: View {
     let isFirst: Bool
     let isLast: Bool
@@ -88,39 +95,20 @@ struct CookingNavigationRow: View {
     let onNext: () -> Void
 
     var body: some View {
-        HStack(spacing: AppTheme.spacing16) {
+        HStack(spacing: AppTheme.spacing12) {
             if !isFirst {
-                Button(action: onBack) {
-                    HStack(spacing: AppTheme.spacing8) {
-                        Image(systemName: "chevron.left")
-                        Text("Back")
-                    }
-                    .font(.body.weight(.semibold))
-                    .adaptiveForegroundColor()
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(RoundedRectangle(cornerRadius: AppTheme.cornerRadius12).fill(.ultraThinMaterial))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("cooking.back")
+                PrimaryButton("Back", systemImage: "chevron.left", fillWidth: true, size: .large, variant: .secondary,
+                              action: onBack)
+                    .accessibilityIdentifier("cooking.back")
             }
 
-            Button(action: onNext) {
-                HStack(spacing: AppTheme.spacing8) {
-                    Text(isLast ? "Finish" : "Next")
-                    if !isLast { Image(systemName: "chevron.right") }
-                    if isLast  { Image(systemName: "checkmark") }
-                }
-                .font(.body.weight(.semibold))
-                .adaptiveForegroundColor()
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(
-                    RoundedRectangle(cornerRadius: AppTheme.cornerRadius12)
-                        .fill(isLast ? Color.green.opacity(0.4) : AppTheme.accentColor.opacity(0.35))
-                )
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("cooking.next")
+            // Label puts its icon first, so Next has none (a leading "›" reads backwards); Finish keeps its tick.
+            PrimaryButton(isLast ? "Finish" : "Next", systemImage: isLast ? "checkmark" : nil,
+                          fillWidth: true, size: .large, action: onNext)
+                .accessibilityIdentifier("cooking.next")
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
         .padding(.top, AppTheme.spacing16)
     }
 }
@@ -134,7 +122,7 @@ struct CookingFinishedCard: View {
         VStack(spacing: AppTheme.spacing20) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 72))
-                .foregroundStyle(.green)
+                .foregroundStyle(AppTheme.accentColor)
                 .accessibilityHidden(true)
 
             VStack(spacing: AppTheme.spacing8) {

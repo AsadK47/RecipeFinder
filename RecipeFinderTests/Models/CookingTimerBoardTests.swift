@@ -314,17 +314,18 @@ struct CookingTimersTests {
         #expect(CookingTimers.stepKey(recipeID: a, index: 3) == CookingTimers.stepKey(recipeID: a, index: 3))
     }
 
-    @Test("The step button says start, on or paused")
-    func stepTimerTitle() throws {
+    @Test("The step offers a timer only while its own is off; the pill shows a running or paused one")
+    func stepTimerOffer() throws {
         var board = CookingTimerBoard()
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         let started = board.start(name: "Rice", seconds: 600, key: nil, now: t0)
         let rice = try #require(started)
-        #expect(CookingModeView.stepTimerTitle(minutes: 12, running: nil) == "Start 12-minute timer")
-        #expect(CookingModeView.stepTimerTitle(minutes: 12, running: rice) == "Rice timer is on")
+        #expect(CookingModeView.stepTimerOffer(minutes: 12, running: nil) == "Start 12-minute timer")
+        #expect(CookingModeView.stepTimerOffer(minutes: nil, running: nil) == nil)
+        #expect(CookingModeView.stepTimerOffer(minutes: 12, running: rice) == nil)
         let pausedResult = board.togglePause(rice.id, now: t0)
         let paused = try #require(pausedResult)
-        #expect(CookingModeView.stepTimerTitle(minutes: 12, running: paused) == "Rice timer paused")
+        #expect(CookingModeView.stepTimerOffer(minutes: 12, running: paused) == nil)
     }
 
     @Test("Stop removes the timer and its alert")

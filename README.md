@@ -64,7 +64,7 @@ Five tabs: **Today** · **Recipes** · **Plan** · **Groceries** · **Me**.
 **Cook**
 - Cooking mode: one step at a time, screen stays on
 - Step timers with background alerts
-- Scale servings (½× to 3×) and switch metric / imperial
+- Scale servings and switch metric / imperial
 - Ingredient substitutes and nutrition estimates
 - "Made it" — rate it, add a photo, keep your cooking streak and earn badges
 - Siri & Shortcuts: "What's for dinner", "Start cooking", "Next step", "Add to my list"

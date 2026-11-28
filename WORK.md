@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
+- Design: 🚧 builder agent 2026-11-28 **Design pass (6) Recipe page + cooking** — `agent/design-recipe` green (Build & Test 46195961578, Screenshots 46195963989), reviewed; ready to batch. Delete leftover `agent/design-recipe-red` (red run 46190011435; the sandbox can't delete branches).
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds done — CloudKit Production schema has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25) — unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Cook: ✅ slice 1 landed (85bfddf). Next slice: cooking mode one step per screen + Next, progress, per-step ingredients, timers, resume, last step → Made it.
@@ -139,6 +140,26 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+
+- **Design pass (6) Recipe page + cooking** (`agent/design-recipe`, builder 2026-11-28): Cook is the one large
+  filled button, Shop + Made it secondary beneath it. Facts card → one line "10 + 50 min · Serves 8 − +"
+  (`RecipeDetailCopy.timesLine`); difficulty/category dropped from the page (edited in Details; cuisine has its chip),
+  multi-colour tints and their tests removed (owner OK 2026-11-28, the brief removes them). Servings: stepper only,
+  frosted circles (filled accent circles were extra filled buttons); `RecipeServingsCard` → `RecipeServingsStepper`.
+  Per-row carts removed (header cart + Shop both open the same sheet); `addedToGroceries(name:)` went with them.
+  "All set" keeps its Start cooking, now secondary. Cooking: Next/Finish large accent `PrimaryButton`, Back secondary
+  large (same height); green Finish/checks → accent; step header gone, the progress bar carries
+  `positionDescription` for VoiceOver and the resume UI test; step timer button hidden while its timer runs
+  (`stepTimerOffer`) — the pill is the one place. Toolbar timer (second timer system) untouched (Inbox 🐞).
+  Step text stays `.title2` (already met the brief). `RecipeModel.servings(scaledBy:)` + `updateServings(to:)`
+  now unused (latter only in a test) → Smells. Review (reviewer + challenger, separate sessions): fixed header-cart
+  hint + 44 pt target, pencil on the times, scaled state ("×2" + VoiceOver "recipe serves 4"), facts line stacks at
+  AX sizes (ViewThatFits), Voice Control input labels, no gap when the timer button hides, resume asserts a step.
+  Dismissed per brief: on-screen "Step n of N" (brief drops it), Back at `.large` (brief: same height). Not fixed,
+  pre-existing: a finished timer frees its step's Start button while the done pill still shows.
+  Pre-mortem: (1) stepper taps open the Details editor → UI test `testCookTimeEditorOpensFocusedOnFirstPresent` +
+  02 shot; (2) resume loses its position check once the header goes → UI test reads `cooking.progress` value;
+  (3) a running timer still shows twice → 51 shot + `startTimer.waitForNonExistence` assertion.
 
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical

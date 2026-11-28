@@ -1,64 +1,62 @@
 import SwiftUI
 
-/// Prep, cook, difficulty, category (and cuisine) in one slim card. These used to be two tall cards
-/// that, with servings, pushed the ingredients most of a screen down. One row when every value fits at full size;
-/// otherwise two rows — squeezing long values ("Intermediate", "Main course") into a row made them overlap.
+/// One neutral line under the recipe's actions: "10 + 50 min · Serves 8 − +". The times open Details to edit; the
+/// stepper scales this cook. Difficulty and category are edited in Details; the cuisine has its chip under the title.
 struct RecipeFactsCard: View {
-    let recipe: RecipeModel
+    @Binding var recipe: RecipeModel
     let onEdit: () -> Void
 
     var body: some View {
-        let facts = RecipeDetailCopy.facts(for: recipe)
+        // One line when it fits; at large text sizes the stepper drops under the times rather than squeezing them.
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(facts) { fact($0) }
+            HStack(spacing: AppTheme.spacing8) {
+                timesButton
+                Spacer(minLength: AppTheme.spacing4)
+                RecipeServingsStepper(recipe: $recipe)
             }
-            Grid(horizontalSpacing: 0, verticalSpacing: AppTheme.spacing12) {
-                ForEach(RecipeDetailCopy.factRows(count: facts.count), id: \.self) { row in
-                    GridRow {
-                        ForEach(row, id: \.self) { fact(facts[$0]) }
-                    }
-                }
+            VStack(alignment: .leading, spacing: 0) {
+                timesButton
+                RecipeServingsStepper(recipe: $recipe)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, AppTheme.spacing12)
-        .padding(.horizontal, AppTheme.spacing8)
+        .padding(.leading, AppTheme.spacing16)
+        .padding(.trailing, AppTheme.spacing8)
+        .padding(.vertical, AppTheme.spacing4)
         .appCard(elevated: true)
-        .editableCard(onEdit: onEdit, hint: "Edit times, difficulty, category and cuisine")
+    }
+
+    private var timesButton: some View {
+        let prep = TimeExtractor.extractMinutes(from: recipe.prepTime)
+        let cook = TimeExtractor.extractMinutes(from: recipe.cookingTime)
+        let line = RecipeDetailCopy.timesLine(prepMinutes: prep, cookMinutes: cook)
+        return Button(action: onEdit) {
+            HStack(spacing: AppTheme.spacing6) {
+                Image(systemName: "clock")
+                    .font(.subheadline)
+                    .adaptiveSecondaryForeground()
+                    .accessibilityHidden(true)
+                Text(line ?? "Add time")
+                    .font(.subheadline.weight(.semibold))
+                    .adaptiveForegroundColor()
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .minimumScaleFactor(0.85)
+                    .multilineTextAlignment(.leading)
+                // The old card showed a pencil too: the times open Details (and difficulty/category with them).
+                Image(systemName: "pencil")
+                    .font(.caption2.weight(.semibold))
+                    .adaptiveSecondaryForeground()
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: AppTheme.height44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(RecipeDetailCopy.timesAccessibilityLabel(prepMinutes: prep, cookMinutes: cook))
+        .accessibilityHint("Edit times, difficulty, category and cuisine")
+        // Voice Control users say what they see ("Tap 10 + 50 min").
+        .accessibilityInputLabels([Text(line ?? "Add time")])
         .accessibilityIdentifier("recipe.card.time")
-    }
-
-    private func fact(_ fact: RecipeFactText) -> some View {
-        VStack(spacing: AppTheme.spacing4) {
-            Image(systemName: fact.kind.icon)
-                .font(.subheadline)
-                .foregroundStyle(fact.kind.tint)
-                .accessibilityHidden(true)
-            Text(fact.value)
-                .font(.subheadline.weight(.semibold))
-                .adaptiveForegroundColor()
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-            Text(fact.kind.label)
-                .font(.caption2)
-                .adaptiveSecondaryForeground()
-                .lineLimit(1)
-        }
-        .padding(.horizontal, AppTheme.spacing4)
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-extension RecipeFactKind {
-    var tint: Color {
-        switch self {
-        case .prep: .orange
-        case .cook: .red
-        case .difficulty: .blue
-        case .category: .green
-        case .cuisine: .teal
-        }
     }
 }

@@ -11,7 +11,6 @@ struct RecipeDetailView: View {
     @State var instructionsState: [Bool]
     @State var prePrepState: [Bool]
     @State var expandedSections: Set<String> = ["Ingredients", "Pre-Prep", "Instructions", "Notes", "Nutrition"]
-    @State var addedIngredients: Set<String> = []
     @State var showAddedFeedback: String?
     @State private var confettiCounter = 0
     @State private var showAddToCollection = false

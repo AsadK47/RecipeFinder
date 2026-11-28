@@ -67,6 +67,14 @@ struct CookingPlan: Equatable {
         }
     }
 
+    /// Where the cook is, for VoiceOver on the progress bar: "Ingredients", "Pre-Prep 1 of 2", "Step 3 of 8".
+    func positionDescription(at index: Int) -> String {
+        guard items.indices.contains(index) else { return "" }
+        if items[index].isIngredientList { return "Ingredients" }
+        let (label, total) = phaseLabel(at: index)
+        return "\(label) \(positionInPhase(at: index)) of \(total)"
+    }
+
     /// One line per item for the Live Activity / Siri session (`CookingSession`).
     var sessionLines: [String] {
         items.map { $0.isIngredientList ? "First, gather your ingredients." : $0.displayText }

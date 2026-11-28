@@ -20,9 +20,7 @@ import ViewInspector
             onToggleSection: {},
             onToggleMeasurement: {},
             onToggleIngredient: { _ in },
-            onAddToShopping: { _ in },
             onAddAllToShopping: {},
-            isInShoppingList: { _ in false },
             onEditIngredient: { _ in },
             onSubstitute: nil,
             onEditIngredients: {},
@@ -79,7 +77,7 @@ import ViewInspector
             // Butter (index 1) is still to get, so it shows first; flour (index 0) sits in Got it below it.
             ingredientsState: [true, false], measurementSystem: .metric, isExpanded: true,
             onToggleSection: {}, onToggleMeasurement: {}, onToggleIngredient: { toggled.append($0) },
-            onAddToShopping: { _ in }, onAddAllToShopping: {}, isInShoppingList: { _ in false },
+            onAddAllToShopping: {},
             onEditIngredient: { _ in }, onSubstitute: nil, onEditIngredients: {}
         )
         let rows = try section.inspect().findAll(ViewType.Button.self, where: {

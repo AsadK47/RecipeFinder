@@ -81,7 +81,6 @@ extension RecipeDetailView {
     var recipeInfoCardsView: some View {
         VStack(spacing: AppTheme.spacing16) {
             factsCard
-            RecipeServingsCard(recipe: $recipe)
             if !recipe.tags.isEmpty {
                 tagsCard
             }
@@ -116,7 +115,7 @@ extension RecipeDetailView {
     }
 
     var factsCard: some View {
-        RecipeFactsCard(recipe: recipe, onEdit: { beginEdit(section: .details) })
+        RecipeFactsCard(recipe: $recipe, onEdit: { beginEdit(section: .details) })
     }
 
     // Opens the pre-filled editor; `section` deep-links to those fields (else top).
@@ -141,12 +140,7 @@ extension RecipeDetailView {
             onToggleSection: { toggleSection("Ingredients") },
             onToggleMeasurement: toggleMeasurementSystem,
             onToggleIngredient: toggleIngredient,
-            onAddToShopping: { index in
-                guard index < recipe.ingredients.count else { return }
-                addIngredientToShoppingList(recipe.ingredients[index])
-            },
             onAddAllToShopping: addAllIngredientsToShoppingList,
-            isInShoppingList: { isIngredientInShoppingList($0) },
             onEditIngredient: { _ in beginEdit(section: .ingredients) },
             onSubstitute: { index in substitutingIngredientIndex = index },
             onEditIngredients: { beginEdit(section: .ingredients) },
@@ -264,31 +258,33 @@ extension RecipeDetailView {
                               rating: recipe.rating, onRate: updateRating)
     }
 
-    /// The recipe's main actions in one row under the title, so nothing important is a scroll away:
-    /// Cook (the one accent-filled primary), Shop, and Made it (logs a cook — was buried ~2 screens down).
+    /// The recipe's actions under the title, so nothing important is a scroll away: Cook is the page's one large
+    /// filled button (Screen rule 1); Shop and Made it (logs a cook) are secondary, equal width, beneath it.
     var primaryActionsRow: some View {
         let cookedToday = recipe.wasCookedToday()
-        return HStack(spacing: AppTheme.spacing8) {
-            PrimaryButton("Cook", systemImage: "frying.pan.fill", fillWidth: true) {
+        return VStack(spacing: AppTheme.spacing8) {
+            PrimaryButton("Cook", systemImage: "frying.pan.fill", fillWidth: true, size: .large) {
                 showCookingMode = true
             }
             .accessibilityLabel("Start Cooking Mode")
 
-            PrimaryButton("Shop", systemImage: "cart.badge.plus", fillWidth: true, variant: .secondary,
-                          action: addAllIngredientsToShoppingList)
-                .disabled(recipe.ingredients.isEmpty)
-                .accessibilityLabel("Add all ingredients to groceries")
+            HStack(spacing: AppTheme.spacing8) {
+                PrimaryButton("Shop", systemImage: "cart.badge.plus", fillWidth: true, variant: .secondary,
+                              action: addAllIngredientsToShoppingList)
+                    .disabled(recipe.ingredients.isEmpty)
+                    .accessibilityLabel("Add all ingredients to groceries")
 
-            PrimaryButton(cookedToday ? "Made" : "Made it", systemImage: "checkmark.circle", fillWidth: true,
-                          variant: .secondary, action: { recordCook() })
-                .disabled(cookedToday)
-                .opacity(cookedToday ? AppTheme.glassLightOpacity : 1)
-                .accessibilityIdentifier("recipe.markCooked")
-                .accessibilityLabel(cookedToday ? "Cooked today" : "Mark as Cooked")
-                .accessibilityHint(cookedToday ? "Already logged today" : "Increments the cook count and records today")
+                PrimaryButton(cookedToday ? "Made" : "Made it", systemImage: "checkmark.circle", fillWidth: true,
+                              variant: .secondary, action: { recordCook() })
+                    .disabled(cookedToday)
+                    .opacity(cookedToday ? AppTheme.glassLightOpacity : 1)
+                    .accessibilityIdentifier("recipe.markCooked")
+                    .accessibilityLabel(cookedToday ? "Cooked today" : "Mark as Cooked")
+                    .accessibilityHint(cookedToday ? "Already logged today" : "Increments the cook count and records today")
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
         .padding(.horizontal, AppTheme.spacing20)
         .padding(.bottom, AppTheme.spacing16)
     }

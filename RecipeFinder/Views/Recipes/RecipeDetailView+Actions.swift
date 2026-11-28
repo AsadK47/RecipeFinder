@@ -5,24 +5,6 @@ import SwiftUI
 // split from RecipeDetailView (Smell Batch A). Copy and the cook-count rule are pure and tested
 // (`RecipeDetailCopy`, `RecipeModel.recordingCook`).
 extension RecipeDetailView {
-    func addIngredientToShoppingList(_ ingredient: Ingredient) {
-        HapticManager.shared.light()
-
-        guard let item = RecipeShoppingList.item(from: ingredient, scaleFactor: recipe.scaleFactor) else { return }
-
-        ShoppingListManager.shared.addItem(name: item.name, quantity: item.quantity, unit: item.unit, category: nil)
-
-        addedIngredients.insert(ingredient.name)
-
-        showAddedFeedback = RecipeDetailCopy.addedToGroceries(name: item.name)
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + AppTheme.animationDelayFeedback) {
-            withAnimation {
-                _ = addedIngredients.remove(ingredient.name)
-            }
-        }
-    }
-
     /// Opens the pre-ticked "Add to Groceries" sheet (Shop button and the ingredients header's cart button).
     func addAllIngredientsToShoppingList() {
         guard !recipe.ingredients.isEmpty else { return }
@@ -40,25 +22,12 @@ extension RecipeDetailView {
             guard let item = RecipeShoppingList.item(from: ingredient, scaleFactor: recipe.scaleFactor) else { continue }
 
             ShoppingListManager.shared.addItem(name: item.name, quantity: item.quantity, unit: item.unit, category: nil)
-            addedIngredients.insert(ingredient.name)
             addedCount += 1
         }
 
         guard addedCount > 0 else { return }
 
         showAddedFeedback = RecipeDetailCopy.addedToGroceries(count: addedCount)
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + AppTheme.animationDelayFeedback) {
-            withAnimation {
-                ingredients.forEach { ingredient in
-                    _ = addedIngredients.remove(ingredient.name)
-                }
-            }
-        }
-    }
-
-    func isIngredientInShoppingList(_ ingredient: Ingredient) -> Bool {
-        addedIngredients.contains(ingredient.name)
     }
 
     /// Logs a cook and queues the Made it sheet; false when this recipe was already cooked today.

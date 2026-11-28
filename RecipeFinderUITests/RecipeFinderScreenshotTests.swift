@@ -132,9 +132,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
 
         let rows = app.buttons.matching(identifier: "recipe.ingredient.row")
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5), "The recipe should list its ingredients.")
-        // Bring the ingredients card up under the title; the page doesn't auto-scroll for taps.
-        app.swipeUp(velocity: .slow)
-        settle(1)
+        // The page doesn't auto-scroll for taps. The header is short enough that the list starts on screen; a full
+        // swipe would push the all-set prompt (it takes the top rows' place) up under the nav bar.
+        if !rows.firstMatch.isHittable {
+            app.swipeUp(velocity: .slow)
+            settle(1)
+        }
         let total = rows.count
         XCTAssertGreaterThan(total, 1, "Need two or more ingredients to show both groups.")
         // The first row still to get, by its VoiceOver value — rows stay put until tapping pauses, then move.
@@ -185,9 +188,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
             app.buttons["cooking.back"].tap()
             settle(1)
         }
-        let position = app.staticTexts["cooking.stepPosition"]
+        // The progress bar is the one place that shows the position (no "Step N of M" header); VoiceOver reads it.
+        let position = app.descendants(matching: .any).matching(identifier: "cooking.progress").firstMatch
         XCTAssertTrue(position.waitForExistence(timeout: 3), "A step should show its position.")
-        let leftAt = position.label
+        let leftAt = position.value as? String ?? ""
+        XCTAssertTrue(leftAt.hasPrefix("Step") || leftAt.hasPrefix("Pre-Prep"),
+                      "The progress bar should say which step the cook is on, not '\(leftAt)'.")
         checkpoint(app, "cooking-leave")
         app.buttons["cooking.done"].tap()
         XCTAssertTrue(startCooking.waitForExistence(timeout: 5), "Leaving cooking mode should return to the recipe.")
@@ -195,7 +201,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         startCooking.tap()
         XCTAssertTrue(app.buttons["cooking.done"].waitForExistence(timeout: 5), "Start cooking should reopen cooking mode.")
         XCTAssertTrue(position.waitForExistence(timeout: 3), "Reopening should resume on a step, not the ingredient list.")
-        XCTAssertEqual(position.label, leftAt, "Reopening should resume at the step the cook left.")
+        XCTAssertNotEqual(position.value as? String, "Ingredients", "Reopening should resume on a step.")
+        XCTAssertEqual(position.value as? String, leftAt, "Reopening should resume at the step the cook left.")
 
         // Cooking flow slice 3b: a step's named timer stays in sight on the next step.
         let startTimer = app.buttons["cooking.startTimer"]
@@ -216,6 +223,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         if allowPrompt.waitForExistence(timeout: 6) { allowPrompt.tap() }
         let timerPill = app.descendants(matching: .any).matching(identifier: "cooking.timer").firstMatch
         XCTAssertTrue(timerPill.waitForExistence(timeout: 3), "A started timer should show as a pill.")
+        XCTAssertTrue(startTimer.waitForNonExistence(timeout: 3),
+                      "While the step's timer is on, the pill is the one place that shows it.")
         settle(1)
         snap(app, "51-cooking-timers")
         let move = next.label.hasPrefix("Finish") ? back : next
