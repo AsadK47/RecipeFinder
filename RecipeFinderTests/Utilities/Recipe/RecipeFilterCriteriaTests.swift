@@ -455,12 +455,13 @@ struct RecipeFilterCriteriaTests {
         #expect(criteria.clearActionTitle == "Clear Search")
     }
 
-    @Test("Filters (with or without a search) offer Clear All Filters")
+    // The chip bar above the results already has Clear All, so the empty state doesn't add a second one.
+    @Test("Filters (with or without a search) leave clearing to the chip bar")
     func clearActionTitleWithFilters() {
         var criteria = RecipeFilterCriteria()
         criteria.showFavoritesOnly = true
-        #expect(criteria.clearActionTitle == "Clear All Filters")
+        #expect(criteria.clearActionTitle == nil)
         criteria.searchText = "zzqx"
-        #expect(criteria.clearActionTitle == "Clear All Filters")
+        #expect(criteria.clearActionTitle == nil)
     }
 }

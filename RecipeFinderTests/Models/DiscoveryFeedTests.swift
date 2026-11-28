@@ -296,6 +296,24 @@ import Foundation
         #expect(chapter.refreshed(with: [:]) == nil)
     }
 
+    // MARK: Chapter sub-lines (design pass: no line that restates its header)
+
+    @Test("a sub-line that only restates the header is dropped", arguments: [
+        DiscoveryChapter.Kind.recentlyCooked, .quick, .usesWhatYouHave, .newToYou, .cuisine("Italian"),
+        .category("Dessert"), .category("Main"), .category("Pasta")
+    ])
+    func restatingSubLinesAreDropped(kind: DiscoveryChapter.Kind) {
+        #expect(DiscoveryChapter(id: 0, kind: kind, layout: .row, recipes: []).reason == nil)
+    }
+
+    @Test("a sub-line that gives a reason stays", arguments: [
+        (DiscoveryChapter.Kind.becauseYouLoved("Dal"), "Shares ingredients with a favourite of yours"),
+        (.cookAgain, "Dishes you've made and enjoyed")
+    ])
+    func reasonSubLinesStay(kind: DiscoveryChapter.Kind, expected: String) {
+        #expect(DiscoveryChapter(id: 0, kind: kind, layout: .row, recipes: []).reason == expected)
+    }
+
     // MARK: Browsing the Recipes home
 
     @Test func browsingIsNothingTypedFilteredOrResorted() {
