@@ -456,7 +456,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         for id in ["settings.timerAlerts", "settings.groceriesReminders"] {
             let other = app.switches[id]
             XCTAssertTrue(other.waitForExistence(timeout: 5), "\(id) should be a switch.")
-            XCTAssertEqual(other.value as? String, "0", "\(id) should show off while iOS blocks notifications.")
+            // The permission refresh lands a moment after the Sunday switch flips back, so wait for it.
+            let shownOff = expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: other)
+            wait(for: [shownOff], timeout: 8)
         }
         settle()
         snap(app, "57-notifications-sunday-denied")

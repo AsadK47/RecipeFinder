@@ -68,7 +68,12 @@ struct NotificationSettingsView: View {
                             iconColor: .purple,
                             title: "Sunday Planning",
                             subtitle: "A Sunday-evening nudge when next week's dinners are still open",
-                            isOn: $sundayPlanNudge
+                            // Shows off while denied too, but stays tappable: turning it on asks iOS and flips back
+                            // with the note below, which points at iOS Settings.
+                            isOn: Binding(
+                                get: { Self.shownIsOn(sundayPlanNudge, permission: notificationPermission) },
+                                set: { sundayPlanNudge = $0 }
+                            )
                         )
                         .accessibilityIdentifier("settings.sundayPlanNudge")
                     }
