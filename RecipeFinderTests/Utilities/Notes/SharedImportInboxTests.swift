@@ -70,6 +70,22 @@ import Foundation
         #expect(payload == .url("https://cooking.test/stew"))
     }
 
+    @Test(arguments: [
+        ("Try this bbcgoodfood.com/recipes/lemon-drizzle", "http://bbcgoodfood.com/recipes/lemon-drizzle"),
+        ("www.bbcgoodfood.com/recipes/x.", "http://www.bbcgoodfood.com/recipes/x"),
+        ("www.example.com", "http://www.example.com"),
+    ])
+    func sharedLinkWithoutScheme_importsTheLink(text: String, expected: String) {
+        let payload = SharedImportInbox.resolvePayload(recipeData: nil, urlString: nil, text: text)
+        #expect(payload == .url(expected))
+    }
+
+    @Test(arguments: ["nan.s", "example.com", "example.com/", "e.g. add salt"])
+    func strayDottedWords_stayText(text: String) {
+        let payload = SharedImportInbox.resolvePayload(recipeData: nil, urlString: nil, text: text)
+        #expect(payload == .text(text))
+    }
+
     @Test func emailWithNoLink_staysText() {
         let text = "Send your version to cook@example.com"
         let payload = SharedImportInbox.resolvePayload(recipeData: nil, urlString: nil, text: text)
