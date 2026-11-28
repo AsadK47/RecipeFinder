@@ -154,7 +154,15 @@ struct RecipeFilterCriteria: Hashable {
         return results
     }
 
-    /// Whether `minutes` fits a time chip: "≤ N min", or "> 120 min" for the option above 120 (`FilterSheet`'s 121).
+    /// The time chips the filter sheet offers, in minutes of total time; the one above 120 means "> 120 min".
+    static let timeOptions = [15, 30, 45, 60, 90, 121]
+
+    /// A time chip's label: "≤ 30 min", or "> 120 min" for the option above 120.
+    static func timeLabel(_ timeOption: Int) -> String {
+        timeOption > 120 ? "> 120 min" : "≤ \(timeOption) min"
+    }
+
+    /// Whether `minutes` fits a time chip: "≤ N min", or "> 120 min" for the option above 120.
     static func fits(_ minutes: Int, timeOption: Int) -> Bool {
         timeOption > 120 ? minutes > 120 : minutes <= timeOption
     }

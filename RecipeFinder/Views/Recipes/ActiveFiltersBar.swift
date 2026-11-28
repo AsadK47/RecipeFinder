@@ -54,7 +54,7 @@ struct ActiveFiltersBar: View {
                 }
                 
                 ForEach(Array(selectedCookTimes), id: \.self) { time in
-                    FilterChip(label: time > 120 ? "> 120 min" : "≤ \(time) min", icon: "clock.fill") {
+                    FilterChip(label: RecipeFilterCriteria.timeLabel(time), icon: "clock.fill") {
                         HapticManager.shared.light()
                         selectedCookTimes.remove(time)
                     }

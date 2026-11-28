@@ -20,8 +20,6 @@ struct FilterSheet: View {
     @Binding var showFavoritesOnly: Bool
     @Binding var selectedCollectionID: UUID?
     
-    let cookTimeOptions = [15, 30, 45, 60, 90, 121]
-    
     private let columns = [
         GridItem(.adaptive(minimum: 100, maximum: 120), spacing: AppTheme.spacing8, alignment: .center)
     ]
@@ -236,9 +234,9 @@ struct FilterSheet: View {
                         .adaptiveForegroundColor()
 
                     LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
-                        ForEach(cookTimeOptions, id: \.self) { time in
+                        ForEach(RecipeFilterCriteria.timeOptions, id: \.self) { time in
                             RecipeFilterButton(
-                                label: time > 120 ? "> 120 min" : "≤ \(time) min",
+                                label: RecipeFilterCriteria.timeLabel(time),
                                 isSelected: selectedCookTimes.contains(time)
                             ) {
                                 toggleSelection(time, in: $selectedCookTimes)
