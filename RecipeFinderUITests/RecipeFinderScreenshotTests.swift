@@ -132,9 +132,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
 
         let rows = app.buttons.matching(identifier: "recipe.ingredient.row")
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5), "The recipe should list its ingredients.")
-        // Bring the ingredients card up under the title; the page doesn't auto-scroll for taps.
-        app.swipeUp(velocity: .slow)
-        settle(1)
+        // The page doesn't auto-scroll for taps. The header is short enough that the list starts on screen; a full
+        // swipe would push the all-set prompt (it takes the top rows' place) up under the nav bar.
+        if !rows.firstMatch.isHittable {
+            app.swipeUp(velocity: .slow)
+            settle(1)
+        }
         let total = rows.count
         XCTAssertGreaterThan(total, 1, "Need two or more ingredients to show both groups.")
         // The first row still to get, by its VoiceOver value — rows stay put until tapping pauses, then move.
