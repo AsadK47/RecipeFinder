@@ -59,6 +59,9 @@ struct TodayPlanTomorrowCard: View {
 
     private var planButton: some View {
         PrimaryButton("Plan it", systemImage: "plus", size: .compact, variant: .secondary, action: onPlan)
+            // The pill stays compact; its tap target is the 44 pt minimum (Screen rule 2).
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
             .accessibilityLabel("Plan \(recipe.name) for tomorrow")
             .accessibilityInputLabels(["Plan it", "Plan \(recipe.name) for tomorrow"])
             .accessibilityIdentifier("today.planTomorrow.add")

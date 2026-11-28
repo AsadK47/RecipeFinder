@@ -27,6 +27,7 @@ struct TodayView: View {
     @State private var snapshot: TodaySnapshot?
     /// The recipe Shuffle is showing (by id, so a refresh never swaps the card by position); nil = the hero.
     @State private var tonightRecipeID: UUID?
+    @State private var showsCookingSheet = false
     @State private var showsClipboardCard = false
     /// Pasteboard change count when the card was last offered.
     @State private var clipboardChange = 0
@@ -73,7 +74,8 @@ struct TodayView: View {
                     VStack(alignment: .leading, spacing: AppTheme.spacing16) {
                         TodayGreetingHeader(
                             greeting: Self.greeting(forHour: Calendar.current.component(.hour, from: Self.now())),
-                            streak: cookingStreak.streak
+                            streak: cookingStreak.streak,
+                            onShowStreak: { showsCookingSheet = true }
                         )
                         if let snapshot { content(snapshot) }
                     }
@@ -113,8 +115,8 @@ struct TodayView: View {
         } message: {
             Text("Copy the recipe's web address, then tap Paste again.")
         }
+        .sheet(isPresented: $showsCookingSheet) { CookingSheet(streak: cookingStreak.streak) }
         .onChange(of: recipeStore.recipes) { _, _ in refresh() }
-        .onChange(of: cookingStreak.streak) { _, _ in refresh() }
         .onChange(of: kitchen.items) { _, _ in refresh() }
         .onChange(of: kitchen.inventoryItems) { _, _ in refresh() }
         .onChange(of: storedEatAt) { _, _ in refresh() }

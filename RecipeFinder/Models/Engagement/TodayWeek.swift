@@ -1,7 +1,8 @@
 import Foundation
 
-/// Today's "This week": the next seven days with what's planned on each, plus a one-tap pick for tomorrow's dinner
-/// when tomorrow has none. Pure so the rules are testable; TodayView builds it on each data change.
+/// The next seven days' plans, for Today's one-tap "Plan tomorrow" pick when tomorrow's dinner is open (the week
+/// itself shows on Plan since the design pass, owner 2026-11-28). Pure so the rules are testable; TodaySnapshot
+/// builds it on each data change.
 struct TodayWeek: Equatable {
     struct Day: Equatable, Identifiable {
         /// Start of the day.

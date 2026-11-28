@@ -139,6 +139,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-11-25 (item pass: Inbox 🟡 dead `dailyReminder` kind — no defects)
 - ⚔️ [Tests] `retiredDailyReminderIsNotAKind` guards the retired raw value — a re-added plain `case dailyReminder` (raw value "dailyReminder") would pass it (NotificationManagerTests.swift:237) — not fixed: the guard is against the old pending-notification tag, and a new case would come with its own sender and tests — cost if we're wrong: a dead case again, found by review
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-25 (daily challenger — launch order vs. the last 7 days, stale gates, import fetch, take-off toast, dead diet chips; methods 1, 2, 3 (STRIDE: DoS on import), 6, 7, 8 + strategy)
 - ⚔️ [Strategy] The launch plan's order is not what the last week built: 23 of 50 commits since 18 Nov (`git log --since="7 days ago" --format=%s | grep -E 'take.?off|toast'`) polish one Plan toast ("N meals taken off"), while LAUNCH must-ship #2 "Recipes in our own words" — the item LAUNCH.md calls a legal blocker — is still `[ ]` (BACKLOG.md:205) with 0 commits with method/rewrite/own-words in the subject in 7 days. Freeze is 14 Dec, 19 days away, and 8 of 10 must-ship items are untouched. Phase check: Plan toast edge cases serve "Decide" but no loop step needs a correct *count* in a transient toast. — alternative: bug fixes that no cook can reach (stale tap on a toast that lasts seconds) go to Parking lot; the lane takes #2 until the first batch lands — cost if we're wrong: 4 Jan ships with another publisher's recipe text, or the date slips.
@@ -163,10 +164,12 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B12): Reject — look/copy choice already settled (owner's 2026-11-21 picks, documented rules)
 - ⚔️ [Tests] `.accessibilityHidden` on the placeholder Text can't be checked by XCUITest (hidden SwiftUI text is still listed) — device check only.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-24 (item pass: f952384 search placeholder on one line — review only, fixes on agent/search-field-a11y)
 - ⚔️ [Tests] Reverting f952384 fails no test — no unit/UI test references `AppSearchField` or its placeholder (only the cuisine field's `placeholderValue`, RecipeFinderSheetPresentationUITests:88); agent/search-field-a11y's audit test covers the name, not the one-line layout — alternative: native `TextField(_:text:prompt:)` + a `placeholderValue` UI test.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - ⚔️ [Break] Below AX sizes the placeholder shrinks to 0.8× (AppSearchField.swift:45) then the typed text snaps to full `.callout` on the first keystroke — alternative: native prompt (same metrics as the text); not seen on a device, no SE-width + Cancel screenshot exists.
   → Owner (2026-11-25, B12): Reject — look/copy choice already settled (owner's 2026-11-21 picks, documented rules)
 
@@ -290,6 +293,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B8): Reject — rare race/order quirk, reviewed and accepted; take-off toast frozen at its current text before launch
 - ⚔️ [Tests] The view's hand-off (`deck.passes.dropFirst(passedBefore)` → `onPass`) has no test; re-sending every earlier pass would go unnoticed because remembering is idempotent — same untestable-wiring gap as 2026-11-20 — cost if wrong: none visible today.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-22 (item pass: Inbox 🐞 restore weekly reminders — fixed: restored newer copy left the older copy's weekly reminder armed (fired twice); restored copy's stale/empty reminder time took over the series (reviewer + challenger agreed) → adopts this device's series time)
 - ⚔️ [Data] Same-weekday dinner restored as a *different* dish (weekly Tacos vs the cook's weekly Pasta) joins Pasta's series (`SeriesKey` = weekday + meal) — same rule `propagateRecurring` already uses — cost if wrong: one reminder names the restored dish.
@@ -314,6 +318,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B12): Reject — look/copy choice already settled (owner's 2026-11-21 picks, documented rules)
 - ⚔️ [Tests] No test fails if `AppBackground` stops reading `colorSchemeContrast` or `.appCard` drops its Reduce Transparency branch (view wiring, no UI capture under either setting — iOS can't toggle them from a launch argument).
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-21 (item pass: Theme palette slice 1 — fixed: black text on the new deeper accents was 3.5–4.1:1 on 12 buttons/toasts/ticks → `AppTheme.onAccent` (white, ≥4.6:1); Dark accent icons were ~2:1 on the Dark gradient's top → Dark gradients deepened (L 0.28→0.15), tested ≥3:1 on every stop; accent wiring per mode tested via trait resolution; UI shots force Light/Dark via `-ui-light`/`-ui-dark` and every `-ui-testing` run resets theme + appearance)
 - ⚔️ [Break] Light accents are told apart from the Light gradient by hue — they measure 1.8–3.2:1 against its stops (old teal: 1.0–2.0, so no regression); 3:1 would need near-white gradients (L ≥0.83) — alternative: pastel Light gradients, or keep accent off the bare gradient (cards / filled pills only, DesignSystem rule) — cost if we're wrong: accent-only icons on the gradient are faint in Light.
@@ -352,6 +357,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B10): Later — dogfood week
 - ⚔️ [Tests] `refreshOnMealBoundaries`, `.onChange(of: storedEatAt)` and `planMeal`'s replace branch are view glue with no tests — cost if wrong: stale Today after midnight unseen until TestFlight.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-21 (item pass: Today — decide tonight slice 1, browsing off Today — fixed: a returning cook with no pick tonight was left with no recipe and no way to Discover → "Looking for ideas? Keep browsing →" under Plan tonight; 9 stale comments/docs)
 - ⚔️ [Flow] The weekly never-cooked pick is gone, not moved: Discover's *New to you* isn't ranked own-before-samples, reshuffles each launch and sits ~10th chapter — rank own uncooked first, or add them to Tonight's Shuffle — cost if wrong: saved-to-cook-someday recipes lose their steady nudge (watch Today → Cook this).
@@ -362,6 +368,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B10): Later — dogfood week
 - ⚔️ [Tests] The UI absence check (`testCaptureTodayProgress`) would also pass on main when seeds leave shelves empty, and runs nightly only; the no-pick Today path has a feed test but no UI test — cost if wrong: a returning shelf slips in unnoticed.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-21 (item pass: Smell Batch E recipe-writes split — fixed: 4 stale/false doc comments; code byte-identical, merges clean with agent/recently-deleted)
 - ⚔️ [Simplify] `RecipeSaveParameters`' 49-line memberwise init has zero callers (all use `init(from:)`) — delete — cost if wrong: none found.
@@ -370,6 +377,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B14): Accept → BACKLOG Smells "Batch H"
 - ⚔️ [Tests] No test asserts `updateRecipesInBackground` keeps `lastCookedAt`, that either write path round-trips `sourceText`, or that `mergeRecipes` silences badge celebrations — add round-trip asserts — cost if wrong: those lines can be deleted with CI green.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - ⚔️ [Follow-up] Move `updateRecipesInBackground` to `+RecipeBatchWrites` after agent/recently-deleted lands (kept in place so that green branch merges without conflict).
   → Owner (2026-11-25, B14): Accept → BACKLOG Smells "Batch H"
 
@@ -380,6 +388,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B11): Later — decide after a real week of shops (design guess, nothing lost)
 - ⚔️ [Tests] We assume Groceries' plan → list path is verified — all of it sits in untested glue: coverage.txt shows `KitchenShoppingView+Plan.swift` 0%, `KitchenShoppingView.swift` 0% (352 lines, over the ~300 smell line), `PlanGroceriesCard.swift` 0%, `ShopModeView.swift` 0%, `KitchenInventoryModel.swift` 41%. One-line mutation: change `addPlanNeeds()` to skip `planNeeds.add(to: shopping)`, or have `onNotNow` ignore `dismissedPlanNeeds` — only a nightly UI test could notice, and unit-only Build & Test would stay green — alternative: move the three decisions (add, dismiss, refresh) into a tested pure type like `WeekGroceryPlan` (100%) so the view is a shell — cost if wrong: the headline Phase 2 feature breaks and the PR gate stays green.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - ⚔️ [Assumption] My earlier entry today claimed "after Not now there is no manual way to bring the card back" — check `KitchenShoppingView.swift:31-32`: `dismissedPlanNeeds` is `@State` ("nothing stored"), so it resets when the view is rebuilt/app relaunched, and `needsMore(than:)` re-shows it when the plan grows. So the real risk is the reverse: a cook who taps Not now sees the card again on every relaunch (nag), and the 7-day window (`+Plan.swift:5-8`) still can't reach next week — verify on device which one is true before building the week switch.
   → Owner (2026-11-25, B11): Later — decide after a real week of shops (design guess, nothing lost)
 - ⚔️ [CI] The Dependabot/SHA-pinning item in the Queue treats `upToNextMajorVersion` ranges as the risk (project.pbxproj:3727-3744: 2.0.3, 8.9.0, 0.10.5) — true, and `git ls-files` shows no `Package.resolved`; but the nightly + TestFlight jobs resolve on every push to `main`, so the item order matters: a floating Kingfisher 8.x release can reach a signed TestFlight build before anything above it in the Queue lands. Move "commit Package.resolved" (one file, 5 minutes) ahead of theme/imports/library items — cost if wrong: an upstream minor release breaks or backdoors a signed build; the revert needs a new App Store Connect upload.
@@ -400,6 +409,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-11-20 (item pass: Inbox 🟡 Keep screen awake; fixed: none blocking — reviewer + challenger agree the ordering holds with one window and both modes as full-screen covers)
 - ⚔️ [Tests] We assume the wiring is covered — `KeepAwakeSettingTests` test the struct, but deleting AppRootView's `onChange` hooks or reverting CookingModeView to `isIdleTimerDisabled = false` fails no test (both reviewers); XCUITest can't read the idle timer — inject a screen seam into CookingModeView/AppRootView and unit-test the view's hooks, or accept — cost if we're wrong: the setting silently dies again. Same gap for ShopModeView's new `onChange(of: scenePhase)` (challenger 2026-11-20).
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - ⚔️ [Assumption] We assume iOS can drop `isIdleTimerDisabled` while the app is away (`ScreenAwakeHold.sceneChanged`) — unverified; check on a device whether it survives lock/unlock; if it does, the re-hold only matters for the visible inactive case — cost if we're wrong: harmless extra writes (challenger 2026-11-20).
   → Owner (2026-11-25, B11): Later — decide after a real week of shops (design guess, nothing lost)
 - ⚔️ [Break] We assume nothing else resets `isIdleTimerDisabled` while active — `UIImagePickerController` is widely reported to reset it on close (unverified; MadeItSheet/CameraPicker), and scenePhase stays `.active` so the root doesn't re-apply — re-apply on picker dismiss, or check on device first — cost if we're wrong: screen dims after a photo until the app is next reopened.
@@ -414,6 +424,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B11): Later — decide after a real week of shops (design guess, nothing lost)
 - ⚔️ [Tests] No test fails if ShopModeView stops calling `learnAisleOrder` (rows don't show their aisle, so a UI test can't assert order) — cost if wrong: learning silently off until someone notices.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - ⚔️ [Spec] The latest trip wins for the aisles it touched (no damping for one odd detour) — chosen because blending can't flip an order — cost if wrong: one detour reorders until the next normal trip.
   → Owner (2026-11-25, B11): Later — decide after a real week of shops (design guess, nothing lost)
 
@@ -424,6 +435,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B11): Later — decide after a real week of shops (design guess, nothing lost)
 - ⚔️ [Tests] No test notices if `ShopModeView` stops calling `awake.begin()` — the hold is unit-tested, the wiring isn't — alternative: a launch-arg hook the UI test can read — cost if wrong: the screen dims mid-aisle.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-20 (item pass: Groceries writes itself slice 1 plan → list; fixed: >999 g weeks stuck the card (both reviewers), top-up hid on a ticked line, unit synonyms double-counted, Clear checked → card re-asked the week (now Put away → At home), deleted item → card nagged (Not now))
 - ⚔️ [Break] The card refreshes on appear and on list/kitchen/recipe-count changes — an iCloud plan change while Groceries is open, a recipe's ingredients edited, or midnight passing leaves it stale until the tab is reopened (`KitchenShoppingView.swift` onChange set) — alternative: observe plans + scene phase — cost if wrong: a briefly stale count, fixed by any tab switch.
@@ -464,6 +476,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Simplify] Groceries Reminders (and meal/expiry reminders) still ask-then-schedule-anyway (`addAskingPermissionFirst`) — same false promise; not touched (WIP=1) → Owner (2026-11-25, B9): Accept → BACKLOG Inbox "Permission truth"
 - ⚔️ [Tests] The granted branch's `syncPlanNudge()` isn't pinned by a test (the foreground sync would hide its loss); a permission-provider seam would let a unit test cover it — accepted for now.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-20 (item pass: Plan — swipe to match slice 5 Sunday nudge; fixed: tap opened the week ending tonight, cancel-then-add race, two tests that couldn't fail, Reset/reload paths untested)
 - ⚔️ [Key assumption] One dinner = "planned" — one repeating "Friday pizza" silences the nudge for good, while the item's measure is weeks with ≥3 planned dinners (`SundayPlanNudge.fireDate`) — nudge when fewer than 3 dinners are planned — cost if we're wrong: the cooks who most need a nudge never get one.
@@ -492,6 +505,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B8): Reject — rare race/order quirk, reviewed and accepted; take-off toast frozen at its current text before launch
 - ⚔️ [Test] UI test can't tell a pick landed on the right day as a dinner (`savePick` read by both reviewers, correct) — next slice's seven-photo week makes it visible to a UI test.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-19 (item pass: Cooking flow slice 3b named timers; fixed: finished timer locked its step, no in-app signal, 3 untested alert paths, paused label, capsule token)
 - ⚔️ [Break] With timer notifications off (or denied) a finished timer is one haptic while the strip shows, nothing outside cooking mode (`CookingTimerStrip.swift`, `CookingTimers.swift` NotificationCookingTimerAlerts) — both reviewers — alternative: in-app sound, or "alerts off" on the pill — cost if wrong: overcooked rice.
@@ -504,6 +518,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B8): Reject — rare race/order quirk, reviewed and accepted; take-off toast frozen at its current text before launch
 - ⚔️ [Tests] UI test compares only "N of M" (Pre-Prep 2 vs Step 2 would pass) and doesn't check ticks inside cooking mode — accepted: ticks + index restore are unit-tested; restore is one assignment of both. Also a one-frame ingredient list before the jump (restore in `onAppear`) — not seen in screenshots.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-19
 - ⚔️ [Strategy] Phase order is being honoured — it isn't: "Now — data you can trust" (Recently deleted, 4/4) has sat green on `agent/recently-deleted` waiting on the CloudKit schema deploy (WORK.md line 6), while the last 24h shipped five difficulty-cosmetics commits (`599cf903`, `532ecc7e`, `9cac1cd8`, `0df3dc41`, `66f7f577`) and a CookingModeView smell refactor (`45aa6dda`) — none moves "dinners cooked per week"; chip ordering in an *active-filters bar* serves no loop step — alternative: put the schema deploy at the top of Needs owner with a date, and make the Queue idle before more polish — cost if we're wrong: data-trust phase stalls indefinitely behind an owner step nobody is chasing, polish keeps compounding
@@ -522,12 +537,15 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-11-18 (item pass: iOS 27 SDK warnings; fixed: isPresent comment named the wrong cause; reviewer 0 defects)
 - ⚔️ [Tests] `BindingIsPresentTests.settingTrueLeavesTheValueAlone` checks the value, not whether a write happened — the key-path binding now writes the unchanged optional back on set(true) (old setter wrote nothing); alerts only ever set false (`View+ErrorAlert.swift:7`) — count writes in the test's `Box` if it ever matters — cost if we're wrong: a redundant state write
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - ⚔️ [Tests] Nothing exercises `ClipboardLinkProbe` with the key-path `detectPatterns` (`TodaySections.swift:308`); if the returned key path didn't compare equal the Today clipboard card would quietly never show — follows Apple's documented `contains(\.probableWebURL)` pattern; check on device — cost if we're wrong: clipboard card missing
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-18 (item pass: Smell Batch D screen 2 — RecipeSearchView split; fixed: requeue untested, weak/tautological tests; 0 regressions, reviewer 0 defects)
 - ⚔️ Tests — view wiring has no push-CI test: `applyBrowseRequest` clearing `selectedCollectionID` (else "More Thai" shows an empty list with a collection picked) and `checkSharedImportInbox` calling the plan; only nightly UI tests reach it — same gap as screen 1 and Batch A.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - Not fixed (future risk, documented on the property): `filters` carries kitchen/collection fields that mean nothing there; a later direct `filters.activeCount` would miss the collection chip.
 
 ## 2026-11-18 (item pass: Smell Batch D screen 1 — MealPlanningView split; fixed: clock-change day and 24h edge untested, stale comment; reviewer 0 defects)
@@ -542,6 +560,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B13): Later — Me isn't a loop step; revisit after launch
 - ⚔️ [Tests] Only badge lines open anything (spec: "tap to open the moment"), and badge line → shelf has no UI test — first cook / milestone lines could open that week's cookbook page once cooks link to recipes — cost if wrong: a dead-looking row; low.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-18 (daily challenger)
 - ⚔️ [Strategy] "Taste fingerprint" is on the roadmap because the owner unparked Me — but `docs/PRODUCT.md:53-54` still lists *taste fingerprint* under **Parked**, Me appears in neither the loop table nor the phases, and `origin/agent/me-taste-story` (f72de15 + 3a9b77a, 652 + 127 lines, 5 axes, ~100 hand-written English keywords) is built anyway. Last 2 days on main (`git log --since=2.days`, scopes): me 7, groceries 7, import 7, **cooking 0, plan 0**; WORK.md still lists "Cook: next slice" as not started (In progress, line 6). The Parking-lot exit test (PRODUCT Discipline 2, "how would we notice?") has no answer for a fingerprint — alternative: update PRODUCT.md to say what Me is for in the loop (Remember) and cap it at the hero + cookbook, park fingerprint/story again, and make the next lane item Cooking flow step 2 — cost if wrong: Phase 1's one screen that decides "did I cook tonight?" stays half-finished while the profile gets a radar chart.
@@ -620,6 +639,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-11-17 (item pass: Smell Batch A slice 4 — detail actions split; challenger 0 defects)
 - ⚔️ Tests — `RecipeDetailView+Actions.recordCook` wiring (assign `recordingCook()`'s result, then sync/persist/Made it) has no push-CI test; dropping `recipe = cooked` only fails nightly `RecipeFinderHabitLoopUITests`, which skips when already cooked today — a view-model seam would let a unit test catch it — cost if wrong: Made it/review prompt read a stale cook count.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - Not fixed (pre-existing): the one-cook-a-day rule lives only in `RecipeModel.recordingCook`; `PersistenceController.recordCook` (`PersistenceController+RecipeWrites.swift`) increments unconditionally with its own `Date()`, so any future caller that skips the model rule double-counts in the store.
 
 ## 2026-11-17 (item pass: Smell Batch A slice 3 — fixed: tints + notes link untested, factRows test home; reviewer 0 defects)
@@ -643,6 +663,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   never opened) has no test; the UI test starts in Recipes (`RecipeFinderSheetPresentationUITests`) — add a Today-path
   UI case when Today's shelves are stable — cost if wrong: chip switches tab but shows the unfiltered list.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - ⚔️ Tests — the UI test saves "American" onto the first seed recipe on the simulator (no store reset under
   `-ui-testing`), so later tests on that sim see a 5-fact card and the chip — cost: a position-based test drifts.
   → Owner (2026-11-25, B7): Accept → BACKLOG Inbox "UI tests seed their own state"
@@ -675,6 +696,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25): Reject — resolved in d4f516e (Privacy 7.3)
 - ⚔️ [Tests] The share step lives in `testZZCaptureCookbook`, which push CI skips (UI tests run nightly/Screenshots only); unit tests now cover the render, but the button→sheet path is checked once a day.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-16 (item pass: Docs refresh slice 5 — fixed: 10 overclaims in CHANGELOG entries (Reset photo clear-up sounded like single deletes, onboarding, #16 cause unproven, share-extension cookies, fallback picture, "only"), 5 missing 14 Nov sync entries, parser silently dropped malformed lines / typo'd headings / unclosed fences / empty file, `fill` duplicated the page with END before START, tests missed week rounding, order, Behind-line escaping)
 - ⚔️ [Verify] CI never runs `tools/test_website_behind_the_build.py` or `--check` (build.yml ignores `tools/**` and `*.md`); a malformed CHANGELOG reaches main unless the lander runs `--check` (step 8 says to; the website run fails loudly). Adding a small ubuntu job is a workflow change → owner.
@@ -742,6 +764,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25): Reject — resolved in 70dbaaf (premise wrong)
 - ⚔️ [Would the tests notice] `mergeSyncedRecipeCopies`' own wrapper (sync guard, one pass at a time, background context) is untested: it needs a store mirrored to iCloud. Tests drive `mergeRecipeCopies` on a background context instead, including an edit saved mid-merge.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - ⚔️ [Time] `RecipeStore.load` now awaits the merge, so a recipe saved while a load runs can drop out of the list until the next load (the store keeps it). Not fixed: needs a "saved since this load's fetch" merge.
   → Owner (2026-11-25, B15): Later — revisit with Data safety 3/4 (backups); nothing lost
 
@@ -780,6 +803,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B15): Later — revisit with Data safety 3/4 (backups); nothing lost
 - ⚔️ [Tests] `aSaveAfterTheFoldDoesNotBringTheOtherRowBack` would pass with a pre-fold `lastKnown`; kept-copy add + fold in one load is unpinned.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-14 (item pass: Data safety 2/4 slice 4b-2a — fixed: pruning inferred deletes from a library diff, so a failed fetch then one save, or a stale load overwriting a newer one, would delete every synced photo in iCloud; now removed only where an edit/delete happens on this device)
 - ⚔️ [Break] Copy merge keeps one hero — `RecipeCopyMerge.merging` (SyncMerge.swift:110) unions `photoNames` but keeps only the kept copy's `imageName`, so a custom hero on the losing copy leaves the recipe (pre-existing) — alternative: move the losing hero into `photoNames` — cost if we're wrong: a photo only one device had disappears from that recipe.
@@ -913,6 +937,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B14): Accept → BACKLOG Smells "Batch H"
 - ⚔️ [Tests] Which day "Plan it" uses and the Tonight exclusions are wired in TodayView (only the nightly UI test covers the view) — view-model seam — cost if wrong: plans tonight instead of tomorrow, caught late.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-12 (item pass: Today+ 3/3 — fixed: UI test missing @MainActor (Swift 6 compile), "cooks this week" stale after a new week (streak only recomputed on a cook — now reloaded on appear/return), weekly pick repeated on shelves, Signature Dish copy implied any cook counts, duplicated cooking-badge set)
 - ⚔️ [Flow] When the weekly pick is tonight's card, "Try something new" hides rather than showing the next-lowest pick — cost if wrong: one less suggestion that evening.
@@ -935,6 +960,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B13): Later — Me isn't a loop step; revisit after launch (🐞 if a tester hits it)
 - ⚔️ [Tests] View wiring is untested: deleting `guard !closing`, hard-coding full motion, or passing `isAnotherSheetUp: false` stays green (pure rules are tested, not their use) — cost if wrong: a double dismiss swallows the next badge.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - ⚔️ [Structure] Chesterton: a `.large` sheet would give native flick-to-close for free; chose a cover for the "full-screen" spec + custom drag — cost if wrong: a gesture to maintain.
   → Owner (2026-11-25, B13): Later — Me isn't a loop step; revisit after launch
 - ⚔️ [Time] Tilt baseline is set on the first reading and never reset (posture change / return from background leaves the shine at an edge until the pager reopens); "settle toward the Me tab" drops straight down (no tab bar under a cover, none on iPad).
@@ -990,6 +1016,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-11-11 (item pass: Today+ 1/3 slice 2 — fixed: eat-time picker vanished once the time passed / for untimed recipes and sat on lines it didn't change (now a separate "Dinner at" pill), late dinners lost their start line at 6pm, VoiceOver read the timing twice, three pills with no large-text fallback)
 - ⚔️ [Tests] TodayView passing the stored `eatAt` into `TonightTiming.line` is only checked by the Screenshots UI test (not in push CI) — a view-model seam would let a unit test catch it — cost if wrong: picked time silently ignored until the nightly run.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - ⚔️ [Locale] "8 pm" / "Start by 5:40" are spoken 12-hour by spec; 24-hour locales still see them — `Date.FormatStyle` if owner wants locale times — cost if wrong: reads oddly outside UK/US.
   → Owner (2026-11-25, B12): Reject — look/copy choice already settled (owner's 2026-11-21 picks, documented rules)
 
@@ -1004,10 +1031,12 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner (2026-11-25, B8): Reject — rare race/order quirk, reviewed and accepted; take-off toast frozen at its current text before launch
 - ⚔️ [Tests] Deleting the `undoNote` hand-off in `undoTakeOff` fails no test (view glue, logged *unconfirmed*); the copy tests pin wording, not truth.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 
 ## 2026-11-25 (item pass: undoNote call-off — fixed: note left pending when the cook leaves Plan (`.onDisappear`), 60 s test wait → 2 s)
 - ⚔️ [Tests] Deleting `undoNoteDelay.callOff` in `takeOff` (MealPlanningView+Actions.swift) fails no test (view glue, *unconfirmed*); the `Task.isCancelled` guard in `DelayedToast` needs an injected sleep to test — cost if wrong: note covers the Undo toast again.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - ⚔️ [UX] `weekShoppingFeedback` ("No past plans to clear") can sit under `undoNote`/`removalToast`; only `takeOff` clears it — cost if wrong: two toasts stacked for ≤3 s.
   → Owner (2026-11-25, B8): Reject — rare race/order quirk, reviewed and accepted; take-off toast frozen at its current text before launch
 - ⚔️ [Simplify] Two-line alternative (`guard removalToast == nil` in the old Task + `undoNote = nil` in `takeOff`) rejected: `DelayedToast` keeps the cancel/replace rules unit-tested and covers leaving Plan.
@@ -1017,6 +1046,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-11-25 (item pass: take-off by id — fixed: snapshot the stored copy, not the caller's (reviewer); a fold that kept the same dish's twin left it planned under a "taken off" toast (challenger) → same-dish fallback on its night)
 - ⚔️ [Tests] Putting the view's take-off back to a slot delete (MealPlanningView+Actions.swift `takeOff`) fails no test — the manager's `takeOff` is covered, the view glue isn't (*unconfirmed* wiring) — cost if wrong: the stale-tap delete returns.
   → Owner (2026-11-25, B6): Reject — same known "view glue has no unit test" gap as the B6 item
+  → 2026-11-28: moot — "Your cooking" and `testCaptureTodayProgress` left Today in the design pass (agent/design-today).
 - ⚔️ [Data] A night holding two plans of different dishes after a backup `merge()` now loses only the tapped one; the other then shows in its place (was: both deleted, one beyond Undo) — cost if wrong: the cook taps once more.
   → Owner (2026-11-25, B8): Reject — rare race/order quirk, reviewed and accepted; take-off toast frozen at its current text before launch
 

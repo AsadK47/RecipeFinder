@@ -167,7 +167,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(row.waitForNonExistence(timeout: 5), "\(name) should be removed after the test.")
     }
 
-    /// Inbox 🟡 (2026-11-16): Today's "Keep browsing →" must leave a recipe opened on Recipes, not land on it.
+    /// Inbox 🟡 (2026-11-16): Today's "Browse →" (was "Keep browsing →") must leave a recipe opened on Recipes, not land on it.
     /// Rows push with destination links outside `navigationPath`, so clearing the path alone left the recipe up.
     @MainActor
     func testKeepBrowsingPopsAnOpenRecipe() {

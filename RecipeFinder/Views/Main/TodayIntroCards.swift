@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// Today's title: the greeting, with the streak chip once there is a streak (design pass, owner 2026-11-28 — no
-/// separate "Today" title; Screen rule 6, no "Start a streak" at zero).
+/// separate "Today" title; Screen rule 6, no "Start a streak" at zero). The chip opens the Cooking sheet, as on Recipes,
+/// now that "Your cooking" (its old way in from Today) has gone.
 struct TodayGreetingHeader: View {
     let greeting: String
     let streak: CookingStreak
+    let onShowStreak: () -> Void
 
     var body: some View {
         HStack(alignment: .center, spacing: AppTheme.spacing12) {
@@ -15,7 +17,13 @@ struct TodayGreetingHeader: View {
                 .accessibilityIdentifier("today.greeting")
             Spacer(minLength: 0)
             if streak.currentWeeks > 0 {
-                StreakChip(streak: streak)
+                Button(action: onShowStreak) {
+                    StreakChip(streak: streak)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows what your cooking streak means and your badge progress")
             }
         }
     }

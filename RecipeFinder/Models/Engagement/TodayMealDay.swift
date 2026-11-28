@@ -1,9 +1,10 @@
 import Foundation
 
 extension TodayFeed {
-    /// The meal Today's hero is for. From late evening (9pm, or half an hour after a later "Dinner at") — or from 2pm
-    /// once tonight's planned dinner, or a main since 4pm, is cooked — it's tomorrow's breakfast, unless tonight's planned dinner is still
-    /// open, which keeps the card until it's cooked or the day ends (the cook chose it; a late dinner is still dinner).
+    /// The meal Today's hero is for. Dinner leads from 2pm. Once tonight's dinner is cooked — its plan, or a main or
+    /// soup cooked since 4pm — or from late evening (9pm, or half an hour after a later "Dinner at"), it's tomorrow's
+    /// breakfast, unless tonight's planned dinner is still open, which keeps the card until it's cooked or the day ends
+    /// (the cook chose it; a late dinner is still dinner).
     /// "Cooked" is `MealPlanModel.wasCooked` — ticked, or its recipe was cooked that day without Made it.
     struct NextMeal: Equatable {
         let slot: MealSlot
