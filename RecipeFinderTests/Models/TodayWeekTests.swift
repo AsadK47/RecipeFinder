@@ -24,10 +24,11 @@ import Foundation
     }
 
     private func recipe(
-        _ name: String, favourite: Bool = false, sample: Bool = false, cookCount: Int = 0, lastCooked: Date? = nil
+        _ name: String, favourite: Bool = false, sample: Bool = false, cookCount: Int = 0, lastCooked: Date? = nil,
+        category: String = "Main"
     ) -> RecipeModel {
         RecipeModel(
-            name: name, category: "Main", difficulty: "Basic", prepTime: "5 min", cookingTime: "10 min",
+            name: name, category: category, difficulty: "Basic", prepTime: "5 min", cookingTime: "10 min",
             baseServings: 2, ingredients: [Ingredient(baseQuantity: 1, unit: "", name: "egg")],
             prePrepInstructions: [], instructions: ["Cook"], notes: "",
             isFavorite: favourite, isSampleRecipe: sample, cookCount: cookCount, lastCookedAt: lastCooked
@@ -103,6 +104,13 @@ import Foundation
         let salad = recipe("Salad"), pasta = recipe("Pasta")
         let result = week([salad, pasta], plans: [plan(salad, .lunch, on: 1)])
         #expect(result.planTomorrow?.name == "Pasta")
+    }
+
+    /// Design pass screenshot 16 (2026-11-28): Plan tomorrow offered Banana Bread — a bake — for tomorrow's dinner.
+    @Test func planTomorrowOnlyOffersADinner() {
+        let bread = recipe("Banana bread", favourite: true, category: "Dessert"), stew = recipe("Stew")
+        #expect(week([bread, stew]).planTomorrow == stew)
+        #expect(week([bread]).planTomorrow == nil)
     }
 
     @Test func favouritesComeFirst() {

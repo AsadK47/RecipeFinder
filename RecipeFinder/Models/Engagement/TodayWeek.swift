@@ -63,12 +63,14 @@ struct TodayWeek: Equatable {
         plans.filter { plan in days.contains { plan.isOn($0.date, calendar: calendar) } }
     }
 
-    /// Favourites, then your own over samples, then most cooked, then name — skipping anything already on this week's
-    /// plan or Tonight's card, and anything cooked in the past `recentCookDays`.
+    /// Favourites, then your own over samples, then most cooked, then name — dinners only (a main or soup, not a bake
+    /// or a side), skipping anything already on this week's plan or Tonight's card, and anything cooked in the past
+    /// `recentCookDays`.
     private static func tomorrowPick(recipes: [RecipeModel], taken: Set<UUID>, cookedSince: Date) -> RecipeModel? {
         recipes
             .filter { recipe in
-                guard !taken.contains(recipe.id) else { return false }
+                guard !taken.contains(recipe.id),
+                      TodayFeed.MealSlot.dinner.categories.contains(recipe.category.lowercased()) else { return false }
                 guard let last = recipe.lastCookedAt else { return true }
                 return last < cookedSince
             }
