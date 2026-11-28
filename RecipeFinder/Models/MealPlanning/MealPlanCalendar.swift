@@ -26,10 +26,12 @@ struct MealPlanCalendar {
         return days
     }
 
+    static let rollingNightCount = 7
+
     /// Seven nights from `date`'s day on: the rolling week Today's "This week" and Plan both show.
     func rollingWeek(from date: Date) -> [Date] {
         let start = calendar.startOfDay(for: date)
-        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
+        return (0..<Self.rollingNightCount).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
     }
 
     /// The month as a 7-column grid: leading/trailing `nil`s pad partial weeks, one entry per day; count is a multiple of 7.

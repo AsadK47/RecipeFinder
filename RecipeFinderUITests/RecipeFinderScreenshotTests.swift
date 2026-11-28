@@ -1133,6 +1133,13 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         // A full seven nights swaps Plan my week for Get groceries (design pass 2026-11-28); "Next week ›" keeps the
         // deck one tap away for the nights after.
         checkpoint(app, "open after a full week")
+        // Get groceries is for tonight's seven nights (Groceries' plan card covers those); if the deck planned a later
+        // week, tonight's were already full.
+        let thisWeek = app.buttons["plan.thisWeek"]
+        if thisWeek.exists {
+            thisWeek.tap()
+            settle(0.5)
+        }
         XCTAssertTrue(app.buttons["plan.getGroceries"].waitForExistence(timeout: 5),
                       "A fully planned week should offer Get groceries.")
         XCTAssertFalse(open.exists, "A fully planned week shouldn't offer Plan my week.")

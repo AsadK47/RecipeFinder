@@ -178,7 +178,7 @@ struct WeekDinnersView: View {
                     .adaptiveSecondaryForeground()
                     .labelStyle(.titleAndIcon)
             }
-            if !others.isEmpty {
+            if !others.isEmpty, !night.isPast {
                 Text("+\(others.count)")
                     .font(.caption2.weight(.semibold))
                     .adaptiveSecondaryForeground()

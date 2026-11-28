@@ -137,11 +137,12 @@ extension MealPlanningView {
         shownNights.flatMap { mealPlanningManager.mealPlans(for: $0) }
     }
 
-    /// Plan my week while a night ahead is empty, else Get groceries; nothing for history (`PlanWeek.action`).
-    /// Weekly dinners count for nights not yet filled with their copies, so the deck never opens on a full week.
+    /// Plan my week while a night ahead is empty, else Get groceries (tonight's seven only); nothing for history
+    /// (`PlanWeek.action`). Weekly dinners count for nights not yet filled with their copies, so the deck never opens
+    /// on a full week.
     var weekAction: PlanWeek.Action {
-        PlanWeek.action(nights: shownNights, plans: shownPlansAll + mealPlanningManager.recurringMealPlans,
-                        today: Date())
+        PlanWeek.action(weeksFromNow: weeksFromNow, nights: shownNights,
+                        plans: shownPlansAll + mealPlanningManager.recurringMealPlans, today: Date())
     }
 
     /// Dinners cooked in the seven nights before the shown ones, for "Last week: N cooked →".
@@ -266,9 +267,11 @@ extension MealPlanningView {
         showNights(weeksFromNow: weeksFromNow + weeks)
     }
 
-    /// Shows the seven nights holding `date` (a Sunday nudge's Monday, or the new today after midnight).
+    /// Shows the seven nights holding `date` (a Sunday nudge's Monday, or the new today after midnight); a date
+    /// already gone opens tonight's (`PlanWeek.opening`).
     func showWeek(of date: Date) {
-        showNights(weeksFromNow: PlanWeek.offset(showing: date, today: Date()), selecting: date)
+        let past = Calendar.current.startOfDay(for: date) < Calendar.current.startOfDay(for: Date())
+        showNights(weeksFromNow: PlanWeek.opening(showing: date, today: Date()), selecting: past ? nil : date)
     }
 
     /// A day's meals belong to the nights they were opened from, so moving closes them; the selected day becomes the

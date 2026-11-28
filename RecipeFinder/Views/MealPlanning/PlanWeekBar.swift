@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Which seven nights Plan shows, with small links a week either way. Replaced the month calendar card, which drew
 /// the same week twice under a month title; "Next week ›" keeps any later night reachable, and "Last week: N cooked →"
-/// (`PlanFoldLink`) is the way back.
+/// (`MealPlanningView.foldLink`) is the way back.
 struct PlanWeekBar: View {
     let weeksFromNow: Int
     let nights: [Date]

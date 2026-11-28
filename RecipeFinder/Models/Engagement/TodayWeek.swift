@@ -24,7 +24,7 @@ struct TodayWeek: Equatable {
     /// The day "Plan tomorrow" plans for.
     var tomorrow: Date? { days.dropFirst().first?.date }
 
-    static let dayCount = 7
+    static let dayCount = MealPlanCalendar.rollingNightCount
     /// Recipes cooked this recently aren't suggested again for tomorrow.
     static let recentCookDays = 7
 

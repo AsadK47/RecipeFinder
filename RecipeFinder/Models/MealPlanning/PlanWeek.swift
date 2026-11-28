@@ -57,14 +57,22 @@ enum PlanWeek {
         return "\(offset == 0 ? "Last week" : "Week before"): \(cooked) cooked"
     }
 
-    /// The main button for `nights`. Plan my week shows exactly when the deck has a night to deal
-    /// (`PlanDeck.emptyDinnerDays`, which counts a weekly dinner's night as taken before its copy exists).
+    /// The `weeksFromNow` a request opens on (a Sunday nudge's Monday, the new today after midnight): never history —
+    /// a nudge tapped days late still opens on nights the cook can plan.
+    static func opening(showing date: Date, today: Date, calendar: Calendar = .current) -> Int {
+        max(0, offset(showing: date, today: today, calendar: calendar))
+    }
+
+    /// The main button for `weeksFromNow`'s `nights`. Plan my week shows exactly when the deck has a night to deal
+    /// (`PlanDeck.emptyDinnerDays`, which counts a weekly dinner's night as taken before its copy exists). Get
+    /// groceries only for tonight's seven nights: Groceries' plan card covers seven nights from today, so a full week
+    /// further on would open a list without its dishes.
     static func action(
-        nights: [Date], plans: [MealPlanModel], today: Date, calendar: Calendar = .current
+        weeksFromNow offset: Int, nights: [Date], plans: [MealPlanModel], today: Date, calendar: Calendar = .current
     ) -> Action {
-        let startOfToday = calendar.startOfDay(for: today)
-        guard nights.contains(where: { calendar.startOfDay(for: $0) >= startOfToday }) else { return .none }
+        guard offset >= 0 else { return .none }
         let empty = PlanDeck.emptyDinnerDays(week: nights, plans: plans, today: today, calendar: calendar)
-        return empty.isEmpty ? .getGroceries : .planMyWeek
+        if !empty.isEmpty { return .planMyWeek }
+        return offset == 0 ? .getGroceries : .none
     }
 }
