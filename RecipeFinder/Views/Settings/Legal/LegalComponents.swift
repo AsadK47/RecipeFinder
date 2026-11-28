@@ -115,7 +115,7 @@ struct ComplianceBadge: View {
 
 /// A legal document the app shows, with the date its own text last changed — bump a document's date when you edit
 /// that document's copy, and only that one. (Was one shared date, so editing the Privacy Policy re-dated the Terms.)
-enum LegalDocument: CaseIterable {
+enum LegalDocument {
     case privacyPolicy
     case termsOfService
 
