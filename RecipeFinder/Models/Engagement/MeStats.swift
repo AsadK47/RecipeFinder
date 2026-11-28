@@ -42,7 +42,7 @@ enum MeStats {
         return MeSummary(
             meals: meals, streakWeeks: weeks, badges: badges,
             text: shown.isEmpty ? "Your badges" : shown.joined(separator: " · "),
-            spoken: spoken.isEmpty ? "No badges yet" : spoken.joined(separator: ", ")
+            spoken: spoken.isEmpty ? "Your badges" : spoken.joined(separator: ", ")
         )
     }
 }

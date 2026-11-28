@@ -36,7 +36,8 @@ struct MeStatsTests {
     func allZero() {
         let summary = MeStats.summary(meals: 0, streakWeeks: 0, badges: 0)
         #expect(summary.text == "Your badges")
-        #expect(summary.spoken == "No badges yet")
+        // Heard as seen: VoiceOver says what the line shows.
+        #expect(summary.spoken == "Your badges")
     }
 
     @Test("negative counts from bad data count as zero")

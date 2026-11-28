@@ -3,7 +3,7 @@ import SwiftUI
 /// Me tab: a compact header (photo and name, edited in place, and one line of counts that opens Badges), then My
 /// Cookbook as the hero, your taste and your story. Badges and chef type are one tap deeper; Settings is behind the gear.
 struct MeView: View {
-    /// Set by "View all badges": Me opens Profile (the trophy shelf) and clears it.
+    /// Set by "View all badges": Me opens Badges (the trophy shelf) and clears it.
     var openProfile: Binding<Bool> = .constant(false)
     /// Set by Today's next-badge row alongside `openProfile`; Profile scrolls to the shelf, opens the badge, clears it.
     var trophyShelfRequest: Binding<TrophyShelfRequest?> = .constant(nil)
@@ -21,7 +21,7 @@ struct MeView: View {
     @State private var profileImage: UIImage?
     /// Set only by the photo picker, so loading the saved photo never writes it back.
     @State private var pickedPhoto: UIImage?
-    @State private var choosingPhoto: ProfileSheet?
+    @State private var choosingPhoto = false
     /// "15 meals · 4-week streak · 6 badges", refreshed with the cookbook rather than in `body`.
     @State private var summary = MeStats.summary(meals: 0, streakWeeks: 0, badges: 0)
     /// What the cook makes (spicy, comforting…), refreshed with the cookbook rather than in `body`.
@@ -57,11 +57,11 @@ struct MeView: View {
                                 chefType: profileManager.chefType,
                                 summary: summary,
                                 onRename: { rename(to: $0) },
-                                onChangePhoto: { choosingPhoto = .imagePicker },
+                                onChangePhoto: { choosingPhoto = true },
                                 onOpenBadges: { showProfile = true }
                             )
                             MyCookbookSection(pages: cookbookPages)
-                            // No trait cooked yet → no card; the hero and the cookbook carry the first-cook invitation.
+                            // No trait cooked yet → no card; the cookbook's empty page carries the first-cook invitation.
                             if !taste.isEmpty {
                                 TasteFingerprintCard(fingerprint: taste)
                             }
@@ -84,7 +84,8 @@ struct MeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showSettings) { SettingsTabView() }
             .navigationDestination(isPresented: $showProfile) { ProfileView(shelfRequest: trophyShelfRequest) }
-            .sheet(item: $choosingPhoto) { _ in
+            // No data travels into the picker, so isPresented (not item) can't render stale.
+            .sheet(isPresented: $choosingPhoto) {
                 ImagePicker(image: $pickedPhoto)
             }
             .onChange(of: pickedPhoto) { _, photo in
@@ -121,7 +122,7 @@ struct MeView: View {
             // "today" / "yesterday" on the pages move on overnight.
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
-                // "this year" and the pages' "today" move on overnight.
+                // The streak and the pages' "today" move on overnight.
                 cookingStreak.reload()
                 refreshCookbook()
             }

@@ -159,7 +159,8 @@ struct MeHeroCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Badges")
+        // "Your cooking", not "Badges": the value can be meals and a streak with no badge yet.
+        .accessibilityLabel("Your cooking")
         .accessibilityValue(summary.spoken)
         .accessibilityHint("Opens your badges and chef type")
         .accessibilityAddTraits(.isButton)

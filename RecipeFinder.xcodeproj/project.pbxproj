@@ -70,7 +70,6 @@
 		9E6C2C3E2FB4778E0083A08B /* ChefTypeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6C2C3C2FB4778E0083A08B /* ChefTypeCard.swift */; };
 		9E6C2C472FB477D70083A08B /* BadgePagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6C2C442FB477D70083A08B /* BadgePagerView.swift */; };
 		9E6C2C4C2FB477ED0083A08B /* BadgeCardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6C2C492FB477ED0083A08B /* BadgeCardTests.swift */; };
-		9E6C2C532FB478290083A08B /* ProfileSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6C2C4E2FB478290083A08B /* ProfileSheetTests.swift */; };
 		9E6C2C582FB4A4900083A08B /* ShoppingListModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6C2C562FB4A4900083A08B /* ShoppingListModelTests.swift */; };
 		9E6C2C592FB4A4900083A08B /* RecipeViewModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6C2C552FB4A4900083A08B /* RecipeViewModeTests.swift */; };
 		9E6C2C602FB4A4BE0083A08B /* ExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6C2C5E2FB4A4BE0083A08B /* ExtensionsTests.swift */; };
@@ -468,7 +467,6 @@
 		F3E9D17E30444FA5008BF231 /* RecipeChecklistSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D17D30444FA5008BF231 /* RecipeChecklistSection.swift */; };
 		F3E9D18030444FC0008BF231 /* RecipeIngredientsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D17F30444FC0008BF231 /* RecipeIngredientsSection.swift */; };
 		A0B62D02E87CD3FAC3B4D040 /* AmountEstimateReviewSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F95146FE11277BA49B4FCDC3 /* AmountEstimateReviewSheet.swift */; };
-		F3E9D19E3045180D008BF231 /* ProfileSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D19D3045180D008BF231 /* ProfileSheet.swift */; };
 		B23F0BA8581A90A087162F91 /* MeHeroCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40D2D6F78B9AB7330E13D126 /* MeHeroCard.swift */; };
 		D3A1227F14C88CBD0308B287 /* TasteFingerprintCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CEF6A5C9E2464F0464201FF /* TasteFingerprintCard.swift */; };
 		F7ABF05A0EC83F6ECDCFE552 /* CookingStoryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 895B22526F87F075415B0F63 /* CookingStoryCard.swift */; };
@@ -730,7 +728,6 @@
 		9E6C2C3C2FB4778E0083A08B /* ChefTypeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChefTypeCard.swift; sourceTree = "<group>"; };
 		9E6C2C442FB477D70083A08B /* BadgePagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgePagerView.swift; sourceTree = "<group>"; };
 		9E6C2C492FB477ED0083A08B /* BadgeCardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeCardTests.swift; sourceTree = "<group>"; };
-		9E6C2C4E2FB478290083A08B /* ProfileSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSheetTests.swift; sourceTree = "<group>"; };
 		9E6C2C552FB4A4900083A08B /* RecipeViewModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViewModeTests.swift; sourceTree = "<group>"; };
 		9E6C2C562FB4A4900083A08B /* ShoppingListModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingListModelTests.swift; sourceTree = "<group>"; };
 		9E6C2C5A2FB4A4BE0083A08B /* AppErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppErrorTests.swift; sourceTree = "<group>"; };
@@ -1124,7 +1121,6 @@
 		F3E9D17D30444FA5008BF231 /* RecipeChecklistSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeChecklistSection.swift; sourceTree = "<group>"; };
 		F3E9D17F30444FC0008BF231 /* RecipeIngredientsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeIngredientsSection.swift; sourceTree = "<group>"; };
 		F95146FE11277BA49B4FCDC3 /* AmountEstimateReviewSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmountEstimateReviewSheet.swift; sourceTree = "<group>"; };
-		F3E9D19D3045180D008BF231 /* ProfileSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSheet.swift; sourceTree = "<group>"; };
 		40D2D6F78B9AB7330E13D126 /* MeHeroCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeHeroCard.swift; sourceTree = "<group>"; };
 		6CEF6A5C9E2464F0464201FF /* TasteFingerprintCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasteFingerprintCard.swift; sourceTree = "<group>"; };
 		895B22526F87F075415B0F63 /* CookingStoryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStoryCard.swift; sourceTree = "<group>"; };
@@ -1460,7 +1456,6 @@
 				9E6C2C442FB477D70083A08B /* BadgePagerView.swift */,
 				9E87D32A2EB67CEA00FFA1D1 /* ImagePicker.swift */,
 				9E51C3982EB3E9C20064B917 /* ProfileView.swift */,
-				F3E9D19D3045180D008BF231 /* ProfileSheet.swift */,
 				40D2D6F78B9AB7330E13D126 /* MeHeroCard.swift */,
 				6CEF6A5C9E2464F0464201FF /* TasteFingerprintCard.swift */,
 				895B22526F87F075415B0F63 /* CookingStoryCard.swift */,
@@ -1568,7 +1563,6 @@
 		9E6C2C502FB478290083A08B /* Profile */ = {
 			isa = PBXGroup;
 			children = (
-				9E6C2C4E2FB478290083A08B /* ProfileSheetTests.swift */,
 			);
 			path = Profile;
 			sourceTree = "<group>";
@@ -3062,7 +3056,6 @@
 				391C94F4488847BF10EDF9AC /* MultiPageRecipeReader.swift in Sources */,
 				9E5B398D2FABC91800C96DB3 /* InfoItem.swift in Sources */,
 				9E51C3A12EB406AD0064B917 /* CookTimerView.swift in Sources */,
-				F3E9D19E3045180D008BF231 /* ProfileSheet.swift in Sources */,
 				F3D40550305620EE0076834D /* NutritionCalculator.swift in Sources */,
 				9E6DEA602EF5EF47001E7B24 /* DifficultyBarsView.swift in Sources */,
 				F3AD2EDA306409A800274E33 /* Toast.swift in Sources */,
@@ -3248,7 +3241,6 @@
 				C4DF5FEAE487AB9D1A5F60B9 /* TodayMealDayTests.swift in Sources */,
 				F58295A3D95AC30CD5B0C575 /* ClipboardRecipeLinkTests.swift in Sources */,
 				F3E9D289304E056A008BF231 /* CoreDataStorePersistenceTests.swift in Sources */,
-				9E6C2C532FB478290083A08B /* ProfileSheetTests.swift in Sources */,
 				F3F189EF30682A720097A65F /* RecipeImportBuilderPlaceholderTests.swift in Sources */,
 				9E6C2C192FB394090083A08B /* CategoryClassifierTests.swift in Sources */,
 				F3E9D16030444D4C008BF231 /* ShoppingListGroupingTests.swift in Sources */,

@@ -34,5 +34,7 @@ struct ChefTypeCard: View {
             }
         }
         .buttonStyle(PlainButtonStyle())
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("me.chefType.\(chefType)")
     }
 }

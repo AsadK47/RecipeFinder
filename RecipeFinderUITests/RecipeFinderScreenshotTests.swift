@@ -848,8 +848,28 @@ final class RecipeFinderScreenshotTests: XCTestCase {
 
         profile.tap()
         XCTAssertTrue(app.navigationBars["Badges"].waitForExistence(timeout: 5), "The badges line should open Badges.")
-        // Chef type saves on tap: no Save button, no success banner.
+        // Chef type saves on tap — no Save button: pick one that isn't chosen, leave, come back, it's still chosen.
         XCTAssertFalse(app.buttons["Save Profile"].exists, "Badges should have no Save button.")
+        var chef = app.buttons["me.chefType.foodie"]
+        for _ in 0..<8 where !(chef.exists && chef.isHittable) { app.swipeUp() }
+        XCTAssertTrue(chef.waitForExistence(timeout: 5), "Badges should offer the chef types.")
+        if chef.isSelected { chef = app.buttons["me.chefType.baker"] }
+        let picked = chef.identifier
+        checkpoint(app, "pick chef type \(picked)")
+        chef.tap()
+        app.navigationBars["Badges"].buttons.firstMatch.tap()
+        XCTAssertTrue(profile.waitForExistence(timeout: 5), "Back should return to Me.")
+        checkpoint(app, "reopen Badges")
+        profile.tap()
+        XCTAssertTrue(app.navigationBars["Badges"].waitForExistence(timeout: 5), "The badges line should reopen Badges.")
+        let chosen = app.buttons[picked]
+        for _ in 0..<8 where !(chosen.exists && chosen.isHittable) { app.swipeUp() }
+        XCTAssertTrue(chosen.isSelected, "\(picked) should still be chosen after leaving Badges — it saves on tap.")
+        // Back to the top for the shelf: a fresh push starts there.
+        app.navigationBars["Badges"].buttons.firstMatch.tap()
+        XCTAssertTrue(profile.waitForExistence(timeout: 5), "Back should return to Me.")
+        profile.tap()
+        XCTAssertTrue(app.navigationBars["Badges"].waitForExistence(timeout: 5), "The badges line should reopen Badges.")
 
         // Earned medals + "Next up" (closest three, with counts) come first; the full shelf is behind See all.
         let nextUp = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'me.nextUp.'"))
@@ -1353,7 +1373,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let profile = app.buttons["me.profile"]
         XCTAssertTrue(profile.waitForExistence(timeout: 5), "Me should show the header's badges line.")
         let value = profile.value as? String ?? ""
-        // A count above zero, so "No badges yet" or "0 meals cooked" fail.
+        // A count above zero, so "Your badges" or "0 meals cooked" fail.
         XCTAssertNotNil(value.range(of: #"[1-9]\d* meals cooked"#, options: .regularExpression),
                         "Me's header should count the seeded meals: \(value)")
         // The meal count is said once on Me (Screen rule 4): not again under the cookbook's title.
