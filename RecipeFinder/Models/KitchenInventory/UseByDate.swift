@@ -49,13 +49,15 @@ enum UseByDate {
 
     /// Put-away day + how long it usually keeps; nil for staples and for items with no put-away date.
     static func estimate(name: String, category: String, dateAdded: Date, calendar: Calendar = .current) -> Date? {
-        nil // red-run stub
+        guard dateAdded > undated, let keeps = StillGotCheck.keepsDays(name: name, category: category) else { return nil }
+        return calendar.date(byAdding: .day, value: keeps, to: calendar.startOfDay(for: dateAdded))
     }
 
     /// The date the cook set for this item: an inventory row of the same name written since it was put away. An
     /// older row belongs to an earlier purchase (or is old sample data), so it doesn't count.
     static func setRow(for item: KitchenItem, in inventory: [KitchenInventoryModel]) -> KitchenInventoryModel? {
-        nil // red-run stub
+        let key = item.name.nameKey
+        return inventory.first { $0.name.nameKey == key && $0.purchaseDate >= item.dateAdded }
     }
 
     /// The set date wins (a set "No date" means none); otherwise the estimate.
@@ -74,7 +76,14 @@ enum UseByDate {
     /// "Use today", "Use tomorrow", "Use by Tue" within the week, "Use in 9 days" after; an estimate says "about".
     /// Past the date it asks instead — never a standing "Expired".
     static func label(daysLeft: Int, day: Date, isEstimate: Bool, calendar: Calendar = .current) -> String {
-        "" // red-run stub
+        let about = isEstimate ? "about " : ""
+        switch daysLeft {
+        case ..<0: return pastQuestion
+        case 0...6:
+            let when = UseSoon.whenLabel(daysLeft: daysLeft, day: day, calendar: calendar)
+            return isEstimate ? "Use by about \(when)" : (daysLeft < 2 ? "Use \(when)" : "Use by \(when)")
+        default: return "Use in \(about)\(daysLeft) days"
+        }
     }
 
     /// The answers to "Past its use-by — still good?".
@@ -92,7 +101,8 @@ enum UseByDate {
         /// The new use-by: two more days from today for Still good; nil = it's gone (Used it, Bin it).
         func newDate(now: Date, calendar: Calendar = .current) -> Date? {
             switch self {
-            case .stillGood, .usedIt, .binIt: nil // red-run stub
+            case .stillGood: calendar.date(byAdding: .day, value: 2, to: calendar.startOfDay(for: now))
+            case .usedIt, .binIt: nil
             }
         }
     }
@@ -126,9 +136,18 @@ enum UseByDate {
     }
 
     /// The four items an early build seeded with made-up dates (name + unit), which then read "Expired" forever.
+    private static let sampleRows: Set<String> = ["milk|gallon", "chicken breast|lbs", "rice|lbs", "tomatoes|count"]
 
     /// The inventory with old sample rows' dates cleared; nil when nothing changes. Any other date is kept.
     static func clearingSampleDates(_ inventory: [KitchenInventoryModel]) -> [KitchenInventoryModel]? {
-        nil // red-run stub
+        var changed = false
+        let cleared = inventory.map { item -> KitchenInventoryModel in
+            guard item.expiryDate != nil, sampleRows.contains("\(item.name.nameKey)|\(item.unit.nameKey)") else { return item }
+            changed = true
+            var copy = item
+            copy.expiryDate = nil
+            return copy
+        }
+        return changed ? cleared : nil
     }
 }

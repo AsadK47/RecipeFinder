@@ -1,34 +1,39 @@
 import SwiftUI
 
-/// At home's "Use soon" group: expired, going-off and low-stock items as a calm first group in the same list, with
-/// the same header and rows as the aisles below (design pass 2026-11-28: was "Pantry Alerts", a warning icon, a count
-/// and red/orange/yellow rows). Hidden when nothing needs using. Each item appears once.
+/// At home's "Use soon" group: what's due within a few days or past its use-by (estimated or set, `UseByDate.rows`),
+/// soonest first, then low-stock items, as a calm first group with the same header and rows as the aisles below
+/// (design pass 2026-11-28). Past the date a row asks "still good?" instead of a standing "Expired". Tap a row to change
+/// its date. Hidden when nothing needs using. Each item appears once.
 struct PantryAlertsSectionContent: View {
     let manager: any KitchenInventoryManaging
     @Binding var collapsed: Set<String>
+    let onEdit: (UseByRequest) -> Void
 
     static let title = "Use soon"
 
-    private var expired: [KitchenInventoryModel] { manager.expiredItems() }
-    private var expiringSoon: [KitchenInventoryModel] { manager.expiringSoonItems() }
-    private var lowStockOnly: [KitchenInventoryModel] {
-        manager.lowStockItems().filter { !$0.isExpired && !$0.isExpiringSoon }
+    private var rows: [UseByRow] {
+        UseByDate.rows(items: manager.items, inventory: manager.inventoryItems, now: Date())
     }
-    private var hasItems: Bool { !expired.isEmpty || !expiringSoon.isEmpty || !lowStockOnly.isEmpty }
 
     var body: some View {
-        if hasItems {
+        let rows = self.rows
+        let shown = Set(rows.map(\.name.nameKey))
+        let lowStockOnly = manager.lowStockItems().filter { !shown.contains($0.name.nameKey) }
+        if !rows.isEmpty || !lowStockOnly.isEmpty {
             Section {
                 if !collapsed.contains(Self.title) {
                     // Status stays in words, in a neutral colour (Screen rule 7).
-                    ForEach(expired + expiringSoon) { item in
-                        row(item, status: item.expiryStatusText)
+                    ForEach(rows) { row in
+                        useByRow(row)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                deleteButton(item)
+                                deleteButton { remove(row) }
                             }
                     }
                     ForEach(lowStockOnly) { item in
-                        row(item, status: "Low stock")
+                        card(name: item.name, status: "Low stock")
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                deleteButton { manager.removeInventoryItem(item) }
+                            }
                     }
                 }
             } header: {
@@ -40,14 +45,57 @@ struct PantryAlertsSectionContent: View {
         }
     }
 
+    @ViewBuilder
+    private func useByRow(_ row: UseByRow) -> some View {
+        if row.isPast {
+            VStack(alignment: .leading, spacing: AppTheme.spacing8) {
+                Button { onEdit(UseByRequest(row: row)) } label: {
+                    VStack(alignment: .leading, spacing: AppTheme.spacing4) {
+                        name(row.name)
+                        Text(row.label)
+                            .font(.subheadline)
+                            .adaptiveSecondaryForeground()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("useBy.row")
+                // Three equal answers, none destructive-primary (Screen rules 1, 2).
+                HStack(spacing: AppTheme.spacing8) {
+                    ForEach(UseByDate.PastAnswer.allCases, id: \.self) { answer in
+                        PrimaryButton(answer.title, fillWidth: true, size: .compact, variant: .secondary) {
+                            withAnimation(.appSnappy) { manager.answer(answer, for: row) }
+                        }
+                        .accessibilityIdentifier("useBy.answer.\(answer.title)")
+                    }
+                }
+            }
+            .padding(.horizontal, AppTheme.spacing12)
+            .padding(.vertical, AppTheme.spacing10)
+            .appCard(elevated: true)
+        } else {
+            Button { onEdit(UseByRequest(row: row)) } label: {
+                card(name: row.name, status: row.label)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("useBy.row")
+            .accessibilityHint("Changes the use-by date")
+        }
+    }
+
+    private func name(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline)
+            .fontWeight(.semibold)
+            .adaptiveForegroundColor()
+            .lineLimit(1)
+    }
+
     /// `KitchenItemRow`'s look: name on the left, the value on the right, one elevated card.
-    private func row(_ item: KitchenInventoryModel, status: String) -> some View {
+    private func card(name text: String, status: String) -> some View {
         HStack(spacing: AppTheme.spacing12) {
-            Text(item.name)
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .adaptiveForegroundColor()
-                .lineLimit(1)
+            name(text)
             Spacer(minLength: 0)
             Text(status)
                 .font(.subheadline)
@@ -59,13 +107,19 @@ struct PantryAlertsSectionContent: View {
         .padding(.horizontal, AppTheme.spacing12)
         .padding(.vertical, AppTheme.spacing10)
         .appCard(elevated: true)
+        .contentShape(Rectangle())
     }
 
-    private func deleteButton(_ item: KitchenInventoryModel) -> some View {
+    private func remove(_ row: UseByRow) {
+        switch row.subject {
+        case .atHome(let item): manager.removeItem(item)
+        case .tracked(let item): manager.removeInventoryItem(item)
+        }
+    }
+
+    private func deleteButton(_ action: @escaping () -> Void) -> some View {
         Button(role: .destructive) {
-            withAnimation(.appSnappy) {
-                manager.removeInventoryItem(item)
-            }
+            withAnimation(.appSnappy) { action() }
         } label: {
             Label("Remove", systemImage: "trash")
         }
