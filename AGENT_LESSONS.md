@@ -102,3 +102,6 @@ recurring one into `CLAUDE.md` (a gate) or the `improve-loop` workflow (a step).
 43. **Three fixes in one area means the spec is wrong.** ~25 `fix(plan)` commits on take-off/undo (22–27 Nov) and ~22 on the
    step-timer regex (26–28 Nov), each fix exposing the next case: stop, write the cases table and tests, then fix.
    Check: queued — Kaizen (c).
+44. **A new defaulted parameter breaks function references.** 2026-11-28: adding `allowsBareLinks: Bool = false` to
+   `RecipeWebLink.first(in:)` broke `compactMap(RecipeWebLink.first(in:))` — a reference names the full signature and
+   gets no default (run 46165515638). Grep for `name(label:)` references before adding a parameter. Check: Build & Test.
