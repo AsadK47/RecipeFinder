@@ -80,8 +80,9 @@ struct RecipeFilterCriteria: Hashable {
 
         if !selectedCookTimes.isEmpty {
             results = results.filter { recipe in
-                let time = TimeExtractor.extractMinutes(from: recipe.cookingTime)
-                return selectedCookTimes.contains { time <= $0 }
+                // Prep + cook, as Today and smart collections read it; a recipe with no time isn't known to fit.
+                let minutes = recipe.totalMinutes
+                return minutes > 0 && selectedCookTimes.contains { Self.fits(minutes, timeOption: $0) }
             }
         }
 
@@ -151,6 +152,11 @@ struct RecipeFilterCriteria: Hashable {
         }
 
         return results
+    }
+
+    /// Whether `minutes` fits a time chip: "≤ N min", or "> 120 min" for the option above 120 (`FilterSheet`'s 121).
+    static func fits(_ minutes: Int, timeOption: Int) -> Bool {
+        timeOption > 120 ? minutes > 120 : minutes <= timeOption
     }
 
     /// "Italian", "italian " and "ITALIAN" are one cuisine: typed, imported and edited spellings drift.

@@ -231,7 +231,7 @@ struct FilterSheet: View {
                     .background(AppTheme.subtleStroke)
 
                 VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-                    Text("Max Cooking Time")
+                    Text("Total Time")
                         .font(.headline)
                         .adaptiveForegroundColor()
 

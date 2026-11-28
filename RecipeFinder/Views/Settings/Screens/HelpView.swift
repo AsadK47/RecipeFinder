@@ -115,7 +115,7 @@ struct HelpView: View {
                         HelpItem(
                             icon: "star",
                             title: "Smart Filters",
-                            description: "Tap the menu at the top right of Recipes to filter by difficulty, cooking time, diet, category, and more."
+                            description: "Tap the menu at the top right of Recipes to filter by difficulty, total time, diet, category, and more."
                         )
 
                         HelpItem(
