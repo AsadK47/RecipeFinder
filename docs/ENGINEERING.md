@@ -30,6 +30,7 @@ changing them asks the owner). Built 2026-11-28 from web research and the projec
 | Tests don't depend on clock, weekday or order | AGENT_LESSONS 15, 27, 32 | — | trap grep (narrow) · Queued (a) |
 | Always-read files are a map, not a manual | CLAUDE.md budgets | [OpenAI harness engineering](https://openai.com/index/harness-engineering/), [Claude Code memory](https://code.claude.com/docs/en/memory) (< ~200 lines) | CLAUDE.md budgets · Queued (f); BACKLOG ~1,170 lines and WORK.md ~170 are over — Parking lot |
 | Decisions keep context and rejected options; superseded, not deleted | CLAUDE.md Session handoff · docs/DECISIONS.md | [ADRs](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) | Prose |
+| Screens follow the design rules (one job, one filled button, rank by style, past folded, no empty zeros) | RecipeFinder/DesignSystem.md Screen rules | [Apple HIG buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [NN/g heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) | screenshot review per branch · Prose |
 | Challenges get a verdict | BACKLOG Weekly challenge triage | — | open `→ Owner:` count · Queued (f) |
 
 Considered and not adopted now (solo dev, launch 14 Dec): weekly [DORA metrics](https://dora.dev/guides/dora-metrics/)

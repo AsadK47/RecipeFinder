@@ -43,6 +43,26 @@ inputs **blend** into the glass via translucent fills, not solid fills.
   width, or narrow controls (menus, steppers) drift to centre while wide ones
   (segmented pickers) look left-aligned. See the Details section.
 
+## Screen rules (owner 2026-11-28: "follow good design"; brief https://claude.ai/artifact/DdVvTnCTQzwadNJmoB8972)
+Every screen is held to these; a review cites the number. Sources: Apple HIG (Buttons, Layout), NN/g (heuristics,
+progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEARCH.md`.
+1. **One job, one filled button.** Each screen names its job and its one primary action (`PrimaryButton` filled);
+   everything else is secondary (frosted) or plain text. Destructive is never primary.
+2. **Rank by style, not size.** Three sizes only — large (the one primary), regular (44 pt), compact (32 pt pill).
+   Equal-rank controls in a row share height and width. Every tap target ≥ 44×44 pt.
+3. **The job sits in the top third;** ≤ 3 controls side by side; rare options one tap deeper (a menu ≤ 7 items).
+4. **Say each fact once per screen,** and give each fact one home in the app (streak → Me/Today chip, week → Plan).
+5. **Past is read-only and folded.** Days, meals or items you can't act on are hidden or collapsed into one line
+   ("Last week: 4 cooked →"), never drawn as dead tiles.
+6. **No empty zeros.** "0 / 0", "0 week streak", "0/5 completed" are hidden until they're non-zero; an empty
+   section is one invitation with one button.
+7. **Calm colour.** Accent and neutrals only; status colour always comes with words ("Use in 2 days"). No
+   multi-colour icon sets.
+8. **Data over labels.** The value is prominent, the label small ("12 recipes", not "Recipes: 12"). No label that
+   restates its header.
+9. **Consistency.** Titles match tab names; inline nav titles; ✕ closes viewers, Cancel/Save for editors; sentence
+   case; one section-header style; one card style per list.
+
 ## Lessons (dated — newest first)
 - **2026-11-21 — Increase Contrast flips Dark accents light.** Under Increase Contrast Light accents go deeper
   (white ≥7:1) and Dark accents go *lighter* with black text — so a hard-coded `.white` on an accent fill read ~2:1
