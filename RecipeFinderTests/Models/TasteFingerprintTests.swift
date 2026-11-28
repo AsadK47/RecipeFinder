@@ -262,6 +262,14 @@ struct TasteFingerprintTests {
         #expect(taste.topShares.map(\.trait) == [.fresh, .spicy])
     }
 
+    @Test("a trait that rounds to 0% gets no bar either")
+    func noBarThatRoundsToZero() {
+        let taste = TasteFingerprint.from(recipes: [recipe("Beef Stew", cookCount: 249),
+                                                    recipe("Greek Salad", cookCount: 1)])
+        #expect(taste.share(.fresh)?.percent == 0)
+        #expect(taste.topShares.map(\.trait) == [.comforting])
+    }
+
     @Test("nothing cooked → no bars")
     func noBarsWhenEmpty() {
         #expect(TasteFingerprint.empty.topShares.isEmpty)
