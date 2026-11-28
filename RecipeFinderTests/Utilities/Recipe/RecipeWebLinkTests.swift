@@ -23,7 +23,7 @@ import Foundation
         "mailto:cook@example.com",
         "ftp://example.com/recipe",
         "file:///Users/me/recipe.txt",
-        "bbcgoodfood.com/recipes/lemon-drizzle",
+        "bbcgoodfood.com/recipes/lemon-drizzle",  // pasted text needs the scheme; shared text accepts it
         "www.example.com/stew",
     ])
     func ignoresTextWithoutAWebLink(text: String) {
