@@ -5,6 +5,22 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Design pass (4) Me** (2026-11-28, landed): header = photo button · name button · "N meals · N-week streak · N badges ›"
+  button (three siblings — nested buttons fail, DECISIONS Me 1b). "Meals", not the brief's "dinners": the count is every
+  cook (DECISIONS My Cookbook 1/2, Me 1). Zeros dropped from the line (rule 6); all zero → "Your badges". Cuisines and
+  chef type left the header (chef type lives on Badges, where it's picked; its colour is the avatar). The meal count is
+  said once: cookbook headline (`MyCookbook.headline`), story year line (`CookingStory.yearLine`) and the taste
+  headline's "9 of 15" removed; taste headline kept without the count. Taste = `topShares` (3 biggest cooked, ties by
+  headline order so the top bar matches the headline), accent bars, radar removed (rule 7: no multi-colour sets).
+  Story previews 3, "See all" expands in place (no new screen). Photo picked on Me only (saved only from the picker,
+  never on load); Badges has no avatar, so the colour can't disagree. Settings › Profile, `ProfilePersonalInfoSection`,
+  `ProfileTextField`, `ProfileAvatar` deleted. Accepted: a two-word first name can only be typed via the inline split
+  (first word / rest; a stored "Mary Ann" is kept) — it only changes initials. Badge tiles: no "Locked", no date (the
+  pager shows "Earned <date>"). `CookingStreak.cooksThisYear` now unused in the app (kept; model). **Pre-mortem:** (1)
+  header counts disagree with badges → `MeStatsTests.matchesBadgeMetrics`; (2) a 0% or 4th bar → `topThree`,
+  `noEmptyBars` + UI assert 1–3 rows; (3) photo/name unreachable after Settings row removed → UI test asserts `me.photo`
+  hittable and renames via `me.name`, shots 17-me / 43.
+
 - **Shop mode slice 2 merge rows** (a2c74b9..ba89a33, builder 2026-11-28): rows key on aisle + trimmed lowercased name (reviewer: name-only put a cross-aisle row in one aisle and taught aisle order the wrong aisle); same canonical unit sums, others join " + "; row ticked = all items ticked; tap ticks the rest, or unticks all; progress/Done count rows. Kept `toggleItem(at:)` per id (one conformer, no protocol change). List view (ShoppingListItemRow) unchanged — separate slice. Pre-mortem: (1) tap ticks only one item → `mergedRowTicksTogether`; (2) mixed units summed wrongly → `sameNameItemsMerge`; (3) Lemon/Lemon Juice merged → `differentNamesStayApart`; UI shard 59 still ticks +1. Challenger: fixed row id/amount flipping on a partial tick (grouped() sorts unticked first → items now in list order), Done puts away basket rows only (reviewer: a partly ticked row's half went At home while shown unticked); `amount` stored once (body rule); kept per-id `toggleItem` (double haptic/save on a merged tap, minor) — `toggleItems(ids:)` is a later protocol change.
 - **Own words batch 2** (7ba1220..981d2db, builder 2026-11-28): ranked by copied 7-word runs with a local script —
   curated id → source by `stableUUID(lowercased source name)` (SHA-256 of `bundled-recipe:<key>`, v5 bits, as the
