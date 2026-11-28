@@ -297,6 +297,7 @@
 		6020E13BB357560769E33C1E /* TasteFingerprint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 038436622334664426EAE7CD /* TasteFingerprint.swift */; };
 		B5E8F6D58480D16E7AD79ED1 /* CookingStory.swift in Sources */ = {isa = PBXBuildFile; fileRef = C855C0F7624CFCCBC3CDEE7F /* CookingStory.swift */; };
 		3FFCA904256FAD1130989BAF /* TodaySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A197EC37074221054BC8EF6 /* TodaySnapshot.swift */; };
+		DDB5B0AF1D866483382E44AC /* TodayCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D97AE0D399B46CFD523110A /* TodayCards.swift */; };
 		2DEBEB2B7F542656F83208D3 /* TodayMealDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71E846B25FC90D981FAC6CC /* TodayMealDay.swift */; };
 		37594C98325C12985EAB0E60 /* TodayNudge.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE3114D08721186A248404E5 /* TodayNudge.swift */; };
 		9AA659538B431F45084C520F /* TonightTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C9AE4AA0A8AF238026E9014 /* TonightTiming.swift */; };
@@ -314,6 +315,7 @@
 		EB91CB71833CECD45B6C5EA6 /* TasteFingerprintTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E5D67A229D9190C1A6459F4 /* TasteFingerprintTests.swift */; };
 		C6D4063469666700A79CB238 /* CookingStoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E8AF6F3CB8B212D6701FD63 /* CookingStoryTests.swift */; };
 		931617E37423BCB8878324AE /* TodaySnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3174F5CEF5CB0D221A68903E /* TodaySnapshotTests.swift */; };
+		79CF1172655602C6953A607F /* TodayCardsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E751DB0E0848D2467ED3CE6F /* TodayCardsTests.swift */; };
 		C4DF5FEAE487AB9D1A5F60B9 /* TodayMealDayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 687F7F857FB499D48BDE6AA0 /* TodayMealDayTests.swift */; };
 		F58295A3D95AC30CD5B0C575 /* ClipboardRecipeLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7C6E37079684994C0003F9 /* ClipboardRecipeLinkTests.swift */; };
 		F3B7D9113074FCFF00991908 /* StreakChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D9103074FCFF00991908 /* StreakChip.swift */; };
@@ -960,6 +962,7 @@
 		038436622334664426EAE7CD /* TasteFingerprint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasteFingerprint.swift; sourceTree = "<group>"; };
 		C855C0F7624CFCCBC3CDEE7F /* CookingStory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStory.swift; sourceTree = "<group>"; };
 		2A197EC37074221054BC8EF6 /* TodaySnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodaySnapshot.swift; sourceTree = "<group>"; };
+		3D97AE0D399B46CFD523110A /* TodayCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayCards.swift; sourceTree = "<group>"; };
 		C71E846B25FC90D981FAC6CC /* TodayMealDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayMealDay.swift; sourceTree = "<group>"; };
 		EE3114D08721186A248404E5 /* TodayNudge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayNudge.swift; sourceTree = "<group>"; };
 		4C9AE4AA0A8AF238026E9014 /* TonightTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TonightTiming.swift; sourceTree = "<group>"; };
@@ -977,6 +980,7 @@
 		4E5D67A229D9190C1A6459F4 /* TasteFingerprintTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasteFingerprintTests.swift; sourceTree = "<group>"; };
 		5E8AF6F3CB8B212D6701FD63 /* CookingStoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStoryTests.swift; sourceTree = "<group>"; };
 		3174F5CEF5CB0D221A68903E /* TodaySnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodaySnapshotTests.swift; sourceTree = "<group>"; };
+		E751DB0E0848D2467ED3CE6F /* TodayCardsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayCardsTests.swift; sourceTree = "<group>"; };
 		687F7F857FB499D48BDE6AA0 /* TodayMealDayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayMealDayTests.swift; sourceTree = "<group>"; };
 		BE7C6E37079684994C0003F9 /* ClipboardRecipeLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardRecipeLinkTests.swift; sourceTree = "<group>"; };
 		F3B7D9103074FCFF00991908 /* StreakChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreakChip.swift; sourceTree = "<group>"; };
@@ -1544,6 +1548,7 @@
 				4E5D67A229D9190C1A6459F4 /* TasteFingerprintTests.swift */,
 				5E8AF6F3CB8B212D6701FD63 /* CookingStoryTests.swift */,
 				3174F5CEF5CB0D221A68903E /* TodaySnapshotTests.swift */,
+				E751DB0E0848D2467ED3CE6F /* TodayCardsTests.swift */,
 				687F7F857FB499D48BDE6AA0 /* TodayMealDayTests.swift */,
 				BE7C6E37079684994C0003F9 /* ClipboardRecipeLinkTests.swift */,
 				F3B7D91C30793B9100991908 /* CookingPlanTests.swift */,
@@ -2415,6 +2420,7 @@
 				038436622334664426EAE7CD /* TasteFingerprint.swift */,
 				C855C0F7624CFCCBC3CDEE7F /* CookingStory.swift */,
 				2A197EC37074221054BC8EF6 /* TodaySnapshot.swift */,
+				3D97AE0D399B46CFD523110A /* TodayCards.swift */,
 				C71E846B25FC90D981FAC6CC /* TodayMealDay.swift */,
 				EE3114D08721186A248404E5 /* TodayNudge.swift */,
 				4C9AE4AA0A8AF238026E9014 /* TonightTiming.swift */,
@@ -2968,6 +2974,7 @@
 				6020E13BB357560769E33C1E /* TasteFingerprint.swift in Sources */,
 				B5E8F6D58480D16E7AD79ED1 /* CookingStory.swift in Sources */,
 				3FFCA904256FAD1130989BAF /* TodaySnapshot.swift in Sources */,
+				DDB5B0AF1D866483382E44AC /* TodayCards.swift in Sources */,
 				2DEBEB2B7F542656F83208D3 /* TodayMealDay.swift in Sources */,
 				37594C98325C12985EAB0E60 /* TodayNudge.swift in Sources */,
 				9AA659538B431F45084C520F /* TonightTiming.swift in Sources */,
@@ -3241,6 +3248,7 @@
 				EB91CB71833CECD45B6C5EA6 /* TasteFingerprintTests.swift in Sources */,
 				C6D4063469666700A79CB238 /* CookingStoryTests.swift in Sources */,
 				931617E37423BCB8878324AE /* TodaySnapshotTests.swift in Sources */,
+				79CF1172655602C6953A607F /* TodayCardsTests.swift in Sources */,
 				C4DF5FEAE487AB9D1A5F60B9 /* TodayMealDayTests.swift in Sources */,
 				F58295A3D95AC30CD5B0C575 /* ClipboardRecipeLinkTests.swift in Sources */,
 				F3E9D289304E056A008BF231 /* CoreDataStorePersistenceTests.swift in Sources */,

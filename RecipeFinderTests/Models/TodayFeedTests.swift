@@ -93,21 +93,27 @@ import Foundation
 
     // MARK: Shuffle
 
-    @Test func shuffleGoesPlanThenKitchenThenQuick() {
-        let curry = recipe("Curry", prepTime: "1 hr")
+    @Test func shuffleGoesKitchenThenQuick() {
         let toast = recipe("Toast", ingredients: ["bread"], prepTime: "1 hr")
         let wrap = recipe("Wrap"), eggs = recipe("Eggs", isFavorite: true), salad = recipe("Salad")
-        let result = feed([curry, toast, wrap, eggs, salad], plans: [plan(curry, .dinner)], kitchen: ["bread"])
-        let options = result.tonightOptions
-        #expect(Array(options.prefix(2)) == [
-            .init(recipe: curry, reason: .planned(.dinner)),
-            .init(recipe: toast, reason: .kitchenMatch(have: 1, total: 1)),
-        ])
+        let options = feed([toast, wrap, eggs, salad], kitchen: ["bread"]).tonightOptions
+        #expect(options.first == .init(recipe: toast, reason: .kitchenMatch(have: 1, total: 1)))
         // Quick picks rotate daily, so their order isn't fixed — only that all three follow, quick and distinct.
-        let quick = options.dropFirst(2)
+        let quick = options.dropFirst()
         #expect(quick.allSatisfy { $0.reason == .quick(minutes: 15) })
         #expect(quick.count == 3)
         #expect(Set(quick.map(\.recipe.id)) == [wrap.id, eggs.id, salad.id])
+    }
+
+    /// Design pass (owner 2026-11-28, screenshot 26): with tonight's dinner planned, Shuffle swapped the card for an
+    /// unplanned "For tonight" idea. A planned meal is the answer — Something else only steps through your plans.
+    @Test func aPlannedDinnerIsNeverSwappedForAnIdea() {
+        let curry = recipe("Curry", prepTime: "1 hr")
+        let toast = recipe("Toast", ingredients: ["bread"], prepTime: "1 hr")
+        let wrap = recipe("Wrap"), stew = recipe("Stew", prepTime: "2 hr")
+        let result = feed([curry, toast, wrap, stew], plans: [plan(curry, .dinner)], kitchen: ["bread"])
+        #expect(result.tonightOptions == [.init(recipe: curry, reason: .planned(.dinner))])
+        #expect(result.nextTonightPick(after: curry.id)?.recipe == curry)
     }
 
     /// Owner 2026-11-17: "Shuffle only shuffles through 4 recipes?" — it was capped at hero + 3.
@@ -243,8 +249,8 @@ import Foundation
     }
 
     // Late evening and the small hours look ahead to breakfast (slice 2, "late evening → tomorrow's breakfast").
-    @Test(arguments: [(4, TodayFeed.MealSlot.breakfast), (5, .breakfast), (10, .breakfast), (11, .lunch), (15, .lunch),
-                      (16, .dinner), (20, .dinner), (21, .breakfast), (23, .breakfast)])
+    @Test(arguments: [(4, TodayFeed.MealSlot.breakfast), (5, .breakfast), (10, .breakfast), (11, .lunch), (13, .lunch),
+                      (14, .dinner), (15, .dinner), (16, .dinner), (20, .dinner), (21, .breakfast), (23, .breakfast)])
     func mealSlotFollowsTheClock(hour: Int, expected: TodayFeed.MealSlot) {
         #expect(TodayFeed.MealSlot(at: at(hour), calendar: cal) == expected)
     }

@@ -53,7 +53,7 @@ import Foundation
     // MARK: Next meal
 
     static let clock: [(Int, TodayFeed.MealSlot, Bool)] = [
-        (1, .breakfast, false), (8, .breakfast, false), (12, .lunch, false), (17, .dinner, false),
+        (1, .breakfast, false), (8, .breakfast, false), (12, .lunch, false), (14, .dinner, false), (17, .dinner, false),
         (20, .dinner, false), (21, .breakfast, true), (23, .breakfast, true),
     ]
 
@@ -112,8 +112,10 @@ import Foundation
 
     @Test func theClockPhaseMovesAtMealBoundariesOnly() {
         let phase = { (date: Date) in TodayFeed.NextMeal.clockPhase(at: date, eatAt: TonightTiming.defaultEatAt, calendar: cal) }
-        #expect(phase(at(12)) == phase(at(15, 59)))
-        #expect(phase(at(15, 59)) != phase(at(16)))
+        #expect(phase(at(12)) == phase(at(13, 59)))
+        // Design pass (owner 2026-11-28): lunch leads only until about 2pm, then tonight's dinner does.
+        #expect(phase(at(13, 59)) != phase(at(14)))
+        #expect(phase(at(14)) == phase(at(20, 59)))
         #expect(phase(at(20, 59)) != phase(at(21)))
         #expect(phase(at(23, 59)) != phase(at(0, 0, dayOffset: 1)))
     }
@@ -143,6 +145,14 @@ import Foundation
         let result = feed([pancakes, curry], today: [plan(curry, .dinner)], at: at(8))
         #expect(result.hero == TodayFeed.Hero(recipe: pancakes, reason: .quick(minutes: 15)))
         #expect(result.tonightOptions.map(\.reason) == [.quick(minutes: 15), .planned(.dinner)])
+    }
+
+    /// Design pass (owner 2026-11-28): lunch leads only until about 2pm; at 3pm tonight's planned dinner is the hero.
+    @Test func midAfternoonTonightsPlannedDinnerLeads() {
+        let salad = recipe("Salad"), curry = recipe("Curry")
+        let result = feed([salad, curry], today: [plan(curry, .dinner)], at: at(15))
+        #expect(result.hero == TodayFeed.Hero(recipe: curry, reason: .planned(.dinner)))
+        #expect(result.tonightOptions.map(\.recipe) == [curry])
     }
 
     @Test func tonightsPlanIsSecondEvenWithManyBreakfastIdeas() {

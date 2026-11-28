@@ -81,6 +81,32 @@ import Foundation
         let lamb = recipe("Lamb", steps: ["Marinate the lamb overnight.", "Roast."])
         let result = snapshot([lamb], plans: [plan(lamb, on: 1)])
         #expect(result.feed.nudge?.recipe == lamb)
+        #expect(result.context == result.feed.nudge.map(TodayContextCard.nudge))
+    }
+
+    /// Design pass (owner 2026-11-28): one card under the hero — Plan tomorrow only when nothing is more pressing.
+    @Test func planTomorrowIsTheCardWhenNothingIsPressing() {
+        let curry = recipe("Curry"), pie = recipe("Pie", cookingTime: "2 hours")
+        #expect(snapshot([curry, pie]).context == .planTomorrow(pie))
+    }
+
+    @Test func prepAheadTakesTheOneCardOverPlanTomorrow() {
+        // Tomorrow's lunch needs prep and tomorrow's dinner is open: both used to show; now prep is the one card.
+        let lamb = recipe("Lamb", steps: ["Marinate the lamb overnight.", "Roast."]), pie = recipe("Pie")
+        let stew = recipe("Stew", cookingTime: "2 hours")
+        let result = snapshot([lamb, pie, stew], plans: [plan(lamb, .lunch, on: 1)])
+        #expect(result.week.planTomorrow != nil)
+        guard case .nudge(.prepAhead)? = result.context else {
+            Issue.record("Prep ahead should be the card, got \(String(describing: result.context))")
+            return
+        }
+    }
+
+    @Test func aNewCookGetsNoPlanTomorrow() {
+        let result = snapshot([recipe("Sample pie", sample: true)])
+        #expect(result.feed.isNewUser)
+        #expect(result.week.planTomorrow != nil)
+        #expect(result.context == nil)
     }
 
     @Test func theWeekShowsPlansOnLaterDays() {
