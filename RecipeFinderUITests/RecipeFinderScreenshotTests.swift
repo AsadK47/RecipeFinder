@@ -1162,7 +1162,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(tonight.waitForExistence(timeout: 5), "Each night should have a day row to open its meals.")
         checkpoint(app, "open a day")
         tonight.tap()
-        let dinner = app.descendants(matching: .any)["plan.meal.Dinner"]
+        // The card's children carry its identifier too, so take the first (the card itself).
+        let dinner = app.descendants(matching: .any).matching(identifier: "plan.meal.Dinner").firstMatch
         XCTAssertTrue(dinner.waitForExistence(timeout: 5), "Tonight's day should list its planned dinner.")
         for _ in 0..<4 where !dinner.isHittable { app.swipeUp(velocity: .slow) }
         checkpoint(app, "swipe to remove")
