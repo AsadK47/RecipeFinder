@@ -1,0 +1,180 @@
+import Testing
+import Foundation
+@testable import RecipeFinder
+
+// Design pass (5) Expiry: an estimated use-by on add, plain labels, a question once the date has passed.
+@Suite("UseByDate")
+struct UseByDateTests {
+
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/London") ?? .gmt
+        return calendar
+    }()
+
+    /// Wednesday 25 Nov 2026, mid-morning.
+    private var now: Date {
+        calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 10)) ?? Date()
+    }
+
+    private func day(_ offset: Int, hour: Int = 0) -> Date {
+        let start = calendar.startOfDay(for: now)
+        let shifted = calendar.date(byAdding: .day, value: offset, to: start) ?? start
+        return calendar.date(byAdding: .hour, value: hour, to: shifted) ?? shifted
+    }
+
+    private func atHome(_ name: String, _ category: String, added offset: Int) -> KitchenItem {
+        KitchenItem(name: name, category: category, dateAdded: day(offset, hour: 9))
+    }
+
+    private func tracked(_ name: String, expires offset: Int?, bought: Date? = nil, unit: String = "") -> KitchenInventoryModel {
+        KitchenInventoryModel(name: name, category: .other, quantity: 1, unit: unit,
+                              purchaseDate: bought ?? now, expiryDate: offset.map { day($0) })
+    }
+
+    // MARK: Estimate
+
+    @Test("Estimates put-away day plus how long it keeps")
+    func estimateAddsKeepsDays() {
+        let estimate = UseByDate.estimate(name: "Spinach", category: "Produce", dateAdded: day(0, hour: 21), calendar: calendar)
+        #expect(estimate == day(7))
+    }
+
+    @Test("Staples and long keepers get no date", arguments: [("Rice", "Pantry"), ("Onions", "Produce"), ("Eggs", "Dairy & Eggs")])
+    func staplesHaveNoEstimate(name: String, category: String) {
+        #expect(UseByDate.estimate(name: name, category: category, dateAdded: now, calendar: calendar) == nil)
+    }
+
+    @Test("An item with no put-away date gets no estimate")
+    func undatedHasNoEstimate() {
+        let undated = Date(timeIntervalSinceReferenceDate: 0)
+        #expect(UseByDate.estimate(name: "Chicken", category: "Meat", dateAdded: undated, calendar: calendar) == nil)
+    }
+
+    @Test("Without a set date the use-by is the estimate, marked as one")
+    func estimateIsMarked() {
+        let useBy = UseByDate.useBy(for: atHome("Chicken", "Meat", added: 0), inventory: [], calendar: calendar)
+        #expect(useBy == UseBy(day: day(3), isEstimate: true))
+    }
+
+    // MARK: Set date
+
+    @Test("A date the cook set wins over the estimate")
+    func setDateWins() {
+        let item = atHome("Chicken", "Meat", added: 0)
+        let useBy = UseByDate.useBy(for: item, inventory: [tracked("chicken", expires: 5)], calendar: calendar)
+        #expect(useBy == UseBy(day: day(5), isEstimate: false))
+    }
+
+    @Test("A set \"No date\" means no date, even for a perishable")
+    func setNoDate() {
+        let item = atHome("Chicken", "Meat", added: 0)
+        #expect(UseByDate.useBy(for: item, inventory: [tracked("Chicken", expires: nil)], calendar: calendar) == nil)
+    }
+
+    @Test("A row from before this item was put away is an old purchase, so the estimate stands")
+    func olderRowIgnored() {
+        let item = atHome("Milk", "Dairy & Eggs", added: 0)
+        let old = tracked("Milk", expires: nil, bought: day(-30), unit: "gallon")
+        #expect(UseByDate.useBy(for: item, inventory: [old], calendar: calendar) == UseBy(day: day(10), isEstimate: true))
+    }
+
+    // MARK: Labels
+
+    @Test("Set dates read plainly", arguments: [
+        (0, "Use today"), (1, "Use tomorrow"), (2, "Use by Fri"), (6, "Use by Tue"), (7, "Use in 7 days"), (12, "Use in 12 days"),
+    ])
+    func setLabels(offset: Int, expected: String) {
+        #expect(UseByDate.label(daysLeft: offset, day: day(offset), isEstimate: false, calendar: calendar) == expected)
+    }
+
+    @Test("Estimates say about", arguments: [
+        (0, "Use by about today"), (1, "Use by about tomorrow"), (3, "Use by about Sat"), (9, "Use in about 9 days"),
+    ])
+    func estimateLabels(offset: Int, expected: String) {
+        #expect(UseByDate.label(daysLeft: offset, day: day(offset), isEstimate: true, calendar: calendar) == expected)
+    }
+
+    @Test("Past the date it asks, never says Expired", arguments: [-1, -40])
+    func pastAsks(offset: Int) {
+        let label = UseByDate.label(daysLeft: offset, day: day(offset), isEstimate: false, calendar: calendar)
+        #expect(label == "Past its use-by — still good?")
+        #expect(!label.contains("Expired"))
+    }
+
+    // MARK: Past-date answers
+
+    @Test("Still good gives two more days from today")
+    func stillGoodAddsTwoDays() {
+        #expect(UseByDate.PastAnswer.stillGood.newDate(now: now, calendar: calendar) == day(2))
+    }
+
+    @Test("Used it and Bin it take it away", arguments: [UseByDate.PastAnswer.usedIt, .binIt])
+    func goneAnswers(answer: UseByDate.PastAnswer) {
+        #expect(answer.newDate(now: now, calendar: calendar) == nil)
+    }
+
+    @Test("Answers read Used it, Still good, Bin it")
+    func answerTitles() {
+        #expect(UseByDate.PastAnswer.allCases.map(\.title) == ["Used it", "Still good", "Bin it"])
+    }
+
+    // MARK: Use soon rows
+
+    @Test("Use soon lists due and past items soonest first and leaves later ones out")
+    func rowsSoonestFirst() {
+        let items = [
+            atHome("Spinach", "Produce", added: -6),   // about tomorrow
+            atHome("Chicken", "Meat", added: -5),      // past
+            atHome("Basil", "Herbs & Fresh Spices", added: -5), // about today
+            atHome("Peppers", "Produce", added: 0),    // 7 days: later
+            atHome("Rice", "Pantry", added: -90),      // staple
+        ]
+        let rows = UseByDate.rows(items: items, inventory: [], now: now, calendar: calendar)
+        #expect(rows.map(\.name) == ["Chicken", "Basil", "Spinach"])
+        #expect(rows.map(\.daysLeft) == [-2, 0, 1])
+        #expect(rows.first?.isPast == true)
+        #expect(rows.last?.label == "Use by about tomorrow")
+    }
+
+    @Test("A tracked item named like an At home item shows once, as the At home item")
+    func setRowShowsOnce() {
+        let item = atHome("Chicken", "Meat", added: 0)
+        let rows = UseByDate.rows(items: [item], inventory: [tracked("Chicken", expires: 1)], now: now, calendar: calendar)
+        #expect(rows.count == 1)
+        #expect(rows.first?.subject == UseByRow.Subject.atHome(item))
+        #expect(rows.first?.label == "Use tomorrow")
+    }
+
+    @Test("Tracked items with their own dates still show, past ones asking")
+    func trackedRows() {
+        let lemons = tracked("Lemons", expires: 3)
+        let old = tracked("Cream", expires: -4)
+        let rows = UseByDate.rows(items: [], inventory: [lemons, old, tracked("Flour", expires: nil)], now: now, calendar: calendar)
+        #expect(rows.map(\.name) == ["Cream", "Lemons"])
+        #expect(rows.first?.label == "Past its use-by — still good?")
+        #expect(rows.last?.label == "Use by Sat")
+    }
+
+    // MARK: Sample data repair
+
+    @Test("Clears the dates an early build seeded, and only those")
+    func clearsSampleDates() throws {
+        let inventory = [
+            tracked("Milk", expires: -60, unit: "gallon"),
+            tracked("Chicken Breast", expires: -63, unit: "lbs"),
+            tracked("Rice", expires: 300, unit: "lbs"),
+            tracked("Tomatoes", expires: -61, unit: "count"),
+            tracked("Milk", expires: 4, unit: "pint"),
+            tracked("Lemons", expires: -2),
+        ]
+        let cleared = try #require(UseByDate.clearingSampleDates(inventory))
+        #expect(cleared.map(\.expiryDate) == [nil, nil, nil, nil, day(4), day(-2)])
+        #expect(cleared.map(\.id) == inventory.map(\.id))
+    }
+
+    @Test("Nothing to clear returns nil, so the repair doesn't rewrite the store")
+    func nothingToClear() {
+        #expect(UseByDate.clearingSampleDates([tracked("Milk", expires: nil, unit: "gallon"), tracked("Lemons", expires: 2)]) == nil)
+    }
+}
