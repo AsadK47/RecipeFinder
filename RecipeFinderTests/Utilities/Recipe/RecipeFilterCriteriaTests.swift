@@ -12,6 +12,7 @@ struct RecipeFilterCriteriaTests {
         category: String = "Main",
         difficulty: String = "Basic",
         cookingTime: String = "20 min",
+        prepTime: String = "10 min",
         isFavorite: Bool = false,
         tags: [String] = [],
         dietaryInfo: DietaryInfo = DietaryInfo(),
@@ -24,7 +25,7 @@ struct RecipeFilterCriteriaTests {
             name: name,
             category: category,
             difficulty: difficulty,
-            prepTime: "10 min",
+            prepTime: prepTime,
             cookingTime: cookingTime,
             baseServings: 4,
             ingredients: ingredientNames.map { Ingredient(baseQuantity: 1, unit: "cup", name: $0) },
@@ -103,6 +104,35 @@ struct RecipeFilterCriteriaTests {
         var criteria = RecipeFilterCriteria()
         criteria.selectedCookTimes = [30]
         #expect(criteria.apply(to: recipes).map(\.name) == ["Quick"])
+    }
+
+    @Test("Max-time filter reads prep plus cook, so a 40-min prep with a 25-min cook isn't under 30 minutes")
+    func timeFilterReadsTotalTime() {
+        let recipes = [
+            makeRecipe(name: "Long prep", cookingTime: "25 min", prepTime: "40 min"),
+            makeRecipe(name: "Quick", cookingTime: "15 min", prepTime: "10 min")
+        ]
+        var criteria = RecipeFilterCriteria()
+        criteria.selectedCookTimes = [30]
+        #expect(criteria.apply(to: recipes).map(\.name) == ["Quick"])
+    }
+
+    @Test("A recipe with no time doesn't match any time filter", arguments: [30, 121])
+    func untimedRecipeMatchesNoTimeFilter(option: Int) {
+        var criteria = RecipeFilterCriteria()
+        criteria.selectedCookTimes = [option]
+        #expect(criteria.apply(to: [makeRecipe(name: "Untimed", cookingTime: "", prepTime: "")]).isEmpty)
+    }
+
+    @Test("The > 120 min option keeps recipes over two hours and drops shorter ones")
+    func overTwoHoursOption() {
+        let recipes = [
+            makeRecipe(name: "Braise", cookingTime: "2 hours", prepTime: "30 min"),
+            makeRecipe(name: "Quick", cookingTime: "15 min", prepTime: "10 min")
+        ]
+        var criteria = RecipeFilterCriteria()
+        criteria.selectedCookTimes = [121]
+        #expect(criteria.apply(to: recipes).map(\.name) == ["Braise"])
     }
 
     @Test("Dietary filter matches each dietary tag", arguments: [
