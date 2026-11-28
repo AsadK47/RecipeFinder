@@ -195,6 +195,10 @@ struct MealPlanningView: View {
         let now = Date()
         if let today = mealCalendar.rolledOver(selected: selectedDate, lastToday: lastToday, now: now) {
             showWeek(of: today)
+        } else if !Calendar.current.isDate(lastToday, inSameDayAs: now) {
+            // The nights moved on a day: the new last night can sit in a calendar week whose weekly dinners haven't
+            // been copied in yet (challenger 2026-11-28), so its tile would say "Plan dinner" on a taken night.
+            propagateShownWeeks()
         }
         lastToday = now
     }
@@ -221,12 +225,6 @@ struct MealPlanningView: View {
     /// The seven nights on show (`PlanWeek`): tonight on, or a week either way.
     var shownNights: [Date] {
         PlanWeek.nights(weeksFromNow: weeksFromNow, today: Date())
-    }
-
-    var dayContent: MealPlanDayContent {
-        MealPlanDayContent.make(hasSelectedMeals: !selectedMealTimes.isEmpty,
-                                hasPlans: !shownPlans(for: selectedDate).isEmpty,
-                                date: selectedDate, now: Date())
     }
 }
 

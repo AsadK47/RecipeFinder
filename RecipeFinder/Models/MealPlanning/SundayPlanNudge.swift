@@ -12,7 +12,9 @@ enum SundayPlanNudge {
     static let lookAheadWeeks = 4
 
     static let title = "Plan next week's dinners?"
-    /// userInfo key carrying the Monday after the nudge: Plan opens the week holding it — the week the nudge checked.
+    /// userInfo key carrying the Monday after the nudge: Plan opens the seven nights holding it (`PlanWeek.opening`) —
+    /// tapped that Sunday, tonight through Saturday, so Mon–Sat of the week checked; a Monday-first week's Sunday is
+    /// one "Next week ›" on.
     static let weekStartKey = "weekStart"
     static let body = "Next week is wide open — swipe through a few dinners on Plan and it's sorted in a minute."
 
@@ -45,9 +47,9 @@ enum SundayPlanNudge {
                   let fire = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: sunday) else { return nil }
             guard fire > now else { continue }
             checked += 1
-            // From the Monday after to the end of Plan's week holding it (the week a tap opens): Monday–Sunday where
-            // weeks start on Monday, Monday–Saturday where they start on Sunday. Days up to tonight never count, so
-            // tonight's or a past dinner can't stand in for the week ahead.
+            // From the Monday after to the end of the calendar week holding it ("next week" in the copy):
+            // Monday–Sunday where weeks start on Monday, Monday–Saturday where they start on Sunday. Days up to
+            // tonight never count, so tonight's or a past dinner can't stand in for the week ahead.
             guard let monday = calendar.date(byAdding: .day, value: 1, to: sunday),
                   let lastDay = MealPlanCalendar(calendar: calendar).daysInWeek(containing: monday).last,
                   let weekEnd = calendar.date(byAdding: .day, value: 1, to: lastDay) else { return nil }

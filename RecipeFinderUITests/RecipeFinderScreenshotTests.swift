@@ -1153,19 +1153,22 @@ final class RecipeFinderScreenshotTests: XCTestCase {
 
 
         // A day's meals are a tap on its day row; swipe a planned meal left to take it off (owner 2026-11-20:
-        // "can't clear old plans").
-        let firstDay = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'plan.day.'")).firstMatch
-        XCTAssertTrue(firstDay.waitForExistence(timeout: 5), "Each night should have a day row to open its meals.")
-        checkpoint(app, "open a day")
-        firstDay.tap()
-        let dinner = app.descendants(matching: .any)["plan.meal.Dinner"]
-        for _ in 0..<4 where dinner.exists && !dinner.isHittable { app.swipeUp(velocity: .slow) }
-        if dinner.waitForExistence(timeout: 3) {
-            checkpoint(app, "swipe to remove")
-            dinner.swipeLeft(velocity: .fast)
-            expectation(for: gone, evaluatedWith: dinner)
-            waitForExpectations(timeout: 5)
+        // "can't clear old plans"). Back on tonight's nights, which the full run above planned, so tonight has one.
+        if thisWeek.exists {
+            thisWeek.tap()
+            settle(0.5)
         }
+        let tonight = app.buttons["plan.day.0"]
+        XCTAssertTrue(tonight.waitForExistence(timeout: 5), "Each night should have a day row to open its meals.")
+        checkpoint(app, "open a day")
+        tonight.tap()
+        let dinner = app.descendants(matching: .any)["plan.meal.Dinner"]
+        XCTAssertTrue(dinner.waitForExistence(timeout: 5), "Tonight's day should list its planned dinner.")
+        for _ in 0..<4 where !dinner.isHittable { app.swipeUp(velocity: .slow) }
+        checkpoint(app, "swipe to remove")
+        dinner.swipeLeft(velocity: .fast)
+        expectation(for: gone, evaluatedWith: dinner)
+        waitForExpectations(timeout: 5)
     }
 
     /// Groceries writes itself, slice 1: with dinners planned, To buy offers what the plan still needs in one tap,

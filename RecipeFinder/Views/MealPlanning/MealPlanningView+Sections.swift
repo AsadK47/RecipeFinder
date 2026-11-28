@@ -13,7 +13,8 @@ extension MealPlanningView {
 
             foldLink
 
-            if weeksFromNow >= 0, !pantryExpirySuggestions.isEmpty {
+            // Use-it-up ideas plan the selected day: only tonight's seven nights, before the food goes off.
+            if weeksFromNow == 0, !pantryExpirySuggestions.isEmpty {
                 ExpiryRecipeSuggestionsSection(
                     suggestions: pantryExpirySuggestions,
                     onPlan: { recipe in
@@ -79,18 +80,16 @@ extension MealPlanningView {
         )
     }
 
+    /// A tapped day's meals. Only nights from tonight on have a day row, so a day here is always one you can plan;
+    /// the old past-day empty state ("Tap on a date…") went with the week strip.
     @ViewBuilder
     var daySection: some View {
-        switch dayContent {
-        case .plannedMeals:
-            selectedMealsSection
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-        case .emptyDay:
+        if selectedMealTimes.isEmpty {
             selectedDayEmptyState
                 .transition(.opacity)
-        case .emptyPast:
-            emptyStateView
-                .transition(.opacity)
+        } else {
+            selectedMealsSection
+                .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }
 
@@ -126,15 +125,6 @@ extension MealPlanningView {
             selectedDateString: selectedDateString,
             shortDateString: shortDateString,
             onAddMeal: {
-                showMealTimeSelector = true
-                HapticManager.shared.light()
-            }
-        )
-    }
-
-    var emptyStateView: some View {
-        MealPlanEmptyStateView(
-            onPlanMeal: {
                 showMealTimeSelector = true
                 HapticManager.shared.light()
             }
