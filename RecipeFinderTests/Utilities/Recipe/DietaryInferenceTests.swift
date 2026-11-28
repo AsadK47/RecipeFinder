@@ -53,6 +53,26 @@ struct DietaryInferenceTests {
         #expect(Self.infer([ingredient]).isVegetarian)
     }
 
+    @Test("eggs, cheese and milk named after the animal stay vegetarian", arguments: [
+        "quails eggs", "quail's eggs, boiled", "goats cheese", "goat cheese, crumbled", "goat's cheese log",
+        "goats' cheese", "soft goat's milk cheese", "goat milk", "goat's butter", "goat yoghurt"
+    ])
+    func eggsAndDairyNamedAfterTheAnimalStayVegetarian(ingredient: String) {
+        let info = Self.infer([ingredient])
+        #expect(info.isVegetarian)
+        #expect(!info.isVegan)
+    }
+
+    @Test("the animal itself is still meat", arguments: [
+        "quails", "whole quail", "goat curry cuts", "diced goats", "goat shoulder", "500g goat, yoghurt-marinated",
+        "4 quail, eggs reserved for glaze", "diced goat (milk-fed)", "goat/butter", "goat's cheese and lamb",
+        "goat cheese-stuffed lamb", "goat marinated in yoghurt", "1 kg diced goat, yoghurt to marinate",
+        "quail eggs wrapped in bacon", "goat & cheese platter"
+    ])
+    func theAnimalIsStillMeat(ingredient: String) {
+        #expect(!Self.infer([ingredient]).isVegetarian)
+    }
+
     @Test("oyster sauce is not vegetarian")
     func oysterSauceIsNotVegetarian() {
         #expect(!Self.infer(["oyster sauce"]).isVegetarian)
