@@ -28,7 +28,7 @@ struct KitchenAtHomeView: View {
             .accessibilityIdentifier("groceries.atHome")
         } else {
             List {
-                KitchenSectionsView(collapsedCategories: $collapsed, onAddMore: onAddIngredient)
+                KitchenSectionsView(collapsedCategories: $collapsed)
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)

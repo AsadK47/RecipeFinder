@@ -90,21 +90,16 @@ enum GroceriesMode: String, CaseIterable, Identifiable {
         case fromPlan, stillGot
     }
 
-    /// At most one card shows; red stub keeps the old order (Still got first).
+    /// At most one card shows. The plan's card comes first: it fills the list, and once added or put off, the
+    /// "Still got…?" question takes its place.
     static func contextCard(showsPlan: Bool, hasStillGot: Bool) -> ContextCard? {
-        if hasStillGot { return .stillGot }
-        return showsPlan ? .fromPlan : nil
+        if showsPlan { return .fromPlan }
+        return hasStillGot ? .stillGot : nil
     }
 
-    /// The progress bar; red stub keeps the old always-on bar.
+    /// "0/5 completed" is an empty zero (Screen rule 6), so the bar waits for the first tick.
     static func showsProgress(checkedCount: Int) -> Bool {
-        true
-    }
-
-    /// At home's "N ingredients": the plain items plus the use-by items it shows as alerts, once per name — so the
-    /// number matches the rows on screen (use-by items with no alert aren't listed, so they aren't counted).
-    static func atHomeCount(itemNames: [String], alertNames: [String]) -> Int {
-        Set((itemNames + alertNames).map(\.nameKey)).count
+        checkedCount > 0
     }
 
     /// Same-name check for the add buttons, so " Eggs" and "eggs" count as one item.

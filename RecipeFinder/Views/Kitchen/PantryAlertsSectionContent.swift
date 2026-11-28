@@ -1,57 +1,38 @@
 import SwiftUI
 
-/// Expired / expiring-soon / low-stock `Section` rows embedded atop `KitchenSectionsView`'s `List`; hidden when no alerts.
+/// At home's "Use soon" group: expired, going-off and low-stock items as a calm first group in the same list, with
+/// the same header and rows as the aisles below (design pass 2026-11-28: was "Pantry Alerts", a warning icon, a count
+/// and red/orange/yellow rows). Hidden when nothing needs using. Each item appears once.
 struct PantryAlertsSectionContent: View {
     let manager: any KitchenInventoryManaging
+    @Binding var collapsed: Set<String>
 
-    private enum AlertType {
-        case expired, expiringSoon, lowStock
+    static let title = "Use soon"
 
-        var icon: String {
-            switch self {
-            case .expired:     return "exclamationmark.circle.fill"
-            case .expiringSoon: return "clock.badge.exclamationmark.fill"
-            case .lowStock:    return "cart.badge.minus"
-            }
-        }
-
-        var color: Color {
-            switch self {
-            case .expired:      return .red
-            case .expiringSoon: return .orange
-            case .lowStock:     return .yellow
-            }
-        }
-    }
-
-    // Computed once per re-render; de-duplicated so each item appears at most once.
     private var expired: [KitchenInventoryModel] { manager.expiredItems() }
     private var expiringSoon: [KitchenInventoryModel] { manager.expiringSoonItems() }
     private var lowStockOnly: [KitchenInventoryModel] {
         manager.lowStockItems().filter { !$0.isExpired && !$0.isExpiringSoon }
     }
-    private var hasAlerts: Bool { !expired.isEmpty || !expiringSoon.isEmpty || !lowStockOnly.isEmpty }
+    private var hasItems: Bool { !expired.isEmpty || !expiringSoon.isEmpty || !lowStockOnly.isEmpty }
 
     var body: some View {
-        if hasAlerts {
+        if hasItems {
             Section {
-                ForEach(expired) { item in
-                    alertRow(item, type: .expired)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            deleteButton(item)
-                        }
-                }
-                ForEach(expiringSoon) { item in
-                    alertRow(item, type: .expiringSoon)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            deleteButton(item)
-                        }
-                }
-                ForEach(lowStockOnly) { item in
-                    alertRow(item, type: .lowStock)
+                if !collapsed.contains(Self.title) {
+                    // Status stays in words, in a neutral colour (Screen rule 7).
+                    ForEach(expired + expiringSoon) { item in
+                        row(item, status: item.expiryStatusText)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                deleteButton(item)
+                            }
+                    }
+                    ForEach(lowStockOnly) { item in
+                        row(item, status: "Low stock")
+                    }
                 }
             } header: {
-                alertHeader
+                GroceryCategoryHeader(category: Self.title, count: "", collapsed: $collapsed, systemImage: "clock")
             }
             .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
             .listRowSeparator(.hidden)
@@ -59,57 +40,22 @@ struct PantryAlertsSectionContent: View {
         }
     }
 
-    private var alertHeader: some View {
-        HStack(spacing: AppTheme.spacing8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.caption)
-                .foregroundStyle(.orange)
-            Text("Pantry Alerts")
+    /// `KitchenItemRow`'s look: name on the left, the value on the right, one elevated card.
+    private func row(_ item: KitchenInventoryModel, status: String) -> some View {
+        HStack(spacing: AppTheme.spacing12) {
+            Text(item.name)
                 .font(.subheadline)
                 .fontWeight(.semibold)
                 .adaptiveForegroundColor()
-            Spacer()
-            Text("\(expired.count + expiringSoon.count + lowStockOnly.count)")
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(AppTheme.adaptiveMediumEmphasis)
-        }
-        .padding(.horizontal, AppTheme.spacing16)
-        .padding(.vertical, AppTheme.spacing8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard(cornerRadius: AppTheme.cornerRadius12)
-        .padding(.horizontal, AppTheme.spacing16)
-        .padding(.top, AppTheme.spacing2)
-        .textCase(nil)
-        .listRowInsets(EdgeInsets())
-        .headerProminence(.standard)
-    }
-
-    private func alertRow(_ item: KitchenInventoryModel, type: AlertType) -> some View {
-        HStack(spacing: AppTheme.spacing12) {
-            Image(systemName: type.icon)
-                .font(.body)
-                .foregroundStyle(type.color)
-                .frame(width: AppTheme.iconSize24)
-
-            VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-                Text(item.name)
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .adaptiveForegroundColor()
-                    .lineLimit(1)
-                Text(item.expiryStatusText)
-                    .font(.caption)
-                    .foregroundStyle(type.color)
-            }
-
+                .lineLimit(1)
             Spacer(minLength: 0)
-
-            if type == .lowStock {
-                Text("Low stock")
-                    .font(.caption)
-                    .foregroundStyle(type.color)
-            }
+            Text(status)
+                .font(.subheadline)
+                .adaptiveSecondaryForeground()
+                .lineLimit(1)
         }
+        // KitchenItemRow's ⋯ is 36 pt tall, so its rows are; match it.
+        .frame(minHeight: 36)
         .padding(.horizontal, AppTheme.spacing12)
         .padding(.vertical, AppTheme.spacing10)
         .appCard(elevated: true)

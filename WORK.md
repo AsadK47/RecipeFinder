@@ -139,6 +139,22 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 
+- **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
+  To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
+  `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
+  (premise checked); it now does, and only the To buy row uses it (shop mode's merged `Row.amount` unchanged). Amount
+  changes in a small `ShoppingAmountSheet` (`.sheet(item:)`, reads the live item), opened by tapping the name or
+  amount, or ⋯ › Change Amount (VoiceOver also gets a "Change amount" action). One context card, plan before Still
+  got (`GroceriesMode.contextCard`) — reverses slice 4's "Still got above the plan card" (owner-approved brief).
+  At home: Add More + count row gone, so `GroceriesMode.atHomeCount` and its test went with them (owner OK
+  2026-11-28, the brief removes the row); ⋯ "Add Ingredient" removed — the header field searches the same
+  `FoodsList` and adds, Quick Add covers browsing; the empty state keeps its Add Ingredient button. "Pantry Alerts"
+  → "Use soon", the shared aisle header (collapsible, `clock` icon, no count) and `KitchenItemRow`'s look with the
+  status in neutral words; expiry capture is item (5). **Pre-mortem:** (1) Shop can't be found → UI
+  `testZZZZGroceriesFromPlan` taps `groceries.shopMode` + shot 58; (2) amount can't be changed → same test opens
+  the sheet from a row name; (3) Still got never shows behind the plan card → `testZZZZZGroceriesStillGot` puts the
+  plan off first + `showsOneContextCardPlanFirst`.
+
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
   tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's

@@ -444,6 +444,7 @@
 		F3E9D16030444D4C008BF231 /* ShoppingListGroupingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D15F30444D4C008BF231 /* ShoppingListGroupingTests.swift */; };
 		B693D1BE59F9EEA21DD5035D /* GroceriesModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97C30DC2F2C7D6AABF4E5EEA /* GroceriesModeTests.swift */; };
 		F3E9D16230444D6B008BF231 /* ShoppingListItemRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D16130444D6B008BF231 /* ShoppingListItemRow.swift */; };
+		A7D3C0DE11AA22BB33CC4402 /* ShoppingAmountSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D3C0DE11AA22BB33CC4401 /* ShoppingAmountSheet.swift */; };
 		F3E9D16630444D9A008BF231 /* GrocerySearchResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D16530444D9A008BF231 /* GrocerySearchResultsView.swift */; };
 		F3E9D16830444DA5008BF231 /* GroceryCategoryHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D16730444DA5008BF231 /* GroceryCategoryHeader.swift */; };
 		F3E9D16A30444E1C008BF231 /* ShoppingProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D16930444E1C008BF231 /* ShoppingProgressBar.swift */; };
@@ -1100,6 +1101,7 @@
 		F3E9D15F30444D4C008BF231 /* ShoppingListGroupingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingListGroupingTests.swift; sourceTree = "<group>"; };
 		97C30DC2F2C7D6AABF4E5EEA /* GroceriesModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroceriesModeTests.swift; sourceTree = "<group>"; };
 		F3E9D16130444D6B008BF231 /* ShoppingListItemRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingListItemRow.swift; sourceTree = "<group>"; };
+		A7D3C0DE11AA22BB33CC4401 /* ShoppingAmountSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingAmountSheet.swift; sourceTree = "<group>"; };
 		F3E9D16530444D9A008BF231 /* GrocerySearchResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrocerySearchResultsView.swift; sourceTree = "<group>"; };
 		F3E9D16730444DA5008BF231 /* GroceryCategoryHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroceryCategoryHeader.swift; sourceTree = "<group>"; };
 		F3E9D16930444E1C008BF231 /* ShoppingProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingProgressBar.swift; sourceTree = "<group>"; };
@@ -2023,6 +2025,7 @@
 			children = (
 				9E4DC7532E9C12AF00E17DDF /* ShoppingSectionsView.swift */,
 				F3E9D16130444D6B008BF231 /* ShoppingListItemRow.swift */,
+				A7D3C0DE11AA22BB33CC4401 /* ShoppingAmountSheet.swift */,
 				F3E9D16530444D9A008BF231 /* GrocerySearchResultsView.swift */,
 				F3E9D16730444DA5008BF231 /* GroceryCategoryHeader.swift */,
 				F3E9D16930444E1C008BF231 /* ShoppingProgressBar.swift */,
@@ -3071,6 +3074,7 @@
 				A1C0FFEE0000000000000A02 /* RecipePlaceholderArt.swift in Sources */,
 				F36AED733043394F00935A3C /* FilterSheet.swift in Sources */,
 				F3E9D16230444D6B008BF231 /* ShoppingListItemRow.swift in Sources */,
+				A7D3C0DE11AA22BB33CC4402 /* ShoppingAmountSheet.swift in Sources */,
 				F3B837D33055F1130003AEF8 /* RecipeCollection.swift in Sources */,
 				F3FF62D8305BE4610008B191 /* ExpiryRecipeSuggestionsSection.swift in Sources */,
 				F3E9D17830444F74008BF231 /* RecipeServingsCard.swift in Sources */,

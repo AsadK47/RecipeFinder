@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Single shopping-list row: checkbox, name/stores, quantity steppers, and a stores/category/delete menu.
+/// Single shopping-list row: tick, name/stores, the amount when it adds meaning, and an amount/stores/category/delete
+/// menu. Tapping the name changes the amount (design pass 2026-11-28: the always-on −/1/+ stepper crowded every row).
 struct ShoppingListItemRow: View {
     /// Matches `ShoppingListManager`'s 999 cap; the row used 99, so + went dead at 200 g.
     static let maxQuantity = 999
@@ -8,7 +9,8 @@ struct ShoppingListItemRow: View {
     let item: ShoppingListModel
     let isInKitchen: Bool
     let onToggle: () -> Void
-    let onQuantityChange: (Int) -> Void
+    /// Opens the amount sheet.
+    let onEditAmount: () -> Void
     let onDelete: () -> Void
     let onCategoryChange: (String) -> Void
     /// The user's stores, offered as toggles in the row menu.
@@ -42,6 +44,9 @@ struct ShoppingListItemRow: View {
         return Array((available + fallback).prefix(5))
     }
 
+    /// Empty for a lone 1, which adds nothing to the name.
+    private var amount: String { ShopTrip.amount(item) }
+
     private var moreCategories: [String] {
         categoryChoices.dropFirst().filter { !popularCategories.contains($0) }
     }
@@ -66,9 +71,15 @@ struct ShoppingListItemRow: View {
                                 .background(Circle().fill(AppTheme.accentColor))
                         }
                     }
+                    // 44 pt to hit, laid out at 28 so the row keeps its height.
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
                 })
                 .buttonStyle(PlainButtonStyle())
+                .padding(-AppTheme.spacing8)
+                .accessibilityLabel(item.name)
+                .accessibilityValue(item.isChecked ? "Ticked" : "Not ticked")
+                .accessibilityHint(item.isChecked ? "Unticks it" : "Ticks it off")
                 
                 VStack(alignment: .leading, spacing: AppTheme.spacing2) {
                     HStack(alignment: .firstTextBaseline, spacing: AppTheme.spacing8) {
@@ -79,6 +90,8 @@ struct ShoppingListItemRow: View {
                             .foregroundStyle(item.isChecked ? .gray : AppTheme.adaptiveEmphasis())
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAction(named: "Change amount", onEditAmount)
+                            .accessibilityIdentifier("groceries.row.name")
 
                         if item.isRecurring {
                             Image(systemName: "pin.fill")
@@ -118,47 +131,25 @@ struct ShoppingListItemRow: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                
-                HStack(spacing: AppTheme.spacing8) {
-                    Button(action: {
-                        if item.quantity > 1 {
-                            onQuantityChange(item.quantity - 1)
-                        }
-                    }) {
-                        Image(systemName: "minus")
-                            .font(.system(size: AppTheme.fontSize14, weight: .semibold))
-                            .foregroundStyle(item.quantity > 1 ? (AppTheme.adaptiveEmphasis()) : .gray)
-                            .frame(width: AppTheme.iconSize28, height: AppTheme.iconSize28)
-                            .appCard(in: Circle())
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                    .disabled(item.quantity <= 1)
-                    
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onEditAmount)
+
+                if !amount.isEmpty {
                     // Show the unit too — "200" alone (for 200 g) read as 200 items.
-                    Text(ShopTrip.amount(item))
-                        .font(.callout)
-                        .fontWeight(.semibold)
-                        .adaptiveForegroundColor()
+                    Text(amount)
+                        .font(.subheadline)
+                        .adaptiveSecondaryForeground()
                         .lineLimit(1)
-                        .frame(minWidth: AppTheme.iconSize20)
-                    
-                    Button(action: {
-                        if item.quantity < ShoppingListItemRow.maxQuantity {
-                            onQuantityChange(item.quantity + 1)
-                        }
-                    }) {
-                        Image(systemName: "plus")
-                            .font(.system(size: AppTheme.fontSize14, weight: .semibold))
-                            .foregroundStyle(item.quantity < ShoppingListItemRow.maxQuantity ? (AppTheme.adaptiveEmphasis()) : .gray)
-                            .frame(width: AppTheme.iconSize28, height: AppTheme.iconSize28)
-                            .appCard(in: Circle())
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                    .disabled(item.quantity >= ShoppingListItemRow.maxQuantity)
+                        .fixedSize()
+                        .contentShape(Rectangle())
+                        .onTapGesture(perform: onEditAmount)
+                        .accessibilityAction(named: "Change amount", onEditAmount)
                 }
-                .opacity(item.isChecked ? 0.5 : 1)
                 
                 Menu {
+                    Button(action: onEditAmount) {
+                        Label("Change Amount…", systemImage: "plusminus")
+                    }
                     Menu("Stores") {
                         ForEach(availableStores, id: \.self) { store in
                             Button(action: { onToggleStore(store) }) {
@@ -209,6 +200,7 @@ struct ShoppingListItemRow: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("More for \(item.name)")
             }
             .padding(.horizontal, AppTheme.spacing12)
             .padding(.vertical, AppTheme.spacing10)

@@ -80,9 +80,11 @@ struct ShopTrip: Equatable {
     var progressText: String { "\(inBasket.count) of \(total) in the basket" }
     var doneTitle: String { goingAway == 0 ? "Done" : "Done · put \(goingAway) away" }
 
-    /// "200 g", not "200" — a bare number read as 200 items; "16 cloves", not "16 clove".
+    /// The To buy row's amount: "200 g", not "200" — a bare number read as 200 items; "16 cloves", not "16 clove".
+    /// Empty for a lone 1 with no unit, which adds nothing to the name.
     static func amount(_ item: ShoppingListModel) -> String {
-        amount(quantity: item.quantity, unit: item.unit)
+        item.quantity == 1 && item.unit.trimmingCharacters(in: .whitespaces).isEmpty
+            ? "" : amount(quantity: item.quantity, unit: item.unit)
     }
 
     private static func amount(quantity: Int, unit: String) -> String {

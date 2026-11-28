@@ -6,6 +6,8 @@ struct ShoppingSectionsView: View {
     /// Store being shopped at; nil shows every item.
     let store: String?
     let onManageStores: () -> Void
+    /// Opens the amount sheet for a row (tapping its name, or ⋯ › Change Amount).
+    let onEditAmount: (ShoppingListModel) -> Void
     /// Switches Groceries to At home (the rows' "In kitchen" tag).
     var onShowKitchen: (() -> Void)?
 
@@ -55,7 +57,8 @@ struct ShoppingSectionsView: View {
             }
         } header: {
             GroceryCategoryHeader(
-                category: category, count: GroceryCategoryHeader.remainingCount(items), collapsed: $collapsedCategories
+                category: category, count: GroceryCategoryHeader.remainingCount(items), collapsed: $collapsedCategories,
+                spokenCount: GroceryCategoryHeader.remainingLabel(items)
             )
         }
     }
@@ -71,11 +74,7 @@ struct ShoppingSectionsView: View {
                         manager.toggleItem(at: index)
                     }
                 },
-                onQuantityChange: { newQuantity in
-                    if let index = manager.items.firstIndex(where: { $0.id == item.id }) {
-                        manager.updateQuantity(at: index, quantity: newQuantity)
-                    }
-                },
+                onEditAmount: { onEditAmount(item) },
                 onDelete: {
                     if let index = manager.items.firstIndex(where: { $0.id == item.id }) {
                         manager.deleteItem(at: index)

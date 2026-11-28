@@ -22,6 +22,7 @@ struct KitchenShoppingView: View {
     @State private var showManageStores = false
     @State private var assigningStore: GroceryStoreSelection?
     @State private var shopMode: ShopModeRequest?
+    @State private var editingAmount: ShoppingAmountRequest?
     /// What the next seven days of plans still need; refreshed on data change, not in `body`.
     @State var planNeeds = WeekGroceryPlan.empty
     /// "Still got the coriander?" questions for what the plan counts on At home; refreshed with `planNeeds`.
@@ -133,6 +134,7 @@ struct KitchenShoppingView: View {
         .sheet(isPresented: $showKitchenQuickAdd) { KitchenQuickAddSheet() }
         .sheet(isPresented: $showManageStores) { GroceryStoresSheet() }
         .sheet(item: $assigningStore) { AssignStoreSheet(store: $0.name) }
+        .sheet(item: $editingAmount) { ShoppingAmountSheet(itemID: $0.id) }
         .fullScreenCover(item: $shopMode) { ShopModeView(store: $0.store) }
     }
 
@@ -157,32 +159,35 @@ struct KitchenShoppingView: View {
         }
     }
 
+    /// The one card above the list: the plan's first, then "Still got…?" (Screen rule 1).
+    private var contextCard: GroceriesMode.ContextCard? {
+        GroceriesMode.contextCard(
+            showsPlan: planNeeds.needsMore(than: dismissedPlanNeeds),
+            hasStillGot: stillGot.first(skipping: skippedStillGot) != nil
+        )
+    }
+
+    /// "Shop" opens shop mode while anything here is still to buy.
+    private var offersShopMode: Bool {
+        mode == .toBuy && !showingSearchResults && visibleItems.contains { !$0.isChecked }
+    }
+
     private var shoppingList: some View {
-        let showsPlanCard = planNeeds.needsMore(than: dismissedPlanNeeds)
+        let checkedHere = visibleItems.filter(\.isChecked).count
         return List {
-            if stillGot.first(skipping: skippedStillGot) != nil {
-                stillGotCard
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 12, trailing: 16))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-            }
-            if showsPlanCard {
+            switch contextCard {
+            case .fromPlan?:
                 PlanGroceriesCard(plan: planNeeds, onAdd: addPlanNeeds, onNotNow: { dismissedPlanNeeds = planNeeds })
                     .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 12, trailing: 16))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
-            }
-            if visibleItems.contains(where: { !$0.isChecked }) {
-                // The list's main job; secondary while the plan's card is asking, so there's one primary at a time.
-                PrimaryButton("I'm in the shop", systemImage: "cart", fillWidth: true,
-                              variant: showsPlanCard ? .secondary : .primary) {
-                    shopMode = ShopModeRequest(store: activeStore)
-                }
-                .accessibilityHint("Big rows to tick, in the order you usually shop; the screen stays on")
-                .accessibilityIdentifier("groceries.shopMode")
-                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 12, trailing: 16))
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
+            case .stillGot?:
+                stillGotCard
+                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 12, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            case nil:
+                EmptyView()
             }
             if let activeStore, ShoppingListGrouping.offersChooseItems(visibleItems, at: activeStore) {
                 GroceryStoreHint(store: activeStore) { assigningStore = GroceryStoreSelection(name: activeStore) }
@@ -190,17 +195,17 @@ struct KitchenShoppingView: View {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
             }
-            ShoppingProgressBar(
-                checkedCount: visibleItems.filter(\.isChecked).count,
-                totalCount: visibleItems.count
-            )
-                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
+            if GroceriesMode.showsProgress(checkedCount: checkedHere) {
+                ShoppingProgressBar(checkedCount: checkedHere, totalCount: visibleItems.count)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
             ShoppingSectionsView(
                 collapsedCategories: $shoppingCollapsed,
                 store: activeStore,
                 onManageStores: { showManageStores = true },
+                onEditAmount: { editingAmount = ShoppingAmountRequest(id: $0.id) },
                 onShowKitchen: { mode = .atHome }
             )
         }
@@ -208,25 +213,31 @@ struct KitchenShoppingView: View {
         .scrollContentBackground(.hidden)
         .background(Color.clear)
         .environment(\.defaultMinListHeaderHeight, 0)
-        .padding(.top, -6)
     }
 
     private var emptyState: some View {
         ScrollView {
-            stillGotCard
-                .padding(.horizontal, AppTheme.cardHorizontalPadding)
-                .padding(.bottom, AppTheme.spacing12)
-            if !planNeeds.needsMore(than: dismissedPlanNeeds) {
-                EmptyStateView(
-                    icon: "cart.circle.fill",
-                    title: "Your groceries list is empty",
-                    message: "Search above to add items to your list."
-                )
-            } else {
+            switch contextCard {
+            case .fromPlan?:
                 PlanGroceriesCard(plan: planNeeds, onAdd: addPlanNeeds, onNotNow: { dismissedPlanNeeds = planNeeds })
                     .padding(.horizontal, AppTheme.cardHorizontalPadding)
+            case .stillGot?:
+                stillGotCard
+                    .padding(.horizontal, AppTheme.cardHorizontalPadding)
+                    .padding(.bottom, AppTheme.spacing12)
+                emptyMessage
+            case nil:
+                emptyMessage
             }
         }
+    }
+
+    private var emptyMessage: some View {
+        EmptyStateView(
+            icon: "cart.circle.fill",
+            title: "Your groceries list is empty",
+            message: "Search above to add items to your list."
+        )
     }
 
     private func storeEmptyState(_ store: String) -> some View {
@@ -242,15 +253,29 @@ struct KitchenShoppingView: View {
     }
 
     private var modePicker: some View {
-        Picker("Show", selection: $mode) {
-            ForEach(GroceriesMode.allCases) { mode in
-                Text(mode.title).tag(mode)
+        HStack(spacing: AppTheme.spacing8) {
+            Picker("Show", selection: $mode) {
+                ForEach(GroceriesMode.allCases) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("groceries.mode")
+            if offersShopMode {
+                // The list's main job; secondary while the plan's card asks, so there's one filled button at a time.
+                PrimaryButton("Shop", systemImage: "cart", fillHeight: true, size: .compact,
+                              variant: contextCard == .fromPlan ? .secondary : .primary) {
+                    shopMode = ShopModeRequest(store: activeStore)
+                }
+                .fixedSize(horizontal: true, vertical: false)
+                .accessibilityHint("Big rows to tick, in the order you usually shop; the screen stays on")
+                .accessibilityIdentifier("groceries.shopMode")
             }
         }
-        .pickerStyle(.segmented)
+        // Rows share the segmented control's height, so the pill matches it whatever the system draws.
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, AppTheme.cardHorizontalPadding)
         .padding(.bottom, AppTheme.spacing8)
-        .accessibilityIdentifier("groceries.mode")
     }
 
     @ViewBuilder
@@ -263,7 +288,6 @@ struct KitchenShoppingView: View {
 
     @ViewBuilder
     private var kitchenMenu: some View {
-        Button { showAddIngredient = true } label: { Label("Add Ingredient", systemImage: "plus.circle") }
         Button { showKitchenQuickAdd = true } label: { Label("Quick Add", systemImage: "bolt") }
         if !kitchen.items.isEmpty {
             Divider()

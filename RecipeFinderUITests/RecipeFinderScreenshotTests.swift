@@ -1173,7 +1173,18 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(add.waitForNonExistence(timeout: 5), "Once added, the plan's card should go.")
         XCTAssertFalse(app.staticTexts["Your groceries list is empty"].exists, "The plan's items should be on the list.")
 
-        // Shop mode: big rows, tick one, Done puts it At home.
+        // Design pass: rows carry no stepper; tapping a name opens its amount.
+        let rowName = app.staticTexts.matching(identifier: "groceries.row.name").firstMatch
+        checkpoint(app, "row name")
+        XCTAssertTrue(rowName.waitForExistence(timeout: 5), "To buy should list the plan's items.")
+        rowName.tap()
+        let stepper = app.descendants(matching: .any)["groceries.amount.stepper"]
+        checkpoint(app, "amount sheet")
+        XCTAssertTrue(stepper.waitForExistence(timeout: 5), "Tapping a row should open its amount.")
+        app.navigationBars.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(stepper.waitForNonExistence(timeout: 5), "Done should close the amount sheet.")
+
+        // Shop mode: big rows, tick one, Done puts it At home. "Shop" sits beside the To buy / At home switch.
         let shopMode = app.buttons["groceries.shopMode"]
         checkpoint(app, "shop mode button")
         XCTAssertTrue(shopMode.waitForExistence(timeout: 5), "To buy should offer shop mode.")
@@ -1224,6 +1235,10 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         tab(app, "Groceries", shot: nil)
         let toBuy = app.buttons["To buy"]
         if toBuy.waitForExistence(timeout: 5) { toBuy.tap() }
+        // One card at a time, the plan's first: put it off so the question shows.
+        let notNow = app.buttons["groceries.fromPlan.notNow"]
+        checkpoint(app, "plan card first")
+        if notNow.waitForExistence(timeout: 5) { notNow.tap() }
         let no = app.buttons["groceries.stillGot.no"]
         checkpoint(app, "still got question")
         XCTAssertTrue(no.waitForExistence(timeout: 10), "Groceries should ask about an old perishable the plan needs.")

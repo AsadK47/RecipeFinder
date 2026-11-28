@@ -10,6 +10,8 @@ struct PrimaryButton: View {
     let title: String
     let systemImage: String?
     let fillWidth: Bool
+    /// Grows to the height its row offers (with the row's `.fixedSize(vertical:)`), e.g. beside a segmented control.
+    let fillHeight: Bool
     let size: Size
     let variant: Variant
     let action: () -> Void
@@ -18,6 +20,7 @@ struct PrimaryButton: View {
         _ title: String,
         systemImage: String? = nil,
         fillWidth: Bool = false,
+        fillHeight: Bool = false,
         size: Size = .regular,
         variant: Variant = .primary,
         action: @escaping () -> Void
@@ -25,6 +28,7 @@ struct PrimaryButton: View {
         self.title = title
         self.systemImage = systemImage
         self.fillWidth = fillWidth
+        self.fillHeight = fillHeight
         self.size = size
         self.variant = variant
         self.action = action
@@ -41,7 +45,8 @@ struct PrimaryButton: View {
                     .foregroundStyle(variant == .primary ? AppTheme.onAccent : AppTheme.textColor())
                     .padding(.horizontal, size == .compact ? AppTheme.spacing12 : AppTheme.spacing20)
                     .padding(.vertical, verticalPadding)
-                    .frame(maxWidth: fillWidth ? .infinity : nil, minHeight: size == .large ? 50 : nil)
+                    .frame(maxWidth: fillWidth ? .infinity : nil, minHeight: size == .large ? 50 : nil,
+                           maxHeight: fillHeight ? .infinity : nil)
             )
         }
         .buttonStyle(.plain)

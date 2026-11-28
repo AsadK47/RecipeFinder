@@ -26,8 +26,8 @@ struct PlanGroceriesCard: View {
             HStack(spacing: AppTheme.spacing8) {
                 PrimaryButton(plan.addButtonTitle, systemImage: "cart.badge.plus", fillWidth: true, action: onAdd)
                     .accessibilityIdentifier("groceries.fromPlan.add")
-                PrimaryButton("Not now", variant: .secondary, action: onNotNow)
-                    .fixedSize()
+                // Equal width beside Add (Screen rule 2: equal-rank pairs share width).
+                PrimaryButton("Not now", fillWidth: true, variant: .secondary, action: onNotNow)
                     .accessibilityIdentifier("groceries.fromPlan.notNow")
             }
         }
