@@ -135,6 +135,18 @@ struct RecipeFilterCriteriaTests {
         #expect(criteria.apply(to: recipes).map(\.name) == ["Braise"])
     }
 
+    @Test("Every timed recipe fits at least one time chip, so none is unreachable by the time filter",
+          arguments: [1, 15, 90, 91, 100, 120, 121, 600])
+    func everyTimeFitsAChip(minutes: Int) {
+        #expect(RecipeFilterCriteria.timeOptions.contains { RecipeFilterCriteria.fits(minutes, timeOption: $0) })
+    }
+
+    @Test("Time chip labels read as the filter behaves")
+    func timeChipLabels() {
+        let labels = RecipeFilterCriteria.timeOptions.map { RecipeFilterCriteria.timeLabel($0) }
+        #expect(labels == ["≤ 15 min", "≤ 30 min", "≤ 45 min", "≤ 60 min", "≤ 90 min", "≤ 120 min", "> 120 min"])
+    }
+
     @Test("Dietary filter matches each dietary tag", arguments: [
         ("Vegetarian", DietaryInfo(isVegetarian: true)),
         ("Vegan", DietaryInfo(isVegan: true)),
