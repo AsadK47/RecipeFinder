@@ -3,18 +3,24 @@ import SwiftUI
 /// Kitchen inventory as bare `List` `Section`s (no own `List`/title) so Groceries can host it in one scroll below the shopping sections; collapse state driven by parent.
 struct KitchenSectionsView: View {
     @Binding var collapsedCategories: Set<String>
+    @Binding var editingUseBy: UseByRequest?
 
     @Environment(\.kitchen) private var manager
 
     var body: some View {
         // The header field adds (design pass 2026-11-28: "Add More" and the "N ingredients" row repeated it).
-        PantryAlertsSectionContent(manager: manager, collapsed: $collapsedCategories)
+        PantryAlertsSectionContent(manager: manager, collapsed: $collapsedCategories) { editingUseBy = $0 }
 
         ForEach(manager.groupedItems(), id: \.category) { group in
             Section {
                 if !collapsedCategories.contains(group.category) {
                     ForEach(group.items) { item in
-                        KitchenItemRow(item: item)
+                        KitchenItemRow(item: item) {
+                            editingUseBy = UseByRequest(
+                                subject: .atHome(item.id), name: item.name,
+                                current: UseByDate.useBy(for: item, inventory: manager.inventoryItems)
+                            )
+                        }
                             .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
                             .listRowSeparator(.hidden)
                             .listRowBackground(Color.clear)

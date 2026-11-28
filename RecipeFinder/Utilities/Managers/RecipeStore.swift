@@ -286,7 +286,8 @@ final class RecipeStore: RecipeStoring {
                       inventory: [])
     }
 
-    /// UI-test hook (`-seed-use-soon`): spinach going off today and lemons in three days, so Screenshots can
+    /// UI-test hook (`-seed-use-soon`): spinach going off today and lemons in three days, plus coriander At home a
+    /// week (past its estimated use-by, so At home asks "still good?"), so Screenshots can
     /// capture Today's "Use it up" nudge (going off today outranks a prep-ahead plan an earlier test left for tomorrow). The bundled recipes use both. Replaced each launch so a reused simulator
     /// never keeps yesterday's dates.
     private func seedUITestUseSoonIfRequested() {
@@ -299,6 +300,10 @@ final class RecipeStore: RecipeStoring {
                 name: name, category: .produce, quantity: 1, unit: "", storageLocation: .fridge, expiryDate: expiry
             ))
         }
+        for stale in kitchen.items where stale.name.nameKey == "coriander" { kitchen.removeItem(stale) }
+        guard let weekAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date()) else { return }
+        kitchen.merge(items: [KitchenItem(name: "Coriander", category: "Herbs & Fresh Spices", dateAdded: weekAgo)],
+                      inventory: [])
     }
 
     /// UI-test hook (`-seed-cookbook`): marks the first five recipes by name cooked on different days with stars, so Screenshots can

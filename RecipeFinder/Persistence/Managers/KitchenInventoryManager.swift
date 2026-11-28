@@ -16,6 +16,10 @@ protocol KitchenInventoryManaging: AnyObject, Observable {
     func stillHave(_ item: KitchenItem)
     func removeItem(_ item: KitchenItem)
     func removeInventoryItem(_ item: KitchenInventoryModel)
+    /// The cook's use-by for an At home item; nil = "No date".
+    func setUseBy(_ date: Date?, for item: KitchenItem)
+    func setUseBy(_ date: Date?, forTracked item: KitchenInventoryModel)
+    func answer(_ answer: UseByDate.PastAnswer, for row: UseByRow)
     func clearAll()
     func expiredItems() -> [KitchenInventoryModel]
     func expiringSoonItems() -> [KitchenInventoryModel]
@@ -45,6 +49,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 	static let itemsBlobKey = Constants.UserDefaultsKeys.kitchenItems
 	static let inventoryBlobKey = "kitchenInventoryItems"
 	private let migrationKey = "kitchenItemsMigrationCompleted_v1"
+	private let sampleDatesRepairKey = "kitchenSampleUseByDatesCleared_v1"
     @ObservationIgnored private let storage: LocalStore
     /// Items and inventory live in Core Data rows; the old `LocalStore` blobs are kept current for one release.
     @ObservationIgnored private let itemsMirror: MirroredSnapshot<KitchenItem>
@@ -62,6 +67,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 	private convenience init() {
         self.init(storage: .shared, kitchenStore: CoreDataKitchenStore(persistence: .shared))
 		migrateOldDataIfNeeded()
+		repairSampleUseByDatesIfNeeded()
 	}
 
     init(storage: LocalStore, kitchenStore: any KitchenStoring) {
@@ -196,11 +202,69 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		NotificationManager.shared.cancelExpiryNotification(for: item.id)
 	}
 	
-	// Red-run stubs (design pass 5).
-	func setUseBy(_ date: Date?, for item: KitchenItem) {}
-	func setUseBy(_ date: Date?, forTracked item: KitchenInventoryModel) {}
-	func answer(_ answer: UseByDate.PastAnswer, for row: UseByRow) {}
-	func repairSampleUseByDatesIfNeeded() {}
+	/// The cook's own use-by for an At home item (nil = "No date"), kept as an inventory row of the same name so it
+	/// syncs, backs up and gets the evening-before reminder. Replaces any earlier row for that name and its reminder.
+	func setUseBy(_ date: Date?, for item: KitchenItem) {
+		let row = KitchenInventoryModel(
+			name: item.name, category: .other, quantity: max(item.quantity, 1), unit: item.unit,
+			// Never before the put-away date, or the row would read as an earlier purchase's (UseByDate.setRow).
+			purchaseDate: max(Date(), item.dateAdded), expiryDate: date
+		)
+		var updated = inventoryItems
+		let replaced = updated.filter { $0.name.nameKey == item.name.nameKey }
+		updated.removeAll { $0.name.nameKey == item.name.nameKey }
+		updated.append(row)
+		HapticManager.shared.light()
+		saveInventoryItems(updated)
+		for old in replaced { NotificationManager.shared.cancelExpiryNotification(for: old.id) }
+		NotificationManager.shared.scheduleExpiryNotification(for: row)
+	}
+
+	/// A new date (or none) for a tracked inventory item.
+	func setUseBy(_ date: Date?, forTracked item: KitchenInventoryModel) {
+		guard let index = inventoryItems.firstIndex(where: { $0.id == item.id }) else { return }
+		var updated = inventoryItems
+		updated[index].expiryDate = date
+		HapticManager.shared.light()
+		saveInventoryItems(updated)
+		NotificationManager.shared.cancelExpiryNotification(for: item.id)
+		NotificationManager.shared.scheduleExpiryNotification(for: updated[index])
+	}
+
+	/// "Past its use-by — still good?": Still good gives it two more days, Used it and Bin it take it away.
+	func answer(_ answer: UseByDate.PastAnswer, for row: UseByRow) {
+		let newDate = answer.newDate(now: Date())
+		switch row.subject {
+		case .atHome(let item):
+			if let newDate { setUseBy(newDate, for: item) } else { removeItem(item) }
+		case .tracked(let item):
+			if let newDate { setUseBy(newDate, forTracked: item) } else { removeInventoryItem(item) }
+		}
+	}
+
+	/// One-time launch repair: an early build seeded four items with made-up dates that then read "Expired" forever.
+	/// Every other date — restored, synced or set by the cook — is kept.
+	func repairSampleUseByDatesIfNeeded() {
+		guard !storage.bool(forKey: sampleDatesRepairKey) else { return }
+		if let cleared = UseByDate.clearingSampleDates(inventoryItems) {
+			let dated = Set(inventoryItems.filter { $0.expiryDate != nil }.map(\.id))
+			saveInventoryItems(cleared)
+			for item in cleared where item.expiryDate == nil && dated.contains(item.id) {
+				NotificationManager.shared.cancelExpiryNotification(for: item.id)
+			}
+			logger.info("Cleared sample use-by dates")
+		}
+		storage.set(true, forKey: sampleDatesRepairKey)
+	}
+
+	/// A date set for an earlier purchase of these names no longer applies: bought again, or gone from At home.
+	private func dropUseBy(named names: [String]) {
+		let keys = Set(names.map(\.nameKey))
+		let dropped = inventoryItems.filter { keys.contains($0.name.nameKey) }
+		guard !dropped.isEmpty else { return }
+		saveInventoryItems(inventoryItems.filter { !keys.contains($0.name.nameKey) })
+		for item in dropped { NotificationManager.shared.cancelExpiryNotification(for: item.id) }
+	}
 
 	func hasInventoryItem(_ name: String) -> Bool {
 		inventoryNameSet.contains(name.nameKey)
@@ -281,6 +345,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		updatedItems.append(newItem)
 		HapticManager.shared.medium()
 		saveItems(updatedItems)
+		dropUseBy(named: [trimmedName])
 	}
     
 	func removeItem(at index: Int) {
@@ -296,6 +361,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		updatedItems.removeAll { $0.id == item.id }
 		HapticManager.shared.light()
 		saveItems(updatedItems)
+		dropUseBy(named: [item.name])
 	}
     
 	func putAway(_ names: [String]) {
@@ -313,6 +379,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		}
 		guard updated != items else { return }
 		saveItems(updated)
+		dropUseBy(named: names)
 	}
 
 	func stillHave(_ item: KitchenItem) {
@@ -328,6 +395,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 			updatedItems.remove(at: index)
 			HapticManager.shared.light()
 			saveItems(updatedItems)
+			dropUseBy(named: [name])
 		} else {
 			addItem(name: name, category: category)
 		}
@@ -360,7 +428,9 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
     
 	func clearAll() {
 		HapticManager.shared.rigid()
+		let names = items.map(\.name)
 		saveItems([])
+		dropUseBy(named: names)
 	}
     
     // Returns the pre-computed cache — O(1); computing inline in body was O(K log K) per re-render.

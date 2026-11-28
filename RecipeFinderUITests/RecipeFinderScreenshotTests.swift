@@ -681,10 +681,23 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         link.tap()
         let atHome = app.descendants(matching: .any).matching(identifier: "groceries.atHome").firstMatch
         XCTAssertTrue(atHome.waitForExistence(timeout: 5), "Your kitchen should open Groceries on At home.")
-        XCTAssertTrue(atHome.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Spinach")).firstMatch
-                        .waitForExistence(timeout: 5), "At home should list the spinach.")
+        // Any element: rows are buttons now (tap to set the use-by), which XCUITest may not split into texts.
+        XCTAssertTrue(atHome.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Spinach"))
+                        .firstMatch.waitForExistence(timeout: 5), "At home should list the spinach.")
+        // Design pass (5): the seeded coriander is past its estimated use-by, so its row asks instead of "Expired".
+        XCTAssertTrue(app.buttons["useBy.answer.Still good"].firstMatch.waitForExistence(timeout: 5),
+                      "A row past its use-by should ask Used it / Still good / Bin it.")
         settle()
         snap(app, "47-today-kitchen-at-home")
+
+        checkpoint(app, "open use-by sheet")
+        let row = app.buttons.matching(identifier: "useBy.row").firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "Use soon rows should open the use-by sheet.")
+        row.tap()
+        XCTAssertTrue(app.buttons["useBy.none"].waitForExistence(timeout: 5), "The use-by sheet should offer No date.")
+        settle()
+        snap(app, "65-at-home-use-by")
+        app.buttons["Cancel"].firstMatch.tap()
     }
 
     /// Owner 2026-11-17: a badge card should close with a swipe down, not only the ✕. Opened from Me › Profile's

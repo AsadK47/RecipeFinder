@@ -7,6 +7,7 @@ struct KitchenAtHomeView: View {
     let onAddIngredient: () -> Void
 
     @Environment(\.kitchen) private var manager
+    @State private var editingUseBy: UseByRequest?
 
     private var hasAlerts: Bool {
         !manager.expiredItems().isEmpty || !manager.expiringSoonItems().isEmpty || !manager.lowStockItems().isEmpty
@@ -28,13 +29,14 @@ struct KitchenAtHomeView: View {
             .accessibilityIdentifier("groceries.atHome")
         } else {
             List {
-                KitchenSectionsView(collapsedCategories: $collapsed)
+                KitchenSectionsView(collapsedCategories: $collapsed, editingUseBy: $editingUseBy)
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(Color.clear)
             .environment(\.defaultMinListHeaderHeight, 0)
             .accessibilityIdentifier("groceries.atHome")
+            .sheet(item: $editingUseBy) { UseBySheet(request: $0) }
         }
     }
 }

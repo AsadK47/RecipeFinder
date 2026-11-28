@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Single kitchen inventory row: quantity steppers plus a menu to recategorise or remove.
+/// Single kitchen inventory row: quantity steppers plus a menu to recategorise or remove; tap the name to set its
+/// use-by date.
 struct KitchenItemRow: View {
     let item: KitchenItem
+    let onEditUseBy: () -> Void
 
     private var allCategoryChoices: [String] {
         let merged = Array(CategoryClassifier.knownCategories.union([item.category]))
@@ -28,13 +30,17 @@ struct KitchenItemRow: View {
 
     var body: some View {
         HStack(spacing: AppTheme.spacing12) {
-            Text(item.name)
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .adaptiveForegroundColor()
-                .lineLimit(1)
-
-            Spacer(minLength: 0)
+            Button(action: onEditUseBy) {
+                Text(item.name)
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .adaptiveForegroundColor()
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Sets the use-by date")
 
             HStack(spacing: AppTheme.spacing8) {
                 Button(
@@ -93,6 +99,10 @@ struct KitchenItemRow: View {
                             }
                         }
                     }
+                }
+
+                Button(action: onEditUseBy) {
+                    Label("Use-by date", systemImage: "calendar")
                 }
 
                 Divider()
