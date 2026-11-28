@@ -5,6 +5,15 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Quails eggs / goats cheese** (`agent/dietary-quail-goat`, builder 2026-11-28): both Inbox 🐞 lines (:84 and :80)
+  are one rule in one function — "<animal> ['s] <what it gives>" isn't meat — so done as one item. Text-level, not
+  word-level: `withoutAnimalsNamingProducts` drops "quail"/"goat" only when a space, hyphen or 's joins it to its
+  product (quail → egg; goat → cheese/milk/butter/yoghurt/curd/kefir), so "goat, yoghurt-marinated" stays meat
+  (both reviewers found the word-level version tagged it Vegetarian — `words(in:)` loses punctuation). Goat cheese
+  counts as vegetarian like plain "cheese" (the list only rules out named rennet cheeses). No bundled ingredient
+  changes tag (checked recipes_seed.json), so no seed regen. **Pre-mortem:** (1) a meat dish tagged Vegetarian →
+  `theAnimalIsStillMeat` ("goat cheese-stuffed lamb", "goat, yoghurt", "quail eggs wrapped in bacon"); (2) "goat
+  curry" read as dairy → only listed product words exempt; (3) vegan leak → product word stays, tests `!isVegan`.
 - **Notification switches while denied** (2026-11-28, landed): only `.denied` blocks (notDetermined still asks on first use; provisional/
   ephemeral deliver). Switch shows off + disabled + "Off in iOS Settings"; the stored choice is kept so allowing in iOS
   brings it back — rejected writing `false` (loses the choice). **Pre-mortem:** (1) switch still ON when denied → UI

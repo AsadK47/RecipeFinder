@@ -1,8 +1,7 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
-- Design: 🚧 builder agent 2026-11-28 **Design pass (6) Recipe page + cooking** — `agent/design-recipe` green (Build & Test 46195961578, Screenshots 46195963989), reviewed; ready to batch. Delete leftover `agent/design-recipe-red` (red run 46190011435; the sandbox can't delete branches).
-- 🚧 builder agent 2026-11-28 Inbox 🐞 DietaryInference quails eggs / goats cheese — `agent/dietary-quail-goat` (63bda77), red `agent/dietary-quail-goat-red` (fdeff06).
+- Design: 🚧 builder agent 2026-11-28 **Design pass (6) Recipe page + cooking** — `agent/design-recipe` green (Build & Test 46195961578, Screenshots 46195963989), reviewed; ✅ landed in batch 2be6b3c (builder 2026-11-28) — lane: tick, Log line, CHANGELOG, move its Decisions entry. Delete leftover `agent/design-recipe-red` (red run 46190011435; the sandbox can't delete branches).
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds done — CloudKit Production schema has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25) — unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Cook: ✅ slice 1 landed (85bfddf). Next slice: cooking mode one step per screen + Next, progress, per-step ingredients, timers, resume, last step → Made it.
@@ -70,6 +69,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 DietaryInference quails eggs / goats cheese landed fdeff06..8762546 in batch 2be6b3c (builder 2026-11-28, with agent/design-recipe; leftover branch agent/dietary-quail-goat-red unmerged — delete). Next: Inbox 🐞 docs/CHALLENGES.md:142 bulk "moot" lines (docs only), then 🐞 MealPlanningView.swift:199 weekly-dinner rollover test.
 ✅ Inbox 🐞 Settings › Notifications switches while denied landed 11aa9671..07279db (builder 2026-11-28; leftover branch agent/notification-denied-switches auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane — 🐞 Shopping amounts "1 cups"/¼ tsp (`ShopTrip.amount`) once agent/design-groceries is landed; Plan deck recurring dinner belongs to the Plan design lane.
 ✅ Inbox 🔴 Terms app date landed 13841cf..3c4094d (builder 2026-11-28). Next: next item on BACKLOG "Next (owner order)" line; terms.html clauses stay with the website session.
 ✅ Inbox 🐞 Shop mode slice 2 merge same-name rows landed a2c74b9..ba89a33 (builder 2026-11-28; leftover branches agent/shop-merge-rows-2 auto-cleanup, agent/shop-merge-rows unmerged pre-rebase — delete). Next: Shop mode slice 3 — Done bar bottom inset (needs a scrolled-to-end shot first) or 🐞 shared list drops units (ShoppingListGrouping.swift:73 → `ShopTrip.amount`); list view still shows same-name rows apart.
@@ -161,15 +161,6 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
   Pre-mortem: (1) stepper taps open the Details editor → UI test `testCookTimeEditorOpensFocusedOnFirstPresent` +
   02 shot; (2) resume loses its position check once the header goes → UI test reads `cooking.progress` value;
   (3) a running timer still shows twice → 51 shot + `startTimer.waitForNonExistence` assertion.
-- **Quails eggs / goats cheese** (`agent/dietary-quail-goat`, builder 2026-11-28): both Inbox 🐞 lines (:84 and :80)
-  are one rule in one function — "<animal> ['s] <what it gives>" isn't meat — so done as one item. Text-level, not
-  word-level: `withoutAnimalsNamingProducts` drops "quail"/"goat" only when a space, hyphen or 's joins it to its
-  product (quail → egg; goat → cheese/milk/butter/yoghurt/curd/kefir), so "goat, yoghurt-marinated" stays meat
-  (both reviewers found the word-level version tagged it Vegetarian — `words(in:)` loses punctuation). Goat cheese
-  counts as vegetarian like plain "cheese" (the list only rules out named rennet cheeses). No bundled ingredient
-  changes tag (checked recipes_seed.json), so no seed regen. **Pre-mortem:** (1) a meat dish tagged Vegetarian →
-  `theAnimalIsStillMeat` ("goat cheese-stuffed lamb", "goat, yoghurt", "quail eggs wrapped in bacon"); (2) "goat
-  curry" read as dairy → only listed product words exempt; (3) vegan leak → product word stays, tests `!isVegan`.
 
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
