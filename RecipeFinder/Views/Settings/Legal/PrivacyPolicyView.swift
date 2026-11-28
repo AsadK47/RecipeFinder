@@ -23,7 +23,7 @@ import SwiftUI
 // This copy is drafted from the code's real data flows; have a solicitor review before App Store submission.
 struct PrivacyPolicyView: View {
     var body: some View {
-        LegalDocumentScaffold(title: "Privacy Policy", subtitle: "Last Updated: \(LegalDocument.lastUpdated)") {
+        LegalDocumentScaffold(title: "Privacy Policy", subtitle: "Last Updated: \(LegalDocument.privacyPolicy.lastUpdated)") {
             Group {
                 SectionTitle("1. Interpretation and Definitions")
 

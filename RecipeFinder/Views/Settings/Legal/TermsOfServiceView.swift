@@ -5,7 +5,7 @@ import SwiftUI
 // Minimum age stated as 13 (UK age of digital consent). Have a solicitor review before App Store submission.
 struct TermsOfServiceView: View {
     var body: some View {
-        LegalDocumentScaffold(title: "Terms of Service", subtitle: "Last Updated: \(LegalDocument.lastUpdated)") {
+        LegalDocumentScaffold(title: "Terms of Service", subtitle: "Last Updated: \(LegalDocument.termsOfService.lastUpdated)") {
             Group {
                 SectionTitle("1. Interpretation and General")
                 
