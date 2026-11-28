@@ -452,6 +452,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         wait(for: [off], timeout: 8)
         let note = app.descendants(matching: .any)["settings.sundayPlanNudge.denied"]
         XCTAssertTrue(note.waitForExistence(timeout: 5), "A denied nudge should say notifications are off.")
+        // Inbox 🐞 (shots 55/57): once iOS has said no, Timer Alerts and Groceries Reminders show off too.
+        for id in ["settings.timerAlerts", "settings.groceriesReminders"] {
+            let other = app.switches[id]
+            XCTAssertTrue(other.waitForExistence(timeout: 5), "\(id) should be a switch.")
+            XCTAssertEqual(other.value as? String, "0", "\(id) should show off while iOS blocks notifications.")
+        }
         settle()
         snap(app, "57-notifications-sunday-denied")
     }

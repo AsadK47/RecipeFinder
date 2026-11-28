@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import UserNotifications
 @testable import RecipeFinder
 
 /// `reminderTimeFormatter` round-trip/parsing contract: `HH:mm` with `en_US_POSIX` is critical — without POSIX the device 12/24h override reformats the string, failing the next-launch parse and resetting the reminder to midnight.
@@ -82,5 +83,25 @@ import Foundation
         let morning = try #require(f.date(from: "08:00"))
         let noon    = try #require(f.date(from: "12:00"))
         #expect(morning < noon)
+    }
+
+    // MARK: - Switches while iOS blocks notifications (Inbox 🐞, shots 55/57)
+
+    @Test func deniedShowsEverySwitchOff() {
+        #expect(NotificationSettingsView.shownIsOn(true, permission: .denied) == false)
+        #expect(NotificationSettingsView.shownIsOn(false, permission: .denied) == false)
+    }
+
+    @Test(arguments: [UNAuthorizationStatus.authorized, .provisional, .ephemeral, .notDetermined])
+    func otherwiseShowsTheStoredChoice(permission: UNAuthorizationStatus) {
+        #expect(NotificationSettingsView.shownIsOn(true, permission: permission))
+        #expect(NotificationSettingsView.shownIsOn(false, permission: permission) == false)
+    }
+
+    @Test func deniedSaysWhyInTheSubtitle() {
+        #expect(NotificationSettingsView.subtitle("Get notified", permission: .denied) == "Off in iOS Settings")
+        #expect(NotificationSettingsView.subtitle("Get notified", permission: .authorized) == "Get notified")
+        #expect(NotificationSettingsView.isBlockedByiOS(.denied))
+        #expect(NotificationSettingsView.isBlockedByiOS(.notDetermined) == false)
     }
 }

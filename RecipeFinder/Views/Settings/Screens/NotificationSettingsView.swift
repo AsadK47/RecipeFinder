@@ -43,9 +43,11 @@ struct NotificationSettingsView: View {
                             icon: "timer",
                             iconColor: .orange,
                             title: "Timer Alerts",
-                            subtitle: "Get notified when timers complete",
-                            isOn: $timerNotifications
+                            subtitle: Self.subtitle("Get notified when timers complete", permission: notificationPermission),
+                            isOn: shown($timerNotifications)
                         )
+                        .disabled(Self.isBlockedByiOS(notificationPermission))
+                        .accessibilityIdentifier("settings.timerAlerts")
 
                         SettingsRowDivider()
 
@@ -53,9 +55,11 @@ struct NotificationSettingsView: View {
                             icon: "cart.fill",
                             iconColor: .blue,
                             title: "Groceries Reminders",
-                            subtitle: "Remind me to pick up groceries",
-                            isOn: $shoppingListReminders
+                            subtitle: Self.subtitle("Remind me to pick up groceries", permission: notificationPermission),
+                            isOn: shown($shoppingListReminders)
                         )
+                        .disabled(Self.isBlockedByiOS(notificationPermission))
+                        .accessibilityIdentifier("settings.groceriesReminders")
 
                         SettingsRowDivider()
 
@@ -75,7 +79,7 @@ struct NotificationSettingsView: View {
                 }
             }
 
-            if shoppingListReminders {
+            if Self.shownIsOn(shoppingListReminders, permission: notificationPermission) {
                 SettingsSection(title: "Reminder Time", items: [
                     .init(
                         row: SettingsRow(icon: "clock.fill", iconColor: .teal, title: "Daily reminder at", value: reminderTimeString),
@@ -106,6 +110,35 @@ struct NotificationSettingsView: View {
             sundayNudgeDenied = false
             Task { await confirmSundayNudge() }
         }
+    }
+
+    static let blockedByiOSSubtitle = "Off in iOS Settings"
+
+    /// iOS has said no, so no switch here can deliver anything (rule 10, visible status).
+    static func isBlockedByiOS(_ permission: UNAuthorizationStatus) -> Bool {
+        permission == .denied
+    }
+
+    /// What a switch shows: off while iOS blocks notifications, whatever the cook chose. The choice itself stays
+    /// stored, so allowing notifications in iOS Settings brings the switch back as it was.
+    static func shownIsOn(_ stored: Bool, permission: UNAuthorizationStatus) -> Bool {
+        stored && !isBlockedByiOS(permission)
+    }
+
+    static func subtitle(_ normal: String, permission: UNAuthorizationStatus) -> String {
+        isBlockedByiOS(permission) ? blockedByiOSSubtitle : normal
+    }
+
+    /// Shows the blocked state without overwriting the stored choice; writes go through only while iOS allows them.
+    private func shown(_ stored: Binding<Bool>) -> Binding<Bool> {
+        let permission = notificationPermission
+        return Binding(
+            get: { Self.shownIsOn(stored.wrappedValue, permission: permission) },
+            set: { newValue in
+                guard !Self.isBlockedByiOS(permission) else { return }
+                stored.wrappedValue = newValue
+            }
+        )
     }
 
     private var permissionBanner: some View {
