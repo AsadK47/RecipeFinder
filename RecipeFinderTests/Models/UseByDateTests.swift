@@ -89,7 +89,7 @@ struct UseByDateTests {
     }
 
     @Test("Estimates say about", arguments: [
-        (0, "Use by about today"), (1, "Use by about tomorrow"), (3, "Use by about Sat"), (9, "Use in about 9 days"),
+        (0, "Use today (about)"), (1, "Use tomorrow (about)"), (3, "Use by Sat (about)"), (9, "Use in 9 days (about)"),
     ])
     func estimateLabels(offset: Int, expected: String) {
         #expect(UseByDate.label(daysLeft: offset, day: day(offset), isEstimate: true, calendar: calendar) == expected)
@@ -134,7 +134,7 @@ struct UseByDateTests {
         #expect(rows.map(\.name) == ["Chicken", "Basil", "Spinach"])
         #expect(rows.map(\.daysLeft) == [-2, 0, 1])
         #expect(rows.first?.isPast == true)
-        #expect(rows.last?.label == "Use by about tomorrow")
+        #expect(rows.last?.label == "Use tomorrow (about)")
     }
 
     @Test("A tracked item named like an At home item shows once, as the At home item")
@@ -144,6 +144,26 @@ struct UseByDateTests {
         #expect(rows.count == 1)
         #expect(rows.first?.subject == UseByRow.Subject.atHome(item))
         #expect(rows.first?.label == "Use tomorrow")
+    }
+
+    @Test("A same-name tracked row from before the put-away still shows as itself, so its date can be changed")
+    func olderTrackedRowStillShows() {
+        let item = atHome("Milk", "Dairy & Eggs", added: 0)
+        let old = tracked("Milk", expires: -3, bought: day(-20))
+        let rows = UseByDate.rows(items: [item], inventory: [old], now: now, calendar: calendar)
+        #expect(rows.map(\.id) == [old.id])
+        #expect(rows.first?.subject == UseByRow.Subject.tracked(old))
+    }
+
+    @Test("Only a row carrying nothing but a date is the feature's to replace or drop")
+    func dateOnlyRows() {
+        var lowStock = tracked("Milk", expires: 2)
+        lowStock.minimumQuantity = 1
+        var noted = tracked("Milk", expires: 2)
+        noted.notes = "Oat"
+        #expect(UseByDate.isDateOnly(tracked("Milk", expires: 2)))
+        #expect(!UseByDate.isDateOnly(lowStock))
+        #expect(!UseByDate.isDateOnly(noted))
     }
 
     @Test("Tracked items with their own dates still show, past ones asking")
@@ -156,20 +176,27 @@ struct UseByDateTests {
         #expect(rows.last?.label == "Use by Sat")
     }
 
+    private func sample(_ name: String, _ unit: String, _ category: IngredientCategory, _ place: StorageLocation,
+                        expires offset: Int) -> KitchenInventoryModel {
+        KitchenInventoryModel(name: name, category: category, quantity: 1, unit: unit, storageLocation: place,
+                              expiryDate: day(offset))
+    }
+
     // MARK: Sample data repair
 
     @Test("Clears the dates an early build seeded, and only those")
     func clearsSampleDates() throws {
         let inventory = [
-            tracked("Milk", expires: -60, unit: "gallon"),
-            tracked("Chicken Breast", expires: -63, unit: "lbs"),
-            tracked("Rice", expires: 300, unit: "lbs"),
-            tracked("Tomatoes", expires: -61, unit: "count"),
-            tracked("Milk", expires: 4, unit: "pint"),
+            sample("Milk", "gallon", .dairy, .fridge, expires: -60),
+            sample("Chicken Breast", "lbs", .meat, .fridge, expires: -63),
+            sample("Rice", "lbs", .grains, .pantry, expires: 300),
+            sample("Tomatoes", "count", .produce, .counter, expires: -61),
+            sample("Milk", "pint", .dairy, .fridge, expires: 4),
+            sample("Milk", "gallon", .dairy, .pantry, expires: 5),
             tracked("Lemons", expires: -2),
         ]
         let cleared = try #require(UseByDate.clearingSampleDates(inventory))
-        #expect(cleared.map(\.expiryDate) == [nil, nil, nil, nil, day(4), day(-2)])
+        #expect(cleared.map(\.expiryDate) == [nil, nil, nil, nil, day(4), day(5), day(-2)])
         #expect(cleared.map(\.id) == inventory.map(\.id))
     }
 

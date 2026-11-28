@@ -60,6 +60,12 @@ enum UseByDate {
         return inventory.first { $0.name.nameKey == key && $0.purchaseDate >= item.dateAdded }
     }
 
+    /// A row that only carries a date — what `setUseBy` writes. One the cook tracks with more (a low-stock level, notes)
+    /// is theirs, so buying, removing or re-dating the At home item never deletes it.
+    static func isDateOnly(_ row: KitchenInventoryModel) -> Bool {
+        row.minimumQuantity == nil && !row.isLowStock && (row.notes ?? "").isEmpty
+    }
+
     /// The set date wins (a set "No date" means none); otherwise the estimate.
     static func useBy(for item: KitchenItem, inventory: [KitchenInventoryModel], calendar: Calendar = .current) -> UseBy? {
         if let row = setRow(for: item, in: inventory) {
@@ -73,17 +79,18 @@ enum UseByDate {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: day)).day ?? 0
     }
 
-    /// "Use today", "Use tomorrow", "Use by Tue" within the week, "Use in 9 days" after; an estimate says "about".
+    /// "Use today", "Use tomorrow", "Use by Tue" within the week, "Use in 9 days" after; an estimate adds "(about)".
     /// Past the date it asks instead — never a standing "Expired".
     static func label(daysLeft: Int, day: Date, isEstimate: Bool, calendar: Calendar = .current) -> String {
-        let about = isEstimate ? "about " : ""
+        let plain: String
         switch daysLeft {
         case ..<0: return pastQuestion
         case 0...6:
             let when = UseSoon.whenLabel(daysLeft: daysLeft, day: day, calendar: calendar)
-            return isEstimate ? "Use by about \(when)" : (daysLeft < 2 ? "Use \(when)" : "Use by \(when)")
-        default: return "Use in \(about)\(daysLeft) days"
+            plain = daysLeft < 2 ? "Use \(when)" : "Use by \(when)"
+        default: plain = "Use in \(daysLeft) days"
         }
+        return isEstimate ? "\(plain) (about)" : plain
     }
 
     /// The answers to "Past its use-by — still good?".
@@ -107,8 +114,9 @@ enum UseByDate {
         }
     }
 
-    /// At home's "Use soon" rows: everything due within `windowDays` or past its date, soonest first. A tracked
-    /// inventory row named like an At home item is that item's set date, so it shows once, as the At home item.
+    /// At home's "Use soon" rows: everything due within `windowDays` or past its date, soonest first. The tracked row
+    /// that is an At home item's set date shows once, as the At home item; any other tracked row shows as itself, so
+    /// a date that still drives a reminder or Today is always on screen to change.
     static func rows(
         items: [KitchenItem],
         inventory: [KitchenInventoryModel],
@@ -122,12 +130,12 @@ enum UseByDate {
             return UseByRow(subject: subject, useBy: useBy, daysLeft: days,
                             label: label(daysLeft: days, day: useBy.day, isEstimate: useBy.isEstimate, calendar: calendar))
         }
-        let atHomeKeys = Set(items.map(\.name.nameKey))
+        let setRowIDs = Set(items.compactMap { setRow(for: $0, in: inventory)?.id })
         let atHome = items.compactMap { item in
             useBy(for: item, inventory: inventory, calendar: calendar).flatMap { row(.atHome(item), $0) }
         }
         let tracked = inventory.compactMap { item -> UseByRow? in
-            guard !atHomeKeys.contains(item.name.nameKey), let expiry = item.expiryDate else { return nil }
+            guard !setRowIDs.contains(item.id), let expiry = item.expiryDate else { return nil }
             return row(.tracked(item), UseBy(day: calendar.startOfDay(for: expiry), isEstimate: false))
         }
         return (atHome + tracked).sorted {
@@ -135,14 +143,22 @@ enum UseByDate {
         }
     }
 
-    /// The four items an early build seeded with made-up dates (name + unit), which then read "Expired" forever.
-    private static let sampleRows: Set<String> = ["milk|gallon", "chicken breast|lbs", "rice|lbs", "tomatoes|count"]
+    /// The four items an early build seeded with made-up dates (name, unit, category, place), which then read
+    /// "Expired" forever.
+    private static let sampleRows: Set<String> = [
+        "milk|gallon|Dairy & Eggs|Refrigerator", "chicken breast|lbs|Meat & Seafood|Refrigerator",
+        "rice|lbs|Grains & Pasta|Pantry", "tomatoes|count|Produce|Counter",
+    ]
+
+    private static func sampleKey(_ item: KitchenInventoryModel) -> String {
+        "\(item.name.nameKey)|\(item.unit.nameKey)|\(item.category.rawValue)|\(item.storageLocation.rawValue)"
+    }
 
     /// The inventory with old sample rows' dates cleared; nil when nothing changes. Any other date is kept.
     static func clearingSampleDates(_ inventory: [KitchenInventoryModel]) -> [KitchenInventoryModel]? {
         var changed = false
         let cleared = inventory.map { item -> KitchenInventoryModel in
-            guard item.expiryDate != nil, sampleRows.contains("\(item.name.nameKey)|\(item.unit.nameKey)") else { return item }
+            guard item.expiryDate != nil, isDateOnly(item), sampleRows.contains(sampleKey(item)) else { return item }
             changed = true
             var copy = item
             copy.expiryDate = nil

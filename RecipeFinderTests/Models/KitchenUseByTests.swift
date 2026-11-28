@@ -31,6 +31,17 @@ struct KitchenUseByTests {
         #expect(kitchen.inventoryItems.count == 1)
     }
 
+    @Test("A set date counts for an item put away later on another device's clock")
+    func setDateBeatsAFutureDateAdded() throws {
+        let ahead = Date(timeIntervalSinceNow: 3_600)
+        let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Chicken", category: "Meat", dateAdded: ahead)])
+        let item = try #require(kitchen.items.first)
+
+        kitchen.setUseBy(nil, for: item)
+
+        #expect(UseByDate.useBy(for: item, inventory: kitchen.inventoryItems) == nil)
+    }
+
     @Test("Setting again replaces the earlier date rather than adding a second")
     func setReplaces() throws {
         let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Chicken", category: "Meat")])
@@ -91,6 +102,55 @@ struct KitchenUseByTests {
         #expect(UseByDate.useBy(for: bought, inventory: kitchen.inventoryItems)?.isEstimate == true)
     }
 
+    @Test("Still have it drops an older set date, so the estimate starts again")
+    func stillHaveDropsDate() throws {
+        let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Chicken", category: "Meat", dateAdded: lastWeek)])
+        let item = try #require(kitchen.items.first)
+        kitchen.setUseBy(today, for: item)
+
+        kitchen.stillHave(item)
+
+        #expect(kitchen.inventoryItems.isEmpty)
+    }
+
+    @Test("Adding an item again drops a date left from an earlier one")
+    func addItemDropsOldDate() throws {
+        let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Chicken", category: "Meat")])
+        let item = try #require(kitchen.items.first)
+        kitchen.setUseBy(nil, for: item)
+        kitchen.toggleItem("Chicken", category: nil)
+        #expect(kitchen.inventoryItems.isEmpty)
+
+        kitchen.merge(items: [], inventory: [KitchenInventoryModel(name: "chicken", category: .other, quantity: 1, unit: "")])
+        kitchen.addItem(name: "Chicken")
+
+        #expect(kitchen.inventoryItems.isEmpty)
+    }
+
+    @Test("Clear all drops the set dates of what was At home")
+    func clearAllDropsDates() throws {
+        let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Chicken", category: "Meat")])
+        let item = try #require(kitchen.items.first)
+        kitchen.setUseBy(nil, for: item)
+
+        kitchen.clearAll()
+
+        #expect(kitchen.inventoryItems.isEmpty)
+    }
+
+    @Test("A row the cook tracks with more than a date survives removing and re-dating the At home item")
+    func trackedRowSurvives() throws {
+        var milk = KitchenInventoryModel(name: "Milk", category: .dairy, quantity: 2, unit: "pint", expiryDate: today)
+        milk.minimumQuantity = 1
+        let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Milk", category: "Dairy & Eggs")], inventory: [milk])
+        let item = try #require(kitchen.items.first)
+
+        kitchen.setUseBy(nil, for: item)
+        kitchen.removeItem(item)
+
+        #expect(kitchen.inventoryItems.map(\.id) == [milk.id])
+    }
+
     @Test("Removing an At home item drops its date too")
     func removeDropsDate() throws {
         let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Chicken", category: "Meat")])
@@ -105,7 +165,8 @@ struct KitchenUseByTests {
     @Test("The sample-date repair clears seeded dates once and keeps everything else")
     func repairRunsOnce() throws {
         let old = Date(timeIntervalSinceNow: -60 * 86_400)
-        let milk = KitchenInventoryModel(name: "Milk", category: .dairy, quantity: 1, unit: "gallon", expiryDate: old)
+        let milk = KitchenInventoryModel(name: "Milk", category: .dairy, quantity: 1, unit: "gallon", storageLocation: .fridge,
+                                         expiryDate: old)
         let lemons = KitchenInventoryModel(name: "Lemons", category: .produce, quantity: 1, unit: "", expiryDate: old)
         let (kitchen, _, _) = try makeKitchen(inventory: [milk, lemons])
 

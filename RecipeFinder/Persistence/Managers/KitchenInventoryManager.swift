@@ -210,9 +210,12 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 			// Never before the put-away date, or the row would read as an earlier purchase's (UseByDate.setRow).
 			purchaseDate: max(Date(), item.dateAdded), expiryDate: date
 		)
+		let isReplaced = { (old: KitchenInventoryModel) in
+			old.name.nameKey == item.name.nameKey && UseByDate.isDateOnly(old)
+		}
 		var updated = inventoryItems
-		let replaced = updated.filter { $0.name.nameKey == item.name.nameKey }
-		updated.removeAll { $0.name.nameKey == item.name.nameKey }
+		let replaced = updated.filter(isReplaced)
+		updated.removeAll(where: isReplaced)
 		updated.append(row)
 		HapticManager.shared.light()
 		saveInventoryItems(updated)
@@ -257,12 +260,14 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		storage.set(true, forKey: sampleDatesRepairKey)
 	}
 
-	/// A date set for an earlier purchase of these names no longer applies: bought again, or gone from At home.
+	/// A date set for an earlier purchase of these names no longer applies: bought again, or gone from At home. Rows
+	/// the cook tracks with more than a date stay (`UseByDate.isDateOnly`).
 	private func dropUseBy(named names: [String]) {
 		let keys = Set(names.map(\.nameKey))
-		let dropped = inventoryItems.filter { keys.contains($0.name.nameKey) }
+		let isDropped = { (row: KitchenInventoryModel) in keys.contains(row.name.nameKey) && UseByDate.isDateOnly(row) }
+		let dropped = inventoryItems.filter(isDropped)
 		guard !dropped.isEmpty else { return }
-		saveInventoryItems(inventoryItems.filter { !keys.contains($0.name.nameKey) })
+		saveInventoryItems(inventoryItems.filter { !isDropped($0) })
 		for item in dropped { NotificationManager.shared.cancelExpiryNotification(for: item.id) }
 	}
 
@@ -387,6 +392,8 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		var updated = items
 		updated[index].dateAdded = Date()
 		saveItems(updated)
+		// Counts as put away today, so an older set date (and its reminder) no longer applies.
+		dropUseBy(named: [item.name])
 	}
 
 	func toggleItem(_ name: String, category: String? = nil) {
