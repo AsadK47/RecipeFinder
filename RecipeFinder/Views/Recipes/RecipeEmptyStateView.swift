@@ -5,6 +5,8 @@ import SwiftUI
 struct RecipeEmptyStateView: View {
     /// From `RecipeFilterCriteria.clearActionTitle`; nil hides the button.
     let clearActionTitle: String?
+    /// From `RecipeFilterCriteria.emptyStateMessage`.
+    let message: String
     let onClearFilters: () -> Void
 
     var body: some View {
@@ -19,7 +21,7 @@ struct RecipeEmptyStateView: View {
                     .fontWeight(.bold)
                     .adaptiveForegroundColor()
                 
-                Text("Try adjusting your filters or search")
+                Text(message)
                     .font(.subheadline)
                     .adaptiveForegroundColor(opacity: AppTheme.subduedEmphasisOpacity)
                 

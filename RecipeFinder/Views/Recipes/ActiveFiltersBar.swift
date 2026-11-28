@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Removable chips summarising active filters, plus Clear All.
+// Clear All, then removable chips summarising active filters.
 struct ActiveFiltersBar: View {
     @Binding var showFavoritesOnly: Bool
     @Binding var availableIngredientsOnly: Bool
@@ -18,6 +18,16 @@ struct ActiveFiltersBar: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: AppTheme.spacing8) {
+                // First, so it's on screen however many chips follow: with filters on, it's the empty state's only
+                // way out (no second "Clear All Filters" there). Neutral fill — it isn't a status (Screen rule 7).
+                Button(action: onClearAll, label: {
+                    Text("Clear All")
+                        .font(.caption)
+                        .fontWeight(.semibold)
+                        .adaptiveForegroundColor()
+                        .chipStyle(AppTheme.subtleFill)
+                })
+
                 if showFavoritesOnly {
                     FilterChip(label: "Favourites", icon: "heart.fill") {
                         HapticManager.shared.light()
@@ -88,14 +98,6 @@ struct ActiveFiltersBar: View {
                         selectedCollectionID = nil
                     }
                 }
-
-                Button(action: onClearAll, label: {
-                    Text("Clear All")
-                        .font(.caption)
-                        .fontWeight(.semibold)
-                        .adaptiveForegroundColor()
-                        .chipStyle(Color.red.opacity(AppTheme.highEmphasisOpacity))
-                })
             }
             .padding(.horizontal, AppTheme.spacing20)
         }

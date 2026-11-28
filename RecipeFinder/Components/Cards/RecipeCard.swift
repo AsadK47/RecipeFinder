@@ -15,6 +15,7 @@ struct RecipeCard: View {
     }
 
     var body: some View {
+        let facts = RecipeRowFacts(recipe: recipe)
         HStack(spacing: AppTheme.cardVerticalSpacing) {
             ZStack(alignment: .topLeading) {
                 RecipeImageView(recipe: recipe, imageName: recipe.heroImageName, height: AppTheme.cardImageSize)
@@ -44,7 +45,6 @@ struct RecipeCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .minimumScaleFactor(Layout.nameMinScaleFactor)
 
-                let facts = RecipeRowFacts(recipe: recipe)
                 if facts.time != nil || facts.difficulty != nil {
                     HStack(spacing: AppTheme.spacing10) {
                         if let time = facts.time {
@@ -65,7 +65,7 @@ struct RecipeCard: View {
         .appCard(cornerRadius: AppTheme.cardCornerRadius)
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(RecipeRowFacts(recipe: recipe).accessibilityLabel(name: recipe.name))
+        .accessibilityLabel(facts.accessibilityLabel(name: recipe.name))
         .accessibilityHint("Double tap to view recipe details")
     }
 

@@ -160,7 +160,11 @@ struct RecipeSearchView: View {
             if isLoading && recipes.isEmpty {
                 RecipeListSkeleton()
             } else if current.isEmpty {
-                RecipeEmptyStateView(clearActionTitle: filterCriteria.clearActionTitle, onClearFilters: clearAllFilters)
+                RecipeEmptyStateView(
+                    clearActionTitle: filterCriteria.clearActionTitle,
+                    message: filterCriteria.emptyStateMessage,
+                    onClearFilters: clearAllFilters
+                )
             } else {
                 RecipeResultsList(
                     filteredRecipes: current,

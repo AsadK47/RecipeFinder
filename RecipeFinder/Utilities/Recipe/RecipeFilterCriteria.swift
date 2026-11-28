@@ -54,6 +54,11 @@ struct RecipeFilterCriteria: Hashable {
         return searchText.isEmpty ? nil : "Clear Search"
     }
 
+    /// No-results hint: with filters on it points at the chip bar (where Clear All sits first), else at the search.
+    var emptyStateMessage: String {
+        activeCount > 0 ? "Remove a filter above, or tap Clear All" : "Try another search"
+    }
+
     /// Applies every active filter, then ranks by ingredient match when "can make now" is on; filter order mirrors the original view to stay behavior-preserving.
     func apply(to recipes: [RecipeModel]) -> [RecipeModel] {
         var results = recipes

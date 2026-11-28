@@ -464,4 +464,13 @@ struct RecipeFilterCriteriaTests {
         criteria.searchText = "zzqx"
         #expect(criteria.clearActionTitle == nil)
     }
+
+    @Test("The empty-state hint points at the chip bar when filters are on, else at the search")
+    func emptyStateMessage() {
+        var criteria = RecipeFilterCriteria()
+        criteria.searchText = "zzqx"
+        #expect(criteria.emptyStateMessage == "Try another search")
+        criteria.showFavoritesOnly = true
+        #expect(criteria.emptyStateMessage == "Remove a filter above, or tap Clear All")
+    }
 }
