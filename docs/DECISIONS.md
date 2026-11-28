@@ -5,6 +5,11 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Notification switches while denied** (2026-11-28, landed): only `.denied` blocks (notDetermined still asks on first use; provisional/
+  ephemeral deliver). Switch shows off + disabled + "Off in iOS Settings"; the stored choice is kept so allowing in iOS
+  brings it back — rejected writing `false` (loses the choice). **Pre-mortem:** (1) switch still ON when denied → UI
+  assert in testCaptureNotificationSettings; (2) cook stuck with no way to iOS Settings → banner / Sunday note stay;
+  (3) a tap while denied clears the stored choice → setter ignores writes while blocked (unit-tested logic). Sunday Planning stays tappable (its ask-and-flip-back flow), and a tap while stored-on but blocked shows the note.
 - **Design pass (4) Me** (2026-11-28, landed): header = photo button · name button · "N meals · N-week streak · N badges ›"
   button (three siblings — nested buttons fail, DECISIONS Me 1b). "Meals", not the brief's "dinners": the count is every
   cook (DECISIONS My Cookbook 1/2, Me 1). Zeros dropped from the line (rule 6); all zero → "Your badges". Cuisines and

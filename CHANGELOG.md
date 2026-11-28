@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-11-28 · Inbox notification switches while denied · 07279db
+- For you: When notifications are turned off for RecipeFinder in iOS Settings, Settings › Notifications now shows each switch off and says so, and your choices come back as soon as you allow notifications again.
+- Behind the build: a UI test now checks every switch after "Don't Allow"; a reviewer and a challenger caught the Sunday Planning switch, fixed before it shipped.
+
 ## 2026-11-28 · Inbox shop mode same-name rows · ba89a33
 - For you: In shop mode, the same item from two recipes now shows as one row, like "Carrots · 454 g + 2 cups", and one tap puts it all in the basket.
 - Behind the build: new tests cover merged amounts, ticking and aisles; a reviewer and a challenger caught a row jumping when half-ticked and items in two aisles, fixed before it shipped.

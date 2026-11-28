@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-11-28 Inbox 🐞 Settings › Notifications switches ON while denied — `agent/notification-denied-switches` (0a21b15), CI + reviewer running.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds done — CloudKit Production schema has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25) — unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Cook: ✅ slice 1 landed (85bfddf). Next slice: cooking mode one step per screen + Next, progress, per-step ingredients, timers, resume, last step → Made it.
@@ -69,6 +68,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 Settings › Notifications switches while denied landed 11aa9671..07279db (builder 2026-11-28; leftover branch agent/notification-denied-switches auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane — 🐞 Shopping amounts "1 cups"/¼ tsp (`ShopTrip.amount`) once agent/design-groceries is landed; Plan deck recurring dinner belongs to the Plan design lane.
 ✅ Inbox 🔴 Terms app date landed 13841cf..3c4094d (builder 2026-11-28). Next: next item on BACKLOG "Next (owner order)" line; terms.html clauses stay with the website session.
 ✅ Inbox 🐞 Shop mode slice 2 merge same-name rows landed a2c74b9..ba89a33 (builder 2026-11-28; leftover branches agent/shop-merge-rows-2 auto-cleanup, agent/shop-merge-rows unmerged pre-rebase — delete). Next: Shop mode slice 3 — Done bar bottom inset (needs a scrolled-to-end shot first) or 🐞 shared list drops units (ShoppingListGrouping.swift:73 → `ShopTrip.amount`); list view still shows same-name rows apart.
 ✅ Inbox 🐞 Shop mode slice 1 plural units landed a8be9f1 (builder 2026-11-28; leftover branch agent/shop-unit-plurals unmerged pre-rebase SHA — delete). Next: Shop mode slice 2 — merge same-name rows in `ShopTrip` (Carrots 454 g + 2 cups → one row, tick toggles both; model test first), unless Declutter 1/2 / Baking Soda lanes (other sessions) still need landing.
@@ -158,11 +158,6 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
   `testZZZZGroceriesFromPlan` taps `groceries.shopMode` + shot 58; (2) amount can't be changed → same test opens
   the sheet from a row name; (3) Still got never shows behind the plan card → `testZZZZZGroceriesStillGot` puts the
   plan off first + `showsOneContextCardPlanFirst`.
-- **Notification switches while denied:** only `.denied` blocks (notDetermined still asks on first use; provisional/
-  ephemeral deliver). Switch shows off + disabled + "Off in iOS Settings"; the stored choice is kept so allowing in iOS
-  brings it back — rejected writing `false` (loses the choice). **Pre-mortem:** (1) switch still ON when denied → UI
-  assert in testCaptureNotificationSettings; (2) cook stuck with no way to iOS Settings → banner / Sunday note stay;
-  (3) a tap while denied clears the stored choice → setter ignores writes while blocked (unit-tested logic).
 
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
