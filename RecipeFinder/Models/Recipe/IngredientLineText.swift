@@ -48,14 +48,15 @@ enum IngredientLineText {
     }
 
     /// One line of the editor's ingredient box, which the editor parses back on save: the stored amount, unit and name
-    /// unchanged, so saving an untouched recipe doesn't rewrite it (it used to save "Salt And Pepper, To Taste").
+    /// as written, so the save no longer Title-Cases the name (it used to save "Salt And Pepper, To Taste"). The parser
+    /// still drops brackets, canonicalises units and reads a leading number in the name (known gaps).
     static func editorLine(for ingredient: Ingredient) -> String {
         let unit = ingredient.unit.trimmingCharacters(in: .whitespaces)
         let quantity = ingredient.baseQuantity > 0 ? FractionFormatter.format(ingredient.baseQuantity) : nil
         let written = line((quantity, unit.isEmpty ? nil : unit), name: ingredient.writtenName)
         guard quantity == nil else { return written }
-        // No amount is left out ("salt, to taste") unless the parser would then lift a number in the name as one
-        // ("rice, about 200g" → 200 g): there a leading 0 keeps the amount empty, as before.
+        // No amount is left out ("salt, to taste") unless the parser would then lift a number from later in the name
+        // ("rice, about 200g" → 200 g); there the leading "0" stays, as before.
         return IngredientLineParser.parse(written).quantityText.isEmpty ? written : "0 \(written)"
     }
 

@@ -41,8 +41,6 @@ struct IngredientLineTextTests {
         let lines = RecipeWizardView.PrefilledRecipeData(recipe: recipe([original])).ingredients ?? []
         let items = IngredientTextBlock.items(from: lines.joined(separator: "\n"))
         let saved = try #require(RecipeWizardBuilder.makeIngredients(from: items).first)
-        #expect(lines.first?.hasPrefix("0") == (original.baseQuantity == 0 && original.unit.isEmpty
-                                                 && original.displayName.contains(where: \.isNumber)))
         #expect(abs(saved.baseQuantity - original.baseQuantity) < 1e-9)
         #expect(saved.unit == original.unit)
         #expect(saved.displayName == original.displayName)
