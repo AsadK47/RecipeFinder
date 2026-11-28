@@ -1,15 +1,13 @@
 import SwiftUI
 
-/// Today tab: greeting + streak, a hero for the next meal by the clock (planned meal, else kitchen match, else a quick
-/// recipe; late evening → tomorrow's breakfast) that Shuffle steps through, with a time-aware "Start by" line for
-/// dinner (tap it to change when dinner is), a one-line day strip (Breakfast ✓ · Lunch: Soup · Dinner: plan it), a "This week" strip with a
-/// one-tap "Plan tomorrow" and your cooking progress (streak, cooks this week, next badge). Browsing lives on Recipes →
-/// Discover ("Keep browsing →"), so Today stays short: one card for the next meal, the theme accent on "Cook this" alone.
+/// Today tab — decide tonight, on one screen (design pass, owner 2026-11-28; DesignSystem Screen rules 1–9): the
+/// greeting as the title (streak chip once there is one), a hero for the next meal by the clock (tonight's dinner from
+/// about 2pm; breakfast or lunch before; late evening → tomorrow's breakfast) with a time-aware "Start by" line, one
+/// large "Cook this" and a quiet "↻ Something else · Browse →" line, then at most one context card (Prep ahead > Use it
+/// up > Plan tomorrow, `TodayContextCard`). Progress lives on Me and the week on Plan.
 struct TodayView: View {
     /// Switches the main tab (Recipes, Plan, …).
     let onOpen: (AppTab) -> Void
-    /// Opens Me's trophy shelf (from the cooking card's next-badge row).
-    let onOpenBadges: (TrophyShelfRequest) -> Void
     /// Opens the "+" add-recipe sheet.
     let onAddRecipe: () -> Void
     /// Imports a recipe from a link pasted on the clipboard card.
@@ -19,26 +17,14 @@ struct TodayView: View {
     @Environment(\.mealPlanning) private var mealPlanning
     @Environment(\.kitchen) private var kitchen
     @Environment(\.cookingStreak) private var cookingStreak
-    @Environment(\.badges) private var badges
     @Environment(\.scenePhase) private var scenePhase
 
     /// Pushes the recipe with cooking mode already up, so finishing lands on its detail (Made it, rating).
     private struct CookRoute: Hashable { let recipeID: UUID }
-    /// A day whose dinner is being picked from the week strip.
-    /// A meal being picked from the day strip or the week strip.
-    private struct PlanningDay: Identifiable {
-        let date: Date
-        var mealTime: MealTime = .dinner
-        var id: String { "\(date.timeIntervalSinceReferenceDate)-\(mealTime.rawValue)" }
-    }
 
     @State private var path = NavigationPath()
     // Computed on data change, not in body (matching ingredients across every recipe isn't free).
     @State private var snapshot: TodaySnapshot?
-    @State private var showsCookingSheet = false
-    @State private var planningDay: PlanningDay?
-    /// Picked in the sheet, planned once it has closed (a badge sheet can't show over one mid-dismissal).
-    @State private var pendingPlan: (recipe: RecipeModel, date: Date, mealTime: MealTime)?
     /// The recipe Shuffle is showing (by id, so a refresh never swaps the card by position); nil = the hero.
     @State private var tonightRecipeID: UUID?
     @State private var showsClipboardCard = false
@@ -82,24 +68,18 @@ struct TodayView: View {
             ZStack {
                 AppBackground()
 
-                VStack(spacing: 0) {
-                    ScreenTitleHeader("Today")
-
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: AppTheme.spacing20) {
-                            TodayGreetingHeader(
-                                greeting: Self.greeting(forHour: Calendar.current.component(.hour, from: Self.now())),
-                                streak: cookingStreak.streak
-                            )
-                            if showsClipboardCard {
-                                TodayClipboardCard(onPaste: pasted, onDismiss: dismissClipboardCard)
-                            }
-                            if let snapshot { content(snapshot) }
-                        }
-                        .padding(.horizontal, AppTheme.spacing20)
-                        .padding(.top, AppTheme.spacing16)
-                        .padding(.bottom, AppTheme.spacing40)
+                // Fits an iPhone 15 without scrolling; the scroll is for large text sizes.
+                ScrollView {
+                    VStack(alignment: .leading, spacing: AppTheme.spacing16) {
+                        TodayGreetingHeader(
+                            greeting: Self.greeting(forHour: Calendar.current.component(.hour, from: Self.now())),
+                            streak: cookingStreak.streak
+                        )
+                        if let snapshot { content(snapshot) }
                     }
+                    .padding(.horizontal, AppTheme.spacing20)
+                    .padding(.top, AppTheme.spacing8)
+                    .padding(.bottom, AppTheme.spacing40)
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -133,13 +113,6 @@ struct TodayView: View {
         } message: {
             Text("Copy the recipe's web address, then tap Paste again.")
         }
-        .sheet(item: $planningDay, onDismiss: planPicked) { day in
-            RecipeSelectionSheet(mealTime: day.mealTime) { recipe in
-                pendingPlan = (recipe, day.date, day.mealTime)
-                planningDay = nil
-            }
-        }
-        .sheet(isPresented: $showsCookingSheet) { CookingSheet(streak: cookingStreak.streak) }
         .onChange(of: recipeStore.recipes) { _, _ in refresh() }
         .onChange(of: cookingStreak.streak) { _, _ in refresh() }
         .onChange(of: kitchen.items) { _, _ in refresh() }
@@ -147,8 +120,8 @@ struct TodayView: View {
         .onChange(of: storedEatAt) { _, _ in refresh() }
     }
 
-    /// The next meal moves with the clock (11am, 4pm, late evening, midnight), so an app left open rebuilds when it
-    /// does — otherwise the strip could plan "today" for yesterday after midnight.
+    /// The next meal moves with the clock (11am, 2pm, late evening, midnight), so an app left open rebuilds when it
+    /// does — otherwise Plan tomorrow could plan yesterday's "tomorrow" after midnight.
     private func refreshOnMealBoundaries() async {
         let phase = { TodayFeed.NextMeal.clockPhase(
             at: Self.now(), eatAt: TonightTiming.eatAt(stored: storedEatAt), calendar: .current
@@ -166,22 +139,20 @@ struct TodayView: View {
 
     private func refresh() {
         let now = Self.now()
-        // Recurring meals are copied in when Plan opens a week; do it here too so Tonight and the strip show them.
+        // Recurring meals are copied in when Plan opens a week; do it here too so Tonight shows them.
         mealPlanning.propagateRecurring(toWeekStarting: Calendar.current.startOfDay(for: now))
         snapshot = TodaySnapshot.make(
             recipes: recipeStore.recipes,
             plansOn: { mealPlanning.mealPlans(for: $0) },
             kitchenItemNames: kitchen.items.map(\.name),
             inventoryItems: kitchen.inventoryItems,
-            streak: cookingStreak.streak,
-            unlockedBadgeIDs: Set(badges.getAllBadges(recipeCount: 0).filter(\.isUnlocked).map(\.id)),
             eatAt: TonightTiming.eatAt(stored: storedEatAt),
             now: now
         )
     }
 
-    /// Plans the meal unless one appeared since the strip was built (another path, a recurring copy) — never replaces
-    /// it. A plan whose recipe is gone has nothing to cook, so the strip offers the meal and picking one replaces it.
+    /// Plans the meal unless one appeared since the card was built (another path, a recurring copy) — never replaces
+    /// it. A plan whose recipe is gone has nothing to cook, so Plan tomorrow offers the meal and picking one replaces it.
     private func planMeal(_ recipe: RecipeModel, on date: Date, mealTime: MealTime = .dinner) {
         if let existing = mealPlanning.mealPlan(for: date, mealTime: mealTime) {
             // A ticked plan whose recipe is gone shows as open too, so picking replaces it rather than doing nothing.
@@ -196,12 +167,6 @@ struct TodayView: View {
         ))
         HapticManager.shared.success()
         refresh()
-    }
-
-    private func planPicked() {
-        guard let pendingPlan else { return }
-        self.pendingPlan = nil
-        planMeal(pendingPlan.recipe, on: pendingPlan.date, mealTime: pendingPlan.mealTime)
     }
 
     private func probeClipboard() async {
@@ -231,75 +196,65 @@ struct TodayView: View {
     @ViewBuilder
     private func content(_ snapshot: TodaySnapshot) -> some View {
         let feed = snapshot.feed
-        if feed.isNewUser {
-            TodayFirstRecipeCard(onAddRecipe: onAddRecipe)
+        // One add card: a copied link stands in for the new cook's first-recipe card until it's dismissed.
+        switch TodayAddCard.pick(clipboardOffered: showsClipboardCard, isNewUser: feed.isNewUser) {
+        case .clipboard: TodayClipboardCard(onPaste: pasted, onDismiss: dismissClipboardCard)
+        case .firstRecipe: TodayFirstRecipeCard(onAddRecipe: onAddRecipe)
+        case nil: EmptyView()
         }
 
-        let shown = feed.tonightPick(showing: tonightRecipeID)
-        let forDinner = feed.nextMeal.isTonight
-        if let hero = shown {
-            TodayHeroCard(
-                hero: hero,
-                title: feed.title(for: hero),
-                caption: feed.caption(for: hero),
-                timing: TonightTiming.line(
-                    hero: hero, minuteOfDay: TonightTiming.minuteOfDay(Self.now()),
-                    eatAt: TonightTiming.eatAt(stored: storedEatAt), forDinner: forDinner
-                ),
-                asksEatTime: TonightTiming.asksEatTime(for: hero, forDinner: forDinner),
-                eatAt: Binding(
-                    get: { TonightTiming.eatAt(stored: storedEatAt) },
-                    set: { storedEatAt = $0 }
-                ),
-                onShuffle: feed.tonightOptions.count > 1 ? { shuffle(feed, from: hero) } : nil,
-                onOpen: { open(hero.recipe) },
-                onCook: { cook(hero.recipe) }
-            )
-            TodayKeepBrowsingRow(onBrowse: browse)
+        if let hero = feed.tonightPick(showing: tonightRecipeID) {
+            heroCard(hero, feed: feed)
         } else if !feed.isNewUser {
             TodayShortcutCard(
                 tab: .plan, title: "Plan tonight", subtitle: "Pick something for dinner and it shows up here.",
                 color: .blue, onOpen: onOpen
             )
             // No pick tonight (slow or untimed recipes, nothing planned): Discover is where the recipes are.
-            TodayKeepBrowsingRow(lead: "Looking for ideas?", onBrowse: browse)
+            TodayQuietActions(onShuffle: nil, onBrowse: browse)
         }
 
-        // A new user's Today stays on adding a first recipe + Starters; the strip arrives with their own recipes or a plan.
-        // Nothing left beside the hero (owner 2026-11-28) → no card.
-        let stripMeals = snapshot.day.meals(beside: shown)
-        if !stripMeals.isEmpty && (!feed.isNewUser || snapshot.day.meals.contains(where: { $0.recipeID != nil })) {
-            TodayDayStripCard(
-                strip: snapshot.day,
-                meals: stripMeals,
-                onPlan: { time in planningDay = PlanningDay(date: snapshot.day.date, mealTime: time) },
-                onOpen: openRecipe
-            )
-        }
-
-        if let nudge = feed.nudge {
+        switch snapshot.context {
+        case .nudge(let nudge):
             TodayNudgeCard(nudge: nudge, onOpen: { open(nudge.recipe) }, onOpenKitchen: openKitchen)
+        case .planTomorrow(let recipe):
+            TodayPlanTomorrowCard(
+                recipe: recipe, onOpen: { open(recipe) }, onPlan: { planTomorrow(recipe, week: snapshot.week) }
+            )
+        case nil:
+            EmptyView()
         }
-
-        let week = snapshot.week
-        TodayWeekCard(
-            week: week,
-            // With no recipes yet there's nothing to pick, so an empty day leads to adding one.
-            onPlanDay: { date in
-                if recipeStore.recipes.isEmpty { onAddRecipe() } else { planningDay = PlanningDay(date: date) }
-            },
-            onPlanTomorrow: { recipe in
-                if let tomorrow = week.tomorrow { planMeal(recipe, on: tomorrow) }
-            },
-            onOpenPlan: { onOpen(.plan) }
-        )
-
-        TodayProgressCard(progress: snapshot.progress, onOpen: { showsCookingSheet = true }, onOpenBadges: onOpenBadges)
 
         if feed.isNewUser, !feed.starters.isEmpty {
             TodayShelf(title: "Starters to try", id: "starters",
                        items: feed.starters.map { ($0, $0.hasTotalTime ? $0.totalTime : nil) }, onOpen: open)
         }
+    }
+
+    private func heroCard(_ hero: TodayFeed.Hero, feed: TodayFeed) -> some View {
+        let forDinner = feed.nextMeal.isTonight
+        return TodayHeroCard(
+            hero: hero,
+            title: feed.title(for: hero),
+            caption: feed.caption(for: hero),
+            timing: TonightTiming.line(
+                hero: hero, minuteOfDay: TonightTiming.minuteOfDay(Self.now()),
+                eatAt: TonightTiming.eatAt(stored: storedEatAt), forDinner: forDinner
+            ),
+            asksEatTime: TonightTiming.asksEatTime(for: hero, forDinner: forDinner),
+            eatAt: Binding(
+                get: { TonightTiming.eatAt(stored: storedEatAt) },
+                set: { storedEatAt = $0 }
+            ),
+            onShuffle: feed.tonightOptions.count > 1 ? { shuffle(feed, from: hero) } : nil,
+            onBrowse: browse,
+            onOpen: { open(hero.recipe) },
+            onCook: { cook(hero.recipe) }
+        )
+    }
+
+    private func planTomorrow(_ recipe: RecipeModel, week: TodayWeek) {
+        if let tomorrow = week.tomorrow { planMeal(recipe, on: tomorrow) }
     }
 
     private func shuffle(_ feed: TodayFeed, from current: TodayFeed.Hero) {
@@ -328,12 +283,12 @@ struct TodayView: View {
         NotificationCenter.default.post(name: .openGroceries, object: nil, userInfo: GroceriesMode.openRequest(for: .atHome))
     }
 
+    /// PrimaryButton already gives the tap its haptic.
     private func cook(_ recipe: RecipeModel) {
-        HapticManager.shared.light()
         path.append(CookRoute(recipeID: recipe.id))
     }
 }
 
 #Preview {
-    TodayView(onOpen: { _ in }, onOpenBadges: { _ in }, onAddRecipe: {}, onImportLink: { _ in })
+    TodayView(onOpen: { _ in }, onAddRecipe: {}, onImportLink: { _ in })
 }

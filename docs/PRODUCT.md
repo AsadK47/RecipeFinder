@@ -18,7 +18,7 @@ Measure of success: **dinners cooked per week per active cook.** Every item says
 | **Cooking mode → Me** | Cook it well (one step per screen), then remember it in **My Cookbook** |
 
 *Owner 2026-11-16 (option D):* Recipes has a *Discover | My recipes* toggle; Today links to Discover from under tonight's
-pick ("Not feeling it? Keep browsing →"), and the feed has "Pick one for tonight" checkpoints that set Today's pick.
+pick ("↻ Something else · Browse →"), and the feed has "Pick one for tonight" checkpoints that set Today's pick.
 
 What's cooked feeds "Because you loved X" back in Recipes — the loop closes.
 

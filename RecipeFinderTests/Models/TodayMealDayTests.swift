@@ -2,8 +2,8 @@ import Testing
 import Foundation
 @testable import RecipeFinder
 
-/// Today follows the clock: which meal the hero is for (late evening → tomorrow's breakfast), how plans order around
-/// it, and the one-line day strip.
+/// Today follows the clock: which meal the hero is for (late evening → tomorrow's breakfast) and how plans order
+/// around it. (The day strip's tests went with the strip in the design pass, owner 2026-11-28.)
 @Suite struct TodayMealDayTests {
 
     private let cal: Calendar = {
@@ -220,116 +220,5 @@ import Foundation
         let result = feed([recipe("Curry")], at: at(hour))
         let hero = try #require(result.hero)
         #expect(result.caption(for: hero) == "\(label) · Ready in \(DurationFormatter.label(minutes: 15))")
-    }
-
-    // MARK: Day strip
-
-    @Test func theStripShowsDonePlannedOpenAndPassedMeals() {
-        let porridge = recipe("Porridge"), curry = recipe("Curry")
-        let strip = TodayDayStrip.make(
-            plans: [plan(porridge, .breakfast, done: true), plan(curry, .dinner)], recipes: [porridge, curry],
-            nextMeal: next(at(13)), day: at(13), calendar: cal
-        )
-        #expect(strip.meals.map(\.text) == ["Breakfast ✓", "Lunch: plan it", "Dinner: Curry"])
-        #expect(strip.meals.map(\.isNext) == [false, true, false])
-        #expect(strip.meals.map(\.recipeID) == [porridge.id, nil, curry.id])
-        #expect(!strip.isTomorrow)
-    }
-
-    /// Owner 2026-11-28: a meal that's gone by with nothing planned is left off the strip (it was a dimmed "—").
-    @Test func anUnplannedMealThatsGoneByIsLeftOff() {
-        let strip = TodayDayStrip.make(plans: [], recipes: [], nextMeal: next(at(19)), day: at(19), calendar: cal)
-        #expect(strip.meals.map(\.time) == [.dinner])
-        #expect(strip.summary == "Dinner: plan it")
-        #expect(strip.meals.map(\.spokenText) == ["Dinner, nothing planned yet"])
-    }
-
-    @Test func aCookedMealStaysOnTheStripAfterItsTime() {
-        let porridge = recipe("Porridge")
-        let strip = TodayDayStrip.make(
-            plans: [plan(porridge, .breakfast, done: true)], recipes: [porridge],
-            nextMeal: next(at(19)), day: at(19), calendar: cal
-        )
-        #expect(strip.meals.map(\.text) == ["Breakfast ✓", "Dinner: plan it"])
-    }
-
-    /// Owner 2026-11-28: the hero already names the planned dinner, so the strip doesn't repeat it.
-    @Test func theMealTheHeroShowsIsLeftOffTheStrip() {
-        let porridge = recipe("Porridge"), curry = recipe("Curry")
-        let strip = TodayDayStrip.make(
-            plans: [plan(porridge, .breakfast), plan(curry, .dinner)], recipes: [porridge, curry],
-            nextMeal: next(at(8)), day: at(8), calendar: cal
-        )
-        let hero = TodayFeed.Hero(recipe: curry, reason: .planned(.dinner))
-        #expect(strip.meals(beside: hero).map(\.text) == ["Breakfast: Porridge", "Lunch: plan it"])
-        #expect(strip.meals(beside: nil).count == 3)
-    }
-
-    @Test func aSuggestionKeepsItsMealsPlanItOnTheStrip() {
-        let pasta = recipe("Pasta")
-        let strip = TodayDayStrip.make(plans: [], recipes: [pasta], nextMeal: next(at(17)), day: at(17), calendar: cal)
-        let hero = TodayFeed.Hero(recipe: pasta, reason: .quick(minutes: 15))
-        #expect(strip.meals(beside: hero).map(\.text) == ["Dinner: plan it"])
-    }
-
-    @Test func tomorrowsPlannedBreakfastInTheHeroIsLeftOffTomorrowsStrip() {
-        let porridge = recipe("Porridge")
-        let strip = TodayDayStrip.make(
-            plans: [plan(porridge, .breakfast, dayOffset: 1)], recipes: [porridge],
-            nextMeal: next(at(22)), day: at(0, dayOffset: 1), calendar: cal
-        )
-        let hero = TodayFeed.Hero(recipe: porridge, reason: .plannedTomorrow(.breakfast))
-        #expect(strip.meals(beside: hero).map(\.time) == [.lunch, .dinner])
-        // Today's plan of the same recipe doesn't hide tomorrow's.
-        #expect(strip.meals(beside: TodayFeed.Hero(recipe: porridge, reason: .planned(.breakfast))).count == 3)
-    }
-
-    @Test func theStripHasNothingLeftWhenTheHeroShowsTheLastMeal() {
-        let curry = recipe("Curry")
-        let strip = TodayDayStrip.make(
-            plans: [plan(curry, .dinner)], recipes: [curry], nextMeal: next(at(19)), day: at(19), calendar: cal
-        )
-        #expect(strip.meals(beside: TodayFeed.Hero(recipe: curry, reason: .planned(.dinner))).isEmpty)
-    }
-
-    @Test func anOpenPlanWinsOverATickedOneAtTheSameMeal() {
-        let toast = recipe("Toast"), eggs = recipe("Eggs")
-        let strip = TodayDayStrip.make(
-            plans: [plan(toast, .breakfast, done: true), plan(eggs, .breakfast)], recipes: [toast, eggs],
-            nextMeal: next(at(8)), day: at(8), calendar: cal
-        )
-        #expect(strip.meals.first?.state == .planned("Eggs"))
-        #expect(strip.meals.first?.spokenText == "Breakfast: Eggs")
-    }
-
-    @Test func aPlanWhoseRecipeIsGoneLeavesTheMealOpen() {
-        let gone = recipe("Gone")
-        let strip = TodayDayStrip.make(
-            plans: [plan(gone, .dinner)], recipes: [], nextMeal: next(at(17)), day: at(17), calendar: cal
-        )
-        #expect(strip.meals.last?.state == .open)
-        #expect(strip.meals.last?.recipeID == nil)
-    }
-
-    @Test func aMealCookedWithoutMadeItShowsAsDone() {
-        let porridge = recipe("Porridge", lastCookedAt: at(8))
-        let strip = TodayDayStrip.make(
-            plans: [plan(porridge, .breakfast)], recipes: [porridge], nextMeal: next(at(13)), day: at(13), calendar: cal
-        )
-        #expect(strip.meals.first?.state == .done("Porridge"))
-        #expect(strip.meals.first?.spokenText == "Breakfast, cooked: Porridge")
-    }
-
-    @Test func lateEveningShowsTomorrowWithNothingPassed() {
-        let porridge = recipe("Porridge")
-        let snapshot = TodaySnapshot.make(
-            recipes: [porridge],
-            plansOn: { date in [plan(porridge, .breakfast, dayOffset: 1)].filter { $0.isOn(date, calendar: cal) } },
-            kitchenItemNames: [], inventoryItems: [], streak: .empty, unlockedBadgeIDs: [], now: at(22), calendar: cal
-        )
-        #expect(snapshot.day.isTomorrow)
-        #expect(snapshot.day.date == cal.startOfDay(for: at(0, dayOffset: 1)))
-        #expect(snapshot.day.meals.map(\.state) == [.planned("Porridge"), .open, .open])
-        #expect(snapshot.day.summary == "Tomorrow. Breakfast: Porridge. Lunch: plan it. Dinner: plan it")
     }
 }

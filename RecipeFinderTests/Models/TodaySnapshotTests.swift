@@ -2,8 +2,7 @@ import Testing
 import Foundation
 @testable import RecipeFinder
 
-/// Characterisation of Today's refresh: the snapshot wires the stores into feed, week and progress exactly as TodayView
-/// did inline.
+/// Characterisation of Today's refresh: the snapshot wires the stores into feed, week and the one context card.
 @Suite struct TodaySnapshotTests {
 
     private let cal: Calendar = {
@@ -42,13 +41,12 @@ import Foundation
     }
 
     private func snapshot(
-        _ recipes: [RecipeModel], plans: [MealPlanModel] = [], kitchen: [String] = [],
-        streak: CookingStreak = .empty, unlocked: Set<String> = []
+        _ recipes: [RecipeModel], plans: [MealPlanModel] = [], kitchen: [String] = []
     ) -> TodaySnapshot {
         TodaySnapshot.make(
             recipes: recipes,
             plansOn: { date in plans.filter { $0.isOn(date, calendar: cal) } },
-            kitchenItemNames: kitchen, inventoryItems: [], streak: streak, unlockedBadgeIDs: unlocked,
+            kitchenItemNames: kitchen, inventoryItems: [],
             now: now, calendar: cal
         )
     }
@@ -61,9 +59,8 @@ import Foundation
         let omelette = recipe("Omelette")
         let recipes = [curry, stew, omelette]
         let plans = [plan(curry, on: 0), plan(stew, .lunch, on: 3)]
-        let streak = CookingStreak(currentWeeks: 2, cooksThisWeek: 1)
 
-        let result = snapshot(recipes, plans: plans, kitchen: ["egg"], streak: streak, unlocked: ["head_chef"])
+        let result = snapshot(recipes, plans: plans, kitchen: ["egg"])
 
         let plansOn: (Date) -> [MealPlanModel] = { date in plans.filter { $0.isOn(date, calendar: cal) } }
         let feed = TodayFeed.make(
@@ -74,7 +71,6 @@ import Foundation
         #expect(result.week == TodayWeek.make(
             recipes: recipes, plans: plans, tonightIDs: feed.leadIDs, now: now, calendar: cal
         ))
-        #expect(result.progress == TodayProgress.make(recipes: recipes, streak: streak, unlockedBadgeIDs: ["head_chef"]))
     }
 
     @Test func tomorrowsPlansReachPrepAhead() {

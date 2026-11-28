@@ -11,8 +11,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         continueAfterFailure = true
     }
 
-    /// Tabs 2/3: a first launch's Today — "Bring in your first recipe" + Starters — with the "Copied a recipe link?"
-    /// card (DEBUG `-fake-clipboard-link`; CI's clipboard is empty). Named to sort first in this class, so on the
+    /// Tabs 2/3: a first launch's Today — one add card ("Copied a recipe link?" while a link is copied, DEBUG
+    /// `-fake-clipboard-link`; "Bring in your first recipe" once it's dismissed) + Starters, and no Plan tomorrow
+    /// before the first recipe (design pass, owner 2026-11-28). Named to sort first in this class, so on the
     /// Screenshots workflow's fresh simulator nothing has been cooked or imported yet. Other UI classes may run first
     /// on a shared simulator (nightly), so the new-user shot is taken only when that state is on screen.
     @MainActor
@@ -24,12 +25,16 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let card = app.descendants(matching: .any).matching(identifier: "today.clipboard").firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 10), "Today should offer to import a copied link.")
         XCTAssertTrue(app.buttons["today.clipboard.dismiss"].exists, "The clipboard card should be dismissible.")
+        XCTAssertFalse(app.buttons["today.addFirstRecipe"].exists, "A copied link should be the one add card.")
+        settle()
+        snap(app, "20a-today-new-user-link")
+        app.buttons["today.clipboard.dismiss"].tap()
+        XCTAssertTrue(card.waitForNonExistence(timeout: 5), "Dismissing should hide the clipboard card.")
         if app.buttons["today.addFirstRecipe"].waitForExistence(timeout: 5) {
+            XCTAssertFalse(app.buttons["today.planTomorrow"].exists, "No Plan tomorrow before the first recipe.")
             settle()
             snap(app, "20-today-new-user")
         }
-        app.buttons["today.clipboard.dismiss"].tap()
-        XCTAssertTrue(card.waitForNonExistence(timeout: 5), "Dismissing should hide the clipboard card.")
     }
 
     @MainActor
@@ -544,6 +549,13 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(prepAhead.waitForExistence(timeout: 5), "Today should nudge tomorrow's prep-ahead dinner.")
         XCTAssertTrue(prepAhead.label.contains("tonight for tomorrow's dinner"), "The nudge should say when to prep.")
         XCTAssertFalse(app.buttons["today.nudge.openKitchen"].exists, "Prep ahead isn't from the kitchen, so no kitchen link.")
+        // Design pass (owner 2026-11-28): one context card, no week, progress or day strip, one screen.
+        XCTAssertFalse(app.buttons["today.planTomorrow"].exists, "Prep ahead should be the one context card.")
+        for id in ["today.week", "today.progress", "today.day"] {
+            XCTAssertFalse(app.descendants(matching: .any)[id].exists, "\(id) moved off Today.")
+        }
+        XCTAssertTrue(prepAhead.isHittable && prepAhead.frame.maxY < app.tabBars.firstMatch.frame.minY,
+                      "The context card should be on screen without scrolling.")
         settle()
         snap(app, "18-today-planned")
 
@@ -558,12 +570,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     }
 
     /// Today+ 1/3: the Tonight card's time-aware line in the morning, afternoon and evening (DEBUG `-today-time` pins
-    /// Today's clock), picking a later dinner time, and Shuffle stepping to another pick. Sorts after `testCaptureTodayPlanned`; seeds the same plan.
-    /// The afternoon is 17:00, inside the 4–9pm dinner window: before 4pm Today leads lunch with ideas (09453d3), so
-    /// a 15:00 pin had no Tonight card or "Dinner at" pill whenever a lunch idea was available.
+    /// Today's clock), picking a later dinner time, and Something else stepping to another pick. Sorts after
+    /// `testCaptureTodayPlanned`; seeds the same plan. Design pass (owner 2026-11-28): from about 2pm the planned
+    /// dinner is the hero and is never swapped for an unplanned idea, so Something else is shown on the morning's idea.
     @MainActor
     func testCaptureTodayTimes() {
-        for (time, shot) in [("08:30", "24-today-morning"), ("17:00", "25-today-afternoon"), ("21:00", "27-today-evening")] {
+        for (time, shot) in [("08:30", "24-today-morning"), ("15:00", "25-today-afternoon"), ("21:00", "27-today-evening")] {
             let app = XCUIApplication()
             app.launchArguments += ["-ui-testing", "-seed-tonight-plan", "-today-time", time]
             app.launch()
@@ -571,21 +583,14 @@ final class RecipeFinderScreenshotTests: XCTestCase {
             dismissBadgeSheet(app)
             let hero = app.descendants(matching: .any).matching(identifier: "today.hero").firstMatch
             XCTAssertTrue(hero.waitForExistence(timeout: 10), "Today should lead with a Tonight card at \(time).")
-            // Declutter 1: the strip leaves off the planned dinner the hero shows and the meals gone by unplanned, so
-            // from 5pm (seeded dinner in the hero, breakfast and lunch passed) nothing is left and the card goes.
-            let strip = app.descendants(matching: .any).matching(identifier: "today.day").firstMatch
-            if time == "08:30" {
-                XCTAssertTrue(strip.waitForExistence(timeout: 5), "Today should show the day strip at \(time).")
-                let breakfast = app.buttons["today.day.breakfast"]
-                XCTAssertTrue(breakfast.isEnabled && breakfast.label.contains("nothing planned yet"),
-                              "Breakfast should be open to plan at 8:30: \(breakfast.label)")
-            } else {
+            XCTAssertFalse(app.descendants(matching: .any)["today.day"].exists, "The day strip moved off Today.")
+            if time != "08:30" {
                 XCTAssertTrue(hero.label.contains("Planned for tonight"), "The seeded dinner should lead at \(time): \(hero.label)")
+                XCTAssertFalse(app.buttons["today.hero.shuffle"].exists,
+                               "A planned dinner shouldn't offer an unplanned idea in its place at \(time).")
+                XCTAssertTrue(app.buttons["today.keepBrowsing"].exists, "Browse should stay beside it at \(time).")
             }
             settle()
-            if time != "08:30" {
-                XCTAssertFalse(strip.exists, "With the planned dinner in the hero, the strip should be gone at \(time).")
-            }
             snap(app, shot)
 
             if time == "21:00" {
@@ -597,7 +602,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
                     "Evening should say when tonight's pick would be ready: \(label)"
                 )
             }
-            if time == "17:00" {
+            if time == "15:00" {
                 // The timing line is the eat-time Menu ("Start by 6 to eat at 7 ▾"); the start time follows the pick.
                 let timing = app.buttons["today.hero.eatAt"]
                 XCTAssertTrue(timing.waitForExistence(timeout: 5), "The Tonight card should offer a dinner time.")
@@ -617,13 +622,15 @@ final class RecipeFinderScreenshotTests: XCTestCase {
                 XCTAssertTrue(seven.waitForExistence(timeout: 5), "7pm should be a dinner time.")
                 seven.tap()
                 settle(1)
-
+            }
+            if time == "08:30" {
+                // The morning leads with a breakfast idea, so Something else steps on (to tonight's plan, then ideas).
                 let before = hero.label
                 let shuffle = app.buttons["today.hero.shuffle"]
-                XCTAssertTrue(shuffle.waitForExistence(timeout: 5), "Tonight should offer Shuffle.")
+                XCTAssertTrue(shuffle.waitForExistence(timeout: 5), "A morning idea should offer Something else.")
                 shuffle.tap()
                 settle(1)
-                XCTAssertNotEqual(hero.label, before, "Shuffle should show another pick.")
+                XCTAssertNotEqual(hero.label, before, "Something else should show another pick.")
                 snap(app, "26-today-shuffled")
             }
             app.terminate()
@@ -663,75 +670,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "47-today-kitchen-at-home")
     }
 
-    /// Today+ 2/3 slice 2: the "This week" strip and planning an empty day's dinner from it. Sorts after
-    /// `testCaptureTodayUseSoon`; earlier tests leave tonight and tomorrow planned, so a later day is the empty one.
-    @MainActor
-    func testCaptureTodayWeek() {
-        let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
-        app.launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
-        dismissBadgeSheet(app)
-        let days = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'today.week.day.'"))
-        let first = days.firstMatch
-        XCTAssertTrue(first.waitForExistence(timeout: 10), "Today should show the week strip.")
-        for _ in 0..<5 where !first.isHittable { app.swipeUp() }
-        XCTAssertEqual(days.count, 7, "The week strip should show seven days.")
-        XCTAssertTrue(first.label.hasPrefix("Today"), "The strip should start today: \(first.label)")
-        settle()
-        snap(app, "30-today-week")
-
-        let empty = days.matching(NSPredicate(format: "label ENDSWITH 'nothing planned'")).firstMatch
-        XCTAssertTrue(empty.exists, "Some day this week should be unplanned.")
-        let emptyID = empty.identifier
-        empty.tap()
-        let pick = app.buttons.matching(identifier: "mealPicker.recipe").firstMatch
-        XCTAssertTrue(pick.waitForExistence(timeout: 5), "Tapping an empty day should offer recipes for its dinner.")
-        settle()
-        snap(app, "31-today-plan-day")
-        pick.tap()
-        dismissBadgeSheet(app)
-        let planned = app.buttons[emptyID]
-        XCTAssertTrue(planned.waitForExistence(timeout: 5), "The day should still be on the strip.")
-        let markedPlanned = NSPredicate(format: "label CONTAINS 'dinner:'")
-        expectation(for: markedPlanned, evaluatedWith: planned)
-        waitForExpectations(timeout: 5)
-    }
-
-    /// Today's "Your cooking" row (streak, cooks this week, next badge); tapping it opens the Cooking sheet. Browsing
-    /// shelves live on Recipes → Discover now (Today — decide tonight), so none sit under it.
-    @MainActor
-    func testCaptureTodayProgress() {
-        let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
-        app.launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
-        dismissBadgeSheet(app)
-        let progress = app.buttons["today.progress"]
-        XCTAssertTrue(progress.waitForExistence(timeout: 10), "Today should show the progress row.")
-        // The tab bar floats over the scroll, so "hittable" isn't "visible": nudge up until the card clears it.
-        let tabBarTop = app.tabBars.firstMatch.frame.minY
-        let window = app.windows.firstMatch
-        for _ in 0..<12 where progress.frame.maxY > tabBarTop - 16 {
-            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
-        }
-        for id in ["today.tryNew", "today.shelf.cookAgain", "today.shelf.kitchen", "today.shelf.rediscover"] {
-            XCTAssertFalse(app.descendants(matching: .any)[id].exists, "Browsing moved to Recipes → Discover: \(id)")
-        }
-        XCTAssertTrue(progress.label.contains("week streak"), "Progress should read the streak: \(progress.label)")
-        XCTAssertTrue(progress.label.contains("this week"), "Progress should read cooks this week: \(progress.label)")
-        settle()
-        snap(app, "32-today-progress")
-
-        progress.tap()
-        XCTAssertTrue(app.staticTexts["Cooking badges"].waitForExistence(timeout: 5),
-                      "Tapping progress should open the Cooking sheet.")
-        settle()
-        snap(app, "33-today-cooking-sheet")
-    }
-
-    /// Owner 2026-11-17: a badge card should close with a swipe down, not only the ✕.
+    /// Owner 2026-11-17: a badge card should close with a swipe down, not only the ✕. Opened from Me › Profile's
+    /// "Next up" since Today's next-badge row left with "Your cooking" (design pass, owner 2026-11-28).
     @MainActor
     func testBadgeCardClosesWithASwipeDown() {
         let app = XCUIApplication()
@@ -739,71 +679,28 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
-        let row = app.buttons["today.progress.badges"]
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "Today should show the next-badge row.")
-        let tabBarTop = app.tabBars.firstMatch.frame.minY
-        let window = app.windows.firstMatch
-        for _ in 0..<12 where row.frame.maxY > tabBarTop - 16 {
-            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
-        }
-        checkpoint(app, "today badge row")
-        row.tap()
+        tab(app, "Me", shot: nil)
+        let profile = app.buttons["me.profile"]
+        for _ in 0..<4 where !(profile.exists && profile.isHittable) { app.swipeUp() }
+        XCTAssertTrue(profile.waitForExistence(timeout: 5), "Me should show the profile hero.")
+        checkpoint(app, "me profile")
+        profile.tap()
+        let nextUp = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'me.nextUp.'")).firstMatch
+        XCTAssertTrue(nextUp.waitForExistence(timeout: 5), "Profile should show the badges up next.")
+        for _ in 0..<4 where !nextUp.isHittable { app.swipeUp() }
+        checkpoint(app, "next up badge")
+        nextUp.tap()
         let position = app.staticTexts["badge.pager.position"]
         XCTAssertTrue(position.waitForExistence(timeout: 8), "The badge card should open.")
         settle(1)
 
         checkpoint(app, "badge card open")
+        let window = app.windows.firstMatch
         window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
             .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: position)
         waitForExpectations(timeout: 5)
-        XCTAssertTrue(app.staticTexts["Trophy shelf"].waitForExistence(timeout: 5), "Me should be back after the swipe.")
-    }
-
-    /// Tester feedback: Today's next-badge row opens Me's trophy shelf with that badge's card up (not the Cooking sheet).
-    @MainActor
-    func testTodayBadgeRowOpensItsBadgeOnTheShelf() {
-        let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
-        app.launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
-        dismissBadgeSheet(app)
-        let row = app.buttons["today.progress.badges"]
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "Today should show the next-badge row.")
-        let tabBarTop = app.tabBars.firstMatch.frame.minY
-        let window = app.windows.firstMatch
-        for _ in 0..<12 where row.frame.maxY > tabBarTop - 16 {
-            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
-        }
-        // A fresh install has cooked nothing, so a badge is always left to earn: "1 more cook to Head Chef".
-        let parts = row.label.components(separatedBy: " to ")
-        XCTAssertTrue(parts.count > 1 && row.label.contains(" more "), "The row should say what's left: \(row.label)")
-        let badgeTitle = (parts.last ?? "").components(separatedBy: ",").first ?? ""
-        checkpoint(app, "today badge row")
-        row.tap()
-
-        let progress = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'badge.pager.progress.'"))
-            .firstMatch
-        XCTAssertTrue(progress.waitForExistence(timeout: 8), "The badge's card should open on the shelf.")
-        XCTAssertTrue(app.staticTexts[badgeTitle].exists, "The card should be the row's badge, \(badgeTitle).")
-        XCTAssertTrue(app.tabBars.buttons["Me"].isSelected, "The row should switch to Me.")
-        XCTAssertFalse(app.staticTexts["Cooking badges"].exists, "The row shouldn't open the Cooking sheet.")
-        settle()
-        snap(app, "45-today-badge-on-shelf")
-
-        app.buttons["badge.pager.close"].tap()
-        let shelf = app.staticTexts["Trophy shelf"]
-        XCTAssertTrue(shelf.waitForExistence(timeout: 5), "Closing the card should leave Profile up.")
-        XCTAssertTrue(shelf.isHittable, "Profile should have scrolled to the trophy shelf.")
-
-        // Profile already on screen in Me: a second tap from Today must still open the card.
-        app.tabBars.buttons["Today"].tap()
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "Today should still show the next-badge row.")
-        checkpoint(app, "today badge row again")
-        row.tap()
-        XCTAssertTrue(progress.waitForExistence(timeout: 8), "A second tap should open the card again.")
+        XCTAssertTrue(app.staticTexts["Trophy shelf"].waitForExistence(timeout: 5), "Profile should be back after the swipe.")
     }
 
     /// Badges 1/2: Me's trophy shelf, a locked badge in the full-screen pager (progress + earn-here button), a swipe

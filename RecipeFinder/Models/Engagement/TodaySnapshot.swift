@@ -1,13 +1,12 @@
 import Foundation
 
 /// Everything Today shows, built once per data change from the stores' current state. Pure so the wiring between the
-/// parts (tomorrow's plans, the week's plans, Tonight's picks left out of "Plan tomorrow") is testable without the view.
+/// parts (tomorrow's plans, the week's plans, Tonight's picks left out of "Plan tomorrow", the one context card) is
+/// testable without the view.
 struct TodaySnapshot: Equatable {
     let feed: TodayFeed
-    /// The next meal's day, one line.
-    let day: TodayDayStrip
+    /// Next seven days' plans — only its one-tap Plan tomorrow pick shows (Plan owns the week).
     let week: TodayWeek
-    let progress: TodayProgress
     /// The one card under the hero (`TodayContextCard.pick`).
     let context: TodayContextCard?
 
@@ -17,20 +16,16 @@ struct TodaySnapshot: Equatable {
         plansOn: (Date) -> [MealPlanModel],
         kitchenItemNames: [String],
         inventoryItems: [KitchenInventoryModel],
-        streak: CookingStreak,
-        unlockedBadgeIDs: Set<String>,
         eatAt: Int = TonightTiming.defaultEatAt,
         now: Date,
         calendar: Calendar = .current
     ) -> TodaySnapshot {
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
-        let todaysPlans = plansOn(now)
-        let tomorrowsPlans = tomorrow == now ? [] : plansOn(tomorrow)
         let feed = TodayFeed.make(
             recipes: recipes,
-            todaysPlans: todaysPlans,
+            todaysPlans: plansOn(now),
             kitchenItemNames: kitchenItemNames,
-            tomorrowsPlans: tomorrowsPlans,
+            tomorrowsPlans: tomorrow == now ? [] : plansOn(tomorrow),
             inventoryItems: inventoryItems,
             eatAt: eatAt,
             now: now,
@@ -39,16 +34,10 @@ struct TodaySnapshot: Equatable {
         let weekPlans = (0..<TodayWeek.dayCount).flatMap { offset in
             calendar.date(byAdding: .day, value: offset, to: now).map(plansOn) ?? []
         }
-        let isTomorrow = feed.nextMeal.isTomorrow
         let week = TodayWeek.make(recipes: recipes, plans: weekPlans, tonightIDs: feed.leadIDs, now: now, calendar: calendar)
         return TodaySnapshot(
             feed: feed,
-            day: TodayDayStrip.make(
-                plans: isTomorrow ? tomorrowsPlans : todaysPlans, recipes: recipes, nextMeal: feed.nextMeal,
-                day: isTomorrow ? tomorrow : now, calendar: calendar
-            ),
             week: week,
-            progress: TodayProgress.make(recipes: recipes, streak: streak, unlockedBadgeIDs: unlockedBadgeIDs),
             context: TodayContextCard.pick(nudge: feed.nudge, planTomorrow: week.planTomorrow, isNewUser: feed.isNewUser)
         )
     }

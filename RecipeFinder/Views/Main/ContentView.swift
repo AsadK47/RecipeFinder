@@ -174,12 +174,6 @@ struct ContentView: View {
         showAddRecipe = true
     }
 
-    private func openTrophyShelf(_ request: TrophyShelfRequest) {
-        trophyShelfRequest = request
-        select(.me)
-        showTrophyShelf = true
-    }
-
     private func select(_ tab: AppTab?) {
         guard let tab else { return }
         selectedTab = tab
@@ -238,7 +232,7 @@ struct ContentView: View {
     @ViewBuilder
     private func tabRoot(_ tab: AppTab) -> some View {
         switch tab {
-        case .today: TodayView(onOpen: { select($0) }, onOpenBadges: openTrophyShelf, onAddRecipe: openAddRecipe,
+        case .today: TodayView(onOpen: { select($0) }, onAddRecipe: openAddRecipe,
                                onImportLink: importClipboardLink)
         case .recipes: RecipeSearchView(isLoading: store.isLoading, browseRequest: $recipeBrowseRequest,
                                            onAddRecipe: openAddRecipe)

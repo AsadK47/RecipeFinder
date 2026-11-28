@@ -157,10 +157,8 @@
 		97A0A84D3CA0A444C82C1552 /* MeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1767ED06F90156061ABE47F /* MeView.swift */; };
 		F052FDC52D082502F7899315 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9800A149F9D31F01EDE4095 /* TodayView.swift */; };
 		2E1E52FE6AA94A599942E336 /* TodaySections.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3B7297411A940A289569316 /* TodaySections.swift */; };
-		8577435650230E3544644FC7 /* TodayDayStripCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 804F95E9E40B360F2EC0E165 /* TodayDayStripCard.swift */; };
 		641E74ED3B82FA1DC30A9AE9 /* TodayNudgeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FFE9C0A5B8C1B9CB78FF4E /* TodayNudgeCard.swift */; };
-		1C843ACE95FB39F5295FE9B2 /* TodayWeekCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FDA259B6A6CCF7B7036686B /* TodayWeekCard.swift */; };
-		3BE0C019E082876CA792BEE2 /* TodayProgressCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DC99B4A82C57A051465562E /* TodayProgressCard.swift */; };
+		1C843ACE95FB39F5295FE9B2 /* TodayPlanTomorrowCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FDA259B6A6CCF7B7036686B /* TodayPlanTomorrowCard.swift */; };
 		D8A5AE74E397921D833EF43F /* TodayIntroCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429575B5806A7337B63E88FC /* TodayIntroCards.swift */; };
 		A373B40D4B6A060AB5C537FE /* AppTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C1449BEF830DE99F2C84373 /* AppTab.swift */; };
 		9EF757632FBDBDD30012B2B7 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 9EF757622FBDBDD30012B2B7 /* Kingfisher */; };
@@ -826,10 +824,8 @@
 		F1767ED06F90156061ABE47F /* MeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeView.swift; sourceTree = "<group>"; };
 		C9800A149F9D31F01EDE4095 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		D3B7297411A940A289569316 /* TodaySections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodaySections.swift; sourceTree = "<group>"; };
-		804F95E9E40B360F2EC0E165 /* TodayDayStripCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayDayStripCard.swift; sourceTree = "<group>"; };
 		F5FFE9C0A5B8C1B9CB78FF4E /* TodayNudgeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayNudgeCard.swift; sourceTree = "<group>"; };
-		7FDA259B6A6CCF7B7036686B /* TodayWeekCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayWeekCard.swift; sourceTree = "<group>"; };
-		2DC99B4A82C57A051465562E /* TodayProgressCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayProgressCard.swift; sourceTree = "<group>"; };
+		7FDA259B6A6CCF7B7036686B /* TodayPlanTomorrowCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayPlanTomorrowCard.swift; sourceTree = "<group>"; };
 		429575B5806A7337B63E88FC /* TodayIntroCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayIntroCards.swift; sourceTree = "<group>"; };
 		9C1449BEF830DE99F2C84373 /* AppTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTab.swift; sourceTree = "<group>"; };
 		9EE5AAE12D08FCBF00C1B736 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -1960,10 +1956,8 @@
 				F1767ED06F90156061ABE47F /* MeView.swift */,
 				C9800A149F9D31F01EDE4095 /* TodayView.swift */,
 				D3B7297411A940A289569316 /* TodaySections.swift */,
-				804F95E9E40B360F2EC0E165 /* TodayDayStripCard.swift */,
 				F5FFE9C0A5B8C1B9CB78FF4E /* TodayNudgeCard.swift */,
-				7FDA259B6A6CCF7B7036686B /* TodayWeekCard.swift */,
-				2DC99B4A82C57A051465562E /* TodayProgressCard.swift */,
+				7FDA259B6A6CCF7B7036686B /* TodayPlanTomorrowCard.swift */,
 				429575B5806A7337B63E88FC /* TodayIntroCards.swift */,
 				9C1449BEF830DE99F2C84373 /* AppTab.swift */,
 			);
@@ -2908,10 +2902,8 @@
 				97A0A84D3CA0A444C82C1552 /* MeView.swift in Sources */,
 				F052FDC52D082502F7899315 /* TodayView.swift in Sources */,
 				2E1E52FE6AA94A599942E336 /* TodaySections.swift in Sources */,
-				8577435650230E3544644FC7 /* TodayDayStripCard.swift in Sources */,
 				641E74ED3B82FA1DC30A9AE9 /* TodayNudgeCard.swift in Sources */,
-				1C843ACE95FB39F5295FE9B2 /* TodayWeekCard.swift in Sources */,
-				3BE0C019E082876CA792BEE2 /* TodayProgressCard.swift in Sources */,
+				1C843ACE95FB39F5295FE9B2 /* TodayPlanTomorrowCard.swift in Sources */,
 				D8A5AE74E397921D833EF43F /* TodayIntroCards.swift in Sources */,
 				A373B40D4B6A060AB5C537FE /* AppTab.swift in Sources */,
 				9E97EEAA3007963C00D35FAB /* AboutView.swift in Sources */,

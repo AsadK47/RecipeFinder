@@ -183,14 +183,19 @@ text / OCR / PDF ──► RecipeTextImportRouter ──► interpreter or TextR
 
 ## Today feed
 
-- `Views/Main/TodayView.swift` reads recipes, meal plans, kitchen, cooking streak and badges from the environment and
-  rebuilds a `TodaySnapshot` (`Models/Engagement/TodaySnapshot.swift`) on each data change, not in `body`.
-- `TodaySnapshot.make` composes pure parts: `TodayFeed` (next-meal hero + Shuffle alternatives, one
-  `TodayNudge` — tomorrow's prep-ahead or something to use up, shown by `TodayNudgeCard` — and new-user starters), `TodayDayStrip` (the next meal's day; `meals(beside:)` leaves off the hero's planned meal), `TodayWeek` (seven-day strip) and `TodayProgress`. Browsing lives on Recipes → Discover.
+- `Views/Main/TodayView.swift` reads recipes, meal plans, kitchen and cooking streak from the environment and
+  rebuilds a `TodaySnapshot` (`Models/Engagement/TodaySnapshot.swift`) on each data change, not in `body`. One screen
+  (design pass 2026-11-28): greeting title, hero, at most one context card; progress lives on Me, the week on Plan.
+- `TodaySnapshot.make` composes pure parts: `TodayFeed` (next-meal hero + Something else alternatives, one
+  `TodayNudge` — tomorrow's prep-ahead or something to use up — and new-user starters), `TodayWeek` (its one-tap
+  Plan tomorrow pick) and `TodayContextCard.pick` (the one card: nudge, else Plan tomorrow, never for a new cook).
+  `TodayAddCard.pick` (`TodayCards.swift`) shows one add card: a copied link, else the new cook's first-recipe card.
+  Browsing lives on Recipes → Discover.
 - `TodayFeed.NextMeal` (`TodayMealDay.swift`) picks the hero's meal by clock — from 9pm, or once tonight's dinner is
-  cooked, tomorrow's breakfast; an open planned dinner keeps tonight. The hero picks in order: plans, kitchen matches, then quick recipes. Quick picks use a stable
-  per-day/meal rank (`dailyRank`, FNV-1a) and `MealSlot` by clock (breakfast 5–11, lunch 11–16, dinner 16–21, else breakfast).
-- Card views live in `Views/Main/Today*.swift` (`TodaySections.swift`, `TodayWeekCard`, `TodayProgressCard`, …).
+  cooked, tomorrow's breakfast; an open planned dinner keeps tonight. The hero picks in order: plans, kitchen matches,
+  then quick recipes; once the next meal is planned, Something else steps through plans only. Quick picks use a stable
+  per-day/meal rank (`dailyRank`, FNV-1a) and `MealSlot` by clock (breakfast 5–11, lunch 11–14, dinner 14–21, else breakfast).
+- Card views live in `Views/Main/Today*.swift` (`TodaySections.swift`, `TodayNudgeCard`, `TodayPlanTomorrowCard`, …).
 
 ## Bundled recipes and art (`RecipeFinder/RecipeSeed`)
 

@@ -3,7 +3,8 @@ import SwiftUI
 // Shared CTA capsule so always-enabled actions share one look; bespoke disabled/loading buttons keep their own styling.
 // `.primary` is the themed accent fill; `.secondary` is a frosted card capsule for lesser actions beside or instead of a primary.
 struct PrimaryButton: View {
-    enum Size { case regular, compact }
+    /// Screen rule 2: `.large` for a screen's one primary action (body text, ≥ 50 pt), `.regular` 44 pt, `.compact` pill.
+    enum Size { case large, regular, compact }
     enum Variant { case primary, secondary }
 
     let title: String
@@ -36,14 +37,30 @@ struct PrimaryButton: View {
         } label: {
             surface(
                 label
-                    .font(size == .compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
+                    .font(font)
                     .foregroundStyle(variant == .primary ? AppTheme.onAccent : AppTheme.textColor())
                     .padding(.horizontal, size == .compact ? AppTheme.spacing12 : AppTheme.spacing20)
-                    .padding(.vertical, size == .compact ? AppTheme.spacing6 : AppTheme.spacing12)
-                    .frame(maxWidth: fillWidth ? .infinity : nil)
+                    .padding(.vertical, verticalPadding)
+                    .frame(maxWidth: fillWidth ? .infinity : nil, minHeight: size == .large ? 50 : nil)
             )
         }
         .buttonStyle(.plain)
+    }
+
+    private var font: Font {
+        switch size {
+        case .large: .body.weight(.semibold)
+        case .regular: .subheadline.weight(.semibold)
+        case .compact: .caption.weight(.semibold)
+        }
+    }
+
+    private var verticalPadding: CGFloat {
+        switch size {
+        case .large: AppTheme.spacing14
+        case .regular: AppTheme.spacing12
+        case .compact: AppTheme.spacing6
+        }
     }
 
     @ViewBuilder

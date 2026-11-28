@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Today's greeting with the streak chip (or a "Start a streak" nudge before the first cook).
+/// Today's title: the greeting, with the streak chip once there is a streak (design pass, owner 2026-11-28 — no
+/// separate "Today" title; Screen rule 6, no "Start a streak" at zero).
 struct TodayGreetingHeader: View {
     let greeting: String
     let streak: CookingStreak
@@ -8,20 +9,13 @@ struct TodayGreetingHeader: View {
     var body: some View {
         HStack(alignment: .center, spacing: AppTheme.spacing12) {
             Text(greeting)
-                .font(.title2.weight(.bold))
+                .font(.largeTitle.weight(.bold))
                 .adaptiveForegroundColor()
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("today.greeting")
             Spacer(minLength: 0)
             if streak.currentWeeks > 0 {
                 StreakChip(streak: streak)
-            } else {
-                Label("Start a streak", systemImage: "flame")
-                    .font(.footnote.weight(.semibold))
-                    .adaptiveSecondaryForeground()
-                    .padding(.horizontal, AppTheme.spacing10)
-                    .padding(.vertical, AppTheme.spacing6)
-                    .appCard(in: Capsule())
-                    .accessibilityLabel("Start a streak: cook anything this week")
-                    .accessibilityIdentifier("today.startStreak")
             }
         }
     }
@@ -91,29 +85,55 @@ struct TodayShortcutCard: View {
     }
 }
 
-/// Under tonight's pick: when it doesn't appeal, one tap opens Recipes on Discover to keep looking (owner 2026-11-16,
-/// option D — Today stays one pick; the endless feed lives on Recipes).
-struct TodayKeepBrowsingRow: View {
-    /// "Not feeling it?" under a pick; with no pick to turn down, an invitation instead.
-    var lead = "Not feeling it?"
+/// One quiet line under tonight's pick: "↻ Something else · Browse →" (design pass, owner 2026-11-28). Something else
+/// steps to the next pick; Browse opens Recipes on Discover to keep looking (option D — Today stays one pick, the
+/// endless feed lives on Recipes). Plain text, so "Cook this" stays the one filled button (Screen rule 1).
+struct TodayQuietActions: View {
+    /// Nil when there's nothing else to step to (a planned meal, or a single pick).
+    let onShuffle: (() -> Void)?
     let onBrowse: () -> Void
 
     var body: some View {
+        // Side by side when they fit; stacked at large text sizes.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: AppTheme.spacing8) { content(separated: true) }
+            VStack(spacing: 0) { content(separated: false) }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder
+    private func content(separated: Bool) -> some View {
+        if let onShuffle {
+            Button(action: onShuffle) {
+                quiet(Text("\(Image(systemName: "arrow.clockwise")) Something else"))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Something else")
+            .accessibilityHint("Shows another idea")
+            .accessibilityIdentifier("today.hero.shuffle")
+            if separated {
+                Text("·")
+                    .font(.subheadline.weight(.semibold))
+                    .adaptiveSecondaryForeground()
+                    .accessibilityHidden(true)
+            }
+        }
         Button(action: onBrowse) {
-            // One Text, so large type wraps as a sentence with the arrow at its end.
-            (Text("\(lead) ").foregroundStyle(.secondary)
-                + Text("Keep browsing \(Image(systemName: "arrow.right"))").fontWeight(.semibold))
-                .font(.subheadline)
-                .adaptiveForegroundColor()
-                .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, AppTheme.spacing4)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            quiet(Text("Browse \(Image(systemName: "arrow.right"))"))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(lead) Keep browsing")
+        .accessibilityLabel("Browse")
         .accessibilityHint("Opens Discover in Recipes")
         .accessibilityIdentifier("today.keepBrowsing")
+    }
+
+    private func quiet(_ text: Text) -> some View {
+        text
+            .font(.subheadline.weight(.semibold))
+            .adaptiveForegroundColor()
+            .padding(.horizontal, AppTheme.spacing8)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
     }
 }

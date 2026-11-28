@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 
 /// Today's next-meal card: the hero recipe's photo, why it was picked and, for dinner, when to start. Tapping the card opens the
-/// recipe; the eat-time Menu picks when dinner is; "Cook this" goes straight into cooking mode; Shuffle steps to the
-/// next pick (separate controls — a button nested in a button's label never fires).
+/// recipe; the eat-time Menu picks when dinner is; "Cook this" — the screen's one large primary (Screen rules 1–2) — goes
+/// straight into cooking mode; one quiet line under it holds "↻ Something else" (the next pick) and "Browse →" (Recipes
+/// → Discover). Separate controls: a button nested in a button's label never fires.
 struct TodayHeroCard: View {
     let hero: TodayFeed.Hero
     /// The meal it's for ("Tonight", "Breakfast", "Tomorrow's breakfast") — VoiceOver hears it first.
@@ -18,16 +19,20 @@ struct TodayHeroCard: View {
     @Binding var eatAt: Int
     /// Nil when there's nothing else to shuffle to.
     let onShuffle: (() -> Void)?
+    let onBrowse: () -> Void
     let onOpen: () -> Void
     let onCook: () -> Void
+
+    /// Short enough that the card, one context card and the greeting fit an iPhone 15 without scrolling.
+    private static let photoHeight: CGFloat = 170
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 0) {
-                    RecipeImageView(recipe: hero.recipe, imageName: hero.recipe.heroImageName, height: 220)
+                    RecipeImageView(recipe: hero.recipe, imageName: hero.recipe.heroImageName, height: Self.photoHeight)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 220)
+                        .frame(height: Self.photoHeight)
                         .clipped()
                         .accessibilityHidden(true)
 
@@ -64,41 +69,23 @@ struct TodayHeroCard: View {
                     .padding(.horizontal, AppTheme.spacing16)
             }
 
-            // Side by side when they fit; at large text sizes Shuffle drops below "Cook this".
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: AppTheme.spacing12) {
-                    cookButton
-                    Spacer(minLength: 0)
-                    secondaryActions
-                }
-                VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-                    cookButton
-                    HStack(spacing: AppTheme.spacing12) { secondaryActions }
-                }
+            VStack(spacing: AppTheme.spacing4) {
+                cookButton
+                TodayQuietActions(onShuffle: onShuffle, onBrowse: onBrowse)
             }
-            .padding([.horizontal, .bottom], AppTheme.spacing16)
+            .padding(.horizontal, AppTheme.spacing16)
             .padding(.top, AppTheme.spacing12)
+            .padding(.bottom, AppTheme.spacing4)
         }
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius16))
         .appCard(elevated: true)
     }
 
     private var cookButton: some View {
-        Button(action: onCook) {
-            HStack(spacing: AppTheme.spacing4) {
-                Text("Cook this")
-                Image(systemName: "arrow.right")
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(AppTheme.onAccent)
-            .padding(.horizontal, AppTheme.spacing16)
-            .padding(.vertical, AppTheme.spacing10)
-            .background(Capsule().fill(AppTheme.accentColor))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Cook \(hero.recipe.name)")
-        .accessibilityHint("Starts cooking mode")
-        .accessibilityIdentifier("today.hero.cook")
+        PrimaryButton("Cook this", fillWidth: true, size: .large, action: onCook)
+            .accessibilityLabel("Cook \(hero.recipe.name)")
+            .accessibilityHint("Starts cooking mode")
+            .accessibilityIdentifier("today.hero.cook")
     }
 
     /// The timing line that names the eat time ("Start by 6 to eat at 7 ▾"), or "Dinner at 7 pm ▾" when there's
@@ -131,24 +118,6 @@ struct TodayHeroCard: View {
         .accessibilityLabel(text)
         .accessibilityHint("Changes when you eat dinner")
         .accessibilityIdentifier("today.hero.eatAt")
-    }
-
-    @ViewBuilder
-    private var secondaryActions: some View {
-        if let onShuffle {
-            Button(action: onShuffle) {
-                Label("Shuffle", systemImage: "shuffle")
-                    .font(.subheadline.weight(.semibold))
-                    .adaptiveForegroundColor()
-                    .padding(.horizontal, AppTheme.spacing16)
-                    .padding(.vertical, AppTheme.spacing10)
-                    .appCard(in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Shuffle")
-            .accessibilityHint("Shows another idea")
-            .accessibilityIdentifier("today.hero.shuffle")
-        }
     }
 
     private var accessibilityText: String {

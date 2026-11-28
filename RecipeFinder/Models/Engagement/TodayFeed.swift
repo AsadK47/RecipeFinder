@@ -185,13 +185,21 @@ struct TodayFeed: Equatable {
         }
         let ideasLead = !nextMeal.isTonight && !nextMeal.isTomorrow && quickCanLead && !dinnerNeedsMorningPrep
             && ideas.contains { slot.categories.contains($0.recipe.category.lowercased()) }
-        let ordered = ideasLead
-            ? current + Array(ideas.prefix(1)) + later + missed + Array(ideas.dropFirst())
-            : current + later + missed + suggested
+        // A meal already planned is the answer: Something else steps through the day's plans only, never an unplanned
+        // idea in its place (design pass, owner 2026-11-28 — "For tonight" ideas replaced tonight's plan).
+        let ordered: [Hero]
+        if !current.isEmpty {
+            ordered = current + later + missed
+        } else if ideasLead {
+            ordered = Array(ideas.prefix(1)) + later + missed + Array(ideas.dropFirst())
+        } else {
+            ordered = later + missed + suggested
+        }
         var seen = Set<UUID>()
         let unique = ordered.filter { seen.insert($0.recipe.id).inserted }
         if !quickCanLead, case .quick? = unique.first?.reason { return ([], []) }
         guard !unique.isEmpty else { return ([], []) }
+        guard current.isEmpty else { return (unique, []) }
         // Shuffle keeps going past the quick ones with longer recipes of the same kind (owner 2026-11-26: it looped
         // "6 or so"). They follow, never lead: a library of only slow recipes still gets "Plan tonight", not a stew.
         // Same categories the suggestions used (the meal's own, else mains/soups) — no further fallback, so 8am never
@@ -246,16 +254,17 @@ struct TodayFeed: Equatable {
         return "\(parts.year ?? 0)-\(parts.month ?? 0)-\(parts.day ?? 0)"
     }
 
-    /// Which meal Today is suggesting for, by the clock: breakfast 5–11am, lunch 11am–4pm, dinner 4–9pm; late
-    /// evening and the small hours look ahead to breakfast (owner 2026-11-20: "Today … is not time aware").
+    /// Which meal Today is suggesting for, by the clock: breakfast 5–11am, lunch 11am–2pm, dinner 2–9pm; late
+    /// evening and the small hours look ahead to breakfast (owner 2026-11-20: "Today … is not time aware"). Lunch
+    /// ended at 4pm until the design pass (owner 2026-11-28: tonight's dinner is the hero from about 2pm).
     enum MealSlot: String {
         case breakfast, lunch, dinner
 
         init(at date: Date, calendar: Calendar) {
             switch calendar.component(.hour, from: date) {
             case 5..<11: self = .breakfast
-            case 11..<16: self = .lunch
-            case 16..<NextMeal.lateEveningHour: self = .dinner
+            case 11..<14: self = .lunch
+            case 14..<NextMeal.lateEveningHour: self = .dinner
             default: self = .breakfast
             }
         }

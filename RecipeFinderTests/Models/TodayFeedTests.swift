@@ -266,11 +266,13 @@ import Foundation
         #expect(result.quickCount == 1)
     }
 
-    @Test func newUserWithAPlanCanShuffleToQuickPicks() {
+    /// A new user's plan leads; since the design pass a planned meal is never swapped for an idea (it used to
+    /// shuffle on to quick samples).
+    @Test func newUsersPlannedDinnerLeadsAlone() {
         let curry = recipe("Curry", isSample: true, prepTime: "1 hr"), eggs = recipe("Eggs", isSample: true)
         let result = feed([curry, eggs], plans: [plan(curry, .dinner)])
         #expect(result.isNewUser)
-        #expect(result.tonightOptions.map(\.recipe) == [curry, eggs])
+        #expect(result.tonightOptions.map(\.recipe) == [curry])
     }
 
     @Test func quickCountIsRecipesWithAKnownTimeUpToHalfAnHour() {
