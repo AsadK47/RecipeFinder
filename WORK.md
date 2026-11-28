@@ -151,7 +151,12 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
   large (same height); green Finish/checks → accent; step header gone, the progress bar carries
   `positionDescription` for VoiceOver and the resume UI test; step timer button hidden while its timer runs
   (`stepTimerOffer`) — the pill is the one place. Toolbar timer (second timer system) untouched (Inbox 🐞).
-  Step text stays `.title2` (already met the brief). `RecipeModel.servings(scaledBy:)` now unused → Smells.
+  Step text stays `.title2` (already met the brief). `RecipeModel.servings(scaledBy:)` + `updateServings(to:)`
+  now unused (latter only in a test) → Smells. Review (reviewer + challenger, separate sessions): fixed header-cart
+  hint + 44 pt target, pencil on the times, scaled state ("×2" + VoiceOver "recipe serves 4"), facts line stacks at
+  AX sizes (ViewThatFits), Voice Control input labels, no gap when the timer button hides, resume asserts a step.
+  Dismissed per brief: on-screen "Step n of N" (brief drops it), Back at `.large` (brief: same height). Not fixed,
+  pre-existing: a finished timer frees its step's Start button while the done pill still shows.
   Pre-mortem: (1) stepper taps open the Details editor → UI test `testCookTimeEditorOpensFocusedOnFirstPresent` +
   02 shot; (2) resume loses its position check once the header goes → UI test reads `cooking.progress` value;
   (3) a running timer still shows twice → 51 shot + `startTimer.waitForNonExistence` assertion.

@@ -89,11 +89,13 @@ struct RecipeIngredientsSection: View {
             Image(systemName: "cart.badge.plus")
                 .font(.title3)
                 .adaptiveForegroundColor()
+                .frame(minWidth: AppTheme.height44, minHeight: AppTheme.height44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
         .disabled(recipe.ingredients.isEmpty)
         .accessibilityLabel("Add all ingredients to groceries")
-        .accessibilityHint("Adds every ingredient from this recipe in one tap")
+        .accessibilityHint("Choose ingredients to add to Groceries")
     }
 
     private var measurementToggle: some View {

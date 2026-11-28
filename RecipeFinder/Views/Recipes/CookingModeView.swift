@@ -194,7 +194,8 @@ struct CookingModeView: View {
     }
 
     private var stepCard: some View {
-        VStack(spacing: AppTheme.spacing20) {
+        // Spacing lives on the timer button, so a hidden one (its timer is on) leaves no gap.
+        VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: AppTheme.spacing16) {
                     Text(current.displayText)
@@ -223,6 +224,7 @@ struct CookingModeView: View {
                     let running = cookingTimers.timer(forKey: stepTimerKey, now: context.date)
                     if let title = Self.stepTimerOffer(minutes: minutes, running: running) {
                         stepTimerButton(title: title, minutes: minutes)
+                            .padding(.top, AppTheme.spacing20)
                     }
                 }
             }

@@ -198,6 +198,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         startCooking.tap()
         XCTAssertTrue(app.buttons["cooking.done"].waitForExistence(timeout: 5), "Start cooking should reopen cooking mode.")
         XCTAssertTrue(position.waitForExistence(timeout: 3), "Reopening should resume on a step, not the ingredient list.")
+        XCTAssertNotEqual(position.value as? String, "Ingredients", "Reopening should resume on a step.")
         XCTAssertEqual(position.value as? String, leftAt, "Reopening should resume at the step the cook left.")
 
         // Cooking flow slice 3b: a step's named timer stays in sight on the next step.

@@ -12,6 +12,13 @@ struct RecipeServingsStepper: View {
                 .lineLimit(1)
                 .fixedSize()
                 .accessibilityHidden(true)
+            if let note = RecipeDetailCopy.scaleNote(current: recipe.currentServings, base: recipe.baseServings) {
+                Text(note)
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .adaptiveSecondaryForeground()
+                    .fixedSize()
+                    .accessibilityHidden(true)
+            }
 
             stepButton(icon: "minus", label: "Decrease servings", isEnabled: recipe.currentServings > 1) {
                 recipe.currentServings -= 1
@@ -42,6 +49,6 @@ struct RecipeServingsStepper: View {
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : AppTheme.glassLightOpacity)
         .accessibilityLabel(label)
-        .accessibilityValue(RecipeDetailCopy.serves(recipe.currentServings))
+        .accessibilityValue(RecipeDetailCopy.servesValue(current: recipe.currentServings, base: recipe.baseServings))
     }
 }

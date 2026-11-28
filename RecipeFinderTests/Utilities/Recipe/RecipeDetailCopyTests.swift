@@ -65,6 +65,16 @@ import Testing
         #expect(RecipeDetailCopy.serves(servings) == expected)
     }
 
+    @Test(arguments: [(4, 4, nil), (8, 4, "×2"), (6, 4, "×1.5"), (1, 3, "×0.3"), (12, 4, "×3"), (5, 0, nil)] as [(Int, Int, String?)])
+    func scaleNoteShowsWhenScaled(current: Int, base: Int, expected: String?) {
+        #expect(RecipeDetailCopy.scaleNote(current: current, base: base) == expected)
+    }
+
+    @Test(arguments: [(4, 4, "Serves 4"), (8, 4, "Serves 8, recipe serves 4")])
+    func servesValueSaysWhenScaled(current: Int, base: Int, expected: String) {
+        #expect(RecipeDetailCopy.servesValue(current: current, base: base) == expected)
+    }
+
     // Slice 4: grocery and re-import toasts moved out of RecipeDetailView into its +Actions extension.
 
     @Test(arguments: [(1, "1 ingredient added to Groceries"), (2, "2 ingredients added to Groceries"),

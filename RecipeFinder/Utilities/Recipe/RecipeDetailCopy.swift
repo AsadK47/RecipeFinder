@@ -66,4 +66,18 @@ enum RecipeDetailCopy {
     static func serves(_ servings: Int) -> String {
         "Serves \(servings)"
     }
+
+    /// "×2", "×1.5" beside "Serves N" when this cook is scaled from the recipe's own servings; nil otherwise. Servings
+    /// are saved, so without it a recipe scaled last week would read as if those were its amounts.
+    static func scaleNote(current: Int, base: Int) -> String? {
+        guard base > 0, current != base else { return nil }
+        let factor = (Double(current) / Double(base) * 10).rounded() / 10
+        let text = factor == factor.rounded() ? String(Int(factor)) : String(factor)
+        return "×\(text)"
+    }
+
+    /// VoiceOver's value for the stepper: says when the amounts are scaled from the recipe's own servings.
+    static func servesValue(current: Int, base: Int) -> String {
+        current == base ? serves(current) : "\(serves(current)), recipe serves \(base)"
+    }
 }

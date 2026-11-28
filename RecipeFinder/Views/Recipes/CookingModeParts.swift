@@ -102,7 +102,8 @@ struct CookingNavigationRow: View {
                     .accessibilityIdentifier("cooking.back")
             }
 
-            PrimaryButton(isLast ? "Finish" : "Next", systemImage: isLast ? "checkmark" : "chevron.right",
+            // Label puts its icon first, so Next has none (a leading "›" reads backwards); Finish keeps its tick.
+            PrimaryButton(isLast ? "Finish" : "Next", systemImage: isLast ? "checkmark" : nil,
                           fillWidth: true, size: .large, action: onNext)
                 .accessibilityIdentifier("cooking.next")
         }
