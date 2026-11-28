@@ -32,7 +32,8 @@ struct KitchenSectionsView: View {
                 }
             } header: {
                 GroceryCategoryHeader(
-                    category: group.category, count: "(\(group.items.count))", collapsed: $collapsedCategories
+                    category: group.category, count: "(\(group.items.count))", collapsed: $collapsedCategories,
+                    spokenCount: "\(group.items.count) item\(group.items.count == 1 ? "" : "s")"
                 )
             }
         }

@@ -47,6 +47,11 @@ struct ShoppingListItemRow: View {
     /// Empty for a lone 1, which adds nothing to the name.
     private var amount: String { ShopTrip.amount(item) }
 
+    private var spokenValue: String {
+        let state = item.isChecked ? "Ticked" : "Not ticked"
+        return amount.isEmpty ? state : "\(state), \(amount)"
+    }
+
     private var moreCategories: [String] {
         categoryChoices.dropFirst().filter { !popularCategories.contains($0) }
     }
@@ -77,9 +82,11 @@ struct ShoppingListItemRow: View {
                 })
                 .buttonStyle(PlainButtonStyle())
                 .padding(-AppTheme.spacing8)
+                // The row's one VoiceOver stop: name, state and amount, with Change amount as an action.
                 .accessibilityLabel(item.name)
-                .accessibilityValue(item.isChecked ? "Ticked" : "Not ticked")
+                .accessibilityValue(spokenValue)
                 .accessibilityHint(item.isChecked ? "Unticks it" : "Ticks it off")
+                .accessibilityAction(named: "Change amount", onEditAmount)
                 
                 VStack(alignment: .leading, spacing: AppTheme.spacing2) {
                     HStack(alignment: .firstTextBaseline, spacing: AppTheme.spacing8) {
@@ -90,7 +97,8 @@ struct ShoppingListItemRow: View {
                             .foregroundStyle(item.isChecked ? .gray : AppTheme.adaptiveEmphasis())
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAction(named: "Change amount", onEditAmount)
+                            // Read on the tick; UI tests still find it by name and id.
+                            .accessibilityHidden(true)
                             .accessibilityIdentifier("groceries.row.name")
 
                         if item.isRecurring {
@@ -143,7 +151,7 @@ struct ShoppingListItemRow: View {
                         .fixedSize()
                         .contentShape(Rectangle())
                         .onTapGesture(perform: onEditAmount)
-                        .accessibilityAction(named: "Change amount", onEditAmount)
+                        .accessibilityHidden(true)
                 }
                 
                 Menu {

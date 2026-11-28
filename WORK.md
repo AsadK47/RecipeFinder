@@ -147,8 +147,11 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
   amount, or ⋯ › Change Amount (VoiceOver also gets a "Change amount" action). One context card, plan before Still
   got (`GroceriesMode.contextCard`) — reverses slice 4's "Still got above the plan card" (owner-approved brief).
   At home: Add More + count row gone, so `GroceriesMode.atHomeCount` and its test went with them (owner OK
-  2026-11-28, the brief removes the row); ⋯ "Add Ingredient" removed — the header field searches the same
-  `FoodsList` and adds, Quick Add covers browsing; the empty state keeps its Add Ingredient button. "Pantry Alerts"
+  2026-11-28, the brief removes the row); ⋯ "Add Ingredient" **kept** — not a duplicate: it browses `FoodsList` by
+  category, which the header field (search) and Quick Add (a fixed grid) don't (challenger, verified). Review fixes:
+  compact pills hit 44 pt (`contentShape` inset), one VoiceOver stop per row (tick carries name/amount/Change
+  amount), the sheet steps by item id, `.medium` detent for big text, Settings copy "shop mode". Left: Privacy §4.2/4.3
+  still say "I'm in the shop" — legal text mirrored on the website, so owner + two reviewers, both repos. "Pantry Alerts"
   → "Use soon", the shared aisle header (collapsible, `clock` icon, no count) and `KitchenItemRow`'s look with the
   status in neutral words; expiry capture is item (5). **Pre-mortem:** (1) Shop can't be found → UI
   `testZZZZGroceriesFromPlan` taps `groceries.shopMode` + shot 58; (2) amount can't be changed → same test opens

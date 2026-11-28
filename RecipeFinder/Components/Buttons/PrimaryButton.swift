@@ -48,6 +48,8 @@ struct PrimaryButton: View {
                     .frame(maxWidth: fillWidth ? .infinity : nil, minHeight: size == .large ? 50 : nil,
                            maxHeight: fillHeight ? .infinity : nil)
             )
+            // A compact pill is 32 pt to see and 44 pt to hit (Screen rule 2).
+            .contentShape(Rectangle().inset(by: size == .compact ? -AppTheme.spacing6 : 0))
         }
         .buttonStyle(.plain)
     }

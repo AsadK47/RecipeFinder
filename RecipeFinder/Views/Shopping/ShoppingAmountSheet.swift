@@ -21,7 +21,12 @@ struct ShoppingAmountSheet: View {
                 Stepper(
                     value: Binding(
                         get: { item.quantity },
-                        set: { shopping.updateQuantity(at: index, quantity: $0) }
+                        // By id when the step lands: a sync or a swipe behind the sheet can move the row.
+                        set: { quantity in
+                            if let current = shopping.items.firstIndex(where: { $0.id == itemID }) {
+                                shopping.updateQuantity(at: current, quantity: quantity)
+                            }
+                        }
                     ),
                     in: 1...ShoppingListItemRow.maxQuantity
                 ) {
@@ -32,6 +37,7 @@ struct ShoppingAmountSheet: View {
                         .adaptiveForegroundColor()
                 }
                 .accessibilityLabel("Amount")
+                .accessibilityValue(ShopTrip.amount(item).isEmpty ? "1" : ShopTrip.amount(item))
                 .accessibilityIdentifier("groceries.amount.stepper")
                 .padding()
                 .appCard()
@@ -42,6 +48,6 @@ struct ShoppingAmountSheet: View {
         .padding(.top, AppTheme.spacing8)
         .sheetDismissButton()
         .sheetScaffold(index.map { shopping.items[$0].name } ?? "Amount")
-        .presentationDetents([.height(200)])
+        .presentationDetents([.height(200), .medium])
     }
 }

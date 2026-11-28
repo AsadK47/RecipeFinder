@@ -288,6 +288,8 @@ struct KitchenShoppingView: View {
 
     @ViewBuilder
     private var kitchenMenu: some View {
+        // Not a duplicate of the header field: the sheet browses foods by category.
+        Button { showAddIngredient = true } label: { Label("Add Ingredient", systemImage: "plus.circle") }
         Button { showKitchenQuickAdd = true } label: { Label("Quick Add", systemImage: "bolt") }
         if !kitchen.items.isEmpty {
             Divider()

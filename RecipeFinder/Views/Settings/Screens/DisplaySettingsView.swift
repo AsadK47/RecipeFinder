@@ -32,7 +32,7 @@ struct DisplaySettingsView: View {
                             .adaptiveForegroundColor()
                     }
 
-                    Text("When on, your screen stays on whenever RecipeFinder is open, so a recipe stays readable while your hands are busy. Cooking mode and I'm in the shop keep the screen on for you either way.")
+                    Text("When on, your screen stays on whenever RecipeFinder is open, so a recipe stays readable while your hands are busy. Cooking mode and shop mode keep the screen on for you either way.")
                         .font(.caption)
                         .adaptiveSecondaryForeground()
                         .fixedSize(horizontal: false, vertical: true)
