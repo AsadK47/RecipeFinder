@@ -60,6 +60,19 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-11-29 (item pass: Plan rollover decision → MealPlanCalendar — fixed: rollover fixture's firstWeekday pinned (reviewer + challenger), Rollover comment named a non-existent minute timer)
 - ⚔️ [Data] `rollOverToToday` now reads the view's `mealCalendar` (a `Calendar.current` copy taken when the view was made) for both branches; the old `else if` read `Calendar.current` live — after a time-zone change while Plan stays alive, a day boundary only the live calendar sees no longer refreshes weeks until the next appear — not fixed: the old code already mixed calendars (`showWeek`/`showNights` still read `Calendar.current`); rare and self-heals on next appear.
 - ⚔️ [Tests] Swapping the view's `.moveTo`/`.refreshWeeks` handlers or dropping `lastToday = now` (MealPlanningView.swift:194-203) fails no test — view glue, same gap as before the refactor; the decision itself is now pinned.
+
+## 2026-11-28 (item pass: design pass (5) Expiry — fixed: same-name drops deleted tracked rows (both), Still have kept a stale set date + reminder (both), hidden stale rows (reviewer), sample match by name+unit only (both), "about" copy (both), name tap < 44 pt (both), sheet Save in the bar (reviewer), untested drop paths (challenger); not fixed below)
+- ⚔️ [Break] At home and To buy ask about one item — an estimated perishable past its date gets At home's "still good?" and, if next week's plan needs it, To buy's "Still got the …?" (StillGotCheck.swift:69, same `days > keeps`), and the answers differ (+2 days vs put away today) — give the question one home — cost if we're wrong: two prompts for one fact (Screen rule 4)
+  → Owner: Accept / Reject / Later
+- ⚔️ [Break] An iCloud merge can leave two date rows for one name (`setRow` takes the first; Today/reminders read both) — rare (edits on two devices); the next set collapses them — cost: a stray reminder
+  → Owner: Accept / Reject / Later
+- ⚔️ [Break] Use soon labels use `Date()` at render and don't refresh at midnight; dates are local midnights, so a west-bound flight can shift one by a day — cost: a label a day off until the next redraw
+  → Owner: Accept / Reject / Later
+- ⚔️ [Simplify] Estimates don't feed Today's Use it up or the 18:00 reminder (by design, so one shop doesn't take over Today); a cook may expect a nudge for an undated perishable — cost: a missed use-up; revisit with a real-device week
+  → Owner: Accept / Reject / Later
+- ⚔️ [Simplify] Used it and Bin it both remove (kept as words and a future waste-count hook); StillGotCheck normalises names with `IngredientNormalizer`, use-by with `nameKey` ("Tomatoes" vs "tomato") — fold into the Inbox dup sweep (6) two at-home models
+  → Owner: Accept / Reject / Later
+
 ## 2026-11-28 (builder — own words batch 2 challenge pass, not fixed)
 - ⚔️ [Taste] Harissa Fish Pie, Chicken Chow Mein, Rice Noodle Rolls, Air Fryer Doughnuts and Aloo Gosht keep the source's sentence order with synonyms swapped; 0 shared 7-word runs, 19 stock 6-word phrases. The gate can't measure structure. — Alternative: a human (or second-model) read of each batch against the source before the 14 Dec freeze, reordering where it reads like a paraphrase — cost if we're wrong: a rights holder sees their method reworded rather than rewritten.
   → Owner: Accept / Reject (why) / Later
