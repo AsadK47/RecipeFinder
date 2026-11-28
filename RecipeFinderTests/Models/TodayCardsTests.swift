@@ -6,18 +6,20 @@ import Foundation
 /// and one add card for a new cook, so Today fits one screen.
 @Suite struct TodayCardsTests {
 
-    private func recipe(_ name: String) -> RecipeModel {
+    private static func makeRecipe(_ name: String) -> RecipeModel {
         RecipeModel(
             name: name, category: "Main", difficulty: "Basic", prepTime: "5 min", cookingTime: "10 min",
             baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: ["Cook"], notes: ""
         )
     }
 
-    private var prep: TodayNudge { .prepAhead(PrepAheadNudge(recipe: recipe("Tikka"), mealTime: .dinner, cue: "Marinate")) }
+    private func recipe(_ name: String) -> RecipeModel { Self.makeRecipe(name) }
 
-    private var useSoon: TodayNudge {
-        .useSoon(UseSoonPair(itemNames: ["Lemons"], daysLeft: 1, when: "tomorrow", recipe: recipe("Lemon pasta")))
-    }
+    // Stored, not computed: each RecipeModel gets a fresh id, so a computed nudge never equals itself.
+    private let prep = TodayNudge.prepAhead(PrepAheadNudge(recipe: TodayCardsTests.makeRecipe("Tikka"), mealTime: .dinner, cue: "Marinate"))
+    private let useSoon = TodayNudge.useSoon(
+        UseSoonPair(itemNames: ["Lemons"], daysLeft: 1, when: "tomorrow", recipe: TodayCardsTests.makeRecipe("Lemon pasta"))
+    )
 
     // MARK: Context card
 
