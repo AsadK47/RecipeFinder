@@ -32,12 +32,7 @@ struct CookbookShareSheet: View {
                     message: Text(caption),
                     preview: SharePreview(page.name, image: Image(uiImage: card))
                 ) {
-                    Label("Share", systemImage: "square.and.arrow.up")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.onAccent)
-                        .padding(.horizontal, AppTheme.spacing20)
-                        .padding(.vertical, AppTheme.spacing12)
-                        .background(Capsule().fill(AppTheme.accentColor))
+                    PrimaryButtonLabel("Share", systemImage: "square.and.arrow.up")
                 }
                 .accessibilityIdentifier("cookbook.share.send")
             } else if renderFailed {
@@ -59,7 +54,7 @@ struct CookbookShareSheet: View {
         }
         .padding(AppTheme.spacing20)
         .task { await renderCard() }
-        .sheetDismissButton()
+        .sheetCloseButton()
         .sheetScaffold("Share page")
     }
 

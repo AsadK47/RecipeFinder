@@ -1,47 +1,44 @@
-import XCTest
+import Testing
 import SwiftUI
 @testable import RecipeFinder
 
 @MainActor
-final class SettingsComponentsTests: XCTestCase {
+@Suite("Settings rows and sections")
+struct SettingsComponentsTests {
 
     // MARK: - SettingsRow defaults
 
-    func testRowDefaultsToChevronAccessory() {
-        let sut = SettingsRow(icon: "gear", iconColor: .gray, title: "Title")
-        XCTAssertEqual(sut.accessory, .chevron)
+    @Test("A row defaults to a chevron")
+    func rowDefaultsToChevronAccessory() {
+        #expect(SettingsRow(icon: "gear", title: "Title").accessory == .chevron)
     }
 
-    func testRowDefaultsToNoSubtitleAndNoValue() {
-        let sut = SettingsRow(icon: "gear", iconColor: .gray, title: "Title")
-        XCTAssertNil(sut.subtitle)
-        XCTAssertNil(sut.value)
+    @Test("A row defaults to no subtitle and no value")
+    func rowDefaultsToNoSubtitleAndNoValue() {
+        let sut = SettingsRow(icon: "gear", title: "Title")
+        #expect(sut.subtitle == nil)
+        #expect(sut.value == nil)
     }
 
     // MARK: - SettingsSection.Item
 
-    func testNavigationItemHasDestinationAndNoAction() {
-        let item = SettingsSection.Item(
-            row: SettingsRow(icon: "gear", iconColor: .gray, title: "Title"),
-            destination: Text("Destination")
-        )
-        XCTAssertNotNil(item.destination)
-        XCTAssertNil(item.action)
+    @Test("A navigation item has a destination and no action")
+    func navigationItemHasDestinationAndNoAction() {
+        let item = SettingsSection.Item(row: SettingsRow(icon: "gear", title: "Title"), destination: Text("Destination"))
+        #expect(item.destination != nil)
+        #expect(item.action == nil)
     }
 
-    func testActionItemHasActionAndNoDestination() {
-        let item = SettingsSection.Item(
-            row: SettingsRow(icon: "gear", iconColor: .gray, title: "Title"),
-            action: {}
-        )
-        XCTAssertNil(item.destination)
-        XCTAssertNotNil(item.action)
+    @Test("An action item has an action and no destination")
+    func actionItemHasActionAndNoDestination() {
+        let item = SettingsSection.Item(row: SettingsRow(icon: "gear", title: "Title"), action: {})
+        #expect(item.destination == nil)
+        #expect(item.action != nil)
     }
 
-    func testItemsHaveUniqueIdentities() {
-        let row = SettingsRow(icon: "gear", iconColor: .gray, title: "Title")
-        let first = SettingsSection.Item(row: row, action: {})
-        let second = SettingsSection.Item(row: row, action: {})
-        XCTAssertNotEqual(first.id, second.id)
+    @Test("Items with the same row are still told apart")
+    func itemsHaveUniqueIdentities() {
+        let row = SettingsRow(icon: "gear", title: "Title")
+        #expect(SettingsSection.Item(row: row, action: {}).id != SettingsSection.Item(row: row, action: {}).id)
     }
 }

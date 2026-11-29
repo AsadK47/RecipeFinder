@@ -1,7 +1,7 @@
 import SwiftUI
 import AudioToolbox
 
-/// Hold-to-vibrate easter egg tucked behind Appearance & Theme.
+/// Hold-to-vibrate easter egg tucked behind Appearance & theme.
 struct PartyTimeView: View {
     @State private var isVibrating = false
     @State private var vibrationTimer: Timer?
@@ -83,7 +83,7 @@ struct PartyTimeView: View {
                 VStack(alignment: .leading, spacing: AppTheme.spacing16) {
                     HStack {
                         Image(systemName: "info.circle.fill")
-                            .foregroundStyle(.blue)
+                            .foregroundStyle(AppTheme.accentColor)
                         Text("How it works")
                             .font(.headline)
                             .adaptiveForegroundColor()

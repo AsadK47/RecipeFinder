@@ -22,7 +22,7 @@ struct AboutView: View {
                     .font(.system(size: AppTheme.fontSize32, weight: .bold))
                     .adaptiveForegroundColor()
 
-                Text("Your Personal Cooking Companion")
+                Text("Your personal cooking companion")
                     .font(.subheadline)
                     .adaptiveForegroundColor(opacity: AppTheme.highEmphasisOpacity)
                     .multilineTextAlignment(.center)
@@ -56,7 +56,7 @@ struct AboutView: View {
             }
 
             VStack(spacing: AppTheme.spacing8) {
-                SettingsSectionHeader(title: "Legal Information")
+                SettingsSectionHeader(title: "Legal information")
 
                 SettingsCard {
                     VStack(alignment: .leading, spacing: AppTheme.spacing16) {
@@ -72,7 +72,7 @@ struct AboutView: View {
 
                         Divider()
 
-                        Text("For Terms of Service and Privacy Policy, please visit the Legal Information section in Settings.")
+                        Text("The Terms of Service and Privacy Policy are in Settings › Legal information.")
                             .font(.caption)
                             .adaptiveSecondaryForeground()
                             .fixedSize(horizontal: false, vertical: true)
@@ -83,7 +83,7 @@ struct AboutView: View {
 
             SettingsSection(title: "Support", items: [
                 .init(
-                    row: SettingsRow(icon: "envelope.fill", iconColor: .teal, title: "Email Support", subtitle: "recipefinderuk@gmail.com", accessory: .externalLink),
+                    row: SettingsRow(icon: "envelope.fill", title: "Email support", subtitle: "recipefinderuk@gmail.com", accessory: .externalLink),
                     action: {
                         if let url = URL(string: "mailto:recipefinderuk@gmail.com") {
                             UIApplication.shared.open(url)

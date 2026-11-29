@@ -20,7 +20,6 @@ struct LegalInformationView: View {
                             }) {
                                 LegalDocRow(
                                     icon: "hand.raised.fill",
-                                    iconColor: AppTheme.textColor(),
                                     title: "Privacy Policy",
                                     subtitle: "How we handle your data"
                                 )
@@ -36,7 +35,6 @@ struct LegalInformationView: View {
                             }) {
                                 LegalDocRow(
                                     icon: "doc.text.fill",
-                                    iconColor: AppTheme.textColor(),
                                     title: "Terms of Service",
                                     subtitle: "Terms and conditions of use"
                                 )
@@ -53,7 +51,7 @@ struct LegalInformationView: View {
                                     .font(.title2)
                                     .adaptiveForegroundColor()
 
-                                Text("Data Protection")
+                                Text("Data protection")
                                     .font(.title3)
                                     .fontWeight(.semibold)
                                     .adaptiveForegroundColor()
@@ -82,7 +80,7 @@ struct LegalInformationView: View {
                 .padding(AppTheme.spacing24)
             }
         }
-        .appNavigationTitle("Legal Information")
+        .appNavigationTitle("Legal information")
         .sheet(isPresented: $showPrivacyPolicy) {
             PrivacyPolicyView()
         }

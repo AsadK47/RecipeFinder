@@ -20,7 +20,7 @@ struct DataManagementSettingsView: View {
     @State private var importStatus: OnDeviceRecipeImportStatus = .unknown
 
     var body: some View {
-        SettingsScreen("Data Management") {
+        SettingsScreen("Data management") {
             ICloudSyncSection()
 
             backupSection
@@ -35,10 +35,10 @@ struct DataManagementSettingsView: View {
                 SettingsCard {
                     VStack(alignment: .leading, spacing: AppTheme.spacing16) {
                         HStack(spacing: AppTheme.spacing12) {
-                            SettingsIconTile(systemName: "exclamationmark.triangle.fill", color: .orange)
+                            SettingsIconTile(systemName: "arrow.counterclockwise")
 
                             VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-                                Text("Reset App to Default")
+                                Text("Reset the app")
                                     .font(.body)
                                     .adaptiveForegroundColor()
 
@@ -53,35 +53,22 @@ struct DataManagementSettingsView: View {
                             .adaptiveSecondaryForeground()
                             .fixedSize(horizontal: false, vertical: true)
 
-                        Button(action: {
+                        // Destructive is never the primary (Screen rule 1): the alert carries the red Reset.
+                        PrimaryButton("Reset to default", systemImage: "arrow.counterclockwise", fillWidth: true,
+                                      variant: .secondary) {
                             showingResetAlert = true
-                        }) {
-                            HStack {
-                                Image(systemName: "arrow.counterclockwise")
-                                    .font(.body)
-                                Text("Reset to Default")
-                                    .font(.body)
-                                    .fontWeight(.semibold)
-                            }
-                            .adaptiveForegroundColor()
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, AppTheme.spacing12)
-                            .background(AppTheme.warning)
-                            .cornerRadius(AppTheme.cornerRadius12)
                         }
-                        .buttonStyle(PlainButtonStyle())
                     }
                     .padding(AppTheme.spacing20)
                 }
             }
 
             VStack(spacing: AppTheme.spacing8) {
-                SettingsSectionHeader(title: "Delete Confirmations")
+                SettingsSectionHeader(title: "Delete confirmations")
 
                 SettingsCard {
                     SettingsToggleRow(
                         icon: "trash.fill",
-                        iconColor: .red,
                         title: "Ask before deleting recipes",
                         subtitle: skipDeleteConfirmation ? "Recipes delete straight away" : "You'll be asked to confirm first",
                         isOn: Binding(
@@ -98,14 +85,14 @@ struct DataManagementSettingsView: View {
                     Text("Data cleared successfully")
                         .font(.caption.weight(.semibold))
                 }
-                .foregroundStyle(.white)
-                .chipStyle(Color.green)
+                .foregroundStyle(AppTheme.onAccent)
+                .chipStyle(AppTheme.accentColor)
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .animation(.appSpring, value: dataCleared)
         // An alert, not an inline label: the label rendered below the fold and auto-hid, so users saw no feedback.
-        .errorAlert(backupMessageIsError ? "Backup Problem" : "Done", message: $backupMessage)
+        .errorAlert(backupMessageIsError ? "Backup problem" : "Done", message: $backupMessage)
         .onAppear { importStatus = OnDeviceRecipeImport.currentStatus() }
         .fileExporter(
             isPresented: $isExporting,
@@ -130,7 +117,7 @@ struct DataManagementSettingsView: View {
                 showBackupMessage("Couldn't open that file.", isError: true)
             }
         }
-        .alert("Reset to Default", isPresented: $showingResetAlert) {
+        .alert("Reset to default", isPresented: $showingResetAlert) {
             Button("Cancel", role: .cancel) { }
             Button("Reset", role: .destructive) {
                 resetToDefault()
@@ -142,21 +129,21 @@ struct DataManagementSettingsView: View {
 
     private var onDeviceImportSection: some View {
         VStack(spacing: AppTheme.spacing8) {
-            SettingsSectionHeader(title: "On-Device Import")
+            SettingsSectionHeader(title: "On-device import")
 
             SettingsCard {
                 HStack(alignment: .top, spacing: AppTheme.spacing12) {
-                    SettingsIconTile(systemName: "sparkles", color: importStatus.isAvailable ? .purple : .gray)
+                    SettingsIconTile(systemName: "sparkles")
 
                     VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-                        Text("AI Recipe Import")
+                        Text("AI recipe import")
                             .font(.body)
                             .adaptiveForegroundColor()
 
                         Text(importStatus.title)
                             .font(.caption)
                             .fontWeight(.semibold)
-                            .foregroundStyle(importStatus.isAvailable ? .green : .secondary)
+                            .foregroundStyle(importStatus.isAvailable ? AppTheme.accentColor : .secondary)
 
                         Text(importStatus.detail)
                             .font(.caption)
@@ -173,15 +160,15 @@ struct DataManagementSettingsView: View {
 
     private var backupSection: some View {
         VStack(spacing: AppTheme.spacing8) {
-            SettingsSectionHeader(title: "Backup & Restore")
+            SettingsSectionHeader(title: "Backup & restore")
 
             SettingsCard {
                 VStack(alignment: .leading, spacing: AppTheme.spacing16) {
                     HStack(spacing: AppTheme.spacing12) {
-                        SettingsIconTile(systemName: "externaldrive.fill", color: .blue)
+                        SettingsIconTile(systemName: "externaldrive.fill")
 
                         VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-                            Text("Backup Your Library")
+                            Text("Back up your library")
                                 .font(.body)
                                 .adaptiveForegroundColor()
 
@@ -196,44 +183,19 @@ struct DataManagementSettingsView: View {
                         .adaptiveSecondaryForeground()
                         .fixedSize(horizontal: false, vertical: true)
 
-                    Button(action: exportBackup) {
-                        if isPreparingBackup {
-                            ProgressView()
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, AppTheme.spacing12)
-                                .background(Color.blue)
-                                .cornerRadius(AppTheme.cornerRadius12)
-                        } else {
-                            actionLabel(icon: "square.and.arrow.up", title: "Export Backup", color: .blue)
-                        }
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                    .disabled(isPreparingBackup)
-                    .accessibilityLabel(isPreparingBackup ? "Preparing backup" : "Export Backup")
+                    // The screen's one filled button (Screen rule 1); restoring is the lesser, rarer action.
+                    PrimaryButton("Export backup", systemImage: "square.and.arrow.up", fillWidth: true,
+                                  isLoading: isPreparingBackup, action: exportBackup)
+                        .accessibilityLabel(isPreparingBackup ? "Preparing backup" : "Export backup")
 
-                    Button(action: { isImporting = true }) {
-                        actionLabel(icon: "square.and.arrow.down", title: "Import Backup", color: .green)
+                    PrimaryButton("Import backup", systemImage: "square.and.arrow.down", fillWidth: true,
+                                  variant: .secondary) {
+                        isImporting = true
                     }
-                    .buttonStyle(PlainButtonStyle())
                 }
                 .padding(AppTheme.spacing20)
             }
         }
-    }
-
-    private func actionLabel(icon: String, title: String, color: Color) -> some View {
-        HStack {
-            Image(systemName: icon)
-                .font(.body)
-            Text(title)
-                .font(.body)
-                .fontWeight(.semibold)
-        }
-        .adaptiveForegroundColor()
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, AppTheme.spacing12)
-        .background(color)
-        .cornerRadius(AppTheme.cornerRadius12)
     }
 
     private func exportBackup() {

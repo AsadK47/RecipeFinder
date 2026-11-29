@@ -5,16 +5,15 @@ struct RecipeSearchSettingsView: View {
     @AppStorage("webSearchEngine") private var engineRaw = WebRecipeSearchEngine.default.rawValue
 
     var body: some View {
-        SettingsScreen("Recipe Search") {
+        SettingsScreen("Recipe search") {
             VStack(spacing: AppTheme.spacing8) {
-                SettingsSectionHeader(title: "Search Engine")
+                SettingsSectionHeader(title: "Search engine")
 
                 SettingsCard {
                     VStack(spacing: 0) {
                         ForEach(Array(WebRecipeSearchEngine.allCases.enumerated()), id: \.element) { index, engine in
                             SettingsChoiceRow(
                                 icon: engine.icon,
-                                iconColor: .blue,
                                 title: engine.displayName,
                                 subtitle: engine.settingsSubtitle,
                                 isSelected: engineRaw == engine.rawValue

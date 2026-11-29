@@ -12,8 +12,7 @@ struct DisplaySettingsView: View {
                 SettingsCard {
                     SettingsToggleRow(
                         icon: "light.max",
-                        iconColor: .yellow,
-                        title: "Keep Screen Awake",
+                        title: "Keep screen awake",
                         subtitle: "Keeps the screen on while RecipeFinder is open",
                         isOn: $keepScreenAwake
                     )
@@ -24,10 +23,10 @@ struct DisplaySettingsView: View {
                 VStack(alignment: .leading, spacing: AppTheme.spacing12) {
                     HStack(spacing: AppTheme.spacing12) {
                         Image(systemName: "info.circle.fill")
-                            .foregroundStyle(.blue)
+                            .foregroundStyle(AppTheme.accentColor)
                             .font(.title3)
 
-                        Text("About This Setting")
+                        Text("About this setting")
                             .font(.headline)
                             .adaptiveForegroundColor()
                     }
@@ -42,7 +41,7 @@ struct DisplaySettingsView: View {
 
                     HStack(spacing: AppTheme.spacing8) {
                         Image(systemName: "battery.100")
-                            .foregroundStyle(.green)
+                            .adaptiveSecondaryForeground()
                             .font(.caption)
 
                         Text("Note: Keeping the screen on may use more battery")

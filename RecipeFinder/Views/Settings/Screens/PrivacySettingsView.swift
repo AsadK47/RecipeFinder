@@ -8,7 +8,7 @@ struct PrivacySettingsView: View {
         SettingsScreen("Privacy") {
             SettingsSection(title: "Policies", items: [
                 .init(
-                    row: SettingsRow(icon: "hand.raised.fill", iconColor: .blue, title: "Privacy Policy", subtitle: "View our privacy and data practices"),
+                    row: SettingsRow(icon: "hand.raised.fill", title: "Privacy Policy", subtitle: "View our privacy and data practices"),
                     action: {
                         showPrivacyPolicy = true
                         HapticManager.shared.light()

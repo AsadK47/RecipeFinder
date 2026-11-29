@@ -12,14 +12,14 @@ struct OtherAppImportSection: View {
 
     var body: some View {
         VStack(spacing: AppTheme.spacing8) {
-            SettingsSectionHeader(title: "Import from Another App")
+            SettingsSectionHeader(title: "Import from another app")
 
             SettingsCard {
                 VStack(alignment: .leading, spacing: AppTheme.spacing16) {
                     HStack(spacing: AppTheme.spacing12) {
-                        SettingsIconTile(systemName: "tray.and.arrow.down.fill", color: .orange)
+                        SettingsIconTile(systemName: "tray.and.arrow.down.fill")
                         VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-                            Text("Bring Your Recipes")
+                            Text("Bring your recipes")
                                 .font(.body)
                                 .adaptiveForegroundColor()
                             Text("Paprika, Mela or a CSV file")
@@ -33,23 +33,11 @@ struct OtherAppImportSection: View {
                         .adaptiveSecondaryForeground()
                         .fixedSize(horizontal: false, vertical: true)
 
-                    Button { isPicking = true } label: {
-                        Group {
-                            if isImporting {
-                                ProgressView()
-                            } else {
-                                Label("Choose Export File", systemImage: "doc.badge.plus")
-                                    .font(.body.weight(.semibold))
-                            }
-                        }
-                        .adaptiveForegroundColor()
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, AppTheme.spacing12)
-                        .background(Color.orange)
-                        .cornerRadius(AppTheme.cornerRadius12)
+                    // Secondary: Export backup is Data management's one filled button (Screen rule 1).
+                    PrimaryButton("Choose export file", systemImage: "doc.badge.plus", fillWidth: true,
+                                  variant: .secondary, isLoading: isImporting) {
+                        isPicking = true
                     }
-                    .buttonStyle(.plain)
-                    .disabled(isImporting)
                     .accessibilityIdentifier("settings.importOtherApp")
                 }
                 .padding(AppTheme.spacing20)
@@ -62,7 +50,7 @@ struct OtherAppImportSection: View {
             case .failure: show("Couldn't open that file.", isError: true)
             }
         }
-        .errorAlert(messageIsError ? "Import Problem" : "Import Finished", message: $message)
+        .errorAlert(messageIsError ? "Import problem" : "Import finished", message: $message)
         .task { await showUITestSummaryIfRequested() }
     }
 

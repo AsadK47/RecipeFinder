@@ -35,14 +35,13 @@ struct NotificationSettingsView: View {
             }
 
             VStack(spacing: AppTheme.spacing8) {
-                SettingsSectionHeader(title: "Notification Types")
+                SettingsSectionHeader(title: "Notification types")
 
                 SettingsCard {
                     VStack(spacing: 0) {
                         SettingsToggleRow(
                             icon: "timer",
-                            iconColor: .orange,
-                            title: "Timer Alerts",
+                            title: "Timer alerts",
                             subtitle: Self.subtitle("Get notified when timers complete", permission: notificationPermission),
                             isOn: shown($timerNotifications)
                         )
@@ -53,8 +52,7 @@ struct NotificationSettingsView: View {
 
                         SettingsToggleRow(
                             icon: "cart.fill",
-                            iconColor: .blue,
-                            title: "Groceries Reminders",
+                            title: "Groceries reminders",
                             subtitle: Self.subtitle("Remind me to pick up groceries", permission: notificationPermission),
                             isOn: shown($shoppingListReminders)
                         )
@@ -65,8 +63,7 @@ struct NotificationSettingsView: View {
 
                         SettingsToggleRow(
                             icon: "calendar.badge.clock",
-                            iconColor: .purple,
-                            title: "Sunday Planning",
+                            title: "Sunday planning",
                             subtitle: "A Sunday-evening nudge when next week's dinners are still open",
                             // Shows off while denied too, but stays tappable: turning it on asks iOS and flips back
                             // with the note below, which points at iOS Settings.
@@ -92,9 +89,9 @@ struct NotificationSettingsView: View {
             }
 
             if Self.shownIsOn(shoppingListReminders, permission: notificationPermission) {
-                SettingsSection(title: "Reminder Time", items: [
+                SettingsSection(title: "Reminder time", items: [
                     .init(
-                        row: SettingsRow(icon: "clock.fill", iconColor: .teal, title: "Daily reminder at", value: reminderTimeString),
+                        row: SettingsRow(icon: "clock.fill", title: "Daily reminder at", value: reminderTimeString),
                         action: { showingTimePicker = true }
                     )
                 ])
@@ -158,11 +155,11 @@ struct NotificationSettingsView: View {
             VStack(alignment: .center, spacing: AppTheme.spacing16) {
                 Image(systemName: "bell.slash.fill")
                     .font(.system(size: AppTheme.fontSize60))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(AppTheme.accentColor)
                     .padding(.top, AppTheme.spacing10)
 
                 VStack(spacing: AppTheme.spacing8) {
-                    Text("Notifications Disabled")
+                    Text("Notifications are off")
                         .font(.title2)
                         .fontWeight(.bold)
                         .adaptiveForegroundColor()
@@ -174,20 +171,8 @@ struct NotificationSettingsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                Button(action: openSystemSettings) {
-                    HStack {
-                        Image(systemName: "gear")
-                        Text("Open Settings")
-                    }
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.onAccent)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, AppTheme.spacing14)
-                    .background(AppTheme.accentColor)
-                    .cornerRadius(AppTheme.cornerRadius12)
-                }
-                .buttonStyle(PlainButtonStyle())
-                .padding(.bottom, AppTheme.spacing10)
+                PrimaryButton("Open Settings", systemImage: "gear", fillWidth: true, action: openSystemSettings)
+                    .padding(.bottom, AppTheme.spacing10)
             }
             .padding(.horizontal, AppTheme.spacing20)
             .padding(.vertical, AppTheme.spacing16)
@@ -265,7 +250,7 @@ struct TimePickerSheet: View {
                     .labelsHidden()
                     .padding()
             }
-            .navigationTitle("Reminder Time")
+            .navigationTitle("Reminder time")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

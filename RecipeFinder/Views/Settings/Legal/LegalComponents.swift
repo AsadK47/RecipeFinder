@@ -55,7 +55,6 @@ struct LegalBulletPoint: View {
 
 struct LegalDocRow: View {
     let icon: String
-    let iconColor: Color
     let title: String
     let subtitle: String
     
@@ -63,7 +62,7 @@ struct LegalDocRow: View {
     var body: some View {
         HStack(spacing: AppTheme.spacing12) {
             Image(systemName: icon)
-                .foregroundStyle(iconColor)
+                .adaptiveForegroundColor()
                 .font(.title3)
                 .frame(width: AppTheme.width30)
             
@@ -150,7 +149,7 @@ struct LegalDocumentScaffold<Content: View>: View {
             }
             .padding(AppTheme.spacing32)
         }
-        .sheetDismissButton()
+        .sheetCloseButton()
         .sheetScaffold()
     }
 }

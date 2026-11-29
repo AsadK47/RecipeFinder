@@ -5,20 +5,20 @@ struct HelpView: View {
     @State private var showOnboarding = false
 
     var body: some View {
-        SettingsScreen("Help & Support") {
+        SettingsScreen("Help & support") {
             SettingsCard {
                 Button(action: {
                     showOnboarding = true
                     HapticManager.shared.light()
                 }) {
-                    SettingsRow(icon: "play.circle.fill", iconColor: .purple, title: "Take the App Tour", subtitle: "Learn how to use RecipeFinder")
+                    SettingsRow(icon: "play.circle.fill", title: "Take the app tour", subtitle: "Learn how to use RecipeFinder")
                         .padding(AppTheme.spacing20)
                 }
                 .buttonStyle(PlainButtonStyle())
             }
 
             VStack(spacing: AppTheme.spacing8) {
-                SettingsSectionHeader(title: "Getting Started")
+                SettingsSectionHeader(title: "Getting started")
 
                 SettingsCard {
                     VStack(alignment: .leading, spacing: AppTheme.spacing24) {
@@ -30,19 +30,19 @@ struct HelpView: View {
 
                         HelpItem(
                             icon: "heart.fill",
-                            title: "Saving Favourites",
+                            title: "Saving favourites",
                             description: "Tap the heart icon on any recipe to add it to your favourites for quick access later."
                         )
 
                         HelpItem(
                             icon: "calendar",
-                            title: "Meal Planning",
+                            title: "Meal planning",
                             description: "Plan your weekly meals by tapping dates and assigning recipes to breakfast, lunch, or dinner."
                         )
 
                         HelpItem(
                             icon: "refrigerator",
-                            title: "Managing Your Kitchen",
+                            title: "Managing your kitchen",
                             description: "Groceries → At home holds what you have on hand, so Today can suggest recipes that fit your kitchen."
                         )
 
@@ -54,13 +54,13 @@ struct HelpView: View {
 
                         HelpItem(
                             icon: "timer",
-                            title: "Cooking Timers",
+                            title: "Cooking timers",
                             description: "Start a timer at the top of a recipe's Instructions, then tap it to pause, resume, or stop."
                         )
 
                         HelpItem(
                             icon: "note.text",
-                            title: "Recipe Notes",
+                            title: "Recipe notes",
                             description: "Add personal notes, modifications, and ratings to any recipe to remember what worked."
                         )
                     }
@@ -96,7 +96,7 @@ struct HelpView: View {
             }
 
             VStack(spacing: AppTheme.spacing8) {
-                SettingsSectionHeader(title: "Tips & Tricks")
+                SettingsSectionHeader(title: "Tips & tricks")
 
                 SettingsCard {
                     VStack(alignment: .leading, spacing: AppTheme.spacing24) {
@@ -108,13 +108,13 @@ struct HelpView: View {
 
                         HelpItem(
                             icon: "paintpalette",
-                            title: "Customise Appearance",
-                            description: "Pick a colour theme, from Tomato to Raspberry, and choose System, Light or Dark in Settings > Appearance & Theme."
+                            title: "Customise appearance",
+                            description: "Pick a colour theme, from Tomato to Raspberry, and choose System, Light or Dark in Settings > Appearance & theme."
                         )
 
                         HelpItem(
                             icon: "star",
-                            title: "Smart Filters",
+                            title: "Smart filters",
                             description: "Tap the menu at the top right of Recipes to filter by difficulty, total time, diet, category, and more."
                         )
 
@@ -128,9 +128,9 @@ struct HelpView: View {
                 }
             }
 
-            SettingsSection(title: "Contact Support", items: [
+            SettingsSection(title: "Contact support", items: [
                 .init(
-                    row: SettingsRow(icon: "envelope.fill", iconColor: .teal, title: "Email Support", subtitle: "recipefinderuk@gmail.com", accessory: .externalLink),
+                    row: SettingsRow(icon: "envelope.fill", title: "Email support", subtitle: "recipefinderuk@gmail.com", accessory: .externalLink),
                     action: {
                         if let url = URL(string: "mailto:recipefinderuk@gmail.com?subject=RecipeFinder%20Support") {
                             UIApplication.shared.open(url)
@@ -138,7 +138,7 @@ struct HelpView: View {
                     }
                 ),
                 .init(
-                    row: SettingsRow(icon: "globe", iconColor: .blue, title: "Visit Website", subtitle: "recipefinder.uk", accessory: .externalLink),
+                    row: SettingsRow(icon: "globe", title: "Visit website", subtitle: "recipefinder.uk", accessory: .externalLink),
                     action: {
                         if let url = URL(string: "https://recipefinder.uk") {
                             UIApplication.shared.open(url)
@@ -148,7 +148,7 @@ struct HelpView: View {
             ])
 
             VStack(spacing: AppTheme.spacing8) {
-                SettingsSectionHeader(title: "Frequently Asked Questions")
+                SettingsSectionHeader(title: "Frequently asked questions")
 
                 SettingsCard {
                     VStack(alignment: .leading, spacing: AppTheme.spacing24) {
@@ -169,7 +169,7 @@ struct HelpView: View {
 
                         FAQItem(
                             question: "How do I back up my data?",
-                            answer: "Your data is automatically saved. You can also export a backup from Settings > Data Management."
+                            answer: "Your data is automatically saved. You can also export a backup from Settings > Data management."
                         )
 
                         FAQItem(
@@ -179,7 +179,7 @@ struct HelpView: View {
 
                         FAQItem(
                             question: "How do I change the app theme?",
-                            answer: "Go to Settings > Appearance & Theme and tap a colour — each one tints the whole app, in Light and Dark."
+                            answer: "Go to Settings > Appearance & theme and tap a colour — each one tints the whole app, in Light and Dark."
                         )
 
                         FAQItem(
@@ -189,7 +189,7 @@ struct HelpView: View {
 
                         FAQItem(
                             question: "How do I delete my data?",
-                            answer: "Go to Settings > Data Management > Reset App to Default. This clears your recipes, lists, plans, photos, history and settings from the app (your iCloud sync choice is kept), and with iCloud sync on, from every device signed in to your iCloud. It can't be undone. Safety copies made before app updates stay on this device until you uninstall; the Privacy Policy has the details."
+                            answer: "Go to Settings > Data management > Reset to default. This clears your recipes, lists, plans, photos, history and settings from the app (your iCloud sync choice is kept), and with iCloud sync on, from every device signed in to your iCloud. It can't be undone. Safety copies made before app updates stay on this device until you uninstall; the Privacy Policy has the details."
                         )
                     }
                     .padding(AppTheme.spacing20)

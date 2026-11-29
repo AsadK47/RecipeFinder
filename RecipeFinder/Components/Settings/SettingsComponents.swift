@@ -6,19 +6,19 @@ import SwiftUI
 
 // MARK: - Icon Tile
 
-/// Rounded-square leading icon, matching the iOS Settings app anatomy.
+/// Rounded-square leading icon, matching the iOS Settings app anatomy. Every tile is the theme's accent (Screen
+/// rule 7: no multi-colour icon sets), so there's no colour to pass.
 struct SettingsIconTile: View {
     let systemName: String
-    let color: Color
-    
+
     var body: some View {
         RoundedRectangle(cornerRadius: AppTheme.cornerRadius6, style: .continuous)
-            .fill(color)
+            .fill(AppTheme.accentColor)
             .frame(width: AppTheme.width29, height: AppTheme.width29)
             .overlay {
                 Image(systemName: systemName)
                     .font(.system(size: AppTheme.fontSize15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.onAccent)
             }
             .accessibilityHidden(true)
     }
@@ -35,7 +35,6 @@ struct SettingsRow: View {
     }
     
     let icon: String
-    let iconColor: Color
     let title: String
     var subtitle: String?
     var value: String?
@@ -43,7 +42,7 @@ struct SettingsRow: View {
     
     var body: some View {
         HStack(spacing: AppTheme.spacing12) {
-            SettingsIconTile(systemName: icon, color: iconColor)
+            SettingsIconTile(systemName: icon)
             
             VStack(alignment: .leading, spacing: AppTheme.spacing2) {
                 Text(title)
@@ -91,7 +90,6 @@ struct SettingsRow: View {
 struct SettingsToggleRow: View {
     
     let icon: String
-    let iconColor: Color
     let title: String
     var subtitle: String?
     @Binding var isOn: Bool
@@ -99,7 +97,7 @@ struct SettingsToggleRow: View {
     var body: some View {
         Toggle(isOn: $isOn) {
             HStack(spacing: AppTheme.spacing12) {
-                SettingsIconTile(systemName: icon, color: iconColor)
+                SettingsIconTile(systemName: icon)
                 
                 VStack(alignment: .leading, spacing: AppTheme.spacing2) {
                     Text(title)
@@ -125,7 +123,6 @@ struct SettingsToggleRow: View {
 struct SettingsChoiceRow: View {
     
     let icon: String
-    let iconColor: Color
     let title: String
     var subtitle: String?
     let isSelected: Bool
@@ -137,7 +134,7 @@ struct SettingsChoiceRow: View {
             HapticManager.shared.selection()
         }) {
             HStack(spacing: AppTheme.spacing12) {
-                SettingsIconTile(systemName: icon, color: iconColor)
+                SettingsIconTile(systemName: icon)
                 
                 VStack(alignment: .leading, spacing: AppTheme.spacing2) {
                     Text(title)
@@ -308,10 +305,10 @@ struct SettingsSection: View {
 
 #Preview("Rows") {
     VStack(spacing: AppTheme.spacing16) {
-        SettingsRow(icon: "paintpalette.fill", iconColor: .pink, title: "Appearance & Theme", value: "Teal")
-        SettingsRow(icon: "ruler.fill", iconColor: .blue, title: "Units", value: "Metric")
-        SettingsRow(icon: "bell.fill", iconColor: .red, title: "Notifications")
-        SettingsRow(icon: "trash.fill", iconColor: .red, title: "Delete", accessory: .none)
+        SettingsRow(icon: "paintpalette.fill", title: "Appearance & theme", value: "Teal")
+        SettingsRow(icon: "ruler.fill", title: "Units", value: "Metric")
+        SettingsRow(icon: "bell.fill", title: "Notifications")
+        SettingsRow(icon: "trash.fill", title: "Delete", accessory: .none)
     }
     .padding()
 }
@@ -320,11 +317,11 @@ struct SettingsSection: View {
     NavigationStack {
         SettingsSection(title: "Preferences", items: [
             .init(
-                row: SettingsRow(icon: "paintpalette.fill", iconColor: .pink, title: "Appearance & Theme", value: "Teal"),
+                row: SettingsRow(icon: "paintpalette.fill", title: "Appearance & theme", value: "Teal"),
                 destination: Text("Appearance")
             ),
             .init(
-                row: SettingsRow(icon: "ruler.fill", iconColor: .blue, title: "Units & Measurements", value: "Metric"),
+                row: SettingsRow(icon: "ruler.fill", title: "Units & measurements", value: "Metric"),
                 destination: Text("Units")
             )
         ])

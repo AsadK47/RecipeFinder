@@ -15,10 +15,10 @@ inputs **blend** into the glass via translucent fills, not solid fills.
 | `.appCard()` | any card / tile / section container; `elevated: true` for stand-alone cards (drop shadow); `.appCard(in: Circle())` / `Capsule()` for icon buttons and pills | `Theme/View+AppCard.swift` — `.ultraThinMaterial`; solid `AppTheme.solidCard` under Reduce Transparency. The only card surface (`GlassCard` removed). |
 | `.appInputField()` | any text field / menu-style input on a card | `Theme/View+AppInputField.swift` — translucent `white.opacity(dividerOpacity)` fill + a 0.5pt `dividerColor` hairline border, radius 12. Pair with `.textFieldStyle(.plain)`. |
 | `.shimmering(active:)` | loading skeleton sweep | `Components/Recipe/Shimmer.swift` |
-| `AppBackground()` | every screen backdrop (`ZStack { AppBackground(); content }`); sheets use `.sheetScaffold(title)` + `.sheetDismissButton()` (`Components/Sheets/SheetScaffold.swift`) instead | `Theme/ThemeStore.swift` — themed gradient, ignores safe area |
+| `AppBackground()` | every screen backdrop (`ZStack { AppBackground(); content }`); sheets use `.sheetScaffold(title)` + `.sheetCloseButton()` (✕, viewers) or `.sheetCancelButton()` (editors with a Save) (`Components/Sheets/SheetScaffold.swift`) instead; a screen with its own header closes with `SheetCloseButton` (44 pt frosted ✕) | `Theme/ThemeStore.swift` — themed gradient, ignores safe area |
 | `AppTheme.accentColor` | the user's theme colour (Light/Dark variants) | reads `ThemeStore.shared` (single source; Observation re-renders readers on change). Palette in `Theme/ThemePalette.swift` (OKLCH); `ThemePaletteTests` is the contrast table — change numbers there, not by eye |
 | `AppTheme.onAccent` | text / icons on an accent fill (buttons, toasts, ticks, initials) | `Theme/AppTheme+Colors.swift` — white, black under Dark + Increase Contrast (light accents); never hard-code `.white` on an accent fill |
-| `PrimaryButton` | CTA capsules; `size: .large` for a screen's one primary action (body, ≥ 50 pt — Today's Cook this); `size: .compact` for inline pills (caption, 12/6 padding); `variant: .secondary` for lesser actions (frosted `.appCard(in: Capsule())`, adaptive text) | `Components/Buttons/PrimaryButton.swift` |
+| `PrimaryButton` | every action capsule, in three sizes (Screen rule 2, `PrimaryButtonTests`): `.large` 50 pt for a screen's one primary (Today's Cook this), `.regular` 44 pt (default), `.compact` 32 pt pill (44 pt to hit); `variant: .secondary` for lesser actions (frosted `.appCard(in: Capsule())`); `isLoading:` for a spinner; `PrimaryButtonLabel` for a `ShareLink` label | `Components/Buttons/PrimaryButton.swift` |
 | `IconBadge` | SF Symbol in a circle — `.tinted` (tint @ 0.15 behind tint icon) or `.solid` (tint fill, white icon — `glyph: AppTheme.onAccent` on an accent tint); never hand-build `ZStack { Circle(); Image }` | `Components/Layout/IconBadge.swift` |
 | `CollectionDot` | a collection's 28pt colour dot with white glyph | `Components/Layout/IconBadge.swift` — wraps `IconBadge(.solid)` |
 | `AppTheme.destructiveFill` | destructive CTA fill (e.g. "Remove Recipe"); always pair with `.foregroundStyle(.white)` | `Theme/AppTheme+Palette.swift` — fixed deep red, white text ≥4.5:1 in both modes |
@@ -57,11 +57,11 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
 6. **No empty zeros.** "0 / 0", "0 week streak", "0/5 completed" are hidden until they're non-zero; an empty
    section is one invitation with one button.
 7. **Calm colour.** Accent and neutrals only; status colour always comes with words ("Use in 2 days"). No
-   multi-colour icon sets.
+   multi-colour icon sets. Settings tiles are all `SettingsIconTile` in the accent (no colour parameter).
 8. **Data over labels.** The value is prominent, the label small ("12 recipes", not "Recipes: 12"). No label that
    restates its header.
 9. **Consistency.** Titles match tab names; inline nav titles; ✕ closes viewers, Cancel/Save for editors; sentence
-   case; one section-header style; one card style per list.
+   case; one section-header style; one card style per list. `ScreenRulesTests` scans the source for 7 and 9.
 
 ## Lessons (dated — newest first)
 - **2026-11-21 — Increase Contrast flips Dark accents light.** Under Increase Contrast Light accents go deeper

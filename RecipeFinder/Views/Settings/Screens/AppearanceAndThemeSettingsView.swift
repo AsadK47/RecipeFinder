@@ -14,7 +14,7 @@ struct AppearanceAndThemeSettingsView: View {
     private let appearanceModes = ["System", "Light", "Dark"]
 
     var body: some View {
-        SettingsScreen("Appearance & Theme") {
+        SettingsScreen("Appearance & theme") {
             VStack(spacing: AppTheme.spacing8) {
                 SettingsSectionHeader(title: "Appearance")
 
@@ -39,7 +39,7 @@ struct AppearanceAndThemeSettingsView: View {
             }
 
             VStack(spacing: AppTheme.spacing8) {
-                SettingsSectionHeader(title: "Colour Theme")
+                SettingsSectionHeader(title: "Colour theme")
 
                 SettingsCard {
                     VStack(alignment: .leading, spacing: AppTheme.spacing16) {
@@ -60,7 +60,7 @@ struct AppearanceAndThemeSettingsView: View {
 
             SettingsSection(title: "Extras", items: [
                 .init(
-                    row: SettingsRow(icon: "party.popper.fill", iconColor: .purple, title: "Party Time"),
+                    row: SettingsRow(icon: "party.popper.fill", title: "Party Time"),
                     destination: PartyTimeView()
                 )
             ])

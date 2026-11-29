@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Contact Information" card (email and website links) on the legal screen.
+/// "Contact information" card (email and website links) on the legal screen.
 struct LegalContactCard: View {
 
     var body: some View {
@@ -11,7 +11,7 @@ struct LegalContactCard: View {
                         .font(.title2)
                         .adaptiveForegroundColor()
                     
-                    Text("Contact Information")
+                    Text("Contact information")
                         .font(.title3)
                         .fontWeight(.semibold)
                         .adaptiveForegroundColor()

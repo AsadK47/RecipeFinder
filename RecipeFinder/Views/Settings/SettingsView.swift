@@ -22,52 +22,52 @@ struct SettingsTabView: View {
                 VStack(spacing: AppTheme.spacing20) {
                     SettingsSection(title: "Preferences", items: [
                         .init(
-                            row: SettingsRow(icon: "paintpalette.fill", iconColor: .pink, title: "Appearance & Theme", value: ThemeStore.shared.theme.rawValue),
+                            row: SettingsRow(icon: "paintpalette.fill", title: "Appearance & theme", value: ThemeStore.shared.theme.rawValue),
                             destination: AppearanceAndThemeSettingsView()
                         ),
                         .init(
-                            row: SettingsRow(icon: "bell.fill", iconColor: .red, title: "Notifications"),
+                            row: SettingsRow(icon: "bell.fill", title: "Notifications"),
                             destination: NotificationSettingsView()
                         ),
                         .init(
-                            row: SettingsRow(icon: "ruler.fill", iconColor: .blue, title: "Units & Measurements", value: measurementSystem.rawValue),
+                            row: SettingsRow(icon: "ruler.fill", title: "Units & measurements", value: measurementSystem.rawValue),
                             destination: UnitsSettingsView()
                         ),
                         .init(
-                            row: SettingsRow(icon: "display", iconColor: .cyan, title: "Display"),
+                            row: SettingsRow(icon: "display", title: "Display"),
                             destination: DisplaySettingsView()
                         ),
                         .init(
                             row: SettingsRow(
-                                icon: "globe", iconColor: .green, title: "Recipe Search",
+                                icon: "globe", title: "Recipe search",
                                 value: (WebRecipeSearchEngine(rawValue: webSearchEngine) ?? .default).displayName
                             ),
                             destination: RecipeSearchSettingsView()
                         )
                     ])
 
-                    SettingsSection(title: "Privacy & Data", items: [
+                    SettingsSection(title: "Privacy & data", items: [
                         .init(
-                            row: SettingsRow(icon: "hand.raised.fill", iconColor: .blue, title: "Privacy"),
+                            row: SettingsRow(icon: "hand.raised.fill", title: "Privacy"),
                             destination: PrivacySettingsView()
                         ),
                         .init(
-                            row: SettingsRow(icon: "externaldrive.fill", iconColor: .gray, title: "Data Management"),
+                            row: SettingsRow(icon: "externaldrive.fill", title: "Data management"),
                             destination: DataManagementSettingsView()
                         ),
                         .init(
-                            row: SettingsRow(icon: "building.2.fill", iconColor: .indigo, title: "Legal Information"),
+                            row: SettingsRow(icon: "building.2.fill", title: "Legal information"),
                             destination: LegalInformationView()
                         )
                     ])
 
                     SettingsSection(title: "Support", items: [
                         .init(
-                            row: SettingsRow(icon: "questionmark.circle.fill", iconColor: .teal, title: "Help & Support"),
+                            row: SettingsRow(icon: "questionmark.circle.fill", title: "Help & support"),
                             destination: HelpView()
                         ),
                         .init(
-                            row: SettingsRow(icon: "book.circle.fill", iconColor: .gray, title: "About RecipeFinder"),
+                            row: SettingsRow(icon: "book.circle.fill", title: "About RecipeFinder"),
                             destination: AboutView()
                         )
                     ])
@@ -82,8 +82,7 @@ struct SettingsTabView: View {
                             ) {
                                 SettingsRow(
                                     icon: "square.and.arrow.up",
-                                    iconColor: .green,
-                                    title: "Share with a Friend",
+                                    title: "Share with a friend",
                                     accessory: .externalLink
                                 )
                                 .padding(AppTheme.spacing20)
@@ -93,9 +92,9 @@ struct SettingsTabView: View {
                     }
 
 #if DEBUG
-                    SettingsSection(title: "Developer (Debug)", items: [
+                    SettingsSection(title: "Developer (debug)", items: [
                         .init(
-                            row: SettingsRow(icon: "arrow.counterclockwise.circle.fill", iconColor: .orange, title: "Reset Onboarding", accessory: .none),
+                            row: SettingsRow(icon: "arrow.counterclockwise.circle.fill", title: "Reset onboarding", accessory: .none),
                             action: { resetOnboarding() }
                         )
                     ])
