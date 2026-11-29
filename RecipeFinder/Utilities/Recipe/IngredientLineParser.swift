@@ -85,7 +85,8 @@ enum IngredientLineParser {
         }
 
         // 7. Canonical unit, then drop a slash-separated second measure ("225g/8oz butter", "2 tbsp / 30 ml oil").
-        let (unit, unitRemainder) = extractUnit(from: afterQuantity)
+        let (parsedUnit, writtenUnit, unitRemainder) = extractUnit(from: afterQuantity)
+        var unit = parsedUnit
         let afterUnit = unit.isEmpty ? unitRemainder : unitRemainder.replacingOccurrences(
             of: alternateMeasurePattern, with: "", options: [.regularExpression, .caseInsensitive])
 
@@ -110,6 +111,12 @@ enum IngredientLineParser {
 
         if quantityText.isEmpty && unit.isEmpty && name.isEmpty {
             name = working
+        }
+
+        // 9. A unit word with nothing after it is the name: "8 cloves" is the spice, not 8 × clove of nothing.
+        if name.isEmpty && !unit.isEmpty {
+            name = writtenUnit
+            unit = ""
         }
 
         return Parsed(
@@ -201,13 +208,15 @@ enum IngredientLineParser {
 
     // MARK: - Unit
 
-    private static func extractUnit(from text: String) -> (unit: String, remaining: String) {
+    /// Canonical unit, the unit as written ("Cloves"), and the text after it.
+    private static func extractUnit(from text: String) -> (unit: String, written: String, remaining: String) {
         guard let m = firstMatch(unitPattern, in: text, caseInsensitive: true) else {
-            return ("", text)
+            return ("", "", text)
         }
-        let matched = m.group(1).lowercased().replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+        let written = m.group(1).replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+        let matched = written.lowercased()
         let canonical = UnitConversion.unitSynonyms[matched] ?? matched
-        return (canonical, m.remainder)
+        return (canonical, written, m.remainder)
     }
 
 

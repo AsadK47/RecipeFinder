@@ -47,6 +47,31 @@ import Foundation
         #expect(p.name == name)
     }
 
+    // Builder 2026-11-29: "8 cloves" (the spice) read as 8 × clove with no name, so the ingredients box dropped it.
+    @Test("A unit word with nothing after it is the name", arguments: [
+        ("8 cloves", 8.0, "8", "cloves"),
+        ("1 Clove", 1.0, "1", "Clove"),
+        ("4 cloves (whole)", 4.0, "4", "cloves"),
+        ("pinch", 0.0, "", "pinch")
+    ])
+    func unitWordAloneIsTheName(input: String, quantity: Double, quantityText: String, name: String) {
+        let p = IngredientLineParser.parse(input)
+        #expect(p.quantity == quantity)
+        #expect(p.quantityText == quantityText)
+        #expect(p.unit == "")
+        #expect(p.name == name)
+    }
+
+    @Test("A unit still reads as a unit when a name follows it", arguments: [
+        ("8 cloves garlic", "clove", "garlic"),
+        ("2 cups flour", "cup", "flour")
+    ])
+    func unitBeforeNameStaysAUnit(input: String, unit: String, name: String) {
+        let p = IngredientLineParser.parse(input)
+        #expect(p.unit == unit)
+        #expect(p.name == name)
+    }
+
     @Test("The dash-joining glyph set is the parsers' glyph list")
     func dashJoinGlyphsMatchParserGlyphs() {
         #expect(NumberText.fractionGlyphs == Set(RecipeParser.unicodeFractionCharacters))

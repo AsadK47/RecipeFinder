@@ -35,7 +35,9 @@ struct IngredientLineTextTests {
         Ingredient(baseQuantity: 1.0 / 3.0, unit: "cup", name: "sugar"),
         Ingredient(baseQuantity: 0, unit: "pinch", name: "nutmeg"),
         // No amount, a number in the name: the line must not let the parser lift "200g" out as the amount.
-        Ingredient(baseQuantity: 0, unit: "", name: "rice, about 200g")
+        Ingredient(baseQuantity: 0, unit: "", name: "rice, about 200g"),
+        // The spice, as bundled Kothu Roti / Pho Ga write it: the name is a unit word.
+        Ingredient(baseQuantity: 8, unit: "", name: "cloves")
     ])
     func editPrefillRoundTrips(original: Ingredient) throws {
         let lines = RecipeWizardView.PrefilledRecipeData(recipe: recipe([original])).ingredients ?? []
@@ -230,5 +232,17 @@ struct IngredientLineTextTests {
         })
         #expect(saved.map(\.id) == [plain.id])
         #expect(saved.map(\.writtenName) == ["egg"])
+    }
+
+    // Builder 2026-11-29: a typed "8 cloves" was parsed as 8 × clove with no name and dropped on save.
+    @Test("A typed spice named like a unit is saved")
+    func typedUnitWordNameIsSaved() throws {
+        let items = IngredientTextBlock.items(from: "8 cloves\n2 bay leaves")
+        let saved = RecipeWizardBuilder.makeIngredients(from: items)
+        #expect(saved.count == 2)
+        let cloves = try #require(saved.first)
+        #expect(cloves.baseQuantity == 8)
+        #expect(cloves.unit == "")
+        #expect(cloves.writtenName == "cloves")
     }
 }
