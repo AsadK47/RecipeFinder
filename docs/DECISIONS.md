@@ -5,6 +5,13 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Plan rollover decision** (`agent/plan-rollover`, builder 2026-11-29): `rolledOver` → `rollover` returning one of
+  three cases so the view's `else if` branch (c15d8dfd, untested) is a model decision; `weekStarts(touching:)` replaces
+  the view's Set/sort. Case named `.stay` not `.none` (Optional ambiguity). Behaviour unchanged. Pre-mortem: (1) a
+  picked day after midnight no longer refreshes weeks → `aDayTheCookPickedStaysButTheShownWeeksRefresh`; (2) week starts
+  miss the second week of a rolling seven → `aRollingWeekTouchesBothCalendarWeeks`; (3) same-day ticks re-propagate
+  → `sameDayChangesNothing` (both selections).
+
 - **Design pass (6) Recipe page + cooking** (`agent/design-recipe`, builder 2026-11-28): Cook is the one large
   filled button, Shop + Made it secondary beneath it. Facts card → one line "10 + 50 min · Serves 8 − +"
   (`RecipeDetailCopy.timesLine`); difficulty/category dropped from the page (edited in Details; cuisine has its chip),

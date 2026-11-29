@@ -56,6 +56,10 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+
+## 2026-11-29 (item pass: Plan rollover decision → MealPlanCalendar — fixed: rollover fixture's firstWeekday pinned (reviewer + challenger), Rollover comment named a non-existent minute timer)
+- ⚔️ [Data] `rollOverToToday` now reads the view's `mealCalendar` (a `Calendar.current` copy taken when the view was made) for both branches; the old `else if` read `Calendar.current` live — after a time-zone change while Plan stays alive, a day boundary only the live calendar sees no longer refreshes weeks until the next appear — not fixed: the old code already mixed calendars (`showWeek`/`showNights` still read `Calendar.current`); rare and self-heals on next appear.
+- ⚔️ [Tests] Swapping the view's `.moveTo`/`.refreshWeeks` handlers or dropping `lastToday = now` (MealPlanningView.swift:194-203) fails no test — view glue, same gap as before the refactor; the decision itself is now pinned.
 ## 2026-11-28 (builder — own words batch 2 challenge pass, not fixed)
 - ⚔️ [Taste] Harissa Fish Pie, Chicken Chow Mein, Rice Noodle Rolls, Air Fryer Doughnuts and Aloo Gosht keep the source's sentence order with synonyms swapped; 0 shared 7-word runs, 19 stock 6-word phrases. The gate can't measure structure. — Alternative: a human (or second-model) read of each batch against the source before the 14 Dec freeze, reordering where it reads like a paraphrase — cost if we're wrong: a rights holder sees their method reworded rather than rewritten.
   → Owner: Accept / Reject (why) / Later
