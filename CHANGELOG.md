@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-11-29 · App vision reset food preferences · ab8bc8c
+- For you: Tell RecipeFinder how you eat, what to avoid and what you'd rather skip, and Discover suggests recipes that fit; it stays on your device and you can show everything again with one tap.
+- Behind the build: new tests check the matcher across diets, allergens and dislikes; a reviewer, a challenger and two privacy reviewers checked the screens and the Privacy Policy.
+
 ## 2026-11-29 · App vision reset tabs and You · 2f2fc78
 - For you: The app opens on Discover, with tonight's dinner up top and fresh ideas below; Recipes holds your whole library, and your cooking story, badges and Settings live behind your picture in the corner.
 - Behind the build: UI tests drive all four tabs and the You sheet; a reviewer and a challenger caught five details, fixed before it shipped.
