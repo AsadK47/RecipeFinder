@@ -2,20 +2,21 @@ import Testing
 import Foundation
 @testable import RecipeFinder
 
-/// Plan's week (design pass 2026-11-28, Screen rules 1 and 5): a rolling seven nights from tonight — the window Today
-/// uses — past nights folded into "Last week: N cooked →", and Plan my week only while a night ahead is empty.
+/// Plan's calendar (vision reset 2026-11-29): a Monday–Sunday week stepped a week at a time and a Monday-first month
+/// grid, with Plan my week only while a night ahead is empty. Replaced the rolling seven nights from tonight — its
+/// tests (nightsStartTonight, planAndTodayShareOneWindow, the fold and shown-night tests) went with that feature.
 @Suite struct PlanWeekTests {
 
-    /// Monday-first, so the calendar week holding a Saturday starts five days before it.
+    /// Sunday-first on purpose: Plan's weeks still run Monday to Sunday.
     private let cal: Calendar = {
         var cal = Calendar(identifier: .gregorian)
-        cal.locale = Locale(identifier: "en_GB")
-        cal.firstWeekday = 2
+        cal.locale = Locale(identifier: "en_US")
+        cal.firstWeekday = 1
         cal.timeZone = TimeZone(identifier: "Europe/London") ?? .current
         return cal
     }()
 
-    /// Saturday 28 Nov 2026, 15:00 London: the day the brief found six of seven tiles dead.
+    /// Saturday 28 Nov 2026, 15:00 London: its week runs Monday 23 to Sunday 29.
     private var now: Date {
         cal.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: 15)) ?? Date()
     }
@@ -26,131 +27,104 @@ import Foundation
         return cal.date(bySettingHour: hour, minute: 0, second: 0, of: date) ?? date
     }
 
-    private func recipe(_ name: String, lastCooked: Date? = nil) -> RecipeModel {
+    private func recipe(_ name: String) -> RecipeModel {
         RecipeModel(
             name: name, category: "Main", difficulty: "Basic", prepTime: "5 min", cookingTime: "10 min",
             baseServings: 2, ingredients: [Ingredient(baseQuantity: 1, unit: "", name: "egg")],
-            prePrepInstructions: [], instructions: ["Cook"], notes: "", lastCookedAt: lastCooked
+            prePrepInstructions: [], instructions: ["Cook"], notes: ""
         )
     }
 
-    private func plan(
-        _ recipe: RecipeModel, on offset: Int, _ time: MealTime = .dinner, completed: Bool = false,
-        recurring: Bool = false
-    ) -> MealPlanModel {
-        MealPlanModel(recipeId: recipe.id, recipeName: recipe.name, date: day(offset), mealTime: time,
-                      isCompleted: completed, isRecurring: recurring)
+    private func plan(_ recipe: RecipeModel, on offset: Int, recurring: Bool = false) -> MealPlanModel {
+        MealPlanModel(recipeId: recipe.id, recipeName: recipe.name, date: day(offset), mealTime: .dinner,
+                      isRecurring: recurring)
     }
 
     private func nights(_ offset: Int = 0) -> [Date] {
         PlanWeek.nights(weeksFromNow: offset, today: now, calendar: cal)
     }
 
-    // MARK: Window
+    // MARK: Week
 
-    @Test func nightsStartTonight() {
-        #expect(nights() == (0..<7).map { cal.startOfDay(for: day($0)) })
+    @Test func aWeekRunsMondayToSunday() {
+        #expect(nights() == (-5...1).map { cal.startOfDay(for: day($0)) })
+        #expect(cal.component(.weekday, from: nights()[0]) == 2)
     }
 
-    @Test func nextWeekIsTheSevenNightsAfter() {
-        #expect(nights(1) == (7..<14).map { cal.startOfDay(for: day($0)) })
+    @Test func nextWeekStartsTheMondayAfter() {
+        #expect(nights(1) == (2...8).map { cal.startOfDay(for: day($0)) })
     }
 
-    @Test func lastWeekIsTheSevenNightsBeforeTonight() {
-        #expect(nights(-1) == (-7..<0).map { cal.startOfDay(for: day($0)) })
+    @Test func lastWeekIsTheMondayToSundayBefore() {
+        #expect(nights(-1) == (-12 ... -6).map { cal.startOfDay(for: day($0)) })
     }
 
-    @Test func planAndTodayShareOneWindow() {
-        let today = TodayWeek.make(recipes: [], plans: [], tonightIDs: [], now: now, calendar: cal)
-        #expect(nights() == today.days.map(\.date))
-    }
-
-    @Test(arguments: [(0, 0), (6, 0), (7, 1), (13, 1), (14, 2), (-1, -1), (-7, -1), (-8, -2)])
+    /// Sunday the 29th is still this week; Monday the 30th starts the next.
+    @Test(arguments: [(0, 0), (1, 0), (-5, 0), (2, 1), (8, 1), (9, 2), (-6, -1), (-12, -1), (-13, -2)])
     func offsetHoldsTheDate(dayOffset: Int, expected: Int) {
         #expect(PlanWeek.offset(showing: day(dayOffset), today: now, calendar: cal) == expected)
     }
 
-    /// A Sunday nudge tapped on Wednesday names a Monday already gone: open tonight's nights, not empty history.
-    @Test(arguments: [(-2, 0), (-9, 0), (1, 0), (8, 1)])
+    /// A Sunday nudge tapped days late names a Monday already gone: open this week, not history.
+    @Test(arguments: [(-5, 0), (-9, 0), (2, 1)])
     func aRequestNeverOpensOnHistory(dayOffset: Int, expected: Int) {
         #expect(PlanWeek.opening(showing: day(dayOffset), today: now, calendar: cal) == expected)
     }
 
-    // MARK: Fold
-
-    private func night(_ offset: Int, planned: Bool) -> WeekDinners.Night {
-        let dish = recipe("Soup")
-        return WeekDinners.Night(
-            date: cal.startOfDay(for: day(offset)), plan: planned ? plan(dish, on: offset) : nil, recipe: nil,
-            isToday: offset == 0, isPast: offset < 0
-        )
+    @Test(arguments: [(0, "This week"), (1, "Next week"), (-1, "Last week")])
+    func nearWeeksAreNamed(offset: Int, title: String) {
+        #expect(PlanWeek.title(weeksFromNow: offset, nights: nights(offset)) == title)
     }
 
-    @Test func pastEmptyNightsAreHidden() {
-        let shown = PlanWeek.shown([night(-2, planned: false), night(-1, planned: false), night(0, planned: false)])
-        #expect(shown.map(\.date) == [cal.startOfDay(for: day(0))])
+    @Test func furtherWeeksShowTheirDates() {
+        let title = PlanWeek.title(weeksFromNow: 2, nights: nights(2))
+        #expect(!title.isEmpty)
+        #expect(!["This week", "Next week", "Last week"].contains(title))
     }
 
-    @Test func pastCookedNightsAndEmptyNightsAheadStay() {
-        let shown = PlanWeek.shown([night(-1, planned: true), night(0, planned: false), night(1, planned: false)])
-        #expect(shown.count == 3)
+    // MARK: Month
+
+    /// November 2026 starts on a Sunday: six pads before it in a Monday-first grid.
+    @Test func monthGridIsMondayFirst() {
+        let grid = PlanWeek.monthDays(monthsFromNow: 0, today: now, calendar: cal)
+        #expect(grid.count % 7 == 0)
+        #expect(grid.prefix(6).allSatisfy { $0 == nil })
+        #expect(grid[6] == cal.date(from: DateComponents(year: 2026, month: 11, day: 1)))
+        #expect(grid.compactMap { $0 }.count == 30)
     }
 
-    @Test func lastWeekCountsItsCookedDinners() {
-        let curry = recipe("Curry", lastCooked: day(-3, hour: 20))
-        let soup = recipe("Soup")
-        let toast = recipe("Toast")
-        let plans = [
-            plan(curry, on: -3),                     // cooked (last cooked that night)
-            plan(soup, on: -2, completed: true),     // cooked (ticked)
-            plan(soup, on: -1),                      // planned, never cooked
-            plan(toast, on: -4, .lunch, completed: true), // not a dinner
-            plan(soup, on: -9, completed: true),     // the week before
-            plan(soup, on: 0, completed: true),      // tonight: not last week
-        ]
-        #expect(PlanWeek.cookedBefore(weeksFromNow: 0, plans: plans, recipes: [curry, soup, toast],
-                                      today: now, calendar: cal) == 2)
+    @Test func nextMonthIsDecember() {
+        let days = PlanWeek.monthDays(monthsFromNow: 1, today: now, calendar: cal).compactMap { $0 }
+        #expect(days.count == 31)
+        #expect(days.first == cal.date(from: DateComponents(year: 2026, month: 12, day: 1)))
+        // 1 Dec 2026 is a Tuesday: one pad (Monday) before it.
+        #expect(PlanWeek.monthDays(monthsFromNow: 1, today: now, calendar: cal).first == .some(nil))
     }
 
-    @Test func historyFoldsTheWeekBeforeIt() {
-        let soup = recipe("Soup")
-        let plans = [plan(soup, on: -9, completed: true), plan(soup, on: -2, completed: true)]
-        #expect(PlanWeek.cookedBefore(weeksFromNow: -1, plans: plans, recipes: [soup], today: now, calendar: cal) == 1)
-    }
-
-    @Test func weeksAheadFoldNothing() {
-        let soup = recipe("Soup")
-        let plans = [plan(soup, on: 3, completed: true)]
-        #expect(PlanWeek.cookedBefore(weeksFromNow: 1, plans: plans, recipes: [soup], today: now, calendar: cal) == 0)
-    }
-
-    @Test func foldTitleNamesTheCount() {
-        #expect(PlanWeek.foldTitle(cooked: 4, weeksFromNow: 0) == "Last week: 4 cooked")
-        #expect(PlanWeek.foldTitle(cooked: 1, weeksFromNow: -1) == "Week before: 1 cooked")
-    }
-
-    @Test func noCookedDinnersHidesTheFold() {
-        #expect(PlanWeek.foldTitle(cooked: 0, weeksFromNow: 0) == nil)
+    @Test(arguments: [(0, 0), (3, 1), (-28, -1), (33, 1), (34, 2)])
+    func monthOffsetHoldsTheDate(dayOffset: Int, expected: Int) {
+        #expect(PlanWeek.monthsFromNow(showing: day(dayOffset), today: now, calendar: cal) == expected)
     }
 
     // MARK: Main action
 
     @Test func anEmptyNightAheadOffersPlanMyWeek() {
         let soup = recipe("Soup")
-        let plans = (0..<6).map { plan(soup, on: $0) }
-        #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: plans, today: now, calendar: cal) == .planMyWeek)
+        #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: [plan(soup, on: 0)], today: now,
+                                calendar: cal) == .planMyWeek)
     }
 
-    @Test func aFullWeekOffersGroceries() {
+    /// Monday to Friday have gone: they can't be planned, so two dinners fill the week.
+    @Test func aFullWeekAheadOffersGroceries() {
         let soup = recipe("Soup")
-        let plans = (0..<7).map { plan(soup, on: $0) }
+        let plans = [plan(soup, on: 0), plan(soup, on: 1)]
         #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: plans, today: now, calendar: cal) == .getGroceries)
     }
 
     @Test func aWeeklyDinnerFillsItsNight() {
         let soup = recipe("Soup")
-        // Friday's dinner repeats; its copy for next Friday isn't made yet, but the night is still taken.
-        let plans = (0..<6).map { plan(soup, on: $0) } + [plan(soup, on: -1, recurring: true)]
+        // Sunday's dinner repeats from last Sunday; its copy isn't made yet, but the night is still taken.
+        let plans = [plan(soup, on: 0), plan(soup, on: -6, recurring: true)]
         #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: plans, today: now, calendar: cal) == .getGroceries)
     }
 
@@ -158,11 +132,10 @@ import Foundation
         #expect(PlanWeek.action(weeksFromNow: -1, nights: nights(-1), plans: [], today: now, calendar: cal) == .none)
     }
 
-    /// Groceries' plan card covers seven nights from today, so a full week further on offers no Get groceries
-    /// (it would open a list without those dishes — reviewer 2026-11-28).
-    @Test func aFullWeekAheadOffersNoGroceries() {
+    /// Groceries' plan card covers seven nights from today, so a full week further on offers no Get groceries.
+    @Test func aFullWeekLaterOffersNoGroceries() {
         let soup = recipe("Soup")
-        let plans = (7..<14).map { plan(soup, on: $0) }
+        let plans = (2...8).map { plan(soup, on: $0) }
         #expect(PlanWeek.action(weeksFromNow: 1, nights: nights(1), plans: plans, today: now, calendar: cal) == .none)
     }
 

@@ -1,0 +1,199 @@
+import Testing
+import Foundation
+@testable import RecipeFinder
+
+/// "Add to plan" (vision reset 2026-11-29): the next 14 days with what's planned, one tap plans dinner, Undo puts the
+/// day back as it was; and Plan's recipe picker (search, recent, favourites).
+@Suite struct PlanDayChoicesTests {
+
+    private let cal: Calendar = {
+        var cal = Calendar(identifier: .gregorian)
+        cal.locale = Locale(identifier: "en_GB")
+        cal.timeZone = TimeZone(identifier: "Europe/London") ?? .current
+        return cal
+    }()
+
+    /// Saturday 28 Nov 2026, 15:00 London.
+    private var now: Date {
+        cal.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: 15)) ?? Date()
+    }
+
+    private func day(_ offset: Int, hour: Int = 19) -> Date {
+        let start = cal.startOfDay(for: now)
+        let date = cal.date(byAdding: .day, value: offset, to: start) ?? start
+        return cal.date(bySettingHour: hour, minute: 0, second: 0, of: date) ?? date
+    }
+
+    private func recipe(_ name: String, favourite: Bool = false, lastCooked: Date? = nil) -> RecipeModel {
+        RecipeModel(
+            name: name, category: "Main", difficulty: "Basic", prepTime: "5 min", cookingTime: "10 min",
+            baseServings: 2, currentServings: 3, ingredients: [], prePrepInstructions: [], instructions: ["Cook"],
+            notes: "", isFavorite: favourite, lastCookedAt: lastCooked
+        )
+    }
+
+    private func plan(_ recipe: RecipeModel, on offset: Int, _ time: MealTime = .dinner,
+                      recurring: Bool = false) -> MealPlanModel {
+        MealPlanModel(recipeId: recipe.id, recipeName: recipe.name, date: day(offset), mealTime: time,
+                      isRecurring: recurring)
+    }
+
+    private func days(_ plans: [MealPlanModel]) -> [PlanDayChoices.Day] {
+        PlanDayChoices.days(today: now, plans: plans, calendar: cal)
+    }
+
+    // MARK: Days
+
+    @Test func offersFourteenDaysFromToday() {
+        #expect(days([]).map(\.date) == (0..<14).map { cal.startOfDay(for: day($0)) })
+    }
+
+    @Test func todayIsTonightAndTomorrowIsNamed() {
+        let shown = days([])
+        #expect(shown[0].title == "Tonight")
+        #expect(shown[1].title == "Tomorrow")
+        #expect(!["Tonight", "Tomorrow"].contains(shown[2].title))
+    }
+
+    @Test func eachDayShowsItsPlannedDinner() {
+        let curry = recipe("Curry"), toast = recipe("Toast")
+        let shown = days([plan(curry, on: 2), plan(toast, on: 3, .breakfast)])
+        #expect(shown[2].dinnerName == "Curry")
+        #expect(shown[3].dinnerName == nil)
+        #expect(shown[0].dinnerName == nil)
+    }
+
+    /// A weekly dinner from last Tuesday will be copied into Tuesday: that day isn't free.
+    @Test func aWeeklyDinnerHoldsItsWeekdayAhead() {
+        let soup = recipe("Soup")
+        let shown = days([plan(soup, on: -4, recurring: true)])
+        #expect(shown[3].dinnerName == "Soup")
+        #expect(shown[3].isRepeating)
+        #expect(shown[10].dinnerName == "Soup")
+        #expect(shown[4].dinnerName == nil)
+    }
+
+    // MARK: Adding
+
+    @Test func addingPlansDinnerOnThatDay() {
+        let pasta = recipe("Pasta")
+        let addition = PlanAddition.make(recipe: pasta, on: day(1), plans: [], today: now, calendar: cal)
+        #expect(addition.added.recipeId == pasta.id)
+        #expect(addition.added.mealTime == .dinner)
+        #expect(addition.added.date == cal.startOfDay(for: day(1)))
+        #expect(addition.added.servings == 3)
+        #expect(addition.replaced == nil)
+        #expect(addition.message == "Planned for tomorrow")
+    }
+
+    @Test func addingTonightSaysTonight() {
+        let addition = PlanAddition.make(recipe: recipe("Pasta"), on: day(0), plans: [], today: now, calendar: cal)
+        #expect(addition.message == "Planned for tonight")
+    }
+
+    @Test func addingOverADinnerNamesWhatItReplaces() {
+        let curry = recipe("Curry")
+        let existing = plan(curry, on: 0)
+        let addition = PlanAddition.make(recipe: recipe("Pasta"), on: day(0), plans: [existing, plan(curry, on: 1)],
+                                         today: now, calendar: cal)
+        #expect(addition.replaced == existing)
+        #expect(addition.message == "Planned for tonight, instead of Curry")
+    }
+
+    @Test func addingTheSameDishAgainSaysItsAlreadyThere() {
+        let pasta = recipe("Pasta")
+        let addition = PlanAddition.make(recipe: pasta, on: day(0), plans: [plan(pasta, on: 0)], today: now,
+                                         calendar: cal)
+        #expect(addition.message == "Already planned for tonight")
+    }
+
+    @Test func aLaterDayIsNamed() {
+        let message = PlanAddition.make(recipe: recipe("Pasta"), on: day(4), plans: [], today: now, calendar: cal).message
+        #expect(message.hasPrefix("Planned for "))
+        #expect(!message.contains("tomorrow") && !message.contains("tonight"))
+    }
+
+    // MARK: Picker
+
+    @Test func pickerLeadsWithRecentThenFavouritesThenAll() {
+        let old = recipe("Old", lastCooked: day(-20))
+        let new = recipe("New", lastCooked: day(-1))
+        let fave = recipe("Fave", favourite: true)
+        let sections = RecipePicker.sections(recipes: [fave, old, new], search: "")
+        #expect(sections.map(\.title) == ["Recent", "Favourites", "All recipes"])
+        #expect(sections[0].recipes.map(\.name) == ["New", "Old"])
+        #expect(sections[1].recipes.map(\.name) == ["Fave"])
+        #expect(sections[2].recipes.count == 3)
+    }
+
+    @Test func recentIsCapped() {
+        let recipes = (0..<10).map { recipe("R\($0)", lastCooked: day(-$0)) }
+        let sections = RecipePicker.sections(recipes: recipes, search: "")
+        #expect(sections[0].recipes.count == RecipePicker.recentCount)
+    }
+
+    @Test func aNewLibraryShowsAllRecipesOnly() {
+        let sections = RecipePicker.sections(recipes: [recipe("Soup")], search: "")
+        #expect(sections.map(\.title) == ["All recipes"])
+    }
+
+    @Test func searchShowsOneListOfMatches() {
+        let sections = RecipePicker.sections(
+            recipes: [recipe("Chicken curry", favourite: true), recipe("Soup"), recipe("Curry rice")], search: " curry ")
+        #expect(sections.map(\.title) == ["Results"])
+        #expect(sections[0].recipes.map(\.name) == ["Chicken curry", "Curry rice"])
+    }
+
+    @Test func noMatchesAndNoRecipesShowNothing() {
+        #expect(RecipePicker.sections(recipes: [recipe("Soup")], search: "zzz").isEmpty)
+        #expect(RecipePicker.sections(recipes: [], search: "").isEmpty)
+    }
+}
+
+/// The manager side of Add to plan: the day is planned, and Undo leaves it exactly as it was.
+@MainActor
+@Suite struct PlanAdditionManagerTests {
+    private func makeManager() throws -> MealPlanningManager {
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let storage = LocalStore(userDefaults: defaults)
+        return MealPlanningManager(
+            storage: storage, mealPlanStore: InMemoryMealPlanStore(),
+            badgeManager: BadgeManager(storage: storage, badgeStore: InMemoryEarnedBadgeStore()),
+            reminders: FakeMealReminderScheduler(), planNudges: FakePlanNudgeScheduler()
+        )
+    }
+
+    private func recipe(_ name: String) -> RecipeModel {
+        RecipeModel(name: name, category: "Main", difficulty: "Basic", prepTime: "", cookingTime: "", baseServings: 2,
+                    ingredients: [], prePrepInstructions: [], instructions: [], notes: "")
+    }
+
+    private let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
+
+    @Test func planningAddsTheDinner() throws {
+        let sut = try makeManager()
+        let addition = PlanAddition.make(recipe: recipe("Pasta"), on: tomorrow, plans: sut.mealPlans, today: Date())
+        sut.plan(addition)
+        #expect(sut.mealPlan(for: tomorrow, mealTime: .dinner)?.recipeName == "Pasta")
+    }
+
+    @Test func undoTakesANewDinnerOff() throws {
+        let sut = try makeManager()
+        let addition = PlanAddition.make(recipe: recipe("Pasta"), on: tomorrow, plans: sut.mealPlans, today: Date())
+        sut.plan(addition)
+        sut.undo(addition)
+        #expect(sut.mealPlans.isEmpty)
+    }
+
+    @Test func undoPutsBackTheDinnerItReplaced() throws {
+        let sut = try makeManager()
+        let curry = recipe("Curry")
+        let first = PlanAddition.make(recipe: curry, on: tomorrow, plans: sut.mealPlans, today: Date())
+        sut.plan(first)
+        let second = PlanAddition.make(recipe: recipe("Pasta"), on: tomorrow, plans: sut.mealPlans, today: Date())
+        sut.plan(second)
+        #expect(sut.mealPlan(for: tomorrow, mealTime: .dinner)?.recipeName == "Pasta")
+        sut.undo(second)
+        #expect(sut.mealPlans.map(\.id) == [first.added.id])
+    }
+}
