@@ -454,6 +454,31 @@ struct IngredientSectionsTests {
         #expect(twice.map(\.name) == once.map(\.name))
     }
 
+    @Test("A stored group the reader wouldn't spot still reads back as a header in the text box", arguments: [
+        "For the 2 layers", "SAUCE", "For the cake: sponge", "Things you will need for the filling today"
+    ])
+    func storedGroupRoundTrips(group: String) {
+        let rows = [
+            RecipeWizardView.IngredientItem(quantity: "1", unit: "", name: "egg", section: ""),
+            RecipeWizardView.IngredientItem(quantity: "200", unit: "g", name: "flour", section: group),
+            RecipeWizardView.IngredientItem(quantity: "2", unit: "tbsp", name: "sugar", section: group)
+        ]
+        let text = IngredientTextBlock.text(from: rows)
+        let back = IngredientTextBlock.items(from: text, reusing: rows)
+        #expect(back.map(\.name) == ["egg", "flour", "sugar"])
+        #expect(back.map(\.section) == ["", group, group])
+        let edited = IngredientTextBlock.items(from: text + "\n1 tsp salt", reusing: rows)
+        #expect(edited.map(\.name) == ["egg", "flour", "sugar", "salt"])
+        #expect(edited.last?.section == group)
+    }
+
+    @Test("Without a stored group, a line with a number stays an ingredient")
+    func unknownNumberedLineStaysRow() {
+        let items = IngredientTextBlock.items(from: "For the 2 layers:\n200 g flour")
+        #expect(items.count == 2)
+        #expect(items.map(\.section) == ["", ""])
+    }
+
     @Test("Saving keeps each row's group; ungrouped rows have none")
     func makeIngredientsKeepsSection() {
         let items = IngredientTextBlock.items(from: "salt\nFor the sauce:\n3 tbsp honey")
