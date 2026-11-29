@@ -14,9 +14,11 @@ struct YouView: View {
     @Environment(\.badges) private var badgeManager
     @Environment(\.cookingStreak) private var cookingStreak
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.foodPreferences) private var foodPreferences
 
     @State private var showSettings = false
     @State private var showBadges = false
+    @State private var showFoodPreferences = false
     /// From a story moment: Badges scrolls to the shelf and opens that badge; Badges clears it once handled.
     @State private var trophyShelfRequest: TrophyShelfRequest?
     /// My Cookbook's pages, rebuilt when recipes change rather than in `body`.
@@ -51,7 +53,11 @@ struct YouView: View {
                     onChangePhoto: { choosingPhoto = true }
                 )
 
-                // MARK: Food preferences (lane B, `FoodPreferences*`) — its row goes here, under the header.
+                // Food preferences: optional, under the header; its summary ("Vegetarian · no nuts") once chosen.
+                YouLinkRow(icon: "leaf.fill", title: "Food preferences", value: foodPreferences.preferences.summary,
+                           identifier: "you.foodPreferences") {
+                    showFoodPreferences = true
+                }
 
                 MyCookbookSection(pages: cookbookPages)
                 // No trait cooked yet → no card; the cookbook's empty page carries the first-cook invitation.
@@ -82,6 +88,7 @@ struct YouView: View {
         }
         .navigationDestination(isPresented: $showSettings) { SettingsTabView() }
         .navigationDestination(isPresented: $showBadges) { ProfileView(shelfRequest: $trophyShelfRequest) }
+        .navigationDestination(isPresented: $showFoodPreferences) { FoodPreferencesView() }
         // A cookbook page opens its recipe, to cook it again.
         .navigationDestination(for: UUID.self) { id in
             if let recipe = recipeStore.recipes.first(where: { $0.id == id }) {

@@ -11,6 +11,7 @@ struct DiscoverView: View {
     @Environment(\.mealPlanning) private var mealPlanning
     @Environment(\.kitchen) private var kitchen
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.foodPreferences) private var foodPreferences
 
     /// Pushes the recipe with cooking mode already up, so finishing lands on its detail (Made it, rating).
     private struct CookRoute: Hashable { let recipeID: UUID }
@@ -21,6 +22,9 @@ struct DiscoverView: View {
     @State private var recentlyCooked: [RecipeModel] = []
     /// Tonight's planned dinner while it's still to cook; refreshed on data change, not in `body`.
     @State private var tonight: RecipeModel?
+    /// The chip's ✕: show everything for this visit; preferences stay saved.
+    @State private var showsEverything = false
+    @State private var showFoodPreferences = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -44,6 +48,7 @@ struct DiscoverView: View {
                     RecipeDetailView(recipe: recipe, startsCooking: true)
                 }
             }
+            .navigationDestination(isPresented: $showFoodPreferences) { FoodPreferencesView() }
             .navigationDestination(for: UUID.self) { id in
                 if let recipe = recipeStore.recipes.first(where: { $0.id == id }) {
                     RecipeDetailView(recipe: recipe)
@@ -59,6 +64,10 @@ struct DiscoverView: View {
             updateFeed()
         }
         .onChange(of: kitchen.items) { _, _ in updateFeed() }
+        .onChange(of: foodPreferences.preferences) { _, _ in
+            showsEverything = false
+            updateFeed()
+        }
         // Back after midnight: tonight is a new day's dinner.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshTonight() }
@@ -68,6 +77,15 @@ struct DiscoverView: View {
     private var scroll: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: AppTheme.cardVerticalSpacing) {
+                if foodPreferences.offersSuggestionCard {
+                    FoodPreferencesCard(onTailor: { showFoodPreferences = true })
+                        .onAppear { foodPreferences.markSuggestionCardSeen() }
+                } else if !showsEverything, let summary = foodPreferences.preferences.summary {
+                    FoodPreferencesFilterChip(summary: summary) {
+                        showsEverything = true
+                        updateFeed()
+                    }
+                }
                 if let tonight {
                     DiscoverTonightLine(
                         recipe: tonight,
@@ -127,7 +145,8 @@ struct DiscoverView: View {
         recentlyCooked = DiscoveryPool.recentlyCooked(recipes)
         // Kept out of the first deal: the Recently cooked row above already shows these.
         feed.update(
-            recipes: recipes, kitchenItemNames: kitchen.items.map(\.name), alreadyShown: Set(recentlyCooked.map(\.id))
+            recipes: recipes, kitchenItemNames: kitchen.items.map(\.name), alreadyShown: Set(recentlyCooked.map(\.id)),
+            preferences: showsEverything ? .empty : foodPreferences.preferences
         )
     }
 }
