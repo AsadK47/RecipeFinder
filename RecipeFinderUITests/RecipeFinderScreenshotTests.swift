@@ -464,11 +464,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     /// Theme palette: every theme's picker, and Discover in a few of them, in Light and Dark (DEBUG `-ui-light` /
     /// `-ui-dark`). `-ui-testing` resets the theme to Teal and the appearance to System on each launch, so later tests
     /// keep the defaults. Settings lives in the You sheet, so a Discover shot closes it and opens it again — kept to
-    /// three themes: all eight pushed the Screenshots job past its 36-minute cap (run 46256244367).
+    /// the default theme: all eight (run 46256244367), then three (46262516070), pushed the Screenshots job past its
+    /// 36-minute cap.
     @MainActor
     func testCaptureThemes() {
         let themes = ["Tomato", "Saffron", "Honey", "Herb", "Teal", "Blueberry", "Plum", "Raspberry"]
-        let discoverThemes: Set<String> = ["Tomato", "Teal", "Plum"]
+        let discoverThemes: Set<String> = ["Teal"]
         for mode in ["light", "dark"] {
             let app = XCUIApplication()
             app.launchArguments += ["-ui-testing", "-ui-\(mode)"]
