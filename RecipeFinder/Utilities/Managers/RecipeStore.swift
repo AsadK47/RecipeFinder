@@ -248,12 +248,13 @@ final class RecipeStore: RecipeStoring {
 
     /// UI-test hook (`-seed-tonight-plan`): plans tonight's dinner (first recipe by name) and tomorrow's dinner (first
     /// recipe that needs prepping ahead) so Screenshots can capture Today's "Planned for tonight" hero and prep-ahead
-    /// nudge. Leaves existing dinner plans alone.
+    /// nudge. Leaves existing dinner plans alone. Picks from the bundled recipes, so a seeded recipe another test added
+    /// ("1-Bowl Banana Bread", "1-Pot Tomato Soup") never becomes tonight's dinner.
     private func seedUITestTonightPlanIfRequested(from library: [RecipeModel]) {
         let planner = MealPlanningManager.shared
         guard ProcessInfo.processInfo.arguments.contains("-seed-tonight-plan") else { return }
         let now = Date()
-        let sorted = library.sorted { $0.name < $1.name }
+        let sorted = library.filter(\.isSampleRecipe).sorted { $0.name < $1.name }
         if planner.mealPlan(for: now, mealTime: .dinner) == nil, let recipe = sorted.first {
             planner.addMealPlan(MealPlanModel(recipeId: recipe.id, recipeName: recipe.name, date: now, mealTime: .dinner))
         }
