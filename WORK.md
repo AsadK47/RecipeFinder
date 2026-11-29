@@ -69,6 +69,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 CHALLENGES.md "moot" lines fixed on main (builder 2026-11-29). Next: 🐞 MealPlanningView.swift:199 weekly-dinner rollover → move decision into PlanWeek/MealPlanCalendar with a test seen red.
 ✅ Inbox 🐞 DietaryInference quails eggs / goats cheese landed fdeff06..8762546 in batch 2be6b3c (builder 2026-11-28, with agent/design-recipe; leftover branch agent/dietary-quail-goat-red unmerged — delete). Next: Inbox 🐞 docs/CHALLENGES.md:142 bulk "moot" lines (docs only), then 🐞 MealPlanningView.swift:199 weekly-dinner rollover test.
 ✅ Inbox 🐞 Settings › Notifications switches while denied landed 11aa9671..07279db (builder 2026-11-28; leftover branch agent/notification-denied-switches auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane — 🐞 Shopping amounts "1 cups"/¼ tsp (`ShopTrip.amount`) once agent/design-groceries is landed; Plan deck recurring dinner belongs to the Plan design lane.
 ✅ Inbox 🔴 Terms app date landed 13841cf..3c4094d (builder 2026-11-28). Next: next item on BACKLOG "Next (owner order)" line; terms.html clauses stay with the website session.
