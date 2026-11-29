@@ -289,6 +289,7 @@ struct DataManagementSettingsView: View {
         BadgeManager.shared.removeAllBadges()
         CookingStreakManager.shared.removeAllCookDates()
         ProfileManager.shared.removeProfile()
+        FoodPreferencesManager.shared.removeAll()
         ProfileManager.shared.updateStats()
 
         dataCleared = true
