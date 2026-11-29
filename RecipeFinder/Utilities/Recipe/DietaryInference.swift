@@ -83,7 +83,10 @@ enum DietaryInference {
     ]
 
     static func withoutAnimalsNamingProducts(_ text: String) -> String {
-        productsNamedAfterAnimals.reduce(text) { result, pattern in
+        // Most lines name neither animal: skip the regexes (compiled per call), which ran per line per feed rebuild.
+        let lowered = text.lowercased()
+        guard lowered.contains("quail") || lowered.contains("goat") else { return text }
+        return productsNamedAfterAnimals.reduce(text) { result, pattern in
             result.replacingOccurrences(of: pattern, with: "", options: [.regularExpression, .caseInsensitive])
         }
     }

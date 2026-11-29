@@ -134,6 +134,7 @@ struct PerformanceBudgetTests {
                 _ = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
                 _ = FoodPreferenceMatcher.suggestions(from: recipes, for: lenient)
                 _ = FoodPreferenceMatcher.suggestions(from: plantRecipes, for: diets)
+                _ = FoodPreferenceMatcher.suggestions(from: plantRecipes, for: FoodPreferences(diets: [.pescatarian]))
             })
         }
         #expect(best < .milliseconds(400))
