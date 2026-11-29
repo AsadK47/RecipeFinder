@@ -331,6 +331,7 @@ struct CookingTimersTests {
     @Test("A finished step timer keeps Start hidden until its done pill is cleared")
     func finishedPillHidesStart() throws {
         var board = CookingTimerBoard()
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         let started = board.start(name: "Rice", seconds: 60, key: "r#3", now: t0)
         let id = try #require(started).id
         let later = t0.addingTimeInterval(120)
