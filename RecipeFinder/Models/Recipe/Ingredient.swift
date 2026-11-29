@@ -144,12 +144,19 @@ enum IngredientSections {
     }
 
     /// Items for the non-blank, non-header lines, each tagged with the group of the header above it (nil before any).
-    static func items<Item>(fromLines lines: [String], make: (_ line: String, _ section: String?) -> Item?) -> [Item] {
+    /// `knownTitles` are groups the rows already carry: their `headerLine(for:)` is a header even when
+    /// `title(ofHeaderLine:)` wouldn't spot it ("For the 2 layers:", "SAUCE:"), and keeps its exact spelling, so a
+    /// group the app wrote always reads back.
+    static func items<Item>(
+        fromLines lines: [String], knownTitles: Set<String> = [],
+        make: (_ line: String, _ section: String?) -> Item?
+    ) -> [Item] {
+        let known = Dictionary(knownTitles.map { (headerLine(for: $0), $0) }) { first, _ in first }
         var current: String?
         return lines.compactMap { raw in
             let line = raw.trimmingCharacters(in: .whitespaces)
             guard !line.isEmpty else { return nil }
-            if let title = title(ofHeaderLine: line) {
+            if let title = known[line] ?? title(ofHeaderLine: line) {
                 current = title
                 return nil
             }

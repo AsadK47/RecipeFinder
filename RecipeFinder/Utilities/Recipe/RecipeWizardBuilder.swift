@@ -233,7 +233,10 @@ enum IngredientTextBlock {
         from text: String, reusing previous: [RecipeWizardView.IngredientItem]
     ) -> [RecipeWizardView.IngredientItem] {
         var unclaimed = previous
-        return IngredientSections.items(fromLines: text.components(separatedBy: .newlines)) { line, section in
+        let groups = Set(previous.map(\.section.trimmed).filter { !$0.isEmpty })
+        return IngredientSections.items(
+            fromLines: text.components(separatedBy: .newlines), knownTitles: groups
+        ) { line, section in
             let group = section ?? ""
             if let index = unclaimed.firstIndex(where: { Self.line(for: $0) == line && $0.section.trimmed == group })
                 ?? unclaimed.firstIndex(where: { Self.line(for: $0) == line }) {
