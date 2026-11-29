@@ -1,7 +1,7 @@
 import Foundation
 
 /// When something At home should be used by. An At home item's date is estimated from when it was put away
-/// (`StillGotCheck.keepsDays`), until the cook sets one: a set date (or "No date") is kept as an inventory row of the
+/// (`ShelfLife`: USDA FoodKeeper with UK changes), until the cook sets one: a set date (or "No date") is kept as an inventory row of the
 /// same name, which already syncs, backs up and drives expiry reminders and Today's "Use it up". Pure.
 struct UseBy: Equatable {
     /// Start of the day to use it by.
@@ -47,9 +47,10 @@ enum UseByDate {
 
     static let pastQuestion = "Past its use-by — still good?"
 
-    /// Put-away day + how long it usually keeps; nil for staples and for items with no put-away date.
-    static func estimate(name: String, category: String, dateAdded: Date, calendar: Calendar = .current) -> Date? {
-        guard dateAdded > undated, let keeps = StillGotCheck.keepsDays(name: name, category: category) else { return nil }
+    /// Put-away day + how long it usually keeps; nil when there's no guess for it or no put-away date.
+    static func estimate(name: String, category: String, dateAdded: Date, calendar: Calendar = .current,
+                         shelfLife: ShelfLife = .shared) -> Date? {
+        guard dateAdded > undated, let keeps = shelfLife.days(name: name, category: category) else { return nil }
         return calendar.date(byAdding: .day, value: keeps, to: calendar.startOfDay(for: dateAdded))
     }
 
@@ -79,23 +80,40 @@ enum UseByDate {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: day)).day ?? 0
     }
 
-    /// "Use today", "Use tomorrow", "Use by Tue" within the week, "Use in 9 days" after; an estimate adds "(about)".
-    /// Past the date it asks instead — never a standing "Expired".
+    /// A set date: "Use today", "Use tomorrow", "Use by Tue" within the week, "Use in 9 days" after. An estimate is
+    /// only "about" ("Use in about 5 days", "… 3 weeks"), never a weekday it can't promise. Past the date it asks
+    /// instead — never a standing "Expired".
     static func label(daysLeft: Int, day: Date, isEstimate: Bool, calendar: Calendar = .current) -> String {
-        let plain: String
         switch daysLeft {
         case ..<0: return pastQuestion
+        case 0 where isEstimate: return "Use today (about)"
+        case _ where isEstimate: return "Use in about \(span(days: daysLeft))"
         case 0...6:
             let when = UseSoon.whenLabel(daysLeft: daysLeft, day: day, calendar: calendar)
-            plain = daysLeft < 2 ? "Use \(when)" : "Use by \(when)"
-        default: plain = "Use in \(daysLeft) days"
+            return daysLeft < 2 ? "Use \(when)" : "Use by \(when)"
+        default: return "Use in \(daysLeft) days"
         }
-        return isEstimate ? "\(plain) (about)" : plain
     }
 
-    /// What an At home row shows under its name (red: not yet).
-    static func rowLabel(for item: KitchenItem, inventory: [KitchenInventoryModel], now: Date, calendar: Calendar = .current) -> String? {
-        nil
+    /// A rough length: days under a fortnight, then weeks, months, years.
+    private static func span(days: Int) -> String {
+        switch days {
+        case 1: "a day"
+        case ..<14: "\(days) days"
+        case ..<60: "\(days / 7) weeks"
+        case ..<730: "\(days / 30) months"
+        default: "\(days / 365) years"
+        }
+    }
+
+    /// What an At home row shows under its name: its use-by, estimated or set. Nil with no date, and once it has
+    /// passed — Use soon asks about it there.
+    static func rowLabel(for item: KitchenItem, inventory: [KitchenInventoryModel], now: Date,
+                         calendar: Calendar = .current) -> String? {
+        guard let useBy = useBy(for: item, inventory: inventory, calendar: calendar) else { return nil }
+        let days = daysLeft(until: useBy.day, now: now, calendar: calendar)
+        guard days >= 0 else { return nil }
+        return label(daysLeft: days, day: useBy.day, isEstimate: useBy.isEstimate, calendar: calendar)
     }
 
     /// The answers to "Past its use-by — still good?".

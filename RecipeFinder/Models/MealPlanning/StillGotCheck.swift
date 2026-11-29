@@ -66,7 +66,7 @@ struct StillGotCheck: Equatable {
         let asked: [(question: Question, overdue: Int)] = kitchenItems.compactMap { item in
             // Undated (stored before put-away dates were kept): unknown isn't old, so it isn't asked.
             guard item.dateAdded > Self.undated,
-                  let keeps = Self.keepsDays(name: item.name, category: item.category),
+                  let keeps = ShelfLife.shared.days(name: item.name, category: item.category),
                   !tracked.contains(IngredientNormalizer.normalize(item.name)),
                   let needs = needsByName[IngredientNormalizer.normalize(item.name)] else { return nil }
             let added = calendar.startOfDay(for: item.dateAdded)
@@ -81,36 +81,4 @@ struct StillGotCheck: Equatable {
 
     /// What `KitchenItem` decodes a missing put-away date as.
     private static let undated = Date(timeIntervalSinceReferenceDate: 0)
-
-    /// Fresh herbs the classifier files with the dried spice of the same name (its "coriander" is the seed).
-    private static let freshHerbNames: Set<String> = ["coriander", "fresh coriander", "coriander leaves", "coriander leaf"]
-
-    /// Perishable-category foods that keep for weeks (cured, hard, roots and bulbs) — asking about them would nag.
-    private static let longKeeperWords: Set<String> = [
-        "onion", "onions", "garlic", "potato", "potatoes", "shallot", "shallots", "ginger",
-        "egg", "eggs", "butter", "parmesan", "pecorino", "cheddar", "ghee",
-        "bacon", "chorizo", "salami", "pepperoni", "prosciutto", "pancetta", "guanciale", "ham", "gammon",
-        "lemon", "lemons", "lime", "limes", "apple", "apples", "carrot", "carrots",
-    ]
-
-    /// Roughly how many days this food keeps once it's home (fridge, not freezer); nil = keeps for weeks, never asked.
-    static func keepsDays(name: String, category: String) -> Int? {
-        let lowered = name.trimmed.lowercased()
-        if freshHerbNames.contains(lowered) { return keepsDays(category: "Herbs & Fresh Spices") }
-        let words = lowered.split { !$0.isLetter }.map(String.init)
-        if words.contains(where: longKeeperWords.contains) { return nil }
-        return keepsDays(category: category)
-    }
-
-    /// Roughly how many days a kind of food keeps once it's home (fridge, not freezer); nil = a staple, never asked.
-    static func keepsDays(category: String) -> Int? {
-        switch category {
-        case "Meat", "Poultry", "Seafood": 3
-        case "Bakery": 4
-        case "Herbs & Fresh Spices": 5
-        case "Produce", "Vegetables", "Fruits": 7
-        case "Dairy & Eggs": 10
-        default: nil
-        }
-    }
 }

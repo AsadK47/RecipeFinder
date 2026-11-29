@@ -116,23 +116,6 @@ enum IngredientCategory: String, Codable, CaseIterable {
         case .other: return "shippingbox.fill"
         }
     }
-    
-    var typicalExpiryDays: Int {
-        switch self {
-        case .produce: return 7
-        case .dairy: return 14
-        case .meat: return 3
-        case .grains: return 365
-        case .spices: return 730
-        case .condiments: return 180
-        case .beverages: return 90
-        case .snacks: return 60
-        case .frozen: return 90
-        case .canned: return 730
-        case .baking: return 365
-        case .other: return 30
-        }
-    }
 }
 
 enum StorageLocation: String, Codable, CaseIterable {

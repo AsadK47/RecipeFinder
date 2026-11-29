@@ -24,7 +24,8 @@ struct ScreenRulesTests {
     /// Names that keep their capitals mid-sentence.
     static let properNames: Set<String> = [
         "RecipeFinder", "iCloud", "iOS", "Paprika", "Mela", "CSV", "AI", "Sunday", "Apple", "GitHub", "UK", "I",
-        "Me", "Today", "Plan", "Groceries", "Recipes", "Settings", "Shop", "Reset", "OK", "URL", "GDPR", "Asad", "Khan"
+        "Me", "Today", "Plan", "Groceries", "Recipes", "Settings", "Shop", "Reset", "OK", "URL", "GDPR", "Asad", "Khan",
+        "FoodKeeper"
     ]
     static let properPhrases = ["Privacy Policy", "Terms of Service", "Data Protection Act", "My Cookbook", "Party Time"]
 

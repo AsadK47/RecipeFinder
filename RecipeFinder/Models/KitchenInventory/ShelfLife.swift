@@ -67,8 +67,7 @@ struct ShelfLife: Sendable {
     /// Cautious days `name` keeps at home; nil when nothing matches and its category has no typical figure, or it's
     /// frozen (no use-by guess for the freezer).
     func days(name: String, category: String) -> Int? {
-        _ = cache
-        return nil // red: matcher not wired yet
+        cache.value(for: name.nameKey + "|" + category) { _ in compute(name: name, category: category) }
     }
 
     private func compute(name: String, category: String) -> Int? {
@@ -93,7 +92,8 @@ struct ShelfLife: Sendable {
             if let cautious = matched.map(\.days).min() { return cautious }
         }
 
-        // Most shared words; one shared word only counts when it is the whole name ("basmati rice" isn't "rice").
+        // Most shared words, which must include the last (the food itself); a single shared word only counts when it is
+        // the whole name, so "kidney beans" falls back rather than borrow green beans' three days.
         let wanted = Set(query)
         var best = 0
         var cautious: Int?
