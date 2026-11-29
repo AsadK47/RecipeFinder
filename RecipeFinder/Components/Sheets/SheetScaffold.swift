@@ -27,24 +27,69 @@ extension View {
         }
     }
 
-    /// A toolbar button that only closes the sheet — "Done" by default, or e.g. `("Cancel", placement: .cancellationAction)`.
-    func sheetDismissButton(
-        _ title: LocalizedStringKey = "Done",
-        placement: ToolbarItemPlacement = .confirmationAction
-    ) -> some View {
+    /// Screen rule 9, one way to close: a viewer (or a sheet whose changes apply as you go) closes with ✕ in the bar.
+    func sheetCloseButton() -> some View {
         toolbar {
-            ToolbarItem(placement: placement) {
-                SheetDismissButton(title: title)
+            ToolbarItem(placement: .topBarTrailing) {
+                SheetBarCloseButton()
+            }
+        }
+    }
+
+    /// An editor with its own Save / Add / Apply cancels with "Cancel" in the bar's leading spot.
+    func sheetCancelButton() -> some View {
+        toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                SheetCancelButton()
             }
         }
     }
 }
 
-private struct SheetDismissButton: View {
-    let title: LocalizedStringKey
+/// ✕ for screens that draw their own header instead of a bar (badge cards, shop mode, the add-recipe sheet):
+/// a 44 pt frosted circle. `action` runs instead of `dismiss` when the screen closes some other way.
+struct SheetCloseButton: View {
+    let identifier: String
+    let action: (() -> Void)?
+    @Environment(\.dismiss) private var dismiss
+
+    init(identifier: String = "sheet.close", action: (() -> Void)? = nil) {
+        self.identifier = identifier
+        self.action = action
+    }
+
+    var body: some View {
+        Button {
+            if let action { action() } else { dismiss() }
+        } label: {
+            Image(systemName: "xmark")
+                .font(.headline)
+                .adaptiveForegroundColor()
+                .frame(width: 44, height: 44)
+                .appCard(in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Close")
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+private struct SheetBarCloseButton: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        Button(title) { dismiss() }
+        Button { dismiss() } label: {
+            Label("Close", systemImage: "xmark")
+                .labelStyle(.iconOnly)
+        }
+        .accessibilityIdentifier("sheet.close")
+    }
+}
+
+private struct SheetCancelButton: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Button("Cancel") { dismiss() }
     }
 }

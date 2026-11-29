@@ -28,7 +28,7 @@ struct NewCollectionSheet: View {
                 .disabled(name.isBlank)
             }
         }
-        .sheetDismissButton("Cancel", placement: .cancellationAction)
+        .sheetCancelButton()
         .sheetScaffold("New Collection")
     }
 
@@ -100,7 +100,7 @@ struct EditCollectionSheet: View {
                 .disabled(name.isBlank)
             }
         }
-        .sheetDismissButton("Cancel", placement: .cancellationAction)
+        .sheetCancelButton()
         .sheetScaffold("Edit Collection")
     }
 

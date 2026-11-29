@@ -53,7 +53,7 @@ struct AddRecipeImportFlow: View {
                 .id(prefill?.id)
             } else {
                 statusScreen
-                    .sheetDismissButton("Cancel", placement: .cancellationAction)
+                    .sheetCancelButton()
                     .sheetScaffold("Add a Recipe")
             }
         }

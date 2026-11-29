@@ -144,7 +144,7 @@ struct GroceryStoresSheet: View {
             Button("Cancel", role: .cancel) {}
         }
         .errorAlert("Couldn't Save Store", message: $nameError)
-        .sheetDismissButton()
+        .sheetCloseButton()
         .sheetScaffold("Stores")
     }
 
@@ -202,7 +202,7 @@ struct AssignStoreSheet: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .sheetDismissButton()
+        .sheetCloseButton()
         .sheetScaffold("Buy at \(store)")
     }
 }

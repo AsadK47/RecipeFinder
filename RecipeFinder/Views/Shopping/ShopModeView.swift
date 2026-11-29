@@ -74,17 +74,8 @@ struct ShopModeView: View {
                     .adaptiveForegroundColor()
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .font(.headline)
-                        .adaptiveForegroundColor()
-                        .frame(width: 44, height: 44)
-                        .appCard(in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close")
-                .accessibilityHint("Your ticks stay on the list")
-                .accessibilityIdentifier("shop.close")
+                SheetCloseButton(identifier: "shop.close")
+                    .accessibilityHint("Your ticks stay on the list")
             }
             ProgressView(value: Double(trip.inBasket.count), total: Double(max(trip.total, 1)))
                 .progressViewStyle(LinearProgressViewStyle(tint: AppTheme.accentColor))

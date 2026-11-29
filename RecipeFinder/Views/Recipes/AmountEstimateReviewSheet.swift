@@ -32,7 +32,7 @@ struct AmountEstimateReviewSheet: View {
                         .accessibilityIdentifier("estimate.save")
                 }
             }
-            .sheetDismissButton("Cancel", placement: .cancellationAction)
+            .sheetCancelButton()
             .sheetScaffold("Estimate Amounts")
             .task { await estimate() }
     }

@@ -28,9 +28,7 @@ struct ImportView: View {
 
                 VStack(spacing: 0) {
                     ScreenTitleHeader("Add a Recipe") {
-                        CircleButton(icon: "xmark") { dismiss() }
-                            .accessibilityLabel("Close")
-                            .accessibilityIdentifier("import.close")
+                        SheetCloseButton(identifier: "import.close")
                     }
 
                     ScrollView {
@@ -50,7 +48,7 @@ struct ImportView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
-            // Same Paprika/Mela/CSV import as Settings → Data Management.
+            // Same Paprika/Mela/CSV import as Settings → Data management.
             .navigationDestination(isPresented: $showOtherApps) {
                 SettingsScreen("From Another App") { OtherAppImportSection() }
             }

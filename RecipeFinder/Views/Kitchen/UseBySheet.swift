@@ -79,7 +79,7 @@ struct UseBySheet: View {
                     .accessibilityIdentifier("useBy.save")
             }
         }
-        .sheetDismissButton("Cancel", placement: .cancellationAction)
+        .sheetCancelButton()
         .sheetScaffold(request.name)
         .presentationDetents([.large])
     }

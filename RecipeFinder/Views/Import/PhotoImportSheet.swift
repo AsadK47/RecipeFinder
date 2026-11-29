@@ -77,7 +77,7 @@ struct PhotoImportSheet: View {
             Spacer()
         }
         .padding(AppTheme.spacing20)
-        .sheetDismissButton("Cancel", placement: .cancellationAction)
+        .sheetCancelButton()
         .sheetScaffold("Scan a Photo")
         .onChange(of: selectedItems) { _, newItems in
             guard !newItems.isEmpty else { return }

@@ -33,7 +33,7 @@ struct RecipePhotoManagerSheet: View {
             }
             .padding(AppTheme.spacing20)
         }
-        .sheetDismissButton()
+        .sheetCloseButton()
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { image in addPhotos([image]) }
         }

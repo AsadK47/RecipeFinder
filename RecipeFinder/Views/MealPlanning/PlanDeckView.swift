@@ -70,15 +70,7 @@ struct PlanDeckView: View {
             if let card = deck.current {
                 leaveOpen(card)
             }
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.headline)
-                    .adaptiveForegroundColor()
-                    .frame(width: 44, height: 44)
-                    .appCard(in: Circle())
-            }
-            .accessibilityLabel("Close")
-            .accessibilityIdentifier("planDeck.close")
+            SheetCloseButton(identifier: "planDeck.close", action: onClose)
         }
     }
 

@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct QuickAddSheetView: View {
-    @Environment(\.dismiss) private var dismiss
 
     let isItemAdded: (String) -> Bool
     let onAdd: (String) -> Void
@@ -16,7 +15,6 @@ struct QuickAddSheetView: View {
         static let buttonVerticalPadding: CGFloat = 14
         static let buttonCornerRadius: CGFloat = AppTheme.cornerRadius12
         static let buttonLineWidth: CGFloat = 1
-        static let dismissButtonOpacity: Double = 0.9
         static let selectedFillOpacity: Double = 0.3
         static let unselectedFillOpacity: Double = 0.15
         static let selectedStrokeOpacity: Double = 0.5
@@ -29,7 +27,7 @@ struct QuickAddSheetView: View {
 
             VStack(spacing: 0) {
                 HStack {
-                    Text("Quick Add")
+                    Text("Quick add")
                         .font(.title2)
                         .fontWeight(.bold)
                         .adaptiveForegroundColor()
@@ -37,12 +35,7 @@ struct QuickAddSheetView: View {
 
                     Spacer()
 
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.title2)
-                            .adaptiveForegroundColor(opacity: Layout.dismissButtonOpacity)
-                            .shadow(color: .black.opacity(AppTheme.shadowDarkOpacity), radius: AppTheme.shadowRadiusSmall, x: 0, y: AppTheme.shadowOffsetSmall)
-                    }
+                    SheetCloseButton()
                 }
                 .padding(.horizontal, Layout.headerHorizontalPadding)
                 .padding(.top, Layout.headerTopPadding)

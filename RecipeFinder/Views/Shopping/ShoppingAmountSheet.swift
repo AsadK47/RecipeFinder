@@ -46,7 +46,7 @@ struct ShoppingAmountSheet: View {
         }
         .padding(.horizontal, AppTheme.cardHorizontalPadding)
         .padding(.top, AppTheme.spacing8)
-        .sheetDismissButton()
+        .sheetCloseButton()
         .sheetScaffold(index.map { shopping.items[$0].name } ?? "Amount")
         .presentationDetents([.height(200), .medium])
     }

@@ -24,7 +24,7 @@ struct SubstituteSheetView: View {
             .padding(.bottom, AppTheme.spacing40)
         }
         .scrollContentBackground(.hidden)
-        .sheetDismissButton()
+        .sheetCloseButton()
         .sheetScaffold("Substitute for \(ingredientName)")
     }
 

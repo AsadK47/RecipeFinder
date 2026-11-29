@@ -24,7 +24,7 @@ struct AddToCollectionSheet: View {
                 .accessibilityLabel("New Collection")
             }
         }
-        .sheetDismissButton(placement: .cancellationAction)
+        .sheetCloseButton()
         .sheet(isPresented: $showNewCollection) {
             NewCollectionSheet(manager: manager)
         }

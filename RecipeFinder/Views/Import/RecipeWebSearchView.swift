@@ -47,7 +47,7 @@ struct RecipeWebSearchView: View {
         .onChange(of: offer) { _, new in
             if new == .recipeFound { HapticManager.shared.success() }
         }
-        .sheetDismissButton("Done", placement: .cancellationAction)
+        .sheetCloseButton()
         .sheetScaffold("Search the Web")
         .sheet(item: $importTarget) { target in
             AddRecipeImportFlow(source: .link(target.url), existingNames: existingNames) { recipe in
@@ -130,7 +130,7 @@ struct RecipeWebSearchView: View {
                     chipSection("Recent", items: recent, icon: "clock.arrow.circlepath")
                 }
                 chipSection("Ideas", items: WebSearchBrowsing.suggestions, icon: "sparkles")
-                Text("Searches use \(engine.displayName) — change it in Settings → Recipe Search. Pages load straight from each site in a private session cleared when you close this; your recent searches stay on this device so you can repeat them.")
+                Text("Searches use \(engine.displayName) — change it in Settings → Recipe search. Pages load straight from each site in a private session cleared when you close this; your recent searches stay on this device so you can repeat them.")
                     .font(.footnote)
                     .adaptiveSecondaryForeground()
                     .fixedSize(horizontal: false, vertical: true)

@@ -38,11 +38,7 @@ struct QuickSnackSheet: View {
 
                     HStack {
                         Spacer()
-                        Button(action: { dismiss() }) {
-                            Image(systemName: "xmark.circle.fill")
-                                .font(.title2)
-                                .adaptiveForegroundColor(opacity: AppTheme.mediumEmphasisOpacity)
-                        }
+                        SheetCloseButton()
                     }
                 }
                 .padding(.horizontal, AppTheme.spacing20)

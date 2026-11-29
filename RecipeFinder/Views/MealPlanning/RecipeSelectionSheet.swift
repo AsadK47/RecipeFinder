@@ -54,7 +54,7 @@ struct RecipeSelectionSheet: View {
             }
         }
         .padding(.top, AppTheme.spacing8)
-        .sheetDismissButton("Cancel", placement: .cancellationAction)
+        .sheetCancelButton()
         .sheetScaffold(mealTime.map { "Add to \($0.rawValue)" } ?? "Add Recipe")
     }
 }

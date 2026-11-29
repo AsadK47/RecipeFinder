@@ -38,15 +38,7 @@ struct BadgeRevealView: View {
             VStack(spacing: AppTheme.spacing24) {
                 HStack {
                     Spacer()
-                    Button { close(then: onDismiss) } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.title2)
-                            .adaptiveForegroundColor(opacity: AppTheme.subduedEmphasisOpacity)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel("Close")
-                    .accessibilityIdentifier("badge.reveal.close")
+                    SheetCloseButton(identifier: "badge.reveal.close") { close(then: onDismiss) }
                 }
                 .padding(.horizontal, AppTheme.cardHorizontalPadding)
                 .padding(.top, AppTheme.spacing12)

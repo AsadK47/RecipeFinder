@@ -61,15 +61,7 @@ struct BadgePagerView: View {
                         .adaptiveSecondaryForeground()
                         .accessibilityIdentifier("badge.pager.position")
                     Spacer()
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.title2)
-                            .adaptiveForegroundColor(opacity: AppTheme.subduedEmphasisOpacity)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel("Close")
-                    .accessibilityIdentifier("badge.pager.close")
+                    SheetCloseButton(identifier: "badge.pager.close")
                 }
                 .padding(.horizontal, AppTheme.cardHorizontalPadding)
                 .padding(.top, AppTheme.spacing12)

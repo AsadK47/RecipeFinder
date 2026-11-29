@@ -32,7 +32,7 @@ struct CookingSheet: View {
             }
             .padding(AppTheme.spacing20)
         }
-        .sheetDismissButton()
+        .sheetCloseButton()
         .sheetScaffold("Cooking")
     }
 

@@ -177,7 +177,7 @@ struct RecipeWizardView: View {
                     .padding(.horizontal, AppTheme.spacing20)
                     .padding(.bottom, AppTheme.spacing32)
             }
-            .sheetDismissButton()
+            .sheetCloseButton()
             .sheetScaffold(section.title))
         }
         .errorAlert("Validation Error", message: $errorMessage)

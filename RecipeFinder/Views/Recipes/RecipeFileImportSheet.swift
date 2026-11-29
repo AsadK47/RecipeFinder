@@ -22,7 +22,7 @@ struct RecipeFileImportSheet: View {
             .padding(.bottom, AppTheme.spacing100)
         }
         .scrollContentBackground(.hidden)
-        .sheetDismissButton("Cancel", placement: .cancellationAction)
+        .sheetCancelButton()
         .sheetScaffold("Shared Recipe")
     }
 

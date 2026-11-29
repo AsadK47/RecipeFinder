@@ -46,7 +46,7 @@ struct ShopIngredientsSheet: View {
         }
         .padding(AppTheme.spacing20)
         .sheetScaffold("Add to Groceries")
-        .sheetDismissButton("Cancel", placement: .cancellationAction)
+        .sheetCancelButton()
         .presentationDetents([.medium, .large])
     }
 

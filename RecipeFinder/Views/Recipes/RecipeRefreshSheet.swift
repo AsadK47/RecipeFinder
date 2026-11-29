@@ -55,7 +55,7 @@ struct RecipeRefreshSheet: View {
                 .disabled(selectedFields.isEmpty)
             }
         }
-        .sheetDismissButton("Not Now", placement: .cancellationAction)
+        .sheetCancelButton()
         .sheetScaffold("Update from Source")
     }
 

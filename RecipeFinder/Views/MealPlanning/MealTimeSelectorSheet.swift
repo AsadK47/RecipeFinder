@@ -5,7 +5,6 @@ struct MealTimeSelectorSheet: View {
     @Binding var selectedMealTimes: Set<MealTime>
     let onContinue: (MealTime) -> Void
     
-    @Environment(\.dismiss) var dismiss
     
     var body: some View {
         ZStack {
@@ -16,15 +15,7 @@ struct MealTimeSelectorSheet: View {
                     HStack {
                         Spacer()
                         
-                        Button(action: { dismiss() }) {
-                            HStack(spacing: AppTheme.spacing6) {
-                                Image(systemName: "xmark.circle.fill")
-                                    .font(.title2)
-                                Text("Cancel")
-                                    .font(.system(size: AppTheme.fontSize16, weight: .semibold))
-                            }
-                            .adaptiveForegroundColor(opacity: AppTheme.veryHighEmphasisOpacity)
-                        }
+                        SheetCloseButton()
                     }
                     .padding(.horizontal, AppTheme.spacing20)
                     .padding(.top, AppTheme.spacing20)

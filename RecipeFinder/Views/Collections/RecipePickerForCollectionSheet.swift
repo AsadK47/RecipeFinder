@@ -68,7 +68,7 @@ struct RecipePickerForCollectionSheet: View {
             }
         }
         .padding(.top, AppTheme.spacing8)
-        .sheetDismissButton()
+        .sheetCloseButton()
         .sheetScaffold("Add Recipes")
     }
 }
