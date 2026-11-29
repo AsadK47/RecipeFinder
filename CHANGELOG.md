@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-11-29 · Inbox finished step timer · 716be43
+- For you: When a step's timer finishes, its Done pill stays the one place to look — the step's Start button comes back once you clear it.
+- Behind the build: a new test follows a step timer from finished to cleared; a reviewer caught a test that wouldn't build, fixed before it shipped.
+
 ## 2026-11-29 · Design pass Settings and app-wide · 00ba106
 - For you: Settings is calmer, with one colour for its icons, plain sentence-case names and one clear Export backup button; buttons come in three steady sizes and every sheet closes the same way.
 - Behind the build: new tests scan the screens for stray colours, title case and home-made close buttons; a reviewer and a challenger caught seven details, fixed before it shipped.
