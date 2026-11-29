@@ -155,7 +155,7 @@ import Foundation
     }
 
     @Test func lastWeekOffersNothing() {
-        #expect(PlanWeek.action(weeksFromNow: -1, nights: nights(-1), plans: [], today: now, calendar: cal) == .empty)
+        #expect(PlanWeek.action(weeksFromNow: -1, nights: nights(-1), plans: [], today: now, calendar: cal) == .none)
     }
 
     /// Groceries' plan card covers seven nights from today, so a full week further on offers no Get groceries
@@ -163,7 +163,7 @@ import Foundation
     @Test func aFullWeekAheadOffersNoGroceries() {
         let soup = recipe("Soup")
         let plans = (7..<14).map { plan(soup, on: $0) }
-        #expect(PlanWeek.action(weeksFromNow: 1, nights: nights(1), plans: plans, today: now, calendar: cal) == .empty)
+        #expect(PlanWeek.action(weeksFromNow: 1, nights: nights(1), plans: plans, today: now, calendar: cal) == .none)
     }
 
     @Test func anEmptyNightNextWeekOffersPlanMyWeek() {
