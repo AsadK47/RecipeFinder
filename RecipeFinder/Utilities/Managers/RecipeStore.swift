@@ -350,16 +350,26 @@ final class RecipeStore: RecipeStoring {
         let bundledKey = "bundledRecipesSeeded_v1"
         // The flags belong to the store file the seeds went into: a fresh file (recovery moved an unreadable store
         // aside) is empty again and seeds again. Installs from before this key adopt the open file as theirs, so
-        // recipes the cook deleted don't come back with the update. With sync on, iCloud refills a fresh file —
-        // seeding fixed ids there would export recipes the cook deleted back to every device.
+        // recipes the cook deleted don't come back with the update. With sync on and an iCloud account, iCloud
+        // refills a fresh file — seeding fixed ids there would export recipes the cook deleted back to every device.
+        // With no account nothing refills it, so it seeds; while CloudKit can't say (offline), the file stays
+        // unrecorded so the next launch decides again instead of leaving the cook an empty library for good.
         let fileKey = "seededStoreFileID"
         if let file = persistence.storeFileID {
-            let recorded = storage.string(forKey: fileKey)
-            if let recorded, recorded != file, !(isSyncing ?? persistence.isSyncing) {
-                storage.set(false, forKey: startersKey)
-                storage.set(false, forKey: bundledKey)
+            // Whether iCloud will refill this file; asked only for a fresh file, so most launches skip CloudKit.
+            var refills: Bool? = false
+            if let before = storage.string(forKey: fileKey), before != file, isSyncing ?? persistence.isSyncing {
+                refills = await hasICloudAccount()
             }
-            if recorded != file { storage.set(file, forKey: fileKey) }
+            // Re-read after the await: a concurrent load may have decided for this file already.
+            let recorded = storage.string(forKey: fileKey)
+            if let refills, recorded != file {
+                if recorded != nil, !refills {
+                    storage.set(false, forKey: startersKey)
+                    storage.set(false, forKey: bundledKey)
+                }
+                storage.set(file, forKey: fileKey)
+            }
         }
         let seedStarters = existing.isEmpty && !storage.bool(forKey: startersKey)
         let seedBundled = !storage.bool(forKey: bundledKey)
