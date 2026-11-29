@@ -54,7 +54,7 @@ struct UseBySheet: View {
         ScrollView {
             VStack(spacing: AppTheme.spacing16) {
                 if request.current?.isEstimate == true {
-                    Text("Worked out from when you put it away. Set the date on the pack for a reminder the evening before.")
+                    Text("Guessed from how long it usually keeps since you put it away. Set the date on the pack and it takes over, with a reminder the evening before.")
                         .font(.subheadline)
                         .adaptiveSecondaryForeground()
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -67,6 +67,11 @@ struct UseBySheet: View {
                     .accessibilityIdentifier("useBy.picker")
                 PrimaryButton("No date", fillWidth: true, variant: .secondary) { save(nil) }
                     .accessibilityIdentifier("useBy.none")
+                Text("Typical storage times from USDA FoodKeeper")
+                    .font(.caption)
+                    .adaptiveSecondaryForeground()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("useBy.credit")
             }
             .padding(.horizontal, AppTheme.cardHorizontalPadding)
             .padding(.vertical, AppTheme.spacing8)

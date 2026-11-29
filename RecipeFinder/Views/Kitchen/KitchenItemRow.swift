@@ -1,9 +1,11 @@
 import SwiftUI
 
 /// Single kitchen inventory row: quantity steppers plus a menu to recategorise or remove; tap the name to set its
-/// use-by date.
+/// use-by date, shown under the name ("Use in about 5 days" until the cook sets one).
 struct KitchenItemRow: View {
     let item: KitchenItem
+    /// `UseByDate.rowLabel`, worked out by the list; nil = no date to show.
+    var useByLabel: String?
     let onEditUseBy: () -> Void
 
     private var allCategoryChoices: [String] {
@@ -32,15 +34,24 @@ struct KitchenItemRow: View {
         HStack(spacing: AppTheme.spacing12) {
             // A tap, not a Button, so the name stays text to VoiceOver and UI tests; the action and ⋯ › Use-by date
             // reach the same sheet. 36 pt to see, 44 pt to hit (Screen rule 2).
-            Text(item.name)
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .adaptiveForegroundColor()
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-                .contentShape(Rectangle().inset(by: -AppTheme.spacing4))
-                .onTapGesture(perform: onEditUseBy)
-                .accessibilityAction(named: "Use-by date", onEditUseBy)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.name)
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .adaptiveForegroundColor()
+                    .lineLimit(1)
+                if let useByLabel {
+                    Text(useByLabel)
+                        .font(.caption)
+                        .adaptiveSecondaryForeground()
+                        .lineLimit(1)
+                        .accessibilityIdentifier("kitchen.row.useBy")
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+            .contentShape(Rectangle().inset(by: -AppTheme.spacing4))
+            .onTapGesture(perform: onEditUseBy)
+            .accessibilityAction(named: "Use-by date", onEditUseBy)
 
             HStack(spacing: AppTheme.spacing8) {
                 Button(

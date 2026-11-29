@@ -269,7 +269,8 @@ final class RecipeStore: RecipeStoring {
         }
     }
 
-    /// UI-test hook (`-seed-still-got`): the first perishable the next week's plan needs goes At home three weeks ago,
+    /// UI-test hook (`-seed-still-got`): the first perishable (keeps under three weeks) the next week's plan needs goes
+    /// At home three weeks ago,
     /// so Groceries asks "Still got the …?". Replaced once per launch (not per reload, which would re-ask mid-test) so
     /// the answer from the last run doesn't stick.
     private func seedUITestStillGotIfRequested(from library: [RecipeModel]) {
@@ -277,7 +278,7 @@ final class RecipeStore: RecipeStoring {
         let kitchen = KitchenInventoryManager.shared
         let summary = MealPlanningManager.shared.weekShoppingSummary(forWeekStarting: Date(), recipes: library)
         guard let need = summary.items.first(where: { need in
-            StillGotCheck.keepsDays(name: need.name, category: CategoryClassifier.normalizedCategory(nil, for: need.name)) != nil
+            (ShelfLife.shared.days(name: need.name, category: CategoryClassifier.normalizedCategory(nil, for: need.name)) ?? .max) < 21
                 && !kitchen.inventoryItems.contains { $0.name.nameKey == need.name.nameKey }
         }), let longAgo = Calendar.current.date(byAdding: .day, value: -21, to: Date()) else { return }
         didSeedStillGot = true
@@ -287,8 +288,8 @@ final class RecipeStore: RecipeStoring {
                       inventory: [])
     }
 
-    /// UI-test hook (`-seed-use-soon`): spinach going off today and lemons in three days, plus coriander At home a
-    /// week (past its estimated use-by, so At home asks "still good?"), so Screenshots can
+    /// UI-test hook (`-seed-use-soon`): spinach going off today and lemons in three days, plus coriander At home three
+    /// weeks (past its two-week estimate, so At home asks "still good?"), so Screenshots can
     /// capture Today's "Use it up" nudge (going off today outranks a prep-ahead plan an earlier test left for tomorrow). The bundled recipes use both. Replaced each launch so a reused simulator
     /// never keeps yesterday's dates.
     private func seedUITestUseSoonIfRequested() {
@@ -302,8 +303,8 @@ final class RecipeStore: RecipeStoring {
             ))
         }
         for stale in kitchen.items where stale.name.nameKey == "coriander" { kitchen.removeItem(stale) }
-        guard let weekAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date()) else { return }
-        kitchen.merge(items: [KitchenItem(name: "Coriander", category: "Herbs & Fresh Spices", dateAdded: weekAgo)],
+        guard let longAgo = Calendar.current.date(byAdding: .day, value: -21, to: Date()) else { return }
+        kitchen.merge(items: [KitchenItem(name: "Coriander", category: "Herbs & Fresh Spices", dateAdded: longAgo)],
                       inventory: [])
     }
 
