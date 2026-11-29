@@ -56,6 +56,16 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-11-29 (item pass: vision reset lane (B) food preferences — fixed: milk missed after nut/coconut words on chocolate/custard/cheesecake, missing gluten/egg/seafood words, whole-line "gluten free" claim, perf test skipped the diet path, one unknown value dropped every choice, "Vegetarian, Vegan" chip (reviewer); untrue "Stays on your iPhone" (iPad), "Tell us", diet line read as a promise, dislike ✕ under 44 pt, card on every visit, filled card button, absolute "not sent to anyone" policy line (challenger); "preferences" said twice in 4.3, screenshot advice (legal 2); not fixed below)
+- ⚔️ [Legal] 10.1 names legitimate interests for beta feedback — a TestFlight screenshot of the Food preferences screen would carry health data (special category, UK GDPR Art 9), which needs an Art 9 condition too — legal 2 proposes adding "where a screenshot you choose to send shows health information… the Developer relies on your explicit choice to send it" to 10.1; 4.2 now advises keeping them out of view — cost if we're wrong: a policy gap on special-category data.
+  → Owner: Accept / Reject / Later (needs owner + ideally solicitor wording)
+- ⚔️ [Simplify] Household size left out of Food preferences though the vision lists it — nothing sizes recipes yet, so collecting it is data held for nothing (Art 5(1)(c)) and its "why it helps" line would be untrue — add it with default servings (recipe opens at that many) — cost if we're wrong: one more question later.
+  → Owner: Accept / Reject / Later
+- ⚔️ [Perf] `DietaryInference.withoutAnimalsNamingProducts` compiles two regexes per line per call; the vegetarian/pescatarian path runs it for every recipe on each feed rebuild — `foodPreferencesBudget` (400 ms, 3 sets × 350 recipes) now guards it; precompile the regexes if the budget tightens — cost: slower Discover rebuilds on big libraries.
+  → Owner: Later
+- ⚔️ [Process] Privacy 4.2/4.3 describe a screen nobody can reach until lane (A)'s Discover + You sheet land — `agent/vision-prefs` must land in the same batch as the wiring (WORK.md In progress), and website privacy.html must mirror 4.2/4.3 then.
+  → Owner: Accept
+
 ## 2026-11-29 (item pass: "8 cloves" parse — not fixed)
 - A line that is a measure alone ("200 g", "225g/8oz", "1 can (400g)") now saves as an ingredient named "g" / "can" with no unit, and two such rows merge into one on the shopping list (reviewer + challenger). Kept: before, the row was dropped without a word; now it shows and can be edited. Revisit if testers report "g" rows.
 
