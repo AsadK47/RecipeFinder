@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-11-29 · Privacy 10.1 beta screenshots · 4f9c49f
+- For you: The Privacy Policy now explains how a beta screenshot showing your food preferences is handled, and that you can ask for it to be deleted at any time.
+- Behind the build: two privacy reviewers checked the wording against the app and UK GDPR.
+
 ## 2026-11-29 · App vision reset food preferences · ab8bc8c
 - For you: Tell RecipeFinder how you eat, what to avoid and what you'd rather skip, and Discover suggests recipes that fit; it stays on your device and you can show everything again with one tap.
 - Behind the build: new tests check the matcher across diets, allergens and dislikes; a reviewer, a challenger and two privacy reviewers checked the screens and the Privacy Policy.
