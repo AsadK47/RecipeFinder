@@ -77,11 +77,18 @@ struct UnitConversion {
         "bottle": "bottles", "head": "heads", "stalk": "stalks", "leaf": "leaves", "fillet": "fillets",
     ]
 
-    /// `unit` as it reads after `quantity`: the plural for more than one of a count unit, keeping a leading capital.
+    /// Singular for each plural in `countUnitPlurals` ("cups" → "cup", "leaves" → "leaf").
+    private static let countUnitSingulars: [String: String] =
+        Dictionary(countUnitPlurals.map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+
+    /// `unit` as it reads after `quantity`: the plural for more than one of a count unit, the singular for one
+    /// ("1 cup", not "1 cups"), keeping a leading capital.
     static func unitText(_ unit: String, quantity: Int) -> String {
-        guard quantity > 1, let plural = countUnitPlurals[unit.lowercased()] else { return unit }
-        guard let first = unit.first, first.isUppercase else { return plural }
-        return plural.prefix(1).uppercased() + plural.dropFirst()
+        let lower = unit.lowercased()
+        let word = quantity > 1 ? countUnitPlurals[lower] : quantity == 1 ? countUnitSingulars[lower] : nil
+        guard let word else { return unit }
+        guard let first = unit.first, first.isUppercase else { return word }
+        return word.prefix(1).uppercased() + word.dropFirst()
     }
 
     /// Canonical token for any spelling ("Tablespoons" → "tbsp", "lb" → "lbs"); unknown units come back lowercased/trimmed.
