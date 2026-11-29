@@ -73,11 +73,26 @@ struct MealPlanCalendar {
         return (week.start, end)
     }
 
-    /// After midnight (Plan left open, or back from the background), a planner still showing the old today moves to the
-    /// new today, so "Add meal" can't plan yesterday. A day the cook picked themselves stays put. Nil: no change.
-    func rolledOver(selected: Date, lastToday: Date, now: Date) -> Date? {
-        guard !calendar.isDate(lastToday, inSameDayAs: now),
-              calendar.isDate(selected, inSameDayAs: lastToday) else { return nil }
-        return now
+    /// What Plan does when it comes back to the front or a minute ticks over.
+    enum Rollover: Equatable {
+        /// Still the same day.
+        case stay
+        /// The planner still shows the old today: open the new one, so "Add meal" can't plan yesterday.
+        case moveTo(Date)
+        /// A day the cook picked stays put, but the seven nights moved on: copy weekly dinners into any calendar week
+        /// that just came into view.
+        case refreshWeeks
+    }
+
+    /// After midnight (Plan left open, or back from the background), decides whether the planner moves to the new
+    /// today or only refreshes the weeks on show.
+    func rollover(selected: Date, lastToday: Date, now: Date) -> Rollover {
+        guard !calendar.isDate(lastToday, inSameDayAs: now) else { return .stay }
+        return calendar.isDate(selected, inSameDayAs: lastToday) ? .moveTo(now) : .refreshWeeks
+    }
+
+    /// Starts of every calendar week the nights touch, earliest first (a rolling week spans two).
+    func weekStarts(touching nights: [Date]) -> [Date] {
+        Set(nights.compactMap { weekRange(containing: $0)?.start }).sorted()
     }
 }

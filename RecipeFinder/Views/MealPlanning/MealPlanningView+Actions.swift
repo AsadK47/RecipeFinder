@@ -286,7 +286,8 @@ extension MealPlanningView {
 
     /// Fills weekly dinners into every calendar week the shown nights touch (a rolling week spans two).
     func propagateShownWeeks() {
-        let starts = Set(shownNights.compactMap { mealCalendar.weekRange(containing: $0)?.start })
-        for start in starts.sorted() { mealPlanningManager.propagateRecurring(toWeekStarting: start) }
+        for start in mealCalendar.weekStarts(touching: shownNights) {
+            mealPlanningManager.propagateRecurring(toWeekStarting: start)
+        }
     }
 }

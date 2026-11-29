@@ -104,8 +104,8 @@ struct MealPlanRolloverTests {
     }
 
     @Test func sameDayChangesNothing() {
-        #expect(sut.rollover(selected: at(20, 9), lastToday: at(20, 8), now: at(20, 23)) == .none)
-        #expect(sut.rollover(selected: at(24, 0), lastToday: at(20, 8), now: at(20, 23)) == .none)
+        #expect(sut.rollover(selected: at(20, 9), lastToday: at(20, 8), now: at(20, 23)) == .stay)
+        #expect(sut.rollover(selected: at(24, 0), lastToday: at(20, 8), now: at(20, 23)) == .stay)
     }
 
     /// Fri 27 Nov 2026 → Thu 3 Dec spans the Sunday-first weeks of 22 and 29 Nov; both get weekly dinners.
