@@ -5,6 +5,33 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Vision reset (C) Plan calendar** (`agent/vision-plan-calendar`, builder 2026-11-29): Plan = Week (Mon–Sun rows:
+  date, dinner photo + name, tonight outlined + filled date; ‹ › a week, "Today" back) or Month (Monday-first grid from
+  `MealPlanCalendar.monthGrid` — no longer dead — dinner thumbnail / dot, tap a day → its meals below). Monday first
+  whatever the region (`PlanWeek.mondayFirst`, the spec says Mon–Sun); recurring copies still use the device week
+  (`weekStarts(touching:)`). Rows, not a 7-column grid: seven photo columns are ~45 pt wide on a phone. Kept "Plan my
+  week" / "Get groceries" as the week's one filled button (rule 1 — the per-day + are plain, so it is still the only
+  primary; both serve the loop), above the rows so it stays in the top third (rule 3); hidden in Month (a look, not a
+  plan). Past days readable but quiet: dimmed, a cooked dinner still shown (isShown unchanged), a missed night is only
+  its date — no tile, no +, no ⋯ (rule 5's "never a dead tile"; the calendar needs the position). + → picker (Recent =
+  last cooked ×6, Favourites, All recipes; search = one list) — one tap plans dinner; "Add to dinner ▾" in the bar
+  changes meal, never a step. Move: visible ⋯ › Move to… = the same 14-day `PlanDaySheet` as Add to plan (own day and
+  weekly-held days disabled; swap kept), drag a one-off dinner onto another row as the bonus. Add to plan on the
+  recipe page: "Plan" secondary first in the row under Cook (label "Add to plan" for VoiceOver; three equal labels
+  don't fit "Add to plan"), half sheet, tap → closes, `.toast` with Undo (`PlanAddition` keeps the replaced dinner so
+  Undo leaves the day as it was). Use-it-up ideas open the same sheet (MealTimeSelector no longer forced there).
+  Removed with the rolling week (tests): PlanWeekTests nightsStartTonight, nextWeekIsTheSevenNightsAfter,
+  lastWeekIsTheSevenNightsBeforeTonight, planAndTodayShareOneWindow, pastEmptyNightsAreHidden,
+  pastCookedNightsAndEmptyNightsAheadStay, lastWeekCountsItsCookedDinners, historyFoldsTheWeekBeforeIt,
+  weeksAheadFoldNothing, foldTitleNamesTheCount, noCookedDinnersHidesTheFold (fold "Last week: N cooked →" gone — ‹
+  reaches last week); WeekDinnersTests dinnerHintOffersNoMoveWhenNoOtherNightIsAhead (Move to… always has 14 days).
+  UI: hold-to-move → ⋯ › Move to…; plan.thisWeek/nextWeek → plan.today/next. Smell left: `WeekDinners.moveTargets`
+  now only in tests; `MealTimeSelectorSheet` still reached from the header's ⋯ Add meal (snack free text).
+  Review round (reviewer + challenger, separate sessions): this week's past days fold into one line
+  (`PlanWeek.pastToFold`; a week stepped back to shows in full — you went there to look); missed days are a one-line
+  date, no card. Same dish again = no change, toast without Undo (`PlanAddition.changesPlan`). Toast names a weekly
+  dinner not yet copied (`PlanDayChoices.dinner`) but Undo restores only a real occupant. Picker bar "Dinner · Wed 2
+  Dec ▾"; Add another meal → picker on the first free meal. Unfixed → docs/CHALLENGES.md 2026-11-29 item pass.
 - **Use-by from FoodKeeper** (lane D, 2026-11-29): data = USDA FSIS FoodKeeper v128, CC0 per catalog.data.gov/dataset/fsis-foodkeeper-data (`"license": "https://creativecommons.org/publicdomain/zero/1.0/"` in its JSON-LD). fsis.usda.gov and web.archive.org answer 403 here, so `tools/foodkeeper/foodkeeper-v128.json` is a GitHub mirror (lakshita-07/FoodGuard), cross-checked field for field against two independent mirrors (FlamingLasrSwrd/structr-recipe 128 products, JarmonN/HealthyFresh 29) — 0 mismatches on storage fields; the mirror lacks "after opening" columns (unused). Rules (script, one home): cautious low end of the range; fresh groups use the fridge figure, others the cupboard, with UK cupboard foods (potatoes, onions, garlic) on the cupboard figure — rejected "max over places" (spring onions got a month on the counter) and "min over places" (aubergine 1 day); "pack date" foods (milk) get their group's lower quartile (milk 7); category fallback = group median of cautious figures (lower quartile tried: bakery 1 day). Freezer, baby food, leftovers, frozen/shelf-stable meat left out; frozen names → no date. UK: eggs 21–28 (Reg. 589/2008 Art 13 via legislation.gov.uk + FSA "keep refrigerated"); FSA 5 °C vs USDA 4.4 °C covered by the cautious end, no number changed. Matcher (Swift `ShelfLife`): UK aliases (coriander→cilantro unless ground/seeds, aubergine, courgette, mince→ground, pasta shapes…), processing qualifiers (canned/tinned, smoked, juice, sauce…) must agree both ways, tiers exact name → name contains → keyword → overlap (≥2 shared words or all of them, incl. the last), ties → minimum. Behaviour changes accepted: chicken 1 day (was 3), coriander 14 (was 5), bacon/lemons/chorizo now asked by Still got (data says ≤10 days; chorizo matches FoodKeeper "fresh" 1 day — UK cured chorizo under-estimated, cautious). Estimate labels now "Use in about 5 days / 3 weeks" ("Use about today"), never a weekday; At home rows show the same label under the name only for 4–60 days (Use soon owns ≤3 and past; staples' years are noise). Review round (reviewer + challenger sessions): fresh aisles never take Shelf Stable/Condiments entries unless the name says canned/packet; whole name (with "fresh") tried before stop words; Frozen aisle → no date; hours ≠ shelf life; whole-word skip list; UK mozzarella/burrata → soft cheese keyword; chilled-aisle fallback = lower quartile. Credit + explainer shown only with an estimate. Unfixed → docs/CHALLENGES.md 2026-11-29 (D).
 - **"8 cloves" parse** (builder 2026-11-29): step 9 keeps any lone unit word as the name — a general rule over a spice whitelist, since a nameless row is always dropped, so keeping the text is never worse.
 - **App vision reset** (owner 2026-11-29: "direction and cohesion is off… flip-flopping without clear vision… do it

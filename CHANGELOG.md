@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-11-29 · App vision reset Plan calendar · 3ff6c19
+- For you: Plan is now a calendar — see your week Monday to Sunday or the whole month, tap + to plan a night, and add any recipe to your plan from its page, with Undo if you change your mind.
+- Behind the build: new tests pin the week, month grid and add-to-plan; a reviewer and a challenger caught three details, fixed before it shipped.
+
 ## 2026-11-29 · App vision reset use-by · 3d96dc1
 - For you: Fresh food you put away at home gets a use-by guess from USDA food-safety data, tuned for UK names like coriander, aubergine and mince, and shown as "Use in about 5 days"; change it or pick No date whenever you like.
 - Behind the build: a script builds the shelf-life table from the public-domain FoodKeeper data and tests check every figure; a reviewer and a challenger caught seven wrong guesses, fixed before it shipped.
