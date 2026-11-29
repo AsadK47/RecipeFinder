@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
+- Inbox: 🚧 builder agent 2026-11-29 🐞 MealPlanningView.swift:199 rollover → `agent/plan-rollover` (red: `agent/plan-rollover-red`). `MealPlanCalendar.rollover` (.stay/.moveTo/.refreshWeeks) + `weekStarts(touching:)`; view switches on it.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds done — CloudKit Production schema has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25) — unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
@@ -142,6 +143,12 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Plan rollover decision** (`agent/plan-rollover`, builder 2026-11-29): `rolledOver` → `rollover` returning one of
+  three cases so the view's `else if` branch (c15d8dfd, untested) is a model decision; `weekStarts(touching:)` replaces
+  the view's Set/sort. Case named `.stay` not `.none` (Optional ambiguity). Behaviour unchanged. Pre-mortem: (1) a
+  picked day after midnight no longer refreshes weeks → `aDayTheCookPickedStaysButTheShownWeeksRefresh`; (2) week starts
+  miss the second week of a rolling seven → `aRollingWeekTouchesBothCalendarWeeks`; (3) same-day ticks re-propagate
+  → `sameDayChangesNothing` (both selections).
 
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
