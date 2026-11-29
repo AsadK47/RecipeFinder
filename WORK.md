@@ -1,6 +1,11 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
+- Vision reset lane A (tabs): 🚧 `agent/vision-tabs` — Discover · Recipes · Plan · Groceries, You sheet. Unmerged; lands
+  via `agent/batch` with lanes B–D. Lane B wires Food preferences at the `// MARK: Food preferences` line in
+  `YouView.body`. After lane C lands: rename `TodayFeed.` → `RecipePicks.` in `PlanDeck.swift` and drop the typealias
+  in `RecipePicks.swift`. `UseSoon.pairs` is dead since Today went (only `whenLabel`/`windowDays` used, by
+  `UseByDate`) — lane D decides keep/delete.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds done — CloudKit Production schema has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25) — unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
@@ -146,6 +151,21 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Vision tabs** (`agent/vision-tabs`, builder lane A 2026-11-29): Today's screen and its models went whole —
+  TodayView/IntroCards/Sections/NudgeCard/PlanTomorrowCard, TodaySnapshot, TodayFeed's hero/NextMeal/MealSlot,
+  TodayMealDay, TonightTiming, TodayNudge, TodayCards, TodayWeek (+ `PlanWeekTests.planAndTodayShareOneWindow`),
+  TodayProgress (TrophyShelfRequest kept in its own file), PrepAhead, CookingSheet, StreakChip, RecipeBrowse and the
+  clipboard card (the "+" sheet's paste box already takes links, so the card was dropped, not moved) — with their tests.
+  Kept: `RecipePicks` (quick + kitchen matches, used by Discover chapters, Plan deck, taste). Discover = the existing
+  feed + Recently cooked + one `TonightDinner` line (open planned dinner; cooked = ticked or cooked today, as Plan);
+  an empty library gets one "Add a recipe" button. You = sheet from ContentView (not per tab) so one place closes it on
+  tab switches and holds badge reveals (`youBusy`); avatar via `\.openYou` env set only on tab roots, read by
+  `ScreenTitleHeader` — no edits to Plan/Groceries files. Title now leading (centred wrapped "Groceries" beside two
+  buttons). Badges = one row near the bottom ("6 earned"), so the header line drops its badge count (MeStats) and is
+  no longer a button; ids `me.profile` (Badges row) / `me.settings` kept. Rejected: a gear in the You toolbar
+  (Settings would be said twice); keeping `recipes.mode` (owner: Recipes = all recipes). Retired keys
+  `recipes.mode`/`today.eatAt` stay in Reset's list so an old copy is still cleared (Privacy §4.3). Discover icon
+  `fork.knife`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
