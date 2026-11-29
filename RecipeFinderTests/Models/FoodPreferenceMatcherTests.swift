@@ -166,7 +166,7 @@ struct FoodPreferenceMatcherTests {
     func unknownIngredientsAreLeftOut() {
         #expect(!Self.fits([], FoodPreferences(avoid: [.peanuts])))
         #expect(!Self.fits(["See recipe"], FoodPreferences(diets: [.vegetarian])))
-        #expect(Self.fits([], FoodPreferences.none))
+        #expect(Self.fits([], FoodPreferences.empty))
     }
 
     // MARK: - Diets
@@ -245,7 +245,7 @@ struct FoodPreferenceMatcherTests {
         let all = [curry, satay, salad]
         #expect(FoodPreferenceMatcher.suggestions(from: all, for: FoodPreferences(avoid: [.peanuts])).map(\.name)
             == ["Curry", "Salad"])
-        #expect(FoodPreferenceMatcher.suggestions(from: all, for: .none).map(\.name) == ["Curry", "Satay", "Salad"])
+        #expect(FoodPreferenceMatcher.suggestions(from: all, for: .empty).map(\.name) == ["Curry", "Satay", "Salad"])
     }
 
     @MainActor @Test("the discovery feed deals only recipes that fit the preferences it's given")

@@ -12,7 +12,7 @@ struct FoodPreferencesManagerTests {
 
     @Test func startsEmptyAndOffersTheCard() throws {
         let sut = FoodPreferencesManager(storage: try makeStorage())
-        #expect(sut.preferences == .none)
+        #expect(sut.preferences == .empty)
         #expect(sut.offersSuggestionCard)
     }
 
@@ -44,7 +44,7 @@ struct FoodPreferencesManagerTests {
         let storage = try makeStorage()
         let sut = FoodPreferencesManager(storage: storage)
         sut.save(FoodPreferences(avoid: [.sesame]))
-        sut.save(.none)
+        sut.save(.empty)
         #expect(storage.data(forKey: FoodPreferencesManager.preferencesKey) == nil)
     }
 
@@ -54,9 +54,9 @@ struct FoodPreferencesManagerTests {
         sut.save(FoodPreferences(diets: [.vegan]))
         sut.dismissSuggestionCard()
         sut.removeAll()
-        #expect(sut.preferences == .none)
+        #expect(sut.preferences == .empty)
         #expect(sut.offersSuggestionCard)
-        #expect(FoodPreferencesManager(storage: storage).preferences == .none)
+        #expect(FoodPreferencesManager(storage: storage).preferences == .empty)
     }
 
     /// Reset clears the `rf.` namespace (`LocalStore.clearAll`), so the preferences go with the cook's other data.
@@ -66,7 +66,7 @@ struct FoodPreferencesManagerTests {
         FoodPreferencesManager(storage: storage).dismissSuggestionCard()
         storage.clearAll()
         let fresh = FoodPreferencesManager(storage: storage)
-        #expect(fresh.preferences == .none)
+        #expect(fresh.preferences == .empty)
         #expect(fresh.offersSuggestionCard)
     }
 }
