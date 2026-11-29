@@ -113,14 +113,29 @@ struct PerformanceBudgetTests {
             dislikes: ["mushrooms"]
         )
         let lenient = FoodPreferences(avoid: [.lupin])
+        // Plant-only lines get past every allergen, so the diet checks (`DietaryInference`, pescatarian) run too.
+        let plantLines = [
+            "1 onion, finely diced", "2 carrots", "400g chickpeas", "1 tbsp olive oil", "fresh coriander",
+            "basmati rice", "tinned tomatoes", "3 garlic cloves", "1 tsp ground cumin", "spinach", "lemon juice",
+            "salt and pepper"
+        ]
+        let plantRecipes = recipes.map { recipe in
+            RecipeModel(
+                name: recipe.name, category: "Main", difficulty: "Basic", prepTime: "10 min", cookingTime: "20 min",
+                baseServings: 2, ingredients: plantLines.map { Ingredient(baseQuantity: 1, unit: "", name: $0) },
+                prePrepInstructions: [], instructions: ["Cook"], notes: ""
+            )
+        }
+        let diets = FoodPreferences(diets: [.vegetarian, .vegan, .pescatarian], avoid: Set(FoodPreferences.Allergen.allCases))
         let clock = ContinuousClock()
         var best = Duration.seconds(60)
         for _ in 0..<3 {
             best = min(best, clock.measure {
                 _ = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
                 _ = FoodPreferenceMatcher.suggestions(from: recipes, for: lenient)
+                _ = FoodPreferenceMatcher.suggestions(from: plantRecipes, for: diets)
             })
         }
-        #expect(best < .milliseconds(250))
+        #expect(best < .milliseconds(400))
     }
 }

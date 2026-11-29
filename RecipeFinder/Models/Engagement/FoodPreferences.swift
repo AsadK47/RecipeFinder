@@ -62,27 +62,26 @@ struct FoodPreferences: Codable, Equatable, Sendable {
     var avoid: Set<Allergen> = []
     /// Foods the cook would rather skip, as typed ("mushrooms", "coriander").
     var dislikes: [String] = []
-    /// How many the cook usually cooks for; nil when not given.
-    var householdSize: Int?
+    // Household size (in the vision's list) waits until something sizes recipes with it: collected unused, it would be
+    // data we hold for nothing (UK GDPR data minimisation) and a "why it helps" line we couldn't keep.
 
     static let empty = FoodPreferences()
 
-    static let householdSizes = 1...12
-
-    init(diets: Set<Diet> = [], avoid: Set<Allergen> = [], dislikes: [String] = [], householdSize: Int? = nil) {
+    init(diets: Set<Diet> = [], avoid: Set<Allergen> = [], dislikes: [String] = []) {
         self.diets = diets
         self.avoid = avoid
         self.dislikes = dislikes
-        self.householdSize = householdSize
     }
 
     /// Every field optional on decode, so a blob written before a field existed still loads.
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        diets = try container.decodeIfPresent(Set<Diet>.self, forKey: .diets) ?? []
-        avoid = try container.decodeIfPresent(Set<Allergen>.self, forKey: .avoid) ?? []
+        // Raw strings, so one value this build doesn't know (written by a newer one) drops alone, not every choice.
+        let dietNames = try container.decodeIfPresent([String].self, forKey: .diets) ?? []
+        let allergenNames = try container.decodeIfPresent([String].self, forKey: .avoid) ?? []
+        diets = Set(dietNames.compactMap { Diet(rawValue: $0) })
+        avoid = Set(allergenNames.compactMap { Allergen(rawValue: $0) })
         dislikes = try container.decodeIfPresent([String].self, forKey: .dislikes) ?? []
-        householdSize = try container.decodeIfPresent(Int.self, forKey: .householdSize)
     }
 
     /// Dislikes trimmed, blanks and repeats (any case) dropped, in the order typed.
@@ -95,13 +94,13 @@ struct FoodPreferences: Codable, Equatable, Sendable {
         }
     }
 
-    /// Whether anything here narrows the feed (household size alone doesn't).
+    /// Whether anything here narrows the feed.
     var narrowsSuggestions: Bool {
         !diets.isEmpty || !avoid.isEmpty || !cleanDislikes.isEmpty
     }
 
-    /// Whether the cook has told us anything at all.
-    var isEmpty: Bool { !narrowsSuggestions && householdSize == nil }
+    /// Whether the cook has told us nothing.
+    var isEmpty: Bool { !narrowsSuggestions }
 
     /// Allergens to leave out: the ones chosen plus the ones a diet implies (gluten-free → gluten, dairy-free → milk).
     var excludedAllergens: Set<Allergen> {
@@ -126,9 +125,9 @@ struct FoodPreferences: Codable, Equatable, Sendable {
 
     /// The feed chip's words: "Vegetarian · without: nuts, dairy", "Without: mushrooms"; nil when nothing narrows.
     var summary: String? {
-        let eating = Diet.allCases
-            .filter { [Diet.vegetarian, .vegan, .pescatarian].contains($0) && diets.contains($0) }
-            .map(\.title)
+        // The strictest way of eating says it all: vegan covers vegetarian, vegetarian covers pescatarian.
+        let strictest = [Diet.vegan, .vegetarian, .pescatarian].first { diets.contains($0) }
+        let eating = strictest.map { [$0.title] } ?? []
         var without: [String] = []
         let excluded = excludedAllergens
         for allergen in Allergen.allCases where excluded.contains(allergen) {
