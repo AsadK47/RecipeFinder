@@ -18,7 +18,7 @@ struct FoodPreferencesManagerTests {
 
     @Test func savedPreferencesSurviveARelaunch() throws {
         let storage = try makeStorage()
-        let prefs = FoodPreferences(diets: [.vegetarian], avoid: [.peanuts], dislikes: ["olives"], householdSize: 2)
+        let prefs = FoodPreferences(diets: [.vegetarian], avoid: [.peanuts], dislikes: ["olives"])
         FoodPreferencesManager(storage: storage).save(prefs)
         #expect(FoodPreferencesManager(storage: storage).preferences == prefs)
     }
@@ -40,6 +40,14 @@ struct FoodPreferencesManagerTests {
         #expect(!FoodPreferencesManager(storage: storage).offersSuggestionCard)
     }
 
+    @Test func theCardIsOfferedOnTheFirstVisitOnly() throws {
+        let storage = try makeStorage()
+        let firstLaunch = FoodPreferencesManager(storage: storage)
+        firstLaunch.markSuggestionCardSeen()
+        #expect(firstLaunch.offersSuggestionCard, "stays while the cook is still looking at it")
+        #expect(!FoodPreferencesManager(storage: storage).offersSuggestionCard)
+    }
+
     @Test func savingNothingRemovesTheStoredCopy() throws {
         let storage = try makeStorage()
         let sut = FoodPreferencesManager(storage: storage)
@@ -53,10 +61,12 @@ struct FoodPreferencesManagerTests {
         let sut = FoodPreferencesManager(storage: storage)
         sut.save(FoodPreferences(diets: [.vegan]))
         sut.dismissSuggestionCard()
+        sut.markSuggestionCardSeen()
         sut.removeAll()
         #expect(sut.preferences == .empty)
         #expect(sut.offersSuggestionCard)
         #expect(FoodPreferencesManager(storage: storage).preferences == .empty)
+        #expect(FoodPreferencesManager(storage: storage).offersSuggestionCard)
     }
 
     /// Reset clears the `rf.` namespace (`LocalStore.clearAll`), so the preferences go with the cook's other data.

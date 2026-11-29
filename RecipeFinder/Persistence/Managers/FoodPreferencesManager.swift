@@ -5,10 +5,13 @@ import SwiftUI
 @MainActor
 protocol FoodPreferencesManaging: AnyObject, Observable {
     var preferences: FoodPreferences { get }
-    /// Whether Discover still offers the one "Tailor your suggestions" card: not dismissed, nothing chosen yet.
+    /// Whether Discover offers the one "Tailor your suggestions" card: on the first visit (until the app next opens),
+    /// not dismissed, nothing chosen yet.
     var offersSuggestionCard: Bool { get }
     func save(_ preferences: FoodPreferences)
     func dismissSuggestionCard()
+    /// The card appeared; from the next launch on it isn't offered again.
+    func markSuggestionCardSeen()
 }
 
 private struct FoodPreferencesManagingKey: EnvironmentKey {
@@ -37,9 +40,12 @@ final class FoodPreferencesManager: FoodPreferencesManaging {
 
     static let preferencesKey = "foodPreferences"
     static let cardDismissedKey = "foodPreferencesCardDismissed"
+    static let cardSeenKey = "foodPreferencesCardSeen"
 
     private(set) var preferences: FoodPreferences = .empty
     private(set) var hasDismissedSuggestionCard = false
+    /// Read once at load, so the card seen on this visit stays put until the app next opens.
+    @ObservationIgnored private var cardSeenBeforeThisLaunch = false
 
     @ObservationIgnored private let storage: LocalStore
 
@@ -49,7 +55,11 @@ final class FoodPreferencesManager: FoodPreferencesManaging {
     }
 
     var offersSuggestionCard: Bool {
-        !hasDismissedSuggestionCard && preferences.isEmpty
+        !hasDismissedSuggestionCard && !cardSeenBeforeThisLaunch && preferences.isEmpty
+    }
+
+    func markSuggestionCardSeen() {
+        storage.set(true, forKey: Self.cardSeenKey)
     }
 
     func save(_ preferences: FoodPreferences) {
@@ -70,11 +80,13 @@ final class FoodPreferencesManager: FoodPreferencesManaging {
     func removeAll() {
         storage.removeObject(forKey: Self.preferencesKey)
         storage.removeObject(forKey: Self.cardDismissedKey)
+        storage.removeObject(forKey: Self.cardSeenKey)
         load()
     }
 
     private func load() {
         preferences = storage.decodable(FoodPreferences.self, forKey: Self.preferencesKey) ?? .empty
         hasDismissedSuggestionCard = storage.bool(forKey: Self.cardDismissedKey)
+        cardSeenBeforeThisLaunch = storage.bool(forKey: Self.cardSeenKey)
     }
 }
