@@ -229,7 +229,7 @@ enum IngredientTextBlock {
     /// Like `items(from:)`, but a line still reading exactly as one of `previous` wrote it keeps that row (each once,
     /// same group first), so seeding the box or editing one line never re-parses the rest — the parser would turn
     /// "1 egg (large)" into "1 egg" and "tins" into "can", and the save could no longer tell them from an edit.
-    /// A header line for any of `previous`' groups, or `knownGroups` (every group the box has held), stays a header.
+    /// A header line for any of `previous`' groups or `knownGroups` stays a header.
     static func items(
         from text: String, reusing previous: [RecipeWizardView.IngredientItem], knownGroups: Set<String> = []
     ) -> [RecipeWizardView.IngredientItem] {
