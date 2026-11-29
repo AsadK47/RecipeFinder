@@ -300,7 +300,7 @@ import Testing
     }
 
     @Test(arguments: [
-        (BadgeEarnAction.cook, AppTab.today, "Pick something to cook"),
+        (BadgeEarnAction.cook, AppTab.discover, "Pick something to cook"),
         (.rate, .recipes, "Open your recipes"),
         (.addRecipe, .recipes, "Go to Recipes and tap +"),
         (.plan, .plan, "Open Plan"),
