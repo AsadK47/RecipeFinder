@@ -115,7 +115,7 @@ struct KitchenShoppingView: View {
                 confettiTrigger += 1
             }
         }
-        .confirmationDialog("Clear Groceries", isPresented: $showClearShopping, titleVisibility: .visible) {
+        .confirmationDialog("Clear groceries", isPresented: $showClearShopping, titleVisibility: .visible) {
             if checkedCount > 0 {
                 // Bought = at home: ticked items move into At home, so the plan's card doesn't ask for them again.
                 Button("Put checked items away (\(checkedCount))") {
@@ -308,7 +308,7 @@ struct KitchenShoppingView: View {
             Label(isAllCollapsed ? "Expand All" : "Collapse All",
                   systemImage: isAllCollapsed ? "chevron.down" : "chevron.up")
         }
-        Button(role: .destructive) { showClearShopping = true } label: { Label("Clear Groceries", systemImage: "trash") }
+        Button(role: .destructive) { showClearShopping = true } label: { Label("Clear groceries", systemImage: "trash") }
     }
 
     private func isAdded(_ name: String) -> Bool {

@@ -57,6 +57,18 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 <!-- challenger adds new entries at the top, right below this line -->
 
 
+## 2026-11-29 (item pass: design pass (8) Settings + app-wide — fixed: Add to groceries had no Cancel (cancel button outside the scaffold, reviewer), ✕ beside + on Add to collection (both), colour scan skipped every `AppTheme` line (reviewer), always-true tap-size test (reviewer), Import › From another app lost its filled button (challenger), missed title case + "Save to My Recipes" (challenger), README "Data Management" (challenger); not fixed below)
+- ⚔️ [Break] The recipe-section editor (wizard › tap a section) went from Done to ✕; edits apply as you type, so nothing is lost, but ✕ on an editor can read as "discard" — cost: a cook re-types; if a device test shows doubt, add "Done" for save-as-you-go editors to rule 9
+  → Owner: Accept / Reject / Later
+- ⚔️ [Break] Show less now sits under the full shelf; collapsing removes the rows above it, so the cook can be left scrolled past the card — cost: one scroll up; fix with a ScrollViewReader on collapse if it shows on device
+  → Owner: Accept / Reject / Later
+- ⚔️ [Would the tests notice] `ScreenRulesTests` misses a close button drawn with a bare `xmark` and another label (FullScreenPhotoViewer's "Close photo" over photos is one, arguably fine), multi-line strings, and ⓧ in an allow-listed file — tighten to an `Image(systemName: "xmark")` scan with a named allow-list next time a close style drifts
+  → Owner: Accept / Reject / Later
+- ⚔️ [Break] Compact pills are now ≥ 32 pt (were ~28) with a 6 pt tap outset: neighbours 8 pt apart (Pantry answers, draft add buttons) overlap their tap areas by 4 pt (pre-existing), and Import's compact Continue is a little taller than Paste beside it — cost: rare mis-tap; look at shots 13/47
+  → Owner: Accept / Reject / Later
+- ⚔️ [Assumption] Privacy Policy §4.3/5.1/7.1/9 still name "Data Management" / "Recipe Search" — case only, nothing untrue; align with the next legal edit (two reviewers + website privacy.html)
+  → Owner: Accept / Reject / Later
+
 ## 2026-11-29 (item pass: Plan rollover decision → MealPlanCalendar — fixed: rollover fixture's firstWeekday pinned (reviewer + challenger), Rollover comment named a non-existent minute timer)
 - ⚔️ [Data] `rollOverToToday` now reads the view's `mealCalendar` (a `Calendar.current` copy taken when the view was made) for both branches; the old `else if` read `Calendar.current` live — after a time-zone change while Plan stays alive, a day boundary only the live calendar sees no longer refreshes weeks until the next appear — not fixed: the old code already mixed calendars (`showWeek`/`showNights` still read `Calendar.current`); rare and self-heals on next appear.
 - ⚔️ [Tests] Swapping the view's `.moveTo`/`.refreshWeeks` handlers or dropping `lastToday = now` (MealPlanningView.swift:194-203) fails no test — view glue, same gap as before the refactor; the decision itself is now pinned.

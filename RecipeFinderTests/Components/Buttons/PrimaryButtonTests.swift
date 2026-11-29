@@ -16,15 +16,13 @@ struct PrimaryButtonTests {
         #expect(size.minHeight == height)
     }
 
-    @Test("Every size is at least 44 pt to tap", arguments: PrimaryButton.Size.allCases)
-    func tapTargetIsAtLeast44(size: PrimaryButton.Size) {
-        #expect(size.minHeight + 2 * size.hitOutset >= 44)
-    }
-
-    @Test("Only the compact pill reaches past what it draws")
-    func onlyCompactGrowsItsTarget() {
-        #expect(PrimaryButton.Size.compact.hitOutset > 0)
-        #expect(PrimaryButton.Size.regular.hitOutset == 0)
-        #expect(PrimaryButton.Size.large.hitOutset == 0)
+    @Test("Every size is 44 pt to tap: the compact pill reaches 6 pt past each edge", arguments: [
+        (PrimaryButton.Size.large, CGFloat(0)),
+        (PrimaryButton.Size.regular, CGFloat(0)),
+        (PrimaryButton.Size.compact, CGFloat(6))
+    ])
+    func tapTargetReaches44(size: PrimaryButton.Size, outset: CGFloat) {
+        #expect(size.hitOutset == outset)
+        #expect(size.minHeight + 2 * outset >= 44)
     }
 }

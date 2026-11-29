@@ -22,7 +22,7 @@ struct RecipeDetailToolbar: View {
                     .font(.title3)
                     .adaptiveForegroundColor()
             }
-            .accessibilityLabel("Add to Collection")
+            .accessibilityLabel("Add to collection")
 
             Menu {
                 Button(action: onEdit) {

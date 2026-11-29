@@ -79,7 +79,7 @@ Five tabs: **Today** · **Recipes** · **Plan** · **Groceries** · **Me**.
 - Your profile, streak and badges
 
 **Your data, everywhere you cook**
-- iCloud sync (Settings › Data Management, from the next time you open the app): your recipes, photos,
+- iCloud sync (Settings › Data management, from the next time you open the app): your recipes, photos,
   collections, plans, lists, kitchen, cooking history and profile follow you to every device signed in to your
   iCloud account; each device fetches its own copy of pictures from recipe websites
 - Back up and restore your recipes and lists to a file you keep

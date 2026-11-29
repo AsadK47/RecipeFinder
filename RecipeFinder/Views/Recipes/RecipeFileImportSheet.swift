@@ -139,7 +139,7 @@ struct RecipeFileImportSheet: View {
     }
 
     private var saveButton: some View {
-        PrimaryButton("Save to My Recipes", systemImage: "plus.circle.fill", fillWidth: true) {
+        PrimaryButton("Save to Recipes", systemImage: "plus.circle.fill", fillWidth: true) {
             onSave(recipe)
             dismiss()
         }

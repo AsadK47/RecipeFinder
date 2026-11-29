@@ -74,8 +74,8 @@ struct ScreenRulesTests {
         for url in try Self.swiftFiles(in: ["Views/Settings", "Components/Settings"]) {
             scanned += 1
             for (number, line) in try Self.codeLines(of: url) {
-                // The Reset default theme is a theme name, not a colour on screen.
-                let colours = line.localizedCaseInsensitiveContains("theme") ? [] : line.matches(of: hue).map { String(line[$0.range]) }
+                // Reset's default theme (`ThemeStore.shared.theme = .teal`) is a theme name, not a colour on screen.
+                let colours = line.contains("theme = .") ? [] : line.matches(of: hue).map { String(line[$0.range]) }
                 #expect(colours.isEmpty, "\(url.lastPathComponent):\(number) uses \(colours) — use AppTheme.accentColor or a neutral")
                 #expect(line.firstMatch(of: perRowColour) == nil, "\(url.lastPathComponent):\(number) gives an icon its own colour")
             }

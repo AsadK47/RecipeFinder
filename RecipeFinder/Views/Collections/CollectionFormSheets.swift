@@ -29,7 +29,7 @@ struct NewCollectionSheet: View {
             }
         }
         .sheetCancelButton()
-        .sheetScaffold("New Collection")
+        .sheetScaffold("New collection")
     }
 
     private var colorPicker: some View {

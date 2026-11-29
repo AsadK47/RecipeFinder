@@ -4,11 +4,18 @@ import UniformTypeIdentifiers
 /// Settings → Data → "Import from another app": reads a Paprika, Mela or CSV export on device, skips recipes the
 /// library already has, and reports what happened ("Imported 182 recipes, skipped 3 duplicates.").
 struct OtherAppImportSection: View {
+    /// Filled when the section is the whole screen (Import › From another app); secondary on Data management, whose
+    /// one filled button is Export backup (Screen rule 1).
+    let isPrimary: Bool
     @Environment(\.recipeStore) private var recipeStore
     @State private var isPicking = false
     @State private var isImporting = false
     @State private var message: String?
     @State private var messageIsError = false
+
+    init(isPrimary: Bool = false) {
+        self.isPrimary = isPrimary
+    }
 
     var body: some View {
         VStack(spacing: AppTheme.spacing8) {
@@ -33,9 +40,8 @@ struct OtherAppImportSection: View {
                         .adaptiveSecondaryForeground()
                         .fixedSize(horizontal: false, vertical: true)
 
-                    // Secondary: Export backup is Data management's one filled button (Screen rule 1).
                     PrimaryButton("Choose export file", systemImage: "doc.badge.plus", fillWidth: true,
-                                  variant: .secondary, isLoading: isImporting) {
+                                  variant: isPrimary ? .primary : .secondary, isLoading: isImporting) {
                         isPicking = true
                     }
                     .accessibilityIdentifier("settings.importOtherApp")

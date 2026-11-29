@@ -180,7 +180,7 @@ struct RecipeWizardView: View {
             .sheetCloseButton()
             .sheetScaffold(section.title))
         }
-        .errorAlert("Validation Error", message: $errorMessage)
+        .errorAlert("Check the recipe", message: $errorMessage)
         .onChange(of: selectedRecipeImage) { _, newImage in
             if newImage != nil {
                 existingImageReference = nil

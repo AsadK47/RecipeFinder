@@ -89,7 +89,7 @@ struct CollectionsInlineView: View {
                     VStack(spacing: AppTheme.spacing8) {
                         Image(systemName: "plus")
                             .font(.title2.weight(.semibold))
-                        Text("New Collection")
+                        Text("New collection")
                             .font(.caption.weight(.medium))
                     }
                     .frame(maxWidth: .infinity, minHeight: 80)
@@ -97,7 +97,7 @@ struct CollectionsInlineView: View {
                 }
                 .foregroundStyle(.primary.opacity(0.5))
                 .buttonStyle(.plain)
-                .accessibilityLabel("New Collection")
+                .accessibilityLabel("New collection")
             }
             .padding(.horizontal, AppTheme.spacing16)
             .padding(.top, AppTheme.spacing8)

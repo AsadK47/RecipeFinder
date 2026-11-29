@@ -15,20 +15,21 @@ struct AddToCollectionSheet: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
+            // Leading, so it isn't beside the ✕ (one close button, trailing — Screen rule 9).
+            ToolbarItem(placement: .topBarLeading) {
                 Button {
                     showNewCollection = true
                 } label: {
                     Image(systemName: "plus")
                 }
-                .accessibilityLabel("New Collection")
+                .accessibilityLabel("New collection")
             }
         }
         .sheetCloseButton()
         .sheet(isPresented: $showNewCollection) {
             NewCollectionSheet(manager: manager)
         }
-        .sheetScaffold("Add to Collection")
+        .sheetScaffold("Add to collection")
     }
 
     private var collectionList: some View {

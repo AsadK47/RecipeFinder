@@ -50,7 +50,7 @@ struct ImportView: View {
             .toolbar(.hidden, for: .navigationBar)
             // Same Paprika/Mela/CSV import as Settings → Data management.
             .navigationDestination(isPresented: $showOtherApps) {
-                SettingsScreen("From Another App") { OtherAppImportSection() }
+                SettingsScreen("From another app") { OtherAppImportSection(isPrimary: true) }
             }
         }
         .sheet(item: $flowSource) { source in

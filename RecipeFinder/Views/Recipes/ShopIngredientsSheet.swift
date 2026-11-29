@@ -45,8 +45,9 @@ struct ShopIngredientsSheet: View {
             .accessibilityIdentifier("shop.confirm")
         }
         .padding(AppTheme.spacing20)
-        .sheetScaffold("Add to Groceries")
+        // Inside the scaffold's navigation stack, or the bar has no Cancel.
         .sheetCancelButton()
+        .sheetScaffold("Add to groceries")
         .presentationDetents([.medium, .large])
     }
 
