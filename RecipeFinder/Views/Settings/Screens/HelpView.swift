@@ -43,7 +43,7 @@ struct HelpView: View {
                         HelpItem(
                             icon: "refrigerator",
                             title: "Managing your kitchen",
-                            description: "Groceries → At home holds what you have on hand, so Today can suggest recipes that fit your kitchen."
+                            description: "Groceries → At home holds what you have on hand, so Discover can suggest recipes that use what you have."
                         )
 
                         HelpItem(

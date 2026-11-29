@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Recipes tab chrome: header, Discover | My recipes picker, filter chips, sheets and the keyboard toolbar.
+// Recipes tab chrome: header, filter chips, sheets and the keyboard toolbar.
 extension RecipeSearchView {
     var searchHeaderGroup: some View {
         RecipeSearchHeader(
@@ -15,18 +15,6 @@ extension RecipeSearchView {
             showsAddTip: !hasSeenAddRecipeTip,
             onDismissAddTip: { hasSeenAddRecipeTip = true }
         )
-    }
-
-    var modePicker: some View {
-        Picker("Show", selection: $browseMode) {
-            ForEach(RecipeBrowse.Mode.allCases) { mode in
-                Text(mode.title).tag(mode)
-            }
-        }
-        .pickerStyle(.segmented)
-        .padding(.horizontal, AppTheme.cardHorizontalPadding)
-        .padding(.bottom, AppTheme.spacing8)
-        .accessibilityIdentifier("recipes.mode")
     }
 
     var activeFiltersSection: some View {

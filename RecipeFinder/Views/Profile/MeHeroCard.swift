@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Top of Me, kept compact so My Cookbook is the hero: your photo (tap to change), your name (tap to edit in place) and
-/// one line — "15 meals · 4-week streak · 6 badges ›" — that opens Badges. Three sibling controls, never one inside
+/// Top of You, kept compact so My Cookbook is the hero: your photo (tap to change), your name (tap to edit in place) and
+/// one line — "15 meals · 4-week streak" — once there's something to count. Sibling controls, never one inside
 /// another: nested buttons in one label are unreliable and VoiceOver can't reach them (DECISIONS: Me with character 1b).
-/// Name and photo are edited here and nowhere else.
+/// Name and photo are edited here and nowhere else; badges have their own row near the bottom of You.
 struct MeHeroCard: View {
     let image: UIImage?
     /// Empty when there's no name yet: the avatar shows a person symbol, not "RC" from the "Recipe Chef" stand-in.
@@ -15,7 +15,6 @@ struct MeHeroCard: View {
     let summary: MeSummary
     let onRename: (String) -> Void
     let onChangePhoto: () -> Void
-    let onOpenBadges: () -> Void
 
     @ScaledMetric(relativeTo: .title) private var avatarSize: CGFloat = 56
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -43,7 +42,7 @@ struct MeHeroCard: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 0) {
             nameRow
-            summaryButton
+            if !summary.isEmpty { summaryLine }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -135,36 +134,17 @@ struct MeHeroCard: View {
         onRename(draft)
     }
 
-    // MARK: - Summary → Badges
+    // MARK: - Summary
 
-    private var summaryButton: some View {
-        Button {
-            HapticManager.shared.light()
-            onOpenBadges()
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: AppTheme.spacing4) {
-                Text(summary.text)
-                    .font(.subheadline.weight(.medium))
-                    .monospacedDigit()
-                    .adaptiveSecondaryForeground()
-                    .fixedSize(horizontal: false, vertical: true)
-                    .multilineTextAlignment(.leading)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .adaptiveSecondaryForeground()
-                    .accessibilityHidden(true)
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        // "Your cooking", not "Badges": the value can be meals and a streak with no badge yet.
-        .accessibilityLabel("Your cooking")
-        .accessibilityValue(summary.spoken)
-        .accessibilityHint("Opens your badges and chef type")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier("me.profile")
+    private var summaryLine: some View {
+        Text(summary.text)
+            .font(.subheadline.weight(.medium))
+            .monospacedDigit()
+            .adaptiveSecondaryForeground()
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
+            .accessibilityLabel(summary.spoken)
+            .accessibilityIdentifier("me.summary")
     }
 }
 
@@ -217,16 +197,16 @@ extension ChefType {
 
 #Preview("Seasoned cook") {
     MeHeroCard(image: nil, initials: "AK", name: "Asad Khan", editableName: "Asad Khan", chefType: .grillMaster,
-               summary: MeStats.summary(meals: 42, streakWeeks: 6, badges: 9),
-               onRename: { _ in }, onChangePhoto: {}, onOpenBadges: {})
+               summary: MeStats.summary(meals: 42, streakWeeks: 6),
+               onRename: { _ in }, onChangePhoto: {})
         .padding()
         .background(AppBackground())
 }
 
 #Preview("New cook") {
     MeHeroCard(image: nil, initials: "", name: "Recipe Chef", editableName: "", chefType: .homeCook,
-               summary: MeStats.summary(meals: 0, streakWeeks: 0, badges: 1),
-               onRename: { _ in }, onChangePhoto: {}, onOpenBadges: {})
+               summary: MeStats.summary(meals: 0, streakWeeks: 0),
+               onRename: { _ in }, onChangePhoto: {})
         .padding()
         .background(AppBackground())
 }

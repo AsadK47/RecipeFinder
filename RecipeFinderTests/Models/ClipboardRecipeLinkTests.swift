@@ -2,7 +2,7 @@ import Testing
 import Foundation
 @testable import RecipeFinder
 
-/// Today's "Copied a recipe link?" card: which pasted link goes to the importer, and when the card shows.
+/// The "+" sheet's paste box: which pasted link goes to the importer.
 @Suite struct ClipboardRecipeLinkTests {
 
     @Test(arguments: [
@@ -35,18 +35,5 @@ import Foundation
 
     @Test func noPastedItemsMeansNoLink() {
         #expect(ClipboardRecipeLink.url(in: []) == nil)
-    }
-
-    @Test func offersWhenTheClipboardHasALinkNotYetHandled() {
-        #expect(ClipboardRecipeLink.shouldOffer(hasWebLink: true, changeCount: 7, handledChangeCount: nil))
-        #expect(ClipboardRecipeLink.shouldOffer(hasWebLink: true, changeCount: 8, handledChangeCount: 7))
-    }
-
-    @Test func hidesOnceThatCopyWasPastedOrDismissed() {
-        #expect(!ClipboardRecipeLink.shouldOffer(hasWebLink: true, changeCount: 7, handledChangeCount: 7))
-    }
-
-    @Test func hidesWithoutALink() {
-        #expect(!ClipboardRecipeLink.shouldOffer(hasWebLink: false, changeCount: 7, handledChangeCount: nil))
     }
 }

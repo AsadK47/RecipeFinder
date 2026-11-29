@@ -83,28 +83,9 @@ extension RecipeSearchView {
         facets = RecipeLibraryFacets(recipes: recipes)
     }
 
-    /// Reads the kitchen here, not in `body`, so pantry toggles in a pushed detail don't re-render this list (as
-    /// `availableIngredients`); the next appear picks them up.
-    func updateDiscovery() {
-        // Built only when shown: on My recipes the feed would be paid for on every appear and library change.
-        guard browseMode == .discover else { return }
-        recentlyCooked = DiscoveryPool.recentlyCooked(recipes)
-        // Kept out of the first deal: the Recently cooked row above already shows these.
-        discovery.update(
-            recipes: recipes, kitchenItemNames: kitchen.items.map(\.name), alreadyShown: Set(recentlyCooked.map(\.id))
-        )
-    }
-
     /// Recomputes the displayed list only via `FilterCacheUpdateModifier` (debounced on criteria change, immediate on library change) + initial onAppear, so filter passes never run in `body`.
     func updateFilterCache() {
         cachedFilteredRecipes = filterCriteria.apply(to: recipes)
-    }
-
-    /// "Keep browsing →" from Today: back to the top of Recipes, nothing typed or filtered, on Discover.
-    func showDiscover() {
-        returnToRoot()
-        resetFilters()
-        browseMode = .discover
     }
 
     /// Closes this tab's sheets and pops everything pushed, for requests that arrive from another tab.

@@ -191,12 +191,10 @@ import Foundation
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("RecipeFinder")
         let exempt: Set<String> = [
-            ThemeStore.storageKey,            // Reset sets the theme itself
-            "today.handledClipboardChange",   // screen plumbing: one clipboard link offered once
-            "recipes.discoverRequests"        // screen plumbing: a counter that triggers a scroll
+            ThemeStore.storageKey             // Reset sets the theme itself
         ]
         let knownConstantKeys: Set<String> = [
-            "GroceriesMode.modeKey", "RecipeBrowse.modeKey", "RecipeBrowse.discoverRequestKey",
+            "GroceriesMode.modeKey",
             "RecentWebSearches.storageKey", "LocalStore.keyPrefix + SundayPlanNudge.settingKey"
         ]
         let covered = LocalStore.unprefixedPreferenceKeys.union(LocalStore.unprefixedUserDataKeys).union(exempt)

@@ -246,10 +246,9 @@ final class RecipeStore: RecipeStoring {
         return library + [recipe]
     }
 
-    /// UI-test hook (`-seed-tonight-plan`): plans tonight's dinner (first recipe by name) and tomorrow's dinner (first
-    /// recipe that needs prepping ahead) so Screenshots can capture Today's "Planned for tonight" hero and prep-ahead
-    /// nudge. Leaves existing dinner plans alone. Picks from the bundled recipes, so a seeded recipe another test added
-    /// ("1-Bowl Banana Bread", "1-Pot Tomato Soup") never becomes tonight's dinner.
+    /// UI-test hook (`-seed-tonight-plan`): plans tonight's dinner (first bundled recipe by name) so Screenshots can
+    /// capture Discover's "Tonight: X · Cook" line. Leaves an existing dinner plan alone. Picks from the bundled
+    /// recipes, so a seeded recipe another test added ("1-Bowl Banana Bread") never becomes tonight's dinner.
     private func seedUITestTonightPlanIfRequested(from library: [RecipeModel]) {
         let planner = MealPlanningManager.shared
         guard ProcessInfo.processInfo.arguments.contains("-seed-tonight-plan") else { return }
@@ -260,15 +259,6 @@ final class RecipeStore: RecipeStoring {
         let uncooked = sorted.first { !Calendar.current.isDate($0.lastCookedAt ?? .distantPast, inSameDayAs: now) }
         if planner.mealPlan(for: now, mealTime: .dinner) == nil, let recipe = uncooked {
             planner.addMealPlan(MealPlanModel(recipeId: recipe.id, recipeName: recipe.name, date: now, mealTime: .dinner))
-        }
-        // `-seed-use-soon`'s spinach goes off today, which outranks the prep-ahead nudge this seed is for — on a
-        // reused simulator it would still be there.
-        let kitchen = KitchenInventoryManager.shared
-        for spinach in kitchen.inventoryItems where spinach.name == "Spinach" { kitchen.removeInventoryItem(spinach) }
-        if let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: now),
-           planner.mealPlan(for: tomorrow, mealTime: .dinner) == nil,
-           let recipe = sorted.first(where: { PrepAhead.cue(for: $0) != nil }) {
-            planner.addMealPlan(MealPlanModel(recipeId: recipe.id, recipeName: recipe.name, date: tomorrow, mealTime: .dinner))
         }
     }
 

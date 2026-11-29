@@ -33,11 +33,6 @@ struct RecipeFinderApp: App {
             if ProcessInfo.processInfo.arguments.contains("-ui-testing") {
                 // Deterministic, flicker-free UI so element queries don't race animations.
                 UIView.setAnimationsEnabled(false)
-                // The Recipes toggle is remembered, and UI tests share a simulator: start each run on My recipes
-                // (the list most tests tap into) unless a test asks for Discover.
-                let mode: RecipeBrowse.Mode = ProcessInfo.processInfo.arguments.contains("-recipes-discover")
-                    ? .discover : .myRecipes
-                UserDefaults.standard.set(mode.rawValue, forKey: RecipeBrowse.modeKey)
                 // Groceries' To buy | At home is remembered too; every run starts on the shopping list.
                 UserDefaults.standard.set(GroceriesMode.toBuy.rawValue, forKey: GroceriesMode.modeKey)
                 // The theme shots change theme and appearance; every run starts on the defaults (or the asked-for mode).

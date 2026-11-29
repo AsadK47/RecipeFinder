@@ -1,9 +1,12 @@
 import SwiftUI
 
-// Consistent main-tab title bar: centred bold title with balanced gutters and an optional trailing action, so tabs read as one app.
+// Consistent main-tab title bar: bold title on the leading side, the screen's own action and — on a tab root — the
+// You avatar on the trailing side (Apple's pattern for the account: top right; vision reset 2026-11-29). Leading,
+// not centred, so the title keeps its width beside two buttons ("Groceries" wrapped when centred between them).
 struct ScreenTitleHeader<Trailing: View>: View {
     let title: String
     private let trailing: Trailing
+    @Environment(\.openYou) private var openYou
 
     init(_ title: String, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
@@ -11,20 +14,21 @@ struct ScreenTitleHeader<Trailing: View>: View {
     }
 
     var body: some View {
-        ZStack {
+        HStack(alignment: .center, spacing: AppTheme.spacing8) {
+            // No lineLimit, so it wraps at large Dynamic Type (a11y requirement).
             Text(title)
                 .font(.largeTitle.weight(.bold))
                 .adaptiveForegroundColor()
-                .multilineTextAlignment(.center)
-                // Reserve trailing-button space both sides to keep title centred; no lineLimit so it wraps at large Dynamic Type (a11y requirement).
-                .padding(.horizontal, AppTheme.height44)
-                .frame(maxWidth: .infinity, alignment: .center)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
 
-            HStack {
-                Spacer()
-                trailing
+            trailing
+            if let openYou {
+                YouAvatarButton(action: openYou)
             }
         }
+        .frame(minHeight: AppTheme.height44)
         .padding(.horizontal, AppTheme.spacing20)
         .padding(.top, AppTheme.spacing16)
         .padding(.bottom, AppTheme.spacing4)
