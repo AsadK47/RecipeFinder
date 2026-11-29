@@ -5,6 +5,25 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Design pass (6) Recipe page + cooking** (`agent/design-recipe`, builder 2026-11-28): Cook is the one large
+  filled button, Shop + Made it secondary beneath it. Facts card → one line "10 + 50 min · Serves 8 − +"
+  (`RecipeDetailCopy.timesLine`); difficulty/category dropped from the page (edited in Details; cuisine has its chip),
+  multi-colour tints and their tests removed (owner OK 2026-11-28, the brief removes them). Servings: stepper only,
+  frosted circles (filled accent circles were extra filled buttons); `RecipeServingsCard` → `RecipeServingsStepper`.
+  Per-row carts removed (header cart + Shop both open the same sheet); `addedToGroceries(name:)` went with them.
+  "All set" keeps its Start cooking, now secondary. Cooking: Next/Finish large accent `PrimaryButton`, Back secondary
+  large (same height); green Finish/checks → accent; step header gone, the progress bar carries
+  `positionDescription` for VoiceOver and the resume UI test; step timer button hidden while its timer runs
+  (`stepTimerOffer`) — the pill is the one place. Toolbar timer (second timer system) untouched (Inbox 🐞).
+  Step text stays `.title2` (already met the brief). `RecipeModel.servings(scaledBy:)` + `updateServings(to:)`
+  now unused (latter only in a test) → Smells. Review (reviewer + challenger, separate sessions): fixed header-cart
+  hint + 44 pt target, pencil on the times, scaled state ("×2" + VoiceOver "recipe serves 4"), facts line stacks at
+  AX sizes (ViewThatFits), Voice Control input labels, no gap when the timer button hides, resume asserts a step.
+  Dismissed per brief: on-screen "Step n of N" (brief drops it), Back at `.large` (brief: same height). Not fixed,
+  pre-existing: a finished timer frees its step's Start button while the done pill still shows.
+  Pre-mortem: (1) stepper taps open the Details editor → UI test `testCookTimeEditorOpensFocusedOnFirstPresent` +
+  02 shot; (2) resume loses its position check once the header goes → UI test reads `cooking.progress` value;
+  (3) a running timer still shows twice → 51 shot + `startTimer.waitForNonExistence` assertion.
 - **Quails eggs / goats cheese** (`agent/dietary-quail-goat`, builder 2026-11-28): both Inbox 🐞 lines (:84 and :80)
   are one rule in one function — "<animal> ['s] <what it gives>" isn't meat — so done as one item. Text-level, not
   word-level: `withoutAnimalsNamingProducts` drops "quail"/"goat" only when a space, hyphen or 's joins it to its

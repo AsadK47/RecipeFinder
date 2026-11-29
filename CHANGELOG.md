@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-11-28 · Design pass recipe page and cooking · 441365e
+- For you: Each recipe now leads with one big Cook button, with times and servings on a single calm line, and cooking mode gives you a large Next button with the timer shown once.
+- Behind the build: new tests pin the facts line, the timer offer and your place in cooking mode; a reviewer and a challenger caught seven details, fixed before it shipped.
+
 ## 2026-11-28 · Inbox notification switches while denied · 07279db
 - For you: When notifications are turned off for RecipeFinder in iOS Settings, Settings › Notifications now shows each switch off and says so, and your choices come back as soon as you allow notifications again.
 - Behind the build: a UI test now checks every switch after "Don't Allow"; a reviewer and a challenger caught the Sunday Planning switch, fixed before it shipped.
