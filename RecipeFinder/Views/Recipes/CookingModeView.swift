@@ -218,15 +218,11 @@ struct CookingModeView: View {
                 }
             }
 
-            if let minutes = stepTimerMinutes {
-                // Ticks so the button comes back the moment the step's timer finishes.
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    let running = cookingTimers.timer(forKey: stepTimerKey, now: context.date)
-                    if let title = Self.stepTimerOffer(minutes: minutes, running: running) {
-                        stepTimerButton(title: title, minutes: minutes)
-                            .padding(.top, AppTheme.spacing20)
-                    }
-                }
+            // The button comes back once the step's pill is cleared, not the moment its timer hits zero.
+            if let minutes = stepTimerMinutes,
+               let title = Self.stepTimerOffer(minutes: minutes, pill: CookingTimerBoard.pill(cookingTimers.timers, forKey: stepTimerKey)) {
+                stepTimerButton(title: title, minutes: minutes)
+                    .padding(.top, AppTheme.spacing20)
             }
         }
     }
@@ -250,10 +246,10 @@ struct CookingModeView: View {
         .accessibilityIdentifier("cooking.startTimer")
     }
 
-    /// The step's "Start N-minute timer", or nil while its timer is on or paused: the pill at the top is then the
-    /// one place that shows it (and pauses or stops it).
-    static func stepTimerOffer(minutes: Int?, running: CookingTimerBoard.Timer?) -> String? {
-        guard let minutes, running == nil else { return nil }
+    /// The step's "Start N-minute timer", or nil while its pill shows (running, paused, or done until cleared):
+    /// the pill at the top is then the one place that shows it (and pauses, stops or clears it).
+    static func stepTimerOffer(minutes: Int?, pill: CookingTimerBoard.Timer?) -> String? {
+        guard let minutes, pill == nil else { return nil }
         return "Start \(minutes)-minute timer"
     }
 

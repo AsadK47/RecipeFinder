@@ -320,12 +320,26 @@ struct CookingTimersTests {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         let started = board.start(name: "Rice", seconds: 600, key: nil, now: t0)
         let rice = try #require(started)
-        #expect(CookingModeView.stepTimerOffer(minutes: 12, running: nil) == "Start 12-minute timer")
-        #expect(CookingModeView.stepTimerOffer(minutes: nil, running: nil) == nil)
-        #expect(CookingModeView.stepTimerOffer(minutes: 12, running: rice) == nil)
+        #expect(CookingModeView.stepTimerOffer(minutes: 12, pill: nil) == "Start 12-minute timer")
+        #expect(CookingModeView.stepTimerOffer(minutes: nil, pill: nil) == nil)
+        #expect(CookingModeView.stepTimerOffer(minutes: 12, pill: rice) == nil)
         let pausedResult = board.togglePause(rice.id, now: t0)
         let paused = try #require(pausedResult)
-        #expect(CookingModeView.stepTimerOffer(minutes: 12, running: paused) == nil)
+        #expect(CookingModeView.stepTimerOffer(minutes: 12, pill: paused) == nil)
+    }
+
+    @Test("A finished step timer keeps Start hidden until its done pill is cleared")
+    func finishedPillHidesStart() throws {
+        var board = CookingTimerBoard()
+        let started = board.start(name: "Rice", seconds: 60, key: "r#3", now: t0)
+        let id = try #require(started).id
+        let later = t0.addingTimeInterval(120)
+        let pill = try #require(CookingTimerBoard.pill(board.timers, forKey: "r#3"))
+        #expect(pill.isDone(at: later))
+        #expect(CookingModeView.stepTimerOffer(minutes: 1, pill: pill) == nil)
+        board.remove(id)
+        #expect(CookingTimerBoard.pill(board.timers, forKey: "r#3") == nil)
+        #expect(CookingModeView.stepTimerOffer(minutes: 1, pill: CookingTimerBoard.pill(board.timers, forKey: "r#3")) == "Start 1-minute timer")
     }
 
     @Test("Stop removes the timer and its alert")

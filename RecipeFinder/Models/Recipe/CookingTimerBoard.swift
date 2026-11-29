@@ -42,6 +42,12 @@ struct CookingTimerBoard: Equatable {
         timers.first { $0.key == key && !$0.isDone(at: now) }
     }
 
+    /// The step's timer while it's on the strip — running, paused, or done and not yet cleared — so the step
+    /// doesn't offer Start while its pill still shows.
+    static func pill(_ timers: [Timer], forKey key: String) -> Timer? {
+        timers.first { $0.key == key }
+    }
+
     /// Timers that have reached zero — the strip buzzes when this set grows.
     static func doneIDs(_ timers: [Timer], at now: Date) -> Set<UUID> {
         Set(timers.filter { $0.isDone(at: now) }.map(\.id))
