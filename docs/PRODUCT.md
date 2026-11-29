@@ -6,21 +6,31 @@ The north star every agent, review and challenge checks work against. Short on p
 **Dinner, sorted.** RecipeFinder helps people decide what to eat, get what they need, cook it well and remember it.
 Measure of success: **dinners cooked per week per active cook.** Every item says how it moves that number, or it waits.
 
-## The loop — every tab has one job
-🔁 **Discover → Decide → Get → Cook → Remember → Discover**
+## The app — four tabs, one job each (owner 2026-11-29, vision reset; replaces the 2026-11-14 tab map)
+Simple and obvious beats clever. Research behind it (recipe-app layouts, planners, onboarding, shelf life):
+`docs/DECISIONS.md` › App vision reset.
 
-| Where | Job |
-|---|---|
-| **Recipes** | Discover — your library, plus endless "Because you loved…" chapters to browse |
-| **Today** | Decide tonight — one pick, what to do now. Short and calm; nothing to scroll forever |
-| **Plan** | Decide the week — swipe to match dinners; the week is seven photos; one minute on a Sunday |
-| **Groceries** | Get — the list writes itself from the plan; a shop mode to tick in the aisle; "at home" is inferred |
-| **Cooking mode → Me** | Cook it well (one step per screen), then remember it in **My Cookbook** |
+🔁 **Find → Plan → Get → Cook → Find**
 
-*Owner 2026-11-16 (option D):* Recipes has a *Discover | My recipes* toggle; Today links to Discover from under tonight's
-pick ("↻ Something else · Browse →"), and the feed has "Pick one for tonight" checkpoints that set Today's pick.
+| Tab | Its one job | What's on it |
+|---|---|---|
+| **Discover** (opens first; was Today) | Find something you want to cook | Endless photo feed (moved from Recipes), tailored by your food preferences. If tonight is planned, one slim "Tonight: X · Cook" line at the top — nothing else above the food |
+| **Recipes** | All your recipes | One plain grid/list of every recipe you have, search on top, filters, favourites and collections. No feed |
+| **Plan** | Your week on a calendar | A week calendar (Mon–Sun, Week/Month switch), tonight highlighted; tap a day's + to pick a recipe; move a meal by dragging. Every entry is dinner unless you choose otherwise |
+| **Groceries** | Get what you need | To buy (writes itself from the plan, Shop mode) and At home, where fresh food gets a use-by date guessed from its typical life — change it or pick "No date" |
 
-What's cooked feeds "Because you loved X" back in Recipes — the loop closes.
+**You** (avatar, top right on every tab; replaces the Me tab): photo and name, **Food preferences** (optional:
+how you eat, what to avoid, household size — tailors Discover; stays on your iPhone), cooking history, badges as one
+small section near the bottom, Settings.
+
+**Key flows**
+- *Plan a recipe:* on any recipe, **Add to plan** → a half sheet of the next 14 days with what's already planned → tap a
+  day → done, with an Undo toast. From Plan: tap a day's + → search / recent / favourites → tap one.
+- *Food preferences:* never asked at launch. The first time Discover opens, one skippable card: "Tailor your
+  suggestions". Choices filter the feed and show as a chip ("Without: nuts, dairy ✕"). Never claim a recipe is
+  allergen-safe — "Always check labels."
+- *Use-by:* adding fresh food sets an estimate from USDA FoodKeeper (public domain) with UK adjustments, cautious end
+  of the range, shown as "about 5 days"; a printed date always wins; nothing matched → no date, never a wild guess.
 
 ## Principles (every screen)
 Research behind them, as an 11-rule checklist with sources: [`docs/DESIGN-RESEARCH.md`](DESIGN-RESEARCH.md).
@@ -43,7 +53,7 @@ Research behind them, as an 11-rule checklist with sources: [`docs/DESIGN-RESEAR
 - **Now — data you can trust:** iCloud sync (Data safety 2/4) → backups with photos (3/4) → Recently deleted (4/4).
 - **Phase 1 — Cook it well:** Cooking flow → Made-it moment → My Cookbook.
 - **Phase 2 — Decide & get:** Plan (swipe to match + week of photos + fill my week) → Groceries writes itself.
-- **Phase 3 — Discover:** Recipes as endless discovery → Today trimmed to deciding tonight.
+- **Phase 3 — Discover:** the endless feed is the Discover tab (vision reset 2026-11-29).
   *Feel (owner 2026-11-15):* as compelling as Instagram, for food — big photo-first feed, instant, always something
   new — but every scroll leads towards cooking: one tap to plan or cook, and the habit loop rewards meals made, not
   time spent scrolling.

@@ -5,6 +5,22 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **App vision reset** (owner 2026-11-29: "direction and cohesion is off… flip-flopping without clear vision… do it
+  asap"): four tabs Discover · Recipes · Plan · Groceries, Me → "You" avatar sheet. Owner asks: discovery feed where
+  Today was, Recipes = all recipes, optional dietary questions, drop Me, calendar Plan, auto-guessed use-by.
+  Research (3 agents, cited): library-first apps (Paprika, Crouton, Mela, AnyList) keep own recipes a plain list with
+  search; two discovery surfaces confuse (Samsung Food Home vs Explore — same shape as our Today + Recipes feed);
+  planners people like are calendars (Paprika, Plan to Eat, BigOven complaint when it left); top complaints are
+  long add-to-plan wizards, forced meal type, no confirmation, hard to move meals → 14-day half sheet, one tap, Undo
+  toast, dinner default, drag to move; Apple apps put the account behind a top-right avatar, HIG prefers fewer tabs
+  and warns against vague Home tabs; badges low-key (Apple Fitness keeps Awards at the bottom); onboarding questions
+  brief, optional, after first value (NN/g; most drop-off on screen 1) → one skippable card on first Discover.
+  Rejected: researcher's "Plan opens first with tonight" (owner wants discovery first); 5 tabs keeping Me; Halal/
+  Kosher in diets (religious belief = special category, and we can't infer them from ingredients). Shelf life: USDA
+  FoodKeeper CC0 (data.gov), cautious minimum, UK overrides (eggs, 5°C fridges); WRAP/StillTasty not licensed for
+  reuse. Food preferences are health data under UK GDPR → device/own-iCloud only, no analytics, Privacy Policy line
+  (two reviewers). Supersedes: Today "decide tonight" (2026-11-14), Recipes Discover|My recipes toggle (2026-11-16),
+  rolling 7-night Plan list (design pass 1, 2026-11-28), Me design pass (4).
 - **Editor round-trip** (`agent/editor-round-trip-fix`, builder 2026-11-29): keep the stored ingredient for an untouched row rather than make the line parser lossless — the parser is shared with imports (dropping brackets, canonical units and leading numbers is right for pasted text) and an exact editorLine↔parse inverse is a moving target. Rows are seeded from the stored ingredients as written (`PrefilledRecipeData.ingredientItems`); the ingredients box keeps a row whose line text is unchanged instead of re-parsing it (`IngredientTextBlock.items(from:reusing:)`, same group first), so the save matches on the shown row only (`makeIngredients(from:keeping:)`, each stored ingredient claimed once, same group first; group taken from the row). Rejected: matching parsed forms too (first attempt) — an edit into the parsed form ("1 egg (large)" → "1 egg") was ignored, deleting the first of two alike lines brought it back, and opening the box made Cancel ask (reviewer 2). Pre-mortem: edited line ignored → `boxEditToTheParsedFormIsSaved`; alike lines swap → `deletingTheFirstOfTwoAlikeKeepsTheOther`, `identicalLinesKeepTheirOwn`; a bundled line drifts, incl. two box visits → `everyBundledIngredientSavesBack`.
 - **Design pass (8) Settings + app-wide** (`agent/design-settings`, builder 2026-11-29): mistake-proofed in the source,
   not per screen — `ScreenRulesTests` (pattern of `LocalStoreTests`' @AppStorage scan) scans Settings for hue literals /
