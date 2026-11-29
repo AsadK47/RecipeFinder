@@ -3,7 +3,8 @@ import Foundation
 /// Works out Vegetarian / Vegan from a recipe's ingredient names (and its title), so the bundled recipes answer the
 /// dietary filters. Conservative by design: any word that might be meat, fish or an animal product rules the tag out,
 /// so a miss leaves a recipe untagged rather than wrongly tagged. Allergen and diet flags (gluten, dairy, nuts,
-/// low-carb, keto) are never guessed — a wrong "Nut-Free" could hurt someone.
+/// low-carb, keto) are never guessed — a wrong "Nut-Free" could hurt someone. (Food preferences instead leave recipes
+/// out of Discover when unsure: `FoodPreferenceMatcher`.)
 /// Applied to the bundled recipes by the `BundledRecipeCatalogTests` generator (drift test).
 enum DietaryInference {
 

@@ -90,4 +90,37 @@ struct PerformanceBudgetTests {
         #expect(chapterCount >= 60)
         #expect(best < .milliseconds(500))
     }
+
+    /// Food preferences narrow the feed's input on every rebuild: every allergen, three diets and a dislike over a
+    /// 350-recipe library of realistic lines.
+    @Test("FoodPreferenceMatcher.suggestions stays within budget for a 350-recipe library")
+    func foodPreferencesBudget() {
+        let lines = [
+            "2 cups plain flour", "1 tbsp extra virgin olive oil", "400ml coconut milk", "3 large free-range eggs",
+            "fresh basil leaves, chopped", "1 onion, finely diced", "500g chicken thighs", "2 tbsp light soy sauce",
+            "100g unsalted butter", "1 tsp ground cumin", "a handful of roasted cashews", "salt and pepper"
+        ]
+        let recipes = (0..<350).map { i in
+            RecipeModel(
+                name: "Recipe \(i)", category: "Main", difficulty: "Basic", prepTime: "10 min", cookingTime: "20 min",
+                baseServings: 2,
+                ingredients: (0..<12).map { Ingredient(baseQuantity: 1, unit: "", name: lines[(i + $0 * 5) % lines.count]) },
+                prePrepInstructions: [], instructions: ["Cook"], notes: ""
+            )
+        }
+        let preferences = FoodPreferences(
+            diets: [.vegetarian, .pescatarian, .glutenFree], avoid: Set(FoodPreferences.Allergen.allCases),
+            dislikes: ["mushrooms"]
+        )
+        let lenient = FoodPreferences(avoid: [.lupin])
+        let clock = ContinuousClock()
+        var best = Duration.seconds(60)
+        for _ in 0..<3 {
+            best = min(best, clock.measure {
+                _ = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
+                _ = FoodPreferenceMatcher.suggestions(from: recipes, for: lenient)
+            })
+        }
+        #expect(best < .milliseconds(250))
+    }
 }

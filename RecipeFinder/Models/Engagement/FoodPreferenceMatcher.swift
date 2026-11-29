@@ -1,11 +1,301 @@
 import Foundation
 
-/// Whether a recipe fits the cook's `FoodPreferences`. Stub — implemented after the red run.
+/// Whether a recipe fits the cook's `FoodPreferences`, for tailoring Discover. Conservative by design: any word that
+/// might be the allergen counts ("mixed nuts" is tree nuts *and* peanuts, stock may hold celery, chocolate may hold
+/// milk), and a recipe with no ingredients listed is left out — a recipe wrongly hidden costs a scroll, one wrongly
+/// shown could hurt someone. Still never a safety claim: the feed says "Always check labels."
+/// Vegetarian / vegan come from `DietaryInference` (one home for the meat and animal-product words); the allergen
+/// words live here, in `FoodAllergenWords`.
 enum FoodPreferenceMatcher {
 
-    static func allergens(in text: String) -> Set<FoodPreferences.Allergen> { [] }
+    typealias Allergen = FoodPreferences.Allergen
 
-    static func fits(_ recipe: RecipeModel, _ preferences: FoodPreferences) -> Bool { true }
+    /// The allergens one ingredient line (or title) may contain.
+    static func allergens(in text: String) -> Set<Allergen> {
+        Set(Allergen.allCases).filter { names(text, anyOf: [$0]) }
+    }
 
-    static func suggestions(from recipes: [RecipeModel], for preferences: FoodPreferences) -> [RecipeModel] { recipes }
+    /// Whether `text` may contain any of `allergens` — checks only those, so the feed stays cheap.
+    static func names(_ text: String, anyOf allergens: Set<Allergen>) -> Bool {
+        let words = DietaryInference.words(in: text)
+        guard !words.isEmpty else { return false }
+        let singulars = words.map(EnglishPlural.singular)
+        return allergens.contains { FoodAllergenWords.rule(for: $0).matches(words: words, singulars: singulars) }
+    }
+
+    static func fits(_ recipe: RecipeModel, _ preferences: FoodPreferences) -> Bool {
+        guard preferences.narrowsSuggestions else { return true }
+        let lines = recipe.ingredients.map(\.name)
+        let texts = lines + [recipe.name]
+
+        let dislikes = preferences.cleanDislikes
+        if !dislikes.isEmpty {
+            let textWords = texts.map(IngredientWordMatcher.words(in:))
+            for dislike in dislikes where textWords.contains(where: {
+                IngredientWordMatcher.matches(textWords: $0, keyword: dislike)
+            }) {
+                return false
+            }
+        }
+
+        let excluded = preferences.excludedAllergens
+        guard !preferences.diets.isEmpty || !excluded.isEmpty else { return true }
+        // Nothing listed (or the "See recipe" placeholder): we can't tell, so leave it out.
+        let known = lines.filter { DietaryInference.words(in: $0) != ["see", "recipe"] }
+        guard !known.isEmpty else { return false }
+
+        if !excluded.isEmpty, texts.contains(where: { names($0, anyOf: excluded) }) {
+            return false
+        }
+        return fitsDiets(preferences.diets, recipe)
+    }
+
+    /// The feed's input: recipes that fit, in their order.
+    static func suggestions(from recipes: [RecipeModel], for preferences: FoodPreferences) -> [RecipeModel] {
+        guard preferences.narrowsSuggestions else { return recipes }
+        return recipes.filter { fits($0, preferences) }
+    }
+
+    private static func fitsDiets(_ diets: Set<FoodPreferences.Diet>, _ recipe: RecipeModel) -> Bool {
+        let needsInference = diets.contains(.vegetarian) || diets.contains(.vegan)
+        let inferred = needsInference ? DietaryInference.infer(recipe) : DietaryInfo()
+        if diets.contains(.vegetarian), !inferred.isVegetarian { return false }
+        if diets.contains(.vegan), !inferred.isVegan { return false }
+        if diets.contains(.pescatarian), !isPescatarian(recipe) { return false }
+        // Gluten-free and dairy-free were checked as allergens (`excludedAllergens`).
+        return true
+    }
+
+    /// Vegetarian, or meat-free once fish and seafood are set aside (a fish stock counts as fish, not meat).
+    private static func isPescatarian(_ recipe: RecipeModel) -> Bool {
+        (recipe.ingredients.map(\.name) + [recipe.name]).allSatisfy { text in
+            let words = DietaryInference.words(in: DietaryInference.withoutAnimalsNamingProducts(text))
+            guard DietaryInference.containsMeat(words) else { return true }
+            let withoutSeafood = words.filter { !FoodAllergenWords.isSeafood($0) }
+            guard withoutSeafood.count < words.count else { return false }
+            return !DietaryInference.containsMeat(withoutSeafood.filter { !DietaryInference.stockWords.contains($0) })
+        }
+    }
+}
+
+/// The words that may mean each of the FSA's 14 allergens, and the neighbours that make a word something else
+/// ("coconut milk", "butter beans", "oyster mushrooms"). One home for these lists.
+enum FoodAllergenWords {
+
+    typealias Allergen = FoodPreferences.Allergen
+
+    /// How one allergen is spotted in a line's words.
+    struct Rule: Sendable {
+        /// Words or runs of words that count (singular or plural), each with the words right before it that make it
+        /// something else ("coconut" milk, "rice" noodles; "almond" croissant still has butter, so it has none).
+        /// Keyed by first word, so a line is checked word by word, not term by term.
+        let termsByFirstWord: [String: [Term]]
+        /// Runs of words that never count, though they hold a term ("cream of tartar", "butter beans").
+        let exempt: [[String]]
+        /// A claim on the line itself that rules the allergen out ("gluten free", "dairy free").
+        let freeClaim: [String]?
+
+        struct Term: Sendable {
+            let words: [String]
+            let notAfter: Set<String>
+        }
+
+        init(
+            _ terms: [String],
+            notAfter qualifiers: [String: Set<String>] = [:],
+            exempt: [String] = [],
+            freeClaim: String? = nil
+        ) {
+            let built = terms.map { Term(words: Self.singularWords($0), notAfter: qualifiers[$0] ?? []) }
+            self.termsByFirstWord = Dictionary(grouping: built.filter { !$0.words.isEmpty }, by: { $0.words[0] })
+            self.exempt = exempt.map(Self.singularWords)
+            self.freeClaim = freeClaim.map { $0.split(separator: " ").map(String.init) }
+        }
+
+        /// `words` as written (lowercased), `singulars` the same words folded by `EnglishPlural`.
+        func matches(words rawWords: [String], singulars words: [String]) -> Bool {
+            if let freeClaim, Self.occurs(freeClaim, in: rawWords) != nil { return false }
+            var blocked = Set<Int>()
+            for phrase in exempt {
+                var from = 0
+                while let start = Self.occurs(phrase, in: words, from: from) {
+                    blocked.formUnion(start..<(start + phrase.count))
+                    from = start + 1
+                }
+            }
+            for (start, word) in words.enumerated() {
+                for term in termsByFirstWord[word] ?? [] where Self.has(term.words, in: words, at: start) {
+                    if !blocked.isDisjoint(with: start..<(start + term.words.count)) { continue }
+                    if start > 0, term.notAfter.contains(words[start - 1]) { continue }
+                    return true
+                }
+            }
+            return false
+        }
+
+        private static func has(_ phrase: [String], in words: [String], at start: Int) -> Bool {
+            start + phrase.count <= words.count && phrase.indices.allSatisfy { words[start + $0] == phrase[$0] }
+        }
+
+        private static func occurs(_ phrase: [String], in words: [String], from: Int = 0) -> Int? {
+            guard !phrase.isEmpty, from < words.count else { return nil }
+            return (from..<words.count).first { has(phrase, in: words, at: $0) }
+        }
+
+        private static func singularWords(_ text: String) -> [String] {
+            text.split(separator: " ").map { EnglishPlural.singular(String($0)) }
+        }
+    }
+
+    static func rule(for allergen: Allergen) -> Rule {
+        rules[allergen] ?? Rule([])
+    }
+
+    /// Fish, crustaceans and molluscs — what a pescatarian eats.
+    static func isSeafood(_ word: String) -> Bool {
+        seafoodSingulars.contains(EnglishPlural.singular(word))
+    }
+
+    /// Words before milk, butter, cream, cheese… that make them plant-based. Starts from `DietaryInference`'s list.
+    private static let plantQualifiers = DietaryInference.plantQualifiers.union([
+        "rice", "hemp", "pea", "hazelnut", "macadamia", "flax", "pistachio", "walnut", "quinoa", "shea", "tofu"
+    ])
+
+    /// Every listed term gets the same qualifiers.
+    private static func each(_ terms: [String], _ qualifiers: Set<String>) -> [String: Set<String>] {
+        Dictionary(uniqueKeysWithValues: terms.map { ($0, qualifiers) })
+    }
+
+    private static let fishWords = [
+        "fish", "anchovy", "anchovies", "basa", "bass", "bonito", "bottarga", "bream", "carp", "catfish", "caviar",
+        "cod", "coley", "dashi", "eel", "fishcake", "gravadlax", "haddock", "hake", "halibut", "herring", "katsuobushi",
+        "kimchi", "kipper", "laksa", "lox", "mackerel", "monkfish", "mullet", "nuoc", "pilchard", "plaice", "pollock",
+        "pollack", "roe", "salmon", "sardine", "seafood", "snapper", "sole", "sprat", "surimi", "swordfish", "tilapia",
+        "trout", "tuna", "turbot", "whitebait", "whiting", "worcestershire", "caesar", "nam pla"
+    ]
+    private static let crustaceanWords = [
+        "crab", "crabmeat", "prawn", "shrimp", "lobster", "langoustine", "crayfish", "crawfish", "scampi", "krill",
+        "belacan", "shellfish", "seafood", "kimchi"
+    ]
+    private static let molluscWords = [
+        "mussel", "clam", "oyster", "scallop", "squid", "calamari", "octopus", "cuttlefish", "snail", "escargot",
+        "whelk", "cockle", "winkle", "abalone", "conch", "vongole", "shellfish", "seafood"
+    ]
+
+    private static let seafoodSingulars = Set(
+        (fishWords + crustaceanWords + molluscWords).flatMap { $0.split(separator: " ") }
+            .map { EnglishPlural.singular(String($0)) }
+            .filter { $0 != "nam" && $0 != "pla" && $0 != "caesar" }
+    )
+
+    private static let rules: [Allergen: Rule] = [
+        .celery: Rule(["celery", "celeriac", "stock", "bouillon", "broth", "gravy", "mirepoix", "soffritto"]),
+
+        .cerealsWithGluten: Rule(
+            [
+                "wheat", "flour", "gluten", "bread", "breadcrumb", "breaded", "battered", "batter", "panko", "pasta",
+                "spaghetti", "macaroni", "penne", "fusilli", "rigatoni", "linguine", "tagliatelle", "fettuccine",
+                "pappardelle", "lasagne", "lasagna", "ravioli", "tortellini", "orzo", "gnocchi", "noodle", "vermicelli",
+                "udon", "ramen", "soba", "couscous", "bulgur", "bulghur", "semolina", "barley", "rye", "spelt", "farro",
+                "freekeh", "seitan", "oat", "oatmeal", "porridge", "malt", "malted", "beer", "ale", "lager", "stout",
+                "pastry", "filo", "phyllo", "crust", "pie", "crumble", "cracker", "biscuit", "cookie", "cake",
+                "cheesecake", "pancake", "waffle", "crepe", "crêpe", "tortilla", "pitta", "pita", "naan", "roti",
+                "chapati", "paratha", "bagel", "brioche", "croissant", "crouton", "baguette", "ciabatta", "focaccia",
+                "sourdough", "flatbread", "cornbread", "shortbread", "gingerbread", "breadstick", "bun", "crumpet",
+                "muffin", "scone", "wafer", "digestive", "graham", "matzo", "matzah", "bran", "durum", "kamut",
+                "einkorn", "triticale", "roux", "dumpling", "wonton", "gyoza", "pizza", "pretzel", "dough", "stuffing",
+                "yorkshire", "bechamel", "béchamel", "soy sauce", "soya sauce", "shoyu", "teriyaki", "hoisin",
+                "worcestershire", "gochujang"
+            ],
+            notAfter: [
+                "flour": [
+                    "rice", "almond", "coconut", "chickpea", "gram", "corn", "maize", "potato", "tapioca", "cassava",
+                    "buckwheat", "quinoa", "sorghum", "millet", "teff", "arrowroot", "banana", "lupin", "soy", "soya",
+                    "chestnut", "hemp", "flax", "pea", "lentil"
+                ],
+                "pasta": ["rice", "lentil", "chickpea", "corn", "quinoa", "konjac", "bean", "pea"],
+                "noodle": ["rice", "glass", "cellophane", "kelp", "konjac", "shirataki", "mung", "thread", "potato"],
+                "vermicelli": ["rice"],
+                "cracker": ["rice"],
+                "cake": ["rice"],
+                "tortilla": ["corn", "maize"]
+            ],
+            exempt: ["ginger ale", "spaghetti squash", "pasta sauce", "pizza sauce"],
+            freeClaim: "gluten free"
+        ),
+
+        .crustaceans: Rule(crustaceanWords, exempt: ["crab apple"]),
+
+        .eggs: Rule(
+            [
+                "egg", "yolk", "albumen", "mayonnaise", "mayo", "aioli", "hollandaise", "bearnaise", "béarnaise",
+                "meringue", "custard", "omelette", "omelet", "frittata", "quiche", "pavlova", "brioche", "eggnog",
+                "carbonara", "ladyfinger", "savoiardi", "challah", "pancake", "waffle", "crepe", "crêpe", "yorkshire",
+                "lemon curd", "lime curd", "orange curd"
+            ],
+            notAfter: each(
+                ["egg", "mayo", "mayonnaise", "aioli", "custard", "meringue"],
+                ["vegan", "plant", "based", "flax", "chia", "aquafaba"]
+            ),
+            exempt: ["egg replacer", "egg substitute"]
+        ),
+
+        .fish: Rule(fishWords),
+
+        .lupin: Rule(["lupin", "lupini", "lupine"]),
+
+        .milk: Rule(
+            [
+                "milk", "butter", "buttermilk", "buttercream", "cream", "cheese", "cheesecake", "cheddar", "mozzarella",
+                "parmesan", "parmigiano", "pecorino", "grana", "feta", "halloumi", "brie", "camembert", "gouda",
+                "gruyere", "gruyère", "emmental", "edam", "stilton", "ricotta", "mascarpone", "paneer", "labneh",
+                "quark", "burrata", "manchego", "provolone", "roquefort", "gorgonzola", "taleggio", "fontina",
+                "yoghurt", "yogurt", "kefir", "ghee", "whey", "casein", "lactose", "curd", "custard", "creme", "crème",
+                "fraiche", "fraîche", "ganache", "frosting", "nutella", "raita", "tzatziki", "bechamel", "béchamel",
+                "alfredo", "gelato", "chocolate", "dairy", "lassi", "kulfi", "malai", "khoya", "brioche", "croissant",
+                "pesto", "margarine", "pancake", "waffle", "crepe", "crêpe", "yorkshire", "carbonara"
+            ],
+            notAfter: each(
+                [
+                    "milk", "butter", "cream", "cheese", "cheesecake", "yoghurt", "yogurt", "curd", "kefir",
+                    "chocolate", "custard"
+                ],
+                plantQualifiers
+            ),
+            exempt: ["cream of tartar", "butter bean", "butter lettuce", "dairy free"],
+            freeClaim: "dairy free"
+        ),
+
+        .molluscs: Rule(molluscWords, exempt: ["oyster mushroom"]),
+
+        .mustard: Rule([
+            "mustard", "dijon", "piccalilli", "mayonnaise", "mayo", "vinaigrette", "dressing", "remoulade", "panch"
+        ]),
+
+        .treeNuts: Rule([
+            "almond", "hazelnut", "walnut", "cashew", "pecan", "brazil", "pistachio", "macadamia", "nut", "praline",
+            "marzipan", "frangipane", "amaretti", "amaretto", "gianduja", "nutella", "pesto", "baklava", "nougat",
+            "dukkah", "duqqa", "romesco"
+        ]),
+
+        .peanuts: Rule(["peanut", "groundnut", "satay", "arachis", "nut"]),
+
+        .sesame: Rule([
+            "sesame", "tahini", "tahina", "hummus", "houmous", "hummous", "halva", "halvah", "gomasio", "gomashio",
+            "furikake", "za atar", "zaatar", "zatar", "dukkah", "duqqa", "benne"
+        ]),
+
+        .soya: Rule([
+            "soy", "soya", "soybean", "tofu", "tempeh", "edamame", "miso", "tamari", "shoyu", "natto", "tvp",
+            "textured vegetable protein", "teriyaki", "hoisin", "ponzu", "yuba", "bean curd", "kecap", "kicap",
+            "doenjang", "gochujang", "lecithin"
+        ]),
+
+        .sulphites: Rule([
+            "wine", "sherry", "vermouth", "cider", "prosecco", "champagne", "cava", "marsala", "madeira", "vinegar",
+            "balsamic", "raisin", "sultana", "currant", "dried fruit", "dried apricot", "mixed peel", "glace cherry",
+            "glacé cherry", "sulphite", "sulfite", "sulphur dioxide", "beer", "ale", "lager", "pickle", "gherkin",
+            "cornichon", "caper"
+        ])
+    ]
 }
