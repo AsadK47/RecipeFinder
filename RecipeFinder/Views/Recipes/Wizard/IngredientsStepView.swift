@@ -66,7 +66,7 @@ struct IngredientsStepView: View {
             text = IngredientTextBlock.text(from: ingredientItems)
         }
         .onChange(of: text) { _, newText in
-            let items = IngredientTextBlock.items(from: newText)
+            let items = IngredientTextBlock.items(from: newText, reusing: ingredientItems)
             ingredientItems = items.isEmpty ? [RecipeWizardView.IngredientItem()] : items
         }
     }

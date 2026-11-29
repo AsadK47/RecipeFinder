@@ -78,14 +78,20 @@ struct IngredientLineTextTests {
 
     // MARK: - Saving an edit keeps untouched lines exactly (bug 2026-11-28: "egg (large)" → "egg", "tins" → "can")
 
-    /// Opens the editor on `recipe` and saves; `edit` changes the rows first, `throughTextBox` re-reads them via the box.
+    /// Opens the editor on `recipe` and saves; `throughTextBox` opens the ingredients box twice (each visit seeds it
+    /// and the box re-reads its text), `editText` then changes the box's text, `edit` changes the rows directly.
     private func saveUnchanged(
-        _ recipe: RecipeModel, throughTextBox: Bool = false,
+        _ recipe: RecipeModel, throughTextBox: Bool = false, editText: ((String) -> String)? = nil,
         edit: (inout [RecipeWizardView.IngredientItem]) -> Void = { _ in }
     ) -> [Ingredient] {
         let prefill = RecipeWizardView.PrefilledRecipeData(recipe: recipe)
         var items = prefill.ingredientItems
-        if throughTextBox { items = IngredientTextBlock.items(from: IngredientTextBlock.text(from: items)) }
+        if throughTextBox || editText != nil {
+            for _ in 0..<2 { items = IngredientTextBlock.items(from: IngredientTextBlock.text(from: items), reusing: items) }
+        }
+        if let editText {
+            items = IngredientTextBlock.items(from: editText(IngredientTextBlock.text(from: items)), reusing: items)
+        }
         edit(&items)
         return RecipeWizardBuilder.makeIngredients(from: items, keeping: prefill.storedIngredients)
     }
@@ -190,5 +196,39 @@ struct IngredientLineTextTests {
             notes: "", imageReference: nil, isFavorite: false, storedIngredients: prefill.storedIngredients)
         let first = try #require(saved.ingredients.first)
         #expect(same(first, egg))
+    }
+
+    @Test("Opening the ingredients box leaves every row as it was, so Cancel has nothing to discard")
+    func seedingTheBoxKeepsRows() {
+        let rows = RecipeWizardView.PrefilledRecipeData(recipe: recipe([
+            Ingredient(baseQuantity: 1, unit: "", name: "egg (large)"),
+            Ingredient(baseQuantity: 2, unit: "tins", name: "chopped tomatoes"),
+            Ingredient(baseQuantity: 8, unit: "", name: "cloves", section: "Spices")
+        ])).ingredientItems
+        let seeded = IngredientTextBlock.items(from: IngredientTextBlock.text(from: rows), reusing: rows)
+        #expect(seeded.map(\.id) == rows.map(\.id))
+        #expect(seeded.map { IngredientTextBlock.line(for: $0) } == rows.map { IngredientTextBlock.line(for: $0) })
+        #expect(seeded.map(\.section) == rows.map(\.section))
+    }
+
+    @Test("Deleting a bracket in the box saves the line as typed")
+    func boxEditToTheParsedFormIsSaved() throws {
+        let egg = Ingredient(baseQuantity: 1, unit: "", name: "egg (large)")
+        let saved = try #require(saveUnchanged(recipe([egg]), editText: {
+            $0.replacingOccurrences(of: "1 egg (large)", with: "1 egg")
+        }).first)
+        #expect(saved.writtenName == "egg")
+        #expect(saved.id != egg.id)
+    }
+
+    @Test("Deleting the first of two lines that read alike keeps the line left in the box")
+    func deletingTheFirstOfTwoAlikeKeepsTheOther() {
+        let large = Ingredient(baseQuantity: 1, unit: "", name: "egg (large)")
+        let plain = Ingredient(baseQuantity: 1, unit: "", name: "egg")
+        let saved = saveUnchanged(recipe([large, plain]), editText: {
+            $0.replacingOccurrences(of: "1 egg (large)\n", with: "")
+        })
+        #expect(saved.map(\.id) == [plain.id])
+        #expect(saved.map(\.writtenName) == ["egg"])
     }
 }

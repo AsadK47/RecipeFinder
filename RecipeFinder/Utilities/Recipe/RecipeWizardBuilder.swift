@@ -110,23 +110,17 @@ enum RecipeWizardBuilder {
     static func makeIngredients(
         from items: [RecipeWizardView.IngredientItem], keeping stored: [Ingredient]
     ) -> [Ingredient] {
-        // Each stored ingredient answers to its row as shown and as re-read through the text box, which parses it;
-        // each is claimed once (same group first) so identical lines keep their own.
-        var unclaimed: [(rows: Set<String>, ingredient: Ingredient)] = stored.map { ingredient in
-            let shown = IngredientTextBlock.line(for: item(for: ingredient))
-            let reread = IngredientTextBlock.items(from: shown)
-            // A name the box splits into two rows (an embedded newline) is only kept while it stays one row.
-            let rows = reread.count == 1 ? [shown, IngredientTextBlock.line(for: reread[0])] : [shown]
-            return (Set(rows), ingredient)
+        // Matched on the row exactly as shown (the text box keeps untouched rows as they were, never re-parsed);
+        // each stored ingredient is claimed once, same group first, so identical lines keep their own.
+        var unclaimed: [(row: String, ingredient: Ingredient)] = stored.map { ingredient in
+            (IngredientTextBlock.line(for: item(for: ingredient)), ingredient)
         }
         return items.compactMap { item in
-            // Matched before the empty-name check: the box reads a stored "8 cloves" back as 8 × clove, no name.
             let row = IngredientTextBlock.line(for: item)
             guard !row.isEmpty else { return nil }
             let section = item.section.trimmed
-            let matching = { (candidate: (rows: Set<String>, ingredient: Ingredient)) in candidate.rows.contains(row) }
-            guard let index = unclaimed.firstIndex(where: { matching($0) && ($0.ingredient.section ?? "").trimmed == section })
-                    ?? unclaimed.firstIndex(where: matching) else {
+            guard let index = unclaimed.firstIndex(where: { $0.row == row && ($0.ingredient.section ?? "").trimmed == section })
+                    ?? unclaimed.firstIndex(where: { $0.row == row }) else {
                 return makeIngredient(from: item)
             }
             var kept = unclaimed.remove(at: index).ingredient
@@ -229,7 +223,24 @@ enum RecipeWizardBuilder {
 enum IngredientTextBlock {
     /// Rows for each non-blank line, in order; a header line ("For the sauce:") groups the rows below it.
     static func items(from text: String) -> [RecipeWizardView.IngredientItem] {
-        IngredientSections.items(fromLines: text.components(separatedBy: .newlines)) { line, section in
+        items(from: text, reusing: [])
+    }
+
+    /// Like `items(from:)`, but a line still reading exactly as one of `previous` wrote it keeps that row (each once,
+    /// same group first), so seeding the box or editing one line never re-parses the rest — the parser would turn
+    /// "1 egg (large)" into "1 egg" and "tins" into "can", and the save could no longer tell them from an edit.
+    static func items(
+        from text: String, reusing previous: [RecipeWizardView.IngredientItem]
+    ) -> [RecipeWizardView.IngredientItem] {
+        var unclaimed = previous
+        return IngredientSections.items(fromLines: text.components(separatedBy: .newlines)) { line, section in
+            let group = section ?? ""
+            if let index = unclaimed.firstIndex(where: { Self.line(for: $0) == line && $0.section.trimmed == group })
+                ?? unclaimed.firstIndex(where: { Self.line(for: $0) == line }) {
+                var kept = unclaimed.remove(at: index)
+                kept.section = group
+                return kept
+            }
             let parsed = IngredientLineParser.parse(line)
             return RecipeWizardView.IngredientItem(
                 quantity: parsed.quantityText, unit: parsed.unit, name: parsed.name, section: section ?? "")
