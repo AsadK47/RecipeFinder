@@ -343,6 +343,7 @@ final class RecipeStore: RecipeStoring {
         existing: [RecipeModel],
         storage: LocalStore = .shared,
         isSyncing: Bool? = nil,
+        hasICloudAccount: @escaping @Sendable () async -> Bool? = { await CloudSyncStore.hasICloudAccount() },
         bundled: @escaping @Sendable () -> [RecipeModel] = { BundledRecipeCatalog.load() }
     ) async -> [RecipeModel]? {
         let startersKey = "seedRecipesLoaded"
