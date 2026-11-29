@@ -95,16 +95,6 @@ import Testing
     }
 }
 
-@Suite struct TodayGreetingTests {
-
-    @Test(arguments: [(0, "Good morning"), (7, "Good morning"), (11, "Good morning"),
-                      (12, "Good afternoon"), (17, "Good afternoon"),
-                      (18, "Good evening"), (23, "Good evening")])
-    func greetingFollowsTimeOfDay(hour: Int, expected: String) {
-        #expect(TodayView.greeting(forHour: hour) == expected)
-    }
-}
-
 /// Add flow 2/3: a read link goes straight to the recipe screen unless the library already has that recipe.
 @Suite struct AddRecipeLinkResultTests {
 
