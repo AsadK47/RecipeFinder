@@ -90,6 +90,22 @@ struct ShopTripTests {
         #expect(ShopTrip.amount(item("Garlic", "Produce", quantity: quantity, unit: unit)) == expected)
     }
 
+    @Test("One of a count unit stored in the plural reads singular: \"1 cup\", not \"1 cups\"",
+          arguments: [
+              (1, "cups", "1 cup"), (1, "Cups", "1 Cup"), (1, "cloves", "1 clove"), (1, "leaves", "1 leaf"),
+              (1, "tins", "1 tin"), (1, "pinches", "1 pinch"), (2, "cups", "2 cups"),
+          ])
+    func amountSingularisesAtOne(quantity: Int, unit: String, expected: String) {
+        #expect(ShopTrip.amount(item("Milk", "Dairy & Eggs", quantity: quantity, unit: unit)) == expected)
+    }
+
+    @Test("A merged row of one plural-unit item reads singular too")
+    func mergedRowSingularisesAtOne() {
+        let trip = ShopTrip(items: [item("Milk", "Dairy & Eggs", quantity: 1, unit: "cups"),
+                                    item("Milk", "Dairy & Eggs", quantity: 200, unit: "ml")], store: nil)
+        #expect(trip.rows.first?.amount == "1 cup + 200 ml")
+    }
+
     @Test("Same-name items share one row whose amount joins their units; same units add up")
     func sameNameItemsMerge() {
         let items = [item("Carrots", "Produce", quantity: 454, unit: "g"), item("Onion", "Produce"),
