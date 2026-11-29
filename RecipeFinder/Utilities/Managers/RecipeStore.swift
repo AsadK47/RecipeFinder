@@ -255,7 +255,10 @@ final class RecipeStore: RecipeStoring {
         guard ProcessInfo.processInfo.arguments.contains("-seed-tonight-plan") else { return }
         let now = Date()
         let sorted = library.filter(\.isSampleRecipe).sorted { $0.name < $1.name }
-        if planner.mealPlan(for: now, mealTime: .dinner) == nil, let recipe = sorted.first {
+        // Not one cooked today (an earlier UI test on the shard may have): that plan would count as cooked, and Today
+        // wouldn't lead with it.
+        let uncooked = sorted.first { !Calendar.current.isDate($0.lastCookedAt ?? .distantPast, inSameDayAs: now) }
+        if planner.mealPlan(for: now, mealTime: .dinner) == nil, let recipe = uncooked {
             planner.addMealPlan(MealPlanModel(recipeId: recipe.id, recipeName: recipe.name, date: now, mealTime: .dinner))
         }
         // `-seed-use-soon`'s spinach goes off today, which outranks the prep-ahead nudge this seed is for — on a
