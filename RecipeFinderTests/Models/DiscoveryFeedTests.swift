@@ -2,7 +2,7 @@ import Testing
 import Foundation
 @testable import RecipeFinder
 
-/// Recipes tab endless discovery: chapter ranking (`DiscoveryPool`) and no-repeat, never-ending paging (`DiscoveryPager`).
+/// Discover tab endless feed: chapter ranking (`DiscoveryPool`) and no-repeat, never-ending paging (`DiscoveryPager`).
 @Suite struct DiscoveryFeedTests {
 
     private let cal = Calendar.current
@@ -314,63 +314,20 @@ import Foundation
         #expect(DiscoveryChapter(id: 0, kind: kind, layout: .row, recipes: []).reason == expected)
     }
 
-    // MARK: Browsing the Recipes home
-
-    @Test func browsingIsNothingTypedFilteredOrResorted() {
-        #expect(RecipeBrowse.isBrowsing(RecipeFilterCriteria()))
-        var typed = RecipeFilterCriteria(); typed.searchText = "soup"
-        var spaces = RecipeFilterCriteria(); spaces.searchText = "  "
-        var filtered = RecipeFilterCriteria(); filtered.showFavoritesOnly = true
-        var sorted = RecipeFilterCriteria(); sorted.sortOrder = .mostCooked
-        #expect(!RecipeBrowse.isBrowsing(typed))
-        #expect(RecipeBrowse.isBrowsing(spaces))
-        #expect(!RecipeBrowse.isBrowsing(filtered))
-        #expect(!RecipeBrowse.isBrowsing(sorted))
-    }
-
-    @Test func discoverShowsTheFeedWhileBrowsing() {
-        #expect(RecipeBrowse.content(mode: .discover, criteria: RecipeFilterCriteria(), libraryCount: 300) == .discover)
-    }
-
-    @Test func myRecipesShowsTheWholeLibrary() {
-        #expect(RecipeBrowse.content(mode: .myRecipes, criteria: RecipeFilterCriteria(), libraryCount: 300) == .library)
-    }
-
-    @Test(arguments: [RecipeBrowse.Mode.discover, .myRecipes])
-    func searchingShowsResultsOnEitherSide(mode: RecipeBrowse.Mode) {
-        var typed = RecipeFilterCriteria(); typed.searchText = "soup"
-        var sorted = RecipeFilterCriteria(); sorted.sortOrder = .ratingHighLow
-        #expect(RecipeBrowse.content(mode: mode, criteria: typed, libraryCount: 300) == .results)
-        #expect(RecipeBrowse.content(mode: mode, criteria: sorted, libraryCount: 300) == .results)
-    }
-
-    @Test func aSmallLibraryShowsTheListEvenOnDiscover() {
-        let small = RecipeBrowse.minimumDiscoverLibrary - 1
-        #expect(RecipeBrowse.content(mode: .discover, criteria: RecipeFilterCriteria(), libraryCount: small) == .library)
-        #expect(RecipeBrowse.content(
-            mode: .discover, criteria: RecipeFilterCriteria(), libraryCount: RecipeBrowse.minimumDiscoverLibrary
-        ) == .discover)
-    }
-
-    @Test func theToggleShowsOnlyWhenFlippingItChangesTheScreen() {
-        var typed = RecipeFilterCriteria(); typed.searchText = "soup"
-        let big = RecipeBrowse.minimumDiscoverLibrary
-        #expect(RecipeBrowse.showsModePicker(criteria: RecipeFilterCriteria(), libraryCount: big))
-        #expect(!RecipeBrowse.showsModePicker(criteria: typed, libraryCount: big))
-        #expect(!RecipeBrowse.showsModePicker(criteria: RecipeFilterCriteria(), libraryCount: big - 1))
-    }
-
-    @Test func recipesOpensOnDiscoverUntilTheCookChoosesOtherwise() {
-        #expect(RecipeBrowse.defaultMode == .discover)
-    }
-
-    /// The toggle's stored values: renaming a case would silently reset everyone's remembered choice.
-    @Test func theRememberedModeKeepsItsStoredValues() {
-        #expect(RecipeBrowse.Mode(rawValue: "discover") == .discover)
-        #expect(RecipeBrowse.Mode(rawValue: "myRecipes") == .myRecipes)
-    }
-
     // MARK: Feed model
+
+    /// Discover is the first screen a new cook sees: the bundled recipes alone fill its first page.
+    @MainActor @Test func aNewCooksBundledRecipesFillTheFirstPage() {
+        let bundled = library(30).map { recipe -> RecipeModel in
+            var sample = recipe
+            sample.isSampleRecipe = true
+            return sample
+        }
+        let feed = DiscoveryFeedModel(seed: 3, now: { now })
+        feed.update(recipes: bundled, kitchenItemNames: [])
+        #expect(feed.chapters.count == DiscoveryFeedModel.firstPage)
+        #expect(DiscoveryPool.recentlyCooked(bundled).isEmpty, "Nothing cooked yet, so no Recently cooked row")
+    }
 
     @MainActor @Test func theFeedDealsAFirstPageThenMoreNearTheEnd() {
         let feed = DiscoveryFeedModel(seed: 2, now: { now })

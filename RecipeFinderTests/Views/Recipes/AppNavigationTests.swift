@@ -2,20 +2,20 @@ import Foundation
 import Testing
 @testable import RecipeFinder
 
-/// Tab structure (Today · Recipes · Plan · Groceries · Me) and the Recipes "+" sheet that replaced the Import tab.
+/// Tab structure (Discover · Recipes · Plan · Groceries; You is the avatar sheet) and the Recipes "+" sheet that replaced the Import tab.
 @Suite struct AppTabTests {
 
     @Test func tabsAreInDisplayOrder() {
-        #expect(AppTab.allCases == [.today, .recipes, .plan, .groceries, .me])
-        #expect(AppTab.allCases.map(\.title) == ["Today", "Recipes", "Plan", "Groceries", "Me"])
+        #expect(AppTab.allCases == [.discover, .recipes, .plan, .groceries])
+        #expect(AppTab.allCases.map(\.title) == ["Discover", "Recipes", "Plan", "Groceries"])
     }
 
-    @Test func launchLandsOnToday() {
-        #expect(AppTab.launchDefault == .today)
+    @Test func launchLandsOnDiscover() {
+        #expect(AppTab.launchDefault == .discover)
     }
 
     @Test(arguments: [
-        (Notification.Name.openToday, AppTab.today),
+        (Notification.Name.openDiscover, AppTab.discover),
         (.openRecipes, .recipes),
         (.openRecipe, .recipes),
         (.openGroceries, .groceries),
