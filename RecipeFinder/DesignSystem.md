@@ -64,6 +64,10 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
    case; one section-header style; one card style per list. `ScreenRulesTests` scans the source for 7 and 9.
 
 ## Lessons (dated — newest first)
+- **2026-11-29 — Tab titles sit leading, the You avatar trailing.** With a screen menu and the avatar both top right,
+  a centred title had ~160 pt between symmetric gutters and "Groceries" wrapped. `ScreenTitleHeader` puts the title on
+  the leading side (Apple's pattern beside an account avatar) and shows the avatar only where `\.openYou` is set — the
+  tab roots.
 - **2026-11-21 — Increase Contrast flips Dark accents light.** Under Increase Contrast Light accents go deeper
   (white ≥7:1) and Dark accents go *lighter* with black text — so a hard-coded `.white` on an accent fill read ~2:1
   on 12 views. Accent fills always pair with `AppTheme.onAccent`.

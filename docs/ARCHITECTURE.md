@@ -17,7 +17,7 @@ doc links to them rather than repeating them:
 |---|---|
 | `RecipeFinder/RecipeFinderApp.swift` | `@main` app: launch order, iCloud reload wiring, history purge; `AppRootView` (onboarding vs. main UI) |
 | `RecipeFinder/Views/Main/ContentView.swift` | Root `TabView` (iPhone) / `NavigationSplitView` (iPad), "+" sheet, `.recipefinderrecipe` file opening |
-| `RecipeFinder/Views/Main/AppTab.swift` | The five tabs (Today, Recipes, Plan, Groceries, Me) and notification → tab routing |
+| `RecipeFinder/Views/Main/AppTab.swift` | The four tabs (Discover, Recipes, Plan, Groceries) and notification → tab routing; You is a sheet (`YouView`) |
 | `RecipeFinder/Persistence/Core/PersistenceController.swift` | Core Data stack, store options, load/recovery |
 | `RecipeFinder/Utilities/Managers/RecipeStore.swift` | The recipe library: load, seed, save, delete |
 | `RecipeFinder/Persistence/Core/MirroredSnapshot.swift` | How every non-recipe list (plans, groceries, kitchen…) is stored and synced |
@@ -65,7 +65,7 @@ doc links to them rather than repeating them:
 4. `purgeOldStoreHistory()` — `HistoryPurgeRule.cutoff` decides how much persistent history to drop.
 
 `AppRootView` shows `OnboardingView` until `hasCompletedOnboarding` is set, then `ContentView`, which calls
-`RecipeStore.load()` on appear while the library is empty. Launch tab is `AppTab.launchDefault` (`.today`).
+`RecipeStore.load()` on appear while the library is empty. Launch tab is `AppTab.launchDefault` (`.discover`).
 
 ## Core Data model and migrations
 
@@ -179,23 +179,18 @@ text / OCR / PDF ──► RecipeTextImportRouter ──► interpreter or TextR
   `willEnterForeground`), with the routing and save gate in the pure, tested `SharedImportPlan`:
   extracted recipes are built with `RecipeImportBuilder` and saved (duplicates by name and recipes missing ingredients or steps skipped, with a toast); the
   first URL or text opens (URL → import sheet, text → wizard) and the rest are re-queued. It is the Recipes tab's
-  view, so with Today as the launch tab a share is picked up once Recipes is opened.
+  view, so with Discover as the launch tab a share is picked up once Recipes is opened.
 
-## Today feed
+## Discover and You (vision reset 2026-11-29)
 
-- `Views/Main/TodayView.swift` reads recipes, meal plans, kitchen and cooking streak from the environment and
-  rebuilds a `TodaySnapshot` (`Models/Engagement/TodaySnapshot.swift`) on each data change, not in `body`. One screen
-  (design pass 2026-11-28): greeting title, hero, at most one context card; progress lives on Me, the week on Plan.
-- `TodaySnapshot.make` composes pure parts: `TodayFeed` (next-meal hero + Something else alternatives, one
-  `TodayNudge` — tomorrow's prep-ahead or something to use up — and new-user starters), `TodayWeek` (its one-tap
-  Plan tomorrow pick) and `TodayContextCard.pick` (the one card: nudge, else Plan tomorrow, never for a new cook).
-  `TodayAddCard.pick` (`TodayCards.swift`) shows one add card: a copied link, else the new cook's first-recipe card.
-  Browsing lives on Recipes → Discover.
-- `TodayFeed.NextMeal` (`TodayMealDay.swift`) picks the hero's meal by clock — from 9pm, or once tonight's dinner is
-  cooked, tomorrow's breakfast; an open planned dinner keeps tonight. The hero picks in order: plans, kitchen matches,
-  then quick recipes; once the next meal is planned, Something else steps through plans only. Quick picks use a stable
-  per-day/meal rank (`dailyRank`, FNV-1a) and `MealSlot` by clock (breakfast 5–11, lunch 11–14, dinner 14–21, else breakfast).
-- Card views live in `Views/Main/Today*.swift` (`TodaySections.swift`, `TodayNudgeCard`, `TodayPlanTomorrowCard`, …).
+- `Views/Main/DiscoverView.swift` is the whole Discover tab: `DiscoveryFeedModel` (chapters from the pure
+  `DiscoveryPool` / `DiscoveryPager`, rebuilt on library/kitchen change, paged as you scroll) under Recently cooked,
+  and above them one `DiscoverTonightLine` when `TonightDinner.toCook` finds tonight's open planned dinner.
+- Recipes (`RecipeSearchView`) is the library only: search, filters, favourites, collections — no feed or mode.
+- `ContentView` presents `YouView` as a sheet; each tab root gets `\.openYou` (`YouSheetAction`), which
+  `ScreenTitleHeader` reads to show `YouAvatarButton` top right. A navigation request (`select`) closes You first; a
+  badge celebration waits for it (`youBusy`), as it does for the "+" sheet.
+- Shared picking rules (quick recipes, kitchen matches) are `RecipePicks`.
 
 ## Bundled recipes and art (`RecipeFinder/RecipeSeed`)
 
