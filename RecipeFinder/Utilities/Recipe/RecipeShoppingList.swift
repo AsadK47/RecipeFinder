@@ -32,11 +32,6 @@ enum RecipeShoppingList {
         if amount != amount.rounded(), let smaller = smallerUnit[unitKey] {
             return (name: name, quantity: max(1, Int((amount * smaller.factor).rounded())), unit: smaller.unit)
         }
-        // Under a cup: whole tablespoons (¼ cup → 4 tbsp), not "1 cup" rounded up — list quantities are whole numbers.
-        if amount > 0, amount < 1, UnitConversion.canonicalUnit(unitKey) == "cup" {
-            let tablespoons = UnitConversion.Volume.mlPerCup / UnitConversion.Volume.mlPerTbsp
-            return (name: name, quantity: max(1, Int((amount * tablespoons).rounded())), unit: "tbsp")
-        }
         // Round anything else to the nearest whole (1.5 cups → 2), never below 1.
         return (name: name, quantity: max(1, Int(amount.rounded())), unit: ingredient.unit)
     }

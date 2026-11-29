@@ -61,27 +61,4 @@ import Foundation
         let item = try #require(RecipeShoppingList.item(from: ing("flour", qty: 200, unit: "g"), scaleFactor: 2))
         #expect(item.quantity == 400)
     }
-
-    // MARK: - Under one cup: a whole number of tablespoons, not "1 cup" rounded up from ¼
-
-    @Test("Under a cup becomes whole tablespoons", arguments: [
-        (0.25, "cup", 4), (0.5, "cups", 8), (1.0 / 3.0, "cup", 5), (0.75, "Cup", 12),
-    ])
-    func underACupBecomesTablespoons(qty: Double, unit: String, tablespoons: Int) throws {
-        let item = try #require(RecipeShoppingList.item(from: ing("butter", qty: qty, unit: unit)))
-        #expect(item.quantity == tablespoons)
-        #expect(item.unit == "tbsp")
-    }
-
-    @Test func aCupOrMoreKeepsCups() throws {
-        let one = try #require(RecipeShoppingList.item(from: ing("rice", qty: 1, unit: "cup")))
-        #expect(one.quantity == 1)
-        #expect(one.unit == "cup")
-    }
-
-    @Test func aScaledDownCupBecomesTablespoons() throws {
-        let item = try #require(RecipeShoppingList.item(from: ing("rice", qty: 1, unit: "cup"), scaleFactor: 0.5))
-        #expect(item.quantity == 8)
-        #expect(item.unit == "tbsp")
-    }
 }
