@@ -1,0 +1,149 @@
+import Testing
+import Foundation
+@testable import RecipeFinder
+
+/// Scans the app source so Screen rules 7 and 9 (`RecipeFinder/DesignSystem.md`) hold after the next change:
+/// calm colour in Settings, sentence case on the screens design pass (8) covered, and one way to close a sheet.
+@Suite("Screen rules in the source")
+struct ScreenRulesTests {
+
+    private static let appDir = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("RecipeFinder")
+
+    /// Settings, its shared rows and Badges, plus the other strings the design-pass review listed.
+    static let sentenceCasePaths = [
+        "Views/Settings", "Components/Settings", "Views/Profile", "Views/Kitchen",
+        "Views/MealPlanning/MealPlannerHeader.swift", "Views/MealPlanning/MealPlanEmptyStates.swift",
+        "Views/Recipes/FilterSheet.swift"
+    ]
+
+    /// Legal documents keep their drafted wording (defined terms such as "the Application").
+    static let legalDocuments: Set<String> = ["PrivacyPolicyView.swift", "TermsOfServiceView.swift"]
+
+    /// Names that keep their capitals mid-sentence.
+    static let properNames: Set<String> = [
+        "RecipeFinder", "iCloud", "iOS", "Paprika", "Mela", "CSV", "AI", "Sunday", "Apple", "GitHub", "UK", "I",
+        "Me", "Today", "Plan", "Groceries", "Recipes", "Settings", "Shop", "Reset", "OK", "URL", "GDPR"
+    ]
+    static let properPhrases = ["Privacy Policy", "Terms of Service", "Data Protection Act", "My Cookbook", "Party Time"]
+
+    // MARK: - Rule 9: sentence case
+
+    @Test("Titles, buttons and labels on these screens are sentence case")
+    func copyIsSentenceCase() throws {
+        let literal = try Regex(
+            #"(?:title:\s*|actionTitle:\s*|SettingsScreen\(|SettingsSectionHeader\(title:\s*|appNavigationTitle\(|navigationTitle\(|Button\(|Label\(|PrimaryButton\(|Text\(|Toggle\(|sheetScaffold\(|errorAlert\(|alert\()"((?:[^"\\]|\\.)*)""#
+        )
+        var scanned = 0
+        for url in try Self.swiftFiles(in: Self.sentenceCasePaths) where !Self.legalDocuments.contains(url.lastPathComponent) {
+            for (number, line) in try Self.codeLines(of: url) {
+                for match in line.matches(of: literal) {
+                    guard let copy = match.output[1].substring else { continue }
+                    scanned += 1
+                    let capitals = try Self.midSentenceCapitals(in: String(copy))
+                    #expect(capitals.isEmpty, "\(url.lastPathComponent):\(number) \"\(copy)\" — \(capitals) should be lower case")
+                }
+            }
+        }
+        #expect(scanned > 100, "The scan should find the screens' copy")
+    }
+
+    @Test("Sentence case: what counts as a capital mid-sentence", arguments: [
+        ("Data Management", ["Management"]),
+        ("Data management", []),
+        ("Sync with iCloud", []),
+        ("A Sunday-evening nudge", []),
+        ("Saved. Next time it opens here", []),
+        ("Search \\(engine.displayName) for a recipe", []),
+        ("Read the Privacy Policy", []),
+        ("Appearance & Theme", ["Theme"])
+    ])
+    func midSentenceCapitalsAreFound(copy: String, expected: [String]) throws {
+        #expect(try Self.midSentenceCapitals(in: copy) == expected)
+    }
+
+    // MARK: - Rule 7: calm colour
+
+    @Test("Settings uses the accent and neutrals, not a hue per row")
+    func settingsHasNoRainbow() throws {
+        let hue = try Regex(#"(?:Color)?\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown)\b"#)
+        let perRowColour = try Regex(#"iconColor|SettingsIconTile\([^)]*color:"#)
+        var scanned = 0
+        for url in try Self.swiftFiles(in: ["Views/Settings", "Components/Settings"]) {
+            scanned += 1
+            for (number, line) in try Self.codeLines(of: url) {
+                // The Reset default theme is a theme name, not a colour on screen.
+                let colours = line.localizedCaseInsensitiveContains("theme") ? [] : line.matches(of: hue).map { String(line[$0.range]) }
+                #expect(colours.isEmpty, "\(url.lastPathComponent):\(number) uses \(colours) — use AppTheme.accentColor or a neutral")
+                #expect(line.firstMatch(of: perRowColour) == nil, "\(url.lastPathComponent):\(number) gives an icon its own colour")
+            }
+        }
+        #expect(scanned > 10, "The scan should find the Settings screens")
+    }
+
+    // MARK: - Rule 9: one way to close
+
+    /// ✕ closes a viewer through `SheetCloseButton` / `.sheetCloseButton()`; these are other jobs for the glyph.
+    static let xmarkCircleUses: Set<String> = [
+        "AppSearchField.swift", "FilterChip.swift", "RecipeEmptyStateView.swift", "RecipePhotoManagerSheet.swift"
+    ]
+
+    @Test("Every close button is the shared ✕")
+    func oneCloseButton() throws {
+        var scanned = 0
+        for url in try Self.swiftFiles(in: [""]) {
+            scanned += 1
+            let name = url.lastPathComponent
+            for (number, line) in try Self.codeLines(of: url) {
+                if line.contains(#"accessibilityLabel("Close")"#) {
+                    #expect(name == "SheetScaffold.swift", "\(name):\(number) hand-rolls a close button — use SheetCloseButton")
+                }
+                if line.contains(#""xmark.circle.fill""#) {
+                    #expect(Self.xmarkCircleUses.contains(name), "\(name):\(number) closes with ⓧ — use SheetCloseButton")
+                }
+                #expect(!line.contains(#"Button("Close")"#) && !line.contains("sheetDismissButton"),
+                        "\(name):\(number) — close with .sheetCloseButton(), cancel an editor with .sheetCancelButton()")
+            }
+        }
+        #expect(scanned > 100, "The scan should find the app source")
+    }
+
+    // MARK: - Helpers
+
+    /// Words after a clause's first that start with a capital and aren't a name. Interpolations and named phrases
+    /// are blanked first; a clause starts after ". ", ": ", "; ", " — ", " · ", " → ", " / " or "(".
+    static func midSentenceCapitals(in copy: String) throws -> [String] {
+        var text = copy.replacing(try Regex(#"\\\([^)]*\)"#), with: "x")
+        for phrase in properPhrases { text = text.replacing(phrase, with: "x") }
+        let clauses = text.split(separator: try Regex(#"[.!?:;]\s+|\s+[—·–→/]\s+|\("#))
+        let trim = CharacterSet(charactersIn: "(),.\"'!?:;…")
+        return clauses.flatMap { clause in
+            clause.split(separator: " ").dropFirst().compactMap { raw -> String? in
+                let word = String(raw).trimmingCharacters(in: trim)
+                let stem = String(word.split(separator: "-").first ?? Substring(word))
+                guard let first = stem.first, first.isUppercase, stem != stem.uppercased(),
+                      !properNames.contains(stem) else { return nil }
+                return word
+            }
+        }
+    }
+
+    private static func swiftFiles(in paths: [String]) throws -> [URL] {
+        try paths.flatMap { path -> [URL] in
+            let url = path.isEmpty ? appDir : appDir.appendingPathComponent(path)
+            if url.pathExtension == "swift" { return [url] }
+            let files = try #require(FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil))
+            return files.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+        }
+    }
+
+    /// Numbered lines that aren't comments.
+    private static func codeLines(of url: URL) throws -> [(Int, String)] {
+        try String(contentsOf: url, encoding: .utf8)
+            .components(separatedBy: .newlines)
+            .enumerated()
+            .map { ($0.offset + 1, $0.element) }
+            .filter { !$0.1.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+    }
+}
