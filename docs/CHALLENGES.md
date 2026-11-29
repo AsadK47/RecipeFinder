@@ -88,6 +88,20 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   → Owner: Accept / Reject (why) / Later
 
 
+## 2026-11-29 (item pass: vision reset (C) Plan calendar — fixed: this week's past days fold into one line (challenger, rule 5), same dish again rewrote the plan behind "Already planned" (both), Week ⇄ Month lost the picked day (reviewer), picked day gone stale after midnight (reviewer), weekly dinner ahead missing from the toast (both), Add sheet's ⇄ for a replace (challenger), picker title (challenger), Add another meal forced a meal type (challenger), Month re-read the plans ~90× a draw (reviewer), leftover Undo note over the new toasts (reviewer), UI move-before-open on a Sunday (reviewer), Undo not checked in UI (challenger), shot numbers 65–69 → 70–74 (challenger), year-turn / clock-change / canMove tests (reviewer); not fixed below)
+- ⚔️ [Break] Month copies weekly dinners into every week it shows (up to 12 months on), moving the series' newest copy — which carries the reminder — far ahead; Week stepping already did this a week at a time — fix: copy only up to the furthest week the cook actually plans in, or only within 14 days in Month (`MealPlanningView+Calendar.propagateShownWeeks`)
+  → Owner: Accept / Reject / Later
+- ⚔️ [Assumption] On a Sunday this week has one night left: "Plan my week" deals one card and, once planned, "Get groceries" opens a list built from seven nights that are mostly next week's — option: from Sunday, treat this week + next as "this week" for the main action (`PlanWeek.action`)
+  → Owner: Accept / Reject / Later
+- ⚔️ [Simplify] The day section under Week/Month (`PlannedMealsSection`) still says "Dinner · Evening", uses "Dec 1, 2026" (other dates read "Tue 1 Dec") and a red trash beside a drag handle — next design slice: title it with the day, drop the slot time, take-off in ⋯ like the week rows (rules 4, 7, 9)
+  → Owner: Accept / Reject / Later
+- ⚔️ [Would the tests notice] `testZZZPlanMyWeek` takes the first planned dinner for Move to…; a weekly dinner (no Move to…) planned by an earlier test on the shard would fail it — pick the first whose ⋯ offers Move to… if it ever flakes
+  → Owner: Accept / Reject / Later
+- ⚔️ [Owner taste] Recipe page button "Plan" (three equal secondaries fit) vs the spec's "Add to plan" (needs its own row or drops Made it from the row); VoiceOver already says "Add to plan"
+  → Owner: Accept / Reject / Later
+- ⚔️ [Owner taste] Month has no filled button ("a look, not a plan") vs "Plan my week" for the picked week; and the picker's Recent also appears inside All recipes (simple) vs leaving them out of All (says it once, list looks incomplete)
+  → Owner: Accept / Reject / Later
+
 ## 2026-11-29 (item pass: design pass (8) Settings + app-wide — fixed: Add to groceries had no Cancel (cancel button outside the scaffold, reviewer), ✕ beside + on Add to collection (both), colour scan skipped every `AppTheme` line (reviewer), always-true tap-size test (reviewer), Import › From another app lost its filled button (challenger), missed title case + "Save to My Recipes" (challenger), README "Data Management" (challenger); not fixed below)
 - ⚔️ [Break] The recipe-section editor (wizard › tap a section) went from Done to ✕; edits apply as you type, so nothing is lost, but ✕ on an editor can read as "discard" — cost: a cook re-types; if a device test shows doubt, add "Done" for save-as-you-go editors to rule 9
   → Owner: Accept / Reject / Later

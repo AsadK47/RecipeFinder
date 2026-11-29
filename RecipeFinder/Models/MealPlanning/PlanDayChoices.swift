@@ -32,7 +32,11 @@ enum PlanDayChoices {
         return date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
     }
 
-    static func canMove(_ dinner: MealPlanModel, to day: Day, calendar: Calendar = .current) -> Bool { true }
+    /// Move to… can take `dinner` to `day` unless it's already there or a weekly dinner holds it (a swap would be
+    /// refilled from the series — `WeekDinners.move`).
+    static func canMove(_ dinner: MealPlanModel, to day: Day, calendar: Calendar = .current) -> Bool {
+        !dinner.isOn(day.date, calendar: calendar) && !day.isRepeating
+    }
 
     /// The day's dinner, else the newest weekly dinner on that weekday from before it (copied in only once its week
     /// is shown — `MealPlanModel.hasDinner`).
@@ -53,8 +57,10 @@ struct PlanAddition: Equatable, Identifiable {
     let added: MealPlanModel
     let replaced: MealPlanModel?
     let message: String
+    /// False when the same dish is already there: nothing is saved (a new plan would drop its reminder, weekly repeat
+    /// and tick) and the toast offers no Undo.
+    let changesPlan: Bool
     var id: UUID { added.id }
-    var changesPlan: Bool { true }
 
     static func make(
         recipe: RecipeModel, on day: Date, mealTime: MealTime = .dinner, plans: [MealPlanModel], today: Date,
@@ -64,16 +70,14 @@ struct PlanAddition: Equatable, Identifiable {
         let added = MealPlanModel(recipeId: recipe.id, recipeName: recipe.name, date: date, mealTime: mealTime,
                                   servings: recipe.currentServings)
         let replaced = plans.first { $0.isSlot(date, mealTime, calendar: calendar) }
+        // What the cook sees there: a weekly dinner not yet copied into its week counts too (it won't be copied now).
+        let shown = mealTime == .dinner ? PlanDayChoices.dinner(on: date, plans: plans, calendar: calendar) : replaced
         let when = spoken(date, mealTime: mealTime, today: today, calendar: calendar)
-        let message: String
         if let replaced, replaced.recipeId == recipe.id {
-            message = "Already planned for \(when)"
-        } else if let replaced {
-            message = "Planned for \(when), instead of \(replaced.recipeName)"
-        } else {
-            message = "Planned for \(when)"
+            return PlanAddition(added: added, replaced: replaced, message: "Already planned for \(when)", changesPlan: false)
         }
-        return PlanAddition(added: added, replaced: replaced, message: message)
+        let message = shown.map { "Planned for \(when), instead of \($0.recipeName)" } ?? "Planned for \(when)"
+        return PlanAddition(added: added, replaced: replaced, message: message, changesPlan: true)
     }
 
     /// "tonight" (or "today" for other meals), "tomorrow", a weekday within the week, else "Tuesday 8 Dec".
@@ -90,11 +94,13 @@ struct PlanAddition: Equatable, Identifiable {
 
 extension MealPlanningManaging {
     func plan(_ addition: PlanAddition) {
+        guard addition.changesPlan else { return }
         addMealPlan(addition.added)
     }
 
     /// Takes the new meal off and puts back the one it replaced.
     func undo(_ addition: PlanAddition) {
+        guard addition.changesPlan else { return }
         takeOff(addition.added)
         if let replaced = addition.replaced { restore([replaced]) }
     }

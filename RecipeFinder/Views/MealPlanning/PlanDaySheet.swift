@@ -57,7 +57,7 @@ struct PlanDaySheet: View {
                         .lineLimit(1)
                 }
                 Spacer(minLength: AppTheme.spacing8)
-                Image(systemName: day.dinnerName == nil ? "plus.circle" : "arrow.left.arrow.right")
+                Image(systemName: icon(day))
                     .font(.title3)
                     .adaptiveForegroundColor(opacity: AppTheme.highEmphasisOpacity)
             }
@@ -92,12 +92,22 @@ struct PlanDaySheet: View {
 
     private func isEnabled(_ day: PlanDayChoices.Day) -> Bool {
         guard case .move(let plan) = purpose else { return true }
-        return !plan.isOn(day.date) && !day.isRepeating
+        return PlanDayChoices.canMove(plan, to: day)
+    }
+
+    /// + for a free day; Add replaces (↻), Move swaps (⇄); ✓ where this recipe already is.
+    private func icon(_ day: PlanDayChoices.Day) -> String {
+        guard day.dinnerName != nil else { return "plus.circle" }
+        switch purpose {
+        case .add(let recipe): return day.dinnerName == recipe.name ? "checkmark.circle" : "arrow.triangle.2.circlepath"
+        case .move: return "arrow.left.arrow.right"
+        }
     }
 
     private func hint(_ day: PlanDayChoices.Day) -> String {
         switch purpose {
-        case .add: day.dinnerName.map { "Plans it instead of \($0)" } ?? "Plans it for dinner"
+        case .add(let recipe):
+            day.dinnerName == recipe.name ? "Already planned" : day.dinnerName.map { "Plans it instead of \($0)" } ?? "Plans it for dinner"
         case .move: day.dinnerName.map { "Swaps with \($0)" } ?? "Moves dinner here"
         }
     }

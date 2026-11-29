@@ -166,7 +166,7 @@ struct RecipeDetailView: View {
             CookingModeView(recipe: recipe, onFinish: recordCook)
         }
         .toast($showAddedFeedback)
-        .toast($planToast, icon: "calendar.badge.checkmark", action: (title: "Undo", perform: undoAddToPlan))
+        .toast($planToast, icon: "calendar.badge.checkmark", action: planUndo)
         .confettiCannon(trigger: $confettiCounter, num: AppTheme.confettiCount, radius: AppTheme.confettiRadius)
         .onChange(of: instructionsState) { _, newValue in
             checkForCompletion(newValue)

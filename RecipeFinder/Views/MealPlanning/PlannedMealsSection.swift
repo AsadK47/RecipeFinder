@@ -18,7 +18,7 @@ struct PlannedMealsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacing12) {
             HStack {
-                Text("Planned Meals")
+                Text("Planned meals")
                     .font(.system(size: AppTheme.fontSize20, weight: .bold))
                     .adaptiveForegroundColor()
 
@@ -144,7 +144,7 @@ struct PlannedMealsSection: View {
                     .font(.title3)
                     .foregroundStyle(AppTheme.accentColor)
 
-                Text("Add Another Meal")
+                Text("Add another meal")
                     .font(.system(size: AppTheme.fontSize16, weight: .semibold))
                     .adaptiveForegroundColor()
 

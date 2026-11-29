@@ -217,9 +217,10 @@ import Foundation
         sut.toggleRecurring(first.added)
         let again = PlanAddition.make(recipe: pasta, on: tomorrow, plans: sut.mealPlans, today: Date())
         sut.plan(again)
-        sut.undo(again)
         #expect(sut.mealPlans.map(\.id) == [first.added.id])
         #expect(sut.mealPlans.first?.isRecurring == true)
+        sut.undo(again)
+        #expect(sut.mealPlans.map(\.id) == [first.added.id])
     }
 
     @Test func undoPutsBackTheDinnerItReplaced() throws {

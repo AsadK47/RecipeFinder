@@ -6,6 +6,8 @@ import SwiftUI
 /// read-only and quiet: dimmed, a cooked dinner still readable, nothing to tap but the recipe.
 struct WeekDinnersView: View {
     let nights: [WeekDinners.Night]
+    /// This week's days before today, folded into one line (`PlanWeek.pastToFold`, Screen rule 5).
+    let pastFolded: Int
     /// Meals other than dinner planned on a night, for its day.
     let otherMeals: (Date) -> [MealTime]
     /// Opens the recipe page (owner 2026-11-20: a tap is not a decision to cook now).
@@ -23,17 +25,66 @@ struct WeekDinnersView: View {
     @ScaledMetric(relativeTo: .body) private var dayWidth: CGFloat = 44
     /// The night a dragged dinner is over, outlined so the drop lands where the cook expects.
     @State private var dropTarget: Date?
+    /// The folded past days, opened by their line.
+    @State private var showsPast = false
 
     var body: some View {
         // Not lazy: seven rows, every night in the tree for VoiceOver and UI tests.
         VStack(spacing: AppTheme.spacing8) {
+            if pastFolded > 0 { pastLine }
             ForEach(Array(nights.enumerated()), id: \.element.id) { index, night in
-                row(night, index: index)
+                if index >= pastFolded || showsPast { row(night, index: index) }
             }
         }
     }
 
+    /// "Mon 23 – Sat 28 · 2 cooked": the days gone this week in one quiet line; a tap shows them.
+    private var pastLine: some View {
+        let past = nights.prefix(pastFolded)
+        let cooked = past.filter { $0.plan != nil }.count
+        let range = [past.first, past.last].compactMap { $0?.date.formatted(.dateTime.weekday(.abbreviated).day()) }
+        let title = (Set(range).count > 1 ? range.joined(separator: " – ") : range.first ?? "")
+            + (cooked > 0 ? " · \(cooked) cooked" : "")
+        return Button {
+            HapticManager.shared.light()
+            withAnimation(.appGentle) { showsPast.toggle() }
+        } label: {
+            HStack(spacing: AppTheme.spacing8) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .adaptiveSecondaryForeground()
+                Spacer(minLength: 0)
+                Image(systemName: showsPast ? "chevron.up" : "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .adaptiveSecondaryForeground()
+            }
+            .padding(.horizontal, AppTheme.spacing12)
+            .frame(maxWidth: .infinity, minHeight: AppTheme.height44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityHint(showsPast ? "Hides the days gone this week" : "Shows the days gone this week")
+        .accessibilityIdentifier("plan.pastFold")
+    }
+
+    @ViewBuilder
     private func row(_ night: WeekDinners.Night, index: Int) -> some View {
+        if night.isPast, night.plan == nil {
+            // A missed night: just its date on one quiet line — never a dead tile (Screen rule 5).
+            Text(night.date.formatted(.dateTime.weekday(.abbreviated).day()))
+                .font(.subheadline.weight(.semibold))
+                .adaptiveSecondaryForeground()
+                .padding(.horizontal, AppTheme.spacing12)
+                .frame(maxWidth: .infinity, minHeight: AppTheme.height28, alignment: .leading)
+                .accessibilityLabel(Self.dayRowLabel(night, others: []))
+                .accessibilityIdentifier("plan.day.\(index)")
+        } else {
+            card(night, index: index)
+        }
+    }
+
+    private func card(_ night: WeekDinners.Night, index: Int) -> some View {
         HStack(spacing: AppTheme.spacing12) {
             dayColumn(night, index: index)
             content(night, index: index)
@@ -108,9 +159,6 @@ struct WeekDinnersView: View {
         } else if !night.isPast {
             WeekDinnerEmptyTile(night: night, spokenDay: Self.spokenDay(night), onPlan: onPlan)
                 .accessibilityIdentifier("plan.add.\(index)")
-        } else {
-            // A missed night: just its date, quiet (Screen rule 5 — never a dead tile).
-            Spacer(minLength: 0)
         }
     }
 

@@ -49,7 +49,13 @@ enum PlanWeek {
         return (monday.dateComponents([.day], from: from, to: to).day ?? 0) / 7
     }
 
-    static func pastToFold(weeksFromNow: Int, nights: [Date], today: Date, calendar: Calendar = .current) -> Int { 0 }
+    /// How many of this week's days before today fold into one line (Screen rule 5), so tonight sits near the top.
+    /// Only this week: a week you stepped back to is all history and reads in full; a week ahead has no past.
+    static func pastToFold(weeksFromNow: Int, nights: [Date], today: Date, calendar: Calendar = .current) -> Int {
+        guard weeksFromNow == 0 else { return 0 }
+        let start = calendar.startOfDay(for: today)
+        return nights.prefix { calendar.startOfDay(for: $0) < start }.count
+    }
 
     /// The `weeksFromNow` a request opens on: never history — a nudge tapped days late opens this week.
     static func opening(showing date: Date, today: Date, calendar: Calendar = .current) -> Int {

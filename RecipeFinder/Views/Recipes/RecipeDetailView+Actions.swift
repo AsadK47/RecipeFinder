@@ -167,11 +167,19 @@ extension RecipeDetailView {
 
     /// One tap from the 14-day sheet plans the dinner; the toast's Undo puts the night back as it was.
     func addToPlan(_ planned: RecipeModel, on day: Date) {
-        let addition = PlanAddition.make(recipe: planned, on: day, plans: mealPlanning.mealPlans(for: day), today: Date())
+        // Weekly dinners too, so the toast names one not yet copied into its week.
+        let plans = mealPlanning.mealPlans(for: day) + mealPlanning.recurringMealPlans
+        let addition = PlanAddition.make(recipe: planned, on: day, plans: plans, today: Date())
         mealPlanning.plan(addition)
         pendingPlanAddition = addition
         showAddedFeedback = nil // one toast at a time: both sit at the bottom
         planToast = addition.message
+    }
+
+    /// Undo on the plan toast, unless nothing changed (the same dish was already there).
+    var planUndo: (title: String, perform: () -> Void)? {
+        guard pendingPlanAddition?.changesPlan != false else { return nil }
+        return (title: "Undo", perform: undoAddToPlan)
     }
 
     func undoAddToPlan() {

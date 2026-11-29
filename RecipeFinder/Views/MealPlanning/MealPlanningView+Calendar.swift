@@ -5,17 +5,25 @@ import SwiftUI
 extension MealPlanningView {
     /// A use-it-up idea planned from the 14-day sheet, confirmed with Undo like a recipe page's Add to plan.
     func addToPlan(_ recipe: RecipeModel, on day: Date) {
-        let addition = PlanAddition.make(recipe: recipe, on: day, plans: mealPlanningManager.mealPlans(for: day),
-                                         today: Date())
+        // Weekly dinners too, so the toast names one not yet copied into its week.
+        let plans = mealPlanningManager.mealPlans(for: day) + mealPlanningManager.recurringMealPlans
+        let addition = PlanAddition.make(recipe: recipe, on: day, plans: plans, today: Date())
         withAnimation(.appGentle) {
             mealPlanningManager.plan(addition)
             updateSelectedMealTimes(for: selectedDate)
         }
         pendingAddition = addition
+        undoNoteDelay.callOff { undoNote = nil }
         weekShoppingFeedback = nil
         removalToast = nil
         moveToast = nil
         additionToast = addition.message
+    }
+
+    /// Undo on the Add toast, unless nothing changed (the same dish again).
+    var additionUndo: (title: String, perform: () -> Void)? {
+        guard pendingAddition?.changesPlan != false else { return nil }
+        return (title: "Undo", perform: undoAddition)
     }
 
     func undoAddition() {
@@ -57,12 +65,26 @@ extension MealPlanningView {
         }
     }
 
-    /// Week ⇄ Month keeps the picked day: the other view opens on the week or month holding it.
+    /// Week ⇄ Month keeps the picked day: the other view opens on the week or month holding it, with it picked.
     func switchMode(to newMode: PlanWeek.Mode) {
         let today = Date()
+        let picked = Calendar.current.startOfDay(for: selectedDate) >= Calendar.current.startOfDay(for: today)
+            ? selectedDate : nil
         switch newMode {
-        case .week: showNights(weeksFromNow: PlanWeek.offset(showing: selectedDate, today: today))
-        case .month: showMonth(monthsFromNow: PlanWeek.monthsFromNow(showing: selectedDate, today: today))
+        case .week: showNights(weeksFromNow: PlanWeek.offset(showing: selectedDate, today: today), selecting: picked)
+        case .month:
+            showMonth(monthsFromNow: PlanWeek.monthsFromNow(showing: selectedDate, today: today), selecting: picked)
+        }
+    }
+
+    /// After midnight with a day the cook picked: if that day is now gone, open today's place in the shown period
+    /// instead, so Add meal can't plan into the past.
+    func refreshAfterMidnight() {
+        propagateShownWeeks()
+        guard Calendar.current.startOfDay(for: selectedDate) < Calendar.current.startOfDay(for: Date()) else { return }
+        switch mode {
+        case .week: showNights(weeksFromNow: weeksFromNow)
+        case .month: showMonth(monthsFromNow: monthsFromNow)
         }
     }
 
@@ -86,11 +108,11 @@ extension MealPlanningView {
 
     /// Month shows the picked day's meals under the grid: today in this month, the 1st in a month ahead; a month gone
     /// is read-only, so nothing opens.
-    func showMonth(monthsFromNow offset: Int) {
+    func showMonth(monthsFromNow offset: Int, selecting date: Date? = nil) {
         monthsFromNow = min(max(offset, -PlanWeek.furthestMonths), PlanWeek.furthestMonths)
         propagateShownWeeks()
         let today = Calendar.current.startOfDay(for: Date())
-        let firstAhead = shownMonth.compactMap { $0 }.first { $0 >= today }
+        let firstAhead = date ?? shownMonth.compactMap { $0 }.first { $0 >= today }
         openDay(firstAhead ?? today)
         dayOpen = firstAhead != nil
     }

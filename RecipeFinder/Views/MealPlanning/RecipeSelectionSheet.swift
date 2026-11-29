@@ -5,6 +5,8 @@ import Kingfisher
 /// day. Dinner unless the cook picks another meal in the bar — never a forced step.
 struct RecipeSelectionSheet: View {
     @Environment(\.recipeStore) private var recipeStore
+    /// The day being planned, named in the bar.
+    let day: Date
     let onSelect: (RecipeModel, MealTime) -> Void
 
     @State private var mealTime: MealTime
@@ -14,8 +16,9 @@ struct RecipeSelectionSheet: View {
     /// False until the first build, so the empty state can't flash before the recipes are read.
     @State private var loaded = false
 
-    init(mealTime: MealTime = .dinner, onSelect: @escaping (RecipeModel, MealTime) -> Void) {
+    init(mealTime: MealTime = .dinner, day: Date, onSelect: @escaping (RecipeModel, MealTime) -> Void) {
         _mealTime = State(initialValue: mealTime)
+        self.day = day
         self.onSelect = onSelect
     }
 
@@ -75,7 +78,7 @@ struct RecipeSelectionSheet: View {
         .sheetScaffold()
     }
 
-    /// "Dinner ▾" as the sheet's title: dinner by default, another meal one tap away.
+    /// "Dinner · Wed 2 Dec ▾" as the sheet's title: dinner by default, another meal one tap away.
     private var mealTimeMenu: some View {
         Menu {
             Picker("Meal", selection: $mealTime) {
@@ -83,15 +86,17 @@ struct RecipeSelectionSheet: View {
             }
         } label: {
             HStack(spacing: AppTheme.spacing4) {
-                Text("Add to \(mealTime.rawValue.lowercased())")
+                Text("\(mealTime.rawValue) · \(day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))")
                     .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Image(systemName: "chevron.down")
                     .font(.caption.weight(.semibold))
             }
             .adaptiveForegroundColor()
             .frame(minHeight: AppTheme.height44)
         }
-        .accessibilityLabel("Add to \(mealTime.rawValue.lowercased())")
+        .accessibilityLabel("\(mealTime.rawValue), \(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))")
         .accessibilityHint("Changes which meal this plans")
         .accessibilityIdentifier("mealPicker.mealTime")
     }

@@ -128,7 +128,8 @@ struct MealPlanningView: View {
         .toast($weekShoppingFeedback)
         .toast($removalToast, icon: "trash", action: (title: "Undo", perform: undoTakeOff))
         .toast($undoNote, icon: "calendar.badge.exclamationmark")
-        .toast($additionToast, icon: "calendar.badge.checkmark", action: (title: "Undo", perform: undoAddition))
+        // The same dish again changes nothing, so its toast has no Undo.
+        .toast($additionToast, icon: "calendar.badge.checkmark", action: additionUndo)
         .toast($moveToast, icon: "calendar")
         // A note still waiting when the cook leaves Plan would show out of context on the way back.
         .onDisappear { undoNoteDelay.callOff { undoNote = nil } }
@@ -176,7 +177,7 @@ struct MealPlanningView: View {
         .sheet(item: $mealPlanSheet) { sheet in
             switch sheet {
             case .recipeSelection(let mealTime):
-                RecipeSelectionSheet(mealTime: mealTime) { recipe, chosen in
+                RecipeSelectionSheet(mealTime: mealTime, day: selectedDate) { recipe, chosen in
                     saveMealPlan(recipe: recipe, for: selectedDate, mealTime: chosen)
                     mealPlanSheet = nil
                 }
@@ -214,7 +215,7 @@ struct MealPlanningView: View {
             if mode == .month { showMonth(monthsFromNow: 0) } else { showWeek(of: today) }
         // The new last night can sit in a calendar week whose weekly dinners haven't been copied in yet
         // (challenger 2026-11-28), so its tile would say "Plan dinner" on a taken night.
-        case .refreshWeeks: propagateShownWeeks()
+        case .refreshWeeks: refreshAfterMidnight()
         case .stay: break
         }
         lastToday = now

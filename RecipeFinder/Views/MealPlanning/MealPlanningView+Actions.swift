@@ -201,13 +201,15 @@ extension MealPlanningView {
                                   recipes: recipes, today: now)
     }
 
-    /// The month's nights by day, for the grid's photos and dots.
-    var monthNights: [Date: WeekDinners.Night] {
+    /// The month's nights by day and the days with other meals, read in one pass over the month (Performance).
+    var monthModel: (nights: [Date: WeekDinners.Night], otherMealDays: Set<Date>) {
         let now = Date()
-        let dates = shownMonth.compactMap { $0 }
-        let plans = dates.flatMap { shownPlans(for: $0) }
-        let nights = WeekDinners.nights(week: dates, plans: plans, recipes: recipes, today: now)
-        return Dictionary(nights.map { (Calendar.current.startOfDay(for: $0.date), $0) }, uniquingKeysWith: { first, _ in first })
+        let calendar = Calendar.current
+        let byDay = shownMonth.compactMap { $0 }.map { (date: $0, plans: shownPlans(for: $0)) }
+        let nights = WeekDinners.nights(week: byDay.map(\.date), plans: byDay.flatMap(\.plans), recipes: recipes, today: now)
+        let otherDays = byDay.filter { $0.plans.contains { $0.mealTime != .dinner } }.map { calendar.startOfDay(for: $0.date) }
+        return (Dictionary(nights.map { (calendar.startOfDay(for: $0.date), $0) }, uniquingKeysWith: { first, _ in first }),
+                Set(otherDays))
     }
 
     /// A free night's +: picks that night and opens the recipe picker for its dinner.
@@ -241,6 +243,7 @@ extension MealPlanningView {
     func moveFromSheet(_ dinner: MealPlanModel, to night: Date) {
         guard moveDinner(dinner, to: night) else { return }
         let day = PlanDayChoices.title(for: night, today: Date())
+        undoNoteDelay.callOff { undoNote = nil }
         removalToast = nil
         additionToast = nil
         weekShoppingFeedback = nil

@@ -168,7 +168,12 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
   weeksAheadFoldNothing, foldTitleNamesTheCount, noCookedDinnersHidesTheFold (fold "Last week: N cooked →" gone — ‹
   reaches last week); WeekDinnersTests dinnerHintOffersNoMoveWhenNoOtherNightIsAhead (Move to… always has 14 days).
   UI: hold-to-move → ⋯ › Move to…; plan.thisWeek/nextWeek → plan.today/next. Smell left: `WeekDinners.moveTargets`
-  now only in tests; `MealTimeSelectorSheet` still reached from ⋯ Add meal / Add another (snack free text).
+  now only in tests; `MealTimeSelectorSheet` still reached from the header's ⋯ Add meal (snack free text).
+  Review round (reviewer + challenger, separate sessions): this week's past days fold into one line
+  (`PlanWeek.pastToFold`; a week stepped back to shows in full — you went there to look); missed days are a one-line
+  date, no card. Same dish again = no change, toast without Undo (`PlanAddition.changesPlan`). Toast names a weekly
+  dinner not yet copied (`PlanDayChoices.dinner`) but Undo restores only a real occupant. Picker bar "Dinner · Wed 2
+  Dec ▾"; Add another meal → picker on the first free meal. Unfixed → docs/CHALLENGES.md 2026-11-29 item pass.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

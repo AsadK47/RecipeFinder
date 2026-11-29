@@ -8,7 +8,8 @@ struct PlanMonthView: View {
     let days: [Date?]
     /// The month's nights by day (start of day).
     let nights: [Date: WeekDinners.Night]
-    let hasOtherMeals: (Date) -> Bool
+    /// Days (start of day) with a meal other than dinner, for the dot.
+    let otherMealDays: Set<Date>
     let selectedDate: Date
     let onSelect: (Date) -> Void
 
@@ -102,6 +103,10 @@ struct PlanMonthView: View {
         } else {
             Color.clear
         }
+    }
+
+    private func hasOtherMeals(_ day: Date) -> Bool {
+        otherMealDays.contains(Calendar.current.startOfDay(for: day))
     }
 
     /// "Monday 30 November, dinner: Curry" — what the cell's photo or dot stands for.

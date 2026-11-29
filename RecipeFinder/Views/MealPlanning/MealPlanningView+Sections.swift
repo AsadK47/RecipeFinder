@@ -27,9 +27,9 @@ extension MealPlanningView {
                     .transition(.move(edge: .top).combined(with: .opacity))
                 }
             case .month:
+                let month = monthModel
                 PlanMonthView(
-                    days: shownMonth, nights: monthNights,
-                    hasOtherMeals: { !otherMeals(on: $0).isEmpty },
+                    days: shownMonth, nights: month.nights, otherMealDays: month.otherMealDays,
                     selectedDate: selectedDate,
                     onSelect: { date in
                         openDay(date)
@@ -66,6 +66,7 @@ extension MealPlanningView {
     var weekDinnersSection: some View {
         WeekDinnersView(
             nights: weekNights,
+            pastFolded: PlanWeek.pastToFold(weeksFromNow: weeksFromNow, nights: shownNights, today: Date()),
             otherMeals: otherMeals(on:),
             onOpen: { openedDinner = OpenedDinner(recipe: $0, startsCooking: false) },
             onCook: { openedDinner = OpenedDinner(recipe: $0, startsCooking: true) },
@@ -120,7 +121,9 @@ extension MealPlanningView {
             onEditReminder: editReminder,
             onRemoveReminder: removeReminder,
             onAddAnother: {
-                showMealTimeSelector = true
+                // The picker's bar chooses the meal, starting on the first one still free that day (never a step).
+                let free = MealTime.allCases.first { !selectedMealTimes.contains($0) } ?? .snack
+                mealPlanSheet = .recipeSelection(free)
                 HapticManager.shared.light()
             }
         )
