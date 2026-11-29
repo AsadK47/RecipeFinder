@@ -1425,13 +1425,21 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         settle()
     }
 
-    /// Drags the You sheet away (its ✕ is on its first screen only, and Settings may be pushed).
+    /// Closes the You sheet from wherever it is: Back to its first screen, then its ✕ (a drag from the top didn't
+    /// dismiss it in CI, run 46256242345).
     @MainActor
     private func closeYou(_ app: XCUIApplication) {
-        let window = app.windows.firstMatch
-        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06))
-            .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)))
-        XCTAssertTrue(app.tabBars.buttons["Discover"].waitForExistence(timeout: 5), "Dragging down should close You.")
+        let close = app.buttons["sheet.close"].firstMatch
+        for _ in 0..<4 where !(close.exists && close.isHittable) {
+            let back = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'BackButton' OR label == 'Back' OR label == 'You' OR label == 'Settings'")).firstMatch
+            guard back.exists else { break }
+            back.tap()
+            settle(0.5)
+        }
+        checkpoint(app, "You before ✕")
+        XCTAssertTrue(close.waitForExistence(timeout: 5), "You's first screen should show ✕.")
+        close.tap()
+        XCTAssertTrue(app.buttons["me.settings"].waitForNonExistence(timeout: 5), "✕ should close You.")
         settle(0.8)
     }
 
