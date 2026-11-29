@@ -8,6 +8,7 @@ NOTES_FILE. Standard library + openssl only.
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +16,33 @@ from asc import API, call, make_token  # noqa: E402
 
 WAIT_SECONDS = 20 * 60
 POLL_SECONDS = 30
+
+
+def upsert_notes(call_fn, build_id: str, locale: str, notes: str, token: str) -> None:
+    """Create or update the build's beta localization. App Store Connect can create one itself between our GET and
+    POST; that POST then returns 409, so re-read and PATCH the one that now exists."""
+    def existing():
+        return call_fn("GET", f"{API}/builds/{build_id}/betaBuildLocalizations", token).get("data", [])
+
+    def patch(locs) -> None:
+        loc = next((l for l in locs if l.get("attributes", {}).get("locale") == locale), locs[0])
+        call_fn("PATCH", f"{API}/betaBuildLocalizations/{loc['id']}", token, {"data": {
+            "type": "betaBuildLocalizations", "id": loc["id"], "attributes": {"whatsNew": notes}}})
+
+    locs = existing()
+    if locs:
+        patch(locs)
+        return
+    try:
+        call_fn("POST", f"{API}/betaBuildLocalizations", token, {"data": {
+            "type": "betaBuildLocalizations", "attributes": {"locale": locale, "whatsNew": notes},
+            "relationships": {"build": {"data": {"type": "builds", "id": build_id}}}}})
+    except urllib.error.HTTPError as e:
+        locs = existing() if e.code == 409 else []
+        if not locs:
+            raise
+        print("Localization appeared after our first look (409); updating it instead.")
+        patch(locs)
 
 
 def main() -> int:
@@ -45,15 +73,7 @@ def main() -> int:
         print(f"Build {build_number} never appeared; leaving What to Test empty", file=sys.stderr)
         return 1
 
-    existing = call("GET", f"{API}/builds/{build['id']}/betaBuildLocalizations", token).get("data", [])
-    if existing:
-        loc = next((l for l in existing if l.get("attributes", {}).get("locale") == locale), existing[0])
-        call("PATCH", f"{API}/betaBuildLocalizations/{loc['id']}", token, {"data": {
-            "type": "betaBuildLocalizations", "id": loc["id"], "attributes": {"whatsNew": notes}}})
-    else:
-        call("POST", f"{API}/betaBuildLocalizations", token, {"data": {
-            "type": "betaBuildLocalizations", "attributes": {"locale": locale, "whatsNew": notes},
-            "relationships": {"build": {"data": {"type": "builds", "id": build["id"]}}}}})
+    upsert_notes(call, build["id"], locale, notes, token)
     print(f"What to Test set for build {build_number} ({locale}):\n{notes}")
     return 0
 

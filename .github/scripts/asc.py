@@ -1,9 +1,12 @@
 """Shared App Store Connect API helpers for CI scripts: ES256 JWT auth with the workflow's .p8 key, and JSON calls.
 Standard library + openssl only (runners have both)."""
 import base64
+import io
 import json
 import subprocess
+import sys
 import time
+import urllib.error
 import urllib.request
 
 API = "https://api.appstoreconnect.apple.com/v1"
@@ -56,6 +59,12 @@ def call(method: str, url: str, token: str, body=None):
         data = json.dumps(body).encode()
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, method=method, headers=headers, data=data)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        body = resp.read()
-        return json.loads(body) if body else None
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            body = resp.read()
+            return json.loads(body) if body else None
+    except urllib.error.HTTPError as e:
+        # Print Apple's error body (it names the cause), then re-raise with the body still readable for callers.
+        detail = e.read()
+        print(f"{method} {url} -> HTTP {e.code}: {detail.decode(errors='replace')[:1000]}", file=sys.stderr)
+        raise urllib.error.HTTPError(e.url, e.code, e.msg, e.hdrs, io.BytesIO(detail)) from None
