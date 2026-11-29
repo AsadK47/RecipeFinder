@@ -94,7 +94,7 @@ struct UseByDateTests {
     }
 
     @Test("Estimates say about how long", arguments: [
-        (0, "Use today (about)"), (1, "Use in about a day"), (3, "Use in about 3 days"), (13, "Use in about 13 days"),
+        (0, "Use about today"), (1, "Use in about a day"), (3, "Use in about 3 days"), (13, "Use in about 13 days"),
         (14, "Use in about 2 weeks"), (59, "Use in about 8 weeks"), (60, "Use in about 2 months"),
         (365, "Use in about 12 months"), (730, "Use in about 2 years"),
     ])
@@ -111,18 +111,29 @@ struct UseByDateTests {
 
     // MARK: At home row
 
-    @Test("An At home row shows its estimate as about how long", arguments: [(0, "Use in about 3 days"), (-2, "Use in about a day")])
-    func rowShowsEstimate(added: Int, expected: String) {
-        let item = atHome("Spinach", "Produce", added: added)
-        #expect(UseByDate.rowLabel(for: item, inventory: [], now: now, calendar: calendar) == expected)
+    private func rowLabel(_ item: KitchenItem, _ inventory: [KitchenInventoryModel] = []) -> String? {
+        UseByDate.rowLabels(items: [item], inventory: inventory, now: now, calendar: calendar)[item.id]
     }
 
-    @Test("An At home row shows a set date plainly, and nothing once it has passed or for No date")
+    @Test("An At home row shows its estimate as about how long", arguments: [
+        ("Basil", "Herbs & Fresh Spices", 0, "Use in about 10 days"), ("Eggs", "Dairy & Eggs", 0, "Use in about 3 weeks"),
+    ])
+    func rowShowsEstimate(name: String, category: String, added: Int, expected: String) {
+        #expect(rowLabel(atHome(name, category, added: added)) == expected)
+    }
+
+    @Test("An At home row shows a set date plainly, and nothing for No date")
     func rowShowsSetDate() {
         let item = atHome("Chicken", "Meat", added: 0)
-        #expect(UseByDate.rowLabel(for: item, inventory: [tracked("Chicken", expires: 9)], now: now, calendar: calendar) == "Use in 9 days")
-        #expect(UseByDate.rowLabel(for: item, inventory: [tracked("Chicken", expires: nil)], now: now, calendar: calendar) == nil)
-        #expect(UseByDate.rowLabel(for: atHome("Chicken", "Meat", added: -5), inventory: [], now: now, calendar: calendar) == nil)
+        #expect(rowLabel(item, [tracked("Chicken", expires: 9)]) == "Use in 9 days")
+        #expect(rowLabel(item, [tracked("Chicken", expires: nil)]) == nil)
+    }
+
+    @Test("A row says nothing Use soon already says, nor for a staple's long life")
+    func rowLeavesSoonAndLongToOthers() {
+        #expect(rowLabel(atHome("Spinach", "Produce", added: 0)) == nil)      // 3 days: in Use soon
+        #expect(rowLabel(atHome("Chicken", "Meat", added: -5)) == nil)        // past: Use soon asks
+        #expect(rowLabel(atHome("Rice", "Grains & Pasta", added: 0)) == nil)  // a year: nothing to act on
     }
 
     // MARK: Past-date answers

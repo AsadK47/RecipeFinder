@@ -21,7 +21,7 @@ struct UseByRow: Identifiable, Equatable {
     let useBy: UseBy
     /// Calendar days from today: 0 = today, negative = past its use-by.
     let daysLeft: Int
-    /// "Use today", "Use by about Tue", or the past-date question.
+    /// "Use today", "Use in about 5 days", or the past-date question.
     let label: String
 
     var id: UUID {
@@ -86,7 +86,7 @@ enum UseByDate {
     static func label(daysLeft: Int, day: Date, isEstimate: Bool, calendar: Calendar = .current) -> String {
         switch daysLeft {
         case ..<0: return pastQuestion
-        case 0 where isEstimate: return "Use today (about)"
+        case 0 where isEstimate: return "Use about today"
         case _ where isEstimate: return "Use in about \(span(days: daysLeft))"
         case 0...6:
             let when = UseSoon.whenLabel(daysLeft: daysLeft, day: day, calendar: calendar)
@@ -106,14 +106,24 @@ enum UseByDate {
         }
     }
 
-    /// What an At home row shows under its name: its use-by, estimated or set. Nil with no date, and once it has
-    /// passed — Use soon asks about it there.
-    static func rowLabel(for item: KitchenItem, inventory: [KitchenInventoryModel], now: Date,
-                         calendar: Calendar = .current) -> String? {
-        guard let useBy = useBy(for: item, inventory: inventory, calendar: calendar) else { return nil }
-        let days = daysLeft(until: useBy.day, now: now, calendar: calendar)
-        guard days >= 0 else { return nil }
-        return label(daysLeft: days, day: useBy.day, isEstimate: useBy.isEstimate, calendar: calendar)
+    /// Longest use-by worth a line on an At home row: past it (rice, spices, salt) there's nothing to act on.
+    static let rowLabelMaxDays = 60
+
+    /// What each At home row shows under its name (by item id): its use-by, estimated or set. Left out with no date,
+    /// within Use soon's window or past it (the Use soon group says those, once), and beyond `rowLabelMaxDays`.
+    /// Groups the inventory by name once, so a long list isn't items × inventory.
+    static func rowLabels(items: [KitchenItem], inventory: [KitchenInventoryModel], now: Date,
+                          calendar: Calendar = .current, windowDays: Int = UseSoon.windowDays) -> [UUID: String] {
+        let rowsByName = Dictionary(grouping: inventory) { $0.name.nameKey }
+        var labels: [UUID: String] = [:]
+        for item in items {
+            let rows = rowsByName[item.name.nameKey] ?? []
+            guard let useBy = useBy(for: item, inventory: rows, calendar: calendar) else { continue }
+            let days = daysLeft(until: useBy.day, now: now, calendar: calendar)
+            guard days > windowDays, days <= rowLabelMaxDays else { continue }
+            labels[item.id] = label(daysLeft: days, day: useBy.day, isEstimate: useBy.isEstimate, calendar: calendar)
+        }
+        return labels
     }
 
     /// The answers to "Past its use-by — still good?".

@@ -4,7 +4,7 @@ import SwiftUI
 /// use-by date, shown under the name ("Use in about 5 days" until the cook sets one).
 struct KitchenItemRow: View {
     let item: KitchenItem
-    /// `UseByDate.rowLabel`, worked out by the list; nil = no date to show.
+    /// From `UseByDate.rowLabels`, worked out by the list; nil = nothing to show.
     var useByLabel: String?
     let onEditUseBy: () -> Void
 
@@ -45,10 +45,10 @@ struct KitchenItemRow: View {
                         .font(.caption)
                         .adaptiveSecondaryForeground()
                         .lineLimit(1)
-                        .accessibilityIdentifier("kitchen.row.useBy")
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+            .accessibilityElement(children: .combine)
             .contentShape(Rectangle().inset(by: -AppTheme.spacing4))
             .onTapGesture(perform: onEditUseBy)
             .accessibilityAction(named: "Use-by date", onEditUseBy)

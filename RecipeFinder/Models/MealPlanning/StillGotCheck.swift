@@ -56,7 +56,7 @@ struct StillGotCheck: Equatable {
     /// `inventoryNames`: tracked inventory (with its own expiry dates) also counts as At home, so a name there isn't
     /// asked about — "No" couldn't take it off.
     init(summary: WeekShoppingSummary, kitchenItems: [KitchenItem], inventoryNames: [String] = [], now: Date,
-         calendar: Calendar = .current) {
+         calendar: Calendar = .current, shelfLife: ShelfLife = .shared) {
         let tracked = Set(inventoryNames.map { IngredientNormalizer.normalize($0) })
         var needsByName: [String: [WeekShoppingSummary.Item]] = [:]
         for need in summary.items {
@@ -66,7 +66,7 @@ struct StillGotCheck: Equatable {
         let asked: [(question: Question, overdue: Int)] = kitchenItems.compactMap { item in
             // Undated (stored before put-away dates were kept): unknown isn't old, so it isn't asked.
             guard item.dateAdded > Self.undated,
-                  let keeps = ShelfLife.shared.days(name: item.name, category: item.category),
+                  let keeps = shelfLife.days(name: item.name, category: item.category),
                   !tracked.contains(IngredientNormalizer.normalize(item.name)),
                   let needs = needsByName[IngredientNormalizer.normalize(item.name)] else { return nil }
             let added = calendar.startOfDay(for: item.dateAdded)

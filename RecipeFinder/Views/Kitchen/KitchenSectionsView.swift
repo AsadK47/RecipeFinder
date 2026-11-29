@@ -11,14 +11,15 @@ struct KitchenSectionsView: View {
         // The header field adds (design pass 2026-11-28: "Add More" and the "N ingredients" row repeated it).
         PantryAlertsSectionContent(manager: manager, collapsed: $collapsedCategories) { editingUseBy = $0 }
 
-        let now = Date()
+        // One pass for every row's label, not a scan of the inventory per row.
+        let useByLabels = UseByDate.rowLabels(items: manager.items, inventory: manager.inventoryItems, now: Date())
         ForEach(manager.groupedItems(), id: \.category) { group in
             Section {
                 if !collapsedCategories.contains(group.category) {
                     ForEach(group.items) { item in
                         KitchenItemRow(
                             item: item,
-                            useByLabel: UseByDate.rowLabel(for: item, inventory: manager.inventoryItems, now: now)
+                            useByLabel: useByLabels[item.id]
                         ) {
                             editingUseBy = UseByRequest(
                                 subject: .atHome(item.id), name: item.name,

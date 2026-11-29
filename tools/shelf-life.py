@@ -4,20 +4,22 @@
 Source: tools/foodkeeper/foodkeeper-v128.json — FoodKeeper data version 128 (modified 09-06-2018), the dataset at
 https://catalog.data.gov/dataset/fsis-foodkeeper-data (licence on that page: CC0 1.0,
 https://creativecommons.org/publicdomain/zero/1.0/). fsis.usda.gov answers 403 to this sandbox, so the copy is a
-GitHub mirror (lakshita-07/FoodGuard backend/data/foodkeeper.json, fetched 2026-11-29); every storage field it carries
-matched a second, independent mirror (FlamingLasrSwrd/structr-recipe, 128 products) and a third (JarmonN/HealthyFresh,
-29 products) field for field. The mirror leaves out the "after opening" columns, which this table doesn't use.
+GitHub mirror (lakshita-07/FoodGuard backend/data/foodkeeper.json — its own header says "Public domain (U.S. Government
+work)", retrieved 2026-09-28; fetched from GitHub here 2026-11-29). Spot-checked against two independent mirrors: every
+storage field of the 128 products in FlamingLasrSwrd/structr-recipe and the 29 in JarmonN/HealthyFresh matched (about
+a fifth of the 661 products). The mirror leaves out the "after opening" columns, which this table doesn't use.
 
 Run from the repo root:  python3 tools/shelf-life.py          (writes the app's JSON)
                          python3 tools/shelf-life.py --check  (fails if the committed JSON is stale)
 """
-import json, os, statistics, sys
+import json, os, re, statistics, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "tools", "foodkeeper", "foodkeeper-v128.json")
 OUTPUT = os.path.join(ROOT, "RecipeFinder", "Models", "KitchenInventory", "shelf-life.json")
 
-DAYS_PER = {"Days": 1, "Weeks": 7, "Months": 30, "Years": 365, "Hours": 0}
+# "Hours" is a counter limit ("2 hours" for a cream pie), not a shelf life: it counts as no cupboard figure.
+DAYS_PER = {"Days": 1, "Weeks": 7, "Months": 30, "Years": 365}
 INDEFINITELY = 3650
 
 # FoodKeeper groups left out: food for babies, ready meals and leftovers, and shelf-stable or frozen versions of
@@ -27,22 +29,29 @@ SKIPPED_GROUPS = {
     ("Meat", "Stuffed or Assembled"), ("Poultry", "Cooked or Processed"), ("Poultry", "Shelf Stable Foods"),
     ("Poultry", "Stuffed or Assembled"), ("Baked Goods", "Refrigerated Dough"),
 }
-SKIPPED_NAME_WORDS = ("leftover", "dishes", "salad")
+SKIPPED_NAME_WORDS = {"leftover", "leftovers", "dishes", "salad"}  # whole words: "Radishes" stays
 
 # UK changes, each with its source. Eggs: UK eggs carry a best-before of at most 28 days after laying (Regulation
-# (EC) No 589/2008 Art. 13, retained UK law — legislation.gov.uk/eur/2008/589/article/13) and the FSA says keep them
-# refrigerated and don't use them past it (gov.uk "Advice on safe storage, handling and use of eggs", 2026-08-20), so
-# the fridge range is 3–4 weeks, not FoodKeeper's 3–5. Fridges: the FSA asks for 5 °C or below (food.gov.uk
-# "best-before and use-by dates"), a touch warmer than FoodKeeper's 40 °F (4.4 °C) — covered by always taking the
-# cautious end of a range, so no number changes for it.
+# (EC) No 589/2008 Art. 13, retained UK law — legislation.gov.uk/eur/2008/589/article/13), and the FSA's "Advice on
+# safe storage, handling and use of eggs for catering" (gov.uk, 2026-08-20) says "ideally keep refrigerated" and not to
+# use them past that date. So the top of FoodKeeper's 3–5 weeks can't apply here: the range becomes 3–4 weeks, its low
+# end (counted from purchase, like every figure here) unchanged — the box's own date wins once the cook sets it.
+# Fridges: the FSA asks for 5 °C or below (food.gov.uk "best-before and use-by dates"), a touch warmer than
+# FoodKeeper's 40 °F (4.4 °C) — covered by always taking the cautious end of a range, so no number changes for it.
+# Mozzarella: UK shops sell it as the fresh ball in brine, so it (and burrata) belongs with FoodKeeper's soft cheeses,
+# not its shredded block — a keyword moves, no figure changes.
 UK_OVERRIDES = {
     ("Eggs", "in shell"): {"fridge": [21, 28]},
 }
+UK_KEYWORDS = {
+    ("Cheese", "soft such as brie, bel paese, goat"): {"add": ["mozzarella", "burrata"]},
+    ("Cheese", "shredded; cheddar, mozzarella, etc."): {"remove": ["mozzarella"]},
+}
 
-# The app's categories (CategoryClassifier) → FoodKeeper groups, for a food no entry matches. Each value is the
-# median (lower middle) of the group's cautious keeps-days — every one already the short end of its range; the
-# lower quartile was tried and gave bakery one day. Categories with no
-# sensible group (Other, Frozen) get none: no date beats a wild guess.
+# The app's categories (CategoryClassifier) → FoodKeeper groups, for a food no entry matches. Chilled groups take the
+# lower quartile of the group's cautious keeps-days (an unknown cheese or fish errs early); cupboard groups the median
+# (the lower quartile gave bakery one day). Categories with no sensible group (Other, Frozen) get none: no date beats
+# a wild guess.
 CATEGORY_GROUPS = {
     "Meat": [("Meat", "Fresh")],
     "Poultry": [("Poultry", "Fresh")],
@@ -120,12 +129,14 @@ def build(source):
         group = groups[product["Category_ID"]]
         name = product["Name"].strip()
         subtitle = (product.get("Name_subtitle") or "").strip()
-        if group in SKIPPED_GROUPS or any(w in (name + " " + subtitle).lower() for w in SKIPPED_NAME_WORDS):
+        if group in SKIPPED_GROUPS or set(re.findall(r"[a-z]+", (name + " " + subtitle).lower())) & SKIPPED_NAME_WORDS:
             continue
         entry = {"name": name}
         if subtitle:
             entry["subtitle"] = subtitle
-        keywords = sorted({k.strip() for k in (product.get("Keywords") or "").split(",") if k.strip()}, key=str.lower)
+        keywords = {k.strip() for k in (product.get("Keywords") or "").split(",") if k.strip()}
+        change = UK_KEYWORDS.get((name, subtitle), {})
+        keywords = sorted((keywords | set(change.get("add", []))) - set(change.get("remove", [])), key=str.lower)
         entry["keywords"] = keywords
         entry["group"] = group[0] if group[1] is None else f"{group[0]} / {group[1]}"
         # The freezer is left out: a use-by guess is for food kept in the cupboard or fridge.
@@ -154,7 +165,9 @@ def build(source):
     for category, wanted in CATEGORY_GROUPS.items():
         days = sorted(keeps(e) for g, e in entries if g in wanted and not e.get("packDate"))
         if days:
-            fallback[category] = int(statistics.median_low(days))
+            chilled = wanted[0][0].startswith(FRIDGE_GROUPS)
+            fallback[category] = (int(statistics.quantiles(days, n=4, method="inclusive")[0]) if chilled
+                                  else int(statistics.median_low(days)))
 
     return {
         "source": "USDA FSIS FoodKeeper data, version 128 (2018-09-06)",

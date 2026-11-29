@@ -54,10 +54,15 @@ struct UseBySheet: View {
         ScrollView {
             VStack(spacing: AppTheme.spacing16) {
                 if request.current?.isEstimate == true {
-                    Text("Guessed from how long it usually keeps since you put it away. Set the date on the pack and it takes over, with a reminder the evening before.")
-                        .font(.subheadline)
-                        .adaptiveSecondaryForeground()
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: AppTheme.spacing4) {
+                        Text("A guess from how long it usually keeps. Set the date on the pack for a reminder the evening before.")
+                            .font(.subheadline)
+                        Text("Typical storage times from USDA FoodKeeper")
+                            .font(.caption)
+                            .accessibilityIdentifier("useBy.credit")
+                    }
+                    .adaptiveSecondaryForeground()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 DatePicker("Use by", selection: $day, in: Calendar.current.startOfDay(for: Date())..., displayedComponents: .date)
                     .datePickerStyle(.graphical)
@@ -67,11 +72,6 @@ struct UseBySheet: View {
                     .accessibilityIdentifier("useBy.picker")
                 PrimaryButton("No date", fillWidth: true, variant: .secondary) { save(nil) }
                     .accessibilityIdentifier("useBy.none")
-                Text("Typical storage times from USDA FoodKeeper")
-                    .font(.caption)
-                    .adaptiveSecondaryForeground()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("useBy.credit")
             }
             .padding(.horizontal, AppTheme.cardHorizontalPadding)
             .padding(.vertical, AppTheme.spacing8)

@@ -56,6 +56,20 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-11-29 (item pass: vision reset (D) use-by from FoodKeeper — fixed: fresh "Tuna" took the 18-month packet and "Fresh pasta" dry pasta's 2 years (both; fresh aisles skip shelf-stable entries, whole name tried first, packet/pouch = canned), Frozen aisle got fridge figures (both), counter "2 hours" became 0 days (reviewer), "dishes" skip dropped Radishes (reviewer), form/colour/fat words hid the food — garlic cloves, coriander leaves, red pepper, full fat milk (both), mozzarella on the shredded figure (challenger), staples showed "about 10 years" and Use soon items repeated on their rows (both; row label only 4–60 days), per-row inventory scan in body (both; one grouped pass), row not one VoiceOver element (reviewer), credit shown with no guess + clumsy explainer + "Use today (about)" (challenger), egg/provenance citations overstated (reviewer), StillGotCheck table not injectable (reviewer); not fixed below)
+- ⚔️ [Vision] Chicken and mince keep 1 day (FoodKeeper 1–2, cautious end from purchase); UK packs often give 3–6, so they reach Use soon on day 0 and ask "still good?" from day 2 unless the cook sets the pack date (challenger 9) — cost: the most common perishables nag every shop. Options: keep; use FoodKeeper's top end for fresh meat/poultry; or a UK +N override (needs a source)
+  → Owner: Accept / Reject / Later
+- ⚔️ [Vision] Unmatched food still gets its aisle's typical figure (lower quartile for chilled aisles, median for cupboard), which PRODUCT's "nothing matched → no date" doesn't promise (challenger 6; the lane brief asked for the ~20-row fallback) — options: keep (cautious, documented), chilled aisles only, or none
+  → Owner: Accept / Reject / Later
+- ⚔️ [Break] Eggs: 21 days from put-away can pass the box's best-before (≤28 days from laying, shop eggs often have 14–21 left) (reviewer 7) — best-before is quality, not safety; the set pack date wins. Shorter (14) has no source
+  → Owner: Accept / Reject / Later
+- ⚔️ [Break] Inconsistent cuts and juices, none dangerous: bacon 7 vs smoked bacon 3, sausages 1 vs pork sausages 3, "ham" 7 (fresh raw ham) vs sliced 3, lime juice 360 (bottled) vs lemon juice 6, orange/apple juice 2/6 (fresh-squeezed, UK cartons last longer), bread rolls 14 vs bread 3, prosciutto 60, chorizo 1 (FoodKeeper "fresh"; UK chorizo is usually cured) — fold into a UK alias pass with a ~50-name UK test table
+  → Owner: Accept / Reject / Later
+- ⚔️ [Simplify] Row labels are still worked out in `body` (one grouped pass, not per row) rather than cached in `@State` on data change; "now" doesn't tick at midnight (same as Use soon's existing labels)
+  → Owner: Accept / Reject / Later
+- ⚔️ [Break] Staples now carry long estimates internally: past a year Use soon asks "still good?" about rice/spices, and Still got can ask about them (old code never did) — rare, and arguably right
+  → Owner: Accept / Reject / Later
+
 ## 2026-11-29 (daily challenger — launch lanes vs. design polish, TestFlight What-to-Test red, swipe-dismiss on Cancel editors, Title Case scan gap, owner-queue count; methods 1, 2, 6, 7, 8 + strategy)
 - ⚔️ [Strategy] Launch lane (a) *Recipes in our own words* stalled at 52/332 (15.7%, 280 left) with 15 days to the 14 Dec freeze: the last lane commits are 7ba1220..981d2db on 11-28; since then the log shows batch 3 as "Next" in WORK.md yet the 11-29 commits are design pass (12 of 59 commits since 11-26 say "design"), shop amounts, Plan rollover and editor round-trip (3 red Build & Test runs 46225983516, 46227344388, 46225682039). 280/25 = 12 batches → one a day with zero slack, and a day already passed with none. Repeat of 11-27/11-28 with worse numbers — Alternative: schedule batch 3 before any other item today and put a burn-down (n/332, date) in WORK.md line 1 — cost if we're wrong: launch ships with the legal blocker open or the freeze slips.
   → Owner: Accept / Reject (why) / Later

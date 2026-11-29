@@ -50,13 +50,37 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: "Zorblax", category: "Other") == nil)
     }
 
-    @Test("Frozen food gets no use-by guess")
+    @Test("Frozen food gets no use-by guess, by name or by aisle")
     func frozenGetsNil() {
         #expect(shelfLife.days(name: "Frozen peas", category: "Vegetables") == nil)
+        #expect(shelfLife.days(name: "Peas", category: "Frozen") == nil)
+        #expect(shelfLife.days(name: "Prawns", category: "Frozen") == nil)
+    }
+
+    @Test("A fresh food never borrows a shelf-stable figure", arguments: [
+        ("Tuna", "Seafood", 1), ("Fresh pasta", "Grains & Pasta", 1), ("Mozzarella", "Dairy & Eggs", 7),
+    ])
+    func freshIsNotShelfStable(name: String, category: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: category) == days, "\(name)")
+    }
+
+    @Test("Form, colour and fat words don't hide the food", arguments: [
+        ("Garlic cloves", "Vegetables", 30), ("Coriander leaves", "Herbs & Fresh Spices", 14),
+        ("Red pepper", "Vegetables", 4), ("Salmon fillet", "Seafood", 1), ("Lasagne sheets", "Grains & Pasta", 730),
+        ("Full fat milk", "Dairy & Eggs", 7), ("Low fat yoghurt", "Dairy & Eggs", 7),
+    ])
+    func formWordsIgnored(name: String, category: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: category) == days, "\(name)")
+    }
+
+    @Test("No bundled entry has a zero-day figure")
+    func noZeroDays() {
+        #expect(shelfLife.days(name: "Radishes", category: "Vegetables") == 10)
+        #expect((shelfLife.days(name: "Quiche", category: "Bakery") ?? 0) > 0)
     }
 
     @Test("A food nothing matches gets its category's typical figure", arguments: [
-        ("Zorblax", "Produce", 7), ("Zorblax", "Meat", 3), ("Chickpeas", "Legumes & Pulses", 180),
+        ("Zorblax", "Produce", 3), ("Zorblax", "Meat", 3), ("Chickpeas", "Legumes & Pulses", 180),
     ])
     func categoryFallback(name: String, category: String, days: Int) {
         #expect(shelfLife.days(name: name, category: category) == days)
@@ -83,6 +107,16 @@ struct ShelfLifeTests {
 
     private func table(_ entries: [ShelfLife.Entry], fallback: [String: Int] = [:]) -> ShelfLife {
         ShelfLife(table: ShelfLife.Table(categoryFallback: fallback, entries: entries))
+    }
+
+    @Test("A shelf-stable entry answers a fresh aisle only when the name says canned")
+    func shelfStableNeedsTheWord() {
+        let life = table([
+            ShelfLife.Entry(name: "Tuna", subtitle: "packet", group: "Shelf Stable Foods", days: 540),
+            ShelfLife.Entry(name: "Fatty fish", keywords: ["tuna"], group: "Seafood / Fresh", days: 1),
+        ])
+        #expect(life.days(name: "Tuna", category: "Seafood") == 1)
+        #expect(life.days(name: "Tuna pouch", category: "Seafood") == 540)
     }
 
     @Test("An exact name beats a keyword")
