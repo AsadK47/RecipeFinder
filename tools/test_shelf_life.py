@@ -50,13 +50,24 @@ class BuildTests(unittest.TestCase):
         self.assertFalse(any("leftover" in e["name"].lower() for e in TABLE["entries"]))
         self.assertFalse(any("freezer" in e for e in TABLE["entries"]))
 
-    def test_every_entry_has_days(self):
-        self.assertTrue(all(isinstance(e["days"], int) and e["days"] >= 0 for e in TABLE["entries"]))
+    def test_every_entry_has_at_least_a_day(self):
+        self.assertTrue(all(isinstance(e["days"], int) and e["days"] >= 1 for e in TABLE["entries"]))
 
-    def test_category_fallback_is_the_group_median(self):
+    def test_counter_hours_are_not_a_shelf_life(self):
+        self.assertIsNone(shelf_life.to_days(2, "Hours"))
+
+    def test_skip_words_match_whole_words(self):
+        self.assertEqual(entry("Radishes")["days"], 10)
+
+    def test_uk_mozzarella_is_a_soft_cheese(self):
+        self.assertIn("mozzarella", entry("Cheese", "soft such as brie, bel paese, goat")["keywords"])
+        self.assertNotIn("mozzarella", entry("Cheese", "shredded; cheddar, mozzarella, etc.")["keywords"])
+
+    def test_category_fallback_is_cautious_for_chilled_groups(self):
         fallback = TABLE["categoryFallback"]
-        self.assertEqual(fallback["Meat"], 3)
-        self.assertEqual(fallback["Produce"], 7)
+        self.assertEqual(fallback["Meat"], 3)      # lower quartile of fresh meat
+        self.assertEqual(fallback["Produce"], 3)   # lower quartile of fresh produce
+        self.assertEqual(fallback["Bakery"], 3)    # median: the lower quartile is a cream pie's day
         self.assertNotIn("Other", fallback)
         self.assertNotIn("Frozen", fallback)
 

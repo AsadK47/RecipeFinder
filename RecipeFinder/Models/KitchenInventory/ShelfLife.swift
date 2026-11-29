@@ -11,13 +11,16 @@ struct ShelfLife: Sendable {
         let name: String
         let subtitle: String?
         let keywords: [String]
+        /// FoodKeeper's group ("Shelf Stable Foods", "Poultry / Fresh").
+        let group: String?
         /// Cautious days at home.
         let days: Int
 
-        init(name: String, subtitle: String? = nil, keywords: [String] = [], days: Int) {
+        init(name: String, subtitle: String? = nil, keywords: [String] = [], group: String? = nil, days: Int) {
             self.name = name
             self.subtitle = subtitle
             self.keywords = keywords
+            self.group = group
             self.days = days
         }
     }
@@ -37,13 +40,15 @@ struct ShelfLife: Sendable {
         let words: Set<String>
         /// Processing words in its name ("canned", "smoked"): it only matches a name that says all of them.
         let qualifiers: Set<String>
+        /// A cupboard group (shelf-stable, sauces): never the answer for a fresh food that doesn't say "canned".
+        let isShelfStable: Bool
     }
 
     static let shared = ShelfLife(table: loadBundledTable())
 
     private let fallback: [String: Int]
     private let entries: [Indexed]
-    private let cache = MemoCache<String, Int?>(maxSize: 300)
+    private let cache = MemoCache<String, Int?>(maxSize: 1_000)
 
     init(table: Table) {
         fallback = table.categoryFallback
@@ -59,28 +64,37 @@ struct ShelfLife: Sendable {
                 nameWords: Set(nameWords),
                 keywords: Set(keywords),
                 words: Set(nameWords + Self.words(entry.subtitle ?? "") + keywords.flatMap { $0.split(separator: " ").map(String.init) }),
-                qualifiers: Set(ownWords.compactMap { Self.qualifiers[$0] })
+                qualifiers: Set(ownWords.compactMap { Self.qualifiers[$0] }),
+                isShelfStable: Self.shelfStableGroups.contains { entry.group?.hasPrefix($0) == true }
             )
         }
     }
 
     /// Cautious days `name` keeps at home; nil when nothing matches and its category has no typical figure, or it's
-    /// frozen (no use-by guess for the freezer).
+    /// frozen — by name or aisle (no use-by guess for the freezer).
     func days(name: String, category: String) -> Int? {
         cache.value(for: name.nameKey + "|" + category) { _ in compute(name: name, category: category) }
     }
 
     private func compute(name: String, category: String) -> Int? {
         let raw = Self.aliased(IngredientWordMatcher.words(in: Self.phraseAliased(name.nameKey)))
-        if raw.contains("frozen") { return nil }
+        if category == "Frozen" || raw.contains("frozen") { return nil }
         let asked = Set(raw.compactMap { Self.qualifiers[$0] })
         let query = raw.filter { !Self.stopWords.contains($0) && Self.qualifiers[$0] == nil }.map(EnglishPlural.singular)
         guard let head = query.last else { return fallback[category] }
         let phrase = query.joined(separator: " ")
-        // A canned or smoked entry answers only a name that says so, and a name that says so only such an entry.
+        // A canned or smoked entry answers only a name that says so, and a name that says so only such an entry; a
+        // fresh aisle's food never borrows a shelf-stable figure (fresh "Tuna" isn't the 18-month packet).
+        let isFresh = Self.freshCategories.contains(category)
         let candidates = entries.filter {
-            asked.isEmpty ? $0.qualifiers.isEmpty : !$0.qualifiers.isEmpty && $0.qualifiers.isSubset(of: asked)
+            guard asked.isEmpty else { return !$0.qualifiers.isEmpty && $0.qualifiers.isSubset(of: asked) }
+            return $0.qualifiers.isEmpty && !(isFresh && $0.isShelfStable)
         }
+
+        // The whole name first, stop words and all: "Fresh pasta" is its own entry, not dry pasta without "fresh".
+        let whole = raw.filter { Self.qualifiers[$0] == nil }.map(EnglishPlural.singular).joined(separator: " ")
+        let wholeMatches = whole == phrase ? [] : candidates.filter { $0.name == whole || $0.keywords.contains(whole) }
+        if let cautious = wholeMatches.map(\.days).min() { return cautious }
 
         let tiers: [(Indexed) -> Bool] = [
             { $0.name == phrase },
@@ -120,14 +134,23 @@ struct ShelfLife: Sendable {
     private static let stopWords: Set<String> = [
         "fresh", "large", "small", "medium", "organic", "free", "range", "british", "pack", "of", "and", "a", "bunch",
         "raw", "x", "loose", "ripe", "whole", "semi", "skimmed", "greek", "natural", "plain", "basmati", "jasmine",
-        "boneless", "skinless", "unsalted", "salted", "extra", "virgin", "baby",
+        "boneless", "skinless", "unsalted", "salted", "extra", "virgin", "baby", "red", "yellow", "bell",
+        // Forms of the food, not the food: "garlic cloves", "coriander leaves", "salmon fillet", "lasagne sheets".
+        "clove", "cloves", "leaf", "leaves", "fillet", "fillets", "sheet", "sheets",
     ]
+
+    /// Aisles of fresh food (`CategoryClassifier`).
+    private static let freshCategories: Set<String> = [
+        "Meat", "Poultry", "Seafood", "Dairy & Eggs", "Produce", "Vegetables", "Fruits", "Herbs & Fresh Spices",
+    ]
+
+    private static let shelfStableGroups = ["Shelf Stable Foods", "Condiments, Sauces & Canned Goods"]
 
     /// Processing words (either number) → the one qualifier they stand for.
     private static let qualifiers: [String: String] = {
         var map: [String: String] = [:]
         let groups: [String: [String]] = [
-            "canned": ["canned", "can", "cans", "tinned", "tin", "tins"],
+            "canned": ["canned", "can", "cans", "tinned", "tin", "tins", "packet", "pouch", "retort"],
             "dried": ["dried"], "smoked": ["smoked"], "cured": ["cured", "uncured"], "cooked": ["cooked", "boiled"],
             "powder": ["powder", "powdered"], "instant": ["instant"], "evaporated": ["evaporated", "condensed"],
             "jar": ["jar", "jars", "jarred"], "mix": ["mix", "mixes"], "pickled": ["pickled"],
@@ -142,7 +165,9 @@ struct ShelfLife: Sendable {
     /// UK names → FoodKeeper's (US) names, before splitting into words.
     private static let phraseAliases: [(String, String)] = [
         ("double cream", "heavy cream"), ("single cream", "light cream"), ("creme fraiche", "sour cream"),
-        ("crème fraîche", "sour cream"), ("sweetcorn", "corn"),
+        ("crème fraîche", "sour cream"), ("bread flour", "flour"), ("strong flour", "flour"),
+        // Fat content doesn't change how long milk or yoghurt keeps.
+        ("full fat", ""), ("low fat", ""), ("reduced fat", ""), ("half fat", ""), ("fat free", ""),
     ]
 
     private static let wordAliases: [String: String] = [

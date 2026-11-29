@@ -270,8 +270,7 @@ final class RecipeStore: RecipeStoring {
     }
 
     /// UI-test hook (`-seed-still-got`): the first perishable (keeps under three weeks) the next week's plan needs goes
-    /// At home three weeks ago,
-    /// so Groceries asks "Still got the …?". Replaced once per launch (not per reload, which would re-ask mid-test) so
+    /// At home three weeks ago, so Groceries asks "Still got the …?". Replaced once per launch (not per reload, which would re-ask mid-test) so
     /// the answer from the last run doesn't stick.
     private func seedUITestStillGotIfRequested(from library: [RecipeModel]) {
         guard ProcessInfo.processInfo.arguments.contains("-seed-still-got"), !didSeedStillGot else { return }
