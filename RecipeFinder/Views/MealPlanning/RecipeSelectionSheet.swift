@@ -1,19 +1,22 @@
 import SwiftUI
 import Kingfisher
 
+/// Plan's recipe picker (vision reset 2026-11-29): search, then Recent / Favourites / All recipes; one tap plans the
+/// day. Dinner unless the cook picks another meal in the bar — never a forced step.
 struct RecipeSelectionSheet: View {
     @Environment(\.recipeStore) private var recipeStore
-    private var recipes: [RecipeModel] { recipeStore.recipes }
-    let mealTime: MealTime?
-    let onSelectExisting: (RecipeModel) -> Void
+    let onSelect: (RecipeModel, MealTime) -> Void
 
+    @State private var mealTime: MealTime
     @State private var searchText = ""
+    /// Rebuilt when the search or library changes, not on every draw (Performance).
+    @State private var sections: [RecipePicker.Section] = []
+    /// False until the first build, so the empty state can't flash before the recipes are read.
+    @State private var loaded = false
 
-    var filteredRecipes: [RecipeModel] {
-        if searchText.isEmpty {
-            return recipes
-        }
-        return recipes.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+    init(mealTime: MealTime = .dinner, onSelect: @escaping (RecipeModel, MealTime) -> Void) {
+        _mealTime = State(initialValue: mealTime)
+        self.onSelect = onSelect
     }
 
     var body: some View {
@@ -21,7 +24,9 @@ struct RecipeSelectionSheet: View {
             AppSearchField(text: $searchText, placeholder: "Search recipes…")
                 .padding(.horizontal)
 
-            if filteredRecipes.isEmpty {
+            if !loaded {
+                Spacer()
+            } else if sections.isEmpty {
                 Spacer()
                 EmptyStateView(
                     icon: "book.closed",
@@ -33,19 +38,25 @@ struct RecipeSelectionSheet: View {
                 Spacer()
             } else {
                 ScrollView {
-                    LazyVGrid(columns: [
-                        GridItem(.flexible()),
-                        GridItem(.flexible())
-                    ], spacing: AppTheme.spacing12) {
-                        ForEach(filteredRecipes) { recipe in
-                            Button(action: {
-                                onSelectExisting(recipe)
-                                HapticManager.shared.light()
-                            }) {
-                                MealPickerRecipeCard(recipe: recipe)
+                    LazyVStack(alignment: .leading, spacing: AppTheme.spacing16) {
+                        ForEach(sections) { section in
+                            Text(section.title)
+                                .font(.headline)
+                                .adaptiveForegroundColor()
+                                .accessibilityAddTraits(.isHeader)
+                            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())],
+                                      spacing: AppTheme.spacing12) {
+                                ForEach(section.recipes) { recipe in
+                                    Button {
+                                        HapticManager.shared.light()
+                                        onSelect(recipe, mealTime)
+                                    } label: {
+                                        MealPickerRecipeCard(recipe: recipe)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityIdentifier("mealPicker.recipe")
+                                }
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("mealPicker.recipe")
                         }
                     }
                     .padding(.horizontal)
@@ -54,8 +65,40 @@ struct RecipeSelectionSheet: View {
             }
         }
         .padding(.top, AppTheme.spacing8)
+        .onAppear(perform: rebuild)
+        .onChange(of: searchText) { _, _ in rebuild() }
+        .onChange(of: recipeStore.recipes) { _, _ in rebuild() }
+        .toolbar {
+            ToolbarItem(placement: .principal) { mealTimeMenu }
+        }
         .sheetCancelButton()
-        .sheetScaffold(mealTime.map { "Add to \($0.rawValue)" } ?? "Add Recipe")
+        .sheetScaffold()
+    }
+
+    /// "Dinner ▾" as the sheet's title: dinner by default, another meal one tap away.
+    private var mealTimeMenu: some View {
+        Menu {
+            Picker("Meal", selection: $mealTime) {
+                ForEach(MealTime.allCases, id: \.self) { Label($0.rawValue, systemImage: $0.icon).tag($0) }
+            }
+        } label: {
+            HStack(spacing: AppTheme.spacing4) {
+                Text("Add to \(mealTime.rawValue.lowercased())")
+                    .font(.headline)
+                Image(systemName: "chevron.down")
+                    .font(.caption.weight(.semibold))
+            }
+            .adaptiveForegroundColor()
+            .frame(minHeight: AppTheme.height44)
+        }
+        .accessibilityLabel("Add to \(mealTime.rawValue.lowercased())")
+        .accessibilityHint("Changes which meal this plans")
+        .accessibilityIdentifier("mealPicker.mealTime")
+    }
+
+    private func rebuild() {
+        sections = RecipePicker.sections(recipes: recipeStore.recipes, search: searchText)
+        loaded = true
     }
 }
 

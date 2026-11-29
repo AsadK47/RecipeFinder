@@ -19,6 +19,10 @@ struct RecipeDetailView: View {
     // One-shot: coming back to this screen later must not reopen cooking mode.
     @State private var didAutoStartCooking = false
     @State var shopSheetRecipe: RecipeModel?
+    /// Add to plan's 14-day sheet, and the last plan made from it for the toast's Undo.
+    @State var planSheetRecipe: RecipeModel?
+    @State var pendingPlanAddition: PlanAddition?
+    @State var planToast: String?
     @State var saveError: String?
     static let saveErrorMessage = "Your changes couldn't be saved. Please try again."
     @State var showTimerSheet = false
@@ -132,6 +136,9 @@ struct RecipeDetailView: View {
             ShopIngredientsSheet(recipe: shopRecipe, measurementSystem: measurementSystem,
                                  onAdd: addIngredientsToShoppingList)
         }
+        .sheet(item: $planSheetRecipe) { planRecipe in
+            PlanDaySheet(purpose: .add(planRecipe)) { day in addToPlan(planRecipe, on: day) }
+        }
         .sheet(isPresented: $showAddToCollection) {
             AddToCollectionSheet(recipe: recipe)
         }
@@ -159,6 +166,7 @@ struct RecipeDetailView: View {
             CookingModeView(recipe: recipe, onFinish: recordCook)
         }
         .toast($showAddedFeedback)
+        .toast($planToast, icon: "calendar.badge.checkmark", action: (title: "Undo", perform: undoAddToPlan))
         .confettiCannon(trigger: $confettiCounter, num: AppTheme.confettiCount, radius: AppTheme.confettiRadius)
         .onChange(of: instructionsState) { _, newValue in
             checkForCompletion(newValue)

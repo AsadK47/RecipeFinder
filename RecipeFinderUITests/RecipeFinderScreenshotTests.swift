@@ -1091,11 +1091,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5), "Closing the deck should bring back the tabs.")
 
         // The calendar week, Monday to Sunday (vision reset 2026-11-29): the nights just planned show their dish.
-        let nights = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'plan.dinner.'"))
-        XCTAssertTrue(app.descendants(matching: .any)["plan.dinner.6"].waitForExistence(timeout: 5),
+        let days = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'plan.day.'"))
+        XCTAssertTrue(app.descendants(matching: .any)["plan.day.6"].waitForExistence(timeout: 5),
                       "Plan should show Sunday.")
-        XCTAssertEqual(nights.count, 7, "Plan should show Monday to Sunday.")
-        let planned = nights.matching(NSPredicate(format: "label CONTAINS 'dinner:' AND NOT (label CONTAINS 'cooked')"))
+        XCTAssertEqual(days.count, 7, "Plan should show Monday to Sunday.")
+        let planned = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'plan.dinner.' AND NOT (label CONTAINS 'cooked')"))
         XCTAssertTrue(planned.firstMatch.waitForExistence(timeout: 5), "A planned night should show its dinner.")
         // Scroll until the whole planned photo clears the tab bar (isHittable is true at its first pixel).
         let tabBarTop = app.tabBars.firstMatch.frame.minY
@@ -1126,7 +1127,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         farDay.tap()
         XCTAssertTrue(farDay.waitForNonExistence(timeout: 5), "Picking a day should close the sheet.")
         settle(0.8)
-        XCTAssertNotEqual(app.descendants(matching: .any)[heldID].label, heldLabel, "Moving should take the dinner off its night.")
+        // An empty night has no dinner element, only its +.
+        let after = app.descendants(matching: .any)[heldID]
+        XCTAssertTrue(!after.exists || after.label != heldLabel, "Moving should take the dinner off its night.")
 
         // Tap = open (owner 2026-11-20): a planned night opens its recipe, not cooking mode; Cook is the hold menu's.
         let toOpen = planned.firstMatch
@@ -1224,7 +1227,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
 
     /// Plan is a calendar (vision reset 2026-11-29): a day's + opens the picker and one tap plans dinner; Month shows
     /// the month and a tapped day's meals; a recipe's Add to plan offers the next 14 days and confirms with Undo.
-    /// Sorts after testZZZPlanMyWeekAgain (all plan dinners).
+    /// Sorts just before testZZZPlanMyWeek: it plans one night (Undo puts the recipe page's back), which the deck tests
+    /// step past if it filled their week.
     @MainActor
     func testZZZPlanCalendarAndAddToPlan() {
         let app = XCUIApplication()
@@ -1265,7 +1269,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         settle()
         snap(app, "67-plan-month")
         app.buttons["Week"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["plan.dinner.6"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.descendants(matching: .any)["plan.day.6"].waitForExistence(timeout: 5),
                       "Week should come back.")
 
         // Add to plan from a recipe page: a half sheet of 14 days, one tap, then an Undo toast.

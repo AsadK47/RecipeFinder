@@ -1,11 +1,10 @@
 import SwiftUI
 
-/// A night ahead in Plan with no dinner: a tap plans one. A missed night isn't drawn at all (`PlanWeek.shown`,
-/// Screen rule 5) — it used to be a dimmed "No dinner planned" tile, six of them on a Saturday.
+/// A free night ahead in Plan's week: "Add dinner" with its +, one tap to the recipe picker. A missed night isn't a
+/// tile at all — just its quiet date (`WeekDinnersView`, Screen rule 5).
 struct WeekDinnerEmptyTile: View {
     let night: WeekDinners.Night
     let spokenDay: String
-    let photoHeight: CGFloat
     let onPlan: (Date) -> Void
 
     var body: some View {
@@ -13,21 +12,19 @@ struct WeekDinnerEmptyTile: View {
             HapticManager.shared.light()
             onPlan(night.date)
         } label: {
-            VStack(alignment: .leading, spacing: AppTheme.spacing8) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: AppTheme.cornerRadius12)
-                        .strokeBorder(AppTheme.subtleStroke, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
-                    Image(systemName: "plus")
-                        .font(.title2.weight(.semibold))
-                        .adaptiveSecondaryForeground()
-                }
-                .frame(height: photoHeight)
-                Text("Plan dinner")
+            HStack(spacing: AppTheme.spacing12) {
+                Text("Add dinner")
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.adaptiveSecondary)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                Image(systemName: "plus")
+                    .font(.body.weight(.semibold))
+                    .adaptiveForegroundColor()
+                    .frame(width: AppTheme.height44, height: AppTheme.height44)
+                    .appCard(in: Circle())
             }
+            .frame(maxWidth: .infinity, minHeight: AppTheme.height56, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

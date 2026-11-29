@@ -269,6 +269,15 @@ extension RecipeDetailView {
             .accessibilityLabel("Start Cooking Mode")
 
             HStack(spacing: AppTheme.spacing8) {
+                // Add to plan (vision reset 2026-11-29): beside the other secondaries under Cook, so every recipe is
+                // one tap from the calendar. "Plan" keeps the three equal-width labels from wrapping.
+                PrimaryButton("Plan", systemImage: "calendar.badge.plus", fillWidth: true, variant: .secondary) {
+                    planSheetRecipe = recipe
+                }
+                .accessibilityLabel("Add to plan")
+                .accessibilityHint("Pick a night in the next two weeks")
+                .accessibilityIdentifier("recipe.addToPlan")
+
                 PrimaryButton("Shop", systemImage: "cart.badge.plus", fillWidth: true, variant: .secondary,
                               action: addAllIngredientsToShoppingList)
                     .disabled(recipe.ingredients.isEmpty)

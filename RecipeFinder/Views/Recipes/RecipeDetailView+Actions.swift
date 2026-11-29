@@ -27,6 +27,7 @@ extension RecipeDetailView {
 
         guard addedCount > 0 else { return }
 
+        planToast = nil
         showAddedFeedback = RecipeDetailCopy.addedToGroceries(count: addedCount)
     }
 
@@ -160,5 +161,23 @@ extension RecipeDetailView {
             return
         }
         HapticManager.shared.success()
+    }
+
+    // MARK: - Add to plan
+
+    /// One tap from the 14-day sheet plans the dinner; the toast's Undo puts the night back as it was.
+    func addToPlan(_ planned: RecipeModel, on day: Date) {
+        let addition = PlanAddition.make(recipe: planned, on: day, plans: mealPlanning.mealPlans(for: day), today: Date())
+        mealPlanning.plan(addition)
+        pendingPlanAddition = addition
+        showAddedFeedback = nil // one toast at a time: both sit at the bottom
+        planToast = addition.message
+    }
+
+    func undoAddToPlan() {
+        guard let addition = pendingPlanAddition else { return }
+        pendingPlanAddition = nil
+        mealPlanning.undo(addition)
+        HapticManager.shared.light()
     }
 }

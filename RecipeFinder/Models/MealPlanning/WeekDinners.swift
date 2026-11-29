@@ -1,7 +1,7 @@
 import Foundation
 
-/// Plan's week as seven dinner photos: each night's dinner (and the dish behind it), and "hold = move" — moving a
-/// dinner to another night swaps it with the dinner already there, so a night never ends up with two. Pure, so the
+/// Plan's week as seven dinner photos: each night's dinner (and the dish behind it), and moving — a dinner moved to
+/// another night swaps with the dinner already there, so a night never ends up with two. Pure, so the
 /// rules are testable with a fixed calendar.
 enum WeekDinners {
     struct Night: Equatable, Identifiable {
@@ -29,6 +29,11 @@ enum WeekDinners {
                 isPast: calendar.startOfDay(for: date) < startOfToday
             )
         }
+    }
+
+    /// The night's dinner can move (⋯ › Move to…, or dragged onto another day): one-off dinners from tonight on.
+    static func canMove(_ night: Night) -> Bool {
+        night.plan != nil && !night.isPast && night.plan?.isRecurring != true
     }
 
     /// The nights a dinner can move to, in week order: every other night from tonight on (nothing moves into the

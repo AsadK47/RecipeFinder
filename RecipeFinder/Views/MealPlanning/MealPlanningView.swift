@@ -6,9 +6,13 @@ struct MealPlanningView: View {
     @Environment(\.mealPlanning) var mealPlanningManager
     @Environment(\.kitchen) var kitchenManager
     @State var selectedDate: Date = Date()
-    /// Which seven nights show: 0 is tonight on (`PlanWeek`).
+    /// Week or Month (vision reset 2026-11-29).
+    @State var mode: PlanWeek.Mode = .week
+    /// Which Monday–Sunday shows: 0 is this week (`PlanWeek`).
     @State var weeksFromNow = 0
-    /// The tapped day's breakfast, lunch and snacks show under the nights; closed until a day is tapped.
+    /// Which month shows in Month: 0 is this month.
+    @State var monthsFromNow = 0
+    /// The tapped day's meals show under the calendar; closed until a day is tapped.
     @State var dayOpen = false
     /// Set by a tapped day row, so the scroll view brings that day's meals into view once they're drawn.
     @State var dayScrollTarget: Date?
@@ -22,8 +26,15 @@ struct MealPlanningView: View {
     /// Display order for the selected day's meal cards: by time of day, or as dragged (kept until the day changes).
     @State var orderedMealTimes: [MealTime] = []
     @State var pantryExpirySuggestions: [PantryExpirySuggestions.Match] = []
-    /// Non-nil while the user is picking a time slot for a pantry-suggested recipe.
-    @State var pendingSuggestedRecipe: RecipeModel?
+    /// A use-it-up idea being planned: the same 14-day sheet as a recipe's Add to plan.
+    @State var addSource: RecipeModel?
+    /// ⋯ › Move to…: the dinner whose new day is being picked.
+    @State var moveSource: MealPlanModel?
+    /// The last Add to plan here, for its toast's Undo.
+    @State var pendingAddition: PlanAddition?
+    @State var additionToast: String?
+    /// Where a dinner went with Move to… (often off the week on show).
+    @State var moveToast: String?
     @State var showClearPastConfirm = false
     /// The take-offs in a row while the toast is up: one Undo for them all (owner 2026-11-22: no confirm pop-ups).
     @State var pendingTakeOff: MealPlanTakeOff?
@@ -106,6 +117,8 @@ struct MealPlanningView: View {
         .animation(.appGentle, value: selectedMealTimes)
         .animation(.appGentle, value: pantryExpirySuggestions.count)
         .animation(.appGentle, value: weeksFromNow)
+        .animation(.appGentle, value: monthsFromNow)
+        .animation(.appGentle, value: mode)
         .confirmationDialog(clearPastTitle, isPresented: $showClearPastConfirm, titleVisibility: .visible) {
             Button("Clear Past Plans", role: .destructive, action: clearPastPlans)
             Button("Cancel", role: .cancel) {}
@@ -115,6 +128,8 @@ struct MealPlanningView: View {
         .toast($weekShoppingFeedback)
         .toast($removalToast, icon: "trash", action: (title: "Undo", perform: undoTakeOff))
         .toast($undoNote, icon: "calendar.badge.exclamationmark")
+        .toast($additionToast, icon: "calendar.badge.checkmark", action: (title: "Undo", perform: undoAddition))
+        .toast($moveToast, icon: "calendar")
         // A note still waiting when the cook leaves Plan would show out of context on the way back.
         .onDisappear { undoNoteDelay.callOff { undoNote = nil } }
         .onAppear {
@@ -128,6 +143,7 @@ struct MealPlanningView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { rollOverToToday() }
         }
+        .onChange(of: mode) { _, newMode in switchMode(to: newMode) }
         .onChange(of: weekRequest.wrappedValue, initial: true) { _, date in
             guard let date else { return }
             showWeek(of: date)
@@ -143,16 +159,13 @@ struct MealPlanningView: View {
         .onChange(of: recipes.count) { _, _ in
             updatePantryExpirySuggestions()
         }
-        .sheet(isPresented: $showMealTimeSelector, onDismiss: { pendingSuggestedRecipe = nil }) {
+        .sheet(isPresented: $showMealTimeSelector) {
             MealTimeSelectorSheet(
                 selectedDate: selectedDate,
                 selectedMealTimes: $selectedMealTimes,
                 onContinue: { mealTime in
                     showMealTimeSelector = false
-                    if let suggested = pendingSuggestedRecipe {
-                        saveMealPlan(recipe: suggested, for: selectedDate, mealTime: mealTime)
-                        pendingSuggestedRecipe = nil
-                    } else if mealTime == .snack {
+                    if mealTime == .snack {
                         mealPlanSheet = .quickSnack(mealTime)
                     } else {
                         mealPlanSheet = .recipeSelection(mealTime)
@@ -163,19 +176,22 @@ struct MealPlanningView: View {
         .sheet(item: $mealPlanSheet) { sheet in
             switch sheet {
             case .recipeSelection(let mealTime):
-                RecipeSelectionSheet(
-                    mealTime: mealTime,
-                    onSelectExisting: { recipe in
-                        saveMealPlan(recipe: recipe, for: selectedDate, mealTime: mealTime)
-                        mealPlanSheet = nil
-                    }
-                )
+                RecipeSelectionSheet(mealTime: mealTime) { recipe, chosen in
+                    saveMealPlan(recipe: recipe, for: selectedDate, mealTime: chosen)
+                    mealPlanSheet = nil
+                }
             case .quickSnack(let mealTime):
                 QuickSnackSheet { snackRecipe in
                     saveMealPlan(recipe: snackRecipe, for: selectedDate, mealTime: mealTime)
                     mealPlanSheet = nil
                 }
             }
+        }
+        .sheet(item: $addSource) { recipe in
+            PlanDaySheet(purpose: .add(recipe)) { day in addToPlan(recipe, on: day) }
+        }
+        .sheet(item: $moveSource) { dinner in
+            PlanDaySheet(purpose: .move(dinner)) { day in moveFromSheet(dinner, to: day) }
         }
         .sheet(item: $reminderContext) { context in
             MealReminderSheet(
@@ -194,7 +210,8 @@ struct MealPlanningView: View {
     private func rollOverToToday() {
         let now = Date()
         switch mealCalendar.rollover(selected: selectedDate, lastToday: lastToday, now: now) {
-        case .moveTo(let today): showWeek(of: today)
+        case .moveTo(let today):
+            if mode == .month { showMonth(monthsFromNow: 0) } else { showWeek(of: today) }
         // The new last night can sit in a calendar week whose weekly dinners haven't been copied in yet
         // (challenger 2026-11-28), so its tile would say "Plan dinner" on a taken night.
         case .refreshWeeks: propagateShownWeeks()
@@ -222,9 +239,14 @@ struct MealPlanningView: View {
     var selectedDateString: String { selectedDate.formatted(.dateTime.month(.abbreviated).day().year()) }
     var shortDateString: String { selectedDate.formatted(.dateTime.month(.abbreviated).day()) }
 
-    /// The seven nights on show (`PlanWeek`): tonight on, or a week either way.
+    /// Monday to Sunday of the week on show (`PlanWeek`).
     var shownNights: [Date] {
         PlanWeek.nights(weeksFromNow: weeksFromNow, today: Date())
+    }
+
+    /// The month on show as a Monday-first grid.
+    var shownMonth: [Date?] {
+        PlanWeek.monthDays(monthsFromNow: monthsFromNow, today: Date())
     }
 }
 

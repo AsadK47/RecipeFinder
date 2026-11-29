@@ -1,63 +1,64 @@
 import SwiftUI
 
-/// Which seven nights Plan shows, with small links a week either way. Replaced the month calendar card, which drew
-/// the same week twice under a month title; "Next week ›" keeps any later night reachable, and "Last week: N cooked →"
-/// (`MealPlanningView.foldLink`) is the way back.
+/// Plan's calendar controls (vision reset 2026-11-29): the Week / Month switch, then "‹ This week ›" with Today to jump
+/// back once you've stepped away. Replaced the rolling week's "Next week ›" / "This week" links.
 struct PlanWeekBar: View {
-    let weeksFromNow: Int
-    let nights: [Date]
+    @Binding var mode: PlanWeek.Mode
+    /// "This week", "Next week", "7 – 13 Dec", "December 2026".
+    let title: String
+    /// Showing this week (or this month): Today has nowhere to go, so it hides.
+    let isCurrent: Bool
+    let canGoBack: Bool
+    let canGoForward: Bool
     let onStep: (Int) -> Void
-
-    /// Far enough for a holiday or a month of planning; the old week arrows had no end either.
-    static let furthestAhead = 52
+    let onToday: () -> Void
 
     var body: some View {
-        // Side by side when it fits; stacked at large type so neither the title nor a link truncates.
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: AppTheme.spacing8) {
-                heading
-                Spacer(minLength: AppTheme.spacing8)
-                links
+        VStack(spacing: AppTheme.spacing8) {
+            Picker("Show", selection: $mode) {
+                ForEach(PlanWeek.Mode.allCases) { Text($0.rawValue).tag($0) }
             }
-            VStack(alignment: .leading, spacing: 0) {
-                heading
-                links
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("plan.mode")
+
+            HStack(spacing: AppTheme.spacing4) {
+                stepButton(-1, systemImage: "chevron.left", label: mode == .week ? "Previous week" : "Previous month",
+                           id: "plan.previous", enabled: canGoBack)
+                Text(title)
+                    .font(.headline)
+                    .adaptiveForegroundColor()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("plan.title")
+                stepButton(1, systemImage: "chevron.right", label: mode == .week ? "Next week" : "Next month",
+                           id: "plan.next", enabled: canGoForward)
+                Spacer(minLength: AppTheme.spacing8)
+                if !isCurrent {
+                    PlanTextLink("Today", systemImage: "arrow.uturn.backward", leading: true, id: "plan.today",
+                                 action: onToday)
+                }
             }
         }
         .padding(.horizontal, AppTheme.spacing4)
     }
 
-    private var heading: some View {
-        Text(Self.title(weeksFromNow: weeksFromNow, nights: nights))
-            .font(.headline)
-            .adaptiveForegroundColor()
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    private var links: some View {
-        HStack(spacing: AppTheme.spacing16) {
-            if weeksFromNow != 0 {
-                // Back from ahead points left, forward from history points right.
-                PlanTextLink("This week", systemImage: weeksFromNow > 0 ? "chevron.left" : "chevron.right",
-                             leading: weeksFromNow > 0, id: "plan.thisWeek") { onStep(-weeksFromNow) }
-            }
-            if weeksFromNow >= 0, weeksFromNow < Self.furthestAhead {
-                PlanTextLink(weeksFromNow == 0 ? "Next week" : "Week after", systemImage: "chevron.right",
-                             leading: false, id: "plan.nextWeek") { onStep(1) }
-            }
+    private func stepButton(_ step: Int, systemImage: String, label: String, id: String, enabled: Bool) -> some View {
+        Button {
+            HapticManager.shared.light()
+            onStep(step)
+        } label: {
+            Image(systemName: systemImage)
+                .font(.body.weight(.semibold))
+                .adaptiveForegroundColor()
+                .frame(width: AppTheme.height44, height: AppTheme.height44)
+                .contentShape(Rectangle())
         }
-    }
-
-    /// "This week", "Next week", "Last week", else the nights' dates ("5 – 11 Dec").
-    static func title(weeksFromNow: Int, nights: [Date]) -> String {
-        switch weeksFromNow {
-        case 0: return "This week"
-        case 1: return "Next week"
-        case -1: return "Last week"
-        default:
-            guard let first = nights.first, let last = nights.last else { return "" }
-            return (first..<last).formatted(.interval.day().month(.abbreviated))
-        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : AppTheme.lowEmphasisOpacity)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
     }
 }
 

@@ -1,10 +1,10 @@
 import Foundation
 
-/// Plan's week (design pass 2026-11-28): a rolling seven nights from tonight — the window Today's "This week" uses —
-/// stepped a week at a time; past nights folded (Screen rule 5); and one main action (rule 1). Replaced the calendar
-/// week, which on a Saturday drew six of seven nights as past. Pure, so the rules are testable with a fixed calendar.
+/// Plan's calendar (vision reset 2026-11-29): a Monday–Sunday week stepped a week at a time, or a Monday-first month
+/// grid, with one main action under the week (Screen rule 1). Replaced the rolling seven nights from tonight (design
+/// pass 2026-11-28), which the owner found confusing to plan with. Pure, so the rules are testable with a fixed calendar.
 enum PlanWeek {
-    /// What the main button does for the shown nights.
+    /// What the main button does for the shown week.
     enum Action: Equatable {
         /// A night from tonight on has no dinner: deal the deck for them.
         case planMyWeek
@@ -14,59 +14,81 @@ enum PlanWeek {
         case none
     }
 
-    /// The seven nights `weeksFromNow` weeks on: 0 is tonight on, 1 the seven after, -1 the seven before tonight.
+    /// Week or Month, the switch above the calendar.
+    enum Mode: String, CaseIterable, Identifiable {
+        case week = "Week"
+        case month = "Month"
+        var id: String { rawValue }
+    }
+
+    /// How far either way ‹ › go: a year of weeks or months, enough for a holiday or a look back.
+    static let furthestWeeks = 52
+    static let furthestMonths = 12
+
+    /// `calendar` with Monday first: Plan's weeks run Monday to Sunday whatever the region (the product spec).
+    static func mondayFirst(_ calendar: Calendar) -> Calendar {
+        var monday = calendar
+        monday.firstWeekday = 2
+        return monday
+    }
+
+    /// Monday to Sunday of the week `weeksFromNow` weeks from the one holding `today`.
     static func nights(weeksFromNow offset: Int, today: Date, calendar: Calendar = .current) -> [Date] {
-        let start = calendar.date(byAdding: .day, value: 7 * offset, to: calendar.startOfDay(for: today)) ?? today
-        return MealPlanCalendar(calendar: calendar).rollingWeek(from: start)
+        let monday = mondayFirst(calendar)
+        let start = monday.startOfDay(for: today)
+        let shifted = monday.date(byAdding: .day, value: 7 * offset, to: start) ?? start
+        return MealPlanCalendar(calendar: monday).daysInWeek(containing: shifted)
     }
 
-    /// The `weeksFromNow` whose nights hold `date` (a Sunday nudge's Monday, say).
+    /// The `weeksFromNow` whose Monday–Sunday holds `date` (a Sunday nudge's Monday, a day picked in Month).
     static func offset(showing date: Date, today: Date, calendar: Calendar = .current) -> Int {
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: today),
-                                           to: calendar.startOfDay(for: date)).day ?? 0
-        // Floor, not truncate: the night before tonight is last week (-1), not this one.
-        return days >= 0 ? days / 7 : -((-days + 6) / 7)
+        let monday = mondayFirst(calendar)
+        guard let from = monday.dateInterval(of: .weekOfYear, for: today)?.start,
+              let to = monday.dateInterval(of: .weekOfYear, for: date)?.start else { return 0 }
+        // Both are Mondays, so the day count is a whole number of weeks.
+        return (monday.dateComponents([.day], from: from, to: to).day ?? 0) / 7
     }
 
-    /// The nights Plan draws: every night from tonight on, and a past night only when it holds a dinner — Plan's
-    /// plans are already filtered to what was cooked (`MealPlanModel.isShown`). A missed night is never a dead tile.
-    static func shown(_ nights: [WeekDinners.Night]) -> [WeekDinners.Night] {
-        nights.filter { !$0.isPast || $0.plan != nil }
-    }
-
-    /// Dinners cooked in the seven nights before `weeksFromNow`'s, for "Last week: N cooked →"; one per night, so a
-    /// synced twin can't count twice. Weeks ahead fold nothing.
-    static func cookedBefore(
-        weeksFromNow offset: Int, plans: [MealPlanModel], recipes: [RecipeModel], today: Date,
-        calendar: Calendar = .current
-    ) -> Int {
-        guard offset <= 0 else { return 0 }
-        let startOfToday = calendar.startOfDay(for: today)
-        let before = Set(nights(weeksFromNow: offset - 1, today: today, calendar: calendar))
-        let cooked = plans.filter { plan in
-            plan.mealTime == .dinner && plan.date < startOfToday
-                && before.contains(calendar.startOfDay(for: plan.date))
-                && plan.wasCooked(in: recipes, calendar: calendar)
-        }
-        return Set(cooked.map { calendar.startOfDay(for: $0.date) }).count
-    }
-
-    /// The folded line for `cookedBefore`; nil hides it (Screen rule 6: no empty zeros).
-    static func foldTitle(cooked: Int, weeksFromNow offset: Int) -> String? {
-        guard cooked > 0 else { return nil }
-        return "\(offset == 0 ? "Last week" : "Week before"): \(cooked) cooked"
-    }
-
-    /// The `weeksFromNow` a request opens on (a Sunday nudge's Monday, the new today after midnight): never history —
-    /// a nudge tapped days late still opens on nights the cook can plan.
+    /// The `weeksFromNow` a request opens on: never history — a nudge tapped days late opens this week.
     static func opening(showing date: Date, today: Date, calendar: Calendar = .current) -> Int {
         max(0, offset(showing: date, today: today, calendar: calendar))
     }
 
+    /// "This week", "Next week", "Last week", else the week's dates ("7 – 13 Dec").
+    static func title(weeksFromNow: Int, nights: [Date]) -> String {
+        switch weeksFromNow {
+        case 0: return "This week"
+        case 1: return "Next week"
+        case -1: return "Last week"
+        default:
+            guard let first = nights.first, let last = nights.last else { return "" }
+            return (first..<last).formatted(.interval.day().month(.abbreviated))
+        }
+    }
+
+    /// The month `monthsFromNow` from today's as a Monday-first grid: `nil` pads, one entry per day.
+    static func monthDays(monthsFromNow offset: Int, today: Date, calendar: Calendar = .current) -> [Date?] {
+        let monday = mondayFirst(calendar)
+        guard let date = month(offset, today: today, calendar: monday) else { return [] }
+        return MealPlanCalendar(calendar: monday).monthGrid(containing: date)
+    }
+
+    /// The `monthsFromNow` whose month holds `date`.
+    static func monthsFromNow(showing date: Date, today: Date, calendar: Calendar = .current) -> Int {
+        let from = calendar.dateComponents([.year, .month], from: today)
+        let to = calendar.dateComponents([.year, .month], from: date)
+        return ((to.year ?? 0) - (from.year ?? 0)) * 12 + (to.month ?? 0) - (from.month ?? 0)
+    }
+
+    /// "December 2026".
+    static func monthTitle(monthsFromNow offset: Int, today: Date, calendar: Calendar = .current) -> String {
+        month(offset, today: today, calendar: calendar)?.formatted(.dateTime.month(.wide).year()) ?? ""
+    }
+
     /// The main button for `weeksFromNow`'s `nights`. Plan my week shows exactly when the deck has a night to deal
     /// (`PlanDeck.emptyDinnerDays`, which counts a weekly dinner's night as taken before its copy exists). Get
-    /// groceries only for tonight's seven nights: Groceries' plan card covers seven nights from today, so a full week
-    /// further on would open a list without its dishes.
+    /// groceries only for this week: Groceries' plan card covers seven nights from today, so a full week further on
+    /// would open a list without its dishes.
     static func action(
         weeksFromNow offset: Int, nights: [Date], plans: [MealPlanModel], today: Date, calendar: Calendar = .current
     ) -> Action {
@@ -74,5 +96,10 @@ enum PlanWeek {
         let empty = PlanDeck.emptyDinnerDays(week: nights, plans: plans, today: today, calendar: calendar)
         if !empty.isEmpty { return .planMyWeek }
         return offset == 0 ? .getGroceries : .none
+    }
+
+    private static func month(_ offset: Int, today: Date, calendar: Calendar) -> Date? {
+        guard let first = calendar.dateInterval(of: .month, for: today)?.start else { return nil }
+        return calendar.date(byAdding: .month, value: offset, to: first)
     }
 }

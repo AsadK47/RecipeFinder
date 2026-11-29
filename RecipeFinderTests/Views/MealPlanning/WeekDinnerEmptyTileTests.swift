@@ -3,8 +3,8 @@ import SwiftUI
 import ViewInspector
 @testable import RecipeFinder
 
-/// Plan's empty dinner nights ahead. Missed nights aren't drawn any more (design pass 2026-11-28, Screen rule 5):
-/// `PlanWeekTests.pastEmptyNightsAreHidden` pins that, replacing the old missed-night tile tests.
+/// Plan's free nights ahead: one tap to plan dinner. A missed night is only its quiet date in the week calendar
+/// (vision reset 2026-11-29; the rolling week's `pastEmptyNightsAreHidden` went with that view).
 @MainActor
 @Suite struct WeekDinnerEmptyTileTests {
 
@@ -16,7 +16,7 @@ import ViewInspector
     private func tile(_ box: Box = Box()) -> WeekDinnerEmptyTile {
         WeekDinnerEmptyTile(
             night: WeekDinners.Night(date: date, plan: nil, recipe: nil, isToday: false, isPast: false),
-            spokenDay: "Sunday 22", photoHeight: 96, onPlan: { box.planned = $0 }
+            spokenDay: "Sunday 22", onPlan: { box.planned = $0 }
         )
     }
 
@@ -28,7 +28,7 @@ import ViewInspector
     @Test func nightAheadPlansItsDateOnTap() throws {
         let box = Box()
         let view = try tile(box).inspect()
-        _ = try view.find(text: "Plan dinner")
+        _ = try view.find(text: "Add dinner")
         try view.find(ViewType.Button.self).tap()
         #expect(box.planned == date)
     }
