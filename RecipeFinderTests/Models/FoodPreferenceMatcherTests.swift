@@ -58,7 +58,17 @@ struct FoodPreferenceMatcherTests {
         ("spaghetti", [.cerealsWithGluten]),
         ("rolled oats", [.cerealsWithGluten]),
         ("panko breadcrumbs", [.cerealsWithGluten]),
-        ("hummus", [.sesame])
+        ("hummus", [.sesame]),
+        ("hazelnut chocolate", [.milk, .treeNuts]),
+        ("pistachio cheesecake", [.milk, .eggs, .treeNuts]),
+        ("coconut custard", [.milk, .eggs]),
+        ("cous cous", [.cerealsWithGluten]),
+        ("wholemeal", [.cerealsWithGluten]),
+        ("pork sausages", [.cerealsWithGluten]),
+        ("sponge cake", [.eggs, .cerealsWithGluten]),
+        ("chocolate brownies", [.eggs, .milk, .cerealsWithGluten]),
+        ("Thai red curry paste", [.crustaceans]),
+        ("gluten-free oats or regular breadcrumbs", [.cerealsWithGluten])
     ])
     func lineNamesItsAllergens(line: String, expected: [Allergen]) {
         let found = FoodPreferenceMatcher.allergens(in: line)
@@ -96,7 +106,9 @@ struct FoodPreferenceMatcherTests {
         ("crab apples", .crustaceans),
         ("tamari", .cerealsWithGluten),
         ("buckwheat", .cerealsWithGluten),
-        ("sweet potato", .eggs)
+        ("sweet potato", .eggs),
+        ("rice cakes", .eggs),
+        ("gluten-free bread", .cerealsWithGluten)
     ])
     func lookalikesDoNotCount(line: String, allergen: Allergen) {
         #expect(!FoodPreferenceMatcher.allergens(in: line).contains(allergen), "\"\(line)\" isn't \(allergen)")
@@ -132,6 +144,14 @@ struct FoodPreferenceMatcherTests {
         #expect(!Self.fits(["peanut butter", "sugar", "egg"], avoid))
         #expect(!Self.fits(["sugar", "egg"], name: "Peanut butter cookies", avoid))
         #expect(Self.fits(["sugar", "egg", "plain flour"], name: "Sugar cookies", avoid))
+    }
+
+    @Test("a gluten-free title doesn't clear the ingredients or the rest of the title")
+    func freeClaimCoversItsOwnWords() {
+        let glutenFree = FoodPreferences(diets: [.glutenFree])
+        #expect(!Self.fits(["fish", "beer"], name: "Gluten-free bread and beer battered fish", glutenFree))
+        #expect(!Self.fits(["plain flour"], name: "Gluten-free pancakes", glutenFree))
+        #expect(Self.fits(["gluten-free flour", "milk"], name: "Gluten-free pancakes", glutenFree))
     }
 
     @Test("avoiding milk keeps a coconut-milk curry and leaves out a butter chicken")

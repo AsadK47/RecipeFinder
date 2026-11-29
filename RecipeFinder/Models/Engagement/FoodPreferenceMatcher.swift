@@ -16,11 +16,33 @@ enum FoodPreferenceMatcher {
     }
 
     /// Whether `text` may contain any of `allergens` — checks only those, so the feed stays cheap.
+    /// Checked clause by clause ("gluten-free oats or breadcrumbs" → "gluten-free oats" | "breadcrumbs"), so a
+    /// "gluten free" claim only clears the words it describes.
     static func names(_ text: String, anyOf allergens: Set<Allergen>) -> Bool {
-        let words = DietaryInference.words(in: text)
-        guard !words.isEmpty else { return false }
-        let singulars = words.map(EnglishPlural.singular)
-        return allergens.contains { FoodAllergenWords.rule(for: $0).matches(words: words, singulars: singulars) }
+        clauses(of: text).contains { words in
+            let singulars = words.map(EnglishPlural.singular)
+            return allergens.contains { FoodAllergenWords.rule(for: $0).matches(words: words, singulars: singulars) }
+        }
+    }
+
+    private static let clauseBreaks: Set<String> = ["or", "and", "with", "plus"]
+
+    /// The line's words, split at punctuation and at "or" / "and" / "with" / "plus".
+    private static func clauses(of text: String) -> [[String]] {
+        var result: [[String]] = []
+        for part in text.split(whereSeparator: { ",;/()&+".contains($0) }) {
+            var clause: [String] = []
+            for word in DietaryInference.words(in: String(part)) {
+                if clauseBreaks.contains(word) {
+                    if !clause.isEmpty { result.append(clause) }
+                    clause = []
+                } else {
+                    clause.append(word)
+                }
+            }
+            if !clause.isEmpty { result.append(clause) }
+        }
+        return result
     }
 
     static func fits(_ recipe: RecipeModel, _ preferences: FoodPreferences) -> Bool {
@@ -92,7 +114,7 @@ enum FoodAllergenWords {
         let termsByFirstWord: [String: [Term]]
         /// Runs of words that never count, though they hold a term ("cream of tartar", "butter beans").
         let exempt: [[String]]
-        /// A claim on the line itself that rules the allergen out ("gluten free", "dairy free").
+        /// A claim in the clause that rules the allergen out ("gluten free", "dairy free").
         let freeClaim: [String]?
 
         struct Term: Sendable {
@@ -171,11 +193,12 @@ enum FoodAllergenWords {
         "cod", "coley", "dashi", "eel", "fishcake", "gravadlax", "haddock", "hake", "halibut", "herring", "katsuobushi",
         "kimchi", "kipper", "laksa", "lox", "mackerel", "monkfish", "mullet", "nuoc", "pilchard", "plaice", "pollock",
         "pollack", "roe", "salmon", "sardine", "seafood", "snapper", "sole", "sprat", "surimi", "swordfish", "tilapia",
-        "trout", "tuna", "turbot", "whitebait", "whiting", "worcestershire", "caesar", "nam pla"
+        "trout", "tuna", "turbot", "whitebait", "whiting", "worcestershire", "caesar", "nam pla", "furikake",
+        "tom yum"
     ]
     private static let crustaceanWords = [
         "crab", "crabmeat", "prawn", "shrimp", "lobster", "langoustine", "crayfish", "crawfish", "scampi", "krill",
-        "belacan", "shellfish", "seafood", "kimchi"
+        "belacan", "shellfish", "seafood", "kimchi", "curry paste", "laksa", "tom yum"
     ]
     private static let molluscWords = [
         "mussel", "clam", "oyster", "scallop", "squid", "calamari", "octopus", "cuttlefish", "snail", "escargot",
@@ -183,9 +206,10 @@ enum FoodAllergenWords {
     ]
 
     private static let seafoodSingulars = Set(
-        (fishWords + crustaceanWords + molluscWords).flatMap { $0.split(separator: " ") }
-            .map { EnglishPlural.singular(String($0)) }
-            .filter { $0 != "nam" && $0 != "pla" && $0 != "caesar" }
+        // Single words only ("curry paste" isn't a word to drop); a Caesar dressing isn't seafood to eat.
+        (fishWords + crustaceanWords + molluscWords)
+            .filter { !$0.contains(" ") && $0 != "caesar" }
+            .map(EnglishPlural.singular)
     )
 
     private static let rules: [Allergen: Rule] = [
@@ -205,7 +229,9 @@ enum FoodAllergenWords {
                 "muffin", "scone", "wafer", "digestive", "graham", "matzo", "matzah", "bran", "durum", "kamut",
                 "einkorn", "triticale", "roux", "dumpling", "wonton", "gyoza", "pizza", "pretzel", "dough", "stuffing",
                 "yorkshire", "bechamel", "béchamel", "soy sauce", "soya sauce", "shoyu", "teriyaki", "hoisin",
-                "worcestershire", "gochujang"
+                "worcestershire", "gochujang", "cous cous", "doughnut", "donut", "wholewheat", "wholemeal",
+                "wheatgerm", "tart", "brownie", "sponge", "wrap", "granola", "muesli", "flapjack", "samosa", "sausage",
+                "suet", "rusk"
             ],
             notAfter: [
                 "flour": [
@@ -231,12 +257,13 @@ enum FoodAllergenWords {
                 "egg", "yolk", "albumen", "mayonnaise", "mayo", "aioli", "hollandaise", "bearnaise", "béarnaise",
                 "meringue", "custard", "omelette", "omelet", "frittata", "quiche", "pavlova", "brioche", "eggnog",
                 "carbonara", "ladyfinger", "savoiardi", "challah", "pancake", "waffle", "crepe", "crêpe", "yorkshire",
-                "lemon curd", "lime curd", "orange curd"
+                "lemon curd", "lime curd", "orange curd", "cake", "cheesecake", "sponge", "brownie", "mousse",
+                "souffle", "soufflé", "macaron", "tiramisu", "choux", "eclair", "éclair", "profiterole", "fresh pasta"
             ],
             notAfter: each(
                 ["egg", "mayo", "mayonnaise", "aioli", "custard", "meringue"],
                 ["vegan", "plant", "based", "flax", "chia", "aquafaba"]
-            ),
+            ).merging(["cake": ["rice"]]) { first, _ in first },
             exempt: ["egg replacer", "egg substitute"]
         ),
 
@@ -256,10 +283,8 @@ enum FoodAllergenWords {
                 "pesto", "margarine", "pancake", "waffle", "crepe", "crêpe", "yorkshire", "carbonara"
             ],
             notAfter: each(
-                [
-                    "milk", "butter", "cream", "cheese", "cheesecake", "yoghurt", "yogurt", "curd", "kefir",
-                    "chocolate", "custard"
-                ],
+                // Not chocolate, custard or cheesecake: "hazelnut chocolate" and "coconut custard" usually hold milk.
+                ["milk", "butter", "cream", "cheese", "yoghurt", "yogurt", "curd", "kefir"],
                 plantQualifiers
             ),
             exempt: ["cream of tartar", "butter bean", "butter lettuce", "dairy free"],

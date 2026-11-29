@@ -13,18 +13,18 @@ struct FoodPreferencesTests {
         (FoodPreferences(diets: [.glutenFree, .dairyFree]), "Without: gluten, dairy"),
         (FoodPreferences(dislikes: ["Mushrooms"]), "Without: mushrooms"),
         (FoodPreferences(avoid: [.celery, .eggs, .fish, .mustard]), "Without: celery, eggs, fish +1"),
-        (FoodPreferences(diets: [.dairyFree], avoid: [.milk]), "Without: dairy")
+        (FoodPreferences(diets: [.dairyFree], avoid: [.milk]), "Without: dairy"),
+        (FoodPreferences(diets: [.vegetarian, .vegan, .pescatarian]), "Vegan")
     ])
     func summary(preferences: FoodPreferences, expected: String) {
         #expect(preferences.summary == expected)
     }
 
-    @Test("nothing chosen, or household size alone, shows no chip")
+    @Test("nothing chosen, or only blank dislikes, shows no chip")
     func noSummary() {
         #expect(FoodPreferences.empty.summary == nil)
-        #expect(FoodPreferences(householdSize: 4).summary == nil)
-        #expect(!FoodPreferences(householdSize: 4).narrowsSuggestions)
-        #expect(!FoodPreferences(householdSize: 4).isEmpty)
+        #expect(FoodPreferences(dislikes: [" "]).summary == nil)
+        #expect(FoodPreferences(dislikes: [" "]).isEmpty)
         #expect(FoodPreferences.empty.isEmpty)
     }
 
@@ -56,10 +56,13 @@ struct FoodPreferencesTests {
 
     @Test("round-trips through JSON, and an older blob missing fields still decodes")
     func codable() throws {
-        let prefs = FoodPreferences(diets: [.vegan], avoid: [.sesame], dislikes: ["olives"], householdSize: 3)
+        let prefs = FoodPreferences(diets: [.vegan], avoid: [.sesame], dislikes: ["olives"])
         let data = try JSONEncoder().encode(prefs)
         #expect(try JSONDecoder().decode(FoodPreferences.self, from: data) == prefs)
         let older = try #require(#"{"diets":["vegetarian"]}"#.data(using: .utf8))
         #expect(try JSONDecoder().decode(FoodPreferences.self, from: older) == FoodPreferences(diets: [.vegetarian]))
+        let newer = try #require(#"{"avoid":["sesame","kiwi"],"diets":["vegan","raw"]}"#.data(using: .utf8))
+        #expect(try JSONDecoder().decode(FoodPreferences.self, from: newer)
+            == FoodPreferences(diets: [.vegan], avoid: [.sesame]))
     }
 }
