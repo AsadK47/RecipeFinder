@@ -5,6 +5,21 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Vision tabs** (`agent/vision-tabs`, builder lane A 2026-11-29): Today's screen and its models went whole —
+  TodayView/IntroCards/Sections/NudgeCard/PlanTomorrowCard, TodaySnapshot, TodayFeed's hero/NextMeal/MealSlot,
+  TodayMealDay, TonightTiming, TodayNudge, TodayCards, TodayWeek (+ `PlanWeekTests.planAndTodayShareOneWindow`),
+  TodayProgress (TrophyShelfRequest kept in its own file), PrepAhead, CookingSheet, StreakChip, RecipeBrowse and the
+  clipboard card (the "+" sheet's paste box already takes links, so the card was dropped, not moved) — with their tests.
+  Kept: `RecipePicks` (quick + kitchen matches, used by Discover chapters, Plan deck, taste). Discover = the existing
+  feed + Recently cooked + one `TonightDinner` line (open planned dinner; cooked = ticked or cooked today, as Plan);
+  an empty library gets one "Add a recipe" button. You = sheet from ContentView (not per tab) so one place closes it on
+  tab switches and holds badge reveals (`youBusy`); avatar via `\.openYou` env set only on tab roots, read by
+  `ScreenTitleHeader` — no edits to Plan/Groceries files. Title now leading (centred wrapped "Groceries" beside two
+  buttons). Badges = one row near the bottom ("6 earned"), so the header line drops its badge count (MeStats) and is
+  no longer a button; ids `me.profile` (Badges row) / `me.settings` kept. Rejected: a gear in the You toolbar
+  (Settings would be said twice); keeping `recipes.mode` (owner: Recipes = all recipes). Retired keys
+  `recipes.mode`/`today.eatAt` stay in Reset's list so an old copy is still cleared (Privacy §4.3). Discover icon
+  `fork.knife`.
 - **Vision reset (C) Plan calendar** (`agent/vision-plan-calendar`, builder 2026-11-29): Plan = Week (Mon–Sun rows:
   date, dinner photo + name, tonight outlined + filled date; ‹ › a week, "Today" back) or Month (Monday-first grid from
   `MealPlanCalendar.monthGrid` — no longer dead — dinner thumbnail / dot, tap a day → its meals below). Monday first

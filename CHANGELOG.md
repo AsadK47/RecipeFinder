@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-11-29 · App vision reset tabs and You · 2f2fc78
+- For you: The app opens on Discover, with tonight's dinner up top and fresh ideas below; Recipes holds your whole library, and your cooking story, badges and Settings live behind your picture in the corner.
+- Behind the build: UI tests drive all four tabs and the You sheet; a reviewer and a challenger caught five details, fixed before it shipped.
+
 ## 2026-11-29 · App vision reset Plan calendar · 3ff6c19
 - For you: Plan is now a calendar — see your week Monday to Sunday or the whole month, tap + to plan a night, and add any recipe to your plan from its page, with Undo if you change your mind.
 - Behind the build: new tests pin the week, month grid and add-to-plan; a reviewer and a challenger caught three details, fixed before it shipped.
