@@ -13,6 +13,18 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-11-29 · Design pass Recipes tab · cd76e80
+- For you: Recipes now opens straight onto your food, with calmer rows and a Clear All that's always first when filters are on.
+- Behind the build: new tests pin the row facts, chapter lines and the empty-state clear action; a reviewer and a challenger checked it against the design rules.
+
+## 2026-11-29 · Design pass use-by dates · a6cb3e6
+- For you: Fresh food at home gets a suggested use-by date, shows "Use today" or "in 3 days", and once the date passes asks whether you used it, it's still good, or it went in the bin.
+- Behind the build: tests cover the estimates, labels and past-date answers; a reviewer and a challenger caught eight details, fixed before it shipped.
+
+## 2026-11-29 · Badge reveals · 3175443
+- For you: Earning two badges at once now shows each in turn, and both close as they should.
+- Behind the build: found while fixing a screenshot test; the test now earns two badges and closes each one.
+
 ## 2026-11-28 · Design pass recipe page and cooking · 441365e
 - For you: Each recipe now leads with one big Cook button, with times and servings on a single calm line, and cooking mode gives you a large Next button with the timer shown once.
 - Behind the build: new tests pin the facts line, the timer offer and your place in cooking mode; a reviewer and a challenger caught seven details, fixed before it shipped.
