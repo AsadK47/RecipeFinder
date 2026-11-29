@@ -21,11 +21,11 @@ struct FoodPreferencesTests {
 
     @Test("nothing chosen, or household size alone, shows no chip")
     func noSummary() {
-        #expect(FoodPreferences.none.summary == nil)
+        #expect(FoodPreferences.empty.summary == nil)
         #expect(FoodPreferences(householdSize: 4).summary == nil)
         #expect(!FoodPreferences(householdSize: 4).narrowsSuggestions)
         #expect(!FoodPreferences(householdSize: 4).isEmpty)
-        #expect(FoodPreferences.none.isEmpty)
+        #expect(FoodPreferences.empty.isEmpty)
     }
 
     @Test("gluten-free and dairy-free imply their allergens")
@@ -37,9 +37,12 @@ struct FoodPreferencesTests {
     @Test("dislikes are trimmed and kept once, whatever the case")
     func addDislike() {
         var prefs = FoodPreferences()
-        #expect(prefs.addDislike("  coriander "))
-        #expect(!prefs.addDislike("Coriander"))
-        #expect(!prefs.addDislike("   "))
+        let added = prefs.addDislike("  coriander ")
+        let repeated = prefs.addDislike("Coriander")
+        let blank = prefs.addDislike("   ")
+        #expect(added)
+        #expect(!repeated)
+        #expect(!blank)
         #expect(prefs.dislikes == ["coriander"])
         #expect(FoodPreferences(dislikes: ["olives", " ", "Olives", "capers"]).cleanDislikes == ["olives", "capers"])
     }

@@ -65,7 +65,7 @@ struct FoodPreferences: Codable, Equatable, Sendable {
     /// How many the cook usually cooks for; nil when not given.
     var householdSize: Int?
 
-    static let none = FoodPreferences()
+    static let empty = FoodPreferences()
 
     static let householdSizes = 1...12
 
@@ -127,7 +127,7 @@ struct FoodPreferences: Codable, Equatable, Sendable {
     /// The feed chip's words: "Vegetarian · without: nuts, dairy", "Without: mushrooms"; nil when nothing narrows.
     var summary: String? {
         let eating = Diet.allCases
-            .filter { [.vegetarian, .vegan, .pescatarian].contains($0) && diets.contains($0) }
+            .filter { [Diet.vegetarian, .vegan, .pescatarian].contains($0) && diets.contains($0) }
             .map(\.title)
         var without: [String] = []
         let excluded = excludedAllergens

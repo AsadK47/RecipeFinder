@@ -38,7 +38,7 @@ final class FoodPreferencesManager: FoodPreferencesManaging {
     static let preferencesKey = "foodPreferences"
     static let cardDismissedKey = "foodPreferencesCardDismissed"
 
-    private(set) var preferences: FoodPreferences = .none
+    private(set) var preferences: FoodPreferences = .empty
     private(set) var hasDismissedSuggestionCard = false
 
     @ObservationIgnored private let storage: LocalStore
@@ -74,7 +74,7 @@ final class FoodPreferencesManager: FoodPreferencesManaging {
     }
 
     private func load() {
-        preferences = storage.decodable(FoodPreferences.self, forKey: Self.preferencesKey) ?? .none
+        preferences = storage.decodable(FoodPreferences.self, forKey: Self.preferencesKey) ?? .empty
         hasDismissedSuggestionCard = storage.bool(forKey: Self.cardDismissedKey)
     }
 }

@@ -22,12 +22,12 @@ final class DiscoveryFeedModel {
     /// Rebuilds the pool after a library or kitchen change. The first call deals the first page; later ones keep the
     /// chapters already on screen (with fresh recipe copies, deleted ones gone) and carry on without repeats.
     /// `alreadyShown` only applies to the first deal (see `DiscoveryPager.init`). `preferences` narrows what's dealt
-    /// (`FoodPreferenceMatcher`); pass `.none` to show everything.
+    /// (`FoodPreferenceMatcher`); pass `.empty` to show everything.
     func update(
         recipes: [RecipeModel],
         kitchenItemNames: [String],
         alreadyShown: Set<UUID> = [],
-        preferences: FoodPreferences = .none
+        preferences: FoodPreferences = .empty
     ) {
         let suggested = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
         let pool = DiscoveryPool.make(
