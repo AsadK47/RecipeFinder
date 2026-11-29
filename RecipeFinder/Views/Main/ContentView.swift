@@ -119,6 +119,9 @@ struct ContentView: View {
                 openMeAfterBadge = true
                 badgeManager.dismissCelebration()
             })
+            // A queued badge swaps in under the same cover: a fresh view, or it kept the last one's closed state and
+            // froze on screen with no medallion and no way to close.
+            .id(badge)
         }
         .errorAlert("Couldn't Save Recipe", message: $fileSaveError)
         .sheet(isPresented: $showAddRecipe, onDismiss: { addRecipeBusy = false }) {
