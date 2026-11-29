@@ -910,8 +910,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     private func dismissBadgeSheet(_ app: XCUIApplication) {
         let badgeSheet = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Badge Earned!'")).firstMatch
         // The sheet can close on its own between the wait and the swipe (seen in CI), so drag the window rather than
-        // the element — a drag never fails on a missing match, and with no sheet it lands harmlessly on Today.
-        if badgeSheet.waitForExistence(timeout: 3) {
+        // the element — a drag never fails on a missing match, and with no sheet it lands harmlessly on Today. Badges
+        // earned together queue, one sheet after another, so keep going until none is left.
+        for _ in 0..<3 where badgeSheet.waitForExistence(timeout: 3) {
             let window = app.windows.firstMatch
             window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
                 .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
