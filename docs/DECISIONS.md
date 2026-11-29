@@ -5,6 +5,7 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Shopping amounts** (`agent/shop-amounts-2`, builder 2026-11-29): singular at 1 via a reversed `countUnitPlurals` map in `unitText` (one place; ShopTrip is its only caller). Rejected: under-a-cup → whole tbsp in `RecipeShoppingList` — both reviewers showed it splits same-ingredient merges by unit (½ cup + 1 cup rice → "8 tbsp + 1 cup"; scaled servings split too) and reintroduces spoon totals the cupboard rule removed. True fractions need a Double `quantity` (model 19) → Needs owner. Pre-mortem: (1) a plural unit at 1 still reads plural → `amountSingularisesAtOne`; (2) a merged row keeps "1 cups" → `mergedRowSingularisesAtOne`; (3) capitals lost → "Cups" case.
 - **Plan rollover decision** (`agent/plan-rollover`, builder 2026-11-29): `rolledOver` → `rollover` returning one of
   three cases so the view's `else if` branch (c15d8dfd, untested) is a model decision; `weekStarts(touching:)` replaces
   the view's Set/sort. Case named `.stay` not `.none` (Optional ambiguity). Behaviour unchanged. Pre-mortem: (1) a

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-11-29 · Inbox shopping amounts · 517037b
+- For you: Groceries, shop mode and shared lists now say "1 cup" and "1 clove" for a single one, as you'd say it.
+- Behind the build: new tests cover every count unit at one; a reviewer and a challenger turned down a tablespoon conversion that would have split cups on the list.
+
 ## 2026-11-29 · Design pass Recipes tab · cd76e80
 - For you: Recipes now opens straight onto your food, with calmer rows and a Clear All that's always first when filters are on.
 - Behind the build: new tests pin the row facts, chapter lines and the empty-state clear action; a reviewer and a challenger checked it against the design rules.

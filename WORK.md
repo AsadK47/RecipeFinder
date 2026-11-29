@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
-- Get: 🚧 builder agent 2026-11-29 Inbox 🐞 Shopping amounts — `agent/shop-amounts` (singular unit at 1 in `UnitConversion.unitText`; under-1 cup → whole tbsp in `RecipeShoppingList`, since `ShoppingListItem.quantity` is Integer 64 and fractions would need a model version).
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds done — CloudKit Production schema has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25) — unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
@@ -70,6 +69,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 Shopping amounts singular-at-one landed 517037b (builder 2026-11-29); fractions under 1 → Needs owner (model 19). Leftover branches agent/shop-amounts, agent/shop-amounts-red unmerged — delete. Next: first open Inbox 🐞 needing no owner — 🐞 ShoppingListGrouping.swift:73 share text (check it isn't already fixed by agent/share-units-and-time-filter), else 🐞 editor round-trip.
 ✅ Inbox 🐞 MealPlanningView.swift:199 rollover decision landed 69ff42b..65aec37 (builder 2026-11-29; leftover branches agent/plan-rollover auto-cleanup, agent/plan-rollover-red unmerged — delete). ✅ CHALLENGES.md "moot" lines fixed (docs). Next: first open Inbox 🐞 needing no owner and not in a live lane (design-expiry, design-recipes, fix-today-planned-uitest are other sessions').
 ✅ Inbox 🐞 DietaryInference quails eggs / goats cheese landed fdeff06..8762546 in batch 2be6b3c (builder 2026-11-28, with agent/design-recipe; leftover branch agent/dietary-quail-goat-red unmerged — delete). Next: Inbox 🐞 docs/CHALLENGES.md:142 bulk "moot" lines (docs only), then 🐞 MealPlanningView.swift:199 weekly-dinner rollover test.
 ✅ Inbox 🐞 Settings › Notifications switches while denied landed 11aa9671..07279db (builder 2026-11-28; leftover branch agent/notification-denied-switches auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane — 🐞 Shopping amounts "1 cups"/¼ tsp (`ShopTrip.amount`) once agent/design-groceries is landed; Plan deck recurring dinner belongs to the Plan design lane.
