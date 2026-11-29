@@ -94,14 +94,32 @@ struct MealPlanRolloverTests {
     }
 
     @Test func todayLeftOpenMovesToTheNewDay() {
-        #expect(sut.rolledOver(selected: at(20, 9), lastToday: at(20, 22), now: at(21, 7)) == at(21, 7))
+        #expect(sut.rollover(selected: at(20, 9), lastToday: at(20, 22), now: at(21, 7)) == .moveTo(at(21, 7)))
     }
 
-    @Test func aDayTheCookPickedStays() {
-        #expect(sut.rolledOver(selected: at(24, 0), lastToday: at(20, 22), now: at(21, 7)) == nil)
+    /// c15d8dfd: a picked day stays, but the seven nights moved on, so the new last night's calendar week needs its
+    /// weekly dinners copied in (else its tile says "Plan dinner" on a taken night).
+    @Test func aDayTheCookPickedStaysButTheShownWeeksRefresh() {
+        #expect(sut.rollover(selected: at(24, 0), lastToday: at(20, 22), now: at(21, 7)) == .refreshWeeks)
     }
 
     @Test func sameDayChangesNothing() {
-        #expect(sut.rolledOver(selected: at(20, 9), lastToday: at(20, 8), now: at(20, 23)) == nil)
+        #expect(sut.rollover(selected: at(20, 9), lastToday: at(20, 8), now: at(20, 23)) == .none)
+        #expect(sut.rollover(selected: at(24, 0), lastToday: at(20, 8), now: at(20, 23)) == .none)
+    }
+
+    /// Fri 27 Nov 2026 → Thu 3 Dec spans the Sunday-first weeks of 22 and 29 Nov; both get weekly dinners.
+    @Test func aRollingWeekTouchesBothCalendarWeeks() {
+        let nights = sut.rollingWeek(from: at(27, 18))
+        #expect(sut.weekStarts(touching: nights) == [at(22, 0), at(29, 0)])
+    }
+
+    /// Moving on from Sat 28 to Sun 29 Nov drops the 22 Nov week: the nights now sit in one calendar week.
+    @Test func aRollingWeekFromSundayTouchesOneWeek() {
+        #expect(sut.weekStarts(touching: sut.rollingWeek(from: at(29, 7))) == [at(29, 0)])
+    }
+
+    @Test func noNightsTouchNoWeeks() {
+        #expect(sut.weekStarts(touching: []).isEmpty)
     }
 }
