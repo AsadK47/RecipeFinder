@@ -83,7 +83,8 @@ enum FoodPreferenceMatcher {
         let inferred = needsInference ? DietaryInference.infer(recipe) : DietaryInfo()
         if diets.contains(.vegetarian), !inferred.isVegetarian { return false }
         if diets.contains(.vegan), !inferred.isVegan { return false }
-        if diets.contains(.pescatarian), !isPescatarian(recipe) { return false }
+        // Vegetarian (or vegan) already rules out meat, so pescatarian needs its own check only without them.
+        if diets.contains(.pescatarian), !needsInference, !isPescatarian(recipe) { return false }
         // Gluten-free and dairy-free were checked as allergens (`excludedAllergens`).
         return true
     }
