@@ -5,6 +5,28 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Design pass (8) Settings + app-wide** (`agent/design-settings`, builder 2026-11-29): mistake-proofed in the source,
+  not per screen — `ScreenRulesTests` (pattern of `LocalStoreTests`' @AppStorage scan) scans Settings for hue literals /
+  per-row icon colours, Settings + Badges + Kitchen + Plan header/empty state + FilterSheet for mid-sentence capitals
+  (proper names and named documents allowed; legal bodies skipped), and the whole app for hand-rolled close buttons.
+  `SettingsIconTile` lost its colour parameter (all accent + `onAccent`), so a rainbow can't come back. Three sizes =
+  explicit heights in `PrimaryButton.Size` (50 / 44 / 32, compact hit 44 via `hitOutset`); compact was ~28 before.
+  `PrimaryButtonLabel` split out for `ShareLink` (cookbook share), `isLoading` for Export backup / Choose export file,
+  so Data management's three hand-rolled fills (blue/green/orange) + warning Reset → one accent primary (Export),
+  the rest secondary; Reset stays secondary (rule 1: destructive never primary; the alert carries the red). One close:
+  `sheetDismissButton(title:placement:)` replaced by `.sheetCloseButton()` (✕ trailing) and `.sheetCancelButton()` —
+  no title parameter, so "Done"/"Not Now"/"Close" can't drift back. Live-apply sheets (filter, amount, wizard section
+  editor) get ✕ (changes are already kept); rejected "Done" as a third style. Hand-drawn headers (badge pager/reveal,
+  shop mode, plan deck, add recipe, quick add/snack, meal time) use `SheetCloseButton` — the 44 pt frosted circle shop
+  mode/plan deck already had. Badges: Show less moves below the shelf it opens; Earned drops its count (header
+  "4 / 30" says it). Settings row names sentence case; Privacy Policy still says "Settings > Data Management" /
+  "Recipe Search" (case only, not untrue) — left for the next legal edit (two reviewers + website). "Clear All" chip
+  (pass 7) and FilterSheet also sentence case. Plan empty day: "Add a meal for <day>" replaces the negative heading +
+  "Tap below" line. Out of scope, noted: hand-rolled accent capsules on other tabs (WeekDinners, GrocerySearchResults,
+  CookTimer, PlanDeck controls) → next slice. Pre-mortem: (1) a sheet left with no way to close → UI tests tap
+  `sheet.close` on amount + share sheets, `badge.*.close`/`shop.close`/`planDeck.close` ids kept; (2) a renamed row
+  breaks a UI lookup → UI tests updated (Data management, Appearance & theme, Colour theme, Import finished) and the
+  UI shards run; (3) compact pills grow and wrap a row (Shop pill, Today) → shots 03, 16, 34a.
 - **Shopping amounts** (`agent/shop-amounts-2`, builder 2026-11-29): singular at 1 via a reversed `countUnitPlurals` map in `unitText` (one place; ShopTrip is its only caller). Rejected: under-a-cup → whole tbsp in `RecipeShoppingList` — both reviewers showed it splits same-ingredient merges by unit (½ cup + 1 cup rice → "8 tbsp + 1 cup"; scaled servings split too) and reintroduces spoon totals the cupboard rule removed. True fractions need a Double `quantity` (model 19) → Needs owner. Pre-mortem: (1) a plural unit at 1 still reads plural → `amountSingularisesAtOne`; (2) a merged row keeps "1 cups" → `mergedRowSingularisesAtOne`; (3) capitals lost → "Cups" case.
 - **Plan rollover decision** (`agent/plan-rollover`, builder 2026-11-29): `rolledOver` → `rollover` returning one of
   three cases so the view's `else if` branch (c15d8dfd, untested) is a model decision; `weekStarts(touching:)` replaces
