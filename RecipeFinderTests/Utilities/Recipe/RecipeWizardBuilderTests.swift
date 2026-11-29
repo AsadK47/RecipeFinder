@@ -472,6 +472,17 @@ struct IngredientSectionsTests {
         #expect(edited.last?.section == group)
     }
 
+    @Test("A stored group's header survives clearing its last row and typing a new one")
+    func storedGroupSurvivesEmptyingIt() {
+        let rows = [RecipeWizardView.IngredientItem(quantity: "200", unit: "g", name: "flour", section: "For the 2 layers")]
+        let known = IngredientTextBlock.groups(in: rows)
+        let cleared = IngredientTextBlock.items(from: "For the 2 layers:\n", reusing: rows, knownGroups: known)
+        #expect(cleared.isEmpty)
+        let retyped = IngredientTextBlock.items(from: "For the 2 layers:\n100 g sugar", reusing: cleared, knownGroups: known)
+        #expect(retyped.map(\.name) == ["sugar"])
+        #expect(retyped.map(\.section) == ["For the 2 layers"])
+    }
+
     @Test("Without a stored group, a line with a number stays an ingredient")
     func unknownNumberedLineStaysRow() {
         let items = IngredientTextBlock.items(from: "For the 2 layers:\n200 g flour")

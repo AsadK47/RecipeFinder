@@ -7,6 +7,8 @@ struct IngredientsStepView: View {
 
     @State private var text = ""
     @State private var seeded = false
+    /// Every group the box has held, so its header still reads back after its last row is cleared mid-edit.
+    @State private var knownGroups: Set<String> = []
     @FocusState private var editorFocused: Bool
 
     var body: some View {
@@ -63,10 +65,12 @@ struct IngredientsStepView: View {
         .onAppear {
             guard !seeded else { return }
             seeded = true
+            knownGroups = IngredientTextBlock.groups(in: ingredientItems)
             text = IngredientTextBlock.text(from: ingredientItems)
         }
         .onChange(of: text) { _, newText in
-            let items = IngredientTextBlock.items(from: newText, reusing: ingredientItems)
+            let items = IngredientTextBlock.items(from: newText, reusing: ingredientItems, knownGroups: knownGroups)
+            knownGroups.formUnion(IngredientTextBlock.groups(in: items))
             ingredientItems = items.isEmpty ? [RecipeWizardView.IngredientItem()] : items
         }
     }
