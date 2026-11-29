@@ -1,7 +1,7 @@
 import XCTest
 
 /// Core habit-loop UI smoke test — drives the real app to prove the wired screens, not just the
-/// engines: cooking a recipe surfaces the rating and the header streak chip, and the dead import
+/// engines: cooking a recipe surfaces the rating and the streak on You, and the dead import
 /// "example links" are gone. Asserts post-cook *deltas* so it holds regardless of prior library state.
 final class RecipeFinderHabitLoopUITests: XCTestCase {
 
@@ -16,7 +16,7 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         app.launchArguments += ["-ui-testing"]
         app.launch()
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 10)
-        // The app opens on Today; these flows start from the Recipes home.
+        // The app opens on Discover; these flows start from the Recipes home.
         app.tabBars.buttons["Recipes"].tap()
         return app
     }
@@ -65,7 +65,7 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
     }
 
     @MainActor
-    func testCookingShowsRatingAndStreakChip() {
+    func testCookingShowsRatingAndStreakOnYou() {
         let app = launchApp()
 
         // Open the first recipe in the library (starter seeds in a clean install, or the user's own recipes).
@@ -105,7 +105,7 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         XCTAssertTrue(element(app, id: "recipe.rating").waitForExistence(timeout: 5),
                       "Rating should appear after the recipe has been cooked.")
 
-        // …and the weekly-streak chip now shows beside Today's greeting (a cook this week ⇒ streak ≥ 1).
+        // …and You's header now shows the weekly streak (a cook this week ⇒ streak ≥ 1).
         // Back to the Recipes home. The first nav-bar button isn't always Back while the detail settles after the
         // Made it sheet (flaked 2/5 runs 2026-11-10), so confirm we're home and retry Back once before asserting.
         let home = element(app, id: "recipe.row")
@@ -116,20 +116,21 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         }
         checkpoint(app, "after Back")
         XCTAssertTrue(home.waitForExistence(timeout: 5), "Back should return to the Recipes home.")
-        // The streak's homes are Today and Me, not the Recipes header (design pass: one home per fact).
-        let chip = element(app, id: "streak.chip")
-        XCTAssertFalse(chip.exists, "The streak chip belongs on Today, not in the Recipes header.")
+        // The streak's home is You's header, not the Recipes header (design pass: one home per fact).
+        XCTAssertFalse(element(app, id: "streak.chip").exists, "No streak chip in the Recipes header.")
 
-        app.tabBars.buttons["Today"].tap()
-        let chipShown = chip.waitForExistence(timeout: 10)
-        if !chipShown {
+        openYou(app)
+        let summary = element(app, id: "me.summary")
+        let summaryShown = summary.waitForExistence(timeout: 10)
+        if !summaryShown {
             // CI logs are the only window into a cloud-run failure: dump what is on screen instead.
-            print("STREAK-DEBUG hierarchy on Today after cooking:\n\(app.debugDescription)")
+            print("STREAK-DEBUG hierarchy on You after cooking:\n\(app.debugDescription)")
         }
-        XCTAssertTrue(chipShown, "Streak chip should appear beside Today's greeting after cooking.")
+        XCTAssertTrue(summaryShown, "You's header should count the cook.")
+        XCTAssertTrue(summary.label.contains("week streak"), "A cook this week should show the streak on You.")
 
         let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = "Today — streak chip after cooking"
+        shot.name = "You — streak after cooking"
         shot.lifetime = .keepAlways
         add(shot)
     }
