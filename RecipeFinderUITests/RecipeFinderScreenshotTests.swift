@@ -461,22 +461,28 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "57-notifications-sunday-denied")
     }
 
-    /// Theme palette: every theme's picker and Discover, in Light and Dark (DEBUG `-ui-light` / `-ui-dark`).
-    /// `-ui-testing` resets the theme to Teal and the appearance to System on each launch, so later tests keep the
-    /// defaults. Settings lives in the You sheet, so each theme closes it for the Discover shot and opens it again.
+    /// Theme palette: every theme's picker, and Discover in a few of them, in Light and Dark (DEBUG `-ui-light` /
+    /// `-ui-dark`). `-ui-testing` resets the theme to Teal and the appearance to System on each launch, so later tests
+    /// keep the defaults. Settings lives in the You sheet, so a Discover shot closes it and opens it again — kept to
+    /// three themes: all eight pushed the Screenshots job past its 36-minute cap (run 46256244367).
     @MainActor
     func testCaptureThemes() {
         let themes = ["Tomato", "Saffron", "Honey", "Herb", "Teal", "Blueberry", "Plum", "Raspberry"]
+        let discoverThemes: Set<String> = ["Tomato", "Teal", "Plum"]
         for mode in ["light", "dark"] {
             let app = XCUIApplication()
             app.launchArguments += ["-ui-testing", "-ui-\(mode)"]
             app.launch()
             XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+            var pickerOpen = false
             for theme in themes {
-                openSettings(app)
-                app.staticTexts["Appearance & theme"].firstMatch.tap()
-                XCTAssertTrue(app.buttons["theme.Teal"].waitForExistence(timeout: 5), "Appearance should show the picker.")
-                settle(0.8)
+                if !pickerOpen {
+                    openSettings(app)
+                    app.staticTexts["Appearance & theme"].firstMatch.tap()
+                    XCTAssertTrue(app.buttons["theme.Teal"].waitForExistence(timeout: 5), "Appearance should show the picker.")
+                    settle(0.8)
+                    pickerOpen = true
+                }
                 let swatch = app.buttons["theme.\(theme)"]
                 XCTAssertTrue(swatch.waitForExistence(timeout: 5), "The picker should offer \(theme).")
                 for _ in 0..<3 where !swatch.isHittable { app.swipeUp() }
@@ -486,10 +492,13 @@ final class RecipeFinderScreenshotTests: XCTestCase {
                 wait(for: [selected], timeout: 5)
                 settle(0.8)
                 snap(app, "61-theme-\(theme.lowercased())-\(mode)")
-                closeYou(app)
-                app.tabBars.buttons["Discover"].tap()
-                settle(0.8)
-                snap(app, "62-discover-\(theme.lowercased())-\(mode)")
+                if discoverThemes.contains(theme) {
+                    closeYou(app)
+                    pickerOpen = false
+                    app.tabBars.buttons["Discover"].tap()
+                    settle(0.8)
+                    snap(app, "62-discover-\(theme.lowercased())-\(mode)")
+                }
             }
             app.terminate()
         }
