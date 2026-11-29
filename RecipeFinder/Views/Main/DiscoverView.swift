@@ -1,0 +1,169 @@
+import SwiftUI
+
+/// Discover tab — find something you want to cook (PRODUCT.md, vision reset 2026-11-29): the endless photo feed is the
+/// whole screen. When tonight's dinner is planned and not yet cooked, one slim "Tonight: X · Cook" line sits above it;
+/// nothing else comes before the food. Day one works too: the bundled recipes fill the feed.
+struct DiscoverView: View {
+    /// Opens the "+" add-recipe sheet (the empty library's one button).
+    let onAddRecipe: () -> Void
+
+    @Environment(\.recipeStore) private var recipeStore
+    @Environment(\.mealPlanning) private var mealPlanning
+    @Environment(\.kitchen) private var kitchen
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// Pushes the recipe with cooking mode already up, so finishing lands on its detail (Made it, rating).
+    private struct CookRoute: Hashable { let recipeID: UUID }
+
+    @State private var path = NavigationPath()
+    /// Endless chapters, rebuilt on library/kitchen change and paged as you scroll.
+    @State private var feed = DiscoveryFeedModel()
+    @State private var recentlyCooked: [RecipeModel] = []
+    /// Tonight's planned dinner while it's still to cook; refreshed on data change, not in `body`.
+    @State private var tonight: RecipeModel?
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ZStack {
+                AppBackground()
+
+                VStack(spacing: 0) {
+                    ScreenTitleHeader("Discover")
+                    if recipeStore.recipes.isEmpty, !recipeStore.isLoading {
+                        emptyLibrary
+                    } else {
+                        scroll
+                    }
+                }
+            }
+            .appNavigationTitle("")
+            // Discover draws its own title header; an empty bar above it would only waste space.
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: CookRoute.self) { route in
+                if let recipe = recipeStore.recipes.first(where: { $0.id == route.recipeID }) {
+                    RecipeDetailView(recipe: recipe, startsCooking: true)
+                }
+            }
+            .navigationDestination(for: UUID.self) { id in
+                if let recipe = recipeStore.recipes.first(where: { $0.id == id }) {
+                    RecipeDetailView(recipe: recipe)
+                }
+            }
+        }
+        .onAppear {
+            refreshTonight()
+            updateFeed()
+        }
+        .onChange(of: recipeStore.recipes) { _, _ in
+            refreshTonight()
+            updateFeed()
+        }
+        .onChange(of: kitchen.items) { _, _ in updateFeed() }
+        // Back after midnight: tonight is a new day's dinner.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { refreshTonight() }
+        }
+    }
+
+    private var scroll: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: AppTheme.cardVerticalSpacing) {
+                if let tonight {
+                    DiscoverTonightLine(
+                        recipe: tonight,
+                        onOpen: { path.append(tonight.id) },
+                        onCook: { path.append(CookRoute(recipeID: tonight.id)) }
+                    )
+                }
+                if !recentlyCooked.isEmpty {
+                    DiscoveryChapterView(chapter: DiscoveryChapter(
+                        id: -1, kind: .recentlyCooked, layout: .row, recipes: recentlyCooked
+                    ))
+                }
+                ForEach(feed.chapters) { chapter in
+                    DiscoveryChapterView(chapter: chapter)
+                        .padding(.top, AppTheme.spacing12)
+                        .onAppear { feed.chapterAppeared(chapter) }
+                }
+            }
+            .padding(.horizontal, AppTheme.cardHorizontalPadding)
+            .padding(.top, AppTheme.spacing8)
+            .padding(.bottom, AppTheme.cardHorizontalPadding)
+        }
+        .refreshable { await recipeStore.refresh() }
+    }
+
+    /// Every recipe deleted: one invitation with one button (Screen rule 6), never a blank feed.
+    private var emptyLibrary: some View {
+        VStack(spacing: AppTheme.spacing16) {
+            Spacer(minLength: 0)
+            Image(systemName: "fork.knife")
+                .font(.largeTitle)
+                .adaptiveSecondaryForeground()
+                .accessibilityHidden(true)
+            Text("Add a recipe and Discover fills with ideas")
+                .font(.headline)
+                .adaptiveForegroundColor()
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            PrimaryButton("Add a recipe", systemImage: "plus", size: .large, action: onAddRecipe)
+                .accessibilityIdentifier("discover.addRecipe")
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, AppTheme.spacing20)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func refreshTonight() {
+        let today = Calendar.current.startOfDay(for: Date())
+        // Weekly meals are copied in when Plan opens a week; do it here too so tonight's shows.
+        mealPlanning.propagateRecurring(toWeekStarting: today)
+        tonight = TonightDinner.toCook(plans: mealPlanning.mealPlans(for: today), recipes: recipeStore.recipes)
+    }
+
+    /// Reads the kitchen here, not in `body`, so pantry toggles in a pushed recipe don't re-render the feed.
+    private func updateFeed() {
+        let recipes = recipeStore.recipes
+        recentlyCooked = DiscoveryPool.recentlyCooked(recipes)
+        // Kept out of the first deal: the Recently cooked row above already shows these.
+        feed.update(
+            recipes: recipes, kitchenItemNames: kitchen.items.map(\.name), alreadyShown: Set(recentlyCooked.map(\.id))
+        )
+    }
+}
+
+/// "Tonight: Dal · Cook" — one slim line: the name opens the recipe, Cook opens cooking mode.
+struct DiscoverTonightLine: View {
+    let recipe: RecipeModel
+    let onOpen: () -> Void
+    let onCook: () -> Void
+
+    var body: some View {
+        HStack(spacing: AppTheme.spacing12) {
+            Button(action: onOpen) {
+                (Text("Tonight: ").foregroundStyle(.secondary) + Text(recipe.name))
+                    .font(.subheadline.weight(.semibold))
+                    .adaptiveForegroundColor()
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, minHeight: AppTheme.height44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Tonight: \(recipe.name)")
+            .accessibilityHint("Opens the recipe")
+            .accessibilityIdentifier("discover.tonight")
+
+            PrimaryButton("Cook", systemImage: "frying.pan.fill", size: .compact, action: onCook)
+                .accessibilityLabel("Cook \(recipe.name)")
+                .accessibilityIdentifier("discover.tonight.cook")
+        }
+        .padding(.leading, AppTheme.spacing16)
+        .padding(.trailing, AppTheme.spacing8)
+        .appCard()
+    }
+}
+
+#Preview {
+    DiscoverView(onAddRecipe: {})
+}

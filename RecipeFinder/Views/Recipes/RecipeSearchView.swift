@@ -25,13 +25,6 @@ struct RecipeSearchView: View {
     @State var facets = RecipeLibraryFacets()
     @FocusState var isSearchFocused: Bool
     @Environment(\.collections) var collectionManager
-    @Environment(\.kitchen) var kitchen
-    /// Endless chapters below the library while browsing; rebuilt on library/kitchen change, paged as you scroll.
-    @State var discovery = DiscoveryFeedModel()
-    @State var recentlyCooked: [RecipeModel] = []
-    /// Discover | My recipes; remembered, and set to Discover by Today's "Keep browsing →".
-    @AppStorage(RecipeBrowse.modeKey) var browseMode: RecipeBrowse.Mode = RecipeBrowse.defaultMode
-    @AppStorage(RecipeBrowse.discoverRequestKey) private var discoverRequests = 0
     @State var selectedCollectionID: UUID? = nil
     @State var navigationPath = NavigationPath()
     /// Changed to rebuild the stack at its root (see `applyBrowseRequest`).
@@ -105,15 +98,11 @@ struct RecipeSearchView: View {
             updateFilterCache()
             checkSharedImportInbox()
             updateDerivedMetadata()
-            updateDiscovery()
             applyBrowseRequest()
         }
-        .onChange(of: browseMode) { _, _ in updateDiscovery() }
-        .onChange(of: discoverRequests) { _, _ in showDiscover() }
         .onChange(of: browseRequest) { _, _ in applyBrowseRequest() }
         .onChange(of: recipes) { _, _ in
             updateDerivedMetadata()
-            updateDiscovery()
             openPendingRecipeIfAvailable()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
@@ -145,9 +134,6 @@ struct RecipeSearchView: View {
     private var allRecipesContent: some View {
         VStack(spacing: 0) {
             searchHeaderGroup
-            if RecipeBrowse.showsModePicker(criteria: filterCriteria, libraryCount: recipes.count) {
-                modePicker
-            }
             activeFiltersSection
             recipeContentArea
         }
@@ -168,20 +154,11 @@ struct RecipeSearchView: View {
             } else {
                 RecipeResultsList(
                     filteredRecipes: current,
-                    discovery: content == .discover
-                        ? RecipeResultsList.Discovery(recentlyCooked: recentlyCooked, feed: discovery)
-                        : nil,
                     onRequestDelete: { recipeToDelete = $0 },
                     onRefresh: refreshRecipesAsync
                 )
-                // A fresh scroll per side, so switching never lands mid-list or mid-feed.
-                .id(content)
             }
         }
-    }
-
-    private var content: RecipeBrowse.Content {
-        RecipeBrowse.content(mode: browseMode, criteria: filterCriteria, libraryCount: recipes.count)
     }
 
     // Identifiable wrapper so a shared import URL presents via `.sheet(item:)` — content rebuilds from the value

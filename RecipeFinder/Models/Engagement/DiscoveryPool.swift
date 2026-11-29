@@ -42,7 +42,7 @@ struct DiscoveryChapter: Identifiable, Equatable {
         switch kind {
         case .recentlyCooked: "Recently cooked"
         case .becauseYouLoved(let name): "Because you loved \(name)"
-        case .quick: "Under \(TodayFeed.quickLimitMinutes) minutes"
+        case .quick: "Under \(RecipePicks.quickLimitMinutes) minutes"
         case .usesWhatYouHave: "Uses what you have"
         case .cookAgain: "Cook it again"
         case .newToYou: "New to you"
@@ -140,14 +140,14 @@ struct DiscoveryPool: Equatable {
 
         // Typed in steps: Xcode 27's type checker times out on the single chained expression.
         let timed: [(recipe: RecipeModel, minutes: Int)] = sorted.compactMap { recipe in
-            TodayFeed.quickMinutes(of: recipe).map { (recipe: recipe, minutes: $0) }
+            RecipePicks.quickMinutes(of: recipe).map { (recipe: recipe, minutes: $0) }
         }
         let quick: [RecipeModel] = timed
             .sorted { lhs, rhs in
                 lhs.minutes != rhs.minutes ? lhs.minutes < rhs.minutes : lhs.recipe.name < rhs.recipe.name
             }
             .map { $0.recipe }
-        let kitchen = TodayFeed.kitchenMatches(recipes: sorted, kitchenItemNames: kitchenItemNames).map(\.recipe)
+        let kitchen = RecipePicks.kitchenMatches(recipes: sorted, kitchenItemNames: kitchenItemNames).map(\.recipe)
         let fixed = [
             Source(kind: .quick, candidates: quick, isRanked: false),
             Source(kind: .usesWhatYouHave, candidates: kitchen, isRanked: true),

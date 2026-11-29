@@ -136,7 +136,8 @@ final class LocalStore: @unchecked Sendable {
     static let unprefixedPreferenceKeys: Set<String> = [
         "appearanceMode", "preferredColorScheme", "keepScreenAwake", "measurementSystem", "webSearchEngine",
         "timerNotifications", "shoppingListReminders", "reminderTime", "skipRecipeDeleteConfirmation",
-        "groceriesStoreFilter", GroceriesMode.modeKey, RecipeBrowse.modeKey, "today.eatAt",
+        // "recipes.mode" and "today.eatAt" are retired (vision reset 2026-11-29) but an older copy may still hold them.
+        "groceriesStoreFilter", GroceriesMode.modeKey, "recipes.mode", "today.eatAt",
         "hasTickedIngredient", "ingredientPulseCount", "hasSeenAddRecipeTip"
     ]
 

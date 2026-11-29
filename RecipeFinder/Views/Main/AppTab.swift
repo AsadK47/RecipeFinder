@@ -1,38 +1,37 @@
 import Foundation
 
-/// The five main tabs (and iPad sidebar rows), in display order.
+/// The four main tabs (and iPad sidebar rows), in display order; one job each (PRODUCT.md, vision reset 2026-11-29).
+/// You is the avatar sheet top-right on every tab, not a tab.
 enum AppTab: String, CaseIterable, Hashable, Identifiable {
-    case today, recipes, plan, groceries, me
+    case discover, recipes, plan, groceries
 
-    /// Today is the daily reason to open the app: tonight's meal and what to cook next.
-    static let launchDefault: AppTab = .today
+    /// Discover opens first: something good to cook, even on day one.
+    static let launchDefault: AppTab = .discover
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .today: "Today"
+        case .discover: "Discover"
         case .recipes: "Recipes"
         case .plan: "Plan"
         case .groceries: "Groceries"
-        case .me: "Me"
         }
     }
 
     var icon: String {
         switch self {
-        case .today: "sun.max.fill"
+        case .discover: "fork.knife"
         case .recipes: "book.fill"
         case .plan: "calendar"
         case .groceries: "cart.fill"
-        case .me: "person.crop.circle.fill"
         }
     }
 
     /// The tab a navigation notification (notification tap, intent, imported file) opens; nil for ones that don't switch tabs.
     static func destination(for name: Notification.Name) -> AppTab? {
         switch name {
-        case .openToday: .today
+        case .openDiscover: .discover
         case .openRecipes, .openRecipe: .recipes
         case .openGroceries: .groceries
         case .openMealPlan: .plan

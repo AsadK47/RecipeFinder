@@ -60,11 +60,6 @@ import Foundation
         #expect(nights(-1) == (-7..<0).map { cal.startOfDay(for: day($0)) })
     }
 
-    @Test func planAndTodayShareOneWindow() {
-        let today = TodayWeek.make(recipes: [], plans: [], tonightIDs: [], now: now, calendar: cal)
-        #expect(nights() == today.days.map(\.date))
-    }
-
     @Test(arguments: [(0, 0), (6, 0), (7, 1), (13, 1), (14, 2), (-1, -1), (-7, -1), (-8, -2)])
     func offsetHoldsTheDate(dayOffset: Int, expected: Int) {
         #expect(PlanWeek.offset(showing: day(dayOffset), today: now, calendar: cal) == expected)

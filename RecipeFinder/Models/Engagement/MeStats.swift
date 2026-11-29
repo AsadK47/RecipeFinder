@@ -1,30 +1,30 @@
 import Foundation
 
-/// Me's header line under the name: "15 meals · 4-week streak · 6 badges". Each count lives here once on Me, so the
-/// cookbook, taste and story cards don't repeat it.
+/// You's header line under the name: "15 meals · 4-week streak". Badges have their own row near the bottom of You
+/// (vision reset 2026-11-29), so the count is said there, once.
 struct MeSummary: Equatable {
     let meals: Int
     let streakWeeks: Int
-    let badges: Int
-    /// The visible line; zeros are left out (Screen rule 6).
+    /// The visible line; zeros are left out, and nothing yet is empty, so the header shows no line (Screen rule 6).
     let text: String
     /// The same counts as phrases for VoiceOver, which reads "·" as nothing and "4-week" oddly.
     let spoken: String
+
+    var isEmpty: Bool { text.isEmpty }
 }
 
-/// Counts for Me's header — meals cooked and the week streak come from the same metrics the badges use, so the
+/// Counts for You's header — meals cooked and the week streak come from the same metrics the badges use, so the
 /// header and the badge progress never disagree. "Meals", not "dinners": every cook counts, desserts and lunches
 /// too. Pure so the wording is pinned by tests.
 enum MeStats {
-    static func summary(recipes: [RecipeModel], streakWeeks: Int, badges: Int) -> MeSummary {
+    static func summary(recipes: [RecipeModel], streakWeeks: Int) -> MeSummary {
         let metrics = BadgeMetrics.from(recipes: recipes, streakWeeks: streakWeeks)
-        return summary(meals: metrics.recipesCooked, streakWeeks: metrics.weeklyStreak, badges: badges)
+        return summary(meals: metrics.recipesCooked, streakWeeks: metrics.weeklyStreak)
     }
 
-    static func summary(meals: Int, streakWeeks: Int, badges: Int) -> MeSummary {
+    static func summary(meals: Int, streakWeeks: Int) -> MeSummary {
         let meals = max(meals, 0)
         let weeks = max(streakWeeks, 0)
-        let badges = max(badges, 0)
         var shown: [String] = []
         var spoken: [String] = []
         if meals > 0 {
@@ -35,14 +35,9 @@ enum MeStats {
             shown.append("\(weeks)-week streak")
             spoken.append("\(weeks) week streak")
         }
-        if badges > 0 {
-            shown.append(badges == 1 ? "1 badge" : "\(badges) badges")
-            spoken.append(badges == 1 ? "1 badge earned" : "\(badges) badges earned")
-        }
         return MeSummary(
-            meals: meals, streakWeeks: weeks, badges: badges,
-            text: shown.isEmpty ? "Your badges" : shown.joined(separator: " · "),
-            spoken: spoken.isEmpty ? "Your badges" : spoken.joined(separator: ", ")
+            meals: meals, streakWeeks: weeks,
+            text: shown.joined(separator: " · "), spoken: spoken.joined(separator: ", ")
         )
     }
 }

@@ -14,12 +14,17 @@ struct ContentView: View {
     @Environment(\.madeItPresenter) private var madeItPresenter
     @Environment(\.mealPlanning) private var mealPlanning
     @Environment(\.scenePhase) private var scenePhase
-    /// Set by "View all badges"; the Me tab opens once the badge reveal has fully closed.
-    @State private var openMeAfterBadge = false
-    /// Asks Me to open Profile, where the trophy shelf lives; Me clears it once it has.
+    /// The You sheet (avatar top right on every tab).
+    @State private var showYou = false
+    /// True from opening You until it has fully dismissed: a badge celebration waits for it, since a cover presented
+    /// over (or mid-dismissal of) a sheet is silently dropped.
+    @State private var youBusy = false
+    /// Bumped when You closes, so the tab avatars reload a photo or name changed there.
+    @State private var youProfileVersion = 0
+    /// Set by "View all badges"; You opens once the badge reveal has fully closed.
+    @State private var openYouAfterBadge = false
+    /// Asks You to open Badges, where the trophy shelf lives; You clears it once it has.
     @State private var showTrophyShelf = false
-    /// Today's next-badge row: which badge card Profile opens on the shelf; Profile clears it once handled.
-    @State private var trophyShelfRequest: TrophyShelfRequest?
     @State private var showAddRecipe = false
     /// A filter for Recipes to apply (tapping a recipe's cuisine); Recipes clears it once applied.
     @State private var recipeBrowseRequest: RecipeBrowseRequest?
@@ -28,8 +33,6 @@ struct ContentView: View {
     /// True from opening the "+" sheet until it has fully dismissed: a badge earned by the import waits for it, since a
     /// second sheet presented over (or mid-dismissal of) another is silently dropped.
     @State private var addRecipeBusy = false
-    /// A link pasted on Today's clipboard card, imported straight away.
-    @State private var clipboardLink: ClipboardLinkImport?
     @State private var pendingFileImport: RecipeModel?
     @State private var fileImportError: String?
     /// The latest file being read — a newer tap cancels it so a slow earlier read can't replace the newer recipe.
@@ -56,7 +59,7 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { mealPlanning.syncPlanNudge() }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .openToday)) { select(AppTab.destination(for: $0.name)) }
+        .onReceive(NotificationCenter.default.publisher(for: .openDiscover)) { select(AppTab.destination(for: $0.name)) }
         .onReceive(NotificationCenter.default.publisher(for: .openRecipes)) {
             recipeBrowseRequest = RecipeBrowseRequest(userInfo: $0.userInfo)
             select(AppTab.destination(for: $0.name))
@@ -102,21 +105,21 @@ struct ContentView: View {
             get: {
                 BadgeReveal.showing(
                     badgeManager.pendingCelebration,
-                    isAnotherSheetUp: madeItPresenter.isBusy || addRecipeBusy
+                    isAnotherSheetUp: madeItPresenter.isBusy || addRecipeBusy || youBusy
                 )
             },
             set: { if $0 == nil { badgeManager.dismissCelebration() } }
         ), onDismiss: {
-            if openMeAfterBadge {
-                openMeAfterBadge = false
-                select(.me)
+            if openYouAfterBadge {
+                openYouAfterBadge = false
                 showTrophyShelf = true
+                openYou()
             }
         }) { badge in
             BadgeRevealView(badge: badge, onDismiss: {
                 badgeManager.dismissCelebration()
             }, onViewAllBadges: {
-                openMeAfterBadge = true
+                openYouAfterBadge = true
                 badgeManager.dismissCelebration()
             })
             // A queued badge swaps in under the same cover: a fresh view, or it kept the last one's closed state and
@@ -127,14 +130,11 @@ struct ContentView: View {
         .sheet(isPresented: $showAddRecipe, onDismiss: { addRecipeBusy = false }) {
             ImportView()
         }
-        .sheet(item: $clipboardLink, onDismiss: {
-            addRecipeBusy = false
-            fileSaveError = pendingFileSaveError
-            pendingFileSaveError = nil
-        }) { link in
-            AddRecipeImportFlow(source: .link(link.url), existingNames: store.recipes.map(\.name)) {
-                saveLinkImport($0)
-            }
+        .sheet(isPresented: $showYou, onDismiss: {
+            youBusy = false
+            youProfileVersion &+= 1
+        }) {
+            YouView(openBadges: $showTrophyShelf)
         }
         .sheet(item: $pendingFileImport, onDismiss: {
             fileSaveError = pendingFileSaveError
@@ -155,30 +155,20 @@ struct ContentView: View {
         select(.recipes)
     }
 
-    /// Same outcome as the "+" sheet's link import: first-import badge on success (shown once the sheet closes).
-    private func saveLinkImport(_ recipe: RecipeModel) {
-        switch RecipeImportStore.outcome(didPersist: store.add(recipe), recipeName: recipe.name, source: .link) {
-        case .failed(let name):
-            logger.error("Failed to save clipboard-link recipe '\(name)'")
-            pendingFileSaveError = "\"\(name)\" couldn't be saved. Please try again."
-        case .saved(let badge):
-            HapticManager.shared.success()
-            if let badge { BadgeManager.shared.unlockBadge(badge) }
-        }
-    }
-
-    private func importClipboardLink(_ url: URL) {
-        addRecipeBusy = true
-        clipboardLink = ClipboardLinkImport(url: url)
-    }
-
     private func openAddRecipe() {
         addRecipeBusy = true
         showAddRecipe = true
     }
 
+    private func openYou() {
+        youBusy = true
+        showYou = true
+    }
+
+    /// A navigation request (notification tap, badge "earn it here", imported file) closes You so the tab shows.
     private func select(_ tab: AppTab?) {
         guard let tab else { return }
+        showYou = false
         selectedTab = tab
         sidebarSelection = tab
     }
@@ -232,16 +222,20 @@ struct ContentView: View {
         tabRoot(sidebarSelection ?? .launchDefault)
     }
 
-    @ViewBuilder
+    /// Each root shows the You avatar in its title header (`ScreenTitleHeader` reads `openYou`).
     private func tabRoot(_ tab: AppTab) -> some View {
+        tabContent(tab)
+            .environment(\.openYou, YouSheetAction(open: { openYou() }, profileVersion: youProfileVersion))
+    }
+
+    @ViewBuilder
+    private func tabContent(_ tab: AppTab) -> some View {
         switch tab {
-        case .today: TodayView(onOpen: { select($0) }, onAddRecipe: openAddRecipe,
-                               onImportLink: importClipboardLink)
+        case .discover: DiscoverView(onAddRecipe: openAddRecipe)
         case .recipes: RecipeSearchView(isLoading: store.isLoading, browseRequest: $recipeBrowseRequest,
                                            onAddRecipe: openAddRecipe)
         case .plan: MealPlanningView(weekRequest: $planWeekRequest)
         case .groceries: KitchenShoppingView()
-        case .me: MeView(openProfile: $showTrophyShelf, trophyShelfRequest: $trophyShelfRequest)
         }
     }
 
@@ -304,7 +298,3 @@ struct ContentView: View {
         .environment(\.managedObjectContext, PersistenceController.shared.container.viewContext)
 }
 
-private struct ClipboardLinkImport: Identifiable {
-    let url: URL
-    var id: String { url.absoluteString }
-}

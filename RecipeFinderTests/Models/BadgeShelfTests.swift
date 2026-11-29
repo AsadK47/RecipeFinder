@@ -167,15 +167,6 @@ import Testing
         #expect(BadgeShelf.nextUp(everything, metrics: BadgeMetrics()).isEmpty)
     }
 
-    @Test func nextUpAgreesWithTodaysNextBadge() {
-        let metrics = BadgeMetrics(recipesCooked: 7, weeklyStreak: 1, sameRecipeCooked: 2)
-        let today = BadgeType.closest(metrics: metrics, unlockedBadgeIDs: [BadgeType.headChef.rawValue],
-                                      among: TodayProgress.cookingMetrics, limit: 1)
-        #expect(today == [.cookedTen])
-        #expect(BadgeShelf.nextUp(all([earned(.headChef, daysAgo: 1)]), metrics: metrics).first?.id
-            == BadgeType.cookedTen.rawValue)
-    }
-
     @Test func nextUpShowsOneStepPerLadderSoTheFirstCookIsntCrowdedOut() {
         // 1/5, 1/10, 1/25 recipes would all outrank Head Chef's 0/1 if every rung competed.
         let next = BadgeShelf.nextUp(all([earned(.firstRecipe, daysAgo: 1)]), metrics: BadgeMetrics(recipesCollected: 1))

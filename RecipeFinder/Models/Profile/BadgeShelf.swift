@@ -52,7 +52,7 @@ enum BadgeEarnAction: Equatable {
     /// Posted once the pager has closed; ContentView switches to `tab`.
     var notification: Notification.Name {
         switch self {
-        case .cook: .openToday
+        case .cook: .openDiscover
         case .rate, .addRecipe: .openRecipes
         case .plan: .openMealPlan
         case .groceries: .openGroceries
@@ -120,12 +120,9 @@ extension BadgeType {
 
     /// The locked threshold badges closest to done, one per metric: highest share done first, then fewest left, then the badge
     /// list's own order. A badge already reached but not yet shown as earned is skipped (it's about to unlock).
-    /// `kinds` limits which metrics count (Today: cooking only); nil = every kind.
-    static func closest(
-        metrics: BadgeMetrics, unlockedBadgeIDs: Set<String>, among kinds: Set<BadgeMetric>? = nil, limit: Int
-    ) -> [BadgeType] {
+    static func closest(metrics: BadgeMetrics, unlockedBadgeIDs: Set<String>, limit: Int) -> [BadgeType] {
         let candidates = allCases.enumerated().compactMap { index, type -> (type: BadgeType, current: Int, target: Int, order: Int)? in
-            guard let metric = type.criterion.metric, kinds?.contains(metric) ?? true,
+            guard type.criterion.metric != nil,
                   !unlockedBadgeIDs.contains(type.rawValue),
                   let progress = type.progress(for: metrics), progress.current < progress.target else { return nil }
             return (type, progress.current, progress.target, index)
@@ -207,7 +204,7 @@ enum BadgeShelf {
         earned.allSatisfy { $0.id == BadgeType.welcomeAboard.rawValue }
     }
 
-    /// A badge Profile is asked to show (Today's next-badge row) that sits in neither the medal row nor Next up only
+    /// A badge Profile is asked to show (a story moment on You) that sits in neither the medal row nor Next up only
     /// exists in the full shelf — open it, or the badge vanishes once its card closes.
     static func needsFullShelf(for badgeID: String, earned: [Badge], nextUp: [Badge]) -> Bool {
         !(earned + nextUp).contains { $0.id == badgeID }

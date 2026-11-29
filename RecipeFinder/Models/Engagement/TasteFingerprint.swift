@@ -157,7 +157,7 @@ struct TasteFingerprint: Equatable, Sendable {
             || name.hasAny(comfortingNameWords) || name.hasAnyPhrase(comfortingNamePhrases) {
             traits.insert(.comforting)
         }
-        if tags.contains("quick") || TodayFeed.quickMinutes(of: recipe) != nil {
+        if tags.contains("quick") || RecipePicks.quickMinutes(of: recipe) != nil {
             traits.insert(.quick)
         }
         // Baked goods by name, or a sweet/breakfast dish whose method bakes — a baked pasta is dinner, not baking.

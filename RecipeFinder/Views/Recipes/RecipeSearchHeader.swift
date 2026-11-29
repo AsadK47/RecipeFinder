@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The screen title with one top-right menu (Collections + Filter recipes), the search field with the "+" add-recipe
 /// button, and a one-time tip pointing at "+". No filter-count badge (the chip bar under it shows active filters) and no
-/// streak chip (the streak lives on Today and Me) — design pass, Screen rules 3 and 4.
+/// streak chip (the streak lives on You) — design pass, Screen rules 3 and 4.
 struct RecipeSearchHeader: View {
     @Binding var searchText: String
     var isSearchFocused: FocusState<Bool>.Binding
