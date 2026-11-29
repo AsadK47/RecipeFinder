@@ -75,4 +75,84 @@ struct IngredientLineTextTests {
         ], steps: []))
         #expect(request.prompt.contains("2. Milk — 2 cups"))
     }
+
+    // MARK: - Saving an edit keeps untouched lines exactly (bug 2026-11-28: "egg (large)" → "egg", "tins" → "can")
+
+    /// Opens the editor on `recipe` and saves; `edit` changes the rows first, `throughTextBox` re-reads them via the box.
+    private func saveUnchanged(
+        _ recipe: RecipeModel, throughTextBox: Bool = false,
+        edit: (inout [RecipeWizardView.IngredientItem]) -> Void = { _ in }
+    ) -> [Ingredient] {
+        let prefill = RecipeWizardView.PrefilledRecipeData(recipe: recipe)
+        var items = IngredientTextBlock.items(from: (prefill.ingredients ?? []).joined(separator: "\n"))
+        if throughTextBox { items = IngredientTextBlock.items(from: IngredientTextBlock.text(from: items)) }
+        edit(&items)
+        return RecipeWizardBuilder.makeIngredients(from: items, keeping: prefill.storedIngredients)
+    }
+
+    private func same(_ lhs: Ingredient, _ rhs: Ingredient) -> Bool {
+        lhs.id == rhs.id && lhs.baseQuantity == rhs.baseQuantity && lhs.unit == rhs.unit
+            && lhs.writtenName == rhs.writtenName && lhs.section == rhs.section
+    }
+
+    @Test("An untouched line saves back exactly", arguments: [
+        Ingredient(baseQuantity: 1, unit: "", name: "egg (large)"),
+        Ingredient(baseQuantity: 2, unit: "tins", name: "chopped tomatoes"),
+        Ingredient(baseQuantity: 0, unit: "", name: "pinch of salt"),
+        Ingredient(baseQuantity: 0, unit: "", name: "1/2 lemon"),
+        Ingredient(baseQuantity: 0, unit: "", name: "2 eggs"),
+        Ingredient(baseQuantity: 4, unit: "", name: "8-inch tortillas"),
+        Ingredient(baseQuantity: 200, unit: "g", name: "plain flour", section: "For the sauce")
+    ])
+    func untouchedLineSavesBack(original: Ingredient) throws {
+        for viaBox in [false, true] {
+            let saved = saveUnchanged(recipe([original]), throughTextBox: viaBox)
+            let first = try #require(saved.first)
+            #expect(saved.count == 1)
+            #expect(same(first, original), "\(first.baseQuantity) \(first.unit) \(first.writtenName) (box: \(viaBox))")
+        }
+    }
+
+    @Test("Every bundled recipe saves back unchanged when the editor is opened and saved")
+    func everyBundledIngredientSavesBack() {
+        let recipes = BundledRecipeCatalog.load()
+        #expect(recipes.count > 300)
+        var drifted: [String] = []
+        for recipe in recipes {
+            for viaBox in [false, true] {
+                let saved = saveUnchanged(recipe, throughTextBox: viaBox)
+                let matches = saved.count == recipe.ingredients.count && zip(saved, recipe.ingredients).allSatisfy(same)
+                if !matches { drifted.append("\(recipe.name) (box: \(viaBox))") }
+            }
+        }
+        #expect(drifted.isEmpty, "\(drifted.count) drifted: \(drifted.prefix(10))")
+    }
+
+    @Test("An edited line is read afresh while the others keep their stored ingredient")
+    func editedLineIsReadAfresh() throws {
+        let egg = Ingredient(baseQuantity: 1, unit: "", name: "egg (large)")
+        let flour = Ingredient(baseQuantity: 200, unit: "g", name: "plain flour")
+        let saved = saveUnchanged(recipe([egg, flour])) { items in items[1].quantity = "250" }
+        #expect(saved.count == 2)
+        #expect(same(saved[0], egg))
+        #expect(saved[1].baseQuantity == 250)
+        #expect(saved[1].writtenName == "plain flour")
+    }
+
+    @Test("Two identical lines each keep their own stored ingredient")
+    func identicalLinesKeepTheirOwn() {
+        let first = Ingredient(baseQuantity: 1, unit: "", name: "egg (large)")
+        let second = Ingredient(baseQuantity: 1, unit: "", name: "egg (large)")
+        let saved = saveUnchanged(recipe([first, second]))
+        #expect(saved.map(\.id) == [first.id, second.id])
+    }
+
+    @Test("A line moved into a group keeps its ingredient and takes the group")
+    func movedLineTakesTheGroup() throws {
+        let egg = Ingredient(baseQuantity: 1, unit: "", name: "egg (large)")
+        let saved = try #require(saveUnchanged(recipe([egg])) { items in items[0].section = "For the glaze" }.first)
+        #expect(saved.id == egg.id)
+        #expect(saved.writtenName == "egg (large)")
+        #expect(saved.section == "For the glaze")
+    }
 }

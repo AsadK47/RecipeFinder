@@ -94,6 +94,12 @@ enum RecipeWizardBuilder {
         }
     }
 
+    static func makeIngredients(
+        from items: [RecipeWizardView.IngredientItem], keeping stored: [Ingredient]
+    ) -> [Ingredient] {
+        makeIngredients(from: items)
+    }
+
     /// The amount field's number: unicode fractions, "1 1/2", and a European decimal comma ("1,5" → 1.5).
     static func parseAmount(_ text: String) -> Double {
         let decimalPoint = text.replacingOccurrences(of: #"^(\d*),(\d+)"#, with: "$1.$2", options: .regularExpression)

@@ -26,6 +26,8 @@ extension RecipeWizardView {
         var sourceText: String? = nil
         /// How sure the import was (URL parser confidence; 1.0 for an on-device AI read); nil = judge from content.
         var sourceConfidence: Double? = nil
+        /// The ingredients the lines were written from (edit / import review), so a save keeps the untouched ones exactly.
+        var storedIngredients: [Ingredient] = []
     }
 
     /// A single editable ingredient row in the wizard's ingredients step.
@@ -113,5 +115,6 @@ extension RecipeWizardView.PrefilledRecipeData {
             galleryImageURLs: recipe.photoNames.isEmpty ? nil : recipe.photoNames,
             sourceText: recipe.sourceText
         )
+        storedIngredients = recipe.ingredients
     }
 }
