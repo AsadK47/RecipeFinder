@@ -10,19 +10,31 @@ enum FoodPreferenceMatcher {
 
     typealias Allergen = FoodPreferences.Allergen
 
-    /// The allergens one ingredient line (or title) may contain.
+    // Memoized: the feed re-checks the same lines on every rebuild (`MemoCache`, as in `KitchenRecipeMatcher`).
+    private static let allergenCache = MemoCache<String, Set<Allergen>>(maxSize: 8000)
+    private static let dietCache = MemoCache<String, DietaryInfo>(maxSize: 2000)
+    private static let pescatarianLineCache = MemoCache<String, Bool>(maxSize: 8000)
+
+    /// The allergens one ingredient line (or title) may contain. Checked clause by clause ("gluten-free oats or
+    /// breadcrumbs" → "gluten-free oats" | "breadcrumbs"), so a "gluten free" claim only clears the words it describes.
     static func allergens(in text: String) -> Set<Allergen> {
-        Set(Allergen.allCases).filter { names(text, anyOf: [$0]) }
+        allergenCache.value(for: text) { text in
+            var found = Set<Allergen>()
+            for words in clauses(of: text) {
+                let singulars = words.map(EnglishPlural.singular)
+                for allergen in Allergen.allCases where !found.contains(allergen) {
+                    if FoodAllergenWords.rule(for: allergen).matches(words: words, singulars: singulars) {
+                        found.insert(allergen)
+                    }
+                }
+            }
+            return found
+        }
     }
 
-    /// Whether `text` may contain any of `allergens` — checks only those, so the feed stays cheap.
-    /// Checked clause by clause ("gluten-free oats or breadcrumbs" → "gluten-free oats" | "breadcrumbs"), so a
-    /// "gluten free" claim only clears the words it describes.
+    /// Whether `text` may contain any of `allergens`.
     static func names(_ text: String, anyOf allergens: Set<Allergen>) -> Bool {
-        clauses(of: text).contains { words in
-            let singulars = words.map(EnglishPlural.singular)
-            return allergens.contains { FoodAllergenWords.rule(for: $0).matches(words: words, singulars: singulars) }
-        }
+        !self.allergens(in: text).isDisjoint(with: allergens)
     }
 
     private static let clauseBreaks: Set<String> = ["or", "and", "with", "plus"]
@@ -80,7 +92,7 @@ enum FoodPreferenceMatcher {
 
     private static func fitsDiets(_ diets: Set<FoodPreferences.Diet>, _ recipe: RecipeModel) -> Bool {
         let needsInference = diets.contains(.vegetarian) || diets.contains(.vegan)
-        let inferred = needsInference ? DietaryInference.infer(recipe) : DietaryInfo()
+        let inferred = needsInference ? inferredDiet(recipe) : DietaryInfo()
         if diets.contains(.vegetarian), !inferred.isVegetarian { return false }
         if diets.contains(.vegan), !inferred.isVegan { return false }
         // Vegetarian (or vegan) already rules out meat, so pescatarian needs its own check only without them.
@@ -89,15 +101,25 @@ enum FoodPreferenceMatcher {
         return true
     }
 
+    /// `DietaryInference.infer`, memoized by the title and ingredient names it reads.
+    private static func inferredDiet(_ recipe: RecipeModel) -> DietaryInfo {
+        let key = ([recipe.name] + recipe.ingredients.map(\.name)).joined(separator: "\u{1}")
+        return dietCache.value(for: key) { _ in DietaryInference.infer(recipe) }
+    }
+
     /// Vegetarian, or meat-free once fish and seafood are set aside (a fish stock counts as fish, not meat).
     private static func isPescatarian(_ recipe: RecipeModel) -> Bool {
-        (recipe.ingredients.map(\.name) + [recipe.name]).allSatisfy { text in
-            let words = DietaryInference.words(in: DietaryInference.withoutAnimalsNamingProducts(text))
-            guard DietaryInference.containsMeat(words) else { return true }
-            let withoutSeafood = words.filter { !FoodAllergenWords.isSeafood($0) }
-            guard withoutSeafood.count < words.count else { return false }
-            return !DietaryInference.containsMeat(withoutSeafood.filter { !DietaryInference.stockWords.contains($0) })
+        (recipe.ingredients.map(\.name) + [recipe.name]).allSatisfy { line in
+            pescatarianLineCache.value(for: line, compute: isPescatarianLine)
         }
+    }
+
+    private static func isPescatarianLine(_ text: String) -> Bool {
+        let words = DietaryInference.words(in: DietaryInference.withoutAnimalsNamingProducts(text))
+        guard DietaryInference.containsMeat(words) else { return true }
+        let withoutSeafood = words.filter { !FoodAllergenWords.isSeafood($0) }
+        guard withoutSeafood.count < words.count else { return false }
+        return !DietaryInference.containsMeat(withoutSeafood.filter { !DietaryInference.stockWords.contains($0) })
     }
 }
 
