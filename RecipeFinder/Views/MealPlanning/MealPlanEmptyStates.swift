@@ -26,17 +26,13 @@ struct SelectedDayEmptyStateView: View {
                     .font(.system(size: AppTheme.fontSize60))
                     .adaptiveForegroundColor(opacity: AppTheme.lowEmphasisOpacity)
                 
-                Text("No Meals Planned for This Day")
+                Text("Add a meal for \(shortDateString)")
                     .font(.title2)
                     .fontWeight(.bold)
                     .adaptiveForegroundColor()
-                
-                Text("Tap below to add meals for \(shortDateString)")
-                    .font(.subheadline)
-                    .adaptiveForegroundColor(opacity: AppTheme.subduedEmphasisOpacity)
                     .multilineTextAlignment(.center)
-                
-                PrimaryButton("Add Meal", systemImage: "plus.circle.fill", variant: .secondary, action: onAddMeal)
+
+                PrimaryButton("Add meal", systemImage: "plus.circle.fill", variant: .secondary, action: onAddMeal)
             }
             .frame(maxWidth: .infinity)
             .padding(AppTheme.spacing40)

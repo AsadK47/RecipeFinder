@@ -81,7 +81,7 @@ struct FilterSheet: View {
                 VStack(alignment: .leading, spacing: AppTheme.spacing12) {
                     HStack {
                         VStack(alignment: .leading, spacing: AppTheme.spacing4) {
-                            Text("What Can I Make?")
+                            Text("What can I make?")
                                 .font(.headline)
 
                             Text("Recipes using ingredients you have")
@@ -107,7 +107,7 @@ struct FilterSheet: View {
                     .background(AppTheme.subtleStroke)
 
                 VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-                    Text("Search by Ingredient")
+                    Text("Search by ingredient")
                         .font(.headline)
                         .adaptiveForegroundColor()
 
@@ -125,7 +125,7 @@ struct FilterSheet: View {
                     .background(AppTheme.subtleStroke)
 
                 VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-                    Text("Dietary Preferences")
+                    Text("Dietary preferences")
                         .font(.headline)
                         .adaptiveForegroundColor()
 
@@ -229,7 +229,7 @@ struct FilterSheet: View {
                     .background(AppTheme.subtleStroke)
 
                 VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-                    Text("Total Time")
+                    Text("Total time")
                         .font(.headline)
                         .adaptiveForegroundColor()
 
@@ -249,7 +249,7 @@ struct FilterSheet: View {
         }
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                Button("Clear All") {
+                Button("Clear all") {
                     selectedCategories.removeAll()
                     selectedDifficulties.removeAll()
                     selectedCookTimes.removeAll()
@@ -265,7 +265,7 @@ struct FilterSheet: View {
                 .adaptiveForegroundColor()
             }
         }
-        .sheetDismissButton()
+        .sheetCloseButton()
         .sheetScaffold("Filters")
     }
     

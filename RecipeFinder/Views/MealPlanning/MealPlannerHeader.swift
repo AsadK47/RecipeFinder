@@ -9,13 +9,13 @@ struct MealPlannerHeader: View {
         ScreenTitleHeader("Plan") {
             CircleMenuButton(accessibilityLabel: "More options") {
                 Button(action: onAddMeal) {
-                    Label("Add Meal", systemImage: "plus.circle")
+                    Label("Add meal", systemImage: "plus.circle")
                 }
 
                 Divider()
 
                 Button(role: .destructive, action: onClearOldPlans) {
-                    Label("Clear Past Plans", systemImage: "trash")
+                    Label("Clear past plans", systemImage: "trash")
                 }
             }
         }

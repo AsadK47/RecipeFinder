@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Chef Type" selection grid on the Profile screen.
+/// Chef type picker on Badges.
 struct ProfileChefTypeSection: View {
     @Binding var selectedChefType: ChefType
 
@@ -9,7 +9,7 @@ struct ProfileChefTypeSection: View {
             HStack {
                 Image(systemName: "fork.knife.circle.fill")
                     .adaptiveForegroundColor()
-                Text("Chef Type")
+                Text("Chef type")
                     .font(.headline)
                     .adaptiveForegroundColor()
                 Spacer()

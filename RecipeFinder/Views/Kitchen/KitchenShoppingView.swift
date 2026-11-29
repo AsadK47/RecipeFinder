@@ -118,16 +118,16 @@ struct KitchenShoppingView: View {
         .confirmationDialog("Clear Groceries", isPresented: $showClearShopping, titleVisibility: .visible) {
             if checkedCount > 0 {
                 // Bought = at home: ticked items move into At home, so the plan's card doesn't ask for them again.
-                Button("Put Checked Items Away (\(checkedCount))") {
+                Button("Put checked items away (\(checkedCount))") {
                     shopping.putAway(Set(shopping.items.filter(\.isChecked).map(\.id)), into: kitchen)
                 }
             }
-            Button("Clear All Items (\(totalCount))", role: .destructive) { shopping.clearAllItems() }
+            Button("Clear all items (\(totalCount))", role: .destructive) { shopping.clearAllItems() }
             Button("Cancel", role: .cancel) {}
         }
         .sheet(isPresented: $showShoppingQuickAdd) { ShoppingQuickAddSheet() }
-        .confirmationDialog("Clear Kitchen", isPresented: $showClearKitchen, titleVisibility: .visible) {
-            Button("Clear All Ingredients", role: .destructive) { kitchen.clearAll() }
+        .confirmationDialog("Clear kitchen", isPresented: $showClearKitchen, titleVisibility: .visible) {
+            Button("Clear all ingredients", role: .destructive) { kitchen.clearAll() }
             Button("Cancel", role: .cancel) {}
         }
         .sheet(isPresented: $showAddIngredient) { AddIngredientSheet() }
@@ -289,19 +289,19 @@ struct KitchenShoppingView: View {
     @ViewBuilder
     private var kitchenMenu: some View {
         // Not a duplicate of the header field: the sheet browses foods by category.
-        Button { showAddIngredient = true } label: { Label("Add Ingredient", systemImage: "plus.circle") }
-        Button { showKitchenQuickAdd = true } label: { Label("Quick Add", systemImage: "bolt") }
+        Button { showAddIngredient = true } label: { Label("Add ingredient", systemImage: "plus.circle") }
+        Button { showKitchenQuickAdd = true } label: { Label("Quick add", systemImage: "bolt") }
         if !kitchen.items.isEmpty {
             Divider()
             Button(role: .destructive) { showClearKitchen = true } label: {
-                Label("Clear Kitchen", systemImage: "trash")
+                Label("Clear kitchen", systemImage: "trash")
             }
         }
     }
 
     @ViewBuilder
     private var shoppingMenu: some View {
-        Button { showShoppingQuickAdd = true } label: { Label("Quick Add", systemImage: "plus.circle") }
+        Button { showShoppingQuickAdd = true } label: { Label("Quick add", systemImage: "plus.circle") }
         Button { showManageStores = true } label: { Label("Stores", systemImage: "storefront") }
         Button(action: shareShoppingList) { Label("Share Groceries", systemImage: "square.and.arrow.up") }
         Button(action: toggleCollapseAll) {

@@ -48,7 +48,7 @@ struct AddIngredientSheet: View {
                         }) {
                             HStack {
                                 Image(systemName: "chevron.left")
-                                Text("Back to Categories")
+                                Text("Back to categories")
                             }
                             .foregroundStyle(AppTheme.accentColor)
                             .padding(.horizontal, AppTheme.spacing20)
@@ -82,8 +82,8 @@ struct AddIngredientSheet: View {
                 }
             }
         }
-        .sheetDismissButton()
-        .sheetScaffold("Add Ingredients")
+        .sheetCloseButton()
+        .sheetScaffold("Add ingredients")
     }
     
     private func categoryButton(_ category: String) -> some View {

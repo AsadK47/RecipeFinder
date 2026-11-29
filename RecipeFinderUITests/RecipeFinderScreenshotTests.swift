@@ -410,21 +410,21 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         checkpoint(app, "after the Settings gear")
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "The Me gear should open Settings.")
         settle()
-        let data = app.staticTexts["Data Management"].firstMatch
+        let data = app.staticTexts["Data management"].firstMatch
         for _ in 0..<4 where !data.isHittable { app.swipeUp() }
         data.tap()
-        checkpoint(app, "after Data Management")
-        XCTAssertTrue(app.alerts["Import Finished"].waitForExistence(timeout: 10),
-                      "The import summary should appear on Data Management.")
+        checkpoint(app, "after Data management")
+        XCTAssertTrue(app.alerts["Import finished"].waitForExistence(timeout: 10),
+                      "The import summary should appear on Data management.")
         snap(app, "15-other-app-import")
 
         // Data safety 2/4: the same screen opens on the iCloud sync switch (off on a fresh install). Matched by
         // label: a Toggle folds its text into the switch, so neither a static text nor the row's identifier is
         // guaranteed to surface as its own element.
-        app.alerts["Import Finished"].buttons["OK"].tap()
+        app.alerts["Import finished"].buttons["OK"].tap()
         let sync = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] %@", "Sync with iCloud")).firstMatch
-        XCTAssertTrue(sync.waitForExistence(timeout: 10), "Data Management should show the iCloud sync switch.")
+        XCTAssertTrue(sync.waitForExistence(timeout: 10), "Data management should show the iCloud sync switch.")
         settle()
         snap(app, "37-data-management-sync")
     }
@@ -490,7 +490,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
             checkpoint(app, "Me before the Settings gear (\(mode))")
             app.buttons["me.settings"].tap()
             XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "The Me gear should open Settings.")
-            app.staticTexts["Appearance & Theme"].firstMatch.tap()
+            app.staticTexts["Appearance & theme"].firstMatch.tap()
             XCTAssertTrue(app.buttons["theme.Teal"].waitForExistence(timeout: 5), "Appearance should show the picker.")
             settle(0.8)
             for theme in themes {
@@ -529,11 +529,11 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         func clearOfTabBar(_ element: XCUIElement) -> Bool {
             element.exists && element.isHittable && element.frame.maxY < tabTop
         }
-        let appearance = app.staticTexts["Appearance & Theme"].firstMatch
+        let appearance = app.staticTexts["Appearance & theme"].firstMatch
         for _ in 0..<8 where !clearOfTabBar(appearance) { app.swipeUp() }
-        checkpoint(app, "before Appearance & Theme (AX size)")
+        checkpoint(app, "before Appearance & theme (AX size)")
         appearance.tap()
-        XCTAssertTrue(app.staticTexts["Colour Theme"].waitForExistence(timeout: 5), "Appearance should open at AX sizes.")
+        XCTAssertTrue(app.staticTexts["Colour theme"].waitForExistence(timeout: 5), "Appearance should open at AX sizes.")
         // The swatches sit in a LazyVGrid: rows below the fold aren't built until scrolled to.
         for theme in themes {
             let swatch = app.buttons["theme.\(theme)"]
@@ -820,6 +820,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         for _ in 0..<8 where !(locked.exists && locked.isHittable) { app.swipeUp() }
         XCTAssertTrue(locked.waitForExistence(timeout: 5), "Me should show the trophy shelf.")
         XCTAssertTrue(app.staticTexts["Trophy shelf"].exists, "The shelf should have its title.")
+        // Design pass (8): Show less comes after the shelf it opened, not between Next up and the rows.
+        XCTAssertGreaterThan(seeAll.frame.minY, locked.frame.maxY, "Show less should sit below the full shelf.")
         // The tab bar floats over the scroll, so "hittable" isn't "visible": nudge up until the row clears it.
         let tabBarTop = app.tabBars.firstMatch.frame.minY
         let window = app.windows.firstMatch
@@ -1240,8 +1242,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let stepper = app.descendants(matching: .any)["groceries.amount.stepper"]
         checkpoint(app, "amount sheet")
         XCTAssertTrue(stepper.waitForExistence(timeout: 5), "Tapping a row should open its amount.")
-        app.navigationBars.buttons["Done"].firstMatch.tap()
-        XCTAssertTrue(stepper.waitForNonExistence(timeout: 5), "Done should close the amount sheet.")
+        // Design pass (8): a sheet that only closes has the shared ✕.
+        app.buttons["sheet.close"].firstMatch.tap()
+        XCTAssertTrue(stepper.waitForNonExistence(timeout: 5), "The ✕ should close the amount sheet.")
 
         // Shop mode: big rows, tick one, Done puts it At home. "Shop" sits beside the To buy / At home switch.
         let shopMode = app.buttons["groceries.shopMode"]
@@ -1359,8 +1362,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["cookbook.share.send"].exists, "The share preview should offer Share.")
         settle()
         snap(app, "44-cookbook-share")
-        app.buttons["Done"].firstMatch.tap()
-        XCTAssertTrue(preview.waitForNonExistence(timeout: 5), "Done should close the share preview.")
+        app.buttons["sheet.close"].firstMatch.tap()
+        XCTAssertTrue(preview.waitForNonExistence(timeout: 5), "The ✕ should close the share preview.")
         // A page opens its recipe, to cook it again.
         app.descendants(matching: .any).matching(identifier: "cookbook.page").firstMatch.tap()
         XCTAssertTrue(app.buttons["Start Cooking Mode"].waitForExistence(timeout: 10),

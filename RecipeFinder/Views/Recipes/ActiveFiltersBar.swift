@@ -21,7 +21,7 @@ struct ActiveFiltersBar: View {
                 // First, so it's on screen however many chips follow: with filters on, it's the empty state's only
                 // way out (no second "Clear All Filters" there). Neutral fill — it isn't a status (Screen rule 7).
                 Button(action: onClearAll, label: {
-                    Text("Clear All")
+                    Text("Clear all")
                         .font(.caption)
                         .fontWeight(.semibold)
                         .adaptiveForegroundColor()

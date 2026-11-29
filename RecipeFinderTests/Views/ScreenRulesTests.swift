@@ -24,7 +24,7 @@ struct ScreenRulesTests {
     /// Names that keep their capitals mid-sentence.
     static let properNames: Set<String> = [
         "RecipeFinder", "iCloud", "iOS", "Paprika", "Mela", "CSV", "AI", "Sunday", "Apple", "GitHub", "UK", "I",
-        "Me", "Today", "Plan", "Groceries", "Recipes", "Settings", "Shop", "Reset", "OK", "URL", "GDPR"
+        "Me", "Today", "Plan", "Groceries", "Recipes", "Settings", "Shop", "Reset", "OK", "URL", "GDPR", "Asad", "Khan"
     ]
     static let properPhrases = ["Privacy Policy", "Terms of Service", "Data Protection Act", "My Cookbook", "Party Time"]
 
@@ -57,6 +57,7 @@ struct ScreenRulesTests {
         ("Saved. Next time it opens here", []),
         ("Search \\(engine.displayName) for a recipe", []),
         ("Read the Privacy Policy", []),
+        ("They're in Settings › Legal information", []),
         ("Appearance & Theme", ["Theme"])
     ])
     func midSentenceCapitalsAreFound(copy: String, expected: [String]) throws {
@@ -86,7 +87,8 @@ struct ScreenRulesTests {
 
     /// ✕ closes a viewer through `SheetCloseButton` / `.sheetCloseButton()`; these are other jobs for the glyph.
     static let xmarkCircleUses: Set<String> = [
-        "AppSearchField.swift", "FilterChip.swift", "RecipeEmptyStateView.swift", "RecipePhotoManagerSheet.swift"
+        "AppSearchField.swift", "FilterChip.swift", "RecipeEmptyStateView.swift", "RecipePhotoManagerSheet.swift",
+        "QuickSnackSheet.swift"
     ]
 
     @Test("Every close button is the shared ✕")
@@ -112,11 +114,11 @@ struct ScreenRulesTests {
     // MARK: - Helpers
 
     /// Words after a clause's first that start with a capital and aren't a name. Interpolations and named phrases
-    /// are blanked first; a clause starts after ". ", ": ", "; ", " — ", " · ", " → ", " / " or "(".
+    /// are blanked first; a clause starts after ". ", ": ", "; ", " — ", " · ", " → ", " › ", " / " or "(".
     static func midSentenceCapitals(in copy: String) throws -> [String] {
         var text = copy.replacing(try Regex(#"\\\([^)]*\)"#), with: "x")
         for phrase in properPhrases { text = text.replacing(phrase, with: "x") }
-        let clauses = text.split(separator: try Regex(#"[.!?:;]\s+|\s+[—·–→/]\s+|\("#))
+        let clauses = text.split(separator: try Regex(#"[.!?:;]\s+|\s+[—·–→›>/]\s+|\("#))
         let trim = CharacterSet(charactersIn: "(),.\"'!?:;…")
         return clauses.flatMap { clause in
             clause.split(separator: " ").dropFirst().compactMap { raw -> String? in

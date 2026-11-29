@@ -34,6 +34,13 @@ struct ProfileBadgesSection: View {
                 nextUpRow
             }
 
+            if showAll {
+                ForEach(sections) { section in
+                    groupRow(section)
+                }
+            }
+
+            // Below the shelf it opens, so "Show less" sits where the cook finishes reading, not above it.
             Button {
                 HapticManager.shared.light()
                 withAnimation(.appSpring) { showAll.toggle() }
@@ -52,12 +59,6 @@ struct ProfileBadgesSection: View {
             .buttonStyle(.plain)
             .accessibilityValue(showAll ? "Expanded" : "Collapsed")
             .accessibilityIdentifier("me.badges.seeAll")
-
-            if showAll {
-                ForEach(sections) { section in
-                    groupRow(section)
-                }
-            }
         }
         .padding(AppTheme.cardHorizontalPadding)
         .appCard(cornerRadius: AppTheme.cornerRadius16)
@@ -67,7 +68,8 @@ struct ProfileBadgesSection: View {
 
     @ViewBuilder private var earnedRow: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacing8) {
-            subheading("Earned", icon: "medal.fill", trailing: earned.isEmpty ? nil : "\(earned.count)")
+            // The count is the shelf's "4 / 30" above (Screen rule 4: say it once).
+            subheading("Earned", icon: "medal.fill", trailing: nil)
             if !earned.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: AppTheme.spacing4) {

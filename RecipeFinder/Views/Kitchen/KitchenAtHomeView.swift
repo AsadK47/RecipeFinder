@@ -22,7 +22,7 @@ struct KitchenAtHomeView: View {
                     icon: "refrigerator",
                     title: "Your kitchen is empty",
                     message: "Add what you have at home to find recipes that fit it.",
-                    actionTitle: "Add Ingredient",
+                    actionTitle: "Add ingredient",
                     onAction: onAddIngredient
                 )
             }
