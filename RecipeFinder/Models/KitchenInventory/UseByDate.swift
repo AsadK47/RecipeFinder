@@ -93,6 +93,11 @@ enum UseByDate {
         return isEstimate ? "\(plain) (about)" : plain
     }
 
+    /// What an At home row shows under its name (red: not yet).
+    static func rowLabel(for item: KitchenItem, inventory: [KitchenInventoryModel], now: Date, calendar: Calendar = .current) -> String? {
+        nil
+    }
+
     /// The answers to "Past its use-by — still good?".
     enum PastAnswer: CaseIterable {
         case usedIt, stillGood, binIt

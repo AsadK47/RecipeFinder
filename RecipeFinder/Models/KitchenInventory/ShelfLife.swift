@@ -1,0 +1,187 @@
+import Foundation
+
+private let logger = AppLogger.logger(category: "ShelfLife")
+
+/// How many days a food usually keeps once it's home — the one home for that guess. The table is USDA FSIS FoodKeeper
+/// (CC0), trimmed with UK changes by `tools/shelf-life.py` into `shelf-life.json`: each entry already carries the
+/// cautious end of its range for where it's kept. Matching a free-text name: exact name, a name that contains it, a
+/// keyword, then the most shared words; with no match, a typical figure for the item's category; else no date.
+struct ShelfLife: Sendable {
+    struct Entry: Decodable, Sendable, Equatable {
+        let name: String
+        let subtitle: String?
+        let keywords: [String]
+        /// Cautious days at home.
+        let days: Int
+
+        init(name: String, subtitle: String? = nil, keywords: [String] = [], days: Int) {
+            self.name = name
+            self.subtitle = subtitle
+            self.keywords = keywords
+            self.days = days
+        }
+    }
+
+    struct Table: Decodable, Sendable {
+        /// App category (`CategoryClassifier`) → typical days, for a food no entry matches.
+        let categoryFallback: [String: Int]
+        let entries: [Entry]
+    }
+
+    /// One entry with its words worked out once.
+    private struct Indexed: Sendable {
+        let days: Int
+        let name: String
+        let nameWords: Set<String>
+        let keywords: Set<String>
+        let words: Set<String>
+        /// Processing words in its name ("canned", "smoked"): it only matches a name that says all of them.
+        let qualifiers: Set<String>
+    }
+
+    static let shared = ShelfLife(table: loadBundledTable())
+
+    private let fallback: [String: Int]
+    private let entries: [Indexed]
+    private let cache = MemoCache<String, Int?>(maxSize: 300)
+
+    init(table: Table) {
+        fallback = table.categoryFallback
+        entries = table.entries.map { entry in
+            let nameWords = Self.words(entry.name)
+            // A subtitle's "such as …" list names examples, not what the entry is ("canned goods (such as juices …)").
+            let subtitle = (entry.subtitle ?? "").components(separatedBy: "(")[0].components(separatedBy: "such as")[0]
+            let ownWords = IngredientWordMatcher.words(in: entry.name + " " + subtitle)
+            let keywords = entry.keywords.map { Self.words($0).joined(separator: " ") }
+            return Indexed(
+                days: entry.days,
+                name: nameWords.joined(separator: " "),
+                nameWords: Set(nameWords),
+                keywords: Set(keywords),
+                words: Set(nameWords + Self.words(entry.subtitle ?? "") + keywords.flatMap { $0.split(separator: " ").map(String.init) }),
+                qualifiers: Set(ownWords.compactMap { Self.qualifiers[$0] })
+            )
+        }
+    }
+
+    /// Cautious days `name` keeps at home; nil when nothing matches and its category has no typical figure, or it's
+    /// frozen (no use-by guess for the freezer).
+    func days(name: String, category: String) -> Int? {
+        _ = cache
+        return nil // red: matcher not wired yet
+    }
+
+    private func compute(name: String, category: String) -> Int? {
+        let raw = Self.aliased(IngredientWordMatcher.words(in: Self.phraseAliased(name.nameKey)))
+        if raw.contains("frozen") { return nil }
+        let asked = Set(raw.compactMap { Self.qualifiers[$0] })
+        let query = raw.filter { !Self.stopWords.contains($0) && Self.qualifiers[$0] == nil }.map(EnglishPlural.singular)
+        guard let head = query.last else { return fallback[category] }
+        let phrase = query.joined(separator: " ")
+        // A canned or smoked entry answers only a name that says so, and a name that says so only such an entry.
+        let candidates = entries.filter {
+            asked.isEmpty ? $0.qualifiers.isEmpty : !$0.qualifiers.isEmpty && $0.qualifiers.isSubset(of: asked)
+        }
+
+        let tiers: [(Indexed) -> Bool] = [
+            { $0.name == phrase },
+            { (" " + $0.name + " ").contains(" " + phrase + " ") && $0.nameWords.contains(head) },
+            { $0.keywords.contains(phrase) },
+        ]
+        for tier in tiers {
+            let matched = candidates.filter(tier)
+            if let cautious = matched.map(\.days).min() { return cautious }
+        }
+
+        // Most shared words; one shared word only counts when it is the whole name ("basmati rice" isn't "rice").
+        let wanted = Set(query)
+        var best = 0
+        var cautious: Int?
+        for entry in candidates {
+            let shared = wanted.intersection(entry.words).count
+            guard shared > 0, shared >= 2 || shared == wanted.count, entry.words.contains(head) else { continue }
+            if shared > best {
+                best = shared
+                cautious = entry.days
+            } else if shared == best {
+                cautious = min(cautious ?? entry.days, entry.days)
+            }
+        }
+        return cautious ?? fallback[category]
+    }
+
+    // MARK: - Words
+
+    private static func words(_ text: String) -> [String] {
+        IngredientWordMatcher.words(in: text).map(EnglishPlural.singular)
+    }
+
+    /// Words that don't change how long a food keeps.
+    private static let stopWords: Set<String> = [
+        "fresh", "large", "small", "medium", "organic", "free", "range", "british", "pack", "of", "and", "a", "bunch",
+        "raw", "x", "loose", "ripe", "whole", "semi", "skimmed", "greek", "natural", "plain", "basmati", "jasmine",
+        "boneless", "skinless", "unsalted", "salted", "extra", "virgin", "baby",
+    ]
+
+    /// Processing words (either number) → the one qualifier they stand for.
+    private static let qualifiers: [String: String] = {
+        var map: [String: String] = [:]
+        let groups: [String: [String]] = [
+            "canned": ["canned", "can", "cans", "tinned", "tin", "tins"],
+            "dried": ["dried"], "smoked": ["smoked"], "cured": ["cured", "uncured"], "cooked": ["cooked", "boiled"],
+            "powder": ["powder", "powdered"], "instant": ["instant"], "evaporated": ["evaporated", "condensed"],
+            "jar": ["jar", "jars", "jarred"], "mix": ["mix", "mixes"], "pickled": ["pickled"],
+            "concentrate": ["concentrate"], "ground": ["ground"], "spring": ["spring"], "vegan": ["vegan"],
+            "extract": ["extract"], "roll": ["roll", "rolls"], "fat": ["fat"], "frozen": ["frozen"],
+            "part": ["whites", "yolks"], "juice": ["juice", "juices"], "sauce": ["sauce", "sauces"], "paste": ["paste"],
+        ]
+        for (qualifier, spellings) in groups { for spelling in spellings { map[spelling] = qualifier } }
+        return map
+    }()
+
+    /// UK names → FoodKeeper's (US) names, before splitting into words.
+    private static let phraseAliases: [(String, String)] = [
+        ("double cream", "heavy cream"), ("single cream", "light cream"), ("creme fraiche", "sour cream"),
+        ("crème fraîche", "sour cream"), ("sweetcorn", "corn"),
+    ]
+
+    private static let wordAliases: [String: String] = [
+        "aubergine": "eggplant", "aubergines": "eggplant", "courgette": "zucchini", "courgettes": "zucchini",
+        "rocket": "arugula", "prawn": "shrimp", "prawns": "shrimp", "mince": "ground", "minced": "ground",
+        "yoghurt": "yogurt", "yoghurts": "yogurt", "beetroot": "beets", "swede": "rutabagas", "chilli": "hot pepper",
+        "chillies": "hot pepper", "chili": "hot pepper", "chilies": "hot pepper",
+        "spaghetti": "pasta", "penne": "pasta", "fusilli": "pasta", "linguine": "pasta", "tagliatelle": "pasta",
+        "macaroni": "pasta", "rigatoni": "pasta", "fettuccine": "pasta", "farfalle": "pasta", "lasagne": "pasta",
+    ]
+
+    /// Spice words: "ground coriander" and "coriander seeds" are the spice, not the leaf.
+    private static let spiceWords: Set<String> = ["ground", "seed", "seeds", "dried", "powder"]
+
+    private static func phraseAliased(_ text: String) -> String {
+        phraseAliases.reduce(text) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
+    }
+
+    private static func aliased(_ words: [String]) -> [String] {
+        let isSpice = words.contains(where: spiceWords.contains)
+        return words.flatMap { word -> [String] in
+            if word == "coriander" { return isSpice ? [word] : ["cilantro"] }
+            guard let alias = wordAliases[word] else { return [word] }
+            return alias.split(separator: " ").map(String.init)
+        }
+    }
+
+    // MARK: - Bundle
+
+    private static func loadBundledTable(bundle: Bundle = .main) -> Table {
+        guard let url = bundle.url(forResource: "shelf-life", withExtension: "json") else {
+            logger.error("❌ shelf-life.json not found in bundle")
+            return Table(categoryFallback: [:], entries: [])
+        }
+        do {
+            return try JSONDecoder().decode(Table.self, from: Data(contentsOf: url))
+        } catch {
+            logger.error("❌ Failed to decode shelf-life.json: \(error.localizedDescription)")
+            return Table(categoryFallback: [:], entries: [])
+        }
+    }
+}

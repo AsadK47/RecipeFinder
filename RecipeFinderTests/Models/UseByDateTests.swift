@@ -37,11 +37,16 @@ struct UseByDateTests {
     @Test("Estimates put-away day plus how long it keeps")
     func estimateAddsKeepsDays() {
         let estimate = UseByDate.estimate(name: "Spinach", category: "Produce", dateAdded: day(0, hour: 21), calendar: calendar)
-        #expect(estimate == day(7))
+        #expect(estimate == day(3))
     }
 
-    @Test("Staples and long keepers get no date", arguments: [("Rice", "Pantry"), ("Onions", "Produce"), ("Eggs", "Dairy & Eggs")])
-    func staplesHaveNoEstimate(name: String, category: String) {
+    @Test("Long keepers get a long estimate", arguments: [("Rice", "Grains & Pasta", 365), ("Onions", "Produce", 30), ("Eggs", "Dairy & Eggs", 21)])
+    func longKeepersHaveLongEstimates(name: String, category: String, days: Int) {
+        #expect(UseByDate.estimate(name: name, category: category, dateAdded: now, calendar: calendar) == day(days))
+    }
+
+    @Test("Food the table can't place gets no date", arguments: [("Zorblax", "Other"), ("Frozen peas", "Frozen")])
+    func unknownHasNoEstimate(name: String, category: String) {
         #expect(UseByDate.estimate(name: name, category: category, dateAdded: now, calendar: calendar) == nil)
     }
 
@@ -54,7 +59,7 @@ struct UseByDateTests {
     @Test("Without a set date the use-by is the estimate, marked as one")
     func estimateIsMarked() {
         let useBy = UseByDate.useBy(for: atHome("Chicken", "Meat", added: 0), inventory: [], calendar: calendar)
-        #expect(useBy == UseBy(day: day(3), isEstimate: true))
+        #expect(useBy == UseBy(day: day(1), isEstimate: true))
     }
 
     // MARK: Set date
@@ -76,7 +81,7 @@ struct UseByDateTests {
     func olderRowIgnored() {
         let item = atHome("Milk", "Dairy & Eggs", added: 0)
         let old = tracked("Milk", expires: nil, bought: day(-30), unit: "gallon")
-        #expect(UseByDate.useBy(for: item, inventory: [old], calendar: calendar) == UseBy(day: day(10), isEstimate: true))
+        #expect(UseByDate.useBy(for: item, inventory: [old], calendar: calendar) == UseBy(day: day(7), isEstimate: true))
     }
 
     // MARK: Labels
@@ -88,8 +93,10 @@ struct UseByDateTests {
         #expect(UseByDate.label(daysLeft: offset, day: day(offset), isEstimate: false, calendar: calendar) == expected)
     }
 
-    @Test("Estimates say about", arguments: [
-        (0, "Use today (about)"), (1, "Use tomorrow (about)"), (3, "Use by Sat (about)"), (9, "Use in 9 days (about)"),
+    @Test("Estimates say about how long", arguments: [
+        (0, "Use today (about)"), (1, "Use in about a day"), (3, "Use in about 3 days"), (13, "Use in about 13 days"),
+        (14, "Use in about 2 weeks"), (59, "Use in about 8 weeks"), (60, "Use in about 2 months"),
+        (365, "Use in about 12 months"), (730, "Use in about 2 years"),
     ])
     func estimateLabels(offset: Int, expected: String) {
         #expect(UseByDate.label(daysLeft: offset, day: day(offset), isEstimate: true, calendar: calendar) == expected)
@@ -100,6 +107,22 @@ struct UseByDateTests {
         let label = UseByDate.label(daysLeft: offset, day: day(offset), isEstimate: false, calendar: calendar)
         #expect(label == "Past its use-by — still good?")
         #expect(!label.contains("Expired"))
+    }
+
+    // MARK: At home row
+
+    @Test("An At home row shows its estimate as about how long", arguments: [(0, "Use in about 3 days"), (-2, "Use in about a day")])
+    func rowShowsEstimate(added: Int, expected: String) {
+        let item = atHome("Spinach", "Produce", added: added)
+        #expect(UseByDate.rowLabel(for: item, inventory: [], now: now, calendar: calendar) == expected)
+    }
+
+    @Test("An At home row shows a set date plainly, and nothing once it has passed or for No date")
+    func rowShowsSetDate() {
+        let item = atHome("Chicken", "Meat", added: 0)
+        #expect(UseByDate.rowLabel(for: item, inventory: [tracked("Chicken", expires: 9)], now: now, calendar: calendar) == "Use in 9 days")
+        #expect(UseByDate.rowLabel(for: item, inventory: [tracked("Chicken", expires: nil)], now: now, calendar: calendar) == nil)
+        #expect(UseByDate.rowLabel(for: atHome("Chicken", "Meat", added: -5), inventory: [], now: now, calendar: calendar) == nil)
     }
 
     // MARK: Past-date answers
@@ -124,17 +147,17 @@ struct UseByDateTests {
     @Test("Use soon lists due and past items soonest first and leaves later ones out")
     func rowsSoonestFirst() {
         let items = [
-            atHome("Spinach", "Produce", added: -6),   // about tomorrow
-            atHome("Chicken", "Meat", added: -5),      // past
-            atHome("Basil", "Herbs & Fresh Spices", added: -5), // about today
-            atHome("Peppers", "Produce", added: 0),    // 7 days: later
-            atHome("Rice", "Pantry", added: -90),      // staple
+            atHome("Spinach", "Produce", added: -2),   // keeps 3: about a day
+            atHome("Chicken", "Meat", added: -3),      // keeps 1: past
+            atHome("Basil", "Herbs & Fresh Spices", added: -10), // keeps 10: about today
+            atHome("Peppers", "Produce", added: 0),    // keeps 4: later
+            atHome("Rice", "Grains & Pasta", added: -90), // keeps a year
         ]
         let rows = UseByDate.rows(items: items, inventory: [], now: now, calendar: calendar)
         #expect(rows.map(\.name) == ["Chicken", "Basil", "Spinach"])
         #expect(rows.map(\.daysLeft) == [-2, 0, 1])
         #expect(rows.first?.isPast == true)
-        #expect(rows.last?.label == "Use tomorrow (about)")
+        #expect(rows.last?.label == "Use in about a day")
     }
 
     @Test("A tracked item named like an At home item shows once, as the At home item")
