@@ -73,7 +73,7 @@ struct MealPlanCalendar {
         return (week.start, end)
     }
 
-    /// What Plan does when it comes back to the front or a minute ticks over.
+    /// What Plan does when it appears or the app comes back to the front.
     enum Rollover: Equatable {
         /// Still the same day.
         case stay
