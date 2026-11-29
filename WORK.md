@@ -2,7 +2,8 @@
 
 ## In progress
 - Vision reset lane A (tabs): 🚧 `agent/vision-tabs` — Discover · Recipes · Plan · Groceries, You sheet. Unmerged; lands
-  via `agent/batch` with lanes B–D. Lane B wires Food preferences at the `// MARK: Food preferences` line in
+  via `agent/batch` with lanes B–D. Seen red 46251162179 (red branch `agent/vision-tabs-red`, delete); unit green
+  46254779279; UI shards green 46262513315; 2 reviews done (fixes in, rest → CHALLENGES 2026-11-29 lane A). Lane B wires Food preferences at the `// MARK: Food preferences` line in
   `YouView.body`. After lane C lands: rename `TodayFeed.` → `RecipePicks.` in `PlanDeck.swift` and drop the typealias
   in `RecipePicks.swift`. `UseSoon.pairs` is dead since Today went (only `whenLabel`/`windowDays` used, by
   `UseByDate`) — lane D decides keep/delete.
