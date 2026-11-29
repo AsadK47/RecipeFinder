@@ -216,17 +216,17 @@ struct PlanDeck {
 
     /// Busy nights: every quick dish ranks equal and above the rest, then the shorter cook; untimed counts as an hour.
     private func busyTimeRank(_ candidate: Candidate) -> Int {
-        guard TodayFeed.quickMinutes(of: candidate.recipe) == nil else { return 0 }
+        guard RecipePicks.quickMinutes(of: candidate.recipe) == nil else { return 0 }
         return -(candidate.minutes > 0 ? candidate.minutes : 60)
     }
 
     private func score(_ candidate: Candidate, on day: Date) -> Int {
         var total = 0
-        let quick = TodayFeed.quickMinutes(of: candidate.recipe) != nil
+        let quick = RecipePicks.quickMinutes(of: candidate.recipe) != nil
         if busyDays.contains(day) {
             // Time already ranked first (busyTimeRank); the rules below only break ties.
         } else if isWeekend(day) {
-            if candidate.minutes > TodayFeed.quickLimitMinutes { total += 1 }
+            if candidate.minutes > RecipePicks.quickLimitMinutes { total += 1 }
         } else if quick {
             total += 3
         } else if candidate.minutes > Self.longWeeknightMinutes {
@@ -244,17 +244,17 @@ struct PlanDeck {
         if busyDays.contains(day) {
             guard candidate.minutes > 0 else { return "Check the cook time suits a busy night" }
             let time = DurationFormatter.label(minutes: candidate.minutes)
-            return TodayFeed.quickMinutes(of: candidate.recipe) != nil
+            return RecipePicks.quickMinutes(of: candidate.recipe) != nil
                 ? "Quick for a busy night · \(time)" : "Shortest cook left for a busy night · \(time)"
         }
         if let item = candidate.expiring.first {
             return "Uses your \(item.lowercased()) while it's fresh"
         }
         let minutes = candidate.minutes
-        if !isWeekend(day), TodayFeed.quickMinutes(of: candidate.recipe) != nil {
+        if !isWeekend(day), RecipePicks.quickMinutes(of: candidate.recipe) != nil {
             return "Quick for a weeknight · \(DurationFormatter.label(minutes: minutes))"
         }
-        if isWeekend(day), minutes > TodayFeed.quickLimitMinutes {
+        if isWeekend(day), minutes > RecipePicks.quickLimitMinutes {
             return "A weekend cook · \(DurationFormatter.label(minutes: minutes))"
         }
         if candidate.recipe.isFavorite { return "One of your favourites" }

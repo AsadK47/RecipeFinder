@@ -40,5 +40,3 @@ enum RecipePicks {
     }
 }
 
-/// The old name, while `PlanDeck` (the Plan lane's file) still uses it; rename there once that lane lands.
-typealias TodayFeed = RecipePicks

@@ -88,7 +88,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - **`propagateRecurring(toWeekStarting:)` gets today, not the week start** (`DiscoverView.refreshTonight`, carried
   over from TodayView) — may copy weekly meals into the next few days early; Plan lane to confirm.
 - **`me.*` ids and 34-me-* shot names** kept on purpose (stable ids for UI tests); rename in one sweep if wanted.
-- **"Add a Recipe" title case** in `ImportView` (pre-existing; UI tests match it).
+- **"Add a Recipe" title case** in `ImportView` (pre-existing; UI tests match it). → fixed on landing: "Add a recipe", tests updated.
 
 ## 2026-11-29 (daily challenger — launch lanes vs. design polish, TestFlight What-to-Test red, swipe-dismiss on Cancel editors, Title Case scan gap, owner-queue count; methods 1, 2, 6, 7, 8 + strategy)
 - ⚔️ [Strategy] Launch lane (a) *Recipes in our own words* stalled at 52/332 (15.7%, 280 left) with 15 days to the 14 Dec freeze: the last lane commits are 7ba1220..981d2db on 11-28; since then the log shows batch 3 as "Next" in WORK.md yet the 11-29 commits are design pass (12 of 59 commits since 11-26 say "design"), shop amounts, Plan rollover and editor round-trip (3 red Build & Test runs 46225983516, 46227344388, 46225682039). 280/25 = 12 batches → one a day with zero slack, and a day already passed with none. Repeat of 11-27/11-28 with worse numbers — Alternative: schedule batch 3 before any other item today and put a burn-down (n/332, date) in WORK.md line 1 — cost if we're wrong: launch ships with the legal blocker open or the freeze slips.

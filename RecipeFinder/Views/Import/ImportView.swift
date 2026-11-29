@@ -27,7 +27,7 @@ struct ImportView: View {
                 AppBackground()
 
                 VStack(spacing: 0) {
-                    ScreenTitleHeader("Add a Recipe") {
+                    ScreenTitleHeader("Add a recipe") {
                         SheetCloseButton(identifier: "import.close")
                     }
 

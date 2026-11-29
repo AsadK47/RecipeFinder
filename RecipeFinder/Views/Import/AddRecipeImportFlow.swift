@@ -54,7 +54,7 @@ struct AddRecipeImportFlow: View {
             } else {
                 statusScreen
                     .sheetCancelButton()
-                    .sheetScaffold("Add a Recipe")
+                    .sheetScaffold("Add a recipe")
             }
         }
         .task {

@@ -16,8 +16,8 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
 
         app.buttons["recipes.add"].tap()
         XCTAssertTrue(
-            app.staticTexts["Add a Recipe"].waitForExistence(timeout: 5),
-            "Add a Recipe sheet should be visible."
+            app.staticTexts["Add a recipe"].waitForExistence(timeout: 5),
+            "Add a recipe sheet should be visible."
         )
 
         // Skip contrast: import tiles use frosted `.appCard()` material, which the audit always flags over translucency.

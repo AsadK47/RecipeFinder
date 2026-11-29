@@ -27,8 +27,8 @@ final class RecipeFinderImportUITests: XCTestCase {
 
         app.buttons["recipes.add"].tap()
         XCTAssertTrue(
-            app.staticTexts["Add a Recipe"].waitForExistence(timeout: 5),
-            "Recipes + should open the Add a Recipe sheet."
+            app.staticTexts["Add a recipe"].waitForExistence(timeout: 5),
+            "Recipes + should open the Add a recipe sheet."
         )
 
         app.buttons["import.wizard"].tap()
@@ -52,7 +52,7 @@ final class RecipeFinderImportUITests: XCTestCase {
         let app = launchApp()
 
         app.buttons["recipes.add"].tap()
-        checkpoint(app, "Add a Recipe before other apps")
+        checkpoint(app, "Add a recipe before other apps")
         app.buttons["import.otherApp"].tap()
         checkpoint(app, "after other apps")
 
@@ -91,13 +91,13 @@ final class RecipeFinderImportUITests: XCTestCase {
 
         app.buttons["recipes.add"].tap()
         XCTAssertTrue(
-            app.staticTexts["Add a Recipe"].waitForExistence(timeout: 5),
-            "Recipes + should open the Add a Recipe sheet."
+            app.staticTexts["Add a recipe"].waitForExistence(timeout: 5),
+            "Recipes + should open the Add a recipe sheet."
         )
 
         // A multi-line SwiftUI TextField surfaces as a text view or a text field depending on the OS.
         let box = app.descendants(matching: .any).matching(identifier: "add.input").firstMatch
-        XCTAssertTrue(box.waitForExistence(timeout: 5), "The Add a Recipe sheet should lead with the paste box.")
+        XCTAssertTrue(box.waitForExistence(timeout: 5), "The Add a recipe sheet should lead with the paste box.")
         box.tap()
         box.typeText("Pancakes\nIngredients\n200 g flour\n2 eggs\nMethod\nWhisk and fry.")
         checkpoint(app, "pasted text before Continue")

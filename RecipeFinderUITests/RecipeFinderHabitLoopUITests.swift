@@ -141,8 +141,8 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
 
         app.buttons["recipes.add"].tap()
         checkpoint(app, "after Recipes +")
-        XCTAssertTrue(app.staticTexts["Add a Recipe"].waitForExistence(timeout: 5),
-                      "Add a Recipe sheet should be visible.")
+        XCTAssertTrue(app.staticTexts["Add a recipe"].waitForExistence(timeout: 5),
+                      "Add a recipe sheet should be visible.")
         XCTAssertFalse(app.staticTexts["Try these examples:"].exists,
                        "The dead example links should no longer ship.")
     }
