@@ -86,6 +86,7 @@ struct MealPlanRolloverTests {
     private let sut: MealPlanCalendar = {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "UTC") ?? .current
+        cal.firstWeekday = 1
         return MealPlanCalendar(calendar: cal)
     }()
 
