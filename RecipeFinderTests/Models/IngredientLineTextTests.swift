@@ -81,8 +81,8 @@ struct IngredientLineTextTests {
     /// Opens the editor on `recipe` and saves; `throughTextBox` opens the ingredients box twice (each visit seeds it
     /// and the box re-reads its text), `editText` then changes the box's text, `edit` changes the rows directly.
     private func saveUnchanged(
-        _ recipe: RecipeModel, throughTextBox: Bool = false, editText: ((String) -> String)? = nil,
-        edit: (inout [RecipeWizardView.IngredientItem]) -> Void = { _ in }
+        _ recipe: RecipeModel, throughTextBox: Bool = false,
+        edit: (inout [RecipeWizardView.IngredientItem]) -> Void = { _ in }, editText: ((String) -> String)? = nil
     ) -> [Ingredient] {
         let prefill = RecipeWizardView.PrefilledRecipeData(recipe: recipe)
         var items = prefill.ingredientItems
@@ -139,7 +139,7 @@ struct IngredientLineTextTests {
     func editedLineIsReadAfresh() throws {
         let egg = Ingredient(baseQuantity: 1, unit: "", name: "egg (large)")
         let flour = Ingredient(baseQuantity: 200, unit: "g", name: "plain flour")
-        let saved = saveUnchanged(recipe([egg, flour])) { items in items[1].quantity = "250" }
+        let saved = saveUnchanged(recipe([egg, flour]), edit: { items in items[1].quantity = "250" })
         #expect(saved.count == 2)
         #expect(same(saved[0], egg))
         #expect(saved[1].baseQuantity == 250)
@@ -157,7 +157,7 @@ struct IngredientLineTextTests {
     @Test("A line moved into a group keeps its ingredient and takes the group")
     func movedLineTakesTheGroup() throws {
         let egg = Ingredient(baseQuantity: 1, unit: "", name: "egg (large)")
-        let saved = try #require(saveUnchanged(recipe([egg])) { items in items[0].section = "For the glaze" }.first)
+        let saved = try #require(saveUnchanged(recipe([egg]), edit: { items in items[0].section = "For the glaze" }).first)
         #expect(saved.id == egg.id)
         #expect(saved.writtenName == "egg (large)")
         #expect(saved.section == "For the glaze")
@@ -173,7 +173,7 @@ struct IngredientLineTextTests {
     @Test("Changing a row's amount keeps the rest of the line as written")
     func amountChangeKeepsTheLine() throws {
         let egg = Ingredient(baseQuantity: 1, unit: "", name: "egg (large)")
-        let saved = try #require(saveUnchanged(recipe([egg])) { items in items[0].quantity = "2" }.first)
+        let saved = try #require(saveUnchanged(recipe([egg]), edit: { items in items[0].quantity = "2" }).first)
         #expect(saved.baseQuantity == 2)
         #expect(saved.writtenName == "egg (large)")
     }
@@ -182,7 +182,7 @@ struct IngredientLineTextTests {
     func sameRowPrefersSameGroup() throws {
         let batter = Ingredient(baseQuantity: 1, unit: "", name: "egg", section: "Batter")
         let glaze = Ingredient(baseQuantity: 1, unit: "", name: "egg", section: "Glaze")
-        let saved = saveUnchanged(recipe([batter, glaze])) { items in items.removeFirst() }
+        let saved = saveUnchanged(recipe([batter, glaze]), edit: { items in items.removeFirst() })
         #expect(saved.map(\.id) == [glaze.id])
     }
 
