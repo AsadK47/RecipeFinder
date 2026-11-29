@@ -26,8 +26,7 @@ extension RecipeWizardView {
         }
 
         if let ingredients = data.ingredients, !ingredients.isEmpty {
-            // Same reader as the ingredients text box, so "For the sauce:" lines become groups, not rows.
-            ingredientItems = IngredientTextBlock.items(from: ingredients.joined(separator: "\n"))
+            ingredientItems = data.ingredientItems
             ingredientItems.append(IngredientItem())
         }
 

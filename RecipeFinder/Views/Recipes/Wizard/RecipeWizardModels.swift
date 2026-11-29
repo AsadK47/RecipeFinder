@@ -92,6 +92,14 @@ extension RecipeWizardView.PrefilledRecipeData {
 }
 
 extension RecipeWizardView.PrefilledRecipeData {
+    /// The editor's rows: the stored ingredients as written (edit / import review), else the lines as the text box
+    /// reads them — so an edit shows "egg (large)", not the parser's "1 egg".
+    var ingredientItems: [RecipeWizardView.IngredientItem] {
+        guard storedIngredients.isEmpty else { return storedIngredients.map(RecipeWizardBuilder.item(for:)) }
+        // Same reader as the ingredients text box, so "For the sauce:" lines become groups, not rows.
+        return IngredientTextBlock.items(from: (ingredients ?? []).joined(separator: "\n"))
+    }
+
     /// Editor prefill for a saved or just-imported recipe — one mapping shared by "Edit" and URL-import review.
     init(recipe: RecipeModel) {
         self.init(

@@ -78,26 +78,60 @@ enum RecipeWizardBuilder {
     /// Fractions ("1/2", "1 1/2", "⅓") and decimal commas ("1,5") parse; an amount in words ("a few") isn't lost —
     /// it's kept at the front of the name with amount 0.
     static func makeIngredients(from items: [RecipeWizardView.IngredientItem]) -> [Ingredient] {
-        items.compactMap { item in
-            var name = item.name.trimmed
-            guard !name.isEmpty else { return nil }
-            let text = item.quantity.trimmed
-            var quantity = 0.0
-            if startsWithNumber(text) {
-                quantity = parseAmount(text)
-            } else if !text.isEmpty {
-                name = "\(text) \(name)"
-            }
-            let section = item.section.trimmed
-            return Ingredient(baseQuantity: quantity, unit: item.unit.trimmed, name: name,
-                              section: section.isEmpty ? nil : section)
-        }
+        items.compactMap { makeIngredient(from: $0) }
     }
 
+    private static func makeIngredient(from item: RecipeWizardView.IngredientItem) -> Ingredient? {
+        var name = item.name.trimmed
+        guard !name.isEmpty else { return nil }
+        let text = item.quantity.trimmed
+        var quantity = 0.0
+        if startsWithNumber(text) {
+            quantity = parseAmount(text)
+        } else if !text.isEmpty {
+            name = "\(text) \(name)"
+        }
+        let section = item.section.trimmed
+        return Ingredient(baseQuantity: quantity, unit: item.unit.trimmed, name: name,
+                          section: section.isEmpty ? nil : section)
+    }
+
+    /// A stored ingredient as an editor row, exactly as written — "egg (large)" keeps its bracket, "tins" its unit,
+    /// an amount-less "2 eggs" its number in the name.
+    static func item(for ingredient: Ingredient) -> RecipeWizardView.IngredientItem {
+        RecipeWizardView.IngredientItem(
+            quantity: ingredient.baseQuantity > 0 ? FractionFormatter.format(ingredient.baseQuantity) : "",
+            unit: ingredient.unit.trimmed, name: ingredient.writtenName, section: ingredient.section ?? "")
+    }
+
+    /// Like `makeIngredients(from:)`, but a row still reading as the editor first showed it keeps its stored
+    /// ingredient exactly (id, amount, unit, name; group taken from the row): the line parser drops brackets,
+    /// canonicalises units and lifts numbers out of names, so re-reading an untouched line rewrote it.
     static func makeIngredients(
         from items: [RecipeWizardView.IngredientItem], keeping stored: [Ingredient]
     ) -> [Ingredient] {
-        makeIngredients(from: items)
+        // Each stored ingredient answers to its row as shown and as re-read through the text box, which parses it;
+        // each is claimed once (same group first) so identical lines keep their own.
+        var unclaimed: [(rows: Set<String>, ingredient: Ingredient)] = stored.map { ingredient in
+            let shown = IngredientTextBlock.line(for: item(for: ingredient))
+            let reread = IngredientTextBlock.items(from: shown)
+            // A name the box splits into two rows (an embedded newline) is only kept while it stays one row.
+            let rows = reread.count == 1 ? [shown, IngredientTextBlock.line(for: reread[0])] : [shown]
+            return (Set(rows), ingredient)
+        }
+        return items.compactMap { item in
+            guard !item.name.trimmed.isEmpty else { return nil }
+            let row = IngredientTextBlock.line(for: item)
+            let section = item.section.trimmed
+            let matching = { (candidate: (rows: Set<String>, ingredient: Ingredient)) in candidate.rows.contains(row) }
+            guard let index = unclaimed.firstIndex(where: { matching($0) && ($0.ingredient.section ?? "").trimmed == section })
+                    ?? unclaimed.firstIndex(where: matching) else {
+                return makeIngredient(from: item)
+            }
+            var kept = unclaimed.remove(at: index).ingredient
+            kept.section = section.isEmpty ? nil : section
+            return kept
+        }
     }
 
     /// The amount field's number: unicode fractions, "1 1/2", and a European decimal comma ("1,5" → 1.5).
@@ -150,7 +184,8 @@ enum RecipeWizardBuilder {
         tags: [String] = [],
         cuisine: String? = nil,
         photoNames: [String] = [],
-        sourceText: String? = nil
+        sourceText: String? = nil,
+        storedIngredients: [Ingredient] = []
     ) -> RecipeModel {
         RecipeModel(
             id: recipeId,
@@ -161,7 +196,7 @@ enum RecipeWizardBuilder {
             cookingTime: "\(cookTime) minutes",
             baseServings: servings,
             currentServings: servings,
-            ingredients: makeIngredients(from: ingredientItems),
+            ingredients: makeIngredients(from: ingredientItems, keeping: storedIngredients),
             prePrepInstructions: prePrepSteps.nonEmptyTexts,
             instructions: mainInstructions.nonEmptyTexts,
             notes: notes,
@@ -204,12 +239,17 @@ enum IngredientTextBlock {
     /// without a name are dropped.
     static func text(from items: [RecipeWizardView.IngredientItem]) -> String {
         let named = items.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
-        return IngredientSections.lines(named, section: { $0.section.trimmed.isEmpty ? nil : $0.section.trimmed }) { item in
-            [item.quantity.trimmingCharacters(in: .whitespaces), item.unit, item.name.trimmingCharacters(in: .whitespaces)]
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
+        return IngredientSections.lines(named, section: { $0.section.trimmed.isEmpty ? nil : $0.section.trimmed }) {
+            line(for: $0)
         }
         .joined(separator: "\n")
+    }
+
+    /// One row as the text box writes it: "200 g flour".
+    static func line(for item: RecipeWizardView.IngredientItem) -> String {
+        [item.quantity.trimmingCharacters(in: .whitespaces), item.unit, item.name.trimmingCharacters(in: .whitespaces)]
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
     }
 }
 

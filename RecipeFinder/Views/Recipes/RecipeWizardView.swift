@@ -273,7 +273,8 @@ struct RecipeWizardView: View {
             tags: recipeTags,
             cuisine: cuisineValue.isEmpty ? nil : cuisineValue,
             photoNames: allPhotoNames,
-            sourceText: prefilledData?.sourceText
+            sourceText: prefilledData?.sourceText,
+            storedIngredients: prefilledData?.storedIngredients ?? []
         )
 
         HapticManager.shared.success()

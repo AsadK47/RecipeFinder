@@ -84,7 +84,7 @@ struct IngredientLineTextTests {
         edit: (inout [RecipeWizardView.IngredientItem]) -> Void = { _ in }
     ) -> [Ingredient] {
         let prefill = RecipeWizardView.PrefilledRecipeData(recipe: recipe)
-        var items = IngredientTextBlock.items(from: (prefill.ingredients ?? []).joined(separator: "\n"))
+        var items = prefill.ingredientItems
         if throughTextBox { items = IngredientTextBlock.items(from: IngredientTextBlock.text(from: items)) }
         edit(&items)
         return RecipeWizardBuilder.makeIngredients(from: items, keeping: prefill.storedIngredients)
@@ -154,5 +154,40 @@ struct IngredientLineTextTests {
         #expect(saved.id == egg.id)
         #expect(saved.writtenName == "egg (large)")
         #expect(saved.section == "For the glaze")
+    }
+
+    @Test("The editor shows a stored ingredient as written")
+    func editorShowsStoredText() throws {
+        let tins = Ingredient(baseQuantity: 2, unit: "tins", name: "chopped tomatoes (400 g)")
+        let row = try #require(RecipeWizardView.PrefilledRecipeData(recipe: recipe([tins])).ingredientItems.first)
+        #expect(IngredientTextBlock.line(for: row) == "2 tins chopped tomatoes (400 g)")
+    }
+
+    @Test("Changing a row's amount keeps the rest of the line as written")
+    func amountChangeKeepsTheLine() throws {
+        let egg = Ingredient(baseQuantity: 1, unit: "", name: "egg (large)")
+        let saved = try #require(saveUnchanged(recipe([egg])) { items in items[0].quantity = "2" }.first)
+        #expect(saved.baseQuantity == 2)
+        #expect(saved.writtenName == "egg (large)")
+    }
+
+    @Test("Deleting one of two lines that read the same keeps the other group's ingredient")
+    func sameRowPrefersSameGroup() throws {
+        let batter = Ingredient(baseQuantity: 1, unit: "", name: "egg", section: "Batter")
+        let glaze = Ingredient(baseQuantity: 1, unit: "", name: "egg", section: "Glaze")
+        let saved = saveUnchanged(recipe([batter, glaze])) { items in items.removeFirst() }
+        #expect(saved.map(\.id) == [glaze.id])
+    }
+
+    @Test("Saving through the editor's assemble keeps untouched ingredients")
+    func assembleKeepsStoredIngredients() throws {
+        let egg = Ingredient(baseQuantity: 1, unit: "", name: "egg (large)")
+        let prefill = RecipeWizardView.PrefilledRecipeData(recipe: recipe([egg]))
+        let saved = RecipeWizardBuilder.assemble(
+            recipeId: UUID(), name: "Soup", category: "Main", difficulty: "Basic", prepTime: 5, cookTime: 20,
+            servings: 2, ingredientItems: prefill.ingredientItems, prePrepSteps: [], mainInstructions: [],
+            notes: "", imageReference: nil, isFavorite: false, storedIngredients: prefill.storedIngredients)
+        let first = try #require(saved.ingredients.first)
+        #expect(same(first, egg))
     }
 }

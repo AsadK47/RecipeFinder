@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-11-29 Inbox 🐞 editor round-trip — `agent/editor-round-trip`: red 1057865 (run 46225682039), fix uncommitted→next commit; untouched editor rows keep their stored `Ingredient` (`RecipeWizardBuilder.makeIngredients(from:keeping:)`).
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds done — CloudKit Production schema has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25) — unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
@@ -143,6 +144,7 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Editor round-trip** (builder 2026-11-29): keep the stored ingredient for an untouched row instead of making the line parser lossless — the parser is shared with imports (brackets/units/leading numbers are right for pasted text), and an exact editorLine↔parse inverse is a moving target. Match on row text (as first parsed and as re-read by the text box, which parses again); each stored ingredient claimed once; group taken from the row. Rows are seeded from the stored ingredients as written (`PrefilledRecipeData.ingredientItems`), so the cook sees "egg (large)" and touching the amount keeps the bracket (challenger #1). Same-group candidate wins a tie (challenger #2); a name the box splits into 2 rows only keeps while one row (#3). Rejected: carrying an `original` on `IngredientItem` (the text box rebuilds every row on each keystroke, losing it). Pre-mortem: (1) an edited line still matches and the edit is lost → `editedLineIsReadAfresh`; (2) identical lines collapse onto one id → `identicalLinesKeepTheirOwn`; (3) some bundled line still drifts, incl. via the text box → `everyBundledIngredientSavesBack`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
