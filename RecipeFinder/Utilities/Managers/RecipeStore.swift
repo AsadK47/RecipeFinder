@@ -352,8 +352,9 @@ final class RecipeStore: RecipeStoring {
         // aside) is empty again and seeds again. Installs from before this key adopt the open file as theirs, so
         // recipes the cook deleted don't come back with the update. With sync on and an iCloud account, iCloud
         // refills a fresh file — seeding fixed ids there would export recipes the cook deleted back to every device.
-        // With no account nothing refills it, so it seeds; while CloudKit can't say (offline), the file stays
-        // unrecorded so the next launch decides again instead of leaving the cook an empty library for good.
+        // With no account (signed out, restricted) nothing refills it, so it seeds; while CloudKit can't say
+        // (couldn't determine, account needs its password again) the file stays unrecorded so the next launch decides
+        // again instead of leaving the cook an empty library for good.
         let fileKey = "seededStoreFileID"
         if let file = persistence.storeFileID {
             // Whether iCloud will refill this file; asked only for a fresh file, so most launches skip CloudKit.

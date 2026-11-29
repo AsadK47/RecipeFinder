@@ -440,6 +440,42 @@ struct RecipeStoreTests {
 
         #expect(await asked.value == 0)
     }
+
+    @Test("a fresh store file without sync seeds again without asking about the iCloud account")
+    func freshLocalFileDoesNotAskAccount() async throws {
+        let storage = try isolatedStorage()
+        _ = await RecipeStore(persistence: PersistenceController(inMemory: true))
+            .seedIfNeeded(existing: [], storage: storage, bundled: { [] })
+        let asked = AccountChecks()
+
+        let seeded = await RecipeStore(persistence: PersistenceController(inMemory: true))
+            .seedIfNeeded(existing: [], storage: storage, isSyncing: false,
+                          hasICloudAccount: { await asked.bump(); return nil }, bundled: { [] })
+
+        #expect(seeded?.count == SeedRecipeProvider.recipes.count)
+        #expect(await asked.value == 0)
+    }
+
+    @Test("two loads racing over a fresh syncing file without an account seed it once")
+    func concurrentLoadsSeedFreshFileOnce() async throws {
+        let storage = try isolatedStorage()
+        _ = await RecipeStore(persistence: PersistenceController(inMemory: true))
+            .seedIfNeeded(existing: [], storage: storage, bundled: { [] })
+        let recovered = PersistenceController(inMemory: true)
+        let store = RecipeStore(persistence: recovered)
+        let noAccount: @Sendable () async -> Bool? = { await Task.yield(); return false }
+
+        // The retry loop and `whenStoreOpensLate` can both load while the first is still asking CloudKit.
+        async let first = store.seedIfNeeded(existing: [], storage: storage, isSyncing: true,
+                                             hasICloudAccount: noAccount, bundled: { [] })
+        async let second = store.seedIfNeeded(existing: [], storage: storage, isSyncing: true,
+                                              hasICloudAccount: noAccount, bundled: { [] })
+        _ = await (first, second)
+
+        let ids = await recovered.fetchRecipesAsync().map(\.id)
+        #expect(ids.count == SeedRecipeProvider.recipes.count)
+        #expect(Set(ids).count == ids.count)
+    }
 }
 
 private actor AccountChecks {

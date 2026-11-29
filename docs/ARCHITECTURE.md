@@ -206,7 +206,9 @@ text / OCR / PDF ──► RecipeTextImportRouter ──► interpreter or TextR
   (`historyChangeBumpsRefreshVersion` pins the history file's hash to the version, so a regenerated history fails until both move).
 - `SeedRecipeProvider` holds starter recipes with fixed UUIDs. `RecipeStore.seedIfNeeded` seeds starters into an
   empty library and the bundled collection once per store file (flags `seedRecipesLoaded`, `bundledRecipesSeeded_v1`,
-  tied to `seededStoreFileID`: a fresh file after `attemptStoreRecovery` seeds again).
+  tied to `seededStoreFileID`: a fresh file after `attemptStoreRecovery` seeds again — with sync on, only when
+  `CloudSyncStore.hasICloudAccount()` says there's no account; an account waits for iCloud to refill it, and an unknown
+  answer leaves the file unrecorded so the next launch asks again).
   When a starter changes, add its old copy to `SeedRecipeProvider.shippedVersions` (the starters' history) and bump
   `sampleRefreshVersion` so untouched copies on existing installs pick it up.
 - `RecipeArt/<recipe id>.jpg` — illustrations made with `tools/RecipeArt` and compressed by
