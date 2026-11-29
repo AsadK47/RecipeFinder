@@ -17,6 +17,10 @@ anything else between entries):
 - For you: Settings is calmer, with one colour for its icons, plain sentence-case names and one clear Export backup button; buttons come in three steady sizes and every sheet closes the same way.
 - Behind the build: new tests scan the screens for stray colours, title case and home-made close buttons; a reviewer and a challenger caught seven details, fixed before it shipped.
 
+## 2026-11-29 · Inbox editor round-trip · cc3b2b4
+- For you: Editing a recipe now keeps every ingredient line you leave alone exactly as it was, so "egg (large)" or "2 tins" stay as written when you save.
+- Behind the build: a new test opens and saves every bundled recipe and checks each line comes back the same; a challenger and a second reviewer caught six cases, fixed before it shipped.
+
 ## 2026-11-29 · Inbox shopping amounts · 517037b
 - For you: Groceries, shop mode and shared lists now say "1 cup" and "1 clove" for a single one, as you'd say it.
 - Behind the build: new tests cover every count unit at one; a reviewer and a challenger turned down a tablespoon conversion that would have split cups on the list.

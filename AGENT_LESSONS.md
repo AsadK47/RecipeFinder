@@ -104,7 +104,9 @@ recurring one into `CLAUDE.md` (a gate) or the `improve-loop` workflow (a step).
    Check: queued — Kaizen (c).
 44. **A new defaulted parameter breaks function references.** 2026-11-28: adding `allowsBareLinks: Bool = false` to
    `RecipeWebLink.first(in:)` broke `compactMap(RecipeWebLink.first(in:))` — a reference names the full signature and
-   gets no default (run 46165515638). Grep for `name(label:)` references before adding a parameter. Check: Build & Test.
+   gets no default (run 46165515638). Grep for `name(label:)` references before adding a parameter. A new closure
+   parameter placed before a trailing-closure one rebinds every trailing-closure caller to it (run 46227344388) — add
+   it last or label the callers. Check: Build & Test.
 45. **Check app drift before every fast-forward, even for a text-only change.** 2026-11-28: the privacy wording landed
    on main over another lane's notification-settings fix without a rerun on the combined tree; main's run
    (46195443777) passed, but only by luck. Step 7 allows skipping a rerun for `.md`-only drift, nothing else.
