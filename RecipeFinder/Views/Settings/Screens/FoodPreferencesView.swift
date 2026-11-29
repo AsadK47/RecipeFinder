@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Edit screen for food preferences: three short questions, each saying how it helps. Choices apply as they're
+/// Edit screen for food preferences: two short questions, each saying how it helps. Choices apply as they're
 /// tapped (like the other settings screens), so there's nothing to save or lose.
 struct FoodPreferencesView: View {
     @Environment(\.foodPreferences) private var foodPreferences
@@ -16,7 +16,7 @@ struct FoodPreferencesView: View {
         SettingsScreen("Food preferences") {
             question(
                 "How do you eat?",
-                why: "Discover suggests recipes that fit your diet."
+                why: "Discover suggests recipes that look like a fit for how you eat."
             ) {
                 LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
                     ForEach(FoodPreferences.Diet.allCases) { diet in
@@ -47,23 +47,7 @@ struct FoodPreferencesView: View {
                 }
             }
 
-            question(
-                "How many do you cook for?",
-                why: "Kept with your preferences, ready for recipes sized to your table."
-            ) {
-                Picker("How many do you cook for?", selection: householdSize) {
-                    Text("Not set").tag(Int?.none)
-                    ForEach(Array(FoodPreferences.householdSizes), id: \.self) { size in
-                        Text(size == 1 ? "1 person" : "\(size) people").tag(Int?.some(size))
-                    }
-                }
-                .pickerStyle(.menu)
-                .tint(AppTheme.accentColor)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier("foodPreferences.household")
-            }
-
-            Label("Stays on your iPhone and tailors your suggestions", systemImage: "lock.fill")
+            Label("Stays on your device and tailors your suggestions", systemImage: "lock.fill")
                 .font(.footnote)
                 .adaptiveSecondaryForeground()
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -104,25 +88,28 @@ struct FoodPreferencesView: View {
             if !preferences.cleanDislikes.isEmpty {
                 FlowLayout(spacing: AppTheme.spacing8) {
                     ForEach(preferences.cleanDislikes, id: \.self) { dislike in
-                        FilterChip(label: dislike, icon: "hand.thumbsdown") {
+                        Button {
                             update { $0.dislikes.removeAll { $0.caseInsensitiveCompare(dislike) == .orderedSame } }
+                        } label: {
+                            HStack(spacing: AppTheme.spacing6) {
+                                Text(dislike)
+                                    .font(.subheadline)
+                                    .fontWeight(.semibold)
+                                Image(systemName: "xmark")
+                                    .font(.caption.weight(.bold))
+                            }
+                            .foregroundStyle(AppTheme.adaptiveEmphasis())
+                            .chipStyle(AppTheme.adaptiveFilterChip)
+                            .frame(minHeight: AppTheme.height44)
+                            .contentShape(Rectangle())
                         }
-                        .accessibilityElement(children: .combine)
+                        .buttonStyle(.plain)
                         .accessibilityLabel("\(dislike), skipped")
-                        .accessibilityAction(named: "Remove") {
-                            update { $0.dislikes.removeAll { $0.caseInsensitiveCompare(dislike) == .orderedSame } }
-                        }
+                        .accessibilityHint("Removes it")
                     }
                 }
             }
         }
-    }
-
-    private var householdSize: Binding<Int?> {
-        Binding(
-            get: { preferences.householdSize },
-            set: { size in update { $0.householdSize = size } }
-        )
     }
 
     private func addDislike() {

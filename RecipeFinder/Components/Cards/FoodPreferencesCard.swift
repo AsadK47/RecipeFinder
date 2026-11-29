@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The one skippable "Tailor your suggestions" card on the first Discover visit (vision reset: never asked at launch,
-/// asked once after the food is on screen). "Not now" is remembered (`FoodPreferencesManaging.dismissSuggestionCard`);
+/// asked once after the food is on screen). Shown on the first Discover visit only (`markSuggestionCardSeen` on
+/// appear); "Not now" is remembered (`FoodPreferencesManaging.dismissSuggestionCard`);
 /// the card also stops showing once anything is chosen. Show it while `offersSuggestionCard` is true.
 struct FoodPreferencesCard: View {
     @Environment(\.foodPreferences) private var foodPreferences
@@ -14,17 +15,22 @@ struct FoodPreferencesCard: View {
                 Text("Tailor your suggestions")
                     .font(.headline)
                     .adaptiveForegroundColor()
-                Text("Tell us how you eat and what to skip, and Discover follows. Stays on your iPhone.")
+                Text("Choose how you eat and what to skip, and Discover follows. Stays on your device.")
                     .font(.subheadline)
                     .adaptiveSecondaryForeground()
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // Secondary, not filled: Discover's one filled button belongs to the screen (Screen rule 1).
             HStack(spacing: AppTheme.spacing12) {
-                PrimaryButton("Tailor suggestions", size: .regular, action: onTailor)
+                PrimaryButton("Tailor suggestions", size: .regular, variant: .secondary, action: onTailor)
                     .accessibilityIdentifier("foodPreferences.card.tailor")
-                PrimaryButton("Not now", size: .regular, variant: .secondary) {
+                Button("Not now") {
                     withAnimation { foodPreferences.dismissSuggestionCard() }
                 }
+                .font(.subheadline.weight(.semibold))
+                .adaptiveForegroundColor(opacity: AppTheme.subduedEmphasisOpacity)
+                .frame(minWidth: AppTheme.height44, minHeight: AppTheme.height44)
+                .contentShape(Rectangle())
                 .accessibilityIdentifier("foodPreferences.card.dismiss")
             }
         }
@@ -33,6 +39,7 @@ struct FoodPreferencesCard: View {
         .appCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("foodPreferences.card")
+        .onAppear { foodPreferences.markSuggestionCardSeen() }
     }
 }
 
