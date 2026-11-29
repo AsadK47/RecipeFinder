@@ -21,9 +21,20 @@ final class DiscoveryFeedModel {
 
     /// Rebuilds the pool after a library or kitchen change. The first call deals the first page; later ones keep the
     /// chapters already on screen (with fresh recipe copies, deleted ones gone) and carry on without repeats.
-    /// `alreadyShown` only applies to the first deal (see `DiscoveryPager.init`).
-    func update(recipes: [RecipeModel], kitchenItemNames: [String], alreadyShown: Set<UUID> = []) {
-        let pool = DiscoveryPool.make(recipes: recipes, kitchenItemNames: kitchenItemNames, now: now())
+    /// `alreadyShown` only applies to the first deal (see `DiscoveryPager.init`). `preferences` narrows what's dealt
+    /// (`FoodPreferenceMatcher`); pass `.none` to show everything.
+    func update(
+        recipes: [RecipeModel],
+        kitchenItemNames: [String],
+        alreadyShown: Set<UUID> = [],
+        preferences: FoodPreferences = .none
+    ) {
+        let suggested = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
+        let pool = DiscoveryPool.make(
+            recipes: suggested,
+            kitchenItemNames: kitchenItemNames,
+            now: now()
+        )
         guard var pager else {
             var fresh = DiscoveryPager(pool: pool, seed: seed, alreadyShown: alreadyShown)
             chapters = fresh.next(Self.firstPage)
@@ -32,7 +43,8 @@ final class DiscoveryFeedModel {
         }
         pager.replacePool(pool)
         self.pager = pager
-        let byID = Dictionary(recipes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        // Chapters on screen drop recipes that no longer fit, as well as deleted ones.
+        let byID = Dictionary(suggested.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         chapters = chapters.compactMap { $0.refreshed(with: byID) }
         if chapters.isEmpty { loadMore() }
     }

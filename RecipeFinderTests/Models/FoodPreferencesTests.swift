@@ -1,0 +1,62 @@
+import Testing
+import Foundation
+@testable import RecipeFinder
+
+/// The `FoodPreferences` value: the feed chip's words, dislikes, implied allergens and decoding older blobs.
+@Suite("FoodPreferences")
+struct FoodPreferencesTests {
+
+    @Test("the chip names what's left out", arguments: [
+        (FoodPreferences(avoid: [.treeNuts, .milk]), "Without: dairy, nuts"),
+        (FoodPreferences(diets: [.vegetarian]), "Vegetarian"),
+        (FoodPreferences(diets: [.vegan], avoid: [.peanuts]), "Vegan · without: peanuts"),
+        (FoodPreferences(diets: [.glutenFree, .dairyFree]), "Without: gluten, dairy"),
+        (FoodPreferences(dislikes: ["Mushrooms"]), "Without: mushrooms"),
+        (FoodPreferences(avoid: [.celery, .eggs, .fish, .mustard]), "Without: celery, eggs, fish +1"),
+        (FoodPreferences(diets: [.dairyFree], avoid: [.milk]), "Without: dairy")
+    ])
+    func summary(preferences: FoodPreferences, expected: String) {
+        #expect(preferences.summary == expected)
+    }
+
+    @Test("nothing chosen, or household size alone, shows no chip")
+    func noSummary() {
+        #expect(FoodPreferences.none.summary == nil)
+        #expect(FoodPreferences(householdSize: 4).summary == nil)
+        #expect(!FoodPreferences(householdSize: 4).narrowsSuggestions)
+        #expect(!FoodPreferences(householdSize: 4).isEmpty)
+        #expect(FoodPreferences.none.isEmpty)
+    }
+
+    @Test("gluten-free and dairy-free imply their allergens")
+    func impliedAllergens() {
+        let prefs = FoodPreferences(diets: [.glutenFree, .dairyFree, .vegetarian], avoid: [.sesame])
+        #expect(prefs.excludedAllergens == [.cerealsWithGluten, .milk, .sesame])
+    }
+
+    @Test("dislikes are trimmed and kept once, whatever the case")
+    func addDislike() {
+        var prefs = FoodPreferences()
+        #expect(prefs.addDislike("  coriander "))
+        #expect(!prefs.addDislike("Coriander"))
+        #expect(!prefs.addDislike("   "))
+        #expect(prefs.dislikes == ["coriander"])
+        #expect(FoodPreferences(dislikes: ["olives", " ", "Olives", "capers"]).cleanDislikes == ["olives", "capers"])
+    }
+
+    @Test("FSA's 14 allergens and five diets, no religious diets")
+    func choices() {
+        #expect(FoodPreferences.Allergen.allCases.count == 14)
+        #expect(FoodPreferences.Diet.allCases.map(\.title)
+            == ["Vegetarian", "Vegan", "Pescatarian", "Gluten-free", "Dairy-free"])
+    }
+
+    @Test("round-trips through JSON, and an older blob missing fields still decodes")
+    func codable() throws {
+        let prefs = FoodPreferences(diets: [.vegan], avoid: [.sesame], dislikes: ["olives"], householdSize: 3)
+        let data = try JSONEncoder().encode(prefs)
+        #expect(try JSONDecoder().decode(FoodPreferences.self, from: data) == prefs)
+        let older = try #require(#"{"diets":["vegetarian"]}"#.data(using: .utf8))
+        #expect(try JSONDecoder().decode(FoodPreferences.self, from: older) == FoodPreferences(diets: [.vegetarian]))
+    }
+}
