@@ -39,7 +39,7 @@ struct StillGotCheckTests {
 
     @Test("Asks about fresh herbs the plan needs once they've been at home longer than they keep")
     func asksAboutOldHerbs() {
-        let result = check([need("coriander")], [atHome("Coriander", "Herbs & Fresh Spices", daysAgo: 9)])
+        let result = check([need("coriander")], [atHome("Coriander", "Herbs & Fresh Spices", daysAgo: 20)])
 
         #expect(result.questions.map(\.item.name) == ["Coriander"])
         #expect(result.questions.first?.title == "Still got the coriander?")
@@ -52,7 +52,7 @@ struct StillGotCheckTests {
         #expect(result.questions.isEmpty)
     }
 
-    @Test("Doesn't ask about pantry staples, however long they've been there")
+    @Test("Doesn't ask about pantry staples within their long shelf life")
     func staplesAreTrusted() {
         let result = check([need("rice")], [atHome("Rice", "Grains & Pasta", daysAgo: 200)])
 
@@ -68,39 +68,38 @@ struct StillGotCheckTests {
 
     @Test("Matches the plan's ingredient after normalising the name")
     func matchesNormalisedNames() {
-        let result = check([need("Coriander")], [atHome("  coriander ", "Herbs & Fresh Spices", daysAgo: 9)])
+        let result = check([need("Coriander")], [atHome("  coriander ", "Herbs & Fresh Spices", daysAgo: 20)])
 
         #expect(result.questions.count == 1)
     }
 
-    @Test("Each kind of food keeps for its own time", arguments: [
-        ("Herbs & Fresh Spices", 5), ("Produce", 7), ("Vegetables", 7), ("Fruits", 7),
-        ("Meat", 3), ("Poultry", 3), ("Seafood", 3), ("Dairy & Eggs", 10), ("Bakery", 4),
+    @Test("Asks the day after it's been At home longer than it keeps (ShelfLife)", arguments: [
+        ("Spinach", "Vegetables"), ("Milk", "Dairy & Eggs"), ("Chicken", "Poultry"), ("Coriander", "Herbs & Fresh Spices"),
     ])
-    func keepsForItsOwnTime(category: String, days: Int) {
-        #expect(StillGotCheck.keepsDays(category: category) == days)
-        #expect(check([need("spinach")], [atHome("Spinach", category, daysAgo: days)]).questions.isEmpty)
-        #expect(check([need("spinach")], [atHome("Spinach", category, daysAgo: days + 1)]).questions.count == 1)
+    func asksOnceItsPastItsKeep(name: String, category: String) throws {
+        let days = try #require(ShelfLife.shared.days(name: name, category: category))
+        #expect(check([need(name)], [atHome(name, category, daysAgo: days)]).questions.isEmpty)
+        #expect(check([need(name)], [atHome(name, category, daysAgo: days + 1)]).questions.count == 1)
     }
 
-    @Test("Staple categories never ask", arguments: ["Grains & Pasta", "Frozen", "Canned & Jarred", "Other", "Sweeteners"])
-    func staplesNeverAsk(category: String) {
-        #expect(StillGotCheck.keepsDays(category: category) == nil)
+    @Test("Food with no use-by guess never asks", arguments: [("Frozen peas", "Frozen"), ("Zorblax", "Other")])
+    func noGuessNeverAsks(name: String, category: String) {
+        #expect(check([need(name)], [atHome(name, category, daysAgo: 400)]).questions.isEmpty)
     }
 
     @Test("The longest overdue is asked first")
     func longestOverdueFirst() {
         let result = check([need("milk"), need("coriander"), need("chicken")], [
-            atHome("Milk", "Dairy & Eggs", daysAgo: 12),          // 2 over
-            atHome("Coriander", "Herbs & Fresh Spices", daysAgo: 11), // 6 over
-            atHome("Chicken", "Poultry", daysAgo: 7),             // 4 over
+            atHome("Milk", "Dairy & Eggs", daysAgo: 9),               // keeps 7: 2 over
+            atHome("Coriander", "Herbs & Fresh Spices", daysAgo: 20), // keeps 14: 6 over
+            atHome("Chicken", "Poultry", daysAgo: 5),                 // keeps 1: 4 over
         ])
 
         #expect(result.questions.map(\.item.name) == ["Coriander", "Chicken", "Milk"])
         #expect(result.first?.item.name == "Coriander")
     }
 
-    @Test("Says how long it's been at home", arguments: [(6, "At home for 6 days"), (31, "At home for over a month")])
+    @Test("Says how long it's been at home", arguments: [(20, "At home for 20 days"), (31, "At home for over a month")])
     func detailSaysHowLong(days: Int, detail: String) {
         let result = check([need("coriander")], [atHome("Coriander", "Herbs & Fresh Spices", daysAgo: days)])
 
@@ -118,17 +117,16 @@ struct StillGotCheckTests {
     @Test("Coriander counts as a fresh herb, though the aisle files it with the spice")
     func corianderIsAFreshHerb() {
         let category = CategoryClassifier.normalizedCategory(nil, for: "Coriander")
-        let result = check([need("coriander")], [atHome("Coriander", category, daysAgo: 9)])
+        let result = check([need("coriander")], [atHome("Coriander", category, daysAgo: 20)])
 
         #expect(result.first?.title == "Still got the coriander?")
     }
 
-    @Test("Foods that keep for weeks aren't asked about", arguments: [
-        "Onions", "Red onion", "Garlic", "Potatoes", "Eggs", "Butter", "Parmesan", "Bacon", "Chorizo", "Lemons",
+    @Test("Foods that keep for weeks aren't asked about after a few weeks", arguments: [
+        "Onions", "Red onion", "Garlic", "Potatoes", "Eggs", "Butter", "Parmesan",
     ])
     func longKeepersArentAsked(name: String) {
         let category = CategoryClassifier.normalizedCategory(nil, for: name)
-        #expect(StillGotCheck.keepsDays(name: name, category: category) == nil)
         #expect(check([need(name)], [atHome(name, category, daysAgo: 20)]).questions.isEmpty)
     }
 
@@ -149,7 +147,7 @@ struct StillGotCheckTests {
     @Test("Isn't asked when tracked inventory also has it At home")
     func trackedInventorySkipsTheQuestion() {
         let result = StillGotCheck(summary: summary([need("coriander")]),
-                                   kitchenItems: [atHome("Coriander", "Herbs & Fresh Spices", daysAgo: 9)],
+                                   kitchenItems: [atHome("Coriander", "Herbs & Fresh Spices", daysAgo: 20)],
                                    inventoryNames: ["coriander"], now: now, calendar: calendar)
 
         #expect(result.questions.isEmpty)
@@ -158,7 +156,7 @@ struct StillGotCheckTests {
     @Test("Ask me later skips to the next question, and back to none")
     func askMeLaterSkips() throws {
         let result = check([need("coriander"), need("milk")], [
-            atHome("Coriander", "Herbs & Fresh Spices", daysAgo: 11),
+            atHome("Coriander", "Herbs & Fresh Spices", daysAgo: 22),
             atHome("Milk", "Dairy & Eggs", daysAgo: 12),
         ])
         let coriander = try #require(result.first)

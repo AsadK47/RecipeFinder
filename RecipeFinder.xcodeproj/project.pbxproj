@@ -22,6 +22,8 @@
 		8C4ED3309F16CCBE317D2F61 /* KitchenAtHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F570BD54DC1E275A71C98D59 /* KitchenAtHomeView.swift */; };
 		9E40CAEF2EB9882700ED9594 /* KitchenInventoryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E40CAEE2EB9882700ED9594 /* KitchenInventoryModel.swift */; };
 		503E1B71A67792CCC8E328B0 /* UseByDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97346E86F091A6575E41419C /* UseByDate.swift */; };
+		D5E1F0A10B2C3D4E5F600001 /* ShelfLife.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1F0A10B2C3D4E5F600002 /* ShelfLife.swift */; };
+		D5E1F0A10B2C3D4E5F600003 /* shelf-life.json in Resources */ = {isa = PBXBuildFile; fileRef = D5E1F0A10B2C3D4E5F600004 /* shelf-life.json */; };
 		9E40CAF12EB9891700ED9594 /* ShoppingListModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E40CAF02EB9891700ED9594 /* ShoppingListModel.swift */; };
 		A7C0F1A12F1B4E2000C1B002 /* ShopTrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0F1A12F1B4E2000C1B001 /* ShopTrip.swift */; };
 		A7C0F1A12F1B4E2000C5A002 /* AisleOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0F1A12F1B4E2000C5A001 /* AisleOrder.swift */; };
@@ -219,6 +221,7 @@
 		E1665CD586ED6474780B941D /* StillGotCheckTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36350BF1D74262178ED6DBFE /* StillGotCheckTests.swift */; };
 		85A31ECA59D6E4D441FF40D3 /* KitchenUseByTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8109846E9C3C21C72C348088 /* KitchenUseByTests.swift */; };
 		410A6DACBBB4EE87EC067C82 /* UseByDateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 414CC53FD224929D6D25D605 /* UseByDateTests.swift */; };
+		D5E1F0A10B2C3D4E5F600005 /* ShelfLifeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1F0A10B2C3D4E5F600006 /* ShelfLifeTests.swift */; };
 		A7C0F1A12F1B4E2000C4B002 /* ShopTripTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0F1A12F1B4E2000C4B001 /* ShopTripTests.swift */; };
 		A7C0F1A12F1B4E2000C5B002 /* AisleOrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0F1A12F1B4E2000C5B001 /* AisleOrderTests.swift */; };
 		F3AD2EBE3061940600274E33 /* View+AppCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AD2EBD3061940600274E33 /* View+AppCard.swift */; };
@@ -690,6 +693,8 @@
 		9E37D12A2D09082C005BC8FA /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		9E40CAEE2EB9882700ED9594 /* KitchenInventoryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenInventoryModel.swift; sourceTree = "<group>"; };
 		97346E86F091A6575E41419C /* UseByDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UseByDate.swift; sourceTree = "<group>"; };
+		D5E1F0A10B2C3D4E5F600002 /* ShelfLife.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfLife.swift; sourceTree = "<group>"; };
+		D5E1F0A10B2C3D4E5F600004 /* shelf-life.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "shelf-life.json"; sourceTree = "<group>"; };
 		9E40CAF02EB9891700ED9594 /* ShoppingListModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingListModel.swift; sourceTree = "<group>"; };
 		A7C0F1A12F1B4E2000C1B001 /* ShopTrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopTrip.swift; sourceTree = "<group>"; };
 		A7C0F1A12F1B4E2000C5A001 /* AisleOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AisleOrder.swift; sourceTree = "<group>"; };
@@ -885,6 +890,7 @@
 		36350BF1D74262178ED6DBFE /* StillGotCheckTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StillGotCheckTests.swift; sourceTree = "<group>"; };
 		8109846E9C3C21C72C348088 /* KitchenUseByTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenUseByTests.swift; sourceTree = "<group>"; };
 		414CC53FD224929D6D25D605 /* UseByDateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UseByDateTests.swift; sourceTree = "<group>"; };
+		D5E1F0A10B2C3D4E5F600006 /* ShelfLifeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfLifeTests.swift; sourceTree = "<group>"; };
 		A7C0F1A12F1B4E2000C4B001 /* ShopTripTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopTripTests.swift; sourceTree = "<group>"; };
 		A7C0F1A12F1B4E2000C5B001 /* AisleOrderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AisleOrderTests.swift; sourceTree = "<group>"; };
 		F3AD2EBA3061884B00274E33 /* RecipeModel 11.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "RecipeModel 11.xcdatamodel"; sourceTree = "<group>"; };
@@ -1542,6 +1548,7 @@
 				36350BF1D74262178ED6DBFE /* StillGotCheckTests.swift */,
 				8109846E9C3C21C72C348088 /* KitchenUseByTests.swift */,
 				414CC53FD224929D6D25D605 /* UseByDateTests.swift */,
+				D5E1F0A10B2C3D4E5F600006 /* ShelfLifeTests.swift */,
 				A7C0F1A12F1B4E2000C4B001 /* ShopTripTests.swift */,
 				A7C0F1A12F1B4E2000C5B001 /* AisleOrderTests.swift */,
 				F3E9D2A130515C08008BF231 /* TimeExtractorTests.swift */,
@@ -2269,6 +2276,8 @@
 			children = (
 				9E40CAEE2EB9882700ED9594 /* KitchenInventoryModel.swift */,
 				97346E86F091A6575E41419C /* UseByDate.swift */,
+				D5E1F0A10B2C3D4E5F600002 /* ShelfLife.swift */,
+				D5E1F0A10B2C3D4E5F600004 /* shelf-life.json */,
 			);
 			path = KitchenInventory;
 			sourceTree = "<group>";
@@ -2779,6 +2788,7 @@
 				F3D4058E305B44A20076834D /* recipes_seed.json in Resources */,
 				999D72117DA953F43640AC96 /* RecipeArt in Resources */,
 				A1B2C3D4E5F60718293A4B01 /* recipes_seed_history.json in Resources */,
+				D5E1F0A10B2C3D4E5F600003 /* shelf-life.json in Resources */,
 				F3AEF8B1309A3CD000A9C5E0 /* PrivacyInfo.xcprivacy in Resources */,
 				9E9DE5FF2ECCA111005CD593 /* LICENSE in Resources */,
 				9EDBD52E2EE8593F00DC2503 /* Assets.xcassets in Resources */,
@@ -2890,6 +2900,7 @@
 				F3E9D1463043AA7F008BF231 /* LegalComponents.swift in Sources */,
 				9E40CAEF2EB9882700ED9594 /* KitchenInventoryModel.swift in Sources */,
 				503E1B71A67792CCC8E328B0 /* UseByDate.swift in Sources */,
+				D5E1F0A10B2C3D4E5F600001 /* ShelfLife.swift in Sources */,
 				F3D40547305615580076834D /* RecipePickerForCollectionSheet.swift in Sources */,
 				F3FF62EE305C243E0008B191 /* RecipeFileExporter.swift in Sources */,
 				9E97EEC93009401100D35FAB /* SharedImportInbox.swift in Sources */,
@@ -3354,6 +3365,7 @@
 				E1665CD586ED6474780B941D /* StillGotCheckTests.swift in Sources */,
 				85A31ECA59D6E4D441FF40D3 /* KitchenUseByTests.swift in Sources */,
 				410A6DACBBB4EE87EC067C82 /* UseByDateTests.swift in Sources */,
+				D5E1F0A10B2C3D4E5F600005 /* ShelfLifeTests.swift in Sources */,
 				A7C0F1A12F1B4E2000C4B002 /* ShopTripTests.swift in Sources */,
 				A7C0F1A12F1B4E2000C5B002 /* AisleOrderTests.swift in Sources */,
 				F3AEF8A7309A3B0000A9C5E0 /* BundledRecipeCatalogTests.swift in Sources */,

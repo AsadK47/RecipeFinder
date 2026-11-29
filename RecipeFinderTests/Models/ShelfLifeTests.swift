@@ -1,0 +1,136 @@
+import Testing
+import Foundation
+@testable import RecipeFinder
+
+// App vision reset (D): the use-by guess comes from USDA FoodKeeper (bundled, trimmed by tools/shelf-life.py) with UK
+// changes — the cautious end of each range, a typical figure for the category when nothing matches, else no date.
+@Suite("ShelfLife")
+struct ShelfLifeTests {
+
+    private let shelfLife = ShelfLife.shared
+
+    // MARK: Bundled table
+
+    @Test("Everyday foods get FoodKeeper's cautious figure", arguments: [
+        ("Chicken thighs", "Poultry", 1),          // FoodKeeper: 1–2 days
+        ("Fresh coriander", "Herbs & Fresh Spices", 14), // UK name for cilantro, 2–3 weeks
+        ("Coriander", "Herbs & Fresh Spices", 14),
+        ("Cheddar", "Dairy & Eggs", 30),           // shredded cheddar's month is the shorter of the two cheddars
+        ("Milk", "Dairy & Eggs", 7),               // FoodKeeper says "pack date": the short end of dairy
+        ("Onions", "Vegetables", 30),              // kept in the cupboard in UK kitchens: 1 month
+        ("Spring onions", "Vegetables", 7),
+        ("Spinach", "Vegetables", 3),
+        ("Beef mince", "Meat", 1),                 // UK "mince" is FoodKeeper's "ground"
+        ("Aubergine", "Vegetables", 4),
+        ("Spaghetti", "Grains & Pasta", 730),
+        ("Bread", "Bakery", 3),
+        ("Lemons", "Fruits", 10),
+        ("Carrots", "Vegetables", 14),
+        ("Tomatoes", "Vegetables", 5),
+        ("Basil", "Herbs & Fresh Spices", 10),
+    ])
+    func everydayFoods(name: String, category: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: category) == days, "\(name)")
+    }
+
+    @Test("Eggs keep three weeks: UK best-before is at most 28 days from laying")
+    func ukEggs() {
+        #expect(shelfLife.days(name: "Eggs", category: "Dairy & Eggs") == 21)
+        #expect(shelfLife.days(name: "Free range eggs", category: "Dairy & Eggs") == 21)
+    }
+
+    @Test("Rice lasts a long time in the cupboard")
+    func riceKeepsLong() throws {
+        let days = try #require(shelfLife.days(name: "Rice", category: "Grains & Pasta"))
+        #expect(days >= 365)
+    }
+
+    @Test("Something nothing matches, in a category with no typical figure, gets no date")
+    func unknownGetsNil() {
+        #expect(shelfLife.days(name: "Zorblax", category: "Other") == nil)
+    }
+
+    @Test("Frozen food gets no use-by guess")
+    func frozenGetsNil() {
+        #expect(shelfLife.days(name: "Frozen peas", category: "Vegetables") == nil)
+    }
+
+    @Test("A food nothing matches gets its category's typical figure", arguments: [
+        ("Zorblax", "Produce", 7), ("Zorblax", "Meat", 3), ("Chickpeas", "Legumes & Pulses", 180),
+    ])
+    func categoryFallback(name: String, category: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: category) == days)
+    }
+
+    @Test("Ground coriander is the spice, not the leaf")
+    func groundCorianderIsTheSpice() {
+        #expect(shelfLife.days(name: "Ground coriander", category: "Dried Spices & Seasonings") == 360)
+        #expect(shelfLife.days(name: "Coriander seeds", category: "Dried Spices & Seasonings") == 360)
+    }
+
+    @Test("A tinned food matches the canned entry, never the fresh one")
+    func tinnedMatchesCanned() {
+        #expect(shelfLife.days(name: "Tinned tomatoes", category: "Canned & Jarred") == 360)
+    }
+
+    @Test("Case, spacing and plurals don't change the answer")
+    func normalisesNames() {
+        #expect(shelfLife.days(name: "  CHICKEN THIGH ", category: "Poultry") == 1)
+        #expect(shelfLife.days(name: "chicken thigh", category: "Poultry") == shelfLife.days(name: "Chicken thighs", category: "Poultry"))
+    }
+
+    // MARK: Matching rules (own table)
+
+    private func table(_ entries: [ShelfLife.Entry], fallback: [String: Int] = [:]) -> ShelfLife {
+        ShelfLife(table: ShelfLife.Table(categoryFallback: fallback, entries: entries))
+    }
+
+    @Test("An exact name beats a keyword")
+    func exactNameWins() {
+        let life = table([
+            ShelfLife.Entry(name: "Pear", days: 5),
+            ShelfLife.Entry(name: "Stone fruit", keywords: ["pear"], days: 2),
+        ])
+        #expect(life.days(name: "Pears", category: "Fruits") == 5)
+    }
+
+    @Test("Equal matches give the cautious one")
+    func tiesAreCautious() {
+        let life = table([
+            ShelfLife.Entry(name: "Cheese", subtitle: "hard", keywords: ["cheddar"], days: 180),
+            ShelfLife.Entry(name: "Cheese", subtitle: "grated", keywords: ["cheddar"], days: 30),
+        ])
+        #expect(life.days(name: "Cheddar", category: "Dairy & Eggs") == 30)
+    }
+
+    @Test("The most shared words win")
+    func longestOverlapWins() {
+        let life = table([
+            ShelfLife.Entry(name: "Chicken", subtitle: "whole", days: 2),
+            ShelfLife.Entry(name: "Chicken parts", subtitle: "legs or thighs", days: 1),
+            ShelfLife.Entry(name: "Turkey", subtitle: "thighs", days: 3),
+        ])
+        #expect(life.days(name: "Chicken thighs", category: "Poultry") == 1)
+    }
+
+    @Test("One shared word isn't enough when the name says more")
+    func partialOverlapFallsBack() {
+        let life = table([ShelfLife.Entry(name: "Beans and peas", subtitle: "green", days: 3)], fallback: ["Legumes & Pulses": 180])
+        #expect(life.days(name: "Kidney beans", category: "Legumes & Pulses") == 180)
+    }
+
+    @Test("A processed entry needs the name to say so")
+    func qualifiedEntriesNeedTheWord() {
+        let life = table([
+            ShelfLife.Entry(name: "Milk", days: 7),
+            ShelfLife.Entry(name: "Milk", subtitle: "evaporated", days: 365),
+        ])
+        #expect(life.days(name: "Milk", category: "Dairy & Eggs") == 7)
+        #expect(life.days(name: "Evaporated milk", category: "Dairy & Eggs") == 365)
+    }
+
+    @Test("An empty table gives no date")
+    func emptyTable() {
+        #expect(table([]).days(name: "Milk", category: "Dairy & Eggs") == nil)
+    }
+}
