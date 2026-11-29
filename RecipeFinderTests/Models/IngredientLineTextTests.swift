@@ -102,6 +102,7 @@ struct IngredientLineTextTests {
         Ingredient(baseQuantity: 0, unit: "", name: "1/2 lemon"),
         Ingredient(baseQuantity: 0, unit: "", name: "2 eggs"),
         Ingredient(baseQuantity: 4, unit: "", name: "8-inch tortillas"),
+        Ingredient(baseQuantity: 8, unit: "", name: "cloves"),
         Ingredient(baseQuantity: 200, unit: "g", name: "plain flour", section: "For the sauce")
     ])
     func untouchedLineSavesBack(original: Ingredient) throws {

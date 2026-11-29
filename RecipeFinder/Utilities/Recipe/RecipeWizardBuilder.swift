@@ -120,8 +120,9 @@ enum RecipeWizardBuilder {
             return (Set(rows), ingredient)
         }
         return items.compactMap { item in
-            guard !item.name.trimmed.isEmpty else { return nil }
+            // Matched before the empty-name check: the box reads a stored "8 cloves" back as 8 × clove, no name.
             let row = IngredientTextBlock.line(for: item)
+            guard !row.isEmpty else { return nil }
             let section = item.section.trimmed
             let matching = { (candidate: (rows: Set<String>, ingredient: Ingredient)) in candidate.rows.contains(row) }
             guard let index = unclaimed.firstIndex(where: { matching($0) && ($0.ingredient.section ?? "").trimmed == section })
