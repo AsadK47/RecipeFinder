@@ -17,7 +17,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         app.launchArguments += ["-ui-testing"]
         app.launch()
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 10)
-        // The app opens on Today; these flows start from the Recipes home.
+        // The app opens on Discover; these flows start from the Recipes home.
         app.tabBars.buttons["Recipes"].tap()
         return app
     }
@@ -167,34 +167,40 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(row.waitForNonExistence(timeout: 5), "\(name) should be removed after the test.")
     }
 
-    /// Inbox 🟡 (2026-11-16): Today's "Browse →" (was "Keep browsing →") must leave a recipe opened on Recipes, not land on it.
-    /// Rows push with destination links outside `navigationPath`, so clearing the path alone left the recipe up.
+    /// Discover's one slim line: tonight's planned dinner, and Cook opens cooking mode straight away.
     @MainActor
-    func testKeepBrowsingPopsAnOpenRecipe() {
+    func testTonightLineCooksTonightsDinner() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-ui-testing", "-seed-tonight-plan"]
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
-        app.tabBars.buttons["Recipes"].tap()
+        let line = element(app, id: "discover.tonight")
+        // A shared simulator may already have cooked tonight's seeded dinner (an earlier test cooks the first recipe),
+        // and a cooked dinner rightly shows no line.
+        try XCTSkipUnless(line.waitForExistence(timeout: 10), "Tonight's dinner is already cooked on this simulator.")
+        checkpoint(app, "Discover with tonight's dinner")
+        tapWhenReady(app.buttons["discover.tonight.cook"], "The Tonight line should offer Cook.")
+        XCTAssertTrue(element(app, id: "cooking.progress").waitForExistence(timeout: 10),
+                      "Cook should open cooking mode.")
+    }
 
-        tapWhenReady(element(app, id: "recipe.row"), "Recipes home should list at least one recipe.")
-        let detailMenu = app.buttons["More actions"]
-        XCTAssertTrue(detailMenu.waitForExistence(timeout: 10), "Tapping a row should open the recipe.")
-
-        app.tabBars.buttons["Today"].tap()
-        let keepBrowsing = element(app, id: "today.keepBrowsing")
-        XCTAssertTrue(keepBrowsing.waitForExistence(timeout: 10), "Today's Tonight card should offer Keep browsing.")
-        for _ in 0..<3 where !keepBrowsing.isHittable { app.swipeUp() }
-        tapWhenReady(keepBrowsing, "Keep browsing should be reachable.")
-        checkpoint(app, "after Keep browsing")
-
-        let recipesTab = app.tabBars.buttons["Recipes"]
-        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "isSelected == true"), object: recipesTab)], timeout: 5), .completed,
-                       "Keep browsing should open Recipes.")
-        XCTAssertTrue(detailMenu.waitForNonExistence(timeout: 5),
-                      "Keep browsing should pop the open recipe back to the top of Recipes.")
+    /// You is the avatar top right on every tab; a tab switch from inside it (badge "earn it here") closes it.
+    @MainActor
+    func testYouOpensFromEveryTab() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-ui-testing"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        for tab in ["Discover", "Recipes", "Plan", "Groceries"] {
+            app.tabBars.buttons[tab].tap()
+            checkpoint(app, "\(tab) before You")
+            openYou(app)
+            XCTAssertTrue(app.buttons["me.profile"].exists, "You should offer Badges.")
+            tapWhenReady(app.buttons["sheet.close"].firstMatch, "You should close with ✕.")
+            XCTAssertTrue(app.buttons["me.settings"].waitForNonExistence(timeout: 5), "✕ should close You.")
+        }
     }
 
     /// A badge earned at launch (seeding a plan can unlock one) would cover the tabs; drag it away if it shows.

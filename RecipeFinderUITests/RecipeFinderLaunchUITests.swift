@@ -1,6 +1,6 @@
 import XCTest
 
-/// Critical-flow launch test: a launch must land straight on Today (no gate or splash in front of it) — the smallest
+/// Critical-flow launch test: a launch must land straight on Discover (no gate or splash in front of it) — the smallest
 /// proof that launch works before other UI tests build on it.
 final class RecipeFinderLaunchUITests: XCTestCase {
 
@@ -11,17 +11,20 @@ final class RecipeFinderLaunchUITests: XCTestCase {
     }
 
     @MainActor
-    func testLaunchLandsOnToday() {
+    func testLaunchLandsOnDiscover() {
         let app = XCUIApplication()
         app.launchArguments += ["-ui-testing"]
         app.launch()
 
-        let todayTab = app.tabBars.buttons["Today"]
-        XCTAssertTrue(todayTab.waitForExistence(timeout: 10), "Launch should land on the main tabs.")
-        XCTAssertTrue(todayTab.isSelected, "The Today tab should be selected on launch.")
+        let discoverTab = app.tabBars.buttons["Discover"]
+        XCTAssertTrue(discoverTab.waitForExistence(timeout: 10), "Launch should land on the main tabs.")
+        XCTAssertTrue(discoverTab.isSelected, "The Discover tab should be selected on launch.")
+        XCTAssertEqual(app.tabBars.buttons.count, 4, "Four tabs: Discover, Recipes, Plan, Groceries.")
+        XCTAssertTrue(app.descendants(matching: .any)["discovery.tile"].firstMatch.waitForExistence(timeout: 10),
+                      "Discover should show recipes from the first launch.")
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
-        screenshot.name = "Launch — Today"
+        screenshot.name = "Launch — Discover"
         screenshot.lifetime = .keepAlways
         add(screenshot)
     }
