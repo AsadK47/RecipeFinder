@@ -30,7 +30,7 @@ small section near the bottom, Settings.
   suggestions". Choices filter the feed and show as a chip ("Without: nuts, dairy ✕"). Never claim a recipe is
   allergen-safe — "Always check labels."
 - *Use-by:* adding fresh food sets an estimate from USDA FoodKeeper (public domain) with UK adjustments, cautious end
-  of the range, shown as "about 5 days"; a printed date always wins; nothing matched → no date, never a wild guess.
+  of the range, shown as "about 5 days"; a printed date always wins; food with no match takes its aisle's typical figure (cautious end for chilled aisles), and frozen food gets no date.
 
 ## Principles (every screen)
 Research behind them, as an 11-rule checklist with sources: [`docs/DESIGN-RESEARCH.md`](DESIGN-RESEARCH.md).

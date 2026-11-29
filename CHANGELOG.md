@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-11-29 · App vision reset use-by · 3d96dc1
+- For you: Fresh food you put away at home gets a use-by guess from USDA food-safety data, tuned for UK names like coriander, aubergine and mince, and shown as "Use in about 5 days"; change it or pick No date whenever you like.
+- Behind the build: a script builds the shelf-life table from the public-domain FoodKeeper data and tests check every figure; a reviewer and a challenger caught seven wrong guesses, fixed before it shipped.
+
 ## 2026-11-29 · Inbox 8 cloves · 91e270e
 - For you: An ingredient written as "8 cloves" (the spice) now stays on your recipe when you type, paste or import it, alongside "8 cloves garlic".
 - Behind the build: new tests cover a unit word on its own and round-trip the bundled recipes that use it; a reviewer and a challenger traced every caller.
