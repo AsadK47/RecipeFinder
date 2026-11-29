@@ -51,7 +51,7 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
 2. **Rank by style, not size.** Three sizes only — large (the one primary), regular (44 pt), compact (32 pt pill).
    Equal-rank controls in a row share height and width. Every tap target ≥ 44×44 pt.
 3. **The job sits in the top third;** ≤ 3 controls side by side; rare options one tap deeper (a menu ≤ 7 items).
-4. **Say each fact once per screen,** and give each fact one home in the app (streak → Me/Today chip, week → Plan).
+4. **Say each fact once per screen,** and give each fact one home in the app (streak → You header, week → Plan).
 5. **Past is read-only and folded.** Days, meals or items you can't act on are hidden or collapsed into one line
    ("Last week: 4 cooked →"), never drawn as dead tiles.
 6. **No empty zeros.** "0 / 0", "0 week streak", "0/5 completed" are hidden until they're non-zero; an empty
@@ -60,7 +60,8 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
    multi-colour icon sets. Settings tiles are all `SettingsIconTile` in the accent (no colour parameter).
 8. **Data over labels.** The value is prominent, the label small ("12 recipes", not "Recipes: 12"). No label that
    restates its header.
-9. **Consistency.** Titles match tab names; inline nav titles; ✕ closes viewers, Cancel/Save for editors; sentence
+9. **Consistency.** Titles match tab names (tab roots draw `ScreenTitleHeader`, leading); pushed screens and sheets use
+   inline nav titles; ✕ closes viewers, Cancel/Save for editors; sentence
    case; one section-header style; one card style per list. `ScreenRulesTests` scans the source for 7 and 9.
 
 ## Lessons (dated — newest first)

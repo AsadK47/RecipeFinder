@@ -3,8 +3,11 @@ import SwiftUI
 /// You — the sheet behind the avatar top right on every tab (replaces the Me tab; vision reset 2026-11-29): your photo
 /// and name (edited in place), My Cookbook, your taste and story, then badges as one small row and Settings.
 struct YouView: View {
-    /// Set by "View all badges": You opens Badges (the trophy shelf) and clears it.
-    var openBadges: Binding<Bool> = .constant(false)
+    /// "View all badges": You opens already on Badges (the trophy shelf). Set at creation, not pushed on appear — a
+    /// push made while the sheet is still sliding in can be dropped.
+    init(startsOnBadges: Bool = false) {
+        _showBadges = State(initialValue: startsOnBadges)
+    }
 
     @Environment(\.recipeStore) private var recipeStore
     @Environment(\.profile) private var profileManager
@@ -103,9 +106,7 @@ struct YouView: View {
             cookingStreak.reload()
             refreshCookbook()
             profileImage = profileManager.loadProfileImage()
-            openBadgesIfAsked()
         }
-        .onChange(of: openBadges.wrappedValue) { _, _ in openBadgesIfAsked() }
         // Coming back from Badges: the chef type (avatar colour) or the badge count may have changed.
         .onChange(of: showBadges) { _, showing in
             guard !showing else { return }
@@ -140,13 +141,6 @@ struct YouView: View {
         ) else { return }
         profileManager.updateProfile(firstName: name.first, lastName: name.last, chefType: profileManager.chefType)
         HapticManager.shared.success()
-    }
-
-    private func openBadgesIfAsked() {
-        guard openBadges.wrappedValue else { return }
-        openBadges.wrappedValue = false
-        showSettings = false
-        showBadges = true
     }
 }
 

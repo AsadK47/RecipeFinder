@@ -56,6 +56,23 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-11-29 (item pass: vision reset lane A, tabs — fixed: a file/timer/error raised while You is up was dropped → `presentAfterYou` (reviewer), "View all badges" pushed Badges during the sheet's slide-in → `YouView(startsOnBadges:)` (reviewer), dead badge wait after opening You in the cookbook shot, avatar comment, rule 4/9 wording (challenger); not fixed below)
+- **Badge reveal waits for You to close** (`ContentView` `youBusy`). A badge earned cooking from You's cookbook shows
+  once You closes. Accepted for now (same pattern as the "+" sheet); a cover from inside You would show it at once.
+- **Badges said twice on You** — `CookingStory` badge moments plus the Badges row "N earned"; meals/streak in the header
+  and as story milestones (`CookingStory.swift:70,98,124`). Me-era design, unchanged here; Screen rule 4.
+- **Recently cooked row opens Discover** (`DiscoverView` scroll), overlapping You's My Cookbook (rule 4). Kept: it
+  moved with the feed as-is; candidate to fold into "Cook it again".
+- **Tonight's Cook is a compact filled button** (`DiscoverTonightLine`); rule 2 pairs filled with large. Kept: it is
+  Discover's one filled control and a slim line can't hold a large one — rule 2 may want a "slim line" exception.
+- **Avatar shows chef-type colours on every tab** before a photo (`ChefAvatar` hero colours; rule 7). Needs an accent
+  variant with `onAccent` text checked under Increase Contrast.
+- **Taste card on You isn't in PRODUCT.md's You list** — owner call: keep as part of cooking history, or drop.
+- **`propagateRecurring(toWeekStarting:)` gets today, not the week start** (`DiscoverView.refreshTonight`, carried
+  over from TodayView) — may copy weekly meals into the next few days early; Plan lane to confirm.
+- **`me.*` ids and 34-me-* shot names** kept on purpose (stable ids for UI tests); rename in one sweep if wanted.
+- **"Add a Recipe" title case** in `ImportView` (pre-existing; UI tests match it).
+
 ## 2026-11-29 (daily challenger — launch lanes vs. design polish, TestFlight What-to-Test red, swipe-dismiss on Cancel editors, Title Case scan gap, owner-queue count; methods 1, 2, 6, 7, 8 + strategy)
 - ⚔️ [Strategy] Launch lane (a) *Recipes in our own words* stalled at 52/332 (15.7%, 280 left) with 15 days to the 14 Dec freeze: the last lane commits are 7ba1220..981d2db on 11-28; since then the log shows batch 3 as "Next" in WORK.md yet the 11-29 commits are design pass (12 of 59 commits since 11-26 say "design"), shop amounts, Plan rollover and editor round-trip (3 red Build & Test runs 46225983516, 46227344388, 46225682039). 280/25 = 12 batches → one a day with zero slack, and a day already passed with none. Repeat of 11-27/11-28 with worse numbers — Alternative: schedule batch 3 before any other item today and put a burn-down (n/332, date) in WORK.md line 1 — cost if we're wrong: launch ships with the legal blocker open or the freeze slips.
   → Owner: Accept / Reject (why) / Later

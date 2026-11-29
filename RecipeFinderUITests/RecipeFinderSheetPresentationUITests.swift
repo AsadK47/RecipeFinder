@@ -185,7 +185,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
                       "Cook should open cooking mode.")
     }
 
-    /// You is the avatar top right on every tab; a tab switch from inside it (badge "earn it here") closes it.
+    /// You is the avatar top right on every tab, and ✕ closes it (a tab switch from inside it: testCaptureTrophyShelf).
     @MainActor
     func testYouOpensFromEveryTab() {
         let app = XCUIApplication()

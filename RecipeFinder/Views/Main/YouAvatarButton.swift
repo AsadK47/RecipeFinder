@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Opens the You sheet (photo, name, cooking history, badges, Settings). Set by ContentView on each tab root only, so
-/// `ScreenTitleHeader` shows the avatar there and nowhere else (pushed screens and sheets get none).
+/// Opens the You sheet (photo, name, cooking history, badges, Settings). Set by ContentView on each tab root, so
+/// `ScreenTitleHeader` shows the avatar there. The value flows down to that tab's pushed screens and sheets too, so
+/// keep `ScreenTitleHeader` to tab roots (sheets from the app root, like Add a Recipe, get no avatar).
 struct YouSheetAction {
     let open: @MainActor () -> Void
     /// Bumped when the You sheet closes, so the avatar reloads a photo or name changed inside it.

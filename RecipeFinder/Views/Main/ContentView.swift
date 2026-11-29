@@ -23,8 +23,11 @@ struct ContentView: View {
     @State private var youProfileVersion = 0
     /// Set by "View all badges"; You opens once the badge reveal has fully closed.
     @State private var openYouAfterBadge = false
-    /// Asks You to open Badges, where the trophy shelf lives; You clears it once it has.
+    /// Opens You on Badges, where the trophy shelf lives; cleared when You closes.
     @State private var showTrophyShelf = false
+    /// Something to present once You has fully closed (a file to import, the timer, an error): a second sheet or
+    /// alert raised while You is up is silently dropped.
+    @State private var afterYou: (@MainActor () -> Void)?
     @State private var showAddRecipe = false
     /// A filter for Recipes to apply (tapping a recipe's cuisine); Recipes clears it once applied.
     @State private var recipeBrowseRequest: RecipeBrowseRequest?
@@ -75,7 +78,7 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: .openRecipe)) { select(AppTab.destination(for: $0.name)) }
         // Tapping a finished-timer notification opens the timer (it shows the shared RecipeTimerManager state).
         .onReceive(NotificationCenter.default.publisher(for: .openTimer)) { _ in
-            showTimer = true
+            presentAfterYou { showTimer = true }
         }
         .sheet(isPresented: $showTimer) {
             CookTimerView()
@@ -88,13 +91,14 @@ struct ContentView: View {
                 do {
                     let recipe = try await Task.detached { try RecipeFileExporter.read(from: url) }.value
                     guard !Task.isCancelled else { return }
-                    pendingFileImport = recipe
+                    presentAfterYou { pendingFileImport = recipe }
                 } catch {
                     guard !Task.isCancelled else { return }
                     // Surface the failure — tapping a shared recipe file that won't open must not be a silent no-op.
                     logger.error("Failed to open shared recipe file: \(error.localizedDescription)")
-                    fileImportError = (error as? RecipeFileError)?.errorDescription
+                    let message = (error as? RecipeFileError)?.errorDescription
                         ?? "This recipe file couldn't be read. If it's in iCloud Drive, let it finish downloading and try again."
+                    presentAfterYou { fileImportError = message }
                 }
             }
         }
@@ -132,9 +136,13 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showYou, onDismiss: {
             youBusy = false
+            showTrophyShelf = false
             youProfileVersion &+= 1
+            let next = afterYou
+            afterYou = nil
+            next?()
         }) {
-            YouView(openBadges: $showTrophyShelf)
+            YouView(startsOnBadges: showTrophyShelf)
         }
         .sheet(item: $pendingFileImport, onDismiss: {
             fileSaveError = pendingFileSaveError
@@ -163,6 +171,13 @@ struct ContentView: View {
     private func openYou() {
         youBusy = true
         showYou = true
+    }
+
+    /// Runs `present` now, or — while You is up — closes You and runs it once You has gone.
+    private func presentAfterYou(_ present: @escaping @MainActor () -> Void) {
+        guard showYou || youBusy else { return present() }
+        afterYou = present
+        showYou = false
     }
 
     /// A navigation request (notification tap, badge "earn it here", imported file) closes You so the tab shows.
