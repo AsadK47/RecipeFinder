@@ -147,6 +147,28 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Vision reset (C) Plan calendar** (`agent/vision-plan-calendar`, builder 2026-11-29): Plan = Week (Mon–Sun rows:
+  date, dinner photo + name, tonight outlined + filled date; ‹ › a week, "Today" back) or Month (Monday-first grid from
+  `MealPlanCalendar.monthGrid` — no longer dead — dinner thumbnail / dot, tap a day → its meals below). Monday first
+  whatever the region (`PlanWeek.mondayFirst`, the spec says Mon–Sun); recurring copies still use the device week
+  (`weekStarts(touching:)`). Rows, not a 7-column grid: seven photo columns are ~45 pt wide on a phone. Kept "Plan my
+  week" / "Get groceries" as the week's one filled button (rule 1 — the per-day + are plain, so it is still the only
+  primary; both serve the loop), above the rows so it stays in the top third (rule 3); hidden in Month (a look, not a
+  plan). Past days readable but quiet: dimmed, a cooked dinner still shown (isShown unchanged), a missed night is only
+  its date — no tile, no +, no ⋯ (rule 5's "never a dead tile"; the calendar needs the position). + → picker (Recent =
+  last cooked ×6, Favourites, All recipes; search = one list) — one tap plans dinner; "Add to dinner ▾" in the bar
+  changes meal, never a step. Move: visible ⋯ › Move to… = the same 14-day `PlanDaySheet` as Add to plan (own day and
+  weekly-held days disabled; swap kept), drag a one-off dinner onto another row as the bonus. Add to plan on the
+  recipe page: "Plan" secondary first in the row under Cook (label "Add to plan" for VoiceOver; three equal labels
+  don't fit "Add to plan"), half sheet, tap → closes, `.toast` with Undo (`PlanAddition` keeps the replaced dinner so
+  Undo leaves the day as it was). Use-it-up ideas open the same sheet (MealTimeSelector no longer forced there).
+  Removed with the rolling week (tests): PlanWeekTests nightsStartTonight, nextWeekIsTheSevenNightsAfter,
+  lastWeekIsTheSevenNightsBeforeTonight, planAndTodayShareOneWindow, pastEmptyNightsAreHidden,
+  pastCookedNightsAndEmptyNightsAheadStay, lastWeekCountsItsCookedDinners, historyFoldsTheWeekBeforeIt,
+  weeksAheadFoldNothing, foldTitleNamesTheCount, noCookedDinnersHidesTheFold (fold "Last week: N cooked →" gone — ‹
+  reaches last week); WeekDinnersTests dinnerHintOffersNoMoveWhenNoOtherNightIsAhead (Move to… always has 14 days).
+  UI: hold-to-move → ⋯ › Move to…; plan.thisWeek/nextWeek → plan.today/next. Smell left: `WeekDinners.moveTargets`
+  now only in tests; `MealTimeSelectorSheet` still reached from ⋯ Add meal / Add another (snack free text).
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
