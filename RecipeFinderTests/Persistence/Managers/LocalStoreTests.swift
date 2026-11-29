@@ -156,9 +156,8 @@ import Foundation
 
     // MARK: - clearPreferences (Reset, Privacy §4.3)
 
-    /// Pinned literally so dropping a key from the list fails here. Kept through Reset on purpose (screen state, not
-    /// preferences): `today.handledClipboardChange` (stops one clipboard link being offered twice) and
-    /// `recipes.discoverRequests` (a counter that only triggers a scroll).
+    /// Pinned literally so dropping a key from the list fails here. `recipes.mode` and `today.eatAt` are retired
+    /// (vision reset 2026-11-29) and stay listed so an older copy is still cleared.
     @Test func clearPreferences_listsEverySetting() {
         #expect(LocalStore.unprefixedPreferenceKeys == [
             "appearanceMode", "preferredColorScheme", "keepScreenAwake", "measurementSystem", "webSearchEngine",

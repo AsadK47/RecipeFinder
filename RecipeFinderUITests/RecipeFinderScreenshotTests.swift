@@ -1333,9 +1333,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.launchArguments += ["-seed-cookbook"]
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        // The seeded cooks can unlock a badge once the library loads; it waits while You is up, so clear it first.
         dismissBadgeSheet(app)
         openYou(app)
-        dismissBadgeSheet(app)   // the seeded cooks can unlock a badge once the library loads
         XCTAssertTrue(pages.waitForExistence(timeout: 10), "Cooked recipes should fill My Cookbook.")
         settle()
         snap(app, "43-cookbook-many")
