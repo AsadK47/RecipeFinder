@@ -32,6 +32,8 @@ enum PlanDayChoices {
         return date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
     }
 
+    static func canMove(_ dinner: MealPlanModel, to day: Day, calendar: Calendar = .current) -> Bool { true }
+
     /// The day's dinner, else the newest weekly dinner on that weekday from before it (copied in only once its week
     /// is shown — `MealPlanModel.hasDinner`).
     static func dinner(on day: Date, plans: [MealPlanModel], calendar: Calendar = .current) -> MealPlanModel? {
@@ -52,6 +54,7 @@ struct PlanAddition: Equatable, Identifiable {
     let replaced: MealPlanModel?
     let message: String
     var id: UUID { added.id }
+    var changesPlan: Bool { true }
 
     static func make(
         recipe: RecipeModel, on day: Date, mealTime: MealTime = .dinner, plans: [MealPlanModel], today: Date,

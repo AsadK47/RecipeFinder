@@ -82,6 +82,38 @@ import Foundation
         #expect(!["This week", "Next week", "Last week"].contains(title))
     }
 
+    /// Past days are folded on this week only (Screen rule 5), so tonight stays near the top; a week you stepped
+    /// back to is all history and shows in full, a week ahead has nothing to fold.
+    @Test func thisWeeksPastDaysFold() {
+        #expect(PlanWeek.pastToFold(weeksFromNow: 0, nights: nights(), today: now, calendar: cal) == 5)
+        #expect(PlanWeek.pastToFold(weeksFromNow: -1, nights: nights(-1), today: now, calendar: cal) == 0)
+        #expect(PlanWeek.pastToFold(weeksFromNow: 1, nights: nights(1), today: now, calendar: cal) == 0)
+        let monday = day(2)
+        #expect(PlanWeek.pastToFold(weeksFromNow: 0, nights: PlanWeek.nights(weeksFromNow: 0, today: monday, calendar: cal),
+                                    today: monday, calendar: cal) == 0)
+    }
+
+    @Test func aWeekRunsAcrossNewYear() {
+        let wednesday = cal.date(from: DateComponents(year: 2026, month: 12, day: 30, hour: 9)) ?? now
+        let week = PlanWeek.nights(weeksFromNow: 0, today: wednesday, calendar: cal)
+        #expect(week.first == cal.date(from: DateComponents(year: 2026, month: 12, day: 28)))
+        #expect(week.last == cal.date(from: DateComponents(year: 2027, month: 1, day: 3)))
+        let nextMonday = cal.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18)) ?? now
+        #expect(PlanWeek.offset(showing: nextMonday, today: wednesday, calendar: cal) == 1)
+        #expect(PlanWeek.monthsFromNow(showing: nextMonday, today: wednesday, calendar: cal) == 1)
+    }
+
+    /// The clocks go forward on Sunday 29 Mar 2026 in London: still seven midnights, Monday to Sunday.
+    @Test func aWeekKeepsItsDaysOverAClockChange() {
+        let thursday = cal.date(from: DateComponents(year: 2026, month: 3, day: 26, hour: 12)) ?? now
+        let week = PlanWeek.nights(weeksFromNow: 0, today: thursday, calendar: cal)
+        #expect(week.count == 7)
+        #expect(week.map { cal.component(.day, from: $0) } == [23, 24, 25, 26, 27, 28, 29])
+        #expect(week.allSatisfy { cal.component(.hour, from: $0) == 0 })
+        let next = PlanWeek.nights(weeksFromNow: 1, today: thursday, calendar: cal)
+        #expect(next.map { cal.component(.day, from: $0) } == [30, 31, 1, 2, 3, 4, 5])
+    }
+
     // MARK: Month
 
     /// November 2026 starts on a Sunday: six pads before it in a Monday-first grid.

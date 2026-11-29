@@ -49,6 +49,8 @@ enum PlanWeek {
         return (monday.dateComponents([.day], from: from, to: to).day ?? 0) / 7
     }
 
+    static func pastToFold(weeksFromNow: Int, nights: [Date], today: Date, calendar: Calendar = .current) -> Int { 0 }
+
     /// The `weeksFromNow` a request opens on: never history — a nudge tapped days late opens this week.
     static func opening(showing date: Date, today: Date, calendar: Calendar = .current) -> Int {
         max(0, offset(showing: date, today: today, calendar: calendar))

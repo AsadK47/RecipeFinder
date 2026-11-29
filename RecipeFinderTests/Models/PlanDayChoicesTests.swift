@@ -100,11 +100,35 @@ import Foundation
         #expect(addition.message == "Planned for tonight, instead of Curry")
     }
 
-    @Test func addingTheSameDishAgainSaysItsAlreadyThere() {
+    /// The same dish again changes nothing: no new plan (which would drop its reminder, weekly repeat and tick) and no
+    /// Undo that would do nothing.
+    @Test func addingTheSameDishAgainChangesNothing() {
         let pasta = recipe("Pasta")
         let addition = PlanAddition.make(recipe: pasta, on: day(0), plans: [plan(pasta, on: 0)], today: now,
                                          calendar: cal)
         #expect(addition.message == "Already planned for tonight")
+        #expect(!addition.changesPlan)
+    }
+
+    /// A weekly dinner not yet copied into next week is still what the cook sees there: the toast names it, though
+    /// nothing is replaced (its copy simply won't be made).
+    @Test func aWeeklyDinnerAheadIsNamedInTheToast() {
+        let soup = recipe("Soup")
+        let addition = PlanAddition.make(recipe: recipe("Pasta"), on: day(3), plans: [plan(soup, on: -4, recurring: true)],
+                                         today: now, calendar: cal)
+        #expect(addition.replaced == nil)
+        #expect(addition.changesPlan)
+        #expect(addition.message.hasSuffix(", instead of Soup"))
+    }
+
+    @Test func aDinnerMovesToAnyOtherDayExceptWeeklyOnes() {
+        let curry = recipe("Curry")
+        let dinner = plan(curry, on: 1)
+        let shown = days([dinner, plan(recipe("Soup"), on: -4, recurring: true), plan(recipe("Fish"), on: 2)])
+        #expect(!PlanDayChoices.canMove(dinner, to: shown[1], calendar: cal))
+        #expect(!PlanDayChoices.canMove(dinner, to: shown[3], calendar: cal))
+        #expect(PlanDayChoices.canMove(dinner, to: shown[2], calendar: cal))
+        #expect(PlanDayChoices.canMove(dinner, to: shown[0], calendar: cal))
     }
 
     @Test func aLaterDayIsNamed() {
@@ -183,6 +207,19 @@ import Foundation
         sut.plan(addition)
         sut.undo(addition)
         #expect(sut.mealPlans.isEmpty)
+    }
+
+    @Test func theSameDishAgainKeepsTheStoredPlan() throws {
+        let sut = try makeManager()
+        let pasta = recipe("Pasta")
+        let first = PlanAddition.make(recipe: pasta, on: tomorrow, plans: sut.mealPlans, today: Date())
+        sut.plan(first)
+        sut.toggleRecurring(first.added)
+        let again = PlanAddition.make(recipe: pasta, on: tomorrow, plans: sut.mealPlans, today: Date())
+        sut.plan(again)
+        sut.undo(again)
+        #expect(sut.mealPlans.map(\.id) == [first.added.id])
+        #expect(sut.mealPlans.first?.isRecurring == true)
     }
 
     @Test func undoPutsBackTheDinnerItReplaced() throws {

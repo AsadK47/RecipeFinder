@@ -1123,7 +1123,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         // The dinner's own day is greyed out; the deck may have planned two weeks on.
         if !farDay.isEnabled { farDay = app.buttons["planDay.12"] }
         settle()
-        snap(app, "69-plan-move-to")
+        snap(app, "74-plan-move-to")
         farDay.tap()
         XCTAssertTrue(farDay.waitForNonExistence(timeout: 5), "Picking a day should close the sheet.")
         settle(0.8)
@@ -1252,14 +1252,14 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let pick = app.buttons.matching(identifier: "mealPicker.recipe").firstMatch
         XCTAssertTrue(pick.waitForExistence(timeout: 5), "+ should open the recipe picker.")
         settle()
-        snap(app, "66-plan-picker")
+        snap(app, "71-plan-picker")
         pick.tap()
         dismissBadgeSheet(app)
         let dinner = app.descendants(matching: .any)["plan.dinner.\(row)"]
         XCTAssertTrue(dinner.waitForExistence(timeout: 5))
         XCTAssertTrue(dinner.label.contains("dinner:"), "One tap should plan that night's dinner: \(dinner.label)")
         settle()
-        snap(app, "65-plan-week")
+        snap(app, "70-plan-week")
 
         // Week / Month: the month grid, and a tapped day shows its meals below.
         checkpoint(app, "month")
@@ -1267,7 +1267,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let cell = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'plan.month.day.'")).firstMatch
         XCTAssertTrue(cell.waitForExistence(timeout: 5), "Month should draw its days.")
         settle()
-        snap(app, "67-plan-month")
+        snap(app, "72-plan-month")
         app.buttons["Week"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["plan.day.6"].waitForExistence(timeout: 5),
                       "Week should come back.")
@@ -1285,7 +1285,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(tomorrow.waitForExistence(timeout: 5), "Add to plan should offer the next 14 days.")
         XCTAssertTrue(app.buttons["planDay.13"].exists, "Add to plan should reach two weeks ahead.")
         settle()
-        snap(app, "68-add-to-plan")
+        snap(app, "73-add-to-plan")
         tomorrow.tap()
         XCTAssertTrue(tomorrow.waitForNonExistence(timeout: 5), "Picking a day should close the sheet.")
         let undo = app.buttons["toast.action"]
