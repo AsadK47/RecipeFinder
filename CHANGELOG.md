@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-11-29 · Inbox 8 cloves · 91e270e
+- For you: An ingredient written as "8 cloves" (the spice) now stays on your recipe when you type, paste or import it, alongside "8 cloves garlic".
+- Behind the build: new tests cover a unit word on its own and round-trip the bundled recipes that use it; a reviewer and a challenger traced every caller.
+
 ## 2026-11-29 · Inbox finished step timer · 716be43
 - For you: When a step's timer finishes, its Done pill stays the one place to look — the step's Start button comes back once you clear it.
 - Behind the build: a new test follows a step timer from finished to cleared; a reviewer caught a test that wouldn't build, fixed before it shipped.

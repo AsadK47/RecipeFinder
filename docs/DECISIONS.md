@@ -5,6 +5,7 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **"8 cloves" parse** (builder 2026-11-29): step 9 keeps any lone unit word as the name — a general rule over a spice whitelist, since a nameless row is always dropped, so keeping the text is never worse.
 - **App vision reset** (owner 2026-11-29: "direction and cohesion is off… flip-flopping without clear vision… do it
   asap"): four tabs Discover · Recipes · Plan · Groceries, Me → "You" avatar sheet. Owner asks: discovery feed where
   Today was, Recipes = all recipes, optional dietary questions, drop Me, calendar Plan, auto-guessed use-by.

@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-11-29 Inbox 🐞 "8 cloves" parse — branch `agent/clove-spice-name`: `IngredientLineParser.parse` step 9 keeps a unit word as the name when nothing follows it. Pre-mortem: (1) "8 cloves garlic" stops reading clove as a unit → `unitBeforeNameStaysAUnit`; (2) the box still drops the typed line → `typedUnitWordNameIsSaved`; (3) edit/save round trip rewrites the bundled spice → `editPrefillRoundTrips` cloves case. Decision: general rule (any unit word alone, e.g. "200 g" → name "g") over a spice whitelist — a nameless row is always dropped, so keeping the text is never worse.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds done — CloudKit Production schema has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25) — unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
@@ -70,6 +69,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 "8 cloves" parse landed 91e270e (builder 2026-11-29; leftover branch agent/clove-spice-name auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane (vision-tabs/prefs/plan-calendar/useby lanes are other sessions').
 ✅ Inbox 🐞 Finished step timer Start button landed 3f602db..716be43 (builder 2026-11-29; leftover branch agent/step-timer-done-pill auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane — 🐞 IngredientLineParser "8 cloves" (spice) keeps the unit word as the name.
 ✅ Inbox 🐞 TestFlight What to Test 409 landed d4d6346 (builder 2026-11-29; leftover branch agent/whats-new-409 auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane — 🐞 finished step timer Start button.
 ✅ Inbox 🐞 Editor round-trip landed a371107c..cc3b2b47 (builder 2026-11-29; leftover branches agent/editor-round-trip (red, unmerged — delete), agent/editor-round-trip-fix auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane — 🐞 TestFlight "Set What to Test" 409 (set_whats_new.py, workflow fix-without-asking with run 46228042005 as evidence), else 🐞 finished step timer Start button; ShoppingListGrouping share text stays with agent/share-units-and-time-filter.
