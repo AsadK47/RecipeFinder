@@ -9,6 +9,7 @@ import SwiftUI
 // Updated 2026-11-20 (owner OK in BACKLOG, Groceries slice 3): 4.2/4.3 list the aisle order learned in shop mode.
 // Updated 2026-11-22 (BACKLOG Inbox): 4.2 aisle order is per shop, or for trips with no shop chosen (matches AisleOrder).
 // Updated 2026-11-23 (owner OK in chat, BACKLOG Needs owner "Privacy policy vs public TestFlight"): 6.4–6.6 and
+// Updated 2026-11-29 (two legal reviewers): 10.1 names explicit consent (UK GDPR Art 9(2)(a)) for screenshots that show food preferences.
 // 10.1–10.2 describe TestFlight beta feedback (fetch_testflight_feedback.py: public issues + 14-day public artifact).
 // Updated 2026-11-24 (BACKLOG Inbox, reviewer): 6.5 names crash reports as public; 7.3 describes share-sheet sharing
 // (RecipeDetailToolbar recipe file/text, KitchenShoppingView list text, CookbookShareSheet picture + caption).
@@ -129,7 +130,7 @@ struct PrivacyPolicyView: View {
             Group {
                 SectionTitle("10. Data Protection Laws")
 
-                BodyText("10.1 The Application is designed to comply with the UK General Data Protection Regulation (UK GDPR) and the Data Protection Act 2018. Because the Developer does not collect or receive the information you enter, the Developer does not act as a data controller of that information for most purposes. For beta feedback you choose to send (Sections 6.4 to 6.6), the Developer is the data controller and relies on legitimate interests (fixing and improving the Application); your feedback stays in App Store Connect under Apple's retention, and the notice stays in the public project, each until you ask for it to be deleted. If another feature changes this, this Privacy Policy will set out the lawful basis, retention period and your rights for that feature.")
+                BodyText("10.1 The Application is designed to comply with the UK General Data Protection Regulation (UK GDPR) and the Data Protection Act 2018. Because the Developer does not collect or receive the information you enter, the Developer does not act as a data controller of that information for most purposes. For beta feedback you choose to send (Sections 6.4 to 6.6), the Developer is the data controller and relies on legitimate interests (fixing and improving the Application). If a screenshot you send shows health information or beliefs, such as your food preferences, the Developer relies on your explicit consent, given by choosing to send it; you can withdraw it at any time by asking for it to be deleted (Section 10.2). your feedback stays in App Store Connect under Apple's retention, and the notice stays in the public project, each until you ask for it to be deleted. If another feature changes this, this Privacy Policy will set out the lawful basis, retention period and your rights for that feature.")
 
                 BodyText("10.2 For beta feedback, you can ask the Developer for a copy of it, to correct or delete it, or to stop using it, by contacting the Developer (Section 13). You can also complain to the Information Commissioner's Office (ico.org.uk). The Developer acts on the copy it controls, including deleting your feedback from App Store Connect when you ask and it can be identified as yours; any copies Apple keeps for its own purposes are handled under Apple's privacy policy.")
 
