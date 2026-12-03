@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import SwiftUI
 @testable import RecipeFinder
 
 /// Scans the app source so Screen rules 7 and 9 (`RecipeFinder/DesignSystem.md`) hold after the next change:
@@ -127,6 +128,11 @@ struct ScreenRulesTests {
             }
         }
         #expect(menus >= 3, "The scan should find the tab menus")
+    }
+
+    @Test("A tab menu's default icon is More (•••)")
+    func overflowDefaultIsEllipsis() {
+        #expect(CircleMenuButton(accessibilityLabel: "More options") { EmptyView() }.icon == "ellipsis")
     }
 
     // MARK: - Helpers

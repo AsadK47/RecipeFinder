@@ -27,7 +27,7 @@ struct RecipeSearchHeader: View {
     }
 
     private var filterMenu: some View {
-        CircleMenuButton(accessibilityLabel: "Menu") {
+        CircleMenuButton(accessibilityLabel: "More options") {
             Button(action: onShowCollections) {
                 Label("Collections", systemImage: "square.stack")
             }

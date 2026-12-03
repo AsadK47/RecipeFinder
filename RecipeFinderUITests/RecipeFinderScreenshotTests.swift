@@ -1441,7 +1441,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     private func closeYou(_ app: XCUIApplication) {
         let close = app.buttons["sheet.close"].firstMatch
         for _ in 0..<4 where !(close.exists && close.isHittable) {
-            let back = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'BackButton' OR label == 'Back' OR label == 'You' OR label == 'Settings'")).firstMatch
+            let back = app.navigationBars.buttons.matching(NSPredicate(format: "(identifier == 'BackButton' OR label == 'Back' OR label == 'You' OR label == 'Settings') AND identifier != 'you.settings.bar'")).firstMatch
             guard back.exists else { break }
             back.tap()
             settle(0.5)
