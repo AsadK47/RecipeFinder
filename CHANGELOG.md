@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-03 · Inbox export zip caps · 21daa9f
+- For you: Importing from Paprika or Mela stays smooth with any export file, and a very large library gets a clear tip to export it in smaller batches.
+- Behind the build: new tests build crafted zip files that try to unpack far past their size; a reviewer and a challenger caught four gaps, fixed before it shipped.
+
 ## 2026-12-03 · Inbox start cooking shortcut · 8071744
 - For you: Say "Start cooking" and a recipe name to Siri, or run it from Shortcuts, and RecipeFinder opens that recipe straight into cooking mode, one step at a time, from whichever tab you were on.
 - Behind the build: new tests check the request the shortcut sends and its reply while you are already cooking; a reviewer and a challenger traced it from every tab and caught three details, fixed before it shipped.

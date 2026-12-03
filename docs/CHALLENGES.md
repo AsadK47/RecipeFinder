@@ -1223,3 +1223,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Tests] No UI test drives the intent end to end (post `.openRecipe` with startsCooking from Discover → `cooking.stepPosition`); unit tests pin the request and the busy reply only — cost: a dropped `startsCooking:` at RecipeSearchView's destination would pass CI.
 - ⚔️ [Break] A cooking cover opened from Discover or Plan isn't in Recipes' stack — `CookingSession` makes the intent refuse, but that relies on CookingModeView calling `start`/`end` on appear/disappear.
 - ⚔️ [Simplify] `DiscoverView`'s private `CookRoute { recipeID }` duplicates `RecipeOpenRequest(startsCooking: true)` — fold into one route type as a Smell; duplicate recipe names still open the first match (unchanged).
+
+## 2026-12-03 (item pass: export zip caps — fixed: Paprika's inner gzip layer uncapped (both reviewers) → shares the budget; over-limit said "damaged" (both) → `.tooLarge` "smaller batches"; deflate test couldn't tell packed from unpacked counting (both) → cap set between them; per-entry copy of a huge compressedSize (challenger) → count max(packed, unpacked))
+- ⚔️ [Break] Records at distinct local offsets can still share one body (extra-field padding) — accepted: the size budget bounds total work; overlap-range rejection would be the stricter fix.
+- ⚔️ [Perf] The whole export is held twice (`Data(contentsOf:)` + `[UInt8](data)`) — a 500 MB export can peak near 1–2 GB; memory-map and parse in place as a Smell if real libraries get that big.
+- ⚔️ [Assumption] 500 MB fits a big photo library (estimated, not measured; photos ride base64 in the JSON); over it the cook sees "export in smaller batches", never "damaged".
