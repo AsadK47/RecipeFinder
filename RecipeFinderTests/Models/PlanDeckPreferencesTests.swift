@@ -71,11 +71,28 @@ import Foundation
         #expect(Set(dealtNames(deck)) == ["Chicken satay", "Veg rice"])
     }
 
-    @Test func preferencesApplyBeforeTheMainsOnlyRule() {
-        // Every main clashes: the dinner fallback ("no mains → everything") sees only fitting dishes.
-        let side = recipe("Roast carrots", category: "Side", ingredients: ["carrots", "olive oil"])
-        let deck = makeDeck(days: [day(1)], recipes: [satay, side], preferences: FoodPreferences(avoid: [.peanuts]))
-        #expect(dealtNames(deck) == ["Roast carrots"])
+    @Test func everyMainClashingDealsNoPuddingForDinner() {
+        // The mains-only rule picks the pool from the whole library; preferences narrow it after.
+        let brownie = recipe("Brownie", category: "Dessert", ingredients: ["cocoa", "sugar"])
+        let deck = makeDeck(days: [day(1)], recipes: [satay, brownie], preferences: FoodPreferences(avoid: [.peanuts]))
+        #expect(dealtNames(deck).isEmpty)
+        #expect(deck.finishedCopy.message.contains("food preferences"))
+    }
+
+    @Test func aLibraryWithNoMainsStillOffersEveryDishThatFits() {
+        let salad = recipe("Carrot salad", category: "Side", ingredients: ["carrots", "olive oil"])
+        let nutty = recipe("Nut slaw", category: "Side", ingredients: ["cabbage", "peanuts"])
+        let deck = makeDeck(days: [day(1)], recipes: [salad, nutty], preferences: FoodPreferences(avoid: [.peanuts]))
+        #expect(dealtNames(deck) == ["Carrot salad"])
+    }
+
+    @Test func runningOutOfMainsDoesNotBlameFoodPreferencesForAPuddingTheyLeftOut() {
+        let mousse = recipe("Peanut mousse", category: "Dessert", ingredients: ["peanut butter", "cream"])
+        let deck = makeDeck(days: [day(1)], recipes: [veg, mousse], preferences: FoodPreferences(avoid: [.peanuts]))
+        var finished = deck
+        finished.skip()
+        #expect(finished.isFinished)
+        #expect(!finished.finishedCopy.message.contains("food preferences"))
     }
 
     @Test func whenNothingFitsTheDeckFinishesAndPointsAtFoodPreferences() {

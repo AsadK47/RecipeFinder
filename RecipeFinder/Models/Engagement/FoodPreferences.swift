@@ -1,7 +1,8 @@
 import Foundation
 
 /// What the cook told us about how they eat (vision reset 2026-11-29: optional, never asked at launch). Tailors the
-/// Discover feed through `FoodPreferenceMatcher`; stays on the device (`FoodPreferencesManager`, `LocalStore`).
+/// Discover feed and Plan my week (`PlanDeck`) through `FoodPreferenceMatcher`; stays on the device
+/// (`FoodPreferencesManager`, `LocalStore`).
 /// Religious diets (Halal, Kosher) are deliberately absent: special-category data, and ingredients can't show them.
 struct FoodPreferences: Codable, Equatable, Sendable {
 

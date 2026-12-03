@@ -89,11 +89,12 @@ struct PlanDeck {
         let expiringTerms = expiringItemNames.compactMap { name in
             KitchenRecipeMatcher.matchTerm(name).map { (name, $0) }
         }
-        // Preferences first, so the mains-only rule's fallback sees only dishes that fit.
-        let fitting = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
-        preferencesLeftSomeOut = fitting.count < recipes.count
+        // Mains first, then preferences: when every main clashes the deck runs dry rather than dealing a pudding.
+        let dinners = Self.dinnerRecipes(recipes)
+        let fitting = FoodPreferenceMatcher.suggestions(from: dinners, for: preferences)
+        preferencesLeftSomeOut = fitting.count < dinners.count
         var generator = SeededGenerator(seed: seed)
-        candidates = Self.dinnerRecipes(fitting)
+        candidates = fitting
             .sorted { $0.name < $1.name }
             .shuffled(using: &generator)
             .map { recipe in
@@ -120,7 +121,7 @@ struct PlanDeck {
             .filter { day in !MealPlanModel.hasDinner(on: day, plans: plans, calendar: calendar) }
     }
 
-    /// Mains and soups; a library with neither offers everything (same rule as Today's dinner pick).
+    /// Mains and soups; a library with neither offers everything.
     static func dinnerRecipes(_ recipes: [RecipeModel]) -> [RecipeModel] {
         let dinner: Set<String> = ["main", "soup"]
         let mains = recipes.filter { dinner.contains($0.category.trimmingCharacters(in: .whitespaces).lowercased()) }

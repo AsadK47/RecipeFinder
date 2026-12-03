@@ -16,7 +16,7 @@ struct FoodPreferencesView: View {
         SettingsScreen("Food preferences") {
             question(
                 "How do you eat?",
-                why: "Discover suggests recipes that look like a fit for how you eat."
+                why: "Discover and Plan my week suggest recipes that look like a fit for how you eat."
             ) {
                 LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
                     ForEach(FoodPreferences.Diet.allCases) { diet in
@@ -31,7 +31,7 @@ struct FoodPreferencesView: View {
 
             question(
                 "Anything to avoid?",
-                why: "Recipes that list these are left out of Discover. Always check labels."
+                why: "Recipes that list these are left out of suggestions. Always check labels."
             ) {
                 VStack(alignment: .leading, spacing: AppTheme.spacing16) {
                     LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
