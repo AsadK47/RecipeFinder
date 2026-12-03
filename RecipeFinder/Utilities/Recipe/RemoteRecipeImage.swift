@@ -38,9 +38,9 @@ enum RemoteRecipeImage {
     /// `127.1`, `0177.0.0.1`). A host ending in a numeric label that isn't a valid address is refused too —
     /// no public name ends in one.
     static func isPrivateHost(_ host: String) -> Bool {
-        var host = Substring(host)
-        while host.hasSuffix(".") { host = host.dropLast() }
-        let host = String(host)
+        var trimmed = Substring(host)
+        while trimmed.hasSuffix(".") { trimmed = trimmed.dropLast() }
+        let host = String(trimmed)
         if host.isEmpty || host == "localhost" || host.hasSuffix(".localhost") || host.hasSuffix(".local") {
             return true
         }
