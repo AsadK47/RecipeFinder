@@ -10,7 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import asc  # noqa: E402
-from set_whats_new import upsert_notes  # noqa: E402
+from set_whats_new import ascii_notes, clean_notes, upsert_notes  # noqa: E402
 
 
 def conflict(url="https://x/v1/betaBuildLocalizations"):
@@ -82,6 +82,87 @@ class UpsertTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             upsert_notes(forbidden, "b1", "en-GB", "notes", "t")
         self.assertEqual(ctx.exception.code, 403)
+
+
+def invalid_text(url="https://x/v1/betaBuildLocalizations/l0"):
+    """Apple's real reply when whatsNew has a character it refuses (runs 46307844416…47138970154)."""
+    body = (b'{"errors":[{"status":"409","code":"ENTITY_ERROR.ATTRIBUTE.INVALID.INVALID_TEXT",'
+            b'"detail":"Text for whatsNew contains invalid characters:\'[\xe2\x9c\x95]\'."}]}')
+    return urllib.error.HTTPError(url, 409, "Conflict", {}, io.BytesIO(body))
+
+
+class InvalidTextTests(unittest.TestCase):
+    def test_clean_notes_replaces_the_close_mark(self):
+        cleaned = clean_notes("• New: Close viewers with one shared ✕ and cancel editors")
+        self.assertNotIn("✕", cleaned)
+        self.assertEqual(cleaned, "• New: Close viewers with one shared X and cancel editors")
+
+    def test_clean_notes_keeps_proven_characters_and_drops_symbols(self):
+        self.assertEqual(clean_notes("• Fixed: Today → Kitchen — 🍳 fast ✓"), "• Fixed: Today -> Kitchen — fast")
+
+    def test_ascii_notes_is_plain_ascii(self):
+        folded = ascii_notes("• New: “Crème” brûlée — café… ‘ok’ ✕")
+        self.assertTrue(folded.isascii(), folded)
+        self.assertEqual(folded, '- New: "Creme" brulee - cafe... \'ok\' X')
+
+    def test_notes_are_cleaned_before_sending(self):
+        fake = FakeASC(existing=["en-GB"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            upsert_notes(fake.call, "b1", "en-GB", "• New: shared ✕", "t")
+        self.assertEqual(fake.calls[1][2]["data"]["attributes"]["whatsNew"], "• New: shared X")
+
+    def test_notes_are_capped_after_cleaning(self):
+        fake = FakeASC(existing=["en-GB"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            upsert_notes(fake.call, "b1", "en-GB", "→" * 5000, "t")
+        self.assertLessEqual(len(fake.calls[1][2]["data"]["attributes"]["whatsNew"]), 3900)
+
+    def test_patch_invalid_text_retries_with_ascii(self):
+        fake = FakeASC(existing=["en-GB"])
+        sent = []
+        def picky(method, url, token, body=None):
+            if method == "PATCH":
+                text = body["data"]["attributes"]["whatsNew"]
+                sent.append(text)
+                if not text.isascii():
+                    raise invalid_text()
+            return fake.call(method, url, token, body)
+        with contextlib.redirect_stdout(io.StringIO()):
+            upsert_notes(picky, "b1", "en-GB", "• New: brûlée — done", "t")
+        self.assertEqual(sent, ["• New: brûlée — done", "- New: brulee - done"])
+
+    def test_post_invalid_text_retries_with_ascii(self):
+        sent = []
+        def picky(method, url, token, body=None):
+            if method == "POST":
+                text = body["data"]["attributes"]["whatsNew"]
+                sent.append(text)
+                if not text.isascii():
+                    raise invalid_text("https://x/v1/betaBuildLocalizations")
+                return {}
+            return {"data": []}
+        with contextlib.redirect_stdout(io.StringIO()):
+            upsert_notes(picky, "b1", "en-GB", "• New: done", "t")
+        self.assertEqual(sent, ["• New: done", "- New: done"])
+
+    def test_invalid_text_twice_still_raises(self):
+        def always_invalid(method, url, token, body=None):
+            if method == "PATCH":
+                raise invalid_text()
+            return {"data": [{"id": "l0", "attributes": {"locale": "en-GB"}}]}
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(urllib.error.HTTPError):
+            upsert_notes(always_invalid, "b1", "en-GB", "notes", "t")
+
+    def test_other_patch_conflicts_are_not_retried(self):
+        patches = []
+        def conflicted(method, url, token, body=None):
+            if method == "PATCH":
+                patches.append(body)
+                raise conflict(url)
+            return {"data": [{"id": "l0", "attributes": {"locale": "en-GB"}}]}
+        with self.assertRaises(urllib.error.HTTPError):
+            upsert_notes(conflicted, "b1", "en-GB", "notes", "t")
+        self.assertEqual(len(patches), 1)
 
 
 class CallErrorTests(unittest.TestCase):

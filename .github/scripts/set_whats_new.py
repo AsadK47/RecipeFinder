@@ -7,7 +7,9 @@ NOTES_FILE. Standard library + openssl only.
 """
 import os
 import sys
+import re
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 
@@ -16,9 +18,56 @@ from asc import API, call, make_token  # noqa: E402
 
 WAIT_SECONDS = 20 * 60
 POLL_SECONDS = 30
+MAX_NOTES = 3900  # Apple's limit is 4000
+
+# App Store Connect refuses some symbols in whatsNew with 409 INVALID_TEXT ('✕' turned 5 builds red, run 46307844416
+# onwards). Accepted so far: ASCII, '•', '—'. Swap common marks for words, keep Latin letters and general punctuation,
+# drop the rest; if Apple still refuses, the write is retried once as plain ASCII.
+REPLACEMENTS = {"✕": "X", "✖": "X", "✗": "X", "×": "x", "→": "->", "←": "<-", "↔": "<->"}
+ASCII_PUNCTUATION = {"•": "-", "—": "-", "–": "-", "‘": "'", "’": "'", "“": '"', "”": '"', "…": "..."}
+
+
+def _tidy(text: str) -> str:
+    return "\n".join(re.sub(r" {2,}", " ", line).rstrip() for line in text.splitlines())
+
+
+def clean_notes(text: str) -> str:
+    out = []
+    for ch in text:
+        ch = REPLACEMENTS.get(ch, ch)
+        if len(ch) > 1 or ch == "\n" or ch == "\t" or 0x20 <= ord(ch) < 0x7F or 0xA0 <= ord(ch) < 0x250 \
+                or 0x2010 <= ord(ch) <= 0x2026:
+            out.append(ch)
+    return _tidy("".join(out))
+
+
+def ascii_notes(text: str) -> str:
+    text = "".join(ASCII_PUNCTUATION.get(c, c) for c in clean_notes(text))
+    return _tidy(unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode())
+
+
+def _is_invalid_text(error: urllib.error.HTTPError) -> bool:
+    """Reads the body once and remembers the answer on the error (a body can only be read once)."""
+    if not hasattr(error, "invalid_text"):
+        try:
+            error.invalid_text = error.code == 409 and b"INVALID_TEXT" in error.read()
+        except Exception:  # an unreadable body is not evidence of invalid text
+            error.invalid_text = False
+    return error.invalid_text
 
 
 def upsert_notes(call_fn, build_id: str, locale: str, notes: str, token: str) -> None:
+    """Write cleaned notes; if Apple still refuses a character (409 INVALID_TEXT), write them once more as ASCII."""
+    try:
+        _upsert(call_fn, build_id, locale, clean_notes(notes)[:MAX_NOTES], token)
+    except urllib.error.HTTPError as e:
+        if not _is_invalid_text(e):
+            raise
+        print("App Store Connect refused a character in the notes (409 INVALID_TEXT); retrying as plain ASCII.")
+        _upsert(call_fn, build_id, locale, ascii_notes(notes)[:MAX_NOTES], token)
+
+
+def _upsert(call_fn, build_id: str, locale: str, notes: str, token: str) -> None:
     """Create or update the build's beta localization. App Store Connect can create one itself between our GET and
     POST; that POST then returns 409, so re-read and PATCH the one that now exists."""
     def existing():
@@ -38,7 +87,7 @@ def upsert_notes(call_fn, build_id: str, locale: str, notes: str, token: str) ->
             "type": "betaBuildLocalizations", "attributes": {"locale": locale, "whatsNew": notes},
             "relationships": {"build": {"data": {"type": "builds", "id": build_id}}}}})
     except urllib.error.HTTPError as e:
-        locs = existing() if e.code == 409 else []
+        locs = existing() if e.code == 409 and not _is_invalid_text(e) else []
         if not locs:
             raise
         print("Localization appeared after our first look (409); updating it instead.")
@@ -47,7 +96,7 @@ def upsert_notes(call_fn, build_id: str, locale: str, notes: str, token: str) ->
 
 def main() -> int:
     key = (os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"], os.environ["ASC_KEY_PATH"])
-    notes = open(os.environ["NOTES_FILE"]).read().strip()[:3900]
+    notes = open(os.environ["NOTES_FILE"], encoding="utf-8").read().strip()
     build_number = os.environ["BUILD_NUMBER"]
 
     token = make_token(*key)
