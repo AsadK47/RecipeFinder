@@ -309,22 +309,38 @@ struct FoodPreferenceMatcherTests {
         #expect(DiscoveryFeedModel.recentlyCooked(all, preferences: .empty).map(\.name) == ["Satay", "Curry", "Salad"])
     }
 
-    @MainActor @Test("the feed says nothing fits when preferences leave no recipe, and clears it when some fit")
-    func feedNothingFits() {
+    @MainActor @Test("the feed says too few fit when preferences leave no recipe, and clears it when some fit")
+    func feedFitsTooFew() {
         let recipes = (0..<6).map { Self.recipe("Satay \($0)", ["peanuts", "rice"]) }
         let feed = DiscoveryFeedModel(seed: 7)
         feed.update(recipes: recipes, kitchenItemNames: [], preferences: FoodPreferences(avoid: [.peanuts]))
         #expect(feed.chapters.isEmpty)
-        #expect(feed.nothingFits)
+        #expect(feed.fitsTooFew)
         feed.update(recipes: recipes, kitchenItemNames: [], preferences: .empty)
-        #expect(!feed.nothingFits)
+        #expect(!feed.fitsTooFew)
         #expect(!feed.chapters.isEmpty)
     }
 
-    @MainActor @Test("an empty library isn't 'nothing fits' — Discover shows its add-a-recipe invitation instead")
-    func emptyLibraryIsNotNothingFits() {
+    @MainActor @Test("one fitting recipe can't fill a chapter, so the feed still says too few fit")
+    func feedOneFitIsTooFew() {
+        let recipes = (0..<6).map { Self.recipe("Satay \($0)", ["peanuts", "rice"]) } + [Self.recipe("Salad", ["lettuce"])]
+        let feed = DiscoveryFeedModel(seed: 7)
+        feed.update(recipes: recipes, kitchenItemNames: [], preferences: FoodPreferences(avoid: [.peanuts]))
+        #expect(feed.chapters.isEmpty)
+        #expect(feed.fitsTooFew)
+    }
+
+    @MainActor @Test("with no preferences a bare feed isn't blamed on them")
+    func noPreferencesIsNeverTooFew() {
+        let feed = DiscoveryFeedModel(seed: 7)
+        feed.update(recipes: [Self.recipe("Salad", ["lettuce"])], kitchenItemNames: [], preferences: .empty)
+        #expect(!feed.fitsTooFew)
+    }
+
+    @MainActor @Test("an empty library isn't 'too few fit' — Discover shows its add-a-recipe invitation instead")
+    func emptyLibraryIsNotTooFew() {
         let feed = DiscoveryFeedModel(seed: 7)
         feed.update(recipes: [], kitchenItemNames: [], preferences: FoodPreferences(avoid: [.peanuts]))
-        #expect(!feed.nothingFits)
+        #expect(!feed.fitsTooFew)
     }
 }

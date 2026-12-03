@@ -83,7 +83,8 @@ struct DiscoverView: View {
                 } else if !showsEverything, let summary = foodPreferences.preferences.summary {
                     FoodPreferencesFilterChip(summary: summary, onShowEverything: showEverything)
                 }
-                if feed.nothingFits {
+                // The Recently cooked row may still hold the one or two that fit; then it isn't a blank feed.
+                if feed.fitsTooFew, recentlyCooked.isEmpty {
                     DiscoverNothingFitsNote(onShowEverything: showEverything)
                 }
                 if let tonight {
@@ -158,13 +159,13 @@ struct DiscoverView: View {
     }
 }
 
-/// Food preferences leave no recipe to suggest: say so and offer everything, never a blank feed (Screen rule 6).
+/// Food preferences leave too few recipes to suggest: say so and offer everything, never a blank feed (Screen rule 6).
 struct DiscoverNothingFitsNote: View {
     let onShowEverything: () -> Void
 
     var body: some View {
         VStack(spacing: AppTheme.spacing12) {
-            Text("Nothing fits these yet")
+            Text("Not much fits these yet")
                 .font(.headline)
                 .adaptiveForegroundColor()
                 .multilineTextAlignment(.center)

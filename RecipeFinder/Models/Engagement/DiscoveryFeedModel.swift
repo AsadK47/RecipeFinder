@@ -6,9 +6,9 @@ import Observation
 @MainActor @Observable
 final class DiscoveryFeedModel {
     private(set) var chapters: [DiscoveryChapter] = []
-    /// The library has recipes but `preferences` leave none to suggest — Discover offers "Show everything" instead of
-    /// a blank feed under the filter chip.
-    private(set) var nothingFits = false
+    /// The library has recipes but `preferences` leave too few to deal a chapter (one fitting recipe can't fill one) —
+    /// Discover offers "Show everything" instead of a blank feed under the filter chip.
+    private(set) var fitsTooFew = false
     @ObservationIgnored private var pager: DiscoveryPager?
     @ObservationIgnored private let seed: UInt64
     @ObservationIgnored private let now: () -> Date
@@ -32,8 +32,8 @@ final class DiscoveryFeedModel {
         alreadyShown: Set<UUID> = [],
         preferences: FoodPreferences = .empty
     ) {
+        defer { fitsTooFew = preferences.narrowsSuggestions && !recipes.isEmpty && chapters.isEmpty }
         let suggested = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
-        nothingFits = !recipes.isEmpty && suggested.isEmpty
         let pool = DiscoveryPool.make(
             recipes: suggested,
             kitchenItemNames: kitchenItemNames,
@@ -54,7 +54,7 @@ final class DiscoveryFeedModel {
     }
 
     /// The "Recently cooked" row above the feed: the last few cooked recipes that fit `preferences`, newest first.
-    static func recentlyCooked(_ recipes: [RecipeModel], preferences: FoodPreferences) -> [RecipeModel] {
+    nonisolated static func recentlyCooked(_ recipes: [RecipeModel], preferences: FoodPreferences) -> [RecipeModel] {
         let cooked = recipes.filter { $0.lastCookedAt != nil }
         return DiscoveryPool.recentlyCooked(FoodPreferenceMatcher.suggestions(from: cooked, for: preferences))
     }
