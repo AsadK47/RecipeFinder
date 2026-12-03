@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-03 · Inbox What to Test notes · d9a8cf2
+- For you: Each TestFlight build again tells you what changed, in its What to Test notes.
+- Behind the build: Apple's own error named a symbol it won't accept; new tests check the notes are cleaned and retried in plain text, and a reviewer and a challenger checked the fix.
+
 ## 2026-12-03 · Inbox private picture hosts · 11139e3
 - For you: Recipe pictures from the web now come from public websites every time, keeping your home network and the devices on it to themselves.
 - Behind the build: new tests try every way to spell a local address, names that point home and redirects; a reviewer and a challenger caught four gaps, fixed before it shipped.
