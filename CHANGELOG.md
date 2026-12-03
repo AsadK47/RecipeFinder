@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-03 · Inbox private picture hosts · 11139e3
+- For you: Recipe pictures from the web now come from public websites every time, keeping your home network and the devices on it to themselves.
+- Behind the build: new tests try every way to spell a local address, names that point home and redirects; a reviewer and a challenger caught four gaps, fixed before it shipped.
+
 ## 2026-12-03 · Inbox export zip caps · 21daa9f
 - For you: Importing from Paprika or Mela stays smooth with any export file, and a very large library gets a clear tip to export it in smaller batches.
 - Behind the build: new tests build crafted zip files that try to unpack far past their size; a reviewer and a challenger caught four gaps, fixed before it shipped.

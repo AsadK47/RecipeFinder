@@ -111,3 +111,4 @@ recurring one into `CLAUDE.md` (a gate) or the `improve-loop` workflow (a step).
    on main over another lane's notification-settings fix without a rerun on the combined tree; main's run
    (46195443777) passed, but only by luck. Step 7 allows skipping a rerun for `.md`-only drift, nothing else.
    Check: queued — Kaizen (f) docs lint could flag a Log line whose base ≠ main's previous head.
+46. **Swift won't let a `let` shadow a parameter in the same scope.** 2026-12-03: `var host = Substring(host)` then `let host = String(host)` in `isPrivateHost` → "invalid redeclaration of 'host'", one CI cycle. Rebind under a new name (`trimmed`). No check: compiler already catches it; lesson is to spot it before pushing.

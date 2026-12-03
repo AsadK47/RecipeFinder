@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-03 Inbox 🔴 `isPrivateHost` IPv4 forms + redirects — `agent/private-host` (red 28e6036).
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🔴 `isPrivateHost` IPv4 forms + redirects landed 28e6036..11139e3 (builder 2026-12-03; leftover branch agent/private-host auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🐞 `set_whats_new.py` "Set What to Test" red (workflow fix-without-asking; read the run log first).
 ✅ Inbox 🐞 export zip caps landed 4da8d83..21daa9f (builder 2026-12-03; leftover branch agent/zip-caps auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🔴 `RemoteRecipeImage.swift:36` `isPrivateHost` IPv4 forms + redirects (red tests first).
 ✅ Inbox 🐞 Start Cooking shortcut landed 53ec6a6..8071744 (builder 2026-12-03; leftover branch agent/start-cooking-intent auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane — 🐞 `OtherAppExportReader.swift:82-112` zip size/entry caps (red test first).
 ✅ Inbox 🐞 "8 cloves" parse landed 91e270e (builder 2026-11-29; leftover branch agent/clove-spice-name auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane (vision-tabs/prefs/plan-calendar/useby lanes are other sessions').
@@ -151,16 +151,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Private picture hosts** (`agent/private-host`, builder 2026-12-03): literals parsed under `inet_aton` rules
-  (`RemoteRecipeImage.ipv4Address`); a host ending in a numeric label that isn't a valid address is refused (no public
-  name ends in one). Names are resolved (`HostResolving`/`SystemHostResolver`, getaddrinfo) and refused if any
-  address is private or none resolve (fail closed — the picture retries next launch). Redirects go through the same
-  `PublicImageURLGate` (`RemoteImageRedirectGuard`, task delegate). Rejected: blocking by `URLSessionTaskMetrics`
-  remote address (after the fact). Accepted residue: DNS rebinding between our lookup and URLSession's (blind GET,
-  reply must decode as an image). Page import (`HTMLFetcher`) unchanged — user-initiated. **Pre-mortem:** (1) a
-  public CDN is refused (false positive) → `publicAddresses`/`publicNameIsAllowed` tests; (2) a numeric spelling slips
-  through → `numericLocalFormsAreNotDownloadable`; (3) redirect delegate not consulted for `bytes(for:delegate:)` →
-  delegate unit test only (no network in tests) — residual, noted in CHALLENGES if reviewers flag it.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
