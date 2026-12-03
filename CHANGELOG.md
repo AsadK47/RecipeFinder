@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-03 · Inbox start cooking shortcut · 8071744
+- For you: Say "Start cooking" and a recipe name to Siri, or run it from Shortcuts, and RecipeFinder opens that recipe straight into cooking mode, one step at a time, from whichever tab you were on.
+- Behind the build: new tests check the request the shortcut sends and its reply while you are already cooking; a reviewer and a challenger traced it from every tab and caught three details, fixed before it shipped.
+
 ## 2026-11-29 · Privacy 10.1 beta screenshots · 4f9c49f
 - For you: The Privacy Policy now explains how a beta screenshot showing your food preferences is handled, and that you can ask for it to be deleted at any time.
 - Behind the build: two privacy reviewers checked the wording against the app and UK GDPR.

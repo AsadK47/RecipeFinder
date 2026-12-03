@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 Start Cooking shortcut landed 53ec6a6..8071744 (builder 2026-12-03; leftover branch agent/start-cooking-intent auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane — 🐞 `OtherAppExportReader.swift:82-112` zip size/entry caps (red test first).
 ✅ Inbox 🐞 "8 cloves" parse landed 91e270e (builder 2026-11-29; leftover branch agent/clove-spice-name auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane (vision-tabs/prefs/plan-calendar/useby lanes are other sessions').
 ✅ Inbox 🐞 Finished step timer Start button landed 3f602db..716be43 (builder 2026-11-29; leftover branch agent/step-timer-done-pill auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane — 🐞 IngredientLineParser "8 cloves" (spice) keeps the unit word as the name.
 ✅ Inbox 🐞 TestFlight What to Test 409 landed d4d6346 (builder 2026-11-29; leftover branch agent/whats-new-409 auto-cleanup). Next: first open Inbox 🐞 needing no owner and not in a live lane — 🐞 finished step timer Start button.
