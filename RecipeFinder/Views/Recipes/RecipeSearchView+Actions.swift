@@ -15,10 +15,10 @@ extension RecipeSearchView {
     /// Navigates to a pending "OpenRecipe" deep link once its recipe is present in the loaded library; a no-op
     /// until then, so the request survives arriving before `recipes` loads instead of being dropped.
     func openPendingRecipeIfAvailable() {
-        guard let id = pendingOpenRecipeId, recipes.contains(where: { $0.id == id }) else { return }
-        pendingOpenRecipeId = nil
+        guard let request = pendingOpenRequest, recipes.contains(where: { $0.id == request.recipeId }) else { return }
+        pendingOpenRequest = nil
         navigationPath = NavigationPath()
-        navigationPath.append(id)
+        navigationPath.append(request)
     }
 
     /// Handles the share-extension App Group inbox per `SharedImportPlan`: finished recipes saved with a toast, the

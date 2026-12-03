@@ -68,6 +68,10 @@ struct OpenRecipeIntent: AppIntent {
     @Parameter(title: "Recipe Name", description: "The name of the recipe to open.")
     var recipeName: String
 
+    static func request(for recipeId: UUID) -> RecipeOpenRequest {
+        RecipeOpenRequest(recipeId: recipeId)
+    }
+
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let name = recipeName.trimmed
         guard !name.isEmpty else {
@@ -80,12 +84,9 @@ struct OpenRecipeIntent: AppIntent {
         guard let recipe = match else {
             throw $recipeName.needsValueError("Couldn't find a recipe called \"\(name)\". Try a different name.")
         }
+        let request = Self.request(for: recipe.id)
         await MainActor.run {
-            NotificationCenter.default.post(
-                name: .openRecipe,
-                object: nil,
-                userInfo: ["recipeId": recipe.id.uuidString]
-            )
+            NotificationCenter.default.post(name: .openRecipe, object: nil, userInfo: request.userInfo)
         }
         return .result(
             value: recipe.name,
@@ -99,13 +100,18 @@ struct OpenRecipeIntent: AppIntent {
 struct StartCookingIntent: AppIntent {
     static let title: LocalizedStringResource = "Start Cooking a Recipe"
     static let description = IntentDescription(
-        "Opens a recipe in RecipeFinder so you can start cooking.",
+        "Opens a recipe in RecipeFinder cooking mode, one step at a time.",
         categoryName: "Recipes"
     )
     static let openAppWhenRun: Bool = true
 
     @Parameter(title: "Recipe Name", description: "The name of the recipe to cook.")
     var recipeName: String
+
+    /// Opens the recipe and starts cooking mode, as its Cook button does.
+    static func request(for recipeId: UUID) -> RecipeOpenRequest {
+        RecipeOpenRequest(recipeId: recipeId, startsCooking: true)
+    }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let name = recipeName.trimmed
@@ -119,16 +125,13 @@ struct StartCookingIntent: AppIntent {
         guard let recipe = match else {
             throw $recipeName.needsValueError("Couldn't find a recipe called \"\(name)\". Try a different name.")
         }
+        let request = Self.request(for: recipe.id)
         await MainActor.run {
-            NotificationCenter.default.post(
-                name: .openRecipe,
-                object: nil,
-                userInfo: ["recipeId": recipe.id.uuidString]
-            )
+            NotificationCenter.default.post(name: .openRecipe, object: nil, userInfo: request.userInfo)
         }
         return .result(
             value: recipe.name,
-            dialog: IntentDialog(stringLiteral: "Let's cook \(recipe.name). Opening the recipe now.")
+            dialog: IntentDialog(stringLiteral: "Let's cook \(recipe.name).")
         )
     }
 }

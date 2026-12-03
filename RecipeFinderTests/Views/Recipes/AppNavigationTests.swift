@@ -189,3 +189,34 @@ import Testing
         #expect(criteria == RecipeFilterCriteria(selectedCuisines: ["Mexican"], sortOrder: .ratingHighLow))
     }
 }
+
+/// Siri / Shortcuts: "Open a Recipe" opens the page; "Start Cooking a Recipe" goes straight into cooking mode.
+@Suite struct RecipeOpenRequestTests {
+
+    private let id = UUID()
+
+    @Test(arguments: [false, true])
+    func survivesTheNotificationRoundTrip(startsCooking: Bool) {
+        let request = RecipeOpenRequest(recipeId: id, startsCooking: startsCooking)
+        #expect(RecipeOpenRequest(userInfo: request.userInfo) == request)
+    }
+
+    @Test func aPlainRecipeIdOpensThePageWithoutCooking() {
+        let request = RecipeOpenRequest(userInfo: ["recipeId": id.uuidString])
+        #expect(request == RecipeOpenRequest(recipeId: id, startsCooking: false))
+    }
+
+    @Test func noOrBadIdMakesNoRequest() {
+        #expect(RecipeOpenRequest(userInfo: nil) == nil)
+        #expect(RecipeOpenRequest(userInfo: ["recipeId": "not-a-uuid"]) == nil)
+        #expect(RecipeOpenRequest(userInfo: ["startsCooking": "true"]) == nil)
+    }
+
+    @Test func startCookingIntentStartsCooking() {
+        #expect(StartCookingIntent.request(for: id) == RecipeOpenRequest(recipeId: id, startsCooking: true))
+    }
+
+    @Test func openRecipeIntentOnlyOpensThePage() {
+        #expect(OpenRecipeIntent.request(for: id) == RecipeOpenRequest(recipeId: id, startsCooking: false))
+    }
+}

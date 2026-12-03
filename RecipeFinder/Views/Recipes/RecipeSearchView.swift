@@ -17,7 +17,7 @@ struct RecipeSearchView: View {
     @State var filters = RecipeFilterCriteria()
     @State var sharedImportURL: SharedImportURL?
     @State var sharedWizardPrefill: RecipeWizardView.PrefilledRecipeData?
-    @State var pendingOpenRecipeId: UUID?
+    @State var pendingOpenRequest: RecipeOpenRequest?
     @State var importToastMessage: String?
     @State var recipeToDelete: RecipeModel?
     @State var cachedFilteredRecipes: [RecipeModel] = []
@@ -85,9 +85,9 @@ struct RecipeSearchView: View {
                     recipes: recipes,
                     updateAction: updateFilterCache
                 ))
-                .navigationDestination(for: UUID.self) { recipeId in
-                    if let recipe = recipes.first(where: { $0.id == recipeId }) {
-                        RecipeDetailView(recipe: recipe)
+                .navigationDestination(for: RecipeOpenRequest.self) { request in
+                    if let recipe = recipes.first(where: { $0.id == request.recipeId }) {
+                        RecipeDetailView(recipe: recipe, startsCooking: request.startsCooking)
                     }
                 }
         }
@@ -109,11 +109,10 @@ struct RecipeSearchView: View {
             checkSharedImportInbox()
         }
         .onReceive(NotificationCenter.default.publisher(for: .openRecipe)) { notification in
-            guard let idString = notification.userInfo?["recipeId"] as? String,
-                  let recipeId = UUID(uuidString: idString) else { return }
+            guard let request = RecipeOpenRequest(userInfo: notification.userInfo) else { return }
             // Remember the target and open it now if loaded, else when `recipes` arrives — a deep link that
             // lands before the library finishes loading must not be silently dropped.
-            pendingOpenRecipeId = recipeId
+            pendingOpenRequest = request
             openPendingRecipeIfAvailable()
         }
     }

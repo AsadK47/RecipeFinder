@@ -65,3 +65,30 @@ struct RecipeBrowseRequest: Equatable {
         return criteria
     }
 }
+
+/// Opens one recipe from Siri / Shortcuts (`.openRecipe`); `startsCooking` goes straight into cooking mode, as the
+/// recipe's Cook button does.
+struct RecipeOpenRequest: Hashable {
+    static let recipeIdKey = "recipeId"
+    static let startsCookingKey = "startsCooking"
+    let recipeId: UUID
+    let startsCooking: Bool
+
+    init(recipeId: UUID, startsCooking: Bool = false) {
+        self.recipeId = recipeId
+        self.startsCooking = startsCooking
+    }
+
+    init?(userInfo: [AnyHashable: Any]?) {
+        guard let idString = userInfo?[Self.recipeIdKey] as? String, let id = UUID(uuidString: idString) else {
+            return nil
+        }
+        self.init(recipeId: id, startsCooking: userInfo?[Self.startsCookingKey] as? String == "true")
+    }
+
+    var userInfo: [String: String] {
+        var info = [Self.recipeIdKey: recipeId.uuidString]
+        if startsCooking { info[Self.startsCookingKey] = "true" }
+        return info
+    }
+}
