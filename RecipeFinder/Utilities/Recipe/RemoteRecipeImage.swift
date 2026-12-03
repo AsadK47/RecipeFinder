@@ -47,6 +47,8 @@ enum RemoteRecipeImage {
         }
     }
 
+    static func isPrivateAddress(_ address: String) -> Bool { false }
+
     /// Decodes untrusted bytes and returns a JPEG whose longest side is at most `maxPixelSize` (never upscaled).
     static func normalisedJPEG(
         from data: Data,

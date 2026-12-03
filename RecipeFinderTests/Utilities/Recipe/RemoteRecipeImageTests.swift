@@ -51,8 +51,21 @@ struct RemoteRecipeImageTests {
         #expect(RemoteRecipeImage.storedPath(for: reference) == nil)
     }
 
+    /// Every way the system resolver (inet_aton rules) reads a number as an IPv4 address, plus forms it can't read.
+    @Test("Other spellings of a local address are never fetched", arguments: [
+        "https://2130706433/pie.jpg", "https://0x7f.0.0.1/pie.jpg", "https://0x7f000001/pie.jpg",
+        "https://127.1/pie.jpg", "https://0177.0.0.1/pie.jpg", "https://10.1/pie.jpg", "https://192.168.1/pie.jpg",
+        "https://3232235777/pie.jpg", "https://0/pie.jpg", "https://127.0.0.1./pie.jpg", "https://localhost./pie.jpg",
+        "https://224.0.0.1/pie.jpg", "https://255.255.255.255/pie.jpg", "https://100.64.0.1/pie.jpg",
+        "https://1.2.3.999/pie.jpg", "https://08.8.8.8/pie.jpg", "https://example.123/pie.jpg"
+    ])
+    func numericLocalFormsAreNotDownloadable(reference: String) {
+        #expect(RemoteRecipeImage.downloadableURL(from: reference) == nil)
+    }
+
     @Test("Public addresses that only look private are allowed", arguments: [
-        "https://172.32.0.1/pie.jpg", "https://8.8.8.8/pie.jpg", "https://cdn.10.example.com/pie.jpg"
+        "https://172.32.0.1/pie.jpg", "https://8.8.8.8/pie.jpg", "https://cdn.10.example.com/pie.jpg",
+        "https://134744072/pie.jpg", "https://0x08.8.8.8/pie.jpg", "https://cdn.example.com./pie.jpg"
     ])
     func publicAddressesAreAllowed(reference: String) {
         #expect(RemoteRecipeImage.downloadableURL(from: reference) != nil)
@@ -113,5 +126,88 @@ struct RemoteRecipeImageTests {
     func oversizedIsRejected() {
         let huge = Data(count: RemoteRecipeImage.maxBytes + 1)
         #expect(throws: RemoteImageError.tooLarge) { try RemoteRecipeImage.normalisedJPEG(from: huge) }
+    }
+}
+
+/// Resolver stand-in: canned addresses per host, so no test touches DNS.
+private struct FakeHostResolver: HostResolving {
+    let addresses: [String: [String]]
+    func addresses(for host: String) async -> [String] { addresses[host] ?? [] }
+}
+
+@Suite("Picture host checks")
+struct PictureHostCheckTests {
+
+    @Test("Resolved addresses on the phone's own network are private", arguments: [
+        "127.0.0.1", "10.0.0.2", "192.168.0.1", "172.16.5.4", "169.254.1.1", "0.0.0.0",
+        "::1", "::", "fe80::1", "fe80::1%en0", "fd00::1", "fc00::5", "ff02::1",
+        "::ffff:192.168.0.1", "::ffff:127.0.0.1", "64:ff9b::a00:1", "", "not an address"
+    ])
+    func privateAddresses(address: String) {
+        #expect(RemoteRecipeImage.isPrivateAddress(address))
+    }
+
+    @Test("Resolved public addresses are allowed", arguments: [
+        "93.184.216.34", "8.8.8.8", "2606:2800:220:1:248:1893:25c8:1946", "::ffff:93.184.216.34"
+    ])
+    func publicAddresses(address: String) {
+        #expect(!RemoteRecipeImage.isPrivateAddress(address))
+    }
+
+    @Test("A name that resolves to a home-network address is refused")
+    func nameResolvingPrivateIsRefused() async throws {
+        let gate = PublicImageURLGate(resolver: FakeHostResolver(addresses: [
+            "192.168.0.1.nip.io": ["192.168.0.1"], "mixed.example.com": ["93.184.216.34", "10.0.0.1"]
+        ]))
+        #expect(await !gate.allows(try #require(URL(string: "https://192.168.0.1.nip.io/pie.jpg"))))
+        #expect(await !gate.allows(try #require(URL(string: "https://mixed.example.com/pie.jpg"))))
+    }
+
+    @Test("A name that doesn't resolve is refused (fail closed)")
+    func unresolvedNameIsRefused() async throws {
+        let gate = PublicImageURLGate(resolver: FakeHostResolver(addresses: [:]))
+        #expect(await !gate.allows(try #require(URL(string: "https://nowhere.example.com/pie.jpg"))))
+    }
+
+    @Test("A public name and a public literal are allowed")
+    func publicNameIsAllowed() async throws {
+        let gate = PublicImageURLGate(resolver: FakeHostResolver(addresses: ["cdn.example.com": ["93.184.216.34"]]))
+        #expect(await gate.allows(try #require(URL(string: "https://cdn.example.com/pie.jpg"))))
+        #expect(await gate.allows(try #require(URL(string: "https://8.8.8.8/pie.jpg"))))
+    }
+
+    @Test("Redirects are followed only to public https pictures", arguments: [
+        ("https://cdn.example.com/pie.jpg", true), ("http://cdn.example.com/pie.jpg", false),
+        ("https://192.168.0.1/admin", false), ("https://127.1/x", false), ("https://home.example.com/x", false)
+    ])
+    func redirectsAreChecked(target: String, followed: Bool) async throws {
+        let redirectGuard = RemoteImageRedirectGuard(gate: PublicImageURLGate(resolver: FakeHostResolver(addresses: [
+            "cdn.example.com": ["93.184.216.34"], "home.example.com": ["192.168.0.10"]
+        ])))
+        let from = try #require(URL(string: "https://public.example.com/pie.jpg"))
+        let to = try #require(URL(string: target))
+        let response = try #require(HTTPURLResponse(
+            url: from, statusCode: 302, httpVersion: nil, headerFields: ["Location": target]
+        ))
+        // Never resumed: the task only stands in for the delegate call's arguments.
+        let session = URLSession(configuration: .ephemeral)
+        let task = session.dataTask(with: from)
+        let next = await redirectGuard.urlSession(
+            session, task: task, willPerformHTTPRedirection: response, newRequest: URLRequest(url: to)
+        )
+        #expect((next?.url == to) == followed)
+        #expect(followed || next == nil)
+        session.invalidateAndCancel()
+    }
+
+    @Test("The live fetcher refuses a name resolving to a home-network address before any request")
+    func fetcherRefusesPrivateResolution() async throws {
+        let fetcher = URLSessionRemoteImageFetcher(
+            resolver: FakeHostResolver(addresses: ["router.example.com": ["192.168.0.1"]])
+        )
+        let url = try #require(URL(string: "https://router.example.com/pie.jpg"))
+        await #expect(throws: RemoteImageError.unsupportedURL) {
+            try await fetcher.fetchImageData(from: url, maxBytes: RemoteRecipeImage.maxBytes)
+        }
     }
 }

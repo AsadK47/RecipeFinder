@@ -28,7 +28,7 @@ protocol RemoteImageFetching: Sendable {
 struct URLSessionRemoteImageFetcher: RemoteImageFetching {
     private let session: URLSession
 
-    init(session: URLSession = URLSession(configuration: .ephemeral)) {
+    init(session: URLSession = URLSession(configuration: .ephemeral), resolver: any HostResolving = SystemHostResolver()) {
         self.session = session
     }
 
@@ -55,4 +55,26 @@ struct URLSessionRemoteImageFetcher: RemoteImageFetching {
         }
         return data
     }
+}
+
+protocol HostResolving: Sendable {
+    func addresses(for host: String) async -> [String]
+}
+
+struct SystemHostResolver: HostResolving {
+    func addresses(for host: String) async -> [String] { [] }
+}
+
+struct PublicImageURLGate: Sendable {
+    let resolver: any HostResolving
+    func allows(_ url: URL?) async -> Bool { RemoteRecipeImage.downloadableURL(from: url?.absoluteString) != nil }
+}
+
+final class RemoteImageRedirectGuard: NSObject, URLSessionTaskDelegate, Sendable {
+    private let gate: PublicImageURLGate
+    init(gate: PublicImageURLGate) { self.gate = gate }
+    func urlSession(
+        _ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest
+    ) async -> URLRequest? { request }
 }
