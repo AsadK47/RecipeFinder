@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-03 · Inbox Discover food preferences · 06c9709
+- For you: Discover's Recently cooked row now follows your food preferences too, and when they leave few suggestions, one tap on Show everything fills the feed again while your preferences stay saved.
+- Behind the build: new tests check the row filters before it trims to five and when the few-fit note appears; a reviewer and a challenger caught three gaps, fixed before it shipped.
+
 ## 2026-12-03 · Inbox What to Test notes · d9a8cf2
 - For you: Each TestFlight build again tells you what changed, in its What to Test notes.
 - Behind the build: Apple's own error named a symbol it won't accept; new tests check the notes are cleaned and retried in plain text, and a reviewer and a challenger checked the fix.

@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-03 Inbox 🐞 Discover Recently cooked row ignores food preferences + blank feed when nothing fits — branch `agent/discover-prefs-row`.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 Discover Recently cooked + food preferences landed 1134816..06c9709 (builder 2026-12-03; leftover branch agent/discover-prefs-row auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🐞 PlanDeck pool ignores food preferences (PlanDeck.swift + MealPlanningView+Actions.swift:148; same `FoodPreferenceMatcher.suggestions` filter, test first).
 ✅ Inbox 🐞 `set_whats_new.py` What to Test red landed 84d7b8e..d9a8cf2 (builder 2026-12-03; leftover branch agent/whats-new-invalid-text auto-cleanup). Confirmed: TestFlight run 301 (47154161463) green with notes. Next: first open Inbox item needing no owner and not in a live lane.
 ✅ Inbox 🔴 `isPrivateHost` IPv4 forms + redirects landed 28e6036..11139e3 (builder 2026-12-03; leftover branch agent/private-host auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🐞 `set_whats_new.py` "Set What to Test" red (workflow fix-without-asking; read the run log first).
 ✅ Inbox 🐞 export zip caps landed 4da8d83..21daa9f (builder 2026-12-03; leftover branch agent/zip-caps auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🔴 `RemoteRecipeImage.swift:36` `isPrivateHost` IPv4 forms + redirects (red tests first).
@@ -153,7 +153,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Discover prefs row (builder 2026-12-03):** row filter lives in `DiscoveryFeedModel.recentlyCooked(_:preferences:)` (testable, same matcher as the feed) rather than inline in the view; `fitsTooFew` = preferences narrow, library non-empty and no chapter dealt (reviewer: one fitting recipe can't fill a 2-recipe chapter, so `suggested.isEmpty` left a blank feed); note hidden when the Recently cooked row shows something; copy "Few suggestions fit your food preferences yet" (true for 0 or 1; names its subject for VoiceOver and doesn't contradict the unfiltered Tonight line, which the cook chose). Empty library keeps its add-a-recipe invitation; no preferences never blames them. `recentlyCooked` is `nonisolated` (pure; called from a non-MainActor test). "Show everything" reuses the chip's ✕ path (this visit only, preferences stay saved). **Pre-mortem:** (1) a nut recipe still shows in the row → `recentlyCookedRowFitsPreferences`; (2) blank feed under the chip → `feedFitsTooFew`, `feedOneFitIsTooFew`; (3) empty library / no preferences shows the note wrongly → `emptyLibraryIsNotTooFew`, `noPreferencesIsNeverTooFew`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
