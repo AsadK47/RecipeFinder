@@ -5,6 +5,7 @@ struct MealPlanningView: View {
     var recipes: [RecipeModel] { recipeStore.recipes }
     @Environment(\.mealPlanning) var mealPlanningManager
     @Environment(\.kitchen) var kitchenManager
+    @Environment(\.foodPreferences) var foodPreferences
     @State var selectedDate: Date = Date()
     /// Week or Month (vision reset 2026-11-29).
     @State var mode: PlanWeek.Mode = .week

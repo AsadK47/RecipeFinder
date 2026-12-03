@@ -6,7 +6,8 @@ import Foundation
 /// week or picked here is never dealt again; one passed on comes back on a later night only once the fresh ones are
 /// gone, so a small library still fills the week; one passed in an earlier deck (`PlanDeckMemory`, 30 days) starts out
 /// passed. A night marked busy deals quick dishes first (the shortest cook
-/// when nothing is quick), whatever the day. Pure value type, seeded, so the deck is testable.
+/// when nothing is quick), whatever the day. Dishes that clash with the cook's food preferences are never dealt
+/// (`FoodPreferenceMatcher`, as on Discover). Pure value type, seeded, so the deck is testable.
 struct PlanDeck {
     struct Card: Equatable, Identifiable {
         let day: Date
@@ -41,6 +42,8 @@ struct PlanDeck {
     /// passes. What the cook's 30-day memory (`PlanDeckMemory`) records.
     private(set) var passes: [RecipeModel] = []
     private let candidates: [Candidate]
+    /// The cook's food preferences left at least one dish out of the deck.
+    private let preferencesLeftSomeOut: Bool
     /// On the week already or picked here: never dealt again.
     private var taken: Set<UUID>
     /// Passed on for some night (here or in a recent deck): dealt again only behind every fresh dish.
@@ -59,12 +62,14 @@ struct PlanDeck {
     ///     variety.
     ///   - expiringItemNames: kitchen items expiring soon, most urgent first.
     ///   - recentlyPassed: dishes passed on in a recent deck (`PlanDeckMemory`): dealt behind fresh ones.
+    ///   - preferences: the cook's food preferences — dishes that don't fit are never dealt.
     init(
         days: [Date],
         recipes: [RecipeModel],
         plannedThisWeek: [MealPlanModel],
         expiringItemNames: [String],
         recentlyPassed: Set<UUID> = [],
+        preferences: FoodPreferences = .empty,
         seed: UInt64,
         calendar: Calendar = .current
     ) {
@@ -84,8 +89,11 @@ struct PlanDeck {
         let expiringTerms = expiringItemNames.compactMap { name in
             KitchenRecipeMatcher.matchTerm(name).map { (name, $0) }
         }
+        // Preferences first, so the mains-only rule's fallback sees only dishes that fit.
+        let fitting = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
+        preferencesLeftSomeOut = fitting.count < recipes.count
         var generator = SeededGenerator(seed: seed)
-        candidates = Self.dinnerRecipes(recipes)
+        candidates = Self.dinnerRecipes(fitting)
             .sorted { $0.name < $1.name }
             .shuffled(using: &generator)
             .map { recipe in
@@ -134,6 +142,10 @@ struct PlanDeck {
         }
         if days.isEmpty {
             return ("Your week is planned", "Every dinner from today has a dish.")
+        }
+        if preferencesLeftSomeOut {
+            return ("That's every dish for now",
+                    "Plan the rest from your week, or add recipes that suit your food preferences on Recipes.")
         }
         return ("That's every dish for now", "Plan the rest from your week, or add recipes on Recipes for more to choose from.")
     }
