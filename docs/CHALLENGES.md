@@ -1235,3 +1235,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Product] Note's button duplicates the chip's ✕ ("Show everything", per the Inbox spec); "Edit preferences" as the main action is the owner's taste — parked.
 - ⚔️ [Tests] View wiring (`DiscoverView.updateFeed` passing preferences to the row) has no test — the helper is covered; a UI test would need a seeded preference state.
 - ⚔️ [Pre-existing] A "Because you loved X" chapter already on screen keeps its title after X becomes excluded (`DiscoveryPager.swift:159-162`).
+
+## 2026-12-03 (item pass: tab overflow ••• + You Settings gear — fixed: fixed 44 pt frame clipped the title2 glyph at AX sizes (both reviewers) → `@ScaledMetric`; `closeYou` back-button predicate matched the gear's "Settings" label (challenger) → excludes `you.settings.bar`; source scan missed other ☰ spellings (challenger) → default-icon test)
+- Accepted: You shows two Settings buttons (gear + row) — owner asked to keep the row; VoiceOver hears both.
+- Accepted: gear is `gearshape`, row is `gearshape.fill` — Apple's bar-vs-row pattern.
+- Accepted: the You avatar stays a fixed 44 pt while circle buttons grow with Dynamic Type at AX sizes — equal at default sizes.
+- Accepted: no test pins the circle's size; screenshots 01/03 cover it.

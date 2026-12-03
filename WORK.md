@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-03 Inbox 🟡 overflow ☰ → ellipsis + You sheet Settings gear — `agent/overflow-ellipsis`.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 overflow ••• + You Settings gear landed 4442521..e2800b9 (builder 2026-12-03; leftover branch agent/overflow-ellipsis auto-cleanup). Check nightly UI run for `testYouGearOpensSettings`. Next: first open Inbox item needing no owner and not in a live lane — 🟡 Privacy Policy §4 food-preferences wording (two reviewers; website mirror is the website session's).
 ✅ Inbox 🐞 Plan my week ignored food preferences landed fec3c13..deae24a (builder 2026-12-03; leftover branch agent/plan-deck-prefs auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane (new 🟡 Privacy Policy food-preferences wording needs two reviewers + website).
 ✅ Inbox 🐞 Discover Recently cooked + food preferences landed 1134816..06c9709 (builder 2026-12-03; leftover branch agent/discover-prefs-row auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🐞 PlanDeck pool ignores food preferences (PlanDeck.swift + MealPlanningView+Actions.swift:148; same `FoodPreferenceMatcher.suggestions` filter, test first).
 ✅ Inbox 🐞 `set_whats_new.py` What to Test red landed 84d7b8e..d9a8cf2 (builder 2026-12-03; leftover branch agent/whats-new-invalid-text auto-cleanup). Confirmed: TestFlight run 301 (47154161463) green with notes. Next: first open Inbox item needing no owner and not in a live lane.
@@ -155,7 +155,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Overflow ••• + You gear (2026-12-03):** `ellipsis` (not `ellipsis.circle`) because `CircleButton` already draws the frosted circle — a circled glyph inside it doubles the ring. `CircleButton` gets a fixed 44 pt square: ••• is short, and the old padding-sized frame would draw a squat ~29 pt circle; 44 matches the You avatar beside it (Screen rule 2). Gear sits `.topBarLeading` so ✕ stays alone trailing; Settings row kept. Pre-mortem: (1) ••• circle too small/clipped → Screenshots 59/Plan/Recipes headers; (2) gear doesn't open Settings or lands outside the sheet's stack → `testYouGearOpensSettings`; (3) ☰ returns in a later header → `ScreenRulesTests.overflowIsMore`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

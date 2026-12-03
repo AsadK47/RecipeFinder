@@ -5,6 +5,7 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Inbox 🟡 overflow ••• + You Settings gear** (`agent/overflow-ellipsis`, builder 2026-12-03): `ellipsis` (not `ellipsis.circle`) because `CircleButton` already draws the frosted circle — a circled glyph inside it doubles the ring. `CircleButton` gets a 44 pt square (`@ScaledMetric(relativeTo: .title2)` after both reviewers saw AX sizes spill the glyph past a fixed frame; the challenger's cap-the-glyph option rejected — it would freeze large text): ••• is short, and the old padding-sized frame would draw a squat ~29 pt circle; 44 matches the You avatar beside it (Screen rule 2). Gear sits `.topBarLeading` so ✕ stays alone trailing; Settings row kept. Pre-mortem: (1) ••• circle too small/clipped → Screenshots 59/Plan/Recipes headers; (2) gear doesn't open Settings or lands outside the sheet's stack → `testYouGearOpensSettings`; (3) ☰ returns in a later header → `ScreenRulesTests.overflowIsMore`.
 - **Inbox 🐞 Plan deck ignores food preferences** (`agent/plan-deck-prefs`, builder 2026-12-03): `PlanDeck.init(preferences:)`
   picks `dinnerRecipes` from the whole library *then* filters with `FoodPreferenceMatcher.suggestions` (first draft
   filtered first — both reviewers: every main clashing then dealt puddings for dinner; running dry is honest). No "Show everything" in the deck: a clashing dish dealt for
