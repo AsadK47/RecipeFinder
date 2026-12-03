@@ -293,4 +293,38 @@ struct FoodPreferenceMatcherTests {
         #expect(!dealt.isEmpty)
         #expect(!dealt.contains { $0.ingredients.contains { $0.name == "Peanuts" } })
     }
+
+    @Test("the Recently cooked row keeps only cooked recipes that fit, newest first")
+    func recentlyCookedRowFitsPreferences() {
+        var satay = Self.recipe("Satay", ["peanuts", "chicken"])
+        satay.lastCookedAt = Date(timeIntervalSince1970: 3_000)
+        var curry = Self.recipe("Curry", ["coconut milk", "chickpeas"])
+        curry.lastCookedAt = Date(timeIntervalSince1970: 2_000)
+        var salad = Self.recipe("Salad", ["lettuce", "tomato"])
+        salad.lastCookedAt = Date(timeIntervalSince1970: 1_000)
+        let neverCooked = Self.recipe("Soup", ["leeks"])
+        let all = [salad, satay, neverCooked, curry]
+        #expect(DiscoveryFeedModel.recentlyCooked(all, preferences: FoodPreferences(avoid: [.peanuts])).map(\.name)
+            == ["Curry", "Salad"])
+        #expect(DiscoveryFeedModel.recentlyCooked(all, preferences: .empty).map(\.name) == ["Satay", "Curry", "Salad"])
+    }
+
+    @MainActor @Test("the feed says nothing fits when preferences leave no recipe, and clears it when some fit")
+    func feedNothingFits() {
+        let recipes = (0..<6).map { Self.recipe("Satay \($0)", ["peanuts", "rice"]) }
+        let feed = DiscoveryFeedModel(seed: 7)
+        feed.update(recipes: recipes, kitchenItemNames: [], preferences: FoodPreferences(avoid: [.peanuts]))
+        #expect(feed.chapters.isEmpty)
+        #expect(feed.nothingFits)
+        feed.update(recipes: recipes, kitchenItemNames: [], preferences: .empty)
+        #expect(!feed.nothingFits)
+        #expect(!feed.chapters.isEmpty)
+    }
+
+    @MainActor @Test("an empty library isn't 'nothing fits' — Discover shows its add-a-recipe invitation instead")
+    func emptyLibraryIsNotNothingFits() {
+        let feed = DiscoveryFeedModel(seed: 7)
+        feed.update(recipes: [], kitchenItemNames: [], preferences: FoodPreferences(avoid: [.peanuts]))
+        #expect(!feed.nothingFits)
+    }
 }

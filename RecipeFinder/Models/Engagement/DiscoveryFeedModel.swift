@@ -6,6 +6,9 @@ import Observation
 @MainActor @Observable
 final class DiscoveryFeedModel {
     private(set) var chapters: [DiscoveryChapter] = []
+    /// The library has recipes but `preferences` leave none to suggest — Discover offers "Show everything" instead of
+    /// a blank feed under the filter chip.
+    private(set) var nothingFits = false
     @ObservationIgnored private var pager: DiscoveryPager?
     @ObservationIgnored private let seed: UInt64
     @ObservationIgnored private let now: () -> Date
@@ -30,6 +33,7 @@ final class DiscoveryFeedModel {
         preferences: FoodPreferences = .empty
     ) {
         let suggested = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
+        nothingFits = !recipes.isEmpty && suggested.isEmpty
         let pool = DiscoveryPool.make(
             recipes: suggested,
             kitchenItemNames: kitchenItemNames,
@@ -47,6 +51,12 @@ final class DiscoveryFeedModel {
         let byID = Dictionary(suggested.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         chapters = chapters.compactMap { $0.refreshed(with: byID) }
         if chapters.isEmpty { loadMore() }
+    }
+
+    /// The "Recently cooked" row above the feed: the last few cooked recipes that fit `preferences`, newest first.
+    static func recentlyCooked(_ recipes: [RecipeModel], preferences: FoodPreferences) -> [RecipeModel] {
+        let cooked = recipes.filter { $0.lastCookedAt != nil }
+        return DiscoveryPool.recentlyCooked(FoodPreferenceMatcher.suggestions(from: cooked, for: preferences))
     }
 
     /// Deals the next page once `chapter` is one of the last two on screen — the scroll is nearing the end.

@@ -81,10 +81,10 @@ struct DiscoverView: View {
                     FoodPreferencesCard(onTailor: { showFoodPreferences = true })
                         .onAppear { foodPreferences.markSuggestionCardSeen() }
                 } else if !showsEverything, let summary = foodPreferences.preferences.summary {
-                    FoodPreferencesFilterChip(summary: summary) {
-                        showsEverything = true
-                        updateFeed()
-                    }
+                    FoodPreferencesFilterChip(summary: summary, onShowEverything: showEverything)
+                }
+                if feed.nothingFits {
+                    DiscoverNothingFitsNote(onShowEverything: showEverything)
                 }
                 if let tonight {
                     DiscoverTonightLine(
@@ -139,15 +139,42 @@ struct DiscoverView: View {
         tonight = TonightDinner.toCook(plans: mealPlanning.mealPlans(for: today), recipes: recipeStore.recipes)
     }
 
+    /// The chip's ✕ or "Show everything": every recipe for this visit; preferences stay saved.
+    private func showEverything() {
+        showsEverything = true
+        updateFeed()
+    }
+
     /// Reads the kitchen here, not in `body`, so pantry toggles in a pushed recipe don't re-render the feed.
     private func updateFeed() {
         let recipes = recipeStore.recipes
-        recentlyCooked = DiscoveryPool.recentlyCooked(recipes)
+        let preferences: FoodPreferences = showsEverything ? .empty : foodPreferences.preferences
+        recentlyCooked = DiscoveryFeedModel.recentlyCooked(recipes, preferences: preferences)
         // Kept out of the first deal: the Recently cooked row above already shows these.
         feed.update(
             recipes: recipes, kitchenItemNames: kitchen.items.map(\.name), alreadyShown: Set(recentlyCooked.map(\.id)),
-            preferences: showsEverything ? .empty : foodPreferences.preferences
+            preferences: preferences
         )
+    }
+}
+
+/// Food preferences leave no recipe to suggest: say so and offer everything, never a blank feed (Screen rule 6).
+struct DiscoverNothingFitsNote: View {
+    let onShowEverything: () -> Void
+
+    var body: some View {
+        VStack(spacing: AppTheme.spacing12) {
+            Text("Nothing fits these yet")
+                .font(.headline)
+                .adaptiveForegroundColor()
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            PrimaryButton("Show everything", systemImage: "square.grid.2x2", size: .compact, action: onShowEverything)
+                .accessibilityHint("Shows every recipe this time; your food preferences stay saved")
+                .accessibilityIdentifier("discover.showEverything")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, AppTheme.spacing20)
     }
 }
 
