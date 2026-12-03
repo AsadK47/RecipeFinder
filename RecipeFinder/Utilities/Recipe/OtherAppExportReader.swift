@@ -78,12 +78,21 @@ enum ZipArchive {
         let data: Data
     }
 
-    static func entries(in data: Data) throws -> [Entry] {
+    /// What one export may unpack to: a crafted zip can declare many huge entries, or point many records at one
+    /// small compressed body, and inflate far past its own size.
+    struct Limits: Equatable, Sendable {
+        var totalSize = 200_000_000
+        var entryCount = 10_000
+    }
+
+    static func entries(in data: Data, limits: Limits = Limits()) throws -> [Entry] {
         let bytes = [UInt8](data)
         guard let end = endOfCentralDirectory(in: bytes) else { throw OtherAppExportError.damaged }
         let count = Int(try bytes.uint16(at: end + 10))
         var offset = Int(try bytes.uint32(at: end + 16))
         var entries: [Entry] = []
+        var seenLocalOffsets: Set<Int> = []
+        var totalSize = 0
         for _ in 0..<count {
             guard try bytes.uint32(at: offset) == 0x0201_4b50 else { throw OtherAppExportError.damaged }
             let method = try bytes.uint16(at: offset + 10)
@@ -98,6 +107,8 @@ enum ZipArchive {
 
             // Folders and macOS resource forks aren't recipes.
             guard !name.hasSuffix("/"), !name.hasPrefix("__MACOSX/") else { continue }
+            seenLocalOffsets.insert(localOffset)
+            totalSize += method == 0 ? compressedSize : size
             guard try bytes.uint32(at: localOffset) == 0x0403_4b50 else { throw OtherAppExportError.damaged }
             let start = localOffset + 30 + Int(try bytes.uint16(at: localOffset + 26))
                 + Int(try bytes.uint16(at: localOffset + 28))

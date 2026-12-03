@@ -357,6 +357,85 @@ struct OtherAppExportReaderTests {
         #expect(throws: OtherAppExportError.damaged) { try ZipArchive.entries(in: data.prefix(data.count - 30)) }
     }
 
+    /// A stored-entry zip whose central directory has one record per `localFor` item, each pointing at the local
+    /// header of `files[localFor[i]]` — so records can share a local entry, as a crafted zip bomb does.
+    private func storedZip(files: [Data], localFor: [Int]) -> Data {
+        func le16(_ v: Int) -> [UInt8] { [UInt8(v & 0xff), UInt8((v >> 8) & 0xff)] }
+        func le32(_ v: Int) -> [UInt8] { le16(v & 0xffff) + le16((v >> 16) & 0xffff) }
+        var bytes: [UInt8] = []
+        var offsets: [Int] = []
+        for (index, file) in files.enumerated() {
+            offsets.append(bytes.count)
+            let name = Array("r\(index).json".utf8)
+            let header: [[UInt8]] = [
+                le32(0x0403_4b50), le16(20), le16(0), le16(0), le16(0), le16(0), le32(0),
+                le32(file.count), le32(file.count), le16(name.count), le16(0), name, [UInt8](file)
+            ]
+            bytes += header.flatMap { $0 }
+        }
+        let directoryStart = bytes.count
+        for (record, local) in localFor.enumerated() {
+            let name = Array("c\(record).json".utf8)
+            let size = files[local].count
+            let entry: [[UInt8]] = [
+                le32(0x0201_4b50), le16(20), le16(20), le16(0), le16(0), le16(0), le16(0), le32(0),
+                le32(size), le32(size), le16(name.count), le16(0), le16(0), le16(0), le16(0),
+                le32(0), le32(offsets[local]), name
+            ]
+            bytes += entry.flatMap { $0 }
+        }
+        let end: [[UInt8]] = [
+            le32(0x0605_4b50), le16(0), le16(0), le16(localFor.count), le16(localFor.count),
+            le32(bytes.count - directoryStart), le32(directoryStart), le16(0)
+        ]
+        return Data(bytes + end.flatMap { $0 })
+    }
+
+    private let tenBytes = Data("0123456789".utf8)
+
+    @Test("A well-formed stored zip within its limits reads every entry")
+    func withinLimits() throws {
+        let zip = storedZip(files: [tenBytes, tenBytes, tenBytes], localFor: [0, 1, 2])
+        let entries = try ZipArchive.entries(in: zip, limits: .init(totalSize: 30, entryCount: 3))
+        #expect(entries.map(\.data) == [tenBytes, tenBytes, tenBytes])
+    }
+
+    @Test("Many records pointing at one local entry are refused (zip bomb by reuse)")
+    func repeatedLocalHeader() {
+        let zip = storedZip(files: [tenBytes], localFor: [0, 0, 0])
+        #expect(throws: OtherAppExportError.damaged) { try ZipArchive.entries(in: zip) }
+    }
+
+    @Test("An export that unpacks past the total size cap is refused")
+    func totalSizeCap() {
+        let zip = storedZip(files: [tenBytes, tenBytes, tenBytes], localFor: [0, 1, 2])
+        #expect(throws: OtherAppExportError.damaged) {
+            try ZipArchive.entries(in: zip, limits: .init(totalSize: 25, entryCount: 3))
+        }
+    }
+
+    @Test("Deflated entries count their unpacked size toward the cap")
+    func deflatedSizeCounts() throws {
+        let data = try fixture("sample.melarecipes")
+        #expect(throws: OtherAppExportError.damaged) {
+            try ZipArchive.entries(in: data, limits: .init(totalSize: 10, entryCount: 100))
+        }
+    }
+
+    @Test("An export with more entries than the cap is refused")
+    func entryCountCap() {
+        let zip = storedZip(files: [tenBytes, tenBytes, tenBytes], localFor: [0, 1, 2])
+        #expect(throws: OtherAppExportError.damaged) {
+            try ZipArchive.entries(in: zip, limits: .init(totalSize: 1_000, entryCount: 2))
+        }
+    }
+
+    @Test("Default limits fit a big real library")
+    func defaultLimits() {
+        #expect(ZipArchive.Limits().totalSize == 200_000_000)
+        #expect(ZipArchive.Limits().entryCount == 10_000)
+    }
+
     @Test("Damaged gzip throws", arguments: [Data(), Data("not gzip at all, really".utf8)])
     func damagedGzip(data: Data) {
         #expect(throws: OtherAppExportError.damaged) { try Gzip.decompress(data) }
