@@ -155,6 +155,7 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Overflow ••• + You gear (2026-12-03):** `ellipsis` (not `ellipsis.circle`) because `CircleButton` already draws the frosted circle — a circled glyph inside it doubles the ring. `CircleButton` gets a fixed 44 pt square: ••• is short, and the old padding-sized frame would draw a squat ~29 pt circle; 44 matches the You avatar beside it (Screen rule 2). Gear sits `.topBarLeading` so ✕ stays alone trailing; Settings row kept. Pre-mortem: (1) ••• circle too small/clipped → Screenshots 59/Plan/Recipes headers; (2) gear doesn't open Settings or lands outside the sheet's stack → `testYouGearOpensSettings`; (3) ☰ returns in a later header → `ScreenRulesTests.overflowIsMore`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
