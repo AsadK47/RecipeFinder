@@ -165,7 +165,7 @@ struct DiscoverNothingFitsNote: View {
 
     var body: some View {
         VStack(spacing: AppTheme.spacing12) {
-            Text("Not much fits these yet")
+            Text("Few suggestions fit your food preferences yet")
                 .font(.headline)
                 .adaptiveForegroundColor()
                 .multilineTextAlignment(.center)

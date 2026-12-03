@@ -1229,3 +1229,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Break] Records at distinct local offsets can still share one body (extra-field padding) — accepted: the size budget bounds total work; overlap-range rejection would be the stricter fix.
 - ⚔️ [Perf] The whole export is held twice (`Data(contentsOf:)` + `[UInt8](data)`) — a 500 MB export can peak near 1–2 GB; memory-map and parse in place as a Smell if real libraries get that big.
 - ⚔️ [Assumption] 500 MB fits a big photo library (estimated, not measured; photos ride base64 in the JSON); over it the cook sees "export in smaller batches", never "damaged".
+
+## 2026-12-03 (item pass: Discover row respects food preferences — fixed: test called a MainActor static from a nonisolated test (both reviewers) → `nonisolated`; one fitting recipe can't fill a chapter, so the feed stayed blank (both) → flag from "no chapter dealt"; filter-before-limit unpinned (challenger) → 6-recipe test; note copy "these" unanchored for VoiceOver and contradicted by the Tonight line (challenger) → "Few suggestions fit your food preferences yet")
+- ⚔️ [Pre-existing] The Tonight line shows tonight's planned dish even if preferences exclude it — kept: the cook chose it; the note speaks of suggestions only.
+- ⚔️ [Product] Note's button duplicates the chip's ✕ ("Show everything", per the Inbox spec); "Edit preferences" as the main action is the owner's taste — parked.
+- ⚔️ [Tests] View wiring (`DiscoverView.updateFeed` passing preferences to the row) has no test — the helper is covered; a UI test would need a seeded preference state.
+- ⚔️ [Pre-existing] A "Because you loved X" chapter already on screen keeps its title after X becomes excluded (`DiscoveryPager.swift:159-162`).

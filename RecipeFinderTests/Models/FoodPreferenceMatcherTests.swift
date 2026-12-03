@@ -309,6 +309,19 @@ struct FoodPreferenceMatcherTests {
         #expect(DiscoveryFeedModel.recentlyCooked(all, preferences: .empty).map(\.name) == ["Satay", "Curry", "Salad"])
     }
 
+    @Test("the row filters before it limits: five newer nut dishes don't hide an older one that fits")
+    func recentlyCookedFiltersBeforeLimit() {
+        let nutDishes = (0..<DiscoveryPool.recentlyCookedLimit).map { i in
+            var dish = Self.recipe("Satay \(i)", ["peanuts", "rice"])
+            dish.lastCookedAt = Date(timeIntervalSince1970: Double(10_000 + i))
+            return dish
+        }
+        var salad = Self.recipe("Salad", ["lettuce", "tomato"])
+        salad.lastCookedAt = Date(timeIntervalSince1970: 1_000)
+        let row = DiscoveryFeedModel.recentlyCooked(nutDishes + [salad], preferences: FoodPreferences(avoid: [.peanuts]))
+        #expect(row.map(\.name) == ["Salad"])
+    }
+
     @MainActor @Test("the feed says too few fit when preferences leave no recipe, and clears it when some fit")
     func feedFitsTooFew() {
         let recipes = (0..<6).map { Self.recipe("Satay \($0)", ["peanuts", "rice"]) }
