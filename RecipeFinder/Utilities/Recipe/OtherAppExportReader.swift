@@ -5,11 +5,15 @@ import Foundation
 enum OtherAppExportError: LocalizedError, Equatable {
     case unsupportedFile
     case damaged
+    case tooLarge
 
     var errorDescription: String? {
         switch self {
         case .unsupportedFile: "This isn't a Paprika, Mela or CSV export."
         case .damaged: "This export looks damaged. Try exporting it again."
+        case .tooLarge:
+            "This export is bigger than RecipeFinder can read in one go. Export your recipes in smaller batches and "
+                + "import each one."
         }
     }
 }
@@ -37,7 +41,8 @@ enum OtherAppExportReader {
         }
     }
 
-    static func read(_ data: Data, fileName: String) throws -> Contents {
+    static func read(_ data: Data, fileName: String,
+                     limits: ZipArchive.Limits = ZipArchive.Limits()) throws -> Contents {
         guard let format = format(forFileName: fileName) else { throw OtherAppExportError.unsupportedFile }
         let isBundle = (fileName as NSString).pathExtension.lowercased().hasSuffix("s")
         switch format {
@@ -47,20 +52,26 @@ enum OtherAppExportReader {
             }
             return Contents(format: .csv, recipes: CSVRecipeParser.parse(csv: text), unreadable: 0)
         case .paprika:
-            let files = isBundle ? try ZipArchive.entries(in: data).map(\.data) : [data]
-            return collect(files, format: .paprika) { file in
-                (try? Gzip.decompress(file)).flatMap(PaprikaRecipeParser.parse(json:))
+            let files = isBundle ? try ZipArchive.entries(in: data, limits: limits).map(\.data) : [data]
+            // Each recipe is gzipped again inside the zip: its unpacked JSON shares the same budget.
+            var budget = limits.totalSize
+            return try collect(files, format: .paprika) { file in
+                guard let json = try? Gzip.decompress(file) else { return nil }
+                budget -= json.count
+                guard budget >= 0 else { throw OtherAppExportError.tooLarge }
+                return PaprikaRecipeParser.parse(json: json)
             }
         case .mela:
-            let files = isBundle ? try ZipArchive.entries(in: data).map(\.data) : [data]
+            let files = isBundle ? try ZipArchive.entries(in: data, limits: limits).map(\.data) : [data]
             return collect(files, format: .mela, parse: MelaRecipeParser.parse(json:))
         }
     }
 
-    private static func collect(_ files: [Data], format: Format, parse: (Data) -> OtherAppRecipe?) -> Contents {
+    private static func collect(_ files: [Data], format: Format,
+                                parse: (Data) throws -> OtherAppRecipe?) rethrows -> Contents {
         var contents = Contents(format: format, recipes: [], unreadable: 0)
         for file in files {
-            if let recipe = parse(file) {
+            if let recipe = try parse(file) {
                 contents.recipes.append(recipe)
             } else {
                 contents.unreadable += 1
@@ -79,9 +90,9 @@ enum ZipArchive {
     }
 
     /// What one export may unpack to: a crafted zip can declare many huge entries, or point many records at one
-    /// small compressed body, and inflate far past its own size.
+    /// small compressed body, and inflate far past its own size. Roomy enough for a big library with photos.
     struct Limits: Equatable, Sendable {
-        var totalSize = 200_000_000
+        var totalSize = 500_000_000
         var entryCount = 10_000
     }
 
@@ -89,6 +100,7 @@ enum ZipArchive {
         let bytes = [UInt8](data)
         guard let end = endOfCentralDirectory(in: bytes) else { throw OtherAppExportError.damaged }
         let count = Int(try bytes.uint16(at: end + 10))
+        guard count <= limits.entryCount else { throw OtherAppExportError.tooLarge }
         var offset = Int(try bytes.uint32(at: end + 16))
         var entries: [Entry] = []
         var seenLocalOffsets: Set<Int> = []
@@ -107,9 +119,11 @@ enum ZipArchive {
 
             // Folders and macOS resource forks aren't recipes.
             guard !name.hasSuffix("/"), !name.hasPrefix("__MACOSX/") else { continue }
-            seenLocalOffsets.insert(localOffset)
-            totalSize += method == 0 ? compressedSize : size
-            guard try bytes.uint32(at: localOffset) == 0x0403_4b50 else { throw OtherAppExportError.damaged }
+            guard seenLocalOffsets.insert(localOffset).inserted,
+                  try bytes.uint32(at: localOffset) == 0x0403_4b50 else { throw OtherAppExportError.damaged }
+            // Count both sides: the compressed bytes are copied, the unpacked ones allocated.
+            totalSize += max(compressedSize, size)
+            guard totalSize <= limits.totalSize else { throw OtherAppExportError.tooLarge }
             let start = localOffset + 30 + Int(try bytes.uint16(at: localOffset + 26))
                 + Int(try bytes.uint16(at: localOffset + 28))
             let stored = Data(try bytes.slice(start, compressedSize))

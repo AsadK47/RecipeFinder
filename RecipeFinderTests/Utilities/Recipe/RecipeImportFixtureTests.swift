@@ -409,30 +409,50 @@ struct OtherAppExportReaderTests {
     @Test("An export that unpacks past the total size cap is refused")
     func totalSizeCap() {
         let zip = storedZip(files: [tenBytes, tenBytes, tenBytes], localFor: [0, 1, 2])
-        #expect(throws: OtherAppExportError.damaged) {
+        #expect(throws: OtherAppExportError.tooLarge) {
             try ZipArchive.entries(in: zip, limits: .init(totalSize: 25, entryCount: 3))
         }
     }
 
+    // sample.melarecipes: shakshuka deflates 254 → 432 bytes, plus a 48-byte stored entry (480 unpacked, 302 packed).
     @Test("Deflated entries count their unpacked size toward the cap")
     func deflatedSizeCounts() throws {
         let data = try fixture("sample.melarecipes")
-        #expect(throws: OtherAppExportError.damaged) {
-            try ZipArchive.entries(in: data, limits: .init(totalSize: 10, entryCount: 100))
+        #expect(throws: OtherAppExportError.tooLarge) {
+            try ZipArchive.entries(in: data, limits: .init(totalSize: 400, entryCount: 100))
         }
+        #expect(try ZipArchive.entries(in: data, limits: .init(totalSize: 480, entryCount: 100)).count == 2)
+    }
+
+    // sample.paprikarecipes: the two gzipped recipes unpack to 543 + 103 bytes.
+    @Test("Paprika's gzipped recipes share the same size budget")
+    func paprikaGzipBudget() throws {
+        let data = try fixture("sample.paprikarecipes")
+        #expect(throws: OtherAppExportError.tooLarge) {
+            try OtherAppExportReader.read(data, fileName: "sample.paprikarecipes",
+                                          limits: .init(totalSize: 600, entryCount: 100))
+        }
+        let contents = try OtherAppExportReader.read(data, fileName: "sample.paprikarecipes",
+                                                     limits: .init(totalSize: 646, entryCount: 100))
+        #expect(contents.recipes.count == 2)
+    }
+
+    @Test("An over-limit export says so, with a way forward")
+    func tooLargeMessage() {
+        #expect(OtherAppExportError.tooLarge.errorDescription?.contains("smaller batches") == true)
     }
 
     @Test("An export with more entries than the cap is refused")
     func entryCountCap() {
         let zip = storedZip(files: [tenBytes, tenBytes, tenBytes], localFor: [0, 1, 2])
-        #expect(throws: OtherAppExportError.damaged) {
+        #expect(throws: OtherAppExportError.tooLarge) {
             try ZipArchive.entries(in: zip, limits: .init(totalSize: 1_000, entryCount: 2))
         }
     }
 
     @Test("Default limits fit a big real library")
     func defaultLimits() {
-        #expect(ZipArchive.Limits().totalSize == 200_000_000)
+        #expect(ZipArchive.Limits().totalSize == 500_000_000)
         #expect(ZipArchive.Limits().entryCount == 10_000)
     }
 
