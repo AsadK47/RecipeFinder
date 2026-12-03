@@ -216,6 +216,20 @@ import Testing
         #expect(StartCookingIntent.request(for: id) == RecipeOpenRequest(recipeId: id, startsCooking: true))
     }
 
+    @Test func startCookingGoesAheadWhenNothingIsCooking() {
+        #expect(StartCookingIntent.busyReply(starting: "Lasagne", whileCooking: nil) == nil)
+    }
+
+    @Test func startCookingSaysSoWhenThatRecipeIsAlreadyCooking() {
+        #expect(StartCookingIntent.busyReply(starting: "Lasagne", whileCooking: "lasagne")
+                == "You're already cooking lasagne.")
+    }
+
+    @Test func startCookingLeavesAnotherRecipeCookingAndSaysSo() {
+        let reply = StartCookingIntent.busyReply(starting: "Lasagne", whileCooking: "Dal")
+        #expect(reply == "You're cooking Dal right now. Close it first, then ask again.")
+    }
+
     @Test func openRecipeIntentOnlyOpensThePage() {
         #expect(OpenRecipeIntent.request(for: id) == RecipeOpenRequest(recipeId: id, startsCooking: false))
     }

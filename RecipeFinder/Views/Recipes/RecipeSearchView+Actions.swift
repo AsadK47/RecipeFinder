@@ -13,11 +13,12 @@ extension RecipeSearchView {
     }
 
     /// Navigates to a pending "OpenRecipe" deep link once its recipe is present in the loaded library; a no-op
-    /// until then, so the request survives arriving before `recipes` loads instead of being dropped.
+    /// until then, so the request survives arriving before `recipes` loads instead of being dropped. Starts from the
+    /// root so a recipe already open (or cooking) here makes way for the new one.
     func openPendingRecipeIfAvailable() {
-        guard let request = pendingOpenRequest, recipes.contains(where: { $0.id == request.recipeId }) else { return }
-        pendingOpenRequest = nil
-        navigationPath = NavigationPath()
+        guard let request = openRequest, recipes.contains(where: { $0.id == request.recipeId }) else { return }
+        openRequest = nil
+        returnToRoot()
         navigationPath.append(request)
     }
 

@@ -113,6 +113,16 @@ struct StartCookingIntent: AppIntent {
         RecipeOpenRequest(recipeId: recipeId, startsCooking: true)
     }
 
+    /// What to say instead of starting, when cooking mode is already open: a second cooking screen can't open over
+    /// the first, and Next step would keep driving the old recipe. Nil when nothing is cooking.
+    static func busyReply(starting recipeName: String, whileCooking activeRecipe: String?) -> String? {
+        guard let activeRecipe else { return nil }
+        if activeRecipe.localizedCaseInsensitiveCompare(recipeName) == .orderedSame {
+            return "You're already cooking \(activeRecipe)."
+        }
+        return "You're cooking \(activeRecipe) right now. Close it first, then ask again."
+    }
+
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let name = recipeName.trimmed
         guard !name.isEmpty else {
@@ -124,6 +134,10 @@ struct StartCookingIntent: AppIntent {
             ?? recipes.first { $0.name.localizedCaseInsensitiveContains(name) }
         guard let recipe = match else {
             throw $recipeName.needsValueError("Couldn't find a recipe called \"\(name)\". Try a different name.")
+        }
+        let activeRecipe = await MainActor.run { CookingSession.shared.recipeName }
+        if let busy = Self.busyReply(starting: recipe.name, whileCooking: activeRecipe) {
+            return .result(value: recipe.name, dialog: IntentDialog(stringLiteral: busy))
         }
         let request = Self.request(for: recipe.id)
         await MainActor.run {

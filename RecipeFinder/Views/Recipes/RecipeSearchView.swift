@@ -17,7 +17,6 @@ struct RecipeSearchView: View {
     @State var filters = RecipeFilterCriteria()
     @State var sharedImportURL: SharedImportURL?
     @State var sharedWizardPrefill: RecipeWizardView.PrefilledRecipeData?
-    @State var pendingOpenRequest: RecipeOpenRequest?
     @State var importToastMessage: String?
     @State var recipeToDelete: RecipeModel?
     @State var cachedFilteredRecipes: [RecipeModel] = []
@@ -50,11 +49,14 @@ struct RecipeSearchView: View {
     let onAddRecipe: () -> Void
     /// "More <cuisine> recipes" from a recipe screen; held by the app root so it survives this tab not existing yet.
     @Binding var browseRequest: RecipeBrowseRequest?
+    /// A recipe to open (Siri / Shortcuts), held by the app root for the same reason; cleared once opened.
+    @Binding var openRequest: RecipeOpenRequest?
 
     init(isLoading: Bool = false, browseRequest: Binding<RecipeBrowseRequest?> = .constant(nil),
-         onAddRecipe: @escaping () -> Void = {}) {
+         openRequest: Binding<RecipeOpenRequest?> = .constant(nil), onAddRecipe: @escaping () -> Void = {}) {
         self.isLoading = isLoading
         self._browseRequest = browseRequest
+        self._openRequest = openRequest
         self.onAddRecipe = onAddRecipe
         // Seed from the shared store (the env default) so the first frame isn't an empty-state flash.
         _cachedFilteredRecipes = State(initialValue: RecipeFilterCriteria().apply(to: RecipeStore.shared.recipes))
@@ -99,21 +101,16 @@ struct RecipeSearchView: View {
             checkSharedImportInbox()
             updateDerivedMetadata()
             applyBrowseRequest()
+            openPendingRecipeIfAvailable()
         }
         .onChange(of: browseRequest) { _, _ in applyBrowseRequest() }
+        .onChange(of: openRequest) { _, _ in openPendingRecipeIfAvailable() }
         .onChange(of: recipes) { _, _ in
             updateDerivedMetadata()
             openPendingRecipeIfAvailable()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
             checkSharedImportInbox()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .openRecipe)) { notification in
-            guard let request = RecipeOpenRequest(userInfo: notification.userInfo) else { return }
-            // Remember the target and open it now if loaded, else when `recipes` arrives — a deep link that
-            // lands before the library finishes loading must not be silently dropped.
-            pendingOpenRequest = request
-            openPendingRecipeIfAvailable()
         }
     }
 

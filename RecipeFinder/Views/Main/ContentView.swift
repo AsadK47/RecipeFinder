@@ -31,6 +31,8 @@ struct ContentView: View {
     @State private var showAddRecipe = false
     /// A filter for Recipes to apply (tapping a recipe's cuisine); Recipes clears it once applied.
     @State private var recipeBrowseRequest: RecipeBrowseRequest?
+    /// A recipe to open, or start cooking (Siri / Shortcuts); held here so it survives Recipes not existing yet.
+    @State private var recipeOpenRequest: RecipeOpenRequest?
     /// A day whose week Plan should open on (the Sunday nudge's next week); Plan clears it once shown.
     @State private var planWeekRequest: Date?
     /// True from opening the "+" sheet until it has fully dismissed: a badge earned by the import waits for it, since a
@@ -75,7 +77,10 @@ struct ContentView: View {
             planWeekRequest = SundayPlanNudge.weekStart(from: $0.userInfo)
             select(AppTab.destination(for: $0.name))
         }
-        .onReceive(NotificationCenter.default.publisher(for: .openRecipe)) { select(AppTab.destination(for: $0.name)) }
+        .onReceive(NotificationCenter.default.publisher(for: .openRecipe)) {
+            recipeOpenRequest = RecipeOpenRequest(userInfo: $0.userInfo)
+            select(AppTab.destination(for: $0.name))
+        }
         // Tapping a finished-timer notification opens the timer (it shows the shared RecipeTimerManager state).
         .onReceive(NotificationCenter.default.publisher(for: .openTimer)) { _ in
             presentAfterYou { showTimer = true }
@@ -248,6 +253,7 @@ struct ContentView: View {
         switch tab {
         case .discover: DiscoverView(onAddRecipe: openAddRecipe)
         case .recipes: RecipeSearchView(isLoading: store.isLoading, browseRequest: $recipeBrowseRequest,
+                                           openRequest: $recipeOpenRequest,
                                            onAddRecipe: openAddRecipe)
         case .plan: MealPlanningView(weekRequest: $planWeekRequest)
         case .groceries: KitchenShoppingView()
