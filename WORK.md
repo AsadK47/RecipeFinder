@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-03 Inbox 🐞 Plan deck ignores food preferences — `agent/plan-deck-prefs` (fec3c13), CI running.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -153,6 +154,12 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Inbox 🐞 Plan deck ignores food preferences** (`agent/plan-deck-prefs`, builder 2026-12-03): `PlanDeck.init(preferences:)`
+  filters with `FoodPreferenceMatcher.suggestions` *before* `dinnerRecipes`, so the no-mains fallback only offers
+  dishes that fit (filter-before-limit, as Discover). No "Show everything" in the deck: a clashing dish dealt for
+  dinner could hurt someone; when the pool runs dry the finish copy points at food preferences. Pre-mortem: (1) clashing
+  dish still dealt → `anAvoidedAllergenIsNeverDealt…`; (2) everything filtered → blank deck → `whenNothingFits…`;
+  (3) preferences not passed from the view → reviewer traced `openPlanDeck` (only caller).
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
