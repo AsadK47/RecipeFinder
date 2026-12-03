@@ -128,6 +128,19 @@ struct YouView: View {
             cookingStreak.reload()
             refreshCookbook()
         }
+        // Settings one tap from opening You; its row near the bottom stays (PRODUCT.md keeps it there).
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    HapticManager.shared.light()
+                    showSettings = true
+                } label: {
+                    Label("Settings", systemImage: "gearshape")
+                        .labelStyle(.iconOnly)
+                }
+                .accessibilityIdentifier("you.settings.bar")
+            }
+        }
         .sheetCloseButton()
         .sheetScaffold("You")
     }

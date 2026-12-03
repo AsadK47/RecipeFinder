@@ -10,7 +10,8 @@ struct CircleButton: View {
             Image(systemName: icon)
                 .font(.title2)
                 .foregroundStyle(AppTheme.adaptiveEmphasis())
-                .padding(AppTheme.spacing12)
+                // A fixed square, so a short glyph (•••) still gets a full circle the size of the You avatar.
+                .frame(width: AppTheme.height44, height: AppTheme.height44)
                 .appCard(in: Circle())
         }
         .buttonStyle(PlainButtonStyle())

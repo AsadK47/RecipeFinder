@@ -203,6 +203,24 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         }
     }
 
+    /// Settings is one tap from opening You: the gear in its top bar, no scrolling to the last row.
+    @MainActor
+    func testYouGearOpensSettings() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-ui-testing"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        app.tabBars.buttons["Groceries"].tap()
+        checkpoint(app, "Groceries before You")
+        openYou(app)
+        let gear = app.buttons["you.settings.bar"]
+        checkpoint(app, "You before gear")
+        XCTAssertTrue(gear.waitForExistence(timeout: 5) && gear.isHittable, "You's top bar should show a Settings gear.")
+        gear.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "The gear should open Settings.")
+    }
+
     /// A badge earned at launch (seeding a plan can unlock one) would cover the tabs; drag it away if it shows.
     @MainActor
     private func dismissBadgeSheet(_ app: XCUIApplication) {

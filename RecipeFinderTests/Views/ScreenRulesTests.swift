@@ -112,6 +112,23 @@ struct ScreenRulesTests {
         #expect(scanned > 100, "The scan should find the app source")
     }
 
+    /// Owner 2026-12-03: testers took the tab menu's ☰ for Settings. Overflow is Apple's More (•••); Settings lives in You.
+    @Test("Tab overflow menus use More (•••), not ☰")
+    func overflowIsMore() throws {
+        var menus = 0
+        // Files that build a tab menu; ≡ elsewhere (a drag handle) is fine.
+        for url in try Self.swiftFiles(in: [""])
+        where try String(contentsOf: url, encoding: .utf8).contains("CircleMenuButton") {
+            let name = url.lastPathComponent
+            for (number, line) in try Self.codeLines(of: url) {
+                if line.contains("CircleMenuButton(") && !line.contains("struct ") { menus += 1 }
+                #expect(!line.contains(#""line.3.horizontal""#),
+                        "\(name):\(number) draws ☰ — use ellipsis (More); ☰ reads as navigation or Settings")
+            }
+        }
+        #expect(menus >= 3, "The scan should find the tab menus")
+    }
+
     // MARK: - Helpers
 
     /// Words after a clause's first that start with a capital and aren't a name. Interpolations and named phrases

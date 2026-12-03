@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Header overflow menu drawn with the `CircleButton` look, so every tab's menu matches.
+/// Header overflow menu drawn with the `CircleButton` look, so every tab's menu matches. Apple's More (•••), not ☰,
+/// which reads as navigation or Settings (owner 2026-12-03: testers looked for Settings behind it).
 struct CircleMenuButton<MenuContent: View, Badge: View>: View {
-    var icon: String = "line.3.horizontal"
+    var icon: String = "ellipsis"
     let accessibilityLabel: LocalizedStringKey
     @ViewBuilder let badge: () -> Badge
     @ViewBuilder let content: () -> MenuContent
@@ -23,7 +24,7 @@ struct CircleMenuButton<MenuContent: View, Badge: View>: View {
 
 extension CircleMenuButton where Badge == EmptyView {
     init(
-        icon: String = "line.3.horizontal",
+        icon: String = "ellipsis",
         accessibilityLabel: LocalizedStringKey,
         @ViewBuilder content: @escaping () -> MenuContent
     ) {
