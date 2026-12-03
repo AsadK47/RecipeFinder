@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-03 · Inbox Plan my week food preferences · deae24a
+- For you: Plan my week now follows your food preferences, so every dish it deals fits how you eat.
+- Behind the build: new tests deal whole decks with allergens, diets and dislikes set; a reviewer and a challenger caught three gaps, fixed before it shipped.
+
 ## 2026-12-03 · Inbox Discover food preferences · 06c9709
 - For you: Discover's Recently cooked row now follows your food preferences too, and when they leave few suggestions, one tap on Show everything fills the feed again while your preferences stay saved.
 - Behind the build: new tests check the row filters before it trims to five and when the few-fit note appears; a reviewer and a challenger caught three gaps, fixed before it shipped.
