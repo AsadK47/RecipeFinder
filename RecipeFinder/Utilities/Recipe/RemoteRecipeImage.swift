@@ -38,7 +38,9 @@ enum RemoteRecipeImage {
     /// `127.1`, `0177.0.0.1`). A host ending in a numeric label that isn't a valid address is refused too —
     /// no public name ends in one.
     static func isPrivateHost(_ host: String) -> Bool {
-        let host = host.hasSuffix(".") ? String(host.dropLast()) : host
+        var host = Substring(host)
+        while host.hasSuffix(".") { host = host.dropLast() }
+        let host = String(host)
         if host.isEmpty || host == "localhost" || host.hasSuffix(".localhost") || host.hasSuffix(".local") {
             return true
         }
@@ -68,9 +70,10 @@ enum RemoteRecipeImage {
         if bytes[0..<12].elementsEqual([0x00, 0x64, 0xFF, 0x9B, 0, 0, 0, 0, 0, 0, 0, 0]) {
             return isPrivateIPv4(embeddedIPv4)                                    // 64:ff9b::/96 (NAT64)
         }
-        if bytes[0..<15].allSatisfy({ $0 == 0 }) { return true }                  // :: and ::1
+        if bytes[0..<12].allSatisfy({ $0 == 0 }) { return isPrivateIPv4(embeddedIPv4) } // ::, ::1, ::a.b.c.d
+        if bytes[0..<6].elementsEqual([0x00, 0x64, 0xFF, 0x9B, 0x00, 0x01]) { return true } // 64:ff9b:1::/48
         if bytes[0] & 0xFE == 0xFC { return true }                               // fc00::/7 unique local
-        if bytes[0] == 0xFE && bytes[1] & 0xC0 == 0x80 { return true }           // fe80::/10 link local
+        if bytes[0] == 0xFE && bytes[1] & 0x80 == 0x80 { return true }           // fe80::/10, fec0::/10
         if bytes[0] == 0xFF { return true }                                      // multicast
         return false
     }
@@ -114,7 +117,8 @@ enum RemoteRecipeImage {
         let first = address >> 24, second = (address >> 16) & 0xFF
         switch (first, second) {
         case (0, _), (10, _), (127, _), (169, 254), (192, 168): return true
-        case (172, 16...31), (100, 64...127), (198, 18...19): return true
+        // 198.18/15 is left out: VPN apps' fake-IP DNS answers every lookup from it.
+        case (172, 16...31), (100, 64...127): return true
         case (224...255, _): return true                                          // multicast, reserved, broadcast
         default: return false
         }

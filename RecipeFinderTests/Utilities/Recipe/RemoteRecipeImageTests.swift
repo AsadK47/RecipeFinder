@@ -57,7 +57,8 @@ struct RemoteRecipeImageTests {
         "https://127.1/pie.jpg", "https://0177.0.0.1/pie.jpg", "https://10.1/pie.jpg", "https://192.168.1/pie.jpg",
         "https://3232235777/pie.jpg", "https://0/pie.jpg", "https://127.0.0.1./pie.jpg", "https://localhost./pie.jpg",
         "https://224.0.0.1/pie.jpg", "https://255.255.255.255/pie.jpg", "https://100.64.0.1/pie.jpg",
-        "https://1.2.3.999/pie.jpg", "https://08.8.8.8/pie.jpg", "https://example.123/pie.jpg"
+        "https://1.2.3.999/pie.jpg", "https://08.8.8.8/pie.jpg", "https://example.123/pie.jpg",
+        "https://127.0.0.1../pie.jpg", "https://localhost../pie.jpg"
     ])
     func numericLocalFormsAreNotDownloadable(reference: String) {
         #expect(RemoteRecipeImage.downloadableURL(from: reference) == nil)
@@ -129,7 +130,8 @@ struct RemoteRecipeImageTests {
     }
 }
 
-/// Resolver stand-in: canned addresses per host, so no test touches DNS.
+/// Resolver stand-in: canned addresses per host, so no test touches DNS. `SystemHostResolver` itself is a thin
+/// getaddrinfo wrapper — exempt as an Apple framework internal (RecipeFinderTests/CLAUDE.md › Coverage).
 private struct FakeHostResolver: HostResolving {
     let addresses: [String: [String]]
     func addresses(for host: String) async -> [String] { addresses[host] ?? [] }
@@ -141,14 +143,16 @@ struct PictureHostCheckTests {
     @Test("Resolved addresses on the phone's own network are private", arguments: [
         "127.0.0.1", "10.0.0.2", "192.168.0.1", "172.16.5.4", "169.254.1.1", "0.0.0.0",
         "::1", "::", "fe80::1", "fe80::1%en0", "fd00::1", "fc00::5", "ff02::1",
-        "::ffff:192.168.0.1", "::ffff:127.0.0.1", "64:ff9b::a00:1", "", "not an address"
+        "::ffff:192.168.0.1", "::ffff:127.0.0.1", "64:ff9b::a00:1", "", "not an address",
+        "::7f00:1", "::c0a8:1", "fec0::1", "64:ff9b:1::8.8.8.8"
     ])
     func privateAddresses(address: String) {
         #expect(RemoteRecipeImage.isPrivateAddress(address))
     }
 
     @Test("Resolved public addresses are allowed", arguments: [
-        "93.184.216.34", "8.8.8.8", "2606:2800:220:1:248:1893:25c8:1946", "::ffff:93.184.216.34"
+        "93.184.216.34", "8.8.8.8", "2606:2800:220:1:248:1893:25c8:1946", "::ffff:93.184.216.34",
+        "198.18.0.1", "64:ff9b::808:808"
     ])
     func publicAddresses(address: String) {
         #expect(!RemoteRecipeImage.isPrivateAddress(address))
@@ -209,5 +213,50 @@ struct PictureHostCheckTests {
         await #expect(throws: RemoteImageError.unsupportedURL) {
             try await fetcher.fetchImageData(from: url, maxBytes: RemoteRecipeImage.maxBytes)
         }
+    }
+}
+
+/// Offline server for the live fetcher: every https://8.8.8.8 request is redirected to `https://192.168.0.1/admin`;
+/// any other request is recorded (it must never happen) and fails.
+private final class RedirectingURLProtocol: URLProtocol, @unchecked Sendable {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var unexpected: [URL] = []
+    static var unexpectedRequests: [URL] { lock.withLock { unexpected } }
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        guard let url = request.url else { return }
+        if url.host == "8.8.8.8", let target = URL(string: "https://192.168.0.1/admin"),
+           let response = HTTPURLResponse(
+               url: url, statusCode: 302, httpVersion: "HTTP/1.1", headerFields: ["Location": target.absoluteString]
+           ) {
+            client?.urlProtocol(self, wasRedirectedTo: URLRequest(url: target), redirectResponse: response)
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocolDidFinishLoading(self)
+        } else {
+            Self.lock.withLock { Self.unexpected.append(url) }
+            client?.urlProtocol(self, didFailWithError: URLError(.cannotConnectToHost))
+        }
+    }
+
+    override func stopLoading() {}
+}
+
+@Suite("Picture redirects on the live fetcher")
+struct PictureRedirectWiringTests {
+    @Test("A public picture redirecting to the home network never reaches it")
+    func redirectToPrivateIsNotFollowed() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [RedirectingURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        let fetcher = URLSessionRemoteImageFetcher(session: session, resolver: FakeHostResolver(addresses: [:]))
+        let url = try #require(URL(string: "https://8.8.8.8/pie.jpg"))
+        await #expect(throws: (any Error).self) {
+            try await fetcher.fetchImageData(from: url, maxBytes: RemoteRecipeImage.maxBytes)
+        }
+        #expect(!RedirectingURLProtocol.unexpectedRequests.contains { $0.host == "192.168.0.1" })
     }
 }
