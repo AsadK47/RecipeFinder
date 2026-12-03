@@ -33,7 +33,7 @@ def _tidy(text: str) -> str:
 
 def clean_notes(text: str) -> str:
     out = []
-    for ch in text:
+    for ch in unicodedata.normalize("NFC", text):
         ch = REPLACEMENTS.get(ch, ch)
         if len(ch) > 1 or ch == "\n" or ch == "\t" or 0x20 <= ord(ch) < 0x7F or 0xA0 <= ord(ch) < 0x250 \
                 or 0x2010 <= ord(ch) <= 0x2026:
@@ -47,24 +47,26 @@ def ascii_notes(text: str) -> str:
 
 
 def _is_invalid_text(error: urllib.error.HTTPError) -> bool:
-    """Reads the body once and remembers the answer on the error (a body can only be read once)."""
-    if not hasattr(error, "invalid_text"):
-        try:
-            error.invalid_text = error.code == 409 and b"INVALID_TEXT" in error.read()
-        except Exception:  # an unreadable body is not evidence of invalid text
-            error.invalid_text = False
-    return error.invalid_text
-
-
-def upsert_notes(call_fn, build_id: str, locale: str, notes: str, token: str) -> None:
-    """Write cleaned notes; if Apple still refuses a character (409 INVALID_TEXT), write them once more as ASCII."""
     try:
-        _upsert(call_fn, build_id, locale, clean_notes(notes)[:MAX_NOTES], token)
+        return error.code == 409 and b"INVALID_TEXT" in error.read()
+    except Exception:  # an unreadable body is not evidence of invalid text
+        return False
+
+
+def upsert_notes(call_fn, build_id: str, locale: str, notes: str, token: str) -> str:
+    """Write cleaned notes; if Apple still refuses a character (409 INVALID_TEXT), write them once more as ASCII.
+    Returns the text Apple accepted."""
+    sent = clean_notes(notes)[:MAX_NOTES]
+    try:
+        _upsert(call_fn, build_id, locale, sent, token)
+        return sent
     except urllib.error.HTTPError as e:
         if not _is_invalid_text(e):
             raise
         print("App Store Connect refused a character in the notes (409 INVALID_TEXT); retrying as plain ASCII.")
-        _upsert(call_fn, build_id, locale, ascii_notes(notes)[:MAX_NOTES], token)
+        sent = ascii_notes(notes)[:MAX_NOTES]
+        _upsert(call_fn, build_id, locale, sent, token)
+        return sent
 
 
 def _upsert(call_fn, build_id: str, locale: str, notes: str, token: str) -> None:
@@ -87,7 +89,7 @@ def _upsert(call_fn, build_id: str, locale: str, notes: str, token: str) -> None
             "type": "betaBuildLocalizations", "attributes": {"locale": locale, "whatsNew": notes},
             "relationships": {"build": {"data": {"type": "builds", "id": build_id}}}}})
     except urllib.error.HTTPError as e:
-        locs = existing() if e.code == 409 and not _is_invalid_text(e) else []
+        locs = existing() if e.code == 409 else []  # INVALID_TEXT: nothing to re-read, or the PATCH fails the same
         if not locs:
             raise
         print("Localization appeared after our first look (409); updating it instead.")
@@ -122,8 +124,8 @@ def main() -> int:
         print(f"Build {build_number} never appeared; leaving What to Test empty", file=sys.stderr)
         return 1
 
-    upsert_notes(call, build["id"], locale, notes, token)
-    print(f"What to Test set for build {build_number} ({locale}):\n{notes}")
+    sent = upsert_notes(call, build["id"], locale, notes, token)
+    print(f"What to Test set for build {build_number} ({locale}):\n{sent}")
     return 0
 
 

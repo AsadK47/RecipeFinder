@@ -131,6 +131,18 @@ class InvalidTextTests(unittest.TestCase):
             upsert_notes(picky, "b1", "en-GB", "• New: brûlée — done", "t")
         self.assertEqual(sent, ["• New: brûlée — done", "- New: brulee - done"])
 
+    def test_ascii_retry_is_capped_and_returns_what_was_sent(self):
+        def picky(method, url, token, body=None):
+            if method == "PATCH" and not body["data"]["attributes"]["whatsNew"].isascii():
+                raise invalid_text()
+            return {"data": [{"id": "l0", "attributes": {"locale": "en-GB"}}]}
+        with contextlib.redirect_stdout(io.StringIO()):
+            sent = upsert_notes(picky, "b1", "en-GB", "…" * 3000, "t")
+        self.assertEqual(sent, "." * 3900)
+
+    def test_decomposed_accents_are_kept(self):
+        self.assertEqual(clean_notes("cafe\u0301"), "café")
+
     def test_post_invalid_text_retries_with_ascii(self):
         sent = []
         def picky(method, url, token, body=None):

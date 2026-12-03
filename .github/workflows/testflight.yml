@@ -23,6 +23,8 @@ on:
       - '*.xcodeproj/**'
       - '.github/workflows/testflight.yml'
       - '.github/scripts/asc.py'
+      - '.github/scripts/set_whats_new.py'  # they decide what testers read in What to Test
+      - '.github/scripts/testflight_notes.py'
       # Docs inside the app folder (RecipeFinder/CLAUDE.md, DesignSystem.md) don't change the app — no upload.
       - '!**/*.md'
   workflow_dispatch:
