@@ -70,7 +70,6 @@ struct GrocerySearchResultsView: View {
                 ZStack {
                     PrimaryButtonLabel("Add", size: .compact)
                         .opacity(inList ? 0 : 1)
-                        .accessibilityHidden(inList)
                     if inList {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.body.weight(.semibold))

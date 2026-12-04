@@ -63,9 +63,14 @@ import ViewInspector
     @Test("Added and not-added rows keep the Add pill's width", arguments: [false, true])
     func addedKeepsThePillSlot(added: Bool) throws {
         let view = try make(searchText: "Apple", results: ["Apple"], isAdded: { _ in added }).inspect()
-        let pill = try view.find(PrimaryButtonLabel.self)
-        #expect(try pill.opacity() == (added ? 0 : 1))
-        let tick = try? view.find(ViewType.Image.self) { try $0.actualImage().name() == "checkmark.circle.fill" }
+        // The stack whose first layer is the pill: the ✓ must be another layer of it, not a sibling beside it.
+        let slot = try view.find(ViewType.ZStack.self) { stack in
+            _ = try stack.view(PrimaryButtonLabel.self, 0)
+            return true
+        }
+        #expect(try slot.view(PrimaryButtonLabel.self, 0).opacity() == (added ? 0 : 1))
+        // The pill draws no image, so any image in the slot is the ✓.
+        let tick = try? slot.find(ViewType.Image.self)
         #expect((tick != nil) == added)
     }
 }

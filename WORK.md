@@ -169,7 +169,7 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
 - **Add pill / ✓ width** (`agent/add-pill-width`, builder 2026-12-04): the ✓ draws over the hidden Add pill in a
   `ZStack`, so both states share the pill's own width at every text size (rejected: a fixed width on both — breaks
   with Dynamic Type). ✓ colour (`.green`) left to its own Inbox 🟡 (WIP=1). Pre-mortem: (1) hidden pill still read by
-  VoiceOver → `accessibilityHidden(inList)` + button's own label test; (2) ✓ missing when added → ViewInspector test;
+  VoiceOver → the button's own `accessibilityLabel` replaces its children (label test); (2) ✓ missing when added → ViewInspector test;
   (3) pill visible behind ✓ → opacity test.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
