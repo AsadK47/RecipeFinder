@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+🚧 builder agent 2026-12-04 Inbox 🟡 accent buttons left (QuickSnackSheet, PhotoImportSheet) on `agent/accent-buttons-left`.
 ✅ Inbox 🟡 accent capsules → `PrimaryButton` landed 6646641 (builder 2026-12-04; leftover branch agent/accent-capsules auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 accent buttons left (QuickSnackSheet, PhotoImportSheet).
 ✅ Inbox 🟡 Groceries aisle icons calm colour slice 1 landed 4501cd2..ebc4e43 (builder 2026-12-04; leftover branch agent/aisle-icons-calm auto-cleanup). Next: Inbox 🟡 accent capsules → `PrimaryButton` (WeekDinners, GrocerySearchResults, CookTimer, PlanDeck) — first open Inbox item needing no owner and not in a live lane.
 ✅ Inbox 🐞 IngredientSections header round-trip landed e715a6f..53bc240 (builder 2026-12-04; ported from green 29 Nov branch by cherry-pick — rebase replays all history, cherry-pick instead; leftover branches agent/section-header-round-trip, -red, -2). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Groceries aisle header icons calm colour.
@@ -162,6 +163,7 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Accent buttons left** (builder 2026-12-04): Add snack → `PrimaryButton(.large, fillWidth)` dimmed at `glassLightOpacity` while empty; photo import → Library the one filled `.large` (rule 1), PDF + camera `.secondary` regular full-width; sentence case. `PrimaryButtonLabel.init` made `nonisolated` so PhotosPicker's `@Sendable` label can build it (the old file-scope builder + captured theme existed only for that; body still reads the theme on main). Pre-mortem: (1) Swift 6 rejects the nonisolated init / PhotosPicker label → CI build; (2) theme change no longer repaints the photo buttons → body reads `AppTheme.accentColor` (observed); (3) Add snack tappable while empty → `.disabled(!canAdd)` kept. Red: deductive — both files match `handRolledAccent` once off the allowlist.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

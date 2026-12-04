@@ -28,28 +28,26 @@ struct PhotoImportSheet: View {
     }
 
     var body: some View {
-        // Capture the theme as a Sendable value so the @Sendable label closures don't touch @MainActor state.
-        let theme = ThemeStore.shared.theme
-        return VStack(spacing: AppTheme.spacing16) {
+        VStack(spacing: AppTheme.spacing16) {
             Text("Point at a cookbook page, screenshot, or handwritten recipe — or pick up to \(MultiPageRecipeReader.maxPhotos) photos, or a PDF. We read the text right here on your device.")
                 .font(.subheadline)
                 .adaptiveForegroundColor()
                 .multilineTextAlignment(.center)
 
             PhotosPicker(selection: $selectedItems, maxSelectionCount: MultiPageRecipeReader.maxPhotos, matching: .images) {
-                photoSourceLabel(icon: "photo.on.rectangle", title: "Choose from Library", theme: theme)
+                PrimaryButtonLabel("Choose from library", systemImage: "photo.on.rectangle", fillWidth: true, size: .large)
             }
             .disabled(isProcessing)
 
             Button { isPickingPDF = true } label: {
-                photoSourceLabel(icon: "doc.richtext", title: "Choose a PDF", theme: theme)
+                PrimaryButtonLabel("Choose a PDF", systemImage: "doc.richtext", fillWidth: true, variant: .secondary)
             }
             .disabled(isProcessing)
             .accessibilityIdentifier("import.pdf")
 
             if cameraAvailable {
                 Button { showCamera = true } label: {
-                    photoSourceLabel(icon: "camera", title: "Take a Photo", theme: theme)
+                    PrimaryButtonLabel("Take a photo", systemImage: "camera", fillWidth: true, variant: .secondary)
                 }
                 .disabled(isProcessing)
             }
@@ -168,17 +166,4 @@ struct PhotoImportSheet: View {
             HapticManager.shared.error()
         }
     }
-}
-
-/// File-scope so the nonisolated PhotosPicker/Button label builders can build it without crossing actor isolation.
-@ViewBuilder
-private func photoSourceLabel(icon: String, title: String, theme: AppTheme.ThemeType) -> some View {
-    HStack(spacing: AppTheme.spacing12) {
-        Image(systemName: icon)
-        Text(title).fontWeight(.semibold)
-    }
-    .foregroundStyle(AppTheme.onAccent)
-    .frame(maxWidth: .infinity)
-    .frame(height: AppTheme.height56)
-    .background(AppTheme.accentColor(for: theme), in: RoundedRectangle(cornerRadius: AppTheme.cornerRadius16))
 }

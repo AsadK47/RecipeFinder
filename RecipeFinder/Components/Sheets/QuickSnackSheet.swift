@@ -31,7 +31,7 @@ struct QuickSnackSheet: View {
 
                 // MARK: Header
                 ZStack {
-                    Text("Add Snack")
+                    Text("Add snack")
                         .font(.title.bold())
                         .adaptiveForegroundColor()
                         .frame(maxWidth: .infinity)
@@ -178,18 +178,11 @@ struct QuickSnackSheet: View {
                         }
                     }
 
-                    Button(action: addSnack) {
-                        Text(canAdd ? "Add \(searchText)" : "Add Snack")
-                            .font(.headline)
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, AppTheme.spacing14)
-                            .background(AppTheme.accentColor
-                                .opacity(canAdd ? 1 : 0.4))
-                            .foregroundStyle(AppTheme.onAccent)
-                            .cornerRadius(AppTheme.cornerRadius12)
-                    }
-                    .disabled(!canAdd)
+                    PrimaryButton(canAdd ? "Add \(searchText)" : "Add snack", fillWidth: true, size: .large,
+                                  action: addSnack)
+                        .lineLimit(1)
+                        .disabled(!canAdd)
+                        .opacity(canAdd ? 1 : AppTheme.glassLightOpacity)
                 }
                 .padding(.horizontal, AppTheme.spacing20)
                 .padding(.vertical, AppTheme.spacing12)

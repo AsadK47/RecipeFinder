@@ -78,7 +78,8 @@ struct PrimaryButtonLabel: View {
     let variant: PrimaryButton.Variant
     let isLoading: Bool
 
-    init(
+    /// Nonisolated so `PhotosPicker`'s `@Sendable` label closure can build it; `body` still reads the theme on the main actor.
+    nonisolated init(
         _ title: String,
         systemImage: String? = nil,
         fillWidth: Bool = false,
