@@ -14,7 +14,7 @@ anything else between entries):
 ```
 
 ## 2026-12-04 · Inbox Fruits aisle icon · d62ed3f
-- For you: The Fruits aisle in Groceries now shows a basket of fruit.
+- For you: The Fruits aisle in Groceries now shows a basket icon.
 - Behind the build: a source test now rejects Apple's own logo symbols on any aisle, and a challenger checked the new icon stays distinct from every other aisle.
 
 ## 2026-12-04 · Inbox rainbow icons · a97cf11
