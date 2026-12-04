@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-04 · Inbox Privacy food preferences wording · 6a6281e
+- For you: The Privacy Policy now says your food preferences shape the recipes the app suggests across Discover and Plan my week.
+- Behind the build: a legal reviewer checked every claim against the code and a challenger found one more suggestion row to bring in line next.
+
 ## 2026-12-03 · Inbox overflow menu and Settings gear · e2800b9
 - For you: Each tab's menu now shows Apple's familiar ••• button, and Settings is a tap away from the gear at the top of You.
 - Behind the build: a new test keeps the menu icon in place and another taps the gear straight into Settings; a reviewer and a challenger caught three details, fixed before it shipped.
