@@ -113,10 +113,11 @@ struct ShoppingListItemRow: View {
                                 Text("In kitchen")
                                     .font(.caption2)
                                     .fontWeight(.semibold)
-                                    .foregroundStyle(AppTheme.accentColor)
+                                    // A filled pill: accent text on a frosted card is too faint (DesignSystem.md 2026-10-09).
+                                    .foregroundStyle(AppTheme.onAccent)
                                     .padding(.horizontal, AppTheme.spacing6)
                                     .padding(.vertical, AppTheme.spacing2)
-                                    .background(AppTheme.accentColor.opacity(0.12), in: Capsule())
+                                    .background(AppTheme.accentColor, in: Capsule())
                                     .fixedSize()
                                     // The capsule is ~18pt tall; pad the hit area without growing the row. 8pt, not 12:
                                     // the stack spacing is 12, so 12 reached the minus button beside a long name.
@@ -222,9 +223,9 @@ struct ShoppingListItemRow: View {
                     systemImage: item.isRecurring ? "pin.slash.fill" : "pin.fill"
                 )
             }
-            // Neutral, not the accent: the swipe glyph is always white, and the accent turns light in
-            // Increase Contrast + Dark.
-            .tint(.gray)
+            // A fixed dark neutral: the swipe glyph is always white, and the accent and system grays turn light in
+            // Increase Contrast + Dark (white on 0.4 grey is ~5.7:1).
+            .tint(Color(white: 0.4))
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button(
