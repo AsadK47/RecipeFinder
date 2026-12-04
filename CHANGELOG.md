@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-04 · Inbox rainbow icons · a97cf11
+- For you: The Add a recipe choices, the pin on repeat groceries and the aisle icons in Groceries search now wear your theme colour, so these screens read calmer and the icons stay clear with Increase Contrast in dark mode.
+- Behind the build: source tests first failed on the old per-icon colours and now check each icon's colour; a challenger caught a white glyph that faded on a light accent, fixed before landing.
+
 ## 2026-12-04 · Inbox accent buttons left · b8ed9fd
 - For you: Add snack and the Scan a photo choices now use the app's shared buttons, with your photo library as the clear first choice and PDF or camera right beneath it.
 - Behind the build: the source test that flags hand-drawn accent buttons now covers these two sheets too; a challenger found no defects and one title-case fix.
