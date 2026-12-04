@@ -107,6 +107,20 @@ struct ScreenRulesTests {
         #expect(icons >= 3, "The scan should find the aisle icons (Groceries headers, Add ingredients)")
     }
 
+    /// With every aisle icon in the accent, the glyph is the only thing telling two aisles apart at a glance
+    /// (Dairy & Eggs and Sauces & Condiments were both a drop, told apart by cyan and purple).
+    @Test("Each aisle on a list has its own icon", arguments: [
+        CategoryClassifier.categoryOrder, CategoryClassifier.kitchenCategories
+    ])
+    func aisleIconsAreDistinct(aisles: [String]) {
+        var seen: [String: String] = [:]
+        for aisle in aisles {
+            let icon = CategoryClassifier.categoryIcon(for: aisle)
+            #expect(seen[icon] == nil, "\(aisle) and \(seen[icon] ?? "") share \(icon)")
+            seen[icon] = aisle
+        }
+    }
+
     // MARK: - Rule 9: one way to close
 
     /// ✕ closes a viewer through `SheetCloseButton` / `.sheetCloseButton()`; these are other jobs for the glyph.

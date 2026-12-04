@@ -247,7 +247,7 @@ enum CategoryClassifier {
 
     static func categoryIcon(for category: String) -> String {
         switch displayCategory(category) {
-        case "Produce": return "leaf.fill"
+        case "Produce": return "carrot.fill"
         case "Meat": return "fork.knife.circle.fill"
         case "Poultry": return "bird.fill"
         case "Seafood": return "fish.fill"
@@ -259,7 +259,7 @@ enum CategoryClassifier {
         case "Herbs & Fresh Spices": return "leaf.fill"
         case "Dried Spices & Seasonings": return "sparkles"
         case "Oils & Fats": return "drop.circle.fill"
-        case "Sauces & Condiments": return "drop.fill"
+        case "Sauces & Condiments": return "flask.fill"
         case "Canned & Jarred": return "cylinder.fill"
         case "Frozen": return "snowflake"
         case "Beverages": return "cup.and.saucer.fill"
