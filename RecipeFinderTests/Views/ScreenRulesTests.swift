@@ -126,9 +126,7 @@ struct ScreenRulesTests {
     /// Accent fills that aren't action buttons: a taste bar, the deck's swipe hint (a label, no tap) and the chosen
     /// theme row's faint tint.
     static let accentFillUses: Set<String> = [
-        "PrimaryButton.swift", "TasteFingerprintCard.swift", "PlanDeckView.swift", "AppearanceAndThemeSettingsView.swift",
-        // Queued — Inbox 🟡 "accent buttons left: QuickSnackSheet Add snack, PhotoImportSheet source buttons".
-        "QuickSnackSheet.swift", "PhotoImportSheet.swift"
+        "PrimaryButton.swift", "TasteFingerprintCard.swift", "PlanDeckView.swift", "AppearanceAndThemeSettingsView.swift"
     ]
 
     /// An accent capsule or background drawn by hand (`Circle` fills are dots and badges, not buttons).
@@ -136,7 +134,7 @@ struct ScreenRulesTests {
         try Regex(#"(?:Capsule\(\)\.fill\(|\.background\()[^)]*AppTheme\.accentColor"#)
     }
 
-    /// Groceries' search Add and the cook timer's Start drew their own accent capsule / rounded rectangle.
+    /// Groceries' search Add, the cook timer's Start, Add snack and the photo import sources drew their own accent fill.
     @Test("Accent action buttons are PrimaryButton, not a hand-rolled fill")
     func accentButtonsArePrimaryButton() throws {
         let handRolled = try Self.handRolledAccent()
@@ -154,6 +152,7 @@ struct ScreenRulesTests {
     @Test("The hand-rolled accent pattern is what the scan catches", arguments: [
         (".background(Capsule().fill(AppTheme.accentColor))", true),
         (".background(AppTheme.accentColor)", true),
+        (".background(AppTheme.accentColor(for: theme), in: RoundedRectangle(cornerRadius: 16))", true),
         (".background(Circle().fill(AppTheme.accentColor))", false),
         (".foregroundStyle(AppTheme.accentColor)", false)
     ])
