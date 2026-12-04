@@ -422,7 +422,6 @@
 		999D72117DA953F43640AC96 /* RecipeArt in Resources */ = {isa = PBXBuildFile; fileRef = A8081F02E949FC23737C203C /* RecipeArt */; };
 		A1B2C3D4E5F60718293A4B01 /* recipes_seed_history.json in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B02 /* recipes_seed_history.json */; };
 		F3E9D10830434D43008BF231 /* MealTimeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D10730434D43008BF231 /* MealTimeCard.swift */; };
-		F3E9D10A30434D58008BF231 /* MealTimeSelectorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D10930434D58008BF231 /* MealTimeSelectorSheet.swift */; };
 		F3E9D10C30434D65008BF231 /* RecipeSelectionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D10B30434D65008BF231 /* RecipeSelectionSheet.swift */; };
 		F3E9D11830434E01008BF231 /* PlannedMealsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D11730434E01008BF231 /* PlannedMealsSection.swift */; };
 		F3E9D11A30434E14008BF231 /* MealPlanEmptyStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D11930434E14008BF231 /* MealPlanEmptyStates.swift */; };
@@ -1089,7 +1088,6 @@
 		A8081F02E949FC23737C203C /* RecipeArt */ = {isa = PBXFileReference; lastKnownFileType = folder; path = RecipeArt; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B02 /* recipes_seed_history.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = recipes_seed_history.json; sourceTree = "<group>"; };
 		F3E9D10730434D43008BF231 /* MealTimeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealTimeCard.swift; sourceTree = "<group>"; };
-		F3E9D10930434D58008BF231 /* MealTimeSelectorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealTimeSelectorSheet.swift; sourceTree = "<group>"; };
 		F3E9D10B30434D65008BF231 /* RecipeSelectionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSelectionSheet.swift; sourceTree = "<group>"; };
 		F3E9D11730434E01008BF231 /* PlannedMealsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlannedMealsSection.swift; sourceTree = "<group>"; };
 		F3E9D11930434E14008BF231 /* MealPlanEmptyStates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPlanEmptyStates.swift; sourceTree = "<group>"; };
@@ -1461,7 +1459,6 @@
 			children = (
 				9E51C3952EB3E6540064B917 /* MealPlanningView.swift */,
 				F3E9D10730434D43008BF231 /* MealTimeCard.swift */,
-				F3E9D10930434D58008BF231 /* MealTimeSelectorSheet.swift */,
 				F3E9D10B30434D65008BF231 /* RecipeSelectionSheet.swift */,
 				F3E9D11730434E01008BF231 /* PlannedMealsSection.swift */,
 				F3E9D11930434E14008BF231 /* MealPlanEmptyStates.swift */,
@@ -3133,7 +3130,6 @@
 				F3D40568305860C20076834D /* CollectionCard.swift in Sources */,
 				9E6DEA6C2EF5EF47001E7B24 /* AnimatedHeartButton.swift in Sources */,
 				9E6DEA6E2EF5EF47001E7B24 /* RecipeImageView.swift in Sources */,
-				F3E9D10A30434D58008BF231 /* MealTimeSelectorSheet.swift in Sources */,
 				F3E9D20E3046D448008BF231 /* BackupArchive.swift in Sources */,
 				F3FF62F2305C245D0008B191 /* RecipeFileImportSheet.swift in Sources */,
 				9E6DEA702EF5EF47001E7B24 /* CompactRecipeCard.swift in Sources */,
