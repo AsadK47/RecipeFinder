@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-04 Inbox 🟡 title row = title + You: `agent/title-row-actions` (c517b22, 1bbfd34) — CI + 2 reviewers running.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -157,6 +158,15 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Title row = title + You** (`agent/title-row-actions`, builder 2026-12-04): Recipes gets a Filter `CircleButton`
+  between search and +; Collections is an "All collections ›" push inside Filters (pushed, not a second sheet, so the
+  cook returns to filters; Collection section now shows even with no collections so the first can be made). Groceries'
+  ⋯ ends the To buy / At home row (hidden while searching, like the switch — search is for adding). Plan's "Add meal"
+  dropped per owner (each day's + plans a meal); its `MealTimeSelectorSheet` presentation removed, the struct and
+  `MealPlanSheet.quickSnack` left for a dead-code item (WIP=1). `ScreenTitleHeader` keeps its trailing slot for Import's
+  ✕. Pre-mortem: (1) Filter unreachable → UI test taps `recipes.filter` → `filters.collections`; (2) ⋯ still beside
+  You → UI test compares frames below the hittable avatar; (3) Groceries row too tight at 375 pt with Shop → screenshot
+  of Groceries To buy.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
