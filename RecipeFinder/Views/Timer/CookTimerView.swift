@@ -105,18 +105,12 @@ struct CookTimerView: View {
                 wheelPicker(title: "SS", selection: $seconds, range: 0..<60)
             }
 
-            Button(action: {
+            PrimaryButton(
+                timerManager.isActive ? "Restart timer" : "Start timer",
+                systemImage: "play.fill", fillWidth: true, size: .large
+            ) {
                 timerManager.start(hours: hours, minutes: minutes, seconds: seconds)
-            }) {
-                Label(timerManager.isActive ? "Restart Timer" : "Start Timer", systemImage: "play.fill")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(AppTheme.onAccent)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, AppTheme.spacing14)
-                    .background(AppTheme.accentColor)
-                    .cornerRadius(AppTheme.cornerRadius12)
             }
-            .buttonStyle(.plain)
             .disabled(selectedTotalSeconds == 0)
             .opacity(selectedTotalSeconds == 0 ? 0.5 : 1)
         }

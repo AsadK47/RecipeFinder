@@ -72,11 +72,7 @@ struct GrocerySearchResultsView: View {
                             .foregroundStyle(.green)
                             .frame(width: 52, height: 32)
                     } else {
-                        Text("Add")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.onAccent)
-                            .frame(width: 52, height: 32)
-                            .background(Capsule().fill(AppTheme.accentColor))
+                        PrimaryButtonLabel("Add", size: .compact)
                     }
                 }
                 // 32pt visual capsule but ≥44pt tap target (accessibility hit-region minimum).
