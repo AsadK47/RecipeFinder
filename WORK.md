@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 Fruits `apple.logo` → `basket.fill` landed a2b5518..d62ed3f (builder 2026-12-04; leftover branch agent/fruits-icon auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 GrocerySearchResultsView Add pill / ✓ width.
 ✅ Inbox 🟡 Rule 7 rainbow icon sets left landed 6b0f606..a97cf11 (builder 2026-12-04; leftover branches agent/rainbow-icons auto-cleanup, agent/rainbow-icons-red, -red2 unmerged — delete). Next: first open Inbox item needing no owner and not in a live lane — 🟡 `CategoryClassifier` Fruits `apple.logo` swap (App Review risk).
 ✅ Inbox 🟡 accent buttons left landed e3f508b..b8ed9fd (builder 2026-12-04; leftover branch agent/accent-buttons-left auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 rainbow icon sets left (AddRecipeOption, InfoItem/InfoPairView, ShoppingListItemRow pin).
 ✅ Inbox 🟡 accent capsules → `PrimaryButton` landed 6646641 (builder 2026-12-04; leftover branch agent/accent-capsules auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 accent buttons left (QuickSnackSheet, PhotoImportSheet).

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-04 · Inbox Fruits aisle icon · d62ed3f
+- For you: The Fruits aisle in Groceries now shows a basket of fruit.
+- Behind the build: a source test now rejects Apple's own logo symbols on any aisle, and a challenger checked the new icon stays distinct from every other aisle.
+
 ## 2026-12-04 · Inbox rainbow icons · a97cf11
 - For you: The Add a recipe choices, the pin on repeat groceries and the aisle icons in Groceries search now wear your theme colour, so these screens read calmer and the icons stay clear with Increase Contrast in dark mode.
 - Behind the build: source tests first failed on the old per-icon colours and now check each icon's colour; a challenger caught a white glyph that faded on a light accent, fixed before landing.
