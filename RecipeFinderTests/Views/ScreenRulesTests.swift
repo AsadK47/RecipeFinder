@@ -88,15 +88,23 @@ struct ScreenRulesTests {
     /// Groceries' aisle headers and Add ingredients drew each aisle in its own hue (green leaf, yellow, red, brown).
     @Test("Aisle icons wear the accent, not a hue per aisle")
     func aisleIconsAreCalm() throws {
-        var scanned = 0
+        let hue = try Regex(#"(?:Color)?\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown)\b"#)
+        var icons = 0
         for url in try Self.swiftFiles(in: [""]) {
-            scanned += 1
-            for (number, line) in try Self.codeLines(of: url) {
+            let lines = try Self.codeLines(of: url)
+            for (index, (number, line)) in lines.enumerated() {
                 #expect(!line.contains("categoryColor("),
                         "\(url.lastPathComponent):\(number) colours an aisle by category — use AppTheme.accentColor")
+                guard line.contains("categoryIcon(for:") else { continue }
+                // The icon's colour is the next `foregroundStyle` in the modifier chain under it.
+                guard let style = lines[(index + 1)...].prefix(4).first(where: { $0.1.contains(".foregroundStyle(") })
+                else { continue }
+                icons += 1
+                #expect(style.1.firstMatch(of: hue) == nil && !style.1.contains("for: category"),
+                        "\(url.lastPathComponent):\(style.0) gives an aisle icon its own hue — use AppTheme.accentColor")
             }
         }
-        #expect(scanned > 100, "The scan should find the app source")
+        #expect(icons >= 3, "The scan should find the aisle icons (Groceries headers, Add ingredients)")
     }
 
     // MARK: - Rule 9: one way to close
