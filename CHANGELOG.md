@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-04 · Inbox accent buttons left · b8ed9fd
+- For you: Add snack and the Scan a photo choices now use the app's shared buttons, with your photo library as the clear first choice and PDF or camera right beneath it.
+- Behind the build: the source test that flags hand-drawn accent buttons now covers these two sheets too; a challenger found no defects and one title-case fix.
+
 ## 2026-12-04 · Inbox accent buttons · 6646641
 - For you: The Add button in Groceries search and Start timer on the cook timer now match the app's other buttons, so actions look and feel the same everywhere.
 - Behind the build: a new source test flags any hand-drawn accent button so new ones use the shared button; a challenger checked the change and found no defects.

@@ -5,6 +5,7 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Inbox 🟡 Accent buttons left** (`agent/accent-buttons-left`, builder 2026-12-04): Add snack → `PrimaryButton(.large, fillWidth)` dimmed at `glassLightOpacity` while empty; photo import → Library the one filled `.large` (rule 1), PDF + camera `.secondary` regular full-width; sentence case. `PrimaryButtonLabel.init` made `nonisolated` so PhotosPicker's `@Sendable` label can build it (the old file-scope builder + captured theme existed only for that; body still reads the theme on main). Pre-mortem: (1) Swift 6 rejects the nonisolated init / PhotosPicker label → CI build; (2) theme change no longer repaints the photo buttons → body reads `AppTheme.accentColor` (observed); (3) Add snack tappable while empty → `.disabled(!canAdd)` kept. Red: deductive — both files match `handRolledAccent` once off the allowlist.
 - **Inbox 🟡 Accent capsules → PrimaryButton** (`agent/accent-capsules`, builder 2026-12-04): Of the four named, WeekDinners no longer hand-rolls one (empty
   night is a frosted + circle) and PlanDeck's capsule is the swipe hint — a label, not a button — so both stay.
   Groceries search Add → `PrimaryButtonLabel(.compact)` inside the existing Button (keeps its VoiceOver label and the
