@@ -120,6 +120,23 @@ struct ScreenRulesTests {
         }
     }
 
+    /// The accent turns light in Increase Contrast + Dark, where `AppTheme.onAccent` turns black; a white glyph vanishes.
+    @Test("A solid accent badge draws its glyph in onAccent")
+    func solidAccentBadgesUseOnAccent() throws {
+        var badges = 0
+        for url in try Self.swiftFiles(in: [""]) where url.lastPathComponent != "IconBadge.swift" {
+            let lines = try Self.codeLines(of: url)
+            for (index, (number, line)) in lines.enumerated() where line.contains("IconBadge(") {
+                let call = lines[index...].prefix(3).map(\.1).joined(separator: " ")
+                guard call.contains("tint: AppTheme.accentColor"), call.contains(".solid") else { continue }
+                badges += 1
+                #expect(call.contains("glyph: AppTheme.onAccent"),
+                        "\(url.lastPathComponent):\(number) draws a solid accent badge without glyph: AppTheme.onAccent")
+            }
+        }
+        #expect(badges >= 2, "The scan should find the solid accent badges (Add a recipe, Plan deck)")
+    }
+
     @Test("A recurring grocery's pin is neutral")
     func recurringPinIsCalm() throws {
         let url = try #require(Self.swiftFiles(in: ["Views/Shopping/ShoppingListItemRow.swift"]).first)
