@@ -100,11 +100,33 @@ struct ScreenRulesTests {
                 guard let style = lines[(index + 1)...].prefix(4).first(where: { $0.1.contains(".foregroundStyle(") })
                 else { continue }
                 icons += 1
-                #expect(style.1.firstMatch(of: hue) == nil && !style.1.contains("for: category"),
-                        "\(url.lastPathComponent):\(style.0) gives an aisle icon its own hue — use AppTheme.accentColor")
+                #expect(style.1.contains("AppTheme.accentColor") && style.1.firstMatch(of: hue) == nil,
+                        "\(url.lastPathComponent):\(style.0) draws an aisle icon off the accent — use AppTheme.accentColor")
             }
         }
         #expect(icons >= 3, "The scan should find the aisle icons (Groceries headers, Add ingredients)")
+    }
+
+    /// Add a recipe's four tiles were blue, purple, pink and teal, and a grocery row's recurring pin was orange.
+    @Test("Icon sets wear the accent or a neutral, not a hue per icon", arguments: [
+        "Views/Import/AddRecipeOption.swift", "Views/Import/ImportView.swift"
+    ])
+    func iconSetsAreCalm(path: String) throws {
+        let hue = try Regex(#"(?:Color)?\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown)\b"#)
+        for url in try Self.swiftFiles(in: [path]) {
+            for (number, line) in try Self.codeLines(of: url) {
+                #expect(line.firstMatch(of: hue) == nil, "\(url.lastPathComponent):\(number) gives an icon its own hue")
+            }
+        }
+    }
+
+    @Test("A recurring grocery's pin is neutral")
+    func recurringPinIsCalm() throws {
+        let url = try #require(Self.swiftFiles(in: ["Views/Shopping/ShoppingListItemRow.swift"]).first)
+        let lines = try Self.codeLines(of: url)
+        let pin = try #require(lines.firstIndex { $0.1.contains("\"pin.fill\"") }, "The scan should find the pin")
+        let style = try #require(lines[(pin + 1)...].prefix(4).first { $0.1.contains(".foregroundStyle(") })
+        #expect(style.1.contains(".secondary"), "ShoppingListItemRow.swift:\(style.0) colours the pin — use .secondary")
     }
 
     /// With every aisle icon in the accent, the glyph is the only thing telling two aisles apart at a glance
