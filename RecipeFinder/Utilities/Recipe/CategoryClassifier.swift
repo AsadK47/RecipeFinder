@@ -267,7 +267,7 @@ enum CategoryClassifier {
         case "Baking Supplies": return "scalemass.fill"
         case "Snacks": return "camera.macro"
         case "Vegetables": return "carrot.fill"
-        case "Fruits": return "apple.logo"
+        case "Fruits": return "basket.fill"
         case "Meat & Seafood": return "fish.fill"
         case "Proteins": return "fork.knife"
         case "Kitchen": return "cabinet.fill"
