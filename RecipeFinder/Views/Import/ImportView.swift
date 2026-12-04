@@ -116,13 +116,13 @@ struct ImportView: View {
     }
 
     private func actionCard(_ option: AddRecipeOption) -> some View {
-        let (icon, color, title, subtitle) = (option.icon, option.color, option.title, option.subtitle)
+        let (icon, title, subtitle) = (option.icon, option.title, option.subtitle)
         return Button(action: {
             HapticManager.shared.light()
             open(option)
         }) {
             HStack(spacing: AppTheme.spacing16) {
-                IconBadge(systemName: icon, tint: color, diameter: 44, iconSize: AppTheme.fontSize18, style: .solid)
+                IconBadge(systemName: icon, tint: AppTheme.accentColor, diameter: 44, iconSize: AppTheme.fontSize18, style: .solid)
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: AppTheme.spacing2) {

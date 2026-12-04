@@ -104,7 +104,7 @@ struct ShoppingListItemRow: View {
                         if item.isRecurring {
                             Image(systemName: "pin.fill")
                                 .font(.system(size: 9, weight: .semibold))
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(.secondary)
                                 .rotationEffect(.degrees(45))
                         }
 

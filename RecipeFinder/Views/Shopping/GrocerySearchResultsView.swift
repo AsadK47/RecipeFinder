@@ -52,7 +52,7 @@ struct GrocerySearchResultsView: View {
                 } else if let category {
                     Image(systemName: CategoryClassifier.categoryIcon(for: category))
                         .font(.body)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppTheme.accentColor)
                         .accessibilityHidden(true)
                 }
                 Text(isFreeText ? "Add \"\(name)\"" : name)

@@ -81,12 +81,4 @@ enum AddRecipeOption: String, CaseIterable, Identifiable {
         }
     }
 
-    var color: Color {
-        switch self {
-        case .web: .blue
-        case .photo: .purple
-        case .otherApp: .pink
-        case .manual: .teal
-        }
-    }
 }
