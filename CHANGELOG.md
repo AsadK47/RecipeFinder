@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-04 · Inbox title row · 60cf0d1
+- For you: Each tab's top row is now its title and your avatar, with the tab's own buttons right by what they act on: Filter beside the Recipes search, ••• on the Groceries and Plan switches. Snacks without a recipe are a tap away in the recipe picker.
+- Behind the build: a new screen test checks each tab's buttons sit below the title row; two reviewers caught the quick snack path the old menu held, fixed before it shipped.
+
 ## 2026-12-04 · Inbox Plan expiry strip food preferences · 1792847
 - For you: Plan's Cook before they expire ideas now follow your food preferences, so every recipe it suggests to use up your food fits how you eat.
 - Behind the build: new tests check clashing recipes are left out before the three ideas are picked; a reviewer and a challenger found no defects and one test made sturdier.

@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-04 Inbox 🟡 title row = title + You: `agent/title-row-actions` (c517b22, 1bbfd34) — CI + 2 reviewers running.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 title row = title + You landed 9511fa3..60cf0d1 (builder 2026-12-04; leftover branch agent/title-row-actions auto-cleanup). Check nightly UI run for `testTabActionsSitBelowTheTitleRow`. Next: first open Inbox item needing no owner and not in a live lane.
 ✅ Inbox 🐞 Plan expiry strip food preferences landed f5deea0..1792847 (builder 2026-12-04; leftover branch agent/expiry-strip-prefs auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 ScreenTitleHeader ⋯ beside You avatar (owner 2026-12-03, see queued "moving tab actions off the title row").
 ✅ Inbox 🟡 Privacy §4 food-preferences wording landed 6a6281e (builder 2026-12-04; leftover branch agent/privacy-prefs-wording auto-cleanup). Next: Inbox 🐞 PantryExpirySuggestions ignores food preferences — add `preferences` param, filter via `FoodPreferenceMatcher.suggestions`, test first in PantryExpirySuggestionsTests.
 ✅ Inbox 🟡 overflow ••• + You Settings gear landed 4442521..e2800b9 (builder 2026-12-03; leftover branch agent/overflow-ellipsis auto-cleanup). Check nightly UI run for `testYouGearOpensSettings`. Next: first open Inbox item needing no owner and not in a live lane — 🟡 Privacy Policy §4 food-preferences wording (two reviewers; website mirror is the website session's).
@@ -158,16 +158,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Title row = title + You** (`agent/title-row-actions`, builder 2026-12-04): Recipes gets a Filter `CircleButton`
-  between search and +; Collections is an "All collections ›" push inside Filters (pushed, not a second sheet, so the
-  cook returns to filters; Collection section now shows even with no collections so the first can be made). Groceries'
-  ⋯ ends the To buy / At home row (hidden while searching, like the switch — search is for adding). Plan's "Add meal"
-  dropped per owner (each day's + plans a meal); its `MealTimeSelectorSheet` presentation removed (struct → Inbox
-  dead code). Challenger caught it was the only way to a recipe-less Quick snack: the recipe picker now offers "Quick
-  snack, no recipe" while Snack is the meal (`onQuickSnack` → `.quickSnack`). Groceries ⋯ hidden while typing: accepted. `ScreenTitleHeader` keeps its trailing slot for Import's
-  ✕. Pre-mortem: (1) Filter unreachable → UI test taps `recipes.filter` → `filters.collections`; (2) ⋯ still beside
-  You → UI test compares frames below the hittable avatar; (3) Groceries row too tight at 375 pt with Shop → screenshot
-  of Groceries To buy.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
