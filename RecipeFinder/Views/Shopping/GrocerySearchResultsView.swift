@@ -73,7 +73,7 @@ struct GrocerySearchResultsView: View {
                     if inList {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(.green)
+                            .foregroundStyle(AppTheme.accentColor)
                     }
                 }
                 // 32pt visual capsule but ≥44pt tap target (accessibility hit-region minimum).

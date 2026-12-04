@@ -113,10 +113,10 @@ struct ShoppingListItemRow: View {
                                 Text("In kitchen")
                                     .font(.caption2)
                                     .fontWeight(.semibold)
-                                    .foregroundStyle(.blue)
+                                    .foregroundStyle(AppTheme.accentColor)
                                     .padding(.horizontal, AppTheme.spacing6)
                                     .padding(.vertical, AppTheme.spacing2)
-                                    .background(Color.blue.opacity(0.12), in: Capsule())
+                                    .background(AppTheme.accentColor.opacity(0.12), in: Capsule())
                                     .fixedSize()
                                     // The capsule is ~18pt tall; pad the hit area without growing the row. 8pt, not 12:
                                     // the stack spacing is 12, so 12 reached the minus button beside a long name.
@@ -222,7 +222,9 @@ struct ShoppingListItemRow: View {
                     systemImage: item.isRecurring ? "pin.slash.fill" : "pin.fill"
                 )
             }
-            .tint(.orange)
+            // Neutral, not the accent: the swipe glyph is always white, and the accent turns light in
+            // Increase Contrast + Dark.
+            .tint(.gray)
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button(
