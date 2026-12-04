@@ -162,8 +162,9 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
   between search and +; Collections is an "All collections ›" push inside Filters (pushed, not a second sheet, so the
   cook returns to filters; Collection section now shows even with no collections so the first can be made). Groceries'
   ⋯ ends the To buy / At home row (hidden while searching, like the switch — search is for adding). Plan's "Add meal"
-  dropped per owner (each day's + plans a meal); its `MealTimeSelectorSheet` presentation removed, the struct and
-  `MealPlanSheet.quickSnack` left for a dead-code item (WIP=1). `ScreenTitleHeader` keeps its trailing slot for Import's
+  dropped per owner (each day's + plans a meal); its `MealTimeSelectorSheet` presentation removed (struct → Inbox
+  dead code). Challenger caught it was the only way to a recipe-less Quick snack: the recipe picker now offers "Quick
+  snack, no recipe" while Snack is the meal (`onQuickSnack` → `.quickSnack`). Groceries ⋯ hidden while typing: accepted. `ScreenTitleHeader` keeps its trailing slot for Import's
   ✕. Pre-mortem: (1) Filter unreachable → UI test taps `recipes.filter` → `filters.collections`; (2) ⋯ still beside
   You → UI test compares frames below the hittable avatar; (3) Groceries row too tight at 375 pt with Shop → screenshot
   of Groceries To buy.

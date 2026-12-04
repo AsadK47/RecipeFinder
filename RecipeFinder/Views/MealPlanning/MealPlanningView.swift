@@ -160,10 +160,10 @@ struct MealPlanningView: View {
         .sheet(item: $mealPlanSheet) { sheet in
             switch sheet {
             case .recipeSelection(let mealTime):
-                RecipeSelectionSheet(mealTime: mealTime, day: selectedDate) { recipe, chosen in
+                RecipeSelectionSheet(mealTime: mealTime, day: selectedDate, onSelect: { recipe, chosen in
                     saveMealPlan(recipe: recipe, for: selectedDate, mealTime: chosen)
                     mealPlanSheet = nil
-                }
+                }, onQuickSnack: { mealPlanSheet = .quickSnack(.snack) })
             case .quickSnack(let mealTime):
                 QuickSnackSheet { snackRecipe in
                     saveMealPlan(recipe: snackRecipe, for: selectedDate, mealTime: mealTime)

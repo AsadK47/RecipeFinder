@@ -8,6 +8,9 @@ struct RecipeSelectionSheet: View {
     /// The day being planned, named in the bar.
     let day: Date
     let onSelect: (RecipeModel, MealTime) -> Void
+    /// A snack needn't be a recipe ("an apple"): offered while Snack is the meal. Was reached from the title row's
+    /// Add meal, dropped with it (owner 2026-12-03).
+    var onQuickSnack: (() -> Void)?
 
     @State private var mealTime: MealTime
     @State private var searchText = ""
@@ -16,16 +19,24 @@ struct RecipeSelectionSheet: View {
     /// False until the first build, so the empty state can't flash before the recipes are read.
     @State private var loaded = false
 
-    init(mealTime: MealTime = .dinner, day: Date, onSelect: @escaping (RecipeModel, MealTime) -> Void) {
+    init(mealTime: MealTime = .dinner, day: Date, onSelect: @escaping (RecipeModel, MealTime) -> Void,
+         onQuickSnack: (() -> Void)? = nil) {
         _mealTime = State(initialValue: mealTime)
         self.day = day
         self.onSelect = onSelect
+        self.onQuickSnack = onQuickSnack
     }
 
     var body: some View {
         VStack(spacing: AppTheme.spacing12) {
             AppSearchField(text: $searchText, placeholder: "Search recipes…")
                 .padding(.horizontal)
+
+            if mealTime == .snack, let onQuickSnack {
+                PrimaryButton("Quick snack, no recipe", systemImage: "carrot", variant: .secondary, action: onQuickSnack)
+                    .padding(.horizontal)
+                    .accessibilityIdentifier("mealPicker.quickSnack")
+            }
 
             if !loaded {
                 Spacer()
