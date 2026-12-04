@@ -160,6 +160,18 @@ struct ScreenRulesTests {
         }
     }
 
+    /// Apple reserves its logo symbols for referring to Apple itself (SF Symbols licence), so Fruits wearing
+    /// `apple.logo` risks App Review.
+    @Test("No aisle wears an Apple-reserved symbol", arguments: [
+        CategoryClassifier.categoryOrder, CategoryClassifier.kitchenCategories
+    ])
+    func aisleIconsAvoidAppleLogo(aisles: [String]) {
+        for aisle in aisles {
+            let icon = CategoryClassifier.categoryIcon(for: aisle)
+            #expect(!icon.hasPrefix("apple"), "\(aisle) uses \(icon)")
+        }
+    }
+
     // MARK: - Rule 2: one button style
 
     /// Accent fills that aren't action buttons: a taste bar, the deck's swipe hint (a label, no tap) and the chosen
