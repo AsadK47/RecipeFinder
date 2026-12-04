@@ -5,6 +5,14 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Inbox 🟡 Rule 7 hues left in Groceries rows** (`agent/groceries-row-hues`, builder 2026-12-04): "In kitchen" tag →
+  neutral pill (`.primary` text on `Color.primary.opacity(0.08)`). Rejected: accent text on an accent 12% capsule
+  (~3.5:1 in Dark, breaks DesignSystem 2026-10-09 "no accent content text on frosted"), filled accent pill (a
+  hand-rolled accent button — `accentButtonsArePrimaryButton` red — and loud beside the row's controls). Pin swipe →
+  `Color(white: 0.4)`: the swipe glyph is always white and both the accent and system greys turn light in Increase
+  Contrast + Dark. Added ✓ → accent (an icon, and the button's label says "Already in …"). Other bare `.green` ✓s
+  elsewhere → own Inbox 🟡 (WIP=1). Pre-mortem: (1) tag unreadable → contrast reasoning + challenger; (2) scan
+  false-positive on these files → CI green; (3) UI tests keyed on colour → they use ids/labels (challenger checked).
 - **Inbox 🟡 Groceries search Add pill / ✓ width** (`agent/add-pill-width`, builder 2026-12-04): the ✓ draws over the hidden Add pill in a
   `ZStack`, so both states share the pill's own width at every text size (rejected: a fixed width on both — breaks
   with Dynamic Type). ✓ colour (`.green`) left to its own Inbox 🟡 (WIP=1). Pre-mortem: (1) hidden pill still read by

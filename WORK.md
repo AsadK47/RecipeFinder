@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 Rule 7 hues left in Groceries rows landed dd0d645..6d4667c (builder 2026-12-04; leftover branch agent/groceries-row-hues auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 bare `.green` ticks left (AddIngredientSheet, MealTimeCard, RecipeSearchView+Content).
 ✅ Inbox 🟡 Groceries search Add pill / ✓ width landed 67dd3d8..f9cf9a5 (builder 2026-12-04; leftover branches agent/add-pill-width auto-cleanup, agent/add-pill-width-red unmerged — delete). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 hues left in Groceries rows (In kitchen tag, pin swipe, search ✓ `.green`).
 ✅ Inbox 🟡 Fruits `apple.logo` → `basket.fill` landed a2b5518..d62ed3f (builder 2026-12-04; leftover branch agent/fruits-icon auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 GrocerySearchResultsView Add pill / ✓ width.
 ✅ Inbox 🟡 Rule 7 rainbow icon sets left landed 6b0f606..a97cf11 (builder 2026-12-04; leftover branches agent/rainbow-icons auto-cleanup, agent/rainbow-icons-red, -red2 unmerged — delete). Next: first open Inbox item needing no owner and not in a live lane — 🟡 `CategoryClassifier` Fruits `apple.logo` swap (App Review risk).

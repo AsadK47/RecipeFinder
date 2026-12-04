@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-04 · Inbox Groceries row colours · 6d4667c
+- For you: Groceries rows read calmer: the In kitchen tag is a clear grey pill, Pin on a swipe is grey, and an item added from search shows a tick in your theme colour.
+- Behind the build: a source test now checks both Groceries row files for stray colours; a challenger caught two contrast problems in the first try, fixed before landing.
+
 ## 2026-12-04 · Inbox Groceries search Add button · f9cf9a5
 - For you: Adding an item from Groceries search keeps the row steady, so the name stays where you're reading it.
 - Behind the build: a view test first failed on the old layout and now checks the tick sits in the Add button's own space; a reviewer and a challenger found no defects.
