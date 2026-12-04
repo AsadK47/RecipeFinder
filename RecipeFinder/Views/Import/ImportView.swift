@@ -122,7 +122,8 @@ struct ImportView: View {
             open(option)
         }) {
             HStack(spacing: AppTheme.spacing16) {
-                IconBadge(systemName: icon, tint: AppTheme.accentColor, diameter: 44, iconSize: AppTheme.fontSize18, style: .solid)
+                IconBadge(systemName: icon, tint: AppTheme.accentColor, diameter: 44, iconSize: AppTheme.fontSize18, style: .solid,
+                          glyph: AppTheme.onAccent)
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: AppTheme.spacing2) {
