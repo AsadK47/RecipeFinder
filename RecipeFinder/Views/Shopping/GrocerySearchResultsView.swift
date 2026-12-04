@@ -65,14 +65,16 @@ struct GrocerySearchResultsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             Button(action: { onAdd(name) }) {
-                Group {
+                // The Add pill keeps its slot once added (hidden), so the ✓ takes the same width and the row
+                // text doesn't shift.
+                ZStack {
+                    PrimaryButtonLabel("Add", size: .compact)
+                        .opacity(inList ? 0 : 1)
+                        .accessibilityHidden(inList)
                     if inList {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.body.weight(.semibold))
                             .foregroundStyle(.green)
-                            .frame(width: 52, height: 32)
-                    } else {
-                        PrimaryButtonLabel("Add", size: .compact)
                     }
                 }
                 // 32pt visual capsule but ≥44pt tap target (accessibility hit-region minimum).

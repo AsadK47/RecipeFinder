@@ -57,4 +57,15 @@ import ViewInspector
         try view.find(ViewType.Button.self).tap()
         #expect(added == "Apple")
     }
+
+    /// The ✓ sits in the Add pill's own slot (pill hidden), so adding doesn't change the button's width and shift
+    /// the row's text (challenger 2026-12-04: a 46 pt pill vs a fixed 52 pt ✓).
+    @Test("Added and not-added rows keep the Add pill's width", arguments: [false, true])
+    func addedKeepsThePillSlot(added: Bool) throws {
+        let view = try make(searchText: "Apple", results: ["Apple"], isAdded: { _ in added }).inspect()
+        let pill = try view.find(PrimaryButtonLabel.self)
+        #expect(try pill.opacity() == (added ? 0 : 1))
+        let tick = try? view.find(ViewType.Image.self) { try $0.actualImage().name() == "checkmark.circle.fill" }
+        #expect((tick != nil) == added)
+    }
 }
