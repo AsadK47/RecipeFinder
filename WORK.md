@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-04 Inbox 🐞 Plan expiry strip ignores food preferences — branch `agent/expiry-strip-prefs`. Decisions: `preferences` is a required param (not defaulted) so a new caller can't forget it; filter before `quickMatches` + cap so clashing recipes never take one of the 3 slots; strip recomputes on preference change. Pre-mortem: (1) avoided recipe still shown → `leavesOutRecipeClashingWithPreferences`; (2) clashing recipes fill the 3 slots, fitting one hidden → `clashingRecipesDoNotUseUpSlots`; (3) changing preferences leaves a stale strip → `.onChange(of: foodPreferences.preferences)` (no UI test; same pattern as DiscoverView:67).
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 Plan expiry strip food preferences landed f5deea0..1792847 (builder 2026-12-04; leftover branch agent/expiry-strip-prefs auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 ScreenTitleHeader ⋯ beside You avatar (owner 2026-12-03, see queued "moving tab actions off the title row").
 ✅ Inbox 🟡 Privacy §4 food-preferences wording landed 6a6281e (builder 2026-12-04; leftover branch agent/privacy-prefs-wording auto-cleanup). Next: Inbox 🐞 PantryExpirySuggestions ignores food preferences — add `preferences` param, filter via `FoodPreferenceMatcher.suggestions`, test first in PantryExpirySuggestionsTests.
 ✅ Inbox 🟡 overflow ••• + You Settings gear landed 4442521..e2800b9 (builder 2026-12-03; leftover branch agent/overflow-ellipsis auto-cleanup). Check nightly UI run for `testYouGearOpensSettings`. Next: first open Inbox item needing no owner and not in a live lane — 🟡 Privacy Policy §4 food-preferences wording (two reviewers; website mirror is the website session's).
 ✅ Inbox 🐞 Plan my week ignored food preferences landed fec3c13..deae24a (builder 2026-12-03; leftover branch agent/plan-deck-prefs auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane (new 🟡 Privacy Policy food-preferences wording needs two reviewers + website).

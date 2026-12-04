@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-04 · Inbox Plan expiry strip food preferences · 1792847
+- For you: Plan's Cook before they expire ideas now follow your food preferences, so every recipe it suggests to use up your food fits how you eat.
+- Behind the build: new tests check clashing recipes are left out before the three ideas are picked; a reviewer and a challenger found no defects and one test made sturdier.
+
 ## 2026-12-04 · Inbox Privacy food preferences wording · 6a6281e
 - For you: The Privacy Policy now says your food preferences shape the recipes the app suggests across Discover and Plan my week.
 - Behind the build: a legal reviewer checked every claim against the code and a challenger found one more suggestion row to bring in line next.
