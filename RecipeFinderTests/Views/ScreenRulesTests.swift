@@ -121,6 +121,47 @@ struct ScreenRulesTests {
         }
     }
 
+    // MARK: - Rule 2: one button style
+
+    /// Accent fills that aren't action buttons: a taste bar, the deck's swipe hint (a label, no tap) and the chosen
+    /// theme row's faint tint.
+    static let accentFillUses: Set<String> = [
+        "PrimaryButton.swift", "TasteFingerprintCard.swift", "PlanDeckView.swift", "AppearanceAndThemeSettingsView.swift",
+        // Queued — Inbox 🟡 "accent buttons left: QuickSnackSheet Add snack, PhotoImportSheet source buttons".
+        "QuickSnackSheet.swift", "PhotoImportSheet.swift"
+    ]
+
+    /// An accent capsule or background drawn by hand (`Circle` fills are dots and badges, not buttons).
+    static func handRolledAccent() throws -> Regex<AnyRegexOutput> {
+        try Regex(#"(?:Capsule\(\)\.fill\(|\.background\()[^)]*AppTheme\.accentColor"#)
+    }
+
+    /// Groceries' search Add and the cook timer's Start drew their own accent capsule / rounded rectangle.
+    @Test("Accent action buttons are PrimaryButton, not a hand-rolled fill")
+    func accentButtonsArePrimaryButton() throws {
+        let handRolled = try Self.handRolledAccent()
+        var scanned = 0
+        for url in try Self.swiftFiles(in: [""]) where !Self.accentFillUses.contains(url.lastPathComponent) {
+            scanned += 1
+            for (number, line) in try Self.codeLines(of: url) {
+                #expect(line.firstMatch(of: handRolled) == nil,
+                        "\(url.lastPathComponent):\(number) fills its own accent button — use PrimaryButton / PrimaryButtonLabel")
+            }
+        }
+        #expect(scanned > 100, "The scan should find the app source")
+    }
+
+    @Test("The hand-rolled accent pattern is what the scan catches", arguments: [
+        (".background(Capsule().fill(AppTheme.accentColor))", true),
+        (".background(AppTheme.accentColor)", true),
+        (".background(Circle().fill(AppTheme.accentColor))", false),
+        (".foregroundStyle(AppTheme.accentColor)", false)
+    ])
+    func handRolledAccentPattern(line: String, caught: Bool) throws {
+        let handRolled = try Self.handRolledAccent()
+        #expect((line.firstMatch(of: handRolled) != nil) == caught)
+    }
+
     // MARK: - Rule 9: one way to close
 
     /// ✕ closes a viewer through `SheetCloseButton` / `.sheetCloseButton()`; these are other jobs for the glyph.
