@@ -57,7 +57,8 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
 6. **No empty zeros.** "0 / 0", "0 week streak", "0/5 completed" are hidden until they're non-zero; an empty
    section is one invitation with one button.
 7. **Calm colour.** Accent and neutrals only; status colour always comes with words ("Use in 2 days"). No
-   multi-colour icon sets. Settings tiles are all `SettingsIconTile` in the accent (no colour parameter).
+   multi-colour icon sets. Settings tiles are all `SettingsIconTile` in the accent (no colour parameter); aisle icons
+   (Groceries headers, Add ingredients) are the accent too.
 8. **Data over labels.** The value is prominent, the label small ("12 recipes", not "Recipes: 12"). No label that
    restates its header.
 9. **Consistency.** Titles match tab names (tab roots draw `ScreenTitleHeader`, leading); pushed screens and sheets use

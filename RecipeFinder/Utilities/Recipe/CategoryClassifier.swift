@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 
 enum CategoryClassifier {
 
@@ -275,38 +274,6 @@ enum CategoryClassifier {
         case "Grains & Noodles": return "takeoutbag.and.cup.and.straw.fill"
         case "Spices & Herbs": return "leaf.fill"
         default: return "shippingbox.fill"
-        }
-    }
-    
-    static func categoryColor(for category: String) -> Color {
-        switch displayCategory(category) {
-        case "Produce": return .green
-        case "Meat": return .red
-        case "Poultry": return .orange
-        case "Seafood": return .blue
-        case "Dairy & Eggs": return .cyan
-        case "Bakery": return .brown
-        case "Grains & Pasta": return .yellow
-        case "Legumes & Pulses": return .green
-        case "Nuts & Seeds": return .brown
-        case "Herbs & Fresh Spices": return .green
-        case "Dried Spices & Seasonings": return .orange
-        case "Oils & Fats": return .yellow
-        case "Sauces & Condiments": return .purple
-        case "Canned & Jarred": return .gray
-        case "Frozen": return .cyan
-        case "Beverages": return .blue
-        case "Sweeteners": return .pink
-        case "Baking Supplies": return .brown
-        case "Snacks": return .orange
-        case "Vegetables": return .green
-        case "Fruits": return .red
-        case "Meat & Seafood": return .red
-        case "Proteins": return .red
-        case "Kitchen": return .brown
-        case "Grains & Noodles": return .yellow
-        case "Spices & Herbs": return .orange
-        default: return .gray
         }
     }
     

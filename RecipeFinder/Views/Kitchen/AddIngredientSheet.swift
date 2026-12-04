@@ -96,7 +96,7 @@ struct AddIngredientSheet: View {
             HStack(spacing: AppTheme.spacing12) {
                 Image(systemName: CategoryClassifier.categoryIcon(for: category))
                     .font(.title3)
-                    .foregroundStyle(CategoryClassifier.categoryColor(for: category))
+                    .foregroundStyle(AppTheme.accentColor)
                     .frame(width: AppTheme.iconSize40)
                 
                 VStack(alignment: .leading, spacing: AppTheme.spacing4) {
@@ -137,7 +137,7 @@ struct AddIngredientSheet: View {
         }) {
             HStack(spacing: AppTheme.spacing12) {
                 Image(systemName: CategoryClassifier.categoryIcon(for: category))
-                    .foregroundStyle(CategoryClassifier.categoryColor(for: category))
+                    .foregroundStyle(AppTheme.accentColor)
                     .font(.body)
                 
                 Text(food)

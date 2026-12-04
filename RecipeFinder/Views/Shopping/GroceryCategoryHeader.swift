@@ -51,8 +51,7 @@ struct GroceryCategoryHeader: View {
                 HStack(spacing: AppTheme.spacing12) {
                     Image(systemName: systemImage ?? CategoryClassifier.categoryIcon(for: category))
                         .font(.body)
-                        .foregroundStyle(systemImage == nil
-                                         ? CategoryClassifier.categoryColor(for: category) : AppTheme.accentColor)
+                        .foregroundStyle(AppTheme.accentColor)
                         .frame(width: AppTheme.iconSize28)
 
                     Text(category)
