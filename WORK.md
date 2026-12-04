@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-04, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-04 Inbox 🟡 accent capsules → `PrimaryButton` — branch `agent/accent-capsules` (6646641), Build & Test 47335980778.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 accent capsules → `PrimaryButton` landed 6646641 (builder 2026-12-04; leftover branch agent/accent-capsules auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 accent buttons left (QuickSnackSheet, PhotoImportSheet).
 ✅ Inbox 🟡 Groceries aisle icons calm colour slice 1 landed 4501cd2..ebc4e43 (builder 2026-12-04; leftover branch agent/aisle-icons-calm auto-cleanup). Next: Inbox 🟡 accent capsules → `PrimaryButton` (WeekDinners, GrocerySearchResults, CookTimer, PlanDeck) — first open Inbox item needing no owner and not in a live lane.
 ✅ Inbox 🐞 IngredientSections header round-trip landed e715a6f..53bc240 (builder 2026-12-04; ported from green 29 Nov branch by cherry-pick — rebase replays all history, cherry-pick instead; leftover branches agent/section-header-round-trip, -red, -2). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Groceries aisle header icons calm colour.
 ✅ Inbox 🟡 dead MealTimeSelectorSheet deleted 00a59c9 (builder 2026-12-04; leftover branch agent/delete-meal-time-selector auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane.
@@ -162,14 +162,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Accent capsules → PrimaryButton (2026-12-04).** Of the four named, WeekDinners no longer hand-rolls one (empty
-  night is a frosted + circle) and PlanDeck's capsule is the swipe hint — a label, not a button — so both stay.
-  Groceries search Add → `PrimaryButtonLabel(.compact)` inside the existing Button (keeps its VoiceOver label and the
-  ViewInspector tests that find it); timer Start → `PrimaryButton(.large, fillWidth)`, copy sentence case. Mistake-proof:
-  `ScreenRulesTests.accentButtonsArePrimaryButton` scans for `Capsule().fill(`/`.background(` + accent. QuickSnackSheet
-  Add snack and PhotoImportSheet source buttons are the same smell → allowlisted + queued Inbox (WIP=1). Pre-mortem:
-  (1) ViewInspector can't find the Add button → GrocerySearchResultsViewTests; (2) scan false-positives on a non-button
-  tint → allowlist + pattern test; (3) disabled Start looks enabled → kept `.opacity(0.5)` when 0 s.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

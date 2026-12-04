@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-04 · Inbox accent buttons · 6646641
+- For you: The Add button in Groceries search and Start timer on the cook timer now match the app's other buttons, so actions look and feel the same everywhere.
+- Behind the build: a new source test flags any hand-drawn accent button so new ones use the shared button; a challenger checked the change and found no defects.
+
 ## 2026-12-04 · Inbox aisle icons calm colour · ebc4e43
 - For you: Groceries aisle headers and Add ingredients now draw every aisle icon in your theme colour, and each aisle has its own icon, so the list reads calmer and is still easy to scan.
 - Behind the build: a source test first failed on the old per-aisle colours and now checks the colour each aisle icon draws in, plus one icon per aisle; a reviewer and a challenger shaped both checks.
