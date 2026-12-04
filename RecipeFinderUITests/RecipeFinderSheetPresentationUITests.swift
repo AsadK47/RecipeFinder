@@ -215,8 +215,9 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         for (tab, id) in [("Recipes", "recipes.filter"), ("Groceries", "groceries.more"), ("Plan", "plan.more")] {
             app.tabBars.buttons[tab].tap()
             checkpoint(app, "\(tab) controls row")
-            let action = app.buttons.matching(identifier: id).allElementsBoundByIndex.first { $0.isHittable }
-            let avatar = app.buttons.matching(identifier: "you.open").allElementsBoundByIndex.first { $0.isHittable }
+            // A tab builds on first select, and every tab's avatar stays in the tree: poll for the shown ones.
+            let action = firstHittable(app.buttons.matching(identifier: id))
+            let avatar = firstHittable(app.buttons.matching(identifier: "you.open"))
             guard let action, let avatar else {
                 XCTFail("\(tab) should show its actions (\(id)) and the You avatar.")
                 return
@@ -235,6 +236,17 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         tapWhenReady(element(app, id: "plan.more"), "Plan should offer ⋯ on the Week / Month row.")
         XCTAssertTrue(app.buttons["Clear past plans"].waitForExistence(timeout: 5),
                       "Plan's ⋯ should offer Clear past plans.")
+    }
+
+    /// The first hittable match within `timeout`, or nil.
+    @MainActor
+    private func firstHittable(_ query: XCUIElementQuery, timeout: TimeInterval = 10) -> XCUIElement? {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if let hit = query.allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) { return hit }
+            _ = query.firstMatch.waitForExistence(timeout: 0.5)
+        }
+        return nil
     }
 
     /// Settings is one tap from opening You: the gear in its top bar, no scrolling to the last row.
