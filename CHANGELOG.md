@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-04 · Inbox ingredient group headers · 53bc240
+- For you: Ingredient groups like "For the 2 layers" or "SAUCE" now stay as headings when you edit a recipe, with their ingredients kept underneath.
+- Behind the build: new tests round-trip groups with numbers, colons, capitals and long names through the editor; a reviewer and a challenger found no defects.
+
 ## 2026-12-04 · Inbox dead code meal time sheet · 00a59c9
 - For you: Plan keeps working as before, with a leaner app underneath.
 - Behind the build: an old meal-time sheet no screen opened any more was removed, and a challenger confirmed nothing in the app or tests still reached it.

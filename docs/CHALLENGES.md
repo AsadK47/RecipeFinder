@@ -1255,3 +1255,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - Accepted: gear is `gearshape`, row is `gearshape.fill` — Apple's bar-vs-row pattern.
 - Accepted: the You avatar stays a fixed 44 pt while circle buttons grow with Dynamic Type at AX sizes — equal at default sizes.
 - Accepted: no test pins the circle's size; screenshots 01/03 cover it.
+
+## 2026-12-04 (item pass: ingredient group header round-trip — 0 introduced defects, reviewer + challenger)
+- ⚔️ [Tests] View wiring (`IngredientsStepView` seeding `knownGroups` and passing it on) has no test — the helpers are covered; a UI test would need a recipe with such a group.
+- ⚔️ [Pre-existing] Renaming a group header the reader can't spot ("For the 2 layers:" → "For the 3 layers:") makes it an ingredient row and its rows lose their group.
+- ⚔️ [Pre-existing] Import passes no known groups, so a group it writes that the reader can't spot reads back as a row when the cook edits.
+- ⚔️ [Cosmetic] A stored "SAUCE" keeps its capitals while a newly typed "DRESSING:" becomes "Dressing" — mixed casing accepted.

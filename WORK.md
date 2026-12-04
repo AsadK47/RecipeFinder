@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 IngredientSections header round-trip landed e715a6f..53bc240 (builder 2026-12-04; ported from green 29 Nov branch by cherry-pick — rebase replays all history, cherry-pick instead; leftover branches agent/section-header-round-trip, -red, -2). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Groceries aisle header icons calm colour.
 ✅ Inbox 🟡 dead MealTimeSelectorSheet deleted 00a59c9 (builder 2026-12-04; leftover branch agent/delete-meal-time-selector auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane.
 ✅ Inbox 🟡 title row = title + You landed 9511fa3..60cf0d1 (builder 2026-12-04; leftover branch agent/title-row-actions auto-cleanup). Check nightly UI run for `testTabActionsSitBelowTheTitleRow`. Next: first open Inbox item needing no owner and not in a live lane.
 ✅ Inbox 🐞 Plan expiry strip food preferences landed f5deea0..1792847 (builder 2026-12-04; leftover branch agent/expiry-strip-prefs auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 ScreenTitleHeader ⋯ beside You avatar (owner 2026-12-03, see queued "moving tab actions off the title row").
