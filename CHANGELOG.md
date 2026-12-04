@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-04 · Inbox dead code meal time sheet · 00a59c9
+- For you: Plan keeps working as before, with a leaner app underneath.
+- Behind the build: an old meal-time sheet no screen opened any more was removed, and a challenger confirmed nothing in the app or tests still reached it.
+
 ## 2026-12-04 · Inbox title row · 60cf0d1
 - For you: Each tab's top row is now its title and your avatar, with the tab's own buttons right by what they act on: Filter beside the Recipes search, ••• on the Groceries and Plan switches. Snacks without a recipe are a tap away in the recipe picker.
 - Behind the build: a new screen test checks each tab's buttons sit below the title row; two reviewers caught the quick snack path the old menu held, fixed before it shipped.
