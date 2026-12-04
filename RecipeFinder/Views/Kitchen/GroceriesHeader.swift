@@ -1,18 +1,16 @@
 import SwiftUI
 
-/// Groceries tab header: title, overflow menu (actions for the side showing), and the add/search field.
-struct GroceriesHeader<MenuContent: View>: View {
+/// Groceries tab header: title and the add/search field. The side's actions (⋯) sit on the To buy / At home row
+/// (owner 2026-12-03: title row = title + You).
+struct GroceriesHeader: View {
     @Binding var searchText: String
     var isSearchFocused: FocusState<Bool>.Binding
     let placeholder: String
     let onSubmit: () -> Void
-    @ViewBuilder let menuContent: () -> MenuContent
 
     var body: some View {
         VStack(spacing: AppTheme.spacing12) {
-            ScreenTitleHeader("Groceries") {
-                CircleMenuButton(accessibilityLabel: "More options", content: menuContent)
-            }
+            ScreenTitleHeader("Groceries")
 
             searchBar
         }

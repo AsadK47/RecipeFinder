@@ -66,8 +66,7 @@ struct KitchenShoppingView: View {
                         searchText: $searchText,
                         isSearchFocused: $isSearchFocused,
                         placeholder: mode.searchPlaceholder,
-                        onSubmit: addTypedItem,
-                        menuContent: { overflowMenu }
+                        onSubmit: addTypedItem
                     )
 
                     if GroceriesMode.showsModePicker(isSearching: showingSearchResults) {
@@ -271,6 +270,9 @@ struct KitchenShoppingView: View {
                 .accessibilityHint("Big rows to tick, in the order you usually shop; the screen stays on")
                 .accessibilityIdentifier("groceries.shopMode")
             }
+            // The side's actions end its own row, not the title row (owner 2026-12-03).
+            CircleMenuButton(accessibilityLabel: "More options", content: { overflowMenu })
+                .accessibilityIdentifier("groceries.more")
         }
         // Rows share the segmented control's height, so the pill matches it whatever the system draws.
         .fixedSize(horizontal: false, vertical: true)

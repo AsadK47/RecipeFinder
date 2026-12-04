@@ -92,7 +92,6 @@ extension RecipeSearchView {
     /// Closes this tab's sheets and pops everything pushed, for requests that arrive from another tab.
     private func returnToRoot() {
         isSearchFocused = false
-        showCollections = false
         showFilters = false
         // Rows push recipes with destination links, which aren't in `navigationPath`; a fresh stack pops them too.
         navigationPath = NavigationPath()

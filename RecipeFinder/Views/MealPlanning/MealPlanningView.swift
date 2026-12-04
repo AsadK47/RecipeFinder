@@ -20,7 +20,6 @@ struct MealPlanningView: View {
     /// Today as of the last look, so coming back after midnight moves a planner left on "today" to the new day.
     @State private var lastToday: Date = Date()
     @Environment(\.scenePhase) private var scenePhase
-    @State var showMealTimeSelector = false
     @State var selectedMealTimes: Set<MealTime> = []
     @State var mealPlanSheet: MealPlanSheet?
     @State var weekShoppingFeedback: String?
@@ -73,13 +72,7 @@ struct MealPlanningView: View {
             AppBackground()
 
             VStack(spacing: 0) {
-                MealPlannerHeader(
-                    onAddMeal: {
-                        HapticManager.shared.light()
-                        showMealTimeSelector = true
-                    },
-                    onClearOldPlans: askToClearPastPlans
-                )
+                MealPlannerHeader()
 
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -163,20 +156,6 @@ struct MealPlanningView: View {
         }
         .onChange(of: foodPreferences.preferences) { _, _ in
             updatePantryExpirySuggestions()
-        }
-        .sheet(isPresented: $showMealTimeSelector) {
-            MealTimeSelectorSheet(
-                selectedDate: selectedDate,
-                selectedMealTimes: $selectedMealTimes,
-                onContinue: { mealTime in
-                    showMealTimeSelector = false
-                    if mealTime == .snack {
-                        mealPlanSheet = .quickSnack(mealTime)
-                    } else {
-                        mealPlanSheet = .recipeSelection(mealTime)
-                    }
-                }
-            )
         }
         .sheet(item: $mealPlanSheet) { sheet in
             switch sheet {

@@ -203,6 +203,40 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         }
     }
 
+    /// Title row = title + You on every tab (owner 2026-12-03): each tab's actions sit below it, on its own controls
+    /// row — Filter beside search (Collections inside Filters), ⋯ ending Groceries' and Plan's switch rows.
+    @MainActor
+    func testTabActionsSitBelowTheTitleRow() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-ui-testing"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        for (tab, id) in [("Recipes", "recipes.filter"), ("Groceries", "groceries.more"), ("Plan", "plan.more")] {
+            app.tabBars.buttons[tab].tap()
+            checkpoint(app, "\(tab) controls row")
+            let action = app.buttons.matching(identifier: id).allElementsBoundByIndex.first { $0.isHittable }
+            let avatar = app.buttons.matching(identifier: "you.open").allElementsBoundByIndex.first { $0.isHittable }
+            guard let action, let avatar else {
+                XCTFail("\(tab) should show its actions (\(id)) and the You avatar.")
+                return
+            }
+            XCTAssertGreaterThanOrEqual(action.frame.minY, avatar.frame.maxY,
+                                        "\(tab)'s actions should sit below the title row, not beside You.")
+        }
+
+        app.tabBars.buttons["Recipes"].tap()
+        tapWhenReady(element(app, id: "recipes.filter"), "Recipes should offer Filter beside search.")
+        XCTAssertTrue(element(app, id: "filters.collections").waitForExistence(timeout: 5),
+                      "Filters should lead to all collections.")
+        tapWhenReady(app.buttons["sheet.close"].firstMatch, "Filters should close with ✕.")
+
+        app.tabBars.buttons["Plan"].tap()
+        tapWhenReady(element(app, id: "plan.more"), "Plan should offer ⋯ on the Week / Month row.")
+        XCTAssertTrue(app.buttons["Clear past plans"].waitForExistence(timeout: 5),
+                      "Plan's ⋯ should offer Clear past plans.")
+    }
+
     /// Settings is one tap from opening You: the gear in its top bar, no scrolling to the last row.
     @MainActor
     func testYouGearOpensSettings() {

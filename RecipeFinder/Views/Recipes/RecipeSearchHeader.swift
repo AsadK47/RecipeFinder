@@ -1,13 +1,12 @@
 import SwiftUI
 
-/// The screen title with one top-right menu (Collections + Filter recipes), the search field with the "+" add-recipe
-/// button, and a one-time tip pointing at "+". No filter-count badge (the chip bar under it shows active filters) and no
-/// streak chip (the streak lives on You) — design pass, Screen rules 3 and 4.
+/// The screen title, the search field with Filter and the "+" add-recipe button beside it, and a one-time tip pointing
+/// at "+". Collections open from Filters (owner 2026-12-03: title row = title + You). No filter-count badge (the chip
+/// bar under it shows active filters) and no streak chip (the streak lives on You) — design pass, Screen rules 3 and 4.
 struct RecipeSearchHeader: View {
     @Binding var searchText: String
     var isSearchFocused: FocusState<Bool>.Binding
     let onToggleFilters: () -> Void
-    let onShowCollections: () -> Void
     /// Opens the add-recipe sheet (link, web search, paste, photo/PDF, other apps, manual).
     var onAdd: () -> Void = {}
     var showsAddTip = false
@@ -21,21 +20,7 @@ struct RecipeSearchHeader: View {
     }
 
     private var headerSection: some View {
-        ScreenTitleHeader("Recipes") {
-            filterMenu
-        }
-    }
-
-    private var filterMenu: some View {
-        CircleMenuButton(accessibilityLabel: "More options") {
-            Button(action: onShowCollections) {
-                Label("Collections", systemImage: "square.stack")
-            }
-            Divider()
-            Button(action: onToggleFilters) {
-                Label("Filter recipes", systemImage: "line.3.horizontal.decrease")
-            }
-        }
+        ScreenTitleHeader("Recipes")
     }
 
     private var searchBarSection: some View {
@@ -46,6 +31,9 @@ struct RecipeSearchHeader: View {
                     placeholder: "What would you like to eat?",
                     isFocused: isSearchFocused
                 )
+                CircleButton(icon: "line.3.horizontal.decrease", action: onToggleFilters)
+                    .accessibilityLabel("Filter recipes")
+                    .accessibilityIdentifier("recipes.filter")
                 CircleButton(icon: "plus", action: onAdd)
                     .accessibilityLabel("Add a recipe")
                     .accessibilityIdentifier("recipes.add")

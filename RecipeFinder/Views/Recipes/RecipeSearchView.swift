@@ -8,7 +8,6 @@ struct RecipeSearchView: View {
     var recipes: [RecipeModel] { recipeStore.recipes }
     /// True while the library is still fetching on launch, so empty `recipes` shows a skeleton, not the empty state.
     var isLoading: Bool = false
-    @State var showCollections = false
     /// One-time tip for "+", which replaced the Import tab.
     @AppStorage("hasSeenAddRecipeTip") var hasSeenAddRecipeTip = false
     @State var showFilters = false
@@ -94,7 +93,6 @@ struct RecipeSearchView: View {
                 }
         }
         .id(stackID)
-        .sheet(isPresented: $showCollections) { collectionsSheet }
         .onAppear {
             availableIngredients = Set(KitchenInventoryManager.shared.items.map { $0.name.lowercased() })
             updateFilterCache()

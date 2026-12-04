@@ -1,23 +1,9 @@
 import SwiftUI
 
-/// Plan's title bar (named like its tab, Screen rule 9) with overflow menu; menu actions delegated via closures.
+/// Plan's title bar (named like its tab, Screen rule 9). Its ⋯ (Clear past plans) ends the Week / Month row
+/// (`PlanWeekBar`), and each day's + adds a meal (owner 2026-12-03: title row = title + You).
 struct MealPlannerHeader: View {
-    let onAddMeal: () -> Void
-    let onClearOldPlans: () -> Void
-
     var body: some View {
-        ScreenTitleHeader("Plan") {
-            CircleMenuButton(accessibilityLabel: "More options") {
-                Button(action: onAddMeal) {
-                    Label("Add meal", systemImage: "plus.circle")
-                }
-
-                Divider()
-
-                Button(role: .destructive, action: onClearOldPlans) {
-                    Label("Clear past plans", systemImage: "trash")
-                }
-            }
-        }
+        ScreenTitleHeader("Plan")
     }
 }

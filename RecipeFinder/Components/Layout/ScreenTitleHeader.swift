@@ -1,8 +1,9 @@
 import SwiftUI
 
-// Consistent main-tab title bar: bold title on the leading side, the screen's own action and — on a tab root — the
-// You avatar on the trailing side (Apple's pattern for the account: top right; vision reset 2026-11-29). Leading,
-// not centred, so the title keeps its width beside two buttons ("Groceries" wrapped when centred between them).
+// Consistent main-tab title bar: bold title on the leading side and — on a tab root — the You avatar on the trailing
+// side (Apple's pattern for the account: top right; vision reset 2026-11-29). A tab's own actions sit on its controls
+// row below, not here (owner 2026-12-03: a ⋯ beside the avatar read as two look-alike circles); `trailing` is for a
+// sheet's close button. Leading, not centred, so a long title keeps its width.
 struct ScreenTitleHeader<Trailing: View>: View {
     let title: String
     private let trailing: Trailing

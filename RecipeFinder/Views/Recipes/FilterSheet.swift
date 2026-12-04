@@ -53,15 +53,35 @@ struct FilterSheet: View {
                     .tint(AppTheme.accentColor)
                 }
 
-                if !availableCollections.isEmpty {
-                    Divider()
-                        .background(AppTheme.subtleStroke)
+                Divider()
+                    .background(AppTheme.subtleStroke)
 
-                    VStack(alignment: .leading, spacing: AppTheme.spacing12) {
+                VStack(alignment: .leading, spacing: AppTheme.spacing12) {
+                    HStack {
                         Text("Collection")
                             .font(.headline)
                             .adaptiveForegroundColor()
+                        Spacer()
+                        // Collections moved here from the title row's ⋯ (owner 2026-12-03); pushed, so the cook comes
+                        // back to their filters.
+                        NavigationLink {
+                            ZStack {
+                                AppBackground()
+                                CollectionsInlineView()
+                            }
+                            .appNavigationTitle("Collections")
+                        } label: {
+                            Text("All collections \(Image(systemName: "chevron.right"))")
+                                .font(.subheadline.weight(.semibold))
+                                .adaptiveForegroundColor()
+                                .frame(minHeight: AppTheme.height44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("filters.collections")
+                    }
 
+                    if !availableCollections.isEmpty {
                         LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
                             ForEach(availableCollections) { collection in
                                 RecipeFilterButton(

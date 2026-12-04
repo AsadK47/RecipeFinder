@@ -7,7 +7,6 @@ extension RecipeSearchView {
             searchText: $filters.searchText,
             isSearchFocused: $isSearchFocused,
             onToggleFilters: { showFilters.toggle() },
-            onShowCollections: { showCollections = true },
             onAdd: {
                 hasSeenAddRecipeTip = true
                 onAddRecipe()
@@ -58,16 +57,6 @@ extension RecipeSearchView {
             showFavoritesOnly: $filters.showFavoritesOnly,
             selectedCollectionID: $selectedCollectionID
         )
-    }
-
-    var collectionsSheet: some View {
-        NavigationStack {
-            ZStack {
-                AppBackground()
-                CollectionsInlineView()
-            }
-            .appNavigationTitle("Collections")
-        }
     }
 
     @ToolbarContentBuilder
