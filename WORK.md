@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-11-28, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-04 Inbox 🐞 Plan expiry strip ignores food preferences — branch `agent/expiry-strip-prefs`. Decisions: `preferences` is a required param (not defaulted) so a new caller can't forget it; filter before `quickMatches` + cap so clashing recipes never take one of the 3 slots; strip recomputes on preference change. Pre-mortem: (1) avoided recipe still shown → `leavesOutRecipeClashingWithPreferences`; (2) clashing recipes fill the 3 slots, fitting one hidden → `clashingRecipesDoNotUseUpSlots`; (3) changing preferences leaves a stale strip → `.onChange(of: foodPreferences.preferences)` (no UI test; same pattern as DiscoverView:67).
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):

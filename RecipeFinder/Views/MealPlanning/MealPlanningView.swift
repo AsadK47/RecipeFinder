@@ -161,6 +161,9 @@ struct MealPlanningView: View {
         .onChange(of: recipes.count) { _, _ in
             updatePantryExpirySuggestions()
         }
+        .onChange(of: foodPreferences.preferences) { _, _ in
+            updatePantryExpirySuggestions()
+        }
         .sheet(isPresented: $showMealTimeSelector) {
             MealTimeSelectorSheet(
                 selectedDate: selectedDate,
@@ -227,9 +230,11 @@ struct MealPlanningView: View {
     private func updatePantryExpirySuggestions() {
         let currentRecipes = recipes
         let currentInventory = kitchenManager.inventoryItems
+        let currentPreferences = foodPreferences.preferences
         Task {
             let matches = await Task.detached(priority: .userInitiated) {
-                PantryExpirySuggestions.matches(recipes: currentRecipes, inventoryItems: currentInventory)
+                PantryExpirySuggestions.matches(
+                    recipes: currentRecipes, inventoryItems: currentInventory, preferences: currentPreferences)
             }.value
             pantryExpirySuggestions = matches
         }
