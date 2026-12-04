@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-04 · Inbox aisle icons calm colour · ebc4e43
+- For you: Groceries aisle headers and Add ingredients now draw every aisle icon in your theme colour, and each aisle has its own icon, so the list reads calmer and is still easy to scan.
+- Behind the build: a source test first failed on the old per-aisle colours and now checks the colour each aisle icon draws in, plus one icon per aisle; a reviewer and a challenger shaped both checks.
+
 ## 2026-12-04 · Inbox ingredient group headers · 53bc240
 - For you: Ingredient groups like "For the 2 layers" or "SAUCE" now stay as headings when you edit a recipe, with their ingredients kept underneath.
 - Behind the build: new tests round-trip groups with numbers, colons, capitals and long names through the editor; a reviewer and a challenger found no defects.
