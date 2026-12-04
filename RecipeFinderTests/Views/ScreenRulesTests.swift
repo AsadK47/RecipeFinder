@@ -4,7 +4,7 @@ import SwiftUI
 @testable import RecipeFinder
 
 /// Scans the app source so Screen rules 7 and 9 (`RecipeFinder/DesignSystem.md`) hold after the next change:
-/// calm colour in Settings, sentence case on the screens design pass (8) covered, and one way to close a sheet.
+/// calm colour in Settings and aisle icons, sentence case on the screens design pass (8) covered, and one way to close a sheet.
 @Suite("Screen rules in the source")
 struct ScreenRulesTests {
 
@@ -83,6 +83,20 @@ struct ScreenRulesTests {
             }
         }
         #expect(scanned > 10, "The scan should find the Settings screens")
+    }
+
+    /// Groceries' aisle headers and Add ingredients drew each aisle in its own hue (green leaf, yellow, red, brown).
+    @Test("Aisle icons wear the accent, not a hue per aisle")
+    func aisleIconsAreCalm() throws {
+        var scanned = 0
+        for url in try Self.swiftFiles(in: [""]) {
+            scanned += 1
+            for (number, line) in try Self.codeLines(of: url) {
+                #expect(!line.contains("categoryColor("),
+                        "\(url.lastPathComponent):\(number) colours an aisle by category — use AppTheme.accentColor")
+            }
+        }
+        #expect(scanned > 100, "The scan should find the app source")
     }
 
     // MARK: - Rule 9: one way to close
