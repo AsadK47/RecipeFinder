@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-04 · Inbox Groceries search Add button · f9cf9a5
+- For you: Adding an item from Groceries search keeps the row steady, so the name stays where you're reading it.
+- Behind the build: a view test first failed on the old layout and now checks the tick sits in the Add button's own space; a reviewer and a challenger found no defects.
+
 ## 2026-12-04 · Inbox Fruits aisle icon · d62ed3f
 - For you: The Fruits aisle in Groceries now shows a basket icon.
 - Behind the build: a source test now rejects Apple's own logo symbols on any aisle, and a challenger checked the new icon stays distinct from every other aisle.

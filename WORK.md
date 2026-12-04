@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-04, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-04 Inbox 🟡 GrocerySearchResultsView Add pill / ✓ width — `agent/add-pill-width`.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 Groceries search Add pill / ✓ width landed 67dd3d8..f9cf9a5 (builder 2026-12-04; leftover branches agent/add-pill-width auto-cleanup, agent/add-pill-width-red unmerged — delete). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 hues left in Groceries rows (In kitchen tag, pin swipe, search ✓ `.green`).
 ✅ Inbox 🟡 Fruits `apple.logo` → `basket.fill` landed a2b5518..d62ed3f (builder 2026-12-04; leftover branch agent/fruits-icon auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 GrocerySearchResultsView Add pill / ✓ width.
 ✅ Inbox 🟡 Rule 7 rainbow icon sets left landed 6b0f606..a97cf11 (builder 2026-12-04; leftover branches agent/rainbow-icons auto-cleanup, agent/rainbow-icons-red, -red2 unmerged — delete). Next: first open Inbox item needing no owner and not in a live lane — 🟡 `CategoryClassifier` Fruits `apple.logo` swap (App Review risk).
 ✅ Inbox 🟡 accent buttons left landed e3f508b..b8ed9fd (builder 2026-12-04; leftover branch agent/accent-buttons-left auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 rainbow icon sets left (AddRecipeOption, InfoItem/InfoPairView, ShoppingListItemRow pin).
@@ -166,11 +166,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Add pill / ✓ width** (`agent/add-pill-width`, builder 2026-12-04): the ✓ draws over the hidden Add pill in a
-  `ZStack`, so both states share the pill's own width at every text size (rejected: a fixed width on both — breaks
-  with Dynamic Type). ✓ colour (`.green`) left to its own Inbox 🟡 (WIP=1). Pre-mortem: (1) hidden pill still read by
-  VoiceOver → the button's own `accessibilityLabel` replaces its children (label test); (2) ✓ missing when added → ViewInspector test;
-  (3) pill visible behind ✓ → opacity test.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
