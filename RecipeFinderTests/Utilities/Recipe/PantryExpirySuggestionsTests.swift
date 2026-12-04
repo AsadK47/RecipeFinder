@@ -163,13 +163,14 @@ struct PantryExpirySuggestionsTests {
 
     @Test("A clashing recipe doesn't take a slot from one that fits")
     func clashingRecipesDoNotUseUpSlots() {
-        let expiring = inventoryItem(name: "Chicken", daysUntilExpiry: 1)
+        // Satays match two expiring items, so they'd outrank the fitting recipe if they weren't filtered first.
+        let expiring = [inventoryItem(name: "Chicken", daysUntilExpiry: 1), inventoryItem(name: "Rice", daysUntilExpiry: 1)]
         let clashing = (1...PantryExpirySuggestions.maxSuggestions).map {
             recipe(name: "Satay \($0)", ingredientNames: ["chicken", "peanuts", "rice"])
         }
         let fitting = recipe(name: "Roast Chicken", ingredientNames: ["chicken"])
         let results = PantryExpirySuggestions.matches(
-            recipes: clashing + [fitting], inventoryItems: [expiring], preferences: FoodPreferences(avoid: [.peanuts])
+            recipes: clashing + [fitting], inventoryItems: expiring, preferences: FoodPreferences(avoid: [.peanuts])
         )
         #expect(results.map(\.recipe.name) == ["Roast Chicken"])
     }
