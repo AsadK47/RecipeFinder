@@ -25,7 +25,7 @@ struct HelpView: View {
                         HelpItem(
                             icon: "magnifyingglass",
                             title: "Finding Recipes",
-                            description: "Search by name, or tap the menu at the top right of Recipes to sort and to filter by ingredient, category, cuisine and more."
+                            description: "Search by name, or tap Filter beside the search field to sort and to filter by ingredient, category, cuisine, collection and more."
                         )
 
                         HelpItem(
@@ -115,7 +115,7 @@ struct HelpView: View {
                         HelpItem(
                             icon: "star",
                             title: "Smart filters",
-                            description: "Tap the menu at the top right of Recipes to filter by difficulty, total time, diet, category, and more."
+                            description: "Tap Filter beside the search field in Recipes to filter by difficulty, total time, diet, category, and more."
                         )
 
                         HelpItem(

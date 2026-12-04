@@ -65,6 +65,10 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
    case; one section-header style; one card style per list. `ScreenRulesTests` scans the source for 7 and 9.
 
 ## Lessons (dated — newest first)
+- **2026-12-04 — Title row = title + You.** A tab's ⋯ beside the avatar read as two look-alike circles (owner
+  2026-12-03). Tab actions sit on the tab's own controls row: Recipes' Filter beside search (Collections inside
+  Filters), ⋯ ending Groceries' To buy / At home row and Plan's Week / Month row. `ScreenTitleHeader`'s trailing slot
+  is for a sheet's ✕. `testTabActionsSitBelowTheTitleRow` guards it.
 - **2026-12-03 — Overflow is •••, never ☰.** Testers took a tab menu's ☰ for Settings. Tab menus use `CircleMenuButton`
   (default `ellipsis`, Apple's More); `CircleButton` draws a square 44 pt (scaled) circle so a short glyph isn't squat.
   Settings lives in You (gear top left + its row). `ScreenRulesTests.overflowIsMore` guards it.
