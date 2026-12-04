@@ -76,7 +76,7 @@ struct PhotoImportSheet: View {
         }
         .padding(AppTheme.spacing20)
         .sheetCancelButton()
-        .sheetScaffold("Scan a Photo")
+        .sheetScaffold("Scan a photo")
         .onChange(of: selectedItems) { _, newItems in
             guard !newItems.isEmpty else { return }
             Task { await handlePickedItems(newItems) }
