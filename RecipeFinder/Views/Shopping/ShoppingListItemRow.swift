@@ -113,11 +113,12 @@ struct ShoppingListItemRow: View {
                                 Text("In kitchen")
                                     .font(.caption2)
                                     .fontWeight(.semibold)
-                                    // A filled pill: accent text on a frosted card is too faint (DesignSystem.md 2026-10-09).
-                                    .foregroundStyle(AppTheme.onAccent)
+                                    // Neutral: accent text on a frosted card is too faint (DesignSystem.md 2026-10-09), and a
+                                    // filled accent pill would read as a primary action beside the row's own controls.
+                                    .foregroundStyle(.primary)
                                     .padding(.horizontal, AppTheme.spacing6)
                                     .padding(.vertical, AppTheme.spacing2)
-                                    .background(AppTheme.accentColor, in: Capsule())
+                                    .background(Color.primary.opacity(0.08), in: Capsule())
                                     .fixedSize()
                                     // The capsule is ~18pt tall; pad the hit area without growing the row. 8pt, not 12:
                                     // the stack spacing is 12, so 12 reached the minus button beside a long name.
