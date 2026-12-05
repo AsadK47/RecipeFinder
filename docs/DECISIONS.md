@@ -5,6 +5,12 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Inbox 🐞 Plan feels dinner-only** (`agent/plan-any-meal`, builder 2026-12-05): meal is a visible segmented
+  control, not the old title menu (owner: "why can you only add dinner?"). Default = recipe's own meal via
+  `PlanDayChoices.mealTime(for:)` (category contains "breakfast" → Breakfast, else Dinner; no lunch/snack inference —
+  categories don't carry it). Weekly-copy lookup generalised to any meal (`PlanDayChoices.meal`), matching
+  `weeklyCopies`, which already copies every meal. Move to… keeps the plan's meal and no picker (only dinners reach
+  it). Toast names non-dinner meals since the sheet that chose them has closed. Plan my week stays dinner-only.
 - **Inbox 🟡 Rule 7 hues left in Groceries rows** (`agent/groceries-row-hues`, builder 2026-12-04): "In kitchen" tag →
   neutral pill (`.primary` text on `Color.primary.opacity(0.08)`). Rejected: accent text on an accent 12% capsule
   (~3.5:1 in Dark, breaks DesignSystem 2026-10-09 "no accent content text on frosted"), filled accent pill (a

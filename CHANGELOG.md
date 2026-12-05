@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-05 · Inbox Plan any meal · 91b3517
+- For you: Planning a recipe now shows Breakfast, Lunch, Dinner and Snack right at the top, set to the recipe's own meal, so a breakfast lands on breakfast in one tap and the confirmation says which meal it went to.
+- Behind the build: tests check a breakfast planned from a recipe lands on that day's breakfast and leaves dinner alone; a code reviewer and a challenger checked it, and the challenger's toast wording catch was fixed before landing.
+
 ## 2026-12-04 · Inbox Groceries row colours · 6d4667c
 - For you: Groceries rows read calmer: the In kitchen tag is a clear grey pill, Pin on a swipe is grey, and an item added from search shows a tick in your theme colour.
 - Behind the build: a source test now checks both Groceries row files for stray colours; a challenger caught two contrast problems in the first try, fixed before landing.

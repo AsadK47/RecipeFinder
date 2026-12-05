@@ -1,4 +1,4 @@
-# WORK.md — handoff (2026-12-04, builder agent)
+# WORK.md — handoff (2026-12-05, builder agent)
 
 ## In progress
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 Plan feels dinner-only landed cb2a92e..91b3517 (builder 2026-12-05; leftover branch agent/plan-any-meal auto-cleanup). Check nightly UI run for `app.segmentedControls["planDay.mealTime"]` in the Plan screenshot test. Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 bare `.green` ticks left (AddIngredientSheet, MealTimeCard, RecipeSearchView+Content).
 ✅ Inbox 🟡 Rule 7 hues left in Groceries rows landed dd0d645..6d4667c (builder 2026-12-04; leftover branch agent/groceries-row-hues auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 bare `.green` ticks left (AddIngredientSheet, MealTimeCard, RecipeSearchView+Content).
 ✅ Inbox 🟡 Groceries search Add pill / ✓ width landed 67dd3d8..f9cf9a5 (builder 2026-12-04; leftover branches agent/add-pill-width auto-cleanup, agent/add-pill-width-red unmerged — delete). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 hues left in Groceries rows (In kitchen tag, pin swipe, search ✓ `.green`).
 ✅ Inbox 🟡 Fruits `apple.logo` → `basket.fill` landed a2b5518..d62ed3f (builder 2026-12-04; leftover branch agent/fruits-icon auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 GrocerySearchResultsView Add pill / ✓ width.
