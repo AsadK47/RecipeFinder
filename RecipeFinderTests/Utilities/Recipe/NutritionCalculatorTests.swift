@@ -40,7 +40,7 @@ import Foundation
             notes: ""
         )
         let atBase = recipe.nutritionInfo
-        recipe.updateServings(to: 8) // scale up 4×
+        recipe.currentServings = 8 // scale up 4×
         let atScaled = recipe.nutritionInfo
 
         #expect(atBase != nil)
