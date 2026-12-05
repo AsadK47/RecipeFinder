@@ -26,8 +26,9 @@ struct BackupDocument: FileDocument {
         FileWrapper(regularFileWithContents: data)
     }
 
+    /// Checks `isRegularFile` first: `regularFileContents` raises an uncatchable exception on a folder wrapper.
     static func contents(of wrapper: FileWrapper) throws -> Data {
-        guard let contents = wrapper.regularFileContents else {
+        guard wrapper.isRegularFile, let contents = wrapper.regularFileContents else {
             throw CocoaError(.fileReadCorruptFile)
         }
         return contents
