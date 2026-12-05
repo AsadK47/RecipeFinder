@@ -111,6 +111,18 @@ import Foundation
         #expect(RecipeImportNote.saved("Imported \"Soup\"").symbol == "checkmark.circle.fill")
     }
 
+    @Test func importedIsASavedNoteNamingTheRecipe() {
+        let note = RecipeImportNote.imported(name: "Soup")
+        #expect(note == .saved("Imported \"Soup\""))
+        #expect(note.symbol == "checkmark.circle.fill")
+    }
+
+    @Test func addedIsASavedNoteNamingTheRecipe() {
+        let note = RecipeImportNote.added(name: "Soup")
+        #expect(note == .saved("Added \"Soup\""))
+        #expect(note.symbol == "checkmark.circle.fill")
+    }
+
     @Test func failedSaveNeverShowsATick() {
         let note = RecipeImportNote.saveFailed(name: "Soup")
         #expect(note == .failed("Couldn't save \"Soup\". Please try again."))

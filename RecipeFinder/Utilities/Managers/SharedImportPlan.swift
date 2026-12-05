@@ -88,6 +88,12 @@ struct RecipeImportNote: Equatable {
         }
     }
 
+    /// A recipe from a link or share was saved to the library.
+    static func imported(name: String) -> Self { .saved("Imported \"\(name)\"") }
+
+    /// A recipe the cook reviewed in the wizard was saved to the library.
+    static func added(name: String) -> Self { .saved("Added \"\(name)\"") }
+
     /// Saving the recipe to the library failed; the cook can try again.
     static func saveFailed(name: String) -> Self { .failed("Couldn't save \"\(name)\". Please try again.") }
 

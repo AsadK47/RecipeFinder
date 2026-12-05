@@ -51,19 +51,19 @@ extension RecipeSearchView {
         if let note = RecipeImportNote.forShare(verdict, name: recipe.name) {
             showImportToast(note)
         } else {
-            addRecipe(recipe, successMessage: "Imported \"\(recipe.name)\"")
+            addRecipe(recipe, onSave: .imported(name: recipe.name))
         }
     }
 
     /// Adds a new/imported recipe optimistically then persists; on save failure it rolls back and alerts rather than vanishing on relaunch.
-    func addRecipe(_ recipe: RecipeModel, successMessage: String) {
+    func addRecipe(_ recipe: RecipeModel, onSave saved: RecipeImportNote) {
         guard recipeStore.add(recipe) else {
             showImportToast(.saveFailed(name: recipe.name))
             return
         }
 
         HapticManager.shared.success()
-        showImportToast(.saved(successMessage))
+        showImportToast(saved)
     }
 
     private func showImportToast(_ note: RecipeImportNote) {
