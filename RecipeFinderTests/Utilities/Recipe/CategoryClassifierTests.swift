@@ -311,6 +311,30 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("Review 2026-11-28: a line ending in a tin is equipment", arguments: [
+        ("20cm springform tin", "Other"),
+        ("square tin, lined", "Other"),
+        ("pie tin", "Other"),
+        ("2 x 20cm sandwich tins", "Other"),
+        ("chopped tomatoes, 2 tins", "Canned & Jarred"),
+        ("chickpeas (1 x 400g tin)", "Canned & Jarred"),
+        ("1 x 400g tin coconut milk", "Canned & Jarred"),
+    ])
+    func tinAtTheEndIsEquipment(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("Review 2026-11-28: a prep note doesn't make food frozen or canned", arguments: [
+        ("butter, frozen and grated", "Dairy & Eggs"),
+        ("raspberries, plus frozen ones to serve", "Produce"),
+        ("prawns, frozen, peeled", "Frozen"),
+        ("peas (frozen)", "Frozen"),
+        ("sweetcorn, canned", "Canned & Jarred"),
+    ])
+    func prepNoteIsNotHowItsSold(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("A plural of any shape finds its singular keyword", arguments: [
         ("Blueberries", "Produce"),
         ("Cherries", "Produce"),
