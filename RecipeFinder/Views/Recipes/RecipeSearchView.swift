@@ -73,12 +73,12 @@ struct RecipeSearchView: View {
                 .recipeDeleteFlow(pending: $recipeToDelete)
                 .sheet(item: $sharedImportURL) { shared in
                     AddRecipeImportFlow(source: .from(shared.url), existingNames: recipes.map { $0.name }) { importedRecipe in
-                        addRecipe(importedRecipe, onSave: .imported(name: importedRecipe.name))
+                        addRecipe(importedRecipe, as: .imported)
                     }
                 }
                 .sheet(item: $sharedWizardPrefill) { prefill in
                     RecipeWizardView(prefilledData: prefill) { newRecipe in
-                        addRecipe(newRecipe, onSave: .added(name: newRecipe.name))
+                        addRecipe(newRecipe, as: .added)
                     }
                 }
                 .modifier(FilterCacheUpdateModifier(

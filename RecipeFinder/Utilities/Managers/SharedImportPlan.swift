@@ -88,6 +88,19 @@ struct RecipeImportNote: Equatable {
         }
     }
 
+    /// How a saved recipe arrived; the success toast is built from it so a save always wears the tick.
+    enum SaveSource: CaseIterable {
+        case imported
+        case added
+
+        func note(name: String) -> RecipeImportNote {
+            switch self {
+            case .imported: .imported(name: name)
+            case .added: .added(name: name)
+            }
+        }
+    }
+
     /// A recipe from a link or share was saved to the library.
     static func imported(name: String) -> Self { .saved("Imported \"\(name)\"") }
 

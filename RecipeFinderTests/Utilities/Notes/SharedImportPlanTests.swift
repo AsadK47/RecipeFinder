@@ -123,6 +123,16 @@ import Foundation
         #expect(note.symbol == "checkmark.circle.fill")
     }
 
+    @Test(arguments: RecipeImportNote.SaveSource.allCases)
+    func everySaveSourceShowsATick(source: RecipeImportNote.SaveSource) {
+        #expect(source.note(name: "Soup").kind == .saved)
+    }
+
+    @Test func saveSourcesKeepTheirWords() {
+        #expect(RecipeImportNote.SaveSource.imported.note(name: "Soup") == .imported(name: "Soup"))
+        #expect(RecipeImportNote.SaveSource.added.note(name: "Soup") == .added(name: "Soup"))
+    }
+
     @Test func failedSaveNeverShowsATick() {
         let note = RecipeImportNote.saveFailed(name: "Soup")
         #expect(note == .failed("Couldn't save \"Soup\". Please try again."))
