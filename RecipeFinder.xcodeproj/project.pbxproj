@@ -534,6 +534,7 @@
 		F3E9D20B30462807008BF231 /* RecipeParser+Microdata.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D20A30462807008BF231 /* RecipeParser+Microdata.swift */; };
 		F3E9D20E3046D448008BF231 /* BackupArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D20D3046D448008BF231 /* BackupArchive.swift */; };
 		F3E9D2113046D45B008BF231 /* BackupArchiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D2103046D45B008BF231 /* BackupArchiveTests.swift */; };
+		F3E9D2FB3046D45B008BF231 /* BackupDocumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D2FA3046D45B008BF231 /* BackupDocumentTests.swift */; };
 		F3E9D21B30470E39008BF231 /* BackupMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D21A30470E39008BF231 /* BackupMerge.swift */; };
 		F3E9D21D30470E4B008BF231 /* BackupMergeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D21C30470E4B008BF231 /* BackupMergeTests.swift */; };
 		F3E9D21F3047105C008BF231 /* ManagerMergeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D21E3047105C008BF231 /* ManagerMergeTests.swift */; };
@@ -1197,6 +1198,7 @@
 		F3E9D20A30462807008BF231 /* RecipeParser+Microdata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RecipeParser+Microdata.swift"; sourceTree = "<group>"; };
 		F3E9D20D3046D448008BF231 /* BackupArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupArchive.swift; sourceTree = "<group>"; };
 		F3E9D2103046D45B008BF231 /* BackupArchiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupArchiveTests.swift; sourceTree = "<group>"; };
+		F3E9D2FA3046D45B008BF231 /* BackupDocumentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupDocumentTests.swift; sourceTree = "<group>"; };
 		F3E9D21A30470E39008BF231 /* BackupMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupMerge.swift; sourceTree = "<group>"; };
 		F3E9D21C30470E4B008BF231 /* BackupMergeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupMergeTests.swift; sourceTree = "<group>"; };
 		F3E9D21E3047105C008BF231 /* ManagerMergeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagerMergeTests.swift; sourceTree = "<group>"; };
@@ -2586,6 +2588,7 @@
 			isa = PBXGroup;
 			children = (
 				F3E9D2103046D45B008BF231 /* BackupArchiveTests.swift */,
+				F3E9D2FA3046D45B008BF231 /* BackupDocumentTests.swift */,
 				F3E9D21C30470E4B008BF231 /* BackupMergeTests.swift */,
 				F3E9D21E3047105C008BF231 /* ManagerMergeTests.swift */,
 				F3E9D222304762EE008BF231 /* BackupServiceTests.swift */,
@@ -3215,6 +3218,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F3E9D2113046D45B008BF231 /* BackupArchiveTests.swift in Sources */,
+				F3E9D2FB3046D45B008BF231 /* BackupDocumentTests.swift in Sources */,
 				9E5B39922FABCA7600C96DB3 /* DifficultyBarsViewTests.swift in Sources */,
 				5A1C0DE00000000000000B01 /* QuickSnackSheetTests.swift in Sources */,
 				F3E9D1523043EB86008BF231 /* KitchenRecipeMatcherTests.swift in Sources */,
