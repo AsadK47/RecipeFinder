@@ -109,12 +109,13 @@ struct ScreenRulesTests {
 
     /// Add a recipe's four tiles were blue, purple, pink and teal, and a grocery row's recurring pin was orange;
     /// the row's "In kitchen" tag was blue, its Pin swipe orange and search's added ✓ green. Add ingredients'
-    /// in-kitchen ✓, a planned meal's ✓ and repeat, and the Recipes import toast's ✓ were bare green/orange.
+    /// in-kitchen ✓, a planned meal's ✓ and repeat, and the Recipes import toast's ✓ were bare green/orange; the Made it
+    /// sheet's ✓, streak flame and week fork were green, orange and green.
     @Test("Icon sets wear the accent or a neutral, not a hue per icon", arguments: [
         "Views/Import/AddRecipeOption.swift", "Views/Import/ImportView.swift",
         "Views/Shopping/ShoppingListItemRow.swift", "Views/Shopping/GrocerySearchResultsView.swift",
         "Views/Kitchen/AddIngredientSheet.swift", "Views/MealPlanning/MealTimeCard.swift",
-        "Views/Recipes/RecipeSearchView+Content.swift"
+        "Views/Recipes/RecipeSearchView+Content.swift", "Views/Recipes/MadeItSheet.swift"
     ])
     func iconSetsAreCalm(path: String) throws {
         // `AppTheme.success` / `.warning` are `.green` / `.orange` under another name (a planned meal's card border).

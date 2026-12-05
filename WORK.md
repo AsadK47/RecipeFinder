@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+🚧 builder agent 2026-12-05 Inbox 🟡 Made it sheet calm icons — branch agent/made-it-calm: ✓ badge, streak flame, week fork → accent; `ScreenRulesTests.iconSetsAreCalm` scans MadeItSheet. Decisions: milestone icon keeps its badge colour (badge identity, same as BadgeReveal/CookingStoryCard — not an icon set). Pre-mortem: (1) white ✓ on light accent in Increase Contrast+Dark → glyph onAccent, caught by `solidAccentBadgesUseOnAccent`; (2) hue creeps back → `iconSetsAreCalm`; (3) sheet layout shifts → Made it screenshot.
 ✅ Inbox 🐞 `RecipeImportToast` ✓ on failure landed 84452bf..1b7ed58 (builder 2026-12-05; leftover branch agent/import-toast-kind auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Made it sheet multi-colour icons (Rule 7).
 ✅ Inbox 🟡 Rule 7 bare `.green` ticks landed 71e0434..c32a507 (builder 2026-12-05; leftover branch agent/green-ticks auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🐞 `RecipeImportToast` ✓ on failure.
 ✅ Inbox 🐞 Plan feels dinner-only landed cb2a92e..91b3517 (builder 2026-12-05; leftover branch agent/plan-any-meal auto-cleanup). Check nightly UI run for `app.segmentedControls["planDay.mealTime"]` in the Plan screenshot test. Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 bare `.green` ticks left (AddIngredientSheet, MealTimeCard, RecipeSearchView+Content).

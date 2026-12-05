@@ -144,7 +144,8 @@ struct MadeItSheet: View {
             .frame(width: Layout.picture, height: Layout.picture)
             .clipShape(Circle())
             .overlay(alignment: .bottomTrailing) {
-                IconBadge(systemName: "checkmark", tint: .green, diameter: 36, iconSize: 16, weight: .bold, style: .solid)
+                IconBadge(systemName: "checkmark", tint: AppTheme.accentColor, diameter: 36, iconSize: 16, weight: .bold,
+                          style: .solid, glyph: AppTheme.onAccent)
             }
             .scaleEffect(landed ? 1 : 0.6)
             .opacity(landed ? 1 : 0)
@@ -158,10 +159,10 @@ struct MadeItSheet: View {
     private var statsCard: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacing12) {
             if let streak = MadeItMoment.streakLine(weeks: summary.streakWeeks) {
-                statRow(icon: "flame.fill", tint: .orange, text: streak)
+                statRow(icon: "flame.fill", text: streak)
             }
             if let week = MadeItMoment.weekLine(cooksThisWeek: summary.cooksThisWeek) {
-                statRow(icon: "fork.knife", tint: .green, text: week)
+                statRow(icon: "fork.knife", text: week)
                     .accessibilityIdentifier("madeIt.week")
             }
             if summary.streakWeeks > 0 || summary.cooksThisWeek > 0 {
@@ -198,10 +199,10 @@ struct MadeItSheet: View {
         .appCard(elevated: true)
     }
 
-    private func statRow(icon: String, tint: Color, text: String) -> some View {
+    private func statRow(icon: String, text: String) -> some View {
         HStack(spacing: AppTheme.spacing8) {
             Image(systemName: icon)
-                .foregroundStyle(tint)
+                .foregroundStyle(AppTheme.accentColor)
                 .frame(width: 20)
                 .accessibilityHidden(true)
             Text(text)
