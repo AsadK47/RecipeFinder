@@ -70,7 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
-🚧 builder agent 2026-12-05 Inbox 🟡 success toast copy → `RecipeImportNote.imported(name:)`/`.added(name:)` on `agent/import-toast-copy`. Pre-mortem: (1) copy drifts on refactor → `imported/addedIsASavedNoteNamingTheRecipe`; (2) success shows non-✓ glyph → `addRecipe(_:as:)` takes a `SaveSource`, not a note; `everySaveSourceShowsATick`; (3) a caller left on inline string → grep `successMessage` empty, signature now takes a note.
+✅ Inbox 🟡 success toast copy → `RecipeImportNote.imported/added` + `SaveSource` landed f1b580b..59876c3 (builder 2026-12-05; leftover branch agent/import-toast-copy auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane.
 ✅ Inbox 🔴 `recipefinderbackup` exported UTI landed 86874e9..d3a92fe (builder 2026-12-05; leftover branch agent/backup-uti auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 success toast copy → `RecipeImportNote.imported(name:)`/`.added(name:)`.
 ✅ Inbox 🐞 nightly `testZZZZGroceriesFromPlan` landed c9d6c2b (builder 2026-12-05; leftover branch agent/groceries-from-plan-order auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🔴 Info.plist `recipefinderbackup` exported UTI + BackupDocument round-trip test.
 ✅ Inbox 🟡 dead `servings(scaledBy:)` / `updateServings(to:)` deleted 79de103 (builder 2026-12-05; leftover branch agent/dead-servings auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane.

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-05 · Inbox import toast copy · 59876c3
+- For you: The message after you import or add a recipe reads the same as before, now kept in one tested place so it stays clear as the app grows.
+- Behind the build: tests pin the Imported and Added wording and that every save shows a tick; a challenger's catch made the save path accept only success messages before landing.
+
 ## 2026-12-05 · Inbox backup file type · d3a92fe
 - For you: Backups you save from Settings are now a proper RecipeFinder backup file, so they keep their name and are easy to find and pick again when you restore.
 - Behind the build: tests check the backup file type and a byte-for-byte save-and-restore round trip; one of them caught a crash on picking a folder, fixed before landing, and two reviewers checked it.
