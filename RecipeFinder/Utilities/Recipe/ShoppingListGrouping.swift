@@ -71,8 +71,8 @@ enum ShoppingListGrouping {
             text += "\(group.key)\n"
             for item in group.value {
                 let checkbox = item.isChecked ? "✓" : "○"
-                let qty = item.quantity == 1 && item.unit.isEmpty ? "" : "\(ShopTrip.amount(item)) "
-                text += "\(checkbox) \(qty)\(item.name)\n"
+                let amount = ShopTrip.amount(item)
+                text += "\(checkbox) \(amount.isEmpty ? "" : "\(amount) ")\(item.name)\n"
             }
             text += "\n"
         }

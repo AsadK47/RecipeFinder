@@ -86,12 +86,13 @@ struct ShopTrip: Equatable {
     /// The To buy row's amount: "200 g", not "200" — a bare number read as 200 items; "16 cloves", not "16 clove".
     /// Empty for a lone 1 with no unit, which adds nothing to the name.
     static func amount(_ item: ShoppingListModel) -> String {
-        item.quantity == 1 && item.unit.trimmingCharacters(in: .whitespaces).isEmpty
-            ? "" : amount(quantity: item.quantity, unit: item.unit)
+        item.quantity == 1 && item.unit.isBlank ? "" : amount(quantity: item.quantity, unit: item.unit)
     }
 
+    /// Trims the unit once here, so a blank or padded one (" ", " g ") never leaks spacing into any amount.
     private static func amount(quantity: Int, unit: String) -> String {
-        unit.isEmpty ? "\(quantity)" : "\(quantity) \(UnitConversion.unitText(unit, quantity: quantity))"
+        let unit = unit.trimmed
+        return unit.isEmpty ? "\(quantity)" : "\(quantity) \(UnitConversion.unitText(unit, quantity: quantity))"
     }
 
     /// Name and aisle: the same food filed in two aisles stays two rows, each where the cook walks past it.

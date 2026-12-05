@@ -44,7 +44,7 @@ struct ShoppingListItemRow: View {
         return Array((available + fallback).prefix(5))
     }
 
-    /// Empty for a lone 1, which adds nothing to the name.
+    /// Empty for a lone 1 with no unit, which adds nothing to the name.
     private var amount: String { ShopTrip.amount(item) }
 
     private var spokenValue: String {
