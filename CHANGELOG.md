@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-05 · Inbox backup file type · d3a92fe
+- For you: Backups you save from Settings are now a proper RecipeFinder backup file, so they keep their name and are easy to find and pick again when you restore.
+- Behind the build: tests check the backup file type and a byte-for-byte save-and-restore round trip; one of them caught a crash on picking a folder, fixed before landing, and two reviewers checked it.
+
 ## 2026-12-05 · Inbox dead code servings · 79de103
 - For you: Changing a recipe's servings works as before, with a leaner app underneath.
 - Behind the build: two old servings helpers no screen used any more were removed with their tests, and a challenger confirmed nothing still reached them.

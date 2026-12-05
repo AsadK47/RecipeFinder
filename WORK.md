@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🔴 `recipefinderbackup` exported UTI landed 86874e9..d3a92fe (builder 2026-12-05; leftover branch agent/backup-uti auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 success toast copy → `RecipeImportNote.imported(name:)`/`.added(name:)`.
 ✅ Inbox 🐞 nightly `testZZZZGroceriesFromPlan` landed c9d6c2b (builder 2026-12-05; leftover branch agent/groceries-from-plan-order auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🔴 Info.plist `recipefinderbackup` exported UTI + BackupDocument round-trip test.
 ✅ Inbox 🟡 dead `servings(scaledBy:)` / `updateServings(to:)` deleted 79de103 (builder 2026-12-05; leftover branch agent/dead-servings auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane.
 ✅ Inbox 🟡 Made it sheet calm icons landed 4ed7fa3 (builder 2026-12-05; leftover branch agent/made-it-calm auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Dead code `RecipeModel.servings(scaledBy:)` / `updateServings(to:)`.
