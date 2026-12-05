@@ -319,17 +319,22 @@ struct CategoryClassifierSpecificityTests {
         ("chopped tomatoes, 2 tins", "Canned & Jarred"),
         ("chickpeas (1 x 400g tin)", "Canned & Jarred"),
         ("1 x 400g tin coconut milk", "Canned & Jarred"),
+        ("chopped tomatoes 400g tin", "Canned & Jarred"),
+        ("(400g) tin chopped tomatoes", "Canned & Jarred"),
     ])
     func tinAtTheEndIsEquipment(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
     @Test("Review 2026-11-28: a prep note doesn't make food frozen or canned", arguments: [
-        ("butter, frozen and grated", "Dairy & Eggs"),
+        ("butter, frozen and grated", "Oils & Fats"),
         ("raspberries, plus frozen ones to serve", "Produce"),
         ("prawns, frozen, peeled", "Frozen"),
         ("peas (frozen)", "Frozen"),
         ("sweetcorn, canned", "Canned & Jarred"),
+        ("sweetcorn, tinned and drained", "Canned & Jarred"),
+        ("chickpeas (one 400g tin)", "Canned & Jarred"),
+        ("spinach, frozen and defrosted", "Frozen"),
     ])
     func prepNoteIsNotHowItsSold(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)

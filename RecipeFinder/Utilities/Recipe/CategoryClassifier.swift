@@ -283,9 +283,12 @@ enum CategoryClassifier {
         ("Canned & Jarred",           ["canned", "jarred", "tinned", "tin"]),
     ]
 
+    /// One-word forms only: a part that says just "cream" isn't a sold-as note.
+    private static let storageFormWords = Set(storageFormRules.flatMap { $0.1 }.filter { !$0.contains(" ") })
+
     /// Kitchen equipment that names a tin or foil ("cake tin, greased") is no food to shop for.
     private static let equipmentPhrases = ["cake tin", "baking tin", "loaf tin", "roasting tin", "muffin tin",
-                                           "tart tin", "tin foil", "baking tray", "baking paper"]
+                                           "tart tin", "pie tin", "tin foil", "baking tray", "baking paper"]
 
     /// UK spellings folded to the keyword spelling before matching.
     private static let spellingVariants = [("chilli", "chili"), ("chillies", "chilies"), ("yoghurt", "yogurt")]
@@ -343,9 +346,10 @@ enum CategoryClassifier {
                 keywords.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
             }
 
-            if matches(equipmentPhrases, in: lineWords) { return "Other" }
-            // How it's sold decides first, wherever the line says it ("prawns, frozen, peeled").
-            if let form = storageFormRules.first(where: { matches($0.1, in: lineWords) }) { return form.0 }
+            if matches(equipmentPhrases, in: lineWords) || endsInTin(foodWords) { return "Other" }
+            // How it's sold decides first: in the food's name or a part that says only that ("prawns, frozen, peeled").
+            let soldAs = soldAsWords(of: normalized)
+            if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
             // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
             if let lastWord = foodWords.last, let best = mostSpecificMatch(in: foodWords), best.length > 1,
                IngredientWordMatcher.words(in: best.keyword).last == lastWord {
@@ -375,6 +379,39 @@ enum CategoryClassifier {
         let clause = line.firstIndex(where: { $0 == "," || $0 == "(" }).map { line[..<$0] } ?? Substring(line)
         return String(clause).trimmed
     }
+
+    /// "20cm springform tin", "square tin": a food clause ending in a tin with no food before it names the tin, so
+    /// it's equipment — a tin of food names the food ("tin of chickpeas", "chopped tomatoes 400g tin").
+    private static func endsInTin(_ foodWords: [String]) -> Bool {
+        guard let last = foodWords.last, EnglishPlural.singular(last) == "tin" else { return false }
+        return mostSpecificMatch(in: Array(foodWords.dropLast())) == nil
+    }
+
+    /// The words that can say how a food is sold: its food clause, plus any later comma or bracket part that holds a
+    /// sold-as form with only amounts beside it ("prawns, frozen, peeled", "chickpeas (one 400g tin)"). A prep note
+    /// that mentions one ("butter, frozen and grated") is about the cooking, not the shop.
+    static func soldAsWords(of text: String) -> [String] {
+        let line = withoutNotes(text)
+        let food = IngredientWordMatcher.words(in: foodClause(of: text))
+        // "(400g) tin chopped tomatoes" has an empty food clause: the whole line names the food, as in `categorize`.
+        guard !food.isEmpty else { return IngredientWordMatcher.words(in: line) }
+        let laterParts = line.split(omittingEmptySubsequences: false) { $0 == "," || $0 == "(" || $0 == ")" }.dropFirst()
+        let soldAsParts = laterParts.map { IngredientWordMatcher.words(in: String($0)) }.filter { words in
+            words.contains { storageFormWords.contains(EnglishPlural.singular($0)) }
+                && words.allSatisfy { storageFormWords.contains(EnglishPlural.singular($0)) || isAmountWord($0) }
+        }
+        return food + soldAsParts.flatMap { $0 }
+    }
+
+    /// "2", "400g", "one", "a", "ml", "drained": how much and how it comes, not what's done to it in the cooking.
+    private static func isAmountWord(_ word: String) -> Bool {
+        word.first?.isNumber == true || amountWords.contains(word)
+    }
+
+    private static let amountWords: Set<String> = [
+        "x", "a", "an", "one", "two", "three", "four", "five", "six", "or", "of", "from", "and", "can", "cans",
+        "g", "kg", "ml", "l", "oz", "lb", "drained", "rinsed", "weight", "defrosted", "thawed",
+    ]
 
     /// Most specific keyword wins: "baking soda" is Baking Supplies, not Beverages via "soda". A keyword listed
     /// under two rules goes to the earlier one, so keep each in the rule for its aisle. nil when nothing matches.
