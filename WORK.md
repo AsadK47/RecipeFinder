@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 Rule 7 bare `.green` ticks landed 71e0434..c32a507 (builder 2026-12-05; leftover branch agent/green-ticks auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🐞 `RecipeImportToast` ✓ on failure.
 ✅ Inbox 🐞 Plan feels dinner-only landed cb2a92e..91b3517 (builder 2026-12-05; leftover branch agent/plan-any-meal auto-cleanup). Check nightly UI run for `app.segmentedControls["planDay.mealTime"]` in the Plan screenshot test. Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 bare `.green` ticks left (AddIngredientSheet, MealTimeCard, RecipeSearchView+Content).
 ✅ Inbox 🟡 Rule 7 hues left in Groceries rows landed dd0d645..6d4667c (builder 2026-12-04; leftover branch agent/groceries-row-hues auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 bare `.green` ticks left (AddIngredientSheet, MealTimeCard, RecipeSearchView+Content).
 ✅ Inbox 🟡 Groceries search Add pill / ✓ width landed 67dd3d8..f9cf9a5 (builder 2026-12-04; leftover branches agent/add-pill-width auto-cleanup, agent/add-pill-width-red unmerged — delete). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 hues left in Groceries rows (In kitchen tag, pin swipe, search ✓ `.green`).

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-05 · Inbox calm ticks · c32a507
+- For you: Ticks in Add ingredients, your planned meals and the Recipes import message now wear your theme colour, and a planned meal's card border matches, so every screen reads in one calm palette.
+- Behind the build: a source test now checks these screens for stray colours, including theme names that hide a green; a challenger caught the green card border before landing.
+
 ## 2026-12-05 · Inbox Plan any meal · 91b3517
 - For you: Planning a recipe now shows Breakfast, Lunch, Dinner and Snack right at the top, set to the recipe's own meal, so a breakfast lands on breakfast in one tap and the confirmation says which meal it went to.
 - Behind the build: tests check a breakfast planned from a recipe lands on that day's breakfast and leaves dinner alone; a code reviewer and a challenger checked it, and the challenger's toast wording catch was fixed before landing.
