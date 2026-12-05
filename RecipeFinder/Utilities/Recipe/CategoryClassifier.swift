@@ -288,7 +288,7 @@ enum CategoryClassifier {
 
     /// Kitchen equipment that names a tin or foil ("cake tin, greased") is no food to shop for.
     private static let equipmentPhrases = ["cake tin", "baking tin", "loaf tin", "roasting tin", "muffin tin",
-                                           "tart tin", "pie tin", "tin foil", "baking tray", "baking paper"]
+                                           "tart tin", "pie tin", "bread tin", "swiss roll tin", "tin foil", "baking tray", "baking paper"]
 
     /// UK spellings folded to the keyword spelling before matching.
     private static let spellingVariants = [("chilli", "chili"), ("chillies", "chilies"), ("yoghurt", "yogurt")]
@@ -387,31 +387,29 @@ enum CategoryClassifier {
         return mostSpecificMatch(in: Array(foodWords.dropLast())) == nil
     }
 
-    /// The words that can say how a food is sold: its food clause, plus any later comma or bracket part that holds a
-    /// sold-as form with only amounts beside it ("prawns, frozen, peeled", "chickpeas (one 400g tin)"). A prep note
-    /// that mentions one ("butter, frozen and grated") is about the cooking, not the shop.
-    static func soldAsWords(of text: String) -> [String] {
+    /// The words that can say how a food is sold: its food clause, plus any later comma or bracket part that ends in a
+    /// sold-as form ("prawns, peeled and frozen", "chickpeas (1 large tin)") or opens with one the cook only drains,
+    /// thaws or finds packed in something ("sweetcorn, tinned and drained", "tuna, tinned in olive oil"). A prep note
+    /// that mentions one ("butter, frozen and grated", "raspberries, plus frozen ones to serve") is about the cooking.
+    private static func soldAsWords(of text: String) -> [String] {
         let line = withoutNotes(text)
         let food = IngredientWordMatcher.words(in: foodClause(of: text))
         // "(400g) tin chopped tomatoes" has an empty food clause: the whole line names the food, as in `categorize`.
         guard !food.isEmpty else { return IngredientWordMatcher.words(in: line) }
         let laterParts = line.split(omittingEmptySubsequences: false) { $0 == "," || $0 == "(" || $0 == ")" }.dropFirst()
-        let soldAsParts = laterParts.map { IngredientWordMatcher.words(in: String($0)) }.filter { words in
-            words.contains { storageFormWords.contains(EnglishPlural.singular($0)) }
-                && words.allSatisfy { storageFormWords.contains(EnglishPlural.singular($0)) || isAmountWord($0) }
-        }
-        return food + soldAsParts.flatMap { $0 }
+        return food + laterParts.map { IngredientWordMatcher.words(in: String($0)) }.filter(saysHowItsSold).flatMap { $0 }
     }
 
-    /// "2", "400g", "one", "a", "ml", "drained": how much and how it comes, not what's done to it in the cooking.
-    private static func isAmountWord(_ word: String) -> Bool {
-        word.first?.isNumber == true || amountWords.contains(word)
+    private static func saysHowItsSold(_ part: [String]) -> Bool {
+        func isForm(_ word: String) -> Bool { storageFormWords.contains(EnglishPlural.singular(word)) }
+        guard let first = part.first, let last = part.last else { return false }
+        if isForm(last) { return true }
+        let rest = part.dropFirst()
+        return isForm(first) && (rest.first == "in" || rest.allSatisfy(keptAsSoldWords.contains))
     }
 
-    private static let amountWords: Set<String> = [
-        "x", "a", "an", "one", "two", "three", "four", "five", "six", "or", "of", "from", "and", "can", "cans",
-        "g", "kg", "ml", "l", "oz", "lb", "drained", "rinsed", "weight", "defrosted", "thawed",
-    ]
+    /// What a cook does to a tin or a frozen bag before using it, which leaves it bought that way.
+    private static let keptAsSoldWords: Set<String> = ["and", "drained", "rinsed", "defrosted", "thawed"]
 
     /// Most specific keyword wins: "baking soda" is Baking Supplies, not Beverages via "soda". A keyword listed
     /// under two rules goes to the earlier one, so keep each in the rule for its aisle. nil when nothing matches.

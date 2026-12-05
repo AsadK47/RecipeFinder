@@ -311,18 +311,22 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
-    @Test("Review 2026-11-28: a line ending in a tin is equipment", arguments: [
+    @Test("Review 2026-11-28: a tin with no food is equipment; a tin of food is canned", arguments: [
         ("20cm springform tin", "Other"),
         ("square tin, lined", "Other"),
         ("pie tin", "Other"),
         ("2 x 20cm sandwich tins", "Other"),
+        ("swiss roll tin", "Other"),
+        ("900g bread tin", "Other"),
+        ("1 tin", "Other"),
+        ("sardines in a tin", "Canned & Jarred"),
         ("chopped tomatoes, 2 tins", "Canned & Jarred"),
         ("chickpeas (1 x 400g tin)", "Canned & Jarred"),
         ("1 x 400g tin coconut milk", "Canned & Jarred"),
         ("chopped tomatoes 400g tin", "Canned & Jarred"),
         ("(400g) tin chopped tomatoes", "Canned & Jarred"),
     ])
-    func tinAtTheEndIsEquipment(name: String, expected: String) {
+    func tinWithoutFoodIsEquipment(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
@@ -334,6 +338,9 @@ struct CategoryClassifierSpecificityTests {
         ("sweetcorn, canned", "Canned & Jarred"),
         ("sweetcorn, tinned and drained", "Canned & Jarred"),
         ("chickpeas (one 400g tin)", "Canned & Jarred"),
+        ("chickpeas (1 large tin)", "Canned & Jarred"),
+        ("tuna, tinned in olive oil", "Canned & Jarred"),
+        ("prawns, peeled and frozen", "Frozen"),
         ("spinach, frozen and defrosted", "Frozen"),
     ])
     func prepNoteIsNotHowItsSold(name: String, expected: String) {
