@@ -42,7 +42,7 @@ extension RecipeSearchView {
         if let prefill = await RecipeTextImportRouter().prefill(for: text) {
             sharedWizardPrefill = prefill
         } else {
-            showImportToast(.failed("Couldn't find a recipe in the shared text"))
+            showImportToast(.noRecipeInText)
         }
     }
 
@@ -58,7 +58,7 @@ extension RecipeSearchView {
     /// Adds a new/imported recipe optimistically then persists; on save failure it rolls back and alerts rather than vanishing on relaunch.
     func addRecipe(_ recipe: RecipeModel, successMessage: String) {
         guard recipeStore.add(recipe) else {
-            showImportToast(.failed("Couldn't save \"\(recipe.name)\". Please try again."))
+            showImportToast(.saveFailed(name: recipe.name))
             return
         }
 

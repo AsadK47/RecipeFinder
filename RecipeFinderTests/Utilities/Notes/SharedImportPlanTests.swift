@@ -111,10 +111,15 @@ import Foundation
         #expect(RecipeImportNote.saved("Imported \"Soup\"").symbol == "checkmark.circle.fill")
     }
 
-    @Test func failureNeverShowsATick() {
-        let failed = RecipeImportNote.failed("Couldn't save \"Soup\". Please try again.")
-        #expect(failed.kind == .failed)
-        #expect(failed.symbol == "exclamationmark.circle.fill")
+    @Test func failedSaveNeverShowsATick() {
+        let note = RecipeImportNote.saveFailed(name: "Soup")
+        #expect(note == .failed("Couldn't save \"Soup\". Please try again."))
+        #expect(note.symbol == "exclamationmark.circle.fill")
+    }
+
+    @Test func sharedTextWithoutARecipeNeverShowsATick() {
+        #expect(RecipeImportNote.noRecipeInText == .failed("Couldn't find a recipe in the shared text"))
+        #expect(RecipeImportNote.noRecipeInText.symbol != "checkmark.circle.fill")
     }
 
     @Test func duplicateShareIsANoticeNotASuccess() {

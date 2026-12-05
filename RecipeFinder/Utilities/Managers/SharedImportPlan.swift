@@ -88,6 +88,12 @@ struct RecipeImportNote: Equatable {
         }
     }
 
+    /// Saving the recipe to the library failed; the cook can try again.
+    static func saveFailed(name: String) -> Self { .failed("Couldn't save \"\(name)\". Please try again.") }
+
+    /// Shared free text held no recipe the importer could read.
+    static let noRecipeInText = Self.failed("Couldn't find a recipe in the shared text")
+
     /// The toast for a share that wasn't saved silently; `nil` for `.add`, whose toast follows the save.
     static func forShare(_ verdict: SharedImportPlan.Verdict, name: String) -> Self? {
         switch verdict {
