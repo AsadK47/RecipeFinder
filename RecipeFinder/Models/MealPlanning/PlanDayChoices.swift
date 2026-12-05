@@ -92,15 +92,17 @@ struct PlanAddition: Equatable, Identifiable {
         return PlanAddition(added: added, replaced: replaced, message: message, changesPlan: true)
     }
 
-    /// "tonight" (or "today" for other meals), "tomorrow", a weekday within the week, else "Tuesday 8 Dec".
+    /// "tonight", "tomorrow", a weekday within the week, else "Tuesday 8 Dec"; other meals are named, as the sheet
+    /// that chose them has closed ("breakfast today").
     private static func spoken(_ date: Date, mealTime: MealTime, today: Date, calendar: Calendar) -> String {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: today), to: date).day ?? 0
-        switch days {
-        case 0: return mealTime == .dinner ? "tonight" : "today"
-        case 1: return "tomorrow"
-        case 2...6: return date.formatted(.dateTime.weekday(.wide))
-        default: return date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
+        let when = switch days {
+        case 0: mealTime == .dinner ? "tonight" : "today"
+        case 1: "tomorrow"
+        case 2...6: date.formatted(.dateTime.weekday(.wide))
+        default: date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
         }
+        return mealTime == .dinner ? when : "\(mealTime.rawValue.lowercased()) \(when)"
     }
 }
 

@@ -2,8 +2,8 @@ import Testing
 import Foundation
 @testable import RecipeFinder
 
-/// "Add to plan" (vision reset 2026-11-29): the next 14 days with what's planned, one tap plans dinner, Undo puts the
-/// day back as it was; and Plan's recipe picker (search, recent, favourites).
+/// "Add to plan" (vision reset 2026-11-29): the next 14 days with what's planned, one tap plans the chosen meal (the
+/// recipe's own by default), Undo puts the day back as it was; and Plan's recipe picker (search, recent, favourites).
 @Suite struct PlanDayChoicesTests {
 
     private let cal: Calendar = {
@@ -113,7 +113,7 @@ import Foundation
         #expect(addition.added.mealTime == .breakfast)
         #expect(addition.added.date == cal.startOfDay(for: day(1)))
         #expect(addition.replaced == nil)
-        #expect(addition.message == "Planned for tomorrow")
+        #expect(addition.message == "Planned for breakfast tomorrow")
     }
 
     @Test func aBreakfastOverABreakfastNamesWhatItReplaces() {
@@ -121,7 +121,7 @@ import Foundation
         let addition = PlanAddition.make(recipe: recipe("Oats"), on: day(0), mealTime: .breakfast,
                                          plans: [toast, plan(recipe("Curry"), on: 0)], today: now, calendar: cal)
         #expect(addition.replaced == toast)
-        #expect(addition.message == "Planned for today, instead of Toast")
+        #expect(addition.message == "Planned for breakfast today, instead of Toast")
     }
 
     // MARK: Adding

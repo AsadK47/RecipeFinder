@@ -1261,3 +1261,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Pre-existing] Renaming a group header the reader can't spot ("For the 2 layers:" → "For the 3 layers:") makes it an ingredient row and its rows lose their group.
 - ⚔️ [Pre-existing] Import passes no known groups, so a group it writes that the reader can't spot reads back as a row when the cook edits.
 - ⚔️ [Cosmetic] A stored "SAUCE" keeps its capitals while a newly typed "DRESSING:" becomes "Dressing" — mixed casing accepted.
+
+## 2026-12-05 (item pass: meal choice when planning — fixed: toast didn't name a non-dinner meal once the sheet closed (challenger, verified) → "Planned for breakfast tomorrow"; stale "dinner" comments (both reviewers))
+- ⚔️ [Test gap] Sheet default → `onPick` → plan wiring is untested below UI level: unit tests call `PlanAddition.make` with `.breakfast` directly; the default is pinned by `aRecipePlansAsItsOwnMeal` and the control's presence by the screenshot UI test. Accepted: wiring is two closure arguments.
+- ⚔️ [Accessibility] A four-segment `Picker(.segmented)` truncates "Breakfast" at AX text sizes (system control, as Groceries' mode picker) — look at it in an AX screenshot pass.

@@ -5,7 +5,7 @@ import SwiftUI
 extension MealPlanningView {
     /// A use-it-up idea planned from the 14-day sheet, confirmed with Undo like a recipe page's Add to plan.
     func addToPlan(_ recipe: RecipeModel, on day: Date, mealTime: MealTime) {
-        // Weekly dinners too, so the toast names one not yet copied into its week.
+        // Weekly meals too, so the toast names one not yet copied into its week.
         let plans = mealPlanningManager.mealPlans(for: day) + mealPlanningManager.recurringMealPlans
         let addition = PlanAddition.make(recipe: recipe, on: day, mealTime: mealTime, plans: plans, today: Date())
         withAnimation(.appGentle) {
