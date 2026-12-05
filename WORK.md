@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-05, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-05 Inbox 🐞 `RecipeImportToast` ✓ on failure — branch `agent/import-toast-kind`. Pre-mortem: (1) failure still shows ✓ → `failedSaveNeverShowsATick`, `sharedTextWithoutARecipeNeverShowsATick`; (2) duplicate share mislabelled as failure/success → `duplicateShareIsANoticeNotASuccess`; (3) copy drifts → tests pin the exact strings. Glyph changes only, colour stays accent (Rule 7: status comes with words).
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 `RecipeImportToast` ✓ on failure landed 84452bf..1b7ed58 (builder 2026-12-05; leftover branch agent/import-toast-kind auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Made it sheet multi-colour icons (Rule 7).
 ✅ Inbox 🟡 Rule 7 bare `.green` ticks landed 71e0434..c32a507 (builder 2026-12-05; leftover branch agent/green-ticks auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🐞 `RecipeImportToast` ✓ on failure.
 ✅ Inbox 🐞 Plan feels dinner-only landed cb2a92e..91b3517 (builder 2026-12-05; leftover branch agent/plan-any-meal auto-cleanup). Check nightly UI run for `app.segmentedControls["planDay.mealTime"]` in the Plan screenshot test. Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 bare `.green` ticks left (AddIngredientSheet, MealTimeCard, RecipeSearchView+Content).
 ✅ Inbox 🟡 Rule 7 hues left in Groceries rows landed dd0d645..6d4667c (builder 2026-12-04; leftover branch agent/groceries-row-hues auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Rule 7 bare `.green` ticks left (AddIngredientSheet, MealTimeCard, RecipeSearchView+Content).

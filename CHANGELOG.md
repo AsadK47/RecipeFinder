@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-05 · Inbox import toast glyph · 1b7ed58
+- For you: The message at the top of Recipes after you share a recipe in now shows a tick when it's saved, an info mark when you already have it and an alert mark when something went wrong, so you can tell at a glance.
+- Behind the build: tests pin each import message to its mark, and a challenger's catch moved the save-failure wording into the tested type before landing.
+
 ## 2026-12-05 · Inbox calm ticks · c32a507
 - For you: Ticks in Add ingredients, your planned meals and the Recipes import message now wear your theme colour, and a planned meal's card border matches, so every screen reads in one calm palette.
 - Behind the build: a source test now checks these screens for stray colours, including theme names that hide a green; a challenger caught the green card border before landing.

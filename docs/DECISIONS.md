@@ -5,6 +5,9 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Inbox 🐞 `RecipeImportToast` ✓ on failure** (`agent/import-toast-kind`, builder 2026-12-05): `RecipeImportNote` in
+  `SharedImportPlan.swift` (no new file) with three kinds — a duplicate share is a notice (ⓘ), not a failure. Glyph
+  changes only; colour stays accent (Rule 7: status colour must come with words, and the words already say it).
 - **Inbox 🐞 Plan feels dinner-only** (`agent/plan-any-meal`, builder 2026-12-05): meal is a visible segmented
   control, not the old title menu (owner: "why can you only add dinner?"). Default = recipe's own meal via
   `PlanDayChoices.mealTime(for:)` (category contains "breakfast" → Breakfast, else Dinner; no lunch/snack inference —
