@@ -74,7 +74,7 @@ struct MealTimeCard: View {
         .appCard()
         .overlay(
             RoundedRectangle(cornerRadius: AppTheme.cornerRadius16)
-                .stroke(recipe != nil ? AppTheme.success.opacity(0.3) : Color.white.opacity(0.1), lineWidth: 1)
+                .stroke(recipe != nil ? AppTheme.accentColor.opacity(0.3) : Color.white.opacity(0.1), lineWidth: 1)
         )
     }
 }

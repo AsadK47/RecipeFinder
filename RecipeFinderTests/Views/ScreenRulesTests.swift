@@ -117,7 +117,8 @@ struct ScreenRulesTests {
         "Views/Recipes/RecipeSearchView+Content.swift"
     ])
     func iconSetsAreCalm(path: String) throws {
-        let hue = try Regex(#"(?:Color)?\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown)\b"#)
+        // `AppTheme.success` / `.warning` are `.green` / `.orange` under another name (a planned meal's card border).
+        let hue = try Regex(#"(?:Color)?\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown)\b|AppTheme\.(success|warning)\b"#)
         for url in try Self.swiftFiles(in: [path]) {
             for (number, line) in try Self.codeLines(of: url) {
                 #expect(line.firstMatch(of: hue) == nil, "\(url.lastPathComponent):\(number) gives an icon its own hue")
