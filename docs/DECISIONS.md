@@ -5,6 +5,8 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Inbox 🟡 Made it sheet calm icons** (`agent/made-it-calm`, builder 2026-12-05): ✓/flame/fork → accent; the
+  milestone icon keeps `Badge.color` — it shows one badge, matching BadgeReveal/CookingStoryCard, not an icon set.
 - **Inbox 🐞 `RecipeImportToast` ✓ on failure** (`agent/import-toast-kind`, builder 2026-12-05): `RecipeImportNote` in
   `SharedImportPlan.swift` (no new file) with three kinds — a duplicate share is a notice (ⓘ), not a failure. Glyph
   changes only; colour stays accent (Rule 7: status colour must come with words, and the words already say it).

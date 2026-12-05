@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-05 · Inbox Made it calm icons · 4ed7fa3
+- For you: The Made it sheet's tick, streak and this-week icons now wear your theme colour, so the moment after cooking reads in one calm palette.
+- Behind the build: a source test now checks the Made it sheet for stray colours, and a challenger checked the change before landing.
+
 ## 2026-12-05 · Inbox import toast glyph · 1b7ed58
 - For you: The message at the top of Recipes after you share a recipe in now shows a tick when it's saved, an info mark when you already have it and an alert mark when something went wrong, so you can tell at a glance.
 - Behind the build: tests pin each import message to its mark, and a challenger's catch moved the save-failure wording into the tested type before landing.
