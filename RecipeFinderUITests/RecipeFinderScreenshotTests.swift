@@ -1483,9 +1483,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         return open.waitForExistence(timeout: 3)
     }
 
-    /// Lets images load and any toast fade before the shot.
     /// Empties To buy through its own menu (More options › Clear groceries › Clear all items) unless the plan's card
     /// or the empty list already shows. Once empty, the plan's card takes the empty message's place.
+    @MainActor
     private func clearGroceries(_ app: XCUIApplication) {
         if app.buttons["groceries.fromPlan.add"].waitForExistence(timeout: 3)
             || app.staticTexts["Your groceries list is empty"].exists { return }
@@ -1500,6 +1500,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(confirm.waitForNonExistence(timeout: 5), "Confirming should close the dialog.")
     }
 
+    /// Lets images load and any toast fade before the shot.
     private func settle(_ seconds: TimeInterval = 1.5) {
         _ = XCTWaiter().wait(for: [XCTestExpectation(description: "settle")], timeout: seconds)
     }
