@@ -11,7 +11,8 @@ struct ShopTrip: Equatable {
         let first: ShoppingListModel
         let items: [ShoppingListModel]
 
-        /// Same units add up ("2 cups" + "1 cup" → "3 cups"); different ones join ("454 g + 2 cups").
+        /// Same units add up ("2 cups" + "1 cup" → "3 cups"); different ones join ("454 g + 2 cups"). Empty for a
+        /// lone 1 with no unit, as on To buy (`ShopTrip.amount(_:)`).
         let amount: String
 
         init(first: ShoppingListModel, rest: [ShoppingListModel] = []) {
@@ -26,7 +27,9 @@ struct ShopTrip: Equatable {
                     totals.append((item.unit, key, item.quantity))
                 }
             }
-            amount = totals.map { ShopTrip.amount(quantity: $0.quantity, unit: $0.unit) }.joined(separator: " + ")
+            amount = rest.isEmpty
+                ? ShopTrip.amount(first)
+                : totals.map { ShopTrip.amount(quantity: $0.quantity, unit: $0.unit) }.joined(separator: " + ")
         }
 
         var id: UUID { first.id }

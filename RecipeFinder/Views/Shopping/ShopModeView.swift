@@ -122,11 +122,13 @@ struct ShopModeView: View {
                     .adaptiveForegroundColor()
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(item.amount)
-                    .font(.title3)
-                    .adaptiveSecondaryForeground()
-                    .lineLimit(1)
-                    .fixedSize()
+                if !item.amount.isEmpty {
+                    Text(item.amount)
+                        .font(.title3)
+                        .adaptiveSecondaryForeground()
+                        .lineLimit(1)
+                        .fixedSize()
+                }
             }
             .padding(.horizontal, AppTheme.spacing20)
             .padding(.vertical, AppTheme.spacing12)
@@ -138,7 +140,7 @@ struct ShopModeView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(item.name)
-        .accessibilityValue(item.isChecked ? "In the basket, \(item.amount)" : item.amount)
+        .accessibilityValue(item.isChecked ? (item.amount.isEmpty ? "In the basket" : "In the basket, \(item.amount)") : item.amount)
         .accessibilityAddTraits(item.isChecked ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("shop.row")
     }
