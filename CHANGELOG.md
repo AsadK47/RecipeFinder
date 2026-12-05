@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-05 · Inbox dead code servings · 79de103
+- For you: Changing a recipe's servings works as before, with a leaner app underneath.
+- Behind the build: two old servings helpers no screen used any more were removed with their tests, and a challenger confirmed nothing still reached them.
+
 ## 2026-12-05 · Inbox Made it calm icons · 4ed7fa3
 - For you: The Made it sheet's tick, streak and this-week icons now wear your theme colour, so the moment after cooking reads in one calm palette.
 - Behind the build: a source test now checks the Made it sheet for stray colours, and a challenger checked the change before landing.

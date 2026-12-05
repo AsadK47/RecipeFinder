@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 dead `servings(scaledBy:)` / `updateServings(to:)` deleted 79de103 (builder 2026-12-05; leftover branch agent/dead-servings auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane.
 ✅ Inbox 🟡 Made it sheet calm icons landed 4ed7fa3 (builder 2026-12-05; leftover branch agent/made-it-calm auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Dead code `RecipeModel.servings(scaledBy:)` / `updateServings(to:)`.
 ✅ Inbox 🐞 `RecipeImportToast` ✓ on failure landed 84452bf..1b7ed58 (builder 2026-12-05; leftover branch agent/import-toast-kind auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Made it sheet multi-colour icons (Rule 7).
 ✅ Inbox 🟡 Rule 7 bare `.green` ticks landed 71e0434..c32a507 (builder 2026-12-05; leftover branch agent/green-ticks auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🐞 `RecipeImportToast` ✓ on failure.
