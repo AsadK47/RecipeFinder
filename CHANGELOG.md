@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-05 · Inbox whitespace-only unit · b3aa5bd
+- For you: Grocery amounts read cleanly everywhere, so "200 g", "2 cups" and a lone "Lemons" look the same on your list, in the shop and in the list you share.
+- Behind the build: new tests caught the stray spaces first, then one shared trim fixed every amount, and a challenger traced each case before landing.
+
 ## 2026-12-05 · Inbox help meal planning tip · 47287ef
 - For you: The Meal planning tip in Help now walks you through Plan as it is today: add a dinner to a free night, fill the week in one go, or tap a day for breakfast, lunch or a snack.
 - Behind the build: every button name in the tip was checked against the Plan screen, and a challenger confirmed each claim before landing.

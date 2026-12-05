@@ -5,6 +5,12 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## Item decisions
+- **Inbox 🟡 whitespace-only unit** (`agent/whitespace-unit`, builder 2026-12-05): trim once in the private
+  `ShopTrip.amount(quantity:unit:)` (every amount, single and merged rows, goes through it); share text keys its
+  space off `ShopTrip.amount(item).isEmpty` instead of re-deriving the lone-1 rule (DRY). Trimming at save time
+  rejected — would touch persisted/synced data. Pre-mortem: (1) padded known unit " g " stays unpluralised/spaced →
+  `amountTrimsTheUnit`; (2) blank-unit item merged with no-unit item shows "3  " → `mergedRowTrimsUnits`; (3) share
+  text keeps a double space → `shareTextTrimsBlankUnit`. No UI layout change, so no screenshots needed.
 - **Inbox 🟡 shop mode lone "1"** (`agent/shop-lone-one`, builder 2026-12-05): only single-item rows reuse `ShopTrip.amount(_:)`; merged rows keep summed totals so "1 + 1 cup" still shows the 1 (blanking a lone-1 total inside the join was rejected — it would hide that). Pre-mortem: a merged pair reading "" (caught by `loneOneRowHasNoAmount` "2"), To buy/shop mismatch (test compares with `ShopTrip.amount`), VoiceOver trailing comma (view reads "In the basket" alone).
 - **Inbox 🟡 CategoryClassifier "tin" + prep notes** (`agent/classifier-tin`, builder 2026-12-05): a trailing tin is equipment only when no food keyword precedes it, so "chopped tomatoes 400g tin" stays Canned; bakeware whose first word is a food keyword (pie, bread, swiss roll) is listed in `equipmentPhrases`. Sold-as parts: rejected a closed "amount words" list (both reviewers: "1 large tin", "14-ounce tin" regress) — a part counts when it ends in the form, or opens with it followed only by and/drained/rinsed/defrosted/thawed or "in …". Accepted: "berries (fresh or frozen)" → Produce; a lone "1 tin" → Other.
 - **Inbox 🟡 success toast copy** (`agent/import-toast-copy`, builder 2026-12-05): `addRecipe` takes `RecipeImportNote.SaveSource` (imported/added), not a `RecipeImportNote` — a free note would let a failure/notice glyph follow a successful save (challenger). Rejected: a view test for the .imported/.added choice at call sites (view code; low impact, wrong verb only).
