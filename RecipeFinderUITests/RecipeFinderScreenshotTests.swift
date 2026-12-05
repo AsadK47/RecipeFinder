@@ -1233,6 +1233,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         tab(app, "Groceries", shot: nil)
         let toBuy = app.buttons["To buy"]
         if toBuy.waitForExistence(timeout: 5) { toBuy.tap() }
+        // Start from an empty list: an earlier test on the shard (testCaptureScreenshots adds the first recipe's
+        // ingredients) can already hold everything tonight's seeded dinner needs, which rightly hides the card.
+        clearGroceries(app)
         let add = app.buttons["groceries.fromPlan.add"]
         checkpoint(app, "from your plan")
         XCTAssertTrue(add.waitForExistence(timeout: 10), "Groceries should offer what the planned meals still need.")
@@ -1481,6 +1484,22 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     }
 
     /// Lets images load and any toast fade before the shot.
+    /// Empties To buy through its own menu (More options › Clear groceries › Clear all items) unless the plan's card
+    /// or the empty list already shows. Once empty, the plan's card takes the empty message's place.
+    private func clearGroceries(_ app: XCUIApplication) {
+        if app.buttons["groceries.fromPlan.add"].waitForExistence(timeout: 3)
+            || app.staticTexts["Your groceries list is empty"].exists { return }
+        app.buttons["groceries.more"].tap()
+        let clear = app.buttons["Clear groceries"]
+        checkpoint(app, "clear groceries")
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "To buy's menu should offer Clear groceries.")
+        clear.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clear all items'")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Clearing should ask to confirm.")
+        confirm.tap()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 5), "Confirming should close the dialog.")
+    }
+
     private func settle(_ seconds: TimeInterval = 1.5) {
         _ = XCTWaiter().wait(for: [XCTestExpectation(description: "settle")], timeout: seconds)
     }
