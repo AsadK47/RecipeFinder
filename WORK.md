@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 HelpView meal planning tip landed 47287ef (builder 2026-12-05; leftover branch agent/help-plan-tip auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 whitespace-only unit (`ShopTrip.amount` trim).
 ✅ Inbox 🟡 shop mode lone "1" landed f57af8a..fb59d3f (builder 2026-12-05; leftover branch agent/shop-lone-one auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 HelpView.swift:40 Meal Planning tip ("tapping dates").
 ✅ Inbox 🟡 CategoryClassifier "tin" + prep-note storage words landed 4f6ed77..8e34091 (builder 2026-12-05; leftover branch agent/classifier-tin auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 ShopTrip.swift:31 lone "1" in shop mode.
 ✅ Inbox 🟡 success toast copy → `RecipeImportNote.imported/added` + `SaveSource` landed f1b580b..59876c3 (builder 2026-12-05; leftover branch agent/import-toast-copy auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane.
