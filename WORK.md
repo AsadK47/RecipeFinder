@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 CategoryClassifier "tin" + prep-note storage words landed 4f6ed77..8e34091 (builder 2026-12-05; leftover branch agent/classifier-tin auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 ShopTrip.swift:31 lone "1" in shop mode.
 ✅ Inbox 🟡 success toast copy → `RecipeImportNote.imported/added` + `SaveSource` landed f1b580b..59876c3 (builder 2026-12-05; leftover branch agent/import-toast-copy auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane.
 ✅ Inbox 🔴 `recipefinderbackup` exported UTI landed 86874e9..d3a92fe (builder 2026-12-05; leftover branch agent/backup-uti auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 success toast copy → `RecipeImportNote.imported(name:)`/`.added(name:)`.
 ✅ Inbox 🐞 nightly `testZZZZGroceriesFromPlan` landed c9d6c2b (builder 2026-12-05; leftover branch agent/groceries-from-plan-order auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🔴 Info.plist `recipefinderbackup` exported UTI + BackupDocument round-trip test.

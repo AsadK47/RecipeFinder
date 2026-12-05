@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-05 · Inbox classifier tin · 8e34091
+- For you: Groceries now files a cake or springform tin as kitchen kit rather than a tin of food, and a note like "butter, frozen and grated" keeps the butter in its usual aisle.
+- Behind the build: new tests caught the old sorting first, and two reviewers plus a challenger traced every case, catching one wrong expectation before landing.
+
 ## 2026-12-05 · Inbox import toast copy · 59876c3
 - For you: The message after you import or add a recipe reads the same as before, now kept in one tested place so it stays clear as the app grows.
 - Behind the build: tests pin the Imported and Added wording and that every save shows a tick; a challenger's catch made the save path accept only success messages before landing.
