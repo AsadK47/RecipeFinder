@@ -2,10 +2,10 @@ import SwiftUI
 import Kingfisher
 
 /// Plan's recipe picker (vision reset 2026-11-29): search, then Recent / Favourites / All recipes; one tap plans the
-/// day. Dinner unless the cook picks another meal in the bar — never a forced step.
+/// day. The meal shows on top, set to Dinner unless another is picked — never a forced step.
 struct RecipeSelectionSheet: View {
     @Environment(\.recipeStore) private var recipeStore
-    /// The day being planned, named in the bar.
+    /// The day being planned, named in the title.
     let day: Date
     let onSelect: (RecipeModel, MealTime) -> Void
     /// A snack needn't be a recipe ("an apple"): offered while Snack is the meal. Was reached from the title row's
@@ -29,6 +29,9 @@ struct RecipeSelectionSheet: View {
 
     var body: some View {
         VStack(spacing: AppTheme.spacing12) {
+            mealTimePicker
+                .padding(.horizontal)
+
             AppSearchField(text: $searchText, placeholder: "Search recipes…")
                 .padding(.horizontal)
 
@@ -82,33 +85,17 @@ struct RecipeSelectionSheet: View {
         .onAppear(perform: rebuild)
         .onChange(of: searchText) { _, _ in rebuild() }
         .onChange(of: recipeStore.recipes) { _, _ in rebuild() }
-        .toolbar {
-            ToolbarItem(placement: .principal) { mealTimeMenu }
-        }
         .sheetCancelButton()
-        .sheetScaffold()
+        .sheetScaffold(day.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)))
     }
 
-    /// "Dinner · Wed 2 Dec ▾" as the sheet's title: dinner by default, another meal one tap away.
-    private var mealTimeMenu: some View {
-        Menu {
-            Picker("Meal", selection: $mealTime) {
-                ForEach(MealTime.allCases, id: \.self) { Label($0.rawValue, systemImage: $0.icon).tag($0) }
-            }
-        } label: {
-            HStack(spacing: AppTheme.spacing4) {
-                Text("\(mealTime.rawValue) · \(day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))")
-                    .font(.headline)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Image(systemName: "chevron.down")
-                    .font(.caption.weight(.semibold))
-            }
-            .adaptiveForegroundColor()
-            .frame(minHeight: AppTheme.height44)
+    /// Breakfast / Lunch / Dinner / Snack in view, not hidden in a title menu (owner 2026-12-04: "why can you only add
+    /// dinner?").
+    private var mealTimePicker: some View {
+        Picker("Meal", selection: $mealTime) {
+            ForEach(MealTime.allCases, id: \.self) { Text($0.rawValue).tag($0) }
         }
-        .accessibilityLabel("\(mealTime.rawValue), \(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))")
-        .accessibilityHint("Changes which meal this plans")
+        .pickerStyle(.segmented)
         .accessibilityIdentifier("mealPicker.mealTime")
     }
 

@@ -172,10 +172,10 @@ struct MealPlanningView: View {
             }
         }
         .sheet(item: $addSource) { recipe in
-            PlanDaySheet(purpose: .add(recipe)) { day in addToPlan(recipe, on: day) }
+            PlanDaySheet(purpose: .add(recipe)) { day, meal in addToPlan(recipe, on: day, mealTime: meal) }
         }
         .sheet(item: $moveSource) { dinner in
-            PlanDaySheet(purpose: .move(dinner)) { day in moveFromSheet(dinner, to: day) }
+            PlanDaySheet(purpose: .move(dinner)) { day, _ in moveFromSheet(dinner, to: day) }
         }
         .sheet(item: $reminderContext) { context in
             MealReminderSheet(

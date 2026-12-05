@@ -25,7 +25,8 @@ small section near the bottom, Settings.
 
 **Key flows**
 - *Plan a recipe:* on any recipe, **Add to plan** → a half sheet of the next 14 days with what's already planned → tap a
-  day → done, with an Undo toast. From Plan: tap a day's + → search / recent / favourites → tap one.
+  day → done, with an Undo toast; Breakfast / Lunch / Dinner / Snack sits on top, set to the recipe's own meal. From
+  Plan: tap a day's + → the same meal choice, search / recent / favourites → tap one.
 - *Food preferences:* never asked at launch. The first time Discover opens, one skippable card: "Tailor your
   suggestions". Choices filter the feed and show as a chip ("Without: nuts, dairy ✕"). Never claim a recipe is
   allergen-safe — "Always check labels."

@@ -1192,8 +1192,11 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["planDay.13"].exists, "Add to plan should reach two weeks ahead.")
         settle()
         snap(app, "73-add-to-plan")
-        let lead = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Pick a night for '")).firstMatch.label
-        let recipeName = String(lead.dropFirst("Pick a night for ".count))
+        // The meal is a visible choice, not hidden in a menu (owner 2026-12-04).
+        XCTAssertTrue(app.segmentedControls["planDay.mealTime"].exists, "Add to plan should show the meal choice.")
+        // "Pick a night for X" (dinner) or "Pick a day for X" (a breakfast recipe).
+        let lead = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Pick a '")).firstMatch.label
+        let recipeName = lead.range(of: " for ").map { String(lead[$0.upperBound...]) } ?? lead
         // Pick a night that doesn't already hold this recipe, so the add changes the plan and offers Undo.
         var night = tomorrow
         for index in 1..<14 where app.buttons["planDay.\(index)"].label.contains(recipeName) == false {

@@ -166,10 +166,10 @@ extension RecipeDetailView {
     // MARK: - Add to plan
 
     /// One tap from the 14-day sheet plans the dinner; the toast's Undo puts the night back as it was.
-    func addToPlan(_ planned: RecipeModel, on day: Date) {
+    func addToPlan(_ planned: RecipeModel, on day: Date, mealTime: MealTime) {
         // Weekly dinners too, so the toast names one not yet copied into its week.
         let plans = mealPlanning.mealPlans(for: day) + mealPlanning.recurringMealPlans
-        let addition = PlanAddition.make(recipe: planned, on: day, plans: plans, today: Date())
+        let addition = PlanAddition.make(recipe: planned, on: day, mealTime: mealTime, plans: plans, today: Date())
         mealPlanning.plan(addition)
         pendingPlanAddition = addition
         showAddedFeedback = nil // one toast at a time: both sit at the bottom

@@ -4,10 +4,10 @@ import SwiftUI
 // MealPlanningView+Actions to keep each file under ~300 lines (vision reset 2026-11-29).
 extension MealPlanningView {
     /// A use-it-up idea planned from the 14-day sheet, confirmed with Undo like a recipe page's Add to plan.
-    func addToPlan(_ recipe: RecipeModel, on day: Date) {
+    func addToPlan(_ recipe: RecipeModel, on day: Date, mealTime: MealTime) {
         // Weekly dinners too, so the toast names one not yet copied into its week.
         let plans = mealPlanningManager.mealPlans(for: day) + mealPlanningManager.recurringMealPlans
-        let addition = PlanAddition.make(recipe: recipe, on: day, plans: plans, today: Date())
+        let addition = PlanAddition.make(recipe: recipe, on: day, mealTime: mealTime, plans: plans, today: Date())
         withAnimation(.appGentle) {
             mealPlanningManager.plan(addition)
             updateSelectedMealTimes(for: selectedDate)

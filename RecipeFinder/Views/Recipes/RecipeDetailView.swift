@@ -137,7 +137,7 @@ struct RecipeDetailView: View {
                                  onAdd: addIngredientsToShoppingList)
         }
         .sheet(item: $planSheetRecipe) { planRecipe in
-            PlanDaySheet(purpose: .add(planRecipe)) { day in addToPlan(planRecipe, on: day) }
+            PlanDaySheet(purpose: .add(planRecipe)) { day, meal in addToPlan(planRecipe, on: day, mealTime: meal) }
         }
         .sheet(isPresented: $showAddToCollection) {
             AddToCollectionSheet(recipe: recipe)

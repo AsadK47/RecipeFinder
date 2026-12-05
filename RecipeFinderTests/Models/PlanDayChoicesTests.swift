@@ -38,8 +38,8 @@ import Foundation
                       isRecurring: recurring)
     }
 
-    private func days(_ plans: [MealPlanModel]) -> [PlanDayChoices.Day] {
-        PlanDayChoices.days(today: now, plans: plans, calendar: cal)
+    private func days(_ plans: [MealPlanModel], _ mealTime: MealTime = .dinner) -> [PlanDayChoices.Day] {
+        PlanDayChoices.days(today: now, plans: plans, mealTime: mealTime, calendar: cal)
     }
 
     // MARK: Days
@@ -58,19 +58,70 @@ import Foundation
     @Test func eachDayShowsItsPlannedDinner() {
         let curry = recipe("Curry"), toast = recipe("Toast")
         let shown = days([plan(curry, on: 2), plan(toast, on: 3, .breakfast)])
-        #expect(shown[2].dinnerName == "Curry")
-        #expect(shown[3].dinnerName == nil)
-        #expect(shown[0].dinnerName == nil)
+        #expect(shown[2].mealName == "Curry")
+        #expect(shown[3].mealName == nil)
+        #expect(shown[0].mealName == nil)
     }
 
     /// A weekly dinner from last Tuesday will be copied into Tuesday: that day isn't free.
     @Test func aWeeklyDinnerHoldsItsWeekdayAhead() {
         let soup = recipe("Soup")
         let shown = days([plan(soup, on: -4, recurring: true)])
-        #expect(shown[3].dinnerName == "Soup")
+        #expect(shown[3].mealName == "Soup")
         #expect(shown[3].isRepeating)
-        #expect(shown[10].dinnerName == "Soup")
-        #expect(shown[4].dinnerName == nil)
+        #expect(shown[10].mealName == "Soup")
+        #expect(shown[4].mealName == nil)
+    }
+
+    // MARK: Any meal (owner 2026-12-04 "why can you only add dinner?")
+
+    @Test func eachDayShowsThatMealsEntry() {
+        let curry = recipe("Curry"), toast = recipe("Toast")
+        let shown = days([plan(curry, on: 3), plan(toast, on: 3, .breakfast)], .breakfast)
+        #expect(shown[3].mealName == "Toast")
+        #expect(shown[2].mealName == nil)
+    }
+
+    @Test func aWeeklyBreakfastHoldsItsWeekdayAhead() {
+        let oats = recipe("Oats")
+        let shown = days([plan(oats, on: -4, .breakfast, recurring: true)], .breakfast)
+        #expect(shown[3].mealName == "Oats")
+        #expect(shown[3].isRepeating)
+        #expect(days([plan(oats, on: -4, .breakfast, recurring: true)])[3].mealName == nil)
+    }
+
+    @Test func todayIsTodayForMealsOtherThanDinner() {
+        #expect(days([], .lunch)[0].title == "Today")
+        #expect(days([], .dinner)[0].title == "Tonight")
+    }
+
+    @Test(arguments: [("Breakfast", MealTime.breakfast), ("breakfast", .breakfast), ("Main", .dinner),
+                      ("Dessert", .dinner), ("", .dinner)])
+    func aRecipePlansAsItsOwnMeal(category: String, expected: MealTime) {
+        let dish = RecipeModel(
+            name: "Dish", category: category, difficulty: "Basic", prepTime: "", cookingTime: "", baseServings: 2,
+            ingredients: [], prePrepInstructions: [], instructions: [], notes: ""
+        )
+        #expect(PlanDayChoices.mealTime(for: dish) == expected)
+    }
+
+    @Test func planningABreakfastLandsOnThatDaysBreakfast() {
+        let oats = recipe("Oats"), curry = recipe("Curry")
+        let dinner = plan(curry, on: 1)
+        let addition = PlanAddition.make(recipe: oats, on: day(1), mealTime: .breakfast, plans: [dinner], today: now,
+                                         calendar: cal)
+        #expect(addition.added.mealTime == .breakfast)
+        #expect(addition.added.date == cal.startOfDay(for: day(1)))
+        #expect(addition.replaced == nil)
+        #expect(addition.message == "Planned for tomorrow")
+    }
+
+    @Test func aBreakfastOverABreakfastNamesWhatItReplaces() {
+        let toast = plan(recipe("Toast"), on: 0, .breakfast)
+        let addition = PlanAddition.make(recipe: recipe("Oats"), on: day(0), mealTime: .breakfast,
+                                         plans: [toast, plan(recipe("Curry"), on: 0)], today: now, calendar: cal)
+        #expect(addition.replaced == toast)
+        #expect(addition.message == "Planned for today, instead of Toast")
     }
 
     // MARK: Adding
@@ -199,6 +250,16 @@ import Foundation
         let addition = PlanAddition.make(recipe: recipe("Pasta"), on: tomorrow, plans: sut.mealPlans, today: Date())
         sut.plan(addition)
         #expect(sut.mealPlan(for: tomorrow, mealTime: .dinner)?.recipeName == "Pasta")
+    }
+
+    @Test func planningABreakfastFromTheRecipePageLandsOnThatDaysBreakfast() throws {
+        let sut = try makeManager()
+        let oats = recipe("Oats")
+        let addition = PlanAddition.make(recipe: oats, on: tomorrow, mealTime: .breakfast, plans: sut.mealPlans,
+                                         today: Date())
+        sut.plan(addition)
+        #expect(sut.mealPlan(for: tomorrow, mealTime: .breakfast)?.recipeName == "Oats")
+        #expect(sut.mealPlan(for: tomorrow, mealTime: .dinner) == nil)
     }
 
     @Test func undoTakesANewDinnerOff() throws {
