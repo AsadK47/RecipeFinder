@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-05, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-05 Inbox 🐞 nightly `testZZZZGroceriesFromPlan` — branch `agent/groceries-from-plan-order` (clear To buy before the card check); dispatched Build & Test on the branch for UI shards.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 nightly `testZZZZGroceriesFromPlan` landed c9d6c2b (builder 2026-12-05; leftover branch agent/groceries-from-plan-order auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🔴 Info.plist `recipefinderbackup` exported UTI + BackupDocument round-trip test.
 ✅ Inbox 🟡 dead `servings(scaledBy:)` / `updateServings(to:)` deleted 79de103 (builder 2026-12-05; leftover branch agent/dead-servings auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane.
 ✅ Inbox 🟡 Made it sheet calm icons landed 4ed7fa3 (builder 2026-12-05; leftover branch agent/made-it-calm auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Dead code `RecipeModel.servings(scaledBy:)` / `updateServings(to:)`.
 ✅ Inbox 🐞 `RecipeImportToast` ✓ on failure landed 84452bf..1b7ed58 (builder 2026-12-05; leftover branch agent/import-toast-kind auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Made it sheet multi-colour icons (Rule 7).
@@ -173,7 +173,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Nightly `testZZZZGroceriesFromPlan` red (2026-12-05)**: not a regression of cb2a92e — test-order dependency. Evidence: run 47470887969 shard 1 dump shows To buy already holding the first bundled recipe's ingredients (testCaptureScreenshots "Add all" earlier on the shard) and `-seed-tonight-plan` plans that same recipe, so `WeekGroceryPlan.needsMore` is rightly false. Shards are dealt by duration, so the order changed when the test list changed (12-04 shard 1 also ran EstimateAmounts etc. and passed). Fix: the test empties To buy through its own menu first (no app change, no assertion weakened). Rejected: changing the seed hook's recipe choice (still order-dependent). Pre-mortem: menu label drift → helper asserts fail loudly; At home items covering the plan → card still hidden (not seen in the dump); dialog button not found → assertion names it.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
