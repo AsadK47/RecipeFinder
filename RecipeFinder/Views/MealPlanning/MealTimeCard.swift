@@ -38,14 +38,14 @@ struct MealTimeCard: View {
                     HStack(spacing: AppTheme.spacing6) {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.caption2)
-                            .foregroundStyle(.green)
+                            .foregroundStyle(AppTheme.accentColor)
                         Text(dishName)
                             .font(.caption)
                             .lineLimit(1)
                         if isRecurring {
                             Image(systemName: "repeat")
                                 .font(.system(size: 9, weight: .semibold))
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(.secondary)
                         }
                     }
                     .adaptiveForegroundColor(opacity: AppTheme.veryHighEmphasisOpacity)

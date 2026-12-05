@@ -147,7 +147,7 @@ struct AddIngredientSheet: View {
                 Spacer()
                 
                 Image(systemName: isInKitchen ? "checkmark.circle.fill" : "plus.circle")
-                    .foregroundStyle(isInKitchen ? .green : AppTheme.accentColor)
+                    .foregroundStyle(AppTheme.accentColor)
                     .font(.title3)
             }
             .padding(.horizontal, AppTheme.spacing16)

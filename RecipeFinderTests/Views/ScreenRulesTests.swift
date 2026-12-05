@@ -108,10 +108,13 @@ struct ScreenRulesTests {
     }
 
     /// Add a recipe's four tiles were blue, purple, pink and teal, and a grocery row's recurring pin was orange;
-    /// the row's "In kitchen" tag was blue, its Pin swipe orange and search's added ✓ green.
+    /// the row's "In kitchen" tag was blue, its Pin swipe orange and search's added ✓ green. Add ingredients'
+    /// in-kitchen ✓, a planned meal's ✓ and repeat, and the Recipes import toast's ✓ were bare green/orange.
     @Test("Icon sets wear the accent or a neutral, not a hue per icon", arguments: [
         "Views/Import/AddRecipeOption.swift", "Views/Import/ImportView.swift",
-        "Views/Shopping/ShoppingListItemRow.swift", "Views/Shopping/GrocerySearchResultsView.swift"
+        "Views/Shopping/ShoppingListItemRow.swift", "Views/Shopping/GrocerySearchResultsView.swift",
+        "Views/Kitchen/AddIngredientSheet.swift", "Views/MealPlanning/MealTimeCard.swift",
+        "Views/Recipes/RecipeSearchView+Content.swift"
     ])
     func iconSetsAreCalm(path: String) throws {
         let hue = try Regex(#"(?:Color)?\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown)\b"#)

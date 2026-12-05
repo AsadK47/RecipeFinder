@@ -80,7 +80,7 @@ struct RecipeImportToast: View {
     var body: some View {
         HStack(spacing: AppTheme.spacing8) {
             Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(.green)
+                .foregroundStyle(AppTheme.accentColor)
 
             Text(message)
                 .font(.subheadline)
