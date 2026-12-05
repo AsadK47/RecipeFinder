@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-05 · Inbox shop mode lone one · fb59d3f
+- For you: In the shop, an item you need one of shows its name alone, matching your To buy list, so each row reads at a glance.
+- Behind the build: a test caught the stray "1" first, the shop screenshot was checked after the fix, and a reviewer plus a challenger found nothing to change.
+
 ## 2026-12-05 · Inbox classifier tin · 8e34091
 - For you: Groceries now files a cake or springform tin as kitchen kit rather than a tin of food, and a note like "butter, frozen and grated" keeps the butter in its usual aisle.
 - Behind the build: new tests caught the old sorting first, and two reviewers plus a challenger traced every case, catching one wrong expectation before landing.
