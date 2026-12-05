@@ -120,7 +120,19 @@ struct ShopTripTests {
         #expect(carrots?.amount == "454 g + 2 cups")
         #expect(carrots?.items.count == 2)
         #expect(milk?.amount == "3 cups")
-        #expect(trip.rows.first { $0.name == "Onion" }?.amount == "1")
+        #expect(trip.rows.first { $0.name == "Onion" }?.amount == "")
+    }
+
+    @Test("A lone 1 with no unit reads as the name alone in shop mode, as on To buy; two of them read 2")
+    func loneOneRowHasNoAmount() {
+        let single = ShopTrip(items: [item("Lemon", "Produce")], store: nil)
+        let pair = ShopTrip(items: [item("Lemon", "Produce"), item("lemon", "Produce")], store: nil)
+        let mixed = ShopTrip(items: [item("Lemon", "Produce"), item("Lemon", "Produce", quantity: 1, unit: "cup")], store: nil)
+
+        #expect(single.rows.first?.amount == "")
+        #expect(single.rows.first?.amount == ShopTrip.amount(item("Lemon", "Produce")))
+        #expect(pair.rows.first?.amount == "2")
+        #expect(mixed.rows.first?.amount == "1 + 1 cup")
     }
 
     @Test("A merged row is in the basket only once every item in it is ticked; a tap flips what's left, then all")
