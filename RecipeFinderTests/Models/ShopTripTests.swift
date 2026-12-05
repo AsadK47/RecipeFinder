@@ -79,6 +79,18 @@ struct ShopTripTests {
         #expect(ShopTrip.amount(item("Garlic", "Produce", quantity: 1, unit: "clove")) == "1 clove")
     }
 
+    @Test("A blank or padded unit reads as no unit: \"2\", not \"2 \"; \"200 g\", not \"200  g \"",
+          arguments: [(2, " ", "2"), (1, " ", ""), (200, " g ", "200 g"), (2, "\tcup ", "2 cups")])
+    func amountTrimsTheUnit(quantity: Int, unit: String, expected: String) {
+        #expect(ShopTrip.amount(item("Lemon", "Produce", quantity: quantity, unit: unit)) == expected)
+    }
+
+    @Test("Merged rows trim each unit, so a blank unit adds up with no unit")
+    func mergedRowTrimsUnits() {
+        let trip = ShopTrip(items: [item("Lemon", "Produce", unit: " "), item("Lemon", "Produce", quantity: 2)], store: nil)
+        #expect(trip.rows.first?.amount == "3")
+    }
+
     @Test("More than one of a count unit reads as a plural; weights, volumes and spoons stay as they are",
           arguments: [
               (16, "clove", "16 cloves"), (2, "cup", "2 cups"), (4, "handful", "4 handfuls"), (3, "pinch", "3 pinches"),

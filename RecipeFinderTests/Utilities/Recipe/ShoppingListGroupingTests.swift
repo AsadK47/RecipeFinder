@@ -87,4 +87,12 @@ struct ShoppingListGroupingTests {
         let text = ShoppingListGrouping.shareText(for: ShoppingListGrouping.grouped([flour]))
         #expect(text.contains(expected))
     }
+
+    @Test("Share text leaves off a lone 1 with a blank unit, with no stray space",
+          arguments: [(1, " ", "○ Lemons\n"), (2, " ", "○ 2 Lemons\n")])
+    func shareTextTrimsBlankUnit(quantity: Int, unit: String, expected: String) {
+        let lemons = ShoppingListModel(name: "Lemons", quantity: quantity, unit: unit, category: "Produce")
+        let text = ShoppingListGrouping.shareText(for: ShoppingListGrouping.grouped([lemons]))
+        #expect(text.contains(expected))
+    }
 }
