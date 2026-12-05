@@ -3,8 +3,8 @@ import UniformTypeIdentifiers
 
 /// `FileDocument` wrapper letting `fileExporter`/`fileImporter` move `BackupCodec` bytes as a `.recipefinderbackup` file.
 struct BackupDocument: FileDocument {
-    /// Content type from `BackupCodec.fileExtension`, falling back to JSON if the custom extension can't resolve.
-    static let backupType = UTType(filenameExtension: BackupCodec.fileExtension) ?? .json
+    /// Declared in Info.plist (`UTExportedTypeDeclarations`, conforms to `public.json`, extension `BackupCodec.fileExtension`).
+    static let backupType = UTType(exportedAs: "com.recipefinder.backup", conformingTo: .json)
 
     static var readableContentTypes: [UTType] { [backupType, .json] }
 
@@ -15,13 +15,21 @@ struct BackupDocument: FileDocument {
     }
 
     init(configuration: ReadConfiguration) throws {
-        guard let contents = configuration.file.regularFileContents else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-        data = contents
+        data = try Self.contents(of: configuration.file)
     }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        Self.fileWrapper(for: data)
+    }
+
+    static func fileWrapper(for data: Data) -> FileWrapper {
         FileWrapper(regularFileWithContents: data)
+    }
+
+    static func contents(of wrapper: FileWrapper) throws -> Data {
+        guard let contents = wrapper.regularFileContents else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return contents
     }
 }
