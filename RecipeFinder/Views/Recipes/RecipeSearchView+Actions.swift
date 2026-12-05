@@ -42,17 +42,15 @@ extension RecipeSearchView {
         if let prefill = await RecipeTextImportRouter().prefill(for: text) {
             sharedWizardPrefill = prefill
         } else {
-            showImportToast("Couldn't find a recipe in the shared text")
+            showImportToast(.failed("Couldn't find a recipe in the shared text"))
         }
     }
 
     private func ingest(sharedRecipe recipe: RecipeModel) {
-        switch SharedImportPlan.verdict(for: recipe, existingNames: recipes.map { $0.name }) {
-        case .duplicate:
-            showImportToast("\"\(recipe.name)\" is already in your recipes")
-        case .incomplete:
-            showImportToast("Couldn't read a full recipe from that share")
-        case .add:
+        let verdict = SharedImportPlan.verdict(for: recipe, existingNames: recipes.map { $0.name })
+        if let note = RecipeImportNote.forShare(verdict, name: recipe.name) {
+            showImportToast(note)
+        } else {
             addRecipe(recipe, successMessage: "Imported \"\(recipe.name)\"")
         }
     }
@@ -60,22 +58,22 @@ extension RecipeSearchView {
     /// Adds a new/imported recipe optimistically then persists; on save failure it rolls back and alerts rather than vanishing on relaunch.
     func addRecipe(_ recipe: RecipeModel, successMessage: String) {
         guard recipeStore.add(recipe) else {
-            showImportToast("Couldn't save \"\(recipe.name)\". Please try again.")
+            showImportToast(.failed("Couldn't save \"\(recipe.name)\". Please try again."))
             return
         }
 
         HapticManager.shared.success()
-        showImportToast(successMessage)
+        showImportToast(.saved(successMessage))
     }
 
-    private func showImportToast(_ message: String) {
+    private func showImportToast(_ note: RecipeImportNote) {
         withAnimation(.appGentle) {
-            importToastMessage = message
+            importToast = note
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
             withAnimation(.easeOut(duration: AppTheme.animationDuration08)) {
-                importToastMessage = nil
+                importToast = nil
             }
         }
     }

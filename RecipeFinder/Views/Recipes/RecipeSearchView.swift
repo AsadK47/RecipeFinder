@@ -16,7 +16,7 @@ struct RecipeSearchView: View {
     @State var filters = RecipeFilterCriteria()
     @State var sharedImportURL: SharedImportURL?
     @State var sharedWizardPrefill: RecipeWizardView.PrefilledRecipeData?
-    @State var importToastMessage: String?
+    @State var importToast: RecipeImportNote?
     @State var recipeToDelete: RecipeModel?
     @State var cachedFilteredRecipes: [RecipeModel] = []
     /// The filter sheet's courses, tags and cuisines; rebuilt when the library changes, not in `body`.
@@ -117,8 +117,8 @@ struct RecipeSearchView: View {
             AppBackground()
             allRecipesContent
 
-            if let importToastMessage {
-                RecipeImportToast(message: importToastMessage)
+            if let importToast {
+                RecipeImportToast(note: importToast)
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .zIndex(1)
             }

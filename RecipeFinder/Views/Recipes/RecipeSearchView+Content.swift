@@ -75,14 +75,14 @@ extension RecipeSearchView {
 
 /// "Imported …" / "Couldn't …" capsule that slides in at the top of Recipes after a share or save.
 struct RecipeImportToast: View {
-    let message: String
+    let note: RecipeImportNote
 
     var body: some View {
         HStack(spacing: AppTheme.spacing8) {
-            Image(systemName: "checkmark.circle.fill")
+            Image(systemName: note.symbol)
                 .foregroundStyle(AppTheme.accentColor)
 
-            Text(message)
+            Text(note.message)
                 .font(.subheadline)
                 .adaptiveForegroundColor()
                 .lineLimit(2)

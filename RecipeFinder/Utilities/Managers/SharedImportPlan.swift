@@ -63,3 +63,37 @@ struct SharedImportPlan: Equatable {
         name.trimmingCharacters(in: .whitespaces).lowercased()
     }
 }
+
+/// The Recipes tab's import toast: its words and how the import went, so a failure never wears a success tick.
+struct RecipeImportNote: Equatable {
+    enum Kind: Equatable {
+        case saved
+        /// Nothing went wrong, but nothing was added (the recipe is already there).
+        case notice
+        case failed
+    }
+
+    let message: String
+    let kind: Kind
+
+    static func saved(_ message: String) -> Self { Self(message: message, kind: .saved) }
+    static func notice(_ message: String) -> Self { Self(message: message, kind: .notice) }
+    static func failed(_ message: String) -> Self { Self(message: message, kind: .failed) }
+
+    var symbol: String {
+        switch kind {
+        case .saved: "checkmark.circle.fill"
+        case .notice: "info.circle.fill"
+        case .failed: "exclamationmark.circle.fill"
+        }
+    }
+
+    /// The toast for a share that wasn't saved silently; `nil` for `.add`, whose toast follows the save.
+    static func forShare(_ verdict: SharedImportPlan.Verdict, name: String) -> Self? {
+        switch verdict {
+        case .add: nil
+        case .duplicate: .notice("\"\(name)\" is already in your recipes")
+        case .incomplete: .failed("Couldn't read a full recipe from that share")
+        }
+    }
+}

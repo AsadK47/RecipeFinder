@@ -104,4 +104,31 @@ import Foundation
         let half = Self.recipe("Soup", ingredients: [], steps: [])
         #expect(SharedImportPlan.verdict(for: half, existingNames: ["soup"]) == .duplicate)
     }
+
+    // MARK: - Import toast kind (a failure never shows a ✓)
+
+    @Test func savedShowsATick() {
+        #expect(RecipeImportNote.saved("Imported \"Soup\"").symbol == "checkmark.circle.fill")
+    }
+
+    @Test func failureNeverShowsATick() {
+        let failed = RecipeImportNote.failed("Couldn't save \"Soup\". Please try again.")
+        #expect(failed.kind == .failed)
+        #expect(failed.symbol == "exclamationmark.circle.fill")
+    }
+
+    @Test func duplicateShareIsANoticeNotASuccess() {
+        let note = RecipeImportNote.forShare(.duplicate, name: "Soup")
+        #expect(note == .notice("\"Soup\" is already in your recipes"))
+        #expect(note?.symbol == "info.circle.fill")
+    }
+
+    @Test func incompleteShareIsAFailure() {
+        #expect(RecipeImportNote.forShare(.incomplete, name: "Soup")
+            == .failed("Couldn't read a full recipe from that share"))
+    }
+
+    @Test func addedShareWaitsForTheSave() {
+        #expect(RecipeImportNote.forShare(.add, name: "Soup") == nil)
+    }
 }
