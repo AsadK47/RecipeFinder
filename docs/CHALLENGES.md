@@ -288,7 +288,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - Not fixed — the word lists are heuristics; each new phrasing is another edit (see the [Strategy] timer-regex freeze, still unanswered).
 
 ## 2026-11-28 (item pass: dash before a fraction glyph — fixed: em dash "1—½" still a range (both), glyph list copied a third time (challenger) → shared `NumberText.joiningDashedFractions` + set-equality test)
-- ⚔️ [Data] Spaced "1 - ½ cup" still reads as the range → ½ — kept: timers treat a spaced dash as punctuation ("gas mark 4 - 25 minutes"), and joining it is a reading choice; rare at line start. → Superseded 2026-12-06: one dash rule joins it (2 reviewers; a glyph after a spaced dash is never a gas mark or range).
+- ⚔️ [Data] Spaced "1 - ½ cup" still reads as the range → ½ — kept: timers treat a spaced dash as punctuation ("gas mark 4 - 25 minutes"), and joining it is a reading choice; rare at line start. → 2026-12-06: still kept for step and ingredient text (2 reviewers: "gas mark 4 – ½ hour" would be a 270-min timer); recipe-time fields join it via `joiningDashedFractions(acrossSpaces:)`.
 - ⚔️ [Data] "1-½-inch piece ginger" leaves the name "-inch piece ginger"; "100-½ g" → ½ via the scrape-artifact rule — both pre-existing, unchanged by this item.
 
 ## 2026-11-28 (item pass: tens number-word step timers — fixed: "a hundred and twenty minutes" → 20 (both reviewers), "forty–five" en/em dash → 40 (both), "twenty\nOne hour later" joined across a line break → 1260, "fourty-five" → 5 (challenger))

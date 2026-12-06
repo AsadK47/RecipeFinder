@@ -53,13 +53,16 @@ enum NumberText {
     /// Every unicode fraction glyph the parsers map to ASCII (kept in step with `IngredientLineParser`'s map by a test).
     static let fractionGlyphs: Set<Character> = ["¼", "½", "¾", "⅓", "⅔", "⅛", "⅜", "⅝", "⅞", "⅕", "⅖", "⅗", "⅘", "⅙", "⅚"]
 
-    /// A dash between a digit and a glyph joins a mixed number ("1-½", "1 – ½" → "1½"): a glyph is below any whole
-    /// number, so it is never a range. The one dash rule for timers, recipe times and ingredient amounts.
+    /// A dash between a digit and a glyph joins a mixed number ("1-½" → "1½"): a glyph is below any whole number,
+    /// so it is never a range. The one dash rule for timers, recipe times and ingredient amounts. `acrossSpaces` also
+    /// joins "1 – ½": only for a field that is one duration (a recipe time) — in step or ingredient text a spaced dash
+    /// is punctuation ("gas mark 4 – ½ hour", "3 – ½ cup milk"). Never across a line break.
     /// Run after `plain`, which folds the other hyphens to "-".
-    static func joiningDashedFractions(_ text: String) -> String {
+    static func joiningDashedFractions(_ text: String, acrossSpaces: Bool = false) -> String {
         guard text.contains(where: fractionGlyphs.contains) else { return text }
         let glyphs = String(fractionGlyphs.sorted())
-        return text.replacingOccurrences(of: "(\\d)\\s*[-–—]\\s*(?=[\(glyphs)])", with: "$1",
+        let gap = acrossSpaces ? "[ \\t\u{00A0}]*" : ""
+        return text.replacingOccurrences(of: "(\\d)\(gap)[-–—]\(gap)(?=[\(glyphs)])", with: "$1",
                                          options: .regularExpression)
     }
 
@@ -91,7 +94,7 @@ enum TimeExtractor {
     /// Sums hours and minutes in a free-form duration ("1 hr 30 min" → 90, "1.5 hours" → 90, "1 1/2 hours" → 90);
     /// bare number = minutes; unparseable = 0.
     static func extractMinutes(from timeString: String) -> Int {
-        var text = NumberText.joiningDashedFractions(NumberText.plain(timeString.lowercased()))
+        var text = NumberText.joiningDashedFractions(NumberText.plain(timeString.lowercased()), acrossSpaces: true)
         if text.contains(where: { vulgarFractions[$0] != nil }) {
             // "1½" and "1 ½" are one amount (dashes joined above); then a lone "½".
             text = text.replacing(/(\d+)\s*([¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])/) { match in
