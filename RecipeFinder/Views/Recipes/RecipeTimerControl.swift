@@ -23,29 +23,17 @@ struct RecipeTimerControl: View {
     }
 
     private func activeRow(_ timer: CookingTimerBoard.Timer, now: Date) -> some View {
-        let left = timer.remaining(at: now)
-        let done = left == 0
-        return Menu {
-            if !done {
-                Button { cookingTimers.togglePause(timer.id) } label: {
-                    Label(timer.isPaused ? "Resume" : "Pause", systemImage: timer.isPaused ? "play.fill" : "pause.fill")
-                }
-            }
-            Button { cookingTimers.addMinute(timer.id) } label: {
-                Label("Add 1 minute", systemImage: "plus")
-            }
-            Button(role: .destructive) { withAnimation(.appSnappy) { cookingTimers.stop(timer.id) } } label: {
-                Label(done ? "Clear" : "Stop", systemImage: done ? "checkmark" : "stop.fill")
-            }
-        } label: {
+        CookingTimerMenu(timer: timer, now: now) { left in
             rowLabel(
-                icon: done ? "bell.fill" : (timer.isPaused ? "pause.fill" : "timer"),
-                text: done ? "Done" : CookingTimerBoard.clock(seconds: left),
-                monospaced: !done
+                icon: CookingTimerMenu<EmptyView>.icon(timer, left: left),
+                text: left == 0 ? "Done" : CookingTimerBoard.clock(seconds: left),
+                monospaced: left > 0
             )
         }
-        .accessibilityLabel(CookingTimerStrip.accessibilityLabel(name: timer.name, left: left, paused: timer.isPaused))
-        .accessibilityHint("Pause, add a minute or stop")
+        // The pills buzz in cooking mode; here too, in case the alert is off or not allowed.
+        .onChange(of: timer.isDone(at: now)) { _, done in
+            if done { HapticManager.shared.celebrate() }
+        }
     }
 
     @ViewBuilder
@@ -72,7 +60,7 @@ struct RecipeTimerControl: View {
     private func start(minutes: Int) {
         HapticManager.shared.light()
         withAnimation(.appSnappy) {
-            _ = cookingTimers.start(name: recipeName, minutes: minutes, key: key)
+            _ = cookingTimers.start(name: CookingTimerName.recipe(recipeName), minutes: minutes, key: key)
         }
     }
 

@@ -323,7 +323,7 @@ extension NotificationManager {
         
         switch NotificationKind(rawValue: rawType) {
         case .timer:
-            // Opening the app is enough: a finished timer already shows as a Done pill where it was started.
+            // Opening the app is enough: a finished timer shows as a Done pill where it was started (kept across launches).
             break
             
         case .meal, .planNudge:

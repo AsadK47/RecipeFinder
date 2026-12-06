@@ -3,7 +3,7 @@ import Foundation
 /// Several named kitchen timers at once ("Rice 12:00", "Sauce 4:30") that outlive the step that started them.
 /// A pure value: time is passed in, so every rule here is unit-tested without waiting on a clock.
 struct CookingTimerBoard: Equatable {
-    struct Timer: Identifiable, Equatable {
+    struct Timer: Identifiable, Equatable, Codable {
         let id: UUID
         let name: String
         /// The step that started it, so that step's button can't start a second copy.
@@ -24,6 +24,19 @@ struct CookingTimerBoard: Equatable {
     }
 
     private(set) var timers: [Timer] = []
+
+    init(timers: [Timer] = []) {
+        self.timers = timers
+    }
+
+    /// What comes back after the app was closed: everything still running or paused, and a finished timer only
+    /// while its Done is recent (half an hour), so an old one doesn't greet the next cook.
+    static func restored(_ timers: [Timer], now: Date) -> [Timer] {
+        timers.filter { timer in
+            guard let end = timer.endDate, timer.isDone(at: now) else { return true }
+            return now.timeIntervalSince(end) <= 30 * 60
+        }
+    }
 
     /// Starts a timer, or returns the one `key` already has running; a finished one is replaced, so the step can
     /// time again. Nil for a non-positive length.
@@ -127,6 +140,17 @@ enum CookingTimerName {
         }
         guard let first = named.min(by: { $0.position < $1.position }) else { return fallback }
         return first.name.prefix(1).uppercased() + first.name.dropFirst()
+    }
+
+    /// A recipe's name cut to fit a pill: before " with ", " and ", a comma or a bracket, then three words at most
+    /// ("Chicken tikka masala with pilau rice" → "Chicken tikka masala").
+    static func recipe(_ name: String) -> String {
+        var head = name
+        for stop in [" with ", " and ", ",", "("] {
+            if let range = head.range(of: stop, options: .caseInsensitive) { head = String(head[..<range.lowerBound]) }
+        }
+        let words = head.split(whereSeparator: \.isWhitespace).prefix(3)
+        return words.isEmpty ? "Recipe" : words.joined(separator: " ")
     }
 
     /// Two words at most, from the end — "Light soy sauce" → "soy sauce" — so a pill stays short.

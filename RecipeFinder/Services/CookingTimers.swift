@@ -45,21 +45,45 @@ extension EnvironmentValues {
     }
 }
 
-/// The app's running cooking timers. Kept for the app session (not persisted), so they stay on screen as the cook
-/// moves between steps, leaves cooking mode or opens another recipe; each alert is scheduled up front so it still
-/// fires with the app in the background.
+private let logger = AppLogger.logger(category: "CookingTimers")
+
+/// The app's running cooking timers — the step pills and the recipe page's timer. They stay on screen as the cook
+/// moves between steps, leaves cooking mode or opens another recipe, and are saved so a timer still shows (and can
+/// be stopped) after iOS closes the app; each alert is scheduled up front so it fires with the app in the background.
 @MainActor
 @Observable
 final class CookingTimers: CookingTiming {
-    static let shared = CookingTimers()
+    static let shared = CookingTimers(defaults: .standard)
+    static let storageKey = "cookingTimers.board"
 
     private(set) var board = CookingTimerBoard()
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let alerts: any CookingTimerAlerting
+    /// Where the board is saved between launches; nil keeps it in memory (tests, previews).
+    @ObservationIgnored private let defaults: UserDefaults?
 
-    init(now: @escaping () -> Date = Date.init, alerts: any CookingTimerAlerting = NotificationCookingTimerAlerts()) {
+    init(now: @escaping () -> Date = Date.init, alerts: any CookingTimerAlerting = NotificationCookingTimerAlerts(),
+         defaults: UserDefaults? = nil) {
         self.now = now
         self.alerts = alerts
+        self.defaults = defaults
+        if let data = defaults?.data(forKey: Self.storageKey) {
+            do {
+                let saved = try JSONDecoder().decode([CookingTimerBoard.Timer].self, from: data)
+                board = CookingTimerBoard(timers: CookingTimerBoard.restored(saved, now: now()))
+            } catch {
+                logger.error("Couldn't read saved cooking timers: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func save() {
+        guard let defaults else { return }
+        do {
+            defaults.set(try JSONEncoder().encode(board.timers), forKey: Self.storageKey)
+        } catch {
+            logger.error("Couldn't save cooking timers: \(error.localizedDescription)")
+        }
     }
 
     var timers: [CookingTimerBoard.Timer] { board.timers }
@@ -72,6 +96,7 @@ final class CookingTimers: CookingTiming {
         let date = now()
         if let key, let existing = board.timer(forKey: key, now: date) { return existing }
         guard let timer = board.start(name: name, seconds: minutes * 60, key: key, now: date) else { return nil }
+        save()
         scheduleAlert(for: timer)
         return timer
     }
@@ -90,16 +115,20 @@ final class CookingTimers: CookingTiming {
         let date = now()
         guard let before = board.timer(id), !before.isDone(at: date),
               let timer = board.togglePause(id, now: date) else { return }
+        save()
         if timer.isPaused { alerts.cancel(id: Self.alertID(id)) } else { scheduleAlert(for: timer) }
     }
 
     func addMinute(_ id: UUID) {
-        guard let timer = board.add(seconds: 60, to: id, now: now()), !timer.isPaused else { return }
+        guard let timer = board.add(seconds: 60, to: id, now: now()) else { return }
+        save()
+        guard !timer.isPaused else { return }
         scheduleAlert(for: timer)  // same identifier replaces the earlier alert
     }
 
     func stop(_ id: UUID) {
         board.remove(id)
+        save()
         alerts.cancel(id: Self.alertID(id))
     }
 
@@ -109,7 +138,7 @@ final class CookingTimers: CookingTiming {
         alerts.schedule(
             id: Self.alertID(timer.id),
             title: "⏰ \(timer.name) is ready",
-            body: "Your \(timer.name.lowercased()) timer has finished.",
+            body: "Your \(timer.name) timer has finished.",
             after: TimeInterval(left)
         )
     }

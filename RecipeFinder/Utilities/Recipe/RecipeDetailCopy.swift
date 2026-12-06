@@ -12,7 +12,7 @@ enum RecipeDetailCopy {
     }
 
     /// Lengths offered when the recipe has no cook time to start from.
-    static let timerPresets = [5, 10, 15, 20, 30, 45, 60]
+    static let timerPresets = [5, 10, 15, 20, 30, 45, 60, 90, 120]
 
     static func presetTitle(minutes: Int) -> String {
         guard minutes >= 60, minutes % 60 == 0 else { return "\(minutes) minutes" }

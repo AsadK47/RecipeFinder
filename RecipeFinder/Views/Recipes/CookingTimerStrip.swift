@@ -27,9 +27,43 @@ struct CookingTimerStrip: View {
     }
 
     private func pill(_ timer: CookingTimerBoard.Timer, now: Date) -> some View {
+        CookingTimerMenu(timer: timer, now: now) { left in
+            HStack(spacing: AppTheme.spacing6) {
+                Image(systemName: CookingTimerMenu<EmptyView>.icon(timer, left: left))
+                    .foregroundStyle(left == 0 ? AnyShapeStyle(Color.green) : AnyShapeStyle(HierarchicalShapeStyle.primary))
+                Text(timer.name)
+                    .lineLimit(1)
+                Text(left == 0 ? "Done" : CookingTimerBoard.clock(seconds: left))
+                    .monospacedDigit()
+            }
+            .font(.subheadline.weight(.semibold))
+            .adaptiveForegroundColor()
+            .padding(.horizontal, AppTheme.spacing12)
+            .padding(.vertical, AppTheme.spacing8)
+            .appCard(in: Capsule())
+        }
+        .accessibilityIdentifier("cooking.timer")
+    }
+
+    static func accessibilityLabel(name: String, left: Int, paused: Bool) -> String {
+        if left == 0 { return "\(name) timer, done" }
+        return "\(name) timer, \(CookingTimerBoard.spoken(seconds: left)) left\(paused ? ", paused" : "")"
+    }
+}
+
+/// One timer's actions — Pause / Resume, +1 min, Stop (Clear once done) — shared by cooking mode's pills and the
+/// recipe page's timer row, so both offer the same things.
+struct CookingTimerMenu<Content: View>: View {
+    let timer: CookingTimerBoard.Timer
+    let now: Date
+    /// The visible control, given the seconds left.
+    @ViewBuilder let content: (Int) -> Content
+    @Environment(\.cookingTimers) private var cookingTimers
+
+    var body: some View {
         let left = timer.remaining(at: now)
         let done = left == 0
-        return Menu {
+        Menu {
             if !done {
                 Button { cookingTimers.togglePause(timer.id) } label: {
                     Label(timer.isPaused ? "Resume" : "Pause", systemImage: timer.isPaused ? "play.fill" : "pause.fill")
@@ -42,27 +76,17 @@ struct CookingTimerStrip: View {
                 Label(done ? "Clear" : "Stop", systemImage: done ? "checkmark" : "stop.fill")
             }
         } label: {
-            HStack(spacing: AppTheme.spacing6) {
-                Image(systemName: done ? "bell.fill" : (timer.isPaused ? "pause.fill" : "timer"))
-                    .foregroundStyle(done ? AnyShapeStyle(Color.green) : AnyShapeStyle(HierarchicalShapeStyle.primary))
-                Text(timer.name)
-                    .lineLimit(1)
-                Text(done ? "Done" : CookingTimerBoard.clock(seconds: left))
-                    .monospacedDigit()
-            }
-            .font(.subheadline.weight(.semibold))
-            .adaptiveForegroundColor()
-            .padding(.horizontal, AppTheme.spacing12)
-            .padding(.vertical, AppTheme.spacing8)
-            .appCard(in: Capsule())
+            content(left)
         }
-        .accessibilityIdentifier("cooking.timer")
-        .accessibilityLabel(Self.accessibilityLabel(name: timer.name, left: left, paused: timer.isPaused))
-        .accessibilityHint("Pause, add a minute or stop")
+        .accessibilityLabel(CookingTimerStrip.accessibilityLabel(name: timer.name, left: left, paused: timer.isPaused))
+        .accessibilityHint(Self.hint(done: done))
     }
 
-    static func accessibilityLabel(name: String, left: Int, paused: Bool) -> String {
-        if left == 0 { return "\(name) timer, done" }
-        return "\(name) timer, \(CookingTimerBoard.spoken(seconds: left)) left\(paused ? ", paused" : "")"
+    static func hint(done: Bool) -> String {
+        done ? "Add a minute or clear" : "Pause, add a minute or stop"
+    }
+
+    static func icon(_ timer: CookingTimerBoard.Timer, left: Int) -> String {
+        left == 0 ? "bell.fill" : (timer.isPaused ? "pause.fill" : "timer")
     }
 }
