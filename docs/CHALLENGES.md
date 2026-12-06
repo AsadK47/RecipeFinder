@@ -695,6 +695,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Break] With timer notifications off (or denied) a finished timer is one haptic while the strip shows, nothing outside cooking mode (`CookingTimerStrip.swift`, `CookingTimers.swift` NotificationCookingTimerAlerts) — both reviewers — alternative: in-app sound, or "alerts off" on the pill — cost if wrong: overcooked rice.
   → Owner (2026-11-25, B9): Accept → BACKLOG Inbox "Permission truth"
 - ⚔️ [Simplify] Two timer systems in cooking mode (named pills vs toolbar `RecipeTimerManager`) — both reviewers — question in Needs owner.
+  → Owner (2026-11-25): retire the toolbar timer → done 86c5825 (recipe page on `CookingTimers` too, builder 2026-12-06)
   → Owner (2026-11-25, B9): Later — answered with Needs owner "Two timers in cooking mode"
 
 ## 2026-11-19 (item pass: Cooking flow slice 3a resume; fixed: UI test matched exact "Finish"/"Back" labels)

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-06 · Inbox two timer systems in cooking · 86c5825
+- For you: Cooking has one set of timers: start one on a recipe page and it follows you into cooking mode as a pill, stays put if iOS closes the app, and offers lengths up to two hours when a recipe has no cook time.
+- Behind the build: a test failed first on the old code, and two rounds of a reviewer plus a challenger caught a timer vanishing in cooking mode and one lost on relaunch, both fixed before landing.
+
 ## 2026-12-06 · Inbox seed after recovery without iCloud · 9030d8f
 - For you: If the app ever has to rebuild its recipe database while you're signed out of iCloud, your starter and built-in recipes come straight back, so your library is ready to cook from.
 - Behind the build: new tests failed first on the old code, and a reviewer and a challenger both caught a timing case where two loads could add recipes twice, fixed before landing.

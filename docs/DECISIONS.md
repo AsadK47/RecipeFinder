@@ -5,6 +5,19 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 
+## 2026-12-06 · One timer home in cooking (builder)
+- `CookingTimers` is the one timer: cooking-mode toolbar timer dropped (owner 2026-11-25), recipe-page control moved
+  onto it with `recipeKey` (round-1 reviewers agreed a recipe-page timer otherwise vanished in cooking mode).
+- Timers now persist (UserDefaults, local only, like the old recipe timer did) — reverses slice 3b's "app session
+  only": both round-2 reviewers showed a closed app left an unstoppable alert and a second one on re-Start. Done timers
+  come back for 30 min only. UI-test launches clear the key. Privacy 4.2 "app preferences and settings" left as is
+  (list isn't exhaustive; old timer state was already stored).
+- No-cook-time picker → preset menu 5 min–2 h; "Set New Timer" dropped (stop + start). Recipe timer named
+  `CookingTimerName.recipe` (≤3 words) so a pill stays short. Notification tap does nothing (pill shows Done).
+- Old `RecipeTimerManager`/`CookTimerView` left in place, now unused → Inbox 🟡 deletion (WIP=1).
+- Pre-mortem: (1) old timer reachable again → `cookingHasOneTimerHome` source scan; (2) recipe/step key clash →
+  `recipeKeyIsNotAStepKey`; (3) lost on relaunch → `timersSurviveRelaunch`, `oldDoneTimersAreDropped`.
+
 ## 2026-12-06 · Plan deck counts weekly dinners (builder)
 - Chose `MealPlanningManager.weeklyCopies` (the projection propagation runs) over a new `PlanDeck.weekPlans`: the first
   version re-derived weekly copies and put one on nights already holding a one-off dinner (dish wrongly held back, wrong
