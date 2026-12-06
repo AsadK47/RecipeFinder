@@ -343,16 +343,30 @@ final class RecipeStore: RecipeStoring {
         let bundledKey = "bundledRecipesSeeded_v1"
         // The flags belong to the store file the seeds went into: a fresh file (recovery moved an unreadable store
         // aside) is empty again and seeds again. Installs from before this key adopt the open file as theirs, so
-        // recipes the cook deleted don't come back with the update. With sync on, iCloud refills a fresh file —
-        // seeding fixed ids there would export recipes the cook deleted back to every device.
+        // recipes the cook deleted don't come back with the update. With sync on and an iCloud account, iCloud
+        // refills a fresh file — seeding fixed ids there would export recipes the cook deleted back to every
+        // device. Signed out, nothing refills it, so it seeds; while CloudKit can't say, it waits a launch.
         let fileKey = "seededStoreFileID"
         if let file = persistence.storeFileID {
             let recorded = storage.string(forKey: fileKey)
-            if let recorded, recorded != file, !(isSyncing ?? persistence.isSyncing) {
+            var reseed = false
+            var adopt = recorded != file
+            if let recorded, recorded != file {
+                if !(isSyncing ?? persistence.isSyncing) {
+                    reseed = true
+                } else {
+                    switch await hasICloudAccount() {
+                    case false?: reseed = true
+                    case true?: break
+                    case nil: adopt = false
+                    }
+                }
+            }
+            if reseed {
                 storage.set(false, forKey: startersKey)
                 storage.set(false, forKey: bundledKey)
             }
-            if recorded != file { storage.set(file, forKey: fileKey) }
+            if adopt { storage.set(file, forKey: fileKey) }
         }
         let seedStarters = existing.isEmpty && !storage.bool(forKey: startersKey)
         let seedBundled = !storage.bool(forKey: bundledKey)
