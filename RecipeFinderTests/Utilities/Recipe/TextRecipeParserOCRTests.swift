@@ -73,6 +73,40 @@ import Testing
         #expect(result?.cookTime == expectedCook)
     }
 
+    // The label regex once captured only `\d+`, so "1 1/2 hours" read as 1 min and "½ hour" as nothing.
+    @Test(arguments: [
+        ("Prep: 1 1/2 hours\nCook: 2 hours", 90, 120),
+        ("Prep ½ hour\nCook 1½ hours", 30, 90),
+        ("Prep time: 1.5 hours\nCook time: 3/4 hour", 90, 45),
+        ("Prep: 1-1/2 hours\nCook: 2 ½ hrs", 90, 150),
+        ("Prep 20 minutes\nCook 1 hr 30 min", 20, 90),
+    ])
+    func fractionalTimeAmounts(text suffix: String, expectedPrep: Int, expectedCook: Int) {
+        let full = """
+        Slow Lamb
+        Ingredients
+        - 1 lamb shoulder
+        Method
+        1. Roast low and slow.
+        \(suffix)
+        """
+        let result = TextRecipeParser.parse(full)
+        #expect(result?.prepTime == expectedPrep)
+        #expect(result?.cookTime == expectedCook)
+    }
+
+    @Test func fractionOnNextLineIsNotATime() {
+        // [ \t] only: an ingredient's "1/2 cup" on the line after a bare "Prep 10" stays out of the time.
+        let text = """
+        Rice
+        Prep 10
+        1/2 cup rice
+        1. Boil the rice.
+        2. Drain and serve.
+        """
+        #expect(TextRecipeParser.parse(text)?.prepTime == 10)
+    }
+
     // MARK: - Numbered step without period/paren
 
     @Test func numberedStepWithoutPunctuationIsInstruction() {
