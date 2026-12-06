@@ -91,8 +91,8 @@ enum TimeExtractor {
     static func extractMinutes(from timeString: String) -> Int {
         var text = NumberText.plain(timeString.lowercased())
         if text.contains(where: { vulgarFractions[$0] != nil }) {
-            // "1½", "1 ½", "1-½" are one amount (½ is below any whole number, so never a range); then a lone "½".
-            text = text.replacing(/(\d+)[\s-]*([¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])/) { match in
+            // "1½", "1 ½", "1-½", "1–¾" are one amount (½ is below any whole number, so never a range); then a lone "½".
+            text = text.replacing(/(\d+)[\s\-–—]*([¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])/) { match in
                 guard let whole = Double(match.output.1), let glyph = match.output.2.first,
                       let part = vulgarFractions[glyph] else { return String(match.output.0) }
                 return String(whole + part)
