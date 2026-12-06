@@ -156,10 +156,8 @@ struct CookingModeResumeWiringTests {
 
     private func host(_ memory: FakeMemory) throws -> UIWindow {
         // Every manager the screen reads is injected, so no test touches the shared UserDefaults or timers.
-        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
         let view = CookingModeView(recipe: recipe)
             .environment(\.cookingResume, memory)
-            .environment(\.recipeTimer, RecipeTimerManager(defaults: defaults))
             .environment(\.cookingTimers, CookingTimers(alerts: SilentAlerts()))
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: UIScreen.main.bounds)

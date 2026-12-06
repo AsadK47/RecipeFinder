@@ -26,15 +26,14 @@ import Testing
         #expect(RecipeDetailCopy.showsRating(cookCount: count) == expected)
     }
 
-    @Test(arguments: [(59, [0, 59]), (60, [1, 0]), (90, [1, 30]), (125, [2, 5])])
-    func timerStartSplitsHoursAndMinutes(minutes: Int, expected: [Int]) {
-        let start = RecipeDetailCopy.timerStart(minutes: minutes)
-        #expect(start.map { [$0.hours, $0.minutes] } == expected)
+    @Test("A recipe with no cook time offers a few common timer lengths, shortest first")
+    func noCookTimeOffersPresets() {
+        #expect(RecipeDetailCopy.timerPresets == [5, 10, 15, 20, 30, 45, 60])
     }
 
-    @Test(arguments: [0, -3])
-    func noCookTimeOpensThePicker(minutes: Int) {
-        #expect(RecipeDetailCopy.timerStart(minutes: minutes) == nil)
+    @Test(arguments: [(5, "5 minutes"), (45, "45 minutes"), (60, "1 hour"), (120, "2 hours"), (90, "90 minutes")])
+    func presetTitle(minutes: Int, expected: String) {
+        #expect(RecipeDetailCopy.presetTitle(minutes: minutes) == expected)
     }
 
     @Test(arguments: [("15 minutes", "15 min"), ("1 minute", "1 min"), ("2 hours", "2 hr"), ("1 hour", "1 hr"),

@@ -343,19 +343,46 @@ struct CookingTimersTests {
         #expect(CookingModeView.stepTimerOffer(minutes: 1, pill: CookingTimerBoard.pill(board.timers, forKey: "r#3")) == "Start 1-minute timer")
     }
 
-    @Test("Cooking mode has one timer home: the step pills, not the old toolbar timer")
-    func cookingModeHasOneTimerHome() throws {
-        let recipesDir = URL(fileURLWithPath: #filePath)
+    @Test("Cooking has one timer home: the recipe page and cooking mode never reach the old timer")
+    func cookingHasOneTimerHome() throws {
+        let appDir = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("RecipeFinder/Views/Recipes")
-        let files = try FileManager.default.contentsOfDirectory(at: recipesDir, includingPropertiesForKeys: nil)
-            .filter { $0.lastPathComponent.hasPrefix("CookingMode") && $0.pathExtension == "swift" }
-        #expect(files.count >= 2, "Should find CookingModeView and its parts")
+            .appendingPathComponent("RecipeFinder")
+        let recipes = appDir.appendingPathComponent("Views/Recipes")
+        let names = try FileManager.default.contentsOfDirectory(atPath: recipes.path)
+            .filter { ($0.hasPrefix("Cooking") || $0.hasPrefix("RecipeDetailView") || $0 == "RecipeTimerControl.swift")
+                && $0.hasSuffix(".swift") }
+        let files = names.map { recipes.appendingPathComponent($0) }
+            + [appDir.appendingPathComponent("Views/Main/ContentView.swift")]
+        #expect(files.count >= 6, "Should find cooking mode, the recipe page and the timer control")
         for url in files {
             let source = try String(contentsOf: url, encoding: .utf8)
-            #expect(!source.contains("CookTimerView"), "\(url.lastPathComponent) opens the old timer sheet")
-            #expect(!source.contains("\\.recipeTimer"), "\(url.lastPathComponent) reads the old timer manager")
+            for old in ["CookTimerView", "\\.recipeTimer", "RecipeTimerManager", ".openTimer"] {
+                #expect(!source.contains(old), "\(url.lastPathComponent) still reaches the old timer (\(old))")
+            }
         }
+    }
+
+    @Test("The recipe page's timer has its own key, apart from every step's")
+    func recipeKeyIsNotAStepKey() {
+        let a = UUID(), b = UUID()
+        #expect(CookingTimers.recipeKey(recipeID: a) == CookingTimers.recipeKey(recipeID: a))
+        #expect(CookingTimers.recipeKey(recipeID: a) != CookingTimers.recipeKey(recipeID: b))
+        for index in 0..<5 {
+            #expect(CookingTimers.recipeKey(recipeID: a) != CookingTimers.stepKey(recipeID: a, index: index))
+        }
+    }
+
+    @Test("A timer started on the recipe page shows as a pill in cooking mode and starts once")
+    func recipePageTimerShowsInTheStrip() throws {
+        let alerts = FakeAlerts()
+        let timers = CookingTimers(now: { Clock().date }, alerts: alerts)
+        let key = CookingTimers.recipeKey(recipeID: UUID())
+        let first = try #require(timers.start(name: "Fish pie", minutes: 30, key: key))
+        let again = try #require(timers.start(name: "Fish pie", minutes: 30, key: key))
+        #expect(first.id == again.id)
+        #expect(CookingTimerBoard.pill(timers.timers, forKey: key)?.name == "Fish pie")
+        #expect(timers.timers.count == 1)
     }
 
     @Test("Stop removes the timer and its alert")

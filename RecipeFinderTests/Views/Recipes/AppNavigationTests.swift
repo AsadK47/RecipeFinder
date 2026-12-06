@@ -25,7 +25,7 @@ import Testing
         #expect(AppTab.destination(for: name) == tab)
     }
 
-    @Test(arguments: [Notification.Name.openTimer, .cookingModeNextStep, Notification.Name("Unrelated")])
+    @Test(arguments: [Notification.Name.cookingModeNextStep, Notification.Name("Unrelated")])
     func otherNotificationsLeaveTheTabAlone(name: Notification.Name) {
         #expect(AppTab.destination(for: name) == nil)
     }
