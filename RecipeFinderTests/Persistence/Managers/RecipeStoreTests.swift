@@ -424,4 +424,24 @@ struct RecipeStoreTests {
         #expect(waiting == nil)
         #expect(seeded?.count == SeedRecipeProvider.recipes.count + 1)
     }
+
+    @Test("a load that adopts the fresh file while another waits on iCloud stops the waiting one from seeding twice")
+    func concurrentLoadDuringAccountCheckSeedsOnce() async throws {
+        let storage = try isolatedStorage()
+        let extra = makeRecipe(name: "Bundled Dal")
+        _ = await RecipeStore(persistence: PersistenceController(inMemory: true))
+            .seedIfNeeded(existing: [], storage: storage, bundled: { [extra] })
+
+        let recovered = PersistenceController(inMemory: true)
+        let file = try #require(recovered.storeFileID)
+        // While this load waits on CloudKit, another load adopts the fresh file and seeds it.
+        let seeded = await RecipeStore(persistence: recovered).seedIfNeeded(
+            existing: [], storage: storage, isSyncing: true,
+            hasICloudAccount: { storage.set(file, forKey: "seededStoreFileID"); return false },
+            bundled: { [extra] }
+        )
+
+        #expect(seeded == nil)
+        #expect(await recovered.fetchRecipesAsync().isEmpty)
+    }
 }

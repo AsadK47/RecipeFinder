@@ -355,7 +355,10 @@ final class RecipeStore: RecipeStoring {
                 if !(isSyncing ?? persistence.isSyncing) {
                     reseed = true
                 } else {
-                    switch await hasICloudAccount() {
+                    let account = await hasICloudAccount()
+                    // A load that ran during the wait may have adopted this file and seeded it already.
+                    guard storage.string(forKey: fileKey) == recorded else { return nil }
+                    switch account {
                     case false?: reseed = true
                     case true?: break
                     case nil: adopt = false
