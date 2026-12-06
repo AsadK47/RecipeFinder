@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-05, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-06 Inbox 🐞 seedIfNeeded after recovery with sync on but no iCloud account — branch `agent/seed-no-icloud`.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 seed after recovery with sync on, no iCloud account landed 57d6dce..9030d8f (builder 2026-12-06; leftover branch agent/seed-no-icloud auto-cleanup); stale share-text-unit 🐞 ticked. Next: next open 🔴/🐞 Inbox item needing no owner and not in a live lane — 🐞 Shop mode leftover (Lemon/Lemon Juice, Done bar inset) or 🐞 two timer systems (owner answered: retire toolbar timer).
 ✅ Inbox 🐞 plan deck weekly dinner landed 353aa2f..3566702 (builder 2026-12-06; leftover branch agent/plan-deck-weekly auto-cleanup); sentence-case 🟡 ticked (already done). Next: per launch lane rule, next open 🔴/🐞 Inbox item needing no owner and not in a live lane. Follow-up still noted: "Me's" doc comments in CookingStory.swift:3,36, CookingStoryCard.swift:3, CookingStreakManager.swift:7 → "You".
 ✅ Inbox 🟡 dead code after the design passes landed 8810ed6 (builder 2026-12-06; leftover branch agent/dead-design-code auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Sentence case (Screen rule 9) MealPlanEmptyStates.swift:29. Follow-up noted: "Me's" doc comments in CookingStory.swift:3,36, CookingStoryCard.swift:3, CookingStreakManager.swift:7 → "You".
 ✅ Inbox 🟡 ShopTrip.rowKey → `.nameKey` landed 7cbf4a7 (builder 2026-12-06; leftover branch agent/shop-rowkey-namekey auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Dead code after the design passes (TodayProgress.make / NextBadge …).

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-06 · Inbox seed after recovery without iCloud · 9030d8f
+- For you: If the app ever has to rebuild its recipe database while you're signed out of iCloud, your starter and built-in recipes come straight back, so your library is ready to cook from.
+- Behind the build: new tests failed first on the old code, and a reviewer and a challenger both caught a timing case where two loads could add recipes twice, fixed before landing.
+
 ## 2026-12-06 · Inbox plan deck weekly dinners · 3566702
 - For you: Plan my week knows your weekly dinners, so a dish you already have every Sunday stays off the cards for your other nights.
 - Behind the build: new tests cover weekly dinners, busy nights and lunches, and a reviewer and a challenger steered the fix onto the planner's existing weekly-copy logic.
