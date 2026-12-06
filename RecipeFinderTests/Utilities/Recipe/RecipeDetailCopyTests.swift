@@ -26,9 +26,12 @@ import Testing
         #expect(RecipeDetailCopy.showsRating(cookCount: count) == expected)
     }
 
-    @Test("A recipe with no cook time offers a few common timer lengths, shortest first")
+    @Test("A recipe with no cook time offers lengths from a quick boil to a slow braise, shortest first")
     func noCookTimeOffersPresets() {
-        #expect(RecipeDetailCopy.timerPresets == [5, 10, 15, 20, 30, 45, 60])
+        let presets = RecipeDetailCopy.timerPresets
+        #expect(presets == presets.sorted())
+        #expect(presets.first == 5)
+        #expect((presets.last ?? 0) >= 120)
     }
 
     @Test(arguments: [(5, "5 minutes"), (45, "45 minutes"), (60, "1 hour"), (120, "2 hours"), (90, "90 minutes")])

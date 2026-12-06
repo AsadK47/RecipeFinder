@@ -224,10 +224,12 @@ struct CookingTimersTests {
     private final class FakeAlerts: CookingTimerAlerting {
         var scheduled: [String: TimeInterval] = [:]
         var titles: [String: String] = [:]
+        var bodies: [String: String] = [:]
         var cancelled: [String] = []
         func schedule(id: String, title: String, body: String, after seconds: TimeInterval) {
             scheduled[id] = seconds
             titles[id] = title
+            bodies[id] = body
         }
         func cancel(id: String) { cancelled.append(id) }
     }
@@ -383,6 +385,72 @@ struct CookingTimersTests {
         #expect(first.id == again.id)
         #expect(CookingTimerBoard.pill(timers.timers, forKey: key)?.name == "Fish pie")
         #expect(timers.timers.count == 1)
+    }
+
+    @Test("The alert keeps the timer's name as written")
+    func alertBodyKeepsCapitals() throws {
+        let alerts = FakeAlerts()
+        let timers = CookingTimers(now: { Clock().date }, alerts: alerts)
+        let timer = try #require(timers.start(name: "Mum's Thai curry", minutes: 30, key: nil))
+        #expect(alerts.bodies[CookingTimers.alertID(timer.id)] == "Your Mum's Thai curry timer has finished.")
+    }
+
+    @Test("Running and paused timers come back after the app is closed")
+    func timersSurviveRelaunch() throws {
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let clock = Clock()
+        let before = CookingTimers(now: { clock.date }, alerts: FakeAlerts(), defaults: defaults)
+        let rice = try #require(before.start(name: "Rice", minutes: 12, key: "r#3"))
+        let pie = try #require(before.start(name: "Fish pie", minutes: 45, key: "r#recipe"))
+        clock.date += 60
+        before.togglePause(rice.id)
+        let after = CookingTimers(now: { clock.date }, alerts: FakeAlerts(), defaults: defaults)
+        #expect(after.timers == before.timers)
+        #expect(after.timer(forKey: "r#recipe", now: clock.date)?.id == pie.id)
+        #expect(after.timers.first?.isPaused == true)
+    }
+
+    @Test("Stopping a timer forgets it for the next launch too")
+    func stopForgetsAcrossRelaunch() throws {
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let before = CookingTimers(now: { Clock().date }, alerts: FakeAlerts(), defaults: defaults)
+        let rice = try #require(before.start(name: "Rice", minutes: 12, key: nil))
+        before.stop(rice.id)
+        let after = CookingTimers(now: { Clock().date }, alerts: FakeAlerts(), defaults: defaults)
+        #expect(after.timers.isEmpty)
+    }
+
+    @Test("A timer that finished long ago doesn't come back as a stale Done pill")
+    func oldDoneTimersAreDropped() throws {
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let clock = Clock()
+        let before = CookingTimers(now: { clock.date }, alerts: FakeAlerts(), defaults: defaults)
+        before.start(name: "Rice", minutes: 1, key: nil)
+        before.start(name: "Stew", minutes: 120, key: nil)
+        clock.date += 10 * 60
+        let soon = CookingTimers(now: { clock.date }, alerts: FakeAlerts(), defaults: defaults)
+        #expect(soon.timers.map(\.name) == ["Rice", "Stew"])
+        clock.date += 60 * 60
+        let later = CookingTimers(now: { clock.date }, alerts: FakeAlerts(), defaults: defaults)
+        #expect(later.timers.map(\.name) == ["Stew"])
+    }
+
+    @Test("The timer menu's hint names only the actions it offers")
+    func menuHint() {
+        #expect(CookingTimerMenu<EmptyView>.hint(done: false) == "Pause, add a minute or stop")
+        #expect(CookingTimerMenu<EmptyView>.hint(done: true) == "Add a minute or clear")
+    }
+
+    @Test("A recipe's timer is named short enough for a pill", arguments: [
+        ("Fish pie", "Fish pie"),
+        ("Chicken tikka masala with pilau rice", "Chicken tikka masala"),
+        ("Mum's Thai Green Curry", "Mum's Thai Green"),
+        ("Beans, toast and eggs", "Beans"),
+        ("Pho (Vietnamese soup)", "Pho"),
+        ("   ", "Recipe")
+    ])
+    func recipeTimerName(recipe: String, expected: String) {
+        #expect(CookingTimerName.recipe(recipe) == expected)
     }
 
     @Test("Stop removes the timer and its alert")
