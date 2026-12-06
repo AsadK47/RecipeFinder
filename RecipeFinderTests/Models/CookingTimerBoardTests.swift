@@ -366,6 +366,23 @@ struct CookingTimersTests {
         }
     }
 
+    @Test("The old toolbar timer is gone from the app, so nothing can reach it again")
+    func oldTimerIsGone() throws {
+        let appDir = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("RecipeFinder")
+        let files = try #require(FileManager.default.enumerator(at: appDir, includingPropertiesForKeys: nil))
+        var scanned = 0
+        for case let url as URL in files where url.pathExtension == "swift" {
+            scanned += 1
+            let source = try String(contentsOf: url, encoding: .utf8)
+            for old in ["CookTimerView", "RecipeTimerManager", "RecipeTiming", "\\.recipeTimer"] {
+                #expect(!source.contains(old), "\(url.lastPathComponent) still has the old timer (\(old))")
+            }
+        }
+        #expect(scanned > 100, "found too few app files — is the source path right?")
+    }
+
     @Test("The recipe page's timer has its own key, apart from every step's")
     func recipeKeyIsNotAStepKey() {
         let a = UUID(), b = UUID()

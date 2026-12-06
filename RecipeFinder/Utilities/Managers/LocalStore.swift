@@ -141,6 +141,12 @@ final class LocalStore: @unchecked Sendable {
         "hasTickedIngredient", "ingredientPulseCount", "hasSeenAddRecipeTip"
     ]
 
+    /// Keys written by features that are gone, removed at launch so no stale state lingers.
+    static let retiredKeys: Set<String> = []
+
+    /// Removes `retiredKeys`; run once per launch.
+    func clearRetiredKeys() {}
+
     /// Removes `unprefixedPreferenceKeys` (Reset). Separate from `clearAll` so clearing the cook's data never
     /// touches settings by accident.
     func clearPreferences() {

@@ -154,6 +154,32 @@ import Foundation
         #expect(defaults.object(forKey: "recentWebSearches") == nil)
     }
 
+    // MARK: - clearRetiredKeys (launch)
+
+    /// Pinned literally: the old toolbar cook timer (retired 2026-12-06, one timer home) saved these.
+    @Test func clearRetiredKeys_listsTheOldTimerKeys() {
+        #expect(LocalStore.retiredKeys == [
+            "recipeTimer.duration", "recipeTimer.remaining", "recipeTimer.isRunning",
+            "recipeTimer.isPaused", "recipeTimer.endDate"
+        ])
+    }
+
+    @Test func clearRetiredKeys_removesTheOldTimerState_andLeavesTheRest() throws {
+        let defaults = try freshDefaults()
+        let store = LocalStore(userDefaults: defaults)
+        for key in LocalStore.retiredKeys { defaults.set(1, forKey: key) }
+        defaults.set(true, forKey: "timerNotifications")
+        store.set("kept", forKey: "list")
+
+        store.clearRetiredKeys()
+
+        for key in LocalStore.retiredKeys {
+            #expect(defaults.object(forKey: key) == nil, "\(key) survived launch")
+        }
+        #expect(defaults.bool(forKey: "timerNotifications"))
+        #expect(store.string(forKey: "list") == "kept")
+    }
+
     // MARK: - clearPreferences (Reset, Privacy §4.3)
 
     /// Pinned literally so dropping a key from the list fails here. `recipes.mode` and `today.eatAt` are retired
