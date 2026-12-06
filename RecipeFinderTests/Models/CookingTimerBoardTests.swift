@@ -343,6 +343,21 @@ struct CookingTimersTests {
         #expect(CookingModeView.stepTimerOffer(minutes: 1, pill: CookingTimerBoard.pill(board.timers, forKey: "r#3")) == "Start 1-minute timer")
     }
 
+    @Test("Cooking mode has one timer home: the step pills, not the old toolbar timer")
+    func cookingModeHasOneTimerHome() throws {
+        let recipesDir = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("RecipeFinder/Views/Recipes")
+        let files = try FileManager.default.contentsOfDirectory(at: recipesDir, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("CookingMode") && $0.pathExtension == "swift" }
+        #expect(files.count >= 2, "Should find CookingModeView and its parts")
+        for url in files {
+            let source = try String(contentsOf: url, encoding: .utf8)
+            #expect(!source.contains("CookTimerView"), "\(url.lastPathComponent) opens the old timer sheet")
+            #expect(!source.contains("\\.recipeTimer"), "\(url.lastPathComponent) reads the old timer manager")
+        }
+    }
+
     @Test("Stop removes the timer and its alert")
     func stop() throws {
         let alerts = FakeAlerts()
