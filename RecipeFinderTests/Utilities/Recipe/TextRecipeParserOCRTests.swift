@@ -107,6 +107,23 @@ import Testing
         #expect(TextRecipeParser.parse(text)?.prepTime == 10)
     }
 
+    @Test func glyphInMethodDoesNotHideTheLaterLabel() {
+        // A bare "½" counts only before a time unit: "Cook ½ cup" in the method must not become a 1-minute cook.
+        let text = """
+        Onion Soup
+        Ingredients
+        - 4 onions
+        Method
+        1. Cook ½ cup onions until soft.
+        2. Prep ¼ of the bread.
+        Prep time: 10 min
+        Cook time: 30 min
+        """
+        let result = TextRecipeParser.parse(text)
+        #expect(result?.prepTime == 10)
+        #expect(result?.cookTime == 30)
+    }
+
     // MARK: - Numbered step without period/paren
 
     @Test func numberedStepWithoutPunctuationIsInstruction() {
