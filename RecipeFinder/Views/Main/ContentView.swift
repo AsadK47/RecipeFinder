@@ -4,7 +4,6 @@ private let logger = AppLogger.logger(category: "ContentView")
 
 struct ContentView: View {
     @Environment(\.recipeStore) private var store
-    @State private var showTimer = false
     @State private var selectedTab: AppTab = .launchDefault
     /// iPad sidebar selection; optional because `List(selection:)` can clear it.
     @State private var sidebarSelection: AppTab? = .launchDefault
@@ -80,13 +79,6 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: .openRecipe)) {
             recipeOpenRequest = RecipeOpenRequest(userInfo: $0.userInfo)
             select(AppTab.destination(for: $0.name))
-        }
-        // Tapping a finished-timer notification opens the timer (it shows the shared RecipeTimerManager state).
-        .onReceive(NotificationCenter.default.publisher(for: .openTimer)) { _ in
-            presentAfterYou { showTimer = true }
-        }
-        .sheet(isPresented: $showTimer) {
-            CookTimerView()
         }
         .onOpenURL { url in
             guard url.pathExtension.lowercased() == "recipefinderrecipe" else { return }

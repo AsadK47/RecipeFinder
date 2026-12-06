@@ -11,9 +11,13 @@ enum RecipeDetailCopy {
         minutes > 0 ? "Starts a \(minutes) minute timer" : "Start a cooking timer"
     }
 
-    /// Hours and minutes for a one-tap timer from the recipe's cook time; nil → open the time picker instead.
-    static func timerStart(minutes: Int) -> (hours: Int, minutes: Int)? {
-        minutes > 0 ? (minutes / 60, minutes % 60) : nil
+    /// Lengths offered when the recipe has no cook time to start from.
+    static let timerPresets = [5, 10, 15, 20, 30, 45, 60]
+
+    static func presetTitle(minutes: Int) -> String {
+        guard minutes >= 60, minutes % 60 == 0 else { return "\(minutes) minutes" }
+        let hours = minutes / 60
+        return hours == 1 ? "1 hour" : "\(hours) hours"
     }
 
     static func addedToGroceries(count: Int) -> String {

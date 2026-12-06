@@ -25,7 +25,6 @@ struct RecipeDetailView: View {
     @State var planToast: String?
     @State var saveError: String?
     static let saveErrorMessage = "Your changes couldn't be saved. Please try again."
-    @State var showTimerSheet = false
     @State var substitutingIngredientIndex: Int?
     // The post-cook "Made it" sheet's shared state (see `MadeItPresenting`); this screen presents it.
     @Environment(\.madeItPresenter) var madeItPresenter
@@ -141,9 +140,6 @@ struct RecipeDetailView: View {
         }
         .sheet(isPresented: $showAddToCollection) {
             AddToCollectionSheet(recipe: recipe)
-        }
-        .sheet(isPresented: $showTimerSheet) {
-            CookTimerView()
         }
         .sheet(isPresented: $showPhotoManager) {
             RecipePhotoManagerSheet(recipe: $recipe)

@@ -205,7 +205,7 @@ extension RecipeDetailView {
             onToggle: { toggleSection("Instructions") }
         ) {
             VStack(alignment: .leading, spacing: AppTheme.spacing24) {
-                RecipeTimerControl(cookingTime: recipe.cookingTime, onPickTime: { showTimerSheet = true })
+                RecipeTimerControl(recipeID: recipe.id, recipeName: recipe.name, cookingTime: recipe.cookingTime)
 
                 ForEach(recipe.instructions.indices, id: \.self) { index in
                     RecipeInstructionRow(

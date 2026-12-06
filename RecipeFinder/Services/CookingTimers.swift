@@ -80,6 +80,9 @@ final class CookingTimers: CookingTiming {
         board.timer(forKey: key, now: now)
     }
 
+    /// The recipe page's one-tap timer: one per recipe, apart from its steps' timers, so it shows in cooking mode's strip.
+    static func recipeKey(recipeID: UUID) -> String { "\(recipeID.uuidString)#recipe" }
+
     /// One timer per step of a recipe — two recipes' "step 3" are different timers.
     static func stepKey(recipeID: UUID, index: Int) -> String { "\(recipeID.uuidString)#\(index)" }
 

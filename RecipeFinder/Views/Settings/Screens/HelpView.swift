@@ -55,7 +55,7 @@ struct HelpView: View {
                         HelpItem(
                             icon: "timer",
                             title: "Cooking timers",
-                            description: "Start a timer at the top of a recipe's Instructions, then tap it to pause, resume, or stop."
+                            description: "Start a timer at the top of a recipe's Instructions. It stays in sight in cooking mode, and a tap pauses it, adds a minute or stops it."
                         )
 
                         HelpItem(

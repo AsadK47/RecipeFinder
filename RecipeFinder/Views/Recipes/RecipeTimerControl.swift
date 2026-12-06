@@ -1,54 +1,79 @@
 import SwiftUI
 
-/// Cooking timer co-located with a recipe's steps: a Start button when idle, a live pill with actions when active.
+/// The recipe page's timer, beside its steps: Start from the cook time (or a few common lengths when there's none),
+/// then a live row with Pause / +1 min / Stop. It runs on the same `CookingTimers` as the step timers, so the same
+/// timer shows as a pill in cooking mode — one timer home.
 struct RecipeTimerControl: View {
-    /// The recipe's cook time as written ("30 minutes"); 0 parsed minutes means "pick a time".
+    let recipeID: UUID
+    let recipeName: String
+    /// The recipe's cook time as written ("30 minutes"); 0 parsed minutes means "offer common lengths".
     let cookingTime: String
-    /// Opens the time picker (no cook time to start from, or "Set New Timer").
-    let onPickTime: () -> Void
-    @Environment(\.recipeTimer) private var recipeTimer
+    @Environment(\.cookingTimers) private var cookingTimers
+
+    private var key: String { CookingTimers.recipeKey(recipeID: recipeID) }
 
     var body: some View {
-        if recipeTimer.isActive {
-            Menu {
-                Button(action: onPickTime) {
-                    Label("Set New Timer", systemImage: "clock")
-                }
-                Divider()
-                Button(action: { recipeTimer.togglePause() }) {
-                    Label(recipeTimer.isPaused ? "Resume" : "Pause",
-                          systemImage: recipeTimer.isPaused ? "play.fill" : "pause.fill")
-                }
-                Button(role: .destructive, action: { recipeTimer.stop() }) {
-                    Label("Stop", systemImage: "stop.fill")
-                }
-            } label: {
-                rowLabel(
-                    icon: recipeTimer.isPaused ? "play.fill" : "pause.fill",
-                    text: recipeTimer.displayTime,
-                    monospaced: true
-                )
+        if let timer = CookingTimerBoard.pill(cookingTimers.timers, forKey: key) {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                activeRow(timer, now: context.date)
             }
-            .accessibilityLabel("Recipe timer, \(recipeTimer.displayTime)")
-            .accessibilityHint("Open timer actions")
         } else {
-            let minutes = TimeExtractor.extractMinutes(from: cookingTime)
-            Button(action: startCookTimer) {
+            startControl
+        }
+    }
+
+    private func activeRow(_ timer: CookingTimerBoard.Timer, now: Date) -> some View {
+        let left = timer.remaining(at: now)
+        let done = left == 0
+        return Menu {
+            if !done {
+                Button { cookingTimers.togglePause(timer.id) } label: {
+                    Label(timer.isPaused ? "Resume" : "Pause", systemImage: timer.isPaused ? "play.fill" : "pause.fill")
+                }
+            }
+            Button { cookingTimers.addMinute(timer.id) } label: {
+                Label("Add 1 minute", systemImage: "plus")
+            }
+            Button(role: .destructive) { withAnimation(.appSnappy) { cookingTimers.stop(timer.id) } } label: {
+                Label(done ? "Clear" : "Stop", systemImage: done ? "checkmark" : "stop.fill")
+            }
+        } label: {
+            rowLabel(
+                icon: done ? "bell.fill" : (timer.isPaused ? "pause.fill" : "timer"),
+                text: done ? "Done" : CookingTimerBoard.clock(seconds: left),
+                monospaced: !done
+            )
+        }
+        .accessibilityLabel(CookingTimerStrip.accessibilityLabel(name: timer.name, left: left, paused: timer.isPaused))
+        .accessibilityHint("Pause, add a minute or stop")
+    }
+
+    @ViewBuilder
+    private var startControl: some View {
+        let minutes = TimeExtractor.extractMinutes(from: cookingTime)
+        if minutes > 0 {
+            Button { start(minutes: minutes) } label: {
                 rowLabel(icon: "timer", text: RecipeDetailCopy.timerStartTitle(minutes: minutes), monospaced: false)
             }
             .buttonStyle(.plain)
             .accessibilityHint(RecipeDetailCopy.timerStartHint(minutes: minutes))
+        } else {
+            Menu {
+                ForEach(RecipeDetailCopy.timerPresets, id: \.self) { preset in
+                    Button(RecipeDetailCopy.presetTitle(minutes: preset)) { start(minutes: preset) }
+                }
+            } label: {
+                rowLabel(icon: "timer", text: RecipeDetailCopy.timerStartTitle(minutes: 0), monospaced: false)
+            }
+            .accessibilityHint(RecipeDetailCopy.timerStartHint(minutes: 0))
         }
     }
 
-    // One-tap start from the recipe's cook time; falls back to the picker sheet when there's none.
-    private func startCookTimer() {
-        guard let start = RecipeDetailCopy.timerStart(minutes: TimeExtractor.extractMinutes(from: cookingTime)) else {
-            onPickTime()
-            return
-        }
+    private func start(minutes: Int) {
         HapticManager.shared.light()
-        recipeTimer.start(hours: start.hours, minutes: start.minutes, seconds: 0)
+        withAnimation(.appSnappy) {
+            _ = cookingTimers.start(name: recipeName, minutes: minutes, key: key)
+        }
     }
 
     private func rowLabel(icon: String, text: String, monospaced: Bool) -> some View {

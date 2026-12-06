@@ -323,11 +323,8 @@ extension NotificationManager {
         
         switch NotificationKind(rawValue: rawType) {
         case .timer:
-            NotificationCenter.default.post(
-                name: .openTimer,
-                object: nil,
-                userInfo: userInfo
-            )
+            // Opening the app is enough: a finished timer already shows as a Done pill where it was started.
+            break
             
         case .meal, .planNudge:
             NotificationCenter.default.post(

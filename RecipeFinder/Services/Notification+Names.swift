@@ -9,7 +9,6 @@ extension Notification.Name {
     static let openRecipe   = Notification.Name("OpenRecipe")
     static let openGroceries = Notification.Name("OpenGroceries")
     static let openMealPlan = Notification.Name("OpenMealPlan")
-    static let openTimer    = Notification.Name("OpenTimer")
 
     // Voice intents → cooking mode.
     static let cookingModeNextStep     = Notification.Name("CookingMode.nextStep")
