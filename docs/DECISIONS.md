@@ -5,6 +5,9 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 
+## 2026-12-06 · Dead old timer (builder)
+- retired `recipeTimer.*` keys cleared at launch via `LocalStore.retiredKeys` (not the Reset list — they're stale state, not settings; launch clears them on upgrade without a Reset). Pending "recipe-timer-complete" notification left to fire once (harmless; taps route to CookingTimers). Pre-mortem: (1) something still references the old timer → build breaks / `oldTimerIsGone` scan; (2) clear removes a live key (`timerNotifications`, `rf.*`) → `clearRetiredKeys_removesTheOldTimerState_andLeavesTheRest`; (3) pbxproj left dangling → CI build.
+
 ## 2026-12-06 · One timer home in cooking (builder)
 - `CookingTimers` is the one timer: cooking-mode toolbar timer dropped (owner 2026-11-25), recipe-page control moved
   onto it with `recipeKey` (round-1 reviewers agreed a recipe-page timer otherwise vanished in cooking mode).

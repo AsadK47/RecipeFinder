@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-06 · Inbox dead after one timer home · 1edfa44
+- For you: Behind-the-scenes tidy-up: the retired cooking timer and its saved state are cleared away, so your recipe and cooking timers all run from one place.
+- Behind the build: two new tests failed first on the old code, and a reviewer and a challenger checked nothing still reached the old timer before it was deleted.
+
 ## 2026-12-06 · Inbox recipe times with a long dash · 7753519
 - For you: Recipe times written with a long dash, like "1–¾ hours", now read as the full 1 hr 45 min, so cards, filters and Today plan around the real time.
 - Behind the build: three new cases failed first on the old code, and a reviewer and a challenger traced ranges and every bundled time field before it landed.
