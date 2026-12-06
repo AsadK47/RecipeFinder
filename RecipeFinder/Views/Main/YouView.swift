@@ -122,6 +122,7 @@ struct YouView: View {
         .onChange(of: recipeStore.recipes) { _, _ in refreshCookbook() }
         // A cook merged from iCloud moves the streak without touching this device's recipes.
         .onChange(of: cookingStreak.streak) { _, _ in refreshCookbook() }
+        .onChange(of: cookingStreak.recordedCookDates) { _, _ in refreshCookbook() }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             // The streak and the pages' "today" move on overnight.

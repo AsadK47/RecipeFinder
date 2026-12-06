@@ -46,7 +46,8 @@ final class CookingStreakManager: CookingStreakTracking {
     @ObservationIgnored private let saveKey = "cookDatesLog"
     @ObservationIgnored private let wipePendingKey = "cookDatesWipePending"
     @ObservationIgnored private let reminderId = "cooking-streak-lapse"
-    @ObservationIgnored private var cookDates: [Date] = []
+    /// Observed: Me's cooking story reads it, and a merged cook can leave `streak` unchanged.
+    private var cookDates: [Date] = []
     @ObservationIgnored private let cookDateStore: any CookDateStoring
     /// False when the store can't be used this launch (move, read, write or a Reset wipe failed): read/write the blob
     /// instead and unmark it, so the next launch moves whatever the store is missing.
