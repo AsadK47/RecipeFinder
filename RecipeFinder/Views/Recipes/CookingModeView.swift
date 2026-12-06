@@ -15,10 +15,8 @@ struct CookingModeView: View {
     /// Already cooked today: a short done screen instead of closing with no word.
     @State private var showDoneCard = false
     @State private var completedItems: Set<Int> = []
-    @State private var showTimerSheet = false
     /// Ingredients each item uses — matched once per cook, not on every redraw.
     @State private var stepIngredients: [[StepIngredientMatcher.Use]] = []
-    @Environment(\.recipeTimer) private var timerManager
     @Environment(\.cookingTimers) private var cookingTimers
     @Environment(\.cookingResume) private var resumeMemory
     @Environment(\.dismiss) private var dismiss
@@ -142,12 +140,6 @@ struct CookingModeView: View {
                     .adaptiveForegroundColor()
                     .accessibilityIdentifier("cooking.done")
             }
-            ToolbarItem(placement: .navigationBarTrailing) {
-                timerToolbarButton
-            }
-        }
-        .sheet(isPresented: $showTimerSheet) {
-            CookTimerView()
         }
         .onAppear {
             stepIngredients = plan.ingredientUses(from: recipe.ingredients)
@@ -255,17 +247,4 @@ struct CookingModeView: View {
 
     private var stepLabelAndTotal: (String, Int) { plan.phaseLabel(at: currentIndex) }
     private var stepPositionInPhase: Int { plan.positionInPhase(at: currentIndex) }
-
-    // MARK: - Timer toolbar button
-
-    @ViewBuilder
-    private var timerToolbarButton: some View {
-        Button {
-            showTimerSheet = true
-            HapticManager.shared.light()
-        } label: {
-            Image(systemName: timerManager.isActive ? "timer.circle.fill" : "timer")
-                .adaptiveForegroundColor()
-        }
-    }
 }
