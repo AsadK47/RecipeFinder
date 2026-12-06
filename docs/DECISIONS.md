@@ -5,6 +5,9 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 
+## 2026-12-06 · One dash-join helper (builder)
+- `NumberText.joiningDashedFractions(_:acrossSpaces:)` is the one dash rule. Spaced "1 – ½" joins only in recipe-time fields (`TimeExtractor`, one duration per field); step timers and ingredient lines keep a spaced dash as punctuation — the item's ask (join `\s*` everywhere) was dropped after both reviewers found "gas mark 4 – ½ hour" → 270-min timer and "3 – ½ cup milk" → 3½. Gap is `[ \t\u00A0]*`, never a line break. Pre-mortem: gas-mark timer (test), numbered OCR line (test), NBSP in a time field (test).
+
 ## 2026-12-06 · Dead old timer (builder)
 - retired `recipeTimer.*` keys cleared at launch via `LocalStore.retiredKeys` (not the Reset list — they're stale state, not settings; launch clears them on upgrade without a Reset). Pending "recipe-timer-complete" notification left to fire once (harmless; taps route to CookingTimers). Pre-mortem: (1) something still references the old timer → build breaks / `oldTimerIsGone` scan; (2) clear removes a live key (`timerNotifications`, `rf.*`) → `clearRetiredKeys_removesTheOldTimerState_andLeavesTheRest`; (3) pbxproj left dangling → CI build.
 

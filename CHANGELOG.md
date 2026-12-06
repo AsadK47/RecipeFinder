@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-06 · Inbox one dash-join helper · fe891c2
+- For you: Step timers keep reading "gas mark 4 – ½ hour" as half an hour, and recipe times, step timers and ingredient amounts now share one rule for numbers like "1-½".
+- Behind the build: a reviewer and a challenger both caught that joining every spaced dash would have set a 4½-hour timer for a gas mark, so the rule stays narrow and that case is pinned by a test.
+
 ## 2026-12-06 · Inbox dead after one timer home · 1edfa44
 - For you: Behind-the-scenes tidy-up: the retired cooking timer and its saved state are cleared away, so your recipe and cooking timers all run from one place.
 - Behind the build: two new tests failed first on the old code, and a reviewer and a challenger checked nothing still reached the old timer before it was deleted.

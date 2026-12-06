@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 one dash-join helper landed 6f904c0..fe891c2 (builder 2026-12-06; leftover branches agent/dash-join-helper, -red auto-cleanup). Next: 🐞 Shop mode leftover — run Screenshots for a scrolled-to-end shop-mode shot first (Lemon/Lemon Juice, Done bar inset); else next open Inbox item needing no owner.
 ✅ Inbox 🟡 Dead after one timer home landed d29ad98..1edfa44 (builder 2026-12-06; leftover branch agent/dead-old-timer auto-cleanup). Next: 🐞 Shop mode leftover needs a scrolled-to-end shop-mode screenshot first (Lemon/Lemon Juice, Done bar inset); else 🟡 one dash-join helper (`TimeExtractor` + `NumberText.joiningDashedFractions`).
 ✅ Inbox 🐞 `TimeExtractor` en/em-dash mixed number landed c5ca4b9..7753519 (builder 2026-12-06; found green-but-unlanded from an earlier run, red seen 47661893175; leftover branches agent/time-dash-fraction, -red). Next: 🐞 Shop mode leftover needs a scrolled-to-end shop-mode screenshot first (Lemon/Lemon Juice, Done bar inset); else 🟡 "Dead after one timer home" or new 🟡 one dash-join helper.
 ✅ Inbox 🐞 two timer systems landed 0d5183a..86c5825 (builder 2026-12-06; leftover branches agent/cooking-one-timer, -red). Next: Inbox 🟡 "Dead after one timer home" (delete RecipeTimerManager/CookTimerView + pbxproj), or 🐞 Shop mode leftover (Lemon/Lemon Juice, Done bar inset).
