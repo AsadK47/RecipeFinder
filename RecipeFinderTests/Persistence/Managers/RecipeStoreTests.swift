@@ -382,11 +382,46 @@ struct RecipeStoreTests {
         // Seeded fixed ids would export as new records and bring back recipes the cook deleted on every device.
         let recovered = PersistenceController(inMemory: true)
         let seeded = await RecipeStore(persistence: recovered)
-            .seedIfNeeded(existing: [], storage: storage, isSyncing: true, bundled: { [extra] })
+            .seedIfNeeded(existing: [], storage: storage, isSyncing: true, hasICloudAccount: { true }, bundled: { [extra] })
 
         #expect(seeded == nil)
         #expect(await recovered.fetchRecipesAsync().isEmpty)
         #expect(storage.bool(forKey: Self.startersKey))
         #expect(storage.bool(forKey: Self.bundledKey))
+    }
+
+    @Test("with sync on but no iCloud account, a fresh store file is seeded again")
+    func freshSyncingFileWithoutAccountSeeds() async throws {
+        let storage = try isolatedStorage()
+        let extra = makeRecipe(name: "Bundled Dal")
+        _ = await RecipeStore(persistence: PersistenceController(inMemory: true))
+            .seedIfNeeded(existing: [], storage: storage, bundled: { [extra] })
+
+        // Signed out of iCloud: nothing will ever refill the recovered file, so the library would stay empty.
+        let recovered = PersistenceController(inMemory: true)
+        let seeded = await RecipeStore(persistence: recovered)
+            .seedIfNeeded(existing: [], storage: storage, isSyncing: true, hasICloudAccount: { false }, bundled: { [extra] })
+
+        #expect(seeded?.count == SeedRecipeProvider.recipes.count + 1)
+        #expect(storage.string(forKey: Self.seededFileKey) == recovered.storeFileID)
+    }
+
+    @Test("with sync on and the iCloud account unknown, a fresh file waits and is checked again next launch")
+    func freshSyncingFileWithUnknownAccountWaits() async throws {
+        let storage = try isolatedStorage()
+        let extra = makeRecipe(name: "Bundled Dal")
+        let first = PersistenceController(inMemory: true)
+        _ = await RecipeStore(persistence: first).seedIfNeeded(existing: [], storage: storage, bundled: { [extra] })
+
+        let recovered = PersistenceController(inMemory: true)
+        let store = RecipeStore(persistence: recovered)
+        let waiting = await store
+            .seedIfNeeded(existing: [], storage: storage, isSyncing: true, hasICloudAccount: { nil }, bundled: { [extra] })
+        // Next launch CloudKit answers: signed out, so the still-empty file is seeded.
+        let seeded = await store
+            .seedIfNeeded(existing: [], storage: storage, isSyncing: true, hasICloudAccount: { false }, bundled: { [extra] })
+
+        #expect(waiting == nil)
+        #expect(seeded?.count == SeedRecipeProvider.recipes.count + 1)
     }
 }
