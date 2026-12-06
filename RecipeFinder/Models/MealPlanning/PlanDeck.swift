@@ -133,7 +133,9 @@ struct PlanDeck {
             let start = calendar.startOfDay(for: weekly.date)
             for night in week.map({ calendar.startOfDay(for: $0) })
             where night >= start && calendar.component(.weekday, from: night) == weekday {
-                guard !result.contains(where: { $0.recipeId == weekly.recipeId && $0.isOn(night, calendar: calendar) })
+                // Like `propagateRecurring`, a night with a dinner already planned keeps it.
+                guard !MealPlanModel.hasDinner(on: night, plans: plans, calendar: calendar),
+                      !result.contains(where: { $0.recipeId == weekly.recipeId && $0.isSlot(night, .dinner, calendar: calendar) })
                 else { continue }
                 var copy = weekly
                 copy.date = night

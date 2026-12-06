@@ -66,4 +66,22 @@ import Foundation
                                        calendar: cal)
         #expect(plans.count == 1)
     }
+
+    @Test func aNightWithAnotherDinnerKeepsIt() {
+        let bread = recipe("Banana bread")
+        let curry = recipe("Curry")
+        let sunday = MealPlanModel(recipeId: curry.id, recipeName: curry.name, date: day(6), mealTime: .dinner)
+        let plans = PlanDeck.weekPlans([sunday], recurring: [weekly(bread, on: day(-1))], week: (0..<7).map(day),
+                                       calendar: cal)
+        #expect(plans.map(\.recipeId) == [curry.id])
+    }
+
+    @Test func theSameDishAtLunchStillLeavesTheWeeklyDinner() {
+        let bread = recipe("Banana bread")
+        let lunch = MealPlanModel(recipeId: bread.id, recipeName: bread.name, date: day(6), mealTime: .lunch)
+        let plans = PlanDeck.weekPlans([lunch], recurring: [weekly(bread, on: day(-1))], week: (0..<7).map(day),
+                                       calendar: cal)
+        #expect(PlanDeck.emptyDinnerDays(week: (0..<7).map(day), plans: plans, today: day(0), calendar: cal)
+            == (0..<6).map(day))
+    }
 }
