@@ -2,8 +2,8 @@ import Testing
 import Foundation
 @testable import RecipeFinder
 
-/// Plan my week counts weekly (repeating) dinners: a weekly dish from an earlier week isn't dealt again for another
-/// night, and only weekly dinners whose weekday falls on the shown week count.
+/// Plan my week counts weekly (repeating) dinners not yet copied into the shown nights, the way `openPlanDeck` builds
+/// them (`weeklyCopies`, as propagation would): a weekly dish isn't dealt again for another night, and its night is taken.
 @Suite struct PlanDeckWeeklyTests {
 
     private let cal: Calendar = {
@@ -30,11 +30,15 @@ import Foundation
         MealPlanModel(recipeId: recipe.id, recipeName: recipe.name, date: date, mealTime: .dinner, isRecurring: true)
     }
 
+    /// What `openPlanDeck` passes the deck: the shown plans plus the weekly copies propagation would add.
+    private func weekPlans(_ plans: [MealPlanModel], recurring: [MealPlanModel]) -> [MealPlanModel] {
+        plans + MealPlanningManager.weeklyCopies(of: plans + recurring, forWeekStarting: day(0), calendar: cal)
+    }
+
     @Test func aWeeklyDinnersDishIsNotDealtForAnotherNight() {
         let bread = recipe("Banana bread")
         let curry = recipe("Curry")
-        let week = (0..<7).map(day)
-        let plans = PlanDeck.weekPlans([], recurring: [weekly(bread, on: day(-1))], week: week, calendar: cal)
+        let plans = weekPlans([], recurring: [weekly(bread, on: day(-1))])
         var deck = PlanDeck(days: [day(0), day(1)], recipes: [bread, curry], plannedThisWeek: plans,
                             expiringItemNames: [], seed: 7, calendar: cal)
         var dealt: [String] = []
@@ -48,22 +52,21 @@ import Foundation
 
     @Test func aWeeklyDinnerLandsOnItsWeekdayInTheShownWeek() {
         let bread = recipe("Banana bread")
-        let plans = PlanDeck.weekPlans([], recurring: [weekly(bread, on: day(-1))], week: (0..<7).map(day), calendar: cal)
+        let plans = weekPlans([], recurring: [weekly(bread, on: day(-1))])
         #expect(plans.map(\.date) == [day(6)])
         #expect(plans.map(\.recipeId) == [bread.id])
     }
 
     @Test func aWeeklyDinnerStartingAfterTheWeekDoesNotCount() {
         let bread = recipe("Banana bread")
-        let plans = PlanDeck.weekPlans([], recurring: [weekly(bread, on: day(13))], week: (0..<7).map(day), calendar: cal)
+        let plans = weekPlans([], recurring: [weekly(bread, on: day(13))])
         #expect(plans.isEmpty)
     }
 
     @Test func aWeeklyDinnerAlreadyOnTheWeekIsNotCountedTwice() {
         let bread = recipe("Banana bread")
         let copy = MealPlanModel(recipeId: bread.id, recipeName: bread.name, date: day(6), mealTime: .dinner)
-        let plans = PlanDeck.weekPlans([copy], recurring: [weekly(bread, on: day(-1))], week: (0..<7).map(day),
-                                       calendar: cal)
+        let plans = weekPlans([copy], recurring: [weekly(bread, on: day(-1))])
         #expect(plans.count == 1)
     }
 
@@ -71,16 +74,14 @@ import Foundation
         let bread = recipe("Banana bread")
         let curry = recipe("Curry")
         let sunday = MealPlanModel(recipeId: curry.id, recipeName: curry.name, date: day(6), mealTime: .dinner)
-        let plans = PlanDeck.weekPlans([sunday], recurring: [weekly(bread, on: day(-1))], week: (0..<7).map(day),
-                                       calendar: cal)
+        let plans = weekPlans([sunday], recurring: [weekly(bread, on: day(-1))])
         #expect(plans.map(\.recipeId) == [curry.id])
     }
 
     @Test func theSameDishAtLunchStillLeavesTheWeeklyDinner() {
         let bread = recipe("Banana bread")
         let lunch = MealPlanModel(recipeId: bread.id, recipeName: bread.name, date: day(6), mealTime: .lunch)
-        let plans = PlanDeck.weekPlans([lunch], recurring: [weekly(bread, on: day(-1))], week: (0..<7).map(day),
-                                       calendar: cal)
+        let plans = weekPlans([lunch], recurring: [weekly(bread, on: day(-1))])
         #expect(PlanDeck.emptyDinnerDays(week: (0..<7).map(day), plans: plans, today: day(0), calendar: cal)
             == (0..<6).map(day))
     }

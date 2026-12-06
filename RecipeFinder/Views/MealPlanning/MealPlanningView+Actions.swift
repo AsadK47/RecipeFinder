@@ -146,8 +146,9 @@ extension MealPlanningView {
     }
 
     func openPlanDeck() {
-        let plans = PlanDeck.weekPlans(shownPlansAll, recurring: mealPlanningManager.recurringMealPlans,
-                                       week: shownNights)
+        // Weekly dinners not yet copied into these nights (propagation is lazy) still count, as propagation would.
+        let plans = shownPlansAll + MealPlanningManager.weeklyCopies(
+            of: shownPlansAll + mealPlanningManager.recurringMealPlans, forWeekStarting: shownNights.first ?? Date())
         let days = PlanDeck.emptyDinnerDays(week: shownNights, plans: plans, today: Date())
         guard !days.isEmpty else { return }
         let expiring = kitchenManager.inventoryItems

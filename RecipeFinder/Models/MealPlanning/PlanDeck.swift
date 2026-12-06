@@ -121,30 +121,6 @@ struct PlanDeck {
             .filter { day in !MealPlanModel.hasDinner(on: day, plans: plans, calendar: calendar) }
     }
 
-    /// The week's plans as the deck sees them: `plans` plus each weekly dinner on its weekday in `week`
-    /// (`propagateRecurring` copies a weekly dinner into a week only once it's shown), so its dish isn't dealt again
-    /// and its cuisine counts for variety on the right night.
-    static func weekPlans(
-        _ plans: [MealPlanModel], recurring: [MealPlanModel], week: [Date], calendar: Calendar = .current
-    ) -> [MealPlanModel] {
-        var result = plans
-        for weekly in recurring where weekly.mealTime == .dinner {
-            let weekday = calendar.component(.weekday, from: weekly.date)
-            let start = calendar.startOfDay(for: weekly.date)
-            for night in week.map({ calendar.startOfDay(for: $0) })
-            where night >= start && calendar.component(.weekday, from: night) == weekday {
-                // Like `propagateRecurring`, a night with a dinner already planned keeps it.
-                guard !MealPlanModel.hasDinner(on: night, plans: plans, calendar: calendar),
-                      !result.contains(where: { $0.recipeId == weekly.recipeId && $0.isSlot(night, .dinner, calendar: calendar) })
-                else { continue }
-                var copy = weekly
-                copy.date = night
-                result.append(copy)
-            }
-        }
-        return result
-    }
-
     /// Mains and soups; a library with neither offers everything.
     static func dinnerRecipes(_ recipes: [RecipeModel]) -> [RecipeModel] {
         let dinner: Set<String> = ["main", "soup"]
