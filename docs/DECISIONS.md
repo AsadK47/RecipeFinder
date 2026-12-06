@@ -5,6 +5,13 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 
+## 2026-12-06 · Text import time amounts (builder)
+Label regex group 1 is a shared
+  `timeAmount` (fraction first; any fraction needs a time unit after it, reviewer + challenger; else "3/4" stops at "3"; `[ \t]` only so a next-line "1/2 cup" stays out); TimeExtractor
+  still does the maths. Ranges ("10-15 min" → 10) left as before — separate 🟡. Pre-mortem: (1) "3/4 hour" → 3 —
+  `fractionalTimeAmounts`; (2) next-line ingredient fraction joins the time — `fractionOnNextLineIsNotATime`;
+  (3) whole-number times regress — existing `hourAwareTimeExtraction` + fixture suites.
+
 ## 2026-12-06 · One dash-join helper (builder)
 - `NumberText.joiningDashedFractions(_:acrossSpaces:)` is the one dash rule. Spaced "1 – ½" joins only in recipe-time fields (`TimeExtractor`, one duration per field); step timers and ingredient lines keep a spaced dash as punctuation — the item's ask (join `\s*` everywhere) was dropped after both reviewers found "gas mark 4 – ½ hour" → 270-min timer and "3 – ½ cup milk" → 3½. Gap is `[ \t\u00A0]*`, never a line break. Pre-mortem: gas-mark timer (test), numbered OCR line (test), NBSP in a time field (test).
 

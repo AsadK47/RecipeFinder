@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-06 · Inbox text import time amounts · 008076d
+- For you: Pasted or photographed recipes with times like "Prep: 1 1/2 hours" or "Cook ½ hour" now come in as the full 1 hr 30 min or 30 minutes.
+- Behind the build: new tests failed first on the old code, and a reviewer and a challenger both caught that a "½ cup" in the method could have been read as the cook time, fixed and pinned before landing.
+
 ## 2026-12-06 · Inbox one dash-join helper · fe891c2
 - For you: Step timers keep reading "gas mark 4 – ½ hour" as half an hour, and recipe times, step timers and ingredient amounts now share one rule for numbers like "1-½".
 - Behind the build: a reviewer and a challenger both caught that joining every spaced dash would have set a 4½-hour timer for a gas mark, so the rule stays narrow and that case is pinned by a test.
