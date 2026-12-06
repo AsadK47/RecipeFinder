@@ -92,6 +92,10 @@ import Foundation
         ("10-⅓ oz cheese", 10.0 + 1.0 / 3.0, "oz", "cheese"),
         ("1—½ cups flour", 1.5, "cup", "flour"),
         ("½-1 cup milk", 1.0, "cup", "milk"),                  // a glyph first is still a range → upper bound
+        // 2 reviewers 2026-12-06: spaces around the dash don't make it a range — timers and recipe times read 1½ too.
+        ("1 - ½ cups flour", 1.5, "cup", "flour"),
+        ("1 – ½ cups flour", 1.5, "cup", "flour"),
+        ("2 —¾ tsp salt", 2.75, "tsp", "salt"),
     ])
     func unicodeSlashesAndHyphens(input: String, quantity: Double, unit: String, name: String) {
         let p = IngredientLineParser.parse(input)

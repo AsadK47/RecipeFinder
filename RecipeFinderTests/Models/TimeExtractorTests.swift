@@ -58,6 +58,7 @@ struct TimeExtractorTests {
         ("1\u{2014}\u{BD} hours", 90),
         ("1 \u{2013} \u{BD} hours", 90),
         ("1\u{2013}2 hours", 120),
+        ("1 - \u{BD} hours", 90),
     ])
     func unicodeAndFractions(input: String, expected: Int) {
         #expect(TimeExtractor.extractMinutes(from: input) == expected)

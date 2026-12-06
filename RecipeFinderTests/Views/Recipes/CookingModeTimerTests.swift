@@ -119,6 +119,11 @@ struct CookingModeTimerTests {
         ("Bake 11\u{2044}2 hours", 90),
         ("Bake 13\u{2044}4 hours", 105),
         ("Rest 3\u{2044}4 hour", 45),
+        // 2 reviewers 2026-12-06: a spaced dash before a glyph joins too, as recipe times read it (was a 30-min timer).
+        ("Bake 1 \u{2013} \u{BD} hours", 90),
+        ("Bake 1 - \u{BD} hours", 90),
+        ("Bake 2 \u{2014}\u{BE} hours", 165),
+        ("Bake at gas mark 4 - 25 minutes", 25),
     ])
     func unicodeFractionsAndDashes(text: String, minutes: Int) {
         #expect(CookingPlan.timerMinutes(in: text) == minutes)
