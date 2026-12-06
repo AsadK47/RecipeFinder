@@ -1,4 +1,4 @@
-# WORK.md — handoff (2026-12-05, builder agent)
+# WORK.md — handoff (2026-12-06, builder agent)
 
 ## In progress
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 `TimeExtractor` en/em-dash mixed number landed c5ca4b9..7753519 (builder 2026-12-06; found green-but-unlanded from an earlier run, red seen 47661893175; leftover branches agent/time-dash-fraction, -red). Next: 🐞 Shop mode leftover needs a scrolled-to-end shop-mode screenshot first (Lemon/Lemon Juice, Done bar inset); else 🟡 "Dead after one timer home" or new 🟡 one dash-join helper.
 ✅ Inbox 🐞 two timer systems landed 0d5183a..86c5825 (builder 2026-12-06; leftover branches agent/cooking-one-timer, -red). Next: Inbox 🟡 "Dead after one timer home" (delete RecipeTimerManager/CookTimerView + pbxproj), or 🐞 Shop mode leftover (Lemon/Lemon Juice, Done bar inset).
 ✅ Inbox 🐞 seed after recovery with sync on, no iCloud account landed 57d6dce..9030d8f (builder 2026-12-06; leftover branch agent/seed-no-icloud auto-cleanup); stale share-text-unit 🐞 ticked. Next: next open 🔴/🐞 Inbox item needing no owner and not in a live lane — 🐞 Shop mode leftover (Lemon/Lemon Juice, Done bar inset) or 🐞 two timer systems (owner answered: retire toolbar timer).
 ✅ Inbox 🐞 plan deck weekly dinner landed 353aa2f..3566702 (builder 2026-12-06; leftover branch agent/plan-deck-weekly auto-cleanup); sentence-case 🟡 ticked (already done). Next: per launch lane rule, next open 🔴/🐞 Inbox item needing no owner and not in a live lane. Follow-up still noted: "Me's" doc comments in CookingStory.swift:3,36, CookingStoryCard.swift:3, CookingStreakManager.swift:7 → "You".
