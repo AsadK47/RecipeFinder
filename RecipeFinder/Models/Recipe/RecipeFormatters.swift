@@ -53,12 +53,14 @@ enum NumberText {
     /// Every unicode fraction glyph the parsers map to ASCII (kept in step with `IngredientLineParser`'s map by a test).
     static let fractionGlyphs: Set<Character> = ["¼", "½", "¾", "⅓", "⅔", "⅛", "⅜", "⅝", "⅞", "⅕", "⅖", "⅗", "⅘", "⅙", "⅚"]
 
-    /// A dash between a digit and a glyph joins a mixed number ("1-½" → "1½"): a glyph is below any whole number,
-    /// so it is never a range. Run after `plain`, which folds the other hyphens to "-".
+    /// A dash between a digit and a glyph joins a mixed number ("1-½", "1 – ½" → "1½"): a glyph is below any whole
+    /// number, so it is never a range. The one dash rule for timers, recipe times and ingredient amounts.
+    /// Run after `plain`, which folds the other hyphens to "-".
     static func joiningDashedFractions(_ text: String) -> String {
         guard text.contains(where: fractionGlyphs.contains) else { return text }
         let glyphs = String(fractionGlyphs.sorted())
-        return text.replacingOccurrences(of: "(\\d)[-–—](?=[\(glyphs)])", with: "$1", options: .regularExpression)
+        return text.replacingOccurrences(of: "(\\d)\\s*[-–—]\\s*(?=[\(glyphs)])", with: "$1",
+                                         options: .regularExpression)
     }
 
     static func plain(_ text: String) -> String {
@@ -89,10 +91,10 @@ enum TimeExtractor {
     /// Sums hours and minutes in a free-form duration ("1 hr 30 min" → 90, "1.5 hours" → 90, "1 1/2 hours" → 90);
     /// bare number = minutes; unparseable = 0.
     static func extractMinutes(from timeString: String) -> Int {
-        var text = NumberText.plain(timeString.lowercased())
+        var text = NumberText.joiningDashedFractions(NumberText.plain(timeString.lowercased()))
         if text.contains(where: { vulgarFractions[$0] != nil }) {
-            // "1½", "1 ½", "1-½", "1–¾" are one amount (½ is below any whole number, so never a range); then a lone "½".
-            text = text.replacing(/(\d+)[\s\-–—]*([¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])/) { match in
+            // "1½" and "1 ½" are one amount (dashes joined above); then a lone "½".
+            text = text.replacing(/(\d+)\s*([¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])/) { match in
                 guard let whole = Double(match.output.1), let glyph = match.output.2.first,
                       let part = vulgarFractions[glyph] else { return String(match.output.0) }
                 return String(whole + part)
