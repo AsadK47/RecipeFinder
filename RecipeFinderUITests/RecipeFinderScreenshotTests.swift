@@ -1282,6 +1282,20 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         }
         XCTAssertEqual(inBasket(), before + 1, "Ticking a row should put it in the basket: \(progress.label)")
         let done = app.buttons["shop.done"]
+        // Scrolled to the end, the last row sits clear of the Done bar, so it can be read and ticked.
+        let rows = app.buttons.matching(identifier: "shop.row")
+        var lastLabel = ""
+        for _ in 0..<20 {
+            app.scrollViews.firstMatch.swipeUp(velocity: .fast)
+            let label = rows.element(boundBy: rows.count - 1).label
+            if label == lastLabel { break }
+            lastLabel = label
+        }
+        settle()
+        snap(app, "59b-groceries-shop-end")
+        let lastRow = rows.element(boundBy: rows.count - 1)
+        XCTAssertLessThanOrEqual(lastRow.frame.maxY, done.frame.minY + 1,
+                                 "Done should not cover the last row (\(lastRow.label)): \(lastRow.frame) vs \(done.frame)")
         checkpoint(app, "shop done")
         done.tap()
         dismissBadgeSheet(app)
