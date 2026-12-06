@@ -53,6 +53,11 @@ struct TimeExtractorTests {
         ("10/12 minutes", 12),
         ("6/8 hours", 480),
         ("4/5 min per side", 5),
+        // Builder reviewer 2026-11-28: an en/em dash joins a mixed number too ("1–¾ hours" read 45 min).
+        ("1\u{2013}\u{BE} hours", 105),
+        ("1\u{2014}\u{BD} hours", 90),
+        ("1 \u{2013} \u{BD} hours", 90),
+        ("1\u{2013}2 hours", 120),
     ])
     func unicodeAndFractions(input: String, expected: Int) {
         #expect(TimeExtractor.extractMinutes(from: input) == expected)
