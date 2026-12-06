@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import os
 @testable import RecipeFinder
 
 /// `CookingStreakManager` recording + persistence, on isolated UserDefaults.
@@ -82,5 +83,16 @@ import Foundation
         let reader = CookingStreakManager(storage: storage, cookDateStore: cookDates)
         reader.reload()
         #expect(reader.streak.cookedThisWeek)
+    }
+
+    /// Me's cooking story watches the cook log: a cook merged from an earlier year leaves the streak unchanged but
+    /// still has to tell observers, or the story's meal milestones stay stale.
+    @Test func mergingAnOldCook_notifiesCookDateObservers() {
+        let sut = makeManager()
+        sut.recordCook(on: Date())
+        let changed = OSAllocatedUnfairLock(initialState: false)
+        withObservationTracking { _ = sut.recordedCookDates } onChange: { changed.withLock { $0 = true } }
+        sut.merge(cookDates: [Date(timeIntervalSinceNow: -400 * 86_400)])
+        #expect(changed.withLock { $0 })
     }
 }
