@@ -20,9 +20,9 @@ enum TextRecipeParser {
                 ?? firstIntMatch(#"(?<!\d)(\d{1,3})\s*(?:"# + servingsCountWords + ")", in: source)
                 ?? firstIntMatch(#"\b(?:für|para|per|pour)\s+(\d{1,3})\s*(?:"# + portionCountWords + ")", in: source))
         // "time" optional so "Prep 20 minutes" resolves; extractMinutes handles hours so "2 hours" → 120, not 2.
-        let prepTime = extractMinutes(#"prep(?:aration)?(?:\s*time)?\s*:?\s*(\d+)"#, in: source)
+        let prepTime = extractMinutes(#"prep(?:aration)?(?:\s*time)?\s*:?\s*"# + timeAmount, in: source)
             ?? foreignMinutes(after: foreignPrepLabels, in: source)
-        let cookTime = extractMinutes(#"cook(?:ing)?(?:\s*time)?\s*:?\s*(\d+)"#, in: source)
+        let cookTime = extractMinutes(#"cook(?:ing)?(?:\s*time)?\s*:?\s*"# + timeAmount, in: source)
             ?? foreignMinutes(after: foreignCookLabels, in: source)
 
         var ingredients: [String]
@@ -360,6 +360,10 @@ enum TextRecipeParser {
             of: #"stunden?|std\.?|ore|ora"#, with: "h", options: [.regularExpression, .caseInsensitive])
         return TimeExtractor.extractMinutes(from: span)
     }
+
+    /// A time's amount as group 1 — "20", "1.5", "1 1/2", "1-1/2", "1½", "½", "3/4" (tried first, or "3/4" stops at
+    /// "3") — so `TimeExtractor` sees the whole number. [ \t] only: a fraction on the next line is an ingredient.
+    private static let timeAmount = #"(\d[/⁄]\d(?!\d)|\d+(?:\.\d+)?(?:[ \t-]*(?:\d[/⁄]\d(?!\d)|[¼½¾⅓⅔]))?|[¼½¾⅓⅔])"#
 
     /// Time in minutes after a label (pattern must capture the number in group 1): the regex only finds the duration's span
     /// ("2 hours", "1 hr 30 min", bare "45"); `TimeExtractor` does the unit maths.
