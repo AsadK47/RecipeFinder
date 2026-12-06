@@ -4,6 +4,12 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+
+## 2026-12-06 · Plan deck counts weekly dinners (builder)
+- Chose `MealPlanningManager.weeklyCopies` (the projection propagation runs) over a new `PlanDeck.weekPlans`: the first
+  version re-derived weekly copies and put one on nights already holding a one-off dinner (dish wrongly held back, wrong
+  cuisine for variety) — reviewer + challenger agreed. One source of truth for "what's on a night".
+- Called from the view (precedent: `sortedOrderedMealTimes`) so Domain `PlanDeck` doesn't depend on Persistence.
 ## Item decisions
 - **Inbox 🟡 whitespace-only unit** (`agent/whitespace-unit`, builder 2026-12-05): trim once in the private
   `ShopTrip.amount(quantity:unit:)` (every amount, single and merged rows, goes through it); share text keys its

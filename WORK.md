@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 plan deck weekly dinner landed 353aa2f..3566702 (builder 2026-12-06; leftover branch agent/plan-deck-weekly auto-cleanup); sentence-case 🟡 ticked (already done). Next: per launch lane rule, next open 🔴/🐞 Inbox item needing no owner and not in a live lane. Follow-up still noted: "Me's" doc comments in CookingStory.swift:3,36, CookingStoryCard.swift:3, CookingStreakManager.swift:7 → "You".
 ✅ Inbox 🟡 dead code after the design passes landed 8810ed6 (builder 2026-12-06; leftover branch agent/dead-design-code auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Sentence case (Screen rule 9) MealPlanEmptyStates.swift:29. Follow-up noted: "Me's" doc comments in CookingStory.swift:3,36, CookingStoryCard.swift:3, CookingStreakManager.swift:7 → "You".
 ✅ Inbox 🟡 ShopTrip.rowKey → `.nameKey` landed 7cbf4a7 (builder 2026-12-06; leftover branch agent/shop-rowkey-namekey auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Dead code after the design passes (TodayProgress.make / NextBadge …).
 ✅ Inbox 🟡 whitespace-only unit landed 73ecdf0..b3aa5bd (builder 2026-12-05; leftover branch agent/whitespace-unit auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane.
