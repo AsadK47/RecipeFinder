@@ -146,9 +146,9 @@ extension MealPlanningView {
     }
 
     func openPlanDeck() {
-        let plans = shownPlansAll
-        let days = PlanDeck.emptyDinnerDays(week: shownNights, plans: plans + mealPlanningManager.recurringMealPlans,
-                                            today: Date())
+        let plans = PlanDeck.weekPlans(shownPlansAll, recurring: mealPlanningManager.recurringMealPlans,
+                                       week: shownNights)
+        let days = PlanDeck.emptyDinnerDays(week: shownNights, plans: plans, today: Date())
         guard !days.isEmpty else { return }
         let expiring = kitchenManager.inventoryItems
             .filter(\.isExpiringSoon)
