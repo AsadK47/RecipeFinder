@@ -97,6 +97,6 @@ struct ShopTrip: Equatable {
 
     /// Name and aisle: the same food filed in two aisles stays two rows, each where the cook walks past it.
     private static func rowKey(_ item: ShoppingListModel) -> String {
-        item.category + "\u{1F}" + item.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        item.category + "\u{1F}" + item.name.nameKey
     }
 }
