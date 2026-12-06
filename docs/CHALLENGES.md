@@ -764,7 +764,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 ## 2026-11-17 (item pass: Me with character slice 1 — fixed: "dinners" → "meals", streak-only hidden, streak stale after iCloud merge, UI assertion that couldn't fail)
 - [Function] "Cuisines tried" counts a category when cuisine is missing — pre-existing badge rule with its own test → Needs owner.
-- [Simplify] `CookingStreak.cooksThisYear` now has no reader — kept for slice 4 ("your cooking story"); delete if that slice doesn't use it.
+- [Simplify] `CookingStreak.cooksThisYear` now has no reader — kept for slice 4 ("your cooking story"); delete if that slice doesn't use it. ✅ closed (deleted, 8810ed6)
 - Not fixed on purpose: >9,999 meals (unrealistic), long names wrap, contrast of white on the six chef colours measured 4.6–6.7:1.
 
 ## 2026-11-17 (daily challenger)

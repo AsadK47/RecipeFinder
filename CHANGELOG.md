@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-06 · Inbox dead code after the design passes · 8810ed6
+- For you: Behind-the-scenes tidy-up of cooking stats code the redesigned screens no longer use, keeping the app lean as it grows.
+- Behind the build: a reviewer and a challenger confirmed nothing still read the yearly count before it and its tests were removed.
+
 ## 2026-12-06 · Inbox shop row key · 7cbf4a7
 - For you: Shop mode keeps grouping the same item under one row however it was typed, now through the app's shared name matching so it stays consistent as the app grows.
 - Behind the build: a new test pins padded and differently cased names merging within an aisle, and a challenger checked the change is exactly equivalent.
