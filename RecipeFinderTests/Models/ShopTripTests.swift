@@ -147,6 +147,16 @@ struct ShopTripTests {
         #expect(mixed.rows.first?.amount == "1 + 1 cup")
     }
 
+    @Test("Padded or differently cased names in one aisle merge into one row; another aisle stays its own row")
+    func rowKeyIgnoresPaddingAndCase() {
+        let trip = ShopTrip(items: [item("Lemon", "Produce"), item(" lemon\n", "Produce"), item("LEMON", "Drinks")],
+                            store: nil)
+
+        #expect(trip.rows.count == 2)
+        #expect(trip.rows.first { $0.category == "Produce" }?.items.count == 2)
+        #expect(trip.rows.first { $0.category == "Drinks" }?.items.count == 1)
+    }
+
     @Test("A merged row is in the basket only once every item in it is ticked; a tap flips what's left, then all")
     func mergedRowTicksTogether() {
         let grams = item("Carrots", "Produce", quantity: 454, unit: "g")
