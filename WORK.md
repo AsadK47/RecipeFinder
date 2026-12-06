@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 ShopTrip.rowKey → `.nameKey` landed 7cbf4a7 (builder 2026-12-06; leftover branch agent/shop-rowkey-namekey auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 Dead code after the design passes (TodayProgress.make / NextBadge …).
 ✅ Inbox 🟡 whitespace-only unit landed 73ecdf0..b3aa5bd (builder 2026-12-05; leftover branch agent/whitespace-unit auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane.
 ✅ Inbox 🟡 HelpView meal planning tip landed 47287ef (builder 2026-12-05; leftover branch agent/help-plan-tip auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 whitespace-only unit (`ShopTrip.amount` trim).
 ✅ Inbox 🟡 shop mode lone "1" landed f57af8a..fb59d3f (builder 2026-12-05; leftover branch agent/shop-lone-one auto-cleanup). Next: first open Inbox item needing no owner and not in a live lane — 🟡 HelpView.swift:40 Meal Planning tip ("tapping dates").

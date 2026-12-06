@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-06 · Inbox shop row key · 7cbf4a7
+- For you: Shop mode keeps grouping the same item under one row however it was typed, now through the app's shared name matching so it stays consistent as the app grows.
+- Behind the build: a new test pins padded and differently cased names merging within an aisle, and a challenger checked the change is exactly equivalent.
+
 ## 2026-12-05 · Inbox whitespace-only unit · b3aa5bd
 - For you: Grocery amounts read cleanly everywhere, so "200 g", "2 cups" and a lone "Lemons" look the same on your list, in the shop and in the list you share.
 - Behind the build: new tests caught the stray spaces first, then one shared trim fixed every amount, and a challenger traced each case before landing.
