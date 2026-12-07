@@ -200,6 +200,11 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Plan redesign (5) Fill the week** (`agent/plan-fill-week`, builder 2026-12-07): label "Fill the week for me" from the
+  owner-picked mock-up; deck keeps its "Plan my week" title (Privacy 4.2/4.3 name it) and `plan.planMyWeek` id (UI tests).
+  `PlanWeek.Action.getGroceries` removed, not kept hidden — Groceries' "From your plan" card owns plan → list. Pre-mortem:
+  (a) button off-screen under a long day → Screenshots `testZZZPlanMyWeek*` taps it; (b) full week still shows a button →
+  `PlanWeekTests.aFullWeekAheadOffersNothing` + UI assert; (c) cook can't find groceries → Groceries tab card (shot 59).
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
