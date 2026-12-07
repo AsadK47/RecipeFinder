@@ -102,8 +102,13 @@ struct TimeExtractorTests {
         ("1 hr 30 min to 2 hours", 120),
         ("\u{BD} hour to 1 hour", 60),
         ("15 minutes to 2 hours", 120),
-        // Not ranges: a sum and a purpose stay as they were.
+        ("45 min\u{2014}1 hr", 60),
+        ("45min-1hr", 60),
+        // Not ranges: a sum, a purpose, two steps and a temperature stay as they were (challenger 2026-12-07).
         ("1 hour and 30 minutes", 90),
+        ("25 min - 15 min rest", 40),
+        ("1 hr 30 min - 20 min resting", 110),
+        ("25 minutes - 200C", 225),
         ("10 minutes to marinate", 10),
         ("1 hour 30 min", 90),
     ])
