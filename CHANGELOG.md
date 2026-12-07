@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-07 · Plan week header · df44f34
+- For you: Plan's top line now reads "‹ Dec 7 – 13 ›" with a Month button beside it, so you always see which dates you're planning and the meals sit higher on the screen.
+- Behind the build: new tests pin the dates in the phone's own time zone, and two independent reviewers caught a test that would fail west of London and a header that could squeeze on small phones, both fixed before landing.
+
 ## 2026-12-07 · Inbox Clear past plans · 879f0aa
 - For you: Plan keeps itself tidy — meals you didn't cook drop away by themselves after a week, so the ⋯ menu is gone and the Week / Month switch has the whole row. Dinners you cooked stay on their day.
 - Behind the build: new tests pin that only meals Plan already hides are tidied, and two independent reviewers caught a cook on another device that might not have synced yet, so tidying waits a week.

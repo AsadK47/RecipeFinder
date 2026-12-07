@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-07 · Plan week header (builder)
+- **Plan header (redesign slice 1, 2026-12-07):** one line "‹ 30 Nov – 6 Dec ›" + a plain "Month"/"Week" text
+  button (id `plan.mode`, label = the other view, so UI tests' `buttons["Month"]`/`["Week"]` still work). Every week
+  shows its dates (`PlanWeek.title(nights:)`); "This week" survives only for VoiceOver (`spokenTitle`). Today link kept
+  when stepped away — dropping it leaves no one-tap way back after swiping weeks. **Pre-mortem:** (1) line overflows
+  on a small phone / large text / long locale dates with Today + Month → `ViewThatFits` drops the links to a second
+  line; `testTabActionsSitBelowTheTitleRow` steps a week ahead and asserts title, Today, Month hittable (shot 64 is
+  NOT stepped away — challenger); (2) Month toggle
+  breaks switchMode → screenshot test taps Month/Week (72); (3) VoiceOver loses "this week" → `nearWeeksAreNamedAloud`.
+  Title formats in the passed calendar's zone/locale (both reviewers: the test failed west of London).
+
 ## 2026-12-07 · Clear past plans removed, tidy on open (builder)
 - ⋯ menu, confirm dialog and `pastPlanCount` gone; `MealPlanningView.onAppear` calls new `tidyPastPlans(knowing: recipes)` = `pastPlans` (newest weekly copy kept) ∩ plans whose recipe is loaded — rejected plain `clearPastMealPlans(keepingCookedIn: recipes)` on open because an empty/partly-synced recipe list would delete legacy-cooked plans (cooked via `lastCookedAt`, shown on past days). **Pre-mortem:** (1) deletes a visible plan → `TidyPastPlansTests.onlyPlansPlanHidesGo`; (2) recipes not loaded yet → `planWhoseRecipeIsNotLoadedWaits`; (3) weekly repeat stops → `weeklySeriesKeepsItsNewestCopy`; UI `testTabActionsSitBelowTheTitleRow` asserts no ⋯/Clear past plans.
 - Review: reviewer + challenger both found a cooked-elsewhere plan could be deleted before sync (local delete wins `SyncMerge`) → only plans over `tidyGraceDays` (7) old are tidied.
