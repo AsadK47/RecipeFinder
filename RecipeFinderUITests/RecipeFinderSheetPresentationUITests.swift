@@ -234,7 +234,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
 
         app.tabBars.buttons["Plan"].tap()
         // Clear past plans went (owner 2026-12-07): Plan tidies uncooked past plans on open, so no ⋯ is left.
-        XCTAssertTrue(element(app, id: "plan.mode").waitForExistence(timeout: 5), "Plan should show Week / Month.")
+        XCTAssertTrue(element(app, id: "plan.mode").waitForExistence(timeout: 5), "Plan should offer Month beside the week's dates.")
         XCTAssertFalse(element(app, id: "plan.more").exists, "Plan should have no ⋯ menu.")
         XCTAssertFalse(app.buttons["Clear past plans"].exists, "Plan should not offer Clear past plans.")
     }

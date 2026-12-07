@@ -1,12 +1,15 @@
 import SwiftUI
 
-/// Plan's calendar controls (vision reset 2026-11-29): the Week / Month switch, then "‹ This week ›" with Today to jump
-/// back once you've stepped away. Replaced the rolling week's "Next week ›" / "This week" links. Its ⋯ (Clear past
-/// plans) went (owner 2026-12-07): Plan tidies uncooked past plans on open (`tidyPastPlans`).
+/// Plan's calendar header (Plan redesign slice 1, owner 2026-12-07): one line, "‹ 30 Nov – 6 Dec ›" with a plain
+/// "Month" text button on the right (or "‹ December 2026 ›" and "Week"). It replaced the Week / Month switch and the
+/// "‹ This week ›" row; Today shows beside it once you've stepped away. Its ⋯ (Clear past plans) went (owner
+/// 2026-12-07): Plan tidies uncooked past plans on open (`tidyPastPlans`).
 struct PlanWeekBar: View {
     @Binding var mode: PlanWeek.Mode
-    /// "This week", "Next week", "7 – 13 Dec", "December 2026".
+    /// "30 Nov – 6 Dec", "December 2026".
     let title: String
+    /// "This week, 30 Nov – 6 Dec" for VoiceOver.
+    let spokenTitle: String
     /// Showing this week (or this month): Today has nowhere to go, so it hides.
     let isCurrent: Bool
     let canGoBack: Bool
@@ -15,33 +18,46 @@ struct PlanWeekBar: View {
     let onToday: () -> Void
 
     var body: some View {
-        VStack(spacing: AppTheme.spacing8) {
-            Picker("Show", selection: $mode) {
-                ForEach(PlanWeek.Mode.allCases) { Text($0.rawValue).tag($0) }
+        HStack(spacing: AppTheme.spacing4) {
+            stepButton(-1, systemImage: "chevron.left", label: mode == .week ? "Previous week" : "Previous month",
+                       id: "plan.previous", enabled: canGoBack)
+            Text(title)
+                .font(.headline)
+                .adaptiveForegroundColor()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .accessibilityLabel(spokenTitle)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("plan.title")
+            stepButton(1, systemImage: "chevron.right", label: mode == .week ? "Next week" : "Next month",
+                       id: "plan.next", enabled: canGoForward)
+            Spacer(minLength: AppTheme.spacing8)
+            if !isCurrent {
+                PlanTextLink("Today", systemImage: "arrow.uturn.backward", leading: true, id: "plan.today",
+                             action: onToday)
             }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("plan.mode")
-
-            HStack(spacing: AppTheme.spacing4) {
-                stepButton(-1, systemImage: "chevron.left", label: mode == .week ? "Previous week" : "Previous month",
-                           id: "plan.previous", enabled: canGoBack)
-                Text(title)
-                    .font(.headline)
-                    .adaptiveForegroundColor()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("plan.title")
-                stepButton(1, systemImage: "chevron.right", label: mode == .week ? "Next week" : "Next month",
-                           id: "plan.next", enabled: canGoForward)
-                Spacer(minLength: AppTheme.spacing8)
-                if !isCurrent {
-                    PlanTextLink("Today", systemImage: "arrow.uturn.backward", leading: true, id: "plan.today",
-                                 action: onToday)
-                }
-            }
+            modeButton
         }
         .padding(.horizontal, AppTheme.spacing4)
+    }
+
+    /// Plain text naming the other view, ≥ 44 pt tall (Screen rule 2) — a quiet link, not a second primary.
+    private var modeButton: some View {
+        Button {
+            HapticManager.shared.light()
+            mode = mode.other
+        } label: {
+            Text(mode.other.rawValue)
+                .font(.subheadline.weight(.semibold))
+                .adaptiveForegroundColor()
+                .fixedSize()
+                .frame(minWidth: AppTheme.height44, minHeight: AppTheme.height44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(mode.other.rawValue)
+        .accessibilityHint(mode == .week ? "Shows the whole month" : "Shows one week")
+        .accessibilityIdentifier("plan.mode")
     }
 
     private func stepButton(_ step: Int, systemImage: String, label: String, id: String, enabled: Bool) -> some View {

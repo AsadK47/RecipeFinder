@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-07, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-07 Plan redesign (1) header on `agent/plan-day-strip-header`.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61 (builder 2026-12-07). Left: (1) header, (4) use soon, (5) fill the week, Month dots.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -71,6 +72,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+Plan redesign (1) header: on `agent/plan-day-strip-header` — check Build & Test, Screenshots 64/70/72, review, land.
 ✅ Inbox 🐞 Clear past plans landed 633a5dd..879f0aa (builder 2026-12-07; leftover branch agent/plan-clear-past auto-cleanup). Next: Plan redesign (1) header ("‹ 30 Nov – 6 Dec ›" + Month text button) on `agent/plan-day-strip-header`.
 ✅ 🐞 Plan week redesign (2)+(3) landed 1668092..2f42c61 (builder 2026-12-07; leftover branch agent/plan-day-strip auto-cleanup). Next: 🐞 Clear past plans (remove it — fits slice (1) header), then Plan redesign (1) header.
 ✅ Inbox 🟡 `TimeExtractor` "1 hr 30 - 2 hrs" landed 0cded3b..f9dd259 (builder 2026-12-07; leftover branches agent/time-bare-left-range, -red auto-cleanup). Next: 🟡 label/bare range rule (one home), then the new 🟡 text label "Cook time: 1h30" → 1 min.
@@ -197,6 +199,12 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Plan header (redesign slice 1, 2026-12-07):** one line "‹ 30 Nov – 6 Dec ›" + a plain "Month"/"Week" text
+  button (id `plan.mode`, label = the other view, so UI tests' `buttons["Month"]`/`["Week"]` still work). Every week
+  shows its dates (`PlanWeek.title(nights:)`); "This week" survives only for VoiceOver (`spokenTitle`). Today link kept
+  when stepped away — dropping it leaves no one-tap way back after swiping weeks. **Pre-mortem:** (1) line overflows
+  on a small phone with Today + Month → minimumScaleFactor + screenshot 64 (stepped-away state); (2) Month toggle
+  breaks switchMode → screenshot test taps Month/Week (72); (3) VoiceOver loses "this week" → `nearWeeksAreNamedAloud`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

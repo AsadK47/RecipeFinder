@@ -6,7 +6,7 @@ extension MealPlanningView {
     var plannerContent: some View {
         VStack(spacing: AppTheme.spacing16) {
             PlanWeekBar(
-                mode: $mode, title: calendarTitle, isCurrent: isCurrentPeriod,
+                mode: $mode, title: calendarTitle, spokenTitle: calendarSpokenTitle, isCurrent: isCurrentPeriod,
                 canGoBack: periodOffset > -furthest, canGoForward: periodOffset < furthest,
                 onStep: step, onToday: jumpToToday
             )

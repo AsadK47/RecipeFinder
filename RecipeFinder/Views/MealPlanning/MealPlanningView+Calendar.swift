@@ -44,8 +44,16 @@ extension MealPlanningView {
 
     var calendarTitle: String {
         switch mode {
-        case .week: PlanWeek.title(weeksFromNow: weeksFromNow, nights: shownNights)
+        case .week: PlanWeek.title(nights: shownNights)
         case .month: PlanWeek.monthTitle(monthsFromNow: monthsFromNow, today: Date())
+        }
+    }
+
+    /// The header as VoiceOver reads it: the week's name before its dates ("This week, 30 Nov – 6 Dec").
+    var calendarSpokenTitle: String {
+        switch mode {
+        case .week: PlanWeek.spokenTitle(weeksFromNow: weeksFromNow, nights: shownNights)
+        case .month: calendarTitle
         }
     }
 

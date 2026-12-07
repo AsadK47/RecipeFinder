@@ -14,11 +14,12 @@ enum PlanWeek {
         case none
     }
 
-    /// Week or Month, the switch above the calendar.
+    /// Week or Month: the header's text button names the other one.
     enum Mode: String, CaseIterable, Identifiable {
         case week = "Week"
         case month = "Month"
         var id: String { rawValue }
+        var other: Mode { self == .week ? .month : .week }
     }
 
     /// How far either way ‹ › go: a year of weeks or months, enough for a holiday or a look back.
@@ -61,15 +62,20 @@ enum PlanWeek {
         max(0, offset(showing: date, today: today, calendar: calendar))
     }
 
-    /// "This week", "Next week", "Last week", else the week's dates ("7 – 13 Dec").
-    static func title(weeksFromNow: Int, nights: [Date]) -> String {
+    /// The week's dates ("30 Nov – 6 Dec") for every week, this one too (Plan redesign slice 1, owner 2026-12-07).
+    static func title(nights: [Date]) -> String {
+        guard let first = nights.first, let last = nights.last else { return "" }
+        return (first..<last).formatted(.interval.day().month(.abbreviated))
+    }
+
+    /// What VoiceOver reads for the header: "This week, 30 Nov – 6 Dec"; weeks further off by their dates alone.
+    static func spokenTitle(weeksFromNow: Int, nights: [Date]) -> String {
+        let dates = title(nights: nights)
         switch weeksFromNow {
-        case 0: return "This week"
-        case 1: return "Next week"
-        case -1: return "Last week"
-        default:
-            guard let first = nights.first, let last = nights.last else { return "" }
-            return (first..<last).formatted(.interval.day().month(.abbreviated))
+        case 0: return "This week, \(dates)"
+        case 1: return "Next week, \(dates)"
+        case -1: return "Last week, \(dates)"
+        default: return dates
         }
     }
 
