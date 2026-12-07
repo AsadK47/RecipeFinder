@@ -26,7 +26,7 @@ struct MealPlanningView: View {
     /// Display order for the selected day's meal cards: by time of day, or as dragged (kept until the day changes).
     @State var orderedMealTimes: [MealTime] = []
     /// Plan's "Use soon" line for today and the next `UseSoon.windowDays` days, keyed by start of day (worked out
-    /// off the main thread; the picked day's dinner is checked when drawn).
+    /// off the main thread; the picked day's dinner is checked again when drawn, so a tap hides it at once).
     @State var useSoonLines: [Date: UseSoonPair] = [:]
     /// A recipe being planned through the 14-day sheet, as a recipe's Add to plan.
     @State var addSource: RecipeModel?
@@ -110,7 +110,7 @@ struct MealPlanningView: View {
         .animation(.appGentle, value: planDeck == nil)
         .appNavigationChrome()
         .animation(.appGentle, value: selectedMealTimes)
-        .animation(.appGentle, value: pantryExpirySuggestions.count)
+        .animation(.appGentle, value: useSoonLines.count)
         .animation(.appGentle, value: weeksFromNow)
         .animation(.appGentle, value: monthsFromNow)
         .animation(.appGentle, value: mode)
@@ -148,6 +148,13 @@ struct MealPlanningView: View {
                 existing: orderedMealTimes, selected: newMealTimes, minuteOfDay: minuteOfDay)
         }
         .onChange(of: kitchenManager.inventoryItems) { _, _ in
+            updateUseSoonLines()
+        }
+        .onChange(of: kitchenManager.items.map(\.name)) { _, _ in
+            updateUseSoonLines()
+        }
+        // A dish planned (or a dinner taken) changes which night's line shows what (no pie two nights running).
+        .onChange(of: upcomingPlans) { _, _ in
             updateUseSoonLines()
         }
         .onChange(of: recipes.count) { _, _ in
@@ -210,6 +217,7 @@ struct MealPlanningView: View {
         let currentInventory = kitchenManager.inventoryItems
         let kitchenNames = kitchenManager.items.map(\.name)
         let currentPreferences = foodPreferences.preferences
+        let currentPlans = upcomingPlans
         let now = Date()
         Task {
             let lines = await Task.detached(priority: .userInitiated) {
@@ -218,15 +226,22 @@ struct MealPlanningView: View {
                 var lines: [Date: UseSoonPair] = [:]
                 for offset in 0...UseSoon.windowDays {
                     guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
-                    // No plans here: the picked day's dinner is checked live where the line is drawn.
                     lines[day] = UseSoon.planLine(
-                        day: day, plans: [], items: currentInventory, recipes: currentRecipes,
+                        day: day, plans: currentPlans, items: currentInventory, recipes: currentRecipes,
                         preferences: currentPreferences, kitchenItemNames: kitchenNames, now: now, calendar: calendar)
                 }
                 return lines
             }.value
             useSoonLines = lines
         }
+    }
+
+    /// Plans from today through the Use soon window plus a week, and weekly dinners: what `UseSoon.planLine` needs
+    /// to skip a taken night or a dish already on the plan.
+    var upcomingPlans: [MealPlanModel] {
+        let today = Calendar.current.startOfDay(for: Date())
+        let days = (0...(UseSoon.windowDays + 7)).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: today) }
+        return days.flatMap { mealPlanningManager.mealPlans(for: $0) } + mealPlanningManager.recurringMealPlans
     }
 
     // MARK: - Derived values

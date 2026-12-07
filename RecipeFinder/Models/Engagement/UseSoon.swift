@@ -1,6 +1,6 @@
 import Foundation
 
-/// One row of Today's "Use it up": kitchen items going off soon and one recipe that uses them.
+/// Kitchen items going off soon and one recipe that uses them: Plan's "Use soon" line (`UseSoon.planLine`).
 struct UseSoonPair: Equatable {
     /// Kitchen item names as the cook entered them, soonest to go off first.
     let itemNames: [String]
@@ -81,7 +81,8 @@ enum UseSoon {
 
     /// Plan's one "Use soon" line under the picked day (Plan redesign (4), owner 2026-12-07): the best main or soup
     /// using kitchen items still good on `day`, so a tap can plan it as that day's dinner. Nil for a past day, a day
-    /// whose dinner is taken, or nothing to use; recipes the cook's food preferences rule out never show.
+    /// whose dinner is taken (weekly dinners too), or nothing to use; recipes the cook's food preferences rule out
+    /// never show, nor a dish already planned from today on (or weekly) — no fish pie two nights running.
     static func planLine(
         day: Date,
         plans: [MealPlanModel],
@@ -100,7 +101,14 @@ enum UseSoon {
             guard let expiry = item.expiryDate else { return false }
             return calendar.startOfDay(for: expiry) >= start
         }
-        let mains = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences).filter(isMain)
+        let today = calendar.startOfDay(for: now)
+        let ahead = plans.filter { $0.isRecurring || calendar.startOfDay(for: $0.date) >= today }
+        let plannedIDs = Set(ahead.map(\.recipeId))
+        let plannedNames = Set(ahead.map { $0.recipeName.trimmingCharacters(in: .whitespaces).lowercased() })
+        let mains = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
+            .filter(isMain)
+            .filter { !plannedIDs.contains($0.id)
+                && !plannedNames.contains($0.name.trimmingCharacters(in: .whitespaces).lowercased()) }
         return pairs(items: stillGood, recipes: mains, kitchenItemNames: kitchenItemNames, now: now, calendar: calendar)
             .first
     }

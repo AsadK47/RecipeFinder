@@ -190,6 +190,24 @@ import Foundation
         #expect(planLine(on: 1, plans: [dinner("Curry", on: 0)], [item("Lemons", days: 1)], [pie])?.recipe == pie)
     }
 
+    @Test func planLineHidesWhenAWeeklyDinnerFallsThatDay() {
+        // A weekly dinner from last week, not yet copied into this week, still holds the night.
+        var weekly = dinner("Curry", on: -7)
+        weekly.isRecurring = true
+        #expect(planLine(on: 0, plans: [weekly], [item("Lemons", days: 1)], [recipe("Fish pie", ["lemons"])]) == nil)
+    }
+
+    @Test func planLineSkipsADishAlreadyPlanned() {
+        let pie = recipe("A fish pie", ["lemons", "fish"])
+        let risotto = recipe("B lemon risotto", ["lemons"])
+        var planned = dinner(pie.name, on: 1)
+        planned.recipeId = pie.id
+        #expect(planLine(on: 0, plans: [planned], [item("Lemons", days: 2)], [pie, risotto])?.recipe == risotto)
+        // By name too, so a re-imported dish (new id) still counts; a dish only in the past doesn't.
+        #expect(planLine(on: 0, plans: [dinner("a fish pie ", on: 2)], [item("Lemons", days: 2)], [pie, risotto])?.recipe == risotto)
+        #expect(planLine(on: 0, plans: [dinner(pie.name, on: -2)], [item("Lemons", days: 2)], [pie, risotto])?.recipe == pie)
+    }
+
     @Test func planLineHidesOnAPastDay() {
         #expect(planLine(on: -1, [item("Lemons", days: 1)], [recipe("Fish pie", ["lemons"])]) == nil)
     }
