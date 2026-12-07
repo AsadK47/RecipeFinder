@@ -94,10 +94,12 @@ enum TimeExtractor {
     /// "45 minutes to 1 hour", "1 hr – 1 hr 15 min": a range whose left side carries its own unit would add up
     /// (105) — read the right side alone, the range's upper bound. Nil when the text isn't one: the right side must
     /// start with an hour/minute amount ("25 minutes - 200C" is a temperature) and be at least as long as the left,
-    /// else the dash separates two steps ("25 min - 15 min rest" stays 40).
+    /// else the dash separates two steps ("25 min - 15 min rest" stays 40). The left side may end in the bare minutes
+    /// of an hour amount ("1 hr 30 - 2 hrs", "1h30-2h"); a bare number after any other unit is not part of it.
     private static func upperBoundOfUnitRange(in text: String) -> Int? {
         guard text.contains(" to ") || text.contains(where: { "-–—".contains($0) }),
-              let match = text.firstMatch(of: /^(.*?[0-9][^a-z\n]*[a-z]+\.?)\s*(?:\bto\b|[-–—])\s*([0-9.]+\s*[hm].*)$/)
+              let match = text.firstMatch(
+                of: /^(.*?[0-9][^a-z\n]*(?:h[a-z]*\.?\s*[0-9.]+|[a-z]+\.?))\s*(?:\bto\b|[-–—])\s*([0-9.]+\s*[hm].*)$/)
         else { return nil }
         let lower = extractMinutes(from: String(match.output.1)), upper = extractMinutes(from: String(match.output.2))
         return upper >= lower ? upper : nil
