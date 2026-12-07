@@ -96,16 +96,16 @@ extension RecipeParser {
             + #"\b(?:[ \t]*\d+[ \t]*(?:"# + minutesUnitPattern + #"|m)\b)?)(?=[ \t]*(?:$|[\r\n,.;:()|•·])))?"#
     }()
 
-    /// Minutes of a label's span, from `lower` to the end of `match`. With a `unitRangeTail` it is the larger side — the
-    /// range's upper bound; a smaller right side ("25 min - 15 min") is a part of the left, not more time.
+    /// Minutes of a label's span, from `lower` to the end of `match`. With a `unitRangeTail` it is read by
+    /// `TimeExtractor.unitRangeMinutes`, the rule bare times share ("25 min - 15 min" → 40 in both).
     static func rangeMinutes(from lower: String.Index, in text: String, match: NSTextCheckingResult) -> Int? {
         guard let whole = Range(match.range, in: text) else { return nil }
         guard let tail = Range(match.range(withName: "rangeTail"), in: text),
               let end = Range(match.range(withName: "rangeEnd"), in: text) else {
             return TimeExtractor.extractMinutes(from: String(text[lower..<whole.upperBound]))
         }
-        return max(TimeExtractor.extractMinutes(from: String(text[lower..<tail.lowerBound])),
-                   TimeExtractor.extractMinutes(from: String(text[end])))
+        return TimeExtractor.unitRangeMinutes(TimeExtractor.extractMinutes(from: String(text[lower..<tail.lowerBound])),
+                                              TimeExtractor.extractMinutes(from: String(text[end])))
     }
 
     /// Minutes after a "Prep time" / "Cook time" / "Total time" label. The regex finds the whole duration ("1 hour 30

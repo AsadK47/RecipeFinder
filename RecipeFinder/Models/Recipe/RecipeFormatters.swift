@@ -91,18 +91,25 @@ enum TimeExtractor {
         return top / bottom
     }
 
-    /// "45 minutes to 1 hour", "1 hr – 1 hr 15 min": a range whose left side carries its own unit would add up
-    /// (105) — read the right side alone, the range's upper bound. Nil when the text isn't one: the right side must
-    /// start with an hour/minute amount ("25 minutes - 200C" is a temperature) and be at least as long as the left,
-    /// else the dash separates two steps ("25 min - 15 min rest" stays 40). The left side may end in the bare minutes
-    /// of an hour amount ("1 hr 30 - 2 hrs", "1h30-2h"); a bare number after any other unit is not part of it.
+    /// Two durations joined by a dash or "to": a right side at least as long is the range's upper bound ("45 minutes
+    /// to 1 hour" → 60); a shorter one is more time ("25 min - 15 min" → 40, "1 hr - 30 min" → 90) — over-reading is
+    /// safer for a timer or Quick Meals than under-reading. The one rule for bare times and labels
+    /// (`RecipeParser.rangeMinutes`).
+    static func unitRangeMinutes(_ left: Int, _ right: Int) -> Int { right >= left ? right : left + right }
+
+    /// "45 minutes to 1 hour", "1 hr – 1 hr 15 min": a range whose left side carries its own unit, read by
+    /// `unitRangeMinutes`. Nil when the text isn't one: the right side must start with an hour/minute amount
+    /// ("25 minutes - 200C" is a temperature). The left side may end in the bare minutes of an hour amount ("1 hr 30 -
+    /// 2 hrs", "1h30-2h"); then a shorter right side is nil — the scanner reads "1 hr 30 - 45 min" as 1 hr 30–45 min.
     private static func upperBoundOfUnitRange(in text: String) -> Int? {
         guard text.contains(" to ") || text.contains(where: { "-–—".contains($0) }),
               let match = text.firstMatch(
                 of: /^(.*?[0-9][^a-z\n]*(?:h[a-z]*\.?[ \t]*[0-9.]+|[a-z]+\.?))\s*(?:\bto\b|[-–—])\s*([0-9.]+\s*[hm].*)$/)
         else { return nil }
         let lower = extractMinutes(from: String(match.output.1)), upper = extractMinutes(from: String(match.output.2))
-        return upper >= lower ? upper : nil
+        if upper >= lower { return upper }
+        let leftEndsInUnit = match.output.1.last.map { $0.isLetter || $0 == "." } ?? false
+        return leftEndsInUnit ? unitRangeMinutes(lower, upper) : nil
     }
 
     /// Sums hours and minutes in a free-form duration ("1 hr 30 min" → 90, "1.5 hours" → 90, "1 1/2 hours" → 90);
