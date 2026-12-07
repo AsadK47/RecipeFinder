@@ -155,38 +155,38 @@ import Foundation
 
     // MARK: Main action
 
-    @Test func anEmptyNightAheadOffersPlanMyWeek() {
+    @Test func anEmptyNightAheadOffersFillTheWeek() {
         let soup = recipe("Soup")
         #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: [plan(soup, on: 0)], today: now,
-                                calendar: cal) == .planMyWeek)
+                                calendar: cal) == .fillTheWeek)
     }
 
-    /// Monday to Friday have gone: they can't be planned, so two dinners fill the week.
-    @Test func aFullWeekAheadOffersGroceries() {
+    /// Monday to Friday have gone: they can't be planned, so two dinners fill the week. Get groceries left Plan
+    /// (redesign slice 5, owner 2026-12-07): Groceries' "From your plan" card turns the plan into the list.
+    @Test func aFullWeekAheadOffersNothing() {
         let soup = recipe("Soup")
         let plans = [plan(soup, on: 0), plan(soup, on: 1)]
-        #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: plans, today: now, calendar: cal) == .getGroceries)
+        #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: plans, today: now, calendar: cal) == .none)
     }
 
     @Test func aWeeklyDinnerFillsItsNight() {
         let soup = recipe("Soup")
         // Sunday's dinner repeats from last Sunday; its copy isn't made yet, but the night is still taken.
         let plans = [plan(soup, on: 0), plan(soup, on: -6, recurring: true)]
-        #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: plans, today: now, calendar: cal) == .getGroceries)
+        #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: plans, today: now, calendar: cal) == .none)
     }
 
     @Test func lastWeekOffersNothing() {
         #expect(PlanWeek.action(weeksFromNow: -1, nights: nights(-1), plans: [], today: now, calendar: cal) == .none)
     }
 
-    /// Groceries' plan card covers seven nights from today, so a full week further on offers no Get groceries.
-    @Test func aFullWeekLaterOffersNoGroceries() {
+    @Test func aFullWeekLaterOffersNothing() {
         let soup = recipe("Soup")
         let plans = (2...8).map { plan(soup, on: $0) }
         #expect(PlanWeek.action(weeksFromNow: 1, nights: nights(1), plans: plans, today: now, calendar: cal) == .none)
     }
 
-    @Test func anEmptyNightNextWeekOffersPlanMyWeek() {
-        #expect(PlanWeek.action(weeksFromNow: 1, nights: nights(1), plans: [], today: now, calendar: cal) == .planMyWeek)
+    @Test func anEmptyNightNextWeekOffersFillTheWeek() {
+        #expect(PlanWeek.action(weeksFromNow: 1, nights: nights(1), plans: [], today: now, calendar: cal) == .fillTheWeek)
     }
 }

@@ -924,7 +924,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         dismissBadgeSheet(app)
         tab(app, "Plan", shot: nil)
         let open = app.buttons["plan.planMyWeek"]
-        // Earlier tests can fill this week (then Plan offers Get groceries); "›" reaches a week with nights still
+        // Earlier tests can fill this week (then Plan offers no button); "›" reaches a week with nights still
         // empty. Missing after that is the owner's "deck vanished" bug (2026-11-20) — fail, not skip.
         guard reachPlanMyWeek(app) else {
             XCTFail("Plan should offer Plan my week within four weeks.")
@@ -1076,19 +1076,18 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         expectation(for: gone, evaluatedWith: app.buttons["planDeck.close"])
         waitForExpectations(timeout: 5)
 
-        // A full week swaps Plan my week for Get groceries (design pass 2026-11-28); "›" keeps the deck one tap away
-        // for the weeks after.
+        // A full week shows no main button: Get groceries left Plan (redesign slice 5, owner 2026-12-07) for
+        // Groceries' "From your plan" card; "›" keeps the deck one tap away for the weeks after.
         checkpoint(app, "open after a full week")
-        // Get groceries is for this week (Groceries' plan card covers seven nights from today); if the deck planned a
-        // later week, this one was already full.
+        // If the deck planned a later week, this one was already full.
         let thisWeek = app.buttons["plan.today"]
         if thisWeek.exists {
             thisWeek.tap()
             settle(0.5)
         }
-        XCTAssertTrue(app.buttons["plan.getGroceries"].waitForExistence(timeout: 5),
-                      "A fully planned week should offer Get groceries.")
-        XCTAssertFalse(open.exists, "A fully planned week shouldn't offer Plan my week.")
+        XCTAssertTrue(app.buttons["plan.next"].waitForExistence(timeout: 5), "Plan should show its week header.")
+        XCTAssertFalse(open.waitForExistence(timeout: 2), "A fully planned week shouldn't offer Fill the week for me.")
+        XCTAssertFalse(app.buttons["Get groceries"].exists, "Get groceries should have left Plan.")
         snap(app, "64-plan-week-full")
         XCTAssertTrue(reachPlanMyWeek(app), "Next week should offer the deck once this week is planned.")
         open.tap()

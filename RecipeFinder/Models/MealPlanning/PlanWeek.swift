@@ -1,16 +1,15 @@
 import Foundation
 
 /// Plan's calendar (vision reset 2026-11-29): a Monday–Sunday week stepped a week at a time, or a Monday-first month
-/// grid, with one main action under the week (Screen rule 1). Replaced the rolling seven nights from tonight (design
+/// grid, with one main action at the bottom of the week (Screen rule 1). Replaced the rolling seven nights from tonight (design
 /// pass 2026-11-28), which the owner found confusing to plan with. Pure, so the rules are testable with a fixed calendar.
 enum PlanWeek {
-    /// What the main button does for the shown week.
+    /// What the main button does for the shown week. Get groceries left Plan (redesign slice 5, owner 2026-12-07):
+    /// Groceries' own "From your plan" card turns the plan into the list.
     enum Action: Equatable {
-        /// A night from tonight on has no dinner: deal the deck for them.
-        case planMyWeek
-        /// Every night ahead has a dinner: shopping is the next step (Groceries turns the plan into a list).
-        case getGroceries
-        /// History: nothing to plan or buy for nights that have gone.
+        /// A night from tonight on has no dinner: "Fill the week for me" deals the deck (Plan my week) for them.
+        case fillTheWeek
+        /// Every night ahead has a dinner, or the week has gone: nothing to fill.
         case none
     }
 
@@ -100,17 +99,14 @@ enum PlanWeek {
         month(offset, today: today, calendar: calendar)?.formatted(.dateTime.month(.wide).year()) ?? ""
     }
 
-    /// The main button for `weeksFromNow`'s `nights`. Plan my week shows exactly when the deck has a night to deal
-    /// (`PlanDeck.emptyDinnerDays`, which counts a weekly dinner's night as taken before its copy exists). Get
-    /// groceries only for this week: Groceries' plan card covers seven nights from today, so a full week further on
-    /// would open a list without its dishes.
+    /// The main button for `weeksFromNow`'s `nights`: Fill the week for me shows exactly when the deck has a night to
+    /// deal (`PlanDeck.emptyDinnerDays`, which counts a weekly dinner's night as taken before its copy exists).
     static func action(
         weeksFromNow offset: Int, nights: [Date], plans: [MealPlanModel], today: Date, calendar: Calendar = .current
     ) -> Action {
         guard offset >= 0 else { return .none }
         let empty = PlanDeck.emptyDinnerDays(week: nights, plans: plans, today: today, calendar: calendar)
-        if !empty.isEmpty { return .planMyWeek }
-        return offset == 0 ? .getGroceries : .none
+        return empty.isEmpty ? .none : .fillTheWeek
     }
 
     private static func month(_ offset: Int, today: Date, calendar: Calendar) -> Date? {

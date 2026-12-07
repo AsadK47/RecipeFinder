@@ -107,16 +107,15 @@ extension MealPlanningView {
         HapticManager.shared.light()
     }
 
-    // MARK: - Plan my week / Get groceries
+    // MARK: - Fill the week (Plan my week)
 
     /// Every plan on the shown nights (all meal times).
     var shownPlansAll: [MealPlanModel] {
         shownNights.flatMap { mealPlanningManager.mealPlans(for: $0) }
     }
 
-    /// Plan my week while a night ahead is empty, else Get groceries (this week only); nothing for history
-    /// (`PlanWeek.action`). Weekly dinners count for nights not yet filled with their copies, so the deck never opens
-    /// on a full week.
+    /// Fill the week for me while a night ahead is empty; nothing for a full week or history (`PlanWeek.action`).
+    /// Weekly dinners count for nights not yet filled with their copies, so the deck never opens on a full week.
     var weekAction: PlanWeek.Action {
         PlanWeek.action(weeksFromNow: weeksFromNow, nights: shownNights,
                         plans: shownPlansAll + mealPlanningManager.recurringMealPlans, today: Date())
@@ -139,11 +138,6 @@ extension MealPlanningView {
             seed: UInt64.random(in: .min ... .max)
         )
         HapticManager.shared.light()
-    }
-
-    /// Every night is planned: Groceries' "From your plan" card turns the plan into the list (it owns plan → list).
-    func openGroceries() {
-        NotificationCenter.default.post(name: .openGroceries, object: nil, userInfo: GroceriesMode.openRequest(for: .toBuy))
     }
 
     /// Saved as each card is planned, so closing part-way keeps what was picked.

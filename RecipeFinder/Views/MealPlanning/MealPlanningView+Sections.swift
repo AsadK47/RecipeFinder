@@ -13,8 +13,9 @@ extension MealPlanningView {
 
             switch mode {
             case .week:
-                mainAction
                 weekDaySection
+                // The week's one primary sits under the food, as in the mock-up (redesign slice 5).
+                mainAction
             case .month:
                 let month = monthModel
                 PlanMonthView(
@@ -36,18 +37,17 @@ extension MealPlanningView {
         }
     }
 
-    /// One filled button (Screen rule 1) for the week: the deck while a night ahead is empty, then the shop. The
-    /// per-day + are plain, so this stays the one primary.
+    /// One filled button (Screen rule 1) for the week while a night ahead is empty: it deals the Plan my week deck.
+    /// The day's Add / Pick dinner are plain, so this stays the one primary. A full week shows none — shopping lives
+    /// in Groceries' "From your plan" card.
     @ViewBuilder
     var mainAction: some View {
         switch weekAction {
-        case .planMyWeek:
-            PrimaryButton("Plan my week", systemImage: "rectangle.stack.fill", fillWidth: true, action: openPlanDeck)
+        case .fillTheWeek:
+            PrimaryButton("Fill the week for me", systemImage: "rectangle.stack.fill", fillWidth: true,
+                          action: openPlanDeck)
+                .accessibilityHint("Suggests a dinner for each free night")
                 .accessibilityIdentifier("plan.planMyWeek")
-        case .getGroceries:
-            PrimaryButton("Get groceries", systemImage: "cart.fill", fillWidth: true, action: openGroceries)
-                .accessibilityHint("Opens your shopping list in Groceries")
-                .accessibilityIdentifier("plan.getGroceries")
         case .none:
             EmptyView()
         }
