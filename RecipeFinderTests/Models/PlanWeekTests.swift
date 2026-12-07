@@ -3,7 +3,7 @@ import Foundation
 @testable import RecipeFinder
 
 /// Plan's calendar (vision reset 2026-11-29): a Monday–Sunday week stepped a week at a time and a Monday-first month
-/// grid, with Plan my week only while a night ahead is empty. Replaced the rolling seven nights from tonight — its
+/// grid, with Fill the week for me only while a night ahead is empty (no button for a full week). Replaced the rolling seven nights from tonight — its
 /// tests (nightsStartTonight, planAndTodayShareOneWindow, the fold and shown-night tests) went with that feature.
 @Suite struct PlanWeekTests {
 

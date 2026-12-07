@@ -45,7 +45,7 @@ extension MealPlanningView {
         switch weekAction {
         case .fillTheWeek:
             PrimaryButton("Fill the week for me", systemImage: "rectangle.stack.fill", fillWidth: true,
-                          action: openPlanDeck)
+                          size: .large, action: openPlanDeck)
                 .accessibilityHint("Suggests a dinner for each free night")
                 .accessibilityIdentifier("plan.planMyWeek")
         case .none:

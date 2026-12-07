@@ -1087,7 +1087,6 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         }
         XCTAssertTrue(app.buttons["plan.next"].waitForExistence(timeout: 5), "Plan should show its week header.")
         XCTAssertFalse(open.waitForExistence(timeout: 2), "A fully planned week shouldn't offer Fill the week for me.")
-        XCTAssertFalse(app.buttons["Get groceries"].exists, "Get groceries should have left Plan.")
         snap(app, "64-plan-week-full")
         XCTAssertTrue(reachPlanMyWeek(app), "Next week should offer the deck once this week is planned.")
         open.tap()

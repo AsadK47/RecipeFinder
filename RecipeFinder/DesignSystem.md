@@ -50,7 +50,7 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
    everything else is secondary (frosted) or plain text. Destructive is never primary.
 2. **Rank by style, not size.** Three sizes only — large (the one primary), regular (44 pt), compact (32 pt pill).
    Equal-rank controls in a row share height and width. Every tap target ≥ 44×44 pt.
-3. **The job sits in the top third;** ≤ 3 controls side by side; rare options one tap deeper (a menu ≤ 7 items).
+3. **The job sits in the top third** (exception, owner 2026-12-07 mock-up: Plan's Fill the week for me sits under the day's meals — the food is the job there); ≤ 3 controls side by side; rare options one tap deeper (a menu ≤ 7 items).
 4. **Say each fact once per screen,** and give each fact one home in the app (streak → You header, week → Plan).
 5. **Past is read-only and quiet.** Days, meals or items you can't act on are hidden, collapsed into one line
    ("Last week: 4 cooked →") or dimmed, never drawn as dead tiles. Exception (owner 2026-12-07): Plan's day strip
