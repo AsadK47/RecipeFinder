@@ -96,14 +96,13 @@ extension MealPlanningView {
         showNights(weeksFromNow: PlanWeek.opening(showing: date, today: Date()), selecting: past ? nil : date)
     }
 
-    /// A day's meals belong to the week they were opened from, so moving closes them; the selected day becomes the
-    /// first night on show from today on (today for a week gone), which the header's Add meal plans for.
+    /// The strip's picked day is always one on show: the first from today on, or Monday of a week gone (read-only).
     private func showNights(weeksFromNow offset: Int, selecting date: Date? = nil) {
         weeksFromNow = min(max(offset, -PlanWeek.furthestWeeks), PlanWeek.furthestWeeks)
         dayOpen = false
         propagateShownWeeks()
         let today = Calendar.current.startOfDay(for: Date())
-        openDay(date ?? shownNights.first(where: { $0 >= today }) ?? today)
+        openDay(date ?? shownNights.first(where: { $0 >= today }) ?? shownNights.first ?? today)
     }
 
     /// Month shows the picked day's meals under the grid: today in this month, the 1st in a month ahead; a month gone

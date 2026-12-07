@@ -1,0 +1,123 @@
+import Foundation
+
+/// Plan's week as a day strip over one day's meals (owner 2026-12-07 chose option A): seven days across the top, the
+/// picked day's dinner as a photo card and its other meals under it, each named with no tap. Replaced the one-row-a-night
+/// list, where a breakfast only showed as "+1 more" on a planned dinner and not at all on a day without one. Pure, so
+/// the rules are testable with a fixed calendar.
+enum PlanDay {
+    /// One day in the strip.
+    struct Cell: Equatable, Identifiable {
+        let date: Date
+        /// Planned meal times this day, one dot each (a synced twin counts once).
+        let mealCount: Int
+        let isToday: Bool
+        let isPast: Bool
+        var id: Date { date }
+        /// A past day that had a meal reads as done (dimmed); any other past day looks like a day ahead (owner 2026-12-07).
+        var isDone: Bool { isPast && mealCount > 0 }
+    }
+
+    /// One meal slot on the picked day: planned (`plan`) or free to fill.
+    struct Meal: Equatable, Identifiable {
+        let mealTime: MealTime
+        let plan: MealPlanModel?
+        /// The dish behind `plan`; nil when free or the recipe was deleted.
+        let recipe: RecipeModel?
+        var id: MealTime { mealTime }
+        /// "Breakfast · Porridge", or "Breakfast" while free.
+        var label: String { plan.map { "\(mealTime.rawValue) · \($0.recipeName)" } ?? mealTime.rawValue }
+    }
+
+    /// What a planned meal's long-press menu offers, in menu order (and its VoiceOver hint, `hint(for:isPast:)`).
+    enum Action: Equatable {
+        case cook, move, repeatWeekly, stopRepeating, remind, editReminder, removeReminder, takeOff, takeOffAndStop
+    }
+
+    static func cells(week: [Date], plans: [MealPlanModel], today: Date, calendar: Calendar = .current) -> [Cell] {
+        let startOfToday = calendar.startOfDay(for: today)
+        return week.map { date in
+            Cell(
+                date: date,
+                mealCount: Set(plans.filter { $0.isOn(date, calendar: calendar) }.map(\.mealTime)).count,
+                isToday: calendar.isDate(date, inSameDayAs: today),
+                isPast: calendar.startOfDay(for: date) < startOfToday
+            )
+        }
+    }
+
+    /// The day's meals in the order drawn: dinner first (the photo card, planned or not), then breakfast and lunch
+    /// (free ones invite a plan) and a snack once planned. A past day keeps only what it had — nothing to fill.
+    static func meals(
+        on date: Date, plans: [MealPlanModel], recipes: [RecipeModel], isPast: Bool, calendar: Calendar = .current
+    ) -> [Meal] {
+        let meal = { (mealTime: MealTime) -> Meal in
+            let plan = plans.first { $0.isSlot(date, mealTime, calendar: calendar) }
+            return Meal(mealTime: mealTime, plan: plan, recipe: plan.flatMap { $0.recipe(in: recipes) })
+        }
+        let others = [MealTime.breakfast, .lunch, .snack].map(meal).filter { meal in
+            meal.plan != nil || (!isPast && meal.mealTime != .snack)
+        }
+        return [meal(.dinner)] + others
+    }
+
+    /// "Tonight's dinner", else "Saturday's dinner".
+    static func dinnerTitle(for date: Date, today: Date, calendar: Calendar = .current) -> String {
+        calendar.isDate(date, inSameDayAs: today) ? "Tonight's dinner" : "\(weekday(date, calendar: calendar))'s dinner"
+    }
+
+    /// VoiceOver for a strip day: "Today, Wednesday 18, breakfast and dinner planned".
+    static func cellLabel(_ cell: Cell, meals: [MealTime], calendar: Calendar = .current) -> String {
+        let day = "\(weekday(cell.date, calendar: calendar)) \(calendar.component(.day, from: cell.date))"
+        let lead = cell.isToday ? "Today, \(day)" : day
+        let names = meals.sorted { $0.sortOrder < $1.sortOrder }.map { $0.rawValue.lowercased() }
+        return "\(lead), " + (names.isEmpty ? "nothing planned" : "\(joined(names, with: "and")) planned")
+    }
+
+    /// A planned meal's actions; a past one is read-only (it only opens). Only a one-off dinner moves: moving swaps
+    /// dinners (`WeekDinners.move`), and a weekly one's copy would refill the night it left.
+    static func actions(for meal: Meal, isPast: Bool) -> [Action] {
+        guard let plan = meal.plan, !isPast else { return [] }
+        var actions: [Action] = []
+        if meal.recipe != nil { actions.append(.cook) }
+        if meal.mealTime == .dinner, !plan.isRecurring { actions.append(.move) }
+        actions.append(plan.isRecurring ? .stopRepeating : .repeatWeekly)
+        actions += plan.reminderTime == nil ? [.remind] : [.editReminder, .removeReminder]
+        actions.append(plan.isRecurring ? .takeOffAndStop : .takeOff)
+        return actions
+    }
+
+    /// VoiceOver hint naming the long-press actions (`actions(for:isPast:)`).
+    static func hint(for meal: Meal, isPast: Bool) -> String {
+        let opens = meal.recipe == nil ? "This recipe is no longer in your library." : "Opens the recipe."
+        let phrases = actions(for: meal, isPast: isPast).map(phrase)
+        guard !phrases.isEmpty else { return opens }
+        return "\(opens) Use actions to \(joined(phrases, with: "or"))."
+    }
+
+    // MARK: - Private
+
+    private static func phrase(_ action: Action) -> String {
+        switch action {
+        case .cook: "cook it"
+        case .move: "move it"
+        case .repeatWeekly: "repeat it weekly"
+        case .stopRepeating: "stop it repeating"
+        case .remind: "set a reminder"
+        case .editReminder: "change its reminder"
+        case .removeReminder: "remove its reminder"
+        case .takeOff: "take it off the plan"
+        case .takeOffAndStop: "take it off and stop it repeating"
+        }
+    }
+
+    /// Joined by hand, not ListFormatStyle: British English whatever the device region (no Oxford comma).
+    private static func joined(_ items: [String], with word: String) -> String {
+        items.count > 1 ? items.dropLast().joined(separator: ", ") + " \(word) " + (items.last ?? "") : items.joined()
+    }
+
+    private static func weekday(_ date: Date, calendar: Calendar) -> String {
+        let symbols = calendar.weekdaySymbols
+        let index = calendar.component(.weekday, from: date) - 1
+        return symbols.indices.contains(index) ? symbols[index] : ""
+    }
+}

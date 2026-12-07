@@ -176,9 +176,16 @@ enum MealTimeReorder {
 /// Swipe a planned meal left to take it off (owner 2026-11-20). The day list isn't a `List` (drag-to-reorder handle,
 /// frosted cards), so `swipeActions` isn't available: a horizontal drag slides the row, past `threshold` it's removed.
 /// Simultaneous, and only horizontal drags move the row, so the page still scrolls. The trash button stays for VoiceOver.
-private struct SwipeToRemove: ViewModifier {
+/// Shared with Plan's week day (`PlanDayView`).
+struct SwipeToRemove: ViewModifier {
     let isEnabled: Bool
     let onRemove: () -> Void
+
+    // Explicit: the private gesture state would make the memberwise init private to this file.
+    init(isEnabled: Bool, onRemove: @escaping () -> Void) {
+        self.isEnabled = isEnabled
+        self.onRemove = onRemove
+    }
 
     /// Resets by itself when the drag ends or is cancelled (e.g. the reorder handle takes over), so a row can't stick
     /// half-open.

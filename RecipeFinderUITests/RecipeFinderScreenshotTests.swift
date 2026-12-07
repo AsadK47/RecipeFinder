@@ -987,51 +987,39 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         waitForExpectations(timeout: 5)
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5), "Closing the deck should bring back the tabs.")
 
-        // The calendar week, Monday to Sunday (vision reset 2026-11-29): this week's past days fold into one line
-        // (Screen rule 5); opened, all seven show. The nights just planned show their dish.
+        // The week as a day strip (owner 2026-12-07, option A): Monday to Sunday always on show, past days included.
         let days = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'plan.day.'"))
         XCTAssertTrue(app.descendants(matching: .any)["plan.day.6"].waitForExistence(timeout: 5),
                       "Plan should show Sunday.")
-        let fold = app.buttons["plan.pastFold"]
-        if fold.exists {
-            checkpoint(app, "past fold")
-            fold.tap()
-            settle(0.5)
-        }
         XCTAssertEqual(days.count, 7, "Plan should show Monday to Sunday.")
-        if fold.exists { fold.tap() }
-        let planned = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "identifier BEGINSWITH 'plan.dinner.' AND NOT (label CONTAINS 'cooked')"))
-        XCTAssertTrue(planned.firstMatch.waitForExistence(timeout: 5), "A planned night should show its dinner.")
-        // Scroll until the whole planned photo clears the tab bar (isHittable is true at its first pixel).
-        let tabBarTop = app.tabBars.firstMatch.frame.minY
-        for _ in 0..<4 where planned.firstMatch.frame.maxY > tabBarTop - 8 {
-            app.swipeUp(velocity: .slow)
+        // The deck planned nights from today on: pick days until one shows its dinner (it may have filled next week).
+        let planned = app.descendants(matching: .any).matching(identifier: "plan.meal.Dinner").firstMatch
+        checkpoint(app, "find a planned dinner")
+        for attempt in 0..<14 where !planned.waitForExistence(timeout: 1) {
+            if attempt == 7, app.buttons["plan.next"].exists { app.buttons["plan.next"].tap() }
+            let cell = app.buttons["plan.day.\(attempt % 7)"]
+            if cell.exists { cell.tap() }
         }
+        XCTAssertTrue(planned.waitForExistence(timeout: 5), "A planned day should show its dinner.")
         settle()
         snap(app, "54-plan-week-dinners")
 
-        // Tap = open (owner 2026-11-20): a planned night opens its recipe, not cooking mode; Cook is the ⋯ menu's.
-        // Before the move below, which can take a Sunday's only dinner off this week.
+        // Tap = open (owner 2026-11-20): a planned dinner opens its recipe, not cooking mode; Cook is its own button.
         checkpoint(app, "tap to open")
-        planned.firstMatch.tap()
+        planned.tap()
         XCTAssertTrue(app.buttons["Start Cooking Mode"].waitForExistence(timeout: 10),
-                      "Tapping a dinner photo should open its recipe.")
-        XCTAssertFalse(app.buttons["cooking.done"].exists, "Tapping a dinner photo shouldn't start cooking.")
+                      "Tapping a dinner should open its recipe.")
+        XCTAssertFalse(app.buttons["cooking.done"].exists, "Tapping a dinner shouldn't start cooking.")
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(planned.firstMatch.waitForExistence(timeout: 5), "Back should return to the week.")
+        XCTAssertTrue(planned.waitForExistence(timeout: 5), "Back should return to the week.")
 
-        // Move: the day's ⋯ › Move to… opens the next 14 days; picking one takes the dinner off its night. The drag is
-        // the bonus gesture (principle 2), so the test takes the visible route.
-        let held = planned.firstMatch
-        let heldID = held.identifier
-        let heldLabel = held.label
-        let more = app.buttons["plan.more.\(heldID.replacingOccurrences(of: "plan.dinner.", with: ""))"]
+        // Move: long-press › Move to… opens the next 14 days; picking one takes the dinner off its day. Dragging onto a
+        // strip day is the bonus gesture (principle 2), so the test takes the menu.
+        let heldLabel = planned.label
         checkpoint(app, "move to")
-        XCTAssertTrue(more.waitForExistence(timeout: 5), "A planned night should have a visible ⋯ menu.")
-        more.tap()
+        planned.press(forDuration: 1.2)
         let moveTo = app.buttons["Move to…"]
-        XCTAssertTrue(moveTo.waitForExistence(timeout: 5), "The ⋯ menu should offer Move to….")
+        XCTAssertTrue(moveTo.waitForExistence(timeout: 5), "A planned dinner's long-press should offer Move to….")
         moveTo.tap()
         var farDay = app.buttons["planDay.13"]
         XCTAssertTrue(farDay.waitForExistence(timeout: 5), "Move to… should offer the next 14 days.")
@@ -1042,9 +1030,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         farDay.tap()
         XCTAssertTrue(farDay.waitForNonExistence(timeout: 5), "Picking a day should close the sheet.")
         settle(0.8)
-        // An empty night has no dinner element, only its +.
-        let after = app.descendants(matching: .any)[heldID]
-        XCTAssertTrue(!after.exists || after.label != heldLabel, "Moving should take the dinner off its night.")
+        XCTAssertTrue(!planned.exists || planned.label != heldLabel, "Moving should take the dinner off its day.")
     }
 
     /// Owner 2026-11-20: "the swipe planning works the first time, then never appears or works again". Opens the deck,
@@ -1110,20 +1096,19 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         waitForExpectations(timeout: 5)
 
 
-        // A day's meals are a tap on its day; swipe a planned meal left to take it off (owner 2026-11-20:
+        // Today's meals show under the strip; swipe a planned meal left to take it off (owner 2026-11-20:
         // "can't clear old plans"). Back on this week, which the full run above planned, so tonight has one.
         if thisWeek.exists {
             thisWeek.tap()
             settle(0.5)
         }
-        let tonight = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'plan.day.' AND label BEGINSWITH 'Tonight'"))
+        let tonight = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'plan.day.' AND label BEGINSWITH 'Today'"))
             .firstMatch
-        XCTAssertTrue(tonight.waitForExistence(timeout: 5), "Each night should have a day row to open its meals.")
+        XCTAssertTrue(tonight.waitForExistence(timeout: 5), "The strip should have today.")
         checkpoint(app, "open a day")
         tonight.tap()
-        // The card's children carry its identifier too, so take the first (the card itself).
         let dinner = app.descendants(matching: .any).matching(identifier: "plan.meal.Dinner").firstMatch
-        XCTAssertTrue(dinner.waitForExistence(timeout: 5), "Tonight's day should list its planned dinner.")
+        XCTAssertTrue(dinner.waitForExistence(timeout: 5), "Today should show its planned dinner.")
         for _ in 0..<4 where !dinner.isHittable { app.swipeUp(velocity: .slow) }
         checkpoint(app, "swipe to remove")
         dinner.swipeLeft(velocity: .fast)
@@ -1144,26 +1129,29 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         dismissBadgeSheet(app)
         tab(app, "Plan", shot: nil)
 
-        // A day's +: step forward to a week with a free night, then plan it in one tap.
-        let add = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'plan.add.'")).firstMatch
+        // A free dinner's card: pick days ahead (stepping a week on) until one is free, then plan it in one tap.
+        let add = app.buttons["plan.add.Dinner"]
         let next = app.buttons["plan.next"]
-        for _ in 0..<4 where !add.waitForExistence(timeout: 3) && next.exists {
-            next.tap()
-            settle(0.5)
+        checkpoint(app, "free dinner")
+        for attempt in 0..<28 where !add.waitForExistence(timeout: 1) {
+            if attempt > 0, attempt % 7 == 0, next.exists { next.tap() }
+            let cell = app.buttons["plan.day.\(attempt % 7)"]
+            if cell.exists { cell.tap() }
         }
-        checkpoint(app, "day plus")
-        XCTAssertTrue(add.waitForExistence(timeout: 5), "A free night ahead should offer +.")
-        let row = add.identifier.replacingOccurrences(of: "plan.add.", with: "")
+        XCTAssertTrue(add.waitForExistence(timeout: 5), "A free day ahead should offer Pick dinner.")
         add.tap()
         let pick = app.buttons.matching(identifier: "mealPicker.recipe").firstMatch
-        XCTAssertTrue(pick.waitForExistence(timeout: 5), "+ should open the recipe picker.")
+        XCTAssertTrue(pick.waitForExistence(timeout: 5), "Pick dinner should open the recipe picker.")
         settle()
         snap(app, "71-plan-picker")
         pick.tap()
         dismissBadgeSheet(app)
-        let dinner = app.descendants(matching: .any)["plan.dinner.\(row)"]
+        let dinner = app.descendants(matching: .any).matching(identifier: "plan.meal.Dinner").firstMatch
         XCTAssertTrue(dinner.waitForExistence(timeout: 5))
-        XCTAssertTrue(dinner.label.contains("dinner:"), "One tap should plan that night's dinner: \(dinner.label)")
+        XCTAssertTrue(dinner.label.hasPrefix("Dinner · "), "One tap should plan that day's dinner: \(dinner.label)")
+        // Breakfast and lunch sit under dinner on the same day, no tap needed (owner 2026-12-07).
+        XCTAssertTrue(app.buttons["plan.add.Breakfast"].exists || app.descendants(matching: .any)["plan.meal.Breakfast"].exists,
+                      "The day should show breakfast.")
         settle()
         snap(app, "70-plan-week")
 

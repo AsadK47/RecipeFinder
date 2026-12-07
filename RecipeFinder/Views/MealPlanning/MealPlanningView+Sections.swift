@@ -14,7 +14,7 @@ extension MealPlanningView {
             switch mode {
             case .week:
                 mainAction
-                weekDinnersSection
+                weekDaySection
                 // Use-it-up ideas: this week only, before the food goes off.
                 if weeksFromNow == 0, !pantryExpirySuggestions.isEmpty {
                     ExpiryRecipeSuggestionsSection(
@@ -39,7 +39,8 @@ extension MealPlanningView {
                 )
             }
 
-            if dayOpen {
+            // Week draws its picked day itself (`weekDaySection`); Month opens a tapped day's meals here.
+            if mode == .month, dayOpen {
                 daySection
                     .id(Self.daySectionID)
             }
@@ -63,28 +64,36 @@ extension MealPlanningView {
         }
     }
 
-    var weekDinnersSection: some View {
-        WeekDinnersView(
-            nights: weekNights,
-            pastFolded: PlanWeek.pastToFold(weeksFromNow: weeksFromNow, nights: shownNights, today: Date()),
-            otherMeals: otherMeals(on:),
-            onOpen: { openedDinner = OpenedDinner(recipe: $0, startsCooking: false) },
-            onCook: { openedDinner = OpenedDinner(recipe: $0, startsCooking: true) },
-            onPlan: planDinner,
-            onOpenDay: { date in
-                openDay(date)
-                dayOpen = true
-                dayScrollTarget = date
-            },
-            onMoveTo: { moveSource = $0 },
-            onDrop: dropDinner,
-            onRemove: removeDinner
-        )
-    }
-
-    /// Meals other than dinner on a day, one per meal time: a synced twin mustn't read "+2" for one breakfast.
-    func otherMeals(on date: Date) -> [MealTime] {
-        Set(shownPlans(for: date).map(\.mealTime)).subtracting([.dinner]).sorted { $0.sortOrder < $1.sortOrder }
+    /// The week as a day strip over the picked day's meals (owner 2026-12-07, option A): every meal shows on its day
+    /// with no tap. Past days show only what was cooked (`shownPlans`).
+    var weekDaySection: some View {
+        let now = Date()
+        let isPast = Calendar.current.startOfDay(for: selectedDate) < Calendar.current.startOfDay(for: now)
+        return VStack(spacing: AppTheme.spacing12) {
+            PlanDayStrip(
+                cells: PlanDay.cells(week: shownNights,
+                                     plans: shownPlansAll.filter { $0.isShown(now: now, recipes: recipes) }, today: now),
+                mealTimes: { Set(shownPlans(for: $0).map(\.mealTime)).sorted { $0.sortOrder < $1.sortOrder } },
+                selectedDate: selectedDate,
+                onSelect: { openDay($0) },
+                onSwipe: step,
+                onDrop: dropDinner
+            )
+            PlanDayView(
+                dinnerTitle: PlanDay.dinnerTitle(for: selectedDate, today: now),
+                isPast: isPast,
+                meals: PlanDay.meals(on: selectedDate, plans: shownPlans(for: selectedDate), recipes: recipes,
+                                     isPast: isPast),
+                onOpen: { openedDinner = OpenedDinner(recipe: $0, startsCooking: false) },
+                onCook: { openedDinner = OpenedDinner(recipe: $0, startsCooking: true) },
+                onAdd: { mealTime in mealPlanSheet = .recipeSelection(mealTime) },
+                onMoveTo: { moveSource = $0 },
+                onToggleRecurring: { mealPlanningManager.toggleRecurring($0) },
+                onEditReminder: editReminder,
+                onRemoveReminder: removeReminder,
+                onTakeOff: takeOff
+            )
+        }
     }
 
     /// A tapped day's meals. Only days from today on can be tapped (week and month), so a day here is always one you

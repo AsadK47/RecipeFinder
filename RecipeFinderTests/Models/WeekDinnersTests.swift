@@ -195,25 +195,6 @@ import Foundation
         #expect(WeekDinners.move(once, to: day(1), plans: [weekly, once], today: day(0), calendar: cal).isEmpty)
     }
 
-    // MARK: - VoiceOver hint
-
-    /// The hint names what the day's ⋯ menu offers: cook when the recipe exists, move unless it repeats, take off
-    /// always; a past dinner is read-only. (The rolling week's "no other night ahead" hint test went with it: Move to…
-    /// always offers the next 14 days.)
-    @Test func dinnerHintMatchesTheMenu() {
-        let pasta = recipe("Pasta"), curry = recipe("Curry"), gone = recipe("Gone")
-        var weekly = plan(curry, on: day(4))
-        weekly.isRecurring = true
-        let plans = [plan(pasta, on: day(1)), plan(pasta, on: day(3)), weekly, plan(gone, on: day(5))]
-        let nights = WeekDinners.nights(week: week, plans: plans, recipes: [pasta, curry], today: day(2), calendar: cal)
-        let hint = { (offset: Int) in WeekDinnersView.dinnerHint(nights[offset]) }
-
-        #expect(hint(1) == "Opens the recipe.")
-        #expect(hint(3) == "Opens the recipe. Use actions to cook it, move it or take it off the plan.")
-        #expect(hint(4) == "Opens the recipe. Use actions to cook it or take it off and stop it repeating.")
-        #expect(hint(5) == "This recipe is no longer in your library. Use actions to move it or take it off the plan.")
-    }
-
     @Test func onlyOneOffDinnersAheadCanMove() {
         let pasta = recipe("Pasta")
         var weekly = plan(pasta, on: day(4))
@@ -224,16 +205,5 @@ import Foundation
         #expect(WeekDinners.canMove(nights[3]))
         #expect(!WeekDinners.canMove(nights[4]))
         #expect(!WeekDinners.canMove(nights[6]))
-    }
-
-    // MARK: - Day row
-
-    /// The day row's "+2" is spoken as the meals it stands for; a night with only dinner says just the day.
-    @Test func dayRowNamesTheOtherMeals() {
-        let night = WeekDinners.Night(date: day(2, hour: 12), plan: nil, recipe: nil, isToday: true, isPast: false)
-        let label = WeekDinnersView.dayRowLabel(night, others: [.breakfast, .lunch])
-        #expect(label.hasPrefix("Tonight, "))
-        #expect(label.hasSuffix(", also breakfast and lunch"))
-        #expect(!WeekDinnersView.dayRowLabel(night, others: []).contains("also"))
     }
 }

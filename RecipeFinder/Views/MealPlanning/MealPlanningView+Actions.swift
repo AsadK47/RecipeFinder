@@ -195,14 +195,6 @@ extension MealPlanningView {
         return mealPlanningManager.mealPlans(for: date).filter { $0.isShown(now: now, recipes: recipes) }
     }
 
-    /// Monday to Sunday as dinner rows; a past night shows its dinner only when it was cooked.
-    var weekNights: [WeekDinners.Night] {
-        let now = Date()
-        return WeekDinners.nights(week: shownNights,
-                                  plans: shownPlansAll.filter { $0.isShown(now: now, recipes: recipes) },
-                                  recipes: recipes, today: now)
-    }
-
     /// The month's nights by day and the days with other meals, read in one pass over the month (Performance).
     var monthModel: (nights: [Date: WeekDinners.Night], otherMealDays: Set<Date>) {
         let now = Date()
@@ -212,12 +204,6 @@ extension MealPlanningView {
         let otherDays = byDay.filter { $0.plans.contains { $0.mealTime != .dinner } }.map { calendar.startOfDay(for: $0.date) }
         return (Dictionary(nights.map { (calendar.startOfDay(for: $0.date), $0) }, uniquingKeysWith: { first, _ in first }),
                 Set(otherDays))
-    }
-
-    /// A free night's +: picks that night and opens the recipe picker for its dinner.
-    func planDinner(on night: Date) {
-        openDay(night)
-        mealPlanSheet = .recipeSelection(.dinner)
     }
 
     /// Move to… or a drop: the dinner takes the new night; a dinner already there swaps back to the old one.
@@ -250,10 +236,6 @@ extension MealPlanningView {
         additionToast = nil
         weekShoppingFeedback = nil
         moveToast = "\(dinner.recipeName) moved to \(["Tonight", "Tomorrow"].contains(day) ? day.lowercased() : day)"
-    }
-
-    func removeDinner(_ dinner: MealPlanModel) {
-        takeOff(dinner)
     }
 
     /// Takes a meal off at once — a weekly one stops repeating — with Undo on the toast instead of a confirm pop-up.

@@ -82,17 +82,6 @@ import Foundation
         #expect(!["This week", "Next week", "Last week"].contains(title))
     }
 
-    /// Past days are folded on this week only (Screen rule 5), so tonight stays near the top; a week you stepped
-    /// back to is all history and shows in full, a week ahead has nothing to fold.
-    @Test func thisWeeksPastDaysFold() {
-        #expect(PlanWeek.pastToFold(weeksFromNow: 0, nights: nights(), today: now, calendar: cal) == 5)
-        #expect(PlanWeek.pastToFold(weeksFromNow: -1, nights: nights(-1), today: now, calendar: cal) == 0)
-        #expect(PlanWeek.pastToFold(weeksFromNow: 1, nights: nights(1), today: now, calendar: cal) == 0)
-        let monday = day(2)
-        #expect(PlanWeek.pastToFold(weeksFromNow: 0, nights: PlanWeek.nights(weeksFromNow: 0, today: monday, calendar: cal),
-                                    today: monday, calendar: cal) == 0)
-    }
-
     @Test func aWeekRunsAcrossNewYear() {
         let wednesday = cal.date(from: DateComponents(year: 2026, month: 12, day: 30, hour: 9)) ?? now
         let week = PlanWeek.nights(weeksFromNow: 0, today: wednesday, calendar: cal)
