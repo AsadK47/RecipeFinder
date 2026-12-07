@@ -56,6 +56,11 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-12-07 (item pass: label time spans — fixed: chapter timestamps on the next line read as h:mm (challenger, verified) → clock only on the label's line; tab-separated "to" summed (challenger) → spaces only; label priority changed to leftmost (reviewer) → old order kept; "Prep 5-10." stopped at 5 (reviewer) → range may end at a full stop; not fixed below)
+- ⚔️ [Ambiguity] A unit-less clock reads as h:mm: "Prep: 15:00" → 900, "Cook time: 20:00" → 1200 (was 15 / nil). h:mm ("1:30") is the common recipe form; a mm:ss guess (first number ≥ 10 and over 8 h) would be a heuristic with no real sample yet. Later if an import shows it.
+- ⚔️ [Contrived] "Prep 15 – 4 servings" on one line reads as the range 15–4 → 4 (was 15). Captions separate these with "|" or "·"; accepted.
+- ⚔️ [Pre-existing] `RecipeParser.extractTime` still misses "20&nbsp;–&nbsp;30 min", "1½ hours", "1 to 1 1/2 hours", "1 hour, 30 minutes" (→ 60), "1h30"; the two parsers build their "number + unit" span separately — one shared span pattern later.
+
 ## 2026-12-06 (item pass: plan deck weekly dinners — fixed: night with a one-off dinner took the weekly copy, same dish at lunch hid the weekly dinner (both), second copy of the weekly-copy rules (challenger) → reuse `weeklyCopies`; not fixed below)
 - ⚔️ [Tests] `openPlanDeck`'s wiring is only guarded by tests of the pure pieces; reverting it to `shownPlansAll` passes CI — extract the deck-input step into a testable static if it regresses.
 - ⚔️ [Premise] Propagation runs on appear/week change, so the shown week usually holds its copies already; the likely real trigger is iCloud arriving after propagation or a week straddling a propagated boundary — no repro beyond shot 64.
