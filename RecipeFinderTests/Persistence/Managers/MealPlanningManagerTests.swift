@@ -643,11 +643,11 @@ struct ClearPastPlansTests {
         #expect(Set(sut.mealPlans.map(\.recipeName)) == ["Tonight", "Tomorrow"])
     }
 
-    @Test func pastCountMatchesWhatClears() {
+    @Test func pastSetMatchesWhatClears() {
         let sut = makeManager([plan("A", on: day(-1)), plan("B", on: day(-20), .lunch), plan("C", on: day(2))])
-        #expect(sut.pastPlanCount(keepingCookedIn: []) == 2)
+        #expect(MealPlanningManager.pastPlans(sut.mealPlans, now: Date()).count == 2)
         sut.clearOldMealPlans()
-        #expect(sut.pastPlanCount(keepingCookedIn: []) == 0)
+        #expect(MealPlanningManager.pastPlans(sut.mealPlans, now: Date()).isEmpty)
     }
 
     @Test func weeklyDinnerKeepsOnlyItsNewestCopy() {
@@ -681,6 +681,88 @@ struct ClearPastPlansTests {
         let storage = LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
         makeManager(storage: storage, store: store).clearOldMealPlans()
         #expect(makeManager(storage: storage, store: store).mealPlans.isEmpty)
+    }
+}
+
+/// Owner 2026-12-07 "Clear past plans doesn't work very well": the action went; Plan tidies past plans you didn't
+/// cook on open instead. Only plans Plan already hides go, and only when their recipe is loaded — a recipe still
+/// syncing can't say whether its dinner was cooked, so that plan waits.
+@MainActor
+@Suite("Tidy past plans on open")
+struct TidyPastPlansTests {
+    private let calendar = Calendar.current
+
+    private func makeManager(_ plans: [MealPlanModel]) -> MealPlanningManager {
+        MealPlanningManager(storage: LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+                            mealPlanStore: InMemoryMealPlanStore(plans),
+                            reminders: FakeMealReminderScheduler(), planNudges: FakePlanNudgeScheduler())
+    }
+
+    private func day(_ offset: Int) -> Date {
+        calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: Date())) ?? Date()
+    }
+
+    private func recipe(_ name: String, cookedOn: Date? = nil) -> RecipeModel {
+        var recipe = RecipeModel(name: name, category: "Main", difficulty: "Easy", prepTime: "10 min",
+                                 cookingTime: "20 min", baseServings: 2, currentServings: 2,
+                                 ingredients: [], prePrepInstructions: [], instructions: [], notes: "")
+        recipe.lastCookedAt = cookedOn
+        return recipe
+    }
+
+    private func plan(_ recipe: RecipeModel, on date: Date, _ mealTime: MealTime = .dinner,
+                      recurring: Bool = false) -> MealPlanModel {
+        MealPlanModel(recipeId: recipe.id, recipeName: recipe.name, date: date, mealTime: mealTime,
+                      isRecurring: recurring)
+    }
+
+    @Test func uncookedPastPlansGo() {
+        let skipped = recipe("Skipped")
+        let sut = makeManager([plan(skipped, on: day(-1)), plan(skipped, on: day(-3), .breakfast)])
+        sut.tidyPastPlans(knowing: [skipped])
+        #expect(sut.mealPlans.isEmpty)
+    }
+
+    @Test func cookedPastPlansStay() {
+        let marked = recipe("Marked")
+        let legacy = recipe("Legacy", cookedOn: day(-2).addingTimeInterval(3600 * 19))
+        var made = plan(marked, on: day(-1))
+        made.isCompleted = true
+        let sut = makeManager([made, plan(legacy, on: day(-2))])
+        sut.tidyPastPlans(knowing: [marked, legacy])
+        #expect(Set(sut.mealPlans.map(\.recipeName)) == ["Marked", "Legacy"])
+    }
+
+    @Test func todayAndLaterStay() {
+        let pasta = recipe("Pasta")
+        let sut = makeManager([plan(pasta, on: day(0)), plan(pasta, on: day(2), .lunch)])
+        sut.tidyPastPlans(knowing: [pasta])
+        #expect(sut.mealPlans.count == 2)
+    }
+
+    @Test func planWhoseRecipeIsNotLoadedWaits() {
+        let unknown = recipe("Still syncing", cookedOn: day(-1))
+        let sut = makeManager([plan(unknown, on: day(-1))])
+        sut.tidyPastPlans(knowing: [])
+        sut.tidyPastPlans(knowing: [recipe("Something else")])
+        #expect(sut.mealPlans.map(\.recipeName) == ["Still syncing"])
+    }
+
+    @Test func weeklySeriesKeepsItsNewestCopy() {
+        let pasta = recipe("Pasta")
+        let sut = makeManager([plan(pasta, on: day(-14), recurring: true), plan(pasta, on: day(-7), recurring: true)])
+        sut.tidyPastPlans(knowing: [pasta])
+        #expect(sut.mealPlans.map(\.date) == [day(-7)])
+    }
+
+    @Test func onlyPlansPlanHidesGo() {
+        let cooked = recipe("Cooked", cookedOn: day(-1).addingTimeInterval(3600 * 18))
+        let skipped = recipe("Skipped")
+        let plans = [plan(cooked, on: day(-1)), plan(skipped, on: day(-1), .lunch), plan(skipped, on: day(1))]
+        let sut = makeManager(plans)
+        let shownBefore = Set(plans.filter { $0.isShown(now: Date(), recipes: [cooked, skipped]) }.map(\.id))
+        sut.tidyPastPlans(knowing: [cooked, skipped])
+        #expect(Set(sut.mealPlans.map(\.id)) == shownBefore)
     }
 }
 

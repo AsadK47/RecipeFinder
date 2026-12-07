@@ -35,7 +35,6 @@ struct MealPlanningView: View {
     @State var additionToast: String?
     /// Where a dinner went with Move to… (often off the week on show).
     @State var moveToast: String?
-    @State var showClearPastConfirm = false
     /// The take-offs in a row while the toast is up: one Undo for them all (owner 2026-11-22: no confirm pop-ups).
     @State var pendingTakeOff: MealPlanTakeOff?
     @State var removalToast: String?
@@ -113,12 +112,6 @@ struct MealPlanningView: View {
         .animation(.appGentle, value: weeksFromNow)
         .animation(.appGentle, value: monthsFromNow)
         .animation(.appGentle, value: mode)
-        .confirmationDialog(clearPastTitle, isPresented: $showClearPastConfirm, titleVisibility: .visible) {
-            Button("Clear Past Plans", role: .destructive, action: clearPastPlans)
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Takes plans you didn't cook off your planner. Dinners you cooked stay in your week.")
-        }
         .toast($weekShoppingFeedback)
         .toast($removalToast, icon: "trash", action: (title: "Undo", perform: undoTakeOff))
         .toast($undoNote, icon: "calendar.badge.exclamationmark")
@@ -128,6 +121,7 @@ struct MealPlanningView: View {
         // A note still waiting when the cook leaves Plan would show out of context on the way back.
         .onDisappear { undoNoteDelay.callOff { undoNote = nil } }
         .onAppear {
+            mealPlanningManager.tidyPastPlans(knowing: recipes)
             rollOverToToday()
             propagateShownWeeks()
             updateSelectedMealTimes(for: selectedDate)

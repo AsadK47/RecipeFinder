@@ -19,10 +19,10 @@ protocol MealPlanningManaging: AnyObject, Observable {
     func clearOldMealPlans()
     /// Marks the plans for `recipeID` on `day` cooked (Made it), so a past day keeps showing them as done.
     func markCooked(recipeID: UUID, on day: Date)
-    /// Clear Past Plans: past plans go, except dinners cooked on their day (looked up in `recipes`).
+    /// Past plans go, except dinners cooked on their day (looked up in `recipes`).
     func clearPastMealPlans(keepingCookedIn recipes: [RecipeModel])
-    /// Plans Clear Past Plans would take off.
-    func pastPlanCount(keepingCookedIn recipes: [RecipeModel]) -> Int
+    /// Plan on open: takes off past plans it already hides (not cooked), but only those whose recipe is in `recipes`.
+    func tidyPastPlans(knowing recipes: [RecipeModel])
     func mealPlan(for date: Date, mealTime: MealTime) -> MealPlanModel?
     func mealPlans(for date: Date) -> [MealPlanModel]
     func hasMealPlans(for date: Date) -> Bool
@@ -338,18 +338,24 @@ final class MealPlanningManager: MealPlanningManaging {
         clearPastMealPlans(keepingCookedIn: [])
     }
 
-    /// Clear Past Plans: takes plans before today off the planner (see `pastPlans`).
+    /// Takes plans before today off the planner (see `pastPlans`).
     func clearPastMealPlans(keepingCookedIn recipes: [RecipeModel]) {
-        let past = Self.pastPlans(mealPlans, now: Date(), recipes: recipes)
-        guard !past.isEmpty else { return }
-        for plan in mealPlans where past.contains(plan.id) { cancelReminder(for: plan) }
-        mealPlans.removeAll { past.contains($0.id) }
-        saveMealPlans()
+        remove(Self.pastPlans(mealPlans, now: Date(), recipes: recipes))
     }
 
-    /// How many plans Clear Past Plans would take off, for its confirmation.
-    func pastPlanCount(keepingCookedIn recipes: [RecipeModel]) -> Int {
-        Self.pastPlans(mealPlans, now: Date(), recipes: recipes).count
+    /// Owner 2026-12-07: Clear past plans went — Plan hides uncooked past plans anyway (`MealPlanModel.isShown`), so
+    /// it tidies them on open. A plan whose recipe isn't loaded (still syncing, or the list is empty) can't say
+    /// whether it was cooked, so it stays until a later open knows.
+    func tidyPastPlans(knowing recipes: [RecipeModel]) {
+        let past = Self.pastPlans(mealPlans, now: Date(), recipes: recipes)
+        remove(Set(mealPlans.filter { past.contains($0.id) && $0.recipe(in: recipes) != nil }.map(\.id)))
+    }
+
+    private func remove(_ ids: Set<UUID>) {
+        guard !ids.isEmpty else { return }
+        for plan in mealPlans where ids.contains(plan.id) { cancelReminder(for: plan) }
+        mealPlans.removeAll { ids.contains($0.id) }
+        saveMealPlans()
     }
 
     func mealPlan(for date: Date, mealTime: MealTime) -> MealPlanModel? {

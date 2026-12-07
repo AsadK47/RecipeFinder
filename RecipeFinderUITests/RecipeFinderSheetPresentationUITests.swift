@@ -204,7 +204,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     }
 
     /// Title row = title + You on every tab (owner 2026-12-03): each tab's actions sit below it, on its own controls
-    /// row — Filter beside search (Collections inside Filters), ⋯ ending Groceries' and Plan's switch rows.
+    /// row — Filter beside search (Collections inside Filters), ⋯ ending Groceries' switch row, Plan's week arrows under its switch.
     @MainActor
     func testTabActionsSitBelowTheTitleRow() {
         let app = XCUIApplication()
@@ -212,7 +212,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
-        for (tab, id) in [("Recipes", "recipes.filter"), ("Groceries", "groceries.more"), ("Plan", "plan.more")] {
+        for (tab, id) in [("Recipes", "recipes.filter"), ("Groceries", "groceries.more"), ("Plan", "plan.previous")] {
             app.tabBars.buttons[tab].tap()
             checkpoint(app, "\(tab) controls row")
             // A tab builds on first select, and every tab's avatar stays in the tree: poll for the shown ones.
@@ -233,9 +233,10 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         tapWhenReady(app.buttons["sheet.close"].firstMatch, "Filters should close with ✕.")
 
         app.tabBars.buttons["Plan"].tap()
-        tapWhenReady(element(app, id: "plan.more"), "Plan should offer ⋯ on the Week / Month row.")
-        XCTAssertTrue(app.buttons["Clear past plans"].waitForExistence(timeout: 5),
-                      "Plan's ⋯ should offer Clear past plans.")
+        // Clear past plans went (owner 2026-12-07): Plan tidies uncooked past plans on open, so no ⋯ is left.
+        XCTAssertTrue(element(app, id: "plan.mode").waitForExistence(timeout: 5), "Plan should show Week / Month.")
+        XCTAssertFalse(element(app, id: "plan.more").exists, "Plan should have no ⋯ menu.")
+        XCTAssertFalse(app.buttons["Clear past plans"].exists, "Plan should not offer Clear past plans.")
     }
 
     /// The first hittable match within `timeout`, or nil.

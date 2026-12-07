@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Plan's calendar controls (vision reset 2026-11-29): the Week / Month switch, then "‹ This week ›" with Today to jump
-/// back once you've stepped away. Replaced the rolling week's "Next week ›" / "This week" links. The ⋯ (Clear past
-/// plans) ends the Week / Month row, off the title row (owner 2026-12-03).
+/// back once you've stepped away. Replaced the rolling week's "Next week ›" / "This week" links. Its ⋯ (Clear past
+/// plans) went (owner 2026-12-07): Plan tidies uncooked past plans on open (`tidyPastPlans`).
 struct PlanWeekBar: View {
     @Binding var mode: PlanWeek.Mode
     /// "This week", "Next week", "7 – 13 Dec", "December 2026".
@@ -13,23 +13,14 @@ struct PlanWeekBar: View {
     let canGoForward: Bool
     let onStep: (Int) -> Void
     let onToday: () -> Void
-    let onClearPastPlans: () -> Void
 
     var body: some View {
         VStack(spacing: AppTheme.spacing8) {
-            HStack(spacing: AppTheme.spacing8) {
-                Picker("Show", selection: $mode) {
-                    ForEach(PlanWeek.Mode.allCases) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("plan.mode")
-                CircleMenuButton(accessibilityLabel: "More options") {
-                    Button(role: .destructive, action: onClearPastPlans) {
-                        Label("Clear past plans", systemImage: "trash")
-                    }
-                }
-                .accessibilityIdentifier("plan.more")
+            Picker("Show", selection: $mode) {
+                ForEach(PlanWeek.Mode.allCases) { Text($0.rawValue).tag($0) }
             }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("plan.mode")
 
             HStack(spacing: AppTheme.spacing4) {
                 stepButton(-1, systemImage: "chevron.left", label: mode == .week ? "Previous week" : "Previous month",

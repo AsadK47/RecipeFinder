@@ -8,7 +8,7 @@ extension MealPlanningView {
             PlanWeekBar(
                 mode: $mode, title: calendarTitle, isCurrent: isCurrentPeriod,
                 canGoBack: periodOffset > -furthest, canGoForward: periodOffset < furthest,
-                onStep: step, onToday: jumpToToday, onClearPastPlans: askToClearPastPlans
+                onStep: step, onToday: jumpToToday
             )
 
             switch mode {

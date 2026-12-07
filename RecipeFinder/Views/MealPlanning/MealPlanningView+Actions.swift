@@ -77,29 +77,6 @@ extension MealPlanningView {
         selectedMealTimes = Set(mealsForDate.map { $0.mealTime })
     }
 
-    // MARK: - Clear past plans
-
-    var clearPastTitle: String {
-        let count = mealPlanningManager.pastPlanCount(keepingCookedIn: recipes)
-        return count == 1 ? "Clear 1 past plan?" : "Clear \(count) past plans?"
-    }
-
-    func askToClearPastPlans() {
-        guard mealPlanningManager.pastPlanCount(keepingCookedIn: recipes) > 0 else {
-            weekShoppingFeedback = "No past plans to clear"
-            return
-        }
-        showClearPastConfirm = true
-    }
-
-    func clearPastPlans() {
-        withAnimation(.appGentle) {
-            mealPlanningManager.clearPastMealPlans(keepingCookedIn: recipes)
-            updateSelectedMealTimes(for: selectedDate)
-        }
-        HapticManager.shared.success()
-    }
-
     // MARK: - Reminders
 
     func editReminder(for mealTime: MealTime) {

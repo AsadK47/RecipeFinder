@@ -1,7 +1,7 @@
 import Foundation
 
 /// Weekly-series rules for `MealPlanningManager`: which copy of a repeating meal leads its series, which past plans
-/// Clear Past Plans takes, what a new week is filled with, and each series' reminder time. Static functions of the
+/// Plan tidies away, what a new week is filled with, and each series' reminder time. Static functions of the
 /// plans (no store access), so tests call them directly.
 extension MealPlanningManager {
     /// Plans on days before today: one-offs, and every copy of a weekly meal except the newest of its series (weekday +
