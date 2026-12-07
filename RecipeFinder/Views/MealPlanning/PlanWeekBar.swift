@@ -18,6 +18,26 @@ struct PlanWeekBar: View {
     let onToday: () -> Void
 
     var body: some View {
+        // One line where it fits; at large text sizes or long date formats ("30. Nov. – 6. Dez.") the links drop to a
+        // second line rather than squeezing the dates to "…".
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: AppTheme.spacing4) {
+                stepper
+                Spacer(minLength: AppTheme.spacing8)
+                links
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                stepper
+                HStack(spacing: AppTheme.spacing16) {
+                    links
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .padding(.horizontal, AppTheme.spacing4)
+    }
+
+    private var stepper: some View {
         HStack(spacing: AppTheme.spacing4) {
             stepButton(-1, systemImage: "chevron.left", label: mode == .week ? "Previous week" : "Previous month",
                        id: "plan.previous", enabled: canGoBack)
@@ -31,14 +51,16 @@ struct PlanWeekBar: View {
                 .accessibilityIdentifier("plan.title")
             stepButton(1, systemImage: "chevron.right", label: mode == .week ? "Next week" : "Next month",
                        id: "plan.next", enabled: canGoForward)
-            Spacer(minLength: AppTheme.spacing8)
-            if !isCurrent {
-                PlanTextLink("Today", systemImage: "arrow.uturn.backward", leading: true, id: "plan.today",
-                             action: onToday)
-            }
-            modeButton
         }
-        .padding(.horizontal, AppTheme.spacing4)
+    }
+
+    @ViewBuilder
+    private var links: some View {
+        if !isCurrent {
+            PlanTextLink("Today", systemImage: "arrow.uturn.backward", leading: true, id: "plan.today",
+                         action: onToday)
+        }
+        modeButton
     }
 
     /// Plain text naming the other view, ≥ 44 pt tall (Screen rule 2) — a quiet link, not a second primary.
@@ -55,7 +77,6 @@ struct PlanWeekBar: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(mode.other.rawValue)
         .accessibilityHint(mode == .week ? "Shows the whole month" : "Shows one week")
         .accessibilityIdentifier("plan.mode")
     }

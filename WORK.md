@@ -203,8 +203,11 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
   button (id `plan.mode`, label = the other view, so UI tests' `buttons["Month"]`/`["Week"]` still work). Every week
   shows its dates (`PlanWeek.title(nights:)`); "This week" survives only for VoiceOver (`spokenTitle`). Today link kept
   when stepped away — dropping it leaves no one-tap way back after swiping weeks. **Pre-mortem:** (1) line overflows
-  on a small phone with Today + Month → minimumScaleFactor + screenshot 64 (stepped-away state); (2) Month toggle
+  on a small phone / large text / long locale dates with Today + Month → `ViewThatFits` drops the links to a second
+  line; `testTabActionsSitBelowTheTitleRow` steps a week ahead and asserts title, Today, Month hittable (shot 64 is
+  NOT stepped away — challenger); (2) Month toggle
   breaks switchMode → screenshot test taps Month/Week (72); (3) VoiceOver loses "this week" → `nearWeeksAreNamedAloud`.
+  Title formats in the passed calendar's zone/locale (both reviewers: the test failed west of London).
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
