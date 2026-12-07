@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-07, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-07 Inbox 🐞 Clear past plans — `agent/plan-clear-past` (633a5dd) on CI.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61 (builder 2026-12-07). Left: (1) header, (4) use soon, (5) fill the week, Month dots.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -196,6 +197,7 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Clear past plans removed** (`agent/plan-clear-past`, builder 2026-12-07): ⋯ menu, confirm dialog and `pastPlanCount` gone; `MealPlanningView.onAppear` calls new `tidyPastPlans(knowing: recipes)` = `pastPlans` (newest weekly copy kept) ∩ plans whose recipe is loaded — rejected plain `clearPastMealPlans(keepingCookedIn: recipes)` on open because an empty/partly-synced recipe list would delete legacy-cooked plans (cooked via `lastCookedAt`, shown on past days). **Pre-mortem:** (1) deletes a visible plan → `TidyPastPlansTests.onlyPlansPlanHidesGo`; (2) recipes not loaded yet → `planWhoseRecipeIsNotLoadedWaits`; (3) weekly repeat stops → `weeklySeriesKeepsItsNewestCopy`; UI `testTabActionsSitBelowTheTitleRow` asserts no ⋯/Clear past plans.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
