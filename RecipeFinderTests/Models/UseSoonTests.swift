@@ -198,8 +198,9 @@ import Foundation
     }
 
     @Test func planLineSkipsADishAlreadyPlanned() {
-        let pie = recipe("A fish pie", ["lemons", "fish"])
-        let risotto = recipe("B lemon risotto", ["lemons"])
+        // The pie uses all of what it needs from the kitchen, so only "already planned" can put the risotto ahead.
+        let pie = recipe("A fish pie", ["lemons"])
+        let risotto = recipe("B lemon risotto", ["lemons", "rice"])
         var planned = dinner(pie.name, on: 1)
         planned.recipeId = pie.id
         #expect(planLine(on: 0, plans: [planned], [item("Lemons", days: 2)], [pie, risotto])?.recipe == risotto)
