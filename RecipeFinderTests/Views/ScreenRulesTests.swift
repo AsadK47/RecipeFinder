@@ -261,7 +261,7 @@ struct ScreenRulesTests {
                         "\(name):\(number) draws ☰ — use ellipsis (More); ☰ reads as navigation or Settings")
             }
         }
-        // Groceries' and Recipes' ⋯ (Plan's went with Clear past plans, owner 2026-12-07).
+        // Groceries' ⋯ and CircleMenuButton's preview (Plan's ⋯ went with Clear past plans, owner 2026-12-07).
         #expect(menus >= 2, "The scan should find the tab menus")
     }
 
