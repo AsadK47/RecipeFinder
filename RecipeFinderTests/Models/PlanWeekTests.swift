@@ -71,26 +71,27 @@ import Foundation
         #expect(PlanWeek.opening(showing: day(dayOffset), today: now, calendar: cal) == expected)
     }
 
-    /// The header shows every week by its dates, this one too ("‹ 23 – 29 Nov ›", Plan redesign slice 1).
-    @Test(arguments: [0, 1, -1, 2])
-    func everyWeekShowsItsDates(offset: Int) {
-        let week = nights(offset)
-        let title = PlanWeek.title(nights: week)
-        #expect(!["This week", "Next week", "Last week", ""].contains(title))
-        for night in [week.first, week.last].compactMap({ $0 }) {
-            #expect(title.contains(String(cal.component(.day, from: night))))
-        }
+    /// The header shows every week by its dates, this one too ("‹ Nov 23 – 29 ›", Plan redesign slice 1), read in the
+    /// calendar's own time zone and locale so the day numbers can't slip a day on a host west of London.
+    @Test(arguments: [(0, ["23", "29"], ["Nov"]), (1, ["30", "6"], ["Nov", "Dec"]), (-1, ["16", "22"], ["Nov"]),
+                      (2, ["7", "13"], ["Dec"])])
+    func everyWeekShowsItsDates(offset: Int, days: [String], months: [String]) {
+        let title = PlanWeek.title(nights: nights(offset), calendar: cal)
+        #expect(title.split(whereSeparator: { !$0.isNumber }).map(String.init) == days)
+        for month in months { #expect(title.contains(month)) }
+        #expect(!title.contains("week"))
     }
 
     /// VoiceOver still hears which week it is, before the dates.
     @Test(arguments: [(0, "This week"), (1, "Next week"), (-1, "Last week")])
     func nearWeeksAreNamedAloud(offset: Int, name: String) {
-        let spoken = PlanWeek.spokenTitle(weeksFromNow: offset, nights: nights(offset))
-        #expect(spoken == "\(name), \(PlanWeek.title(nights: nights(offset)))")
+        let spoken = PlanWeek.spokenTitle(weeksFromNow: offset, nights: nights(offset), calendar: cal)
+        #expect(spoken == "\(name), \(PlanWeek.title(nights: nights(offset), calendar: cal))")
     }
 
     @Test func furtherWeeksAreSpokenByTheirDates() {
-        #expect(PlanWeek.spokenTitle(weeksFromNow: 2, nights: nights(2)) == PlanWeek.title(nights: nights(2)))
+        #expect(PlanWeek.spokenTitle(weeksFromNow: 2, nights: nights(2), calendar: cal)
+                == PlanWeek.title(nights: nights(2), calendar: cal))
     }
 
     /// The header's one text button names the other view: "Month" in Week, "Week" in Month.
