@@ -5,6 +5,9 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 
+## 2026-12-07 · Label time spans (builder)
+- one shared `RecipeParser.rangeOrClockTail` (range upper bound via dash/"to", or ":mm") after the first number, [ \t] only so a bullet "- 2" on the next line is not a range; `extractTime` rebuilt as one label regex → whole span → `TimeExtractor` (was first int × 60 if "hour"). A clock needs no unit; any other amount still needs one ("Cook time: 3 steps" stays nil). Pre-mortem: (1) a method line "cook 2-3 minutes" now wins as 3 not 2 — same first match, tests `rangesAndClockTimes`; (2) a bullet on the next line joins as a range — `dashOnNextLineIsNotARange`; (3) a lone "Cook time: 3 steps" turns into minutes — `noDurationGivesNil`. Review: a clock on the line after the label (video chapters) reads its first number only; web labels tried in their old order.
+
 ## 2026-12-07 · Worded time ranges and h:mm (builder)
 - "to" between two numbers becomes a dash so the existing range rule takes the upper bound; h:mm runs first and eats its unit word (any `h…`/`m…` word, so "horas"/"heures" can't scale it again); a minute word makes it m:ss (challenger). Seconds are dropped. Ranges with units on both sides ("45 minutes to 1 hour") left as a separate 🟡. Pre-mortem: (1) "1:30-2:00" sums → test; (2) "1:30 hours" ×60 → test; (3) "up to 30" breaks → test.
 

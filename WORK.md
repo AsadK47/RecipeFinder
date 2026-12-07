@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-07, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-07 Inbox 🟡 `TextRecipeParser.extractMinutes` ranges/colon + `RecipeParser.extractTime` — branch `agent/parser-time-span` (red `-red` b8670bd, fix ec369fb), CI + 2 reviewers running.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 label time spans (`TextRecipeParser.extractMinutes` ranges/colon + `RecipeParser.extractTime`) landed b8670bd..2416415 (builder 2026-12-07; leftover branches agent/parser-time-span, -red auto-cleanup). Next: 🟡 `TimeExtractor` ranges with units on both sides ("45 minutes to 1 hour").
 ✅ Inbox 🟡 `TimeExtractor` "20 to 30 min" / "1:30" landed 4affffe..e51efe4 (builder 2026-12-07; leftover branches agent/time-to-range, -red auto-cleanup). Next: 🟡 `TextRecipeParser.extractMinutes` ranges/colon (new Inbox line, covers "Cook 2-3 hours" → 2), then 🟡 `TimeExtractor` ranges with units on both sides.
 ✅ Inbox 🟡 text import time amounts landed 19a1257..008076d (builder 2026-12-06; leftover branches agent/parser-time-amount, -red auto-cleanup). Next: 🟡 `TimeExtractor` "20 to 30 min" / "1:30" (also "Cook 2-3 hours" → 2 in the text label regex, challenger 2026-12-06).
 ✅ Inbox 🐞 Shop mode leftover closed 90f7990 (builder 2026-12-06; test-only — Done bar never covered the last row, shot 59b). Next: next open Inbox item needing no owner and not in a live lane — e.g. 🟡 `TextRecipeParser.extractMinutes` whole amount span, or 🟡 `TimeExtractor` "20 to 30 min" / "1:30".
@@ -191,13 +191,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Label time spans** (`agent/parser-time-span`, builder 2026-12-07): one shared `RecipeParser.rangeOrClockTail`
-  (range upper bound via dash/"to", or ":mm") after the first number, [ \t] only so a bullet "- 2" on the next line is
-  not a range; `extractTime` rebuilt as one label regex → whole span → `TimeExtractor` (was first int × 60 if "hour").
-  A clock needs no unit; any other amount still needs one ("Cook time: 3 steps" stays nil). Pre-mortem: (1) a method
-  line "cook 2-3 minutes" now wins as 3 not 2 — same first match, tests `rangesAndClockTimes`; (2) a bullet on the
-  next line joins as a range — `dashOnNextLineIsNotARange`; (3) a lone "Cook time: 3 steps" turns into minutes —
-  `noDurationGivesNil`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

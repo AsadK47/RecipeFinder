@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-07 · Inbox pasted recipe times as ranges or clocks · 2416415
+- For you: Pasted, photographed and web recipes with times like "Cook 2-3 hours", "Cook time: 1:30" or "1 hour 30 minutes" now come in with the full time.
+- Behind the build: new tests failed first on the old code, and a challenger caught a video's chapter timestamps being read as hours of cooking, fixed and pinned before landing.
+
 ## 2026-12-07 · Inbox recipe times written as ranges or clocks · e51efe4
 - For you: Recipe times like "20 to 30 min" now read as 30 minutes and "1:30" as 1 hr 30 min, so cards, filters and Today plan around the real time.
 - Behind the build: new tests failed first on the old code, and a challenger caught "1:30 horas" and "10:00 min" reading far too long, fixed and pinned before landing.
