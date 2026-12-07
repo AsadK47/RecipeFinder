@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-07 · Inbox Clear past plans · 879f0aa
+- For you: Plan keeps itself tidy — meals you didn't cook drop away by themselves after a week, so the ⋯ menu is gone and the Week / Month switch has the whole row. Dinners you cooked stay on their day.
+- Behind the build: new tests pin that only meals Plan already hides are tidied, and two independent reviewers caught a cook on another device that might not have synced yet, so tidying waits a week.
+
 ## 2026-12-07 · Plan week day strip · 2f42c61
 - For you: Plan's week is now a row of days with the picked day's meals underneath — tonight's dinner as a big photo with Cook, then breakfast, lunch and snacks, all on show the moment you open Plan. Hold a meal to move it, repeat it or set a reminder.
 - Behind the build: new tests pin every meal showing on its day, the full UI suite ran green on the branch, and two independent reviewers caught a midnight edge case and a lost snack route, fixed before landing.
