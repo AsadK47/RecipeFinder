@@ -1319,3 +1319,4 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Data] Plans whose recipe isn't in the library (quick snacks not saved as recipes, deleted recipes) are never tidied — they stay hidden, harmless; the old manual Clear removed them. Accepted: deleting without knowing the cook state is the bigger risk.
 - ⚔️ [Edge] Travelling west, today's plan can count as past; with the 7-day grace it now waits a week instead of going at once.
 - ⚔️ [Dead API] `clearOldMealPlans()` / `clearPastMealPlans(keepingCookedIn:)` have only test callers; `clearOldMealPlans` passes no recipes. Later → Smells if it stays unused.
+- ⚔️ [Tests] `testZZZZGroceriesFromPlan` ticks `shop.row` firstMatch without checking it is unticked — a tick left by an earlier test would untick it and fail the basket +1 check (pre-existing; challenger 2026-12-07). Not fixed: no run has shown it; fix if it ever goes red there.

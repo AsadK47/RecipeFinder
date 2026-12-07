@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🐞 nightly `testZZZZGroceriesFromPlan` landed e806afe (builder 2026-12-07; leftover branch agent/groceries-shop-tick-order auto-cleanup). Plan redesign (4) Use soon is another session's claim on `agent/plan-use-soon` (Build & Test green 47897391689, Screenshots 47900422152 queued) — that session lands it; next free item: Inbox 🟡 At home search render (or Plan (5) once (4) lands).
 ✅ Plan redesign (1) header landed 63be286..df44f34 (builder 2026-12-07; leftover branch agent/plan-day-strip-header auto-cleanup). Next: Plan redesign (4) Use soon line on `agent/plan-use-soon`.
 ✅ Inbox 🐞 Clear past plans landed 633a5dd..879f0aa (builder 2026-12-07; leftover branch agent/plan-clear-past auto-cleanup). Next: Plan redesign (1) header ("‹ 30 Nov – 6 Dec ›" + Month text button) on `agent/plan-day-strip-header`.
 ✅ 🐞 Plan week redesign (2)+(3) landed 1668092..2f42c61 (builder 2026-12-07; leftover branch agent/plan-day-strip auto-cleanup). Next: 🐞 Clear past plans (remove it — fits slice (1) header), then Plan redesign (1) header.

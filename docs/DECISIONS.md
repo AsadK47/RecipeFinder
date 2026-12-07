@@ -4,6 +4,13 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-07 · Nightly testZZZZGroceriesFromPlan (builder)
+- **At home search wait 5 → 15 s** (`agent/groceries-shop-tick-order`): no app change. The ticked row stays in
+  place (`ShopTrip` orders by aisle, a tick dims in place), staples aren't in this flow, names match by `nameKey`;
+  the green 12-06 log shows the "Already in kitchen" button missing every poll and found only on the post-timeout
+  check. Rejected: reordering the scroll-to-end check before the tick (first guess, disproved by that log and
+  reverted). The slow search render is its own Inbox 🟡, not bundled (WIP=1).
+
 ## 2026-12-07 · Plan week header (builder)
 - **Plan header (redesign slice 1, 2026-12-07):** one line "‹ 30 Nov – 6 Dec ›" + a plain "Month"/"Week" text
   button (id `plan.mode`, label = the other view, so UI tests' `buttons["Month"]`/`["Week"]` still work). Every week
