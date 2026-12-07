@@ -151,6 +151,7 @@ import Testing
         let text = """
         Rice
         Prep 10-1/2 cup rice
+        - 1 cup rice
         1. Boil the rice.
         2. Drain and serve.
         """
