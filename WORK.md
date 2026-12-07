@@ -1,7 +1,7 @@
 # WORK.md — handoff (2026-12-07, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-07 🐞 Plan week redesign option A, slices (2)+(3) day strip + selected day — branch `agent/plan-day-strip`.
+- Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61 (builder 2026-12-07). Left: (1) header, (4) use soon, (5) fill the week, Month dots.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ 🐞 Plan week redesign (2)+(3) landed 1668092..2f42c61 (builder 2026-12-07; leftover branch agent/plan-day-strip auto-cleanup). Next: 🐞 Clear past plans (remove it — fits slice (1) header), then Plan redesign (1) header.
 ✅ Inbox 🟡 `TimeExtractor` "1 hr 30 - 2 hrs" landed 0cded3b..f9dd259 (builder 2026-12-07; leftover branches agent/time-bare-left-range, -red auto-cleanup). Next: 🟡 label/bare range rule (one home), then the new 🟡 text label "Cook time: 1h30" → 1 min.
 ✅ Inbox 🟡 label times stop before a unit range landed 3a6f90f..c90a0b7 (builder 2026-12-07; leftover branches agent/label-unit-range, -red auto-cleanup). Next: 🟡 `TimeExtractor` "1 hr 30 - 2 hrs", then the new 🟡 label/bare range rule (one home).
 ✅ Inbox 🟡 `TimeExtractor` ranges with a unit on each side landed 1a27698..4809d19 (builder 2026-12-07; leftover branches agent/time-unit-range, -red auto-cleanup). Next: 🟡 label times stop before a unit range ("Cook time: 45 minutes to 1 hour" → 45; new Inbox line), then 🟡 `TimeExtractor` "1 hr 30 - 2 hrs".
@@ -195,7 +196,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Plan day strip (2)+(3)** (builder 2026-12-07): new pure `PlanDay` (cells, meals, actions, hint) + `PlanDayStrip` + `PlanDayView` replace `WeekDinnersView`/`WeekDinnerEmptyTile` in Week; Month unchanged (still opens `PlannedMealsSection`). Dinner card first, then Breakfast, Lunch, Snack-if-planned — the chosen mock-up's order; the BACKLOG test line's "in that order" read as the four meals all showing (owner can say if they want strict time order). ⋯ gone: tap opens, swipe left takes off (`SwipeToRemove` shared), long-press = Cook / Move to… (one-off dinners) / Repeat weekly / reminders / Take off, so week mode keeps the repeat + reminder controls the tapped-day section had. Past week opens on its Monday (read-only). `PlanWeek.pastToFold` deleted (no fold). Screen rule 5 now conflicts for Plan (owner 2026-12-07 overrides: past days shown) — DesignSystem.md updated on landing. Pre-mortem: (a) breakfast still invisible → `PlanDayTests.aDayWithOneMealShowsIt` ×4 + `PlanDayViewTests`; (b) long-press menu/drag/swipe fight each other → UI tests `testZZZPlanMyWeek` (Move to… via long-press) + `testZZZPlanMyWeekAgain` (swipe); (c) strip too cramped at AX sizes / past days look dead → Screenshots 54/64/70 look.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

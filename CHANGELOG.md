@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-07 · Plan week day strip · 2f42c61
+- For you: Plan's week is now a row of days with the picked day's meals underneath — tonight's dinner as a big photo with Cook, then breakfast, lunch and snacks, all on show the moment you open Plan. Hold a meal to move it, repeat it or set a reminder.
+- Behind the build: new tests pin every meal showing on its day, the full UI suite ran green on the branch, and two independent reviewers caught a midnight edge case and a lost snack route, fixed before landing.
+
 ## 2026-12-07 · Inbox recipe times like 1 hr 30 to 2 hrs · f9dd259
 - For you: Recipe times written like "1 hr 30 - 2 hrs" or "1h30-2h" now read as 2 hr, so cards, filters and Today plan around the real time.
 - Behind the build: new tests failed first on the old code, and a challenger caught a range on the next line being pulled in, fixed and pinned before landing.
