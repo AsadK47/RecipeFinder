@@ -391,7 +391,7 @@ enum TextRecipeParser {
            let colon = span.firstIndex(of: ":") {
             return TimeExtractor.extractMinutes(from: String(span[..<colon]))
         }
-        return TimeExtractor.extractMinutes(from: String(span))
+        return RecipeParser.rangeMinutes(from: numRange.lowerBound, in: text, match: match)
     }
 
     private static func firstIntMatch(_ pattern: String, in text: String) -> Int? {

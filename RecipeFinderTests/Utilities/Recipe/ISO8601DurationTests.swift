@@ -99,6 +99,7 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 1 hour 30 minutes to 2 hours", 120),
             ("Cook time: between 20 and 30 min", 30),
             ("Cook time: between 45 minutes and 1 hour", 60),
+            ("Cook time: 45 minutes to 1 hour.\nServes 4", 60),
         ]
     )
     func unitRange(text: String, expected: Int) {
@@ -110,12 +111,19 @@ struct RecipeParserExtractTimeTests {
         arguments: [
             ("Cook time: 25 minutes - 200C", 25),
             ("Cook time: 20 minutes - 2 medium onions", 20),
-            // Two steps, read as `TimeExtractor` reads them everywhere else: a sum.
-            ("Cook time: 25 min - 15 min rest", 40),
+            // A step after the dash is not the range's upper bound, nor more time to add (challenger 2026-12-07).
+            ("Cook time: 25 min - 15 min rest", 25),
+            ("Cook time: 25 min - 15 min", 25),
+            ("Cook time: 20 minutes - 5 minutes per side", 20),
+            ("Cook time: 15 minutes - 2 hours chilling", 15),
         ]
     )
     func notAUnitRange(text: String, expected: Int) {
         #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
+    }
+
+    @Test func totalWithActivePartKeepsTheTotal() {
+        #expect(RecipeParser.extractTime(from: "Total time: 1 hour - 10 minutes active", type: .total) == 60)
     }
 
     @Test("A label without a duration gives none", arguments: ["Cook time: 3 steps", "Prep time: see below", "No times"])

@@ -193,13 +193,14 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Label unit range** (2026-12-07): one shared `RecipeParser.unitRangeTail` appended to both label regexes (RecipeParser
-  `extractTime`, TextRecipeParser `extractMinutes`) so the span holds the right side; `TimeExtractor` keeps the one
-  upper-bound rule (no second copy in the parsers). Tail needs a time unit + word break. Accepted: "Cook time: 25 min -
-  15 min rest" now 40 (TimeExtractor's two-steps sum, as everywhere else) instead of 25. `between … and …` added to
-  RecipeParser's label only (TextRecipeParser labels need a number right after). Pre-mortem: (1) temperature/ingredient
-  after a dash swallowed → `notAUnitRange` cases; (2) next line's bullet joined → tail is [ \t] only, `dashOnNextLineIsNotARange`;
-  (3) "Prep 10 min - 20 min cook" now 20 (ambiguous, rare) — accepted, upper bound reading.
+- **Label unit range** (2026-12-07): one shared `RecipeParser.unitRangeTail` (named groups rangeTail/rangeEnd) on both
+  label regexes (RecipeParser `extractTime`, TextRecipeParser `extractMinutes`) + `RecipeParser.rangeMinutes` = max of
+  the two sides. The tail must end the phrase (line end / punctuation): challenger found "25 min - 15 min rest" → 40,
+  "15 minutes - 2 hours chilling" → 120, "1 hour - 10 minutes active" → 70 with a bare tail. Rejected: passing the whole
+  span to `TimeExtractor` (sums a descending pair). `between … and …` on RecipeParser's label only (TextRecipeParser
+  labels need a number right after). Pre-mortem: (1) temperature/ingredient/step after a dash swallowed → `notAUnitRange`;
+  (2) next line's bullet joined → tail is [ \t] only, `dashOnNextLineIsNotARange`; (3) same-line run-on text after the
+  range ("… 1 hour Serves 4") drops the tail → old left-side value, safe.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

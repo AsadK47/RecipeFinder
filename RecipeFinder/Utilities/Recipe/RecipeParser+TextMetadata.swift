@@ -87,13 +87,26 @@ extension RecipeParser {
         #"(?:(?:[ \t]*[-–—][ \t]*| +to +)\d+(?:\.\d+)?(?![\d/⁄]|\.\d)|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
 
     /// A second duration after a dash or "to" when the first carries its own unit ("45 minutes to 1 hour", "1 hr - 1 hr
-    /// 15 min"), so the span holds the whole range and `TimeExtractor` reads its upper bound. It needs a time unit ending
-    /// in a word break, so "25 minutes - 200C" and "20 minutes - 2 medium onions" stay out. [ \t] only, as above.
+    /// 15 min"): `rangeMinutes` reads the range's upper bound. It needs a time unit ending in a word break, so "25 minutes
+    /// - 200C" and "20 minutes - 2 medium onions" stay out, and must end the phrase, so a step's "15 minutes - 2 hours
+    /// chilling" or "1 hour - 10 minutes active" keeps the left side. [ \t] only, as above.
     static let unitRangeTail: String = {
         let unit = "(?:\(hoursUnitPattern)|\(minutesUnitPattern)|h|m)"
-        return #"(?:[ \t]*(?:[-–—]|to\b)[ \t]*\d+(?:\.\d+)?(?:[ \t-]+\d/\d(?!\d))?[ \t]*"# + unit
-            + #"\b(?:[ \t]*\d+[ \t]*(?:"# + minutesUnitPattern + #"|m)\b)?)?"#
+        return #"(?<rangeTail>[ \t]*(?:[-–—]|to\b)[ \t]*(?<rangeEnd>\d+(?:\.\d+)?(?:[ \t-]+\d/\d(?!\d))?[ \t]*"# + unit
+            + #"\b(?:[ \t]*\d+[ \t]*(?:"# + minutesUnitPattern + #"|m)\b)?)(?=[ \t]*(?:$|[\r\n,.;:()|•·])))?"#
     }()
+
+    /// Minutes of a label's span, from `lower` to the end of `match`. With a `unitRangeTail` it is the larger side — the
+    /// range's upper bound; a smaller right side ("25 min - 15 min") is a part of the left, not more time.
+    static func rangeMinutes(from lower: String.Index, in text: String, match: NSTextCheckingResult) -> Int? {
+        guard let whole = Range(match.range, in: text) else { return nil }
+        guard let tail = Range(match.range(withName: "rangeTail"), in: text),
+              let end = Range(match.range(withName: "rangeEnd"), in: text) else {
+            return TimeExtractor.extractMinutes(from: String(text[lower..<whole.upperBound]))
+        }
+        return max(TimeExtractor.extractMinutes(from: String(text[lower..<tail.lowerBound])),
+                   TimeExtractor.extractMinutes(from: String(text[end])))
+    }
 
     /// Minutes after a "Prep time" / "Cook time" / "Total time" label. The regex finds the whole duration ("1 hour 30
     /// minutes", "20 to 30 min", "1 1/2 hours", "1:30"); `TimeExtractor` reads it, as for every other recipe time.
@@ -120,7 +133,7 @@ extension RecipeParser {
             guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
                   let match = regex.firstMatch(in: source, options: [], range: NSRange(source.startIndex..., in: source)),
                   let span = Range(match.range(at: 1), in: source) else { continue }
-            return TimeExtractor.extractMinutes(from: String(source[span]))
+            return rangeMinutes(from: span.lowerBound, in: source, match: match)
         }
         return nil
     }
