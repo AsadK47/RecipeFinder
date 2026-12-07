@@ -104,6 +104,13 @@ struct TimeExtractorTests {
         ("15 minutes to 2 hours", 120),
         ("45 min\u{2014}1 hr", 60),
         ("45min-1hr", 60),
+        // Challenger 2026-12-07: a left side ending in the bare minutes of "1 hr 30" was missed (→ 180).
+        ("1 hr 30 - 2 hrs", 120),
+        ("1h30 - 2h", 120),
+        ("1h30-2h", 120),
+        ("1 hr 30 to 2 hours", 120),
+        ("1 hour 15 - 1 hour 30", 90),
+        ("2 hours 15 \u{2013} 2 hours 45 min", 165),
         // Not ranges: a sum, a purpose, two steps and a temperature stay as they were (challenger 2026-12-07).
         ("1 hour and 30 minutes", 90),
         ("25 min - 15 min rest", 40),
@@ -112,6 +119,10 @@ struct TimeExtractorTests {
         ("25 minutes - 200C", 225),
         ("10 minutes to marinate", 10),
         ("1 hour 30 min", 90),
+        // A bare number after hours is that time's minutes, so a shorter right side is "1 hr 30-45 min", and a bare
+        // number after minutes isn't an hour's minutes at all.
+        ("1 hr 30 - 45 min", 105),
+        ("5 min 10 - 15 min", 20),
     ])
     func unitRange(input: String, expected: Int) {
         #expect(TimeExtractor.extractMinutes(from: input) == expected)
