@@ -107,6 +107,7 @@ struct TimeExtractorTests {
         // Not ranges: a sum, a purpose, two steps and a temperature stay as they were (challenger 2026-12-07).
         ("1 hour and 30 minutes", 90),
         ("25 min - 15 min rest", 40),
+        ("10 min prep - 1 hr cook", 70),
         ("1 hr 30 min - 20 min resting", 110),
         ("25 minutes - 200C", 225),
         ("10 minutes to marinate", 10),
