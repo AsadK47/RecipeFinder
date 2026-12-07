@@ -87,11 +87,10 @@ struct GroceriesModeTests {
         #expect(GroceriesMode.side(openedBy: type) == side)
     }
 
-    /// Today's kitchen links and the "In kitchen" tag ask for a side by name (Kitchen you can find, slice 2).
+    /// A `type` that names a side by its raw value opens that side.
     @Test(arguments: GroceriesMode.allCases)
-    func opensTheSideALinkAsksFor(mode: GroceriesMode) {
-        let type = GroceriesMode.openRequest(for: mode)["type"] as? String
-        #expect(GroceriesMode.side(openedBy: type) == mode)
+    func opensTheSideATypeNames(mode: GroceriesMode) {
+        #expect(GroceriesMode.side(openedBy: mode.rawValue) == mode)
     }
 
     /// The tab root stores the side directly instead of observing the key with `@AppStorage`: a root that observes
