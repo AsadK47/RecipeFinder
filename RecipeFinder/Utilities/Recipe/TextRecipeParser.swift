@@ -371,11 +371,13 @@ enum TextRecipeParser {
     }()
 
     /// Time in minutes after a label (pattern must capture the number in group 1): the regex only finds the duration's span
-    /// ("2 hours", "1 hr 30 min", bare "45"); `TimeExtractor` does the unit maths.
-    private static func extractMinutes(_ pattern: String, in text: String) -> Int? {
+    /// ("2 hours", "1 hr 30 min", "20 to 30 min", "1:30", bare "45"); `TimeExtractor` does the unit and range maths.
+    private static func extractMinutes(_ pattern: String, in rawText: String) -> Int? {
+        let text = NumberText.plain(rawText)
         // Single letters allowed here ("2h 30m") — the trailing \b stops "m" matching into "medium".
         let hours = "(?:\(RecipeParser.hoursUnitPattern)|h)", minutes = "(?:\(RecipeParser.minutesUnitPattern)|m)"
-        let withUnit = pattern + #"(?:\s*(?:"# + hours + "|" + minutes + #")\b)?(?:\s*\d+\s*"# + minutes + #"\b)?"#
+        let withUnit = pattern + RecipeParser.rangeOrClockTail
+            + #"(?:\s*(?:"# + hours + "|" + minutes + #")\b)?(?:\s*\d+\s*"# + minutes + #"\b)?"#
         guard let regex = try? NSRegularExpression(pattern: withUnit, options: .caseInsensitive),
               let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
               let numRange = Range(match.range(at: 1), in: text),
