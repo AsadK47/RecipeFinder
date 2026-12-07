@@ -1,0 +1,164 @@
+import Testing
+import Foundation
+@testable import RecipeFinder
+
+/// Plan's week as a day strip over one day's meals (owner 2026-12-07, option A): every planned meal shows on its day
+/// with no tap ("we literally can't see what we added to breakfast"), past days stay in the strip, and a meal's
+/// long-press actions match its VoiceOver hint. Fixed UTC calendar, week of Monday 16 Nov 2026.
+@Suite struct PlanDayTests {
+
+    private let cal: Calendar = {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC") ?? .current
+        cal.locale = Locale(identifier: "en_GB")
+        return cal
+    }()
+
+    /// Monday 16 Nov 2026 at `hour` + `offset` days.
+    private func day(_ offset: Int, hour: Int = 0) -> Date {
+        let monday = cal.date(from: DateComponents(year: 2026, month: 11, day: 16, hour: hour)) ?? Date()
+        return cal.date(byAdding: .day, value: offset, to: monday) ?? monday
+    }
+
+    private var week: [Date] { (0..<7).map { day($0) } }
+
+    private func recipe(_ name: String) -> RecipeModel {
+        RecipeModel(
+            name: name, category: "Main", difficulty: "Basic", prepTime: "0 min", cookingTime: "20 min",
+            baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: ["Cook"], notes: ""
+        )
+    }
+
+    private func plan(_ recipe: RecipeModel, on date: Date, _ mealTime: MealTime = .dinner) -> MealPlanModel {
+        MealPlanModel(recipeId: recipe.id, recipeName: recipe.name, date: date, mealTime: mealTime)
+    }
+
+    private func labels(_ meals: [PlanDay.Meal]) -> [String] { meals.map(\.label) }
+
+    // MARK: - The selected day's meals
+
+    /// The owner's bug: a breakfast (or any meal) is on show the moment the day is, not hidden behind "+1 more".
+    @Test(arguments: MealTime.allCases)
+    func aDayWithOneMealShowsIt(_ mealTime: MealTime) {
+        let dish = recipe("Dish")
+        let meals = PlanDay.meals(on: day(3), plans: [plan(dish, on: day(3, hour: 9), mealTime)], recipes: [dish],
+                                  isPast: false, calendar: cal)
+        #expect(labels(meals).contains("\(mealTime.rawValue) · Dish"))
+    }
+
+    /// Dinner leads as the day's photo card (the chosen mock-up), then the rest of the day in the order it's eaten.
+    @Test func aDayWithAllFourShowsAllFour() {
+        let dishes = MealTime.allCases.map { ($0, recipe("\($0.rawValue) dish")) }
+        let plans = dishes.map { plan($0.1, on: day(3, hour: 8), $0.0) }
+        let meals = PlanDay.meals(on: day(3), plans: plans, recipes: dishes.map(\.1), isPast: false, calendar: cal)
+        #expect(labels(meals) == ["Dinner · Dinner dish", "Breakfast · Breakfast dish", "Lunch · Lunch dish",
+                                  "Snack · Snack dish"])
+    }
+
+    /// A free day ahead offers dinner, breakfast and lunch to fill; snack only shows once one is planned.
+    @Test func aFreeDayOffersDinnerBreakfastAndLunch() {
+        let meals = PlanDay.meals(on: day(3), plans: [], recipes: [], isPast: false, calendar: cal)
+        #expect(meals.map(\.mealTime) == [.dinner, .breakfast, .lunch])
+        #expect(meals.allSatisfy { $0.plan == nil })
+        #expect(labels(meals) == ["Dinner", "Breakfast", "Lunch"])
+    }
+
+    /// A past day is history: only what it had, nothing to fill (dinner stays first, empty, for its "no dinner" line).
+    @Test func aPastDayShowsOnlyItsMeals() {
+        let toast = recipe("Toast")
+        let meals = PlanDay.meals(on: day(1), plans: [plan(toast, on: day(1, hour: 8), .breakfast)], recipes: [toast],
+                                  isPast: true, calendar: cal)
+        #expect(meals.map(\.mealTime) == [.dinner, .breakfast])
+        #expect(meals.first?.plan == nil)
+    }
+
+    @Test func otherDaysMealsStayOff() {
+        let pasta = recipe("Pasta")
+        let meals = PlanDay.meals(on: day(3), plans: [plan(pasta, on: day(4), .lunch)], recipes: [pasta],
+                                  isPast: false, calendar: cal)
+        #expect(meals.allSatisfy { $0.plan == nil })
+    }
+
+    @Test func aDeletedRecipeStillShowsItsPlannedName() {
+        let gone = recipe("Gone")
+        let meals = PlanDay.meals(on: day(3), plans: [plan(gone, on: day(3))], recipes: [], isPast: false, calendar: cal)
+        #expect(meals.first?.label == "Dinner · Gone")
+        #expect(meals.first?.recipe == nil)
+    }
+
+    // MARK: - Day strip
+
+    @Test func theStripHasSevenDaysWithADotPerMeal() {
+        let dish = recipe("Dish")
+        var twin = plan(dish, on: day(2, hour: 8), .breakfast)
+        twin.id = UUID()
+        let plans = [plan(dish, on: day(2, hour: 8), .breakfast), twin, plan(dish, on: day(2, hour: 19))]
+        let cells = PlanDay.cells(week: week, plans: plans, today: day(2, hour: 12), calendar: cal)
+        #expect(cells.map(\.date) == week)
+        // A synced twin is one breakfast, not two.
+        #expect(cells[2].mealCount == 2)
+        #expect(cells[3].mealCount == 0)
+        #expect(cells[2].isToday && !cells[2].isPast)
+    }
+
+    /// Owner 2026-12-07: a past day looks like any other day; only a past day that had a meal is dimmed (done).
+    @Test func onlyAPastDayWithAMealIsDone() {
+        let dish = recipe("Dish")
+        let cells = PlanDay.cells(week: week, plans: [plan(dish, on: day(0)), plan(dish, on: day(4))],
+                                  today: day(2, hour: 12), calendar: cal)
+        #expect(cells[0].isDone)
+        #expect(!cells[1].isDone)
+        #expect(cells[1].isPast)
+        #expect(!cells[2].isDone)
+        #expect(!cells[4].isDone)
+    }
+
+    @Test func aCellSaysItsDayAndMeals() {
+        let cells = PlanDay.cells(week: week, plans: [], today: day(2, hour: 12), calendar: cal)
+        #expect(PlanDay.cellLabel(cells[2], meals: [.breakfast, .dinner], calendar: cal)
+                == "Today, Wednesday 18, breakfast and dinner planned")
+        #expect(PlanDay.cellLabel(cells[4], meals: [], calendar: cal) == "Friday 20, nothing planned")
+        #expect(PlanDay.cellLabel(cells[5], meals: [.breakfast, .lunch, .dinner], calendar: cal)
+                == "Saturday 21, breakfast, lunch and dinner planned")
+    }
+
+    @Test func dinnerTitleSaysTonightOrTheDay() {
+        #expect(PlanDay.dinnerTitle(for: day(2, hour: 3), today: day(2, hour: 12), calendar: cal) == "Tonight's dinner")
+        #expect(PlanDay.dinnerTitle(for: day(5), today: day(2, hour: 12), calendar: cal) == "Saturday's dinner")
+    }
+
+    // MARK: - Long-press actions and their hint
+
+    /// The hint names what the long-press menu (`PlanDay.actions`) offers; a past meal only opens.
+    @Test func hintMatchesTheActions() {
+        let pasta = recipe("Pasta"), curry = recipe("Curry")
+        var weekly = plan(curry, on: day(4))
+        weekly.isRecurring = true
+        var reminded = plan(pasta, on: day(5), .lunch)
+        reminded.reminderTime = day(5, hour: 12)
+        let meal = { (plan: MealPlanModel, recipes: [RecipeModel]) in
+            PlanDay.meals(on: plan.date, plans: [plan], recipes: recipes, isPast: false, calendar: cal)
+                .first { $0.mealTime == plan.mealTime } ?? PlanDay.Meal(mealTime: .dinner, plan: nil, recipe: nil)
+        }
+
+        #expect(PlanDay.hint(for: meal(plan(pasta, on: day(3)), [pasta]), isPast: true) == "Opens the recipe.")
+        #expect(PlanDay.hint(for: meal(plan(pasta, on: day(3)), [pasta]), isPast: false)
+                == "Opens the recipe. Use actions to cook it, move it, repeat it weekly, set a reminder or take it off the plan.")
+        #expect(PlanDay.hint(for: meal(weekly, [curry]), isPast: false)
+                == "Opens the recipe. Use actions to cook it, stop it repeating, set a reminder or take it off and stop it repeating.")
+        #expect(PlanDay.hint(for: meal(reminded, [pasta]), isPast: false)
+                == "Opens the recipe. Use actions to cook it, repeat it weekly, change its reminder, remove its reminder or take it off the plan.")
+        #expect(PlanDay.hint(for: meal(plan(pasta, on: day(3)), []), isPast: false)
+                == "This recipe is no longer in your library. Use actions to move it, repeat it weekly, set a reminder or take it off the plan.")
+    }
+
+    @Test func onlyOneOffDinnersAheadMove() {
+        let pasta = recipe("Pasta")
+        let meals = PlanDay.meals(on: day(3), plans: [plan(pasta, on: day(3)), plan(pasta, on: day(3), .lunch)],
+                                  recipes: [pasta], isPast: false, calendar: cal)
+        #expect(PlanDay.actions(for: meals[0], isPast: false).contains(.move))
+        #expect(!PlanDay.actions(for: meals[2], isPast: false).contains(.move))
+        #expect(PlanDay.actions(for: meals[0], isPast: true).isEmpty)
+        #expect(PlanDay.actions(for: meals[1], isPast: false).isEmpty)
+    }
+}
