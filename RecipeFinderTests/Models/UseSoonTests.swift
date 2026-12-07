@@ -26,9 +26,11 @@ import Foundation
         )
     }
 
-    private func recipe(_ name: String, _ ingredients: [String], favourite: Bool = false, sample: Bool = false) -> RecipeModel {
+    private func recipe(
+        _ name: String, _ ingredients: [String], favourite: Bool = false, sample: Bool = false, category: String = "Main"
+    ) -> RecipeModel {
         RecipeModel(
-            name: name, category: "Main", difficulty: "Basic", prepTime: "5 min", cookingTime: "10 min",
+            name: name, category: category, difficulty: "Basic", prepTime: "5 min", cookingTime: "10 min",
             baseServings: 2, ingredients: ingredients.map { Ingredient(baseQuantity: 1, unit: "", name: $0) },
             prePrepInstructions: [], instructions: ["Cook"], notes: "",
             isFavorite: favourite, isSampleRecipe: sample
@@ -146,5 +148,68 @@ import Foundation
     @Test(arguments: [(0, "Spinach: use by today"), (1, "Spinach: use by tomorrow"), (3, "Spinach: use by Thu")])
     func messageSaysWhenItGoesOff(days: Int, expected: String) {
         #expect(pairs([item("Spinach", days: days)], [recipe("Saag", ["spinach"])]).first?.message == expected)
+    }
+
+    // MARK: Plan's "Use soon" line (Plan redesign (4))
+
+    private func day(_ offset: Int, hour: Int = 18) -> Date {
+        cal.date(byAdding: .day, value: offset, to: now).flatMap { cal.date(bySettingHour: hour, minute: 0, second: 0, of: $0) } ?? now
+    }
+
+    private func dinner(_ name: String, on offset: Int) -> MealPlanModel {
+        MealPlanModel(recipeId: UUID(), recipeName: name, date: day(offset), mealTime: .dinner, servings: 2)
+    }
+
+    private func planLine(
+        on offset: Int, plans: [MealPlanModel] = [], _ items: [KitchenInventoryModel], _ recipes: [RecipeModel],
+        preferences: FoodPreferences = .empty
+    ) -> UseSoonPair? {
+        UseSoon.planLine(day: day(offset), plans: plans, items: items, recipes: recipes, preferences: preferences,
+                         now: now, calendar: cal)
+    }
+
+    @Test func planLineNamesTheItemsAndTheMain() {
+        let pie = recipe("Classic Fish Pie", ["lemons", "spinach", "fish"])
+        let line = planLine(on: 0, [item("Lemons", days: 1), item("Spinach", days: 2)], [pie])
+        #expect(line?.recipe == pie)
+        #expect(line?.planText == "Use soon: Lemons, Spinach → Classic Fish Pie")
+    }
+
+    @Test(arguments: ["Dessert", "Side", "Drink", "Breakfast", "Starter"])
+    func planLineSuggestsMainsOnly(category: String) {
+        // The old strip offered a lemon cake for dinner (preview 70-plan-week).
+        let cake = recipe("Lemon drizzle", ["lemons", "flour"], category: category)
+        #expect(planLine(on: 0, [item("Lemons", days: 1)], [cake]) == nil)
+        let soup = recipe("Lemon soup", ["lemons", "stock"], category: " soup ")
+        #expect(planLine(on: 0, [item("Lemons", days: 1)], [cake, soup])?.recipe == soup)
+    }
+
+    @Test func planLineHidesWhenTheDayHasDinner() {
+        let pie = recipe("Fish pie", ["lemons"])
+        #expect(planLine(on: 0, plans: [dinner("Curry", on: 0)], [item("Lemons", days: 1)], [pie]) == nil)
+        #expect(planLine(on: 1, plans: [dinner("Curry", on: 0)], [item("Lemons", days: 1)], [pie])?.recipe == pie)
+    }
+
+    @Test func planLineHidesOnAPastDay() {
+        #expect(planLine(on: -1, [item("Lemons", days: 1)], [recipe("Fish pie", ["lemons"])]) == nil)
+    }
+
+    @Test func planLineUsesOnlyWhatIsStillGoodThatDay() {
+        let pie = recipe("Lemon pie", ["lemons"])
+        let saag = recipe("Saag", ["spinach"])
+        let items = [item("Lemons", days: 1), item("Spinach", days: 3)]
+        #expect(planLine(on: 1, items, [pie, saag])?.recipe == pie)
+        // Saturday's dinner can't use lemons gone off on Tuesday.
+        #expect(planLine(on: 2, items, [pie, saag])?.recipe == saag)
+        #expect(planLine(on: 2, items, [pie, saag])?.itemNames == ["Spinach"])
+        #expect(planLine(on: 4, items, [pie, saag]) == nil)
+    }
+
+    @Test func planLineLeavesOutWhatTheCookAvoids() {
+        let pie = recipe("A fish pie", ["lemons", "peppers"])
+        let risotto = recipe("B lemon risotto", ["lemons", "rice"])
+        let line = planLine(on: 0, [item("Lemons", days: 1)], [pie, risotto],
+                            preferences: FoodPreferences(dislikes: ["peppers"]))
+        #expect(line?.recipe == risotto)
     }
 }

@@ -1210,6 +1210,43 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.buttons["sheet.close"].firstMatch.tap()
     }
 
+    /// Plan redesign (4): with spinach going off today and lemons in three days (`-seed-use-soon`), a free night
+    /// from today to three days on shows one quiet "Use soon: … → <main>" line under the day, and a tap plans that
+    /// main as the day's dinner. Sorts before testZZZPlanMyWeek, which fills those nights.
+    @MainActor
+    func testZZZPlanDayUseSoon() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-ui-testing", "-seed-use-soon"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        let allowPrompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Don’t Allow"]
+        if allowPrompt.waitForExistence(timeout: 5) { allowPrompt.tap() }
+        dismissBadgeSheet(app)
+        tab(app, "Plan", shot: nil)
+
+        checkpoint(app, "use soon line")
+        let line = app.buttons["plan.useSoon"]
+        let todayIndex = (Calendar.current.component(.weekday, from: Date()) + 5) % 7
+        for offset in 0...3 where !line.waitForExistence(timeout: 1) {
+            let index = todayIndex + offset
+            if index == 7, app.buttons["plan.next"].exists { app.buttons["plan.next"].tap() }
+            let cell = app.buttons["plan.day.\(index % 7)"]
+            if cell.waitForExistence(timeout: 2) { cell.tap() }
+        }
+        XCTAssertTrue(line.waitForExistence(timeout: 5), "A free night before the food goes off should offer Use soon.")
+        XCTAssertTrue(line.label.hasPrefix("Use soon: "), "The line should name what to use: \(line.label)")
+        XCTAssertFalse(app.staticTexts["Cook Before They Expire"].exists, "The orange strip should be gone.")
+        settle()
+        snap(app, "75-plan-use-soon")
+
+        line.tap()
+        dismissBadgeSheet(app)
+        let dinner = app.descendants(matching: .any).matching(identifier: "plan.meal.Dinner").firstMatch
+        XCTAssertTrue(dinner.waitForExistence(timeout: 5), "Use soon should plan the day's dinner.")
+        XCTAssertTrue(dinner.label.hasPrefix("Dinner · "), "The day should show its new dinner: \(dinner.label)")
+        XCTAssertFalse(line.waitForExistence(timeout: 1), "With dinner planned, the line should go.")
+    }
+
     /// Groceries writes itself, slice 1: with dinners planned, To buy offers what the plan still needs in one tap,
     /// and once added the card goes (adding again would double nothing). Sorts after testZZZPlanMyWeek, so the
     /// planned week reaches Groceries; `-seed-tonight-plan` also plans tonight on a shard that ran nothing before.

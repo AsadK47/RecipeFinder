@@ -613,7 +613,7 @@
 		F3F189EF30682A720097A65F /* RecipeImportBuilderPlaceholderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3F189EE30682A720097A65F /* RecipeImportBuilderPlaceholderTests.swift */; };
 		F3F941D630405E230067C6C8 /* CLAUDE.md in Resources */ = {isa = PBXBuildFile; fileRef = F3F941D530405E230067C6C8 /* CLAUDE.md */; };
 		F3FF62D6305BE4550008B191 /* PantryExpirySuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3FF62D5305BE4550008B191 /* PantryExpirySuggestions.swift */; };
-		F3FF62D8305BE4610008B191 /* ExpiryRecipeSuggestionsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3FF62D7305BE4610008B191 /* ExpiryRecipeSuggestionsSection.swift */; };
+		F3FF62D8305BE4610008B191 /* PlanUseSoonLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3FF62D7305BE4610008B191 /* PlanUseSoonLine.swift */; };
 		F3FF62DA305BE4760008B191 /* PantryExpirySuggestionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3FF62D9305BE4760008B191 /* PantryExpirySuggestionsTests.swift */; };
 		F3FF62DC305BF9D40008B191 /* SmartCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3FF62DB305BF9D40008B191 /* SmartCollection.swift */; };
 		F3FF62DE305BF9E00008B191 /* SmartCollectionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3FF62DD305BF9E00008B191 /* SmartCollectionDetailView.swift */; };
@@ -1280,7 +1280,7 @@
 		F3F189EE30682A720097A65F /* RecipeImportBuilderPlaceholderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeImportBuilderPlaceholderTests.swift; sourceTree = "<group>"; };
 		F3F941D530405E230067C6C8 /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
 		F3FF62D5305BE4550008B191 /* PantryExpirySuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryExpirySuggestions.swift; sourceTree = "<group>"; };
-		F3FF62D7305BE4610008B191 /* ExpiryRecipeSuggestionsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpiryRecipeSuggestionsSection.swift; sourceTree = "<group>"; };
+		F3FF62D7305BE4610008B191 /* PlanUseSoonLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanUseSoonLine.swift; sourceTree = "<group>"; };
 		F3FF62D9305BE4760008B191 /* PantryExpirySuggestionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryExpirySuggestionsTests.swift; sourceTree = "<group>"; };
 		F3FF62DB305BF9D40008B191 /* SmartCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartCollection.swift; sourceTree = "<group>"; };
 		F3FF62DD305BF9E00008B191 /* SmartCollectionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartCollectionDetailView.swift; sourceTree = "<group>"; };
@@ -1459,7 +1459,7 @@
 				F3E9D11730434E01008BF231 /* PlannedMealsSection.swift */,
 				F3E9D11930434E14008BF231 /* MealPlanEmptyStates.swift */,
 				F3E9D11B30434E20008BF231 /* MealPlannerHeader.swift */,
-				F3FF62D7305BE4610008B191 /* ExpiryRecipeSuggestionsSection.swift */,
+				F3FF62D7305BE4610008B191 /* PlanUseSoonLine.swift */,
 				F3B7D8F5306E8DBA00991908 /* MealReminderSheet.swift */,
 				3F6FC8B5BF523FC06E80A645 /* MealPlanningView+Actions.swift */,
 				64996358A5C7F9E81D7E3954 /* MealPlanningView+Sections.swift */,
@@ -3088,7 +3088,7 @@
 				F3E9D16230444D6B008BF231 /* ShoppingListItemRow.swift in Sources */,
 				A7D3C0DE11AA22BB33CC4402 /* ShoppingAmountSheet.swift in Sources */,
 				F3B837D33055F1130003AEF8 /* RecipeCollection.swift in Sources */,
-				F3FF62D8305BE4610008B191 /* ExpiryRecipeSuggestionsSection.swift in Sources */,
+				F3FF62D8305BE4610008B191 /* PlanUseSoonLine.swift in Sources */,
 				F3E9D17830444F74008BF231 /* RecipeServingsStepper.swift in Sources */,
 				F36AED79304342D200935A3C /* RecipeEmptyStateView.swift in Sources */,
 				F3AEF8E9309B85F300A9C5E0 /* View+AppNavigation.swift in Sources */,

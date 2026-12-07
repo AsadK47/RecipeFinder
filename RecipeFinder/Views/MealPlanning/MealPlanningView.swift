@@ -25,8 +25,10 @@ struct MealPlanningView: View {
     @State var weekShoppingFeedback: String?
     /// Display order for the selected day's meal cards: by time of day, or as dragged (kept until the day changes).
     @State var orderedMealTimes: [MealTime] = []
-    @State var pantryExpirySuggestions: [PantryExpirySuggestions.Match] = []
-    /// A use-it-up idea being planned: the same 14-day sheet as a recipe's Add to plan.
+    /// Plan's "Use soon" line for today and the next `UseSoon.windowDays` days, keyed by start of day (worked out
+    /// off the main thread; the picked day's dinner is checked when drawn).
+    @State var useSoonLines: [Date: UseSoonPair] = [:]
+    /// A recipe being planned through the 14-day sheet, as a recipe's Add to plan.
     @State var addSource: RecipeModel?
     /// ⋯ › Move to…: the dinner whose new day is being picked.
     @State var moveSource: MealPlanModel?
@@ -127,10 +129,13 @@ struct MealPlanningView: View {
             updateSelectedMealTimes(for: selectedDate)
             orderedMealTimes = MealPlanningManager.sortedOrderedMealTimes(
                 existing: [], selected: selectedMealTimes, minuteOfDay: minuteOfDay)
-            updatePantryExpirySuggestions()
+            updateUseSoonLines()
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { rollOverToToday() }
+            if phase == .active {
+                rollOverToToday()
+                updateUseSoonLines()
+            }
         }
         .onChange(of: mode) { _, newMode in switchMode(to: newMode) }
         .onChange(of: weekRequest.wrappedValue, initial: true) { _, date in
@@ -143,13 +148,13 @@ struct MealPlanningView: View {
                 existing: orderedMealTimes, selected: newMealTimes, minuteOfDay: minuteOfDay)
         }
         .onChange(of: kitchenManager.inventoryItems) { _, _ in
-            updatePantryExpirySuggestions()
+            updateUseSoonLines()
         }
         .onChange(of: recipes.count) { _, _ in
-            updatePantryExpirySuggestions()
+            updateUseSoonLines()
         }
         .onChange(of: foodPreferences.preferences) { _, _ in
-            updatePantryExpirySuggestions()
+            updateUseSoonLines()
         }
         .sheet(item: $mealPlanSheet) { sheet in
             switch sheet {
@@ -198,18 +203,29 @@ struct MealPlanningView: View {
         lastToday = now
     }
 
-    // MARK: - Pantry suggestions
+    // MARK: - Use soon
 
-    private func updatePantryExpirySuggestions() {
+    private func updateUseSoonLines() {
         let currentRecipes = recipes
         let currentInventory = kitchenManager.inventoryItems
+        let kitchenNames = kitchenManager.items.map(\.name)
         let currentPreferences = foodPreferences.preferences
+        let now = Date()
         Task {
-            let matches = await Task.detached(priority: .userInitiated) {
-                PantryExpirySuggestions.matches(
-                    recipes: currentRecipes, inventoryItems: currentInventory, preferences: currentPreferences)
+            let lines = await Task.detached(priority: .userInitiated) {
+                let calendar = Calendar.current
+                let today = calendar.startOfDay(for: now)
+                var lines: [Date: UseSoonPair] = [:]
+                for offset in 0...UseSoon.windowDays {
+                    guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
+                    // No plans here: the picked day's dinner is checked live where the line is drawn.
+                    lines[day] = UseSoon.planLine(
+                        day: day, plans: [], items: currentInventory, recipes: currentRecipes,
+                        preferences: currentPreferences, kitchenItemNames: kitchenNames, now: now, calendar: calendar)
+                }
+                return lines
             }.value
-            pantryExpirySuggestions = matches
+            useSoonLines = lines
         }
     }
 

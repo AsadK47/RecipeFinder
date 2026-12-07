@@ -18,6 +18,11 @@ struct UseSoonPair: Equatable {
             : itemNames.dropLast().joined(separator: ", ") + " and " + (itemNames.last ?? "")
         return "\(names): use by \(when)"
     }
+
+    /// Plan's quiet line under the picked day: "Use soon: Lemons, Spinach → Classic Fish Pie".
+    var planText: String {
+        "Use soon: \(itemNames.joined(separator: ", ")) → \(recipe.name)"
+    }
 }
 
 /// Pairs kitchen items expiring within `windowDays` with a recipe that uses each. Pure so the pairing is testable.
@@ -72,6 +77,38 @@ enum UseSoon {
                 when: whenLabel(daysLeft: row.days, day: row.date, calendar: calendar), recipe: row.recipe
             )
         }
+    }
+
+    /// Plan's one "Use soon" line under the picked day (Plan redesign (4), owner 2026-12-07): the best main or soup
+    /// using kitchen items still good on `day`, so a tap can plan it as that day's dinner. Nil for a past day, a day
+    /// whose dinner is taken, or nothing to use; recipes the cook's food preferences rule out never show.
+    static func planLine(
+        day: Date,
+        plans: [MealPlanModel],
+        items: [KitchenInventoryModel],
+        recipes: [RecipeModel],
+        preferences: FoodPreferences,
+        kitchenItemNames: [String] = [],
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> UseSoonPair? {
+        let start = calendar.startOfDay(for: day)
+        guard start >= calendar.startOfDay(for: now),
+              !MealPlanModel.hasDinner(on: start, plans: plans, calendar: calendar) else { return nil }
+        // Only what will still be good that day: lemons going off tomorrow are no idea for Saturday.
+        let stillGood = items.filter { item in
+            guard let expiry = item.expiryDate else { return false }
+            return calendar.startOfDay(for: expiry) >= start
+        }
+        let mains = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences).filter(isMain)
+        return pairs(items: stillGood, recipes: mains, kitchenItemNames: kitchenItemNames, now: now, calendar: calendar)
+            .first
+    }
+
+    /// Dinner dishes: mains and soups (never a cake for dinner). Unlike `PlanDeck.dinnerRecipes`, no fallback to
+    /// everything — a line that can't suggest a main stays hidden.
+    static func isMain(_ recipe: RecipeModel) -> Bool {
+        ["main", "soup"].contains(recipe.category.trimmingCharacters(in: .whitespaces).lowercased())
     }
 
     /// "today", "tomorrow", else the short weekday name.

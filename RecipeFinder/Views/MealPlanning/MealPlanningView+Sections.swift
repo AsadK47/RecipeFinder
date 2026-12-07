@@ -15,17 +15,6 @@ extension MealPlanningView {
             case .week:
                 mainAction
                 weekDaySection
-                // Use-it-up ideas: this week only, before the food goes off.
-                if weeksFromNow == 0, !pantryExpirySuggestions.isEmpty {
-                    ExpiryRecipeSuggestionsSection(
-                        suggestions: pantryExpirySuggestions,
-                        onPlan: { recipe in
-                            addSource = recipe
-                            HapticManager.shared.light()
-                        }
-                    )
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                }
             case .month:
                 let month = monthModel
                 PlanMonthView(
@@ -93,6 +82,15 @@ extension MealPlanningView {
                 onRemoveReminder: removeReminder,
                 onTakeOff: takeOff
             )
+            // Use-it-up idea for the picked day while its dinner is free (`UseSoon.planLine`, worked out per day).
+            if !isPast, !MealPlanModel.hasDinner(on: selectedDate, plans: shownPlans(for: selectedDate)),
+               let line = useSoonLines[Calendar.current.startOfDay(for: selectedDate)] {
+                PlanUseSoonLine(line: line) {
+                    addToPlan(line.recipe, on: selectedDate, mealTime: .dinner)
+                    HapticManager.shared.success()
+                }
+                .transition(.opacity)
+            }
         }
     }
 
