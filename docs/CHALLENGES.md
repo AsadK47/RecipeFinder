@@ -1314,3 +1314,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-12-05 (item pass: meal choice when planning — fixed: toast didn't name a non-dinner meal once the sheet closed (challenger, verified) → "Planned for breakfast tomorrow"; stale "dinner" comments (both reviewers))
 - ⚔️ [Test gap] Sheet default → `onPick` → plan wiring is untested below UI level: unit tests call `PlanAddition.make` with `.breakfast` directly; the default is pinned by `aRecipePlansAsItsOwnMeal` and the control's presence by the screenshot UI test. Accepted: wiring is two closure arguments.
 - ⚔️ [Accessibility] A four-segment `Picker(.segmented)` truncates "Breakfast" at AX text sizes (system control, as Groceries' mode picker) — look at it in an AX screenshot pass.
+
+## 2026-12-07 (item pass: Clear past plans removed, tidy on open — fixed: a Made it on another device not yet synced could be deleted by the silent tidy, and the delete wins the merge (both reviewers) → plans wait `tidyGraceDays` (7) before tidying; tab-menu scan count 3 → 2)
+- ⚔️ [Data] Plans whose recipe isn't in the library (quick snacks not saved as recipes, deleted recipes) are never tidied — they stay hidden, harmless; the old manual Clear removed them. Accepted: deleting without knowing the cook state is the bigger risk.
+- ⚔️ [Edge] Travelling west, today's plan can count as past; with the 7-day grace it now waits a week instead of going at once.
+- ⚔️ [Dead API] `clearOldMealPlans()` / `clearPastMealPlans(keepingCookedIn:)` have only test callers; `clearOldMealPlans` passes no recipes. Later → Smells if it stays unused.
