@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-07 · Inbox recipe times like 1 hr 30 to 2 hrs · f9dd259
+- For you: Recipe times written like "1 hr 30 - 2 hrs" or "1h30-2h" now read as 2 hr, so cards, filters and Today plan around the real time.
+- Behind the build: new tests failed first on the old code, and a challenger caught a range on the next line being pulled in, fixed and pinned before landing.
+
 ## 2026-12-07 · Inbox label times with a unit range · c90a0b7
 - For you: Pasted, photographed and web recipes labelled "Cook time: 45 minutes to 1 hour" or "between 20 and 30 min" now come in as 1 hr and 30 minutes.
 - Behind the build: new tests failed first on the old code, and a challenger caught "15 minutes - 2 hours chilling" being read as 2 hours, fixed and pinned before landing.

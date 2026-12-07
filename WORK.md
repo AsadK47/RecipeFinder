@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `TimeExtractor` "1 hr 30 - 2 hrs" landed 0cded3b..f9dd259 (builder 2026-12-07; leftover branches agent/time-bare-left-range, -red auto-cleanup). Next: 🟡 label/bare range rule (one home), then the new 🟡 text label "Cook time: 1h30" → 1 min.
 ✅ Inbox 🟡 label times stop before a unit range landed 3a6f90f..c90a0b7 (builder 2026-12-07; leftover branches agent/label-unit-range, -red auto-cleanup). Next: 🟡 `TimeExtractor` "1 hr 30 - 2 hrs", then the new 🟡 label/bare range rule (one home).
 ✅ Inbox 🟡 `TimeExtractor` ranges with a unit on each side landed 1a27698..4809d19 (builder 2026-12-07; leftover branches agent/time-unit-range, -red auto-cleanup). Next: 🟡 label times stop before a unit range ("Cook time: 45 minutes to 1 hour" → 45; new Inbox line), then 🟡 `TimeExtractor` "1 hr 30 - 2 hrs".
 ✅ Inbox 🟡 label time spans (`TextRecipeParser.extractMinutes` ranges/colon + `RecipeParser.extractTime`) landed b8670bd..2416415 (builder 2026-12-07; leftover branches agent/parser-time-span, -red auto-cleanup). Next: 🟡 `TimeExtractor` ranges with units on both sides ("45 minutes to 1 hour").

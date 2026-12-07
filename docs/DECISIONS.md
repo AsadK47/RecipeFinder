@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-07 · Unit range with bare minutes on the left (builder)
+- Left side may end `h…[ \t]*<number>` (the minutes of an hour amount); a bare number after a minute word is not part of it ("5 min 10 - 15 min" stays 20 — tested mutation). `[ \t]*`, not `\s*`: across a line break the number is the next step's range (challenger). Rejected: any unit + bare number (breaks the minute case). The right ≥ left guard keeps "1 hr 30 - 45 min" = 105.
+
 ## 2026-12-07 · Label times with a unit range (builder)
 - one shared `RecipeParser.unitRangeTail` (named groups rangeTail/rangeEnd) on both label regexes (RecipeParser `extractTime`, TextRecipeParser `extractMinutes`) + `RecipeParser.rangeMinutes` = max of the two sides. The tail must end the phrase (line end / punctuation): challenger found "25 min - 15 min rest" → 40, "15 minutes - 2 hours chilling" → 120, "1 hour - 10 minutes active" → 70 with a bare tail. Rejected: passing the whole span to `TimeExtractor` (sums a descending pair). `between … and …` on RecipeParser's label only (TextRecipeParser labels need a number right after). Pre-mortem: (1) temperature/ingredient/step after a dash swallowed → `notAUnitRange`; (2) next line's bullet joined → tail is [ \t] only, `dashOnNextLineIsNotARange`; (3) same-line run-on text after the range ("… 1 hour Serves 4") drops the tail → old left-side value, safe.
 
