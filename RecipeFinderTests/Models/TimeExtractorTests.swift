@@ -131,6 +131,30 @@ struct TimeExtractorTests {
         #expect(TimeExtractor.extractMinutes(from: input) == expected)
     }
 
+    // Reviewer 2026-12-07: label "25 min - 15 min" read 25 but the bare time 40 — one rule: a range that ends the
+    // phrase reads its larger side; with words after it ("15 min rest") the dash still separates two steps.
+    @Test("A unit range written high-to-low reads its larger side", arguments: [
+        ("25 min - 15 min", 25),
+        ("25 min - 15 min.", 25),
+        ("1 hour to 45 minutes", 60),
+        ("2 hrs - 1 hr 30 min", 120),
+        ("1 hr 15 min \u{2013} 1 hr", 75),
+        // Still two steps or one hour's minutes, as pinned above.
+        ("25 min - 15 min rest", 40),
+        ("1 hr 30 - 45 min", 105),
+    ])
+    func highToLowUnitRange(input: String, expected: Int) {
+        #expect(TimeExtractor.extractMinutes(from: input) == expected)
+    }
+
+    @Test("A labelled range and the same bare time agree", arguments: [
+        "25 min - 15 min", "45 minutes to 1 hour", "1 hr - 1 hr 15 min", "1 hour to 45 minutes", "2 hrs - 1 hr 30 min",
+    ])
+    func labelAndBareAgree(span: String) {
+        #expect(RecipeParser.extractTime(from: "Cook time: \(span)", type: .cook)
+                == TimeExtractor.extractMinutes(from: span))
+    }
+
     @Test("Every fraction glyph the parsers know reads as part of an hour")
     func everyFractionGlyph() {
         for glyph in RecipeParser.unicodeFractionCharacters {
