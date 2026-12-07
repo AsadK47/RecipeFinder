@@ -118,11 +118,13 @@ enum TimeExtractor {
                     ?? "\(match.output.1)-\(match.output.2)"
             }
         }
-        // A clock-style "1:30" (or "1:30:00", "1:30 hours") is hours and minutes; the hour word goes with it.
+        // A clock-style "1:30" (or "1:30:00", "1:30 hours", "1:30 horas") is hours and minutes; its unit word goes with
+        // it so the scanner can't scale it again. Followed by a minute word ("10:00 min") it is minutes and seconds.
         if text.contains(":") {
-            text = text.replacing(/(^|[^\d.])(\d{1,3}):([0-5]\d)(?::[0-5]\d)?(?:\s*(?:hours|hour|hrs|hr|h)\b)?/) { match in
-                guard let hours = Int(match.output.2), let minutes = Int(match.output.3) else { return String(match.output.0) }
-                return "\(match.output.1)\(hours * 60 + minutes)"
+            text = text.replacing(/(^|[^\d.])(\d{1,3}):([0-5]\d)(?::[0-5]\d)?(?:\s*([hm][a-z]*))?/) { match in
+                guard let first = Int(match.output.2), let second = Int(match.output.3) else { return String(match.output.0) }
+                let minutes = match.output.4?.first == "m" ? Double(first) + Double(second) / 60 : Double(first * 60 + second)
+                return "\(match.output.1)\(minutes)"
             }
         }
         // "20 to 30 min" is a range like "20-30 min".
