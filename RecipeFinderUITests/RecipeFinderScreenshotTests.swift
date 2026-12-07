@@ -992,15 +992,17 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["plan.day.6"].waitForExistence(timeout: 5),
                       "Plan should show Sunday.")
         XCTAssertEqual(days.count, 7, "Plan should show Monday to Sunday.")
-        // The deck planned nights from today on: pick days until one shows its dinner (it may have filled next week).
+        // The deck planned nights from today on: pick days until one shows a dinner ahead — Cook shows only there, so a
+        // past (cooked, read-only) dinner is skipped. The deck may have filled next week.
         let planned = app.descendants(matching: .any).matching(identifier: "plan.meal.Dinner").firstMatch
+        let cook = app.buttons["plan.cook"]
         checkpoint(app, "find a planned dinner")
-        for attempt in 0..<14 where !planned.waitForExistence(timeout: 1) {
+        for attempt in 0..<14 where !cook.waitForExistence(timeout: 1) {
             if attempt == 7, app.buttons["plan.next"].exists { app.buttons["plan.next"].tap() }
             let cell = app.buttons["plan.day.\(attempt % 7)"]
             if cell.exists { cell.tap() }
         }
-        XCTAssertTrue(planned.waitForExistence(timeout: 5), "A planned day should show its dinner.")
+        XCTAssertTrue(cook.waitForExistence(timeout: 5) && planned.exists, "A planned day ahead should show its dinner.")
         settle()
         snap(app, "54-plan-week-dinners")
 

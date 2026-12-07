@@ -46,7 +46,8 @@ enum PlanDay {
     }
 
     /// The day's meals in the order drawn: dinner first (the photo card, planned or not), then breakfast and lunch
-    /// (free ones invite a plan) and a snack once planned. A past day keeps only what it had — nothing to fill.
+    /// (free ones invite a plan) and a snack once planned — or free once the other three are, so a full day can still
+    /// take one. A past day keeps only what it had — nothing to fill.
     static func meals(
         on date: Date, plans: [MealPlanModel], recipes: [RecipeModel], isPast: Bool, calendar: Calendar = .current
     ) -> [Meal] {
@@ -54,10 +55,11 @@ enum PlanDay {
             let plan = plans.first { $0.isSlot(date, mealTime, calendar: calendar) }
             return Meal(mealTime: mealTime, plan: plan, recipe: plan.flatMap { $0.recipe(in: recipes) })
         }
-        let others = [MealTime.breakfast, .lunch, .snack].map(meal).filter { meal in
-            meal.plan != nil || (!isPast && meal.mealTime != .snack)
-        }
-        return [meal(.dinner)] + others
+        let all = [meal(.dinner)] + [MealTime.breakfast, .lunch, .snack].map(meal)
+        let mainsFull = all.filter { $0.mealTime != .snack }.allSatisfy { $0.plan != nil }
+        return all.enumerated().filter { index, meal in
+            index == 0 || meal.plan != nil || (!isPast && (meal.mealTime != .snack || mainsFull))
+        }.map(\.element)
     }
 
     /// "Tonight's dinner", else "Saturday's dinner".

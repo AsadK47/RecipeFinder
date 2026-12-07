@@ -64,6 +64,15 @@ import Foundation
         #expect(labels(meals) == ["Dinner", "Breakfast", "Lunch"])
     }
 
+    /// A day with breakfast, lunch and dinner planned still takes a snack: its free row appears.
+    @Test func aFullDayOffersASnack() {
+        let dish = recipe("Dish")
+        let plans = [MealTime.breakfast, .lunch, .dinner].map { plan(dish, on: day(3, hour: 8), $0) }
+        let meals = PlanDay.meals(on: day(3), plans: plans, recipes: [dish], isPast: false, calendar: cal)
+        #expect(meals.map(\.mealTime) == [.dinner, .breakfast, .lunch, .snack])
+        #expect(meals.last?.plan == nil)
+    }
+
     /// A past day is history: only what it had, nothing to fill (dinner stays first, empty, for its "no dinner" line).
     @Test func aPastDayShowsOnlyItsMeals() {
         let toast = recipe("Toast")

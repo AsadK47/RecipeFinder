@@ -37,7 +37,7 @@ struct HelpView: View {
                         HelpItem(
                             icon: "calendar",
                             title: "Meal planning",
-                            description: "Plan shows your week as a row of days: pick one to see its meals, and tap Pick dinner or Add to plan one. Hold a meal to move it, repeat it weekly or set a reminder. Plan my week fills your dinners."
+                            description: "Plan shows your week as a row of days: pick one to see its meals, and tap Pick dinner or Add to plan one. Hold a meal to repeat it weekly or set a reminder, or to move a dinner. Plan my week fills your dinners."
                         )
 
                         HelpItem(

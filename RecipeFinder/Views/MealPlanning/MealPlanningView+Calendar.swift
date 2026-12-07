@@ -81,6 +81,11 @@ extension MealPlanningView {
     /// instead, so Add meal can't plan into the past.
     func refreshAfterMidnight() {
         propagateShownWeeks()
+        // A day picked in next week is this week's after Sunday midnight: keep it in the strip.
+        if mode == .week, !shownNights.contains(where: { Calendar.current.isDate($0, inSameDayAs: selectedDate) }) {
+            showWeek(of: selectedDate)
+            return
+        }
         guard Calendar.current.startOfDay(for: selectedDate) < Calendar.current.startOfDay(for: Date()) else { return }
         switch mode {
         case .week: showNights(weeksFromNow: weeksFromNow)

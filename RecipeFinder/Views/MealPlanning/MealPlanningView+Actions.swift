@@ -223,8 +223,11 @@ extension MealPlanningView {
 
     /// A dinner dragged onto another day of the week (by its id, the drag's payload).
     func dropDinner(_ id: UUID, on night: Date) -> Bool {
-        guard let dinner = shownPlansAll.first(where: { $0.id == id && $0.mealTime == .dinner }) else { return false }
-        return moveDinner(dinner, to: night)
+        guard let dinner = shownPlansAll.first(where: { $0.id == id && $0.mealTime == .dinner }),
+              moveDinner(dinner, to: night) else { return false }
+        // Follow the dinner to its new day, so the drop shows where it landed.
+        openDay(night)
+        return true
     }
 
     /// ⋯ › Move to…: the new day can be weeks off the one on show, so a toast says where the dinner went.
