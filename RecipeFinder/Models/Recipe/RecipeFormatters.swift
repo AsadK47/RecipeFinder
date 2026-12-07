@@ -91,6 +91,15 @@ enum TimeExtractor {
         return top / bottom
     }
 
+    /// "45 minutes to 1 hour", "1 hr – 1 hr 15 min": a range whose left side carries its own unit would add up
+    /// (105) — read each side alone and keep the larger, the range's upper bound. Nil when the text isn't one.
+    private static func upperBoundOfUnitRange(in text: String) -> Int? {
+        guard text.contains(" to ") || text.contains(where: { "-–—".contains($0) }),
+              let match = text.firstMatch(of: /^(.*?[0-9][^a-z\n]*[a-z]+\.?)\s*(?:\bto\b|[-–—])\s*([0-9.].*)$/)
+        else { return nil }
+        return max(extractMinutes(from: String(match.output.1)), extractMinutes(from: String(match.output.2)))
+    }
+
     /// Sums hours and minutes in a free-form duration ("1 hr 30 min" → 90, "1.5 hours" → 90, "1 1/2 hours" → 90);
     /// bare number = minutes; unparseable = 0.
     static func extractMinutes(from timeString: String) -> Int {
@@ -127,6 +136,11 @@ enum TimeExtractor {
                 return "\(match.output.1)\(minutes)"
             }
         }
+        // "between 20 and 30 min" is "20 to 30 min"; a plain "and" stays a sum ("1 hour and 30 minutes").
+        if text.contains("between") {
+            text = text.replacing(/between\s+([0-9.][^\n]*?)\s+and\s+(?=[0-9.])/) { "\($0.output.1) to " }
+        }
+        if let upper = upperBoundOfUnitRange(in: text) { return upper }
         // "20 to 30 min" is a range like "20-30 min".
         if text.contains(" to ") {
             text = text.replacing(/([0-9.]+)\s+to\s+(?=[0-9.])/) { "\($0.output.1)-" }
