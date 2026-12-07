@@ -4,12 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
-## 2026-12-07 · Plan week Use soon (builder)
+## 2026-12-07 · Plan week Fill the week (builder)
 - **Plan redesign (5) Fill the week** (`agent/plan-fill-week`, builder 2026-12-07): label "Fill the week for me" from the
   owner-picked mock-up; deck keeps its "Plan my week" title (Privacy 4.2/4.3 name it) and `plan.planMyWeek` id (UI tests).
   `PlanWeek.Action.getGroceries` removed, not kept hidden — Groceries' "From your plan" card owns plan → list. Pre-mortem:
   (a) button off-screen under a long day → Screenshots `testZZZPlanMyWeek*` taps it; (b) full week still shows a button →
   `PlanWeekTests.aFullWeekAheadOffersNothing` + UI assert; (c) cook can't find groceries → Groceries tab card (shot 59).
+
+## 2026-12-07 · Plan week Use soon (builder)
 - **Plan redesign (4) Use soon** (`agent/plan-use-soon`, builder 2026-12-07): reuses `UseSoon.pairs` (Today's ranking, dead since Today went) via `UseSoon.planLine` instead of `PantryExpirySuggestions` (which has no expiry day, so it can't say "still good that day"). Shown only on a day from today with no dinner; items gone off before that day are dropped first; mains + soups only, strictly (no `PlanDeck.dinnerRecipes` fall-back — the bug was cake for dinner); food preferences filter before ranking. Tap = `addToPlan(.dinner)` (toast + Undo), no sheet. Lines precomputed off-main for today…+3 with upcoming plans + weekly dinners (`upcomingPlans`), recomputed when they, inventory, At home items, recipes or preferences change; `planLine` skips taken nights (weekly too) and dishes already planned from today on (id or name), and the view re-checks dinner so a tap hides the line at once. Review round 1 (reviewer + challenger): fixed stale `pantryExpirySuggestions` animation key (build break), same-dish-twice, weekly dinners, untested production guard; accepted: no refresh at midnight while foregrounded (only misses a line), tap plans at once (spec). Rejected: line on a day that has dinner (tap would replace it). `PantryExpirySuggestions` + its tests now unused → Smells follow-up (WIP=1). Pre-mortem: (1) cake/dessert suggested → `planLineSuggestsMainsOnly`; (2) lemons gone by Saturday still suggested → `planLineUsesOnlyWhatIsStillGoodThatDay`; (3) tap doesn't plan / line stays → UI `testZZZPlanDayUseSoon` + shot 75.
 
 ## 2026-12-07 · Nightly testZZZZGroceriesFromPlan (builder)
