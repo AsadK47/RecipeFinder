@@ -113,7 +113,8 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 20 minutes - 2 medium onions", 20),
             // A step after the dash is not the range's upper bound, nor more time to add (challenger 2026-12-07).
             ("Cook time: 25 min - 15 min rest", 25),
-            ("Cook time: 25 min - 15 min", 25),
+            // High-to-low adds up, as a bare time does (`TimeExtractor.unitRangeMinutes`).
+            ("Cook time: 25 min - 15 min", 40),
             ("Cook time: 20 minutes - 5 minutes per side", 20),
             ("Cook time: 15 minutes - 2 hours chilling", 15),
         ]

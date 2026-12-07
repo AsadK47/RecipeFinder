@@ -131,6 +131,34 @@ struct TimeExtractorTests {
         #expect(TimeExtractor.extractMinutes(from: input) == expected)
     }
 
+    // Reviewer 2026-12-07: label "25 min - 15 min" read 25 but the bare time 40 — one rule (`unitRangeMinutes`): a
+    // right side shorter than a left that ends in a unit adds up ("1 hr - 30 min" is 1 hr 30, not a range run
+    // backwards); over-reading a time is safer for the timer and Quick Meals than under-reading it (challenger).
+    @Test("A unit range written high-to-low adds up", arguments: [
+        ("25 min - 15 min", 40),
+        ("25 min - 15 min.", 40),
+        ("1 hr - 30 min", 90),
+        ("2 hrs - 1 hr 30 min", 210),
+        ("1 hr 15 min \u{2013} 1 hr", 135),
+        ("25min-15min", 40),
+        ("1h-30m", 90),
+        ("25 min - 15 min rest", 40),
+        // A bare number after hours is that hour's minutes: "1 hr 30-45 min".
+        ("1 hr 30 - 45 min", 105),
+    ])
+    func highToLowUnitRange(input: String, expected: Int) {
+        #expect(TimeExtractor.extractMinutes(from: input) == expected)
+    }
+
+    @Test("A labelled range and the same bare time agree", arguments: [
+        "25 min - 15 min", "45 minutes to 1 hour", "1 hr - 1 hr 15 min", "1 hr - 30 min", "2 hrs - 1 hr 30 min",
+        "25 min - 15 min (rest)",
+    ])
+    func labelAndBareAgree(span: String) {
+        #expect(RecipeParser.extractTime(from: "Cook time: \(span)", type: .cook)
+                == TimeExtractor.extractMinutes(from: span))
+    }
+
     @Test("Every fraction glyph the parsers know reads as part of an hour")
     func everyFractionGlyph() {
         for glyph in RecipeParser.unicodeFractionCharacters {
