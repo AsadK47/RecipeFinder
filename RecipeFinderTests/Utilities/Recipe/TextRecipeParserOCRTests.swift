@@ -100,6 +100,7 @@ import Testing
         ("Prep time: 20 to 30 min\nCook 2-3 hours", 30, 180),
         ("Prep: 10–15 minutes\nCook time: 1:30", 15, 90),
         ("Prep 5\u{2011}10 mins\nCook time: 1:30 hours", 10, 90),
+        ("Prep 5-10.\nCook 20 min", 10, 20),
     ])
     func rangesAndClockTimes(text suffix: String, expectedPrep: Int, expectedCook: Int) {
         let full = """

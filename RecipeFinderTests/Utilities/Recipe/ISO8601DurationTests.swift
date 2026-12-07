@@ -84,6 +84,11 @@ struct RecipeParserExtractTimeTests {
         #expect(RecipeParser.extractTime(from: text, type: type) == expected)
     }
 
+    @Test("Cook time wins over a bake time earlier on the page, as before")
+    func cookTimeLabelComesFirst() {
+        #expect(RecipeParser.extractTime(from: "Bake time: 25 minutes\nCook time: 10 minutes", type: .cook) == 10)
+    }
+
     @Test("A label without a duration gives none", arguments: ["Cook time: 3 steps", "Prep time: see below", "No times"])
     func noDurationGivesNil(text: String) {
         #expect(RecipeParser.extractTime(from: text, type: .cook) == nil)
