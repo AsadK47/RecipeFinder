@@ -99,7 +99,7 @@ enum TimeExtractor {
     private static func upperBoundOfUnitRange(in text: String) -> Int? {
         guard text.contains(" to ") || text.contains(where: { "-–—".contains($0) }),
               let match = text.firstMatch(
-                of: /^(.*?[0-9][^a-z\n]*(?:h[a-z]*\.?\s*[0-9.]+|[a-z]+\.?))\s*(?:\bto\b|[-–—])\s*([0-9.]+\s*[hm].*)$/)
+                of: /^(.*?[0-9][^a-z\n]*(?:h[a-z]*\.?[ \t]*[0-9.]+|[a-z]+\.?))\s*(?:\bto\b|[-–—])\s*([0-9.]+\s*[hm].*)$/)
         else { return nil }
         let lower = extractMinutes(from: String(match.output.1)), upper = extractMinutes(from: String(match.output.2))
         return upper >= lower ? upper : nil

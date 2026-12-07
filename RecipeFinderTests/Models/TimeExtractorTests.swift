@@ -111,6 +111,7 @@ struct TimeExtractorTests {
         ("1 hr 30 to 2 hours", 120),
         ("1 hour 15 - 1 hour 30", 90),
         ("2 hours 15 \u{2013} 2 hours 45 min", 165),
+        ("1 hr. 30 - 2 hrs", 120),
         // Not ranges: a sum, a purpose, two steps and a temperature stay as they were (challenger 2026-12-07).
         ("1 hour and 30 minutes", 90),
         ("25 min - 15 min rest", 40),
@@ -123,6 +124,8 @@ struct TimeExtractorTests {
         // number after minutes isn't an hour's minutes at all.
         ("1 hr 30 - 45 min", 105),
         ("5 min 10 - 15 min", 20),
+        // The bare minutes sit on the hour's line: across a line break they are the next step's range.
+        ("Marinate 1 hr\n2 - 3 hrs bake", 240),
     ])
     func unitRange(input: String, expected: Int) {
         #expect(TimeExtractor.extractMinutes(from: input) == expected)
