@@ -71,15 +71,32 @@ import Foundation
         #expect(PlanWeek.opening(showing: day(dayOffset), today: now, calendar: cal) == expected)
     }
 
-    @Test(arguments: [(0, "This week"), (1, "Next week"), (-1, "Last week")])
-    func nearWeeksAreNamed(offset: Int, title: String) {
-        #expect(PlanWeek.title(weeksFromNow: offset, nights: nights(offset)) == title)
+    /// The header shows every week by its dates, this one too ("‹ 23 – 29 Nov ›", Plan redesign slice 1).
+    @Test(arguments: [0, 1, -1, 2])
+    func everyWeekShowsItsDates(offset: Int) {
+        let week = nights(offset)
+        let title = PlanWeek.title(nights: week)
+        #expect(!["This week", "Next week", "Last week", ""].contains(title))
+        for night in [week.first, week.last].compactMap({ $0 }) {
+            #expect(title.contains(String(cal.component(.day, from: night))))
+        }
     }
 
-    @Test func furtherWeeksShowTheirDates() {
-        let title = PlanWeek.title(weeksFromNow: 2, nights: nights(2))
-        #expect(!title.isEmpty)
-        #expect(!["This week", "Next week", "Last week"].contains(title))
+    /// VoiceOver still hears which week it is, before the dates.
+    @Test(arguments: [(0, "This week"), (1, "Next week"), (-1, "Last week")])
+    func nearWeeksAreNamedAloud(offset: Int, name: String) {
+        let spoken = PlanWeek.spokenTitle(weeksFromNow: offset, nights: nights(offset))
+        #expect(spoken == "\(name), \(PlanWeek.title(nights: nights(offset)))")
+    }
+
+    @Test func furtherWeeksAreSpokenByTheirDates() {
+        #expect(PlanWeek.spokenTitle(weeksFromNow: 2, nights: nights(2)) == PlanWeek.title(nights: nights(2)))
+    }
+
+    /// The header's one text button names the other view: "Month" in Week, "Week" in Month.
+    @Test func theModeButtonOffersTheOtherView() {
+        #expect(PlanWeek.Mode.week.other == .month)
+        #expect(PlanWeek.Mode.month.other == .week)
     }
 
     /// The strip opens on today (so today's breakfast shows with no tap), a week ahead on its Monday, a week gone on
