@@ -53,7 +53,10 @@ struct PlanDayStrip: View {
                     .foregroundStyle(cell.isToday ? AppTheme.onAccent : AppTheme.textColor())
                     .frame(minWidth: AppTheme.height34, minHeight: AppTheme.height34)
                     .background { if cell.isToday { Circle().fill(AppTheme.accentColor) } }
+                    // Done: the date and dots dim, not the weekday letter (already secondary — dimming both read ~2.7:1).
+                    .opacity(cell.isDone && !isSelected ? AppTheme.mediumEmphasisOpacity : 1)
                 dots(cell.mealCount)
+                    .opacity(cell.isDone && !isSelected ? AppTheme.mediumEmphasisOpacity : 1)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -72,7 +75,6 @@ struct PlanDayStrip: View {
                                       lineWidth: dropTarget == cell.date ? 2 : 1)
                 }
             }
-            .opacity(cell.isDone && !isSelected ? AppTheme.mediumEmphasisOpacity : 1)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

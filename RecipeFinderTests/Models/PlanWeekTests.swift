@@ -82,6 +82,14 @@ import Foundation
         #expect(!["This week", "Next week", "Last week"].contains(title))
     }
 
+    /// The strip opens on today (so today's breakfast shows with no tap), a week ahead on its Monday, a week gone on
+    /// its Monday too — never a day outside the strip.
+    @Test func aWeekOpensOnTodayOrItsFirstDay() {
+        #expect(PlanWeek.openingDay(nights: nights(), today: now, calendar: cal) == cal.startOfDay(for: now))
+        #expect(PlanWeek.openingDay(nights: nights(1), today: now, calendar: cal) == nights(1).first)
+        #expect(PlanWeek.openingDay(nights: nights(-1), today: now, calendar: cal) == nights(-1).first)
+    }
+
     @Test func aWeekRunsAcrossNewYear() {
         let wednesday = cal.date(from: DateComponents(year: 2026, month: 12, day: 30, hour: 9)) ?? now
         let week = PlanWeek.nights(weeksFromNow: 0, today: wednesday, calendar: cal)

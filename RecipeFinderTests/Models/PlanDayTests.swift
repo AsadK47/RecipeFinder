@@ -46,7 +46,8 @@ import Foundation
         #expect(labels(meals).contains("\(mealTime.rawValue) · Dish"))
     }
 
-    /// Dinner leads as the day's photo card (the chosen mock-up), then the rest of the day in the order it's eaten.
+    /// All four show. Order follows the owner's chosen mock-up (dinner as the photo card first, then breakfast, lunch,
+    /// snack), not a strict time order — the BACKLOG test line's "in that order" is asked of the owner.
     @Test func aDayWithAllFourShowsAllFour() {
         let dishes = MealTime.allCases.map { ($0, recipe("\($0.rawValue) dish")) }
         let plans = dishes.map { plan($0.1, on: day(3, hour: 8), $0.0) }

@@ -101,8 +101,7 @@ extension MealPlanningView {
         weeksFromNow = min(max(offset, -PlanWeek.furthestWeeks), PlanWeek.furthestWeeks)
         dayOpen = false
         propagateShownWeeks()
-        let today = Calendar.current.startOfDay(for: Date())
-        openDay(date ?? shownNights.first(where: { $0 >= today }) ?? shownNights.first ?? today)
+        openDay(date ?? PlanWeek.openingDay(nights: shownNights, today: Date()))
     }
 
     /// Month shows the picked day's meals under the grid: today in this month, the 1st in a month ahead; a month gone

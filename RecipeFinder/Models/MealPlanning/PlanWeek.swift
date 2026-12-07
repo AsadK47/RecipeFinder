@@ -49,6 +49,13 @@ enum PlanWeek {
         return (monday.dateComponents([.day], from: from, to: to).day ?? 0) / 7
     }
 
+    /// The day a shown week opens on: today in this week, the first day of a week ahead, Monday of a week gone (read
+    /// only) — always one in the strip, so its meals show with no tap.
+    static func openingDay(nights: [Date], today: Date, calendar: Calendar = .current) -> Date {
+        let start = calendar.startOfDay(for: today)
+        return nights.first { calendar.startOfDay(for: $0) >= start } ?? nights.first ?? start
+    }
+
     /// The `weeksFromNow` a request opens on: never history — a nudge tapped days late opens this week.
     static func opening(showing date: Date, today: Date, calendar: Calendar = .current) -> Int {
         max(0, offset(showing: date, today: today, calendar: calendar))

@@ -52,8 +52,9 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
    Equal-rank controls in a row share height and width. Every tap target ≥ 44×44 pt.
 3. **The job sits in the top third;** ≤ 3 controls side by side; rare options one tap deeper (a menu ≤ 7 items).
 4. **Say each fact once per screen,** and give each fact one home in the app (streak → You header, week → Plan).
-5. **Past is read-only and folded.** Days, meals or items you can't act on are hidden or collapsed into one line
-   ("Last week: 4 cooked →"), never drawn as dead tiles.
+5. **Past is read-only and quiet.** Days, meals or items you can't act on are hidden, collapsed into one line
+   ("Last week: 4 cooked →") or dimmed, never drawn as dead tiles. Exception (owner 2026-12-07): Plan's day strip
+   keeps every day of the week; a past day looks like any other and only one that had a meal is dimmed (done).
 6. **No empty zeros.** "0 / 0", "0 week streak", "0/5 completed" are hidden until they're non-zero; an empty
    section is one invitation with one button.
 7. **Calm colour.** Accent and neutrals only; status colour always comes with words ("Use in 2 days"). No
