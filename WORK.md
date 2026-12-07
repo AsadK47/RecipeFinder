@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-07, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-07 Inbox 🟡 label times stop before a unit range — `agent/label-unit-range` (red branch `-red`).
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -192,6 +193,13 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Label unit range** (2026-12-07): one shared `RecipeParser.unitRangeTail` appended to both label regexes (RecipeParser
+  `extractTime`, TextRecipeParser `extractMinutes`) so the span holds the right side; `TimeExtractor` keeps the one
+  upper-bound rule (no second copy in the parsers). Tail needs a time unit + word break. Accepted: "Cook time: 25 min -
+  15 min rest" now 40 (TimeExtractor's two-steps sum, as everywhere else) instead of 25. `between … and …` added to
+  RecipeParser's label only (TextRecipeParser labels need a number right after). Pre-mortem: (1) temperature/ingredient
+  after a dash swallowed → `notAUnitRange` cases; (2) next line's bullet joined → tail is [ \t] only, `dashOnNextLineIsNotARange`;
+  (3) "Prep 10 min - 20 min cook" now 20 (ambiguous, rare) — accepted, upper bound reading.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

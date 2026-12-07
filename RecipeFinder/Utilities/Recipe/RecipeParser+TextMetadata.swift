@@ -86,6 +86,15 @@ extension RecipeParser {
     static let rangeOrClockTail =
         #"(?:(?:[ \t]*[-–—][ \t]*| +to +)\d+(?:\.\d+)?(?![\d/⁄]|\.\d)|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
 
+    /// A second duration after a dash or "to" when the first carries its own unit ("45 minutes to 1 hour", "1 hr - 1 hr
+    /// 15 min"), so the span holds the whole range and `TimeExtractor` reads its upper bound. It needs a time unit ending
+    /// in a word break, so "25 minutes - 200C" and "20 minutes - 2 medium onions" stay out. [ \t] only, as above.
+    static let unitRangeTail: String = {
+        let unit = "(?:\(hoursUnitPattern)|\(minutesUnitPattern)|h|m)"
+        return #"(?:[ \t]*(?:[-–—]|to\b)[ \t]*\d+(?:\.\d+)?(?:[ \t-]+\d/\d(?!\d))?[ \t]*"# + unit
+            + #"\b(?:[ \t]*\d+[ \t]*(?:"# + minutesUnitPattern + #"|m)\b)?)?"#
+    }()
+
     /// Minutes after a "Prep time" / "Cook time" / "Total time" label. The regex finds the whole duration ("1 hour 30
     /// minutes", "20 to 30 min", "1 1/2 hours", "1:30"); `TimeExtractor` reads it, as for every other recipe time.
     static func extractTime(from text: String, type: TimeType) -> Int? {
@@ -101,10 +110,14 @@ extension RecipeParser {
         // A clock needs no unit; any other amount does, so "Cook time: 3 steps" stays nil.
         let clock = #"\d{1,3}:[0-5]\d(?::[0-5]\d)?(?!\d)(?:[ \t]*"# + unit + ")?"
         let duration = amount + rangeOrClockTail + #"\s*"# + unit + #"(?:[ \t]*\d+[ \t]*"# + minutesUnitPattern + ")?"
+            + unitRangeTail
+        // "between 20 and 30 min" / "between 45 minutes and 1 hour": `TimeExtractor` reads it as "… to …".
+        let between = #"between[ \t]+"# + amount + #"(?:[ \t]*"# + unit + #")?[ \t]+and[ \t]+"# + amount + #"[ \t]*"#
+            + unit + #"(?:[ \t]*\d+[ \t]*"# + minutesUnitPattern + ")?"
         let source = NumberText.plain(text)
         for label in labels {
-            guard let regex = try? NSRegularExpression(pattern: label + #":?\s*("# + clock + "|" + duration + ")",
-                                                       options: .caseInsensitive),
+            let pattern = label + #":?\s*("# + clock + "|" + duration + "|" + between + ")"
+            guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
                   let match = regex.firstMatch(in: source, options: [], range: NSRange(source.startIndex..., in: source)),
                   let span = Range(match.range(at: 1), in: source) else { continue }
             return TimeExtractor.extractMinutes(from: String(source[span]))
