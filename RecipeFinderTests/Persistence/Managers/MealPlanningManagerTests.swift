@@ -606,7 +606,7 @@ struct WeekShoppingSummaryServingsTests {
     }
 }
 
-/// Owner 2026-11-20: "can't clear old plans" — Clear Past Plans takes every plan before today off the week. Cooking
+/// Owner 2026-11-20: "can't clear old plans" — the past-plan rule (`pastPlans`) behind Plan's tidy on open. Cooking
 /// history lives on the recipe (`cookCount`, `lastCookedAt`), so clearing a plan loses nothing cooked.
 @MainActor
 @Suite("Clear past plans")
@@ -718,17 +718,26 @@ struct TidyPastPlansTests {
 
     @Test func uncookedPastPlansGo() {
         let skipped = recipe("Skipped")
-        let sut = makeManager([plan(skipped, on: day(-1)), plan(skipped, on: day(-3), .breakfast)])
+        let sut = makeManager([plan(skipped, on: day(-8)), plan(skipped, on: day(-30), .breakfast)])
         sut.tidyPastPlans(knowing: [skipped])
         #expect(sut.mealPlans.isEmpty)
     }
 
+    /// A Made it on another device may not have synced yet; deleting here would win over it.
+    @Test func lastWeeksUncookedPlansWaitForSync() {
+        let skipped = recipe("Maybe cooked elsewhere")
+        let plans = (1...MealPlanningManager.tidyGraceDays).map { plan(skipped, on: day(-$0)) }
+        let sut = makeManager(plans)
+        sut.tidyPastPlans(knowing: [skipped])
+        #expect(sut.mealPlans.count == MealPlanningManager.tidyGraceDays)
+    }
+
     @Test func cookedPastPlansStay() {
         let marked = recipe("Marked")
-        let legacy = recipe("Legacy", cookedOn: day(-2).addingTimeInterval(3600 * 19))
-        var made = plan(marked, on: day(-1))
+        let legacy = recipe("Legacy", cookedOn: day(-9).addingTimeInterval(3600 * 19))
+        var made = plan(marked, on: day(-10))
         made.isCompleted = true
-        let sut = makeManager([made, plan(legacy, on: day(-2))])
+        let sut = makeManager([made, plan(legacy, on: day(-9))])
         sut.tidyPastPlans(knowing: [marked, legacy])
         #expect(Set(sut.mealPlans.map(\.recipeName)) == ["Marked", "Legacy"])
     }
@@ -741,8 +750,8 @@ struct TidyPastPlansTests {
     }
 
     @Test func planWhoseRecipeIsNotLoadedWaits() {
-        let unknown = recipe("Still syncing", cookedOn: day(-1))
-        let sut = makeManager([plan(unknown, on: day(-1))])
+        let unknown = recipe("Still syncing", cookedOn: day(-9))
+        let sut = makeManager([plan(unknown, on: day(-9))])
         sut.tidyPastPlans(knowing: [])
         sut.tidyPastPlans(knowing: [recipe("Something else")])
         #expect(sut.mealPlans.map(\.recipeName) == ["Still syncing"])
@@ -750,15 +759,15 @@ struct TidyPastPlansTests {
 
     @Test func weeklySeriesKeepsItsNewestCopy() {
         let pasta = recipe("Pasta")
-        let sut = makeManager([plan(pasta, on: day(-14), recurring: true), plan(pasta, on: day(-7), recurring: true)])
+        let sut = makeManager([plan(pasta, on: day(-21), recurring: true), plan(pasta, on: day(-14), recurring: true)])
         sut.tidyPastPlans(knowing: [pasta])
-        #expect(sut.mealPlans.map(\.date) == [day(-7)])
+        #expect(sut.mealPlans.map(\.date) == [day(-14)])
     }
 
     @Test func onlyPlansPlanHidesGo() {
-        let cooked = recipe("Cooked", cookedOn: day(-1).addingTimeInterval(3600 * 18))
+        let cooked = recipe("Cooked", cookedOn: day(-8).addingTimeInterval(3600 * 18))
         let skipped = recipe("Skipped")
-        let plans = [plan(cooked, on: day(-1)), plan(skipped, on: day(-1), .lunch), plan(skipped, on: day(1))]
+        let plans = [plan(cooked, on: day(-8)), plan(skipped, on: day(-8), .lunch), plan(skipped, on: day(1))]
         let sut = makeManager(plans)
         let shownBefore = Set(plans.filter { $0.isShown(now: Date(), recipes: [cooked, skipped]) }.map(\.id))
         sut.tidyPastPlans(knowing: [cooked, skipped])

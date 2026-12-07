@@ -345,11 +345,20 @@ final class MealPlanningManager: MealPlanningManaging {
 
     /// Owner 2026-12-07: Clear past plans went — Plan hides uncooked past plans anyway (`MealPlanModel.isShown`), so
     /// it tidies them on open. A plan whose recipe isn't loaded (still syncing, or the list is empty) can't say
-    /// whether it was cooked, so it stays until a later open knows.
+    /// whether it was cooked, so it stays until a later open knows. Only plans over `tidyGraceDays` old go: a Made it
+    /// on another device may not have synced yet, and a delete from here would win over it (two reviewers 2026-12-07).
     func tidyPastPlans(knowing recipes: [RecipeModel]) {
-        let past = Self.pastPlans(mealPlans, now: Date(), recipes: recipes)
-        remove(Set(mealPlans.filter { past.contains($0.id) && $0.recipe(in: recipes) != nil }.map(\.id)))
+        let now = Date()
+        let calendar = Calendar.current
+        let cutoff = calendar.date(byAdding: .day, value: -Self.tidyGraceDays, to: calendar.startOfDay(for: now)) ?? now
+        let past = Self.pastPlans(mealPlans, now: now, recipes: recipes, calendar: calendar)
+        remove(Set(mealPlans.filter {
+            past.contains($0.id) && $0.date < cutoff && $0.recipe(in: recipes) != nil
+        }.map(\.id)))
     }
+
+    /// Days a past plan waits before Plan tidies it, so a cook marked on another device has time to sync.
+    nonisolated static let tidyGraceDays = 7
 
     private func remove(_ ids: Set<UUID>) {
         guard !ids.isEmpty else { return }
