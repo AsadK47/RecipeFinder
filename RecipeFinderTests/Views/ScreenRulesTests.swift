@@ -261,7 +261,8 @@ struct ScreenRulesTests {
                         "\(name):\(number) draws ☰ — use ellipsis (More); ☰ reads as navigation or Settings")
             }
         }
-        #expect(menus >= 3, "The scan should find the tab menus")
+        // Groceries' and Recipes' ⋯ (Plan's went with Clear past plans, owner 2026-12-07).
+        #expect(menus >= 2, "The scan should find the tab menus")
     }
 
     @Test("A tab menu's default icon is More (•••)")
