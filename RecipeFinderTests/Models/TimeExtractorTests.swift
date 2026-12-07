@@ -91,6 +91,26 @@ struct TimeExtractorTests {
         #expect(TimeExtractor.extractMinutes(from: input) == expected)
     }
 
+    // Challenger 2026-12-07: a range with a unit on both sides added up ("45 minutes to 1 hour" → 105).
+    @Test("A range with a unit on each side reads its upper bound", arguments: [
+        ("45 minutes to 1 hour", 60),
+        ("1 hour to 1 hour 15 min", 75),
+        ("between 20 and 30 min", 30),
+        ("between 45 minutes and 1 hour", 60),
+        ("45 min - 1 hour", 60),
+        ("45 min\u{2013}1 hr", 60),
+        ("1 hr 30 min to 2 hours", 120),
+        ("\u{BD} hour to 1 hour", 60),
+        ("15 minutes to 2 hours", 120),
+        // Not ranges: a sum and a purpose stay as they were.
+        ("1 hour and 30 minutes", 90),
+        ("10 minutes to marinate", 10),
+        ("1 hour 30 min", 90),
+    ])
+    func unitRange(input: String, expected: Int) {
+        #expect(TimeExtractor.extractMinutes(from: input) == expected)
+    }
+
     @Test("Every fraction glyph the parsers know reads as part of an hour")
     func everyFractionGlyph() {
         for glyph in RecipeParser.unicodeFractionCharacters {
