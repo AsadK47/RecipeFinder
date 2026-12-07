@@ -65,6 +65,26 @@ struct TimeExtractorTests {
         #expect(TimeExtractor.extractMinutes(from: input) == expected)
     }
 
+    // Challenger 2026-11-27: "20 to 30 min" summed to 50 and "1:30" read 31 — "to" is a range like a dash, h:mm is a clock.
+    @Test("A worded range reads its upper bound and h:mm reads as hours and minutes", arguments: [
+        ("20 to 30 min", 30),
+        ("1 to 2 hours", 120),
+        ("1/2 to 1 hour", 60),
+        ("1 to 1 1/2 hours", 90),
+        ("up to 30 min", 30),
+        ("1:30", 90),
+        ("0:45", 45),
+        ("1:05", 65),
+        ("1:30 hours", 90),
+        ("1:30 hrs", 90),
+        ("1:30:00", 90),
+        ("1:30-2:00", 120),
+        ("1:30 to 2:00", 120),
+    ])
+    func wordedRangeAndClock(input: String, expected: Int) {
+        #expect(TimeExtractor.extractMinutes(from: input) == expected)
+    }
+
     @Test("Every fraction glyph the parsers know reads as part of an hour")
     func everyFractionGlyph() {
         for glyph in RecipeParser.unicodeFractionCharacters {
