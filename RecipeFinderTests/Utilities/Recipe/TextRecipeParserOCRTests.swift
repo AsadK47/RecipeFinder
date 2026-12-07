@@ -127,6 +127,35 @@ import Testing
         #expect(TextRecipeParser.parse(text)?.prepTime == 10)
     }
 
+    @Test func chapterTimestampsAreNotClockTimes() {
+        // A video's chapter list: the label regex crosses the line break, but "05:30" is a timestamp, not 5½ hours.
+        let text = """
+        Quick Dal
+        Ingredients
+        - 200g red lentils
+        Method
+        1. Simmer the lentils.
+        Intro
+        02:10 Prep
+        05:30 Cooking
+        09:15 Serving
+        """
+        let result = TextRecipeParser.parse(text)
+        #expect(result?.prepTime == 5)
+        #expect(result?.cookTime == 9)
+    }
+
+    @Test func fractionAfterADashOnTheSameLineIsNotARange() {
+        // "10-1/2 cup" is not "10 to 1": the range's upper bound can't run into a fraction.
+        let text = """
+        Rice
+        Prep 10-1/2 cup rice
+        1. Boil the rice.
+        2. Drain and serve.
+        """
+        #expect(TextRecipeParser.parse(text)?.prepTime == 10)
+    }
+
     @Test func fractionOnNextLineIsNotATime() {
         // [ \t] only: an ingredient's "1/2 cup" on the line after a bare "Prep 10" stays out of the time.
         let text = """

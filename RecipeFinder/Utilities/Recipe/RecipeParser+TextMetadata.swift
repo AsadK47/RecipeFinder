@@ -81,9 +81,10 @@ extension RecipeParser {
     }
 
     /// What may follow a time's first number on the same line: a range's upper bound ("-30", " to 30") or a clock's
-    /// minutes (":30", ":30:00"). [ \t] only, so a bullet "- 2 onions" under "Prep 10" is not a range.
+    /// minutes (":30", ":30:00"). [ \t] only, so a bullet "- 2 onions" under "Prep 10" is not a range; spaces round "to"
+    /// because `TimeExtractor` reads " to " as a range.
     static let rangeOrClockTail =
-        #"(?:(?:[ \t]*[-–—][ \t]*|[ \t]+to[ \t]+)\d+(?:\.\d+)?(?![\d./⁄])|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
+        #"(?:(?:[ \t]*[-–—][ \t]*| +to +)\d+(?:\.\d+)?(?![\d./⁄])|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
 
     /// Minutes after a "Prep time" / "Cook time" / "Total time" label. The regex finds the whole duration ("1 hour 30
     /// minutes", "20 to 30 min", "1 1/2 hours", "1:30"); `TimeExtractor` reads it, as for every other recipe time.

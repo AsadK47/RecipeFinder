@@ -382,7 +382,14 @@ enum TextRecipeParser {
               let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
               let numRange = Range(match.range(at: 1), in: text),
               let matchRange = Range(match.range, in: text) else { return nil }
-        return TimeExtractor.extractMinutes(from: String(text[numRange.lowerBound..<matchRange.upperBound]))
+        // The label's gap may cross a line break ("Prep:\n20 min"), but a clock there is a video chapter
+        // ("02:10 Prep\n05:30 Cooking"), not this label's time: read its first number only, as before.
+        let span = text[numRange.lowerBound..<matchRange.upperBound]
+        if text[matchRange.lowerBound..<numRange.lowerBound].contains(where: \.isNewline),
+           let colon = span.firstIndex(of: ":") {
+            return TimeExtractor.extractMinutes(from: String(span[..<colon]))
+        }
+        return TimeExtractor.extractMinutes(from: String(span))
     }
 
     private static func firstIntMatch(_ pattern: String, in text: String) -> Int? {
