@@ -1258,21 +1258,10 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(firstRow.waitForExistence(timeout: 5), "Shop mode should list what's to buy.")
         settle()
         snap(app, "59-groceries-shop")
-        let name = firstRow.label
-        let progress = app.staticTexts["shop.progress"]
-        XCTAssertTrue(progress.waitForExistence(timeout: 5))
-        // Earlier tests on the shard may have left ticks, so compare with what was in the basket before.
-        let inBasket = { Int(progress.label.prefix { $0.isNumber }) ?? -1 }
-        let before = inBasket()
-        firstRow.tap()
-        dismissBadgeSheet(app)
-        let deadline = Date().addingTimeInterval(5)
-        while inBasket() != before + 1 && Date() < deadline {
-            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
-        }
-        XCTAssertEqual(inBasket(), before + 1, "Ticking a row should put it in the basket: \(progress.label)")
         let done = app.buttons["shop.done"]
-        // Scrolled to the end, the last row sits clear of the Done bar, so it can be read and ticked.
+        // Scrolled to the end, the last row sits clear of the Done bar, so it can be read and ticked. Checked before
+        // the tick: swipes over the rows between the tick and Done went red three times on 12-07 (run 47739479455),
+        // so nothing touches the rows between ticking and Done.
         let rows = app.buttons.matching(identifier: "shop.row")
         var lastLabel = ""
         for _ in 0..<20 {
@@ -1286,6 +1275,26 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let lastRow = rows.element(boundBy: rows.count - 1)
         XCTAssertLessThanOrEqual(lastRow.frame.maxY, done.frame.minY + 1,
                                  "Done should not cover the last row (\(lastRow.label)): \(lastRow.frame) vs \(done.frame)")
+
+        // Back to the top, then tick the first row still to get.
+        for _ in 0..<20 where !firstRow.isHittable {
+            app.scrollViews.firstMatch.swipeDown(velocity: .fast)
+        }
+        XCTAssertTrue(firstRow.isHittable, "The first row should be back in view.")
+        let name = firstRow.label
+        let progress = app.staticTexts["shop.progress"]
+        XCTAssertTrue(progress.waitForExistence(timeout: 5))
+        // Earlier tests on the shard may have left ticks, so compare with what was in the basket before.
+        let inBasket = { Int(progress.label.prefix { $0.isNumber }) ?? -1 }
+        let before = inBasket()
+        checkpoint(app, "tick first row")
+        firstRow.tap()
+        dismissBadgeSheet(app)
+        let deadline = Date().addingTimeInterval(5)
+        while inBasket() != before + 1 && Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        XCTAssertEqual(inBasket(), before + 1, "Ticking a row should put it in the basket: \(progress.label)")
         checkpoint(app, "shop done")
         done.tap()
         dismissBadgeSheet(app)
