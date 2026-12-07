@@ -89,6 +89,35 @@ struct RecipeParserExtractTimeTests {
         #expect(RecipeParser.extractTime(from: "Bake time: 25 minutes\nCook time: 10 minutes", type: .cook) == 10)
     }
 
+    // The label span stopped after the left side: "45 minutes to 1 hour" read 45, "between 20 and 30 min" nil.
+    @Test(
+        "A labelled range with a unit on each side reads its upper bound",
+        arguments: [
+            ("Cook time: 45 minutes to 1 hour", 60),
+            ("Cook time: 1 hr - 1 hr 15 min", 75),
+            ("Cook time: 45min-1hr", 60),
+            ("Cook time: 1 hour 30 minutes to 2 hours", 120),
+            ("Cook time: between 20 and 30 min", 30),
+            ("Cook time: between 45 minutes and 1 hour", 60),
+        ]
+    )
+    func unitRange(text: String, expected: Int) {
+        #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
+    }
+
+    @Test(
+        "A dash before something that isn't a later time keeps the left side",
+        arguments: [
+            ("Cook time: 25 minutes - 200C", 25),
+            ("Cook time: 20 minutes - 2 medium onions", 20),
+            // Two steps, read as `TimeExtractor` reads them everywhere else: a sum.
+            ("Cook time: 25 min - 15 min rest", 40),
+        ]
+    )
+    func notAUnitRange(text: String, expected: Int) {
+        #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
+    }
+
     @Test("A label without a duration gives none", arguments: ["Cook time: 3 steps", "Prep time: see below", "No times"])
     func noDurationGivesNil(text: String) {
         #expect(RecipeParser.extractTime(from: text, type: .cook) == nil)

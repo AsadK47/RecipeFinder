@@ -100,6 +100,9 @@ import Testing
         ("Prep time: 20 to 30 min\nCook 2-3 hours", 30, 180),
         ("Prep: 10–15 minutes\nCook time: 1:30", 15, 90),
         ("Prep 5\u{2011}10 mins\nCook time: 1:30 hours", 10, 90),
+        // A unit on each side: the span went on to the right side, or "45 minutes to 1 hour" read 45.
+        ("Prep time: 45 minutes to 1 hour\nCook 1 hr - 1 hr 15 min", 60, 75),
+        ("Prep 45min-1hr\nCook time: 2 hours to 2 hours 30 minutes", 60, 150),
         ("Prep 5-10.\nCook 20 min", 10, 20),
     ])
     func rangesAndClockTimes(text suffix: String, expectedPrep: Int, expectedCook: Int) {
