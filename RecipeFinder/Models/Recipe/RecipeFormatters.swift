@@ -118,6 +118,17 @@ enum TimeExtractor {
                     ?? "\(match.output.1)-\(match.output.2)"
             }
         }
+        // A clock-style "1:30" (or "1:30:00", "1:30 hours") is hours and minutes; the hour word goes with it.
+        if text.contains(":") {
+            text = text.replacing(/(^|[^\d.])(\d{1,3}):([0-5]\d)(?::[0-5]\d)?(?:\s*(?:hours|hour|hrs|hr|h)\b)?/) { match in
+                guard let hours = Int(match.output.2), let minutes = Int(match.output.3) else { return String(match.output.0) }
+                return "\(match.output.1)\(hours * 60 + minutes)"
+            }
+        }
+        // "20 to 30 min" is a range like "20-30 min".
+        if text.contains(" to ") {
+            text = text.replacing(/([0-9.]+)\s+to\s+(?=[0-9.])/) { "\($0.output.1)-" }
+        }
         // Collapse a numeric range to its upper bound ("20-30 min" → "30 min") so the hyphen isn't scanned as a negative sign.
         // The Regex is slow and cards, Today and discovery parse hundreds of times per rebuild, so only run it when
         // there's a dash to collapse. (No MemoCache: this file is also built into the share extension.)
