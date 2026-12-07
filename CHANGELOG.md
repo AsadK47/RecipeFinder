@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-07 · Plan week Fill the week · d8eb8a0
+- For you: "Fill the week for me" now sits under the day's meals as Plan's one big button, and suggests a dinner for each free night. Your shopping list lives in Groceries, where the "From your plan" card turns the week into a list.
+- Behind the build: tests pin when the button shows (a free night ahead) and when it doesn't, and two independent reviewers led to a larger button, clearer Help text and some unused code removed.
+
 ## 2026-12-07 · Plan week Use soon · 38a2ecb
 - For you: When something in your kitchen is going off soon, Plan suggests a dinner that uses it in one quiet line under a free day — tap it and it's that day's dinner, with Undo.
 - Behind the build: new tests pin mains only, food preferences, nights already taken and dishes already planned, and two independent reviewers caught a build break and a dish that could be suggested twice, fixed before landing.
