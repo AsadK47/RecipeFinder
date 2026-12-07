@@ -5,6 +5,9 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 
+## 2026-12-07 · Worded time ranges and h:mm (builder)
+- "to" between two numbers becomes a dash so the existing range rule takes the upper bound; h:mm runs first and eats its unit word (any `h…`/`m…` word, so "horas"/"heures" can't scale it again); a minute word makes it m:ss (challenger). Seconds are dropped. Ranges with units on both sides ("45 minutes to 1 hour") left as a separate 🟡. Pre-mortem: (1) "1:30-2:00" sums → test; (2) "1:30 hours" ×60 → test; (3) "up to 30" breaks → test.
+
 ## 2026-12-06 · Text import time amounts (builder)
 Label regex group 1 is a shared
   `timeAmount` (fraction first; any fraction needs a time unit after it, reviewer + challenger; else "3/4" stops at "3"; `[ \t]` only so a next-line "1/2 cup" stays out); TimeExtractor

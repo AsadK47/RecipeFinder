@@ -1,4 +1,4 @@
-# WORK.md — handoff (2026-12-06, builder agent)
+# WORK.md — handoff (2026-12-07, builder agent)
 
 ## In progress
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `TimeExtractor` "20 to 30 min" / "1:30" landed 4affffe..e51efe4 (builder 2026-12-07; leftover branches agent/time-to-range, -red auto-cleanup). Next: 🟡 `TextRecipeParser.extractMinutes` ranges/colon (new Inbox line, covers "Cook 2-3 hours" → 2), then 🟡 `TimeExtractor` ranges with units on both sides.
 ✅ Inbox 🟡 text import time amounts landed 19a1257..008076d (builder 2026-12-06; leftover branches agent/parser-time-amount, -red auto-cleanup). Next: 🟡 `TimeExtractor` "20 to 30 min" / "1:30" (also "Cook 2-3 hours" → 2 in the text label regex, challenger 2026-12-06).
 ✅ Inbox 🐞 Shop mode leftover closed 90f7990 (builder 2026-12-06; test-only — Done bar never covered the last row, shot 59b). Next: next open Inbox item needing no owner and not in a live lane — e.g. 🟡 `TextRecipeParser.extractMinutes` whole amount span, or 🟡 `TimeExtractor` "20 to 30 min" / "1:30".
 ✅ Inbox 🟡 one dash-join helper landed 6f904c0..fe891c2 (builder 2026-12-06; leftover branches agent/dash-join-helper, -red auto-cleanup). Next: 🐞 Shop mode leftover — run Screenshots for a scrolled-to-end shop-mode shot first (Lemon/Lemon Juice, Done bar inset); else next open Inbox item needing no owner.
