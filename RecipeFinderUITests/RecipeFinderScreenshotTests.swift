@@ -1297,7 +1297,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         search.tap()
         search.typeText(name)
         checkpoint(app, "put away at home")
-        XCTAssertTrue(app.buttons["Already in kitchen"].firstMatch.waitForExistence(timeout: 5),
+        // 15 s: At home's search results take ~5 s to appear on CI runners — the green 12-06 nightly (47601137962)
+        // passed only on the final check after its 5 s wait, and 12-07 (47739479455) missed it by a poll.
+        XCTAssertTrue(app.buttons["Already in kitchen"].firstMatch.waitForExistence(timeout: 15),
                       "What was ticked in the shop should be At home: \(name)")
     }
 
