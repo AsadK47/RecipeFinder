@@ -95,6 +95,38 @@ import Testing
         #expect(result?.cookTime == expectedCook)
     }
 
+    // The label regex stopped at a range's lower bound or a colon: "Cook 2-3 hours" read as 2 min, "1:30" as 1.
+    @Test(arguments: [
+        ("Prep time: 20 to 30 min\nCook 2-3 hours", 30, 180),
+        ("Prep: 10–15 minutes\nCook time: 1:30", 15, 90),
+        ("Prep 5\u{2011}10 mins\nCook time: 1:30 hours", 10, 90),
+    ])
+    func rangesAndClockTimes(text suffix: String, expectedPrep: Int, expectedCook: Int) {
+        let full = """
+        Slow Lamb
+        Ingredients
+        - 1 lamb shoulder
+        Method
+        1. Roast low and slow.
+        \(suffix)
+        """
+        let result = TextRecipeParser.parse(full)
+        #expect(result?.prepTime == expectedPrep)
+        #expect(result?.cookTime == expectedCook)
+    }
+
+    @Test func dashOnNextLineIsNotARange() {
+        // [ \t] only: a bullet "- 2 onions" under a bare "Prep 10" is not "10-2".
+        let text = """
+        Onions
+        Prep 10
+        - 2 onions
+        1. Slice the onions.
+        2. Fry until soft.
+        """
+        #expect(TextRecipeParser.parse(text)?.prepTime == 10)
+    }
+
     @Test func fractionOnNextLineIsNotATime() {
         // [ \t] only: an ingredient's "1/2 cup" on the line after a bare "Prep 10" stays out of the time.
         let text = """

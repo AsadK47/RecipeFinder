@@ -50,3 +50,43 @@ struct ISO8601DurationTests {
         #expect(result == nil || result! > 0)
     }
 }
+
+/// `extractTime` read only the first number and one unit: "Cook time: 20 to 30 min" and "1:30" gave nil, and
+/// "1 hour 30 minutes" gave 60. It now hands the whole span to `TimeExtractor`.
+@Suite("RecipeParser extractTime")
+struct RecipeParserExtractTimeTests {
+
+    @Test(
+        "A labelled duration is read whole",
+        arguments: [
+            ("Cook time: 20 to 30 min", 30),
+            ("Cook time: 20-30 minutes", 30),
+            ("Cook time: 1:30", 90),
+            ("Cooking time: 1 hour 30 minutes", 90),
+            ("Bake time: 1 1/2 hours", 90),
+            ("Cook time: 45 mins", 45),
+            ("Cook time:\n2 hours", 120),
+        ]
+    )
+    func cookTime(text: String, expected: Int) {
+        #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
+    }
+
+    @Test(
+        "Prep and total labels use the same reading",
+        arguments: [
+            ("Prep time: 10\u{2011}15 minutes", RecipeParser.TimeType.prep, 15),
+            ("Preparation time: 25 min", .prep, 25),
+            ("Total time: 2 hrs 15 mins", .total, 135),
+        ]
+    )
+    func otherLabels(text: String, type: RecipeParser.TimeType, expected: Int) {
+        #expect(RecipeParser.extractTime(from: text, type: type) == expected)
+    }
+
+    @Test("A label without a duration gives none", arguments: ["Cook time: 3 steps", "Prep time: see below", "No times"])
+    func noDurationGivesNil(text: String) {
+        #expect(RecipeParser.extractTime(from: text, type: .cook) == nil)
+        #expect(RecipeParser.extractTime(from: text, type: .prep) == nil)
+    }
+}
