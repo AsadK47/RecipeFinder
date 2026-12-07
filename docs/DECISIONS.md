@@ -5,6 +5,9 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 
+## 2026-12-07 · Time ranges with a unit on each side (builder)
+- `TimeExtractor.upperBoundOfUnitRange`: left side ends in a unit word, then "to"/dash, then an h…/m… amount; read the right side alone. Only when right ≥ left — else the dash separates two steps ("25 min - 15 min rest" → 40, challenger) and the old sum stands; a non-time right side (temperature) is not a range. "between X and Y" → "X to Y"; a plain "and" stays a sum. Rejected: a one-pass segment scanner (challenger's alternative) — bigger rewrite of a hot path for the same cases. Pre-mortem: (1) "1 hour and 30 minutes" read as a range — pinned; (2) step dash shortened — pinned; (3) temperature read as minutes — pinned.
+
 ## 2026-12-07 · Label time spans (builder)
 - one shared `RecipeParser.rangeOrClockTail` (range upper bound via dash/"to", or ":mm") after the first number, [ \t] only so a bullet "- 2" on the next line is not a range; `extractTime` rebuilt as one label regex → whole span → `TimeExtractor` (was first int × 60 if "hour"). A clock needs no unit; any other amount still needs one ("Cook time: 3 steps" stays nil). Pre-mortem: (1) a method line "cook 2-3 minutes" now wins as 3 not 2 — same first match, tests `rangesAndClockTimes`; (2) a bullet on the next line joins as a range — `dashOnNextLineIsNotARange`; (3) a lone "Cook time: 3 steps" turns into minutes — `noDurationGivesNil`. Review: a clock on the line after the label (video chapters) reads its first number only; web labels tried in their old order.
 

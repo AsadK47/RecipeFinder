@@ -70,6 +70,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `TimeExtractor` ranges with a unit on each side landed 1a27698..4809d19 (builder 2026-12-07; leftover branches agent/time-unit-range, -red auto-cleanup). Next: 🟡 label times stop before a unit range ("Cook time: 45 minutes to 1 hour" → 45; new Inbox line), then 🟡 `TimeExtractor` "1 hr 30 - 2 hrs".
 ✅ Inbox 🟡 label time spans (`TextRecipeParser.extractMinutes` ranges/colon + `RecipeParser.extractTime`) landed b8670bd..2416415 (builder 2026-12-07; leftover branches agent/parser-time-span, -red auto-cleanup). Next: 🟡 `TimeExtractor` ranges with units on both sides ("45 minutes to 1 hour").
 ✅ Inbox 🟡 `TimeExtractor` "20 to 30 min" / "1:30" landed 4affffe..e51efe4 (builder 2026-12-07; leftover branches agent/time-to-range, -red auto-cleanup). Next: 🟡 `TextRecipeParser.extractMinutes` ranges/colon (new Inbox line, covers "Cook 2-3 hours" → 2), then 🟡 `TimeExtractor` ranges with units on both sides.
 ✅ Inbox 🟡 text import time amounts landed 19a1257..008076d (builder 2026-12-06; leftover branches agent/parser-time-amount, -red auto-cleanup). Next: 🟡 `TimeExtractor` "20 to 30 min" / "1:30" (also "Cook 2-3 hours" → 2 in the text label regex, challenger 2026-12-06).
