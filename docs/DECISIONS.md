@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+- **Label unit range** (2026-12-07): one shared `RecipeParser.unitRangeTail` (named groups rangeTail/rangeEnd) on both
+  label regexes (RecipeParser `extractTime`, TextRecipeParser `extractMinutes`) + `RecipeParser.rangeMinutes` = max of
+  the two sides. The tail must end the phrase (line end / punctuation): challenger found "25 min - 15 min rest" → 40,
+  "15 minutes - 2 hours chilling" → 120, "1 hour - 10 minutes active" → 70 with a bare tail. Rejected: passing the whole
+  span to `TimeExtractor` (sums a descending pair). `between … and …` on RecipeParser's label only (TextRecipeParser
+  labels need a number right after). Pre-mortem: (1) temperature/ingredient/step after a dash swallowed → `notAUnitRange`;
+  (2) next line's bullet joined → tail is [ \t] only, `dashOnNextLineIsNotARange`; (3) same-line run-on text after the
+  range ("… 1 hour Serves 4") drops the tail → old left-side value, safe.
 
 ## 2026-12-07 · Time ranges with a unit on each side (builder)
 - `TimeExtractor.upperBoundOfUnitRange`: left side ends in a unit word, then "to"/dash, then an h…/m… amount; read the right side alone. Only when right ≥ left — else the dash separates two steps ("25 min - 15 min rest" → 40, challenger) and the old sum stands; a non-time right side (temperature) is not a range. "between X and Y" → "X to Y"; a plain "and" stays a sum. Rejected: a one-pass segment scanner (challenger's alternative) — bigger rewrite of a hot path for the same cases. Pre-mortem: (1) "1 hour and 30 minutes" read as a range — pinned; (2) step dash shortened — pinned; (3) temperature read as minutes — pinned.
