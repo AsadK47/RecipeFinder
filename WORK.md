@@ -1,8 +1,7 @@
 # WORK.md — handoff (2026-12-07, builder agent)
 
 ## In progress
-- Plan: 🚧 builder agent 2026-12-07 Plan redesign (4) Use soon line on `agent/plan-use-soon` — `UseSoon.planLine` + `PlanUseSoonLine` (renamed from ExpiryRecipeSuggestionsSection), UI test `testZZZPlanDayUseSoon` (shot 75). Waiting on Build & Test.
-- Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34 (builder 2026-12-07). Left: (4) use soon, (5) fill the week, Month dots.
+- Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb (builder 2026-12-07). Left: (5) fill the week, Month dots.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -72,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Plan redesign (4) Use soon landed 8a23e9d..38a2ecb (builder 2026-12-07; leftover branch agent/plan-use-soon auto-cleanup). Next: Plan redesign (5) Fill the week for me as the one bottom primary, Get groceries leaves Plan, on `agent/plan-fill-week`.
 ✅ Inbox 🐞 nightly `testZZZZGroceriesFromPlan` landed e806afe (builder 2026-12-07; leftover branch agent/groceries-shop-tick-order auto-cleanup). Plan redesign (4) Use soon is another session's claim on `agent/plan-use-soon` (Build & Test green 47897391689, Screenshots 47900422152 queued) — that session lands it; next free item: Inbox 🟡 At home search render (or Plan (5) once (4) lands).
 ✅ Plan redesign (1) header landed 63be286..df44f34 (builder 2026-12-07; leftover branch agent/plan-day-strip-header auto-cleanup). Next: Plan redesign (4) Use soon line on `agent/plan-use-soon`.
 ✅ Inbox 🐞 Clear past plans landed 633a5dd..879f0aa (builder 2026-12-07; leftover branch agent/plan-clear-past auto-cleanup). Next: Plan redesign (1) header ("‹ 30 Nov – 6 Dec ›" + Month text button) on `agent/plan-day-strip-header`.
@@ -200,7 +200,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Plan redesign (4) Use soon** (`agent/plan-use-soon`, builder 2026-12-07): reuses `UseSoon.pairs` (Today's ranking, dead since Today went) via `UseSoon.planLine` instead of `PantryExpirySuggestions` (which has no expiry day, so it can't say "still good that day"). Shown only on a day from today with no dinner; items gone off before that day are dropped first; mains + soups only, strictly (no `PlanDeck.dinnerRecipes` fall-back — the bug was cake for dinner); food preferences filter before ranking. Tap = `addToPlan(.dinner)` (toast + Undo), no sheet. Lines precomputed off-main for today…+3 with upcoming plans + weekly dinners (`upcomingPlans`), recomputed when they, inventory, At home items, recipes or preferences change; `planLine` skips taken nights (weekly too) and dishes already planned from today on (id or name), and the view re-checks dinner so a tap hides the line at once. Review round 1 (reviewer + challenger): fixed stale `pantryExpirySuggestions` animation key (build break), same-dish-twice, weekly dinners, untested production guard; accepted: no refresh at midnight while foregrounded (only misses a line), tap plans at once (spec). Rejected: line on a day that has dinner (tap would replace it). `PantryExpirySuggestions` + its tests now unused → Smells follow-up (WIP=1). Pre-mortem: (1) cake/dessert suggested → `planLineSuggestsMainsOnly`; (2) lemons gone by Saturday still suggested → `planLineUsesOnlyWhatIsStillGoodThatDay`; (3) tap doesn't plan / line stays → UI `testZZZPlanDayUseSoon` + shot 75.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

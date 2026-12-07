@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-07 · Plan week Use soon · 38a2ecb
+- For you: When something in your kitchen is going off soon, Plan suggests a dinner that uses it in one quiet line under a free day — tap it and it's that day's dinner, with Undo.
+- Behind the build: new tests pin mains only, food preferences, nights already taken and dishes already planned, and two independent reviewers caught a build break and a dish that could be suggested twice, fixed before landing.
+
 ## 2026-12-07 · Plan week header · df44f34
 - For you: Plan's top line now reads "‹ Dec 7 – 13 ›" with a Month button beside it, so you always see which dates you're planning and the meals sit higher on the screen.
 - Behind the build: new tests pin the dates in the phone's own time zone, and two independent reviewers caught a test that would fail west of London and a header that could squeeze on small phones, both fixed before landing.
