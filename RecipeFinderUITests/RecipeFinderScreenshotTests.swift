@@ -1155,11 +1155,27 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         settle()
         snap(app, "70-plan-week")
 
+        // A breakfast too, so Month draws a dot under the dinner photo (Month dots, 2026-12-08).
+        checkpoint(app, "plan breakfast")
+        let addBreakfast = app.buttons["plan.add.Breakfast"]
+        if addBreakfast.exists {
+            addBreakfast.tap()
+            let breakfast = app.buttons.matching(identifier: "mealPicker.recipe").firstMatch
+            XCTAssertTrue(breakfast.waitForExistence(timeout: 5), "Add breakfast should open the recipe picker.")
+            breakfast.tap()
+            dismissBadgeSheet(app)
+        }
+        XCTAssertTrue(app.descendants(matching: .any)["plan.meal.Breakfast"].waitForExistence(timeout: 5),
+                      "The day should have a breakfast planned.")
+
         // Week / Month: the month grid, and a tapped day shows its meals below.
         checkpoint(app, "month")
         app.buttons["Month"].tap()
         let cell = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'plan.month.day.'")).firstMatch
         XCTAssertTrue(cell.waitForExistence(timeout: 5), "Month should draw its days.")
+        // VoiceOver reads every meal by name, not "meals planned".
+        let named = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'plan.month.day.' AND label CONTAINS 'breakfast: '"))
+        XCTAssertTrue(named.firstMatch.exists, "A month day should name its breakfast.")
         settle()
         snap(app, "72-plan-month")
         app.buttons["Week"].tap()

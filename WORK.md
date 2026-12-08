@@ -206,7 +206,8 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
   the photo's space so dots line up. VoiceOver reads every meal by name (`PlanDay.monthCellLabel`: "Today, Wednesday
   18 November, breakfast: Porridge and dinner: Curry"; past days add ", cooked"; empty = "nothing planned", as the
   strip). Past days now show their cooked meals' dots too (dimmed), matching the week. **Pre-mortem:** (1) dots push
-  the cell taller / clip at large text → shot 72-plan-month; (2) a twin plan draws two dots → `monthDotsAreOnePerOtherMeal`;
+  the cell taller / clip at large text → shot 72-plan-month (the UI flow now plans a breakfast first, so the shot
+  draws a dot and asserts the label names it — challenger found the shot had no dots); (2) a twin plan draws two dots → `monthDotsAreOnePerOtherMeal`;
   (3) label drops a meal or misorders → `monthCellSaysEveryMeal`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
