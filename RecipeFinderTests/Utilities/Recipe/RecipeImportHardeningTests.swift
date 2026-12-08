@@ -44,6 +44,8 @@ import Foundation
         ("<table><tr><th>Amount</th><th>Ingredient</th></tr><tr><td>200g</td><td>flour</td></tr></table>",
          "Amount Ingredient\n200g flour"),
         ("<TABLE><TR><TD>2 tbsp</TD><TD>oil</TD></TR></TABLE>", "2 tbsp oil"),
+        // A term/definition pair is one line, so an amount stays with its ingredient (challenger 2026-12-08).
+        ("<dl><dt>200g</dt><dd>plain flour</dd><dt>2</dt><dd>eggs</dd></dl>", "200g plain flour\n2 eggs"),
     ])
     func cellsKeepABreak(html: String, expected: String) {
         #expect(RecipeParser.cleanHTML(html) == expected)
@@ -52,6 +54,8 @@ import Foundation
     @Test("A yield cell keeps its number apart from the next cell's time", arguments: [
         "<table><tr><td>Serves</td><td>4</td><td>20 mins</td></tr></table>",
         "<dl><dd>Serves 4</dd><dd>20 mins</dd></dl>",
+        // Glued, "Serves42" is a plausible yield, so this one fails on a revert without the 1–100 bound's help.
+        "<table><tr><td>Serves</td><td>4</td><td>2 hours</td></tr></table>",
     ])
     func yieldCellStaysApart(html: String) {
         #expect(RecipeParser.extractServings(from: RecipeParser.cleanHTML(html)) == 4)
