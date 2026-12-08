@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-08 · Label vs bare range rule (builder)
+- **One range rule** (landed 3441578): `TimeExtractor.unitRangeMinutes` = right ≥ left ? right : left + right, used by `RecipeParser.rangeMinutes` (labels) and `upperBoundOfUnitRange` (bare). Rejected: larger side (`agent/label-bare-range`, green) — it lowered saved bare times ("1 hr - 30 min" 90 → 60, timer ends early) and needed a `rightIsOneDuration` regex that split "(rest)" label 25 / bare 40 (challenger, verified). Accepted: a label with words after the range ("25 min - 15 min rest", "5 minutes per side") keeps its left side while the bare time sums — pinned label tests, comments say so. Pre-mortem: (1) saved recipe times change → bare path unchanged (reviewer traced 9 cases equal on main); (2) label and bare disagree → `labelAndBareAgree`; (3) a temperature or step read as a range → existing `notAUnitRange` rows.
+
 ## 2026-12-08 · At home search render (builder)
 - **At home search render** (landed 654dbe6, builder 2026-12-08): new pure `GrocerySuggestions`
   (free-text row + catalog matches + aisle) made once per `searchText` change into `@State`; "already added" via a

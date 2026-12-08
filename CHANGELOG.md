@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-08 · Inbox label vs bare range rule · 3441578
+- For you: A recipe time written high to low, like "Cook time: 25 min - 15 min", now counts as 40 minutes wherever it appears, so timers and Quick Meals read it the same way.
+- Behind the build: two competing fixes were weighed by a challenger and a reviewer; the one that never shortens a saved recipe's time won, and a new test failed first on the old label reading.
+
 ## 2026-12-08 · Inbox At home search render · 654dbe6
 - For you: Typing in the Groceries search box is much quicker — ingredient suggestions keep up with every letter, on both To buy and At home.
 - Behind the build: a new speed test took over 5 seconds for one typed word before the fix and passes well inside its budget after it, and a challenger spotted that the slow part was the ingredient search itself.

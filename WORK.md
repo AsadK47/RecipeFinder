@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 label vs bare range rule landed 4648f3d..3441578 (builder 2026-12-08; sum rule chosen over the competing larger-side branch; leftover branches agent/label-sum-range, -red, agent/label-bare-range, -red, agent/label-range-one-rule unmerged — delete). Next: Inbox 🟡 text label "Cook time: 1h30" → 1 min (`TextRecipeParser.extractMinutes`), then glyph fraction on a range's right side.
 ✅ Inbox 🟡 At home search render landed 9d01d0c..654dbe6 (builder 2026-12-08; leftover branches agent/at-home-search-render auto-cleanup, agent/at-home-search-red unmerged red proof — delete). Next: next free Inbox item (re-verify each against main) or LAUNCH.md order; freeze 14 Dec.
 ✅ Inbox 🟡 dead PantryExpirySuggestions landed c51f9f4..52e027b (builder 2026-12-08; leftover branch agent/dead-pantry-expiry auto-cleanup). Next: Inbox 🟡 At home search render (`KitchenShoppingView.searchResults` computed once per `searchText` change + `PerformanceBudgetTests` guard).
 ✅ Plan redesign Month dots landed 33d8f6c..b312ea8 (builder 2026-12-08; leftover branch agent/plan-month-dots auto-cleanup). Plan week redesign item done. Next: next free item per BACKLOG Roadmap / Inbox (LAUNCH.md order; freeze 14 Dec).
