@@ -85,7 +85,7 @@ extension RecipeParser {
     /// because `TimeExtractor` reads " to " as a range.
     /// The upper bound may end in a fraction ("1 - 1 1/2 hours", "1 - 1½ hrs") when a time unit follows it, so "Prep 5-10
     /// 1/2 cup" stays 10.
-    static let rangeOrClockTail = #"(?:(?:[ \t]*[-–—][ \t]*| +to +)\d+(?:\.\d+)?(?:"# + fractionPart
+    static let rangeOrClockTail: String = #"(?:(?:[ \t]*[-–—][ \t]*| +to +)\d+(?:\.\d+)?(?:"# + fractionPart
         + #"(?=[ \t]*(?:"# + hoursUnitPattern + "|" + minutesUnitPattern + #"|h|m)\b)|(?![\d/⁄]|\.\d))"#
         + #"|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
 

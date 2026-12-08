@@ -105,6 +105,8 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 45 min - 1 ½ hrs", 90),
             ("Cook time: 1 - 1 1/2 hours", 90),
             ("Cook time: 1 - 1½ hours", 90),
+            ("Cook time: 1 - 1½ h", 90),
+            ("Cook time: 1-1/2 hours", 90),
             ("Cook time: 1½ hours", 90),
             ("Cook time: ½ hour", 30),
         ]
