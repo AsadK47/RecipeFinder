@@ -21,7 +21,7 @@ Simple and obvious beats clever. Research behind it (recipe-app layouts, planner
 
 **You** (avatar, top right on every tab; replaces the Me tab): photo and name, **Food preferences** (optional:
 how you eat, what to avoid, household size — tailors Discover; stays on your iPhone), cooking history, badges as one
-small section near the bottom, Settings.
+small section near the bottom; Settings is the gear in its top bar (one way in, owner 2026-12-08).
 
 **Key flows**
 - *Plan a recipe:* on any recipe, **Add to plan** → a half sheet of the next 14 days with what's already planned → tap a
