@@ -112,6 +112,7 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 1½ to 2 hrs", 120),
             ("Cook time: 1 1/2 - 2 hours", 120),
             ("Cook time: ½ to 1 hour", 60),
+            ("Cook time: ¼ to ½ hour until golden", 30),
         ]
     )
     func unitRange(text: String, expected: Int) {

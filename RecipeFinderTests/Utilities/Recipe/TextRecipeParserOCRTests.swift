@@ -114,6 +114,8 @@ import Testing
         ("Prep time: 1½ to 2 hrs\nCook 1 1/2 - 2 hours", 120, 120),
         ("Prep ½ to 1 hour\nCook 3/4 - 1 hr", 60, 60),
         ("Prep 1-1/2 to 2½ hours\nCook time: 1½–2 h", 150, 120),
+        // A glyph on the right with words after it read the left glyph alone (challenger 2026-12-08).
+        ("Prep ½ to ¾ hour plus chilling\nCook ¼ to ½ hour until golden", 45, 30),
         // A fraction with no time unit after it is not the range's end.
         ("Prep 5-10 1/2 cup\nCook 20 min", 10, 20),
     ])

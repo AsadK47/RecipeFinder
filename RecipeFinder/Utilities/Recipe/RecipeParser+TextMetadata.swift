@@ -83,11 +83,16 @@ extension RecipeParser {
     /// What may follow a time's first number on the same line: a range's upper bound ("-30", " to 30") or a clock's
     /// minutes (":30", ":30:00"). [ \t] only, so a bullet "- 2 onions" under "Prep 10" is not a range; spaces round "to"
     /// because `TimeExtractor` reads " to " as a range.
-    /// The upper bound may end in a fraction ("1 - 1 1/2 hours", "1 - 1½ hrs") when a time unit follows it, so "Prep 5-10
-    /// 1/2 cup" stays 10.
-    static let rangeOrClockTail: String = #"(?:(?:[ \t]*[-–—][ \t]*| +to +)\d+(?:\.\d+)?(?:"# + fractionPart
-        + #"(?=[ \t]*(?:"# + hoursUnitPattern + "|" + minutesUnitPattern + #"|h|m)\b)|(?![\d/⁄]|\.\d))"#
-        + #"|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
+    /// The upper bound may end in a fraction ("1 - 1 1/2 hours", "1 - 1½ hrs") or be one ("½ to ¾ hour") when a time
+    /// unit follows it, so "Prep 5-10 1/2 cup" stays 10.
+    static let rangeOrClockTail: String = {
+        let unit = #"(?=[ \t]*(?:"# + hoursUnitPattern + "|" + minutesUnitPattern + #"|h|m)\b)"#
+        return "(?:" + rangeJoiner + #"(?:\d+(?:\.\d+)?(?:"# + fractionPart + unit + #"|(?![\d/⁄]|\.\d))|[¼½¾⅓⅔]"#
+            + unit + ")" + #"|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
+    }()
+
+    /// The dash or " to " between a range's two amounts in `rangeOrClockTail`.
+    static let rangeJoiner = #"(?:[ \t]*[-–—][ \t]*| +to +)"#
 
     /// A whole number's fraction: " 1/2", "-1/2", "½", " ½" (`TimeExtractor` joins each to the whole number).
     static let fractionPart = #"(?:[ \t-]+\d/\d(?!\d)|[ \t-]*[¼½¾⅓⅔])"#

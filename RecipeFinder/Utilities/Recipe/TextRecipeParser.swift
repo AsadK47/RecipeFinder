@@ -366,7 +366,7 @@ enum TextRecipeParser {
     /// other end ("1½ to 2 hrs"), so a method's "Cook ½ cup onions" doesn't hide a later "Cook time: 30 min" and "Prep
     /// 10 1/2 cup" stays 10.
     private static let timeAmount: String = {
-        let range = #"(?:[ \t]*(?:[-–—]|to\b)[ \t]*"# + RecipeParser.timeAmountPattern + ")?"
+        let range = "(?:" + RecipeParser.rangeJoiner + RecipeParser.timeAmountPattern + ")?"
         let unit = "(?=" + range + #"\s*(?:"# + RecipeParser.hoursUnitPattern + "|" + RecipeParser.minutesUnitPattern
             + #"|h|m)\b)"#
         let fraction = #"(?:\d[/⁄]\d(?!\d)|[¼½¾⅓⅔])"# + unit
