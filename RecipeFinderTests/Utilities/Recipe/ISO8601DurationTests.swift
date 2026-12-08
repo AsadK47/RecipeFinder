@@ -131,6 +131,38 @@ struct RecipeParserExtractTimeTests {
         #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
     }
 
+    // Web labels had no single "h" ("Prep time: 1h30" → nil) and stopped before an hour's bare minutes ("1 hr 30 - 2
+    // hrs" → 60); they now read the span as text labels do (challenger 2026-12-08).
+    @Test(
+        "A web label reads an hour's bare minutes and a single h",
+        arguments: [
+            ("Prep time: 1h30", RecipeParser.TimeType.prep, 90),
+            ("Cook time: 1 hr 30 - 2 hrs", .cook, 120),
+            ("Cook time: 1h30-2h", .cook, 120),
+            ("Cook time: 1 hour 15", .cook, 75),
+            ("Cook time: 1 hr 30-45 min", .cook, 105),
+            ("Cook time: 1 hr 30 to 45 min", .cook, 105),
+            ("Cook time: 1h30m", .cook, 90),
+            ("Total time: 2h 30m", .total, 150),
+            ("Cook time: 2h", .cook, 120),
+            ("Prep time: 1h30\nCook time: 20 min", .prep, 90),
+            // A number with words after it is not the hour's minutes; nor is a range with words after it.
+            ("Cook time: 1 hr 4 people", .cook, 60),
+            ("Cook time: 1 hr 4-6 servings", .cook, 60),
+            ("Cook time: 1 hr 30 - 15 min resting", .cook, 60),
+            ("Cook time: 1 hr 2. Preheat the oven", .cook, 60),
+        ]
+    )
+    func hourBareMinutes(text: String, type: RecipeParser.TimeType, expected: Int) {
+        #expect(RecipeParser.extractTime(from: text, type: type) == expected)
+    }
+
+    @Test("A single h is a unit only at a word break or before a number",
+          arguments: ["Cook time: 20 heaped spoons", "Cook time: 2 hob rings"])
+    func singleHNeedsABreak(text: String) {
+        #expect(RecipeParser.extractTime(from: text, type: .cook) == nil)
+    }
+
     @Test func totalWithActivePartKeepsTheTotal() {
         #expect(RecipeParser.extractTime(from: "Total time: 1 hour - 10 minutes active", type: .total) == 60)
     }
