@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-08, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-08 Inbox 🐞 Two ways into Settings — `agent/one-settings` (a119b94), red proof `agent/one-settings-red` (896b8bb).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -208,6 +209,7 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Inbox 🐞 Two ways into Settings** (`agent/one-settings`, builder 2026-12-08): keep the top-bar gear, delete the bottom row (owner looked at the top first; one tap). Guard is a source scan (`ScreenRulesTests.oneWayIntoSettings`: exactly one `showSettings = true`, in YouView) because UI tests only run nightly/dispatch. Pre-mortem: (1) Settings unreachable → `testYouGearOpensSettings` + every screenshot that calls `openSettings`; (2) row comes back → `oneWayIntoSettings` + UI assert `me.settings` absent; (3) UI helpers still wait for `me.settings` and time out → dispatched UI shards on the branch.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
