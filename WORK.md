@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-08, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-08 Inbox 🟡 glyph fraction on a range's right side — `agent/range-glyph-fraction` (b5fc9a7), red proof `agent/range-glyph-fraction-red` (4941dbe). Pre-mortem: (1) a bad regex makes `try?` return nil → every label time lost — caught by existing label tests; (2) "Prep 5-10 1/2 cup" read as 10½ — pinned; (3) glyph amount over-joins "30 - ½" — TimeExtractor's own rule, accepted.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
