@@ -265,6 +265,19 @@ struct ScreenRulesTests {
         #expect(menus >= 2, "The scan should find the tab menus")
     }
 
+    /// Owner 2026-12-08 "there should only be 1": Settings is the gear in You's top bar, not also a row near the bottom.
+    @Test("Settings has one way in: You's gear")
+    func oneWayIntoSettings() throws {
+        var ways: [String] = []
+        for url in try Self.swiftFiles(in: [""]) {
+            for (number, line) in try Self.codeLines(of: url) where line.contains("showSettings = true") {
+                ways.append("\(url.lastPathComponent):\(number)")
+            }
+        }
+        #expect(ways.count == 1, "Settings should open from one place, You's gear — found \(ways)")
+        #expect(ways.allSatisfy { $0.hasPrefix("YouView.swift:") }, "Settings opens from You — found \(ways)")
+    }
+
     @Test("A tab menu's default icon is More (•••)")
     func overflowDefaultIsEllipsis() {
         #expect(CircleMenuButton(accessibilityLabel: "More options") { EmptyView() }.icon == "ellipsis")
