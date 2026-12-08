@@ -169,10 +169,12 @@ struct RecipeParser {
         text = text.replacingOccurrences(of: "</p>", with: "\n\n", options: .regularExpression)
         // Turn every block-level close into a line break so headings/list items stay on their own lines — including minified pages with no source newlines, which the line-based heuristics otherwise miss.
         text = text.replacingOccurrences(
-            of: "</(div|li|h[1-6]|ul|ol|tr|section|article|header|table|blockquote)>",
+            of: "</(div|li|h[1-6]|ul|ol|tr|section|article|header|table|blockquote|dl|dt|dd)>",
             with: "\n",
             options: [.regularExpression, .caseInsensitive]
         )
+        // Cells in a row stay on one line ("200g | flour" → "200g flour") but never glue ("Serves4", "Prep time20 mins").
+        text = text.replacingOccurrences(of: "</t[dh]>", with: " ", options: [.regularExpression, .caseInsensitive])
 
         text = text.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
 
