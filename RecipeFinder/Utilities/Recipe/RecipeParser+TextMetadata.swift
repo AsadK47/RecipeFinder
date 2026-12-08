@@ -83,8 +83,17 @@ extension RecipeParser {
     /// What may follow a time's first number on the same line: a range's upper bound ("-30", " to 30") or a clock's
     /// minutes (":30", ":30:00"). [ \t] only, so a bullet "- 2 onions" under "Prep 10" is not a range; spaces round "to"
     /// because `TimeExtractor` reads " to " as a range.
-    static let rangeOrClockTail =
-        #"(?:(?:[ \t]*[-–—][ \t]*| +to +)\d+(?:\.\d+)?(?![\d/⁄]|\.\d)|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
+    /// The upper bound may end in a fraction ("1 - 1 1/2 hours", "1 - 1½ hrs") when a time unit follows it, so "Prep 5-10
+    /// 1/2 cup" stays 10.
+    static let rangeOrClockTail = #"(?:(?:[ \t]*[-–—][ \t]*| +to +)\d+(?:\.\d+)?(?:"# + fractionPart
+        + #"(?=[ \t]*(?:"# + hoursUnitPattern + "|" + minutesUnitPattern + #"|h|m)\b)|(?![\d/⁄]|\.\d))"#
+        + #"|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
+
+    /// A whole number's fraction: " 1/2", "-1/2", "½", " ½" (`TimeExtractor` joins each to the whole number).
+    static let fractionPart = #"(?:[ \t-]+\d/\d(?!\d)|[ \t-]*[¼½¾⅓⅔])"#
+
+    /// A time amount: "20", "1.5", "1 1/2", "1-1/2", "1½", "½".
+    static let timeAmountPattern = #"(?:\d+(?:\.\d+)?"# + fractionPart + "?|[¼½¾⅓⅔])"
 
     /// A second duration after a dash or "to" when the first carries its own unit ("45 minutes to 1 hour", "1 hr - 1 hr
     /// 15 min"): `rangeMinutes` reads the range's upper bound. It needs a time unit ending in a word break, so "25 minutes
@@ -92,7 +101,7 @@ extension RecipeParser {
     /// chilling" or "1 hour - 10 minutes active" keeps the left side. [ \t] only, as above.
     static let unitRangeTail: String = {
         let unit = "(?:\(hoursUnitPattern)|\(minutesUnitPattern)|h|m)"
-        return #"(?<rangeTail>[ \t]*(?:[-–—]|to\b)[ \t]*(?<rangeEnd>\d+(?:\.\d+)?(?:[ \t-]+\d/\d(?!\d))?[ \t]*"# + unit
+        return #"(?<rangeTail>[ \t]*(?:[-–—]|to\b)[ \t]*(?<rangeEnd>"# + timeAmountPattern + #"[ \t]*"# + unit
             + #"\b(?:[ \t]*\d+[ \t]*(?:"# + minutesUnitPattern + #"|m)\b)?)(?=[ \t]*(?:$|[\r\n,.;:()|•·])))?"#
     }()
 
@@ -120,7 +129,7 @@ extension RecipeParser {
         case .total: labels = ["total time"]
         }
         let unit = "(?:\(minutesUnitPattern)|\(hoursUnitPattern))"
-        let amount = #"\d+(?:\.\d+)?(?:[ \t-]+\d/\d(?!\d))?"#
+        let amount = timeAmountPattern
         // A clock needs no unit; any other amount does, so "Cook time: 3 steps" stays nil.
         let clock = #"\d{1,3}:[0-5]\d(?::[0-5]\d)?(?!\d)(?:[ \t]*"# + unit + ")?"
         let duration = amount + rangeOrClockTail + #"\s*"# + unit + #"(?:[ \t]*\d+[ \t]*"# + minutesUnitPattern + ")?"
