@@ -155,14 +155,20 @@ struct RecipeParserExtractTimeTests {
             ("Prep time: 10 minutesYield: Makes 2 cups", .prep, 10),
             ("Total time: 2 hoursServes 4", .total, 120),
             ("Cook time: 1 hr 30 minsServings: 4", .cook, 90),
+            // Minutes glued to "h" are the hour's even with more on the line (challenger 2026-12-08).
+            ("Prep time: 1h30 | Cook time: 20 min", .prep, 90),
+            ("Prep time: 1h30Cook time: 20 min", .prep, 90),
+            ("Total time: 1h30.", .total, 90),
+            // A lone "m" needs a word break: "medium" is not minutes.
+            ("Cook time: 1 hour 2 medium onions", .cook, 60),
         ]
     )
     func hourBareMinutes(text: String, type: RecipeParser.TimeType, expected: Int) {
         #expect(RecipeParser.extractTime(from: text, type: type) == expected)
     }
 
-    @Test("A single h is a unit only at a word break or before a number",
-          arguments: ["Cook time: 20 heaped spoons", "Cook time: 2 hob rings"])
+    @Test("A lone h or m is a unit only at a word break (h: or before a number)",
+          arguments: ["Cook time: 20 heaped spoons", "Cook time: 2 hob rings", "Cook time: 3 medium onions"])
     func singleHNeedsABreak(text: String) {
         #expect(RecipeParser.extractTime(from: text, type: .cook) == nil)
     }

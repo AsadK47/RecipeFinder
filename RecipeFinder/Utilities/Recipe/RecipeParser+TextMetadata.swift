@@ -108,13 +108,15 @@ extension RecipeParser {
     /// A duration's unit after its amount, shared by web and text labels: a minute word or "m", or an hour word or "h"
     /// that may run into the hour's bare minutes. Those join the span only at the line's end ("1h30", "1 hr 30-45 min",
     /// "1 hr 30 to 45 min") or before a range to hours ("1 hr 30 - 2 hrs"); "h" before a digit has no word break.
-    /// "1 hr 4 people", "1 hr 4-6 servings" and "1 hr 30 - 15 min resting" keep 1 hr. Web text needs no break after a
+    /// "1 hr 4 people", "1 hr 4-6 servings" and "1 hr 30 - 15 min resting" keep 1 hr. Minutes glued to "h" are always
+    /// the hour's ("1h30 | Cook time…", "1h30Cook time…" on flattened web text). Web text needs no break after a
     /// unit word (`cleanHTML` glues "10 minutes</span><span>Yield" into "10 minutesYield"); a lone letter always does.
     static func durationUnit(wordBreak: Bool) -> String {
         let hours = "(?:\(hoursUnitPattern)|h)", minutes = "(?:\(minutesUnitPattern)|m)"
         let lineEnd = #"(?=[ \t]*(?:$|[\r\n]))"#, joiner = #"[ \t]*(?:[-–—]|to\b)[ \t]*"#
         let bareMinutes = #"[ \t]*[0-5]?\d(?![\d/⁄:]|\.\d)(?:"# + joiner + #"[0-5]?\d[ \t]*"# + minutes + #"\b"# + lineEnd
             + "|" + lineEnd + "|(?=" + joiner + #"\d+(?:\.\d+)?[ \t]*"# + hours + #"\b))"#
+            + #"|(?<=h)[0-5]\d(?![\d/⁄:]|\.\d)"#
         let hour = wordBreak ? hours + #"(?:\b|(?=\d))"# : "(?:" + hoursUnitPattern + #"|h(?:\b|(?=\d)))"#
         return "(?:" + hour + "(?:" + bareMinutes + ")?|" + minuteUnit(wordBreak: wordBreak) + ")"
     }

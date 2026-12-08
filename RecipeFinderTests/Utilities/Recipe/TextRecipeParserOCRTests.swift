@@ -139,6 +139,8 @@ import Testing
         ("Prep 1 hr 4 people\nCook time: 1h30m", 60, 90),
         ("Prep 1 hr 4-6 servings\nCook 1 hr 30 - 15 min resting", 60, 60),
         ("Prep 4h 1-2 times\nCook time: 1 hr 2. Preheat the oven", 240, 60),
+        // Minutes glued to "h" are the hour's even before punctuation; a unit word needs a break after it here.
+        ("Prep 1h30.\nCook time: 1 hour\n2 minced garlic cloves", 90, 60),
     ])
     func bareMinutesAfterHours(text suffix: String, expectedPrep: Int, expectedCook: Int) {
         let full = """
