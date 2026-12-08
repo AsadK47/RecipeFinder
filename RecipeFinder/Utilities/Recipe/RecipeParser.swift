@@ -182,7 +182,8 @@ struct RecipeParser {
         )
         // HTML5 lets a page omit those closes (`<td>200g<td>flour`, `<dt>Prep time<dd>20 mins`), so the next cell's
         // opening tag implies them: a row or term starts a line unless a close already broke it, a cell is a space.
-        text = text.replacingOccurrences(of: "(?<!\n)<(tr|dt)\\b[^>]*>", with: "\n", options: tagOptions)
+        // The lookbehind skips spaces between a close's break and the tag ("</tr> <tr>"), or rows would gain a blank line.
+        text = text.replacingOccurrences(of: "(?<!\n[ \t]{0,40})<(tr|dt)\\b[^>]*>", with: "\n", options: tagOptions)
         text = text.replacingOccurrences(of: "<(t[dh]|dd)\\b[^>]*>", with: " ", options: tagOptions)
 
         text = text.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)

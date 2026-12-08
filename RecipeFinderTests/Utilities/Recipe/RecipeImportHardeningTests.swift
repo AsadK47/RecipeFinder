@@ -65,6 +65,8 @@ import Foundation
         ("<table><tr><td>200g<td>flour<tr><td>2<td>eggs</table>", "200g flour\n2 eggs"),
         ("<dl><dt>Prep time<dd>20 mins<dt>Cook time<dd>1 hour</dl>", "Prep time 20 mins\nCook time 1 hour"),
         ("<TABLE><TR><TD>2 tbsp<TD>oil<TR><TH>1<TH>lemon</TABLE>", "2 tbsp oil\n1 lemon"),
+        // Space between a closed row and the next adds no blank line (reviewer 2026-12-08).
+        ("<table><tr><td>a</td></tr> <tr><td>b</td></tr></table>", "a\nb"),
         // An opening tag that only shares a prefix (<thead>, <track>) is not a cell.
         ("<table><thead><tr><th>Amount</th></tr></thead></table>", "Amount"),
     ])
