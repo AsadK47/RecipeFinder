@@ -38,4 +38,22 @@ import Foundation
     func servingsBounds(text: String, expected: Int?) {
         #expect(RecipeParser.extractServings(from: text) == expected)
     }
+
+    @Test("Table and definition cells don't glue into the next cell's text", arguments: [
+        ("<dl><dt>Prep time</dt><dd>20 mins</dd><dt>Cook time</dt><dd>1 hour</dd></dl>", "Prep time\n20 mins\nCook time\n1 hour"),
+        ("<table><tr><th>Amount</th><th>Ingredient</th></tr><tr><td>200g</td><td>flour</td></tr></table>",
+         "Amount Ingredient\n200g flour"),
+        ("<TABLE><TR><TD>2 tbsp</TD><TD>oil</TD></TR></TABLE>", "2 tbsp oil"),
+    ])
+    func cellsKeepABreak(html: String, expected: String) {
+        #expect(RecipeParser.cleanHTML(html) == expected)
+    }
+
+    @Test("A yield cell keeps its number apart from the next cell's time", arguments: [
+        "<table><tr><td>Serves</td><td>4</td><td>20 mins</td></tr></table>",
+        "<dl><dd>Serves 4</dd><dd>20 mins</dd></dl>",
+    ])
+    func yieldCellStaysApart(html: String) {
+        #expect(RecipeParser.extractServings(from: RecipeParser.cleanHTML(html)) == 4)
+    }
 }
