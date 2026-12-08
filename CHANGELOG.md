@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-08 · Inbox web label "Prep time: 1h30" · dcc1007
+- For you: Recipes saved from a website that write a time like "Prep time: 1h30" or "Cook time: 1 hr 30 - 2 hrs" now fill in the right time, an hour and a half or two hours.
+- Behind the build: new tests failed first on the old reading; a reviewer and a challenger found two ways real web pages could still trip it up, both fixed and pinned before landing.
+
 ## 2026-12-08 · Inbox glyph fraction on a range's right side · f9ac5ee
 - For you: Recipes that give a time like "Cook time: 45 minutes to 1½ hours" or "1 - 1 1/2 hours" now fill in an hour and a half, and web recipes written "1½ hours" or "½ hour" get their time too.
 - Behind the build: new tests failed first on the old reading, and a reviewer and a challenger each tried dozens of tricky times against the new rule without finding a wrong answer.

@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 web label "Prep time: 1h30" landed d8c22fe..dcc1007 (builder 2026-12-08; leftover branches agent/web-label-h red proof unmerged — delete, agent/web-label-h-2 auto-cleanup). Next: Inbox 🟡 text label left-side fraction, then U+00A0, then new 🟡 `cleanHTML` cell gluing (freeze 14 Dec).
 ✅ Inbox 🟡 glyph fraction on a range's right side landed fb01076..f9ac5ee (builder 2026-12-08; leftover branches agent/range-glyph-fraction auto-cleanup, agent/range-glyph-fraction-red unmerged — delete). Next: Inbox 🟡 web label `RecipeParser.extractTime` "1h30" (add single "h" unit), then text label left-side fraction, then U+00A0 (freeze 14 Dec).
 ✅ Inbox 🟡 text label "Cook time: 1h30" landed a8a5125..c8a48c0 (builder 2026-12-08; leftover branches agent/label-bare-minutes auto-cleanup, agent/label-bare-minutes-red unmerged — delete). Next: Inbox 🟡 glyph fraction on a range's right side, then new Inbox 🟡 web label `RecipeParser.extractTime` "1h30" (freeze 14 Dec).
 ✅ Inbox 🟡 label vs bare range rule landed 4648f3d..3441578 (builder 2026-12-08; sum rule chosen over the competing larger-side branch; leftover branches agent/label-sum-range, -red, agent/label-bare-range, -red, agent/label-range-one-rule unmerged — delete). Next: Inbox 🟡 text label "Cook time: 1h30" → 1 min (`TextRecipeParser.extractMinutes`), then glyph fraction on a range's right side.
