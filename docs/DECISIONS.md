@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-08 · Text label left-side fraction (builder)
+- **Inbox 🟡 text label left-side fraction** (landed 91cbedc..1bca61f, builder 2026-12-08): `TextRecipeParser.timeAmount`'s fraction lookahead now accepts a unit after a range's other end (`RecipeParser.timeAmountPattern`), not a full switch to the web pattern — the text label still needs a unit so "Cook ½ cup onions" can't hide a later label. Pre-mortem: (1) "1½ to 2 hrs" still 1 → new `rangesAndClockTimes` rows; (2) "Prep 5-10 1/2 cup" starts reading the fraction → existing row; (3) web/text disagree → parity rows in `ISO8601DurationTests.unitRange`. Challenger + reviewer: a glyph right end with words after it then read the left glyph alone — `rangeOrClockTail` now takes a bare glyph end and both share `rangeJoiner`.
+
 ## 2026-12-08 · One way into Settings (builder)
 - **Inbox 🐞 Two ways into Settings** (landed 72e02de): keep the top-bar gear, delete the bottom row (owner looked at the top first; one tap). Guard is a source scan (`ScreenRulesTests.oneWayIntoSettings`: exactly one `showSettings = true`, in YouView) because UI tests only run nightly/dispatch. Pre-mortem: (1) Settings unreachable → `testYouGearOpensSettings` + every screenshot that calls `openSettings`; (2) row comes back → `oneWayIntoSettings` + UI assert `me.settings` absent; (3) UI helpers still wait for `me.settings` and time out → dispatched UI shards on the branch.
 

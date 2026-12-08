@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-08, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-08 Inbox 🟡 text label left-side fraction — `agent/label-left-fraction` (440c4c5), red proof `agent/label-left-fraction-red` (6453338).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -72,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 text label left-side fraction landed 91cbedc..1bca61f (builder 2026-12-08; leftover branches agent/label-left-fraction auto-cleanup, agent/label-left-fraction-red unmerged — delete). Next: Inbox 🟡 U+00A0 in web times, then `cleanHTML` cell gluing (freeze 14 Dec).
 ✅ Inbox 🐞 Two ways into Settings landed 7762584..72e02de (builder 2026-12-08; leftover branches agent/one-settings auto-cleanup, agent/one-settings-red unmerged — delete). Next: Inbox 🟡 text label left-side fraction, then U+00A0, then `cleanHTML` cell gluing (freeze 14 Dec).
 ✅ Inbox 🟡 web label "Prep time: 1h30" landed d8c22fe..dcc1007 (builder 2026-12-08; leftover branches agent/web-label-h red proof unmerged — delete, agent/web-label-h-2 auto-cleanup). Next: Inbox 🟡 text label left-side fraction, then U+00A0, then new 🟡 `cleanHTML` cell gluing (freeze 14 Dec).
 ✅ Inbox 🟡 glyph fraction on a range's right side landed fb01076..f9ac5ee (builder 2026-12-08; leftover branches agent/range-glyph-fraction auto-cleanup, agent/range-glyph-fraction-red unmerged — delete). Next: Inbox 🟡 web label `RecipeParser.extractTime` "1h30" (add single "h" unit), then text label left-side fraction, then U+00A0 (freeze 14 Dec).
@@ -210,7 +210,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Inbox 🟡 text label left-side fraction** (`agent/label-left-fraction`, builder 2026-12-08): `TextRecipeParser.timeAmount`'s fraction lookahead now accepts a unit after a range's other end (`RecipeParser.timeAmountPattern`), not a full switch to the web pattern — the text label still needs a unit so "Cook ½ cup onions" can't hide a later label. Pre-mortem: (1) "1½ to 2 hrs" still 1 → new `rangesAndClockTimes` rows; (2) "Prep 5-10 1/2 cup" starts reading the fraction → existing row; (3) web/text disagree → parity rows in `ISO8601DurationTests.unitRange`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
