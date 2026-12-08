@@ -93,8 +93,8 @@ enum TimeExtractor {
 
     /// Two durations joined by a dash or "to": a right side at least as long is the range's upper bound ("45 minutes
     /// to 1 hour" → 60); a shorter one is more time ("25 min - 15 min" → 40, "1 hr - 30 min" → 90) — over-reading is
-    /// safer for a timer or Quick Meals than under-reading. The one rule for bare times and labels
-    /// (`RecipeParser.rangeMinutes`).
+    /// safer for a timer or Quick Meals than under-reading. Shared with labels (`RecipeParser.rangeMinutes`) when the range
+    /// ends the phrase; with words after it ("15 min rest") a label keeps its left side and a bare time adds the step.
     static func unitRangeMinutes(_ left: Int, _ right: Int) -> Int { right >= left ? right : left + right }
 
     /// "45 minutes to 1 hour", "1 hr – 1 hr 15 min": a range whose left side carries its own unit, read by

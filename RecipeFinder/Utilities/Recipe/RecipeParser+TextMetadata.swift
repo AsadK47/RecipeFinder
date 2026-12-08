@@ -97,7 +97,8 @@ extension RecipeParser {
     }()
 
     /// Minutes of a label's span, from `lower` to the end of `match`. With a `unitRangeTail` it is read by
-    /// `TimeExtractor.unitRangeMinutes`, the rule bare times share ("25 min - 15 min" → 40 in both).
+    /// `TimeExtractor.unitRangeMinutes`, the rule bare times share when the range ends the
+    /// phrase ("25 min - 15 min" → 40 in both).
     static func rangeMinutes(from lower: String.Index, in text: String, match: NSTextCheckingResult) -> Int? {
         guard let whole = Range(match.range, in: text) else { return nil }
         guard let tail = Range(match.range(withName: "rangeTail"), in: text),
