@@ -376,16 +376,8 @@ enum TextRecipeParser {
     private static func extractMinutes(_ pattern: String, in rawText: String) -> Int? {
         let text = NumberText.plain(rawText)
         // Single letters allowed here ("2h 30m") — the trailing \b stops "m" matching into "medium".
-        let hours = "(?:\(RecipeParser.hoursUnitPattern)|h)", minutes = "(?:\(RecipeParser.minutesUnitPattern)|m)"
-        // An hour's bare minutes join the span only at the line's end ("1h30", "1 hr 30-45 min", "1 hr 30 to 45 min") or
-        // before a range to hours ("1 hr 30 - 2 hrs"); "h" before a digit has no word break. "1 hr 4 people", "1 hr 4-6
-        // servings" and "1 hr 30 - 15 min resting" keep 1 hr.
-        let lineEnd = #"(?=[ \t]*(?:$|[\r\n]))"#, joiner = #"[ \t]*(?:[-–—]|to\b)[ \t]*"#
-        let bareMinutes = #"[ \t]*[0-5]?\d(?![\d/⁄:]|\.\d)(?:"# + joiner + #"[0-5]?\d[ \t]*"# + minutes + #"\b"# + lineEnd
-            + "|" + lineEnd + "|(?=" + joiner + #"\d+(?:\.\d+)?[ \t]*"# + hours + #"\b))"#
-        let withUnit = pattern + RecipeParser.rangeOrClockTail
-            + #"(?:\s*(?:"# + hours + #"(?:\b|(?=\d))(?:"# + bareMinutes + ")?|" + minutes + #"\b))?"#
-            + #"(?:\s*\d+\s*"# + minutes + #"\b)?"# + RecipeParser.unitRangeTail
+        let withUnit = pattern + RecipeParser.rangeOrClockTail + #"(?:\s*"# + RecipeParser.durationUnit + ")?"
+            + #"(?:\s*\d+\s*(?:"# + RecipeParser.minutesUnitPattern + #"|m)\b)?"# + RecipeParser.unitRangeTail
         guard let regex = try? NSRegularExpression(pattern: withUnit, options: .caseInsensitive),
               let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
               let numRange = Range(match.range(at: 1), in: text),
