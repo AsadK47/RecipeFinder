@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-08 · Plan week Month dots · b312ea8
+- For you: Plan's Month shows a small dot under each day for every breakfast, lunch or snack you've planned, beside the dinner photo, and VoiceOver reads each meal by name.
+- Behind the build: new tests pin one dot per meal and every meal in the spoken label, and a challenger noticed the month screenshot had no dots to check, so the UI test now plans a breakfast first.
+
 ## 2026-12-07 · Plan week Fill the week · d8eb8a0
 - For you: "Fill the week for me" now sits under the day's meals as Plan's one big button, and suggests a dinner for each free night. Your shopping list lives in Groceries, where the "From your plan" card turns the week into a list.
 - Behind the build: tests pin when the button shows (a free night ahead) and when it doesn't, and two independent reviewers led to a larger button, clearer Help text and some unused code removed.

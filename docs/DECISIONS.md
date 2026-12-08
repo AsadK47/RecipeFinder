@@ -4,6 +4,16 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-08 · Plan week Month dots (builder)
+- **Plan Month dots** (landed b312ea8, builder 2026-12-08): each Month day keeps its dinner photo and adds a
+  row of dots, one per other meal (pure `PlanDay.otherMeals`, same dot as the week strip); a day without dinner keeps
+  the photo's space so dots line up. VoiceOver reads every meal by name (`PlanDay.monthCellLabel`: "Today, Wednesday
+  18 November, breakfast: Porridge and dinner: Curry"; past days add ", cooked"; empty = "nothing planned", as the
+  strip). Past days now show their cooked meals' dots too (dimmed), matching the week. **Pre-mortem:** (1) dots push
+  the cell taller / clip at large text → shot 72-plan-month (the UI flow now plans a breakfast first, so the shot
+  draws a dot and asserts the label names it — challenger found the shot had no dots); (2) a twin plan draws two dots → `monthDotsAreOnePerOtherMeal`;
+  (3) label drops a meal or misorders → `monthCellSaysEveryMeal`.
+
 ## 2026-12-07 · Plan week Fill the week (builder)
 - **Plan redesign (5) Fill the week** (`agent/plan-fill-week`, builder 2026-12-07): label "Fill the week for me" from the
   owner-picked mock-up; deck keeps its "Plan my week" title (Privacy 4.2/4.3 name it) and `plan.planMyWeek` id (UI tests).

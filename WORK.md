@@ -1,7 +1,7 @@
 # WORK.md — handoff (2026-12-07, builder agent)
 
 ## In progress
-- Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). 🚧 builder agent 2026-12-08 Month dots on `agent/plan-month-dots`.
+- Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
 Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLOG step 7):
@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Plan redesign Month dots landed 33d8f6c..b312ea8 (builder 2026-12-08; leftover branch agent/plan-month-dots auto-cleanup). Plan week redesign item done. Next: next free item per BACKLOG Roadmap / Inbox (LAUNCH.md order; freeze 14 Dec).
 ✅ Plan redesign (5) Fill the week landed 039d0f7..d8eb8a0 (builder 2026-12-07; leftover branch agent/plan-fill-week auto-cleanup). Next: Plan redesign Month dots (one dot per other meal, VoiceOver reads every meal) on `agent/plan-month-dots`.
 ✅ Plan redesign (4) Use soon landed 8a23e9d..38a2ecb (builder 2026-12-07; leftover branch agent/plan-use-soon auto-cleanup). Next: Plan redesign (5) Fill the week for me as the one bottom primary, Get groceries leaves Plan, on `agent/plan-fill-week`.
 ✅ Inbox 🐞 nightly `testZZZZGroceriesFromPlan` landed e806afe (builder 2026-12-07; leftover branch agent/groceries-shop-tick-order auto-cleanup). Plan redesign (4) Use soon is another session's claim on `agent/plan-use-soon` (Build & Test green 47897391689, Screenshots 47900422152 queued) — that session lands it; next free item: Inbox 🟡 At home search render (or Plan (5) once (4) lands).
@@ -201,14 +202,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Plan Month dots** (`agent/plan-month-dots`, builder 2026-12-08): each Month day keeps its dinner photo and adds a
-  row of dots, one per other meal (pure `PlanDay.otherMeals`, same dot as the week strip); a day without dinner keeps
-  the photo's space so dots line up. VoiceOver reads every meal by name (`PlanDay.monthCellLabel`: "Today, Wednesday
-  18 November, breakfast: Porridge and dinner: Curry"; past days add ", cooked"; empty = "nothing planned", as the
-  strip). Past days now show their cooked meals' dots too (dimmed), matching the week. **Pre-mortem:** (1) dots push
-  the cell taller / clip at large text → shot 72-plan-month (the UI flow now plans a breakfast first, so the shot
-  draws a dot and asserts the label names it — challenger found the shot had no dots); (2) a twin plan draws two dots → `monthDotsAreOnePerOtherMeal`;
-  (3) label drops a meal or misorders → `monthCellSaysEveryMeal`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
