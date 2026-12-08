@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-08 · cleanHTML cells (builder)
+- **Inbox 🟡 `cleanHTML` cell gluing** (landed 8afe1e5): `</td>`/`</th>`/`</dt>` → a space, not a line break — a row's cells and a term with its definition read as one line ("200g flour", "Difficulty Easy"); `extractDifficulty` takes `[ \t]*` after its label, so a break after `</dt>` lost "Difficulty</dt><dd>Easy" (reviewer). The cell regex eats the source whitespace after the tag (indented markup) and runs before block closes, else "</td></tr>" swallows the row's break (CI 48156081245). Rejected: breaking on opening tags too (omitted close tags) — kept to the item; Inbox 🟡.
+
 ## 2026-12-08 · No-break spaces in times (builder)
 - **Inbox 🟡 U+00A0 in web times** (landed 4a124d3): fold in `NumberText.plain`, not `cleanHTML` — pasted text and step timers carry `&nbsp;`-decoded spaces too, and every time/amount parser already runs `plain`. All fixed-width Zs spaces fold (U+00A0, U+2000–U+200A, U+202F, U+205F, U+3000), not U+2028/2029 (line breaks). Rejected: widening each `[ \t]` gap to `\h` (many regexes, easy to miss one). Cost: the fast path is skipped on more web text (speed only).
 

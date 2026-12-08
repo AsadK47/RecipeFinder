@@ -1344,3 +1344,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Timing] `onChange(of: searchText)` runs after the render that sees the new text, so a keystroke may show the previous prefix's rows for one frame (both reviewers; harmless: adds use `searchText`/the tapped name). Not fixed.
 - ⚔️ [Tests] Deleting the view's `onChange` or passing `addedKeys: []` fails no unit test; only the UI tests (`testZZZZGroceriesFromPlan`, "Already in kitchen") notice. Accepted: thin view glue.
 - ⚔️ [Perf] Other `IngredientNormalizer.normalize` callers with more than 200 distinct lines still clear its cache on overflow. Later → Smells if a budget shows it.
+
+## 2026-12-08 (item pass: `cleanHTML` cell gluing — fixed: `</dt>` as a line break lost dl difficulty labels; weak yield oracle relied on the 1–100 bound)
+- ⚔️ [Input] Omitted close tags (`<td>a<td>b`), `</td >`, and case-sensitive `</p>`/`<br>`/`<script>`/`<style>` still glue or leak. Pre-existing → Inbox 🟡.
+- ⚔️ [Tests] Removing `dl` from the block list fails no test (`</dd>` already ends the line). Accepted: harmless.
+- ⚔️ [Input] A `<br>` straight after `</td>` is eaten by the cell's trailing-whitespace match. Accepted: rare, text still separated by a space.
