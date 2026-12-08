@@ -162,21 +162,28 @@ struct RecipeParser {
     static func cleanHTML(_ html: String) -> String {
         var text = html
 
-        text = text.replacingOccurrences(of: "<script[^>]*>[\\s\\S]*?</script>", with: "", options: .regularExpression)
-        text = text.replacingOccurrences(of: "<style[^>]*>[\\s\\S]*?</style>", with: "", options: .regularExpression)
+        // Tag names are case-insensitive and a close tag may carry space before its ">" (`</TD >`), so every rule below
+        // matches both — `<SCRIPT>` text would otherwise leak into the page text and `<BR>` would glue two lines.
+        let tagOptions: String.CompareOptions = [.regularExpression, .caseInsensitive]
+        text = text.replacingOccurrences(of: "<script\\b[^>]*>[\\s\\S]*?</script\\s*>", with: "", options: tagOptions)
+        text = text.replacingOccurrences(of: "<style\\b[^>]*>[\\s\\S]*?</style\\s*>", with: "", options: tagOptions)
 
-        text = text.replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
-        text = text.replacingOccurrences(of: "</p>", with: "\n\n", options: .regularExpression)
+        text = text.replacingOccurrences(of: "<br\\b[^>]*>", with: "\n", options: tagOptions)
+        text = text.replacingOccurrences(of: "</p\\s*>", with: "\n\n", options: tagOptions)
         // Cells in a row, and a term with its definition, stay on one line ("200g flour", "Difficulty Easy") but never glue
         // ("Serves4", "Prep time20 mins"). Label regexes like `extractDifficulty`'s don't cross a line break, so the source
         // newline after a cell goes too — before block closes become breaks, or "</td></tr>" would swallow the row's break.
-        text = text.replacingOccurrences(of: "</(t[dh]|dt)>\\s*", with: " ", options: [.regularExpression, .caseInsensitive])
+        text = text.replacingOccurrences(of: "</(t[dh]|dt)\\s*>\\s*", with: " ", options: tagOptions)
         // Turn every block-level close into a line break so headings/list items stay on their own lines — including minified pages with no source newlines, which the line-based heuristics otherwise miss.
         text = text.replacingOccurrences(
-            of: "</(div|li|h[1-6]|ul|ol|tr|section|article|header|table|blockquote|dl|dd)>",
+            of: "</(div|li|h[1-6]|ul|ol|tr|section|article|header|table|blockquote|dl|dd)\\s*>",
             with: "\n",
-            options: [.regularExpression, .caseInsensitive]
+            options: tagOptions
         )
+        // HTML5 lets a page omit those closes (`<td>200g<td>flour`, `<dt>Prep time<dd>20 mins`), so the next cell's
+        // opening tag implies them: a row or term starts a line unless a close already broke it, a cell is a space.
+        text = text.replacingOccurrences(of: "(?<!\n)<(tr|dt)\\b[^>]*>", with: "\n", options: tagOptions)
+        text = text.replacingOccurrences(of: "<(t[dh]|dd)\\b[^>]*>", with: " ", options: tagOptions)
 
         text = text.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
 
