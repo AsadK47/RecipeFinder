@@ -11,48 +11,24 @@ struct IngredientAutocompleteSuggestion: Identifiable, Hashable {
 
 enum IngredientAutocompleteEngine {
 
-    /// A name with its matching forms worked out once.
-    private struct Candidate: Sendable {
-        let name: String
-        let lower: String
-        let normalized: String
-
-        init(_ name: String) {
-            self.name = name
-            lower = name.lowercased()
-            normalized = IngredientAutocompleteEngine.normalizeForMatching(name)
-        }
-    }
-
-    /// The food catalog's matching forms, built once: normalising ~670 names per keystroke thrashed
-    /// `IngredientNormalizer`'s 200-entry cache, so each search redid every name (Groceries search took seconds).
-    private static let catalog: [Candidate] = uniqueCandidates(FoodsList.getAllFoods()).map(Candidate.init)
-    private static let catalogKeys: Set<String> = Set(catalog.map { $0.name.trimmed.lowercased() })
-
     static func suggestions(for query: String, limit: Int = 6, additionalCandidates: [String] = []) -> [IngredientAutocompleteSuggestion] {
         let trimmedQuery = query.trimmed
         guard !trimmedQuery.isEmpty else { return [] }
 
         let normalizedQuery = normalizeForMatching(trimmedQuery)
         let queryTokens = tokenize(normalizedQuery)
+        let catalogFoods = Set(FoodsList.getAllFoods().map { $0.lowercased() })
 
-        // Catalog first, then extra names it doesn't already hold (same order and de-duplication as before).
-        var seen = catalogKeys
-        var candidatePool = catalog
-        for extra in additionalCandidates {
-            let key = extra.trimmed.lowercased()
-            guard !key.isEmpty, seen.insert(key).inserted else { continue }
-            candidatePool.append(Candidate(extra))
-        }
+        let candidatePool = uniqueCandidates(FoodsList.getAllFoods() + additionalCandidates)
 
         let ranked = candidatePool.compactMap { candidate -> IngredientAutocompleteSuggestion? in
             let score = score(candidate: candidate, query: trimmedQuery, normalizedQuery: normalizedQuery, queryTokens: queryTokens)
             guard score > 0 else { return nil }
 
             return IngredientAutocompleteSuggestion(
-                name: candidate.name,
-                category: category(for: candidate.name),
-                source: catalogKeys.contains(candidate.lower) ? "Catalog" : "Custom",
+                name: candidate,
+                category: category(for: candidate),
+                source: catalogFoods.contains(candidate.lowercased()) ? "Catalog" : "Custom",
                 score: score
             )
         }
@@ -73,9 +49,9 @@ enum IngredientAutocompleteEngine {
         suggestions(for: query, limit: limit, additionalCandidates: additionalCandidates).map { $0.name }
     }
 
-    private static func score(candidate: Candidate, query: String, normalizedQuery: String, queryTokens: [String]) -> Int {
-        let lowerCandidate = candidate.lower
-        let normalizedCandidate = candidate.normalized
+    private static func score(candidate: String, query: String, normalizedQuery: String, queryTokens: [String]) -> Int {
+        let lowerCandidate = candidate.lowercased()
+        let normalizedCandidate = normalizeForMatching(candidate)
         let lowerQuery = query.lowercased()
 
         if lowerCandidate == lowerQuery || normalizedCandidate == normalizedQuery {
@@ -123,7 +99,7 @@ enum IngredientAutocompleteEngine {
         return suggested.isEmpty ? "Other" : suggested
     }
 
-    fileprivate static func normalizeForMatching(_ string: String) -> String {
+    private static func normalizeForMatching(_ string: String) -> String {
         IngredientNormalizer.normalize(string)
             .trimmed
             .lowercased()
