@@ -109,6 +109,7 @@ import Testing
         // A fraction on the right side: "1 - 1 1/2 hours" read 1, "45 minutes to 1½ hours" 45 (reviewer 2026-12-07).
         ("Prep 45 minutes to 1½ hours\nCook 1 - 1 1/2 hours", 90, 90),
         ("Prep 1 - 1½ hrs\nCook time: 30 min to 1¼ hr", 90, 75),
+        ("Prep 1 - 1½ h\nCook 2 to 2 ½ hours", 90, 150),
         // A fraction with no time unit after it is not the range's end.
         ("Prep 5-10 1/2 cup\nCook 20 min", 10, 20),
     ])
