@@ -199,7 +199,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
             openYou(app)
             XCTAssertTrue(app.buttons["me.profile"].exists, "You should offer Badges.")
             tapWhenReady(app.buttons["sheet.close"].firstMatch, "You should close with ✕.")
-            XCTAssertTrue(app.buttons["me.settings"].waitForNonExistence(timeout: 5), "✕ should close You.")
+            XCTAssertTrue(app.buttons["you.settings.bar"].waitForNonExistence(timeout: 5), "✕ should close You.")
         }
     }
 
@@ -270,6 +270,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         let gear = app.buttons["you.settings.bar"]
         checkpoint(app, "You before gear")
         XCTAssertTrue(gear.waitForExistence(timeout: 5) && gear.isHittable, "You's top bar should show a Settings gear.")
+        XCTAssertFalse(app.buttons["me.settings"].exists, "Settings should have one way in — the gear, not also a row.")
         gear.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "The gear should open Settings.")
     }

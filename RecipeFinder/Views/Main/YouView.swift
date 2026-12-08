@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// You — the sheet behind the avatar top right on every tab (replaces the Me tab; vision reset 2026-11-29): your photo
-/// and name (edited in place), My Cookbook, your taste and story, then badges as one small row and Settings.
+/// and name (edited in place), My Cookbook, your taste and story, then badges as one small row; Settings is the gear
+/// in its top bar (one way in, owner 2026-12-08).
 struct YouView: View {
     /// "View all badges": You opens already on Badges (the trophy shelf). Set at creation, not pushed on appear — a
     /// push made while the sheet is still sliding in can be dropped.
@@ -72,14 +73,9 @@ struct YouView: View {
                     }
                 }
 
-                VStack(spacing: AppTheme.spacing12) {
-                    YouLinkRow(icon: "rosette", title: "Badges",
-                               value: earnedBadges > 0 ? "\(earnedBadges) earned" : nil, identifier: "me.profile") {
-                        showBadges = true
-                    }
-                    YouLinkRow(icon: "gearshape.fill", title: "Settings", value: nil, identifier: "me.settings") {
-                        showSettings = true
-                    }
+                YouLinkRow(icon: "rosette", title: "Badges",
+                           value: earnedBadges > 0 ? "\(earnedBadges) earned" : nil, identifier: "me.profile") {
+                    showBadges = true
                 }
             }
             .padding(.top, AppTheme.spacing8)
@@ -128,7 +124,7 @@ struct YouView: View {
             cookingStreak.reload()
             refreshCookbook()
         }
-        // Settings one tap from opening You; its row near the bottom stays (PRODUCT.md keeps it there).
+        // Settings one tap from opening You, where iOS apps put it — its only way in (owner 2026-12-08).
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button {
@@ -164,7 +160,7 @@ struct YouView: View {
     }
 }
 
-/// One of You's quiet rows near the bottom (Badges, Settings): one card style, a chevron, the value small.
+/// One of You's quiet rows (Food preferences, Badges): one card style, a chevron, the value small.
 private struct YouLinkRow: View {
     let icon: String
     let title: String

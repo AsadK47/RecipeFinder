@@ -23,7 +23,7 @@ extension XCTestCase {
         while Date() < deadline {
             if let avatar = avatars.allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) {
                 avatar.tap()
-                XCTAssertTrue(app.buttons["me.settings"].waitForExistence(timeout: 5), "The avatar should open You.",
+                XCTAssertTrue(app.buttons["you.settings.bar"].waitForExistence(timeout: 5), "The avatar should open You.",
                               file: file, line: line)
                 return
             }

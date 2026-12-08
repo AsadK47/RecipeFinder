@@ -754,7 +754,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         expectation(for: selected, evaluatedWith: discover)
         waitForExpectations(timeout: 5)
         XCTAssertFalse(app.staticTexts["badge.pager.position"].exists, "The pager should be closed before the tab switches.")
-        XCTAssertTrue(app.buttons["me.settings"].waitForNonExistence(timeout: 5), "Switching tab should close You.")
+        XCTAssertTrue(app.buttons["you.settings.bar"].waitForNonExistence(timeout: 5), "Switching tab should close You.")
     }
 
     /// Badges 1/2 slice 2: the full-screen earn reveal (flip, shine, confetti) and closing it with the ✕.
@@ -1486,15 +1486,13 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "49-me-story")
     }
 
-    /// Settings is the last row of the You sheet.
+    /// Settings is the gear in You's top bar (its one way in, owner 2026-12-08).
     @MainActor
     private func openSettings(_ app: XCUIApplication) {
         openYou(app)
-        let settings = app.buttons["me.settings"]
-        for _ in 0..<8 where !settings.isHittable { app.swipeUp() }
         checkpoint(app, "You before Settings")
-        settings.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "You's Settings row should open Settings.")
+        app.buttons["you.settings.bar"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "You's gear should open Settings.")
         settle()
     }
 
@@ -1512,7 +1510,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         checkpoint(app, "You before ✕")
         XCTAssertTrue(close.waitForExistence(timeout: 5), "You's first screen should show ✕.")
         close.tap()
-        XCTAssertTrue(app.buttons["me.settings"].waitForNonExistence(timeout: 5), "✕ should close You.")
+        XCTAssertTrue(app.buttons["you.settings.bar"].waitForNonExistence(timeout: 5), "✕ should close You.")
         settle(0.8)
     }
 
