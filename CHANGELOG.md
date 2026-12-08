@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-08 · Inbox non-breaking spaces in web times · 4a124d3
+- For you: Recipes from websites that space their times with special typeset spaces, like "1½ hours" or "45 min – 1½ hrs", now fill in the right time for your timers and Quick Meals.
+- Behind the build: new tests failed first on the old reading; a reviewer and a challenger both caught one wrong test expectation and the challenger found more space characters to cover, all fixed before landing.
+
 ## 2026-12-08 · Inbox Two ways into Settings · 72e02de
 - For you: Settings now has one home — the gear at the top left of You, one tap from your avatar.
 - Behind the build: a new test failed first while two ways in existed, and a reviewer and a challenger checked every UI test that opens Settings now goes through the gear.

@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 U+00A0 in web times landed 5342395..4a124d3 (builder 2026-12-08; leftover branches agent/nbsp-times auto-cleanup, agent/nbsp-times-red unmerged — delete). Next: Inbox 🟡 `cleanHTML` cell gluing (dt/dd/td/th add no break), with its sibling 🟡 web label unit word-break line (freeze 14 Dec).
 ✅ Inbox 🟡 text label left-side fraction landed 91cbedc..1bca61f (builder 2026-12-08; leftover branches agent/label-left-fraction auto-cleanup, agent/label-left-fraction-red unmerged — delete). Next: Inbox 🟡 U+00A0 in web times, then `cleanHTML` cell gluing (freeze 14 Dec).
 ✅ Inbox 🐞 Two ways into Settings landed 7762584..72e02de (builder 2026-12-08; leftover branches agent/one-settings auto-cleanup, agent/one-settings-red unmerged — delete). Next: Inbox 🟡 text label left-side fraction, then U+00A0, then `cleanHTML` cell gluing (freeze 14 Dec).
 ✅ Inbox 🟡 web label "Prep time: 1h30" landed d8c22fe..dcc1007 (builder 2026-12-08; leftover branches agent/web-label-h red proof unmerged — delete, agent/web-label-h-2 auto-cleanup). Next: Inbox 🟡 text label left-side fraction, then U+00A0, then new 🟡 `cleanHTML` cell gluing (freeze 14 Dec).

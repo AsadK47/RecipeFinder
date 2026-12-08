@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-08 · No-break spaces in times (builder)
+- **Inbox 🟡 U+00A0 in web times** (landed 4a124d3): fold in `NumberText.plain`, not `cleanHTML` — pasted text and step timers carry `&nbsp;`-decoded spaces too, and every time/amount parser already runs `plain`. All fixed-width Zs spaces fold (U+00A0, U+2000–U+200A, U+202F, U+205F, U+3000), not U+2028/2029 (line breaks). Rejected: widening each `[ \t]` gap to `\h` (many regexes, easy to miss one). Cost: the fast path is skipped on more web text (speed only).
+
 ## 2026-12-08 · Text label left-side fraction (builder)
 - **Inbox 🟡 text label left-side fraction** (landed 91cbedc..1bca61f, builder 2026-12-08): `TextRecipeParser.timeAmount`'s fraction lookahead now accepts a unit after a range's other end (`RecipeParser.timeAmountPattern`), not a full switch to the web pattern — the text label still needs a unit so "Cook ½ cup onions" can't hide a later label. Pre-mortem: (1) "1½ to 2 hrs" still 1 → new `rangesAndClockTimes` rows; (2) "Prep 5-10 1/2 cup" starts reading the fraction → existing row; (3) web/text disagree → parity rows in `ISO8601DurationTests.unitRange`. Challenger + reviewer: a glyph right end with words after it then read the left glyph alone — `rangeOrClockTail` now takes a bare glyph end and both share `rangeJoiner`.
 
