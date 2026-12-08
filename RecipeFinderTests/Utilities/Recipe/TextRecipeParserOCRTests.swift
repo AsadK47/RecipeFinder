@@ -128,8 +128,11 @@ import Testing
         ("Prep time: 1h30-2h\nCook time: 1h30", 120, 90),
         ("Prep: 1 hour 15\nCook 2h 30m", 75, 150),
         ("Prep 1 hr 30-45 min\nCook time: 1hr30 to 2 hrs", 105, 120),
-        // A number with words after it is not the hour's minutes.
+        ("Prep 1 hr 30 to 45 min\nCook 1 hour 10 to 15 minutes", 105, 75),
+        // A number with words after it is not the hour's minutes; nor is a range with words after it.
         ("Prep 1 hr 4 people\nCook time: 1h30m", 60, 90),
+        ("Prep 1 hr 4-6 servings\nCook 1 hr 30 - 15 min resting", 60, 60),
+        ("Prep 4h 1-2 times\nCook time: 1 hr 2. Preheat the oven", 240, 60),
     ])
     func bareMinutesAfterHours(text suffix: String, expectedPrep: Int, expectedCook: Int) {
         let full = """
