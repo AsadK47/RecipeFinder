@@ -4,6 +4,16 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-08 · At home search render (builder)
+- **At home search render** (landed 654dbe6, builder 2026-12-08): new pure `GrocerySuggestions`
+  (free-text row + catalog matches + aisle) made once per `searchText` change into `@State`; "already added" via a
+  name-key Set built once per render (was `items.map` per row). Rejected: `MemoCache` on `searchFoods` (rule says
+  @State; cache would still rebuild rows per render). Pre-mortem: (1) suggestions stale after typing → `onChange(of:
+  searchText, initial: true)` + UI test `testZZZZGroceriesFromPlan`/`testGroceriesSearchResultsPassesAudit`;
+  (2) ✓ wrong after add → `knowsWhatIsAlreadyAdded` pins parity with `GroceriesMode.contains`; (3) free-text/divider
+  rules drift → `GrocerySuggestionsTests` + `GrocerySearchResultsViewTests`.
+  Then the challenger showed the real cost was the catalog search itself (cache thrash) — fixed in the engine too; `onChange` one-frame lag accepted (CHALLENGES).
+
 ## 2026-12-08 · Plan week Month dots (builder)
 - **Plan Month dots** (landed b312ea8, builder 2026-12-08): each Month day keeps its dinner photo and adds a
   row of dots, one per other meal (pure `PlanDay.otherMeals`, same dot as the week strip); a day without dinner keeps

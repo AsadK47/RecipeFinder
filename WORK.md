@@ -1,7 +1,6 @@
-# WORK.md — handoff (2026-12-07, builder agent)
+# WORK.md — handoff (2026-12-08, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-08 Inbox 🟡 At home search render on `agent/at-home-search-render`.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -72,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 At home search render landed 9d01d0c..654dbe6 (builder 2026-12-08; leftover branches agent/at-home-search-render auto-cleanup, agent/at-home-search-red unmerged red proof — delete). Next: next free Inbox item (re-verify each against main) or LAUNCH.md order; freeze 14 Dec.
 ✅ Inbox 🟡 dead PantryExpirySuggestions landed c51f9f4..52e027b (builder 2026-12-08; leftover branch agent/dead-pantry-expiry auto-cleanup). Next: Inbox 🟡 At home search render (`KitchenShoppingView.searchResults` computed once per `searchText` change + `PerformanceBudgetTests` guard).
 ✅ Plan redesign Month dots landed 33d8f6c..b312ea8 (builder 2026-12-08; leftover branch agent/plan-month-dots auto-cleanup). Plan week redesign item done. Next: next free item per BACKLOG Roadmap / Inbox (LAUNCH.md order; freeze 14 Dec).
 ✅ Plan redesign (5) Fill the week landed 039d0f7..d8eb8a0 (builder 2026-12-07; leftover branch agent/plan-fill-week auto-cleanup). Next: Plan redesign Month dots (one dot per other meal, VoiceOver reads every meal) on `agent/plan-month-dots`.
@@ -204,13 +204,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **At home search render** (`agent/at-home-search-render`, builder 2026-12-08): new pure `GrocerySuggestions`
-  (free-text row + catalog matches + aisle) made once per `searchText` change into `@State`; "already added" via a
-  name-key Set built once per render (was `items.map` per row). Rejected: `MemoCache` on `searchFoods` (rule says
-  @State; cache would still rebuild rows per render). Pre-mortem: (1) suggestions stale after typing → `onChange(of:
-  searchText, initial: true)` + UI test `testZZZZGroceriesFromPlan`/`testGroceriesSearchResultsPassesAudit`;
-  (2) ✓ wrong after add → `knowsWhatIsAlreadyAdded` pins parity with `GroceriesMode.contains`; (3) free-text/divider
-  rules drift → `GrocerySuggestionsTests` + `GrocerySearchResultsViewTests`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-08 · Inbox At home search render · 654dbe6
+- For you: Typing in the Groceries search box is much quicker — ingredient suggestions keep up with every letter, on both To buy and At home.
+- Behind the build: a new speed test took over 5 seconds for one typed word before the fix and passes well inside its budget after it, and a challenger spotted that the slow part was the ingredient search itself.
+
 ## 2026-12-08 · Plan week Month dots · b312ea8
 - For you: Plan's Month shows a small dot under each day for every breakfast, lunch or snack you've planned, beside the dinner photo, and VoiceOver reads each meal by name.
 - Behind the build: new tests pin one dot per meal and every meal in the spoken label, and a challenger noticed the month screenshot had no dots to check, so the UI test now plans a breakfast first.
