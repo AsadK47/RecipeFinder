@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-08 · Inbox text label "Cook time: 1h30" · c8a48c0
+- For you: Pasted or scanned recipes that write a time like "Cook time: 1h30" or "1 hr 30 - 2 hrs" now fill in the right time, an hour and a half or two hours, ready for your timers and Quick Meals.
+- Behind the build: new tests failed first on the old reading, and a reviewer and a challenger found three ways a stray number could be counted as minutes, all fixed and pinned before landing.
+
 ## 2026-12-08 · Inbox label vs bare range rule · 3441578
 - For you: A recipe time written high to low, like "Cook time: 25 min - 15 min", now counts as 40 minutes wherever it appears, so timers and Quick Meals read it the same way.
 - Behind the build: two competing fixes were weighed by a challenger and a reviewer; the one that never shortens a saved recipe's time won, and a new test failed first on the old label reading.
