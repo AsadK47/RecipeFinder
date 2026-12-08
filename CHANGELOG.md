@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-08 · Inbox glyph fraction on a range's right side · f9ac5ee
+- For you: Recipes that give a time like "Cook time: 45 minutes to 1½ hours" or "1 - 1 1/2 hours" now fill in an hour and a half, and web recipes written "1½ hours" or "½ hour" get their time too.
+- Behind the build: new tests failed first on the old reading, and a reviewer and a challenger each tried dozens of tricky times against the new rule without finding a wrong answer.
+
 ## 2026-12-08 · Inbox text label "Cook time: 1h30" · c8a48c0
 - For you: Pasted or scanned recipes that write a time like "Cook time: 1h30" or "1 hr 30 - 2 hrs" now fill in the right time, an hour and a half or two hours, ready for your timers and Quick Meals.
 - Behind the build: new tests failed first on the old reading, and a reviewer and a challenger found three ways a stray number could be counted as minutes, all fixed and pinned before landing.

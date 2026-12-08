@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-08 · Range fraction on the right side (builder)
+- **Fraction on a range's right side** (landed f9ac5ee): one `RecipeParser.fractionPart` (" 1/2", "-1/2", "½") and `timeAmountPattern` feed the web label amount, `unitRangeTail`'s range end and `rangeOrClockTail`'s upper bound. In `rangeOrClockTail` (unit optional in text labels) the fraction needs a time unit after it, so "Prep 5-10 1/2 cup" stays 10. Accepted: "10 - ½ hour" reads 10½ hours (TimeExtractor's documented dash-before-glyph rule). Left for its own Inbox item: text labels' left-side fraction ("1½ to 2 hrs") and U+00A0. Pre-mortem: (1) bad regex → `try?` nil kills all label times — existing label tests; (2) cup fraction read as time — pinned; (3) web "h" unit — none, own Inbox item.
+
 ## 2026-12-08 · Text label bare minutes (builder)
 - **Bare minutes after hours in labels** (landed c8a48c0): the label regex takes "1h30" / "1 hr 30" only when the bare number ends the line, is a minute range ending the line ("30-45 min", "30 to 45 min" → TimeExtractor's 105), or leads a range to hours ("- 2 hrs"); 0–59 only. Rejected: any punctuation/dash after the number (challenger + reviewer: "1 hr 4-6 servings" → 64, "1 hr 2. Preheat" → 62). Accepted: "1 hr 30, serves 4" and "1 hr 30 – 2 hr 15" stay under-read (as before).
 
