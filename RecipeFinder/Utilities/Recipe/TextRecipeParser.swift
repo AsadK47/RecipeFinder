@@ -376,8 +376,8 @@ enum TextRecipeParser {
     private static func extractMinutes(_ pattern: String, in rawText: String) -> Int? {
         let text = NumberText.plain(rawText)
         // Single letters allowed here ("2h 30m") — the trailing \b stops "m" matching into "medium".
-        let withUnit = pattern + RecipeParser.rangeOrClockTail + #"(?:\s*"# + RecipeParser.durationUnit + ")?"
-            + #"(?:\s*\d+\s*(?:"# + RecipeParser.minutesUnitPattern + #"|m)\b)?"# + RecipeParser.unitRangeTail
+        let withUnit = pattern + RecipeParser.rangeOrClockTail + #"(?:\s*"# + RecipeParser.durationUnit(wordBreak: true)
+            + #")?(?:\s*\d+\s*"# + RecipeParser.minuteUnit(wordBreak: true) + ")?" + RecipeParser.unitRangeTail
         guard let regex = try? NSRegularExpression(pattern: withUnit, options: .caseInsensitive),
               let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
               let numRange = Range(match.range(at: 1), in: text),

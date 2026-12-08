@@ -108,14 +108,21 @@ extension RecipeParser {
     /// A duration's unit after its amount, shared by web and text labels: a minute word or "m", or an hour word or "h"
     /// that may run into the hour's bare minutes. Those join the span only at the line's end ("1h30", "1 hr 30-45 min",
     /// "1 hr 30 to 45 min") or before a range to hours ("1 hr 30 - 2 hrs"); "h" before a digit has no word break.
-    /// "1 hr 4 people", "1 hr 4-6 servings" and "1 hr 30 - 15 min resting" keep 1 hr.
-    static let durationUnit: String = {
+    /// "1 hr 4 people", "1 hr 4-6 servings" and "1 hr 30 - 15 min resting" keep 1 hr. Web text needs no break after a
+    /// unit word (`cleanHTML` glues "10 minutes</span><span>Yield" into "10 minutesYield"); a lone letter always does.
+    static func durationUnit(wordBreak: Bool) -> String {
         let hours = "(?:\(hoursUnitPattern)|h)", minutes = "(?:\(minutesUnitPattern)|m)"
         let lineEnd = #"(?=[ \t]*(?:$|[\r\n]))"#, joiner = #"[ \t]*(?:[-–—]|to\b)[ \t]*"#
         let bareMinutes = #"[ \t]*[0-5]?\d(?![\d/⁄:]|\.\d)(?:"# + joiner + #"[0-5]?\d[ \t]*"# + minutes + #"\b"# + lineEnd
             + "|" + lineEnd + "|(?=" + joiner + #"\d+(?:\.\d+)?[ \t]*"# + hours + #"\b))"#
-        return "(?:" + hours + #"(?:\b|(?=\d))(?:"# + bareMinutes + ")?|" + minutes + #"\b)"#
-    }()
+        let hour = wordBreak ? hours + #"(?:\b|(?=\d))"# : "(?:" + hoursUnitPattern + #"|h(?:\b|(?=\d)))"#
+        return "(?:" + hour + "(?:" + bareMinutes + ")?|" + minuteUnit(wordBreak: wordBreak) + ")"
+    }
+
+    /// A minute word or "m"; see `durationUnit(wordBreak:)` for when a word needs a break after it.
+    static func minuteUnit(wordBreak: Bool) -> String {
+        wordBreak ? "(?:" + minutesUnitPattern + #"|m)\b"# : "(?:" + minutesUnitPattern + #"|m\b)"#
+    }
 
     /// Minutes of a label's span, from `lower` to the end of `match`. With a `unitRangeTail` it is read by
     /// `TimeExtractor.unitRangeMinutes`, the rule bare times share when the range ends the
@@ -144,8 +151,8 @@ extension RecipeParser {
         let amount = timeAmountPattern
         // A clock needs no unit; any other amount does, so "Cook time: 3 steps" stays nil.
         let clock = #"\d{1,3}:[0-5]\d(?::[0-5]\d)?(?!\d)(?:[ \t]*"# + unit + ")?"
-        let duration = amount + rangeOrClockTail + #"\s*"# + durationUnit
-            + #"(?:[ \t]*\d+[ \t]*(?:"# + minutesUnitPattern + #"|m)\b)?"# + unitRangeTail
+        let duration = amount + rangeOrClockTail + #"\s*"# + durationUnit(wordBreak: false)
+            + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: false) + ")?" + unitRangeTail
         // "between 20 and 30 min" / "between 45 minutes and 1 hour": `TimeExtractor` reads it as "… to …".
         let between = #"between[ \t]+"# + amount + #"(?:[ \t]*"# + unit + #")?[ \t]+and[ \t]+"# + amount + #"[ \t]*"#
             + unit + #"(?:[ \t]*\d+[ \t]*"# + minutesUnitPattern + ")?"

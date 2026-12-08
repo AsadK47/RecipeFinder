@@ -151,6 +151,10 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 1 hr 4-6 servings", .cook, 60),
             ("Cook time: 1 hr 30 - 15 min resting", .cook, 60),
             ("Cook time: 1 hr 2. Preheat the oven", .cook, 60),
+            // `cleanHTML` glues the next tag's word onto the unit (cucumber-mint-raita fixture; reviewer 2026-12-08).
+            ("Prep time: 10 minutesYield: Makes 2 cups", .prep, 10),
+            ("Total time: 2 hoursServes 4", .total, 120),
+            ("Cook time: 1 hr 30 minsServings: 4", .cook, 90),
         ]
     )
     func hourBareMinutes(text: String, type: RecipeParser.TimeType, expected: Int) {
