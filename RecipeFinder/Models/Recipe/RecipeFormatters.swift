@@ -44,13 +44,14 @@ enum FractionFormatter {
 /// Web and JSON-LD text writes "1⁄2" with U+2044 and dashes as U+2010/U+2011/U+2012/U+2212 (or their small and
 /// full-width forms): read them as "/" and "-". A superscript fraction flattened to text ("1¹⁄₂" → "11⁄2") puts the
 /// whole number right against a one-digit numerator: split it ("1 1/2"), or "11/2" reads as 5½.
-/// `&nbsp;` decodes to U+00A0 (narrow U+202F, figure U+2007): read it as a space, or "1\u{00A0}½ hours" slips past
-/// the parsers' `[ \t]` gaps.
+/// `&nbsp;` decodes to U+00A0; typeset pages also use thin, narrow and other fixed-width spaces (U+2000–U+200A,
+/// U+202F, U+205F, U+3000): read them all as a space, or "1\u{00A0}½ hours" slips past the parsers' `[ \t]` gaps.
 /// Shared by step timers, recipe times and ingredient amounts so all three read a number the same way.
 enum NumberText {
     private static let unusualScalars: Set<Unicode.Scalar> = [
         "\u{2044}", "\u{2010}", "\u{2011}", "\u{2012}", "\u{2212}", "\u{FE63}", "\u{FF0D}",
-        "\u{00A0}", "\u{202F}", "\u{2007}"
+        "\u{00A0}", "\u{2000}", "\u{2001}", "\u{2002}", "\u{2003}", "\u{2004}", "\u{2005}", "\u{2006}", "\u{2007}",
+        "\u{2008}", "\u{2009}", "\u{200A}", "\u{202F}", "\u{205F}", "\u{3000}"
     ]
 
     /// Every unicode fraction glyph the parsers map to ASCII (kept in step with `IngredientLineParser`'s map by a test).
@@ -64,7 +65,7 @@ enum NumberText {
     static func joiningDashedFractions(_ text: String, acrossSpaces: Bool = false) -> String {
         guard text.contains(where: fractionGlyphs.contains) else { return text }
         let glyphs = String(fractionGlyphs.sorted())
-        let gap = acrossSpaces ? "[ \\t\u{00A0}]*" : ""
+        let gap = acrossSpaces ? "[ \\t]*" : ""
         return text.replacingOccurrences(of: "(\\d)\(gap)[-–—]\(gap)(?=[\(glyphs)])", with: "$1",
                                          options: .regularExpression)
     }
@@ -77,7 +78,8 @@ enum NumberText {
             .replacingOccurrences(of: "\u{2044}", with: "/")
             .replacingOccurrences(of: "[\u{2010}\u{2011}\u{2012}\u{2212}\u{FE63}\u{FF0D}]", with: "-",
                                   options: .regularExpression)
-            .replacingOccurrences(of: "[\u{00A0}\u{202F}\u{2007}]", with: " ", options: .regularExpression)
+            .replacingOccurrences(of: "[\u{00A0}\u{2000}-\u{200A}\u{202F}\u{205F}\u{3000}]", with: " ",
+                                  options: .regularExpression)
     }
 }
 

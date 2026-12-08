@@ -145,6 +145,8 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 45 min\u{00A0}–\u{00A0}1½ hrs", 90),
             ("Cook time:\u{00A0}1\u{00A0}hour\u{00A0}30\u{00A0}minutes", 90),
             ("Cook time: between 20\u{202F}and\u{202F}30\u{00A0}min", 30),
+            // Thin space (U+2009), common on typeset pages.
+            ("Cook time: 1\u{2009}½ hours", 90),
         ]
     )
     func noBreakSpace(text: String, expected: Int) {
