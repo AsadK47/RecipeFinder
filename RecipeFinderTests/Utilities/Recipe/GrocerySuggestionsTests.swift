@@ -32,7 +32,7 @@ struct GrocerySuggestionsTests {
     @Test func exactMatchHasNoFreeTextRow() throws {
         let catalogName = try #require(FoodsList.searchFoods(query: "garlic").first)
         let rows = GrocerySuggestions.make(query: catalogName.uppercased()).rows
-        #expect(!rows.contains(where: \.isFreeText))
+        #expect(!rows.contains { $0.isFreeText })
         #expect(rows.contains { $0.name == catalogName })
     }
 
@@ -46,7 +46,7 @@ struct GrocerySuggestionsTests {
 
     @Test func freeTextAndCatalogRowsHaveDistinctIDs() {
         let rows = GrocerySuggestions.make(query: "garlic paste").rows
-        #expect(Set(rows.map(\.id)).count == rows.count)
+        #expect(Set(rows.map { $0.id }).count == rows.count)
     }
 
     @Test func showsDividerOnlyBetweenFreeTextAndMatches() {
@@ -56,7 +56,7 @@ struct GrocerySuggestionsTests {
         #expect(!GrocerySuggestions.make(query: "Garlic").showsDivider)
         // Nothing found: the free-text row alone.
         #expect(!GrocerySuggestions.make(query: "zzqqxx").showsDivider)
-        #expect(GrocerySuggestions.make(query: "zzqqxx").rows.map(\.name) == ["zzqqxx"])
+        #expect(GrocerySuggestions.make(query: "zzqqxx").rows.map { $0.name } == ["zzqqxx"])
     }
 
     // MARK: Already added
