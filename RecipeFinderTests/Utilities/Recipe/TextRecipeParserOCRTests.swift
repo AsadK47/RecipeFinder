@@ -106,6 +106,11 @@ import Testing
         // A step after the dash keeps the left side; a high-to-low pair adds up, as a bare time does.
         ("Prep 10 mins – 1 hr marinating\nCook 25 min - 15 min", 10, 40),
         ("Prep 5-10.\nCook 20 min", 10, 20),
+        // A fraction on the right side: "1 - 1 1/2 hours" read 1, "45 minutes to 1½ hours" 45 (reviewer 2026-12-07).
+        ("Prep 45 minutes to 1½ hours\nCook 1 - 1 1/2 hours", 90, 90),
+        ("Prep 1 - 1½ hrs\nCook time: 30 min to 1¼ hr", 90, 75),
+        // A fraction with no time unit after it is not the range's end.
+        ("Prep 5-10 1/2 cup\nCook 20 min", 10, 20),
     ])
     func rangesAndClockTimes(text suffix: String, expectedPrep: Int, expectedCook: Int) {
         let full = """

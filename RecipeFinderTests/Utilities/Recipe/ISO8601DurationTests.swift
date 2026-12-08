@@ -100,6 +100,13 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: between 20 and 30 min", 30),
             ("Cook time: between 45 minutes and 1 hour", 60),
             ("Cook time: 45 minutes to 1 hour.\nServes 4", 60),
+            // A fraction on the right side: the range stopped at "1" and the label read 45 (reviewer 2026-12-07).
+            ("Cook time: 45 minutes to 1½ hours", 90),
+            ("Cook time: 45 min - 1 ½ hrs", 90),
+            ("Cook time: 1 - 1 1/2 hours", 90),
+            ("Cook time: 1 - 1½ hours", 90),
+            ("Cook time: 1½ hours", 90),
+            ("Cook time: ½ hour", 30),
         ]
     )
     func unitRange(text: String, expected: Int) {
