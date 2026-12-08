@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Plan's Month (vision reset 2026-11-29): a Monday-first grid, each day with its dinner's photo and a dot per other
-/// meal (as the week strip), today filled, the picked day outlined; VoiceOver reads every meal by name. Tap a day from today on to see and plan its meals below; past days
-/// are dimmed and read-only, like the week.
+/// meal (as the week strip), today filled, the picked day outlined; VoiceOver reads every meal by name. Tap a day from
+/// today on to see and plan its meals below; past days are dimmed and read-only.
 struct PlanMonthView: View {
     /// `PlanWeek.monthDays`: nil pads, one entry per day.
     let days: [Date?]
