@@ -73,7 +73,7 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
   is for a sheet's ✕. `testTabActionsSitBelowTheTitleRow` guards it.
 - **2026-12-03 — Overflow is •••, never ☰.** Testers took a tab menu's ☰ for Settings. Tab menus use `CircleMenuButton`
   (default `ellipsis`, Apple's More); `CircleButton` draws a square 44 pt (scaled) circle so a short glyph isn't squat.
-  Settings lives in You (gear top left + its row). `ScreenRulesTests.overflowIsMore` guards it.
+  Settings lives in You: the gear top left, its one way in (owner 2026-12-08). `ScreenRulesTests.overflowIsMore` guards it.
 - **2026-11-29 — Tab titles sit leading, the You avatar trailing.** With a screen menu and the avatar both top right,
   a centred title had ~160 pt between symmetric gutters and "Groceries" wrapped. `ScreenTitleHeader` puts the title on
   the leading side (Apple's pattern beside an account avatar) and shows the avatar only where `\.openYou` is set — the

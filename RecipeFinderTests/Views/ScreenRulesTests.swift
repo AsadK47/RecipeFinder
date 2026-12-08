@@ -269,13 +269,20 @@ struct ScreenRulesTests {
     @Test("Settings has one way in: You's gear")
     func oneWayIntoSettings() throws {
         var ways: [String] = []
+        var screens: [String] = []
         for url in try Self.swiftFiles(in: [""]) {
-            for (number, line) in try Self.codeLines(of: url) where line.contains("showSettings = true") {
-                ways.append("\(url.lastPathComponent):\(number)")
+            let lines = try Self.codeLines(of: url)
+            for (index, (number, line)) in lines.enumerated() {
+                if line.contains("showSettings = true") { ways.append("\(url.lastPathComponent):\(number)") }
+                // Every route builds the Settings screen; a #Preview's is not a way in.
+                let inPreview = index > 0 && lines[index - 1].1.contains("#Preview")
+                if line.contains("SettingsTabView()") && !inPreview { screens.append("\(url.lastPathComponent):\(number)") }
             }
         }
         #expect(ways.count == 1, "Settings should open from one place, You's gear — found \(ways)")
         #expect(ways.allSatisfy { $0.hasPrefix("YouView.swift:") }, "Settings opens from You — found \(ways)")
+        #expect(screens.count == 1 && screens.allSatisfy { $0.hasPrefix("YouView.swift:") },
+                "Settings should be built in one place, You — found \(screens)")
     }
 
     @Test("A tab menu's default icon is More (•••)")

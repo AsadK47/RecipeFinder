@@ -754,7 +754,15 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         expectation(for: selected, evaluatedWith: discover)
         waitForExpectations(timeout: 5)
         XCTAssertFalse(app.staticTexts["badge.pager.position"].exists, "The pager should be closed before the tab switches.")
-        XCTAssertTrue(app.buttons["you.settings.bar"].waitForNonExistence(timeout: 5), "Switching tab should close You.")
+        // You has Badges pushed here, so its gear is hidden either way — the tab's avatar being tappable again proves You closed.
+        let avatars = app.buttons.matching(identifier: "you.open")
+        let deadline = Date().addingTimeInterval(5)
+        var closed = false
+        while !closed && Date() < deadline {
+            closed = avatars.allElementsBoundByIndex.contains { $0.exists && $0.isHittable }
+            if !closed { _ = avatars.firstMatch.waitForExistence(timeout: 0.5) }
+        }
+        XCTAssertTrue(closed, "Switching tab should close You.")
     }
 
     /// Badges 1/2 slice 2: the full-screen earn reveal (flip, shine, confetti) and closing it with the ✕.
