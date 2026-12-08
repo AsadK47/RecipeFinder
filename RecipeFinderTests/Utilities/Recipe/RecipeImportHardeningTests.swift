@@ -40,7 +40,7 @@ import Foundation
     }
 
     @Test("Table and definition cells don't glue into the next cell's text", arguments: [
-        ("<dl><dt>Prep time</dt><dd>20 mins</dd><dt>Cook time</dt><dd>1 hour</dd></dl>", "Prep time\n20 mins\nCook time\n1 hour"),
+        ("<dl><dt>Prep time</dt><dd>20 mins</dd><dt>Cook time</dt><dd>1 hour</dd></dl>", "Prep time 20 mins\nCook time 1 hour"),
         ("<table><tr><th>Amount</th><th>Ingredient</th></tr><tr><td>200g</td><td>flour</td></tr></table>",
          "Amount Ingredient\n200g flour"),
         ("<TABLE><TR><TD>2 tbsp</TD><TD>oil</TD></TR></TABLE>", "2 tbsp oil"),
@@ -55,5 +55,13 @@ import Foundation
     ])
     func yieldCellStaysApart(html: String) {
         #expect(RecipeParser.extractServings(from: RecipeParser.cleanHTML(html)) == 4)
+    }
+
+    @Test("A definition term keeps its value on its line for label readers", arguments: [
+        "<dl><dt>Difficulty</dt><dd>Easy</dd></dl>",
+        "<dl>\n<dt>Difficulty:</dt>\n<dd>Easy</dd>\n<dt>Serves</dt>\n<dd>4</dd>\n</dl>",
+    ])
+    func definitionTermKeepsItsValue(html: String) {
+        #expect(RecipeParser.extractDifficulty(from: RecipeParser.cleanHTML(html)) == Difficulty.basic.rawValue)
     }
 }
