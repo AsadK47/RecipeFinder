@@ -108,6 +108,10 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 1-1/2 hours", 90),
             ("Cook time: 1½ hours", 90),
             ("Cook time: ½ hour", 30),
+            // A fraction on the left side, as text labels read it.
+            ("Cook time: 1½ to 2 hrs", 120),
+            ("Cook time: 1 1/2 - 2 hours", 120),
+            ("Cook time: ½ to 1 hour", 60),
         ]
     )
     func unitRange(text: String, expected: Int) {

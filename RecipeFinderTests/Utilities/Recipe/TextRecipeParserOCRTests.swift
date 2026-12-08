@@ -110,6 +110,10 @@ import Testing
         ("Prep 45 minutes to 1½ hours\nCook 1 - 1 1/2 hours", 90, 90),
         ("Prep 1 - 1½ hrs\nCook time: 30 min to 1¼ hr", 90, 75),
         ("Prep 1 - 1½ h\nCook 2 to 2 ½ hours", 90, 150),
+        // A fraction on the left side: "1½ to 2 hrs" read 1 (no unit right after the fraction), as web labels read 120.
+        ("Prep time: 1½ to 2 hrs\nCook 1 1/2 - 2 hours", 120, 120),
+        ("Prep ½ to 1 hour\nCook 3/4 - 1 hr", 60, 60),
+        ("Prep 1-1/2 to 2½ hours\nCook time: 1½–2 h", 150, 120),
         // A fraction with no time unit after it is not the range's end.
         ("Prep 5-10 1/2 cup\nCook 20 min", 10, 20),
     ])
