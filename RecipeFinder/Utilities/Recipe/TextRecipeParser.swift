@@ -362,10 +362,13 @@ enum TextRecipeParser {
     }
 
     /// A time's amount as group 1 — "20", "1.5", "1 1/2", "1-1/2", "1½", "½", "3/4" (tried first, or "3/4" stops at
-    /// "3") — so `TimeExtractor` sees the whole number. Any fraction needs a time unit after it, so a method's "Cook ½ cup
-    /// onions" doesn't hide a later "Cook time: 30 min" and "Prep 10 1/2 cup" stays 10.
+    /// "3") — so `TimeExtractor` sees the whole number. Any fraction needs a time unit after it, or after a range's
+    /// other end ("1½ to 2 hrs"), so a method's "Cook ½ cup onions" doesn't hide a later "Cook time: 30 min" and "Prep
+    /// 10 1/2 cup" stays 10.
     private static let timeAmount: String = {
-        let unit = #"(?=\s*(?:"# + RecipeParser.hoursUnitPattern + "|" + RecipeParser.minutesUnitPattern + #"|h|m)\b)"#
+        let range = #"(?:[ \t]*(?:[-–—]|to\b)[ \t]*"# + RecipeParser.timeAmountPattern + ")?"
+        let unit = "(?=" + range + #"\s*(?:"# + RecipeParser.hoursUnitPattern + "|" + RecipeParser.minutesUnitPattern
+            + #"|h|m)\b)"#
         let fraction = #"(?:\d[/⁄]\d(?!\d)|[¼½¾⅓⅔])"# + unit
         return #"(\d[/⁄]\d(?!\d)"# + unit + #"|\d+(?:\.\d+)?(?:[ \t-]*"# + fraction + ")?|[¼½¾⅓⅔]" + unit + ")"
     }()
