@@ -75,6 +75,8 @@ struct PlanMonthView: View {
                 .frame(width: thumbSize, height: thumbSize)
             dots(PlanDay.otherMeals(on: day, plans: plansOn(day)).count)
         }
+        // Room inside the picked day's outline, so the dots don't sit on it.
+        .padding(.vertical, AppTheme.spacing4)
         .frame(maxWidth: .infinity, minHeight: AppTheme.height56)
         .contentShape(Rectangle())
         .overlay {
