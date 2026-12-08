@@ -377,9 +377,13 @@ enum TextRecipeParser {
         let text = NumberText.plain(rawText)
         // Single letters allowed here ("2h 30m") — the trailing \b stops "m" matching into "medium".
         let hours = "(?:\(RecipeParser.hoursUnitPattern)|h)", minutes = "(?:\(RecipeParser.minutesUnitPattern)|m)"
+        // An hour's bare minutes ("1h30", "1 hr 30 - 2 hrs", "1 hr 30-45 min") join the span when they end the phrase;
+        // "h" before a digit has no word break. "1 hr 4 people" stays 1 hr.
+        let bareMinutes = #"[ \t]*\d{1,2}(?![\d/⁄:]|\.\d)(?:[ \t]*[-–—][ \t]*\d{1,2}[ \t]*"# + minutes
+            + #"\b|(?=[ \t]*(?:$|[\r\n,.;:()|•·\-–—]|to\b)))"#
         let withUnit = pattern + RecipeParser.rangeOrClockTail
-            + #"(?:\s*(?:"# + hours + "|" + minutes + #")\b)?(?:\s*\d+\s*"# + minutes + #"\b)?"#
-            + RecipeParser.unitRangeTail
+            + #"(?:\s*(?:"# + hours + #"(?:\b|(?=\d))(?:"# + bareMinutes + ")?|" + minutes + #"\b))?"#
+            + #"(?:\s*\d+\s*"# + minutes + #"\b)?"# + RecipeParser.unitRangeTail
         guard let regex = try? NSRegularExpression(pattern: withUnit, options: .caseInsensitive),
               let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
               let numRange = Range(match.range(at: 1), in: text),
