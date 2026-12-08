@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-08 · Inbox cleanHTML omitted close tags · 350682b
+- For you: More recipe websites come in cleanly — pages written in shorthand or capital-letter HTML now keep each ingredient, servings and time on its own line, and hidden page code stays out of your recipe text.
+- Behind the build: new tests failed first on the old reading; a reviewer and a challenger traced every case by hand and in a port of the code, and the one cosmetic gap they spotted was fixed before landing.
+
 ## 2026-12-08 · Inbox cleanHTML cell gluing · 8afe1e5
 - For you: Recipes from websites that lay out their details in a table or a list of labels, like "Serves | 4" or "200g | flour", now keep each value with its label, so servings and ingredients come in right.
 - Behind the build: new tests failed first on the old reading; a reviewer caught a difficulty label the first version lost and CI caught a row break the second swallowed, both fixed and pinned before landing.

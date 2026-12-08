@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `cleanHTML` omitted close tags / case-insensitive tags landed 1540360..350682b (builder 2026-12-08; leftover branches agent/clean-html-omitted auto-cleanup, agent/clean-html-omitted-red unmerged — delete). Next: Inbox 🟡 web label unit word-break (require a word break after the unit once `cleanHTML` turns inline closes `</span><span>` into spaces; freeze 14 Dec).
 ✅ Inbox 🟡 `cleanHTML` cell gluing landed d03419b..8afe1e5 (builder 2026-12-08; leftover branches agent/clean-html-cells auto-cleanup, agent/clean-html-cells-red unmerged — delete). Next: Inbox 🟡 `cleanHTML` omitted close tags / case-insensitive tags, then its sibling 🟡 web label unit word-break (needs inline closes → space first; freeze 14 Dec).
 ✅ Inbox 🟡 U+00A0 in web times landed 5342395..4a124d3 (builder 2026-12-08; leftover branches agent/nbsp-times auto-cleanup, agent/nbsp-times-red unmerged — delete). Next: Inbox 🟡 `cleanHTML` cell gluing (dt/dd/td/th add no break), with its sibling 🟡 web label unit word-break line (freeze 14 Dec).
 ✅ Inbox 🟡 text label left-side fraction landed 91cbedc..1bca61f (builder 2026-12-08; leftover branches agent/label-left-fraction auto-cleanup, agent/label-left-fraction-red unmerged — delete). Next: Inbox 🟡 U+00A0 in web times, then `cleanHTML` cell gluing (freeze 14 Dec).

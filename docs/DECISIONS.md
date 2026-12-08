@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-08 · cleanHTML omitted closes (builder)
+- **Inbox 🟡 `cleanHTML` omitted close tags / case-insensitive tags** (landed 350682b): break on the *opening* tag of the next cell, after the close rules — `<tr>`/`<dt>` → line break unless one (plus up to 40 spaces/tabs, bounded ICU lookbehind) is already there, `<td>`/`<th>`/`<dd>` → space; `\b` keeps `<thead>`/`<tbody>`/`<track>` out. Rejected: `<li>`/`<p>` opening breaks (out of the item's scope; no evidence). Accepted: custom elements like `<td-x>` match (`\b` at `-`). Pre-mortem: (1) well-formed tables gain blank lines → existing exact-string tests + "</tr> <tr>" row; (2) `<SCRIPT>` text leaks into page text → new case; (3) yield glues across an omitted close → `omittedCloseYieldStaysApart`.
+
 ## 2026-12-08 · cleanHTML cells (builder)
 - **Inbox 🟡 `cleanHTML` cell gluing** (landed 8afe1e5): `</td>`/`</th>`/`</dt>` → a space, not a line break — a row's cells and a term with its definition read as one line ("200g flour", "Difficulty Easy"); `extractDifficulty` takes `[ \t]*` after its label, so a break after `</dt>` lost "Difficulty</dt><dd>Easy" (reviewer). The cell regex eats the source whitespace after the tag (indented markup) and runs before block closes, else "</td></tr>" swallows the row's break (CI 48156081245). Rejected: breaking on opening tags too (omitted close tags) — kept to the item; Inbox 🟡.
 
