@@ -162,6 +162,25 @@ import Testing
         #expect(result?.cookTime == expectedCook)
     }
 
+    // A pasted web page keeps its no-break spaces (U+00A0, narrow U+202F); the label gaps are [ \t] only.
+    @Test(arguments: [
+        ("Prep time: 1\u{00A0}½ hours\nCook 45 min\u{00A0}–\u{00A0}1½ hrs", 90, 90),
+        ("Prep\u{00A0}20\u{202F}min\nCook time: 1\u{00A0}hr\u{00A0}30\u{00A0}min", 20, 90),
+    ])
+    func noBreakSpaces(text suffix: String, expectedPrep: Int, expectedCook: Int) {
+        let full = """
+        Slow Lamb
+        Ingredients
+        - 1 lamb shoulder
+        Method
+        1. Roast low and slow.
+        \(suffix)
+        """
+        let result = TextRecipeParser.parse(full)
+        #expect(result?.prepTime == expectedPrep)
+        #expect(result?.cookTime == expectedCook)
+    }
+
     @Test func dashOnNextLineIsNotARange() {
         // [ \t] only: a bullet "- 2 onions" under a bare "Prep 10" is not "10-2".
         let text = """

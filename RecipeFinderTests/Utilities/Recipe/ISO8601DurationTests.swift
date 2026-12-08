@@ -136,6 +136,21 @@ struct RecipeParserExtractTimeTests {
         #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
     }
 
+    // `&nbsp;` decodes to U+00A0, which the label regexes' [ \t] gaps skipped: "1\u{00A0}½ hours" read nil and
+    // "45 min\u{00A0}–\u{00A0}1½ hrs" 45 (challenger 2026-12-08). U+202F is the narrow form French pages use.
+    @Test(
+        "A no-break space reads as a space",
+        arguments: [
+            ("Cook time: 1\u{00A0}½ hours", 90),
+            ("Cook time: 45 min\u{00A0}–\u{00A0}1½ hrs", 90),
+            ("Cook time:\u{00A0}1\u{00A0}hour\u{00A0}30\u{00A0}minutes", 90),
+            ("Cook time: between 20\u{202F}and\u{202F}30\u{00A0}min", 30),
+        ]
+    )
+    func noBreakSpace(text: String, expected: Int) {
+        #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
+    }
+
     // Web labels had no single "h" ("Prep time: 1h30" → nil) and stopped before an hour's bare minutes ("1 hr 30 - 2
     // hrs" → 60); they now read the span as text labels do (challenger 2026-12-08).
     @Test(

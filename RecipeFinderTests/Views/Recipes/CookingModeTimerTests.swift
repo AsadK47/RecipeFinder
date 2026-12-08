@@ -64,6 +64,9 @@ struct CookingModeTimerTests {
         ("Simmer 20—25 minutes", 20),
         ("Bake at gas mark 4 - 25 minutes", 25),
         ("Step 3 – 20 minutes", 20),
+        // A no-break space from a web page (`&nbsp;`) reads as a space.
+        ("Bake for 1\u{00A0}½ hours", 90),
+        ("Simmer 10\u{00A0}–\u{00A0}15\u{202F}minutes", 10),
     ])
     func wordsFractionsAndRanges(text: String, minutes: Int) {
         #expect(CookingPlan.timerMinutes(in: text) == minutes)
