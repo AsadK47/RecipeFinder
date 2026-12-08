@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-08 · One way into Settings (builder)
+- **Inbox 🐞 Two ways into Settings** (landed 72e02de): keep the top-bar gear, delete the bottom row (owner looked at the top first; one tap). Guard is a source scan (`ScreenRulesTests.oneWayIntoSettings`: exactly one `showSettings = true`, in YouView) because UI tests only run nightly/dispatch. Pre-mortem: (1) Settings unreachable → `testYouGearOpensSettings` + every screenshot that calls `openSettings`; (2) row comes back → `oneWayIntoSettings` + UI assert `me.settings` absent; (3) UI helpers still wait for `me.settings` and time out → dispatched UI shards on the branch.
+
 ## 2026-12-08 · Range fraction on the right side (builder)
 - **Fraction on a range's right side** (landed f9ac5ee): one `RecipeParser.fractionPart` (" 1/2", "-1/2", "½") and `timeAmountPattern` feed the web label amount, `unitRangeTail`'s range end and `rangeOrClockTail`'s upper bound. In `rangeOrClockTail` (unit optional in text labels) the fraction needs a time unit after it, so "Prep 5-10 1/2 cup" stays 10. Accepted: "10 - ½ hour" reads 10½ hours (TimeExtractor's documented dash-before-glyph rule). Left for its own Inbox item: text labels' left-side fraction ("1½ to 2 hrs") and U+00A0. Pre-mortem: (1) bad regex → `try?` nil kills all label times — existing label tests; (2) cup fraction read as time — pinned; (3) web "h" unit — none, own Inbox item.
 

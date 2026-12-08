@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-08 · Inbox Two ways into Settings · 72e02de
+- For you: Settings now has one home — the gear at the top left of You, one tap from your avatar.
+- Behind the build: a new test failed first while two ways in existed, and a reviewer and a challenger checked every UI test that opens Settings now goes through the gear.
+
 ## 2026-12-08 · Inbox web label "Prep time: 1h30" · dcc1007
 - For you: Recipes saved from a website that write a time like "Prep time: 1h30" or "Cook time: 1 hr 30 - 2 hrs" now fill in the right time, an hour and a half or two hours.
 - Behind the build: new tests failed first on the old reading; a reviewer and a challenger found two ways real web pages could still trip it up, both fixed and pinned before landing.

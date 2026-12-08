@@ -56,6 +56,10 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-12-08 (item pass: one way into Settings — fixed: DesignSystem.md stale line, hollow tab-switch assert, test counts SettingsTabView(); not fixed below)
+- ⚔️ [A11y] Settings' only way in is a bar button that doesn't grow with large text (iOS shows it via the Large Content Viewer). Accepted: owner chose one way in; check the gear is findable at AX5 on device.
+- ⚔️ [Tests] `testYouGearOpensSettings` asserts the gear is hittable at the default text size only.
+
 ## 2026-12-08 (daily challenger — Plan polish again outranks the launch lane, Recently deleted idle 23 days, grace-days test can't fail, branches 45→49; methods 1, 2, 6, 7, 8 + strategy)
 - ⚔️ [Strategy] Phase order and the launch lane rule were broken again: of the 50 commits since 2026-12-06, 22 are `plan` (8 fix, 7 test, 5 feat, 2 refactor) and 2 more groceries search perf, while the two items the Launch lane rule names first are idle — *Recipes in our own words* is still 52 of 340 in recipes_curated.json (floor `>= 52` at BundledRecipeCatalogTests.swift:309; no commit subject mentions own words since 11-29) and *Recently deleted* (PRODUCT.md "Now — data you can trust", last item) has had no commit on `origin/agent/recently-deleted` since 2026-11-15 although the schema was deployed 11-25. Plan is Phase 2 and not on LAUNCH.md's must-ship list; submission is 18 Dec, freeze 14 Dec (6 days). The owner did ask for the Plan redesign (BACKLOG Inbox, 12-07) — but nobody recorded that this displaces a legal blocker. — Alternative: for the next 6 days only own-words batches, Recently deleted and 🔴; or write down in LAUNCH.md that launch ships with 52 rewritten recipes and the other 288 hidden/removed — cost if we're wrong: the legal blocker ships open or the launch slips past the New Year window; Plan polish does not move dinners cooked
   → Owner: Accept / Reject (why) / Later
