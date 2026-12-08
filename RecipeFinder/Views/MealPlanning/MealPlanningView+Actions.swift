@@ -166,15 +166,14 @@ extension MealPlanningView {
         return mealPlanningManager.mealPlans(for: date).filter { $0.isShown(now: now, recipes: recipes) }
     }
 
-    /// The month's nights by day and the days with other meals, read in one pass over the month (Performance).
-    var monthModel: (nights: [Date: WeekDinners.Night], otherMealDays: Set<Date>) {
+    /// The month's nights and shown plans by day, read in one pass over the month (Performance).
+    var monthModel: (nights: [Date: WeekDinners.Night], plans: [Date: [MealPlanModel]]) {
         let now = Date()
         let calendar = Calendar.current
         let byDay = shownMonth.compactMap { $0 }.map { (date: $0, plans: shownPlans(for: $0)) }
         let nights = WeekDinners.nights(week: byDay.map(\.date), plans: byDay.flatMap(\.plans), recipes: recipes, today: now)
-        let otherDays = byDay.filter { $0.plans.contains { $0.mealTime != .dinner } }.map { calendar.startOfDay(for: $0.date) }
         return (Dictionary(nights.map { (calendar.startOfDay(for: $0.date), $0) }, uniquingKeysWith: { first, _ in first }),
-                Set(otherDays))
+                Dictionary(byDay.map { (calendar.startOfDay(for: $0.date), $0.plans) }, uniquingKeysWith: { first, _ in first }))
     }
 
     /// Move to… or a drop: the dinner takes the new night; a dinner already there swaps back to the old one.

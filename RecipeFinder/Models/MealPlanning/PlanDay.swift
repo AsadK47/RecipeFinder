@@ -75,6 +75,29 @@ enum PlanDay {
         return "\(lead), " + (names.isEmpty ? "nothing planned" : "\(joined(names, with: "and")) planned")
     }
 
+    /// Month: the meal times other than dinner planned on a day (dinner is the cell's photo), one dot each, in time
+    /// order; a synced twin counts once.
+    static func otherMeals(on date: Date, plans: [MealPlanModel], calendar: Calendar = .current) -> [MealTime] {
+        Set(plans.filter { $0.mealTime != .dinner && $0.isOn(date, calendar: calendar) }.map(\.mealTime))
+            .sorted { $0.sortOrder < $1.sortOrder }
+    }
+
+    /// VoiceOver for a month day, every meal by name: "Today, Wednesday 18 November, breakfast: Porridge and dinner:
+    /// Curry". A past day's meals were cooked (Plan shows only those, `MealPlanModel.isShown`).
+    static func monthCellLabel(_ date: Date, plans: [MealPlanModel], today: Date, calendar: Calendar = .current) -> String {
+        let monthIndex = calendar.component(.month, from: date) - 1
+        let month = calendar.monthSymbols.indices.contains(monthIndex) ? calendar.monthSymbols[monthIndex] : ""
+        let day = "\(weekday(date, calendar: calendar)) \(calendar.component(.day, from: date)) \(month)"
+        let lead = calendar.isDate(date, inSameDayAs: today) ? "Today, \(day)" : day
+        let meals = MealTime.allCases.sorted { $0.sortOrder < $1.sortOrder }.compactMap { mealTime in
+            plans.first { $0.isSlot(date, mealTime, calendar: calendar) }
+                .map { "\(mealTime.rawValue.lowercased()): \($0.recipeName)" }
+        }
+        guard !meals.isEmpty else { return "\(lead), nothing planned" }
+        let isPast = calendar.startOfDay(for: date) < calendar.startOfDay(for: today)
+        return "\(lead), \(joined(meals, with: "and"))\(isPast ? ", cooked" : "")"
+    }
+
     /// A planned meal's actions; a past one is read-only (it only opens). Only a one-off dinner moves: moving swaps
     /// dinners (`WeekDinners.move`), and a weekly one's copy would refill the night it left.
     static func actions(for meal: Meal, isPast: Bool) -> [Action] {

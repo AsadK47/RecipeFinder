@@ -132,6 +132,35 @@ import Foundation
                 == "Saturday 21, breakfast, lunch and dinner planned")
     }
 
+    // MARK: - Month
+
+    /// Month dots: one per meal other than dinner (dinner is the photo), in time order; a synced twin counts once.
+    @Test func monthDotsAreOnePerOtherMeal() {
+        let soup = recipe("Soup")
+        let plans = [plan(soup, on: day(2), .snack), plan(soup, on: day(2), .breakfast),
+                     plan(soup, on: day(2), .breakfast), plan(soup, on: day(2), .dinner),
+                     plan(soup, on: day(2), .lunch), plan(soup, on: day(3), .dinner)]
+        #expect(PlanDay.otherMeals(on: day(2), plans: plans, calendar: cal) == [.breakfast, .lunch, .snack])
+        #expect(PlanDay.otherMeals(on: day(3), plans: plans, calendar: cal).isEmpty)
+        #expect(PlanDay.otherMeals(on: day(4), plans: plans, calendar: cal).isEmpty)
+    }
+
+    /// VoiceOver reads every meal on a month day by name, not "meals planned".
+    @Test func monthCellSaysEveryMeal() {
+        let plans = [plan(recipe("Curry"), on: day(2), .dinner), plan(recipe("Porridge"), on: day(2), .breakfast),
+                     plan(recipe("Porridge"), on: day(2), .breakfast), plan(recipe("Soup"), on: day(2), .lunch),
+                     plan(recipe("Toast"), on: day(3), .breakfast), plan(recipe("Pie"), on: day(0), .dinner)]
+        let today = day(2, hour: 12)
+        #expect(PlanDay.monthCellLabel(day(2), plans: plans, today: today, calendar: cal)
+                == "Today, Wednesday 18 November, breakfast: Porridge, lunch: Soup and dinner: Curry")
+        #expect(PlanDay.monthCellLabel(day(3), plans: plans, today: today, calendar: cal)
+                == "Thursday 19 November, breakfast: Toast")
+        #expect(PlanDay.monthCellLabel(day(4), plans: plans, today: today, calendar: cal)
+                == "Friday 20 November, nothing planned")
+        #expect(PlanDay.monthCellLabel(day(0), plans: plans, today: today, calendar: cal)
+                == "Monday 16 November, dinner: Pie, cooked")
+    }
+
     @Test func dinnerTitleSaysTonightOrTheDay() {
         #expect(PlanDay.dinnerTitle(for: day(2, hour: 3), today: day(2, hour: 12), calendar: cal) == "Tonight's dinner")
         #expect(PlanDay.dinnerTitle(for: day(5), today: day(2, hour: 12), calendar: cal) == "Saturday's dinner")

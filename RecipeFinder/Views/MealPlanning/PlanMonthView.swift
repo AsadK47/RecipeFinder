@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// Plan's Month (vision reset 2026-11-29): a Monday-first grid, each day with its dinner's photo (or a dot for other
-/// meals), today filled, the picked day outlined. Tap a day from today on to see and plan its meals below; past days
+/// Plan's Month (vision reset 2026-11-29): a Monday-first grid, each day with its dinner's photo and a dot per other
+/// meal (as the week strip), today filled, the picked day outlined; VoiceOver reads every meal by name. Tap a day from today on to see and plan its meals below; past days
 /// are dimmed and read-only, like the week.
 struct PlanMonthView: View {
     /// `PlanWeek.monthDays`: nil pads, one entry per day.
     let days: [Date?]
     /// The month's nights by day (start of day).
     let nights: [Date: WeekDinners.Night]
-    /// Days (start of day) with a meal other than dinner, for the dot.
-    let otherMealDays: Set<Date>
+    /// The month's shown plans by day (start of day), for the dots and VoiceOver.
+    let plans: [Date: [MealPlanModel]]
     let selectedDate: Date
     let onSelect: (Date) -> Void
 
@@ -46,7 +46,7 @@ struct PlanMonthView: View {
             content
                 .opacity(AppTheme.mediumEmphasisOpacity)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Self.cellLabel(day, night: night, otherMeals: false))
+                .accessibilityLabel(PlanDay.monthCellLabel(day, plans: plansOn(day), today: Date()))
                 .accessibilityIdentifier("plan.month.day.\(Calendar.current.component(.day, from: day))")
         } else {
             Button {
@@ -57,7 +57,7 @@ struct PlanMonthView: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Self.cellLabel(day, night: night, otherMeals: hasOtherMeals(day)))
+            .accessibilityLabel(PlanDay.monthCellLabel(day, plans: plansOn(day), today: Date()))
             .accessibilityHint("Shows this day's meals")
             .accessibilityAddTraits(isSelected ? AccessibilityTraits([.isButton, .isSelected]) : .isButton)
             .accessibilityIdentifier("plan.month.day.\(Calendar.current.component(.day, from: day))")
@@ -71,8 +71,9 @@ struct PlanMonthView: View {
                 .foregroundStyle(night?.isToday == true ? AppTheme.onAccent : AppTheme.textColor())
                 .frame(minWidth: AppTheme.height24, minHeight: AppTheme.height24)
                 .background { if night?.isToday == true { Circle().fill(AppTheme.accentColor) } }
-            marker(day, night: night)
+            marker(night)
                 .frame(width: thumbSize, height: thumbSize)
+            dots(PlanDay.otherMeals(on: day, plans: plansOn(day)).count)
         }
         .frame(maxWidth: .infinity, minHeight: AppTheme.height56)
         .contentShape(Rectangle())
@@ -84,8 +85,9 @@ struct PlanMonthView: View {
         }
     }
 
+    /// The dinner's photo; a day without dinner keeps the space so the dots line up across the row.
     @ViewBuilder
-    private func marker(_ day: Date, night: WeekDinners.Night?) -> some View {
+    private func marker(_ night: WeekDinners.Night?) -> some View {
         if let plan = night?.plan {
             Group {
                 if let recipe = night?.recipe {
@@ -96,25 +98,26 @@ struct PlanMonthView: View {
             }
             .frame(width: thumbSize, height: thumbSize)
             .clipShape(Circle())
-        } else if night?.isPast != true, hasOtherMeals(day) {
-            Circle()
-                .fill(AppTheme.accentColor)
-                .frame(width: AppTheme.height8, height: AppTheme.height8)
         } else {
             Color.clear
         }
     }
 
-    private func hasOtherMeals(_ day: Date) -> Bool {
-        otherMealDays.contains(Calendar.current.startOfDay(for: day))
+    /// One dot per meal other than dinner (at most three), like the week strip; none keeps the row's height.
+    private func dots(_ count: Int) -> some View {
+        HStack(spacing: AppTheme.spacing3) {
+            ForEach(0..<max(count, 1), id: \.self) { _ in
+                Circle()
+                    .fill(AppTheme.textColor())
+                    .frame(width: AppTheme.spacing5, height: AppTheme.spacing5)
+                    .opacity(count == 0 ? 0 : 1)
+            }
+        }
+        .accessibilityHidden(true)
     }
 
-    /// "Monday 30 November, dinner: Curry" — what the cell's photo or dot stands for.
-    nonisolated static func cellLabel(_ day: Date, night: WeekDinners.Night?, otherMeals: Bool) -> String {
-        let date = day.formatted(.dateTime.weekday(.wide).day().month(.wide))
-        let lead = night?.isToday == true ? "Today, \(date)" : date
-        if let plan = night?.plan { return "\(lead), dinner: \(plan.recipeName)\(night?.isPast == true ? ", cooked" : "")" }
-        return otherMeals ? "\(lead), meals planned" : lead
+    private func plansOn(_ day: Date) -> [MealPlanModel] {
+        plans[Calendar.current.startOfDay(for: day)] ?? []
     }
 
     /// "M T W T F S S", Monday first like the grid (`PlanWeek.mondayFirst`).

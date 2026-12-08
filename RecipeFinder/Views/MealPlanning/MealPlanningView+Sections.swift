@@ -19,7 +19,7 @@ extension MealPlanningView {
             case .month:
                 let month = monthModel
                 PlanMonthView(
-                    days: shownMonth, nights: month.nights, otherMealDays: month.otherMealDays,
+                    days: shownMonth, nights: month.nights, plans: month.plans,
                     selectedDate: selectedDate,
                     onSelect: { date in
                         openDay(date)
