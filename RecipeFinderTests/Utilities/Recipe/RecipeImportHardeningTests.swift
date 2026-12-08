@@ -61,6 +61,35 @@ import Foundation
         #expect(RecipeParser.extractServings(from: RecipeParser.cleanHTML(html)) == 4)
     }
 
+    @Test("Cells with an omitted close tag (valid HTML5) still keep a break", arguments: [
+        ("<table><tr><td>200g<td>flour<tr><td>2<td>eggs</table>", "200g flour\n2 eggs"),
+        ("<dl><dt>Prep time<dd>20 mins<dt>Cook time<dd>1 hour</dl>", "Prep time 20 mins\nCook time 1 hour"),
+        ("<TABLE><TR><TD>2 tbsp<TD>oil<TR><TH>1<TH>lemon</TABLE>", "2 tbsp oil\n1 lemon"),
+        // An opening tag that only shares a prefix (<thead>, <track>) is not a cell.
+        ("<table><thead><tr><th>Amount</th></tr></thead></table>", "Amount"),
+    ])
+    func omittedCloseCellsKeepABreak(html: String, expected: String) {
+        #expect(RecipeParser.cleanHTML(html) == expected)
+    }
+
+    @Test("Upper-case and spaced tags break and strip like lower-case ones", arguments: [
+        ("<td>200g</td ><td>flour</td >", "200g flour"),
+        ("Line one<BR>Line two<Br />Line three", "Line one\nLine two\nLine three"),
+        ("<P>Whisk the eggs.</P ><P>Fold in the flour.</P>", "Whisk the eggs.\n\nFold in the flour."),
+        ("<SCRIPT>var x = 1;</SCRIPT>Flour<Style>p { color: red }</STYLE >", "Flour"),
+        ("<script>var y = 2;</script >Sugar", "Sugar"),
+        ("<UL><LI>Salt</LI ><LI>Pepper</LI></UL>", "Salt\nPepper"),
+    ])
+    func caseInsensitiveTags(html: String, expected: String) {
+        #expect(RecipeParser.cleanHTML(html) == expected)
+    }
+
+    @Test("A yield cell with omitted closes keeps its number apart")
+    func omittedCloseYieldStaysApart() {
+        let html = "<table><tr><td>Serves<td>4<td>20 mins</table>"
+        #expect(RecipeParser.extractServings(from: RecipeParser.cleanHTML(html)) == 4)
+    }
+
     @Test("A definition term keeps its value on its line for label readers", arguments: [
         "<dl><dt>Difficulty</dt><dd>Easy</dd></dl>",
         "<dl>\n<dt>Difficulty:</dt>\n<dd>Easy</dd>\n<dt>Serves</dt>\n<dd>4</dd>\n</dl>",
