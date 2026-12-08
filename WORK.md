@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 dead PantryExpirySuggestions landed c51f9f4..52e027b (builder 2026-12-08; leftover branch agent/dead-pantry-expiry auto-cleanup). Next: Inbox 🟡 At home search render (`KitchenShoppingView.searchResults` computed once per `searchText` change + `PerformanceBudgetTests` guard).
 ✅ Plan redesign Month dots landed 33d8f6c..b312ea8 (builder 2026-12-08; leftover branch agent/plan-month-dots auto-cleanup). Plan week redesign item done. Next: next free item per BACKLOG Roadmap / Inbox (LAUNCH.md order; freeze 14 Dec).
 ✅ Plan redesign (5) Fill the week landed 039d0f7..d8eb8a0 (builder 2026-12-07; leftover branch agent/plan-fill-week auto-cleanup). Next: Plan redesign Month dots (one dot per other meal, VoiceOver reads every meal) on `agent/plan-month-dots`.
 ✅ Plan redesign (4) Use soon landed 8a23e9d..38a2ecb (builder 2026-12-07; leftover branch agent/plan-use-soon auto-cleanup). Next: Plan redesign (5) Fill the week for me as the one bottom primary, Get groceries leaves Plan, on `agent/plan-fill-week`.
