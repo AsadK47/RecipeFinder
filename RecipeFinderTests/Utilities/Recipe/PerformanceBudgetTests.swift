@@ -139,4 +139,20 @@ struct PerformanceBudgetTests {
         }
         #expect(best < .milliseconds(400))
     }
+
+    /// Groceries header search: typing "garlic granules" letter by letter works out each prefix's suggestions once
+    /// (catalog search + aisle per row) — the work that used to run on every render (Inbox 2026-12-07).
+    @Test("GrocerySuggestions.make stays within budget while a word is typed")
+    func grocerySuggestionsBudget() {
+        let typed = "garlic granules"
+        let prefixes = (1...typed.count).map { String(typed.prefix($0)) }
+        let clock = ContinuousClock()
+        var best = Duration.seconds(60)
+        for _ in 0..<3 {
+            best = min(best, clock.measure {
+                for prefix in prefixes { _ = GrocerySuggestions.make(query: prefix) }
+            })
+        }
+        #expect(best < .milliseconds(400))
+    }
 }

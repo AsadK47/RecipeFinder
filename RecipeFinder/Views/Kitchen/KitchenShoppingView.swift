@@ -9,6 +9,8 @@ struct KitchenShoppingView: View {
     @Environment(\.recipeStore) var recipeStore
     @AppStorage(GroceriesMode.modeKey) private var mode: GroceriesMode = GroceriesMode.defaultMode
     @State private var searchText = ""
+    /// Suggestions for `searchText`, worked out once per keystroke rather than on every render.
+    @State private var suggestions = GrocerySuggestions.empty
     @FocusState private var isSearchFocused: Bool
     @State private var shoppingCollapsed: Set<String> = []
     /// Kept here so typing in the header (which swaps in suggestions) doesn't re-open collapsed kitchen categories.
@@ -34,11 +36,6 @@ struct KitchenShoppingView: View {
     /// Last store filter, remembered between launches; "" means All.
     @AppStorage("groceriesStoreFilter") private var storeFilter = ""
 
-
-    private var searchResults: [String] {
-        guard !searchText.isEmpty else { return [] }
-        return FoodsList.searchFoods(query: searchText)
-    }
 
     private var showingSearchResults: Bool {
         !searchText.trimmingCharacters(in: .whitespaces).isEmpty
@@ -102,6 +99,7 @@ struct KitchenShoppingView: View {
             .appNavigationChrome()
         }
         .onAppear(perform: refreshPlanNeeds)
+        .onChange(of: searchText, initial: true) { suggestions = GrocerySuggestions.make(query: searchText) }
         .onChange(of: shopping.items) { refreshPlanNeeds() }
         .onChange(of: kitchen.items) { refreshPlanNeeds() }
         .onChange(of: kitchen.inventoryItems) { refreshPlanNeeds() }
@@ -141,10 +139,9 @@ struct KitchenShoppingView: View {
     private var content: some View {
         if showingSearchResults {
             GrocerySearchResultsView(
-                searchText: searchText,
-                searchResults: searchResults,
+                suggestions: suggestions,
                 listName: mode.listName,
-                isAdded: isAdded,
+                addedKeys: GrocerySuggestions.addedKeys(sideNames),
                 onAdd: addItemFromSearch
             )
         } else if mode == .atHome {
@@ -313,11 +310,16 @@ struct KitchenShoppingView: View {
         Button(role: .destructive) { showClearShopping = true } label: { Label("Clear groceries", systemImage: "trash") }
     }
 
-    private func isAdded(_ name: String) -> Bool {
+    /// Names on the side that's showing, for "already added" checks.
+    private var sideNames: [String] {
         switch mode {
-        case .toBuy: GroceriesMode.contains(name, in: shopping.items.map(\.name))
-        case .atHome: GroceriesMode.contains(name, in: kitchen.items.map(\.name))
+        case .toBuy: shopping.items.map(\.name)
+        case .atHome: kitchen.items.map(\.name)
         }
+    }
+
+    private func isAdded(_ name: String) -> Bool {
+        GroceriesMode.contains(name, in: sideNames)
     }
 
     /// Return in the header field: adds what was typed to the side that's showing.

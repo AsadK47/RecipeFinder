@@ -3,11 +3,11 @@ import SwiftUI
 /// Groceries search suggestions: an "add free text" row plus catalog matches; "Add" appends to the side showing
 /// (groceries or kitchen) and dismisses search.
 struct GrocerySearchResultsView: View {
-    let searchText: String
-    let searchResults: [String]
+    let suggestions: GrocerySuggestions
     /// "groceries" or "kitchen", spoken in the add buttons' labels.
     let listName: String
-    let isAdded: (String) -> Bool
+    /// Name keys of what the side already holds (`GrocerySuggestions.addedKeys`).
+    let addedKeys: Set<String>
     let onAdd: (String) -> Void
 
     var body: some View {
@@ -21,16 +21,11 @@ struct GrocerySearchResultsView: View {
                     .padding(.top, AppTheme.spacing20)
 
                 LazyVStack(spacing: AppTheme.spacing8) {
-                    let trimmed = searchText.trimmingCharacters(in: .whitespaces)
-                    if !searchResults.contains(where: { $0.lowercased() == trimmed.lowercased() }) && !trimmed.isEmpty {
-                        ingredientRow(name: trimmed, isFreeText: true)
-                        if !searchResults.isEmpty {
+                    ForEach(suggestions.rows) { row in
+                        ingredientRow(row)
+                        if row.isFreeText && suggestions.showsDivider {
                             Divider()
                         }
-                    }
-
-                    ForEach(searchResults, id: \.self) { ingredient in
-                        ingredientRow(name: ingredient, isFreeText: false)
                     }
                 }
                 .padding(.horizontal, AppTheme.spacing20)
@@ -39,9 +34,10 @@ struct GrocerySearchResultsView: View {
         }
     }
 
-    private func ingredientRow(name: String, isFreeText: Bool) -> some View {
-        let inList = isAdded(name)
-        let category = isFreeText ? nil : CategoryClassifier.suggestCategory(for: name)
+    private func ingredientRow(_ row: GrocerySuggestions.Row) -> some View {
+        let name = row.name
+        let isFreeText = row.isFreeText
+        let inList = GrocerySuggestions.isAdded(name, in: addedKeys)
         return HStack(spacing: AppTheme.spacing12) {
             HStack(alignment: .top, spacing: AppTheme.spacing12) {
                 if isFreeText {
@@ -49,7 +45,7 @@ struct GrocerySearchResultsView: View {
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
-                } else if let category {
+                } else if let category = row.category {
                     Image(systemName: CategoryClassifier.categoryIcon(for: category))
                         .font(.body)
                         .foregroundStyle(AppTheme.accentColor)

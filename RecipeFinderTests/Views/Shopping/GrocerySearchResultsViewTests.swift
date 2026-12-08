@@ -13,11 +13,11 @@ import ViewInspector
         searchText: String, results: [String], listName: String = "groceries",
         isAdded: @escaping (String) -> Bool = { _ in false }, onAdd: @escaping (String) -> Void = { _ in }
     ) -> GrocerySearchResultsView {
-        GrocerySearchResultsView(
-            searchText: searchText,
-            searchResults: results,
+        let suggestions = GrocerySuggestions.make(query: searchText, search: { _ in results })
+        return GrocerySearchResultsView(
+            suggestions: suggestions,
             listName: listName,
-            isAdded: isAdded,
+            addedKeys: GrocerySuggestions.addedKeys(suggestions.rows.map(\.name).filter(isAdded)),
             onAdd: onAdd
         )
     }
