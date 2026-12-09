@@ -105,16 +105,23 @@ extension RecipeParser {
     /// 15 min"): `rangeMinutes` reads the range's upper bound. It needs a time unit ending in a word break, so "25 minutes
     /// - 200C" and "20 minutes - 2 medium onions" stay out, and must end the phrase, so a step's "15 minutes - 2 hours
     /// chilling" or "1 hour - 10 minutes active" keeps the left side. [ \t] only, as above. On web text
-    /// (`wordBreak: false`) a unit word glued to the next word or a digit also ends it ("1 hourServes 4", see
-    /// `unitEnd`): the glue is where the next tag began, so the phrase ends there too (`\B` — only a glued end has no
-    /// word break).
+    /// (`wordBreak: false`) a unit word glued to a digit or the next label also ends it ("1 hourServes 4", "1 hour4
+    /// servings"; see `unitEnd`): that glue is where the next tag began. Two glued digits after an hour word are its
+    /// minutes ("1hr30"), as in `durationUnit`; a glued step word ("10 minutesActive") is no label, so the step keeps
+    /// the left side as with a space.
     static func unitRangeTail(wordBreak: Bool) -> String {
-        let unit = "(?:(?:\(hoursUnitPattern)|\(minutesUnitPattern))" + unitEnd(wordBreak: wordBreak) + #"|[hm]\b)"#
+        let end = unitEnd(wordBreak: wordBreak)
+        let gluedMinutes = wordBreak ? "" : #"(?:(?<=[a-z])[0-5]\d(?![\d/⁄:]|\.\d))?"#
+        let unit = "(?:" + hoursUnitPattern + end + gluedMinutes + "|" + minutesUnitPattern + end + #"|[hm]\b)"#
         let phraseEnd = #"(?=[ \t]*(?:$|[\r\n,.;:()|•·]))"#
+        let gluedEnd = wordBreak ? "" : #"|(?<=[a-z])(?=\d|"# + rangeEndLabels + ")"
         return #"(?<rangeTail>[ \t]*(?:[-–—]|to\b)[ \t]*(?<rangeEnd>"# + timeAmountPattern + #"[ \t]*"# + unit
-            + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: wordBreak) + ")?)(?:" + phraseEnd
-            + (wordBreak ? "" : #"|\B"#) + "))?"
+            + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: wordBreak) + ")?)(?:" + phraseEnd + gluedEnd + "))?"
     }
+
+    /// `gluedLabelWords` that start a next label, not a step of this time ("ACTIVE", "REST").
+    static let rangeEndLabels = "(?:" + gluedLabelWords.split(separator: "|")
+        .filter { $0 != "REST" && $0 != "ACTIVE" }.joined(separator: "|") + ")"
 
     /// A duration's unit after its amount, shared by web and text labels: a minute word or "m", or an hour word or "h"
     /// that may run into the hour's bare minutes. Those join the span only at the line's end ("1h30", "1 hr 30-45 min",
