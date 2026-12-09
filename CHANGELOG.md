@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-09 · Inbox name-linked plans re-point to their recipe · cdb5997
+- For you: Planned meals for a recipe you re-imported find it again, so they show its photo, add its ingredients to your groceries and keep its new name when you rename it.
+- Behind the build: new tests failed first; a reviewer and a challenger both spotted that a half-synced library could link a plan to the wrong dish, so linking waits for the whole library.
+
 ## 2026-12-09 · Inbox plan names follow a renamed recipe · ff86415
 - For you: Rename a recipe and your planned meals and meal reminders use the new name straight away, on every device.
 - Behind the build: a reviewer and a challenger both found plans synced in later kept the old name; that was fixed and tested before landing.

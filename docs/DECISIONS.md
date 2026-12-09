@@ -4,6 +4,11 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-09 · Name-linked plans re-point `recipeId` (builder)
+- Relink by title only when the title is unique in the library and only for today-or-later plans (past rows aren't rewritten, same reason as the rename fix).
+- Gated on `RecipeStoring.holdsWholeLibrary` (loaded, store open, sync off): with iCloud on, a plan row can arrive before its recipe, and a same-titled sample (fixed id) would take the link for good on every device — both reviewers found this. Rejected: relink on every list change (that bug); relink on user action only (misses reminders/Siri). Sync-on relink waits for a reliable "first import done" signal (Inbox).
+- The display fallback `MealPlanModel.recipe(in:)` stays; the relink just saves what it already shows (and is stricter on shared titles).
+
 ## 2026-12-09 · Plan names follow a renamed recipe (builder)
 - Write-through, not render-time lookup: reminders and the Siri dinner intent read the stored `recipeName`, so it has
   to change; render-time lookup alone would leave them stale. Matched by id only (the name fallback can't be stale).
