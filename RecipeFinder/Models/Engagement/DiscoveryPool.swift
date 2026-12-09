@@ -156,9 +156,9 @@ struct DiscoveryPool: Equatable {
             Source(kind: .newToYou, candidates: sorted.filter { $0.cookCount == 0 }, isRanked: false)
         ]
 
-        let cuisines = grouped(sorted, by: { $0.cuisine?.trimmingCharacters(in: .whitespacesAndNewlines) })
+        let cuisines = grouped(sorted, by: { $0.cuisine })
             .map { Source(kind: .cuisine($0.key), candidates: $0.recipes, isRanked: false) }
-        let categories = grouped(sorted, by: { $0.category.trimmingCharacters(in: .whitespaces) })
+        let categories = grouped(sorted, by: { $0.category })
             .map { Source(kind: .category($0.key), candidates: $0.recipes, isRanked: false) }
 
         // Interleave the families so the feed opens personal ("Because you loved…", "Under 30 minutes") and no two
@@ -205,7 +205,7 @@ struct DiscoveryPool: Equatable {
                 && recipe.cuisine.map(RecipeFilterCriteria.cuisineKey) == anchorCuisine
             guard shared >= 2 || sameCuisine else { return nil }
             let tags = anchorTags.intersection(recipe.tags.map { $0.lowercased() }).count
-            let score = shared * 2 + (sameCuisine ? 3 : 0) + tags * 2 + (recipe.category == anchor.category ? 1 : 0)
+            let score = shared * 2 + (sameCuisine ? 3 : 0) + tags * 2 + (recipe.category.nameKey == anchor.category.nameKey ? 1 : 0)
             return (recipe, score)
         }
         return Array(scored
@@ -245,17 +245,20 @@ struct DiscoveryPool: Equatable {
         return recent + stale
     }
 
-    /// Groups with at least two recipes, biggest first, so a lone recipe never makes a chapter of its own.
+    /// Groups with at least two recipes, biggest first, so a lone recipe never makes a chapter of its own. Recipes
+    /// group by `nameKey` (case, spaces and newlines ignored — the same rule as `RecipeFilterCriteria.cuisineKey`);
+    /// the chapter shows the first spelling, trimmed.
     private static func grouped(
-        _ recipes: [RecipeModel], by key: (RecipeModel) -> String?
+        _ recipes: [RecipeModel], by value: (RecipeModel) -> String?
     ) -> [(key: String, recipes: [RecipeModel])] {
         var groups: [String: [RecipeModel]] = [:]
         var display: [String: String] = [:]
         for recipe in recipes {
-            guard let raw = key(recipe), !raw.isEmpty else { continue }
-            let normalized = raw.lowercased()
+            guard let raw = value(recipe) else { continue }
+            let normalized = raw.nameKey
+            guard !normalized.isEmpty else { continue }
             groups[normalized, default: []].append(recipe)
-            if display[normalized] == nil { display[normalized] = raw }
+            if display[normalized] == nil { display[normalized] = raw.trimmed }
         }
         return groups
             .filter { $0.value.count >= 2 }
