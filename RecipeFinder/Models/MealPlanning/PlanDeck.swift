@@ -272,14 +272,14 @@ struct PlanDeck {
         }
         if candidate.recipe.isFavorite { return "One of your favourites" }
         if candidate.recipe.rating >= 4 { return "You rated it \(candidate.recipe.rating) stars" }
-        if let cuisine = candidate.recipe.cuisine?.trimmingCharacters(in: .whitespaces), !cuisine.isEmpty {
+        if let cuisine = candidate.recipe.cuisine?.trimmingCharacters(in: .whitespacesAndNewlines), !cuisine.isEmpty {
             return "A night of \(cuisine) food"
         }
         return "Something new for the week"
     }
 
     private static func cuisineKey(_ recipe: RecipeModel) -> String? {
-        let key = recipe.cuisine?.trimmingCharacters(in: .whitespaces).lowercased() ?? ""
+        let key = recipe.cuisine.map(RecipeFilterCriteria.cuisineKey) ?? ""
         return key.isEmpty ? nil : key
     }
 }
