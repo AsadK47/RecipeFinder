@@ -1385,3 +1385,87 @@ struct UndoTakeOffTests {
         #expect(tookOff?.before.map(\.id) == [kept.id])
     }
 }
+
+/// Inbox 🟡 (challenger 2026-11-26): a plan keeps the title it was planned under, so renaming a recipe (an edit, or a
+/// sample refresh) left planned meals, weekly copies and meal reminders on the old name. Plans follow their recipe
+/// by id.
+@MainActor
+@Suite("Plans follow a renamed recipe")
+struct PlanNamesFollowRecipeTests {
+    private func future(_ days: Int) -> Date {
+        Calendar.current.date(byAdding: .day, value: days, to: Calendar.current.startOfDay(for: Date())) ?? Date()
+    }
+
+    private func recipe(_ name: String, id: UUID = UUID()) -> RecipeModel {
+        RecipeModel(id: id, name: name, category: "Main", difficulty: "Easy", prepTime: "10 min",
+                    cookingTime: "20 min", baseServings: 2, currentServings: 2,
+                    ingredients: [], prePrepInstructions: [], instructions: [], notes: "")
+    }
+
+    private func plan(_ recipeId: UUID, _ name: String, on date: Date, recurring: Bool = false,
+                      reminder: Date? = nil) -> MealPlanModel {
+        MealPlanModel(recipeId: recipeId, recipeName: name, date: date, mealTime: .dinner,
+                      isRecurring: recurring, reminderTime: reminder)
+    }
+
+    private func makeManager(_ plans: [MealPlanModel], store: InMemoryMealPlanStore? = nil,
+                             reminders: FakeMealReminderScheduler = FakeMealReminderScheduler(),
+                             storage: LocalStore? = nil) -> MealPlanningManager {
+        MealPlanningManager(storage: storage ?? LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+                            mealPlanStore: store ?? InMemoryMealPlanStore(plans),
+                            reminders: reminders, planNudges: FakePlanNudgeScheduler())
+    }
+
+    @Test func plansTakeTheRecipesNewName() {
+        let id = UUID()
+        let sut = makeManager([plan(id, "Mary Berry's Fish Pie", on: future(1)),
+                               plan(id, "Mary Berry's Fish Pie", on: future(8), recurring: true)])
+        sut.followRecipeNames([recipe("Classic Fish Pie", id: id)])
+        #expect(sut.mealPlans.map(\.recipeName) == ["Classic Fish Pie", "Classic Fish Pie"])
+    }
+
+    @Test func theNewNameIsSaved() {
+        let id = UUID()
+        let store = InMemoryMealPlanStore([plan(id, "Old", on: future(1))])
+        let storage = LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        makeManager([], store: store, storage: storage).followRecipeNames([recipe("New", id: id)])
+        #expect(makeManager([], store: store, storage: storage).mealPlans.map(\.recipeName) == ["New"])
+    }
+
+    @Test func otherPlansKeepTheirNames() {
+        let id = UUID()
+        let gone = UUID()
+        let sut = makeManager([plan(id, "Soup", on: future(1)), plan(gone, "Deleted dish", on: future(2))])
+        sut.followRecipeNames([recipe("Soup", id: id), recipe("Pasta")])
+        #expect(sut.mealPlans.map(\.recipeName) == ["Soup", "Deleted dish"])
+    }
+
+    /// A blank title (a half-synced or broken row) would leave the plan nameless; keep the old one.
+    @Test func aRecipeWithABlankNameDoesNotRenamePlans() {
+        let id = UUID()
+        let sut = makeManager([plan(id, "Soup", on: future(1))])
+        sut.followRecipeNames([recipe("  ", id: id)])
+        #expect(sut.mealPlans.map(\.recipeName) == ["Soup"])
+    }
+
+    @Test func theRemindersSayTheNewName() throws {
+        let id = UUID()
+        let fake = FakeMealReminderScheduler()
+        let seven = Calendar.current.date(bySettingHour: 19, minute: 0, second: 0, of: Date()) ?? Date()
+        let sut = makeManager([plan(id, "Old", on: future(2), reminder: seven)], reminders: fake)
+        sut.followRecipeNames([recipe("New", id: id)])
+        let last = try #require(fake.scheduled.last)
+        #expect(last.recipeName == "New")
+    }
+
+    @Test func nothingChangesWhenNamesMatch() {
+        let id = UUID()
+        let fake = FakeMealReminderScheduler()
+        let seven = Calendar.current.date(bySettingHour: 19, minute: 0, second: 0, of: Date()) ?? Date()
+        let store = InMemoryMealPlanStore([plan(id, "Soup", on: future(2), reminder: seven)])
+        let sut = makeManager([], store: store, reminders: fake)
+        let before = (fake.scheduled.count, fake.cancelled.count, store.writeCount)
+        sut.followRecipeNames([recipe("Soup", id: id)])
+        #expect((fake.scheduled.count, fake.cancelled.count, store.writeCount) == before)
+    }
+}
