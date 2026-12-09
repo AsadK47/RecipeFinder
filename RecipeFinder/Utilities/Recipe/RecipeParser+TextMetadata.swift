@@ -84,12 +84,13 @@ extension RecipeParser {
     /// minutes (":30", ":30:00"). [ \t] only, so a bullet "- 2 onions" under "Prep 10" is not a range; spaces round "to"
     /// because `TimeExtractor` reads " to " as a range.
     /// The upper bound may end in a fraction ("1 - 1 1/2 hours", "1 - 1½ hrs") or be one ("½ to ¾ hour") when a time
-    /// unit follows it, so "Prep 5-10 1/2 cup" stays 10.
-    static let rangeOrClockTail: String = {
-        let unit = #"(?=[ \t]*(?:"# + hoursUnitPattern + "|" + minutesUnitPattern + #"|h|m)\b)"#
+    /// unit follows it, so "Prep 5-10 1/2 cup" stays 10. That unit word ends as `unitEnd(wordBreak:)` says.
+    static func rangeOrClockTail(wordBreak: Bool) -> String {
+        let unit = #"(?=[ \t]*(?:(?:"# + hoursUnitPattern + "|" + minutesUnitPattern + ")" + unitEnd(wordBreak: wordBreak)
+            + #"|[hm]\b))"#
         return "(?:" + rangeJoiner + #"(?:\d+(?:\.\d+)?(?:"# + fractionPart + unit + #"|(?![\d/⁄]|\.\d))|[¼½¾⅓⅔]"#
             + unit + ")" + #"|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
-    }()
+    }
 
     /// The dash or " to " between a range's two amounts in `rangeOrClockTail`.
     static let rangeJoiner = #"(?:[ \t]*[-–—][ \t]*| +to +)"#
@@ -103,12 +104,17 @@ extension RecipeParser {
     /// A second duration after a dash or "to" when the first carries its own unit ("45 minutes to 1 hour", "1 hr - 1 hr
     /// 15 min"): `rangeMinutes` reads the range's upper bound. It needs a time unit ending in a word break, so "25 minutes
     /// - 200C" and "20 minutes - 2 medium onions" stay out, and must end the phrase, so a step's "15 minutes - 2 hours
-    /// chilling" or "1 hour - 10 minutes active" keeps the left side. [ \t] only, as above.
-    static let unitRangeTail: String = {
-        let unit = "(?:\(hoursUnitPattern)|\(minutesUnitPattern)|h|m)"
+    /// chilling" or "1 hour - 10 minutes active" keeps the left side. [ \t] only, as above. On web text
+    /// (`wordBreak: false`) a unit word glued to the next word or a digit also ends it ("1 hourServes 4", see
+    /// `unitEnd`): the glue is where the next tag began, so the phrase ends there too (`\B` — only a glued end has no
+    /// word break).
+    static func unitRangeTail(wordBreak: Bool) -> String {
+        let unit = "(?:(?:\(hoursUnitPattern)|\(minutesUnitPattern))" + unitEnd(wordBreak: wordBreak) + #"|[hm]\b)"#
+        let phraseEnd = #"(?=[ \t]*(?:$|[\r\n,.;:()|•·]))"#
         return #"(?<rangeTail>[ \t]*(?:[-–—]|to\b)[ \t]*(?<rangeEnd>"# + timeAmountPattern + #"[ \t]*"# + unit
-            + #"\b(?:[ \t]*\d+[ \t]*(?:"# + minutesUnitPattern + #"|m)\b)?)(?=[ \t]*(?:$|[\r\n,.;:()|•·])))?"#
-    }()
+            + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: wordBreak) + ")?)(?:" + phraseEnd
+            + (wordBreak ? "" : #"|\B"#) + "))?"
+    }
 
     /// A duration's unit after its amount, shared by web and text labels: a minute word or "m", or an hour word or "h"
     /// that may run into the hour's bare minutes. Those join the span only at the line's end ("1h30", "1 hr 30-45 min",
@@ -144,7 +150,7 @@ extension RecipeParser {
         wordBreak ? #"\b"# : #"(?:\b|(?=\d)|(?-i:(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=(?:"# + gluedLabelWords + "))))"
     }
 
-    /// Minutes of a label's span, from `lower` to the end of `match`. With a `unitRangeTail` it is read by
+    /// Minutes of a label's span, from `lower` to the end of `match`. With a `unitRangeTail(wordBreak:)` it is read by
     /// `TimeExtractor.unitRangeMinutes`, the rule bare times share when the range ends the
     /// phrase ("25 min - 15 min" → 40 in both).
     static func rangeMinutes(from lower: String.Index, in text: String, match: NSTextCheckingResult) -> Int? {
@@ -171,8 +177,8 @@ extension RecipeParser {
         let amount = timeAmountPattern
         // A clock needs no unit; any other amount does, so "Cook time: 3 steps" stays nil.
         let clock = #"\d{1,3}:[0-5]\d(?::[0-5]\d)?(?!\d)(?:[ \t]*"# + unit + ")?"
-        let duration = amount + rangeOrClockTail + #"\s*"# + durationUnit(wordBreak: false)
-            + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: false) + ")?" + unitRangeTail
+        let duration = amount + rangeOrClockTail(wordBreak: false) + #"\s*"# + durationUnit(wordBreak: false)
+            + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: false) + ")?" + unitRangeTail(wordBreak: false)
         // "between 20 and 30 min" / "between 45 minutes and 1 hour" / "between 1 and 2 h": `TimeExtractor` reads it as
         // "… to …".
         let betweenUnit = "(?:" + unit + unitEnd(wordBreak: false) + #"|[hm]\b)"#
