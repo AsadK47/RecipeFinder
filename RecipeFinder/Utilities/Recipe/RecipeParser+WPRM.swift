@@ -135,13 +135,24 @@ extension RecipeParser {
         "class=\"(?:[^\"]*\\s)?\(token)(?:\\s[^\"]*)?\"[^>]*>([^<]+)<"
     }
 
-    /// One cuisine from a page's value: entities decoded, the first of a list ("Italian, Mediterranean" → "Italian")
-    /// so the Recipes cuisine filter groups it with other Italian recipes; nil when blank.
+    /// One cuisine from a page's value: entities decoded, the first named entry of a list ("Italian, Mediterranean"
+    /// → "Italian") so the Recipes cuisine filter groups it with other Italian recipes. Course or meal words some
+    /// sites put here ("Dinner", "Main Course") are skipped — they'd show as a cuisine and count toward Globetrotter;
+    /// nil when nothing is left.
     static func cuisineName(_ raw: String) -> String? {
-        let first = decodeHTMLEntities(raw).split(separator: ",").first.map(String.init) ?? ""
-        let name = first.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? nil : name
+        decodeHTMLEntities(raw).split(separator: ",")
+            .lazy
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .first { !$0.isEmpty && !courseWords.contains($0.lowercased()) }
     }
+
+    /// Courses and meals, not cuisines (compared lowercased, trimmed). The share extension compiles this file too.
+    private static let courseWords: Set<String> = [
+        "breakfast", "brunch", "lunch", "dinner", "supper", "main", "mains", "main course", "main courses",
+        "main dish", "main dishes", "entree", "entrée", "entrees", "entrées", "starter", "starters", "appetizer",
+        "appetizers", "appetiser", "appetisers", "side", "sides", "side dish", "side dishes", "dessert", "desserts",
+        "snack", "snacks", "soup", "soups", "salad", "salads", "drink", "drinks", "beverage", "beverages",
+    ]
 
     /// Text of the first element matching `pattern` (its text in the first `>…<`), entity-decoded and trimmed — one
     /// path for name/cuisine/course so none of them skips decoding ("Caf&eacute;").
