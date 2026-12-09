@@ -23,6 +23,8 @@ protocol MealPlanningManaging: AnyObject, Observable {
     func clearPastMealPlans(keepingCookedIn recipes: [RecipeModel])
     /// Plan on open: takes off past plans it already hides (not cooked), but only those whose recipe is in `recipes`.
     func tidyPastPlans(knowing recipes: [RecipeModel])
+    /// Plans show their recipe's current name (matched by id), so a rename reaches planned meals and their reminders.
+    func followRecipeNames(_ recipes: [RecipeModel])
     func mealPlan(for date: Date, mealTime: MealTime) -> MealPlanModel?
     func mealPlans(for date: Date) -> [MealPlanModel]
     func hasMealPlans(for date: Date) -> Bool
@@ -355,6 +357,23 @@ final class MealPlanningManager: MealPlanningManaging {
         remove(Set(mealPlans.filter {
             past.contains($0.id) && $0.date < cutoff && $0.recipe(in: recipes) != nil
         }.map(\.id)))
+    }
+
+    /// A plan stores the title it was planned under; after a rename (an edit, or a sample refresh) it takes the
+    /// recipe's new one. Only plans whose recipe is found by id change, and never to a blank title.
+    func followRecipeNames(_ recipes: [RecipeModel]) {
+        let names = Dictionary(recipes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        var changed: [MealPlanModel] = []
+        for index in mealPlans.indices {
+            guard let name = names[mealPlans[index].recipeId],
+                  !name.trimmed.isEmpty,
+                  name != mealPlans[index].recipeName else { continue }
+            mealPlans[index].recipeName = name
+            changed.append(mealPlans[index])
+        }
+        guard !changed.isEmpty else { return }
+        saveMealPlans()
+        for plan in changed where plan.reminderTime != nil { syncReminder(for: plan) }
     }
 
     /// Days a past plan waits before Plan tidies it, so a cook marked on another device has time to sync.

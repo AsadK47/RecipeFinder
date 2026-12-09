@@ -59,6 +59,9 @@ struct ContentView: View {
                 store.load()
             }
         }
+        // A renamed recipe (an edit, a sample refresh, or one synced from another device) renames its planned meals
+        // and their reminders, whichever tab is open.
+        .onChange(of: store.recipes, initial: true) { _, recipes in mealPlanning.followRecipeNames(recipes) }
         // The Sunday nudge is one-shot: coming back re-arms it for the next empty week (after the last one fired).
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { mealPlanning.syncPlanNudge() }
