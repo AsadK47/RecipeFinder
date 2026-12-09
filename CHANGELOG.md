@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-09 · Inbox glued web range end · 437302e
+- For you: Recipe times from websites that give a range, like "Cook time: 45 minutes to 1 hour", now come in as the longer time even when the page runs the next detail straight on, so your timers plan for the full cook.
+- Behind the build: new tests failed first on the old reading; a reviewer and a challenger each found a page layout the first version read wrong, both fixed and pinned before landing.
+
 ## 2026-12-09 · Inbox web label unit word-break · 6dda87e
 - For you: Recipe times from websites read more carefully — a time label followed by "5 mint leaves" or "2 minced garlic" no longer turns an ingredient into minutes, and times written "between 1 and 2 h" now come in.
 - Behind the build: new tests failed first on the old reading; a reviewer and a challenger both found a capital-letters recipe page in our test library that the first version missed, fixed and pinned before landing.
