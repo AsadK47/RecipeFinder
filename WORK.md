@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+🚧 builder agent 2026-12-09 Inbox 🟡 difficulty label (`RecipeParser.extractDifficulty`) on `agent/difficulty-label` (red proof `agent/difficulty-label-red`).
 ✅ Inbox 🟡 glued web text, label left side landed 0b26b3f..99c281a (builder 2026-12-09; leftover branches agent/glued-left-side auto-cleanup, agent/glued-left-side-red unmerged — delete). Next: the next unticked Inbox 🟡 (freeze 14 Dec); the new glued hour-range 🟡 is low value — prefer user-facing items first.
 ✅ Inbox 🟡 `unitRangeTail` glued word break landed fa858d2..437302e (builder 2026-12-09; leftover branches agent/glued-range-tail auto-cleanup, agent/glued-range-tail-red unmerged — delete). Next: the new Inbox 🟡 left-side glued web text (`durationUnit` bare minutes), or the next unticked Inbox 🟡 (freeze 14 Dec).
 ✅ Inbox 🟡 web label unit word-break landed 349d4f8..6dda87e (builder 2026-12-09; leftover branches agent/web-unit-break auto-cleanup, agent/web-unit-break-red unmerged — delete). Next: Inbox 🟡 `unitRangeTail` glued word break, or the next unticked Inbox 🟡 (freeze 14 Dec).
@@ -216,6 +217,12 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Difficulty label** (`agent/difficulty-label`, builder 2026-12-09): colon required mid-line, optional at a line start
+  (keeps `<dt>Difficulty</dt><dd>Easy</dd>` → "Difficulty Easy" working); value cut at a digit, the next `Word:` /
+  `Word time|level|size:` label, or a camel glue. Rejected: dropping level words in hyphenated compounds ("hard-boiled")
+  — the digit cut covers the reported case and keeps "Medium-hard". Pre-mortem: (1) real labels without a colon mid-line
+  now read nothing → accepted per the Inbox spec, test `Serves 4 Difficulty: Hard`; (2) "Not for beginners Serves: 4"
+  cut too early → test; (3) a "Prep Time:" capitalised label slips the cut → test `Cook Time: 20 mins`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
