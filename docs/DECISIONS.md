@@ -4,6 +4,15 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-09 · Plan names follow a renamed recipe (builder)
+- Write-through, not render-time lookup: reminders and the Siri dinner intent read the stored `recipeName`, so it has
+  to change; render-time lookup alone would leave them stale. Matched by id only (the name fallback can't be stale).
+- Past plans are left alone: every rewrite syncs the whole row, and a stale copy could undo a Made it marked on another
+  device (reviewer + challenger). A brief old/new flip between devices when plan rows sync before the recipe row is
+  accepted — it settles when the recipe row lands.
+- The manager keeps the last titles and reapplies them after reload/merge/restore (both reviewers: plans arriving later
+  stayed stale). The trigger lives in a tiny child view of ContentView so the root doesn't observe `recipes`.
+
 ## 2026-12-09 · Difficulty label (builder)
 - A label reads with a colon/dash, or with a level word straight after it — the Inbox's "require the colon" alone
   dropped stat-row tables ("Serves 4 Difficulty Easy" from `<td>`s; reviewer + challenger). The value is cut at a digit,

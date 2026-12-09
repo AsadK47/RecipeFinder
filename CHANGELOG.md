@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-09 · Inbox plan names follow a renamed recipe · ff86415
+- For you: Rename a recipe and your planned meals and meal reminders use the new name straight away, on every device.
+- Behind the build: a reviewer and a challenger both found plans synced in later kept the old name; that was fixed and tested before landing.
+
 ## 2026-12-09 · Inbox difficulty label · b64fd0a
 - For you: Imported recipes get their difficulty right more often — a page that says "Difficulty: Easy" next to its ingredients or other details now comes in as easy, and a sentence that happens to mention difficulty no longer sets it.
 - Behind the build: new tests failed first on the old reading; a reviewer and a challenger both found real page layouts the first version dropped, fixed and pinned before landing.

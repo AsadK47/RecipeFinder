@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `MealPlanModel.recipeName` stale on rename landed 41af0d5..ff86415 (builder 2026-12-09; leftover branch agent/plan-name-follows-recipe auto-cleanup). Next: the next unticked user-facing Inbox 🟡 needing no owner (freeze 14 Dec) — e.g. 🟡 "Cuisines tried" counts real cuisines only, or the new 🟡 name-linked plans re-point `recipeId`.
 ✅ Inbox 🟡 difficulty label landed ad86486..b64fd0a (builder 2026-12-09; leftover branches agent/difficulty-label auto-cleanup, agent/difficulty-label-red unmerged — delete). Next: the next unticked user-facing Inbox 🟡 needing no owner (freeze 14 Dec) — e.g. 🟡 `MealPlanModel.recipeName` goes stale on rename, or 🟡 "Cuisines tried" counts real cuisines only.
 ✅ Inbox 🟡 glued web text, label left side landed 0b26b3f..99c281a (builder 2026-12-09; leftover branches agent/glued-left-side auto-cleanup, agent/glued-left-side-red unmerged — delete). Next: the next unticked Inbox 🟡 (freeze 14 Dec); the new glued hour-range 🟡 is low value — prefer user-facing items first.
 ✅ Inbox 🟡 `unitRangeTail` glued word break landed fa858d2..437302e (builder 2026-12-09; leftover branches agent/glued-range-tail auto-cleanup, agent/glued-range-tail-red unmerged — delete). Next: the new Inbox 🟡 left-side glued web text (`durationUnit` bare minutes), or the next unticked Inbox 🟡 (freeze 14 Dec).
