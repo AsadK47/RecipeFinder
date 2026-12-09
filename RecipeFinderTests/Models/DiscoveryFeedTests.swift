@@ -129,6 +129,28 @@ import Foundation
         #expect(source(.category("Drink"), in: result) == nil)
     }
 
+    @Test func cuisineChaptersIgnoreCaseSpacesAndNewlines() {
+        let recipes = [
+            recipe("Pasta", cuisine: "Italian"), recipe("Pizza", cuisine: " italian"),
+            recipe("Risotto", cuisine: "Italian\n")
+        ]
+        let result = pool(recipes)
+        #expect(Set(source(.cuisine("Italian"), in: result) ?? []) == ["Pasta", "Pizza", "Risotto"])
+        #expect(!result.sources.contains { if case .cuisine(let c) = $0.kind { c.contains("\n") } else { false } })
+    }
+
+    @Test func sameCuisineIgnoresCaseSpacesAndNewlines() {
+        let loved = recipe("Pasta", isFavorite: true, cuisine: "Italian ")
+        let other = recipe("Risotto", cuisine: "italian\n")
+        #expect(source(.becauseYouLoved("Pasta"), in: pool([loved, other])) == ["Risotto"])
+    }
+
+    @Test func blankCuisinesAreNotTheSameCuisine() {
+        let loved = recipe("Pasta", isFavorite: true, cuisine: "  ")
+        let other = recipe("Cake", cuisine: "  ")
+        #expect(source(.becauseYouLoved("Pasta"), in: pool([loved, other])) == nil)
+    }
+
     @Test(arguments: [("Italian", "A trip to Italy"), ("thai", "A trip to Thailand"), ("Fusion", "A taste of Fusion")])
     func cuisineChaptersAreTitledAsATrip(cuisine: String, title: String) {
         #expect(DiscoveryChapter.tripTitle(cuisine) == title)
