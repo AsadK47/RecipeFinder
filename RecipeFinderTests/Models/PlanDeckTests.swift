@@ -93,6 +93,20 @@ import Foundation
         #expect(card?.recipe.name == "Tacos")
     }
 
+    /// Cuisines are compared by `RecipeFilterCriteria.cuisineKey`: an import's trailing newline is the same cuisine.
+    @Test func varietyIgnoresATrailingNewline() {
+        let monday = recipe("Lasagne", cuisine: "Italian\n")
+        let risotto = recipe("Risotto", isFavorite: true, cuisine: " italian")
+        let tacos = recipe("Tacos", cuisine: "Mexican")
+        let card = makeDeck(days: [day(1)], recipes: [monday, risotto, tacos], planned: [plan(monday, on: day(0))]).current
+        #expect(card?.recipe.name == "Tacos")
+    }
+
+    @Test func blankCuisineGivesNoCuisineReason() {
+        let card = makeDeck(days: [day(1)], recipes: [recipe("Dish", minutes: 0, cuisine: " \n")]).current
+        #expect(card?.reason == "Something new for the week")
+    }
+
     @Test func varietyAlsoCountsTheNightJustPicked() {
         let risotto = recipe("Risotto", isFavorite: true, cuisine: "Italian")
         let pizza = recipe("Pizza", isFavorite: true, cuisine: "Italian")
@@ -163,6 +177,11 @@ import Foundation
 
     @Test func untimedDishOfACuisineSaysWhy() {
         let card = makeDeck(days: [day(1)], recipes: [recipe("Tacos", minutes: 0, cuisine: "Mexican")]).current
+        #expect(card?.reason == "A night of Mexican food")
+    }
+
+    @Test func cuisineReasonDropsANewline() {
+        let card = makeDeck(days: [day(1)], recipes: [recipe("Tacos", minutes: 0, cuisine: "Mexican\n")]).current
         #expect(card?.reason == "A night of Mexican food")
     }
 
