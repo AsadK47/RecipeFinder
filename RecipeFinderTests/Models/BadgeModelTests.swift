@@ -148,8 +148,20 @@ struct BadgeModelTests {
         #expect(m.recipesCooked == 2)   // cooking a starter still counts as cooking
     }
 
-    @Test func metrics_cuisineFallsBackToCategoryWhenCuisineMissing() {
-        let recipes = [recipe(category: "Korean", cuisine: nil, cookCount: 1)]
+    /// A course isn't a cuisine: the bundled recipes have no cuisine, so counting their category made a Main,
+    /// Dessert, Side, Soup and Drink "5 different cuisines" and awarded Globetrotter (owner 2026-11-25).
+    @Test func metrics_courseIsNotACuisine() {
+        let recipes = ["Main", "Dessert", "Side", "Soup", "Drink"].map { recipe(category: $0, cuisine: nil, cookCount: 1) }
+        #expect(BadgeMetrics.from(recipes: recipes, streakWeeks: 0).cuisinesCooked == 0)
+    }
+
+    @Test func metrics_blankCuisineIsNotACuisine() {
+        let recipes = [recipe(category: "Korean", cuisine: "  ", cookCount: 1)]
+        #expect(BadgeMetrics.from(recipes: recipes, streakWeeks: 0).cuisinesCooked == 0)
+    }
+
+    @Test func metrics_cuisineSpellingsCountOnce() {
+        let recipes = ["Italian", " italian", "ITALIAN\n"].map { recipe(cuisine: $0, cookCount: 1) }
         #expect(BadgeMetrics.from(recipes: recipes, streakWeeks: 0).cuisinesCooked == 1)
     }
 

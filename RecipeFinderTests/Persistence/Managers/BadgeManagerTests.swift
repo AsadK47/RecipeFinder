@@ -341,6 +341,16 @@ struct BadgeManagerTests {
         #expect(sut.isBadgeUnlocked(BadgeType.firstCookPhoto.rawValue))
     }
 
+    /// Counting real cuisines only can drop a cook's count below 5 — a Globetrotter already earned stays.
+    @Test func metrics_earnedGlobetrotterStaysWhenCuisineCountDrops() {
+        let sut = makeSUT()
+        var m = BadgeMetrics(); m.cuisinesCooked = 5
+        sut.checkAndUnlockBadges(metrics: m)
+        m.cuisinesCooked = 0
+        sut.checkAndUnlockBadges(metrics: m)
+        #expect(sut.isBadgeUnlocked(BadgeType.cuisinesFive.rawValue))
+    }
+
     @Test func metrics_silentBackfillUnlocksWithoutCelebration() {
         let sut = makeSUT()
         var m = BadgeMetrics(); m.recipesCooked = 25; m.weeklyStreak = 4
