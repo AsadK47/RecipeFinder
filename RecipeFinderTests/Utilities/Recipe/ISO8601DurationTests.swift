@@ -207,6 +207,9 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: between 1 and 2 hours 5 mint leaves", 120),
             ("Cook time: between 1 and 2 hoursServes 4", 120),
             ("Cook time: 25 mins4 servings", 25),
+            // All-caps glue before the next label: theflavorbender kottu roti page in the seed corpus (reviewers 2026-12-09).
+            ("PREP TIME: 20 MINUTESCOOK TIME: 30 MINUTESTOTAL TIME: 50 MINUTES", 30),
+            ("COOK TIME: 1 HOURSERVINGS: 4", 60),
         ]
     )
     func unitWordNeedsABreak(text: String, expected: Int) {

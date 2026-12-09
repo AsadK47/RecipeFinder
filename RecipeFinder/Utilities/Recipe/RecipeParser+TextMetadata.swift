@@ -132,12 +132,16 @@ extension RecipeParser {
         "(?:" + minutesUnitPattern + unitEnd(wordBreak: wordBreak) + #"|m\b)"#
     }
 
+    /// Label words that may follow an all-caps unit glued on by `cleanHTML` (see `unitEnd`).
+    static let gluedLabelWords = "PREP|COOK|TOTAL|BAKE|REST|ACTIVE|SERV|YIELD|MAKES|COURSE|CUISINE|CALORIES|DIFFICULTY"
+
     /// Where a unit word ends: a word break, or on web text also a glued digit ("25 mins4 servings") or a lowercase letter
-    /// meeting a capital ("minutesYield"). All-caps glue ("10 MINSCOOK TIME") stays unread, like "5 MINT LEAVES".
+    /// meeting a capital ("minutesYield"); all-caps text glues only a next label ("20 MINUTESCOOK TIME", seed corpus), so
+    /// "5 MINT LEAVES" stays out.
     /// A lone "h"/"m" always needs the break ("10 mL" is no time).
     /// `(?-i:)` keeps the case test exact inside the labels' case-insensitive regexes; "MINT" has no such join.
     static func unitEnd(wordBreak: Bool) -> String {
-        wordBreak ? #"\b"# : #"(?:\b|(?=\d)|(?-i:(?<=[a-z])(?=[A-Z])))"#
+        wordBreak ? #"\b"# : #"(?:\b|(?=\d)|(?-i:(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=(?:"# + gluedLabelWords + ")))"
     }
 
     /// Minutes of a label's span, from `lower` to the end of `match`. With a `unitRangeTail` it is read by
