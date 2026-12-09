@@ -845,7 +845,10 @@ struct RecipeParserDifficultyTests {
             ("Difficulty: Challenging", "Expert"),
             ("Difficulty: easy\nSpice level: hard", "Basic"),
             ("Difficulty Easy\nServes 4", "Basic"),
-            ("Serves 4 Difficulty: Hard", "Expert")
+            ("Serves 4 Difficulty: Hard", "Expert"),
+            ("Serves 4 | Difficulty - Easy", "Basic"),
+            ("Serves 4 Difficulty Easy", "Basic"),
+            ("Prep 10 mins Difficulty Easy", "Basic")
         ]
     )
     func readsTheWholeLabel(text: String, expected: String) {
@@ -865,7 +868,10 @@ struct RecipeParserDifficultyTests {
         arguments: [
             "The difficulty is it's easy to overcook",
             "Watch the heat: the difficulty here is keeping it simple",
-            "No real difficulty level here, just hard work"
+            "No real difficulty level here, just hard work",
+            "Difficulty aside, this is easy",
+            "Levelling the cake is easy",
+            "Level up your easy dinners"
         ]
     )
     func proseMentionIsNotALabel(text: String) {
@@ -880,7 +886,13 @@ struct RecipeParserDifficultyTests {
             ("Difficulty: Easy Prep time: 10 mins, hard boil the eggs", "Basic"),
             ("Difficulty: EasyServes 4 with hard cheese", "Basic"),
             ("Skill level: Not for beginners Serves: 4", "Intermediate"),
-            ("Difficulty: Medium-hard Cook Time: 20 mins", "Intermediate")
+            ("Difficulty: Medium-hard Cook Time: 20 mins", "Intermediate"),
+            ("Difficulty: 1 - Easy", "Basic"),
+            ("Difficulty: 3/5 Medium", "Intermediate"),
+            ("Difficulty: 2/5 – Easy", "Basic"),
+            ("Skill level: 1 (Beginner)", "Basic"),
+            ("Difficulty: Level 2 (easy)", "Basic"),
+            ("Difficulty: Not too hard: a weeknight dish", "Intermediate")
         ]
     )
     func valueStopsAtTheNextField(text: String, expected: String) {

@@ -235,23 +235,31 @@ extension RecipeParser {
         return nil
     }
 
-    /// The first "Difficulty: …" / "Skill level: …" / "Level: …" label, read whole by `Difficulty(parsing:)` so
-    /// negations and ranges ("Not for beginners", "Medium-hard") survive the import. Mid-line the label needs its
-    /// colon, so prose ("The difficulty is it's easy to overcook") and a bare "Spice level: hard" are no difficulty;
-    /// at a line start the colon is optional ("Difficulty Easy" from a `<dt>`/`<dd>` pair).
+    /// The first "Difficulty: …" / "Skill level: …" / line-leading "Level: …" label, read whole by
+    /// `Difficulty(parsing:)` so negations and ranges ("Not for beginners", "Medium-hard") survive the import. A label
+    /// needs a colon or dash, or a level word straight after it ("Serves 4 Difficulty Easy" from a stat-row table),
+    /// so prose ("The difficulty is it's easy", "Difficulty aside, …") and a mid-line "Spice level: hard" read nothing.
     static func extractDifficulty(from text: String) -> String? {
-        let label = #"(?:difficulty(?:[ \t]+level)?|skill[ \t]+level)"#
-        let pattern = #"(?:^[ \t]*(?:"# + label + #"|level)[ \t]*:?|\b"# + label + #"[ \t]*:)[ \t]*([^\n;|]{1,40})"#
+        let label = #"(?:^[ \t]*level|\b(?:difficulty(?:[ \t]+level)?|skill[ \t]+level))\b"#
+        let separator = #"(?:[ \t]*[:–—-]|[ \t]+(?=(?:"# + Difficulty.levelWordPattern + #")\b))"#
+        let pattern = label + separator + #"[ \t]*([^\n;|]{1,40})"#
         let values = allCaptures(pattern, in: text, options: [.caseInsensitive, .anchorsMatchLines]).map(difficultyValue)
         guard let value = values.first(where: Difficulty.mentionsLevel) else { return nil }
         return Difficulty(parsing: value).rawValue
     }
 
-    /// A label's value ends where the line's next field starts: a quantity ("Easy 2 hard-boiled eggs"), another
-    /// label ("Easy Spice level: hard", "Easy Prep time: 10 mins") or a word glued on ("EasyServes 4").
+    /// A label's value ends where the line's next field starts once it has named a level: a quantity ("Easy 2
+    /// hard-boiled eggs"), another label ("Easy Spice level: hard", "Easy Prep time: 10 mins") or a word glued on
+    /// ("EasyServes 4"). Before its level word nothing cuts, so "3/5 Medium" and "Not too hard: a weeknight dish" stay whole.
     static func difficultyValue(_ raw: String) -> String {
         let nextField = #"[0-9]|[ \t]+\p{L}+(?:[ \t]+(?i:time|level|size))?[ \t]*:|(?<=\p{Ll})(?=\p{Lu})"#
-        guard let range = raw.range(of: nextField, options: .regularExpression) else { return raw }
-        return String(raw[..<range.lowerBound])
+        var searchStart = raw.startIndex
+        while let range = raw.range(of: nextField, options: .regularExpression, range: searchStart..<raw.endIndex) {
+            let head = String(raw[..<range.lowerBound])
+            if Difficulty.mentionsLevel(head) { return head }
+            guard range.upperBound < raw.endIndex else { break }
+            searchStart = range.isEmpty ? raw.index(after: range.upperBound) : range.upperBound
+        }
+        return raw
     }
 }

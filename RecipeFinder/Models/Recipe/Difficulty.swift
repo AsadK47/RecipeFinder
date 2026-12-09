@@ -15,6 +15,9 @@ enum Difficulty: String, CaseIterable, Sendable {
         "hard": 2, "harder": 2, "hardest": 2, "expert": 2, "advanced": 2, "difficult": 2, "challenging": 2,
         "challenge": 2, "tricky": 2, "trickier": 2
     ]
+    /// The level words as a regex alternation, longest first, so a label reader can tell "Difficulty Easy" (a
+    /// label) from "Difficulty aside" (prose) without a second word list.
+    static let levelWordPattern = levelWords.keys.sorted { $0.count > $1.count }.joined(separator: "|")
     private static let negations: Set<String> = ["not", "no", "never", "isn", "isnt"]
     /// Words that can sit between a negation and its level ("not too hard", "not for beginners").
     private static let softeners: Set<String> = [
