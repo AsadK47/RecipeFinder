@@ -843,7 +843,9 @@ struct RecipeParserDifficultyTests {
             ("Skill level: Not for beginners", "Intermediate"),
             ("Serves 4\nLevel: easy\nPrep 10 mins", "Basic"),
             ("Difficulty: Challenging", "Expert"),
-            ("Difficulty: easy\nSpice level: hard", "Basic")
+            ("Difficulty: easy\nSpice level: hard", "Basic"),
+            ("Difficulty Easy\nServes 4", "Basic"),
+            ("Serves 4 Difficulty: Hard", "Expert")
         ]
     )
     func readsTheWholeLabel(text: String, expected: String) {
@@ -856,5 +858,32 @@ struct RecipeParserDifficultyTests {
     )
     func noLevelGivesNil(text: String) {
         #expect(RecipeParser.extractDifficulty(from: text) == nil)
+    }
+
+    @Test(
+        "Prose that mentions difficulty mid-line is not a label",
+        arguments: [
+            "The difficulty is it's easy to overcook",
+            "Watch the heat: the difficulty here is keeping it simple",
+            "No real difficulty level here, just hard work"
+        ]
+    )
+    func proseMentionIsNotALabel(text: String) {
+        #expect(RecipeParser.extractDifficulty(from: text) == nil)
+    }
+
+    @Test(
+        "A label's value stops where the line's next field starts",
+        arguments: [
+            ("Difficulty: Easy 2 hard-boiled eggs", "Basic"),
+            ("Difficulty: Easy Spice level: hard", "Basic"),
+            ("Difficulty: Easy Prep time: 10 mins, hard boil the eggs", "Basic"),
+            ("Difficulty: EasyServes 4 with hard cheese", "Basic"),
+            ("Skill level: Not for beginners Serves: 4", "Intermediate"),
+            ("Difficulty: Medium-hard Cook Time: 20 mins", "Intermediate")
+        ]
+    )
+    func valueStopsAtTheNextField(text: String, expected: String) {
+        #expect(RecipeParser.extractDifficulty(from: text) == expected)
     }
 }
