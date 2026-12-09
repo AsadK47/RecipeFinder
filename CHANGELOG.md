@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-09 · Inbox cuisines tried counts real cuisines · 460d7bd
+- For you: The Globetrotter badge counts the cuisines you cook, like Thai or Italian, so a main and a dessert no longer count as two cuisines. Badges you've earned stay yours.
+- Behind the build: a new test failed first on the old count; a reviewer and a challenger checked it, and earned badges are pinned by a test.
+
 ## 2026-12-09 · Inbox name-linked plans re-point to their recipe · cdb5997
 - For you: Planned meals for a recipe you re-imported find it again, so they show its photo, add its ingredients to your groceries and keep its new name when you rename it.
 - Behind the build: new tests failed first; a reviewer and a challenger both spotted that a half-synced library could link a plan to the wrong dish, so linking waits for the whole library.

@@ -4,6 +4,10 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-09 · Globetrotter counts real cuisines only (builder)
+- Owner's 2026-11-25 answer: no category fallback; earned badges stay (no revoke path touches non-collection badges). Accepted: progress can drop and bundled-only cooks reach 0 until cuisines are set.
+- Reused `RecipeFilterCriteria.cuisineKey` so the badge and the filter sheet agree on spellings. Rejected: a course-word blocklist here — belongs at import (Inbox 🟡).
+
 ## 2026-12-09 · Name-linked plans re-point `recipeId` (builder)
 - Relink by title only when the title is unique in the library and only for today-or-later plans (past rows aren't rewritten, same reason as the rename fix).
 - Gated on `RecipeStoring.holdsWholeLibrary` (loaded, store open, sync off): with iCloud on, a plan row can arrive before its recipe, and a same-titled sample (fixed id) would take the link for good on every device — both reviewers found this. Rejected: relink on every list change (that bug); relink on user action only (misses reminders/Siri). Sync-on relink waits for a reliable "first import done" signal (Inbox).

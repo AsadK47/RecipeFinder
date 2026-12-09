@@ -56,6 +56,12 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-12-09 (item pass: Globetrotter counts real cuisines only — no defects; not fixed below)
+- ⚔️ [Function] Bundled recipes carry no `cuisine`, so a cook who only cooks them stays at "0 / 5 cuisines" and can't earn Globetrotter until they set one. Accepted: owner's 2026-11-25 answer (real cuisines only); bundled cuisines are a content item.
+- ⚔️ [Function] Badge progress can drop after the update ("4 / 5" → "0 / 5", `BadgeShelf.swift:116`); earned badges stay (`metrics_earnedGlobetrotterStaysWhenCuisineCountDrops`). Accepted: owner's answer.
+- ⚔️ [Input] Imported `recipeCuisine` naming a course ("Dinner", "Main Course") still counts (`RecipeParser+WPRM.swift:140`). Pre-existing → Inbox 🟡.
+- ⚔️ [Simplify] `PlanDeck.swift:281` repeats `cuisineKey` but trims `.whitespaces`, not newlines. Pre-existing → Inbox 🟡.
+
 ## 2026-12-09 (daily challenger — launch blockers idle for the third day running, 28 of 49 commits on import text, churn alarm never built; methods 1, 2, 6, 7, 8 + strategy)
 - ⚔️ [Strategy] Third day running, unanswered: the legal blocker is untouched and the lane is elsewhere. `recipes_curated.json` still has 52 of 340 recipes flagged `ownWords` (counted today; floor `>= 52` at BundledRecipeCatalogTests.swift:309), `origin/agent/recently-deleted` tip is still 2026-11-15, and 28 of the 49 commits since 2026-12-08 are `fix(import)`/`test(import)` on web-text glue. Freeze is 14 Dec (5 days), submission 18 Dec (docs/LAUNCH.md). This is the 12-07 and 12-08 entry again with the evidence unchanged or worse. — Alternative: ban non-🔴 import work until 14 Dec and run own-words batches in the freed lane, or write into LAUNCH.md which 288 recipes ship hidden — cost if we're wrong: 288 recipes with source-derived methods go to App Review
   → Owner: Accept / Reject (why) / Later
@@ -825,7 +831,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - [Tests] `testGroceriesReachesAtHomeInOneTap` taps the first "In kitchen" tag, not Saffron's; the Spinach assertion passes on a simulator that already has plain items. UI tests run per-push shards + nightly.
 
 ## 2026-11-17 (item pass: Me with character slice 1 — fixed: "dinners" → "meals", streak-only hidden, streak stale after iCloud merge, UI assertion that couldn't fail)
-- [Function] "Cuisines tried" counts a category when cuisine is missing — pre-existing badge rule with its own test → Needs owner.
+- [Function] "Cuisines tried" counts a category when cuisine is missing — pre-existing badge rule with its own test → Needs owner. ✅ closed (real cuisines only, 460d7bd)
 - [Simplify] `CookingStreak.cooksThisYear` now has no reader — kept for slice 4 ("your cooking story"); delete if that slice doesn't use it. ✅ closed (deleted, 8810ed6)
 - Not fixed on purpose: >9,999 meals (unrealistic), long names wrap, contrast of white on the six chef colours measured 4.6–6.7:1.
 

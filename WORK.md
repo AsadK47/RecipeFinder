@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-08, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-09 Inbox 🟡 "Cuisines tried" counts real cuisines only — branch agent/cuisines-real (red: agent/cuisines-real-red)
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -72,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 "Cuisines tried" real cuisines only landed 95200db..460d7bd (builder 2026-12-09; leftover branches agent/cuisines-real auto-cleanup, agent/cuisines-real-red unmerged — delete). Next: the next unticked user-facing Inbox 🟡 needing no owner (freeze 14 Dec) — e.g. the new 🟡 course words kept as imported cuisine.
 ✅ Inbox 🟡 name-linked plans re-point `recipeId` landed 126e94d..cdb5997 (builder 2026-12-09; leftover branches agent/plan-name-repoint auto-cleanup, agent/plan-name-repoint-red unmerged — delete). Next: Inbox 🟡 "Cuisines tried" counts real cuisines only (freeze 14 Dec).
 ✅ Inbox 🟡 `MealPlanModel.recipeName` stale on rename landed 41af0d5..ff86415 (builder 2026-12-09; leftover branch agent/plan-name-follows-recipe auto-cleanup). Next: the next unticked user-facing Inbox 🟡 needing no owner (freeze 14 Dec) — e.g. 🟡 "Cuisines tried" counts real cuisines only, or the new 🟡 name-linked plans re-point `recipeId`.
 ✅ Inbox 🟡 difficulty label landed ad86486..b64fd0a (builder 2026-12-09; leftover branches agent/difficulty-label auto-cleanup, agent/difficulty-label-red unmerged — delete). Next: the next unticked user-facing Inbox 🟡 needing no owner (freeze 14 Dec) — e.g. 🟡 `MealPlanModel.recipeName` goes stale on rename, or 🟡 "Cuisines tried" counts real cuisines only.
