@@ -59,7 +59,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-12-09 (item pass: Globetrotter counts real cuisines only — no defects; not fixed below)
 - ⚔️ [Function] Bundled recipes carry no `cuisine`, so a cook who only cooks them stays at "0 / 5 cuisines" and can't earn Globetrotter until they set one. Accepted: owner's 2026-11-25 answer (real cuisines only); bundled cuisines are a content item.
 - ⚔️ [Function] Badge progress can drop after the update ("4 / 5" → "0 / 5", `BadgeShelf.swift:116`); earned badges stay (`metrics_earnedGlobetrotterStaysWhenCuisineCountDrops`). Accepted: owner's answer.
-- ⚔️ [Input] Imported `recipeCuisine` naming a course ("Dinner", "Main Course") still counts (`RecipeParser+WPRM.swift:140`). Pre-existing → Inbox 🟡.
+- ⚔️ [Input] Imported `recipeCuisine` naming a course ("Dinner", "Main Course") still counts (`RecipeParser+WPRM.swift:140`). Pre-existing → fixed 86c9682 (saved recipes still carry it → Inbox 🟡).
 - ⚔️ [Simplify] `PlanDeck.swift:281` repeats `cuisineKey` but trims `.whitespaces`, not newlines. Pre-existing → Inbox 🟡.
 
 ## 2026-12-09 (daily challenger — launch blockers idle for the third day running, 28 of 49 commits on import text, churn alarm never built; methods 1, 2, 6, 7, 8 + strategy)
