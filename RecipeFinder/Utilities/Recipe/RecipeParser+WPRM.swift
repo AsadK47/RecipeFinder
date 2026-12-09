@@ -140,10 +140,20 @@ extension RecipeParser {
     /// sites put here ("Dinner", "Main Course") are skipped — they'd show as a cuisine and count toward Globetrotter;
     /// nil when nothing is left.
     static func cuisineName(_ raw: String) -> String? {
-        decodeHTMLEntities(raw).split(separator: ",")
+        decodeHTMLEntities(raw).split(whereSeparator: { $0 == "," || $0 == ";" })
             .lazy
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .first { !$0.isEmpty && !courseWords.contains($0.lowercased()) }
+            .first { !$0.isEmpty && !isCourse($0) }
+    }
+
+    /// "Dinner", or a joined value whose every part is a course ("Lunch/Dinner", "Breakfast & Brunch");
+    /// "Italian & Sicilian" stays a cuisine.
+    private static func isCourse(_ entry: String) -> Bool {
+        entry.lowercased()
+            .replacingOccurrences(of: " and ", with: "&")
+            .split(whereSeparator: { $0 == "/" || $0 == "&" })
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .allSatisfy(courseWords.contains)
     }
 
     /// Courses and meals, not cuisines (compared lowercased, trimmed). The share extension compiles this file too.
@@ -151,7 +161,8 @@ extension RecipeParser {
         "breakfast", "brunch", "lunch", "dinner", "supper", "main", "mains", "main course", "main courses",
         "main dish", "main dishes", "entree", "entrée", "entrees", "entrées", "starter", "starters", "appetizer",
         "appetizers", "appetiser", "appetisers", "side", "sides", "side dish", "side dishes", "dessert", "desserts",
-        "snack", "snacks", "soup", "soups", "salad", "salads", "drink", "drinks", "beverage", "beverages",
+        "snack", "snacks", "soup", "soups", "salad", "salads", "drink", "drinks", "beverage", "beverages", "main meal",
+        "sweets", "cocktail", "cocktails",
     ]
 
     /// Text of the first element matching `pattern` (its text in the first `>…<`), entity-decoded and trimmed — one

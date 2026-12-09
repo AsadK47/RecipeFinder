@@ -836,7 +836,9 @@ struct RecipeParserDOMListHeaderTests {
     @Test(arguments: [
         ("Dinner", nil), ("Main Course", nil), ("main dish", nil), ("  DESSERT ", nil), ("Breakfast", nil),
         ("Side Dish", nil), ("Appetizer", nil), ("Snack", nil), ("Soup", nil), ("Drinks", nil),
-        ("Dinner, Italian", "Italian"), ("Main Course, Dinner, Thai", "Thai"),
+        ("Dinner, Italian", "Italian"), ("Main Course, Dinner, Thai", "Thai"), ("Dinner; Italian", "Italian"),
+        ("Lunch/Dinner", nil), ("Breakfast & Brunch", nil), ("Appetizers and Snacks, Greek", "Greek"),
+        ("Italian & Sicilian", "Italian & Sicilian"),
     ] as [(String, String?)])
     func courseWordsAreNotACuisine(raw: String, expected: String?) {
         #expect(RecipeParser.cuisineName(raw) == expected)
