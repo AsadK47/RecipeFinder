@@ -124,7 +124,7 @@ struct PlanDeck {
     /// Mains and soups; a library with neither offers everything.
     static func dinnerRecipes(_ recipes: [RecipeModel]) -> [RecipeModel] {
         let dinner: Set<String> = ["main", "soup"]
-        let mains = recipes.filter { dinner.contains($0.category.trimmingCharacters(in: .whitespaces).lowercased()) }
+        let mains = recipes.filter { dinner.contains($0.category.nameKey) }
         return mains.isEmpty ? recipes : mains
     }
 

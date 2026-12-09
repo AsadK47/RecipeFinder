@@ -116,7 +116,7 @@ enum UseSoon {
     /// Dinner dishes: mains and soups (never a cake for dinner). Unlike `PlanDeck.dinnerRecipes`, no fallback to
     /// everything — a line that can't suggest a main stays hidden.
     static func isMain(_ recipe: RecipeModel) -> Bool {
-        ["main", "soup"].contains(recipe.category.trimmingCharacters(in: .whitespaces).lowercased())
+        ["main", "soup"].contains(recipe.category.nameKey)
     }
 
     /// "today", "tomorrow", else the short weekday name.
