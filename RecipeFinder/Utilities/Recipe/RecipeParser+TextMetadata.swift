@@ -125,7 +125,8 @@ extension RecipeParser {
 
     /// A duration's unit after its amount, shared by web and text labels: a minute word or "m", or an hour word or "h"
     /// that may run into the hour's bare minutes. Those join the span only at the line's end ("1h30", "1 hr 30-45 min",
-    /// "1 hr 30 to 45 min") or before a range to hours ("1 hr 30 - 2 hrs"); "h" before a digit has no word break.
+    /// "1 hr 30 to 45 min", or on web text a next label glued on: "1 hr 30-45 minServes 4") or before a range to hours
+    /// ("1 hr 30 - 2 hrs", "1 hr 30 - 2 hrsServes 4"); "h" before a digit has no word break.
     /// "1 hr 4 people", "1 hr 4-6 servings" and "1 hr 30 - 15 min resting" keep 1 hr. Minutes glued to "h" are always
     /// the hour's ("1h30 | Cook time…", "1h30Cook time…" on flattened web text). A unit ends at a word break; on web
     /// text (`wordBreak: false`) a unit word also ends where a capitalised word is glued on (`cleanHTML` turns
@@ -133,8 +134,12 @@ extension RecipeParser {
     static func durationUnit(wordBreak: Bool) -> String {
         let hours = "(?:\(hoursUnitPattern)|h)", minutes = "(?:\(minutesUnitPattern)|m)"
         let lineEnd = #"(?=[ \t]*(?:$|[\r\n]))"#, joiner = #"[ \t]*(?:[-–—]|to\b)[ \t]*"#
-        let bareMinutes = #"[ \t]*[0-5]?\d(?![\d/⁄:]|\.\d)(?:"# + joiner + #"[0-5]?\d[ \t]*"# + minutes + #"\b"# + lineEnd
-            + "|" + lineEnd + "|(?=" + joiner + #"\d+(?:\.\d+)?[ \t]*"# + hours + #"\b))"#
+        // On web text a range's unit may also end where the next label is glued on ("30-45 minServes", "2 hrsServes").
+        let gluedMinutes = wordBreak ? "" : "|" + minutesUnitPattern + "(?=" + rangeEndLabels + ")"
+        let minutesEnd = "(?:" + minutes + #"\b"# + lineEnd + gluedMinutes + ")"
+        let rangeHours = "(?:" + hoursUnitPattern + unitEnd(wordBreak: wordBreak) + #"|h\b)"#
+        let bareMinutes = #"[ \t]*[0-5]?\d(?![\d/⁄:]|\.\d)(?:"# + joiner + #"[0-5]?\d[ \t]*"# + minutesEnd
+            + "|" + lineEnd + "|(?=" + joiner + #"\d+(?:\.\d+)?[ \t]*"# + rangeHours + "))"
             + #"|(?<=h)[0-5]\d(?![\d/⁄:]|\.\d)"#
         let hour = "(?:" + hoursUnitPattern + unitEnd(wordBreak: wordBreak) + #"|h\b|"# + hours + #"(?=\d))"#
         return "(?:" + hour + "(?:" + bareMinutes + ")?|" + minuteUnit(wordBreak: wordBreak) + ")"
@@ -148,13 +153,18 @@ extension RecipeParser {
     /// Label words that may follow an all-caps unit glued on by `cleanHTML` (see `unitEnd`).
     static let gluedLabelWords = "PREP|COOK|TOTAL|BAKE|REST|ACTIVE|SERV|YIELD|MAKES|COURSE|CUISINE|CALORIES|DIFFICULTY"
 
+    /// `gluedLabelWords` as a title-case label glued onto an all-caps unit ("1 HOURServes 4").
+    static let gluedTitleLabels = gluedLabelWords.split(separator: "|")
+        .map { String($0.prefix(1)) + $0.dropFirst().lowercased() }.joined(separator: "|")
+
     /// Where a unit word ends: a word break, or on web text also a glued digit ("25 mins4 servings") or a lowercase letter
-    /// meeting a capital ("minutesYield"); all-caps text glues only a next label ("20 MINUTESCOOK TIME", seed corpus), so
-    /// "5 MINT LEAVES" stays out.
+    /// meeting a capital ("minutesYield"); all-caps text glues only a next label, all-caps or title-case ("20 MINUTESCOOK
+    /// TIME", seed corpus; "1 HOURServes 4"), so "5 MINT LEAVES" stays out.
     /// A lone "h"/"m" always needs the break ("10 mL" is no time).
     /// `(?-i:)` keeps the case test exact inside the labels' case-insensitive regexes; "MINT" has no such join.
     static func unitEnd(wordBreak: Bool) -> String {
-        wordBreak ? #"\b"# : #"(?:\b|(?=\d)|(?-i:(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=(?:"# + gluedLabelWords + "))))"
+        wordBreak ? #"\b"# : #"(?:\b|(?=\d)|(?-i:(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=(?:"# + gluedLabelWords + "|"
+            + gluedTitleLabels + "))))"
     }
 
     /// Minutes of a label's span, from `lower` to the end of `match`. With a `unitRangeTail(wordBreak:)` it is read by
