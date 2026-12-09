@@ -216,6 +216,27 @@ struct RecipeParserExtractTimeTests {
         #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
     }
 
+    // A range's right side needed a hard word break, so flattened HTML "… 1 hourServes 4" read the left side only
+    // (challenger 2026-12-09).
+    @Test(
+        "A range's right side ends at a glued word or digit on web text",
+        arguments: [
+            ("Cook time: 45 minutes to 1 hourServes 4", 60),
+            ("Cook time: 1 hr - 1 hr 15 minServings: 4", 75),
+            ("Cook time: 45 minutes to 1 hour4 servings", 60),
+            ("COOK TIME: 45 MINUTES TO 1 HOURSERVINGS: 4", 60),
+            ("Cook time: 1 - 1 1/2 hoursServes 4", 90),
+            ("Cook time: 45 min - 1½ hrsYield: 4", 90),
+            // An ingredient word glued on is still no unit, and words after a break still end no range.
+            ("Cook time: 45 minutes to 1 hourglass", 45),
+            ("Cook time: 20 minutes - 5 mint leaves", 20),
+            ("Cook time: 45 minutes to 1 hour Serves 4", 45),
+        ]
+    )
+    func gluedRangeEnd(text: String, expected: Int) {
+        #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
+    }
+
     @Test("An ingredient word starting like a unit is no duration",
           arguments: ["Prep time: 5 mint leaves", "Prep time: 5 MINT LEAVES", "Prep time: 2 hourglass moulds",
                       "Prep time: between 1 and 2 minced cloves", "Prep time: 10 mL water"])
