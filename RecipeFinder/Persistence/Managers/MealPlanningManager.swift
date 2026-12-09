@@ -72,6 +72,8 @@ final class MealPlanningManager: MealPlanningManaging {
     @ObservationIgnored private var takenOffIDs: Set<UUID> = []
     /// The latest recipe titles by id (`followRecipeNames`), so plans arriving later (iCloud, a backup, Undo) take them too.
     @ObservationIgnored private var recipeNames: [UUID: String] = [:]
+    /// Live recipe ids by lowercased title, for titles exactly one recipe has (`followRecipeNames`).
+    @ObservationIgnored private var recipeIDsByTitle: [String: UUID] = [:]
 
     static let blobKey = "mealPlansStorage"
 
@@ -365,8 +367,13 @@ final class MealPlanningManager: MealPlanningManaging {
 
     /// A plan stores the title it was planned under; after a rename (an edit, or a sample refresh) it takes the
     /// recipe's new one. Only today's and later plans whose recipe is found by id change, never to a blank title.
+    /// A plan whose id is gone (a re-import, a duplicate cleanup) but whose title names exactly one recipe links to
+    /// that recipe's id first, so it keeps its photo, groceries and Made it and follows later renames.
     func followRecipeNames(_ recipes: [RecipeModel]) {
         recipeNames = Dictionary(recipes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let byTitle = Dictionary(grouping: recipes.filter { !$0.name.trimmed.isEmpty }) { $0.name.trimmed.lowercased() }
+        // A title two recipes share links neither: guessing could link the wrong dish.
+        recipeIDsByTitle = byTitle.compactMapValues { $0.count == 1 ? $0.first?.id : nil }
         applyRecipeNames()
     }
 
@@ -377,9 +384,18 @@ final class MealPlanningManager: MealPlanningManaging {
         let today = Calendar.current.startOfDay(for: Date())
         var changed: [MealPlanModel] = []
         for index in mealPlans.indices where mealPlans[index].date >= today {
+            var relinked = false
+            if recipeNames[mealPlans[index].recipeId] == nil,
+               let live = recipeIDsByTitle[mealPlans[index].recipeName.trimmed.lowercased()] {
+                mealPlans[index].recipeId = live
+                relinked = true
+            }
             guard let name = recipeNames[mealPlans[index].recipeId],
                   !name.trimmed.isEmpty,
-                  name != mealPlans[index].recipeName else { continue }
+                  name != mealPlans[index].recipeName else {
+                if relinked { changed.append(mealPlans[index]) }
+                continue
+            }
             mealPlans[index].recipeName = name
             changed.append(mealPlans[index])
         }
@@ -436,8 +452,7 @@ final class MealPlanningManager: MealPlanningManaging {
         var missingRecipeNames: [String] = []
 
         for meal in plannedMeals {
-            let recipe = recipes.first { $0.id == meal.recipeId }
-                ?? recipes.first { $0.name.caseInsensitiveCompare(meal.recipeName) == .orderedSame }
+            let recipe = meal.recipe(in: recipes)
 
             guard let recipe else {
                 if !missingRecipeNames.contains(meal.recipeName) {
