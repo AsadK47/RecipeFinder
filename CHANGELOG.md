@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-09 · Inbox plan deck cuisine key · 5572e1b
+- For you: Plan my week keeps your dinners varied even for imported recipes whose cuisine came in with stray spacing, so you won't get the same cuisine two nights running.
+- Behind the build: three new tests pin the rule and the card's reason line; a challenger traced each one failing on the old code.
+
 ## 2026-12-09 · Inbox course words kept as imported cuisine · 86c9682
 - For you: Recipes you import come in with their real cuisine, like Italian or Thai, even when the page labels it "Dinner" or "Main Course", so the cuisine filter and the Globetrotter badge stay true to what you cook.
 - Behind the build: new tests failed first on the old import; a reviewer and a challenger found joined labels like "Lunch/Dinner", which were fixed and tested before landing.

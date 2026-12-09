@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-08, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-09 Inbox 🟡 `PlanDeck.swift:281` reuse `cuisineKey` — branch `agent/plan-deck-cuisine-key` (red 99dcbed, fix 5572e1b), waiting on Build & Test.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -72,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `PlanDeck` reuses `cuisineKey` landed 99dcbed..5572e1b (builder 2026-12-09; leftover branches agent/plan-deck-cuisine-key auto-cleanup, agent/plan-deck-cuisine-key-red unmerged — delete). Next: the new Inbox 🟡 DiscoveryPool cuisine chapters → `cuisineKey` (user-facing), or 🟡 saved course-word cuisines (freeze 14 Dec).
 ✅ Inbox 🟡 course words kept as imported cuisine landed 401735f..86c9682 (builder 2026-12-09; leftover branches agent/cuisine-course-words auto-cleanup, agent/cuisine-course-words-red unmerged — delete). Next: the next unticked user-facing Inbox 🟡 needing no owner (freeze 14 Dec) — e.g. 🟡 `PlanDeck.swift:281` reuse `cuisineKey`, or the new 🟡 saved course-word cuisines.
 ✅ Inbox 🟡 "Cuisines tried" real cuisines only landed 95200db..460d7bd (builder 2026-12-09; leftover branches agent/cuisines-real auto-cleanup, agent/cuisines-real-red unmerged — delete). Next: the next unticked user-facing Inbox 🟡 needing no owner (freeze 14 Dec) — e.g. the new 🟡 course words kept as imported cuisine.
 ✅ Inbox 🟡 name-linked plans re-point `recipeId` landed 126e94d..cdb5997 (builder 2026-12-09; leftover branches agent/plan-name-repoint auto-cleanup, agent/plan-name-repoint-red unmerged — delete). Next: Inbox 🟡 "Cuisines tried" counts real cuisines only (freeze 14 Dec).
@@ -222,7 +222,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **PlanDeck cuisineKey** (builder 2026-12-09): `PlanDeck.cuisineKey` now wraps `RecipeFilterCriteria.cuisineKey` (newlines trimmed) and the "A night of X food" reason trims newlines too. Pre-mortem: (1) imported "Italian\n" two nights running → `varietyIgnoresATrailingNewline`; (2) reason shows a stray newline → `cuisineReasonDropsANewline`; (3) blank " \n" cuisine names an empty cuisine → `blankCuisineGivesNoCuisineReason`. Not done (WIP=1): `dinnerRecipes` category trims `.whitespaces` only → Inbox.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

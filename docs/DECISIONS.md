@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-09 · Plan deck compares cuisines by `cuisineKey` (builder)
+- `PlanDeck.cuisineKey` now wraps `RecipeFilterCriteria.cuisineKey` (newlines trimmed) and the "A night of X food" reason trims newlines too. Pre-mortem: (1) imported "Italian\n" two nights running → `varietyIgnoresATrailingNewline`; (2) reason shows a stray newline → `cuisineReasonDropsANewline`; (3) blank " \n" cuisine names an empty cuisine → `blankCuisineGivesNoCuisineReason`. Not done (WIP=1): `dinnerRecipes` category trims `.whitespaces` only → Inbox.
+
 ## 2026-12-09 · Course words aren't an imported cuisine (builder)
 - `RecipeParser.cuisineName` skips course/meal words (a fixed lowercased set) and takes the next named entry ("Dinner, Italian" → Italian). Inline lowercasing, not `RecipeFilterCriteria.cuisineKey`: the share extension compiles this file but not RecipeFilterCriteria. Rejected: dropping at display/badge time (every reader would need it); migrating saved recipes (pre-freeze; import-time only). Joined values ("Lunch/Dinner", "Breakfast & Brunch", `;` lists) count as courses when every part is one (both reviewers). **Pre-mortem:** (1) real cuisine dropped → `realCuisinesAreKept`; (2) JSON-LD array path misses it → `jsonLDCuisineArraySkipsCourseWords`; (3) WPRM path → `wprmCourseWordIsNotTheCuisine`.
 
