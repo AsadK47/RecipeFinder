@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 DiscoveryPool category chapters landed 55f2a28..2a5f71a (builder 2026-12-09; leftover branches agent/discovery-category-key auto-cleanup, agent/discovery-category-key-red unmerged — delete). Next: Inbox 🟡 `PlanDeck.dinnerRecipes` trims `.whitespaces` only, or 🟡 saved course-word cuisines (freeze 14 Dec).
 ✅ Inbox 🟡 DiscoveryPool reuses `cuisineKey` landed 8f14c27..162f821 (builder 2026-12-09; leftover branches agent/discovery-cuisine-key auto-cleanup, agent/discovery-cuisine-key-red unmerged — delete). Next: Inbox 🟡 saved course-word cuisines (freeze 14 Dec), or the new 🟡 DiscoveryPool category chapters.
 ✅ Inbox 🟡 `PlanDeck` reuses `cuisineKey` landed 99dcbed..5572e1b (builder 2026-12-09; leftover branches agent/plan-deck-cuisine-key auto-cleanup, agent/plan-deck-cuisine-key-red unmerged — delete). Next: the new Inbox 🟡 DiscoveryPool cuisine chapters → `cuisineKey` (user-facing), or 🟡 saved course-word cuisines (freeze 14 Dec).
 ✅ Inbox 🟡 course words kept as imported cuisine landed 401735f..86c9682 (builder 2026-12-09; leftover branches agent/cuisine-course-words auto-cleanup, agent/cuisine-course-words-red unmerged — delete). Next: the next unticked user-facing Inbox 🟡 needing no owner (freeze 14 Dec) — e.g. 🟡 `PlanDeck.swift:281` reuse `cuisineKey`, or the new 🟡 saved course-word cuisines.

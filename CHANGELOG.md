@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-09 · Inbox discovery category chapters · 2a5f71a
+- For you: Imported recipes of the same course, like desserts or soups, now sit together in one discovery chapter, and "Because you loved…" ranks dishes from the same course a little higher.
+- Behind the build: two new tests failed first on the old code and pass with the fix; a challenger traced both.
+
 ## 2026-12-09 · Inbox discovery cuisine key · 162f821
 - For you: Recipes you import with the same cuisine now sit together in one discovery chapter, and "Because you loved…" suggestions match on cuisine more reliably.
 - Behind the build: three new tests pin the rule; a challenger traced each one failing on the old code.
