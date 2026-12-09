@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-09 · Inbox discovery cuisine key · 162f821
+- For you: Recipes you import with the same cuisine now sit together in one discovery chapter, and "Because you loved…" suggestions match on cuisine more reliably.
+- Behind the build: three new tests pin the rule; a challenger traced each one failing on the old code.
+
 ## 2026-12-09 · Inbox plan deck cuisine key · 5572e1b
 - For you: Plan my week keeps your dinners varied even for imported recipes whose cuisine came in with stray spacing, so you won't get the same cuisine two nights running.
 - Behind the build: three new tests pin the rule and the card's reason line; a challenger traced each one failing on the old code.
