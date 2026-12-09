@@ -130,6 +130,14 @@ import Foundation
         #expect(makeDeck(days: [day(1)], recipes: [cake, soup]).current?.recipe.name == "Soup")
     }
 
+    /// Categories are compared by `nameKey`: an import's trailing newline is still a main.
+    @Test(arguments: ["Main\n", " soup\n", "\tMAIN"])
+    func dinnersIgnoreNewlinesInTheCategory(category: String) {
+        let cake = recipe("Cake", minutes: 20, category: "Dessert", isFavorite: true)
+        let main = recipe("Stew", minutes: 60, category: category)
+        #expect(makeDeck(days: [day(1)], recipes: [cake, main]).current?.recipe.name == "Stew")
+    }
+
     @Test func libraryWithNoMainsStillDeals() {
         let cake = recipe("Cake", category: "Dessert")
         #expect(makeDeck(days: [day(1)], recipes: [cake]).current?.recipe.name == "Cake")

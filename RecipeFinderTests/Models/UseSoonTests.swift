@@ -184,6 +184,11 @@ import Foundation
         #expect(planLine(on: 0, [item("Lemons", days: 1)], [cake, soup])?.recipe == soup)
     }
 
+    @Test func planLineCountsAMainWithATrailingNewline() {
+        let pie = recipe("Fish pie", ["lemons"], category: "Main\n")
+        #expect(planLine(on: 0, [item("Lemons", days: 1)], [pie])?.recipe == pie)
+    }
+
     @Test func planLineHidesWhenTheDayHasDinner() {
         let pie = recipe("Fish pie", ["lemons"])
         #expect(planLine(on: 0, plans: [dinner("Curry", on: 0)], [item("Lemons", days: 1)], [pie]) == nil)
