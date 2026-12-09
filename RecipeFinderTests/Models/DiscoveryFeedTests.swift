@@ -139,6 +139,24 @@ import Foundation
         #expect(!result.sources.contains { if case .cuisine(let c) = $0.kind { c.contains("\n") } else { false } })
     }
 
+    @Test func categoryChaptersIgnoreCaseSpacesAndNewlines() {
+        let recipes = [
+            recipe("Brownie", category: "Dessert"), recipe("Tart", category: "dessert\n"),
+            recipe("Trifle", category: " Dessert")
+        ]
+        let result = pool(recipes)
+        #expect(Set(source(.category("Dessert"), in: result) ?? []) == ["Brownie", "Tart", "Trifle"])
+        #expect(!result.sources.contains { if case .category(let c) = $0.kind { c != c.trimmed } else { false } })
+    }
+
+    @Test func sameCategoryIgnoresCaseSpacesAndNewlines() {
+        let loved = recipe("Cannoli", category: "Dessert", isFavorite: true, cuisine: "Italian")
+        let sameCategory = recipe("Zeppole", category: "dessert\n", cuisine: "Italian")
+        let otherCategory = recipe("Arancini", category: "Side", cuisine: "Italian")
+        #expect(source(.becauseYouLoved("Cannoli"), in: pool([loved, sameCategory, otherCategory]))
+            == ["Zeppole", "Arancini"])
+    }
+
     @Test func sameCuisineIgnoresCaseSpacesAndNewlines() {
         let loved = recipe("Pasta", isFavorite: true, cuisine: "Italian ")
         let other = recipe("Risotto", cuisine: "italian\n")
