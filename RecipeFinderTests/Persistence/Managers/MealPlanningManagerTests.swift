@@ -1502,6 +1502,68 @@ struct PlanNamesFollowRecipeTests {
         #expect(rung.first?.repeatsWeekly == true)
     }
 
+    /// A plan whose recipe id is gone (a re-import) but whose title names one live recipe links to it again.
+    @Test func aPlanFoundByNameTakesTheRecipesId() {
+        let live = UUID()
+        let sut = makeManager([plan(UUID(), "Fish Pie", on: future(1))])
+        sut.followRecipeNames([recipe("fish pie", id: live), recipe("Soup")])
+        #expect(sut.mealPlans.map(\.recipeId) == [live])
+    }
+
+    /// Once linked by id again, the plan follows the recipe's next rename.
+    @Test func aRelinkedPlanFollowsTheNextRename() {
+        let live = UUID()
+        let sut = makeManager([plan(UUID(), "Fish Pie", on: future(1))])
+        sut.followRecipeNames([recipe("Fish Pie", id: live)])
+        sut.followRecipeNames([recipe("Classic Fish Pie", id: live)])
+        #expect(sut.mealPlans.map(\.recipeName) == ["Classic Fish Pie"])
+    }
+
+    @Test func theNewLinkIsSaved() {
+        let live = UUID()
+        let store = InMemoryMealPlanStore([plan(UUID(), "Fish Pie", on: future(1))])
+        let storage = LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        makeManager([], store: store, storage: storage).followRecipeNames([recipe("Fish Pie", id: live)])
+        #expect(makeManager([], store: store, storage: storage).mealPlans.map(\.recipeId) == [live])
+    }
+
+    /// Two recipes share the title: guessing could link the wrong dish, so the plan keeps its id.
+    @Test func aTitleTwoRecipesShareLinksNeither() {
+        let old = UUID()
+        let sut = makeManager([plan(old, "Fish Pie", on: future(1))])
+        sut.followRecipeNames([recipe("Fish Pie"), recipe("FISH PIE")])
+        #expect(sut.mealPlans.map(\.recipeId) == [old])
+    }
+
+    /// A plan whose id still finds its recipe stays on it, even when another recipe now has its old title.
+    @Test func aPlanFoundByIdIsNotRelinkedByName() {
+        let id = UUID()
+        let sut = makeManager([plan(id, "Soup", on: future(1))])
+        sut.followRecipeNames([recipe("Tomato Soup", id: id), recipe("Soup")])
+        #expect(sut.mealPlans.map(\.recipeId) == [id])
+        #expect(sut.mealPlans.map(\.recipeName) == ["Tomato Soup"])
+    }
+
+    /// Past rows aren't rewritten (same reason as `pastPlansKeepTheirTitle`).
+    @Test func aPastPlanKeepsItsId() {
+        let old = UUID()
+        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+        let sut = makeManager([plan(old, "Fish Pie", on: yesterday)])
+        sut.followRecipeNames([recipe("Fish Pie")])
+        #expect(sut.mealPlans.map(\.recipeId) == [old])
+    }
+
+    /// Plans synced in later under a gone id link up with the recipe already known.
+    @Test func reloadedPlansFoundByNameTakeTheId() {
+        let live = UUID()
+        let store = InMemoryMealPlanStore()
+        let sut = makeManager([], store: store)
+        sut.followRecipeNames([recipe("Fish Pie", id: live)])
+        store.plans = [plan(UUID(), "Fish Pie", on: future(1))]
+        sut.reload()
+        #expect(sut.mealPlans.map(\.recipeId) == [live])
+    }
+
     @Test func nothingChangesWhenNamesMatch() {
         let id = UUID()
         let fake = FakeMealReminderScheduler()
