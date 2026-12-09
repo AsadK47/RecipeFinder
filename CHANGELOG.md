@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-09 · Inbox course words kept as imported cuisine · 86c9682
+- For you: Recipes you import come in with their real cuisine, like Italian or Thai, even when the page labels it "Dinner" or "Main Course", so the cuisine filter and the Globetrotter badge stay true to what you cook.
+- Behind the build: new tests failed first on the old import; a reviewer and a challenger found joined labels like "Lunch/Dinner", which were fixed and tested before landing.
+
 ## 2026-12-09 · Inbox cuisines tried counts real cuisines · 460d7bd
 - For you: The Globetrotter badge counts the cuisines you cook, like Thai or Italian, so a main and a dessert no longer count as two cuisines. Badges you've earned stay yours.
 - Behind the build: a new test failed first on the old count; a reviewer and a challenger checked it, and earned badges are pinned by a test.

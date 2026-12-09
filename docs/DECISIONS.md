@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-09 · Course words aren't an imported cuisine (builder)
+- `RecipeParser.cuisineName` skips course/meal words (a fixed lowercased set) and takes the next named entry ("Dinner, Italian" → Italian). Inline lowercasing, not `RecipeFilterCriteria.cuisineKey`: the share extension compiles this file but not RecipeFilterCriteria. Rejected: dropping at display/badge time (every reader would need it); migrating saved recipes (pre-freeze; import-time only). Joined values ("Lunch/Dinner", "Breakfast & Brunch", `;` lists) count as courses when every part is one (both reviewers). **Pre-mortem:** (1) real cuisine dropped → `realCuisinesAreKept`; (2) JSON-LD array path misses it → `jsonLDCuisineArraySkipsCourseWords`; (3) WPRM path → `wprmCourseWordIsNotTheCuisine`.
+
 ## 2026-12-09 · Globetrotter counts real cuisines only (builder)
 - Owner's 2026-11-25 answer: no category fallback; earned badges stay (no revoke path touches non-collection badges). Accepted: progress can drop and bundled-only cooks reach 0 until cuisines are set.
 - Reused `RecipeFilterCriteria.cuisineKey` so the badge and the filter sheet agree on spellings. Rejected: a course-word blocklist here — belongs at import (Inbox 🟡).
