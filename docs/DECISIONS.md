@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-09 · Dinner categories compared by `nameKey` (builder)
+- `PlanDeck.dinnerRecipes` and `UseSoon.isMain` both use `nameKey`, fixed together so the deck and Use soon agree on what a dinner is. Kept two call sites rather than one shared helper (different fallbacks: the deck offers everything when no mains). Pre-mortem: "Main\n" not a dinner → `dinnersIgnoreNewlinesInTheCategory`; Use soon hides → `planLineCountsAMainWithATrailingNewline`; non-mains leak → existing `dinnersAreMainsAndSoups` / `planLineSuggestsMainsOnly`.
+
 ## 2026-12-09 · Plan deck compares cuisines by `cuisineKey` (builder)
 - `PlanDeck.cuisineKey` now wraps `RecipeFilterCriteria.cuisineKey` (newlines trimmed) and the "A night of X food" reason trims newlines too. Pre-mortem: (1) imported "Italian\n" two nights running → `varietyIgnoresATrailingNewline`; (2) reason shows a stray newline → `cuisineReasonDropsANewline`; (3) blank " \n" cuisine names an empty cuisine → `blankCuisineGivesNoCuisineReason`. Not done (WIP=1): `dinnerRecipes` category trims `.whitespaces` only → Inbox.
 

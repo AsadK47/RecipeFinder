@@ -1,4 +1,4 @@
-# WORK.md — handoff (2026-12-08, builder agent)
+# WORK.md — handoff (2026-12-09, builder agent)
 
 ## In progress
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
@@ -71,7 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
-🚧 builder agent 2026-12-09 Inbox 🟡 `PlanDeck.dinnerRecipes` newline trim — branch agent/plan-deck-dinner-key (red: agent/plan-deck-dinner-key-red); `UseSoon.isMain` had the same `.whitespaces` trim, fixed alongside with nameKey. Pre-mortem: (1) "Main\n" still not a dinner → PlanDeckTests.dinnersIgnoreNewlinesInTheCategory; (2) Use soon hides for an imported main → UseSoonTests.planLineCountsAMainWithATrailingNewline; (3) a non-main now counts as dinner → existing dinnersAreMainsAndSoups / planLineSuggestsMainsOnly.
+✅ Inbox 🟡 `PlanDeck.dinnerRecipes` newline trim landed 0d9e65e..3dac8f4 (builder 2026-12-09; leftover branches agent/plan-deck-dinner-key auto-cleanup, agent/plan-deck-dinner-key-red unmerged — delete). Next: Inbox 🟡 saved course-word cuisines (freeze 14 Dec), or the new 🟡 `UseSoon` planned-name `nameKey`.
 ✅ Inbox 🟡 DiscoveryPool category chapters landed 55f2a28..2a5f71a (builder 2026-12-09; leftover branches agent/discovery-category-key auto-cleanup, agent/discovery-category-key-red unmerged — delete). Next: Inbox 🟡 `PlanDeck.dinnerRecipes` trims `.whitespaces` only, or 🟡 saved course-word cuisines (freeze 14 Dec).
 ✅ Inbox 🟡 DiscoveryPool reuses `cuisineKey` landed 8f14c27..162f821 (builder 2026-12-09; leftover branches agent/discovery-cuisine-key auto-cleanup, agent/discovery-cuisine-key-red unmerged — delete). Next: Inbox 🟡 saved course-word cuisines (freeze 14 Dec), or the new 🟡 DiscoveryPool category chapters.
 ✅ Inbox 🟡 `PlanDeck` reuses `cuisineKey` landed 99dcbed..5572e1b (builder 2026-12-09; leftover branches agent/plan-deck-cuisine-key auto-cleanup, agent/plan-deck-cuisine-key-red unmerged — delete). Next: the new Inbox 🟡 DiscoveryPool cuisine chapters → `cuisineKey` (user-facing), or 🟡 saved course-word cuisines (freeze 14 Dec).
