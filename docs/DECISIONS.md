@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-09 · Difficulty label (builder)
+- A label reads with a colon/dash, or with a level word straight after it — the Inbox's "require the colon" alone
+  dropped stat-row tables ("Serves 4 Difficulty Easy" from `<td>`s; reviewer + challenger). The value is cut at a digit,
+  the next `Word:` / `Word time|level|size:` label or a camel glue only once it has named a level, so "3/5 Medium",
+  "1 (Beginner)" and "Not too hard: a weeknight dish" stay whole. The level-word lookahead reuses
+  `Difficulty.levelWordPattern` (one word list). Rejected: dropping level words inside hyphenated compounds
+  ("hard-boiled") — the digit cut covers the reported case and keeps "Medium-hard".
+
 ## 2026-12-09 · Glued web text, label left side (builder)
 - **Inbox 🟡 glued left side** (landed 99c281a): in `durationUnit(wordBreak: false)` an hour's bare minutes join a minute range that ends at the line end or a glued `rangeEndLabels` word, and join a range to hours whose unit ends at `\b`, a digit or a glued `rangeEndLabels` word; `unitEnd`'s all-caps glue also takes title-case labels (`gluedTitleLabels`). Rejected: `unitEnd` for the hour lookahead (first version) — "1 hr 30 - 2 hrsIngredients" became 90, a value not on the page (challenger). Accepted: lowercase glue ("minservice") joins since labels match case-insensitively, as in `unitRangeTail`. Pre-mortem: (1) step/ingredient word glued after a range summed → Active/Rest/Ingredients/hourglass rows; (2) all-caps ingredient read as unit → existing "5 MINT LEAVES" row; (3) text labels change → reviewer checked `wordBreak: true` is equivalent.
 

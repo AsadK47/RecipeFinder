@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-09 · Inbox difficulty label · b64fd0a
+- For you: Imported recipes get their difficulty right more often — a page that says "Difficulty: Easy" next to its ingredients or other details now comes in as easy, and a sentence that happens to mention difficulty no longer sets it.
+- Behind the build: new tests failed first on the old reading; a reviewer and a challenger both found real page layouts the first version dropped, fixed and pinned before landing.
+
 ## 2026-12-09 · Inbox glued web text, label left side · 99c281a
 - For you: More website recipe times come in right — "1 hr 30 - 2 hrs" or "45 MINUTES TO 1 HOUR" now read as the full time even when the page runs the next detail straight on.
 - Behind the build: new tests failed first on the old reading; a challenger found a page layout the first version summed into a time the page never gave, fixed and pinned before landing.
