@@ -43,7 +43,7 @@ enum BadgeMetric: CaseIterable {
     case recipesCollected   // library size
     case recipesCooked      // total cooks (sum of every recipe's cookCount)
     case weeklyStreak       // consecutive cooking weeks
-    case cuisinesCooked     // distinct cuisines/categories among cooked recipes
+    case cuisinesCooked     // distinct cuisines among cooked recipes (category never stands in)
     case sameRecipeCooked   // most times a single recipe has been cooked
     case recipesRated       // recipes given a star rating
     case cookPhotos         // recipes with at least one photo
@@ -97,13 +97,12 @@ struct BadgeMetrics: Equatable {
         m.sameRecipeCooked = recipes.map(\.cookCount).max() ?? 0
         m.recipesRated = recipes.filter { $0.rating > 0 }.count
         m.cookPhotos = recipes.filter { !$0.photoNames.isEmpty }.count
-        // Count distinct cuisines (falling back to category) among recipes actually cooked.
+        // Distinct real cuisines among recipes actually cooked. No fallback to category: a course isn't a cuisine,
+        // and the bundled recipes carry none, so Main + Dessert + Side + Soup + Drink once earned Globetrotter.
         let cuisineKeys = recipes
             .filter { $0.cookCount > 0 }
-            .compactMap { r -> String? in
-                let key = (r.cuisine ?? r.category).trimmed.lowercased()
-                return key.isEmpty ? nil : key
-            }
+            .compactMap { $0.cuisine.map(RecipeFilterCriteria.cuisineKey) }
+            .filter { !$0.isEmpty }
         m.cuisinesCooked = Set(cuisineKeys).count
         return m
     }
