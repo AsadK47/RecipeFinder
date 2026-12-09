@@ -244,6 +244,27 @@ struct RecipeParserExtractTimeTests {
         #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
     }
 
+    // An hour's bare minutes joined a range only before a unit with a hard word break, and all-caps units glued only
+    // all-caps labels, so flattened HTML read the left side (challenger 2026-12-09).
+    @Test(
+        "An hour's bare minutes join a range that ends at a glued label on web text",
+        arguments: [
+            ("Cook time: 1 hr 30 - 2 hrsServes 4", 120),
+            ("Cook time: 1 hr 30-45 minServes 4", 105),
+            ("Cook time: 1 hr 30 to 45 minsServings: 4", 105),
+            ("Cook time: 45 MINUTES TO 1 HOURServes 4", 60),
+            ("Cook time: 20 MINUTESCook time", 20),
+            // A glued step word is no next label, and an ingredient word is still no unit.
+            ("Cook time: 1 hr 30-45 minActive", 60),
+            ("Cook time: 1 hr 30 - 45 minutes resting", 60),
+            ("Cook time: 1 hr 30 - 2 hourglass", 60),
+            ("Cook time: 45 MINUTES TO 1 HOURSoak", 45),
+        ]
+    )
+    func gluedLeftSide(text: String, expected: Int) {
+        #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
+    }
+
     @Test("An ingredient word starting like a unit is no duration",
           arguments: ["Prep time: 5 mint leaves", "Prep time: 5 MINT LEAVES", "Prep time: 2 hourglass moulds",
                       "Prep time: between 1 and 2 minced cloves", "Prep time: 10 mL water"])
