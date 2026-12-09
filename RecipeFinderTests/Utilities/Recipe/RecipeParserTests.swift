@@ -830,6 +830,32 @@ struct RecipeParserDOMListHeaderTests {
         }
         #expect(RecipeParser.cuisineName(raw) == expected)
     }
+
+    /// A course or meal in `recipeCuisine` ("Dinner", "Main Course") isn't a cuisine: it would show in the cuisine
+    /// filter and count toward Globetrotter. The next named entry stands in when there is one.
+    @Test(arguments: [
+        ("Dinner", nil), ("Main Course", nil), ("main dish", nil), ("  DESSERT ", nil), ("Breakfast", nil),
+        ("Side Dish", nil), ("Appetizer", nil), ("Snack", nil), ("Soup", nil), ("Drinks", nil),
+        ("Dinner, Italian", "Italian"), ("Main Course, Dinner, Thai", "Thai"),
+    ] as [(String, String?)])
+    func courseWordsAreNotACuisine(raw: String, expected: String?) {
+        #expect(RecipeParser.cuisineName(raw) == expected)
+    }
+
+    @Test(arguments: ["American", "Indian", "Soul Food", "Middle Eastern", "Tex-Mex"])
+    func realCuisinesAreKept(raw: String) {
+        #expect(RecipeParser.cuisineName(raw) == raw)
+    }
+
+    @Test func jsonLDCuisineArraySkipsCourseWords() {
+        #expect(RecipeParser.parse(html: jsonLD(cuisine: "[\"Dinner\", \"Mexican\"]")).cuisine == "Mexican")
+        #expect(RecipeParser.parse(html: jsonLD(cuisine: "\"Main Course\"")).cuisine == nil)
+    }
+
+    @Test func wprmCourseWordIsNotTheCuisine() {
+        let markup = "<span class=\"wprm-recipe-cuisine\">Dinner</span>"
+        #expect(RecipeParser.parse(html: wprm(cuisineMarkup: markup)).cuisine == nil)
+    }
 }
 
 @Suite("RecipeParser extractDifficulty")
