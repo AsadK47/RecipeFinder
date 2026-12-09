@@ -5,6 +5,8 @@ import SwiftUI
 protocol RecipeStoring: AnyObject, Observable {
     var recipes: [RecipeModel] { get set }
     var isLoading: Bool { get }
+    /// `recipes` is the whole library: loaded, and no iCloud import can still add recipes to it.
+    var holdsWholeLibrary: Bool { get }
     func load()
     func refresh() async
     @discardableResult func save(_ recipe: RecipeModel) -> Bool
@@ -36,6 +38,7 @@ final class RecipeStore: RecipeStoring {
     /// Settable for ephemeral in-memory adds (e.g. quick snacks) that shouldn't touch Core Data.
     var recipes: [RecipeModel] = []
     private(set) var isLoading = true
+    var holdsWholeLibrary: Bool { !isLoading && persistence.isStoreLoaded && !persistence.isSyncing }
 
     // Internal so RecipeStore+RemoteImages.swift can sync photos through it.
     @ObservationIgnored let persistence: PersistenceController

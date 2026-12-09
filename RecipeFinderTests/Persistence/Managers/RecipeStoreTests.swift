@@ -120,6 +120,16 @@ struct RecipeStoreTests {
         }
     }
 
+    /// Plan links plans by title only to a whole library: not before the first load lands.
+    @Test("a local library is whole once loaded, not before")
+    func holdsWholeLibraryAfterLoad() async {
+        let store = makeStore()
+        #expect(!store.holdsWholeLibrary)
+        store.load()
+        await waitUntilLoaded(store)
+        #expect(store.holdsWholeLibrary)
+    }
+
     @Test("an added recipe survives a relaunch (fresh store, same database)")
     func addedRecipePersistsAcrossRelaunch() async {
         let persistence = PersistenceController(inMemory: true)

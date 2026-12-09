@@ -1506,7 +1506,7 @@ struct PlanNamesFollowRecipeTests {
     @Test func aPlanFoundByNameTakesTheRecipesId() {
         let live = UUID()
         let sut = makeManager([plan(UUID(), "Fish Pie", on: future(1))])
-        sut.followRecipeNames([recipe("fish pie", id: live), recipe("Soup")])
+        sut.followRecipeNames([recipe("fish pie", id: live), recipe("Soup")], relinkingByTitle: true)
         #expect(sut.mealPlans.map(\.recipeId) == [live])
     }
 
@@ -1514,8 +1514,8 @@ struct PlanNamesFollowRecipeTests {
     @Test func aRelinkedPlanFollowsTheNextRename() {
         let live = UUID()
         let sut = makeManager([plan(UUID(), "Fish Pie", on: future(1))])
-        sut.followRecipeNames([recipe("Fish Pie", id: live)])
-        sut.followRecipeNames([recipe("Classic Fish Pie", id: live)])
+        sut.followRecipeNames([recipe("Fish Pie", id: live)], relinkingByTitle: true)
+        sut.followRecipeNames([recipe("Classic Fish Pie", id: live)], relinkingByTitle: true)
         #expect(sut.mealPlans.map(\.recipeName) == ["Classic Fish Pie"])
     }
 
@@ -1523,7 +1523,7 @@ struct PlanNamesFollowRecipeTests {
         let live = UUID()
         let store = InMemoryMealPlanStore([plan(UUID(), "Fish Pie", on: future(1))])
         let storage = LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
-        makeManager([], store: store, storage: storage).followRecipeNames([recipe("Fish Pie", id: live)])
+        makeManager([], store: store, storage: storage).followRecipeNames([recipe("Fish Pie", id: live)], relinkingByTitle: true)
         #expect(makeManager([], store: store, storage: storage).mealPlans.map(\.recipeId) == [live])
     }
 
@@ -1531,7 +1531,7 @@ struct PlanNamesFollowRecipeTests {
     @Test func aTitleTwoRecipesShareLinksNeither() {
         let old = UUID()
         let sut = makeManager([plan(old, "Fish Pie", on: future(1))])
-        sut.followRecipeNames([recipe("Fish Pie"), recipe("FISH PIE")])
+        sut.followRecipeNames([recipe("Fish Pie"), recipe("FISH PIE")], relinkingByTitle: true)
         #expect(sut.mealPlans.map(\.recipeId) == [old])
     }
 
@@ -1539,7 +1539,7 @@ struct PlanNamesFollowRecipeTests {
     @Test func aPlanFoundByIdIsNotRelinkedByName() {
         let id = UUID()
         let sut = makeManager([plan(id, "Soup", on: future(1))])
-        sut.followRecipeNames([recipe("Tomato Soup", id: id), recipe("Soup")])
+        sut.followRecipeNames([recipe("Tomato Soup", id: id), recipe("Soup")], relinkingByTitle: true)
         #expect(sut.mealPlans.map(\.recipeId) == [id])
         #expect(sut.mealPlans.map(\.recipeName) == ["Tomato Soup"])
     }
@@ -1549,7 +1549,7 @@ struct PlanNamesFollowRecipeTests {
         let old = UUID()
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
         let sut = makeManager([plan(old, "Fish Pie", on: yesterday)])
-        sut.followRecipeNames([recipe("Fish Pie")])
+        sut.followRecipeNames([recipe("Fish Pie")], relinkingByTitle: true)
         #expect(sut.mealPlans.map(\.recipeId) == [old])
     }
 
@@ -1558,10 +1558,30 @@ struct PlanNamesFollowRecipeTests {
         let live = UUID()
         let store = InMemoryMealPlanStore()
         let sut = makeManager([], store: store)
-        sut.followRecipeNames([recipe("Fish Pie", id: live)])
+        sut.followRecipeNames([recipe("Fish Pie", id: live)], relinkingByTitle: true)
         store.plans = [plan(UUID(), "Fish Pie", on: future(1))]
         sut.reload()
         #expect(sut.mealPlans.map(\.recipeId) == [live])
+    }
+
+    /// While iCloud may still bring recipes in, a plan isn't linked by title: its own recipe may not have arrived.
+    @Test func noRelinkUnlessTheLibraryIsWhole() {
+        let old = UUID()
+        let sut = makeManager([plan(old, "Fish Pie", on: future(1))])
+        sut.followRecipeNames([recipe("Fish Pie")], relinkingByTitle: false)
+        #expect(sut.mealPlans.map(\.recipeId) == [old])
+    }
+
+    /// A later list that may be partial (sync turned on) stops relinking plans reloaded after it.
+    @Test func aPartialListStopsLaterRelinks() {
+        let old = UUID()
+        let store = InMemoryMealPlanStore()
+        let sut = makeManager([], store: store)
+        sut.followRecipeNames([recipe("Fish Pie")], relinkingByTitle: true)
+        sut.followRecipeNames([recipe("Fish Pie")], relinkingByTitle: false)
+        store.plans = [plan(old, "Fish Pie", on: future(1))]
+        sut.reload()
+        #expect(sut.mealPlans.map(\.recipeId) == [old])
     }
 
     @Test func nothingChangesWhenNamesMatch() {

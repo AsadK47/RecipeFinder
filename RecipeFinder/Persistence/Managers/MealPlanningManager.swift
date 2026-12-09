@@ -24,7 +24,9 @@ protocol MealPlanningManaging: AnyObject, Observable {
     /// Plan on open: takes off past plans it already hides (not cooked), but only those whose recipe is in `recipes`.
     func tidyPastPlans(knowing recipes: [RecipeModel])
     /// Plans show their recipe's current name (matched by id), so a rename reaches planned meals and their reminders.
-    func followRecipeNames(_ recipes: [RecipeModel])
+    /// `relinkingByTitle`: also link plans whose recipe id is gone to the one recipe with their title — only when
+    /// `recipes` is the whole library (`RecipeStoring.holdsWholeLibrary`).
+    func followRecipeNames(_ recipes: [RecipeModel], relinkingByTitle: Bool)
     func mealPlan(for date: Date, mealTime: MealTime) -> MealPlanModel?
     func mealPlans(for date: Date) -> [MealPlanModel]
     func hasMealPlans(for date: Date) -> Bool
@@ -367,10 +369,17 @@ final class MealPlanningManager: MealPlanningManaging {
 
     /// A plan stores the title it was planned under; after a rename (an edit, or a sample refresh) it takes the
     /// recipe's new one. Only today's and later plans whose recipe is found by id change, never to a blank title.
-    /// A plan whose id is gone (a re-import, a duplicate cleanup) but whose title names exactly one recipe links to
-    /// that recipe's id first, so it keeps its photo, groceries and Made it and follows later renames.
-    func followRecipeNames(_ recipes: [RecipeModel]) {
+    /// With `relinkingByTitle`, a plan whose id is gone (a re-import, a duplicate cleanup) but whose title names
+    /// exactly one recipe links to that recipe's id first, so it keeps its photo, groceries and Made it and follows
+    /// later renames. Off while iCloud may still be bringing recipes in: a plan arriving before its own recipe would
+    /// link to a same-titled sample for good, on every device (two reviewers 2026-12-09).
+    func followRecipeNames(_ recipes: [RecipeModel], relinkingByTitle: Bool = false) {
         recipeNames = Dictionary(recipes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        guard relinkingByTitle else {
+            recipeIDsByTitle = [:]
+            applyRecipeNames()
+            return
+        }
         let byTitle = Dictionary(grouping: recipes.filter { !$0.name.trimmed.isEmpty }) { $0.name.trimmed.lowercased() }
         // A title two recipes share links neither: guessing could link the wrong dish.
         recipeIDsByTitle = byTitle.compactMapValues { $0.count == 1 ? $0.first?.id : nil }

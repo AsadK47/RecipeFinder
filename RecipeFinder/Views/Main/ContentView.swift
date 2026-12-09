@@ -321,6 +321,11 @@ private struct PlanNamesFollowRecipes: View {
 
     var body: some View {
         Color.clear
-            .onChange(of: store.recipes, initial: true) { _, recipes in mealPlanning.followRecipeNames(recipes) }
+            .onChange(of: store.recipes, initial: true) { _, recipes in follow(recipes) }
+            .onChange(of: store.isLoading) { _, _ in follow(store.recipes) }
+    }
+
+    private func follow(_ recipes: [RecipeModel]) {
+        mealPlanning.followRecipeNames(recipes, relinkingByTitle: store.holdsWholeLibrary)
     }
 }
