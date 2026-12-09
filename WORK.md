@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+🚧 builder agent 2026-12-09 Inbox 🟡 course words kept as imported cuisine — `agent/cuisine-course-words` (318217e), red proof `agent/cuisine-course-words-red` (401735f); waiting on CI + reviewers.
 ✅ Inbox 🟡 "Cuisines tried" real cuisines only landed 95200db..460d7bd (builder 2026-12-09; leftover branches agent/cuisines-real auto-cleanup, agent/cuisines-real-red unmerged — delete). Next: the next unticked user-facing Inbox 🟡 needing no owner (freeze 14 Dec) — e.g. the new 🟡 course words kept as imported cuisine.
 ✅ Inbox 🟡 name-linked plans re-point `recipeId` landed 126e94d..cdb5997 (builder 2026-12-09; leftover branches agent/plan-name-repoint auto-cleanup, agent/plan-name-repoint-red unmerged — delete). Next: Inbox 🟡 "Cuisines tried" counts real cuisines only (freeze 14 Dec).
 ✅ Inbox 🟡 `MealPlanModel.recipeName` stale on rename landed 41af0d5..ff86415 (builder 2026-12-09; leftover branch agent/plan-name-follows-recipe auto-cleanup). Next: the next unticked user-facing Inbox 🟡 needing no owner (freeze 14 Dec) — e.g. 🟡 "Cuisines tried" counts real cuisines only, or the new 🟡 name-linked plans re-point `recipeId`.
@@ -220,6 +221,7 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Course words aren't a cuisine** (`agent/cuisine-course-words`, builder 2026-12-09): `RecipeParser.cuisineName` skips course/meal words (a fixed lowercased set) and takes the next named entry ("Dinner, Italian" → Italian). Inline lowercasing, not `RecipeFilterCriteria.cuisineKey`: the share extension compiles this file but not RecipeFilterCriteria. Rejected: dropping at display/badge time (every reader would need it); migrating saved recipes (pre-freeze; import-time only). **Pre-mortem:** (1) real cuisine dropped → `realCuisinesAreKept`; (2) JSON-LD array path misses it → `jsonLDCuisineArraySkipsCourseWords`; (3) WPRM path → `wprmCourseWordIsNotTheCuisine`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
