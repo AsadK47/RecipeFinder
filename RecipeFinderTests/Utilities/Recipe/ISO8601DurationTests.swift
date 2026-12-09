@@ -206,6 +206,7 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: between 10 and 20 m", 20),
             ("Cook time: between 1 and 2 hours 5 mint leaves", 120),
             ("Cook time: between 1 and 2 hoursServes 4", 120),
+            ("Cook time: 25 mins4 servings", 25),
         ]
     )
     func unitWordNeedsABreak(text: String, expected: Int) {
