@@ -1440,6 +1440,15 @@ struct PlanNamesFollowRecipeTests {
         #expect(sut.mealPlans.map(\.recipeName) == ["Soup", "Deleted dish"])
     }
 
+    /// A past plan's row isn't rewritten: a stale copy could undo a Made it synced from another device.
+    @Test func pastPlansKeepTheirTitle() {
+        let id = UUID()
+        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+        let sut = makeManager([plan(id, "Old", on: yesterday), plan(id, "Old", on: future(0))])
+        sut.followRecipeNames([recipe("New", id: id)])
+        #expect(sut.mealPlans.map(\.recipeName) == ["Old", "New"])
+    }
+
     /// A blank title (a half-synced or broken row) would leave the plan nameless; keep the old one.
     @Test func aRecipeWithABlankNameDoesNotRenamePlans() {
         let id = UUID()
@@ -1456,6 +1465,41 @@ struct PlanNamesFollowRecipeTests {
         sut.followRecipeNames([recipe("New", id: id)])
         let last = try #require(fake.scheduled.last)
         #expect(last.recipeName == "New")
+    }
+
+    /// Undo puts back the plan as it was taken off; a rename since then still shows.
+    @Test func anUndoneTakeOffTakesTheNewName() throws {
+        let id = UUID()
+        let sut = makeManager([plan(id, "Old", on: future(1))])
+        let taken = try #require(sut.takeOff(sut.mealPlans[0]))
+        sut.followRecipeNames([recipe("New", id: id)])
+        sut.restore(taken.before)
+        #expect(sut.mealPlans.map(\.recipeName) == ["New"])
+    }
+
+    /// Plans synced in later (another device planned under the old title) take the name already known.
+    @Test func reloadedPlansTakeTheNewName() {
+        let id = UUID()
+        let store = InMemoryMealPlanStore()
+        let sut = makeManager([], store: store)
+        sut.followRecipeNames([recipe("New", id: id)])
+        store.plans = [plan(id, "Old", on: future(1))]
+        sut.reload()
+        #expect(sut.mealPlans.map(\.recipeName) == ["New"])
+    }
+
+    /// A weekly series rings once a week from its newest copy, now under the new name.
+    @Test func aWeeklySeriesRingsOnceWithTheNewName() {
+        let id = UUID()
+        let fake = FakeMealReminderScheduler()
+        let seven = Calendar.current.date(bySettingHour: 19, minute: 0, second: 0, of: Date()) ?? Date()
+        let sut = makeManager([plan(id, "Old", on: future(1), recurring: true, reminder: seven),
+                               plan(id, "Old", on: future(8), recurring: true, reminder: seven)], reminders: fake)
+        let before = fake.scheduled.count
+        sut.followRecipeNames([recipe("New", id: id)])
+        let rung = fake.scheduled.dropFirst(before)
+        #expect(rung.map(\.recipeName) == ["New"])
+        #expect(rung.first?.repeatsWeekly == true)
     }
 
     @Test func nothingChangesWhenNamesMatch() {

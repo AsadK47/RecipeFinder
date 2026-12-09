@@ -60,8 +60,8 @@ struct ContentView: View {
             }
         }
         // A renamed recipe (an edit, a sample refresh, or one synced from another device) renames its planned meals
-        // and their reminders, whichever tab is open.
-        .onChange(of: store.recipes, initial: true) { _, recipes in mealPlanning.followRecipeNames(recipes) }
+        // and their reminders, whichever tab is open. A child view reads the recipes, so the root doesn't redraw.
+        .background(PlanNamesFollowRecipes())
         // The Sunday nudge is one-shot: coming back re-arms it for the next empty week (after the last one fired).
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { mealPlanning.syncPlanNudge() }
@@ -314,3 +314,13 @@ struct ContentView: View {
         .environment(\.managedObjectContext, PersistenceController.shared.container.viewContext)
 }
 
+/// Hands every recipe change to Plan (`followRecipeNames`); its own view so only it observes the recipe list.
+private struct PlanNamesFollowRecipes: View {
+    @Environment(\.recipeStore) private var store
+    @Environment(\.mealPlanning) private var mealPlanning
+
+    var body: some View {
+        Color.clear
+            .onChange(of: store.recipes, initial: true) { _, recipes in mealPlanning.followRecipeNames(recipes) }
+    }
+}

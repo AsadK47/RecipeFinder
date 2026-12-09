@@ -70,6 +70,8 @@ final class MealPlanningManager: MealPlanningManaging {
     @ObservationIgnored private let storage: LocalStore
     /// Ids already removed (any route): a stale tap on one is spent, so the same-dish fallback mustn't find a newer copy.
     @ObservationIgnored private var takenOffIDs: Set<UUID> = []
+    /// The latest recipe titles by id (`followRecipeNames`), so plans arriving later (iCloud, a backup, Undo) take them too.
+    @ObservationIgnored private var recipeNames: [UUID: String] = [:]
 
     static let blobKey = "mealPlansStorage"
 
@@ -164,6 +166,7 @@ final class MealPlanningManager: MealPlanningManaging {
         for plan in mealPlans where addedIDs.contains(plan.id) { syncReminder(for: plan) }
         // A restored newer weekly copy takes the series' reminder, so the older copy must give its own up.
         syncSeriesReminders()
+        applyRecipeNames()
     }
 
     func addMealPlan(_ mealPlan: MealPlanModel) {
@@ -253,6 +256,7 @@ final class MealPlanningManager: MealPlanningManaging {
         saveMealPlans()
         for plan in restored { syncReminder(for: plan) }
         syncSeriesReminders()
+        applyRecipeNames()
         return skipped
     }
 
@@ -360,12 +364,20 @@ final class MealPlanningManager: MealPlanningManaging {
     }
 
     /// A plan stores the title it was planned under; after a rename (an edit, or a sample refresh) it takes the
-    /// recipe's new one. Only plans whose recipe is found by id change, and never to a blank title.
+    /// recipe's new one. Only today's and later plans whose recipe is found by id change, never to a blank title.
     func followRecipeNames(_ recipes: [RecipeModel]) {
-        let names = Dictionary(recipes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        recipeNames = Dictionary(recipes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        applyRecipeNames()
+    }
+
+    private func applyRecipeNames() {
+        guard !recipeNames.isEmpty else { return }
+        // Past plans keep their title: each rewrite syncs the whole row, and a stale copy here could undo a Made it
+        // marked on another device that hasn't arrived yet (two reviewers 2026-12-09).
+        let today = Calendar.current.startOfDay(for: Date())
         var changed: [MealPlanModel] = []
-        for index in mealPlans.indices {
-            guard let name = names[mealPlans[index].recipeId],
+        for index in mealPlans.indices where mealPlans[index].date >= today {
+            guard let name = recipeNames[mealPlans[index].recipeId],
                   !name.trimmed.isEmpty,
                   name != mealPlans[index].recipeName else { continue }
             mealPlans[index].recipeName = name
@@ -564,6 +576,7 @@ final class MealPlanningManager: MealPlanningManaging {
         let before = mealPlans
         mealPlans = mirror.load()
         reconcileReminders(from: before)
+        applyRecipeNames()
         syncPlanNudge()
         // Runs at launch, so passes older than 30 days leave the device even if the deck is never opened again.
         PlanDeckMemory.update(in: storage, passed: [], planned: [], at: Date())
