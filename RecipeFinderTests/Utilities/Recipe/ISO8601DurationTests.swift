@@ -259,6 +259,9 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 1 hr 30 - 45 minutes resting", 60),
             ("Cook time: 1 hr 30 - 2 hourglass", 60),
             ("Cook time: 45 MINUTES TO 1 HOURSoak", 45),
+            // An hour range ending in a step or unknown glued word keeps the hour alone, not "1 hr 30" (challenger).
+            ("Cook time: 1 hr 30 - 2 hrsRest time: 10 min", 60),
+            ("Cook time: 1 hr 30 - 2 hrsIngredients", 60),
         ]
     )
     func gluedLeftSide(text: String, expected: Int) {

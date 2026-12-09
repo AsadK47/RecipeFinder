@@ -137,7 +137,8 @@ extension RecipeParser {
         // On web text a range's unit may also end where the next label is glued on ("30-45 minServes", "2 hrsServes").
         let gluedMinutes = wordBreak ? "" : "|" + minutesUnitPattern + "(?=" + rangeEndLabels + ")"
         let minutesEnd = "(?:" + minutes + #"\b"# + lineEnd + gluedMinutes + ")"
-        let rangeHours = "(?:" + hoursUnitPattern + unitEnd(wordBreak: wordBreak) + #"|h\b)"#
+        let hoursEnd = wordBreak ? #"\b"# : #"(?:\b|(?=\d|"# + rangeEndLabels + "))"
+        let rangeHours = "(?:" + hoursUnitPattern + hoursEnd + #"|h\b)"#
         let bareMinutes = #"[ \t]*[0-5]?\d(?![\d/⁄:]|\.\d)(?:"# + joiner + #"[0-5]?\d[ \t]*"# + minutesEnd
             + "|" + lineEnd + "|(?=" + joiner + #"\d+(?:\.\d+)?[ \t]*"# + rangeHours + "))"
             + #"|(?<=h)[0-5]\d(?![\d/⁄:]|\.\d)"#
