@@ -214,7 +214,7 @@ struct RecipeParserExtractTimeTests {
 
     @Test("An ingredient word starting like a unit is no duration",
           arguments: ["Prep time: 5 mint leaves", "Prep time: 5 MINT LEAVES", "Prep time: 2 hourglass moulds",
-                      "Prep time: between 1 and 2 minced cloves"])
+                      "Prep time: between 1 and 2 minced cloves", "Prep time: 10 mL water"])
     func unitPrefixIsNoDuration(text: String) {
         #expect(RecipeParser.extractTime(from: text, type: .prep) == nil)
     }

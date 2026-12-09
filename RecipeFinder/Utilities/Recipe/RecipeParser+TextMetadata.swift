@@ -115,24 +115,25 @@ extension RecipeParser {
     /// "1 hr 30 to 45 min") or before a range to hours ("1 hr 30 - 2 hrs"); "h" before a digit has no word break.
     /// "1 hr 4 people", "1 hr 4-6 servings" and "1 hr 30 - 15 min resting" keep 1 hr. Minutes glued to "h" are always
     /// the hour's ("1h30 | Cook time…", "1h30Cook time…" on flattened web text). A unit ends at a word break; on web
-    /// text (`wordBreak: false`) also where a capitalised word is glued on (`cleanHTML` turns "10 minutes</span><span>Yield"
-    /// into "10 minutesYield"), so "5 mint leaves" and "2 hourglass moulds" stay out.
+    /// text (`wordBreak: false`) a unit word also ends where a capitalised word is glued on (`cleanHTML` turns
+    /// "10 minutes</span><span>Yield" into "10 minutesYield"), so "5 mint leaves" and "2 hourglass moulds" stay out.
     static func durationUnit(wordBreak: Bool) -> String {
         let hours = "(?:\(hoursUnitPattern)|h)", minutes = "(?:\(minutesUnitPattern)|m)"
         let lineEnd = #"(?=[ \t]*(?:$|[\r\n]))"#, joiner = #"[ \t]*(?:[-–—]|to\b)[ \t]*"#
         let bareMinutes = #"[ \t]*[0-5]?\d(?![\d/⁄:]|\.\d)(?:"# + joiner + #"[0-5]?\d[ \t]*"# + minutes + #"\b"# + lineEnd
             + "|" + lineEnd + "|(?=" + joiner + #"\d+(?:\.\d+)?[ \t]*"# + hours + #"\b))"#
             + #"|(?<=h)[0-5]\d(?![\d/⁄:]|\.\d)"#
-        let hour = hours + "(?:" + unitEnd(wordBreak: wordBreak) + #"|(?=\d))"#
+        let hour = "(?:" + hoursUnitPattern + unitEnd(wordBreak: wordBreak) + #"|h\b|"# + hours + #"(?=\d))"#
         return "(?:" + hour + "(?:" + bareMinutes + ")?|" + minuteUnit(wordBreak: wordBreak) + ")"
     }
 
     /// A minute word or "m"; see `durationUnit(wordBreak:)` for what may follow it.
     static func minuteUnit(wordBreak: Bool) -> String {
-        "(?:" + minutesUnitPattern + "|m)" + unitEnd(wordBreak: wordBreak)
+        "(?:" + minutesUnitPattern + unitEnd(wordBreak: wordBreak) + #"|m\b)"#
     }
 
-    /// Where a unit ends: a word break, or on web text also a lowercase letter meeting a capital ("minutesYield").
+    /// Where a unit word ends: a word break, or on web text also a lowercase letter meeting a capital ("minutesYield").
+    /// A lone "h"/"m" always needs the break ("10 mL" is no time).
     /// `(?-i:)` keeps the case test exact inside the labels' case-insensitive regexes; "MINT" has no such join.
     static func unitEnd(wordBreak: Bool) -> String {
         wordBreak ? #"\b"# : #"(?:\b|(?-i:(?<=[a-z])(?=[A-Z])))"#
@@ -169,7 +170,7 @@ extension RecipeParser {
             + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: false) + ")?" + unitRangeTail
         // "between 20 and 30 min" / "between 45 minutes and 1 hour" / "between 1 and 2 h": `TimeExtractor` reads it as
         // "… to …".
-        let betweenUnit = "(?:" + unit + "|h|m)" + unitEnd(wordBreak: false)
+        let betweenUnit = "(?:" + unit + unitEnd(wordBreak: false) + #"|[hm]\b)"#
         let between = #"between[ \t]+"# + amount + #"(?:[ \t]*"# + betweenUnit + #")?[ \t]+and[ \t]+"# + amount
             + #"[ \t]*"# + betweenUnit + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: false) + ")?"
         let source = NumberText.plain(text)
