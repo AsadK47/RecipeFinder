@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-09 · Web label unit word-break (builder)
+- **Inbox 🟡 web label unit word-break** (landed 6dda87e): `RecipeParser.unitEnd(wordBreak: false)` — a unit word ends at `\b`, a digit, a lowercase→capital join (`(?-i:)` keeps it case-exact) or, all-caps, a glued label word (`gluedLabelWords`, seed-corpus "20 MINUTESCOOK TIME"); lone h/m always need `\b` ("10 mL"). Rejected: `cleanHTML` turning inline closes into spaces (the backlog's plan) — splits wprm fraction spans "1</span><span>/</span><span>2" and doesn't help text glued without an opening tag. Accepted: lowercase glue "minutesyield" and all-caps glue onto a non-label word stay unread. Pre-mortem: (1) glued web times stop reading → existing "minutesYield"/"minsServings" rows + corpus row; (2) ingredient words still read as units → `unitPrefixIsNoDuration`; (3) text labels change → reviewer checked `wordBreak: true` is equivalent.
+
 ## 2026-12-08 · cleanHTML omitted closes (builder)
 - **Inbox 🟡 `cleanHTML` omitted close tags / case-insensitive tags** (landed 350682b): break on the *opening* tag of the next cell, after the close rules — `<tr>`/`<dt>` → line break unless one (plus up to 40 spaces/tabs, bounded ICU lookbehind) is already there, `<td>`/`<th>`/`<dd>` → space; `\b` keeps `<thead>`/`<tbody>`/`<track>` out. Rejected: `<li>`/`<p>` opening breaks (out of the item's scope; no evidence). Accepted: custom elements like `<td-x>` match (`\b` at `-`). Pre-mortem: (1) well-formed tables gain blank lines → existing exact-string tests + "</tr> <tr>" row; (2) `<SCRIPT>` text leaks into page text → new case; (3) yield glues across an omitted close → `omittedCloseYieldStaysApart`.
 

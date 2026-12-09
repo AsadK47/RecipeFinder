@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-09 · Inbox web label unit word-break · 6dda87e
+- For you: Recipe times from websites read more carefully — a time label followed by "5 mint leaves" or "2 minced garlic" no longer turns an ingredient into minutes, and times written "between 1 and 2 h" now come in.
+- Behind the build: new tests failed first on the old reading; a reviewer and a challenger both found a capital-letters recipe page in our test library that the first version missed, fixed and pinned before landing.
+
 ## 2026-12-08 · Inbox cleanHTML omitted close tags · 350682b
 - For you: More recipe websites come in cleanly — pages written in shorthand or capital-letter HTML now keep each ingredient, servings and time on its own line, and hidden page code stays out of your recipe text.
 - Behind the build: new tests failed first on the old reading; a reviewer and a challenger traced every case by hand and in a port of the code, and the one cosmetic gap they spotted was fixed before landing.
