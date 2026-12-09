@@ -195,6 +195,30 @@ struct RecipeParserExtractTimeTests {
         #expect(RecipeParser.extractTime(from: text, type: .cook) == nil)
     }
 
+    // A unit word ends at a word break or where flattened HTML glues the next capitalised word on ("10 minutesYield"),
+    // so the start of an ingredient word is not a unit (challenger 2026-12-08).
+    @Test(
+        "A unit word needs a word break or a glued capitalised word after it",
+        arguments: [
+            ("Cook time: 1 hour 2 minced garlic", 60),
+            ("Cook time: 20 MINUTES", 20),
+            ("Cook time: between 1 and 2 h", 120),
+            ("Cook time: between 10 and 20 m", 20),
+            ("Cook time: between 1 and 2 hours 5 mint leaves", 120),
+            ("Cook time: between 1 and 2 hoursServes 4", 120),
+        ]
+    )
+    func unitWordNeedsABreak(text: String, expected: Int) {
+        #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
+    }
+
+    @Test("An ingredient word starting like a unit is no duration",
+          arguments: ["Prep time: 5 mint leaves", "Prep time: 5 MINT LEAVES", "Prep time: 2 hourglass moulds",
+                      "Prep time: between 1 and 2 minced cloves"])
+    func unitPrefixIsNoDuration(text: String) {
+        #expect(RecipeParser.extractTime(from: text, type: .prep) == nil)
+    }
+
     @Test func totalWithActivePartKeepsTheTotal() {
         #expect(RecipeParser.extractTime(from: "Total time: 1 hour - 10 minutes active", type: .total) == 60)
     }
