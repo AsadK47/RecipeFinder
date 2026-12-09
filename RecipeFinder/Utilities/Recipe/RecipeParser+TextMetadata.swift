@@ -114,7 +114,7 @@ extension RecipeParser {
         let gluedMinutes = wordBreak ? "" : #"(?:(?<=[a-z])[0-5]\d(?![\d/⁄:]|\.\d))?"#
         let unit = "(?:" + hoursUnitPattern + end + gluedMinutes + "|" + minutesUnitPattern + end + #"|[hm]\b)"#
         let phraseEnd = #"(?=[ \t]*(?:$|[\r\n,.;:()|•·]))"#
-        let gluedEnd = wordBreak ? "" : #"|(?<=[a-z])(?=\d|"# + rangeEndLabels + ")"
+        let gluedEnd = wordBreak ? "" : #"|(?<=[a-z\d])(?=\d|"# + rangeEndLabels + ")"
         return #"(?<rangeTail>[ \t]*(?:[-–—]|to\b)[ \t]*(?<rangeEnd>"# + timeAmountPattern + #"[ \t]*"# + unit
             + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: wordBreak) + ")?)(?:" + phraseEnd + gluedEnd + "))?"
     }

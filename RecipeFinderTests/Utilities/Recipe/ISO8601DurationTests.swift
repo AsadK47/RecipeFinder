@@ -235,7 +235,7 @@ struct RecipeParserExtractTimeTests {
             // still keeps the left side (reviewer + challenger 2026-12-09).
             ("Cook time: 45 mins - 1hr30", 90),
             ("Cook time: 45 mins - 1 hour30Serves 4", 90),
-            ("Total time: 1 hour - 10 minutesActive", 60),
+            ("Cook time: 1 hour - 10 minutesActive", 60),
             ("Cook time: 25 min - 15 minRest 10 min", 25),
             ("Cook time: 15 minutes - 2 hoursChilling", 15),
         ]
