@@ -156,7 +156,7 @@ struct DiscoveryPool: Equatable {
             Source(kind: .newToYou, candidates: sorted.filter { $0.cookCount == 0 }, isRanked: false)
         ]
 
-        let cuisines = grouped(sorted, by: { $0.cuisine?.trimmingCharacters(in: .whitespaces) })
+        let cuisines = grouped(sorted, by: { $0.cuisine?.trimmingCharacters(in: .whitespacesAndNewlines) })
             .map { Source(kind: .cuisine($0.key), candidates: $0.recipes, isRanked: false) }
         let categories = grouped(sorted, by: { $0.category.trimmingCharacters(in: .whitespaces) })
             .map { Source(kind: .category($0.key), candidates: $0.recipes, isRanked: false) }
@@ -197,11 +197,12 @@ struct DiscoveryPool: Equatable {
     ) -> [RecipeModel] {
         let anchorWords = words?[anchor.id] ?? keyWords(anchor)
         let anchorTags = Set(anchor.tags.map { $0.lowercased() })
-        let anchorCuisine = anchor.cuisine?.lowercased()
+        let anchorCuisine = anchor.cuisine.map(RecipeFilterCriteria.cuisineKey).flatMap { $0.isEmpty ? nil : $0 }
         let scored = recipes.compactMap { recipe -> (RecipeModel, Int)? in
             guard recipe.id != anchor.id else { return nil }
             let shared = anchorWords.intersection(words?[recipe.id] ?? keyWords(recipe)).count
-            let sameCuisine = anchorCuisine != nil && recipe.cuisine?.lowercased() == anchorCuisine
+            let sameCuisine = anchorCuisine != nil
+                && recipe.cuisine.map(RecipeFilterCriteria.cuisineKey) == anchorCuisine
             guard shared >= 2 || sameCuisine else { return nil }
             let tags = anchorTags.intersection(recipe.tags.map { $0.lowercased() }).count
             let score = shared * 2 + (sameCuisine ? 3 : 0) + tags * 2 + (recipe.category == anchor.category ? 1 : 0)
