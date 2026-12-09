@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 glued web text, label left side landed 0b26b3f..99c281a (builder 2026-12-09; leftover branches agent/glued-left-side auto-cleanup, agent/glued-left-side-red unmerged — delete). Next: the next unticked Inbox 🟡 (freeze 14 Dec); the new glued hour-range 🟡 is low value — prefer user-facing items first.
 ✅ Inbox 🟡 `unitRangeTail` glued word break landed fa858d2..437302e (builder 2026-12-09; leftover branches agent/glued-range-tail auto-cleanup, agent/glued-range-tail-red unmerged — delete). Next: the new Inbox 🟡 left-side glued web text (`durationUnit` bare minutes), or the next unticked Inbox 🟡 (freeze 14 Dec).
 ✅ Inbox 🟡 web label unit word-break landed 349d4f8..6dda87e (builder 2026-12-09; leftover branches agent/web-unit-break auto-cleanup, agent/web-unit-break-red unmerged — delete). Next: Inbox 🟡 `unitRangeTail` glued word break, or the next unticked Inbox 🟡 (freeze 14 Dec).
 ✅ Inbox 🟡 `cleanHTML` omitted close tags / case-insensitive tags landed 1540360..350682b (builder 2026-12-08; leftover branches agent/clean-html-omitted auto-cleanup, agent/clean-html-omitted-red unmerged — delete). Next: Inbox 🟡 web label unit word-break (require a word break after the unit once `cleanHTML` turns inline closes `</span><span>` into spaces; freeze 14 Dec).

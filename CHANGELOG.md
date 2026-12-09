@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-09 · Inbox glued web text, label left side · 99c281a
+- For you: More website recipe times come in right — "1 hr 30 - 2 hrs" or "45 MINUTES TO 1 HOUR" now read as the full time even when the page runs the next detail straight on.
+- Behind the build: new tests failed first on the old reading; a challenger found a page layout the first version summed into a time the page never gave, fixed and pinned before landing.
+
 ## 2026-12-09 · Inbox glued web range end · 437302e
 - For you: Recipe times from websites that give a range, like "Cook time: 45 minutes to 1 hour", now come in as the longer time even when the page runs the next detail straight on, so your timers plan for the full cook.
 - Behind the build: new tests failed first on the old reading; a reviewer and a challenger each found a page layout the first version read wrong, both fixed and pinned before landing.
