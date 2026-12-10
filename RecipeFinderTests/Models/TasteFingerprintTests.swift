@@ -100,6 +100,14 @@ struct TasteFingerprintTests {
         #expect(traits(recipe("Rice", prep: "1 hour", cook: "1 hour", tags: ["Quick"])).contains(.quick))
     }
 
+    /// Challenger 2026-12-10: tags were trimmed of spaces but not newlines, so an imported "Quick\n" tag lost its trait.
+    @Test("a tag with a stray newline or tab still names its trait",
+          arguments: [("Quick\n", TasteTrait.quick), ("Spicy\n", .spicy), ("\tComfort Food\n", .comforting),
+                      ("Baking\r\n", .baking), (" Fresh\n", .fresh)])
+    func tagWithStrayNewline(tag: String, trait: TasteTrait) {
+        #expect(traits(recipe("Rice", prep: "1 hour", cook: "1 hour", tags: [tag])).contains(trait))
+    }
+
     /// Challenger 2026-12-09: the category was lowercased without trimming, so an imported "Soup\n" or " Dessert" lost
     /// its comforting / baking trait.
     @Test("a soup category with stray whitespace or case is still comforting", arguments: ["Soup\n", " soup", "SOUP\t"])
