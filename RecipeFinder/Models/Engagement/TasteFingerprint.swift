@@ -133,7 +133,7 @@ struct TasteFingerprint: Equatable, Sendable {
     // MARK: - Rules
 
     static func traits(of recipe: RecipeModel) -> Set<TasteTrait> {
-        let tags = Set(recipe.tags.map { $0.lowercased().trimmingCharacters(in: .whitespaces) })
+        let tags = Set(recipe.tags.map(\.nameKey))
         let name = Words(recipe.name)
         let ingredients = recipe.ingredients.map { $0.name.lowercased() }
         // "baking powder" / "a baking tray" are in pancakes and fried dishes — only the act of baking counts.
