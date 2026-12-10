@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-10, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-10 Inbox 🐞 TOP Settings tab replaces the You avatar on `agent/settings-tab`.
 - 🚧 builder agent 2026-12-10 Inbox 🟡 `TasteFingerprint` tags → `nameKey` on `agent/taste-tags-key`.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
