@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · TasteFingerprint tags by `nameKey` (builder)
+- Same `nameKey` as the category fix; a strict superset of the old `.whitespaces` trim, so no tag that matched before stops matching. Pre-mortem: "Quick\n" tag ignored → `tagWithStrayNewline` (5 traits); over-matching → only edge whitespace/newlines collapse; DiscoveryPool tags left for their own Inbox item (WIP=1).
+
 ## 2026-12-10 · TasteFingerprint category by `nameKey` (builder)
 - Same `nameKey` as `PlanDeck`/`UseSoon`. Scope: category only (WIP=1); tags' `.whitespaces` trim → own Inbox 🟡. Pre-mortem: "Soup\n" not comforting → `soupCategoryWithStrayWhitespace`; " Dessert " bake missed → `dessertCategoryWithStrayWhitespace`; `nameKey` target membership → CI build.
 
