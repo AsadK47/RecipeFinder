@@ -14,6 +14,7 @@ struct SettingsTabView: View {
     @AppStorage("measurementSystem") private var measurementSystem: MeasurementSystem = .metric
     @AppStorage("webSearchEngine") private var webSearchEngine = WebRecipeSearchEngine.default.rawValue
     @AppStorage("keepScreenAwake") private var keepScreenAwake = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var debugResetMessage: String?
     
     /// Real version string from the bundle — can never drift from the build settings
@@ -180,13 +181,26 @@ struct SettingsTabView: View {
         }
     }
 
+    /// Stacks the menu under the label at accessibility text sizes, where "Units" and "Imperial" won't share a line.
     private var unitsRow: some View {
-        HStack(spacing: AppTheme.spacing12) {
-            SettingsIconTile(systemName: "ruler.fill")
-            Text("Units")
-                .font(.body)
-                .adaptiveForegroundColor()
-            Spacer(minLength: AppTheme.spacing8)
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppTheme.spacing8))
+            : AnyLayout(HStackLayout(spacing: AppTheme.spacing12))
+        return layout {
+            HStack(spacing: AppTheme.spacing12) {
+                SettingsIconTile(systemName: "ruler.fill")
+                VStack(alignment: .leading, spacing: AppTheme.spacing2) {
+                    Text("Units")
+                        .font(.body)
+                        .adaptiveForegroundColor()
+                    Text(measurementSystem == .metric ? "kg, g, ml, l" : "lb, oz, cups, fl oz")
+                        .font(.caption)
+                        .adaptiveSecondaryForeground()
+                }
+            }
+            // The picker below reads "Units, Metric" itself: one VoiceOver stop for the row.
+            .accessibilityHidden(true)
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: AppTheme.spacing8) }
             Picker("Units", selection: $measurementSystem) {
                 ForEach(MeasurementSystem.allCases, id: \.self) { system in
                     Text(system.rawValue).tag(system)

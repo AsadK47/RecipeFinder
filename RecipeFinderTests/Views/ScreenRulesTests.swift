@@ -325,7 +325,8 @@ struct ScreenRulesTests {
     }
 
     @Test("Removed settings screens are gone from the app", arguments: [
-        "PartyTimeView", "DisplaySettingsView", "UnitsSettingsView", "PrivacySettingsView", "Party Time"
+        "PartyTimeView", "DisplaySettingsView", "UnitsSettingsView", "PrivacySettingsView", "Party Time",
+        "Units & measurements", "Settings › Display"
     ])
     func removedSettingsScreensAreGone(name: String) throws {
         for url in try Self.swiftFiles(in: [""]) {

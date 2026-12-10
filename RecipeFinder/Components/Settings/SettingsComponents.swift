@@ -321,8 +321,8 @@ struct SettingsSection: View {
                 destination: Text("Appearance")
             ),
             .init(
-                row: SettingsRow(icon: "ruler.fill", title: "Units & measurements", value: "Metric"),
-                destination: Text("Units")
+                row: SettingsRow(icon: "ruler.fill", title: "Recipe search", value: "Google"),
+                destination: Text("Recipe search")
             )
         ])
         .padding()
