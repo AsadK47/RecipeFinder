@@ -1486,18 +1486,18 @@
       }
     ],
     "instructions" : [
-      "Sift and whisk the plain flour, self-raising flour, baking soda and salt in a large bowl.",
-      "In another bowl whisk the warm milk, yeast, vanilla and sugar until the yeast dissolves, then whisk into the dry ingredients.",
-      "Whisk in the egg until just combined; don't overmix. Cover and rest the batter for 30-60 minutes.",
-      "Lightly grease a 10-inch pan with butter over medium-low heat. Ladle in a third of the batter, spread it out and swirl it up the sides to form a thin crust.",
-      "Cover and cook for 2-3 minutes until bubbles form all over.",
-      "Sprinkle generously with sugar, creamed corn, crushed peanuts and small pieces of butter, then cover for 2 minutes to warm the corn.",
-      "Fold the pancake in half with a large spatula, slide onto a board and slice. Repeat with the remaining batter."
+      "Sift the plain flour, self-raising flour, baking soda and salt into a large bowl and whisk to combine.",
+      "In a second bowl, whisk the warm milk with the yeast, vanilla and sugar until the yeast has fully dissolved, then whisk it into the dry mix.",
+      "Add the egg and whisk only until it disappears into the batter, without overmixing. Cover and leave the batter to rest for 30-60 minutes.",
+      "Set a 10-inch pan over medium-low heat and wipe it lightly with a little butter. Ladle in a third of the batter, spread it into an even round and tilt it so the batter runs up the sides into a thin crust.",
+      "Put a lid on and cook for 2-3 minutes, until the surface is covered in bubbles.",
+      "Sprinkle plenty of sugar and crushed peanuts over the top, spoon on the creamed corn and dot with small pieces of butter, then put the lid back on for 2 minutes so the corn warms through.",
+      "Lift one side over the other with a large spatula to make a half-moon, slide it onto a board and cut it in half. Cook the rest of the batter the same way."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Apam Balik (Malaysian Peanut Pancake)",
-    "notes" : "Some amounts are estimates: the original recipe didn't list them, so adjust to taste. Use oat milk and vegan butter for a dairy-free version.",
+    "notes" : "Some amounts are estimates, as the original recipe left them to taste, so adjust as you like. For a dairy-free version, use oat milk and vegan butter.",
     "photoNames" : [
 
     ],
@@ -2567,22 +2567,22 @@
       }
     ],
     "instructions" : [
-      "Once rested, press a dough ball flat on a lightly oiled surface, then stretch the edges section by section into a very thin sheet, pressing the edge down so it doesn't shrink. Trim off the thick rim.",
-      "Heat a 12-inch flat pan over medium heat with a generous coating of oil; it's ready when a scrap of dough bubbles.",
-      "Lay the dough in the pan, straightening any folded edges. Arrange 12-16 banana slices in a square in the centre and quickly fold the edges over.",
-      "Cook, flipping about every minute, until both sides are browned and crisp, 4-5 minutes in total. Add a knob of butter for the last 30 seconds, if you like.",
-      "Cut into 12-16 pieces and let cool slightly. Drizzle with condensed milk or chocolate sauce and sprinkle with sugar."
+      "When the dough has rested, flatten one ball on a lightly oiled worktop, then pull the edge outwards a little at a time, without tearing it, until the dough is paper-thin, pressing the edge onto the surface so it stays put. Cut away the thicker rim.",
+      "Warm a 12-inch flat pan over medium heat with plenty of oil to cover the base. Drop in a scrap of dough; once it bubbles, the pan is hot enough.",
+      "Lay the thin dough in the pan and quickly straighten any edges that have folded over. Place 12-16 slices of banana in a square in the middle, then fold the sides over them straight away.",
+      "Keep turning it roughly every minute until both sides are crisp and well browned, 4-5 minutes in all. If you like, add a knob of butter for the final 30 seconds.",
+      "Cut it into 12-16 pieces and let it cool a little, as the filling is very hot. Finish with a drizzle of condensed milk or chocolate sauce and a sprinkle of sugar."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Thai Banana Pancakes (Banana Roti)",
-    "notes" : "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste. Use bananas with a hint of green; overripe ones turn mushy. You can swap the condensed milk in the dough for 1 tbsp sugar.",
+    "notes" : "Some amounts and timings are estimates, as the original recipe gave none, so adjust to taste. Pick bananas with a slight green tinge, as overripe ones go mushy. Instead of condensed milk in the dough, you can use 1 tbsp sugar.",
     "photoNames" : [
 
     ],
     "prePrepInstructions" : [
-      "Whisk the salt into the water until dissolved, then whisk in the condensed milk and egg. Rub the butter into the flour, add to the liquid and knead briefly into a shaggy dough. Rest 15-30 minutes.",
-      "Knead for about 5 minutes until evenly moist and tacky, then rest 10-15 minutes. Cut into 80g pieces (about 11), shape into balls, brush generously with the melted butter and oil mixture and rest at least 3 hours (or refrigerate overnight; bring back to room temperature for 2 hours)."
+      "Whisk the salt into the water until it dissolves, then whisk in the condensed milk and egg. In another bowl, rub the room-temperature butter into the flour with your fingertips, tip it into the liquid and knead just until no dry flour is left; it will look shaggy. Cover and leave for 15-30 minutes.",
+      "Knead for about 5 minutes until the dough feels evenly moist and a little tacky, then leave it for 10-15 minutes. Mix the melted butter with the oil for coating. Cut the dough into 80g pieces (about 11), roll each into a ball, brush them all over with the butter and oil mixture and leave for at least 3 hours (or chill overnight, then give them 2 hours to come back to room temperature)."
     ],
     "prepTime" : "30 minutes",
     "rating" : 0,
@@ -6400,22 +6400,22 @@
       }
     ],
     "instructions" : [
-      "Set the Instant Pot to sauté and heat the oil. Add the cumin seeds and asafoetida.",
-      "When the cumin changes colour, add the onion, garlic and ginger and sauté for 2 minutes.",
-      "Stir in the tomatoes and spices, then add the drained dal and the cooking water.",
-      "Cancel sauté, seal the lid and pressure cook on high for 12 minutes (15 if unsoaked).",
-      "Let the pressure release naturally, then stir in the lime juice.",
-      "Garnish with cilantro and serve over rice."
+      "Switch the Instant Pot to sauté, warm the oil, then add the cumin seeds and asafoetida.",
+      "Once the cumin darkens, stir in the onion, garlic and ginger and cook for 2 minutes.",
+      "Mix in the tomato with the salt, turmeric, red chilli powder and coriander powder, then tip in the drained dal and pour in the cooking water.",
+      "Press cancel, close the lid with the valve on sealing and cook at high pressure for 12 minutes (15 if you skipped the soak).",
+      "When it beeps, let the pressure come down on its own, then stir through the lime juice.",
+      "Scatter over the cilantro and serve with rice."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Instant Pot Chana Dal",
-    "notes" : "Times are estimates: the original recipe didn't list them. Skip soaking and use 2.5 cups cooking water if short on time. Chana dal foams, so fill the pot no more than halfway. Stovetop pressure cooker: 10-12 minutes on low once at pressure.\n\nhttps://spicecravings.com/chana-dal#recipe",
+    "notes" : "Timings are estimates, as the original recipe gave none. Short on time? Skip the soak and raise the cooking water to 2.5 cups. Chana dal froths as it cooks, so never fill the pot more than half full. In a stovetop pressure cooker, bring it up to full pressure, then cook on low for 10-12 minutes, take it off the heat and let the pressure drop naturally before opening.\n\nhttps://spicecravings.com/chana-dal#recipe",
     "photoNames" : [
 
     ],
     "prePrepInstructions" : [
-      "Soak the chana dal in the soaking water for 30 minutes, then drain."
+      "Cover the chana dal with the soaking water, leave it for 30 minutes, then drain."
     ],
     "prepTime" : "10 minutes",
     "rating" : 0,
@@ -16694,15 +16694,15 @@
       }
     ],
     "instructions" : [
-      "Mix all the ingredients together in a bowl. Use straight away if you want it soft, for example for garlic bread.",
-      "To store, spoon the butter into a fat sausage shape about 2.5cm across on a long piece of clingfilm.",
-      "Wrap and roll on the counter into an even log, then chill to firm up.",
-      "Unwrap and slice into discs to serve."
+      "Stir the softened butter, salt, garlic and dried parsley together in a bowl until evenly mixed. If you want it soft, for spreading on garlic bread say, it's ready to use now.",
+      "To keep it, spoon the butter along a long sheet of clingfilm in a thick sausage about 2.5cm wide.",
+      "Wrap the clingfilm around it and roll it back and forth on the worktop into a neat, even log, then refrigerate until firm.",
+      "When you want to serve it, unwrap the log and cut it into discs."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Simple Garlic Butter",
-    "notes" : "If using salted butter, add only 1/2 tsp salt. Keeps covered in the fridge for two weeks. Try adding chilli flakes, or curry powder and cumin for potatoes or chicken.\n\nhttps://www.kitchensanctuary.com/simple-garlic-butter/",
+    "notes" : "With salted butter, cut the salt to 1/2 tsp. Covered in the fridge, it stays good for two weeks. For a change, stir in chilli flakes, or curry powder and cumin to go with potatoes or chicken.\n\nhttps://www.kitchensanctuary.com/simple-garlic-butter/",
     "photoNames" : [
 
     ],
@@ -25529,15 +25529,15 @@
       }
     ],
     "instructions" : [
-      "Fill a 16 oz glass with ice to measure it.",
-      "Add the concentrate, frappé base and milk to a blender, then tip in the ice from the glass.",
-      "Cover and blend until smooth.",
-      "Pour into the glass and top with whipped cream."
+      "Use ice to fill a 16 oz glass right to the top; that measures out what you need.",
+      "Put the matcha concentrate into a blender, followed by the frappé base and then the milk, and tip the glassful of ice in last.",
+      "Put the lid on and blitz until completely smooth.",
+      "Pour it back into the glass and finish with whipped cream on top."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Matcha Frappe",
-    "notes" : "Times are estimates: the original recipe didn't list them.\n\nhttps://www.monin.com/spa/frappe-de-matcha",
+    "notes" : "Timings are estimates, as the original recipe gave none.\n\nhttps://www.monin.com/spa/frappe-de-matcha",
     "photoNames" : [
 
     ],
