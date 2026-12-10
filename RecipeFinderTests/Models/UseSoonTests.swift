@@ -214,6 +214,15 @@ import Foundation
         #expect(planLine(on: 0, plans: [dinner(pie.name, on: -2)], [item("Lemons", days: 2)], [pie, risotto])?.recipe == pie)
     }
 
+    @Test func planLineSkipsADishPlannedWithATrailingNewline() {
+        // A plan named "A fish pie\n" (imported name) is still the pie; and a recipe name with a newline matches too.
+        let pie = recipe("A fish pie", ["lemons"])
+        let risotto = recipe("B lemon risotto", ["lemons", "rice"])
+        #expect(planLine(on: 0, plans: [dinner("A fish pie\n", on: 2)], [item("Lemons", days: 2)], [pie, risotto])?.recipe == risotto)
+        let newlinePie = recipe("A fish pie\n", ["lemons"])
+        #expect(planLine(on: 0, plans: [dinner("a fish pie", on: 2)], [item("Lemons", days: 2)], [newlinePie, risotto])?.recipe == risotto)
+    }
+
     @Test func planLineHidesOnAPastDay() {
         #expect(planLine(on: -1, [item("Lemons", days: 1)], [recipe("Fish pie", ["lemons"])]) == nil)
     }
