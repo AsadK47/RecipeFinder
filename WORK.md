@@ -72,6 +72,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+🚧 builder agent 2026-12-10 🔴 TOP *Recipes in our own words* batch 10 on `agent/own-words-10` (Vegan Bao Buns … Vietnamese Rice Paper Rolls; test pin 252 + Tomato Tofu Soup refresh case). Next: drafts → checker → fact-checker + challenger → seed commit → CI → land.
 ✅ 🔴 TOP *Recipes in our own words* batch 9 landed c5fdc53..69b856d (builder 2026-12-10; 227/332; leftover branches agent/own-words-9 + -land unmerged — delete, -land2 auto-cleanup). Next: batch 10 — same process (DECISIONS *Own words batch 9*: scratch checker, land from `-land` if review fixes follow the first push), then 🐞 Settings audit, then 🐞 Profile redesign.
 ✅ Inbox 🐞 raw-poultry washes landed e2f9299..9c5a707 (builder 2026-12-10; 10 recipes incl. Lamb Chops + Hakka note; leftover branch agent/poultry-no-wash-red unmerged — delete, agent/poultry-no-wash auto-cleanup). Next: own-words batch 9 — same process (DECISIONS *Own words batch 8*), then 🐞 Settings audit, then 🐞 Profile redesign.
 ✅ 🔴 TOP *Recipes in our own words* batch 8 landed e632002..d852759 (builder 2026-12-10; 202/332; leftover branches agent/own-words-8 + -land unmerged — delete, -land2 auto-cleanup). Next: Inbox 🐞 raw-poultry washes (dangerous copy, 7 recipes), then batch 9 — same process (DECISIONS *Own words batch 8*: brief keeps step count + first durations; partial words only from `partialAmountWords`), then 🐞 Settings audit, then 🐞 Profile redesign.
@@ -241,6 +242,11 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Own words batch 10** (builder 2026-12-10): same ranking (103 unflagged matched by name id or source URL; Apam Balik
+  and Thai Banana Pancakes have no source; top 25 by per-step 7-word runs, ties by id). Scripts rebuilt in scratch
+  (byte-identical round trip); checker now ports `StepIngredientMatcher` to flag lost ingredient matches and new
+  amount words per step. Pre-mortem: lost fact → fact-checker; amounts shown wrongly / ingredient lost from a step →
+  checker matcher port + challenger; installs keep old text → Tomato Tofu Soup refresh case + history pin.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
