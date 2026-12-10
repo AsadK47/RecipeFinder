@@ -935,6 +935,15 @@ Format: `- <idea> — loop step: <Discover/Decide/Get/Cook/Remember/none> — wh
 - 🙋 Edited starter Greek salads keep the old gluten-free tag (the refresh only rewrites untouched copies). Clear `isGlutenFree` on every sample with that id, edited or not? Recommended: yes — an allergen claim the recipe contradicts outweighs the edit (challenger 2026-11-25)
 
 ## Inbox (reviewer findings — worked automatically as 🐞, see top)
+- 🐞 **Profile redesign** (owner 2026-12-10 "the way profile looks is ugly — design it better"; owner taste, final; mock-up https://claude.ai/artifact/2FPMfiXgDWo9DbvTkiDbLo). Screen = Settings › Profile (after the Settings tab item; `YouView.swift` + its sections). Evidence today (`17-you`, `48-me-taste`, `49-me-story`): placeholder name "Recipe Chef", see-through mint cards on mint, badges shown twice (story + row), US dates "Dec 8, 2026", empty My Cookbook takes half the screen. Build, top to bottom:
+  (1) **Header** centred: 92pt photo (initials if none), name (or "Add your name"), "Cooking since <Month YYYY>" from the first cook; nav bar "Edit" opens one sheet for photo + name (remove the inline pencil and camera badge).
+  (2) **Stats row** — one card, three columns: dinners cooked · weeks in a row · recipes saved (tabular numbers).
+  (3) **My Cookbook** — horizontal photo cards (name, "2 Dec · ★★★★★"), "See all"; empty = one slim card with "Pick something to cook".
+  (4) **Badges** — 4 latest as medals in a row + "See all N"; remove the separate Badges row.
+  (5) **Your taste** — one sentence + the three bars, inside a plain card.
+  (6) **Milestones** (was Your cooking story) — 3 latest, no badge entries, "See all".
+  (7) **Food preferences** row last, choices as its value.
+  Style: opaque grouped surfaces (`systemGroupedBackground` / `secondarySystemGroupedBackground`), teal only for accents; British dates everywhere ("23 Nov"); record the styling in DesignSystem.md. Tests: no duplicate badge entries; empty profile shows "Add your name" and the slim cookbook card; dates in en_GB. Screenshots 17/48/49 updated.
 - 🐞 **Settings audit — every row earns its place** (owner 2026-12-10 "make the app professional… make sure they're all useful"; do right after the Settings tab item lands, on `agent/settings-audit`). Findings, with proof:
   • **Dead toggles**: Notifications › "Groceries reminders" (`shoppingListReminders`) and "Daily reminder at" (`reminderTime` AppStorage) are read nowhere outside `NotificationSettingsView.swift`/`LocalStore.swift` (grep) — they do nothing. Remove both (and the reminder-time sheet); keep Timer alerts (`CookingTimers.swift:13`) and Sunday planning.
   • **Novelty**: Appearance › Extras › "Party Time" (`PartyTimeView.swift`, press-and-hold vibration) — delete the screen and row.
