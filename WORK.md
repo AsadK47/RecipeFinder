@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `UseSoon` planned names → `nameKey` landed b6714fb..8bea224 (builder 2026-12-10; leftover branches agent/use-soon-planned-key auto-cleanup, agent/use-soon-planned-key-red unmerged — delete). Next: Inbox 🟡 `MealPlanModel.recipe(in:)` name fallback → `nameKey` (freeze 14 Dec).
 ✅ Inbox 🟡 saved course-word cuisines landed 69e92ba..ce79d21 (builder 2026-12-10; leftover branches agent/saved-course-cuisine auto-cleanup, agent/saved-course-cuisine-red unmerged — delete). Next: Inbox 🟡 `UseSoon.swift:107,111` planned names → `nameKey` (freeze 14 Dec). Review agents: read-only git or `isolation: "worktree"` (lesson 51).
 ✅ Inbox 🟡 `PlanDeck.dinnerRecipes` newline trim landed 0d9e65e..3dac8f4 (builder 2026-12-09; leftover branches agent/plan-deck-dinner-key auto-cleanup, agent/plan-deck-dinner-key-red unmerged — delete). Next: Inbox 🟡 saved course-word cuisines (freeze 14 Dec), or the new 🟡 `UseSoon` planned-name `nameKey`.
 ✅ Inbox 🟡 DiscoveryPool category chapters landed 55f2a28..2a5f71a (builder 2026-12-09; leftover branches agent/discovery-category-key auto-cleanup, agent/discovery-category-key-red unmerged — delete). Next: Inbox 🟡 `PlanDeck.dinnerRecipes` trims `.whitespaces` only, or 🟡 saved course-word cuisines (freeze 14 Dec).

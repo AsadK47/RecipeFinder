@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-10 · Inbox use soon planned names · 8bea224
+- For you: The Use soon line on Plan recognises a dish you've already planned this week even when its name came in with stray spacing, so it suggests something new instead.
+- Behind the build: a new test failed first on the old code and passes with the fix; a reviewer traced it and found no defects.
+
 ## 2026-12-10 · Inbox saved course-word cuisines · ce79d21
 - For you: Recipes you imported a while ago with a course like "Dinner" in place of a cuisine now show no cuisine, so the cuisine filter and Globetrotter count real cuisines; anything you typed yourself stays as you wrote it.
 - Behind the build: a new test failed first on the old code; a reviewer and a challenger each caught the same two issues in the first draft, both fixed before landing.
