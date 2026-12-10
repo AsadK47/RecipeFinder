@@ -5,7 +5,7 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## 2026-12-10 · Own words batch 10 (builder)
-- same ranking (103 unflagged matched by name id or source URL; Apam Balik
+- Same ranking (103 unflagged matched by name id or source URL; Apam Balik
   and Thai Banana Pancakes have no source; top 25 by per-step 7-word runs, ties by id). Scripts rebuilt in scratch
   (byte-identical round trip); checker now ports `StepIngredientMatcher` to flag lost ingredient matches and new
   amount words per step. Pre-mortem: lost fact → fact-checker; amounts shown wrongly / ingredient lost from a step →
