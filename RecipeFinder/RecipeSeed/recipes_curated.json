@@ -6151,6 +6151,7 @@
    "conflicting oven temperatures",
    "Nutella/hazelnut variant amounts mixed in"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 24,
@@ -6228,20 +6229,20 @@
     }
    ],
    "name": "Chocolate Cupcakes (Cupcake Jemma)",
-   "notes": "Times are estimates: the original recipe didn't list them.",
+   "notes": "Prep and cook times are our own estimate, as the original recipe didn't give them. No buttermilk? Stir the lemon juice into whole milk and use that instead. Nutella makes a sweeter, nutty alternative to the dark chocolate in the buttercream; 70% chocolate gives the best flavour.",
    "prePrep": [],
    "prepMinutes": 25,
    "servings": 4,
    "steps": [
-    "Preheat the oven to 180C (160C fan), gas mark 4, and line a tin with cupcake cases.",
-    "Stir the cold coffee, buttermilk, eggs and vegetable oil together for about 30 seconds.",
-    "Sieve in the flour, cocoa powder, caster sugar, bicarbonate of soda and salt and whisk together for 30 seconds.",
-    "Divide the mixture between the cupcake cases using a jug and a spoon, then sprinkle chocolate chips into each.",
-    "Bake for 22-24 minutes, until the tops spring back when poked. Cool for 15-20 minutes.",
-    "For the buttercream, whisk the butter for 5 minutes until pale.",
-    "Sift in half the icing sugar and whisk, then sift in the rest and whisk for 5 minutes.",
-    "Whisk in the milk, then add the melted chocolate or Nutella and mix until combined.",
-    "Spoon into a piping bag and pipe onto the cooled cupcakes."
+    "Heat the oven to 180°C (160°C fan), gas mark 4, and put cupcake cases into a muffin tin.",
+    "Combine the cold coffee, buttermilk, eggs and vegetable oil, stirring for about 30 seconds.",
+    "Sift the dry ingredients (flour, cocoa powder, sugar, salt and bicarbonate of soda) over the wet mix, then whisk for 30 seconds until smooth.",
+    "Pour the batter into the cases (a jug and spoon make this tidy) and scatter a few chocolate chips over each one.",
+    "Bake for 22-24 minutes, until the sponge springs back when pressed. Leave to cool for 15-20 minutes.",
+    "Make the buttercream: beat the butter for 5 minutes until it turns pale.",
+    "Sift in half the icing sugar and beat it in, then sift in the remainder and beat for 5 minutes.",
+    "Beat in the milk, followed by the melted chocolate or Nutella, mixing until evenly combined.",
+    "Fill a piping bag with the buttercream and pipe it over the cooled cupcakes."
    ]
   }
  },
@@ -6549,6 +6550,7 @@
    "cook's note as a step",
    "category Main"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 40,
@@ -6591,17 +6593,17 @@
     }
    ],
    "name": "Apple Crisp with Oat Topping",
-   "notes": "Times are estimates: the original recipe didn't list them. Good-quality cinnamon makes a real difference. The source also had three alternative crumbles (lemon-oat, walnut-coconut oil, and BBC classic).",
+   "notes": "Prep and cook times are our own estimate, as the original recipe didn't give them. Buy the best cinnamon you can find, as it really lifts the flavour.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 4,
    "steps": [
-    "Preheat the oven to 175C (350F).",
-    "Toss the apples with the white sugar and 1/2 tsp cinnamon, then pour into a 9-inch square baking dish.",
-    "In a separate bowl mix the brown sugar, oats, flour and remaining 1 tsp cinnamon.",
-    "Cut in the cold butter with two knives or a pastry blender until it resembles coarse crumbs.",
-    "Spread over the apples and pat down gently.",
-    "Bake for 35-40 minutes until golden brown and bubbling at the sides."
+    "Heat the oven to 175°C (155°C fan).",
+    "Coat the apple slices in the white sugar and a third of the cinnamon, then tip them into a 23 cm square baking dish.",
+    "In another bowl, combine the brown sugar, oats, flour and the rest of the cinnamon.",
+    "Work the cold butter into the oat mix with a pastry blender or two knives until it looks like rough crumbs.",
+    "Scatter the topping over the fruit and press it down lightly into an even layer.",
+    "Bake for 35-40 minutes, until the top is golden and the juices bubble up around the edges."
    ]
   }
  },
@@ -10472,6 +10474,7 @@
    "nutrition leaked",
    "invented times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 20,
@@ -10534,19 +10537,19 @@
     }
    ],
    "name": "Quick Puff Pastry with Pear, Walnut and Chocolate Crescents",
-   "notes": "If using unsalted butter, use 0.75 tsp salt. The pastry keeps several days in the fridge or a month frozen. Source also has cheese-twist and apple-cinnamon variations.",
+   "notes": "Using unsalted butter? Increase the salt to ¾ tsp. The dough can also rest in the fridge overnight. If the pastry colours too quickly, cover it loosely with foil and carry on baking. Well wrapped, the pastry lasts several days in the fridge or up to a month in the freezer; thaw frozen dough overnight in the fridge and roll it out still folded. The original also suggests cheese twists and an apple-cinnamon filling with the same dough.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 8,
    "steps": [
-    "In a food processor, pulse the flour and salt with 170g of the butter for 10-12 one-second pulses until absorbed.",
-    "Add the remaining butter and pulse 2-3 times, then add the cold water and pulse 4-5 times just until a ball forms. Don't over-process.",
-    "Knead lightly about 10 times on a floured surface, then roll into a 30 x 45cm rectangle.",
-    "Fold like an envelope, then fold in half. Wrap and refrigerate for 1-2 hours.",
-    "Preheat the oven to 190°C (375°F) and line a baking sheet. Beat the egg with the water for the egg wash.",
-    "Roll the dough into a large circle and cut into 8-10 triangles. Place 1-2 pear slices on the wide end, top with walnuts and chocolate chips and roll up from the wide end.",
-    "Place on the sheet, brush with egg wash, sprinkle with a little sugar and bake for about 15 minutes until golden.",
-    "Cool, then dust with icing sugar."
+    "Put the flour and salt in a food processor with the metal blade, add roughly two-thirds of the butter and pulse in one-second bursts, 10–12 times, until the butter disappears into the flour.",
+    "Add the rest of the butter and pulse just 2–3 times. Pour in the cold water and pulse 4–5 times, stopping as soon as the dough clumps into a ball; overworking it spoils the layers.",
+    "Turn the dough out onto a floured worktop, knead it gently about 10 times, then roll it out to a 30 x 45 cm rectangle, flouring the pin and dough lightly as you go.",
+    "Fold the dough in like an envelope, then fold it in half once more. Wrap it in cling film and chill for 1–2 hours.",
+    "Heat the oven to 190°C (170°C fan) and line a baking tray. Beat the egg and the water together for the egg wash.",
+    "Roll the pastry into a large round and cut it into 8–10 wedges. Lay 1–2 slices of pear across the wide end of each wedge, scatter over some walnuts and chocolate chips, then roll up towards the point.",
+    "Set the crescents on the tray, brush with egg wash, sprinkle lightly with sugar and bake for around 15 minutes until golden.",
+    "Leave to cool, then dust with icing sugar."
    ]
   }
  },
@@ -11047,6 +11050,7 @@
    "chatter lines as steps",
    "category Main"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 25,
@@ -11139,18 +11143,18 @@
     }
    ],
    "name": "Turkish Bulgur Pilaf",
-   "notes": "Times are estimates: the original recipe didn't list them. 200ml tomato puree can replace the tomato paste.",
+   "notes": "Prep and cook times are our own estimate, as the original recipe didn't give them. Swap the tomato paste for 200ml tomato puree if that's what you have. Finer bulgur cooks more quickly, so check it at the shorter end of the simmering time.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Melt 1 tbsp butter with the olive oil in a pot, add the onions and sauté for a couple of minutes until softened.",
-    "Stir in the garlic and keep sautéing.",
-    "Add the tomato and pepper pastes and mix evenly with the onion and garlic.",
-    "Add the bulgur, carrot and chickpeas, stirring after each.",
-    "Season with the mint, thyme, salt and pepper, plus the chilli flakes if your pepper paste is sweet.",
-    "Pour in boiling water to 2cm above the bulgur (about 4 cups), add the remaining 1 tsp butter and simmer on low for 10-15 minutes. A little water left at the bottom is fine.",
-    "Turn off the heat, cover with a kitchen cloth and rest for 10 minutes. Fluff up and serve with yoghurt and pickles."
+    "Melt the heaped spoonful of butter with the olive oil in a large pan, add the onions and cook for a couple of minutes until soft.",
+    "Add the garlic and keep cooking, stirring.",
+    "Stir through the tomato paste and pepper paste until they coat the onion and garlic evenly.",
+    "Add the bulgur, then the carrot, then the chickpeas, stirring well each time.",
+    "Season with the mint, thyme, salt and black pepper. If your pepper paste is a sweet one, add the chilli flakes too.",
+    "Pour in enough boiling water to sit 2cm above the bulgur (most or all of it, depending on your pan). Add the remaining butter and simmer gently over a low heat for 10-15 minutes. It's fine, even better, if a little liquid is left in the base.",
+    "Take the pan off the heat, lay a clean tea towel over it and leave to rest for 10 minutes. Fluff with a fork and serve with the yoghurt and pickles."
    ]
   }
  },
@@ -15131,6 +15135,7 @@
    "duplicate spring onion serving line",
    "invented 10/30 min times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 10,
@@ -15198,18 +15203,18 @@
     }
    ],
    "name": "Gochujang Chilli Oil Noodles",
-   "notes": "Times are estimates: the original recipe didn't list them.",
+   "notes": "Times are estimates, as the original recipe didn't give them.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 2,
    "steps": [
-    "Thinly slice the spring onions and peel the garlic.",
-    "Toast the sesame seeds in a small pan over a medium-low heat until fragrant, then grind almost to a powder with a mortar and pestle.",
-    "Grate in the garlic, then add the chilli flakes, sugar, vinegar, gochujang, peanut butter and a pinch of salt.",
-    "Heat the oil in a small saucepan until sizzling, pour it into the mortar and carefully stir into a smooth sauce.",
-    "Cook the noodles according to the pack instructions.",
-    "Toss the noodles with the sauce, adding a generous splash of boiling water for creaminess, and stir through most of the spring onions.",
-    "Finish with chopped peanuts, the reserved spring onions and edamame, if you like."
+    "Slice the spring onions finely and peel the garlic clove.",
+    "Toast the sesame seeds in a small dry pan over a medium-low heat until they smell nutty, then pound them in a mortar and pestle until nearly powdered.",
+    "Grate the garlic straight into the mortar and add the gochujang, peanut butter, vinegar, sugar, chilli flakes and a pinch of salt.",
+    "Warm the oil in a small saucepan until it sizzles, then carefully pour it over the mixture in the mortar and stir until you have a smooth, glossy sauce.",
+    "Cook the udon following the packet instructions.",
+    "Put the noodles in a bowl, coat them in the sauce and loosen with a good splash of boiling water to make it creamy. Mix in most of the spring onions, keeping a few back.",
+    "Top with chopped peanuts, the spring onions you saved and some edamame, if using."
    ]
   }
  },
@@ -16904,6 +16909,7 @@
    "numbered steps and optional notes mixed in",
    "nutrition leaked"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 30,
@@ -16941,18 +16947,18 @@
     }
    ],
    "name": "Ermine Frosting",
-   "notes": "Makes about 35 oz. For chocolate frosting, whip in 1/4 cup sifted cocoa powder at the end. Too soft for under fondant but great as a filling between layers.",
+   "notes": "Makes roughly 1 kg. The cooked flour paste must be completely cold or it will melt the butter. For a chocolate version, beat in about 1/4 cup sifted cocoa powder at the end. It's too soft to hold up under fondant, but works beautifully as a filling between sponge layers. Use it on the day; it won't stay creamy overnight.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 17,
    "steps": [
-    "Whisk the flour and sugar together in a medium saucepan over medium heat and cook for about 2 minutes to toast the flour, without burning it.",
-    "Slowly whisk in the milk and raise the heat to medium-high. Whisk continuously until it simmers and becomes thick and pudding-like, then cook for 1 minute more.",
-    "If there are lumps, push the mixture through a sieve into a heatproof bowl.",
-    "Cover with plastic wrap touching the surface and chill for a few hours or overnight until completely cool (or spread on a sheet pan and freeze for about 30 minutes).",
-    "Whisk the softened butter in a stand mixer on high for 2-3 minutes until very light and fluffy.",
-    "Pipe or spoon the cooled flour mixture slowly into the butter while whipping.",
-    "Add the vanilla and salt and mix until creamy. Use immediately to frost a cooled cake, as it sets quickly."
+    "Whisk the sugar and flour together in a medium pan set over a medium heat, toasting for about 2 minutes. Keep stirring so the flour doesn't scorch.",
+    "Gradually whisk in the milk, then turn the heat up to medium-high. Keep whisking as it comes to a simmer and thickens like custard, then let it bubble for 1 minute more.",
+    "If any lumps remain, press the mixture through a sieve into a heatproof bowl.",
+    "Lay cling film directly on the surface to stop a skin forming, then refrigerate for a few hours or overnight until fully cold. To speed this up, spread it thinly on a baking tray, cover and freeze for about 30 minutes.",
+    "Beat the soft butter in a stand mixer on high for 2-3 minutes, until pale and very fluffy.",
+    "With the mixer running, add the cold flour mixture a little at a time (a piping bag makes this easy) so the frosting stays smooth.",
+    "Mix in the vanilla and salt until creamy. Spread on a cooled cake straight away, as it firms up quickly."
    ]
   }
  },
@@ -18343,6 +18349,7 @@
    "equipment list and section headings mixed into steps",
    "typo 'chococlate'"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 0,
@@ -18380,17 +18387,17 @@
     }
    ],
    "name": "Chocolate Aquafaba Mousse",
-   "notes": "You need an electric beater; a hand whisk won't firm up the aquafaba.",
+   "notes": "Use an electric whisk here; aquafaba won't stiffen if you whisk by hand.",
    "prePrep": [],
    "prepMinutes": 20,
    "servings": 4,
    "steps": [
-    "Pour hot water into a medium saucepan to about 3 cm deep, bring to the boil, then reduce to a simmer.",
-    "Set a heatproof bowl on top, not touching the water. Break 85g of the chocolate into the bowl and leave to melt, then remove and cool a little.",
-    "Pour the aquafaba into a large bowl and whisk with an electric beater for 10-15 minutes until it forms stiff peaks.",
-    "Gently fold in the melted chocolate, sugar, vanilla and salt with a large metal spoon, without beating out too much air.",
-    "Spoon into serving glasses and chill for 2 hours.",
-    "Grate 15g of the remaining chocolate and top each mousse with blueberries and grated chocolate just before serving."
+    "Fill a medium saucepan with hot water to a depth of about 3 cm, bring it to the boil, then lower the heat so it simmers.",
+    "Rest a heatproof bowl over the pan, making sure its base stays clear of the water. Break in a little under half of the chocolate, keeping a small piece of the rest back for grating, and let it melt. Take the bowl off the heat and allow it to cool slightly.",
+    "Beat the aquafaba in a large bowl with an electric whisk for 10–15 minutes; it will slowly thicken until it holds stiff peaks when you lift the beaters.",
+    "Using a large metal spoon, gently fold through the sugar, vanilla, salt and melted chocolate, taking care to keep as much air in as you can.",
+    "Divide the mousse between glasses or small bowls and refrigerate for 2 hours.",
+    "Just before serving, grate the reserved chocolate and finish each mousse with a few blueberries and a little of the grated chocolate."
    ]
   }
  },
@@ -18732,6 +18739,7 @@
    "nutrition in source",
    "category Main"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 0,
@@ -18779,14 +18787,14 @@
     }
    ],
    "name": "Burger Sauce",
-   "notes": "Use 2-3 tbsp ketchup and 1-2 tsp hot sauce to taste.",
+   "notes": "Adjust to taste: anywhere from 2 to 3 tbsp ketchup and 1 to 2 tsp hot sauce works well.",
    "prePrep": [],
    "prepMinutes": 5,
    "servings": 6,
    "steps": [
-    "Combine all the ingredients in a bowl and mix well.",
-    "Taste and adjust the seasoning.",
-    "Serve on burgers or with fries for dipping."
+    "Put everything into a bowl and stir until evenly blended.",
+    "Taste, then tweak the seasoning to suit you.",
+    "Spoon onto burgers or serve alongside chips as a dip."
    ]
   }
  },
@@ -20782,6 +20790,7 @@
    "duplicated mousse steps across sections",
    "frosting cream and syrup only in method"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 45,
@@ -20919,23 +20928,23 @@
     }
    ],
    "name": "Eggless Double Chocolate Mousse Cake with Mirror Glaze",
-   "notes": "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste.",
+   "notes": "Some amounts and times are our own estimate, as the original recipe didn't give them, so adjust to taste. This takes a good while because of the long freezing stages, so start the day before you plan to serve it. Agar agar keeps it gelatine-free and the cake uses no eggs.",
    "prePrep": [],
    "prepMinutes": 45,
    "servings": 4,
    "steps": [
-    "For each mousse, mix 1/4 cup of its cream with the veg gelatin and set aside for 5 minutes to bloom.",
-    "Heat the chopped chocolate with 1/2 cup cream over a double boiler or in the microwave for 1-2 minutes, stirring until fully melted. Stir in the bloomed gelatin and let cool.",
-    "Whip the remaining 1/2 cup cream to stiff peaks and fold it into the chocolate in two batches.",
-    "Pour into a 7-inch tin lined with cling film and freeze for 5-6 hours until set. Make the white and dark chocolate mousses the same way, in separate tins.",
-    "For the cake, preheat the oven to 180C. Whisk together the flour, sugar, cocoa, baking powder and baking soda, then mix in the oil, curd, milk and vanilla. Whisk in the hot coffee.",
-    "Divide between two greased and dusted 7-inch pans and bake for 35-45 minutes until a toothpick comes out clean. Cool on a wire rack, wrap in cling film and freeze until assembly.",
-    "Cut a 7-inch round cake board. Whip the whipping cream for frosting. Put a dollop of cream on the board and set a cake on top, then drizzle generously with simple syrup.",
-    "Spread a thin layer of cream, add the frozen white chocolate mousse, another thin layer of cream, then the dark chocolate mousse. Frost the whole cake with whipped cream and freeze for 5-6 hours.",
-    "For the glaze, bloom the gelatin in the 3 tbsp water for 5 minutes. Bring the water, sugar and condensed milk to a boil, turn off the heat and stir in the gelatin until dissolved, then add the vanilla.",
-    "Pour the hot mixture over the chopped dark chocolate. Once melted, whisk in the cocoa powder and let cool.",
-    "When the glaze reaches 32C, strain it into a jug. Set the cake on a small tin over a baking tray and pour the glaze evenly over so it covers the sides.",
-    "Remove excess drips with a spatula, transfer to a cake board and freeze for 2 hours before slicing."
+    "For each mousse, stir the veg gelatin into a fifth of that mousse's cream and leave for 5 minutes to bloom.",
+    "Warm the chopped chocolate with two-fifths of the cream in a bowl over simmering water or in the microwave for 1-2 minutes, stirring until smooth. Mix in the bloomed gelatin and leave to cool.",
+    "Whip the rest of that cream until it holds stiff peaks, then fold it into the chocolate in two additions.",
+    "Line an 18 cm tin with cling film, pour in the mousse and freeze for 5-6 hours until firm. Repeat for the white and the dark mousse, each in its own tin.",
+    "For the sponge, heat the oven to 180°C (160°C fan). Whisk the flour, sugar, cocoa, baking powder and baking soda together, then beat in the oil, curd, milk and vanilla. Finally whisk in the hot coffee.",
+    "Grease and flour two 18 cm tins, share the batter between them and bake for 35-45 minutes, until a skewer comes out clean. Leave to cool on a wire rack, then wrap in cling film and freeze until you're ready to assemble.",
+    "Draw round an 18 cm tin on a cake board and cut out the circle. Whip the frosting cream. Dab a spoonful of it on the board, sit one sponge on top and soak it well with the simple syrup.",
+    "Spread on a thin coat of cream, add the frozen white mousse, spread another thin coat, then top with the dark mousse. Cover the whole cake in whipped cream and freeze for 5-6 hours.",
+    "For the glaze, sprinkle the gelatin over the blooming water and leave for 5 minutes. Heat the glaze water, sugar and condensed milk in a saucepan until boiling, take off the heat and stir in the gelatin until it dissolves, then add the vanilla.",
+    "Pour the hot syrup over the chopped dark chocolate. When the chocolate has melted, whisk in the cocoa powder and leave to cool.",
+    "Once the glaze has cooled to 32°C, strain it into a jug. Stand the cake on a small tin set on a baking tray and pour the glaze over evenly, letting it run down every side.",
+    "Tidy away the drips with a palette knife, move the cake to its board and freeze for 2 hours before cutting."
    ]
   }
  },
@@ -21194,6 +21203,7 @@
    "duplicated step text",
    "ranges"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 40,
@@ -21231,17 +21241,17 @@
     }
    ],
    "name": "Instant Pot Chicken Congee",
-   "notes": "Times are estimates: the original recipe didn't list them. Ratio is about 1 cup rice to 9-9.75 cups water. Top with crispy garlic, fried shallots, roasted peanuts, soy sauce or fish sauce.",
+   "notes": "Prep and cook times are our estimate; the original only gives an overall time of roughly an hour. Aim for roughly 9 to 9¾ parts water to 1 part rice. Lovely finished with roasted salted peanuts, crispy garlic or fried shallots, or a splash of soy or fish sauce.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 6,
    "steps": [
-    "Rinse the rice in the Instant Pot under cold water, gently scrubbing with your fingertips, until the water runs clear. Drain well.",
-    "Add the ginger, chicken drumsticks and 6.5-7 cups of cold water. Do not add salt yet.",
-    "Close the lid, set the valve to Sealing and pressure cook on High for 30 minutes, then allow a natural release.",
-    "The congee will look watery. Switch to Sauté and stir until it reaches your desired thickness, then season with salt.",
-    "Separate the chicken from the bones, discard the bones and skin if desired, and shred the meat.",
-    "Garnish with green onions and serve immediately."
+    "Put the rice straight into the Instant Pot and wash it under cold running water, swirling the grains with your fingertips. Tip away the cloudy water and repeat until it runs clear, then drain thoroughly.",
+    "Add the ginger strips, the chicken drumsticks and the cold water. Hold off on the salt for now.",
+    "Fit the lid, turn the valve to Sealing and pressure cook on High for 30 minutes. Let the pressure come down naturally before carefully opening.",
+    "Don't worry if it looks thin at this stage. Switch on Sauté and keep stirring until the congee is as thick as you like it, then add salt to taste.",
+    "Lift out the drumsticks and pull the meat away from the bones with tongs and a fork. Throw away the bones, and the skin too if you prefer, then shred the chicken.",
+    "Turn off the heat, scatter over the green onions and eat straight away."
    ]
   }
  },
@@ -21602,6 +21612,7 @@
    "invented cook time",
    "category wrong"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 0,
@@ -21644,15 +21655,15 @@
     }
    ],
    "name": "Pickled Red Cabbage",
-   "notes": "Great over salads, wraps, tacos or burgers.",
+   "notes": "Adds colour and crunch to salads, wraps, tacos and burgers.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 6,
    "steps": [
-    "Remove the core from the cabbage and shred it with a mandoline or knife.",
-    "Put the cabbage in a large jar or bowl with all the other ingredients. Seal and shake, or stir and cover.",
-    "Leave on the counter for at least 2 hours (up to 6), shaking or stirring occasionally.",
-    "Store sealed in the fridge for 2-3 weeks."
+    "Cut out the hard core, then slice the cabbage very finely using a mandoline or a sharp knife.",
+    "Pack the cabbage into a big glass jar or bowl and add everything else. Put the lid on and give it a good shake, or stir well and cover the bowl.",
+    "Leave it out at room temperature for 2 hours at the very least and up to 6, giving it a shake or stir every so often.",
+    "Keep in the fridge in a well-sealed container, where it will last 2–3 weeks."
    ]
   }
  },
@@ -22455,6 +22466,7 @@
    "'kettle of boiled water' as ingredient while 500ml water in method unlisted",
    "invented times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 15,
@@ -22522,19 +22534,19 @@
     }
    ],
    "name": "Seafood Laksa",
-   "notes": "Amounts and times are estimates: the original recipe didn't list them, so adjust to taste. Variation: swap the seafood for diced chicken, long beans and cooked prawns, topped with bean sprouts.",
+   "notes": "Amounts and times are estimates because the original doesn't give them, so adjust to taste. For a chicken version, simmer diced chicken and long beans in the broth until cooked, then top with cooked prawns and bean sprouts.",
    "prePrep": [
-    "Defrost the squid and prawns."
+    "Thaw the squid and prawns."
    ],
    "prepMinutes": 15,
    "servings": 2,
    "steps": [
-    "Boil the vermicelli noodles in a saucepan until cooked, then drain in a colander and set aside.",
-    "Add the sugar snap peas and laksa paste to the boiling water, stir well and bring to the boil.",
-    "Toss the squid and prawns with cornstarch, flour, salt and pepper until evenly coated, adding a teaspoon or two of water as needed.",
-    "Pan fry in an oiled frying pan until just cooked: the prawns turn pink and the squid rings just shrink. Don't overcook.",
-    "Stir the seafood into the laksa soup and simmer for 2 minutes.",
-    "Pour over the noodles, garnish with coriander and serve hot."
+    "Cook the vermicelli in a pan of boiling water until tender, then tip into a colander and leave it to drain.",
+    "Stir the laksa paste and sugar snap peas into the boiling water and bring back up to the boil.",
+    "In a bowl, coat the squid rings and prawns evenly in the cornstarch, flour, salt and pepper, adding a splash of water, a teaspoon at a time, if the coating needs it.",
+    "Fry the seafood in an oiled frying pan just until done: the prawns should be pink and the squid rings slightly shrunk. Take care not to let it go rubbery.",
+    "Tip the seafood into the laksa broth, stir it through and let it simmer for 2 minutes.",
+    "Ladle the soup over the noodles, top with coriander and serve piping hot."
    ]
   }
  },
@@ -23774,6 +23786,7 @@
    "prep words duplicated",
    "mix masala recipe stuffed in name"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Starter",
    "cookMinutes": 20,
@@ -23861,17 +23874,17 @@
     }
    ],
    "name": "Aloo Sabzi Tikki (Potato Kebab)",
-   "notes": "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste. Mix masala is a homemade blend of cloves, dried chillies, coriander seeds, turmeric, black peppercorns, Madras powder, garam masala and cumin seeds.",
+   "notes": "Some amounts and times are estimates, as the original recipe left them out, so adjust to your taste. Mix masala is a home-made spice blend of cloves, dried chillies, coriander seeds, turmeric, black peppercorns, Madras powder, garam masala and cumin seeds.",
    "prePrep": [],
    "prepMinutes": 25,
    "servings": 4,
    "steps": [
-    "Mash the potatoes until smooth.",
-    "Add the tomato, coriander, spring onion, red onion, mint, chillies, lemon juice, garlic, salt, chilli flakes, black pepper and mix masala and combine well.",
-    "Add the eggs and cornflour and mix well.",
-    "Heat a shallow layer of oil in a frying pan.",
-    "Roll the mixture into ping-pong-ball-sized pieces, flatten and fry until golden brown on both sides.",
-    "Drain on a rack or kitchen towel."
+    "Put the boiled potatoes in a large bowl and mash them until there are no lumps left.",
+    "Stir in the tomato, coriander, spring onions, red onion, mint, green chillies, lemon juice and garlic, then season with the mix masala, black pepper, chilli flakes and salt. Mix thoroughly.",
+    "Crack in the eggs, sprinkle over the cornflour and work everything together until evenly blended.",
+    "Pour enough oil into a frying pan to give a shallow layer and warm it over a medium heat.",
+    "Shape the mixture into balls roughly the size of a ping-pong ball, press each one into a flat patty and fry, turning once, until both sides are a deep golden brown.",
+    "Lift the tikki out and let them drain on a wire rack or a plate lined with kitchen paper."
    ]
   }
  },
@@ -24610,6 +24623,7 @@
    "store/make-ahead/video/notes text in method",
    "SEO title"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 10,
@@ -24647,17 +24661,17 @@
     }
    ],
    "name": "Bao Buns",
-   "notes": "Dough should be soft but not sticky; adjust the liquid for your flour. Keeps 4 days chilled or 2 months frozen; reheat by steaming 5 minutes (7 from frozen).",
+   "notes": "Aim for a soft dough that isn't tacky; the amount of liquid needed varies a little between flours. Proving takes about 30 minutes at 22–25°C, so allow less time in a warm kitchen and more in a cool one. Once cool, the buns keep for up to 4 days in the fridge or 2 months in the freezer. Steam for 5 minutes from chilled or 7 minutes from frozen to reheat.",
    "prePrep": [],
    "prepMinutes": 20,
    "servings": 8,
    "steps": [
-    "Mix the flour, yeast, baking powder and sugar in a large bowl. Gradually add the water or milk while stirring with chopsticks, then knead into a rough dough.",
-    "Rest for 10 minutes, then knead for 2-3 minutes until very smooth (or knead in a stand mixer on low for 8-10 minutes).",
-    "Roll the dough into a rope and divide into 8-12 pieces. Roll each into a ball, then flatten into an oval about 1/2 cm thick.",
-    "Brush a thin layer of oil over half of each oval and fold over lengthways.",
-    "Place on lined steamer baskets with space between them and proof for about 30 minutes, until plump and lighter.",
-    "Add 500ml water to the wok, set the baskets on top and cover. Bring to a boil over high heat, then steam on medium-low for 10 minutes."
+    "Combine the flour, yeast, baking powder and sugar in a large bowl. Pour in the water or milk a little at a time, stirring with chopsticks, then bring it together by hand into a shaggy dough.",
+    "Cover and leave the dough alone for 10 minutes. Give it another 2–3 minutes of kneading, by which point it should be really smooth. In a stand mixer, use the dough hook on a low speed for 8–10 minutes instead.",
+    "Shape the dough into a long sausage and cut it into 8–12 even pieces. Roll each piece into a ball, then use a rolling pin to flatten it into an oval roughly 1/2 cm thick, dusting with flour if it sticks.",
+    "Lightly oil one half of each oval, then fold the other half over along the long side.",
+    "Arrange the buns in lined steamer baskets, leaving room for them to grow, and let them prove for about 30 minutes until they look puffier and feel lighter.",
+    "Pour 500ml water into your wok, sit the baskets on top and put the lid on. Heat on high until steam appears, then turn down to medium-low and steam for 10 minutes."
    ]
   }
  },
@@ -26030,6 +26044,7 @@
    "cook time invented (source: prep 35, total 55)",
    "'take pictures'/Instagram chatter"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 20,
@@ -26177,18 +26192,18 @@
    "prepMinutes": 35,
    "servings": 4,
    "steps": [
-    "Wash the rice 3 times in clean water, then cook it with the 13 oz water in a rice cooker.",
-    "Separate the eggs into yolks and whites. Quarter the tomato, discard the stem, dice the core and cut the rest half into strips and half diced. Cut half the onion into strips and dice the rest.",
-    "Halve the shrimp lengthwise. Halve the chicken breast horizontally, slice into short strips and marinate with the salt, cornstarch and water.",
-    "For the red sauce, mix the ketchup, sugar, vinegar, salt and chicken broth in a bowl. Taste and adjust.",
-    "Fold a piece of foil at least 1.5 times the width of your serving dish in half lengthwise and curve it into an S shape. Mix the egg yolks into the cooked rice.",
-    "Heat the wok on the highest heat for about a minute, add 1 tbsp oil and fry the rice for about 3 minutes. Season with salt, cook for 30-40 seconds more, then spread level on the serving plate.",
-    "Reheat the wok for 30 seconds, add 1 tbsp oil and stir-fry the chicken for 30-40 seconds. Push it aside, add the sliced onion, then the diced tomato (pressing out the juice) and the tomato strips, and stir-fry for 40-50 seconds.",
-    "Add the red sauce, lower the heat and adjust to taste. Stir in a slurry of the cornstarch and water, cook for another minute, then transfer to a bowl.",
-    "Clean the wok, heat on high for a minute and add 2 tbsp oil. Add the shrimp, turn the heat to low and cook for 20 seconds. Add the diced onion for 20 seconds, then the chicken broth and salt.",
-    "Beat the egg whites until airy. Stir in a slurry of the cornstarch and water, then pour the egg whites slowly in a circle over the surface without stirring. Cook for 20-30 seconds and turn off the heat.",
-    "Add 1 tsp oil for shine and stir in the peas.",
-    "Set the foil mould on the rice, spoon the red sauce on one side and the white sauce on the other, then lift the mould straight up to serve."
+    "Rinse the rice in fresh water 3 times, then cook it in a rice cooker with the water for the rice.",
+    "Split the eggs, keeping yolks and whites in separate bowls. Quarter the tomato and cut away the tough stem; trim the soft core from the flesh and chop it small. Slice half of the remaining tomato into thin strips and dice the other half. Do the same with the onion: half in strips, half diced.",
+    "Slice each shrimp in half lengthways so it keeps its shape but is half as thick. Cut the chicken breast through the middle to make two thinner pieces, slice into short strips and coat with the marinade salt, cornstarch and water.",
+    "Make the red sauce: in a medium bowl, stir together the ketchup, sugar, vinegar, the red-sauce salt and the red-sauce chicken broth. Taste and tweak as you like.",
+    "For the mould, take a sheet of foil at least 1.5 times as wide as your serving plate, fold it in half along its length and bend it into an S. Put it aside. Stir the egg yolks through the cooked rice.",
+    "Get the wok really hot over the highest heat for about a minute. Swirl in the oil for the rice, add the rice and fry it on high for about 3 minutes. Mix in the salt for the rice and keep cooking for 30-40 seconds, then spoon onto the serving plate and press it gently flat.",
+    "Heat the wok on high again for 30 seconds and add the oil for the red side. Stir-fry the chicken for about 30-40 seconds, then move it to one side. Add the sliced onion and toss briefly, then the chopped tomato core and diced tomato, pressing them with the spatula to release their juice. Toss in the tomato strips too and keep everything moving for 40-50 seconds.",
+    "Pour in the red sauce, turn the heat down and taste to adjust. Mix the red-sauce cornstarch and water into a slurry and stir it in steadily so it doesn't go lumpy. Let it cook for another minute, then move to a bowl.",
+    "Wash the wok so no red sauce is left (or use a second one). Get it hot over a high heat, about a minute, then pour in the oil for the white side. Add the shrimp, drop the heat to low and cook for about 20 seconds. Stir in the diced onion for 20 seconds, then add the white-sauce chicken broth and salt.",
+    "Whisk the egg whites hard until frothy. Stir the white-sauce cornstarch and water together and add while stirring, mixing a little more if needed. Drizzle the egg whites in slowly in circles over the top and leave them untouched for 20-30 seconds, then turn off the heat.",
+    "Stir in the finishing oil for a glossy look, then add the peas and mix so they warm through.",
+    "Stand the foil mould on the rice. Fill one side with the red sauce and the other with the white sauce, then lift the foil straight up and serve."
    ]
   }
  },
@@ -26691,6 +26706,7 @@
    "Chinese script in title",
    "category Main for a flatbread"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 6,
@@ -26748,20 +26764,20 @@
     }
    ],
    "name": "Scallion Pancakes (Cong You Bing)",
-   "notes": "For thinner pancakes, cut the rope into 3 and roll each to about 23cm, cooking one at a time. Freeze uncooked pancakes between parchment and cook from frozen. Serve with a dip of chilli oil, black vinegar and light soy.",
+   "notes": "For thin pancakes, cut the rope into 3 instead and roll each out to about 23 cm, frying them one by one; a large pan (28 cm) takes all 4 thick ones at once. Bread flour works too: the dough should be soft but not sticky, so adjust the water if needed. Chicken or duck fat, sesame oil or any cooking oil can stand in for the lard; runnier fats may leak while shaping, but the pancakes still cook well. Any leftovers will last up to three days chilled in a sealed bag; warm them up in a frying pan, the oven or an air fryer. To freeze, stack uncooked pancakes with baking paper between them in sealed bags and fry from frozen, adding a splash of water under the lid for thick ones. For dipping, try light soy sauce mixed with black rice vinegar and chilli oil.",
    "prePrep": [],
    "prepMinutes": 12,
    "servings": 4,
    "steps": [
-    "Put the flour in a heatproof bowl and pour in the hot water. Stir with chopsticks until no loose flour remains, then bring together by hand into a rough dough.",
-    "Cover tightly with cling film and rest for 15 minutes.",
-    "Meanwhile, mix the melted lard, filling flour, Sichuan pepper and salt into a smooth paste.",
-    "Knead the dough until very smooth. Oil the dough and work surface lightly, then roll into a thin rectangle about 43 x 33cm.",
-    "Brush with the filling paste and sprinkle over the scallions. Roll up loosely from the short side into a rope.",
-    "Cut into 4 pieces. Stand each on end, press down and roll into a pancake about 13cm across.",
-    "Heat the oil in a frying pan over high heat until a piece of scallion sizzles, then turn to medium and add the pancakes top-side down.",
-    "Cover and cook about 2 minutes until golden underneath, then flip and cook covered until the second side is golden.",
-    "Rest on a wire rack for a minute or two before serving warm."
+    "Tip the flour into a heatproof bowl and add the hot water. Mix with chopsticks until all the dry flour has been absorbed, then press it together with your hands into a shaggy dough.",
+    "Wrap the bowl tightly in cling film and leave the dough for 15 minutes.",
+    "While it rests, stir the melted lard, the flour for the filling, the Sichuan pepper and the salt together in a small bowl to make a smooth paste.",
+    "Knead the dough until silky smooth. Rub a little oil over it and over the worktop, then roll it out into a thin rectangle roughly 43 x 33 cm.",
+    "Spread the paste over the dough and scatter the scallions on top. Starting at a short edge, roll it up fairly loosely into a long rope.",
+    "Cut the rope into 4. Sit each piece upright on a cut end, squash it down with your palm, then roll it out to a round about 13 cm wide.",
+    "Heat the oil in a frying pan on high; it's ready when a bit of scallion sizzles straight away. Lower the heat to medium and lay the pancakes in, top side facing down.",
+    "Cover the pan and give them about 2 minutes, by which time the underside should be golden brown. Turn them over, cover again and cook until the second side is golden too.",
+    "Leave them on a cooling rack for a minute or two so they don't go soggy and the centres finish cooking, then serve warm."
    ]
   }
  },
@@ -27367,6 +27383,7 @@
    "range amounts parsed oddly",
    "nutrition and author/course metadata leaked"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 20,
@@ -27449,19 +27466,19 @@
     }
    ],
    "name": "Instant Pot Goat & Bell Pepper Curry",
-   "notes": "If the goat isn't tender after 25 minutes, pressure cook for another 5 minutes.",
+   "notes": "If the meat still isn't tender after 25 minutes, close the lid and pressure cook for a further 5 minutes.",
    "prePrep": [],
    "prepMinutes": 30,
    "servings": 4,
    "steps": [
-    "Pulse the onion, garlic and ginger in a food processor until finely chopped.",
-    "Set the Instant Pot to Sauté (High). Once hot, add the oil, ghee and onion mixture and sauté for 5-6 minutes until lightly golden.",
-    "Meanwhile, pulse the tomato and green chili in the food processor until finely chopped.",
-    "Add the goat to the pot and sauté for 4-5 minutes until it changes colour.",
-    "Add the tomato mixture, vinegar, salt and turmeric, mix well and submerge the meat as much as possible.",
-    "Cancel Sauté, seal the lid and pressure cook on High (Meat/Stew) for 25 minutes, then quick-release the pressure.",
-    "Set to Sauté (High) and let the moisture evaporate for 5-6 minutes. Add the bell pepper and sauté for 5 minutes more until the curry is glossy, stirring only as needed.",
-    "Turn off the pot, mix in the black pepper, chaat masala and lemon juice, adjust the seasoning and serve with naan, paratha, roti or rice."
+    "Blitz the onion, garlic and ginger on the pulse setting of a food processor until finely chopped.",
+    "Switch the Instant Pot to Sauté on High. When it's hot, add the oil, ghee and onion paste and fry for 5–6 minutes until just turning golden.",
+    "While that cooks, pulse the tomato and green chilli in the food processor until finely chopped, and set aside.",
+    "Add the goat to the pot and fry for 4–5 minutes, until the meat has changed colour all over.",
+    "Stir in the tomato mixture, vinegar, salt and turmeric, pushing the meat down so it sits under the liquid as far as possible.",
+    "Press Cancel, lock the lid with the valve set to Sealing and pressure cook on High (Meat/Stew) for 25 minutes. When it finishes, release the pressure manually by turning the valve to Venting with tongs or a wooden spoon.",
+    "Open the lid and switch back to Sauté on High. Cook off the remaining liquid for 5–6 minutes. Next, stir in the green pepper and cook for another 5 minutes, until the curry has reduced and looks glossy. Stir only when needed so the moisture can escape.",
+    "Turn the pot off and stir through the black pepper, chaat masala and lemon juice. Taste, adjust the salt, heat and tang, and serve alongside rice, roti, naan or paratha."
    ]
   }
  },
@@ -27625,6 +27642,7 @@
    "'.0' decimals",
    "blog chatter in steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 10,
@@ -27672,13 +27690,13 @@
    "prepMinutes": 80,
    "servings": 12,
    "steps": [
-    "Sift the flour, matcha and salt together into a small bowl.",
-    "In a stand mixer, beat the butter and sugar on medium until creamy and pale, then add the egg and mix until fully incorporated.",
-    "Lower the speed and gradually add the flour mixture until just combined; the dough will be firm.",
-    "Chill the dough for 10 minutes. Meanwhile, heat the oven to 180°C (350°F) and line two baking trays with parchment.",
-    "Press cookies onto the trays with a cookie press, 2 cm apart. Alternatively, pipe with a large open-star tip or roll into 1.5 cm balls.",
-    "Bake for about 10 minutes until the tops are firm but not browning. Cool completely on a rack.",
-    "Dust with icing sugar (mixed with a little matcha for stronger flavour)."
+    "Sift the flour, matcha and salt into a small bowl so there are no lumps, then set aside.",
+    "In a stand mixer on medium speed, cream the butter and sugar until pale and fluffy. Add the egg and keep mixing until it is completely blended in.",
+    "Turn the mixer down and add the flour mixture bit by bit, mixing only until it comes together; expect a firm, slightly rough dough.",
+    "Put the dough in the fridge for 10 minutes. Meanwhile, heat the oven to 180°C (160°C fan) and cover two large baking trays with baking paper.",
+    "Load the dough into a cookie press and press out the cookies onto the trays, spacing them 2 cm apart. No press? Pipe them with a large open-star nozzle or roll the dough into 1.5 cm balls, keeping the same spacing.",
+    "Bake for around 10 minutes, until the tops feel firm but show no sign of browning. Move to a wire rack and leave until completely cold.",
+    "Dust the cooled cookies with icing sugar; stir a little matcha into the icing sugar first for a stronger flavour."
    ]
   }
  },
@@ -27920,6 +27938,7 @@
    "word amounts ('half cup') and unit in names",
    "filler final step"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 10,
@@ -27977,18 +27996,18 @@
     }
    ],
    "name": "Chocolate Chip Oat Cookies",
-   "notes": "Times are estimates: the original recipe didn't list them.",
+   "notes": "Prep and cook times are our own estimate, as the original recipe didn't give them. Any chocolate you enjoy works well here.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 4,
    "steps": [
-    "Preheat the oven to 180C and line two baking trays with baking paper.",
-    "Cream the butter and sugars, then add the egg and vanilla and beat vigorously.",
-    "In another bowl, mix the flour, oats, baking powder and bicarbonate of soda.",
-    "Add the chocolate, then add to the butter and egg mixture and beat together.",
-    "Roll into 2cm balls and space about 5cm apart on the trays.",
+    "Heat the oven to 180°C (160°C fan) then line a pair of baking trays with baking paper.",
+    "Beat the butter with both sugars until creamy. Add the egg and vanilla, then beat hard until well mixed.",
+    "Stir the flour, oats, baking powder and bicarbonate of soda together in a second bowl.",
+    "Add the chocolate to the dry mix, tip it all into the creamed butter and egg, and beat until it comes together as a dough.",
+    "Shape the dough into 2cm balls and arrange them on the trays, leaving roughly 5cm between each.",
     "Bake for 8-10 minutes.",
-    "Leave on the tray for 2 minutes, then transfer to a cooling rack."
+    "Let the cookies firm up on the tray for 2 minutes before moving them to a wire rack to cool."
    ]
   }
  },
@@ -28479,6 +28498,7 @@
    "invented prep/cook times",
    "source method never says when to add flour/baking powder"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 25,
@@ -28526,19 +28546,19 @@
     }
    ],
    "name": "Vanilla Cake (Cupcake Jemma)",
-   "notes": "Times are estimates: the original recipe didn't list them.",
+   "notes": "Prep and cook times are our own estimate, as the original recipe didn't give them. The raisins are optional; leave them out for a plain vanilla sponge.",
    "prePrep": [],
    "prepMinutes": 20,
    "servings": 8,
    "steps": [
-    "Preheat the oven to 190C.",
-    "Whisk the sugar and butter until pale and fluffy, about 5 minutes.",
-    "Add the eggs.",
-    "Fold in the flour and baking powder.",
-    "Add the milk and vanilla extract and whisk for another 30 seconds.",
-    "Spoon the mixture into cupcake cases. If using raisins, toss them in 1 tsp flour and add them.",
-    "Bake for 20 minutes at 190C.",
-    "Press the top: it is cooked when it springs back. Cool before serving."
+    "Heat the oven to 190°C (170°C fan).",
+    "Beat the butter and sugar together for about 5 minutes, until light in colour and airy.",
+    "Beat in the eggs.",
+    "Gently fold through the flour and baking powder.",
+    "Pour in the milk and vanilla extract, then whisk for a further 30 seconds.",
+    "Share the batter between cupcake cases. For a fruity version, coat the raisins in the extra flour set aside for them and stir them in.",
+    "Bake at 190°C (170°C fan) for 20 minutes.",
+    "Test by pressing the top lightly: the cakes are done when the sponge bounces back. Let them cool before serving."
    ]
   }
  },
@@ -28779,6 +28799,7 @@
    "marinade belongs in prePrep",
    "fragmentary steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 270,
@@ -28866,20 +28887,20 @@
     }
    ],
    "name": "Slow Cooker Lamb Biryani",
-   "notes": "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste. Use the remaining yoghurt with cucumber, mint and coriander for a raita.",
+   "notes": "Some amounts and times are estimates because the original doesn't give them, so adjust to taste. Turn the leftover yoghurt into a raita with the cucumber, mint and coriander.",
    "prePrep": [
-    "Marinate the lamb with 7 tbsp (about 75%) of the yoghurt, the turmeric, chilli powder and ¾ of the biryani mix for at least 4 hours, preferably overnight."
+    "Coat the lamb in about three-quarters of the yoghurt with the turmeric, chilli powder and three-quarters of the biryani mix. Leave to marinate for at least 4 hours, ideally overnight."
    ],
    "prepMinutes": 30,
    "servings": 4,
    "steps": [
-    "Cook the marinated lamb in the slow cooker on high for 2 hours 45 minutes, covered with foil.",
-    "Soak the rice in water.",
-    "Fry the sliced onions until brown and set aside for garnish, keeping the oil.",
-    "Cook the rice with minimal water (water level to about 4.25 cups).",
-    "Fry the remaining ¼ of the biryani mix in the onion oil, then add the vegetables and cook until tender.",
-    "Add the vegetables to the lamb, then layer the rice, fried onions and fresh chillies on top.",
-    "Cover and cook on high for a further 40–45 minutes, stirring once after 20 minutes. Serve once the lamb is cooked."
+    "Put the marinated lamb in the slow cooker, cover with foil and cook on high for 2 hours 45 minutes.",
+    "Leave the rice to soak in a bowl of water.",
+    "Fry the sliced onions until well browned, then lift them out for garnishing, leaving the oil behind in the pan.",
+    "Cook the rice using as little water as possible (fill to around the 4.25-cup level).",
+    "Fry the last quarter of the biryani mix in the oil left from the onions, then add the vegetables and cook until tender.",
+    "Stir the vegetables into the lamb, then spread the rice over the top and finish with the fried onions and fresh chillies.",
+    "Put the lid on and cook on high for 40–45 minutes more, giving it one stir after 20 minutes. Serve when the lamb is cooked through."
    ]
   }
  },
@@ -29193,6 +29214,7 @@
    "equipment list in source",
    "category Main"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 15,
@@ -29245,17 +29267,17 @@
     }
    ],
    "name": "Black Sesame Ladyfingers",
-   "notes": "Times are estimates: the original recipe didn't list them. Keeps up to two weeks in an airtight container. Adapted from Preppy Kitchen.",
+   "notes": "Prep time is our estimate as the original doesn't list it. Makes about 20. Stored airtight, they keep for up to two weeks. Based on a Preppy Kitchen recipe.",
    "prePrep": [],
    "prepMinutes": 20,
    "servings": 20,
    "steps": [
-    "Preheat the oven to 350F and line baking sheets.",
-    "Beat the egg yolks, 50g sugar, vanilla and salt until pale and fluffy.",
-    "In a separate bowl beat the egg whites to soft peaks, then gradually add the remaining 50g sugar and beat to stiff peaks.",
-    "Fold the whites into the yolks, then sift in and fold the flour, black sesame powder and cornstarch. Transfer to a piping bag.",
-    "Pipe 4-inch logs 2 inches apart, dust with powdered sugar and sprinkle with sesame seeds.",
-    "Bake for 12-15 minutes until starting to turn golden. Cool completely."
+    "Heat the oven to 180°C (160°C fan) and line some baking trays.",
+    "Whisk the egg yolks with half the sugar, the vanilla and the salt until light and pale.",
+    "In another clean bowl, whisk the egg whites to soft peaks. Add the rest of the sugar a little at a time, whisking until the whites hold stiff peaks.",
+    "Gently fold the whites into the yolk mixture. Sift the flour, black sesame powder and cornstarch over the top and fold in until just combined, then spoon into a piping bag.",
+    "Pipe 10 cm fingers onto the trays, leaving 5 cm between them. Dust with powdered sugar and scatter over the sesame seeds.",
+    "Bake for 12-15 minutes, until they're just turning golden, then leave to cool completely."
    ]
   }
  },
@@ -29267,6 +29289,7 @@
    "egg + water merged",
    "category Main"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 25,
@@ -29314,19 +29337,19 @@
     }
    ],
    "name": "Black Sesame Rugelach",
-   "notes": "Times are estimates: the original recipe didn't list them. Use 3-4 tbsp red bean paste instead of black sesame paste for a variation.",
+   "notes": "Prep and cook times are our estimate as the original doesn't list them. Makes 12. For a twist, swap the black sesame paste for the same amount of red bean paste, homemade or shop-bought.",
    "prePrep": [
-    "Mix the flour and salt, then cut in the cold butter and cream cheese until sandy. Gather into a ball, wrap and chill for at least 2 hours."
+    "Stir the flour and salt together. Rub or cut in the cold butter and cream cheese until the mixture looks like sand, then press it into a ball. Wrap it and refrigerate for at least 2 hours."
    ],
    "prepMinutes": 40,
    "servings": 12,
    "steps": [
-    "Roll the dough into a thin disc about 10 inches wide, wrap and chill for at least 30 minutes.",
-    "Spread the black sesame paste over the dough and cut into 12 wedges like a pizza.",
-    "Roll up each wedge from the wide end, place on a lined plate and refrigerate for at least 30 minutes.",
-    "Preheat the oven to 350F and move the rugelach to a lined baking sheet.",
-    "Beat the egg with the water, brush over the tops and sprinkle generously with coarse sugar.",
-    "Bake for 20-25 minutes until golden brown."
+    "Roll the dough out into a thin round roughly 25 cm across, wrap it and refrigerate for at least 30 minutes.",
+    "Spread the black sesame paste over the round, then cut it into 12 wedges as you would a pizza (halve it, halve again, then cut each quarter into 3).",
+    "Starting at the wide outer edge, roll each wedge up towards the point. Arrange on a lined plate and refrigerate for at least 30 minutes.",
+    "Heat the oven to 180°C (160°C fan) and transfer the rugelach to a lined baking tray.",
+    "Whisk the egg and water together, brush it over the tops and sprinkle with plenty of coarse sugar.",
+    "Bake for 20-25 minutes, until golden brown."
    ]
   }
  },
@@ -29565,6 +29588,7 @@
    "invented 10/30 times (source only gives ranges)",
    "category Main"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Soup",
    "cookMinutes": 50,
@@ -29622,18 +29646,18 @@
     }
    ],
    "name": "Roasted Butternut Squash Soup",
-   "notes": "Times are estimates: the original recipe didn't list them.",
+   "notes": "Prep and cook times are approximate; the original gives only rough ranges.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 8,
    "steps": [
-    "Preheat the oven to 200C (180C fan) / gas 6.",
-    "Toss the squash, onion, carrots and red pepper with half the oil and some salt and pepper.",
-    "Spread in a single layer in a large roasting tin and roast for 40-45 minutes until tender and browned at the edges, drizzling with honey 5 minutes before the end, if using.",
-    "Heat the remaining oil in a large deep saucepan over medium heat and fry the ginger for a minute.",
-    "Add the stock and bring to a boil, then stir in the roasted vegetables with salt, pepper and turmeric.",
-    "Take off the heat and blend until smooth with a hand blender.",
-    "Warm through and serve hot with crusty bread."
+    "Heat the oven to 200°C (180°C fan), gas 6.",
+    "Put the squash, onion, carrots and red pepper in a large bowl or freezer bag with half the olive oil. Add salt and pepper and toss until everything is coated.",
+    "Spread out in one layer in a big roasting tin and roast for 40-45 minutes, until soft and starting to brown at the edges. If using honey, drizzle it over 5 minutes before they're done.",
+    "Warm the rest of the oil in a large, deep saucepan over a medium heat, then cook the ginger in it for a minute.",
+    "Add the stock and let it come to the boil. Stir in the roasted vegetables along with the turmeric and some salt and pepper.",
+    "Take the pan off the heat and whizz with a hand blender until completely smooth.",
+    "Return the soup to the hob until piping hot, and serve with crusty bread."
    ]
   }
  },
@@ -29810,6 +29834,7 @@
    "step labels fused into steps",
    "cook time truncated (source 4 hr 10 min)"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 250,
@@ -29877,17 +29902,17 @@
     }
    ],
    "name": "Slow Cooker Asian Glazed Drumsticks",
-   "notes": "For crispy skin, grill the cooked drumsticks on a lined baking sheet for a minute or two. Sambal oelek with a little garlic and sugar can replace the sriracha.",
+   "notes": "Want crisp skin? Arrange the cooked drumsticks on a baking tray lined with baking paper and put them under a hot grill for a minute or two. If you have no sriracha, sambal oelek with a little garlic and sugar works well.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 6,
    "steps": [
-    "Place the drumsticks in a 6.5 quart or larger slow cooker.",
-    "Whisk together the honey, soy sauce, balsamic vinegar, brown sugar, garlic, sriracha and ginger.",
-    "Pour over the drumsticks and toss to coat.",
-    "Cover and cook on low for 4 hours or high for 2-3 hours, until the chicken reaches 74°C (165°F).",
-    "Optionally, 15 minutes before the end, whisk the water and cornstarch until smooth, stir into the sauce and cook on high for 10-12 minutes until thickened.",
-    "Serve the drumsticks with the sauce, topped with sesame seeds and coriander."
+    "Lay the drumsticks in a large slow cooker (6.5 litres or bigger).",
+    "In a bowl, whisk the soy sauce, honey, balsamic vinegar, brown sugar, garlic, ginger and sriracha into a smooth sauce.",
+    "Tip the sauce over the chicken and turn the drumsticks gently so they are all coated.",
+    "Cover and cook for 4 hours on low (or 2–3 hours on high), until the thickest part of the chicken reads 74°C.",
+    "To thicken the sauce (optional): around 15 minutes before the end, mix the cold water and cornstarch until no lumps remain, stir it into the slow cooker, replace the lid and cook on high for 10–12 minutes more until glossy and thick.",
+    "Plate up the drumsticks, spoon the sauce over and scatter with sesame seeds and coriander."
    ]
   }
  },
