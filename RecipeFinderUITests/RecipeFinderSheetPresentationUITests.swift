@@ -196,10 +196,18 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         let tabs = app.tabBars.firstMatch.buttons
         XCTAssertEqual(tabs.count, 5, "Five tabs: Discover, Recipes, Plan, Groceries, Settings.")
         XCTAssertEqual(tabs.element(boundBy: tabs.count - 1).label, "Settings", "Settings should be the last tab.")
-        for tab in ["Discover", "Recipes", "Plan", "Groceries"] {
+        for tab in ["Discover", "Recipes", "Plan", "Groceries", "Settings"] {
             app.tabBars.buttons[tab].tap()
             checkpoint(app, "\(tab) title row")
-            XCTAssertFalse(app.buttons["you.open"].exists, "\(tab) should show no avatar.")
+            guard let title = firstHittable(app.descendants(matching: .any).matching(identifier: "screen.title")) else {
+                XCTFail("\(tab) should show its title.")
+                return
+            }
+            // The title row is the title alone: no button (an avatar, a menu) sits beside it.
+            let beside = app.buttons.allElementsBoundByIndex.filter {
+                $0.isHittable && $0.frame.midY > title.frame.minY && $0.frame.midY < title.frame.maxY
+            }
+            XCTAssertTrue(beside.isEmpty, "\(tab)'s title row should hold only its title, found \(beside.map(\.identifier)).")
         }
     }
 
@@ -277,7 +285,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         profileRow.tap()
         XCTAssertTrue(app.buttons["me.profile"].waitForExistence(timeout: 5), "Profile should open the profile.")
         XCTAssertTrue(app.buttons["you.foodPreferences"].exists, "Profile should offer Food preferences.")
-        app.navigationBars.buttons.firstMatch.tap()
+        app.navigationBars["Profile"].buttons.firstMatch.tap()
         XCTAssertTrue(profileRow.waitForExistence(timeout: 5), "Back should return to Settings.")
         let appearance = app.staticTexts["Appearance & theme"].firstMatch
         for _ in 0..<8 where !(appearance.exists && appearance.isHittable) { app.swipeUp() }

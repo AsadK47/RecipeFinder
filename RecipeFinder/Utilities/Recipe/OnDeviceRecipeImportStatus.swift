@@ -32,7 +32,7 @@ enum OnDeviceRecipeImportStatus: Equatable {
         case .deviceNotEligible:
             return "On-device import needs an iPhone 15 Pro or newer (Apple Intelligence). Sharing still works via manual review."
         case .appleIntelligenceNotEnabled:
-            return "Turn on Apple Intelligence in Settings to enable one-tap import. Sharing still works via manual review."
+            return "Turn on Apple Intelligence in the iPhone Settings app to enable one-tap import. Sharing still works via manual review."
         case .modelNotReady:
             return "The on-device model is still downloading. Import falls back to manual review until it's ready."
         case .unsupportedOS:

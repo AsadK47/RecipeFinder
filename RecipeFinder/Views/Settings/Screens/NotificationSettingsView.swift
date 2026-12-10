@@ -164,7 +164,7 @@ struct NotificationSettingsView: View {
                         .fontWeight(.bold)
                         .adaptiveForegroundColor()
 
-                    Text("Enable notifications in Settings to receive reminders and alerts for timers, meal plans, and groceries.")
+                    Text("Enable notifications in the iPhone Settings app to receive reminders and alerts for timers, meal plans, and groceries.")
                         .font(.subheadline)
                         .adaptiveSecondaryForeground()
                         .multilineTextAlignment(.center)
@@ -180,7 +180,7 @@ struct NotificationSettingsView: View {
         }
     }
 
-    private static let sundayNudgeDeniedText = "Turn on notifications for RecipeFinder in Settings to get the Sunday nudge."
+    private static let sundayNudgeDeniedText = "Turn on notifications for RecipeFinder in the iPhone Settings app to get the Sunday nudge."
 
     /// Shown in place of the top banner, next to the switch that just flipped back, until notifications are allowed.
     private var showsSundayNudgeDeniedNote: Bool {
