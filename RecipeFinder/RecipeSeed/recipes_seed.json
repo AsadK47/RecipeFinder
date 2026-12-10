@@ -829,20 +829,20 @@
       }
     ],
     "instructions" : [
-      "Wash and dry the chicken. Combine the seasonings in a bowl.",
-      "Rub the chicken generously with about 1 tbsp of the spice mix, adding a splash of olive oil to help it spread if needed.",
-      "In a large bag, mix the flour, cornstarch and remaining spice mix. The flour should taste well seasoned; add more salt or spices if needed.",
-      "In a large dish, mix the eggs, hot sauce, milk and water.",
-      "Coat the chicken lightly in the flour, shake off the excess and rest on a tray briefly.",
-      "Dip in the egg mixture, shake off the excess, then immediately coat lightly in the flour again. Rest for about 15 minutes.",
-      "Mist or brush the chicken very lightly all over with olive oil and place in a greased air fryer basket without crowding.",
-      "Air fry at 350F for about 18 minutes, flipping halfway and brushing with a little more oil so no flour is visible.",
-      "Rest for 5 minutes and serve immediately."
+      "Pat the chicken legs dry. In a bowl, stir together the sea salt, black pepper, garlic powder, paprika, onion powder and Italian seasoning.",
+      "Rub about a tablespoon of the spice mix into the chicken, keeping the rest back for the coating. A splash of the olive oil helps it spread if needed.",
+      "Put the self-raising flour, cornstarch and the rest of the spice mix in a large bag and shake to combine. Taste it: the flour needs to be well seasoned, so add more salt or spices if it's bland.",
+      "Whisk the eggs, hot sauce, milk or buttermilk and water together in a large dish.",
+      "Give each piece a light coat of the seasoned flour, shake off what doesn't stick and leave on a tray for a short while.",
+      "Dunk the chicken in the egg mixture and let the excess drip away, then straight away give it another light coat of flour. Leave it to sit for about 15 minutes.",
+      "Spray or brush a very thin layer of the olive oil over every side of the chicken. Lay the pieces in a greased air fryer basket, leaving space between them.",
+      "Air fry at 175°C for about 18 minutes. Turn the pieces halfway, brushing on a touch more oil wherever the coating looks dry.",
+      "Let the chicken rest for 5 minutes and serve right away."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Air Fryer Southern Fried Chicken",
-    "notes" : "Some amounts are estimates: the original recipe didn't list them, so adjust to taste. Air-fried chicken doesn't stay crisp for long, so serve straight away.\n\nhttps://divascancook.com/air-fryer-southern-fried-chicken-recipe/",
+    "notes" : "Some amounts are estimates because the original recipe left them out, so adjust them to suit you. The crust on air-fried chicken softens quickly, so eat it straight away.\n\nhttps://divascancook.com/air-fryer-southern-fried-chicken-recipe/",
     "photoNames" : [
 
     ],
@@ -941,16 +941,16 @@
       }
     ],
     "instructions" : [
-      "Pat the wings dry with paper towels and put them in a large bowl.",
-      "Add the soy sauces, oyster sauce, honey, sesame oil, Shaoxing wine, ginger and garlic powder and massage into the wings. Marinate for at least 15 minutes, or overnight for best flavour.",
-      "Spray the air fryer basket with oil and arrange the wings in a single layer without overlapping, in batches if needed.",
-      "Air fry at 400F for 8 minutes, flip and air fry for another 4-5 minutes until cooked through (165F inside).",
-      "Garnish with green onion, if using."
+      "Dry the chicken wings well with kitchen paper and tip them into a large bowl.",
+      "Add the soy sauce, dark soy sauce, oyster sauce, honey, sesame oil, Shaoxing wine, ginger and garlic powder and rub it all into the wings. Leave for 15 minutes at least, or overnight for the most flavour.",
+      "Spray the air fryer basket with the vegetable oil. Lay the wings in one layer so none overlap, cooking in batches if they won't all fit.",
+      "Air fry at 200°C for 8 minutes. Turn them over and cook for 4-5 minutes more, until cooked through and 74°C in the middle.",
+      "Scatter over the green onion, if using."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Air Fryer Soy Sauce Chicken Wings",
-    "notes" : "Swap oyster sauce for vegetarian stir-fry sauce, honey for maple syrup or sugar, and Shaoxing wine for dry sherry (or omit).",
+    "notes" : "Vegetarian stir-fry sauce can replace the oyster sauce, maple syrup or sugar the honey, and dry sherry the Shaoxing wine, which you can also leave out.",
     "photoNames" : [
 
     ],
@@ -2125,9 +2125,9 @@
       }
     ],
     "instructions" : [
-      "Preheat the oven to 180C. Put the cod in a 9x13-inch baking dish and season with salt and pepper.",
-      "Whisk the melted butter, olive oil, garlic and Cajun seasoning in a small bowl and spread evenly over the fish.",
-      "Bake for about 15 minutes, until the fish is opaque and flakes easily."
+      "Heat the oven to 180°C (160°C fan). Lay the cod in a 23 x 33 cm baking dish and season it with salt and pepper.",
+      "Mix the melted butter with the olive oil, garlic and Cajun seasoning in a small bowl. Spoon it over the cod and spread it out evenly.",
+      "Bake for about 15 minutes. The fish is ready when it has turned opaque and flakes apart easily."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
@@ -5044,21 +5044,21 @@
       }
     ],
     "instructions" : [
-      "Preheat the oven to 325F and move the dough balls to a parchment-lined baking sheet.",
+      "Heat the oven to 160°C (140°C fan). Line a baking sheet with baking paper and move the dough balls onto it.",
       "Bake for about 18 minutes.",
-      "Sprinkle with flaky salt and let cool."
+      "Finish with a scattering of flaky salt and leave to cool."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Brown Butter Chocolate Chip Cookies",
-    "notes" : "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste. The longer the dough chills, the less the cookies spread. Adapted from Tasty's brown butter toffee cookie.\n\nhttps://www.craving-nomz.com/the-best-chocolate-chip-cookies/",
+    "notes" : "Some amounts and times are estimates because the original recipe left them out, so adjust them to suit you. The more time the dough spends in the fridge, the less the cookies will spread. Based on a brown butter toffee cookie recipe.\n\nhttps://www.craving-nomz.com/the-best-chocolate-chip-cookies/",
     "photoNames" : [
 
     ],
     "prePrepInstructions" : [
-      "Brown the butter over medium-high heat, stirring occasionally. Off the heat, dissolve the instant coffee in it and let cool.",
-      "Beat in both sugars, then the egg and vanilla until smooth and glossy. Fold in the salt, cream of tartar, baking soda, flour and chopped chocolate.",
-      "Roll into balls on a lined tray, cover loosely and refrigerate at least overnight, or up to 3 days."
+      "Cook the unsalted butter over medium-high heat, stirring every so often, until browned. Take it off the heat, stir in the instant coffee to dissolve, and leave to cool.",
+      "Add the granulated sugar and dark brown sugar, then the egg and vanilla extract, and beat until glossy and smooth. Gently fold in the kosher salt, cream of tartar, baking soda, bread flour and the chocolate chips or chunks.",
+      "Roll the dough into balls and set them on a lined tray. Cover them loosely and chill for at least one night, or for as long as 3 days."
     ],
     "prepTime" : "20 minutes",
     "rating" : 0,
@@ -9917,14 +9917,14 @@
       }
     ],
     "instructions" : [
-      "Dice the chicken into small pieces and mix with the marinade cornstarch, salt and water until absorbed.",
-      "Blend the corn with an equal weight of water to a fine purée, 15-30 seconds.",
-      "Cut the carrot into tiny cubes and chop the cilantro if using.",
-      "Mix the slurry cornstarch and water until dissolved. Beat the egg in a separate bowl.",
-      "Bring the 4 cups of water to a boil in a large covered pot over high heat. Add the corn purée and carrot and stir.",
-      "When it returns to a boil, slowly add the slurry while stirring constantly, then slowly add the chicken, stirring so it doesn't clump.",
-      "Once boiling again, slowly add the egg in 2-3 batches, stirring constantly so it forms soft ribbons.",
-      "Season with the salt, chicken powder, white pepper and sesame oil, stir and garnish with cilantro."
+      "Cut the chicken breast into small dice. Stir in the cornstarch, salt and water for the marinade until the chicken has soaked them up.",
+      "Put the corn kernels in a blender with the water for blending and whizz for 15-30 seconds until very smooth.",
+      "Chop the carrot into very small cubes. If you're using cilantro, chop that now too.",
+      "Stir the cornstarch and water for the slurry together until smooth. In another bowl, beat the egg.",
+      "Cover a large pot holding the water for boiling and bring it to the boil on high heat. Tip in the blended corn and the carrot and give it a stir.",
+      "Once it's bubbling again, pour in the slurry bit by bit, stirring all the time. Then add the chicken a little at a time, still stirring, so the pieces stay separate.",
+      "When it comes back to the boil, drizzle in the beaten egg in 2-3 goes, stirring all the time, so it sets into soft ribbons.",
+      "Stir in the salt, chicken powder, white pepper and sesame oil. Scatter over the cilantro to finish."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
@@ -11055,19 +11055,19 @@
       }
     ],
     "instructions" : [
-      "Put the flour and salt in a large bowl, slowly add the water and mix, then knead into a dough. Cover with plastic wrap and rest for 20 minutes.",
-      "Meanwhile, mix the pork, shrimp, ginger, spring onion, Sichuan pepper, five spice, salt, soy sauce and oyster sauce in a bowl.",
-      "Add the water and keep stirring in the same direction until it is absorbed and the mixture is compact. Mix in the sesame oil.",
-      "Peel and grate the daikon and drop it into boiling water. When the water returns to the boil, drain and squeeze it well. Mix it into the meat until the filling is compact.",
-      "Knead the dough until smooth, divide into small pieces and roll each into a thin round disc.",
-      "Fill each disc and pinch closed. Lay the dumplings in a steamer, leaving space between them.",
-      "Fill a wok one third with water and set the steamer on top. Bring to the boil with the dumplings inside, then lower to medium and steam for 15 minutes.",
-      "Turn off the heat, rest for 3-5 minutes and serve with a dipping sauce such as vinegar or hot sauce."
+      "Tip the flour and the salt for the dough into a large bowl. Mix in the water for the dough a little at a time, then knead to a dough. Wrap it in cling film and leave to rest for 20 minutes.",
+      "While it rests, combine the minced pork, shrimp, ginger, spring onion, Sichuan pepper powder, five spice powder, soy sauce, oyster sauce and salt in a bowl.",
+      "Pour in the water and stir, always the same way round, until the liquid has disappeared and the filling holds together. Stir in the sesame oil.",
+      "Peel and grate the daikon and put it in a pan of boiling water. As soon as it boils again, drain it and squeeze out as much water as you can. Work it into the pork until the filling is firm.",
+      "Knead the dough again until smooth. Break it into small pieces and roll each one out into a thin circle.",
+      "Spoon some filling onto each circle and pinch the edges shut. Arrange the dumplings in a steamer with gaps between them.",
+      "Pour water into a wok until it is a third full and set the steamer over it. With the dumplings already in the steamer, bring the water to the boil, then turn down to medium and steam for 15 minutes.",
+      "Take off the heat and leave for 3-5 minutes. Serve with a dip such as vinegar or hot sauce."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Chinese Steamed Pork and Daikon Dumplings",
-    "notes" : "To freeze, lay the uncooked dumplings apart on a plate, freeze overnight (at least 6 hours), then bag them. Steam from frozen as above.\n\nhttps://cinaintavola.com/en/come-cucinare-i-ravioli-cinesi/#wpzoom-recipe-card",
+    "notes" : "To freeze, space the raw dumplings out on a plate and freeze overnight, or for 6 hours at least, then transfer to a bag. Cook them straight from frozen the same way.\n\nhttps://cinaintavola.com/en/come-cucinare-i-ravioli-cinesi/#wpzoom-recipe-card",
     "photoNames" : [
 
     ],
@@ -12471,19 +12471,19 @@
       }
     ],
     "instructions" : [
-      "Chop the kunafa into 1/2-inch pieces and toss with the melted butter until well coated.",
-      "Heat an air fryer to 180C (350F) and line the basket with parchment. Air fry the kunafa for 10 minutes, stirring every few minutes, until evenly golden. Alternatively, toast it in a large skillet over medium heat.",
-      "Mix the toasted kunafa with the pistachio spread in a large bowl and set aside.",
-      "Microwave the chocolate for 30 seconds, stir, then continue in 10-second bursts until just melted.",
-      "Line a 9x5-inch loaf pan with parchment, leaving an overhang. Pour in half the chocolate and spread into an even layer.",
-      "Chill for 5 minutes until set, then spread the pistachio kunafa mixture evenly on top.",
-      "Pour over the remaining chocolate, smooth it out and chill for another 5-10 minutes.",
-      "Once set, break into bark-style pieces. Serve, or store in the fridge."
+      "Cut the kunafa into 1 cm pieces. Toss them with the melted butter until every strand is coated.",
+      "Heat the air fryer to 180°C and line its basket with baking paper. Air fry the kunafa for 10 minutes, giving it a stir every few minutes, until it is evenly golden. You can also toast it in a large frying pan over medium heat instead.",
+      "Put the toasted kunafa in a large bowl, stir in the pistachio spread and keep to one side.",
+      "Melt the milk chocolate in the microwave for 30 seconds, stir, then carry on in 10-second bursts until it has only just melted.",
+      "Line a 23 x 13 cm loaf tin with baking paper, letting it hang over the sides. Pour in half the milk chocolate and spread it out evenly.",
+      "Chill for 5 minutes, until firm, then spread the pistachio kunafa mixture evenly over it.",
+      "Pour the rest of the milk chocolate over the top, smooth it level and chill for a further 5-10 minutes.",
+      "When it has set, snap it into rough pieces, like bark. Serve straight away or keep it in the fridge."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Chocolate Kunafa",
-    "notes" : "Any chocolate works; Lotus Biscoff spread can replace pistachio spread. Keeps 5-7 days covered in the fridge.\n\nhttps://everylittlecrumb.com/chocolate-kunafa/#recipe",
+    "notes" : "Use whatever chocolate you like, and a spiced biscuit spread works in place of the pistachio spread. Covered in the fridge, it keeps for 5-7 days.\n\nhttps://everylittlecrumb.com/chocolate-kunafa/#recipe",
     "photoNames" : [
 
     ],
@@ -12947,22 +12947,22 @@
       }
     ],
     "instructions" : [
-      "Cut the red onion, carrot and cabbage into long, thin strips and the green onions into 1-inch pieces.",
-      "Debone the chicken thighs if needed, even out the thickness and cut into thin strips along the grain.",
-      "Mix the chicken with 1 tbsp oyster sauce, the cornstarch, water and white pepper until well coated. Set aside to marinate.",
-      "For the sauce, combine 2 tbsp oyster sauce, the light and dark soy sauces, sugar and chicken bouillon powder.",
-      "Steam the noodles over boiling water in a covered wok on high heat for 12-15 minutes, then drop them into the boiling water, loosen and cook for 5-6 minutes on medium-high until no pale dot remains in the centre. Drain.",
-      "Mix 1 tbsp oil into the chicken. Heat the wok on high until just smoking, add 2 tbsp oil, then lower to medium and spread the chicken out. Sear for 30-40 seconds, then stir-fry on high for 40-50 seconds until nearly cooked. Transfer to a dish.",
-      "In the residual oil, cook the red onion until aromatic, add the cabbage for 20-30 seconds, then the carrots for 30 seconds on high. Transfer to the dish with the chicken.",
-      "Add the remaining 1 tbsp oil and the noodles on high heat. Spread them out and sear for 1 minute, flip and sear another minute, then pan-fry on medium for 40 seconds.",
-      "Stir the sauce, turn the heat to low and pour it in, stirring to distribute.",
-      "Return the chicken and vegetables and stir-fry for 30 seconds. Turn up to medium-high, add the bean sprouts and stir-fry for about 1 minute.",
-      "Drizzle with sesame oil and stir-fry on high for about 1 minute, then serve."
+      "Slice the red onion, carrot and cabbage into long, thin strips. Cut the green onion into 2.5 cm lengths.",
+      "If the chicken thigh still has a bone, cut it out. Slice through any thick parts so the meat is an even thickness, then cut it into thin strips with the grain.",
+      "Put the chicken in a bowl with the oyster sauce for the marinade, the cornstarch, water and white pepper. Mix until every strip is coated, then leave to marinate.",
+      "Make the sauce: stir together the oyster sauce for the sauce, light soy sauce, dark soy sauce, sugar and chicken bouillon powder.",
+      "Set the chow mein noodles on a steamer rack in a wok over boiling water, cover and steam on high heat for 12-15 minutes. Lift out the rack and tip the noodles straight into the boiling water. Separate them and cook on medium-high for 5-6 minutes, until a broken strand shows no pale dot in the middle. Drain.",
+      "Stir a little of the corn oil (about a quarter) through the chicken. Heat the wok on high until it just starts to smoke, add half the corn oil, then turn down to medium and spread the chicken across the wok. Leave it to sear for 30-40 seconds, then turn up to high and stir-fry for 40-50 seconds until almost cooked. Lift out onto a plate.",
+      "Using the oil left in the wok, fry the red onion until it smells aromatic. Add the cabbage for 20-30 seconds, then the carrot for 30 seconds over high heat. Add these to the plate with the chicken.",
+      "Pour the rest of the corn oil into the wok and add the noodles over high heat. Spread them out and leave to sear for 1 minute, turn them over and sear for another minute, then fry on medium for 40 seconds.",
+      "Give the sauce a stir, drop the heat to low and pour it over, tossing so it spreads through the noodles.",
+      "Put the chicken and vegetables back in and stir-fry for 30 seconds. Raise the heat to medium-high, add the bean sprouts and stir-fry for about 1 minute.",
+      "Trickle over the sesame oil, stir-fry on high for about 1 minute more and serve."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Cantonese Chicken Chow Mein",
-    "notes" : "Steaming before boiling keeps the noodles from going soggy. For a vegetarian version, use mushrooms or firm tofu instead of the chicken, with vegetarian oyster sauce and bouillon.\n\nhttps://www.madewithlau.com/recipes/chow-mein",
+    "notes" : "Steaming the noodles first means they don't turn soggy when boiled. To make it vegetarian, swap the chicken for mushrooms or firm tofu and use vegetarian oyster sauce and bouillon.\n\nhttps://www.madewithlau.com/recipes/chow-mein",
     "photoNames" : [
 
     ],
@@ -15484,19 +15484,19 @@
       }
     ],
     "instructions" : [
-      "Brown the butter in a pan over medium-high heat, stirring occasionally, until honey-coloured and nutty. Remove from the heat.",
-      "Dissolve the espresso powder in the butter, then stir in the granulated sugar, brown sugar and salt. Let cool for about 3 minutes if still hot.",
-      "Add the egg and beat until light and fluffy.",
-      "Combine the chocolate, cream of tartar, baking soda and bread flour and fold into the butter mixture.",
-      "Roll the dough into balls and place on a plate lined with plastic wrap. Chill uncovered in the fridge overnight, ideally for 2 days (or 30 minutes if you don't mind more spread).",
-      "Preheat the oven to 350F. Space the chilled dough balls on a lined baking sheet.",
-      "Bake for about 15 minutes until the centres have just set. Halfway through and near the end, lift one corner of the sheet and drop it, then repeat with the opposite corner to flatten and ripple the cookies.",
-      "Cool on the sheet for about 5 minutes, then transfer to a rack and sprinkle with flaky salt."
+      "Melt the butter in a pan over medium-high heat and keep stirring now and then. Once it smells nutty and has turned the colour of honey, take it off the heat.",
+      "Stir the espresso powder into the warm butter until dissolved. Mix in the granulated sugar, brown sugar and salt. If it still feels hot, leave it to cool for about 3 minutes.",
+      "Beat in the egg until the mixture turns pale, light and fluffy.",
+      "Toss the chocolate bar pieces with the bread flour, baking soda and cream of tartar, then fold this through the butter mixture.",
+      "Shape the dough into balls and set them on a plate lined with cling film. Leave uncovered in the fridge for at least 30 minutes if you're happy with more spread; overnight is better, and 2 days is best.",
+      "Heat the oven to 175°C (155°C fan). Line a baking sheet and arrange the cold dough balls on it with plenty of space between them.",
+      "Bake for about 15 minutes, until the middles are only just set. Halfway through, and again close to the end, raise one corner of the sheet and let it drop, then do the same from the opposite corner. This flattens the cookies and gives them ripples.",
+      "Leave them on the sheet for about 5 minutes, then move them to a wire rack and finish with a sprinkle of flaky salt."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Espresso Brown Butter Chocolate Chip Cookies",
-    "notes" : "A longer chill develops flavour and reduces spreading.\n\nhttps://www.craving-nomz.com/espresso-brown-butter-chocolate-chip-cookies/",
+    "notes" : "Chilling the dough for longer gives a deeper flavour and less spread.\n\nhttps://www.craving-nomz.com/espresso-brown-butter-chocolate-chip-cookies/",
     "photoNames" : [
 
     ],
@@ -15925,16 +15925,16 @@
       }
     ],
     "instructions" : [
-      "Bring a medium pot of water to a boil. Lower in the frozen udon and loosen for 30 seconds, then drain immediately so it doesn't go soggy. Divide between serving bowls.",
-      "In the same pot, combine the chicken broth, water, soy sauce, oyster sauce, mirin, sesame oil, garlic and half the green onion. Cover and bring to a boil over high heat.",
-      "Uncover, add the fish balls and boil for 5-8 minutes until they float.",
-      "Meanwhile, blanch the bok choy and mushrooms for about 2 minutes and the bean sprouts for 1 minute in the soup, then divide among the bowls.",
-      "Divide the fish balls and broth between the bowls, garnish with the remaining green onion and serve hot."
+      "Boil a medium pot of water. Drop in the frozen udon noodle cakes and loosen them for 30 seconds, then drain straight away so they stay firm. Share the noodles between the bowls.",
+      "Using the same pot, add the chicken broth, cold water, soy sauce, oyster sauce, mirin, sesame oil, garlic and half of the green onions. Put the lid on and bring to the boil on high heat.",
+      "Take off the lid, drop in the fish balls and keep it boiling for 5-8 minutes. They are done once they float.",
+      "While they cook, blanch the bok choy and seafood mushrooms in the soup for about 2 minutes and the bean sprouts for 1 minute. Share them out between the bowls.",
+      "Ladle the fish balls and soup into the bowls, scatter over the rest of the green onions and serve hot."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Fish Ball Noodle Soup",
-    "notes" : "Some amounts are estimates: the original recipe didn't list them, so adjust to taste. No mirin? Mix three parts water with one part sugar. For a saltier soup, add 1 more tbsp oyster sauce.",
+    "notes" : "A few amounts are estimates because the original recipe left them out, so adjust them to your taste. Out of mirin? Use three parts water to one part sugar. If you like it saltier, stir in 1 more tbsp oyster sauce.",
     "photoNames" : [
 
     ],
@@ -16489,18 +16489,18 @@
       }
     ],
     "instructions" : [
-      "Cut the top and bottom off the pineapple, remove the rind and any eyes, and shape it into a cylinder with a sharp knife.",
-      "Cut the top and bottom off the watermelon, remove the rind and shape it into a cube or cylinder.",
-      "Push a wooden skewer through the watermelon and pineapple to join them into the cake base.",
-      "Peel the mango, cut thick slices and stamp out hearts or stars with a small cookie cutter. Attach to the base with toothpicks.",
-      "Attach the strawberries and kiwi with toothpicks in an S-shape cascading down the side and around the bottom.",
-      "Fill in the gaps with the smaller berries and grapes.",
-      "Chill until ready to serve."
+      "Slice off both ends of the pineapple. Cut away the skin and dig out any eyes, then trim it into a neat cylinder with a sharp knife.",
+      "Slice the ends off the watermelon, cut away the rind and trim the flesh into a cube or a cylinder.",
+      "Stack the pineapple and watermelon and push a wooden skewer down through both to hold them together as the base of the cake.",
+      "Peel the mango and cut it into thick slices. Press out star or heart shapes using a small cookie cutter and pin them onto the base with toothpicks.",
+      "Pin on the strawberries and kiwi with toothpicks, making an S-shaped trail that runs down the side and circles the bottom.",
+      "Tuck the grapes, blueberries, raspberries and blackberries into any gaps that are left.",
+      "Keep it in the fridge until you're ready to serve."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Fresh Fruit Cake",
-    "notes" : "Cover loosely with plastic wrap and keep in the fridge for up to 12 hours, depending on the fruit.\n\nhttps://thecarefreekitchen.com/fresh-fruit-cake/#wprm-recipe-container-65972",
+    "notes" : "Drape cling film loosely over the cake and refrigerate. Depending on the fruit used, it keeps for up to 12 hours.\n\nhttps://thecarefreekitchen.com/fresh-fruit-cake/#wprm-recipe-container-65972",
     "photoNames" : [
 
     ],
@@ -18943,18 +18943,18 @@
       }
     ],
     "instructions" : [
-      "Put the peppers on a baking tray, drizzle with the olive oil, sprinkle with salt and roast for 20 minutes.",
-      "Warm the rapeseed oil in a pan, add the garam masala, cumin seeds, ground coriander, turmeric and fenugreek and cook for 1-2 minutes until fragrant.",
-      "Add the onions and fry until soft, then add the garlic, coriander stalks, ginger and chilli and stir until coated in the spices.",
-      "Add the tomatoes and simmer for 7-10 minutes.",
-      "Stir in the salt, pepper and water and simmer for a minute.",
-      "Fold in the roasted peppers and peas, then the cooked penne, until coated in the sauce.",
-      "Serve immediately, garnished with coriander leaves."
+      "Spread the red bell pepper, green bell pepper and yellow bell pepper on a baking tray. Drizzle over the olive oil, add the pinch of salt and roast for 20 minutes.",
+      "Heat the rapeseed oil in a frying pan. Add the garam masala, cumin seeds, ground coriander, turmeric and fenugreek and cook for 1-2 minutes, until they smell fragrant.",
+      "Add the onions and cook until softened. Stir in the garlic, coriander stalks, fresh ginger and green chilli, turning everything until well coated in spice.",
+      "Tip in the tomatoes and let them simmer for 7-10 minutes.",
+      "Add the sea salt, the pepper and the water, stir and simmer for a minute.",
+      "Gently fold in the roasted peppers and frozen peas, followed by the cooked penne, until the pasta is coated in sauce.",
+      "Scatter with coriander leaves and serve straight away."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Indian-Style Pasta",
-    "notes" : "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste.\n\nhttps://www.bosh.tv/recipes/indian-style-pasta",
+    "notes" : "Some amounts and times are estimates because the original recipe left them out, so adjust them to suit you.\n\nhttps://www.bosh.tv/recipes/indian-style-pasta",
     "photoNames" : [
 
     ],
@@ -20388,17 +20388,17 @@
       }
     ],
     "instructions" : [
-      "Set the Instant Pot to Sauté (High). Meanwhile, pulse the rice in a spice grinder 10-12 times until it resembles steel-cut oats, not powder.",
-      "When hot, add the milk, half and half and cardamom pods and bring to a simmer, stirring more often as it heats (8-10 minutes). Stir in the rice.",
-      "Cancel Sauté, seal and cook on the Porridge setting for 20 minutes on High, then allow a natural release (about 20 minutes).",
-      "Set to Sauté (High), stir in the sugar and condensed milk and cook, stirring constantly, for 1-5 minutes until reduced to your liking, mashing the rice against the sides.",
-      "Turn off the pot, keep stirring and mashing, then stir in the kewra water.",
-      "Transfer to a serving dish, garnish with nuts and serve hot or chilled."
+      "Switch the Instant Pot on to Sauté (High). While it heats, give the basmati rice 10-12 short pulses in a spice grinder so it looks like steel-cut oats; stop before it turns to powder.",
+      "Once the pot is hot, pour in the whole milk and half and half, add the green cardamom pods and let it come up to a simmer over 8-10 minutes, stirring more and more as it warms so nothing catches. Stir the rice through.",
+      "Cancel Sauté, lock the lid with the valve on sealing and run the Porridge setting on High for 20 minutes. Let the pressure drop on its own, which takes about 20 minutes.",
+      "Open the lid and go back to Sauté (High). Add the sugar and condensed milk and keep stirring for 1-5 minutes, until it has thickened as much as you like. Press the rice against the side of the pot with the spoon as you go.",
+      "Switch the pot off. Carry on stirring and crushing the rice, then add the kewra essence or rose water.",
+      "Spoon into a serving dish, scatter over the almonds or pistachios and eat warm or cold from the fridge."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Instant Pot Kheer",
-    "notes" : "The kheer thickens as it cools and more once chilled. You can use 1/8-1/4 tsp ground cardamom instead of pods, added with the sugar.\n\nhttps://www.teaforturmeric.com/instant-pot-kheer/",
+    "notes" : "Expect the kheer to firm up as it cools, and further in the fridge. Ground cardamom works in place of the pods: use 1/8-1/4 tsp and add it along with the sugar.\n\nhttps://www.teaforturmeric.com/instant-pot-kheer/",
     "photoNames" : [
 
     ],
@@ -21179,12 +21179,12 @@
       }
     ],
     "instructions" : [
-      "In a large bowl, toss the wings with the seasoning: 1 tbsp soy sauce, black pepper, 2 tsp garlic, ginger powder and onion powder.",
-      "Spread the potato starch on a tray or in a zip-lock bag and coat the wings evenly.",
-      "To air fry: arrange the wings in a single layer in the air fryer basket (in batches if needed) and cook at 400°F for 8 minutes per side, 16 minutes in total.",
-      "To deep fry instead: heat 2 cups of neutral oil in a large pan or Dutch oven to 350°F and fry the wings for 7–8 minutes until golden and cooked through to 165°F.",
-      "In a small bowl, combine the honey, brown sugar, remaining soy sauce, sesame seeds, sesame oil and remaining garlic.",
-      "Pour the sauce over the fried wings, toss to coat and garnish with green onion."
+      "Put the wings in a large bowl and toss with the seasoning: half the soy sauce, black pepper, half the garlic, ginger powder and onion powder.",
+      "Put the potato starch on a tray or in a zip-lock bag and coat the wings all over.",
+      "To air fry, lay the wings in the basket in one layer, in batches if needed. Cook at 200°C for 8 minutes on each side, 16 minutes in all.",
+      "To deep fry instead, heat 500 ml of neutral oil in a large pan or Dutch oven to 175°C. Cook the wings in the hot oil for 7-8 minutes until golden and 74°C in the centre.",
+      "For the sauce, stir together the honey, brown sugar, the rest of the soy sauce, sesame seeds, sesame oil and the rest of the garlic in a small bowl.",
+      "Tip the sauce over the cooked wings, toss well and scatter over the green onion."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
@@ -22621,18 +22621,18 @@
       }
     ],
     "instructions" : [
-      "Set the slow cooker to high. Slice the onion and finely chop the garlic.",
-      "Heat the oil in a pan and brown the lamb shanks on all sides, then transfer to the slow cooker.",
-      "Add the onion, garlic and dry spices to the slow cooker.",
-      "Add the tomato purée, chopped tomatoes, saffron and chicken stock. Cover and cook for at least 4 hours.",
-      "Cook the rice in a rice cooker. Once cooked, stir in the chicken broth, or fry the rice with the egg in a little oil.",
-      "Lift out the lamb shanks. Mix the cornflour with a little cold water, stir into the sauce and bubble for 1–2 minutes.",
-      "Serve the shanks over the rice with plenty of sauce."
+      "Turn the slow cooker on to high. Cut the onion into slices and chop the garlic finely.",
+      "Warm the olive oil in a frying pan, colour the lamb shanks well all over, then move them into the slow cooker.",
+      "Tip in the onion and garlic along with the cumin, turmeric and cinnamon.",
+      "Stir in the tomato purée, plum tomatoes, saffron and chicken stock. Put the lid on and leave to cook for 4 hours or more.",
+      "Cook the rice in a rice cooker. When it is done, either stir the chicken broth through it or fry it in a little oil with the egg.",
+      "Take the lamb shanks out. Stir the cornflour into a splash of cold water, mix it into the sauce and let it bubble for 1–2 minutes to thicken.",
+      "Spoon the rice onto plates, sit a shank on top and pour over lots of the sauce."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Slow Cooker Lamb Shanks",
-    "notes" : "Times are estimates: the original recipe didn't list them.",
+    "notes" : "The original recipe gave no times, so these are estimates.",
     "photoNames" : [
 
     ],
@@ -22767,11 +22767,11 @@
       }
     ],
     "instructions" : [
-      "In a large bowl, toss the lamb with the salt, pepper and flour.",
-      "Heat a little oil in a large skillet over medium heat. Brown the lamb for 3–5 minutes per side, in batches if needed (optional, but it adds flavour).",
-      "Transfer everything except the peas to the slow cooker.",
-      "Cover and cook on LOW for 7–8 hours or HIGH for 3–4 hours, adding the peas during the last hour.",
-      "Garnish with parsley and rosemary and serve warm."
+      "Put the lamb in a large bowl with the sea salt, black pepper and flour and toss until coated.",
+      "Warm a little oil in a large frying pan on medium heat. Sear the lamb for 3-5 minutes on each side, working in batches if the pan is crowded. You can skip this, but it gives a deeper flavour.",
+      "Put the lamb in the slow cooker with the onion, garlic, beef broth, mushrooms, Worcestershire sauce, bay leaves, chopped rosemary, potatoes, carrots and celery ribs. Hold back the peas.",
+      "Put the lid on and cook on LOW for 7-8 hours or on HIGH for 3-4 hours. Stir in the frozen peas for the final hour.",
+      "Scatter over the parsley and fresh rosemary and serve warm."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
@@ -24425,17 +24425,17 @@
       }
     ],
     "instructions" : [
-      "Cut the tofu into 2.5 cm cubes and slide into a pot of water with the salt. Bring to the boil, simmer for 1 minute, then drain.",
-      "Heat an empty wok until hot, add the oil, then the mince and ginger. Stir-fry over high heat until the meat turns pale.",
-      "Add the chilli bean paste, black beans, ground chilli and garlic and fry until fragrant.",
-      "Pour in the Shaoxing wine and water or stock, bring to the boil, then gently slide in the tofu. Boil uncovered for about 5 minutes.",
-      "Turn the heat to medium. Stir the cornstarch mixture and add half; simmer for about 10 seconds, then add the rest.",
-      "Once the sauce coats the spatula, add the Sichuan pepper and scallion, mix gently and turn off the heat. Serve hot with steamed rice."
+      "Cut the tofu into 2.5 cm cubes. Ease them into a pot of cold water, add the salt and bring to the boil. Let it simmer for 1 minute, then drain and keep to one side.",
+      "Get a dry wok really hot, then add the neutral cooking oil. Tip in the minced beef or pork with the ginger and stir-fry on high heat until the meat loses its pink colour and looks pale.",
+      "Stir in the garlic, ground chilli, fermented black beans and Sichuan chilli bean paste. Keep frying until the kitchen smells fragrant.",
+      "Add the Shaoxing rice wine and the water or unsalted stock and bring it up to the boil. Slip the tofu in carefully and let it bubble, lid off, for about 5 minutes.",
+      "Lower the heat to medium. Give the cornstarch mixture a good stir and pour in half. Let it simmer for about 10 seconds before adding what's left.",
+      "When the sauce is thick enough to cling to the spatula, scatter in the ground Sichuan pepper and scallion. Fold through gently and take the wok off the heat straight away. Serve hot alongside steamed rice."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Mapo Tofu",
-    "notes" : "Medium-firm or firm silken tofu works if you can't find regular tofu. Chilli bean pastes vary in saltiness — Pixian doubanjiang is classic; adjust to taste. This is properly hot and numbing; reduce the chilli and Sichuan pepper, or add a little sugar, to tame it.\n\nhttps://redhousespice.com/mapo-tofu-authentic-way/#recipe",
+    "notes" : "If regular tofu is hard to find, a medium-firm or firm silken tofu will do. Saltiness differs from one Sichuan chilli bean paste to the next, so taste and adjust; Pixian-style chilli bean paste is the classic choice. Expect real heat and a strong numbing tingle. To soften it, use less ground chilli and Sichuan pepper, or stir in a pinch of sugar.\n\nhttps://redhousespice.com/mapo-tofu-authentic-way/#recipe",
     "photoNames" : [
 
     ],
@@ -28591,19 +28591,19 @@
       }
     ],
     "instructions" : [
-      "Marinate the sliced chicken with 15ml oyster sauce while you prepare everything else.",
-      "Wash and trim the Chinese broccoli and cut into 2-inch pieces, slicing thick stalks thinner.",
-      "Combine the dark soy, soy sauce, oyster sauce, vinegar, fish sauce and sugar for the noodle sauce.",
-      "If needed, microwave the noodles in 60-second bursts for 2-3 minutes until warm, then cool slightly and gently separate.",
-      "Heat 0.5 tbsp oil in a large pan over medium-high heat and fry the chicken for 2-4 minutes until cooked through. Set aside.",
-      "Lower the heat, add 0.5 tbsp oil and fry the garlic and chilli for 10 seconds. Add the broccoli and fry for 1 minute until softened, then push to the side.",
-      "Add 0.5 tbsp oil to the space, scramble the eggs into bite-sized pieces, toss with the vegetables and push aside.",
-      "Turn the heat to high, add the remaining oil and toss in the noodles and sauce until most of the sauce has evaporated. Return the chicken, toss and serve."
+      "Toss the chicken thighs with half the oyster sauce and leave it to marinate while you get everything else ready.",
+      "Rinse the Chinese broccoli, trim the ends and cut it into 5 cm lengths. Split any thick stalks so they cook evenly.",
+      "Stir together the dark soy sauce, soy sauce, the rest of the oyster sauce, white vinegar, fish sauce and sugar to make the noodle sauce.",
+      "If the rice noodles are stiff, warm them in the microwave for 2-3 minutes, in 60-second bursts. Let them cool a little, then tease them apart gently.",
+      "Fry the chicken for 2-4 minutes in some of the vegetable oil (about a quarter) in a large pan over a medium-high heat, until cooked through. Lift it out.",
+      "Fry the garlic and red chilli for 10 seconds over a lower heat in a little more of the oil (another quarter). Add the Chinese broccoli for 1 minute until it softens, then move everything to one side of the pan.",
+      "Pour a little more of the oil (another quarter) into the gap, crack in the eggs and stir to scramble into bite-sized bits. Mix with the vegetables and push to the side again.",
+      "Turn the heat up to high and add the rest of the oil. Add the rice noodles and noodle sauce and toss until the sauce has mostly cooked off. Put the chicken back, toss together and serve."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Pad See Ew",
-    "notes" : "Chicken breast, bok choy or broccolini, and rice or cider vinegar all work as swaps. Let the noodles char for 30-60 seconds for a smoky flavour.",
+    "notes" : "Chicken breast can replace the thighs, bok choy or broccolini the Chinese broccoli, and rice or cider vinegar the white vinegar. For a smoky flavour, leave the noodles to char in the pan for 30-60 seconds.",
     "photoNames" : [
 
     ],
@@ -29294,22 +29294,22 @@
       }
     ],
     "instructions" : [
-      "Line a 9 x 9 inch square pan with parchment paper.",
-      "Cut the pandan leaves into small pieces and blend with the milk until pulpy. Strain, squeezing out as much liquid as possible.",
-      "Add all the dough ingredients except the butter to a stand mixer, including the pandan milk. Knead with the dough hook on low for 2-3 minutes, then speed 2 for 3 minutes and speed 4 for 3 minutes until the dough clears the bowl.",
-      "Add the butter and knead on speed 2 for 2-3 minutes, then speed 4 for about 5 minutes until soft, smooth, elastic and passing the windowpane test. If firm, add milk a teaspoon at a time.",
-      "Cover in a lightly oiled bowl and leave in a warm place for 45 minutes to 1 hour until doubled.",
-      "Knock back, divide into 9 equal pieces and roll into balls. Cover and rest for 5 minutes.",
-      "Roll each ball into a rectangle about 6 x 4 inches. Put about 1 tbsp kaya near the top, fold the top over to enclose it, fold in the sides and pinch to seal.",
-      "Cut the remaining dough into strips with a pizza cutter, roll the dough down into an oval bun and place in the pan. Repeat with the rest.",
-      "Cover and proof in a warm place for 45 minutes to 1 hour until very puffy. Preheat the oven to 190°C (375°F) for the last 10 minutes.",
-      "Brush with egg wash and bake in the middle of the oven for 15 minutes until golden brown (88°C in the centre).",
-      "Cool on a rack to warm or room temperature before serving."
+      "Line a 23 x 23 cm square tin with baking paper.",
+      "Snip the pandan leaves into small pieces and blitz them with the whole milk until pulpy. Pour through a sieve and press the pulp hard to get out all the liquid.",
+      "Put the pandan milk in a stand mixer with all the other dough ingredients apart from the butter. Using the dough hook, knead on low for 2-3 minutes, on speed 2 for 3 minutes, then on speed 4 for 3 minutes, until the dough comes away from the sides of the bowl.",
+      "Add the butter and knead for 2-3 minutes on speed 2, then about 5 minutes on speed 4, until soft, smooth and stretchy. A small piece should stretch thin enough to see light through without tearing. If the dough feels firm, add extra milk a teaspoon at a time.",
+      "Put the dough in a lightly oiled bowl, cover and leave somewhere warm for 45 minutes to 1 hour, until it has doubled.",
+      "Punch the air out, cut into 9 equal pieces and shape each into a ball. Cover and leave for 5 minutes.",
+      "Roll a ball into a rectangle of about 15 x 10 cm. Spoon about a tablespoon of the kaya jam near the top edge, fold the top down over it, tuck in the sides and pinch closed.",
+      "Slice the rest of the rectangle into strips with a pizza cutter, then roll the bun down over them into an oval and set it in the tin. Do the same with the other balls.",
+      "Cover and leave in a warm place for 45 minutes to 1 hour, until very puffy. For the last 10 minutes, heat the oven to 190°C (175°C fan).",
+      "Brush the buns with the leftover egg and bake on the middle shelf for 15 minutes, until golden brown and 88°C in the centre.",
+      "Move to a wire rack and serve once they have cooled to warm or room temperature."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Pandan Kaya Milk Buns",
-    "notes" : "Source also gives a sweet-stiff-starter sourdough version. Keeps soft 2-3 days in an airtight container, or freeze up to a month and reheat at 180°C for 5 minutes.\n\nhttps://whattocooktoday.com/pandan-kaya-milk-buns.html",
+    "notes" : "The original also has a version made with a sweet stiff sourdough starter. The buns stay soft for 2-3 days in an airtight container. You can also freeze them for up to a month, then warm them through at 180°C (165°C fan) for 5 minutes.\n\nhttps://whattocooktoday.com/pandan-kaya-milk-buns.html",
     "photoNames" : [
 
     ],
@@ -32130,22 +32130,22 @@
       }
     ],
     "instructions" : [
-      "Cream the sugar and oil, then add the coffee, egg and vanilla and beat until light and fluffy.",
-      "Mix the flour, baking powder, cacao powder, chocolate chunks and salt, then fold into the wet mixture until just combined.",
-      "Chill the dough for at least 2 hours.",
-      "Preheat the oven to 175°C (350°F). Roll the dough into balls, place on a lined baking sheet and sprinkle with flaky sea salt.",
-      "Bake for 10-15 minutes; longer gives a crisper, chewier cookie.",
-      "Cool for about 15 minutes before serving."
+      "Beat the sugar into the coconut oil. Add the instant coffee, egg and vanilla extract and keep beating until pale and fluffy.",
+      "In another bowl, stir together the flour, baking powder, cacao powder, salt and the chopped milk chocolate bar. Fold this into the wet mix, stopping as soon as no dry flour shows.",
+      "Cover and chill for at least 2 hours.",
+      "Heat the oven to 175°C (155°C fan) and line a baking sheet. Shape the dough into balls, space them out on the sheet and scatter over the flaky sea salt.",
+      "Bake for 10-15 minutes. The longer end of the range gives a crisper, chewier cookie.",
+      "Leave to cool for about 15 minutes, then serve."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Salted Chocolate Chunk Brownie Cookies",
-    "notes" : "Some amounts are estimates: the original recipe didn't list them, so adjust to taste.\n\nhttps://www.craving-nomz.com/salted-chocolate-chunk-brownie-cookies/#recipe",
+    "notes" : "A few amounts are estimates because the original recipe left them out, so adjust them to your taste.\n\nhttps://www.craving-nomz.com/salted-chocolate-chunk-brownie-cookies/#recipe",
     "photoNames" : [
 
     ],
     "prePrepInstructions" : [
-      "Chill the cookie dough for at least 2 hours, ideally overnight (or freeze for about 45 minutes)."
+      "The dough needs at least 2 hours in the fridge, and overnight is better. If you're short of time, about 45 minutes in the freezer works too."
     ],
     "prepTime" : "15 minutes",
     "rating" : 0,
@@ -32245,16 +32245,16 @@
       }
     ],
     "instructions" : [
-      "Mix the almond flour, tapioca flour, coconut milk and spices in a bowl.",
-      "Stir in the onion, coriander, serrano pepper and ginger.",
-      "Heat a sauté pan over low-medium heat and add enough oil to coat. Pour in 1/4 cup of batter and spread it out.",
-      "Fry for 3-4 minutes per side until golden, drizzling a little oil on top before flipping.",
-      "Repeat with the remaining batter, adding oil as needed. Serve with green chutney or ketchup."
+      "In a bowl, whisk the almond flour and tapioca flour with the coconut milk, salt, Kashmiri chilli powder, turmeric powder and black pepper.",
+      "Fold in the red onion, coriander leaves, serrano pepper and ginger.",
+      "Put a sauté pan on a low-medium heat and add enough oil to film the base. Ladle in about 60 ml of the batter and spread it into a round.",
+      "Cook for 3-4 minutes on each side until golden. Drizzle a little more oil over the top before turning it.",
+      "Carry on with the rest of the batter, adding more oil when the pan looks dry. Serve with green chutney or ketchup."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Savoury Indian Pancake",
-    "notes" : "Times are estimates: the original recipe didn't list them. Use more oil for crispier edges. For a chickpea version, replace the almond flour, tapioca flour and coconut milk with 1 cup chickpea flour and enough water for a pancake batter.\n\nhttps://myheartbeets.com/savory-indian-pancake/#wprm-recipe-container-8751",
+    "notes" : "The original recipe gave no times, so these are estimates. More oil gives crisper edges. To make them with chickpea flour, swap the coconut milk, almond flour and tapioca flour for 1 cup chickpea flour plus enough water to give a pancake batter.\n\nhttps://myheartbeets.com/savory-indian-pancake/#wprm-recipe-container-8751",
     "photoNames" : [
 
     ],
@@ -33065,16 +33065,16 @@
       }
     ],
     "instructions" : [
-      "Combine the purple and green cabbage, carrots and parsley in a serving bowl.",
-      "Toast the seeds in a small skillet over medium heat, stirring often, until fragrant and the pepitas start to pop. Add to the bowl and toss.",
-      "Whisk the olive oil, 2 tbsp lemon juice, garlic, cumin and salt until blended.",
-      "Drizzle the dressing over the slaw and toss to coat. Add another tablespoon of lemon juice if needed.",
-      "Serve immediately or cover and refrigerate for up to several hours."
+      "Put both cabbages, the carrots and the parsley in a serving bowl.",
+      "Tip the mixed seeds into a small frying pan on medium heat. Stir them often until they smell toasty and the pepitas begin to pop, then add them to the bowl and toss.",
+      "For the dressing, whisk the olive oil, garlic, cumin, salt and the lemon juice until well mixed.",
+      "Pour the dressing over and toss well so every strand is coated. Taste, and add up to a tablespoon more lemon juice if it needs it.",
+      "Serve straight away, or cover and keep in the fridge for up to several hours."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Simple Healthy Slaw",
-    "notes" : "Best the day it's made but keeps several days covered in the fridge.\n\nhttps://cookieandkate.com/simple-healthy-coleslaw-recipe/",
+    "notes" : "It's at its best on the day, but it will keep for several days covered in the fridge.\n\nhttps://cookieandkate.com/simple-healthy-coleslaw-recipe/",
     "photoNames" : [
 
     ],
@@ -35135,12 +35135,12 @@
       }
     ],
     "instructions" : [
-      "Set the Instant Pot to sauté. Cook the celery, onion, jalapeño and garlic in the olive oil until tender.",
-      "Add the chicken breast, tomatoes, chicken broth and cumin.",
-      "Lock the lid and cook on manual high pressure for 10 minutes. Natural release for 15 minutes, then quick release.",
-      "Remove the chicken, shred it and return it to the pot.",
-      "Stir in the lime juice, cilantro and parsley, then the corn and kidney beans.",
-      "Serve with avocado and lime slices."
+      "Put the Instant Pot on its sauté setting. Add the olive oil and soften the celery stalks, onion, jalapeño and garlic until tender.",
+      "Put in the chicken breast, the can of tomatoes with chiles, the chicken broth and the cumin.",
+      "Close and lock the lid, then cook at high pressure on manual for 10 minutes. Let the pressure drop naturally for 15 minutes before releasing the rest by hand.",
+      "Lift out the chicken, pull it into shreds with two forks and put it back in the pot.",
+      "Add the lime juice, cilantro and dried parsley, then stir through the corn and kidney beans.",
+      "Ladle into bowls and top with the avocado and lime slices."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
@@ -35838,24 +35838,24 @@
       }
     ],
     "instructions" : [
-      "Set the Instant Pot to sauté on medium and heat the coconut oil. Add the cumin and mustard seeds; when the mustard seeds splutter, add the cardamom, cloves and cinnamon and sauté for 30 seconds.",
-      "Add the chili powder and unroasted curry powder and sauté until the chili turns dark red, switching off briefly if the pot overheats.",
-      "Add the fenugreek seeds, curry leaves and pandan leaf and sauté for 30 seconds.",
-      "Add the garlic, ginger and onion and sauté until the onion is translucent.",
-      "Add the marinated beef and stir for about a minute to coat in the spices and sear lightly.",
-      "Add the water, close the lid and pressure cook on high for 30 minutes, then quick release.",
-      "Skim off excess oil if needed, stir in the coconut milk and adjust salt and pepper.",
-      "Sauté on low and simmer for 45 minutes to 1 hour until the gravy reaches the consistency you like."
+      "Put the Instant Pot on sauté at medium and warm the coconut oil. Add the cumin seeds and mustard seeds. As soon as the mustard seeds start popping, add the cardamom pods, cloves and cinnamon stick pieces and cook for 30 seconds.",
+      "Stir in the chili powder and unroasted curry powder and keep cooking until the chili goes a deep dark red. If the pot gets too hot, switch it off for a moment.",
+      "Add the fenugreek seeds, curry leaves and pandan leaf and give them 30 seconds.",
+      "Stir in the garlic, ginger and onion and cook until the onion turns translucent.",
+      "Tip in the marinated beef and keep stirring for about a minute, so every piece is coated in spice and lightly seared.",
+      "Pour in the water, lock the lid and cook at high pressure for 30 minutes. Release the pressure quickly.",
+      "Spoon away any extra oil sitting on top if you like. Stir in the coconut milk, then taste and adjust the salt and black pepper.",
+      "Switch back to sauté on low and let it simmer for 45 minutes to 1 hour, until the gravy is as thick as you want it."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Instant Pot Sri Lankan Beef Curry",
-    "notes" : "Thick canned coconut milk can be diluted with a little warm water. Use more coconut milk for a creamier curry, or skip it and use water for a lighter one.\n\nhttps://www.hungrylankan.com/recipes/sri-lankan-beef-curry-in-instant-pot/",
+    "notes" : "Canned coconut milk is very thick, so loosen it with a splash of warm water. For a richer, creamier curry add more coconut milk; for a lighter one leave it out and use water.\n\nhttps://www.hungrylankan.com/recipes/sri-lankan-beef-curry-in-instant-pot/",
     "photoNames" : [
 
     ],
     "prePrepInstructions" : [
-      "Marinate the cubed beef with the roasted curry powder, black pepper, turmeric, vinegar and salt for 20 minutes on the counter, or overnight in the fridge."
+      "Toss the cubed beef chuck with the Sri Lankan roasted curry powder, freshly ground black pepper, turmeric powder, white vinegar and salt. Leave it for 20 minutes at room temperature, or cover and chill overnight."
     ],
     "prepTime" : "12 minutes",
     "rating" : 0,
@@ -36163,17 +36163,17 @@
       }
     ],
     "instructions" : [
-      "Mix the marinade ingredients together.",
-      "Put the wings in a large bowl, pour over the marinade and toss well. Set aside for 10 minutes, no longer than 1 hour.",
-      "Preheat the oven to 180°C/350F and line a baking tray with foil, then baking paper.",
-      "Shake the excess marinade off the wings, reserving it, and spread them snugly on the tray (use 2 trays if needed).",
-      "Bake for 45–50 minutes, basting with the reserved marinade and tray juices at 25 and 35 minutes, until sticky, dark golden and just charring at the edges.",
-      "Sprinkle with the garnishes and serve."
+      "Stir together the toasted sesame oil, lemon juice, Chinese cooking wine, soy sauce, brown sugar or honey, hoisin sauce, oyster sauce, ketchup, chilli garlic sauce, garlic, ginger and five spice powder to make the marinade.",
+      "Tip the chicken wings into a large bowl, add the marinade and turn to coat. Leave for 10 minutes, and for 1 hour at most.",
+      "Heat the oven to 180°C (160°C fan). Cover a baking tray with foil and lay baking paper on top.",
+      "Let the extra marinade drip off the wings and keep it for basting. Lay the wings close together on the tray, using a second tray if they are crowded.",
+      "Roast for 45–50 minutes, brushing with the saved marinade and the tray juices after 25 and 35 minutes. They are ready when sticky and deep golden, with the edges starting to char.",
+      "Scatter over the scallions, sesame seeds, coriander and chilli, if using, and serve."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Sticky Baked Chinese Chicken Wings",
-    "notes" : "Don't marinate longer than 1 hour or the wings dry out and the marinade turns watery. Using whole wings? You'll need 1.75kg to allow for discarded tips. Leftovers keep 3–4 days.\n\nhttps://www.recipetineats.com/sticky-chinese-chicken-wings/",
+    "notes" : "Keep the marinating to 1 hour or less, or the wings dry out and the marinade goes watery. With whole wings, buy 1.75kg, as the tips are thrown away. Leftovers last 3–4 days.\n\nhttps://www.recipetineats.com/sticky-chinese-chicken-wings/",
     "photoNames" : [
 
     ],
