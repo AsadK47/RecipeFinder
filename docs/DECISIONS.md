@@ -4,6 +4,18 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · Own words batch 6 (builder)
+- Same ranking (top 25 unflagged by per-step 7-word runs, ties by curated key: Aloo Sabzi Tikki … Roasted Butternut
+  Squash Soup). Drafted by 3 agents with the batch-5 brief + local checker; reviewed in the working tree *before* the
+  seed commit, so `agent/own-words-6` itself holds one seed commit (no `-land` branch needed). Cloud clones are shallow:
+  `git fetch --unshallow` before `tools/seed-history.py`, then check the new history only adds the batch (1155 → 1180,
+  0 dropped). "Times are estimates" notes stay wherever our prep/cook minutes are still invented, even if the source
+  gives some times (challenger: 6 drafts dropped it untruly). Steps name an ingredient by its full head word
+  ("cocoa powder", "vanilla extract") — `StepIngredientMatcher` skips generic heads like "powder"/"extract". Inches → cm
+  (7 in → 18 cm, 9 in → 23 cm); US quarts → litres rounded up (6.5 qt → 6.5 L or bigger).
+  Pre-mortem: lost fact → fact-checker; amounts frozen in steps → checker + matcher port; installs keep old text →
+  Aloo Sabzi Tikki refresh case + history pin.
+
 ## 2026-12-10 · Own words batch 5 (builder)
 - Same ranking (top 25 unflagged by per-step 7-word runs, ties by curated key:
   Tandoori Chicken … Slow Cooker Texas Beef Chili). Drafted by 3 agents to a scratch brief + local checker (7-word runs,
