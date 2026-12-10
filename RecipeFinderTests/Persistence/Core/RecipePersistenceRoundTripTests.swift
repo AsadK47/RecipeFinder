@@ -21,7 +21,8 @@ struct RecipePersistenceRoundTripTests {
         lastCookedAt: Date? = nil,
         rating: Int = 0,
         cuisine: String? = nil,
-        photoNames: [String] = []
+        photoNames: [String] = [],
+        sourceText: String? = nil
     ) -> RecipeModel {
         RecipeModel(
             id: id,
@@ -41,7 +42,8 @@ struct RecipePersistenceRoundTripTests {
             lastCookedAt: lastCookedAt,
             rating: rating,
             cuisine: cuisine,
-            photoNames: photoNames
+            photoNames: photoNames,
+            sourceText: sourceText
         )
     }
 
@@ -306,18 +308,29 @@ struct RecipePersistenceRoundTripTests {
 
     /// Imports before 86c9682 saved a course as the cuisine ("Dinner"); it read back as a cuisine in the filter and
     /// Globetrotter. Read it as no cuisine; real cuisines, joined ones included, come back exactly as saved.
-    @Test("a saved course word reads back as no cuisine", arguments: [
+    @Test("an imported course word reads back as no cuisine", arguments: [
         ("Dinner", nil), ("  Main Course\n", nil), ("Lunch/Dinner", nil), ("Dinner, Lunch", nil),
         ("Italian", "Italian"), ("Italian, Mediterranean", "Italian, Mediterranean"),
-        ("Italian & Sicilian", "Italian & Sicilian"), ("Soul Food", "Soul Food"),
+        ("Italian & Sicilian", "Italian & Sicilian"), ("Soul Food", "Soul Food"), ("Tex<Mex", "Tex<Mex"), ("  ", "  "),
     ] as [(String, String?)])
-    func savedCourseWordReadsAsNoCuisine(stored: String, expected: String?) {
+    func importedCourseWordReadsAsNoCuisine(stored: String, expected: String?) {
+        let store = makeStore()
+        let recipe = makeRecipe(cuisine: stored, sourceText: "Page text")
+        #expect(store.saveRecipeModel(recipe) == true)
+
+        let fetched = store.fetchRecipes().first { $0.id == recipe.id }
+        #expect(fetched?.cuisine == expected)
+    }
+
+    /// The editor takes any text: a course word the cook typed (no source text) is theirs and stays.
+    @Test("a typed course word stays as saved", arguments: ["Dessert", "Soup"])
+    func typedCourseWordStays(stored: String) {
         let store = makeStore()
         let recipe = makeRecipe(cuisine: stored)
         #expect(store.saveRecipeModel(recipe) == true)
 
         let fetched = store.fetchRecipes().first { $0.id == recipe.id }
-        #expect(fetched?.cuisine == expected)
+        #expect(fetched?.cuisine == stored)
     }
 
     @Test("photoNames round-trips through the store")

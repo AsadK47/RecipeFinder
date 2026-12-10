@@ -146,6 +146,15 @@ extension RecipeParser {
             .first { !$0.isEmpty && !isCourse($0) }
     }
 
+    /// Whether a stored cuisine is only courses ("Dinner", "Lunch/Dinner", "Dinner, Lunch"); blank is not. No entity
+    /// decoding: it runs for every recipe read, and the HTML importer behind `decodeHTMLEntities` is slow and main-only.
+    static func isCourseOnly(_ stored: String) -> Bool {
+        let entries = stored.split(whereSeparator: { $0 == "," || $0 == ";" })
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        return !entries.isEmpty && entries.allSatisfy(isCourse)
+    }
+
     /// "Dinner", or a joined value whose every part is a course ("Lunch/Dinner", "Breakfast & Brunch");
     /// "Italian & Sicilian" stays a cuisine.
     private static func isCourse(_ entry: String) -> Bool {
