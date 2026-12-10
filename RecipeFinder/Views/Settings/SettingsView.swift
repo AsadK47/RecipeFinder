@@ -202,6 +202,9 @@ struct SettingsTabView: View {
 /// Opens Profile; `startsOnBadges` is "View all badges".
 struct ProfileRoute: Hashable {
     let startsOnBadges: Bool
+    /// Each request is a new screen: a second "View all badges" after Back to Profile would otherwise equal the path
+    /// already shown and leave Profile up, not Badges.
+    let id = UUID()
 }
 
 #Preview {
