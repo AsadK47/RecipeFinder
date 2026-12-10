@@ -11,17 +11,18 @@ in `SHIP_BAR.md`.
 4. Owner approves App Store text and screenshots → submit to App Review, release set to *manual*.
 5. Release; launch posts (see Marketing).
 
-## Must ship (in order; bugs and Inbox 🔴/🐞 always go first)
-1. ✅ **Cooking flow** — one step per screen, timers, resume, "Get ready" step 0, calmer motion (Phase 1 finish).
-2. **Recipes in our own words** — rewrite every built-in recipe's method (legal blocker; owner 2026-12-10: top priority).
-3. **Recently deleted** — built and green; lands once the owner deploys the CloudKit schema.
-4. **Settings tidy-up** (Me 3/3) — audit, then the new layout with search and row values.
-5. **Your diet, everywhere** — "How you eat" profile, allergens inferred from ingredients, applied to picks.
-6. **Share a recipe as a card** + App Store rating prompt after Made it (Growth loops slices 1 and 5).
-7. **Discover polish** — "Pick one for tonight" cards, scroll-to-top, keep position.
-8. ✅ **Kitchen you can find** — To buy | At home on Groceries.
-9. **Supply-chain + CI hardening** — locked package versions, pinned actions, SECURITY.md.
-10. **Launch kit** — App Store screenshots, description, keywords, privacy label, press kit page.
+## Must ship (owner 2026-12-10: "launch when ready but as soon as possible"; in order; bugs and Inbox 🔴/🐞 first)
+1. **Recipes in our own words** — all 332 bundled methods rewritten (legal blocker, top priority).
+2. **Settings tab + Settings audit** (BACKLOG Inbox).
+3. **Profile redesign** (BACKLOG Inbox).
+4. **Plan week — day strip** + Month dots (BACKLOG Inbox).
+5. **Your diet, everywhere** — slices A–D.
+6. **Launch kit** — App Store screenshots, description, keywords, privacy label, press kit page.
+Done before the cut: ✅ Cooking flow · ✅ Kitchen you can find.
+
+## Moved to after launch (owner 2026-12-10)
+Recently deleted · Share a recipe as a card + rating prompt · Discover polish · rest of Supply-chain + CI hardening ·
+Your diet E–F (swaps, household size).
 
 ## After launch (in rough order)
 Smart search → Ask the kitchen · Theme palette + accessibility · Import torture tests · Groceries by recipe and

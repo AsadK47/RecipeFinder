@@ -144,6 +144,7 @@ are merged into a newer item or parked — never start them; their text stays as
    **Website** runs in its own session (Site 3/6, 4/6).
 
 ## Queue
+- **Launch scope** (owner 2026-12-10): must-ship is now only the 6 items in `docs/LAUNCH.md` (own words first); everything else waits until after launch. Owner sees only the Monday digest and TestFlight pushes — agents decide everything reversible without asking.
 - **Launch lane rule** (owner 2026-11-25, CHALLENGES B2): until launch a lane takes only LAUNCH must-ship items and 🔴/🐞
   bugs, in this order: (a) *Recipes in our own words*, (b) *Data safety 4/4 Recently deleted* (schema deployed,
   f50e21e9), (c) Inbox *CI hardening*. Anything else goes to Parking lot. Me's weekly cooks go in `docs/LOG.md` each
