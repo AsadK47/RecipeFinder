@@ -72,6 +72,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+🚧 builder agent 2026-12-10 🔴 TOP *Recipes in our own words* batch 13 on `agent/own-words-13` (Thai Green Curry Chicken … Matcha Scones, 25 by id — all 28 left already have 0 seven-word runs; test pin 327 + Thai Green Curry refresh case). Next: drafts → checker → fact-checker + challenger → seed commit → CI → land.
 ✅ 🔴 TOP *Recipes in our own words* batch 12 landed daa5bc1..397cb44 (builder 2026-12-10; 302/332; leftover branch agent/own-words-12 auto-cleanup). Next: batch 13 — same process (DECISIONS *Own words batch 12*: avoid wording that re-chips a row already used), then 🐞 Settings audit, then 🐞 Profile redesign.
 ✅ 🔴 TOP *Recipes in our own words* batch 11 landed 5cf13ab..d4720b2 (builder 2026-12-10; 277/332; leftover branch agent/own-words-11 auto-cleanup). Next: batch 12 — same process (DECISIONS *Own words batch 11*: "some of" IS a partial word; check drafts against main's curated, not the applied tree), then 🐞 Settings audit, then 🐞 Profile redesign.
 ✅ 🔴 TOP *Recipes in our own words* batch 10 landed e407816..4af09f9 (builder 2026-12-10; 252/332; leftover branch agent/own-words-10-draft unmerged — delete, agent/own-words-10 auto-cleanup). Next: batch 11 — same process (DECISIONS *Own words batch 10*: split same-name lines are named by line, not "some of"), then 🐞 Settings audit, then 🐞 Profile redesign.
