@@ -104,11 +104,11 @@ enum UseSoon {
         let today = calendar.startOfDay(for: now)
         let ahead = plans.filter { $0.isRecurring || calendar.startOfDay(for: $0.date) >= today }
         let plannedIDs = Set(ahead.map(\.recipeId))
-        let plannedNames = Set(ahead.map { $0.recipeName.trimmingCharacters(in: .whitespaces).lowercased() })
+        let plannedNames = Set(ahead.map(\.recipeName.nameKey))
         let mains = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
             .filter(isMain)
             .filter { !plannedIDs.contains($0.id)
-                && !plannedNames.contains($0.name.trimmingCharacters(in: .whitespaces).lowercased()) }
+                && !plannedNames.contains($0.name.nameKey) }
         return pairs(items: stillGood, recipes: mains, kitchenItemNames: kitchenItemNames, now: now, calendar: calendar)
             .first
     }
