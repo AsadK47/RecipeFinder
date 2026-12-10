@@ -103,9 +103,11 @@ struct MealPlanModel: Identifiable, Codable, Hashable {
     }
 
     /// The dish behind this plan: by id, then by name, so a re-imported recipe (new id, same name) keeps its plans.
+    /// Names match by `nameKey`, so an imported "Fish pie\n" still finds "Fish pie".
     func recipe(in recipes: [RecipeModel]) -> RecipeModel? {
-        recipes.first { $0.id == recipeId }
-            ?? recipes.first { $0.name.caseInsensitiveCompare(recipeName) == .orderedSame }
+        if let byId = recipes.first(where: { $0.id == recipeId }) { return byId }
+        let key = recipeName.nameKey
+        return recipes.first { $0.name.nameKey == key }
     }
 
     /// Cooked on its day: marked when Made it is recorded (`markCooked`), or its recipe's last cook fell on that day
