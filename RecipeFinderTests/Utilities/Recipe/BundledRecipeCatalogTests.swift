@@ -305,8 +305,8 @@ struct BundledRecipeCatalogTests {
                 .flatMap { Self.wordRuns($0).intersection(source) }
             #expect(copied.isEmpty, "\(recipe.name) still repeats its source: \(copied.sorted().prefix(3))")
         }
-        // Batches 1–2 (25 each) + the two renamed in 513679a; raise this with each batch so a lost flag can't shrink it.
-        #expect(sourceRuns.count >= 52, "only \(sourceRuns.count) recipes are marked ownWords")
+        // Batches 1–3 (25 each) + the two renamed in 513679a; raise this with each batch so a lost flag can't shrink it.
+        #expect(sourceRuns.count >= 77, "only \(sourceRuns.count) recipes are marked ownWords")
     }
 
     // MARK: - Generator behaviour
@@ -629,10 +629,11 @@ struct BundledRecipeCatalogTests {
         #expect(refreshed.instructions != old.instructions)
     }
 
-    /// The two renamed in 513679a, then one from batch 2 (Chicken Chow Mein) so a history built from the wrong lineage fails.
+    /// The two renamed in 513679a, then one each from batches 2 (Chicken Chow Mein) and 3 (Chicken Pad Thai) so a history
+    /// built from the wrong lineage fails.
     @Test("an untouched copy of a recipe rewritten in our own words refreshes to the new method",
           arguments: ["A7171E82-38B8-5C8D-91F6-8F004D896647", "3F5C06D9-1262-54CD-A359-6D37A3FD3BCE",
-                      "6A2A2B42-B113-5303-A512-E1C97CD1E9A1"])
+                      "6A2A2B42-B113-5303-A512-E1C97CD1E9A1", "A2911071-2672-504E-AFF4-E31293269D02"])
     func ownWordsCopyRefreshes(id: String) throws {
         let history = BundledRecipeCatalog.loadHistory()
         let current = BundledRecipeCatalog.load()
