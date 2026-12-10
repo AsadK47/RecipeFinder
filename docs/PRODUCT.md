@@ -6,7 +6,7 @@ The north star every agent, review and challenge checks work against. Short on p
 **Dinner, sorted.** RecipeFinder helps people decide what to eat, get what they need, cook it well and remember it.
 Measure of success: **dinners cooked per week per active cook.** Every item says how it moves that number, or it waits.
 
-## The app — four tabs, one job each (owner 2026-11-29, vision reset; replaces the 2026-11-14 tab map)
+## The app — five tabs, one job each (owner 2026-11-29 vision reset; Settings tab owner 2026-12-10, final — no avatar)
 Simple and obvious beats clever. Research behind it (recipe-app layouts, planners, onboarding, shelf life):
 `docs/DECISIONS.md` › App vision reset.
 
@@ -19,9 +19,7 @@ Simple and obvious beats clever. Research behind it (recipe-app layouts, planner
 | **Plan** | Your week on a calendar | A week calendar (Mon–Sun, "‹ 30 Nov – 6 Dec ›" + a Month button), tonight highlighted; tap a day's + to pick a recipe; move a meal by dragging. Every entry is dinner unless you choose otherwise |
 | **Groceries** | Get what you need | To buy (writes itself from the plan, Shop mode) and At home, where fresh food gets a use-by date guessed from its typical life — change it or pick "No date" |
 
-**You** (avatar, top right on every tab; replaces the Me tab): photo and name, **Food preferences** (optional:
-how you eat, what to avoid, household size — tailors Discover; stays on your iPhone), cooking history, badges as one
-small section near the bottom; Settings is the gear in its top bar (one way in, owner 2026-12-08).
+**Settings** (fifth tab, last; owner 2026-12-10: "move the profile to its own tab and just call it Settings" — final, don't re-argue): everything You held — photo and name, Food preferences, cooking history, badges, then the settings themselves. No avatar or profile button on any tab's title bar.
 
 **Key flows**
 - *Plan a recipe:* on any recipe, **Add to plan** → a half sheet of the next 14 days with what's already planned → tap a
