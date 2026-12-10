@@ -4,6 +4,16 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · Own words batch 4 (builder)
+- Same ranking (327/332 matched; top 25 unflagged by copied 7-word runs, ties by curated id: Chicken Mei Fun … Pan-Fried
+  Pakistani Pakora). Runs are counted per step, as the Swift test does — joining steps makes false cross-step hits.
+  Drafted on `agent/own-words-4`, landed from `agent/own-words-4-land` off main (one seed commit). Steps name an
+  ingredient without its amount ("the salt for the meat"): step text never scales, and a number before an ingredient
+  makes `StepIngredientMatcher.stepGivesAmount` drop cooking mode's scaled amount (challenger). Serving suggestions
+  outside the ingredients (rice, chutney) stay in notes/last step, as before. 180°C sources with no fan figure get
+  160°C fan (house convention). Pre-mortem: lost doneness/time → fact-checker + local duration diff; amounts frozen in
+  steps → challenger diffed number+unit pairs; installs keep old text → Mei Fun refresh case + history pin.
+
 ## 2026-12-10 · Own words batch 3 (builder)
 - Same ranking as batch 2 (327/332 matched: curated id via `stableUUID(lowercased source name)` + source URL ↔ seed
   notes URL; top 25 unflagged by copied 7-word runs, ties in curated-key order: Red Lentil Dal … Pakistani Beef Kofta
