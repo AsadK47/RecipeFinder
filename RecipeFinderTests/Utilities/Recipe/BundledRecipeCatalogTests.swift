@@ -610,8 +610,8 @@ struct BundledRecipeCatalogTests {
     func historyChangeBumpsRefreshVersion() throws {
         let url = try #require(Bundle.main.url(forResource: "recipes_seed_history", withExtension: "json"))
         let digest = SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
-        #expect(BundledRecipeCatalog.sampleRefreshVersion == 19)
-        #expect(digest == "96d33fb1da0bbcf298885b48612cd7f93a1eaf34776810f614b5af1e43a53516",
+        #expect(BundledRecipeCatalog.sampleRefreshVersion == 20)
+        #expect(digest == "465f01d359241937e6e3bb91bf1ff7c3992e48d62c496a2eb144c8150adfd5d6",
                 "recipes_seed_history.json changed: bump sampleRefreshVersion and update both pins")
     }
 
@@ -668,6 +668,24 @@ struct BundledRecipeCatalogTests {
         #expect(refreshed.id == today.id)
         #expect(refreshed.instructions == today.instructions)
         #expect(refreshed.instructions != old.instructions)
+    }
+
+    /// Sticky Asian Wings, Baked Smoked Turkey Legs and Slow Cooker Chicken Curry: installs holding the copy that
+    /// washed raw poultry pick up the "pat dry" step.
+    @Test("an untouched copy that washed raw poultry refreshes to the pat-dry method",
+          arguments: ["1FB2DE54-91A7-5A0B-A2E6-76874066CE96", "DC7B1424-7563-50D1-9371-5B2FDD47459F",
+                      "3AD23F04-AAAD-5DF6-BFB1-76EFD1696965"])
+    func poultryWashCopyRefreshes(id: String) throws {
+        let history = BundledRecipeCatalog.loadHistory()
+        let current = BundledRecipeCatalog.load()
+        let today = try #require(current.first { $0.id.uuidString == id })
+        var old = try #require(history.last { $0.id == today.id }, "history should hold \(today.name)'s washing step")
+        #expect(old.instructions.contains { $0.localizedCaseInsensitiveContains("wash")
+            || $0.localizedCaseInsensitiveContains("rinse") })
+        old.isSampleRecipe = true
+        let refreshed = try #require(BundledRecipeCatalog.staleSampleRefreshes(library: [old], current: current, history: history).first)
+        #expect(refreshed.instructions == today.instructions)
+        #expect(!refreshed.instructions.contains { $0.localizedCaseInsensitiveContains("wash") })
     }
 
     @Test("an old copy seeded through the store still matches its shipped version after the round trip")
