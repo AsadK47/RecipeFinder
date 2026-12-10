@@ -71,6 +71,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+🚧 builder agent 2026-12-10 Inbox 🟡 `TasteFingerprint.swift:143` category → `nameKey` on `agent/taste-category-key` (1dbeeda7; red proof `agent/taste-category-key-red` ea62b842 via workflow_dispatch). Next: green → land.
 ✅ Inbox 🟡 `MealPlanModel.recipe(in:)` name fallback → `nameKey` landed 7f61e5b..a976d65 (builder 2026-12-10; leftover branches agent/plan-recipe-name-key auto-cleanup, agent/plan-recipe-name-key-red unmerged — delete). Next: Inbox 🟡 `TasteFingerprint.swift:143` category → `nameKey` (freeze 14 Dec). Red-proof branch pushed at an already-pushed sha gets no push run — use workflow_dispatch.
 ✅ Inbox 🟡 `UseSoon` planned names → `nameKey` landed b6714fb..8bea224 (builder 2026-12-10; leftover branches agent/use-soon-planned-key auto-cleanup, agent/use-soon-planned-key-red unmerged — delete). Next: Inbox 🟡 `MealPlanModel.recipe(in:)` name fallback → `nameKey` (freeze 14 Dec).
 ✅ Inbox 🟡 saved course-word cuisines landed 69e92ba..ce79d21 (builder 2026-12-10; leftover branches agent/saved-course-cuisine auto-cleanup, agent/saved-course-cuisine-red unmerged — delete). Next: Inbox 🟡 `UseSoon.swift:107,111` planned names → `nameKey` (freeze 14 Dec). Review agents: read-only git or `isolation: "worktree"` (lesson 51).
@@ -228,6 +229,7 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **2026-12-10 · TasteFingerprint category → `nameKey`** (builder). Scope: `category` only (WIP=1); tags still trim `.whitespaces` only → own Inbox 🟡. Pre-mortem: (1) "Soup\n" still not comforting → `soupCategoryWithStrayWhitespace`; (2) " Dessert " bake missed → `dessertCategoryWithStrayWhitespace`; (3) `nameKey` not in a target compiling TasteFingerprint → CI build. No UI change → no screenshots.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
