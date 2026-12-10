@@ -931,6 +931,7 @@
    "ranged oil amount",
    "section headings"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Starter",
    "cookMinutes": 20,
@@ -998,20 +999,20 @@
     }
    ],
    "name": "Malaysian Curry Puffs (Karipap)",
-   "notes": "Smaller pleats take longer but give neater-looking puffs.",
+   "notes": "Making smaller pleats takes more time, but the puffs look neater.",
    "prePrep": [],
    "prepMinutes": 80,
    "servings": 26,
    "steps": [
-    "Heat 1 tsp oil in a large pan over medium heat and fry the chicken until about 80% cooked.",
-    "Add the onion and potatoes, then the curry powder, salt, turmeric and bay leaves. Cover and cook until the potatoes are fork tender. Cool the filling completely.",
-    "Whisk the flour and salt in a large bowl and make a well in the centre.",
-    "Heat ⅓ cup + 3 tbsp oil in a small saucepan until it bubbles around a chopstick. Carefully pour into the flour well, let it bubble for 1 minute, then mix.",
-    "Add the water and knead with your hands into a smooth, oily dough.",
-    "Roll the dough into a log, cut into 26 pieces and roll each into a ball, then flatten into a 4-inch circle.",
-    "Fill each wrapper with 1 tbsp filling, fold over and pinch to seal, then pleat the edges with your thumb.",
-    "Heat 2 inches of oil in a large pan over medium heat until bubbles form around a chopstick.",
-    "Fry 5–6 puffs at a time for about 2 minutes per side until golden. Drain on a wire rack or paper towels."
+    "Warm 1 tsp oil in a large pan over medium heat, add the chicken and fry until it's about 80% cooked.",
+    "Stir in the onion and potatoes, followed by the curry powder, turmeric, the salt for the filling and the bay leaves. Put the lid on and cook until a fork slides easily into the potatoes, then let the filling cool completely.",
+    "In a large bowl, whisk together the flour and the salt for the wrapper, then hollow out a well in the middle.",
+    "Heat ⅓ cup + 3 tbsp oil in a small saucepan; it's hot enough when bubbles form around a chopstick dipped into it. Pour it carefully into the well in the flour, leave it to sizzle for 1 minute, then stir it through.",
+    "Pour in the water and knead by hand until the dough is smooth and oily.",
+    "Shape the dough into a log and divide it into 26 equal pieces. Shape every piece into a ball, then press it flat into a 10 cm circle.",
+    "Spoon 1 tbsp filling onto each wrapper, fold it in half and pinch the edges closed, then use your thumb to pleat along the seam.",
+    "Pour about 5 cm of oil into a large pan and heat over medium heat until bubbles form around a chopstick.",
+    "Fry the puffs 5–6 at a time for about 2 minutes on each side until golden brown, then drain on a wire rack or kitchen paper."
    ]
   }
  },
@@ -1924,6 +1925,7 @@
    "category Main",
    "placeholder times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 0,
@@ -1981,20 +1983,20 @@
     }
    ],
    "name": "Chocolate Mousse",
-   "notes": "With darker chocolate you may want more powdered sugar. Keeps covered in the fridge for 3-4 days.",
+   "notes": "Darker chocolate may need a little more powdered sugar. Covered, the mousse keeps in the fridge for 3-4 days.",
    "prePrep": [],
    "prepMinutes": 20,
    "servings": 6,
    "steps": [
-    "Melt the chocolate in a heatproof bowl set over a pan of boiling water, stirring until melted.",
-    "Stir in the vanilla, coffee and half the oil, taking care not to get any water in the chocolate. If it isn't silky smooth, add the rest of the oil. Keep the bowl over the hot water, stirring now and then.",
-    "Mix a quarter of the cream with the gelatin in a small bowl and set aside.",
-    "Chill a mixing bowl and whisk in the freezer for at least 10 minutes.",
-    "Whip the remaining cream with the powdered sugar in the chilled bowl to semi-stiff peaks, about 5 minutes; it should hold its shape but stay fluffy.",
-    "Warm the reserved gelatin cream on the stove, stirring, until the gelatin dissolves, then stir it into the melted chocolate.",
-    "Gently fold half the whipped cream into the chocolate, then fold in the rest until you have a smooth, airy mousse.",
-    "Spoon into serving dishes, cover and refrigerate for 3 hours.",
-    "Top with whipped cream and shaved chocolate and serve with fresh berries."
+    "Set a heatproof bowl over a pan of boiling water, add the chocolate and stir until it has melted.",
+    "Mix in the vanilla, coffee and half the oil, making sure no water gets into the bowl. If the chocolate isn't silky smooth yet, add the rest of the oil. Leave the bowl over the hot water and stir it occasionally.",
+    "In a small bowl, stir the gelatin into a quarter of the cream and leave it to one side.",
+    "Put a mixing bowl and whisk in the freezer for at least 10 minutes to chill.",
+    "Pour the remaining cream and the powdered sugar into the cold bowl and whip for about 5 minutes to semi-stiff peaks: firm enough to hold its shape, yet still fluffy.",
+    "Gently heat the gelatin cream you set aside on the hob, stirring, until the gelatin has dissolved, then mix it into the melted chocolate.",
+    "Fold half the whipped cream gently into the chocolate, then the rest, until the mousse is smooth and airy.",
+    "Divide between serving dishes, cover and chill in the fridge for 3 hours to set.",
+    "Finish with whipped cream and shaved chocolate, and serve with fresh berries on the side."
    ]
   }
  },
@@ -3626,6 +3628,7 @@
    "long storage/slicing/blog text",
    "servings missing"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 60,
@@ -3668,20 +3671,20 @@
     }
    ],
    "name": "Tapioca Thousand Layer Cake",
-   "notes": "Some amounts are estimates: the original recipe didn't list them, so adjust to taste. Keeps covered at room temperature overnight, or refrigerated for 3–4 days; steam or microwave to soften. Avoid the dark, very hard brown sugar slabs.",
+   "notes": "Some amounts are estimates, as the original recipe didn't give them, so adjust to taste. Cover and keep at room temperature overnight or in the fridge for 3–4 days; steam or microwave it to soften again. Steer clear of the dark, very hard brown sugar slabs.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 4,
    "steps": [
-    "Snap the sugar slabs in half and put in a saucepan with 2.5 cups of the water. Bring to a boil and simmer until the sugar dissolves completely (light brown sugar dissolves once the water boils), then turn off the heat.",
-    "In a mixing bowl, stir the tapioca flour with the remaining 1.5 cups of room-temperature water; it will be stiff at the bottom.",
-    "Pour a third of the hot sugar syrup into the flour and stir, then add the rest and mix, scraping the bottom so no clumps remain.",
-    "Set a steaming rack in a large wok and add water to about 1 cm (½ inch) below the rack. Cover and bring to a boil.",
-    "Lightly grease a 6–7 cup round pan, place it on the rack and reduce the heat to medium.",
-    "Stir the batter, pour 2/3 cup into the pan to cover the base, cover the wok and steam for 4 minutes until the layer is completely translucent.",
-    "Repeat layer by layer, stirring the batter each time. Later layers take 5–6 minutes; only add the next layer once the previous one is fully translucent. Top up the wok water around layer 5.",
-    "When all the layers are cooked, turn off the heat and carefully tip off any condensation from the top.",
-    "Sprinkle with sesame seeds and coconut while still warm, then cool completely before slicing with greased kitchen scissors or an oiled knife."
+    "Snap each of the sugar slabs into two and drop them into a saucepan with 2.5 cups of the water. Bring to the boil, then simmer until every bit of sugar has dissolved (light brown sugar will have dissolved by the time the water boils). Take off the heat.",
+    "Put the tapioca flour in a mixing bowl and stir in the remaining 1.5 cups of water, at room temperature; the mixture will be stiff at the bottom.",
+    "Stir a third of the hot syrup into the flour first, then add the remaining syrup and mix, scraping the bottom of the bowl until there are no lumps.",
+    "Put a steaming rack in a large wok and pour in water to about 1 cm below the rack. Cover and bring to the boil.",
+    "Grease a 6–7 cup round pan lightly, set it on the rack and turn the heat down to medium.",
+    "Give the batter a stir and pour 2/3 cup into the pan, enough to coat the base. Cover the wok and steam for 4 minutes, until the layer turns completely translucent.",
+    "Keep adding layers the same way, stirring the batter before each. From here each layer needs 5–6 minutes; wait until the one below is fully translucent before pouring the next. Top up the water in the wok at around layer 5.",
+    "Once the last layer is cooked, switch off the heat and carefully pour away any condensation sitting on top.",
+    "While the cake is still warm, scatter over the sesame seeds and coconut. Let it cool completely, then slice with greased kitchen scissors or an oiled knife."
    ]
   }
  },
@@ -3858,6 +3861,7 @@
    "sub-headings and tips as steps",
    "method in source stops after the tomatoes"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 25,
@@ -3940,19 +3944,19 @@
     }
    ],
    "name": "Bhindi Masala",
-   "notes": "Some amounts are estimates: the original recipe didn't list them, so adjust to taste.",
+   "notes": "Some amounts are estimates, as the original recipe didn't give them, so adjust to taste.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 4,
    "steps": [
-    "Rinse the bhindi well, drain and wipe completely dry; any moisture makes it slimy.",
-    "Trim both ends and chop into 1-inch pieces.",
-    "Heat 1 1/2 tbsp oil in a pan and sauté the bhindi over medium heat for 5-7 minutes, stirring often, until partly cooked and no longer sticky. Set aside.",
-    "Add 2 tbsp more oil to the pan, then the cumin seeds.",
-    "When they splutter, sauté the onions and green chilli until golden.",
-    "Add the ginger garlic paste and sauté for 2 minutes until the raw smell goes.",
-    "Add the tomatoes with salt and sauté until soft and mushy.",
-    "Stir in the turmeric, red chilli powder, garam masala, coriander powder and kasuri methi, then return the bhindi to the pan and mix well, adding a splash of water if needed. Finish with the coriander leaves."
+    "Wash the bhindi thoroughly, drain, then dry every piece completely with a clean cloth, since any moisture left on it turns it slimy.",
+    "Cut off both ends and slice into 2.5 cm pieces.",
+    "Heat 1 1/2 tbsp oil in a pan over medium heat and fry the bhindi for 5-7 minutes, stirring frequently, until it is partly cooked and no longer sticky. Lift out and set aside.",
+    "Pour 2 tbsp more oil into the same pan and add the cumin seeds.",
+    "Once the seeds splutter, add the onions and green chillies and fry until golden.",
+    "Stir in the ginger garlic paste and cook for 2 minutes, until it no longer smells raw.",
+    "Add the tomatoes and salt and cook until soft and pulpy.",
+    "Mix in the turmeric, red chilli powder, garam masala, coriander powder and kasuri methi. Put the bhindi back in the pan and stir well, adding a splash of water if it looks dry. Scatter over the coriander leaves to finish."
    ]
   }
  },
@@ -4320,6 +4324,7 @@
    "invented cook time",
    "long run-on first step"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Drink",
    "cookMinutes": 0,
@@ -4352,16 +4357,16 @@
     }
    ],
    "name": "Thai Iced Tea",
-   "notes": "Don't skip the coffee filter; it catches the very fine tea leaves. For a hot version, use a mug and skip the ice. Add more condensed milk to taste.",
+   "notes": "Keep the coffee filter in: it traps the very fine tea leaves. For a hot drink, make it in a mug without the ice. Sweeten with extra condensed milk to taste.",
    "prePrep": [],
    "prepMinutes": 6,
    "servings": 2,
    "steps": [
-    "Line a tea strainer with a coffee filter and fill it with the tea leaves (if using tea bags, add them straight to the pot).",
-    "Place the strainer in a small pot with the water and bring to a boil over medium-high heat.",
-    "Reduce to a simmer and steep for about 5 minutes until very dark brown.",
-    "Put 1 tbsp condensed milk in each of two glasses and divide the ice between them.",
-    "Pour the tea into the glasses, top each with 1 tbsp evaporated milk and stir."
+    "Line a tea strainer with a coffee filter and spoon in the tea leaves. Tea bags can skip the strainer and go straight into the pot.",
+    "Sit the strainer in a small pot, pour in the water and bring it to the boil over medium-high heat.",
+    "Lower the heat and let it simmer for about 5 minutes, until the tea is a very dark brown.",
+    "Spoon 1 tbsp condensed milk into each of two glasses, then share the ice between them.",
+    "Pour the tea into the glasses, add 1 tbsp evaporated milk to each glass and stir."
    ]
   }
  },
@@ -4596,6 +4601,7 @@
    "category wrong (it's a dip/sauce)",
    "straining tip as a long step"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 0,
@@ -4648,14 +4654,14 @@
     }
    ],
    "name": "Homemade Salsa",
-   "notes": "Times are estimates: the original recipe didn't list them.",
+   "notes": "Times are estimates, as the original recipe didn't give any.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Pulse the onion and garlic in a food processor until well chopped.",
-    "Add the tomatoes, jalapeño, coriander, lime juice and zest, salt, cumin and sugar and pulse until combined but still chunky.",
-    "If too watery, strain half the salsa, then mix the chunky strained part back into the rest. Strain more for a chunkier texture."
+    "Put the onion and garlic in a food processor and pulse until finely chopped.",
+    "Add the tomatoes, jalapeño, coriander, lime juice and zest, salt, cumin and sugar, then pulse briefly so everything combines but the salsa stays chunky.",
+    "If the salsa is too watery, strain half of it, then stir the chunky part from the sieve back into the rest. Strain more if you want it chunkier."
    ]
   }
  },
@@ -5502,6 +5508,7 @@
    "calculator scaling table and costing rows (gold paint, travel) appended",
    "verbose fused decorating steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 25,
@@ -5604,22 +5611,22 @@
     }
    ],
    "name": "Chocolate Cake with Ganache and Chocolate Buttercream",
-   "notes": "Times are estimates: the original recipe didn't list them. If the buttercream is stiff, loosen it with a little milk or a few seconds in the microwave so it doesn't drag crumbs. Save the levelled offcuts for cake truffles.",
+   "notes": "Times are estimates: the original recipe didn't list them. A stiff buttercream will pull crumbs, so soften it with a splash of milk or a few seconds in the microwave. Keep the trimmed tops to make cake truffles.",
    "prePrep": [],
    "prepMinutes": 40,
    "servings": 4,
    "steps": [
-    "Preheat the oven to 170°C fan (190°C conventional, gas 5). Grease two 8-inch tins.",
-    "Melt the butter, chocolate and coffee in a saucepan over a low heat, stirring constantly. Leave to cool slightly.",
-    "In a large bowl, beat the eggs, then whisk in the buttermilk and oil. Mix in the cooled chocolate mixture, then whisk in the caster sugar.",
-    "Sieve in the plain flour, self-raising flour, cocoa, bicarbonate of soda and salt and stir until smooth, without overmixing.",
-    "Divide the batter evenly between the tins, level the tops and bake for 22 minutes, until a skewer comes out clean.",
-    "Cool in the tins for 5 minutes, then turn out onto greaseproof paper to cool completely.",
-    "For the ganache, melt the butter and chocolate in the microwave in 30-second bursts until combined, then pour in the cream and leave to set and thicken while the cakes cool.",
-    "For the buttercream, whisk the soft butter for 4-5 minutes until pale and fluffy. Mix in the salt, then the icing sugar in two halves, and fold in the melted chocolate by hand.",
-    "Level the cake tops with a serrated knife. Stick the first layer to a cake board with a dab of buttercream, spread buttercream evenly to the edge, then top with the second layer, bottom side up.",
-    "Chill for 5-10 minutes if the buttercream is soft or the cake is moving.",
-    "Spread about half the ganache over the top with a palette knife, then cover the sides. Leave rustic or smooth with a cake smoother while turning the cake."
+    "Heat the oven to 190°C (170°C fan), gas 5, and grease two 20 cm tins.",
+    "Put the butter, chocolate and coffee in a saucepan on a low heat and keep stirring as they melt, so nothing catches on the base. Take off the heat and let it cool a little.",
+    "Break up the eggs in a large bowl, then whisk the buttermilk and oil into them. Stir the cooled chocolate mixture through, then whisk in the caster sugar.",
+    "Sift the plain flour, self-raising flour, cocoa, bicarbonate of soda and salt over the bowl and stir just until the batter is smooth; overmixing makes the crumb tough.",
+    "Share the batter equally between the tins and smooth the surfaces so the layers bake evenly. Bake for 22 minutes; a skewer pushed into the middle of each should come out clean.",
+    "Give the cakes 5 minutes in their tins, then turn them out onto greaseproof paper and leave until fully cold.",
+    "While the cakes cool, make the ganache so it has time to firm up: melt the butter and chocolate together in the microwave in 30-second bursts, stirring until smooth, then add the cream and leave it to thicken.",
+    "For the buttercream, beat the soft butter for 4-5 minutes until it turns pale and fluffy. Add the salt, beat in the icing sugar in two lots, then fold the melted chocolate through by hand.",
+    "Trim each cake flat with a serrated knife. Fix the first layer to a cake board with a little buttercream, spread a level layer of buttercream right to the edge, then set the second layer on top, upside down so its flat base faces up.",
+    "If the buttercream feels soft or the layers slide, chill the cake for 5-10 minutes to firm it up.",
+    "Use a palette knife to spread roughly half the ganache over the top, then coat the sides. Leave it rustic, or turn the cake against a cake smoother for a clean finish."
    ]
   }
  },
@@ -5807,6 +5814,7 @@
    "typos in ingredients ('I scotch bonnet', 'tspn', 'blk')",
    "invented prep/cook times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 60,
@@ -5909,12 +5917,12 @@
    "prepMinutes": 20,
    "servings": 4,
    "steps": [
-    "Heat the oil in a pan and cook the chopped onion, carrot, garlic, celery, pepper, scotch bonnet and mushrooms with the black pepper, salt, paprika, ginger powder and all purpose seasoning. Leave to cool.",
-    "Combine the breadcrumbs and stuffing mix with the nuts and dried fruit.",
-    "Mix the chia seeds with 3 tbsp warm water and leave until it becomes a thick, runny paste.",
-    "Add the chia paste to the dry mixture, adding more water a tablespoon at a time if too dry.",
-    "Add the lentils and the cooked vegetables and mix everything together.",
-    "Press the mixture into a loaf tin and bake for 1 hour at 170C."
+    "Warm the oil in a pan, add the chopped onion, carrot, garlic, celery, pepper, scotch bonnet and mushrooms, and season with the black pepper, salt, paprika, ginger powder and all purpose seasoning. Cook until soft, then set aside to cool.",
+    "In a large bowl, toss the breadcrumbs and stuffing mix together with the nuts and dried fruit.",
+    "Stir the chia seeds into 3 tbsp warm water and let them sit until they swell into a thick but loose paste.",
+    "Work the chia paste into the dry mixture; if it still seems crumbly, add a little more water, a tablespoon at a time.",
+    "Fold in the lentils and the cooled vegetables until everything is evenly combined.",
+    "Pack the mixture firmly into a loaf tin and bake at 170°C (150°C fan) for 1 hour."
    ]
   }
  },
@@ -5927,6 +5935,7 @@
    "step contradicts ingredient (1 cup vs 2 tbsp cream)",
    "section headings as steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 30,
@@ -6004,12 +6013,12 @@
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Boil the macaroni in salted water for 8–10 minutes until al dente. Drain, rinse with cold water and set aside.",
-    "Melt the butter in a saucepan. Stir in the paprika, garlic granules, cumin and flour and cook until slightly browned, mixing to avoid lumps.",
-    "Whisk in the milk until smooth and thick. Season with the salt and reduce the heat to low.",
-    "Whisk in the Cheddar and Gouda, then the double cream, to make a thick sauce.",
-    "Stir the pasta into the sauce and tip into a large ovenproof dish.",
-    "Top with sriracha and extra shredded cheese, then bake for 15–20 minutes until crisp and golden."
+    "Cook the macaroni in boiling salted water for 8–10 minutes, until tender with a little bite. Drain, cool it under cold running water and set aside.",
+    "Melt the butter in a saucepan, then add the paprika, garlic granules, cumin and flour. Stir well so no lumps form and cook until the mixture just starts to colour.",
+    "Gradually whisk in the milk and keep whisking until the sauce is smooth and thickened. Season with the salt for the sauce, to taste, and turn the heat down low.",
+    "Whisk the Cheddar and Gouda into the sauce until melted, then add the double cream for a rich, thick sauce.",
+    "Fold the pasta through the sauce and transfer it to a large ovenproof dish.",
+    "Drizzle with sriracha, scatter over the Cheddar kept back for topping and bake for 15–20 minutes, until the top is crisp and golden."
    ]
   }
  },
@@ -6978,6 +6987,7 @@
    "weights, substitutes and note refs in names",
    "sub-headings as steps; nutrition"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 25,
@@ -7080,18 +7090,18 @@
     }
    ],
    "name": "Instant Pot Pakistani Chana Dal",
-   "notes": "Pre-soaked dal needs 18-20 minutes; very fresh dal may need 8-10 minutes less. Serve with achaar and kachumber salad.",
+   "notes": "If you soak the dal first, cut the pressure time to 18-20 minutes; freshly bought dal cooks faster and may need 8-10 minutes less. Lovely with achaar and a kachumber salad.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Add the dal, water, tomato, salt and ground spices to the Instant Pot and mix.",
-    "Seal and pressure cook on high for 22 minutes. Release naturally for 5 minutes, then release the rest manually.",
-    "For the tadka, heat the oil and ghee in a sauté pan over medium-high heat. Add the cumin seeds, let them sizzle, then add the onion and sauté until golden, 5-6 minutes.",
-    "Meanwhile, set the Instant Pot to sauté on Less to heat the dal.",
-    "Add the garlic to the tadka and cook for a minute, then the green chilli for another minute.",
-    "Pour the tadka into the dal and simmer for 3-4 minutes, mashing some dal against the sides, until it reaches your preferred consistency.",
-    "Turn off, adjust the salt, and stir in the garam masala and lemon juice. Top with cilantro and ginger."
+    "Put the dal, water, tomato, salt and all the ground spices into the Instant Pot and stir to combine.",
+    "Lock the lid with the valve on Sealing and cook at high pressure for 22 minutes. Let the pressure drop on its own for 5 minutes, then release whatever remains by hand.",
+    "Meanwhile, make the tadka: heat the oil and ghee in a sauté pan over a medium-high heat. Add the cumin seeds and let them crackle for a few seconds, then add the onion and fry until golden, 5-6 minutes.",
+    "Switch the Instant Pot to Sauté on Less so the dal warms through.",
+    "Stir the garlic into the tadka and cook until it no longer smells raw, about a minute, then add the green chilli and cook for one minute more.",
+    "Tip the tadka into the dal and let it bubble gently for 3-4 minutes, using a wooden spoon to crush a portion of the lentils against the sides of the pot until it is as thick as you like.",
+    "Switch off the pot, taste and adjust the salt, then stir through the garam masala and lemon juice. Finish with the cilantro and ginger."
    ]
   }
  },
@@ -7745,6 +7755,7 @@
    "prep/subs stuck in names",
    "duplicate garnish not marked optional"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 7,
@@ -7817,18 +7828,18 @@
     }
    ],
    "name": "Chinese Tomato Egg Stir Fry",
-   "notes": "Don't overcook the eggs; they finish cooking in the sauce.",
+   "notes": "Take the eggs off while they are still soft, as they finish cooking in the hot sauce.",
    "prePrep": [],
    "prepMinutes": 3,
    "servings": 3,
    "steps": [
-    "Mix the ketchup, cornstarch, sugar, ginger, salt and 125 ml water in a bowl to make the sauce. Set aside.",
-    "Beat the eggs with the sesame oil for 20–30 seconds.",
-    "Heat a non-stick skillet over medium heat, add 1 tsp oil, then the eggs. Scramble until set but still glossy and moist, then remove from the pan.",
-    "Add the remaining oil and the green onion and cook for about 5 seconds until fragrant.",
-    "Add the tomatoes and 60 ml water and cook for 2–3 minutes until softened and the skins begin to peel away.",
-    "Pour in the sauce and simmer for about 2 minutes until slightly thickened.",
-    "Gently fold in the eggs, remove from the heat and serve, garnished with more green onion if you like."
+    "For the sauce, stir together the ketchup, cornstarch, sugar, ginger, salt and 125 ml water in a bowl until smooth, then put to one side.",
+    "In another bowl, whisk the eggs and sesame oil together for 20–30 seconds.",
+    "Warm a non-stick skillet over a medium heat, add 1 tsp oil and, once it is hot, pour in the eggs. Stir gently until they are just set but still soft and shiny, then lift them out of the pan.",
+    "Put the remaining oil in the pan with the green onion and stir for about 5 seconds, until it smells fragrant.",
+    "Add the tomatoes with the 60 ml water and let them soften for 2–3 minutes, by which point the skins start to come away.",
+    "Pour the sauce into the pan and let it bubble for about 2 minutes, until it thickens a little.",
+    "Return the eggs to the pan and fold them through gently, then take off the heat. Serve scattered with extra green onion, if using."
    ]
   }
  },
@@ -7840,6 +7851,7 @@
    "blurb and copyright leaked",
    "oil used in method but not listed"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 15,
@@ -7937,19 +7949,19 @@
     }
    ],
    "name": "Pressure Cooker Shiitake Mushroom Chicken Rice",
-   "notes": "Some amounts are estimates: the original recipe didn't list them, so adjust to taste. Rubbing the mushrooms with cornflour gives them a smoother, more delicate texture.",
+   "notes": "Some amounts are estimates: the original recipe didn't list them, so adjust to taste. Coating the mushrooms in cornflour before rinsing makes their texture silkier and more delicate.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 2,
    "steps": [
-    "Pat the drumsticks dry, halve them if you like, and mix with the marinade ingredients. Set aside.",
-    "Halve any large mushrooms, rub with the cornflour, then rinse and squeeze out excess water.",
-    "Set the Instant Pot to Sauté, heat a little oil and sauté the mushrooms. Add the chicken with its marinade and the 1 cup water.",
-    "Place a trivet in the pot with a shallow dish on top. Add the rice and 1/2 cup water to the dish and level the surface.",
-    "Seal and pressure cook on high for 8 minutes, then natural release for 12 minutes.",
-    "Remove the rice and keep warm. Lift out the chicken, then sauté the sauce until reduced by half.",
-    "Mix the cornflour and water, stir into the sauce and cook to your preferred consistency, adding the extra dark soy for colour if you like.",
-    "Pour the sauce over the chicken, garnish with spring onion and serve with the rice."
+    "Dry the drumsticks well with kitchen paper, cut each in half if you like, and coat them in the marinade ingredients. Leave to one side.",
+    "Cut any big mushrooms in half and massage them with the cornflour, then rinse it off under the tap and squeeze the mushrooms to remove excess water.",
+    "Switch the Instant Pot to Sauté, add a little oil and fry the mushrooms briefly. Add the chicken along with its marinade, then pour in the 1 cup water.",
+    "Stand a trivet in the pot and sit a shallow dish on it. Put the rice and 1/2 cup water in the dish and smooth the top so it cooks evenly.",
+    "Close the lid, set the valve to sealing and cook at high pressure for 8 minutes, then leave the pressure to release naturally for 12 minutes.",
+    "Take out the rice and cover it to keep warm. Lift the chicken onto a plate, then switch back to Sauté and boil the sauce until it has reduced by about half.",
+    "Stir the cornflour for thickening into the water for thickening until smooth, then add to the sauce and cook until it is as thick as you like; stir in the optional dark soy sauce for colour now if you want a deeper shade.",
+    "Spoon the sauce over the chicken, scatter with the spring onion and serve alongside the rice."
    ]
   }
  },
@@ -8170,6 +8182,7 @@
    "'TB' units",
    "category metadata in source"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 120,
@@ -8247,19 +8260,19 @@
     }
    ],
    "name": "Beef Stew with Potatoes",
-   "notes": "4 tbsp vinegar can replace the red wine. Great over rice or with crusty bread.",
+   "notes": "Swap the red wine for 4 tbsp vinegar if you prefer. Serve with rice or crusty bread.",
    "prePrep": [],
    "prepMinutes": 20,
    "servings": 8,
    "steps": [
-    "Pat the beef dry and season liberally with pepper.",
-    "Heat the oil in a Dutch oven over medium-high heat and brown the beef on all sides in batches. Transfer to a plate.",
-    "Add a splash of broth and scrape up the browned bits.",
-    "Add the carrots, celery and onion and cook for 5 minutes until softened, then the garlic for 1 minute.",
-    "Add the wine and simmer for about 4 minutes until reduced by half.",
-    "Whisk the flour into the broth and add to the pot with the sugar.",
-    "Return the beef, bring to a boil, then cover and simmer for up to 2 hours until fork-tender.",
-    "Add the potatoes and mustard for the last 20 minutes. Season with salt and pepper and serve garnished with parsley."
+    "Dry the beef thoroughly with kitchen paper so it browns well, then season it generously with pepper.",
+    "Warm the oil in a Dutch oven over a medium-high heat and sear the beef in batches until browned all over; crowding the pot stops it browning. Move each batch to a plate.",
+    "Pour a splash of broth into the pot and scrape the browned bits from the base.",
+    "Stir in the carrots, celery and onion and cook for 5 minutes until they soften, then add the garlic and cook for 1 minute more.",
+    "Add the wine and let it simmer for about 4 minutes, stirring, until it has reduced by half.",
+    "Whisk the flour into the broth until smooth, then pour it into the pot along with the sugar.",
+    "Put the beef back in and bring to the boil, then turn the heat down, cover and simmer gently for up to 2 hours, until the beef is tender enough to pull apart with a fork.",
+    "Stir in the potatoes and mustard for the final 20 minutes of cooking. Taste, season with salt and pepper, and serve sprinkled with parsley."
    ]
   }
  },
@@ -8270,6 +8283,7 @@
    "prep notes stuck in names",
    "URL in notes"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 10,
@@ -8322,17 +8336,17 @@
     }
    ],
    "name": "Soft & Chewy Sugar Cookies",
-   "notes": "Sour cream or Greek yogurt gives fluffier, softer, almost scone-like cookies.",
+   "notes": "Using sour cream or Greek yogurt makes the cookies fluffier and softer, almost like a scone. Its acidity also boosts the baking soda, which is why the recipe needs no baking powder.",
    "prePrep": [],
    "prepMinutes": 20,
    "servings": 6,
    "steps": [
-    "Preheat the oven to 350°F (175°C).",
-    "Cream the butter and sugar, then beat in the egg until light and fluffy. Mix in the sour cream and vanilla extract.",
-    "Mix the flour, baking soda and salt, then fold into the butter mixture.",
-    "Scoop the dough into about 6 balls and roll each in coarse sugar.",
-    "Place on a parchment-lined baking sheet, leaving about 10 cm (4 inches) between each.",
-    "Bake for about 10 minutes, until the edges begin to turn golden. Let cool on the sheet before transferring to a cooling rack."
+    "Heat the oven to 175°C (155°C fan).",
+    "Beat the butter and sugar together, add the egg and keep beating until pale and fluffy. Stir in the sour cream and vanilla extract.",
+    "Combine the flour, baking soda and salt in a separate bowl, then fold them gently into the butter mixture.",
+    "Spoon the dough into roughly 6 balls and coat each one in the coarse sugar.",
+    "Arrange them on a baking sheet lined with parchment, spacing them about 10 cm apart as they spread.",
+    "Bake for about 10 minutes, until the edges are just turning golden. Leave them to firm up on the sheet before moving to a cooling rack."
    ]
   }
  },
@@ -8641,6 +8655,7 @@
    "sizing/variant text left in ingredient names",
    "freezing/air-fry notes mixed into method"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Starter",
    "cookMinutes": 15,
@@ -8743,19 +8758,19 @@
     }
    ],
    "name": "Vietnamese Egg Rolls (Chả Giò)",
-   "notes": "To air fry: spray the rolls with oil and cook at 375F for 8-10 minutes, flipping halfway. Uncooked rolls freeze for up to 2 months and can be cooked from frozen.",
+   "notes": "For an air fryer, spray the rolls lightly with oil and cook them at 190°C for 8-10 minutes, turning them over halfway through. You can freeze the rolls before cooking for up to 2 months and cook them straight from frozen.",
    "prePrep": [],
    "prepMinutes": 45,
    "servings": 5,
    "steps": [
-    "Grate the carrots, cabbage and onion with a box grater or food processor.",
-    "Soak the mung bean noodles in boiling water for 50 seconds until soft and clear. Drain well, shaking off excess water, then snip into shorter pieces with scissors.",
-    "Add the pork, carrots, cabbage, mushrooms, onion, eggs, salt, pepper and sugar to the noodles and mix well by hand. Optionally cook 1 tbsp of filling to taste and adjust the seasoning.",
-    "Mix the flour and cold water in a small bowl to make the glue.",
-    "Place a wrapper in a diamond position and fold the bottom corner a third of the way up. Shape 3 level tablespoons of filling into a log on the fold.",
-    "Fold in the side corners, brush the top corner with glue and roll up tightly. Repeat with the rest, placing the rolls on parchment and keeping the wrappers covered with a damp towel.",
-    "Heat 2-3 cups of oil in a wok or deep pan over medium heat to 350F. Fry 3-4 rolls at a time for 3 minutes, turning halfway, then drain on a wire rack.",
-    "For the dipping sauce, stir the water, sugar and fish sauce until dissolved, then mix in the chillies and garlic. Serve with the egg rolls."
+    "Using a box grater or a food processor, shred the carrots, cabbage and onion.",
+    "Cover the mung bean noodles with boiling water and leave them for 50 seconds, just until they turn soft and see-through. Drain thoroughly and shake off any water clinging to them, then cut them into shorter lengths with scissors so the filling holds together.",
+    "Tip the pork, carrots, cabbage, mushrooms, onion, eggs, salt, pepper and sugar into the bowl of noodles and work everything together with your hands. If you like, fry a spoonful of the filling, taste it and tweak the seasoning before rolling.",
+    "In a small bowl, stir the flour into the cold water for the glue until smooth – this paste seals the rolls.",
+    "Lay a wrapper on the worktop with one corner pointing towards you and fold that corner about a third of the way up. Form 3 level tablespoons of filling into a neat log along the folded edge.",
+    "Bring the left and right corners in over the filling, brush the far corner with the glue, then roll away from you into a tight cylinder. Repeat until all the filling is used, setting the finished rolls on parchment; keep the unused wrappers under a damp towel so they stay pliable.",
+    "Warm the oil in a wok or deep pan over a medium heat until it reaches 180°C. Cook 3-4 rolls per batch for 3 minutes, turning them over halfway, then lift them onto a wire rack to drain so they stay crisp.",
+    "To make the dipping sauce, stir the fish sauce with the water and sugar for the dipping sauce until the sugar has dissolved, then add the chillies and garlic. Serve alongside the egg rolls."
    ]
   }
  },
@@ -9218,6 +9233,7 @@
    "stray asterisk in steps",
    "placeholder cook time for a no-cook salad"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 0,
@@ -9275,14 +9291,14 @@
     }
    ],
    "name": "Kachumber Salad",
-   "notes": "Deseed the chili for less heat.",
+   "notes": "For a milder salad, scrape the seeds out of the chili before chopping it.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Chop the onion, tomatoes, cucumber and radishes, then wash and drain well.",
-    "Combine the vegetables with the remaining ingredients in a bowl.",
-    "Taste, adjust the salt and heat, and serve."
+    "Finely chop the onion, tomatoes, cucumber and radishes, give them a wash and let them drain thoroughly so the salad isn't watery.",
+    "Tip the chopped vegetables into a bowl and add the green chili, cilantro, salt, black pepper, cayenne and lime juice, then toss together.",
+    "Have a taste, adjust the salt and heat if needed, and serve."
    ]
   }
  },
@@ -9294,6 +9310,7 @@
    "buttermilk substitute text in name",
    "category Main, invented times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 40,
@@ -9376,18 +9393,18 @@
     }
    ],
    "name": "Blueberry Streusel Cupcakes",
-   "notes": "Times are estimates: the original recipe didn't list them. Make buttermilk with 300ml milk plus 20ml lemon juice. The streusel is optional.",
+   "notes": "Times are estimates, as the original recipe didn't give them. To make your own buttermilk, stir 20ml lemon juice into 300ml milk. You can leave out the streusel if you prefer.",
    "prePrep": [],
    "prepMinutes": 20,
    "servings": 4,
    "steps": [
-    "For the streusel, mix the melted butter, flour, cinnamon, salt and Demerara sugar with a fork into small crumbly nuggets. Set aside.",
-    "In a large bowl whisk the eggs, buttermilk, oil and melted butter.",
-    "In another bowl stir together the flour, caster sugar, brown sugar, baking powder, zest and blueberries.",
-    "Fold the dry mixture into the wet with minimal mixing (about 5 stirs) to avoid tough cupcakes.",
-    "Preheat the oven to 185C (170C fan) / gas 4.5.",
-    "Spoon the batter into cupcake cases, filling to the edge, and sprinkle over the streusel.",
-    "Bake for 35-40 minutes, until springy to the touch or a skewer comes out dry."
+    "Start with the streusel: in a bowl, combine the melted butter for the streusel, the flour for the streusel, cinnamon, salt and Demerara sugar, working them with a fork until they form small, crumbly clumps. Leave to one side.",
+    "Whisk the eggs, buttermilk, oil and the melted butter for the cupcakes together in a large bowl.",
+    "In a separate bowl, stir the flour, caster sugar, brown sugar, baking powder, zest and blueberries until evenly combined.",
+    "Tip the dry ingredients into the wet ones and fold gently, stopping after roughly 5 stirs – overmixing makes the cupcakes tough.",
+    "Heat the oven to 185°C (170°C fan) / gas 4.5.",
+    "Divide the batter between the cupcake cases, filling each one right up to the top, then scatter the streusel over.",
+    "Bake for 35-40 minutes; they're ready when the tops spring back to a light press or a skewer pushed into the centre comes out dry."
    ]
   }
  },
@@ -10363,6 +10380,7 @@
    "nutrition leaked",
    "category should be Soup"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Soup",
    "cookMinutes": 30,
@@ -10425,13 +10443,13 @@
    "prepMinutes": 15,
    "servings": 4,
    "steps": [
-    "Peel (optional) and chop all the vegetables.",
-    "Heat the avocado oil in a soup pot, add the onion and sauté for about 1 minute.",
-    "Add the chicken with some salt and pepper and sauté for 5 more minutes.",
-    "Once the chicken has some colour, add the remaining vegetables, bay leaf and bone broth.",
-    "Bring to a boil, then simmer on low heat for about 20 minutes.",
-    "Remove the chicken, shred the meat and discard the bones and skin. Return the meat to the soup.",
-    "Season with salt and pepper to taste."
+    "Prepare all the vegetables, chopping them into pieces and peeling them first if you like.",
+    "Warm the avocado oil in a large soup pot, then add the onion and cook it, stirring, for about 1 minute.",
+    "Put the chicken in, season it with salt and pepper and cook, stirring, for 5 more minutes.",
+    "When the chicken has picked up a little colour, add the rest of the vegetables along with the bay leaf and the bone broth.",
+    "Let the soup come up to a boil, then lower the heat and leave it to simmer gently for about 20 minutes.",
+    "Lift out the chicken and pull the meat into shreds, throwing away the skin and bones. Stir the shredded meat back into the pot.",
+    "Taste and finish with salt and pepper as needed."
    ]
   }
  },
@@ -10719,6 +10737,7 @@
    "name-first amounts with '?' and conflicting units",
    "alternate method duplicated as steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Drink",
    "cookMinutes": 0,
@@ -10766,14 +10785,14 @@
     }
    ],
    "name": "Lotus Biscoff Frappe",
-   "notes": "Times are estimates: the original recipe didn't list them. For a layered version, dissolve the spread into the coffee, smear 1 tsp spread inside the glass, add ice and milk, then pour the coffee mixture over.",
+   "notes": "Times are estimates, as the original recipe didn't give them. For a layered drink, stir the spread into the coffee until it melts, spread 1 tsp of it around the inside of the glass, fill the glass with ice and milk, then pour the coffee mixture on top.",
    "prePrep": [],
    "prepMinutes": 5,
    "servings": 1,
    "steps": [
-    "Stir the coffee and sugar into the hot water until dissolved.",
-    "Add the milk and 1 tbsp Biscoff spread, then add the ice cubes.",
-    "Shake well and serve over ice with a Biscoff biscuit."
+    "Put the coffee and sugar in the hot water and stir until both have dissolved.",
+    "Pour in the milk, add 1 tbsp Biscoff spread and then the ice cubes.",
+    "Shake everything together until frothy, then pour over ice and serve with the Lotus Biscoff biscuit on the side."
    ]
   }
  },
@@ -10785,6 +10804,7 @@
    "invented cook time",
    "emoji and Urdu chatter in method"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 0,
@@ -10827,14 +10847,14 @@
     }
    ],
    "name": "Tomato Chutney",
-   "notes": "Some amounts are estimates: the original recipe didn't list them, so adjust to taste.",
+   "notes": "Some amounts are estimates, as the original recipe didn't give them, so season to taste.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Wash and chop the tomatoes, onion, green chillies, garlic and coriander leaves.",
-    "Blend everything together with the salt and lemon juice.",
-    "Serve with rice dishes such as mandi, kabsa or pulao."
+    "Give the tomatoes, onion, green chillies, garlic and coriander leaves a wash, then chop them.",
+    "Put everything in a blender with the salt and lemon juice and blitz together.",
+    "Enjoy it alongside rice dishes – it goes well with mandi, kabsa or pulao."
    ]
   }
  },
@@ -13846,6 +13866,7 @@
    "salad categorised as Main",
    "section heading"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 0,
@@ -13898,9 +13919,9 @@
    "prepMinutes": 5,
    "servings": 2,
    "steps": [
-    "Trim the ends of the cucumber and slice thinly into ¼-inch pieces. Transfer to a large bowl.",
-    "In a small bowl, combine the garlic, soy sauce, sesame oil, gochugaru, vinegar, sugar and sesame seeds.",
-    "Pour the dressing over the cucumber and mix until coated. Enjoy immediately or chill for 10 minutes for best results."
+    "Cut both ends off the cucumber, then slice it into thin rounds about 5 mm thick and put them in a large bowl.",
+    "Make the dressing in a small bowl by stirring together the garlic, soy sauce, sesame oil, gochugaru, vinegar, sugar and sesame seeds.",
+    "Tip the dressing over the cucumber and toss until every slice is coated. It's good straight away, though it tastes best after resting in the fridge for 10 minutes so the flavours soak in."
    ]
   }
  },
@@ -14277,6 +14298,7 @@
    "'Optional' heading",
    "prep notes fused into names"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 35,
@@ -14359,12 +14381,12 @@
    "prepMinutes": 10,
    "servings": 3,
    "steps": [
-    "Pat the wings dry with kitchen paper and place in a large bowl. Preheat the oven to 425°F.",
-    "Pound the shallot, lemongrass, garlic, ginger and salt in a mortar and pestle or food processor to a thick paste. Add to the wings.",
-    "Add the remaining ingredients, finishing with the potato starch, and mix well until the wings are coated in batter.",
-    "Give the wings a final toss and lay in a single layer on a lined baking sheet, well spaced.",
-    "Reduce the oven to 400°F and bake for 35 minutes, flipping halfway.",
-    "Garnish with green onion if using."
+    "Dry the wings well with kitchen paper and put them in a large bowl. Heat the oven to 220°C (200°C fan).",
+    "In a mortar and pestle or a food processor, pound the shallot, lemongrass, garlic, ginger and salt until they form a thick paste – the smoother, the better. Stir the paste into the wings.",
+    "Add the cold water, soy sauce, curry powder, turmeric powder, sugar and Shaoxing cooking wine, then the potato starch last of all, and mix thoroughly until each wing has a batter coating.",
+    "Toss the wings once more in the batter, then arrange them in one layer on a lined baking sheet with space between each so they crisp up.",
+    "Turn the oven down to 200°C (180°C fan) and bake for 35 minutes, turning the wings over at the halfway point.",
+    "Scatter over the green onion, if you're using it, and serve."
    ]
   }
  },
@@ -29474,6 +29496,7 @@
    "brand chatter in names",
    "URL in steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 10,
@@ -29546,16 +29569,16 @@
     }
    ],
    "name": "Tofu Stir Fry",
-   "notes": "Use tamari for gluten-free. Any sugar or starch works; without starch the sauce is thinner. Keeps 5–7 days in the fridge or 3 months frozen.",
+   "notes": "For a gluten-free version, swap the soy sauce for tamari. Any kind of sugar or starch will do; leave the starch out and the sauce stays thinner. Store in the fridge for 5–7 days, or freeze for up to 3 months.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Mix all the sauce ingredients (stock, soy sauce, sugar, cornstarch and pepper flakes) until combined. Set aside.",
-    "Heat 1 tbsp oil in a wok or frying pan over medium-high heat. Fry the tofu until golden on all sides, then set aside.",
-    "Add the remaining oil and, when hot, stir-fry the vegetables, garlic and ginger over high heat for 2–3 minutes.",
-    "Return the tofu, add the sauce and cook, stirring, for 1–2 minutes until the sauce thickens.",
-    "Season with salt if needed and serve over noodles or rice."
+    "Whisk the stock, soy sauce, brown sugar, cornstarch and red pepper flakes together in a jug until the starch has dissolved, then put the sauce to one side.",
+    "Set a wok or large frying pan over medium-high heat with 1 tbsp oil. Once it's hot, add the tofu and fry, turning, until every side is golden, then lift it out onto a plate.",
+    "Pour the remaining oil into the pan and let it heat up. Turn the heat to high and stir-fry the broccoli, red bell pepper, carrots and onion with the garlic and ginger for 2–3 minutes so they soften but keep a little crunch.",
+    "Tip the tofu back in, pour over the sauce and keep stirring for 1–2 minutes; it's ready when the sauce has thickened and coats everything.",
+    "Taste, add a pinch of salt if it needs it, and serve on rice or noodles."
    ]
   }
  },
@@ -30248,6 +30271,7 @@
    "can size fused into name",
    "invented 10/30 min times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 40,
@@ -30330,15 +30354,15 @@
     }
    ],
    "name": "Instant Pot Habanero Chili",
-   "notes": "Times are estimates: the original recipe didn't list them. Use 2 habaneros if you like it very spicy.",
+   "notes": "Times are estimates, as the original recipe didn't give any. For a much hotter chili, use 2 habaneros.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 4,
    "steps": [
-    "Set the Instant Pot to Sauté and add the oil, onion and garlic. Sauté for 2 minutes.",
-    "Add the ground beef and cook until browned.",
-    "Add the remaining ingredients and mix well.",
-    "Secure the lid, close the valve and pressure cook on high for 35 minutes. Top with crumbled bacon, if using."
+    "Switch the Instant Pot to Sauté, then add the oil with the onion and garlic and cook for 2 minutes, stirring, until fragrant.",
+    "Brown the ground beef, breaking it up as it cooks.",
+    "Stir in the habanero, bell pepper, carrots, celery, diced tomatoes, chili powder, oregano, cumin powder, salt and paprika until evenly mixed.",
+    "Lock the lid on, turn the valve to sealing and cook at high pressure for 35 minutes. Serve scattered with the crumbled bacon, if you like."
    ]
   }
  },
@@ -31585,6 +31609,7 @@
    "category wrong",
    "cook time invented"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 20,
@@ -31662,21 +31687,21 @@
     }
    ],
    "name": "Pistachio Cake with Orange Blossom Icing",
-   "notes": "Total time about 2 hr 10 min including cooling. All-purpose flour gives a denser cake than cake-and-pastry flour.",
+   "notes": "Allow about 2 hr 10 min in total, including cooling time. Using all-purpose flour instead of cake-and-pastry flour makes a denser cake.",
    "prePrep": [],
    "prepMinutes": 40,
    "servings": 12,
    "steps": [
-    "Preheat the oven to 175°C (350°F) with a rack in the centre. Line four 8-9 inch foil cake pans with parchment and spray with flour-based baking spray.",
-    "Process the pistachios with the 90g flour and 1/4 tsp salt until finely ground. Sift into a bowl, regrinding any coarse pieces.",
-    "Beat the egg whites on medium-high until foamy, about 2 minutes, then gradually add half the sugar and beat to medium-stiff peaks, 3-4 minutes more.",
-    "In a very large bowl, beat the yolks with the remaining sugar until pale and thick, 3-4 minutes. Beat in the vanilla, orange zest and food colouring.",
-    "Fold a third of the whites into the yolks until no streaks remain, then gently fold in the rest. Fold in the pistachio mixture in thirds; the batter should look fluffy like meringue.",
-    "Divide between the pans, smooth the tops and bake for 18-20 minutes until golden and a tester comes out clean. Cool completely on a rack, about 1 hour.",
-    "For the icing, combine the 128g sugar and 37g flour in a saucepan over medium heat. Gradually whisk in the milk and keep whisking for 2-4 minutes until thick like pudding. Transfer to a bowl, cover the surface with plastic wrap and cool to room temperature, about 1 hour.",
-    "Beat the butter on high until fluffy, 1 minute. Beat in the cooled mixture 1 tbsp at a time until stiff peaks form, then beat in the orange blossom water and salt.",
-    "Place one layer on a cake stand, spread with 3/4 cup icing to the edge and repeat with the remaining layers.",
-    "Spread the remaining icing very thinly over the top and sides, scraping off excess for a naked look."
+    "Put a rack in the middle of the oven and heat it to 175°C (155°C fan). Line four 20–23 cm foil cake pans with baking parchment, then coat them with flour-based baking spray.",
+    "Blitz the pistachios in a food processor with the 90g flour and the 1/4 tsp salt until fine. Sift into a bowl, and grind any coarse bits left in the sieve again.",
+    "Whisk the egg whites on medium-high for about 2 minutes until foamy. Keep beating while you add half the sugar a spoonful at a time, then continue for 3-4 minutes more until they reach medium-stiff peaks.",
+    "Using a very large bowl, beat the yolks and the remaining sugar for 3-4 minutes until thick and pale, then mix in the vanilla, orange zest and food colouring.",
+    "Stir a third of the whites into the yolk mixture to loosen it, folding until no streaks show, then gently fold in the remaining whites. Add the pistachio mixture in three lots, folding each one in; you want a light batter that looks like meringue.",
+    "Share the batter between the pans and level the tops. Bake for 18-20 minutes, until golden and a skewer pushed into the middle comes out clean, then leave on a wire rack until completely cool, about 1 hour.",
+    "To make the icing, put the 128g sugar and 37g flour in a saucepan over medium heat. Whisk in the milk gradually, then keep whisking for 2-4 minutes until it thickens to a pudding-like consistency. Scrape into a bowl, press cling film onto the surface and leave for about 1 hour to come to room temperature.",
+    "Whip the butter on high for 1 minute until fluffy. Add the cooled icing base a tablespoon at a time, beating until it holds stiff peaks, then beat in the orange blossom water and the salt for the icing.",
+    "Set one cake layer on a stand, spread 3/4 cup icing right to the edge, then stack and ice the remaining layers the same way.",
+    "Finish with a very thin coat of the remaining icing over the top and sides, scraping most of it away so the cake shows through for a naked look."
    ]
   }
  },
