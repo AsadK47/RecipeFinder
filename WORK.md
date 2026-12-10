@@ -72,6 +72,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ 🔴 TOP *Recipes in our own words* batch 3 landed e114ffe..f9535d2 (builder 2026-12-10; 77/332; leftover branches agent/own-words-3 unmerged — delete, agent/own-words-3-land auto-cleanup). Next: batch 4 — rerun the ranking (DECISIONS *Own words batch 3*), draft on a scratch branch, land from a fresh `-land` branch off main so history holds only shipped versions; then 🐞 Settings audit, then 🐞 Profile redesign.
 ✅ Inbox 🐞 TOP Settings tab replaces the You avatar landed 7965196..c8fcd49 (builder 2026-12-10; leftover branch agent/settings-tab auto-cleanup). Next: 🔴 TOP PRIORITY Recipes in our own words (next batch of 25), then 🐞 Settings audit on `agent/settings-audit`, then 🐞 Profile redesign.
 ✅ Inbox 🟡 `TasteFingerprint` tags → `nameKey` landed a511c43..e843cf9 (builder 2026-12-10; leftover branches agent/taste-tags-key auto-cleanup, agent/taste-tags-key-red unmerged — delete). Next: Inbox 🟡 `DiscoveryPool.swift:199,207` tags → `nameKey`, unless BACKLOG's top-priority own-words rewrite (owner 2026-12-10) comes first.
 ✅ Inbox 🟡 `TasteFingerprint` category → `nameKey` landed beb1427..6acf328 (builder 2026-12-10; leftover branches agent/taste-category-key auto-cleanup, agent/taste-category-key-red unmerged — delete). Next: Inbox 🟡 `TasteFingerprint.swift:136` tags → `nameKey` (freeze 14 Dec).

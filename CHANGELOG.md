@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-10 · Recipes in our own words, batch 3 · f9535d2
+- For you: Twenty-five more bundled recipes, from Red Lentil Dal and Chicken Pad Thai to Chimney Cake, have freshly written methods with clear, friendly steps and oven temperatures in °C.
+- Behind the build: every rewrite is checked against its original text by a test; a fact-checker and a challenger read all 25 and their catches, like a missing oven preheat, were fixed before it shipped.
+
 ## 2026-12-10 · Inbox taste tags key · e843cf9
 - For you: Your taste profile on Me counts imported recipes toward Quick, Spicy, Comforting, Baking or Fresh even when their tags came in with a stray line break.
 - Behind the build: five new test cases failed first on the old code and pass with the fix; a challenger traced it and found no defects.

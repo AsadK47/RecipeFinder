@@ -4,6 +4,19 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · Own words batch 3 (builder)
+- Same ranking as batch 2 (327/332 matched: curated id via `stableUUID(lowercased source name)` + source URL ↔ seed
+  notes URL; top 25 unflagged by copied 7-word runs, ties in curated-key order: Red Lentil Dal … Pakistani Beef Kofta
+  Curry). Drafted by 3 parallel agents, 7-word gate run locally before push. Seed patched in Python (notes = new text +
+  the old URL suffix), byte-identical round trip of both JSON files checked first. Landed from `agent/own-words-3-land`
+  (fresh off main, draft seed commit squashed) because seed-history walks every commit that touched the seed: a draft
+  commit in the lineage would ship draft versions as "old copies". `ownWordsCopyRefreshes` now also expects the
+  history copy to share name + ingredient names with today's (challenger: an older pre-curation copy would refresh
+  too, so the test couldn't tell the lineage). Fact-check kept the mud cake's note without "times are estimates" (its
+  source gives ~2 h). Close paraphrase (LCS 0.27–0.53 vs source; batches 1–2 0.14–0.57) stays the accepted standard.
+  Pre-mortem: lost doneness/time → fact-checker; step loses its timer → durations checked by both reviewers; installs
+  keep old text → Pad Thai refresh case + history pin.
+
 ## 2026-12-10 · TasteFingerprint tags by `nameKey` (builder)
 - Same `nameKey` as the category fix; a strict superset of the old `.whitespaces` trim, so no tag that matched before stops matching. Pre-mortem: "Quick\n" tag ignored → `tagWithStrayNewline` (5 traits); over-matching → only edge whitespace/newlines collapse; DiscoveryPool tags left for their own Inbox item (WIP=1).
 
