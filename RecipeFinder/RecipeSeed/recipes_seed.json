@@ -1602,18 +1602,18 @@
       }
     ],
     "instructions" : [
-      "Defrost the pastry. Peel the apples and chop into cubes.",
-      "Put the apples in a saucepan, sprinkle evenly with the Demerara sugar, add the nutmeg, cinnamon and a splash of water, then cover and cook until translucent.",
-      "Meanwhile, rub together the butter, sugar, flour and oats until a crumble forms, then mix in the cinnamon.",
-      "Preheat the oven to 190C / 375F / gas 5 and grease the tins.",
-      "Line the tins with the pastry and blind bake for about 6 minutes.",
-      "Add the cooked apple, scatter the crumble over and pat it down with a spatula.",
-      "Bake for 25 minutes until golden. Sprinkle with cinnamon sugar and serve with custard."
+      "Thaw the pastry. Peel the apples and cut them into cubes.",
+      "Put the apples in a saucepan with an even sprinkling of Demerara sugar, the nutmeg, the cinnamon and a little water. Cover and cook until the apples turn translucent.",
+      "While they cook, rub the cold butter into the crumble sugar, flour and oats until it turns crumbly, then stir in the crumble cinnamon.",
+      "Heat the oven to 190°C (170°C fan), gas 5, and grease the tins.",
+      "Press the pastry into the tins and blind bake it for about 6 minutes.",
+      "Spoon in the cooked apple, cover with the crumble and press it down gently with a spatula.",
+      "Bake for 25 minutes until golden, then dust with cinnamon sugar. Custard goes alongside."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Apple Crumble Pie",
-    "notes" : "Some amounts are estimates: the original recipe didn't list them, so adjust to taste. Makes 1.5 pies; halve the crumble for one pie. Quick version: bake sugared apples 10 minutes, top with 400g crushed digestives mixed with 75g soft butter and bake 25-30 minutes. Hob Nobs work instead of digestives.",
+    "notes" : "Some amounts are estimates, since the original recipe left them out, so adjust to taste. This makes 1.5 pies; use half the crumble for a single pie. For a quicker version, bake the apples with their sugar for 10 minutes, cover them with 400g crushed digestives stirred into 75g soft butter, then bake for 25-30 minutes. Hob Nobs can replace the digestives.",
     "photoNames" : [
 
     ],
@@ -2376,20 +2376,20 @@
       }
     ],
     "instructions" : [
-      "Preheat the oven to 225C and grease a baking tray. Lay out the vegetables first, if using.",
-      "Spread the chicken on the tray and bake for 20 minutes.",
-      "Turn the chicken over and bake for another 20 minutes.",
-      "Check it is cooked through (opaque meat, clear juices) and serve."
+      "Heat the oven to 225°C (205°C fan) and grease a baking tray. If using vegetables (onions, peppers, carrots, potatoes or sweet potatoes), spread them on the tray first.",
+      "Arrange the chicken pieces in a single layer and roast for 20 minutes.",
+      "Flip the pieces and return to the oven for a further 20 minutes.",
+      "Make sure the chicken is cooked through, with opaque meat and clear juices, then serve."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Baked Peri Peri Chicken",
-    "notes" : "Times are estimates: the original recipe didn't list them. Variants: swap peri peri for Cajun seasoning; for jerk use jerk seasoning plus 2 tsp black pepper; for BBQ use 3 tbsp brown and BBQ sauce with 2 tsp honey instead of ketchup.",
+    "notes" : "Timings are estimates, as the original recipe gave none. Other styles: use Cajun seasoning in place of peri peri; for jerk, use jerk seasoning and add 2 tsp black pepper; for BBQ, replace the ketchup with 3 tbsp brown and BBQ sauce plus 2 tsp honey.",
     "photoNames" : [
 
     ],
     "prePrepInstructions" : [
-      "Pat the chicken dry with kitchen paper. Mix the ketchup, chicken seasoning, chilli, peri peri seasoning and oil, then coat the chicken evenly. Cover and marinate for 4 hours, or overnight."
+      "Dry the chicken with kitchen paper. Stir together the ketchup, chicken seasoning, chilli powder, peri peri seasoning and oil, and coat every piece of chicken well. Cover and leave to marinate for 4 hours or overnight."
     ],
     "prepTime" : "15 minutes",
     "rating" : 0,
@@ -2441,16 +2441,16 @@
       }
     ],
     "instructions" : [
-      "Preheat the oven to 200C / 400F / gas 6. No need to thaw the corn.",
-      "Rub each cob with the butter and sprinkle generously with Creole seasoning, salt and pepper.",
-      "Wrap each cob tightly in foil.",
-      "Bake on a tray for 35-45 minutes, or up to 50-55 minutes for large cobs or deeper roasting.",
-      "Unwrap carefully (watch for hot steam) and serve immediately."
+      "Heat the oven to 200°C (180°C fan), gas 6. The corn can go in straight from frozen.",
+      "Coat every cob in the butter, then season well with the Creole seasoning, salt and pepper.",
+      "Seal each cob snugly in its own piece of foil.",
+      "Lay them on a baking tray and bake for 35-45 minutes, or 50-55 minutes if the cobs are big or you like them more roasted.",
+      "Open the foil with care, as the steam is hot, and serve straight away."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Baked Corn on the Cob from Frozen",
-    "notes" : "Use 2-3 tbsp butter and 1-2 tsp seasoning to taste.\n\nhttps://theliveinkitchen.com/frozen-corn-on-the-cob/#recipe",
+    "notes" : "Adjust to taste: the butter can go up to 3 tbsp and the seasoning up to 2 tsp.\n\nhttps://theliveinkitchen.com/frozen-corn-on-the-cob/#recipe",
     "photoNames" : [
 
     ],
@@ -2913,18 +2913,18 @@
       }
     ],
     "instructions" : [
-      "Thinly slice the steak against the grain into 1/4-inch pieces. Mix with the cornstarch, soy sauce, Shaoxing wine, baking soda, pepper and oil and marinate for 15 minutes.",
-      "Combine the sauce soy sauce, oyster sauce, dark soy, sesame oil and sugar in a small bowl.",
-      "If needed, microwave the noodles in 60-second bursts until pliable, then gently separate by hand.",
-      "Heat the oil in a large pan over medium-high heat and fry the beef in a single layer until browned at the edges. Set aside.",
-      "In the residual oil, fry the scallion whites and garlic for 10 seconds.",
-      "Add the noodles and sauce and toss gently with two spatulas, lifting from the bottom.",
-      "Return the beef with the bean sprouts and scallion greens, toss to mix and remove from the heat."
+      "Cut the steak thinly across the grain into 1/4-inch slices, then mix with the cornstarch, marinade soy sauce, Shaoxing wine, baking soda, white pepper and marinade oil. Leave for 15 minutes.",
+      "In a small bowl, stir the sauce soy sauce with the dark soy sauce, oyster sauce, sesame oil and sugar.",
+      "If the noodles are stiff, microwave them in 60-second bursts until they bend easily, then pull them apart gently by hand.",
+      "Heat the vegetable oil in a big pan on a medium-high flame. Lay the beef in one layer and fry until the edges brown, then lift it out.",
+      "Fry the scallion whites and garlic in the oil left in the pan for 10 seconds.",
+      "Tip in the noodles and the sauce and turn them gently with two spatulas, lifting from underneath.",
+      "Add the beef back, scatter in the bean sprouts and the scallion greens, toss everything together and take off the heat."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Beef Chow Fun",
-    "notes" : "Don't skip the baking soda; it tenderises the beef. Freezing the steak for 45-60 minutes makes thin slicing easier.",
+    "notes" : "Keep the baking soda in; it makes the beef tender. Thin slicing is easier if the steak has spent 45-60 minutes in the freezer.",
     "photoNames" : [
 
     ],
@@ -3241,18 +3241,18 @@
       }
     ],
     "instructions" : [
-      "Thinly slice the steak against the grain into 1/4-inch pieces and mix with the marinade ingredients. Marinate for 15 minutes.",
-      "Combine the sauce ingredients in a small bowl.",
-      "Blanch the noodles in boiling water for 20-30 seconds until loosened, then rinse under cold water and drain well.",
-      "Heat 1 tbsp oil in a large pan over medium-high heat and fry the beef until cooked. Set aside.",
-      "Add the carrot, pepper and cabbage with 1/4 cup water and cook for 30-60 seconds until vibrant.",
-      "Add the noodles and sauce and toss until coated and no sauce remains in the pan.",
-      "Toss in the beef and green onions, then remove from the heat."
+      "Cut the steak across the grain into thin 1/4-inch slices, then toss with the marinade soy sauce, Shaoxing wine, marinade cornstarch, baking soda and marinade vegetable oil. Leave for 15 minutes.",
+      "Make the sauce in a small bowl by stirring together the garlic, the sauce soy sauce, dark soy sauce, oyster sauce, sesame oil, sugar, the sauce cornstarch and the chicken stock.",
+      "Blanch the noodles in a pot at a rolling boil for 20-30 seconds until they loosen, then refresh them under the cold tap and drain well.",
+      "Get the frying vegetable oil hot in a big pan on a medium-high flame, cook the beef through, then lift it out.",
+      "Tip in the carrot, bell pepper and cabbage, pour in the water and let them steam for 30-60 seconds, until the colours are bright.",
+      "Add the noodles with the sauce and toss until every strand is coated and the pan has no sauce left.",
+      "Return the beef, add the green onions, toss once more and take the pan off the heat."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Beef Lo Mein",
-    "notes" : "Udon works instead of lo mein noodles. Freeze the steak for 45-60 minutes for easier thin slicing.",
+    "notes" : "Udon makes a good swap for lo mein noodles. For easier thin slicing, put the steak in the freezer for 45-60 minutes first.",
     "photoNames" : [
 
     ],
@@ -3950,16 +3950,16 @@
       }
     ],
     "instructions" : [
-      "Set the pressure cooker to sauté and add the butter, garlic and mushrooms. Once the butter melts, sprinkle in the flour and stir to coat.",
-      "Add the broth, Worcestershire sauce and stew meat. Seal and pressure cook for 15 minutes.",
-      "Quick release, stir in the egg noodles and pressure cook for 3 minutes more, then quick release again.",
-      "Stir in the sour cream and season with salt and pepper.",
-      "For a thicker sauce, set to the soup setting, whisk the cornstarch with 1/4 cup broth, stir in and simmer until thickened."
+      "Put the pressure cooker on sauté and add the butter, garlic and mushrooms. When the butter has melted, scatter over the flour and stir so the mushrooms are coated.",
+      "Pour in the beef broth and Worcestershire sauce, then add the stew meat. Close and seal the lid and cook at pressure for 15 minutes.",
+      "Release the pressure quickly, stir through the egg noodles and cook at pressure for 3 minutes, then quick release once more.",
+      "Fold in the sour cream, then taste and season with salt and pepper.",
+      "If you'd like the sauce thicker, switch to the soup setting. Whisk the cornstarch into the cold water or a splash of the beef broth, stir it through and let it bubble until it thickens."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Instant Pot Beef Stroganoff",
-    "notes" : "Skip the noodles and serve over mashed potatoes or rice if you prefer.\n\nhttps://www.lecremedelacrumb.com/best-easy-instant-pot-beef-stroganoff/#wprm-recipe-container-24944",
+    "notes" : "Leave out the egg noodles and spoon it over mashed potatoes or rice instead, if you like.\n\nhttps://www.lecremedelacrumb.com/best-easy-instant-pot-beef-stroganoff/#wprm-recipe-container-24944",
     "photoNames" : [
 
     ],
@@ -5715,17 +5715,17 @@
       }
     ],
     "instructions" : [
-      "Put the softened butter in a bowl, sift in the powdered sugar and beat until light and fluffy.",
-      "Mix in half the flour until combined, then the rest.",
-      "Shape into a disc, wrap in cling film and refrigerate for 1 hour.",
-      "Preheat the oven to 180C (160C fan) / 350F.",
-      "Roll out the dough on floured baking paper and cut out shapes.",
-      "Transfer to a lined baking tray and bake for 12-15 minutes until lightly golden. Leave to cool."
+      "Sift the powdered sugar over the softened butter in a bowl and beat together until pale and fluffy.",
+      "Add half the flour and mix until combined, then work in the rest of the flour.",
+      "Form the dough into a disc, cover in cling film and chill for 1 hour.",
+      "Heat the oven to 180°C (160°C fan).",
+      "Dust baking paper with a little flour, roll the dough out on it and stamp out shapes.",
+      "Bake on a tray lined with baking paper for 12-15 minutes, until just golden, then let them cool."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Butter Cookies",
-    "notes" : "Times are estimates: the original recipe didn't list them.\n\nhttps://youtube.com/shorts/AKn9_SmRrLI?si=nlh-SHgb3QpYFtFF",
+    "notes" : "Timings are estimates, as the original recipe gave none.\n\nhttps://youtube.com/shorts/AKn9_SmRrLI?si=nlh-SHgb3QpYFtFF",
     "photoNames" : [
 
     ],
@@ -6099,15 +6099,15 @@
       }
     ],
     "instructions" : [
-      "Bring the water to a boil in a saucepan, add the tea and cardamom, then simmer on medium for a minute or two.",
-      "Add the milk and bring back to the boil over high heat.",
-      "As the chai rises, take the pan off the heat before it boils over. Repeat a few times, ladling and pouring it back to build flavour, or simmer for 3-5 minutes.",
-      "Strain into cups and sweeten to taste."
+      "Boil the water in a saucepan, then add the tea leaves and cardamom and let it simmer over medium heat for a minute or two.",
+      "Pour in the milk and turn the heat up to high to bring it back to the boil.",
+      "Watch as the chai climbs up the pan and lift it off the heat before it spills over. Do this a few times, scooping it up with a ladle and pouring it back for a deeper flavour, or leave it to simmer for 3-5 minutes.",
+      "Pour through a sieve into cups and stir in sugar or honey to taste."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Pakistani Chai",
-    "notes" : "2 black tea bags can replace the loose tea. Use less milk and more water for a lighter chai.\n\nhttps://www.teaforturmeric.com/authentic-pakistani-chai/",
+    "notes" : "Two black tea bags work in place of the loose tea. For a lighter cup, use a little less milk and a little more water.\n\nhttps://www.teaforturmeric.com/authentic-pakistani-chai/",
     "photoNames" : [
 
     ],
@@ -9555,21 +9555,21 @@
       }
     ],
     "instructions" : [
-      "Bake the marinated chicken thighs.",
-      "Combine the dough ingredients and divide into 1-inch balls.",
-      "Fill the dumplings with the shawarma chicken.",
-      "Cook the dumplings.",
-      "Serve with pomegranate molasses, toum and pickled onions."
+      "Bake the marinated chicken until cooked through, with no pink and clear juices.",
+      "Bring together the room temperature water, baking powder, yeast, flour and dough sugar into a dough, then pinch it into 2.5 cm (1-inch) balls.",
+      "Wrap each piece of dough around a spoonful of the shawarma chicken.",
+      "Cook the filled dumplings.",
+      "Serve with pomegranate molasses, toum and Arabic pickled onions."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Chicken Shawarma Dumplings",
-    "notes" : "Amounts and times are estimates: the original recipe didn't list them, so adjust to taste.",
+    "notes" : "The original recipe gave no amounts or timings, so these are estimates; adjust to taste.",
     "photoNames" : [
 
     ],
     "prePrepInstructions" : [
-      "Marinate the chicken thighs in the combined marinade ingredients overnight."
+      "Stir together the yoghurt, olive oil, lemon juice, orange juice, white vinegar and tomato paste with the fresh garlic, garlic powder, onion powder, turmeric, cumin, paprika, allspice, ground coriander, cardamom, salt and marinade sugar, then coat the chicken and leave it to marinate overnight."
     ],
     "prepTime" : "30 minutes",
     "rating" : 0,
@@ -13745,15 +13745,15 @@
       }
     ],
     "instructions" : [
-      "Add the rice, swede (if using), ginger and stock to the Ninja.",
-      "Pressure cook, then allow a natural release for 10 minutes.",
-      "Stir well to make sure nothing is sticking to the bottom.",
-      "Serve drizzled with sesame oil and sprinkled with white pepper and chopped spring onions."
+      "Put the rice, ginger, stock and the swede, if you're using it, into the Ninja.",
+      "Cook under pressure, then leave the pressure to drop naturally for 10 minutes.",
+      "Give it a good stir, scraping the base so nothing catches.",
+      "Ladle into bowls, drizzle with sesame oil and finish with a sprinkle of white pepper and spring onions."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Ninja Foodi Congee",
-    "notes" : "Amounts and times are estimates: the original recipe didn't list them all, so adjust to taste. 0.25 tsp ginger powder can replace the fresh ginger.",
+    "notes" : "Some amounts and timings weren't in the original recipe, so these are estimates; adjust to taste. Swap the fresh ginger for 0.25 tsp ginger powder if you like.",
     "photoNames" : [
 
     ],
@@ -17293,12 +17293,12 @@
       }
     ],
     "instructions" : [
-      "Turn the grass jelly out onto a cutting board (it's slippery). Cut half into small cubes and half into medium cubes, and put them in two bowls.",
-      "Whisk the brown sugar and water in a small saucepan, bring to a boil, then simmer, stirring, until reduced to a thick syrup.",
-      "Divide half the syrup between the bowls of grass jelly and mix gently; reserve the rest.",
-      "Spoon some grass jelly into the base of each tall glass, add 3-5 ice cubes and more grass jelly.",
-      "Drizzle the reserved syrup down the inside of the glass for a marbled effect and top with more grass jelly.",
-      "Pour 1 cup milk into each glass and serve."
+      "Tip the grass jelly out of the can onto a chopping board, taking care as it slides about. Dice one half finely and the rest into medium pieces, keeping the two sizes in separate bowls.",
+      "In a small saucepan, whisk the brown sugar into the cold water. Bring it to the boil, then lower to a simmer and keep stirring until it reduces to a thick syrup.",
+      "Spoon half the syrup over the two bowls of jelly pieces and fold it through gently. Keep the rest of the syrup for later.",
+      "Put a mix of jelly pieces in the bottom of each tall glass, add 3-5 ice cubes, then pile more jelly on top.",
+      "Trickle the saved syrup down the sides of each glass so it streaks, then add a final layer of jelly.",
+      "Share the milk between the glasses and enjoy straight away."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
@@ -23502,16 +23502,16 @@
       }
     ],
     "instructions" : [
-      "Preheat the oven to 190°C. Grease two 20 cm cake tins and dust with flour.",
-      "Cream the sugar and butter, then add the eggs one at a time, followed by the lemon juice.",
-      "Fold in the flour, baking powder and salt, then divide between the tins.",
-      "Bake for 20–25 minutes until the sponge springs back when pressed.",
-      "Cool completely, then sandwich with the jam and strawberries and dust with icing sugar."
+      "Heat the oven to 190°C (170°C fan). Grease a pair of 20 cm round tins and dust the insides with a little of the self-raising flour.",
+      "Beat the caster sugar with the butter until creamy. Add the eggs one by one, beating after each, then mix in the lemon juice.",
+      "Gently fold through the self-raising flour along with the baking powder and salt, then share the batter evenly between the tins.",
+      "Bake for 20–25 minutes, until the tops bounce back when you press them lightly.",
+      "Leave the sponges to cool fully. Spread the strawberry jam over one, top with the strawberries, set the second sponge on top and sift over the icing sugar."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Lemon Sponge Cake",
-    "notes" : "Times are estimates: the original recipe didn't list them.",
+    "notes" : "The timings are estimates because the original recipe left them out.",
     "photoNames" : [
 
     ],
@@ -24218,18 +24218,18 @@
       }
     ],
     "instructions" : [
-      "Bring about 5 cups of water to the boil. Add the tapioca pearls, reduce to a rolling boil and cook uncovered for 10 minutes, stirring occasionally.",
-      "Turn off the heat, cover and leave for 10 minutes until the pearls are completely translucent (a further 2–3 minutes if any white centres remain).",
-      "Drain in a fine sieve and rinse under cold water until cool. Drain well and transfer to a large bowl.",
-      "Stir the coconut milk well in the can, then mix it into the tapioca. Set aside.",
-      "Peel and slice 2 mangoes and blend with the condensed milk until smooth. Divide among 4 bowls or glasses.",
-      "Dice the remaining mango into 1 cm cubes.",
-      "Spoon the coconut sago over the mango layer, top with diced mango and a mint leaf, and serve cold."
+      "Once a medium pan of water is boiling, tip in the tapioca pearls, lower the heat to keep a rolling boil and leave the lid off for 10 minutes, stirring now and then.",
+      "Take the pan off the heat, put the lid on and let the pearls sit for 10 minutes until fully clear; give them 2–3 more minutes if you still see white centres.",
+      "Tip into a fine sieve and run cold water over the pearls until cool, then drain well and move them to a large bowl.",
+      "Mix the coconut milk thoroughly inside the can, then stir it through the tapioca and set aside.",
+      "Peel and slice some of the mangoes, keeping one back for the topping, then whizz the slices with the condensed milk to a smooth purée. Share between 4 bowls or glasses.",
+      "Peel the remaining mango and cut it into 1 cm dice.",
+      "Spoon the coconut sago on top of the mango purée, scatter over the diced mango, garnish with mint leaves and serve chilled."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Mango Sago",
-    "notes" : "You can mix everything in one bowl instead, but you'll lose the layered effect.",
+    "notes" : "Use about 5 cups of water to boil the pearls. For a quicker version, stir everything together in one bowl; you'll just lose the layers.",
     "photoNames" : [
 
     ],
@@ -24498,16 +24498,16 @@
       }
     ],
     "instructions" : [
-      "Preheat the oven to 180°C (gas mark 4) and line a tray with greaseproof paper.",
-      "Whisk the margarine until light, then beat in the caster sugar.",
-      "Sift in the flour and add the almond and vanilla extracts; mix to a dough.",
-      "Shape into flat discs about the size of a £2 coin (not balls, which take longer to bake) and space them out on the tray.",
-      "Bake for about 10 minutes. Break one open to check — once no dough looks translucent, remove and leave to cool."
+      "Heat the oven to 180°C (160°C fan, gas mark 4) and cover a baking tray with greaseproof paper.",
+      "Whisk the margarine on its own until pale and fluffy, then beat the caster sugar through it.",
+      "Sift over the plain flour, add the almond extract and vanilla extract and work everything together into a soft dough.",
+      "Press pieces of dough into flat rounds roughly the size of a £2 coin, rather than balls, which need longer in the oven. Arrange them on the tray with room between each.",
+      "Bake for about 10 minutes. Snap one in half: if the centre still looks translucent, give them a little longer; once it's opaque all the way through, take them out and let them cool."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Margarine Cookies",
-    "notes" : "Times are estimates: the original recipe didn't list them.",
+    "notes" : "The timings are estimates because the original recipe left them out.",
     "photoNames" : [
 
     ],
@@ -24816,16 +24816,16 @@
       }
     ],
     "instructions" : [
-      "Bake, deep fry or air fry the chips according to the packet instructions until crisp and golden.",
-      "Heat 1 tbsp oil in a pan over low-medium heat. Stir-fry the onion for a few seconds, then add the garlic and sauté until light brown.",
-      "Add the turmeric, curry powder, chilli and black pepper and stir-fry until fragrant. Add the ketchup, salt and water (plus more water if needed).",
-      "Once the sauce starts to thicken, add the chips and toss for 1 minute to coat evenly.",
-      "Turn off the heat, sprinkle with coriander and chilli slices and serve immediately."
+      "Cook the chips however you like (oven, deep fryer with the frying oil, or air fryer), following the packet, until golden and crisp.",
+      "Warm the vegetable oil in a frying pan over a low to medium heat. Toss in the onion for a few seconds, then add the garlic and cook until lightly golden.",
+      "Stir in the turmeric, curry powder, crushed chilli and black pepper and fry briefly until they smell aromatic. Add the tomato ketchup, salt and water, with a splash more water if it looks dry.",
+      "When the sauce begins to thicken, tip in the chips and toss for 1 minute so every chip is coated.",
+      "Take the pan off the heat, scatter over the coriander and green chilli and serve straight away."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Masala Chips",
-    "notes" : "Swap ketchup for 1 tbsp tomato purée plus 1 tsp each lime juice and sugar. Best eaten fresh. Serves up to 4 as a side.\n\nhttps://khinskitchen.com/masala-chips/",
+    "notes" : "No ketchup? Use 1 tbsp tomato purée with 1 tsp lime juice and 1 tsp sugar instead. Enjoy them fresh from the pan. Makes enough for up to 4 as a side.\n\nhttps://khinskitchen.com/masala-chips/",
     "photoNames" : [
 
     ],
@@ -25058,11 +25058,11 @@
       }
     ],
     "instructions" : [
-      "Pit and soak the dates, then blend to a paste in a food processor.",
-      "Add everything else and pulse until well combined but still textured.",
-      "Press evenly into a parchment-lined dish to your preferred thickness.",
-      "Press extra Lil Bucks gently into the top.",
-      "Freeze for at least an hour, then slice with a pizza cutter."
+      "Take the stones out of the dates and leave them to soak, then whizz them in a food processor until smooth.",
+      "Tip in the Lil Bucks, oats, shredded coconut, tahini, coconut oil, maple syrup and matcha, and pulse until it all comes together but still has some texture.",
+      "Spread into a dish lined with baking paper and press it flat, as thick or thin as you like, keeping it level.",
+      "Scatter more Lil Bucks over the surface and press them in lightly.",
+      "Pop it in the freezer for at least an hour, then cut into bars with a pizza cutter."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
@@ -26036,17 +26036,17 @@
       }
     ],
     "instructions" : [
-      "Sift the flour, matcha, baking powder, salt and sugar together into a bowl.",
-      "Add the butter and cut it into small pieces with a spatula until crumbly.",
-      "Add the milk and bring together into a rough dough. Wrap in plastic and refrigerate for about 1 hour.",
-      "Dust the dough and board with flour. Roll out and fold repeatedly, then cut into your desired shapes.",
-      "Place on a parchment-lined tray, leaving space for them to spread, and brush with milk (or egg wash).",
-      "Bake in a preheated oven at 180°C for 25 minutes, then cool on a rack."
+      "Sift the cake flour, matcha powder, baking powder, salt and sugar into a mixing bowl.",
+      "Drop in the butter and chop it through the dry mix with a spatula until it looks like coarse crumbs.",
+      "Pour in the milk and press everything into a shaggy dough. Wrap in cling film and chill for about 1 hour.",
+      "Dust the worktop and dough with a little extra flour. Roll it out, fold it over and repeat several times, then cut into whatever shapes you like.",
+      "Arrange on a tray lined with baking paper, spaced well apart as they grow in the oven, and brush the tops with a little extra milk (or beaten egg).",
+      "Bake in an oven heated to 180°C (160°C fan) for 25 minutes, then move to a wire rack to cool."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Matcha Scones",
-    "notes" : "Times are estimates: the original recipe didn't list them. Best warm and freshly baked, with jam, butter or cream.\n\nhttps://m.10000recipe.com/zh/6889037/%E5%88%B6%E4%BD%9C%E6%8A%B9%E8%8C%B6%E5%8F%B8%E5%BA%B7%E9%A5%BC%EF%BC%81",
+    "notes" : "The timings are estimates because the original recipe left them out. They taste best eaten warm on the day, with jam, butter or cream.\n\nhttps://m.10000recipe.com/zh/6889037/%E5%88%B6%E4%BD%9C%E6%8A%B9%E8%8C%B6%E5%8F%B8%E5%BA%B7%E9%A5%BC%EF%BC%81",
     "photoNames" : [
 
     ],
@@ -30211,22 +30211,22 @@
       }
     ],
     "instructions" : [
-      "Toast the coriander seeds, cinnamon and cloves in the Instant Pot on Sauté for about 2 minutes until fragrant, then set aside.",
-      "When the pot is hot, add the oil and place the onions flat side down with the ginger. Char without moving for about 5 minutes, adding the garlic after 4 minutes.",
-      "Deglaze with 1/2 cup cold water. Add the toasted spices, rock sugar, coriander bunch, fish sauce, salt and 3.5 cups cold water.",
-      "Add the chicken (plus neck and feet if you have them) and pour in 4 cups cold water so it's at least 90% submerged.",
-      "Pressure cook on high for 10 minutes, then natural release for 20 minutes before venting the rest.",
-      "Meanwhile, soak the sliced white onion in cold water for 15 minutes and prepare the other garnishes.",
-      "Once natural release starts, cover the noodles with lightly salted boiling water and soak for 18-25 minutes, stirring occasionally, until cooked. Drain and rinse under cold water.",
-      "Transfer the chicken to a bowl of cold water. Strain the broth through a fine sieve and skim off the fat.",
-      "Bring the broth back to the boil on Sauté and season generously with salt. Debone the chicken and cut into pieces.",
-      "Divide the noodles and chicken between bowls, top with white onion, green onion, coriander leaves, quail eggs and black pepper, then pour over the boiling broth.",
-      "Serve with bean sprouts, lime wedges, herbs, chilli, hoisin and sriracha on the side."
+      "Switch the Instant Pot to Sauté and warm the coriander seeds, cinnamon stick and cloves for about 2 minutes, until they smell toasty. Lift them out and keep to one side.",
+      "Once the pot reads hot, swirl in the vegetable oil, then lay the onions cut side down next to the ginger. Leave them untouched for about 5 minutes so they blacken, dropping in the garlic at the 4-minute mark.",
+      "Splash in a little of the cold water and scrape up the browned bits. Return the toasted spices, then add the rock sugar, the coriander bunch, fish sauce, salt and some of the cold water.",
+      "Lower in the chicken (with the neck and feet too, if they came with it), then add the rest of the cold water until at least 90% of the bird is under the liquid.",
+      "Lock the lid and set it to high pressure for 10 minutes. Let the pressure drop naturally for 20 minutes, then open the valve to vent what's left.",
+      "While it cooks, let the sliced white onion soak for 15 minutes in a bowl of cold water to mellow it, and get the remaining garnishes ready.",
+      "When the natural release begins, put the banh pho in a large bowl and cover with lightly salted boiling water. Leave for 18-25 minutes, giving it an occasional stir, until tender, then drain and run under the cold tap.",
+      "Check the thickest part of the thigh reaches 75°C with clear juices (if not, pressure cook it a little longer), then move the chicken into a bowl of cold water to firm up and cool. Pour the broth through a fine sieve and skim away the fat.",
+      "Return the broth to the pot and bring it up to the boil on Sauté, adding plenty of salt to taste. Pull the cooled chicken off the bone in pieces.",
+      "Share the banh pho and chicken among the bowls. Scatter over the white onion, chopped green onion stalk, coriander leaves, quail eggs and a grind of black pepper, then ladle in the boiling broth.",
+      "Bring bean sprouts, lime wedges, mint, Thai basil, Thai chilli pepper, hoisin sauce and sriracha to the table for everyone to add."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Instant Pot Pho Ga (Vietnamese Chicken Noodle Soup)",
-    "notes" : "Times are estimates: the original recipe didn't list them. Total time about 1 hr 25 min. Star anise is deliberately left out so it doesn't overpower the clean broth.\n\nhttps://www.pressurecookrecipes.com/instant-pot-pho-ga/",
+    "notes" : "The original recipe gave no step timings, so these are estimates; allow roughly 1 hr 25 min overall. Star anise is left out on purpose to keep the broth clean and delicate.\n\nhttps://www.pressurecookrecipes.com/instant-pot-pho-ga/",
     "photoNames" : [
 
     ],
@@ -31624,16 +31624,16 @@
       }
     ],
     "instructions" : [
-      "Melt the butter in a pan and sauté the onion until translucent.",
-      "Add the rice and toast for 3 minutes.",
-      "Add the stock and sauté for 1 minute.",
-      "Transfer to the rice cooker with the water, paprika, seasoned salt and pepper and mix well.",
-      "Cook for 15-20 minutes, then fluff with the paddle and serve."
+      "Melt the butter in a frying pan, add the onion and cook gently until soft and see-through.",
+      "Tip in the rice and stir it around for 3 minutes to toast.",
+      "Pour in the stock and keep stirring for 1 minute.",
+      "Scrape everything into the rice cooker, add the water, paprika, seasoned salt and cracked pepper and give it a good stir.",
+      "Cook for 15-20 minutes, then loosen the grains with a paddle and serve."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Rice Cooker Pilau",
-    "notes" : "Times are estimates: the original recipe didn't list them.\n\nhttps://youtube.com/shorts/76A0dHz3oKE?si=edxUs0kZCq5wPRKc",
+    "notes" : "The timings are estimates because the original recipe left them out.\n\nhttps://youtube.com/shorts/76A0dHz3oKE?si=edxUs0kZCq5wPRKc",
     "photoNames" : [
 
     ],
@@ -34048,16 +34048,16 @@
       }
     ],
     "instructions" : [
-      "Stir together the spices, salt, honey and tomato paste in the slow cooker.",
-      "Whisk in a little stock at a time until loosened, then add the rest and whisk until combined.",
-      "Add the chicken and turn to coat both sides.",
-      "Cover and cook on low for 8 hours or high for 4 hours.",
-      "Shred the chicken with two forks and serve with coriander and lime, over rice or with taco toppings."
+      "In the slow cooker pot, mix the chipotle chilli powder, onion powder, garlic powder, cumin, sea salt, honey and tomato paste into a thick paste.",
+      "Whisk in a little of the chicken stock, a splash at a time, until the paste loosens up, then pour in the rest of the chicken stock and whisk until smooth.",
+      "Lay the chicken in the pot and turn each piece so both sides are coated.",
+      "Put the lid on and cook for 8 hours on low or 4 hours on high, until the chicken is cooked through with no pink in the middle.",
+      "Pull the chicken apart with two forks. Scatter over the coriander, add the lime wedges and serve on rice or with your favourite taco toppings."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Slow Cooker Chipotle Chicken",
-    "notes" : "Check small breasts (under 8oz) from 6 hours on low. Add 2 tsp smoked paprika for extra smokiness. Freezes for up to 3 months.\n\nhttps://getinspiredeveryday.com/food/slow-cooker-chipotle-chicken/#recipe",
+    "notes" : "Smaller breasts (under 8oz each) may be ready from around 6 hours on low, so start checking then. For a smokier flavour, stir in 2 tsp smoked paprika. Keeps in the freezer for up to 3 months.\n\nhttps://getinspiredeveryday.com/food/slow-cooker-chipotle-chicken/#recipe",
     "photoNames" : [
 
     ],
@@ -34302,17 +34302,17 @@
       }
     ],
     "instructions" : [
-      "Preheat the oven to gas mark 4.",
-      "Pat the turkey legs dry and chop into large, satsuma-sized chunks.",
-      "Mix the butter with the seasonings and coat the turkey chunks with the butter mix.",
-      "Place a rack in an oven tray, lay foil over the rack and lay the turkey pieces out on it.",
-      "Cover with foil, sealing the edges so no steam can escape.",
-      "Bake for 1.5 hours."
+      "Heat the oven to 180°C (160°C fan, gas mark 4).",
+      "Dry the turkey legs with kitchen paper, then cut them into big chunks roughly the size of a satsuma.",
+      "Beat the Jollof seasoning, garlic granules, paprika and Italian seasoning into the butter, then rub it all over the turkey.",
+      "Set a rack inside a roasting tray, cover the rack with a sheet of foil and spread the turkey pieces over it.",
+      "Lay more foil over the top and crimp the edges tightly to trap all the steam inside.",
+      "Roast for 1.5 hours."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Baked Smoked Turkey Legs",
-    "notes" : "Amounts and times are estimates: the original recipe didn't list them, so adjust to taste.",
+    "notes" : "The amounts and timings are estimates because the original recipe left them out, so adjust them to suit you.",
     "photoNames" : [
 
     ],
@@ -35967,22 +35967,22 @@
       }
     ],
     "instructions" : [
-      "Preheat the oven to 180°C (gas mark 4) and butter and line an 18cm cake tin. Warm the butter and milk together in a bowl over hot water.",
-      "Set the bowl of eggs over a pan of hot water, add the sugar and honey and stir until the sugar melts and the mixture reaches 40°C. Remove from the heat and add the vanilla.",
-      "Whip with a hand mixer on high for 2.5 minutes, medium for 2.5 minutes, then low for 1.5 minutes, until the batter falls in a thick ribbon.",
-      "Sift in the flour and fold gently from the bottom up until just combined.",
-      "Mix a little batter into the warm butter and milk, then fold it back into the rest evenly.",
-      "Pour into the tin, tap on the counter to remove bubbles and bake for 20–30 minutes until risen and springy. Cool upside down on a rack, then remove the paper.",
-      "Whip the 300g cream; when it starts to thicken, add the strawberry jam and a little food colouring and whip to soft peaks.",
-      "Level the cake and slice into 3 layers. Place the first layer on a turntable, spread with jam and strawberry cream and press in the strawberry pieces.",
-      "Repeat with the second layer, top with the last layer and cover the top and sides with the remaining cream, smoothing with a straight spatula.",
-      "Chill the cake for a while. Whip the 60g cream with 6g sugar to 60–70% (pourable), pour over the top and let it flow slightly down the sides.",
-      "Decorate with strawberries and mint leaves, if using."
+      "Heat the oven to 180°C (160°C fan, gas mark 4). Grease an 18cm cake tin and line it with paper. Set the unsalted butter and milk in a small bowl over hot water so they warm through.",
+      "Put the eggs in a heatproof bowl over a pan of hot water. Stir in the sugar and honey and keep stirring until the sugar dissolves and the eggs reach 40°C, then lift the bowl off and stir in the vanilla extract.",
+      "Beat with a hand mixer on high for 2.5 minutes, drop to medium for another 2.5 minutes, then finish on low for 1.5 minutes to even out the bubbles. The batter is ready when it trails off the beaters in a thick ribbon.",
+      "Sift the cake flour over the top and fold it through with a scooping motion from the bottom of the bowl, stopping once no streaks remain.",
+      "Stir a spoonful of batter into the warm butter mixture to loosen it, then fold this back through the main bowl until evenly blended.",
+      "Pour into the prepared tin and tap it firmly on the worktop to knock out large bubbles. Bake for 20–30 minutes, until well risen and springy to the touch. Turn the cake upside down on a wire rack to cool, then peel away the paper.",
+      "For the filling, whip the filling whipping cream until it begins to thicken, then add the strawberry jam and a little red food colouring and keep whipping to soft peaks.",
+      "Trim the top of the cooled sponge flat and cut it into 3 even layers. Set the first layer on a turntable, spread over a thin coat of jam and some of the pink cream, then dot with the strawberries and press them in gently.",
+      "Add the second layer and fill it the same way, then place the final layer on top. Cover the top and sides with the rest of the pink cream, holding a straight spatula steady while you turn the cake to get smooth sides.",
+      "Pop the cake in the fridge to firm up for a while. Meanwhile, whip the decorating whipping cream with the decorating sugar until it is 60–70% whipped and still pourable. Pour it over the top of the cake and nudge it so it runs a little way down the sides.",
+      "Finish by arranging strawberries on top and, if you like, the mint leaves."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Strawberry Cream Cake",
-    "notes" : "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste. Pat the strawberry pieces dry on kitchen paper so they don't make the cream watery. For 3–4 thinner layers baked separately, bake 15–20 minutes.",
+    "notes" : "A few amounts and times here are estimates because the original recipe left them out, so adjust them to your taste. Drying the cut strawberries on kitchen paper keeps the cream from turning watery. If you'd rather bake 3–4 thinner sponges separately, give each one 15–20 minutes.",
     "photoNames" : [
 
     ],
@@ -37295,18 +37295,18 @@
       }
     ],
     "instructions" : [
-      "Wash and drain the lentils about 5 times until the water runs clear.",
-      "Put the lentils in a hot pan over medium heat with the water, turmeric, salt, ginger and garlic. Mix well.",
-      "Add the oil, bay leaves, green chillies, tomato and half the onion. Mix and cover.",
-      "Cook for 12–15 minutes, stirring after 5 minutes. Increase to medium-high until the lentils turn thick and custard-like with big bubbles, then reduce to very low.",
-      "Meanwhile, make the tarka: melt the oil and butter in a frying pan over medium-high heat. Add the mustard seeds and let them pop.",
-      "Add the dried chillies, remaining onion, garlic and ginger, plus the cumin seeds and ground spices, and cook until the onion caramelises, lowering the heat if needed.",
-      "Pour the tarka into the dhal, simmer for about 5 minutes to reduce, then garnish with coriander and serve."
+      "Rinse the lentils under the tap, around 5 times, until the rinsing runs clear, then drain.",
+      "Heat a pan over medium heat and tip in the lentils along with the water, turmeric, salt, ginger and garlic. Stir everything together.",
+      "Pour in the dhal oil, then add the bay leaves, green chillies, tomato and half the onion. Stir once more and put the lid on.",
+      "Let it bubble for 12–15 minutes, giving it a stir after 5 minutes. Turn the heat up to medium-high until the dhal thickens to a custard-like texture with large bubbles, then drop it right down to very low.",
+      "While that cooks, start the tarka: heat the tarka oil with the butter in a frying pan over medium-high heat. Tip in the mustard seeds and wait for them to crackle.",
+      "Stir in the Kashmiri chillies, the rest of the onion, the tarka garlic and tarka ginger, the cumin seeds, chilli powder, curry powder and coriander powder. Fry until the onion is golden and caramelised, turning the heat down if it catches.",
+      "Tip the tarka over the dhal and let it bubble for about 5 minutes to thicken, then finish with fresh coriander."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Tarka Dhal",
-    "notes" : "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste. Made in a 26 cm pan.",
+    "notes" : "The original recipe left out some amounts and timings, so a few are estimates; season to your liking. Cooked in a 26 cm pan.",
     "photoNames" : [
 
     ],
@@ -37621,19 +37621,19 @@
       }
     ],
     "instructions" : [
-      "Simmer 3/4 cup of the coconut milk until thick and the oil starts to separate.",
-      "Add the curry paste and sauté over medium heat, stirring constantly, for about 2 minutes until aromatic. Deglaze with a splash of coconut milk if it sticks.",
-      "Add the chicken and stir to coat in the paste.",
-      "Add the stock, remaining 1 cup coconut milk, palm sugar and 1 tbsp fish sauce. Twist the lime leaves to bruise them, tear into pieces (discarding the stems) and add.",
-      "Simmer gently for 10–15 minutes until the chicken is tender.",
-      "Add the bamboo shoots (and the pepper, if you like it more cooked) and bring to a boil, then remove from the heat.",
-      "Taste and adjust with more fish sauce and/or sugar.",
-      "Stir in the Thai basil and red pepper just until the basil wilts. Serve with jasmine rice."
+      "Warm some of the coconut milk in a pot and let it bubble down until thick, with the oil beginning to separate.",
+      "Stir in the green curry paste and keep it moving in the pot for about 2 minutes on a medium flame until fragrant. If it catches on the base, loosen it with a splash of coconut milk.",
+      "Tip in the chicken and turn it until every piece is coated.",
+      "Pour in the chicken stock, the rest of the coconut milk, the palm sugar and some of the fish sauce. Bruise the lime leaves by twisting them, tear them into pieces without the stems and drop them in.",
+      "Keep at a gentle simmer for 10–15 minutes so the chicken turns tender.",
+      "Stir in the bamboo shoot strips (add the red pepper now too if you prefer it softer), bring to the boil and take the pot off the heat.",
+      "Taste, then season with more fish sauce, more palm sugar or both as needed.",
+      "Stir through the Thai basil leaves and red pepper until the basil just wilts, then serve with jasmine rice."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Thai Green Curry Chicken (Gaeng Keow Waan)",
-    "notes" : "Times are estimates: the original recipe didn't list them. Start with 50 g store-bought paste (Maeploy, Aroy-D or Maesri); more paste means more flavour and heat. For chicken breast, slice thinly, marinate in 2 tsp fish sauce, and add to the simmering sauce for just 1–2 minutes. Lime leaves are for infusion; warn guests not to eat them.\n\nhttps://hot-thai-kitchen.com/green-curry-new-2/#recipe",
+    "notes" : "Timings are estimates, as the original recipe gave none. A good starting point is 50 g of a shop-bought paste such as Maeploy, Aroy-D or Maesri; adding more brings more flavour and heat. If using chicken breast, cut it into thin slices, leave it in 2 tsp fish sauce, then simmer in the sauce for just 1–2 minutes. For the first simmer, use a little under half the coconut milk; add about two-thirds of the fish sauce with the stock and keep the rest for seasoning. The lime leaves flavour the curry but aren't for eating, so let guests know.\n\nhttps://hot-thai-kitchen.com/green-curry-new-2/#recipe",
     "photoNames" : [
 
     ],
@@ -37837,14 +37837,14 @@
       }
     ],
     "instructions" : [
-      "Pour the milk into a jug, add the syrup and stir until fully blended.",
-      "Fill glasses with crushed ice and pour over the pink milk.",
-      "Drizzle evaporated milk over each drink."
+      "Stir the milk and sala syrup together in a jug until completely mixed.",
+      "Pack the glasses with crushed ice and pour the pink drink in.",
+      "Finish each glass with a drizzle of evaporated milk."
     ],
     "isFavorite" : false,
     "isSampleRecipe" : true,
     "name" : "Thai Pink Milk (Nom Yen)",
-    "notes" : "Use cold milk so the ice doesn't melt and dilute the drink. Whole milk keeps it creamy if you skip the evaporated milk. Adjust sweetness with more milk or syrup; it should taste sweet enough over ice.\n\nhttps://www.cookingwithnart.com/nom-yen-thai-pink-milk/#recipe",
+    "notes" : "Cold milk keeps the ice from melting fast and watering the drink down. Without evaporated milk, whole milk still gives a creamy result. Taste and add more milk or syrup to suit; it should be sweet enough to stand up to the ice.\n\nhttps://www.cookingwithnart.com/nom-yen-thai-pink-milk/#recipe",
     "photoNames" : [
 
     ],
