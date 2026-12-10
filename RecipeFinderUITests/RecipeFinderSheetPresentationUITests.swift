@@ -203,11 +203,16 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
                 XCTFail("\(tab) should show its title.")
                 return
             }
-            // The title row is the title alone: no button (an avatar, a menu) sits beside it.
-            let beside = app.buttons.allElementsBoundByIndex.filter {
-                $0.isHittable && $0.frame.midY > title.frame.minY && $0.frame.midY < title.frame.maxY
+            // The title row is the title alone: no button (an avatar, a menu) sits beside it. One snapshot of the tree,
+            // not a query per button (Discover has dozens). Nothing is scrolled yet, so no row is tucked under the title.
+            guard let tree = try? app.snapshot() else {
+                XCTFail("\(tab): couldn't read the screen.")
+                return
             }
-            XCTAssertTrue(beside.isEmpty, "\(tab)'s title row should hold only its title, found \(beside.map(\.identifier)).")
+            let row = title.frame
+            let beside = buttons(in: tree).filter { $0.frame.midY > row.minY && $0.frame.midY < row.maxY && !$0.frame.isEmpty }
+            XCTAssertTrue(beside.isEmpty,
+                          "\(tab)'s title row should hold only its title, found \(beside.map { $0.identifier + " " + $0.label }).")
         }
     }
 
@@ -251,6 +256,11 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
                           "Plan's header should show \(id) a week ahead.")
         }
         XCTAssertFalse(app.buttons["Clear past plans"].exists, "Plan should not offer Clear past plans.")
+    }
+
+    /// Every button in a snapshot of the tree.
+    private func buttons(in element: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
+        (element.elementType == .button ? [element] : []) + element.children.flatMap { buttons(in: $0) }
     }
 
     /// The first hittable match within `timeout`, or nil.
