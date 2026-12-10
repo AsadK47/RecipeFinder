@@ -12,7 +12,7 @@ in `SHIP_BAR.md`.
 5. Release; launch posts (see Marketing).
 
 ## Must ship (owner 2026-12-10: "launch when ready but as soon as possible"; in order; bugs and Inbox 🔴/🐞 first)
-1. **Recipes in our own words** — all 332 bundled methods rewritten (legal blocker, top priority).
+1. ✅ **Recipes in our own words** — all 332 bundled methods rewritten (legal blocker; done 2026-12-10, 05b7e59).
 2. **Settings tab + Settings audit** (BACKLOG Inbox).
 3. **Profile redesign** (BACKLOG Inbox).
 4. **Plan week — day strip** + Month dots (BACKLOG Inbox).

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-10 · Recipes in our own words, batch 14 · 05b7e59
+- For you: Every bundled recipe now has a freshly written method — the last five, including Instant Pot Chana Dal, Apam Balik and Thai Banana Pancakes, join the rest with clear steps and handy tips.
+- Behind the build: a new test checks that all 332 bundled recipes are written in our own words; a fact-checker and a challenger read the last five, and their catches — a dal step showing ingredients already used and a greasing step showing the filling butter — were fixed before it shipped.
+
 ## 2026-12-10 · Recipes in our own words, batch 13 · e024b07
 - For you: Twenty-five more bundled recipes, from Thai Green Curry Chicken and Beef Lo Mein to Matcha Scones and Masala Chips, have freshly written methods with clear steps, °C temperatures and metric sizes.
 - Behind the build: a test checks every rewrite against its original text; a fact-checker and a challenger read all 25, and their catches — a cake that finished with strawberries nobody saved, doneness checks for pho and shawarma chicken, and steps that showed a whole ingredient where only part was used — were fixed before it shipped.
