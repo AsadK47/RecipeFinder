@@ -859,6 +859,7 @@
    "prep time 60 vs source 80",
    "blog chatter and nutrition"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 10,
@@ -906,16 +907,16 @@
     }
    ],
    "name": "Marinated Tofu",
-   "notes": "Use tamari for gluten-free. To bake instead, cook at 350°F for 20 minutes, flip and bake 20 more, then toss in a pan with the marinade. Keeps covered in the fridge for 3–4 days.",
+   "notes": "Swap in tamari to make it gluten-free. To bake instead, spread on a lined tray and cook at 180°C (160°C fan) for 20 minutes, turn the pieces and give them another 20, then toss briefly in a hot pan with the leftover marinade. Store in a covered container in the fridge for 3–4 days.",
    "prePrep": [],
    "prepMinutes": 80,
    "servings": 4,
    "steps": [
-    "Cut the tofu into cubes and spread on a paper-towel-lined board. Cover with more paper towels, a baking sheet and something heavy, and press for 15 minutes.",
-    "Meanwhile, combine the soy sauce, rice vinegar, maple syrup, sesame oil, garlic and ginger.",
-    "Place the tofu in a shallow dish (about 8 x 8 inch), pour over the marinade, cover and refrigerate for at least 1 hour, or overnight for more flavour.",
-    "Heat the oil in a large skillet, ideally cast iron, over medium-high heat. Lift the tofu from the marinade (keep the marinade) and fry until golden on each side.",
-    "Pour the leftover marinade into the pan and stir to coat; the tofu will absorb it quickly. Serve with rice and stir-fried vegetables."
+    "Dice the tofu and lay the cubes on a board lined with kitchen paper. Top with more paper, a baking tray and a heavy weight, and leave to press for 15 minutes.",
+    "While it presses, whisk the garlic and ginger with the soy sauce, maple syrup, rice vinegar and sesame oil.",
+    "Put the pressed tofu in a shallow dish, roughly 20 cm square, and pour the marinade over. Cover and chill for at least 1 hour; leaving it overnight gives a deeper flavour.",
+    "Warm the oil in a large frying pan, cast iron if you have one, over a medium-high heat. Lift the tofu out of the marinade, saving the liquid, and fry until browned on all sides.",
+    "Tip the saved marinade into the pan and toss so the tofu soaks it up, which happens fast. Serve with rice and stir-fried veg."
    ]
   }
  },
@@ -2064,6 +2065,7 @@
    "marinating not in prePrep",
    "long notes and nutrition"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 35,
@@ -2186,22 +2188,22 @@
     }
    ],
    "name": "Tandoori Chicken",
-   "notes": "Boneless chicken needs only about 20 minutes in the oven. To air fry: preheat to 193°C (380°F), spray the basket and chicken, and cook in a single layer for 18–22 minutes without flipping. Use 1 tsp chilli powder for less heat.",
+   "notes": "Boneless chicken cooks faster, in about 20 minutes. For the air fryer, preheat to 193°C, spray the basket and the chicken with oil, and cook in one layer with the pieces apart for 18–22 minutes; there's no need to turn them. For a milder version, cut the red chilli powder to 1 tsp. A tiny pinch of food colouring gives the classic restaurant look.",
    "prePrep": [
-    "Slash and marinate the chicken in the fridge for at least 6 hours, up to 48 hours."
+    "Score the chicken and leave it to marinate in the fridge for at least 6 hours, or as long as 48 hours."
    ],
    "prepMinutes": 15,
    "servings": 5,
    "steps": [
-    "Cut 4 deep slits across the meat side of each chicken piece, then 2–3 slits on the underside.",
-    "In a large bowl, combine all the marinade ingredients. Add the chicken and coat well, working the marinade into the cuts.",
-    "Cover and refrigerate for at least 6 hours (up to 48). Bring towards room temperature before cooking.",
-    "Preheat the oven to 190°C (375°F). Line a large baking sheet with parchment or foil and set a lightly greased rack on top.",
-    "Place the chicken meat side up on the rack, reserving any excess marinade.",
-    "Bake for 30 minutes, flipping midway, until cooked through (74°C/165°F).",
-    "Switch the oven to a high broil. Flip the chicken meat side up again and baste with the remaining marinade.",
-    "Broil for 4–5 minutes until lightly charred; if not charred after 6 minutes, move the rack to the top shelf and broil for another 1–2 minutes.",
-    "Rest for 5 minutes, then garnish with coriander and serve with lemon or lime wedges, red onion and raita or tamarind chutney."
+    "Using a sharp knife, make 4 deep cuts across the meaty side of every piece of chicken, then turn it over and make 2–3 more underneath.",
+    "Mix all the marinade ingredients together in a bowl big enough to hold the chicken. Add the pieces and toss, rubbing the marinade right into the slits.",
+    "Cover and chill for a minimum of 6 hours (48 at most). Take it out of the fridge a while before cooking so it loses its chill.",
+    "Heat the oven to 190°C (170°C fan). Cover a large baking tray with foil or baking paper and sit a lightly oiled wire rack on it.",
+    "Lay the chicken on the rack meaty side up, keeping back any leftover marinade.",
+    "Roast for 30 minutes, turning the pieces halfway, until cooked through to 74°C in the thickest part.",
+    "Turn the grill to high. Flip the chicken so the meaty side faces up once more and brush with the leftover marinade.",
+    "Grill for 4–5 minutes until charred in places. If there's still no colour after 6 minutes, move the shelf up to sit just under the grill and give it another 1–2 minutes.",
+    "Leave to rest for 5 minutes, scatter with coriander and serve with lemon or lime wedges, sliced red onion and raita or tamarind chutney."
    ]
   }
  },
@@ -2739,6 +2741,7 @@
    "salt and tangzhong water only in method",
    "storage tips in steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 30,
@@ -2801,19 +2804,19 @@
     }
    ],
    "name": "Milk Buns",
-   "notes": "The dough can rise in the fridge overnight; bring to room temperature and let it double before shaping. Keeps 3 days airtight or 2 months frozen.",
+   "notes": "For an overnight rise, let the dough prove in the fridge, then bring it back to room temperature and let it double before shaping. Keeps for 3 days in an airtight container, or up to 2 months in the freezer.",
    "prePrep": [],
    "prepMinutes": 30,
    "servings": 8,
    "steps": [
-    "Line a high-sided 20 x 30 cm tin with parchment. For the tangzhong, whisk the 20 g flour, 60 ml milk and 30 ml water in a small pan over medium heat until a thick paste forms. Cool to room temperature.",
-    "Warm the 125 ml milk until just warm (don't boil) and stir in the yeast.",
-    "Mix the flour, sugar and salt in a stand mixer with a dough hook. With the mixer running, add the egg, tangzhong and milk mixture.",
-    "Knead for 2 minutes, then add the butter bit by bit and knead for a further 7–8 minutes until soft, elastic and slightly sticky.",
-    "Shape into a ball, place in a lightly oiled bowl, cover and leave to rise for about 2 hours until doubled.",
-    "Knock back on a lightly floured surface for 10 seconds, divide into 8 pieces (about 85 g each) and form into balls. Place in the tin, cover and rise for 1 hour until doubled.",
-    "Heat the oven to 200°C (180°C fan, gas 6). Brush the buns with milk and bake for 20–25 minutes until golden and risen.",
-    "Cool in the tin for 15–20 minutes, then on a wire rack."
+    "Line a deep 20 x 30 cm tin with baking paper. Make the tangzhong: whisk the tangzhong flour, milk and water in a small pan over medium heat until it thickens into a paste. Let it cool to room temperature.",
+    "Gently warm the remaining milk (don't let it boil) and stir in the yeast.",
+    "Put the main flour, sugar and salt in a stand mixer fitted with a dough hook. With the motor running, add the egg, the tangzhong and the yeasty milk.",
+    "Knead for 2 minutes, then add the butter a piece at a time and knead for another 7–8 minutes, until the dough is soft, stretchy and a little tacky.",
+    "Form into a ball, put it in a lightly oiled bowl, cover and leave for about 2 hours, until doubled.",
+    "Tip onto a lightly floured surface and knead for 10 seconds to knock out the air. Cut into 8 equal pieces (about 85 g each), roll into balls and arrange in the tin. Cover and leave for 1 hour, until doubled again.",
+    "Heat the oven to 200°C (180°C fan, gas 6). Brush the buns with milk and bake for 20–25 minutes, until well risen and golden.",
+    "Leave in the tin for 15–20 minutes, then move to a wire rack to finish cooling."
    ]
   }
  },
@@ -2826,6 +2829,7 @@
    "long chatty steps, FAQ and tips leaking",
    "duplicate-named ingredients across marinade/sauce"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 35,
@@ -2973,23 +2977,23 @@
     }
    ],
    "name": "Clay Pot Rice",
-   "notes": "Use a gas stove if possible; clay pots can crack over direct electric heat. Never turn the heat up all the way with a clay pot. Use less scorching time for a smaller pot.",
+   "notes": "A gas hob works best, as direct electric heat can crack a clay pot; keep the flame moderate rather than on full. If your pot is smaller, scorch each side for less time so the rice doesn't burn.",
    "prePrep": [],
    "prepMinutes": 20,
    "servings": 4,
    "steps": [
-    "Wash the rice three times, massaging it and using fresh water each round. Soak the rice in boiling water for 10 minutes.",
-    "Rinse the Chinese sausage, then soak it in boiling water. Cover the dried shiitake mushrooms with hot water and soak for about 10 minutes until soft.",
-    "Cut the chicken thigh into 1–2 inch pieces and the chicken breast in half, then into slices about 1/2 inch thick. Rinse the pieces in water, lifting them out to leave any bone shards behind, and drain in a colander.",
-    "Remove the mushroom stems, cut the caps into thirds and squeeze out excess water. Finely mince the shallot and ginger; dice the scallions and keep them separate for garnish.",
-    "Pat the chicken dry. Mix the soy sauce, 2 tbsp oyster sauce, salt, 1 tsp sugar, 1 tbsp cornstarch, water, cooking wine and white pepper, add the chicken and coat well, then stir in the shallot and ginger.",
-    "Toss the mushrooms with 0.5 tbsp oyster sauce, 1 tsp sugar and 0.5 tsp cornstarch. Separately, mix the serving sauce: 1 tbsp oyster sauce, 1 tsp soy sauce, 1 tsp tamari and 1 tsp sugar.",
-    "Drain the rice and add it to the clay pot with 1 tsp oil, mixing well. Add the boiling water, cover and cook over medium heat. Meanwhile, mix 1 tbsp oil and the sesame oil into the chicken.",
-    "When the water is nearly boiling, uncover and spread the rice evenly. As the water absorbs, lay a sausage on each side, spread the chicken in an even layer and scatter the mushrooms over.",
-    "Cover, turn the heat to low and cook for 5–10 minutes until you hear crackling.",
-    "Turn the heat to medium. Holding the pot with mitts and keeping the lid on, tilt it so each side scorches over the heat for about 2 minutes.",
-    "Turn the heat to low, spoon 2 tbsp oil around the edge of the lid so it seeps in, and cook for 2 minutes more until crackling. Repeat the scorching, 2 minutes per side.",
-    "Uncover, top with the scallions and turn off the heat. Slice the sausages, lay them back on top and serve in the pot with the sauce on the side."
+    "Rinse the rice in three changes of water, rubbing the grains between your hands each time. Drain, then cover with boiling water and leave for 10 minutes to give it a head start.",
+    "Rinse the sausages to remove any dust, then sit them in boiling water. Put the dried shiitake in a heatproof bowl, cover with hot water and let them rehydrate for about 10 minutes until soft.",
+    "Chop the chicken thigh through the bone into 2.5–5 cm chunks. Halve the breast, then cut it into slices roughly 1 cm thick. Swirl all the chicken in a bowl of water and lift each piece out into a colander, leaving any shards of bone at the bottom.",
+    "Trim off the mushroom stalks, cut each cap into three and squeeze them dry. Mince the shallot and ginger finely. Dice the scallions and set them aside on their own for the garnish.",
+    "Dry the chicken with kitchen paper. In a bowl, stir together the marinade soy sauce, oyster sauce, sugar and cornstarch with the salt, water, cooking wine and white pepper. Turn the chicken in it until well coated, then mix in the shallot and ginger.",
+    "Coat the mushrooms in their own oyster sauce, sugar and cornstarch. In a small bowl, combine the serving-sauce oyster sauce, soy sauce and sugar with the tamari and set it aside for the table.",
+    "Drain the rice, tip it into the clay pot and stir in the oil for the rice. Pour in the boiling water, put the lid on and set over a medium heat. While it heats, stir the oil for the chicken and the sesame oil into the marinated chicken.",
+    "Once the water is close to boiling, take off the lid and level out the rice. When most of the water has been absorbed, place a sausage at either side, arrange the chicken over the rice in a single layer and dot the mushrooms on top.",
+    "Replace the lid, lower the heat and cook for 5–10 minutes, until the pot starts to crackle.",
+    "Raise the heat to medium. Wearing oven gloves and keeping the lid firmly on, tip the pot so one side sits over the flame for about 2 minutes, then turn it and do the same on the other side.",
+    "Drop the heat to low and drizzle the scorching oil around the rim of the lid so it trickles down inside. Cook for 2 minutes more, until it crackles again, then repeat the tilting, giving each side 2 minutes per side.",
+    "Lift off the lid, scatter over the scallions and switch off the heat. Slice the sausages, return them to the top of the rice and serve straight from the pot, with the sauce alongside."
    ]
   }
  },
@@ -4010,6 +4014,7 @@
    "step labels fused into steps",
    "category wrong"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Breakfast",
    "cookMinutes": 15,
@@ -4062,18 +4067,18 @@
     }
    ],
    "name": "Yoghurt Pancakes",
-   "notes": "Times are estimates: the original recipe didn't list them. Makes 4-6 pancakes. Use up to 150g yoghurt for a softer batter.",
+   "notes": "Timings are estimates, as the original recipe didn't give them. Makes 4-6 pancakes. For a softer batter, use up to 150 g yoghurt.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "In a medium bowl, whisk together the flour, sugar, baking powder and salt.",
-    "In a separate large bowl, stir together the yoghurt, egg and vanilla or banana if using.",
-    "Add the dry ingredients to the wet and stir until just combined; a few lumps are fine.",
-    "Rest the batter for 5-10 minutes. Loosen with a little water if too thick.",
-    "Heat a non-stick pan over medium-low heat and lightly grease. Add about 2-3 tbsp of batter per pancake.",
-    "Cook for 2-3 minutes until bubbles form, then flip and cook for another 1-2 minutes until golden.",
-    "Serve immediately with fruit or maple syrup."
+    "Whisk the flour, baking powder, sugar and salt together in a medium bowl.",
+    "In a larger bowl, mix the yoghurt and egg, plus the vanilla or banana if you're using it.",
+    "Tip the dry mixture into the wet and stir only until combined; a few lumps are fine.",
+    "Leave the batter to rest for 5-10 minutes. If it's very thick, stir in a splash of water.",
+    "Warm a non-stick frying pan over medium-low heat and grease it lightly. Spoon in two to three tablespoons of batter for each pancake.",
+    "Cook for 2-3 minutes, until bubbles appear on top, then turn and cook for 1-2 minutes more until golden on both sides.",
+    "Serve straight away with fruit or maple syrup."
    ]
   }
  },
@@ -5001,6 +5006,7 @@
    "'Equipment' as a step",
    "marinade/sauce headings"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 10,
@@ -5088,19 +5094,19 @@
     }
    ],
    "name": "Beef Noodle Stir Fry",
-   "notes": "Garlic powder and ginger powder can stand in for fresh.",
+   "notes": "If you don't have fresh garlic and ginger, the dried ground versions work well too.",
    "prePrep": [],
    "prepMinutes": 20,
    "servings": 6,
    "steps": [
-    "Combine the soy sauce, broth, brown sugar, garlic and ginger in a small bowl.",
-    "Put half the mixture in a large zip bag with the beef, seal and marinate for as long as you can (refrigerate if longer than 20 minutes).",
-    "Stir the cornstarch into the remaining mixture until smooth and set aside.",
-    "Cook the linguine according to the packet.",
-    "Meanwhile, heat 2 tsp oil in a large skillet over medium-high heat and stir-fry the beef, discarding the marinade, until just browned. Set aside.",
-    "Add the remaining oil and stir-fry the pepper, onion, carrots and broccoli until the onion is soft.",
-    "Add the cabbage and beef and cook until the cabbage softens.",
-    "Drain the noodles and toss with the beef, vegetables and reserved sauce until coated. Top with sesame seeds and pepper flakes and serve."
+    "Mix the garlic, ginger, brown sugar, broth and soy sauce together in a small bowl.",
+    "Tip half of this into a large zip-top bag, add the beef and seal. Marinate for as long as time allows, keeping it in the fridge if it'll be more than 20 minutes.",
+    "Whisk the cornstarch into the rest of the sauce until smooth, and keep it to one side.",
+    "Boil the linguine following the packet instructions.",
+    "While the pasta cooks, heat half the oil in a large frying pan over medium-high heat. Lift the beef out of its marinade (throw the marinade away) and stir-fry until just browned, then remove to a plate.",
+    "Add the rest of the oil to the pan and stir-fry the pepper, onion, carrots and broccoli until the onion has softened.",
+    "Return the beef to the pan with the cabbage and cook until the cabbage wilts.",
+    "Drain the linguine and toss it through the beef and vegetables along with the reserved sauce until everything is glossy. Finish with sesame seeds and chilli flakes, and serve straight away."
    ]
   }
  },
@@ -5203,6 +5209,7 @@
    "divided ghee line not split",
    "prep notes and ranges in names"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 30,
@@ -5255,18 +5262,18 @@
     }
    ],
    "name": "Instant Pot Carrot Halwa (Gajar ka Halwa)",
-   "notes": "Use 3.5-4 tbsp sugar depending on how sweet your carrots are.",
+   "notes": "Sweeter carrots need less sugar, so add between 3.5 and 4 tbsp to taste.",
    "prePrep": [],
    "prepMinutes": 20,
    "servings": 4,
    "steps": [
-    "Finely grate the carrots using the shredder attachment of a food processor, in batches if needed.",
-    "Set the Instant Pot to Sauté (High). Add 2 tbsp ghee, the cardamom pods and the carrots and sauté for 5 minutes, stirring occasionally, until they start to reduce.",
-    "Stir in the milk and cream. Cancel Sauté, seal the lid and pressure cook on High for 30 minutes.",
-    "Natural release for 3-5 minutes, then quick release the rest.",
-    "Set to Sauté (High) and cook, stirring occasionally, for about 10 minutes until most of the moisture has evaporated and the carrots start sticking.",
-    "Add the remaining 1 tbsp ghee and the sugar and sauté for another 8-10 minutes, scraping the bottom, until dry, the ghee separates and the halwa turns deep orange-red.",
-    "Spoon into a serving dish and garnish with pistachios and almonds, if using."
+    "Grate the carrots finely with the shredding disc of a food processor, working in batches if the bowl is small.",
+    "Switch the Instant Pot to Sauté on High. Add the first portion of ghee with the cardamom and carrots and cook for 5 minutes, stirring now and then, until the carrots begin to shrink.",
+    "Pour in the milk and cream and stir. Turn off Sauté, lock the lid with the valve sealed and cook at High pressure for 30 minutes.",
+    "Let the pressure drop naturally for 3-5 minutes, then vent whatever is left.",
+    "Return to Sauté on High and cook for about 10 minutes, stirring from time to time, until the liquid has mostly cooked off and the carrots begin to catch on the base.",
+    "Add the finishing ghee and the sugar and keep sautéing for 8-10 minutes, scraping the base as you go. It's done when it looks dry, the ghee pools at the edges and the colour has deepened to a rich reddish orange.",
+    "Transfer to a serving bowl and scatter over the pistachios and almonds, if you like."
    ]
   }
  },
@@ -7918,6 +7925,7 @@
    "servings should be 14 (makes 14)",
    "STEP labels and split steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 20,
@@ -7955,13 +7963,13 @@
    "prepMinutes": 20,
    "servings": 14,
    "steps": [
-    "Sieve the flour into a large bowl, add the butter and rub together with your fingers until the mixture looks like crumbs.",
-    "Stir in the egg yolk and sugar and squish together into a dough, then work in the chocolate chips evenly.",
-    "Tip out, form into a flattened puck, wrap and chill for 30 minutes.",
-    "Heat the oven to 170C/150C fan/gas 3 and line 2 baking sheets with baking parchment.",
-    "Roll the dough between two sheets of parchment to 1cm thick and cut into 14 rounds with a 7cm cutter, re-rolling the offcuts.",
-    "Transfer to the baking sheets, leaving space between them, and sprinkle each with a little sugar.",
-    "Bake for 15-20 minutes until lightly golden. Cool for 10 minutes, then transfer to a wire rack to cool completely."
+    "Sift the flour into a roomy bowl, drop in the cubed butter and rub it in with your fingertips until it resembles fine breadcrumbs.",
+    "Add the egg yolk and sugar and press everything together with your hands until it forms a dough; it takes a little effort. Knead in the chocolate chips so they're well distributed.",
+    "Turn the dough onto the worktop, pat it into a flat disc, wrap it up and put it in the fridge for 30 minutes.",
+    "Meanwhile, heat the oven to 170°C (150°C fan), gas 3, and line two baking trays with parchment.",
+    "Roll the chilled dough out between two pieces of parchment until it's 1cm thick. Peel off the top sheet and stamp out 14 circles with a 7cm round cutter, gathering and re-rolling the scraps as you go.",
+    "Lift the rounds onto the trays with a palette knife, spacing them apart, and scatter a pinch of the extra sugar over each one.",
+    "Bake for 15-20 minutes until pale golden. Let them sit on the trays for 10 minutes before moving them to a wire rack to cool fully."
    ]
   }
  },
@@ -9089,6 +9097,7 @@
    "long proofing steps belong in prePrep",
    "nutrition and storage chatter"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 35,
@@ -9141,24 +9150,24 @@
     }
    ],
    "name": "Whole Wheat Sourdough Bread",
-   "notes": "Makes 1 loaf. Score while the dough is cold for the cleanest lines. Store unwrapped at room temperature to keep the crust crisp.",
+   "notes": "Makes 1 loaf. Cold dough gives the neatest score marks. Keep the loaf unwrapped at room temperature so the crust stays crisp.",
    "prePrep": [
-    "12-14 hours before mixing the dough, mix the levain water, flour and starter in a clean container. Cover loosely, leaving a gap for gas to escape, and leave until doubled."
+    "Start the levain 12-14 hours before you plan to mix the dough: stir together the levain water, flour and starter in a spotlessly clean container. Cover loosely so gas can escape and leave until doubled in size."
    ],
    "prepMinutes": 30,
    "servings": 12,
    "steps": [
-    "In a stand mixer with the paddle, mix the whole wheat flour, salt, olive oil, water and 160 g of the bubbly levain on low until combined.",
-    "Switch to the dough hook and mix on low for 1-2 minutes until cohesive, then on medium-high for about 10 minutes until the dough pulls away from the sides and looks smooth.",
-    "Scrape into a lightly oiled bowl, cover and rest for 30 minutes somewhere warm.",
-    "Do a set of folds: pull one side of the dough up and fold it into the middle, rotate the bowl 90 degrees and repeat 3 more times.",
-    "Rest 30 minutes more and repeat the folds. If the dough slumps, rest 15 minutes and do a third set.",
-    "Proof in the bowl in a warm spot for 6-8 hours, until doubled, light and bubbly.",
-    "Dust a banneton with rice flour. Turn the dough onto a lightly floured counter, fold the edges into the centre, flip seam-side down and pull it towards you, rotating, into a tight round.",
-    "Place seam-side up in the banneton, cover and refrigerate for 14-18 hours (up to 48).",
-    "Preheat the oven to 450F with a lidded Dutch oven inside. Turn the cold dough onto parchment and score confidently at a 45 degree angle.",
-    "Put the dough in the hot Dutch oven, cover and bake for 20 minutes, then reduce to 400F and bake for another 10-15 minutes until dark golden and 205F inside.",
-    "Cool completely before slicing."
+    "Fit a stand mixer with the paddle. Add the whole wheat flour, olive oil, salt, the measured bubbly levain and the water, and mix on low until everything comes together.",
+    "Change to the dough hook. Mix on low for 1-2 minutes to form a rough dough, then turn up to medium-high for about 10 minutes, until it comes away from the bowl and looks smoother.",
+    "Transfer the dough to a lightly oiled bowl, cover and leave it somewhere warm for 30 minutes.",
+    "Now give it a set of folds: lift one edge of the dough, stretch it up and lay it over the middle, then give the bowl a quarter turn and repeat three more times.",
+    "After another 30 minutes, fold again in the same way. If the dough collapses rather than holding its shape, leave it 15 minutes and give it a third set.",
+    "Let it rise in the bowl in a warm place for 6-8 hours, until doubled in size, airy and full of bubbles.",
+    "Dust a banneton with rice flour. Tip the dough onto a lightly floured worktop, fold the edges in to the middle, turn it seam-side down and drag it towards you, turning as you go, to build a tight ball.",
+    "Lower it into the banneton seam-side up, cover and chill for 14-18 hours (or up to 48).",
+    "Heat the oven to 230°C (210°C fan) with a lidded Dutch oven inside. Tip the cold dough out onto baking paper and score it with decisive cuts, holding the blade at roughly 45 degrees.",
+    "Lower the dough into the hot pot, put the lid on and bake for 20 minutes. Turn the oven down to 200°C (180°C fan) and bake for another 10-15 minutes, until deep golden and 96°C in the centre.",
+    "Let it cool completely before you cut it."
    ]
   }
  },
@@ -9491,6 +9500,7 @@
    "dual measures in names",
    "category wrong"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Breakfast",
    "cookMinutes": 20,
@@ -9548,19 +9558,19 @@
     }
    ],
    "name": "Whole Wheat Pancakes",
-   "notes": "Makes 8 pancakes. For 100% whole wheat, use 1.5 cups (195g) whole wheat flour and a little extra milk. Keeps a week in the fridge or 2 months frozen.",
+   "notes": "Makes 8 pancakes. To make them fully whole wheat, use 1.5 cups (195g) whole wheat flour in place of both flours and add a splash more milk. Leftovers keep chilled for a week, or frozen for 2 months.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Melt the butter and set aside.",
-    "In a medium bowl, whisk together the flours, sugar, baking powder, cinnamon and salt.",
-    "In a separate bowl, whisk the milk, egg, melted butter and vanilla.",
-    "Make a well in the dry ingredients, pour in the milk mixture and stir gently with a fork until just combined. The batter will be thick; add 2-4 tbsp more milk if needed.",
-    "Heat a large skillet over medium heat until drops of water dance and evaporate, then brush with melted butter.",
-    "Scoop 1/4 cup of batter per pancake and spread into 4-inch circles.",
-    "Cook for 1-2 minutes until the edges look dry and bubbles pop, then flip and cook for another 1-2 minutes until browned.",
-    "Serve immediately with syrup, butter and berries."
+    "Melt the butter and leave it to one side.",
+    "Whisk both flours with the sugar, baking powder, cinnamon and salt in a medium bowl.",
+    "In another bowl, beat together the milk, egg, melted butter and vanilla.",
+    "Hollow out the centre of the dry mix, pour in the wet mix and stir lightly with a fork just until no dry flour shows. Expect a thick batter; if it's very stiff, loosen it with a few more spoonfuls of milk.",
+    "Warm a large frying pan over medium heat until a few drops of water skitter and vanish, then brush it with melted butter.",
+    "Add the batter a quarter-cup at a time, spreading each into a round about 10 cm across.",
+    "Cook for 1-2 minutes, until the edges look set and bubbles appear and burst on top. Turn and cook for 1-2 minutes more until golden underneath.",
+    "Serve hot with syrup, butter and berries."
    ]
   }
  },
@@ -10791,6 +10801,7 @@
    "section headings and equipment ('Before you start', wire rack) in source",
    "invented prep/cook times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 14,
@@ -10843,13 +10854,13 @@
    "prepMinutes": 15,
    "servings": 6,
    "steps": [
-    "Preheat the oven to 180C and line 2 baking sheets with parchment paper.",
-    "Whizz the butter, sugar, vanilla extract and golden syrup in a food processor to a cream.",
-    "Add the flour, baking powder and salt and whizz together (or mix in a big bowl with a wooden spoon). Remove the blade.",
-    "Chop the chocolate into small chips and fold through the mixture with a spatula until evenly spread.",
-    "Spoon walnut-sized pieces onto the lined sheets, 5 cm apart (bake in batches if needed), and squash them slightly.",
-    "Bake for 12-14 minutes, swapping the sheets halfway, until golden at the edges but paler in the middle.",
-    "Leave on the sheets for 5-10 minutes to firm up, then transfer to wire racks to cool."
+    "Heat the oven to 180°C (160°C fan) and line two baking trays with parchment.",
+    "Blitz the butter, sugar, vanilla and golden syrup in a food processor until creamy.",
+    "Add the salt, baking powder and flour and pulse until combined; a large bowl and a wooden spoon do the job too. Take out the processor blade.",
+    "Cut the chocolate into little chunks and fold them through the dough with a spatula so they're spread throughout.",
+    "Drop walnut-sized spoonfuls onto the trays about 5 cm apart, working in batches if they don't all fit, and press each one down a little.",
+    "Bake for 12-14 minutes, switching the trays round halfway, until the edges are golden and the centres still look pale.",
+    "Let them firm up on the trays for 5-10 minutes before lifting them onto wire racks to cool."
    ]
   }
  },
@@ -10954,6 +10965,7 @@
    "checkbox glyphs and note references in names",
    "storage, notes and nutrition leaked"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 8,
@@ -11011,19 +11023,19 @@
     }
    ],
    "name": "Steamed Custard Buns (Nai Wong Bao)",
-   "notes": "Use 40g sugar if using salted egg yolks. Cooked buns freeze for up to three months; steam for 3 minutes after defrosting, or 6 minutes from frozen.",
+   "notes": "If you're using salted egg yolks, increase the filling sugar to 40g. Steamed buns freeze well for up to three months: reheat by steaming for 3 minutes once thawed, or 6 minutes straight from the freezer.",
    "prePrep": [],
    "prepMinutes": 30,
    "servings": 8,
    "steps": [
-    "Mash the yolks to a fine texture with the back of a spoon (easier while they are warm).",
-    "Add the sugar, butter and milk powder and mix until a smooth paste forms. Chill to harden a little.",
-    "Mix the flour, yeast, baking powder, sugar and oil in a bowl. Gradually add the water while mixing, then bring together by hand into a rough dough. Rest, covered, for 10 minutes, then knead until very smooth (or knead everything in a stand mixer on low for about 8 minutes).",
-    "Divide the dough into 8 equal parts, keeping the rest covered while you work.",
-    "Roll one piece into a wrapper about 9cm across, thinner at the edge and thicker in the middle.",
-    "Place a spoonful of filling in the middle and seal the bun completely. Repeat with the rest.",
-    "Place the buns seam-side down in a steamer basket lined with parchment paper and rest for about 30 minutes until light and plump.",
-    "Bring water to a full boil, put in the steamer basket and steam over medium-high heat for 8 minutes. Serve warm."
+    "Crush the egg yolks with the back of a spoon until very fine; they break down more easily while still warm.",
+    "Beat in the filling sugar, butter and milk powder until you have a smooth paste, then pop it in the fridge to firm up slightly.",
+    "In a bowl, combine the flour, yeast, baking powder, dough sugar and oil. Pour in the water bit by bit as you stir, then use your hands to bring it into a shaggy dough. Cover and leave for 10 minutes, then knead until silky. Alternatively, put all the dough ingredients in a stand mixer and let it knead slowly for about 8 minutes.",
+    "Cut the dough into 8 even pieces and keep the ones you're not using under a cover.",
+    "Roll a piece into a round about 9cm wide, leaving the centre a little thicker than the edges.",
+    "Spoon some filling into the centre, gather the dough up around it and pinch it fully closed. Do the same with the remaining pieces.",
+    "Set the buns, sealed side down, in a steamer basket lined with parchment. Leave them for about 30 minutes, until puffy and light.",
+    "Get the water in your pan to a rolling boil, set the basket on top and steam over medium-high heat for 8 minutes. Eat warm."
    ]
   }
  },
@@ -12364,6 +12376,7 @@
    "rise headings as steps",
    "storage and nutrition leaking"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 25,
@@ -12411,20 +12424,20 @@
     }
    ],
    "name": "Milk Bread Rolls",
-   "notes": "Keeps soft in an airtight container for up to 2 days, or freeze for up to a month and reheat from frozen at 350°F for about 10 minutes.",
+   "notes": "Stays soft in an airtight container for up to 2 days. To freeze, bag them up for up to a month and reheat from frozen in a 180°C (160°C fan) oven for about 10 minutes.",
    "prePrep": [],
    "prepMinutes": 30,
    "servings": 9,
    "steps": [
-    "Warm the milk to about 38°C (100–110°F), around 30 seconds in the microwave. Add a pinch of the sugar and the yeast and leave for 5 minutes until bubbly.",
-    "Put the remaining ingredients in a mixer bowl, add the yeast mixture and stir with a spatula until the dough just comes together. Cover and rest for 20 minutes.",
-    "Knead with a dough hook, starting low and increasing to high, for 10–12 minutes until very smooth and the dough stretches into a thin translucent sheet.",
-    "Place in a greased bowl, cover and leave until doubled, about 1 hour.",
-    "Line a 23 cm square pan with parchment. Punch down the dough and divide into 9 pieces of 68–70 g.",
-    "Shape each into a tight ball by tucking the edges underneath and rolling under your palm. Arrange in a 3 x 3 grid in the pan.",
-    "Cover and leave to rise for 35–45 minutes until doubled. Meanwhile, preheat the oven to 350°F (176°C).",
-    "Brush the tops with milk and bake on the middle rack for 20–25 minutes until golden (at least 190°F inside).",
-    "Rest in the pan for 5 minutes, then cool on a rack. Serve warm or at room temperature."
+    "Heat the milk to about 38°C, just above body temperature (around 30 seconds in the microwave). Stir in a pinch of the sugar and the yeast and leave for 5 minutes, until bubbles appear on top.",
+    "Add every other ingredient to the bowl of a stand mixer, pour in the yeasty milk and stir with a spatula just until a dough forms. Cover and leave for 20 minutes.",
+    "Fit the dough hook and knead, starting slowly and building up to a high speed, for 10–12 minutes. It's ready when it's very smooth and a piece stretches thin enough to see light through.",
+    "Transfer to a greased bowl, cover and let it double in size, about 1 hour.",
+    "Line a 23 cm square tin with baking paper. Knock the air out of the dough and cut it into 9 equal pieces of 68–70 g.",
+    "Shape each piece into a taut ball by pinching the edges underneath, then rolling it in circles under your palm. Set them in the tin in three rows of three.",
+    "Cover and prove for 35–45 minutes until doubled. While they rise, heat the oven to 180°C (160°C fan).",
+    "Brush the rolls with milk and bake on the middle shelf for 20–25 minutes, until golden brown (88°C or more in the centre).",
+    "Leave in the tin for 5 minutes, then lift onto a rack. They're good warm or at room temperature."
    ]
   }
  },
@@ -13505,6 +13518,7 @@
    "Instant Pot variant duplicated",
    "invented times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 480,
@@ -13597,16 +13611,16 @@
     }
    ],
    "name": "Slow Cooker Texas Beef Chili",
-   "notes": "Times are estimates: the original recipe didn't list them. Instant Pot: brown the beef on Sauté, add everything else, lock the lid and cook on Meat/Stew (35 minutes), then release the pressure naturally or quickly.",
+   "notes": "In an Instant Pot, brown the beef on Sauté, add everything else, seal the lid with the valve closed and cook on Meat/Stew for 35 minutes. Let the pressure release naturally or use quick release.",
    "prePrep": [],
    "prepMinutes": 20,
    "servings": 6,
    "steps": [
-    "Brown the beef in a skillet over high heat, stirring, until no longer pink.",
-    "Spoon the beef and its fat into the slow cooker. Add the bell pepper, onion, carrots and tomatoes and stir well.",
-    "Add the remaining spices and seasonings and stir again.",
-    "Cover and cook on low for 8 hours or on high for 5 hours.",
-    "Serve topped with dairy-free sour cream, diced onion or jalapeños if you like."
+    "Cook the beef in a frying pan over high heat, breaking it up as it browns, until there's no pink left.",
+    "Tip the beef into the slow cooker with all its fat, then add the pepper, onion, carrots and tomatoes and give everything a good stir.",
+    "Stir in the rest of the spices and seasonings.",
+    "Put the lid on and leave it for 8 hours on low or 5 hours on high.",
+    "Serve with a spoonful of dairy-free sour cream, extra diced onion or sliced jalapeños, if you like."
    ]
   }
  },
@@ -14430,6 +14444,7 @@
    "social-media chatter leaked",
    "invented 10/30 min times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Breakfast",
    "cookMinutes": 10,
@@ -14477,21 +14492,21 @@
     }
    ],
    "name": "Instant Pot Idli Dosa Batter",
-   "notes": "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste. Use the batter for idli in the first couple of days and for crispy dosa later in the week. Keeps up to a week in the fridge or a month in the freezer.",
+   "notes": "A few amounts and timings weren't given in the original, so treat them as a guide and adjust to taste. Fresh batter makes the best idli in the first day or two; later in the week it's ideal for crisp dosa. Refrigerate for up to a week or freeze for up to a month.",
    "prePrep": [
-    "Soak the rice in cold water for 5-6 hours; separately soak the urad dal and fenugreek seeds for 5-6 hours, then drain both. Soak in the morning so the batter can ferment overnight."
+    "Cover the rice with cold water and leave it for 5-6 hours. Separately, cover the urad dal and fenugreek with cold water, also for 5-6 hours. Drain both. Starting the soak in the morning lets the batter ferment overnight."
    ],
    "prepMinutes": 20,
    "servings": 4,
    "steps": [
-    "Put the drained rice in a blender and slowly add 1 cup cold water while blending until mostly smooth. Pour into the Instant Pot inner pot.",
-    "Blend the drained urad dal and fenugreek with the remaining 1 cup cold water until fluffy and almost foamy. Add to the pot and mix with the rice batter.",
-    "Press Yogurt and set for 12 hours on normal mode, lid on (valve position doesn't matter).",
-    "When the batter has doubled and looks light and airy, gently fold in the salt, adding water if needed for a thick pancake-batter consistency.",
-    "For idli, spoon the batter into a greased idli mould. Add 2 cups water to the inner pot, put in the mould, seal and pressure cook on High for 1 minute. Natural release for 10 minutes, then release the rest. Serve with sambar.",
-    "For dosa, mix 1 cup batter with the besan and sugar, then add water 1 tbsp at a time (3-4 tbsp total) until slightly runny.",
-    "Heat a seasoned or non-stick crepe pan over high heat, ladle in the batter and spread it out thinly.",
-    "When the edges lift, sprinkle a few drops of oil on top, flip and cook for 30 seconds. Serve with sambar."
+    "Blend the rice, trickling in half the cold water as the blender runs, until it's nearly smooth. Tip it into the inner pot of the Instant Pot.",
+    "Blend the dal and fenugreek with the rest of the cold water until light and frothy. Add this to the pot and stir the two batters together.",
+    "Put the lid on (open or sealed valve both work) and run the Yogurt programme on normal for 12 hours.",
+    "Once the batter has risen to about twice its volume and looks bubbly, fold the salt in gently. Loosen with a little water if needed so it's as thick as pancake batter.",
+    "Idli: fill a greased idli mould with batter. Pour two cups of water into the inner pot, set the mould inside, seal and cook at High pressure for 1 minute. Allow 10 minutes of natural release before venting the rest. Enjoy with sambar.",
+    "Dosa: for each cup of batter, stir in the besan and sugar, then thin it a tablespoon of water at a time (three or four in all) until it pours easily.",
+    "Get a crepe pan (seasoned cast iron or non-stick) very hot. Ladle in some batter and quickly swirl it out into a thin round.",
+    "Once the edges start to come away from the pan, drizzle a few drops of oil over the top, turn it over and give it 30 seconds more. Enjoy with sambar."
    ]
   }
  },
@@ -15477,6 +15492,7 @@
    "soaking/marinating counted as prep steps rather than advance prep",
    "nutrition leaked"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 15,
@@ -15564,13 +15580,13 @@
    "prepMinutes": 240,
    "servings": 4,
    "steps": [
-    "Rinse the wood ears, lily flowers and shiitakes separately, trimming tough mushroom stems. Soak each in a separate bowl of hot water for 2 hours, weighed down with a plate.",
-    "Roughly chop the wood ears. Squeeze the shiitakes and slice 0.5cm thick. Squeeze the lily flowers dry and trim off the tough bottoms.",
-    "Mix the chicken, wood ears, mushrooms, lily flowers, water, vegetable oil, sesame oil, rice wine, oyster sauce, sugar, salt, white pepper, ginger and scallion whites until the liquid is mostly absorbed.",
-    "Cover and marinate for at least 2 hours at room temperature, or overnight in the fridge (bring back to room temperature before cooking).",
-    "Stir in the cornstarch until incorporated and no liquid is left standing.",
-    "Spread in a single layer on a deep plate and sprinkle with half the scallion greens. Steam covered over boiling water on medium-high heat for 10 minutes, then turn off the heat and leave covered for 2 minutes.",
-    "Uncover carefully without dripping condensation, top with the remaining scallions and serve with rice."
+    "Rinse the wood ears, lily flowers and shiitakes, keeping them apart, and cut off any tough mushroom stems. Put each in its own bowl of hot water and leave for 2 hours, with a plate on top to keep them submerged.",
+    "Chop the wood ears roughly. Wring out the shiitakes and cut into 0.5cm slices. Squeeze the lily flowers and snip off their woody ends.",
+    "In a bowl, combine the chicken with the wood ears, shiitakes, lily flowers, water, vegetable and sesame oils, rice wine, oyster sauce, sugar, salt, white pepper, ginger and the white parts of the scallion. Mix until the chicken has soaked up most of the liquid.",
+    "Cover and leave to marinate for 2 hours or more on the counter, or overnight in the fridge; if chilled, let it return to room temperature before cooking.",
+    "Mix in the cornstarch thoroughly so there's no loose liquid in the bowl.",
+    "Spread the chicken out in one layer on a deep plate and scatter over half the scallion greens. Steam, covered, over boiling water on medium-high for 10 minutes, then switch off the heat and leave the lid on for 2 minutes more.",
+    "Lift the lid carefully so the condensation doesn't drip onto the dish. Sprinkle with the rest of the scallion greens and serve with rice."
    ]
   }
  },
@@ -16638,6 +16654,7 @@
    "servings not set to 16",
    "note line parsed into ingredients"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 30,
@@ -16695,19 +16712,19 @@
     }
    ],
    "name": "Fudgy Eggless Brownies",
-   "notes": "Stick to these measurements for the best result. Chilling for 30 minutes before slicing gives neater pieces, and the texture improves on day two. Keeps 4-5 days in an airtight tin or about 10 days in the fridge.",
+   "notes": "These measurements are carefully balanced, so follow them closely. For tidier squares, chill for 30 minutes before cutting; the texture is even better the next day. They keep well for 4-5 days in an airtight tin at room temperature, and around 10 days chilled.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 16,
    "steps": [
-    "Preheat the oven to 175C. Line an 8-inch square pan with non-stick baking paper, leaving a little overhang.",
-    "Melt the butter, chocolate and cocoa in a heatproof bowl set over a pot of simmering water, stirring often until smooth. Set aside to cool for a few minutes.",
-    "In a mixing bowl, whisk the sugar and hot water until the sugar has dissolved.",
-    "Stir in the vanilla, then pour in the melted chocolate mixture and stir until smooth.",
-    "Stir in the yoghurt, then sift in the flour, salt and cornflour and fold gently into a smooth, thick batter.",
-    "Spread the batter evenly in the prepared pan.",
-    "Bake for 25-30 minutes (start checking at 20) until a crust forms on top and a toothpick comes out with moist crumbs but no wet batter.",
-    "Cool completely in the pan, then lift out and slice into 16 pieces, wiping the knife between cuts."
+    "Heat the oven to 175°C (155°C fan). Line a 20 cm square tin with non-stick baking paper, letting it hang over the sides a little so you can lift the brownies out later.",
+    "Put the butter, chocolate and cocoa in a heatproof bowl over a pan of gently simmering water. Stir regularly until everything has melted into a glossy mixture, then take it off the heat and let it cool briefly.",
+    "Whisk the sugar into the hot water in a large bowl until no grains remain.",
+    "Add the vanilla, then the melted chocolate, and stir until the two are smoothly combined.",
+    "Mix in the yoghurt. Sift over the flour, cornflour and salt, then fold through gently until you have a thick, lump-free batter.",
+    "Scrape the batter into the lined tin and level the top.",
+    "Bake for 25-30 minutes, but start checking at 20. They're ready when the top has a crust and a toothpick pushed into the middle shows moist crumbs rather than raw batter.",
+    "Leave to cool fully in the tin. Lift out with the paper and cut into 16 squares, cleaning the knife after each cut."
    ]
   }
  },
@@ -16946,6 +16963,7 @@
    "invented prep/cook times",
    "footnote marker and pack sizes in names"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 20,
@@ -16988,16 +17006,16 @@
     }
    ],
    "name": "Kulfa",
-   "notes": "Times are estimates: the original recipe didn't list them. Grinding your own cardamom seeds gives a pleasant coarse texture. Ice cream or kulfi moulds also work.",
+   "notes": "Times are estimates: the original recipe didn't list them. For a nicely rustic texture, grind cardamom seeds yourself rather than using ready-made powder. You can also set it in kulfi or ice-lolly moulds.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Blend all the ingredients in a blender until well combined.",
-    "Pour into an airtight container, seal and freeze overnight.",
-    "To serve, wrap a warm kitchen towel around the container for a few seconds and run a knife around the sides.",
-    "Turn out onto a serving platter and cut into slices.",
-    "Sprinkle with extra chopped pistachios and almonds."
+    "Put everything into a blender and blitz until smooth and evenly mixed.",
+    "Transfer to a lidded freezer-proof container, close it tightly and freeze overnight.",
+    "When you're ready to serve, wrap the container in a warm tea towel for a few seconds, then slide a knife around the inside edge.",
+    "Upturn the kulfa onto a serving plate and slice.",
+    "Finish with a scattering of extra chopped pistachios and almonds."
    ]
   }
  },
@@ -17010,6 +17028,7 @@
    "section headings as steps",
    "one-word fragmentary steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 90,
@@ -17159,20 +17178,20 @@
    "name": "Meat Lasagne",
    "notes": "Times are estimates: the original recipe didn't list them.",
    "prePrep": [
-    "An hour before cooking, put the milk, onion and garlic in a saucepan and bring very gently just to the boil. Turn off the heat and leave for 1 hour to infuse."
+    "Start an hour ahead: gently heat the milk with the grated onion and the white-sauce garlic until it just reaches the boil. Take it off the heat and let it stand for 1 hour so the flavours infuse."
    ],
    "prepMinutes": 30,
    "servings": 4,
    "steps": [
-    "For the white sauce, strain the infused milk into a jug. Melt the butter in a saucepan, add the flour and cook for 1 minute, then gradually whisk in the hot milk until thickened. Stir in the cheese and season with salt and pepper.",
-    "If your lasagne sheets need pre-cooking, bring a pan of water to the boil, add the sheets, cover and boil for 2 minutes, then turn off the heat.",
-    "For the meat sauce, sauté the onion in the olive oil, then add the mince and brown it.",
-    "Add the ragu sauce and chopped tomatoes, then the garlic, stock cubes, cumin, paprika, oregano, tomato paste, water and chilli flakes. Season with salt and sugar to taste.",
-    "Add the mushrooms, pepper and carrots. Once the carrots are cooked, add the spinach and bring to the boil.",
-    "Preheat the oven to 200°C (180°C fan).",
-    "Ladle some sauce into the base of an oven dish, then layer lasagne sheet, cheese and sauce, repeating for 3 layers. Top with the white sauce and cheese.",
-    "Cover with foil and bake for 40 minutes, then uncover and bake until the cheese is melted and golden.",
-    "Rest for 10 minutes before serving."
+    "Make the white sauce: pour the infused milk through a sieve into a jug. In a pan, melt the butter, stir in the flour and let it cook for 1 minute, then whisk in the warm milk a little at a time until the sauce thickens. Stir through the white-sauce cheese and season with the salt and pepper.",
+    "If your lasagne sheets aren't the no-cook kind, drop them into a pan of boiling water, put the lid on and let them bubble for 2 minutes, then switch off the heat.",
+    "For the meat layer, soften the diced onion in the olive oil, then add the mince and fry until browned all over.",
+    "Pour in the ragu sauce and chopped tomatoes. Add the remaining garlic, the stock cubes, cumin, paprika, oregano, tomato paste, water and chilli flakes, then season with the salt and sugar to your liking.",
+    "Stir in the mushrooms, pepper and carrots and simmer until the carrots are tender. Add the spinach and bring everything back up to the boil.",
+    "Heat the oven to 200°C (180°C fan).",
+    "Spread a ladleful of the meat sauce over the bottom of an ovenproof dish. Build up three layers of pasta sheet, cheddar and meat sauce, then finish with the white sauce and a final scattering of cheddar.",
+    "Cover the dish with foil and bake for 40 minutes. Remove the foil and return it to the oven until the cheese on top is bubbling and golden.",
+    "Let the lasagne settle for 10 minutes before cutting."
    ]
   }
  },
@@ -18014,6 +18033,7 @@
    "cook time 575 min and servings 11 from scaler junk",
    "'To serve' heading"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Breakfast",
    "cookMinutes": 15,
@@ -18071,17 +18091,17 @@
     }
    ],
    "name": "American Pancakes",
-   "notes": "Times are estimates: the original recipe didn't list them.",
+   "notes": "Timings are estimates, as the original recipe didn't give them. Blueberries, chocolate chips or crispy bacon all work well on top.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Mix the flour, baking powder, sugar and salt in a large bowl.",
-    "Make a well in the centre and add the eggs, melted butter and milk.",
-    "Whisk with a balloon whisk or electric beaters until smooth, then pour into a jug.",
-    "Heat a small knob of butter and 1 tsp oil in a large non-stick frying pan over medium heat. When the butter is frothy, pour in rounds of batter about 8cm wide, well spaced.",
-    "Cook for 1-2 minutes until lots of tiny bubbles appear and pop on the surface, then flip and cook for another minute. Repeat with the remaining batter.",
-    "Serve stacked with a drizzle of maple syrup and your favourite toppings."
+    "Stir the flour, baking powder, sugar and salt together in a large bowl.",
+    "Hollow out the centre and add the eggs, melted butter and milk.",
+    "Beat with a balloon whisk or electric whisk until smooth, then transfer the batter to a jug.",
+    "Melt a small knob of butter with about a teaspoon of oil over medium heat in a big non-stick frying pan. Once the butter foams, pour in rounds of batter roughly 8 cm across, leaving space between them.",
+    "Cook for 1-2 minutes, until the surface is covered in small bubbles that burst, then turn and cook for a minute more. Carry on with the rest of the batter.",
+    "Pile them up, drizzle with maple syrup and add your favourite toppings."
    ]
   }
  },
@@ -18961,6 +18981,7 @@
    "notes and nutrition leaked",
    "SEO title"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 90,
@@ -19153,22 +19174,22 @@
     }
    ],
    "name": "Pakistani Haleem (Instant Pot)",
-   "notes": "Haleem is ready when it falls from the spoon like a thick batter with strands of meat, not like a soup. If the meat doesn't break easily after pressure cooking, cook for another 5-10 minutes. For a deeper flavour, slow cook for up to 4 hours, adding water as needed.",
+   "notes": "The haleem is ready when it drops off the spoon in a thick, stringy ribbon rather than running like soup. If the meat is still firm after pressure cooking, give it another 5-10 minutes. For an even richer result, let it slow cook for up to 4 hours, topping up with water when needed.",
    "prePrep": [],
    "prepMinutes": 30,
    "servings": 5,
    "steps": [
-    "Rinse the lentils, rice and barley until the water runs clear, then cover with warm water and leave to soak.",
-    "Pulse the onion in a food processor until finely chopped and set aside; then finely chop the garlic and ginger.",
-    "Set the Instant Pot to Sauté (High). Add the oil, ghee and onion and sauté for 8-10 minutes until lightly golden, adding the garlic, ginger and whole spices partway through. Deglaze with 1-2 tbsp water if it sticks.",
-    "Add the beef and sauté for about 5 minutes until it changes colour. Meanwhile, pulse the tomatoes and green chilies in the food processor.",
-    "Add the haleem masala, chili flakes, turmeric and salt and sauté for 30 seconds. Add the tomato mixture, yogurt and 3 cups water.",
-    "Drain the soaked lentils and grains, add to the pot and stir well, scraping the bottom. Seal and pressure cook on High (Meat/Stew) for 45 minutes.",
-    "Natural release for at least 5 minutes, then release the rest. Lift out the beef, discard the large whole spices and shred the beef with a potato masher.",
-    "Blend the dal in the pot with an immersion blender until smooth. Set to Sauté (Low), add the shredded beef and oats and cook for 3-5 minutes until bubbling.",
-    "Switch to Slow Cook (High) and cook for 20-30 minutes, stirring and crushing the beef and lentils against the side, until thick with a 'laced' consistency. Add 1/2-1 cup boiling water if it gets too thick. Stir in the garam masala and black pepper.",
-    "For the optional tadka, fry the sliced onion in the ghee over medium-high heat for 5-6 minutes until deep golden brown, then pour over the haleem.",
-    "Garnish with cilantro, ginger, green chilies, lemon wedges, fried onions and mint leaves if using, and serve with extra garnishes on the side."
+    "Wash the lentils, rice and barley in several changes of water until it runs clear, then cover with warm water and leave them to soak.",
+    "Pulse the onion in a food processor until finely chopped (not puréed) and set it aside, then chop the garlic and ginger very finely.",
+    "Put the Instant Pot on Sauté (High). Add the oil, ghee and onion and cook for 8-10 minutes until light golden, stirring in the garlic, ginger and whole spices halfway. If anything catches, add a splash of water to lift it.",
+    "Add the beef and brown it for about 5 minutes, until no longer red. While it cooks, pulse the tomato and green chilli in the food processor.",
+    "Stir in the haleem masala, chilli flakes, turmeric and salt and fry for 30 seconds. Add the tomato mix, yogurt and the water.",
+    "Drain the lentils and grains and add them, stirring well and scraping the base so nothing sticks. Lock the lid, seal and cook on High pressure (Meat/Stew) for 45 minutes.",
+    "Allow at least 5 minutes of natural release, then vent the rest. Take out the beef, remove the big whole spices and pull the meat into strands with a potato masher.",
+    "Blitz the lentils in the pot with a stick blender until smooth. Switch to Sauté (Low), add the shredded beef and the oats and cook for 3-5 minutes until it bubbles.",
+    "Change to Slow Cook (High) for 20-30 minutes, stirring often and pressing the meat and lentils against the side of the pot, until thick and stringy. If it gets too stiff, loosen with half a cup to a cup of boiling water. Finish with the garam masala and black pepper.",
+    "For the tadka, if using, fry the sliced onion in the ghee over medium-high heat for 5-6 minutes until a deep golden brown, then spoon it over the haleem.",
+    "Top with the cilantro, ginger, green chilli, fried onions and mint, if using, with lemon wedges for squeezing, and put extra garnishes on the table."
    ]
   }
  },
@@ -27181,6 +27202,7 @@
    "wrong category (Side)",
    "invented 10/30 min times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 0,
@@ -27243,20 +27265,20 @@
     }
    ],
    "name": "Halal Kimchi",
-   "notes": "Times are estimates: the original recipe didn't list them. No gochugaru? Use a mix of chili powder, paprika, cayenne or crushed red pepper flakes, starting small and adjusting to taste.",
+   "notes": "Times are estimates: the original recipe didn't list them. If you can't find gochugaru, blend chilli powder, paprika, cayenne or crushed chilli flakes instead; add a little at a time and build up the heat to suit you.",
    "prePrep": [],
    "prepMinutes": 45,
    "servings": 4,
    "steps": [
-    "Remove the outer leaves of the cabbages. Cut halfway into each stem and tear into halves, then quarters. Remove the tough stems and cut the cabbage into smaller pieces.",
-    "Pack the cabbage into storage containers. Dissolve the salt in water to make a brine and pour it over, weighing the cabbage down with plates so it stays submerged.",
-    "Seal and soak for 2 hours. Snap a piece in half: if it still crunches, soak for another 2 hours and test again.",
-    "Meanwhile, boil the dried anchovy and kelp in water to make a broth (optional).",
-    "Dissolve the flour in water, then pour it into a pan of boiling water, stirring constantly, to make a paste. Let the broth and paste cool.",
-    "Wash, trim and slice the spring onions. Peel the radish and cut into sticks. Peel and core the pears.",
-    "Blend the garlic, onion and pears into a paste.",
-    "Mix the spring onions, radish, blended paste, gochugaru, flour paste and fish sauce. It should taste saltier and spicier than you'd like, then stir in the kelp broth.",
-    "Rinse the cabbage, squeeze out the water and mix thoroughly with the seasoning."
+    "Peel away the outer cabbage leaves. Slice partway into the base of each cabbage, pull it apart into two, then split again into quarters. Trim off the hard core and chop the leaves into bite-sized pieces.",
+    "Pile the chopped cabbage into storage tubs. Stir the salt into water until fully dissolved, pour this brine over and weigh the leaves down with a plate or two so they stay under the liquid.",
+    "Put the lids on and leave for 2 hours. Test a piece by bending it until it breaks: a crisp snap means it needs another 2 hours, then check once more.",
+    "While the cabbage soaks, you can simmer the kelp and anchovy stock pack in water to make a light broth; this is optional but adds depth.",
+    "Whisk the flour into a little cold water, then pour it slowly into a pan of boiling water, stirring all the time, until it turns into a smooth paste. Set the paste and broth aside to cool.",
+    "Rinse, trim and slice the spring onions. Peel the radish and cut it into matchsticks. Peel the pears and remove their cores.",
+    "Whizz the garlic, onion and pears together in a blender until smooth.",
+    "In a large bowl, combine the spring onions, radish, garlic-pear purée, gochugaru, cooled flour paste and fish sauce. Taste it: the seasoning should be noticeably saltier and hotter than you'd normally want. Loosen it with the kelp broth.",
+    "Rinse the brined cabbage well, wring out as much water as you can and toss it through the seasoning until every piece is coated."
    ]
   }
  },
@@ -27761,6 +27783,7 @@
    "nutrition leaking",
    "storage tip in steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 45,
@@ -27803,17 +27826,17 @@
     }
    ],
    "name": "Lemon Drizzle Cake",
-   "notes": "Keeps in an airtight container for 3–4 days, or freeze for up to 1 month.",
+   "notes": "Stays fresh in an airtight tin for 3–4 days and freezes well for up to 1 month.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 10,
    "steps": [
-    "Heat the oven to 180°C (160°C fan, gas 4) and line an 8 x 21 cm loaf tin with greaseproof paper.",
-    "Beat the butter and 225 g sugar until pale and creamy, then add the eggs one at a time.",
-    "Sift in the flour, add the lemon zest and mix until combined. Spoon into the tin and level the top.",
-    "Bake for 45–50 minutes until a skewer inserted in the centre comes out clean.",
-    "While the cake cools in its tin, mix the lemon juice with the 85 g sugar.",
-    "Prick the warm cake all over and pour over the drizzle. Leave in the tin until completely cool before serving."
+    "Heat the oven to 180°C (160°C fan, gas 4). Line an 8 x 21 cm loaf tin with baking paper.",
+    "Cream the butter with the cake sugar until light and fluffy, then beat in the eggs one by one.",
+    "Sift over the flour, add the lemon zest and fold together. Scrape the batter into the tin and smooth the surface.",
+    "Bake for 45–50 minutes, until a skewer pushed into the middle comes out clean.",
+    "As the cake cools in the tin, stir the lemon juice and the drizzle sugar together.",
+    "Poke holes all over the still-warm cake with a skewer and spoon the drizzle over. Let it cool fully in the tin before slicing."
    ]
   }
  },
@@ -30700,6 +30723,7 @@
    "\"recipe\" in title",
    "invented 10/30 min times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 15,
@@ -30727,17 +30751,17 @@
     }
    ],
    "name": "Microwave Jacket Potatoes",
-   "notes": "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste.",
+   "notes": "Some amounts and timings are our best estimates, as the original didn't give them, so adjust to suit you. Lovely alongside a stew or casserole too.",
    "prePrep": [],
    "prepMinutes": 5,
    "servings": 2,
    "steps": [
-    "Wash the potatoes and prick the skins all over with a fork.",
-    "Put them on a microwave-safe plate lined with kitchen roll and cover with another sheet.",
-    "Microwave for 4 minutes, turn over (careful, they're hot), re-cover and cook for another 4 minutes, then turn again.",
-    "Keep cooking in 1-2 minute bursts until soft all the way through and the skins are wrinkled. Leave to cool slightly.",
-    "Heat the oven to 220C/200C fan/gas 7. Rub the skins with the olive oil and sprinkle with sea salt.",
-    "Bake for 10-15 minutes until the skins start to crisp. Split open, add butter and serve with your favourite toppings."
+    "Scrub the potatoes, then prick them all over with a fork so steam can escape.",
+    "Set them on a microwave-safe plate lined with kitchen roll and lay a second sheet over the top.",
+    "Microwave for 4 minutes, then turn them over (they'll be hot, so take care). Cover again, cook for a further 4 minutes and turn once more.",
+    "Carry on in 1-2 minute bursts until they're tender right through and the skins have wrinkled. Set aside to cool a little.",
+    "Heat the oven to 220°C (200°C fan, gas 7). Rub the olive oil over the skins and season with the sea salt.",
+    "Bake for 10-15 minutes, until the skins begin to crisp. Cut them open, add the butter and serve with your favourite fillings."
    ]
   }
  },
@@ -31055,6 +31079,7 @@
    "equipment list",
    "long notes and nutrition"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Drink",
    "cookMinutes": 20,
@@ -31112,16 +31137,16 @@
     }
    ],
    "name": "Masala Chai",
-   "notes": "Use strong CTC black tea (e.g. Tapal, Wagh Bakri, Tetley); add 1–2 extra bags for weaker teas. Crush the whole spices for a stronger flavour. Boiling the milk deepens flavour, but too long makes it bitter.",
+   "notes": "A strong CTC black tea such as Tapal, Wagh Bakri or Tetley works best; with a milder tea, add one or two more bags. Lightly crushing the whole spices gives a bolder flavour. Boiling the milk adds richness, though overdoing it can turn the chai bitter.",
    "prePrep": [],
    "prepMinutes": 0,
    "servings": 2,
    "steps": [
-    "Heat a medium saucepan over high heat. Add the water, cinnamon, cloves, cardamom, peppercorns, fennel (if using) and ginger. Bring to the boil and add the tea.",
-    "Reduce to medium-low and simmer gently for 7–10 minutes until deep burgundy and slightly reduced.",
-    "Stir in the milk and sugar. Bring up to the boil, then reduce to medium and simmer for another 5 minutes.",
-    "To serve, bring to a rolling boil for 1–2 minutes, aerating with a ladle if you like for a creamier chai.",
-    "Strain into cups and sweeten to taste."
+    "Set a medium saucepan over high heat and add the water with the cinnamon, cloves, cardamom, peppercorns, ginger and fennel, if using. When it boils, drop in the tea.",
+    "Lower the heat to medium-low and let it bubble gently for 7-10 minutes, until it has reduced a little and turned a dark burgundy.",
+    "Add the milk and sugar and stir. Bring back to the boil, then turn down to medium and simmer for 5 minutes more.",
+    "When you're ready to drink it, turn the heat up and let it boil hard for 1-2 minutes. For a creamier cup, lift and pour it with a ladle a few times as it boils.",
+    "Pour through a strainer into cups and add more sugar if you like."
    ]
   }
  },
