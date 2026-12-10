@@ -28,7 +28,7 @@ struct ScreenRulesTests {
         "Me", "Today", "Discover", "Plan", "Groceries", "Recipes", "Settings", "Shop", "Reset", "OK", "URL", "GDPR", "Asad", "Khan",
         "FoodKeeper"
     ]
-    static let properPhrases = ["Privacy Policy", "Terms of Service", "Data Protection Act", "My Cookbook", "Party Time"]
+    static let properPhrases = ["Privacy Policy", "Terms of Service", "Data Protection Act", "My Cookbook"]
 
     // MARK: - Rule 9: sentence case
 
@@ -299,6 +299,39 @@ struct ScreenRulesTests {
     @Test("A tab menu's default icon is More (•••)")
     func overflowDefaultIsEllipsis() {
         #expect(CircleMenuButton(accessibilityLabel: "More options") { EmptyView() }.icon == "ellipsis")
+    }
+
+    // MARK: - Settings audit (owner 2026-12-10: every row earns its place)
+
+    /// The Settings tab's root, outside its debug-only rows.
+    private static func settingsRootSource() throws -> String {
+        let source = try String(contentsOf: appDir.appendingPathComponent("Views/Settings/SettingsView.swift"), encoding: .utf8)
+        return source.replacing(try Regex(#"(?s)#if DEBUG.*?#endif"#), with: "")
+    }
+
+    @Test("The Settings root lists General, iCloud & data, Support and About, in that order")
+    func settingsRootGroups() throws {
+        let header = try Regex(#"(?:SettingsSection|SettingsSectionHeader)\(title:\s*"([^"]+)""#)
+        let titles = try Self.settingsRootSource().matches(of: header).compactMap { $0.output[1].substring.map(String.init) }
+        #expect(titles == ["General", "iCloud & data", "Support", "About"])
+    }
+
+    /// Display and Units were screens holding one control each; they're rows on the root now.
+    @Test("Units and Keep screen awake are inline on the Settings root")
+    func oneControlScreensAreInline() throws {
+        let root = try Self.settingsRootSource()
+        #expect(root.contains("$keepScreenAwake"), "Keep screen awake should be a switch on the root")
+        #expect(root.contains("$measurementSystem"), "Units should be a picker on the root")
+    }
+
+    @Test("Removed settings screens are gone from the app", arguments: [
+        "PartyTimeView", "DisplaySettingsView", "UnitsSettingsView", "PrivacySettingsView", "Party Time"
+    ])
+    func removedSettingsScreensAreGone(name: String) throws {
+        for url in try Self.swiftFiles(in: [""]) {
+            let source = try String(contentsOf: url, encoding: .utf8)
+            #expect(!source.contains(name), "\(url.lastPathComponent) still mentions \(name)")
+        }
     }
 
     // MARK: - Helpers
