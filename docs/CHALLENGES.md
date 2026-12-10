@@ -1365,3 +1365,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Input] Omitted close tags (`<td>a<td>b`), `</td >`, and case-sensitive `</p>`/`<br>`/`<script>`/`<style>` still glue or leak. Pre-existing → Inbox 🟡.
 - ⚔️ [Tests] Removing `dl` from the block list fails no test (`</dd>` already ends the line). Accepted: harmless.
 - ⚔️ [Input] A `<br>` straight after `</td>` is eaten by the cell's trailing-whitespace match. Accepted: rare, text still separated by a space.
+
+## 2026-12-10 (item pass: saved course-word cuisines — fixed: per-fetch WebKit HTML decode via `cuisineName` (both reviewers) → `isCourseOnly`; typed course words erased on next save (both) → imports only)
+- ⚔️ [Data] Imports saved before `sourceText` existed keep a stored "Dinner". Accepted: no safe way to tell them from typed values.
+- ⚔️ [Rules] Shared fetch mappers must not call HTML/parser utilities that decode. Candidate check: a script test grepping `decodeHTMLEntities`/`cuisineName(` under `Persistence/`. Not added (one site).
+

@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · Course-word cuisines hidden at read, imports only (builder)
+- Read-time in `mapToRecipeModel`, not a one-off repair write: no data change, nothing to sync, a later save clears it naturally. Imports only (`sourceText != nil`): the editor takes free text, and a cook's "Dessert" is theirs (both reviewers). `RecipeParser.isCourseOnly` skips `decodeHTMLEntities` — it builds a WebKit HTML `NSAttributedString`, too slow per row and unsafe off main (both reviewers). Accepted: imports from before source text was kept, and mixed "Dinner, Italian", still show as saved. Pre-mortem: course still shows → `importedCourseWordReadsAsNoCuisine`; real cuisine lost → its cuisine rows; typed value lost → `typedCourseWordStays`.
+
 ## 2026-12-09 · Dinner categories compared by `nameKey` (builder)
 - `PlanDeck.dinnerRecipes` and `UseSoon.isMain` both use `nameKey`, fixed together so the deck and Use soon agree on what a dinner is. Kept two call sites rather than one shared helper (different fallbacks: the deck offers everything when no mains). Pre-mortem: "Main\n" not a dinner → `dinnersIgnoreNewlinesInTheCategory`; Use soon hides → `planLineCountsAMainWithATrailingNewline`; non-mains leak → existing `dinnersAreMainsAndSoups` / `planLineSuggestsMainsOnly`.
 

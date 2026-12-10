@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-10 · Inbox saved course-word cuisines · ce79d21
+- For you: Recipes you imported a while ago with a course like "Dinner" in place of a cuisine now show no cuisine, so the cuisine filter and Globetrotter count real cuisines; anything you typed yourself stays as you wrote it.
+- Behind the build: a new test failed first on the old code; a reviewer and a challenger each caught the same two issues in the first draft, both fixed before landing.
+
 ## 2026-12-09 · Inbox plan deck dinner key · 3dac8f4
 - For you: Plan my week and the Use soon line on Plan recognise imported mains and soups even when their course came in with stray spacing, so they're offered for dinner.
 - Behind the build: two new tests failed first on the old code and pass with the fix; a reviewer and a challenger found no defects.
