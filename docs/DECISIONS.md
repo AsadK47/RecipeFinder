@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · Own words batch 5 (builder)
+- Same ranking (top 25 unflagged by per-step 7-word runs, ties by curated key:
+  Tandoori Chicken … Slow Cooker Texas Beef Chili). Drafted by 3 agents to a scratch brief + local checker (7-word runs,
+  °F, amounts in steps, duration diff); landed from `agent/own-words-5-land` off main (one seed commit; the review fixes came after the first push). °F figures in the current text converted (sourdough 230/200°C, inside 96°C; milk bread 180°C, 88°C); fan
+  figures added where missing; chili's "times are estimates" note dropped (source gives 8 h low / 5 h high / 35 min IP).
+  Pre-mortem: lost doneness/time → fact-checker + duration diff; amounts frozen in steps → checker + challenger;
+  installs keep old text → Tandoori refresh case + history pin.
+  Review: Haleem's "loosen with half a cup to a cup of boiling water" made cooking mode show all 3 cups — amounts in
+  words still dodge `stepGivesAmount` unless a partial word (little, more, rest) sits right before the ingredient.
+  Batter scoops and dough-piece weights stay in steps (they don't scale with servings).
+
 ## 2026-12-10 · Own words batch 4 (builder)
 - Same ranking (327/332 matched; top 25 unflagged by copied 7-word runs, ties by curated id: Chicken Mei Fun … Pan-Fried
   Pakistani Pakora). Runs are counted per step, as the Swift test does — joining steps makes false cross-step hits.
