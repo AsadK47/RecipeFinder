@@ -139,7 +139,10 @@ extension PersistenceController {
         let cookCount    = object.value(forKey: RecipeKey.cookCount)    as? Int ?? 0
         let lastCookedAt = object.value(forKey: RecipeKey.lastCookedAt) as? Date
         let rating       = object.value(forKey: RecipeKey.rating)       as? Int ?? 0
-        let cuisine      = object.value(forKey: RecipeKey.cuisine)      as? String
+        // Imports before 86c9682 stored a course ("Dinner") as the cuisine: read it as none, so it leaves the cuisine
+        // filter and Globetrotter without a write (the next save of the recipe clears it). Real values stay as saved.
+        let cuisine      = (object.value(forKey: RecipeKey.cuisine)     as? String)
+            .flatMap { $0.trimmed.isEmpty || RecipeParser.cuisineName($0) != nil ? $0 : nil }
         let photoNames   = (object.value(forKey: RecipeKey.photoNames)  as? [String]) ?? []
         let sourceText   =  object.value(forKey: RecipeKey.sourceText)  as? String
 
