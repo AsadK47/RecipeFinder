@@ -305,8 +305,14 @@ struct BundledRecipeCatalogTests {
                 .flatMap { Self.wordRuns($0).intersection(source) }
             #expect(copied.isEmpty, "\(recipe.name) still repeats its source: \(copied.sorted().prefix(3))")
         }
-        // Batches 1–13 (25 each) + the two renamed in 513679a; raise this with each batch so a lost flag can't shrink it.
-        #expect(sourceRuns.count >= 327, "only \(sourceRuns.count) recipes are marked ownWords")
+        // Batches 1–14 + the two renamed in 513679a: every curated recipe, so a lost flag or source link fails here.
+        #expect(sourceRuns.count >= 332, "only \(sourceRuns.count) recipes are marked ownWords")
+    }
+
+    @Test("every bundled recipe's method is written in our own words")
+    func everyCuratedRecipeIsOwnWords() throws {
+        let unflagged = try Self.loadCurated().values.filter { $0.recipe != nil && $0.ownWords != true }
+        #expect(unflagged.isEmpty, "not yet in our own words: \(unflagged.compactMap { $0.recipe?.name }.sorted())")
     }
 
     // MARK: - Generator behaviour
@@ -649,8 +655,8 @@ struct BundledRecipeCatalogTests {
 
     /// The two renamed in 513679a, then one each from batches 2 (Chicken Chow Mein), 3 (Chicken Pad Thai), 4 (Chicken
     /// Mei Fun), 5 (Tandoori Chicken), 6 (Aloo Sabzi Tikki), 7 (Hotteok), 8 (Mapo Tofu), 9 (Seafood Paella), 10 (Tomato Tofu
-    /// Soup), 11 (Sichuan-Style Braised Tofu), 12 (Tofu Stir Fry) and 13 (Thai Green
-    /// Curry Chicken) so a history built from the wrong lineage fails.
+    /// Soup), 11 (Sichuan-Style Braised Tofu), 12 (Tofu Stir Fry), 13 (Thai Green
+    /// Curry Chicken) and 14 (Instant Pot Chana Dal) so a history built from the wrong lineage fails.
     @Test("an untouched copy of a recipe rewritten in our own words refreshes to the new method",
           arguments: ["A7171E82-38B8-5C8D-91F6-8F004D896647", "3F5C06D9-1262-54CD-A359-6D37A3FD3BCE",
                       "6A2A2B42-B113-5303-A512-E1C97CD1E9A1", "A2911071-2672-504E-AFF4-E31293269D02",
@@ -659,7 +665,7 @@ struct BundledRecipeCatalogTests {
                       "17FC693F-C77C-53BB-87CF-5E61D145FD48",
                       "093183E1-D12B-5F24-B001-8CB48D35CA2B", "CAFEC7B3-9904-5670-922A-47B1D8C0F50D",
                       "F465EC5D-6ED8-554C-AAF0-801AF9CA5570", "E8B6F0F5-8C83-56D0-B3C2-637264DDC3A7",
-                      "71BF5C23-5644-5761-89B3-0F54666DDB82"])
+                      "71BF5C23-5644-5761-89B3-0F54666DDB82", "F763E2EA-686D-52AC-9421-97788B8FC1C2"])
     func ownWordsCopyRefreshes(id: String) throws {
         let history = BundledRecipeCatalog.loadHistory()
         let current = BundledRecipeCatalog.load()
