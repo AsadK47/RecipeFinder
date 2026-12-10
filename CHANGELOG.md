@@ -17,6 +17,10 @@ anything else between entries):
 - For you: Recipes, Plan, Groceries, Discover and Settings now have their titles centred at the top, for a cleaner, balanced look.
 - Behind the build: a design test keeps the title header centred, and screenshots of every tab were checked before it shipped.
 
+## 2026-12-10 · Recipes in our own words, batch 7 · 8b9cb3e
+- For you: Twenty-five more bundled recipes, from Hotteok and Japanese Milk Buns to Beijing Beef and Matcha Pound Cake, have freshly written methods with clear steps, °C oven temperatures and metric tin sizes.
+- Behind the build: a test checks every rewrite against its original text; a fact-checker and a challenger read all 25, and their catch — a lychee jelly step that showed both agar amounts in cooking mode — was fixed before it shipped.
+
 ## 2026-12-10 · Recipes in our own words, batch 6 · 721271e
 - For you: Twenty-five more bundled recipes, from Bao Buns and Scallion Pancakes to Seafood Laksa and Black Sesame Rugelach, have freshly written methods with clear steps, °C oven temperatures and metric tin sizes.
 - Behind the build: a test checks every rewrite against its original text; a fact-checker and a challenger read all 25, and their catches — a mousse step that melted all the chocolate and a refresh history that would have come out short — were fixed before it shipped.

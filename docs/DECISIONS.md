@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · Own words batch 7 (builder)
+- Same ranking (top 25 unflagged by per-step 7-word runs, ties by curated key: Hotteok … Matcha Pound Cake; ranking,
+  checker and Swift-style JSON writers rebuilt in session scratch — byte-identical round trip checked first). Drafted by
+  3 agents to a written brief. Review fixes came after the first push, so landed from `agent/own-words-7-land`
+  (cherry-picked test pin + one seed commit) to keep the draft out of `seed-history.py`'s lineage; unshallowed first,
+  1180 → 1205, 0 dropped. A source that says "no fan" keeps "fan off" instead of the −20°C fan figure (Milk Buns).
+  Two equal split lines ("agar agar powder, for the lychee layer" / "…coconut layer") are named "half the" / "the rest
+  of the" so `stepGivesAmount` hides the doubled amount; unequal splits stay on the Inbox 🟡 matcher fix.
+  Pre-mortem: lost fact → fact-checker; amounts frozen/doubled in steps → checker + challenger's matcher port; installs
+  keep old text → Hotteok refresh case + history pin.
+
 ## 2026-12-10 · Own words batch 6 (builder)
 - Same ranking (top 25 unflagged by per-step 7-word runs, ties by curated key: Aloo Sabzi Tikki … Roasted Butternut
   Squash Soup). Drafted by 3 agents with the batch-5 brief + local checker; reviewed in the working tree *before* the
