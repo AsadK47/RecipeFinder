@@ -684,6 +684,7 @@
    "prep words in names",
    "invented 10/30 times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 50,
@@ -766,18 +767,18 @@
     }
    ],
    "name": "Baingan Ka Bharta (Indian Roasted Eggplant)",
-   "notes": "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste. Use 1-2 Serrano peppers to taste.",
+   "notes": "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste. Use 1-2 Serrano peppers, depending on how much heat you like.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 4,
    "steps": [
-    "Preheat the oven to 500F. Make four slits in each eggplant, rub each with 1 tbsp oil and roast on a baking sheet for 40 minutes, flipping halfway.",
-    "Broil for 5 minutes, then cool, peel and chop the flesh.",
-    "Meanwhile, heat 2 tbsp oil in a heavy pot over medium heat and add the cumin seeds.",
-    "When they splutter, add the onion and sauté for 10 minutes until golden brown.",
-    "Add the garlic, ginger, Serrano and spices and stir-fry for a minute, then add the tomatoes and mix well.",
-    "Cover and cook for 10 minutes, then uncover and stir-fry for 5 minutes more.",
-    "Stir in the eggplant and cook for 5 minutes. Garnish with cilantro and serve."
+    "Heat the oven to 260°C (240°C fan). Cut four slits into each eggplant, rub 1 tbsp oil over each one and lay them on a baking sheet. Roast for 40 minutes, turning them over at the halfway point.",
+    "Finish under a hot grill for 5 minutes. Once cool enough to handle, peel off the skins and chop the flesh.",
+    "Meanwhile, warm 2 tbsp oil in a heavy pot on medium heat and tip in the cumin seeds.",
+    "Once the seeds start to splutter, stir in the onion and cook for 10 minutes, until it turns golden brown.",
+    "Stir in the garlic, ginger, Serrano pepper, coriander powder, salt, black pepper, garam masala, paprika and turmeric powder and fry for about a minute. Add the tomatoes and combine everything well.",
+    "Put the lid on and cook for 10 minutes, then take it off and keep stirring over the heat for a further 5 minutes.",
+    "Mix the chopped eggplant through and cook for 5 minutes. Top with the cilantro and serve."
    ]
   }
  },
@@ -1023,6 +1024,7 @@
    "stage headings as steps",
    "video/promo/nutrition leaking"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 15,
@@ -1095,18 +1097,18 @@
     }
    ],
    "name": "Chinese Meat Pies (Xian Bing)",
-   "notes": "The dough should be soft but not overly sticky; adjust water to your flour. Cook in 2–3 batches. Flattened uncooked pies freeze for up to 2 months — fry from frozen, covered, over medium-low heat.",
+   "notes": "Aim for a dough that's soft without being too sticky, adding more or less water depending on your flour. Fry the pies in 2–3 batches. Once shaped and flattened, raw pies can be frozen for up to 2 months; cook them straight from the freezer with a lid on over medium-low heat.",
    "prePrep": [],
    "prepMinutes": 25,
    "servings": 8,
    "steps": [
-    "Pour the hot water over the flour and mix with chopsticks. Add the room-temperature water and oil, then bring together and knead by hand.",
-    "Once a cohesive dough forms, cover and rest for 20 minutes.",
-    "Knead again until smooth. With lightly oiled hands and surface, roll into a log and cut into 8 portions. Shape into balls, cover and rest for 10 minutes.",
-    "Meanwhile, combine all the filling ingredients and stir in one direction with chopsticks until sticky.",
-    "Flatten a dough ball into a disc about ½ cm thick. Place ⅛ of the filling in the centre, pleat the edges around it and seal tightly at the top. Place on an oiled tray and repeat.",
-    "Heat enough oil to coat a heavy skillet. Add the pies, seam side down, and flatten to about 2.5 cm thick.",
-    "Fry over low heat until golden underneath, then flip, cover and fry until the other side browns. Flip once more to re-crisp the first side for about 20 seconds."
+    "Tip the flour into a bowl, pour on the hot water and stir it through with chopsticks. Add the room-temperature water and oil, then gather it up and knead with your hands.",
+    "When it holds together as a dough, cover it and let it sit for 20 minutes.",
+    "Give it another knead until it's smooth. With lightly oiled hands and worktop, shape the dough into a log and cut it into 8 pieces. Roll each into a ball, cover and leave for 10 minutes.",
+    "In the meantime, put all the filling ingredients in a bowl and stir them round in a single direction with chopsticks until the mixture turns sticky.",
+    "Press one ball of dough out into a disc roughly ½ cm thick. Spoon an eighth of the filling into the middle, gather the edge into pleats over it and pinch firmly closed at the top. Set it on an oiled tray and carry on with the rest.",
+    "Pour enough oil into a heavy skillet to cover the base and heat it. Put the pies in seam side down and press them out to roughly 2.5 cm thick.",
+    "Cook on low until the underside is golden, then turn them, put a lid on and cook until the second side has browned and the filling is cooked through. Turn once more for about 20 seconds so the first side crisps up again."
    ]
   }
  },
@@ -2220,6 +2222,7 @@
    "stovetop method buried in notes",
    "blender safety chatter in steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Soup",
    "cookMinutes": 20,
@@ -2272,17 +2275,17 @@
     }
    ],
    "name": "Vegan Potato Leek Soup (Instant Pot or Stovetop)",
-   "notes": "Times are estimates: the original recipe didn't list them. Stovetop: soften the leeks and garlic in oil in a large pot, add everything else, bring to a simmer, then cover and simmer on low for 20-25 minutes until tender before blending. A large onion can replace the leeks.",
+   "notes": "Times are estimates, as the original recipe didn't give them. On the hob: soften the leeks and garlic in the oil in a big pan, add the remaining ingredients and bring up to a simmer, then put the lid on and cook gently for 20-25 minutes until the potatoes are tender, and blend. One large onion works in place of the leeks.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 6,
    "steps": [
-    "Heat the oil on Sauté in a 6 or 8 quart Instant Pot for a few minutes.",
-    "Add the leeks and garlic and cook for a few minutes, stirring occasionally.",
-    "Cancel Sauté and add the potatoes, broth, water, thyme and bay leaf.",
-    "Lock the lid and pressure cook on high for 6 minutes. Natural release for 5-10 minutes, then quick release the rest.",
-    "Remove the bay leaf and blend with an immersion blender to your preferred consistency.",
-    "Serve hot, topped with chives."
+    "Set a 6 or 8 quart Instant Pot to Sauté and let the olive oil warm up for a few minutes.",
+    "Tip in the leeks and garlic, then soften them for a few minutes, giving them the odd stir.",
+    "Switch off Sauté, then add the potatoes, vegetable broth, water, dried thyme and bay leaf.",
+    "Seal the lid and cook at high pressure for 6 minutes. Allow the pressure to drop naturally for 5-10 minutes before quick releasing whatever is left.",
+    "Fish out the bay leaf, then use a stick blender to purée the soup as smooth or chunky as you like.",
+    "Ladle into bowls while hot and scatter over the chives."
    ]
   }
  },
@@ -2466,6 +2469,7 @@
    "'Optional:' heading; marinade/batter sub-headings lost so duplicate salt/pepper unclear",
    "prep words in names"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 20,
@@ -2558,14 +2562,14 @@
    "prepMinutes": 10,
    "servings": 6,
    "steps": [
-    "Massage the vinegar, garlic, soy sauce, pepper and salt into the drumsticks and marinate for 10 minutes while you make the batter.",
-    "Whisk the dry batter ingredients in a large bowl, then transfer 1 cup of it to a separate bowl and set aside.",
-    "Whisk 1/2 cup cold water into the remaining dry mix to make a wet batter.",
-    "Dredge each drumstick in the dry batter, then the wet batter, then back in the dry batter. Loosen the wet batter with another 1/4 cup cold water if it gets stiff.",
-    "Lightly oil the air fryer basket and add the drumsticks with space between them, angled so as little as possible touches the basket. Cook in batches if needed.",
-    "Drizzle 1 tbsp oil over the chicken and air fry at 375F for 11 minutes until crispy and golden.",
-    "Gently flip with tongs, drizzle with the remaining oil and air fry for another 11 minutes.",
-    "Serve with fresh lemon juice."
+    "Rub the vinegar, garlic, soy sauce, black pepper and salt for the marinade into the drumsticks and leave them for 10 minutes while the batter comes together.",
+    "In a large bowl, whisk together the starch, curry powder, garlic powder, baking powder, onion powder and the batter seasoning. Scoop 1 cup of this dry mix into another bowl and keep it to one side.",
+    "Whisk 1/2 cup cold water into the dry mix left in the first bowl so it becomes a wet batter.",
+    "Coat each drumstick in the dry mix, dip it in the wet batter, then roll it in the dry mix once more. If the wet batter thickens too much, loosen it with another 1/4 cup cold water.",
+    "Grease the air fryer basket lightly with oil and arrange the drumsticks well spaced, propped at an angle so they touch the basket as little as possible. Work in batches if they don't all fit.",
+    "Air fry at 190°C for 11 minutes after drizzling 1 tbsp oil over the chicken, until the coating is golden and crisp.",
+    "Turn the drumsticks carefully with tongs, drizzle over the remaining oil and air fry for 11 minutes more, until cooked through with no pink at the bone (74°C in the thickest part).",
+    "Serve the chicken with fresh lemon juice for squeezing over."
    ]
   }
  },
@@ -4106,6 +4110,7 @@
    "category Main for a dip",
    "'Recipe' in title"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 0,
@@ -4163,17 +4168,17 @@
     }
    ],
    "name": "Spicy Guacamole",
-   "notes": "To make ahead, press plastic wrap directly onto the surface to push out air and refrigerate.",
+   "notes": "If you're making it in advance, lay cling film right on the surface so no air is trapped, then keep it in the fridge.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 4,
    "steps": [
-    "Halve the avocados, remove the stones and scoop the flesh into a flat-bottomed bowl. Mash with a potato masher or fork.",
-    "Chop the onion and add it to the bowl.",
-    "Deseed and finely dice the chillies and add them.",
-    "Halve the tomato, remove the seeds, dice and add to the bowl.",
-    "Press the garlic, chop the cilantro and add both.",
-    "Add the cumin, black pepper, salt and lime juice, stir and serve right away."
+    "Cut each avocado in half, take out the stone and spoon the flesh into a bowl with a flat base. Mash it with a fork or potato masher.",
+    "Finely chop the onion and stir it in.",
+    "Scrape the seeds out of the chillies, dice them small and add them too.",
+    "Cut the tomato in half, scoop out its seeds, dice the flesh and add it.",
+    "Crush the garlic through a press, chop the cilantro and stir both into the bowl.",
+    "Season with the cumin, black pepper and salt, squeeze in the lime juice, mix well and serve straight away."
    ]
   }
  },
@@ -4370,6 +4375,7 @@
    "category Main for rice",
    "invented prep/cook times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 25,
@@ -4452,17 +4458,17 @@
     }
    ],
    "name": "Spicy Yellow Rice",
-   "notes": "Times are estimates: the original recipe didn't list them.",
+   "notes": "Times are estimates, as the original recipe didn't give them.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Heat the oil in a pan, add the cumin seeds, garlic paste and tomato paste and fry for a few seconds.",
-    "Add the green chillies, red chilli flakes, turmeric and coriander powder and fry the masala for 5 minutes, adding a splash of water.",
-    "Add the rest of the water, the milk and salt and bring to the boil.",
-    "Add the washed basmati rice and cook until the water has reduced.",
-    "Place the garnish chillies on top and sprinkle with garam masala and dried parsley.",
-    "Cover and cook on the lowest heat for 20 minutes."
+    "Warm the oil in a pan, then tip in the cumin seeds with the tomato paste and garlic paste, letting them sizzle for a few seconds.",
+    "Add the green chillies, turmeric powder, red chilli flakes and coriander powder, loosen with a splash of water and fry the masala for 5 minutes.",
+    "Pour in the rest of the water along with the milk and salt, and bring it up to the boil.",
+    "Stir in the basmati rice (already washed) and let it cook until the water has mostly been absorbed.",
+    "Lay the green chillies for the garnish over the top, then dust with the garam masala and dried parsley.",
+    "Put the lid on and leave over the lowest possible heat for 20 minutes."
    ]
   }
  },
@@ -4661,6 +4667,7 @@
    "storage and nutrition leaked",
    "invented 10/30 min times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 0,
@@ -4708,14 +4715,14 @@
     }
    ],
    "name": "Indian Green Chutney (Cilantro Mint Chutney)",
-   "notes": "Times are estimates: the original recipe didn't list them. Keeps in an airtight container in the fridge for up to a week; freeze in cubes for longer. Add a little more sugar if skipping the pomegranate.",
+   "notes": "Times are estimates: the original recipe didn't list them. Stored in a sealed container in the fridge, it lasts up to a week; for longer, freeze it in an ice cube tray. Without the pomegranate, you may want a touch more sugar.",
    "prePrep": [],
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Blend all the ingredients until well combined, adding 3-4 tbsp water as needed.",
-    "Add more water for a thinner consistency.",
-    "Taste and add more sugar if desired."
+    "Put the onion, mint leaves, cilantro, chili, lemon juice, sea salt, sugar and pomegranate seeds in a blender and blitz until smooth, adding 3-4 tbsp water as you go.",
+    "For a runnier chutney, blend in a splash more water.",
+    "Check the flavour and stir in more sugar if you like it sweeter."
    ]
   }
  },
@@ -6829,6 +6836,7 @@
    "green chutney ingredients from another recipe appended",
    "category wrong"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 30,
@@ -6856,21 +6864,21 @@
     }
    ],
    "name": "Lachha Paratha",
-   "notes": "Some amounts are estimates: the original recipe didn't list them, so adjust to taste. On electric or induction hobs, use a lightweight pan; heavy cast iron can make the parathas tough.",
+   "notes": "Some amounts are estimates because the original recipe left them out, so adjust to taste. If you cook on an electric or induction hob, a lighter pan works better; heavy cast iron can leave the parathas tough.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 6,
    "steps": [
-    "Mix the atta and salt in a stand mixer with the dough hook on medium-low. Over 3 minutes, slowly pour in the water until a ball forms, then knead on medium for about 3 minutes until smooth and supple. (By hand: add the water over 4 minutes, then knead with wet hands for 4 minutes.)",
-    "Add 1-2 tbsp water if the dough is dry, or 1-2 tbsp atta if too wet. It should be soft and slightly sticky.",
-    "Place in an airtight container, press the top with wet hands, cover and rest for 10-15 minutes (or refrigerate up to 3 days and bring back to room temperature).",
-    "Take a 90-120g piece of dough, dust with atta and roll into a ball, then press into a 3 inch patty. Heat a tawa or flat griddle over medium-high heat.",
-    "Roll the dough to 5-6 inches and spread over about 2 tsp butter.",
-    "Roll it up tightly from the top into a log, then roll the log out until about 18 inches long, keeping it tight and even.",
-    "Coil the log into a tight round spiral and tuck the loose end underneath. Dust with atta and press the centre flat.",
-    "Roll out gently and evenly to 8-9 inches, dusting only as needed.",
-    "Place on the hot tawa, reduce to medium and add 1-2 tsp butter on top. Flip after 10-15 seconds as soon as the bottom sets, butter the other side and cook for 1 minute.",
-    "Keep cooking 1-2 minutes per side, buttering dry spots and pressing with a spatula, until golden and crisp. Remove promptly and repeat with the remaining dough."
+    "Put the atta and salt in a stand mixer fitted with the dough hook and run it on medium-low. Trickle in the water gradually over 3 minutes until the dough gathers into a ball, then turn up to medium and knead for around 3 minutes more until smooth and pliable. (To do it by hand, add the water over 4 minutes and knead with wet hands for 4 minutes.)",
+    "If the dough feels dry, work in 1-2 tbsp water; if it's too wet, add 1-2 tbsp atta. You want it soft and a little tacky.",
+    "Transfer to an airtight container, smooth the surface with wet hands, put the lid on and leave for 10-15 minutes. (It can also sit in the fridge for up to 3 days; let it come back to room temperature before using.)",
+    "Pinch off a 90-120g piece of dough, dust it with atta, roll it into a ball and press it out into a 3 inch patty. Set a tawa or flat griddle over medium-high heat.",
+    "Roll the patty out to 5-6 inches across and spread roughly 2 tsp butter over it.",
+    "Starting at the top edge, roll it up firmly into a log, then roll the log out to a length of about 18 inches, keeping it snug and an even thickness.",
+    "Wind the log round on itself into a tight spiral and tuck the end in underneath. Dust with atta and flatten the middle with your palm.",
+    "Gently roll it out to an even 8-9 inches, adding atta only when it sticks.",
+    "Lay it on the hot tawa, drop the heat to medium and spread 1-2 tsp butter over the top. After 10-15 seconds, once the underside has set, turn it, butter the second side and cook for 1 minute.",
+    "Carry on for 1-2 minutes per side, adding a little butter wherever it looks dry and pressing down with a spatula, until crisp and golden. Lift it off straight away and make the rest the same way."
    ]
   }
  },
@@ -7289,6 +7297,7 @@
    "prep notes in ingredient names",
    "overly fragmented steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 60,
@@ -7341,14 +7350,14 @@
    "prepMinutes": 20,
    "servings": 12,
    "steps": [
-    "Preheat the oven to 160°C (325°F) and grease an 8 x 8 inch square cake pan.",
-    "Blend the pandan leaves with the water on high, then strain through a sieve, discarding the pulp. Reserve the liquid.",
-    "Beat the egg yolks and sugar until pale yellow. Beat in the melted butter, then the flour until just combined.",
-    "Whisk the milk with the pandan liquid and microwave for 60 seconds until lukewarm.",
-    "Gradually beat the pandan milk into the egg mixture, about 1/4 cup at a time.",
-    "Whisk the egg whites to stiff peaks, then fold into the batter a third at a time. The batter will be very runny and a little lumpy.",
-    "Pour into the pan and bake for 60-65 minutes, covering loosely with foil after 30 minutes. If a toothpick doesn't come out clean, bake covered for another 10 minutes.",
-    "Cool in the pan for 10 minutes, then on a rack. Dust with icing sugar and slice to serve."
+    "Heat the oven to 160°C (140°C fan) and grease a 20cm (8 inch) square cake tin.",
+    "Whizz the pandan leaves with the water on full speed, then pass through a sieve and throw away the pulp, keeping the green liquid.",
+    "Whisk the egg yolks with the sugar until they turn pale. Add the melted butter, then the flour, beating only until everything comes together.",
+    "Stir the milk into the pandan liquid and warm it in the microwave for 60 seconds so it's lukewarm.",
+    "Pour the pandan milk into the egg yolk mixture a little at a time, roughly 1/4 cup per addition, beating as you go.",
+    "In a clean bowl, whisk the egg whites until stiff, then fold them through the batter in three additions. Expect a very thin, slightly lumpy batter.",
+    "Pour the batter into the tin and bake for 60-65 minutes, laying a loose sheet of foil over the top once it has had 30 minutes. If a toothpick still comes out wet, give it another 10 minutes under the foil.",
+    "Leave in the tin for 10 minutes, then move to a wire rack to cool. Dust with icing sugar and cut into slices."
    ]
   }
  },
@@ -9048,6 +9057,7 @@
    "nutrition panel leaked",
    "steps split mid-action"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 12,
@@ -9100,18 +9110,18 @@
     }
    ],
    "name": "Air Fryer Chicken Nuggets",
-   "notes": "If your air fryer needs preheating, check the nuggets a couple of minutes early.",
+   "notes": "If you preheated your air fryer, start checking the nuggets a couple of minutes sooner.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 4,
    "steps": [
-    "Preheat your air fryer if required.",
-    "Cut the chicken into roughly 3cm cubes and toss in a bowl with the salt and a pinch of pepper.",
-    "In a shallow dish, stir together the panko, sea salt, garlic granules, paprika and black pepper.",
-    "In another shallow dish, whisk the egg.",
-    "Dip each piece of chicken in the egg until coated, then toss in the breadcrumbs until completely covered.",
-    "Arrange the nuggets in the air fryer basket with a little space between each, cooking in batches if needed.",
-    "Air fry at 190°C for 10-12 minutes."
+    "If your air fryer needs it, start preheating it now.",
+    "Chop the chicken breast into cubes of about 3cm and toss them in a bowl with the salt and a pinch of black pepper.",
+    "Mix the panko breadcrumbs, sea salt, garlic granules, paprika and the black pepper for the coating in a shallow dish.",
+    "Beat the egg in another shallow dish.",
+    "Coat each chicken piece in egg, then turn it through the breadcrumbs until fully covered.",
+    "Lay the nuggets in the air fryer basket, leaving a small gap around each one, and cook in batches if they won't all fit.",
+    "Air fry for 10-12 minutes at 190°C, until golden and cooked through with no pink inside."
    ]
   }
  },
@@ -10082,6 +10092,7 @@
    "150ml double cream never used in method; method ends at cooling the ganache (no assembly)",
    "invented prep/cook times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 12,
@@ -10144,20 +10155,20 @@
     }
    ],
    "name": "Yule Log",
-   "notes": "Times are estimates: the original recipe didn't list them. The source method ends at the ganache and doesn't say how the 150ml cream is used or how to assemble the log.",
+   "notes": "Times are estimates because the original recipe gave none. The source stops after the ganache, so it doesn't explain what the 150ml cream is for or how to put the log together.",
    "prePrep": [],
    "prepMinutes": 30,
    "servings": 4,
    "steps": [
-    "Grease a shallow 43x28 cm tin, line it with greaseproof paper (cut squares out of the corners so it sits flat) and grease the paper.",
-    "Whisk the 120g caster sugar into the egg yolks until pale and thick. Sieve in the cocoa and salt and fold to a thick paste, then stir in the vanilla.",
-    "In another bowl, whisk the egg whites to soft peaks, then gradually add the 30g caster sugar and whisk to stiff peaks.",
-    "Vigorously stir a scoop of egg white into the chocolate mixture with a large metal spoon to loosen it, then gently fold in the rest in two halves until no white flecks remain.",
-    "Preheat the oven to 190C (170C fan). Pour the batter into the tin and spread it level carefully so you don't knock out the air.",
-    "Bake for 10 minutes, until the sponge springs back when pressed. Cool for 2 minutes.",
-    "Dust a flat tea towel with icing sugar and flip the sponge onto it. Lift off the tin and gently peel away the paper.",
-    "Roll the sponge up in the tea towel and leave to cool completely.",
-    "For the ganache, microwave the butter with the chocolate chips until melted, then mix in 100g double cream. Cool completely at room temperature or in the fridge, stirring often."
+    "Grease a shallow 43x28 cm tin. Cut a sheet of greaseproof paper to fit, snipping squares from the corners so it lies flat, press it in and grease the paper too.",
+    "Beat the 120g caster sugar into the egg yolks until thick and pale. Sift over the cocoa powder and salt and fold through to make a stiff paste, then mix in the vanilla.",
+    "Using a separate bowl, beat the egg whites until they hold soft peaks, then add the 30g caster sugar a little at a time, whisking until the peaks are stiff.",
+    "With a big metal spoon, beat one spoonful of egg white firmly into the chocolate mix to slacken it. Fold in the remaining whites in two goes, gently, until you can't see any streaks of white.",
+    "Heat the oven to 190C (170C fan). Tip the batter into the tin and ease it out to an even layer, taking care to keep the air in.",
+    "Bake for 10 minutes, until the sponge bounces back when you press it lightly. Leave it for 2 minutes.",
+    "Sprinkle icing sugar over a tea towel laid flat and turn the sponge out onto it. Remove the tin and slowly peel off the paper.",
+    "Roll the sponge up with the tea towel inside and let it cool fully.",
+    "To make the ganache, melt the butter and chocolate chips together in the microwave, then stir in 100g double cream. Let it cool fully, on the side or in the fridge, giving it a frequent stir."
    ]
   }
  },
@@ -11605,6 +11616,7 @@
    "too many fragmented steps",
    "category wrong (sweet buns)"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 25,
@@ -11637,22 +11649,22 @@
     }
    ],
    "name": "Nutty Steamed Buns",
-   "notes": "Use the thick paste from the bottom of the jar so the buns hold their shape, and spread it thinly. Keeps 3 days in the fridge or a month frozen; reheat by steaming for the softest result.",
+   "notes": "Spoon the thick paste from the bottom of the jar so the buns keep their shape, and keep the layer thin. They'll last 3 days in the fridge or a month in the freezer; steaming is the best way to reheat them for soft buns.",
    "prePrep": [],
    "prepMinutes": 120,
    "servings": 12,
    "steps": [
-    "Mix the flour and yeast in a large bowl. Slowly add the water, mixing with a spatula until there is no dry flour left; the dough will be soft and sticky.",
-    "With floured hands, knead in the bowl, adding plenty of flour, until a dough forms. Transfer to a floured surface and knead for about 10 minutes until consistent.",
-    "Return to the bowl, cover with a damp towel and a lid and rest for 30 minutes at room temperature.",
-    "Knead again on a floured surface for about 10 minutes until smooth. Divide in half, shape each into a ball, cover with a damp towel and rest for 1 hour until nearly doubled.",
-    "Stir the sesame paste until even, then mix with the sugar.",
-    "Roll one piece of dough into a large thin rectangle. Spread half the filling thinly over it, leaving a 2cm border.",
-    "Roll up from the short side and cut into six even pieces with a sharp knife.",
-    "To shape flowers, hold a bun swirl side down, press the middle and pull both swirl sides towards you so they face up. Twist the ends in opposite directions, pinch them together and set pinched side down. Or skip shaping and steam as is.",
-    "Repeat with the second piece of dough.",
-    "Line a steamer rack with a damp towel, with the water 2cm below the rack. Arrange the buns at least 2cm apart and rest for 10 minutes.",
-    "Bring to the boil over high heat, then steam over medium-high for 12 minutes until cooked through. Rest for a minute before removing. Serve warm."
+    "Combine the flour and yeast in a large bowl. Pour in the water gradually, stirring with a spatula until no dry flour remains; expect a soft, sticky dough.",
+    "Flour your hands and knead in the bowl, working in plenty of extra flour until it comes together. Turn it out onto a floured surface and knead for about 10 minutes until even.",
+    "Put it back in the bowl, lay a damp towel over it, add a lid and leave at room temperature for 30 minutes.",
+    "Knead for about 10 minutes more on a floured surface until smooth. Cut in two, form each half into a ball, cover with a damp towel and leave for 1 hour, until almost doubled.",
+    "Stir the sesame paste well so it's evenly mixed, then combine it with the sugar.",
+    "Roll one dough ball out into a big, thin rectangle. Spread half the filling over it in a thin layer, keeping 2cm clear around the edges.",
+    "Starting at a short end, roll it up and slice into six equal pieces with a sharp knife.",
+    "For flower shapes, hold a piece with the swirl facing down, press into its centre and draw both swirled sides towards you so they point upwards. Twist the two ends opposite ways, pinch them together and sit the bun on its pinched side. You can also leave them unshaped and steam them as they are.",
+    "Do the same with the other dough ball.",
+    "Lay a damp towel over a steamer rack, with the water 2cm beneath it. Space the buns at least 2cm apart and let them sit for 10 minutes.",
+    "Bring the steamer to the boil on high heat, then turn down to medium-high and steam for 12 minutes until cooked all the way through. Leave for a minute before lifting them out, and serve warm."
    ]
   }
  },
@@ -12071,6 +12083,7 @@
    "invented times",
    "units/amounts mixed in names (cup/g)"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 45,
@@ -12193,16 +12206,16 @@
    "prepMinutes": 30,
    "servings": 4,
    "steps": [
-    "In a food processor, pulse the flour and salt with 170 g of the cold cubed butter until absorbed (10-12 one-second pulses). Add the remaining butter and pulse 2-3 times, then add the cold water and pulse 4-5 times just until the dough forms a ball.",
-    "Knead lightly about 10 times on a floured surface, then roll into a rectangle about 30 x 45 cm.",
-    "Fold the dough like an envelope, then in half. Wrap and refrigerate for 1-2 hours.",
-    "Preheat the oven to 190°C (170°C fan) or gas mark 5.",
-    "Melt the butter in a pan over medium-high heat and cook the chicken for about 10 minutes. Add the onion, carrots, celery and garlic and cook for about 10 minutes.",
-    "Add the mushrooms with the salt, pepper, chilli powder, mixed herbs and oregano.",
-    "Lower the heat, stir in the flour and cook for about 2 minutes to a paste. Add the stock and cream, bring to a boil to thicken, then simmer.",
-    "Adjust the seasoning so it is slightly salty and peppery. Stir in the frozen peas, then turn off the heat and let cool.",
-    "Pour the filling into the oven dish, cover with the pastry and cut a small hole in the middle for steam.",
-    "Whisk the egg with the 1 tbsp water, brush over the pastry and bake for about 20-25 minutes until golden. Rest for 10-15 minutes before serving."
+    "Put the flour and salt in a food processor with 170 g of the cold salted butter, cubed, and pulse 10-12 times in one-second bursts until the butter disappears into the flour. Add the remaining butter and pulse 2-3 times, then pour in the cold water and pulse 4-5 times, stopping as soon as a ball of dough forms.",
+    "Turn the dough onto a floured surface, give it about 10 gentle kneads and roll it out into a rectangle of roughly 30 x 45 cm.",
+    "Fold it in like an envelope, then fold it over in half. Wrap it and chill for 1-2 hours.",
+    "Heat the oven to 190°C (170°C fan) or gas mark 5.",
+    "Over medium-high heat, melt the unsalted butter in a pan and cook the chicken for about 10 minutes. Stir in the onion, carrots, celery and garlic and give them about 10 minutes more.",
+    "Tip in the mushrooms along with the salt, ground black pepper, chilli powder, dried mixed herbs and dried oregano.",
+    "Turn the heat down, sprinkle in the plain flour and stir for about 2 minutes until it forms a paste. Pour in the chicken stock and double cream, let it boil until thickened, then reduce to a simmer.",
+    "Season so the filling tastes a little salty and peppery, mix in the frozen peas, then take it off the heat to cool.",
+    "Spoon the filling into an oven dish, lay the pastry over the top and cut a small steam hole in the centre.",
+    "Beat the egg with the water for the egg wash and brush it over the pastry. Bake for about 20-25 minutes until golden, then let the pie rest for 10-15 minutes before serving."
    ]
   }
  },
@@ -15352,6 +15365,7 @@
    "water for coating missing from ingredients",
    "category wrong"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 10,
@@ -15404,19 +15418,19 @@
     }
    ],
    "name": "Sesame Balls (Jian Dui)",
-   "notes": "Keep the dough-to-filling ratio about 2:1 by volume. Leftovers keep 3 days in the fridge or 3 months frozen; reheat at 190°C for about 8 minutes.",
+   "notes": "Aim for about twice as much dough as filling by volume. Leftovers last 3 days in the fridge or 3 months in the freezer; warm them through at 190°C for around 8 minutes.",
    "prePrep": [],
    "prepMinutes": 30,
    "servings": 12,
    "steps": [
-    "Mix two thirds of the glutinous rice flour with the sugar. Pour over the hot water and mix with chopsticks into a sticky mass.",
-    "Add the remaining flour in two batches, mixing and then kneading by hand into a soft dough. Knead in the oil until smooth and no longer sticky.",
-    "Roll the dough into a rope, cut into 12 pieces and shape into balls. Divide the filling into 12 portions (about 1 tbsp each) and roll into balls.",
-    "Press each dough ball into a cup, add a ball of filling and push the dough up around it, sealing completely at the top.",
-    "Mix 1 tbsp glutinous rice flour with the water. Roll each ball in it, then roll in the sesame seeds and press so they stick.",
-    "Heat enough oil to submerge the balls to 120°C (250°F). Fry in batches over medium-low heat, moving them so they don't stick, and pressing them under once they float.",
-    "When they have expanded to about 1.5 times their size, raise the heat to about 160°C (320°F) and fry briefly until golden.",
-    "Drain on paper towels and rest for a few minutes before serving."
+    "Stir the sugar into the glutinous rice flour, using two thirds of it for now. Add the hot water and stir with chopsticks until it forms a sticky lump.",
+    "Work in the remaining flour in two lots, stirring first and then kneading with your hands into a soft dough. Knead in the oil until the dough is smooth and has stopped sticking.",
+    "Roll the dough into a long rope, cut it into 12 pieces and roll each one into a ball. Split the filling into 12 portions, about 1 tbsp each, and roll those into balls as well.",
+    "Press a dough ball into a little cup shape, sit a filling ball inside and work the dough up and over it, pinching it fully closed at the top.",
+    "Stir 1 tbsp glutinous rice flour into the water. Dip each ball in this, then roll it through the sesame seeds, pressing so they cling.",
+    "Heat enough oil to cover the balls to 120°C. Fry a few at a time over medium-low heat, keeping them moving so they don't stick, and pushing them under the surface once they float.",
+    "Once they've swollen to roughly 1.5 times bigger, raise the temperature to around 160°C and fry for a short while until golden.",
+    "Lift onto paper towels and leave them for a few minutes before serving."
    ]
   }
  },
@@ -18586,6 +18600,7 @@
    "mixer and by-hand methods duplicated",
    "nutrition/tags leaked"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 5,
@@ -18613,21 +18628,21 @@
     }
    ],
    "name": "Roti (Chapati)",
-   "notes": "Roll thin and evenly and keep the heat high for the best puff. Fold and wrap cooked rotis in a cloth; they keep 2 days in the fridge or 3-4 weeks frozen.",
+   "notes": "For the best puff, roll thin and even and keep the heat high. Fold the cooked rotis and wrap them in a cloth; they'll last 2 days in the fridge or 3-4 weeks in the freezer.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 5,
    "steps": [
-    "Mix the atta and salt in a stand mixer with the dough hook on medium-low. Over 3 minutes, slowly pour in the water, then knead on medium for about 3 minutes until a smooth, supple ball forms. (By hand: add the water over 4 minutes, then knead with wet hands for 4 minutes.)",
-    "Add 1-2 tbsp water if dry or 1-2 tbsp atta if too wet. The dough should be soft and slightly sticky.",
-    "Place in an airtight container, press the top with wet hands, cover and rest for 10-15 minutes (or refrigerate up to 3 days).",
-    "Heat a tawa or flat griddle over medium-high heat, lowering it if it nears smoking.",
-    "Take a 90-100g piece of dough, dust with atta, roll into a ball and press into a 3 inch patty.",
-    "Roll out evenly to 8-9 inches with light pressure, turning it to keep it round and dusting only as needed.",
-    "Place on the hot tawa and flip as soon as the bottom sets, after 10-15 seconds.",
-    "Cook the underside for about 2 minutes until speckled brown and air pockets bubble up, moving it so the edges cook evenly.",
-    "Flip again so it puffs: on gas, hold it directly over the flame; on electric or induction, press the edges gently with a cloth.",
-    "Once cooked with no raw patches, about 1 minute, remove and brush with butter if you like. Keep covered in a cloth-lined container while you cook the rest."
+    "Put the atta and sea salt in a stand mixer fitted with the dough hook and run it on medium-low. Trickle in the water over 3 minutes, then turn up to medium and knead for about 3 minutes until you have a smooth, supple ball. (By hand: work the water in over 4 minutes and knead with damp hands for 4 minutes.)",
+    "If the dough feels dry, add 1-2 tbsp water; if it's too wet, add 1-2 tbsp atta. You want it soft and a little tacky.",
+    "Transfer to an airtight container, pat the surface with wet hands, put the lid on and leave for 10-15 minutes (or keep in the fridge for up to 3 days).",
+    "Get a tawa or flat griddle hot over medium-high heat, turning it down if it starts getting close to smoking.",
+    "Pinch off a 90-100g piece of dough, dust it with atta, shape it into a ball and flatten into a 7.5cm (3 inch) disc.",
+    "Roll it out to 20-23cm (8-9 inches) using gentle, even pressure, rotating as you go so it stays round and dusting only when it sticks.",
+    "Lay it on the hot tawa and turn it over once the base has set, after 10-15 seconds.",
+    "Cook the second side for about 2 minutes, until it has brown spots and air bubbles start to rise, shifting it around so the edges cook through too.",
+    "Turn it once more so it puffs up: over gas, hold it straight over the flame; on an electric or induction hob, gently press around the edges with a cloth.",
+    "When there are no raw spots left, about 1 minute, lift it off and brush with butter or ghee if you like. Keep the cooked ones covered in a cloth-lined container while you make the rest."
    ]
   }
  },
@@ -19399,6 +19414,7 @@
    "category Main",
    "prep time invented"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Drink",
    "cookMinutes": 25,
@@ -19446,12 +19462,12 @@
    "prepMinutes": 0,
    "servings": 1,
    "steps": [
-    "Boil the boba uncovered over medium heat for 25 minutes, stirring occasionally. Turn off the heat, cover and leave for 20 minutes.",
-    "Drain and rinse with cold water to keep them bouncy.",
-    "Simmer the brown sugar and cold water in a small pan until it becomes a very thick syrup. Take off the heat and cover to keep warm.",
-    "Whisk the matcha with the boiling water.",
-    "Spoon the boba into a glass and drizzle the syrup down the inside walls.",
-    "Fill with ice, pour in the matcha, then the milk. Stir and serve."
+    "Boil the boba in plenty of water over medium heat, uncovered, for 25 minutes, giving them a stir now and then. Switch off the heat, put the lid on and let them sit for 20 minutes.",
+    "Drain the pearls and run them under cold water so they stay springy.",
+    "In a small pan, simmer the brown sugar with the cold water until it reduces to a very thick syrup. Remove from the heat and cover to keep it warm.",
+    "Whisk the matcha powder into the boiling water.",
+    "Spoon the boba into a glass and let the syrup run down the sides.",
+    "Add ice cubes to the glass, pour over the matcha and then the milk. Stir before drinking."
    ]
   }
  },
@@ -20403,6 +20419,7 @@
    "no-blender alternative fused",
    "nutrition leaking"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Breakfast",
    "cookMinutes": 25,
@@ -20475,16 +20492,16 @@
     }
    ],
    "name": "Matcha Pancakes",
-   "notes": "Sugar gives a nicer char on the edges but browns faster, so keep the heat low. Makes 12–14 pancakes.",
+   "notes": "The sugar helps the edges caramelise nicely but also makes them brown quicker, so keep the heat gentle. Makes 12–14 pancakes.",
    "prePrep": [],
    "prepMinutes": 5,
    "servings": 12,
    "steps": [
-    "Stir the flour, matcha, sugar, baking powder and salt together in a large bowl.",
-    "Blend the milk, melted butter, eggs and vanilla at medium speed for 30–40 seconds. Add the dry ingredients and blend on low for about 20 seconds until just incorporated into a runny batter. (Or whisk the wet ingredients in a bowl and gently stir in the dry.)",
-    "Heat a thin layer of oil in a large skillet over medium heat, then turn to low.",
-    "Pour in ¼-cup portions of batter, spaced apart. Cook for 1–2 minutes until the bottom browns and bubbles pop, then flip and cook for about 1 minute more.",
-    "Repeat with the remaining batter, adding oil as needed. Serve hot with whipped cream, berries and/or maple syrup."
+    "In a large bowl, mix together the flour, matcha, sugar, baking powder and salt.",
+    "Put the milk, melted butter, eggs and vanilla in a blender and run it on medium for 30–40 seconds. Tip in the dry mix and blend on low for around 20 seconds, just until you have a runny batter. (Alternatively, whisk the wet ingredients in a bowl and fold the dry ones in gently.)",
+    "Warm a thin film of oil in a large skillet over medium heat, then turn the heat to low.",
+    "Ladle in ¼-cup portions of batter, leaving space between them. Cook for 1–2 minutes, until the bubbles burst and the underside is browned, then turn and give them roughly 1 minute more.",
+    "Carry on with the rest of the batter, topping up the oil when needed. Serve hot with whipped cream, berries, maple syrup or any mix of them."
    ]
   }
  },
@@ -20651,6 +20668,7 @@
    "two shaping options, notes and storage text as steps",
    "category Main"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 15,
@@ -20693,17 +20711,17 @@
     }
    ],
    "name": "Black Sesame Steamed Buns (Mantou)",
-   "notes": "Times are estimates: the original recipe didn't list them. For filled buns, divide into 10, wrap each around a ball of black sesame paste and seal. A splash of white vinegar in the steaming water prevents greying. Freeze cooled buns and re-steam to reheat.",
+   "notes": "Times are estimates, as the original recipe didn't give them. To make filled buns, cut the dough into 10, wrap each piece around a ball of black sesame paste and pinch shut. Adding a splash of white vinegar to the steaming water stops the buns turning grey. Cooled buns freeze well; steam them again to reheat.",
    "prePrep": [],
    "prepMinutes": 30,
    "servings": 8,
    "steps": [
-    "Warm the milk in the microwave for 30 seconds until hot but bearable. Dissolve the sugar and oil, sprinkle over the yeast and leave 5 minutes until foamy.",
-    "Combine the black sesame powder, flour and baking powder, mix into the yeast mixture and knead until smooth. Rest for 1 hour.",
-    "Wet a bamboo steamer and line it with squares of parchment.",
-    "Roll the dough into a rectangle, then roll up tightly from the short side into a log. Slice into 8 pieces and place seam side down in the steamer.",
-    "Cover and prove for 30-60 minutes.",
-    "Steam over boiling water on high for 10-12 minutes, then turn off the heat and leave 5 minutes before serving."
+    "Heat the milk in the microwave for 30 seconds so it's hot but comfortable to touch. Stir in the sugar and oil until dissolved, scatter the yeast over and wait 5 minutes for it to foam.",
+    "Mix the black sesame powder with the flour and baking powder, add to the yeast mixture and knead to a smooth dough. Leave to rest for 1 hour.",
+    "Dampen a bamboo steamer and lay squares of baking paper inside.",
+    "Shape the dough into a rectangle with a rolling pin, then roll it up firmly from a short end to make a log. Cut into 8 pieces and sit them seam side down in the steamer.",
+    "Put the lid on and leave to prove for 30-60 minutes.",
+    "Set over boiling water and steam on high for 10-12 minutes. Switch off the heat and let them stand for 5 minutes before serving."
    ]
   }
  },
@@ -22308,6 +22326,7 @@
    "equipment list",
    "category Main"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 0,
@@ -22350,17 +22369,17 @@
     }
    ],
    "name": "Black Sesame Matcha Tiramisu",
-   "notes": "Times are estimates: the original recipe didn't list them. Use 5-8 ladyfingers depending on your dish; see the Black Sesame Ladyfingers recipe. Keeps up to 5 days in the fridge.",
+   "notes": "Times are estimates: the original recipe didn't list them. You'll need 5-8 ladyfingers, depending on the size of your dish; the Black Sesame Ladyfingers recipe shows how to make them. It keeps for up to 5 days in the fridge.",
    "prePrep": [],
    "prepMinutes": 30,
    "servings": 4,
    "steps": [
-    "Whisk the matcha and hot water until foamy and leave to cool.",
-    "Whip the cream with the powdered sugar and black sesame powder on medium-high to stiff peaks. Transfer to a piping bag.",
-    "Dip the ladyfingers in the matcha for a couple of seconds per side and line the bottom of a 2-cup dish.",
-    "Pipe a layer of the cream on top, then repeat with a second layer of dipped ladyfingers and cream.",
-    "Cover and refrigerate for at least 4 hours, preferably overnight. Keep the leftover cream in the piping bag in the fridge.",
-    "Before serving, pipe the remaining cream on top and dust with matcha through a tea strainer."
+    "Whisk the matcha into the hot water until frothy, then set aside to cool.",
+    "Beat the heavy cream, powdered sugar and black sesame powder on medium-high until stiff peaks form, then spoon it into a piping bag.",
+    "Give each ladyfinger a quick dip in the matcha, a couple of seconds on each side, and lay them across the base of a 2-cup dish.",
+    "Pipe a layer of cream over them, then add a second layer of dipped ladyfingers followed by more cream.",
+    "Cover and chill for at least 4 hours, ideally overnight. Store the leftover cream in its piping bag in the fridge.",
+    "Just before serving, pipe on the remaining cream and sift the matcha for dusting over the top with a tea strainer."
    ]
   }
  },
@@ -22741,6 +22760,7 @@
    "blog chatter in steps",
    "long encoded URL"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 15,
@@ -22793,18 +22813,18 @@
     }
    ],
    "name": "Matcha Mochi Cookies",
-   "notes": "Some amounts and times are estimates: the original recipe didn't list them, so adjust to taste. Other combinations work too, such as chocolate dough with peanut rice balls.",
+   "notes": "Some amounts and times are estimates because the original recipe left them out, so adjust to taste. You can mix and match, for example chocolate dough wrapped around peanut rice balls.",
    "prePrep": [
-    "Cook the frozen rice balls according to the packet, return them to their tray and refrigerate for 1 hour."
+    "Cook the frozen rice balls following the packet instructions, put them back in their tray and chill for 1 hour."
    ],
    "prepMinutes": 25,
    "servings": 4,
    "steps": [
-    "Beat the softened butter with the sugar until pale, then slowly add the egg and milk.",
-    "Sift in the flour, matcha and baking powder and mix gently into a dough.",
-    "Divide the dough into 8 portions. Wrap each portion around a chilled rice ball, roll into a ball and flatten gently.",
-    "Top with sesame seeds, pressing them in lightly.",
-    "Bake in a preheated oven at 180°C for 15 minutes, then cool."
+    "Cream the softened butter and sugar together until pale, then gradually beat in the egg and milk.",
+    "Sift over the flour, matcha and baking powder and stir gently until it comes together as a dough.",
+    "Split the dough into 8 pieces. Wrap one piece around each chilled rice ball, roll it smooth and press it down slightly.",
+    "Sprinkle the sesame seeds over the top and press them in gently.",
+    "Bake at 180°C in a preheated oven for 15 minutes, then leave to cool."
    ]
   }
  },
@@ -25334,6 +25354,7 @@
    "jar of sauce missing quantity",
    "invented prep/cook times"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 40,
@@ -25431,20 +25452,20 @@
     }
    ],
    "name": "Tuna Pasta Bake",
-   "notes": "Times are estimates: the original recipe didn't list them.",
+   "notes": "Times are estimates, as the original recipe didn't give them.",
    "prePrep": [],
    "prepMinutes": 15,
    "servings": 4,
    "steps": [
-    "Chop all the vegetables.",
-    "Boil water in a kettle, pour it into a saucepan with 0.5 tsp salt and cook the carrots.",
-    "Fry the onion, then add the garlic and half the chopped parsley.",
-    "Once fried, add the chopped tomatoes.",
-    "Stir in 1 tbsp tomato paste, the Italian seasoning, chilli flakes, chicken seasoning and pasta bake sauce. Taste and adjust.",
-    "Preheat the oven to 190C / gas mark 5.",
-    "Layer the pasta in a tray, add the chopped vegetables, tuna and sweetcorn, then pour in the cooked sauce and toss until evenly coated.",
-    "Cover with foil and bake for 25 minutes.",
-    "Stir the pasta thoroughly, sprinkle over the cheese and bake for a further 30 minutes."
+    "Prepare all the vegetables.",
+    "Bring water to the boil in a kettle, pour into a saucepan, add 0.5 tsp salt and cook the carrots in it.",
+    "Fry the onion, then stir in the garlic and half the chopped parsley.",
+    "When everything has fried, add the chopped tomatoes.",
+    "Mix in 1 tbsp tomato paste along with the pasta bake sauce, chicken seasoning, chilli flakes and Italian seasoning. Taste and season as needed.",
+    "Heat the oven to 190°C (170°C fan) / gas mark 5.",
+    "Spread the pasta in a baking tray, scatter over the vegetables, tuna and sweetcorn, then pour on the cooked sauce and toss so everything is evenly coated.",
+    "Cover the tray with foil and bake for 25 minutes.",
+    "Give the pasta a good stir, top with the grated cheddar and bake for a further 30 minutes."
    ]
   }
  },
@@ -27794,6 +27815,7 @@
    "category Main instead of Side",
    "egg-wash milk amount inconsistent"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Side",
    "cookMinutes": 25,
@@ -27861,21 +27883,21 @@
     }
    ],
    "name": "Oat Milk Tangzhong Bread",
-   "notes": "Proving the bowl in a sink of warm water helps the dough rise faster. Keep the dough slightly sticky; avoid adding too much flour.",
+   "notes": "Setting the bowl in a sink of warm water speeds up the rise. The dough should stay a little sticky, so go easy on extra flour.",
    "prePrep": [],
    "prepMinutes": 325,
    "servings": 3,
    "steps": [
-    "Make the tangzhong: in a non-stick pan, mix 35 g bread flour with the water. Stir over medium heat until it becomes a smooth, thick paste that still slides out of the pan.",
-    "Transfer the tangzhong to a dish, cover and cool to room temperature.",
-    "Warm the oat milk until lukewarm. Make sure the butter and egg are at room temperature so the yeast activates.",
-    "In a large bowl, mix the bread flour, sugar, salt and yeast. Add the egg, lukewarm oat milk, butter and the tangzhong (about 155 g) and mix into a sticky ball of dough.",
-    "Knead by hand for 15–30 minutes (or 15 minutes on medium in a stand mixer, then briefly by hand) until smooth, elastic and only slightly tacky. Use no more than 2–3 tbsp flour.",
-    "Place in a greased bowl, cover and leave somewhere warm for about 1.5 hours (up to 2–3 hours) until doubled.",
-    "Divide the dough into 3 equal balls. Roll each into a long oval with a rolling pin, then roll up and fit side by side in a lined or greased loaf pan.",
-    "Cover and prove somewhere warm for 45–60 minutes until the dough rises a little above the pan.",
-    "Whisk the egg with the oat milk and brush over the dough.",
-    "Bake at 350°F (175°C) on the second-lowest rack for 25–27 minutes until golden brown. Turn out and cool on a wire rack."
+    "Start with the tangzhong: stir 35 g of the bread flour into the water in a non-stick pan. Keep stirring over medium heat until you have a thick, smooth paste that can still slide out of the pan.",
+    "Scrape the tangzhong into a dish, cover it and let it cool to room temperature.",
+    "Gently heat the oat milk until just lukewarm. Check that the butter and egg have come to room temperature, as this helps the yeast get going.",
+    "Combine the bread flour, sugar, salt and yeast in a large bowl. Add the egg, warm oat milk, butter and the tangzhong (roughly 155 g) and bring it together into a sticky dough.",
+    "Knead by hand for 15–30 minutes, or for 15 minutes on medium speed in a stand mixer followed by a short knead by hand, until the dough is smooth, stretchy and barely tacky. Add no more than 2–3 tbsp of the bread flour for dusting.",
+    "Transfer to a greased bowl, cover and rest in a warm place for about 1.5 hours (it can take 2–3 hours) until it has doubled.",
+    "Split the dough into 3 even balls. Roll each one out into a long oval, roll it up and sit the three side by side in a greased or lined loaf pan.",
+    "Cover again and leave somewhere warm for 45–60 minutes, until the dough has risen slightly above the rim of the pan.",
+    "Beat the egg for the egg wash with the oat milk for the egg wash and brush it over the top.",
+    "Bake at 175°C (155°C fan) on the second shelf from the bottom for 25–27 minutes, until golden brown. Turn the loaf out onto a wire rack to cool."
    ]
   }
  },
@@ -30669,6 +30691,7 @@
    "cook-ahead/nutrition chatter leaked",
    "Chinese script in title"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 13,
@@ -30731,17 +30754,17 @@
     }
    ],
    "name": "Sichuan-Style Braised Tofu",
-   "notes": "Fry a big batch of tofu ahead; it keeps 3 days in the fridge or 3 months frozen. Pickled chilli garlic sauce or spicy black bean sauce can replace the bean paste.",
+   "notes": "Frying a large batch of tofu in advance saves time: it lasts 3 days chilled or 3 months in the freezer. Swap the bean paste for spicy black bean sauce or pickled chilli garlic sauce if you prefer.",
    "prePrep": [],
    "prepMinutes": 3,
    "servings": 2,
    "steps": [
-    "Slice the tofu into triangles about 2cm thick and pat dry.",
-    "Heat enough oil in a deep frying pan or wok to come halfway up the tofu. When a chopstick tip bubbles, add the tofu, turn the heat to medium and fry until golden on both sides. Drain on kitchen paper. (Or spray with oil and air-fry at 200°C for about 12 minutes.)",
-    "Pour out most of the oil (or add 2 tsp oil if you air-fried) and fry the garlic and chilli bean paste over medium heat until fragrant.",
-    "Add the mushrooms, soaking water, dark soy sauce and sugar and bring to the boil.",
-    "Add the tofu and chillies, stir, cover and braise over low heat for 2 minutes, adding a little water if needed.",
-    "Stir in the starch water, garnish with scallions and serve immediately."
+    "Cut the tofu into triangles roughly 2cm thick, then pat them dry with kitchen paper.",
+    "Pour enough oil into a wok or deep frying pan to reach halfway up the tofu pieces. Once bubbles form around a chopstick tip dipped in it, lay in the tofu, lower the heat to medium and fry until both sides are golden, then lift out onto kitchen paper. For a lighter version, spray the tofu with oil and air-fry it at 200°C for about 12 minutes instead.",
+    "Tip away most of the oil, or add 2 tsp oil to the pan if you used the air fryer. Over medium heat, cook the garlic and chilli bean paste until they smell fragrant.",
+    "Pour in the soaking water, then add the mushrooms, dark soy sauce and sugar and let everything come to the boil.",
+    "Return the tofu to the pan with the chilli peppers, give it a stir, put the lid on and let it braise gently for 2 minutes on low heat. Splash in a little water if it looks dry.",
+    "Mix in the starch water so the sauce thickens, scatter over the scallion and bring it to the table straight away."
    ]
   }
  },
@@ -31107,6 +31130,7 @@
    "dried chilli used in method but not listed (step dropped)",
    "cook time invented"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Main",
    "cookMinutes": 20,
@@ -31179,16 +31203,16 @@
    "prepMinutes": 10,
    "servings": 4,
    "steps": [
-    "Dice the green onion whites. Core, seed and dice the bell peppers. Smash, peel and finely mince the garlic.",
-    "Drain and rinse the tofu, then cut into cubes (about 36 for larger pieces; smaller cubes give more crust).",
-    "Bring the water to the boil with the salt, add the tofu, cover and cook for 3 minutes. Uncover, lower the heat and cook for 2 minutes more, then drain.",
-    "Spread the tofu on a towel-lined plate and gently pat dry.",
-    "Toss the tofu with the beaten egg, lay it in a single layer on a plate spread with most of the cornstarch, sprinkle the rest on top and turn until evenly coated.",
-    "Heat the deep-frying oil in a large pot to 200°C (400°F). Mix the garlic salt and white pepper in a small bowl.",
-    "Fry a first batch of tofu undisturbed until the crust sets, then add the rest along the sides of the pot. Fry for about 5 minutes at 180-190°C until golden, then drain.",
-    "Heat a wok on high with 2 tbsp oil. Fry the garlic for 15 seconds, then add the peppers and green onion whites for 20-25 seconds, stirring constantly.",
-    "Add the tofu and stir-fry for 10 seconds, then sprinkle over the seasoning mix to taste while tossing (you may only need half).",
-    "Turn off the heat and serve, scooping up all the vegetable bits."
+    "Finely dice the white parts of the green onion. Remove the cores and seeds from the bell peppers, then dice them. Smash the garlic, peel it and mince it finely.",
+    "Drain the tofu, give it a quick rinse and cut it into cubes. Around 36 gives bigger pieces; go smaller if you want more crust.",
+    "Salt the water and bring it to the boil, then slide in the tofu, put the lid on and boil for 3 minutes. Take the lid off, turn the heat down and give it another 2 minutes before draining.",
+    "Lay the tofu out on a plate lined with a towel and pat it gently dry.",
+    "Coat the tofu in the beaten egg. Spread the cornstarch over a plate, holding back about a fifth. Arrange the cubes on it in one layer, dust what you held back over the top and turn them until every side is covered.",
+    "Bring the deep-frying oil up to 200°C in a large pot. In a small bowl, stir together the garlic salt and white pepper.",
+    "Lower in a first batch of tofu and leave it alone until the coating firms up, then slip the rest in around the edge of the pot. Cook for 5 minutes or so at 180-190°C, until golden, and drain.",
+    "Get a wok very hot with 2 tbsp oil. Sizzle the garlic for 15 seconds, then tip in the peppers and green onion whites and keep them moving for 20-25 seconds.",
+    "Return the tofu to the wok for 10 seconds of stir-frying, scattering in the seasoning as you toss until it tastes right; half the mix may be plenty.",
+    "Switch off the heat and dish up, making sure all the little bits of vegetable come along too."
    ]
   }
  },
@@ -31664,6 +31688,7 @@
    "'stick' unit",
    "blog chatter in steps"
   ],
+  "ownWords": true,
   "recipe": {
    "category": "Dessert",
    "cookMinutes": 15,
@@ -31716,18 +31741,18 @@
     }
    ],
    "name": "Lavender Earl Grey Shortbread Cookies",
-   "notes": "Allow about 1.5 hours extra for chilling and setting.",
+   "notes": "Set aside roughly an extra 1.5 hours for chilling the dough and letting the glaze firm up.",
    "prePrep": [],
    "prepMinutes": 5,
    "servings": 6,
    "steps": [
-    "Cream the butter and sugar. Add the salt, the tea leaves from the tea bag and the milk powder, then mix in the flour and 1 tbsp of the lavender to form a thick dough.",
-    "Place the dough between two sheets of plastic wrap and roll to about ¼ inch thick, folding the edges in. Chill for at least 30 minutes.",
-    "Remove the top wrap, sprinkle with the remaining ½ tbsp lavender, cover and press it in lightly with a rolling pin. Chill for another 30 minutes.",
-    "Preheat the oven to 350°F and line a baking sheet with parchment or a baking mat.",
-    "Cut the dough into squares or shapes and place about 4 inches apart.",
-    "Bake for about 15 minutes until the edges are just turning brown. Cool completely on the sheet before moving, as they break easily.",
-    "Mix the powdered sugar and milk into a thick glaze (add some tea leaves if you like), drizzle over the cooled cookies and let set for about 1 hour."
+    "Beat the butter with the sugar until creamy. Tip in the salt, the milk powder and the tea leaves emptied from the tea bag, then work in the flour along with 1 tbsp of the lavender until you have a thick dough.",
+    "Sandwich the dough between two sheets of plastic wrap and roll it out to roughly 5mm (¼ inch), tucking the edges back in as you go. Chill for 30 minutes or longer.",
+    "Peel off the top sheet and scatter over the remaining ½ tbsp lavender. Replace the wrap and run a rolling pin over it gently to press the flowers in. Chill for a further 30 minutes.",
+    "Heat the oven to 180°C (160°C fan) and line a baking sheet with baking paper or a silicone mat.",
+    "Cut the dough into squares or any shapes you like and space them about 10cm (4 inches) apart on the sheet.",
+    "Bake for about 15 minutes, until the edges are only just starting to colour. They are fragile while warm, so leave them on the sheet until completely cool.",
+    "Stir the powdered sugar and milk together to make a thick glaze, adding a few tea leaves if you fancy. Drizzle it over the cold cookies and give it about 1 hour to set."
    ]
   }
  },
