@@ -414,21 +414,22 @@ struct BundledRecipeCatalogTests {
         #expect(unnamed.isEmpty, "\(diet) swap notes miss ingredients: \(unnamed)")
     }
 
-    @Test("no bundled step tells the cook to wash or rinse raw poultry")
-    func noStepWashesRawPoultry() throws {
-        // FSA: washing raw poultry splashes germs round the kitchen — pat it dry instead. Herbal Chicken Soup rinses
+    @Test("no bundled step or note tells the cook to wash or rinse raw poultry or meat")
+    func noStepWashesRawMeat() throws {
+        // FSA: washing raw poultry or meat splashes germs round the kitchen — pat it dry instead. Herbal Chicken Soup rinses
         // the chicken after blanching it, so it's no longer raw.
-        let washesPoultry = try Regex(
-            #"(?i)\b(wash|rins)\w*\b[^.!?]*\b(chicken|turkey|duck|poultry|wings?|drumsticks?|thighs?|legs?)\b"#
-                + #"|(?i)\bgive the (chicken|turkey|duck|wings|drumsticks|thighs|legs) a (wash|rinse)\b"#
+        let washesRaw = try Regex(
+            #"(?i)\b(wash|rins)\w*\b[^.!?]*\b(chicken|turkey|duck|poultry|wings?|drumsticks?|thighs?|legs?|lamb|mutton|beef|goat|pork|meat)\b"#
+                + #"|(?i)\bgive the (chicken|turkey|duck|wings|drumsticks|thighs|legs|lamb|meat) a (wash|rinse)\b"#
+                + #"|(?i)\bchicken with baking soda\b[^.!?]*\brins"#
         )
         let blanchedFirst: Set<String> = ["Chinese Herbal Chicken Soup"]
         let unsafe = BundledRecipeCatalog.load().flatMap { recipe in
-            (recipe.prePrepInstructions + recipe.instructions)
-                .filter { !blanchedFirst.contains(recipe.name) && $0.contains(washesPoultry) }
+            (recipe.prePrepInstructions + recipe.instructions + [recipe.notes])
+                .filter { !blanchedFirst.contains(recipe.name) && $0.contains(washesRaw) }
                 .map { "\(recipe.name): \($0)" }
         }
-        #expect(unsafe.isEmpty, "Steps wash raw poultry: \(unsafe)")
+        #expect(unsafe.isEmpty, "Steps wash raw poultry or meat: \(unsafe)")
     }
 
     @Test("no bundled title names a person or brand with a possessive (Mary Berry's, Pret's)")
@@ -611,7 +612,7 @@ struct BundledRecipeCatalogTests {
         let url = try #require(Bundle.main.url(forResource: "recipes_seed_history", withExtension: "json"))
         let digest = SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
         #expect(BundledRecipeCatalog.sampleRefreshVersion == 20)
-        #expect(digest == "465f01d359241937e6e3bb91bf1ff7c3992e48d62c496a2eb144c8150adfd5d6",
+        #expect(digest == "36800f78fd542ea4e5753662cba0decb3e18f4dc6141e4f89f30150b5a478977",
                 "recipes_seed_history.json changed: bump sampleRefreshVersion and update both pins")
     }
 
