@@ -611,8 +611,8 @@ struct BundledRecipeCatalogTests {
     func historyChangeBumpsRefreshVersion() throws {
         let url = try #require(Bundle.main.url(forResource: "recipes_seed_history", withExtension: "json"))
         let digest = SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
-        #expect(BundledRecipeCatalog.sampleRefreshVersion == 21)
-        #expect(digest == "9899ac3b8803a0771e8f1da1eba3b029c030580a0456757418da94557f58aae8",
+        #expect(BundledRecipeCatalog.sampleRefreshVersion == 22)
+        #expect(digest == "4d8df53bc79578fdc4e40eab8ff23303028659eed6f4fd8785a5d66781e53d21",
                 "recipes_seed_history.json changed: bump sampleRefreshVersion and update both pins")
     }
 
