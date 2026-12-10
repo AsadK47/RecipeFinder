@@ -4,6 +4,15 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · Own words batch 12 (builder)
+- Same ranking (55 unflagged; 53 matched, Apam Balik and Thai Banana Pancakes have no source; only 3 with a 7-word run
+  left, the rest by id). Scripts rebuilt in scratch (byte-identical round trip; matcher port); checker also runs the
+  render audit's step rules and the wash-test regex. Pre-mortem: lost fact → fact-checker; amounts shown wrongly /
+  ingredient lost from a step → checker matcher port + challenger; installs keep old text → Tofu Stir Fry refresh case +
+  history pin. Review: a step that pours "over the ice"/"over the tomatoes" or adds "the milk mixture" re-chips a row
+  already used — say "into the glasses"/"into the pan"/"the icing base". A source's own fan figure wins over −20°C
+  (cupcakes 185/170). Reviewed before the seed commit, so no `-land` branch.
+
 ## 2026-12-10 · Own words batch 11 (builder)
 - Same ranking (78 unflagged matched; top 25 by per-step 7-word runs,
   ties by id — most have only 1–2 runs left). Scripts rebuilt in scratch (byte-identical round trip; Python matcher
