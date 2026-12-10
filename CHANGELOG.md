@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-10 · Inbox plan recipe name key · a976d65
+- For you: A planned dish finds its recipe even when its name came in with stray spacing, so its photo, groceries and Made it stay linked.
+- Behind the build: a new test failed first on the old code and passes with the fix; a reviewer traced every caller and found no defects.
+
 ## 2026-12-10 · Inbox use soon planned names · 8bea224
 - For you: The Use soon line on Plan recognises a dish you've already planned this week even when its name came in with stray spacing, so it suggests something new instead.
 - Behind the build: a new test failed first on the old code and passes with the fix; a reviewer traced it and found no defects.

@@ -7,6 +7,9 @@ survives after the handoff is cleared. Read the entry for an area before "fixing
 ## 2026-12-10 · Use soon planned names by `nameKey` (builder)
 - Same `nameKey` as `isMain` and `PlanDeck`, so Plan's Use soon line and the deck agree on "same dish". Pre-mortem: planned "Curry\n" re-suggested → `planLineSkipsADishPlannedWithATrailingNewline` (both directions); over-matching distinct dishes → only whitespace/case collapse, existing past-day test unchanged. `recipe(in:)` left for its own Inbox item (WIP=1).
 
+## 2026-12-10 · Plan → recipe name fallback by `nameKey` (builder)
+- `MealPlanModel.recipe(in:)` uses `nameKey`, the same key as the relink (`MealPlanningManager` `recipeIDsByTitle`) and `UseSoon`, so lookup and relink agree. Accepted: `lowercased()` drops `caseInsensitiveCompare`'s full case folding ("STRASSE"/"straße") on the id-miss path only. Pre-mortem: stray-whitespace name unlinked → `aNameWithStrayWhitespaceStillFindsItsRecipe`; id match lost → `findsTheRecipeById`; deleted recipe resolves → `aDeletedRecipeIsNil`.
+
 ## 2026-12-10 · Course-word cuisines hidden at read, imports only (builder)
 - Read-time in `mapToRecipeModel`, not a one-off repair write: no data change, nothing to sync, a later save clears it naturally. Imports only (`sourceText != nil`): the editor takes free text, and a cook's "Dessert" is theirs (both reviewers). `RecipeParser.isCourseOnly` skips `decodeHTMLEntities` — it builds a WebKit HTML `NSAttributedString`, too slow per row and unsafe off main (both reviewers). Accepted: imports from before source text was kept, and mixed "Dinner, Italian", still show as saved. Pre-mortem: course still shows → `importedCourseWordReadsAsNoCuisine`; real cuisine lost → its cuisine rows; typed value lost → `typedCourseWordStays`.
 
