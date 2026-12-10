@@ -256,7 +256,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         return nil
     }
 
-    /// The Settings tab holds the profile and then the settings, with one way in: the tab (no gear, no Settings row).
+    /// The Settings tab is a grouped list: Profile first (it opens the profile), then the settings (no gear, no
+    /// Settings row).
     @MainActor
     func testSettingsTabShowsTheSettings() {
         let app = XCUIApplication()
@@ -268,6 +269,16 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         openSettingsTab(app)
         XCTAssertFalse(app.buttons["you.settings.bar"].exists, "No gear: Settings is the tab.")
         XCTAssertFalse(app.buttons["me.settings"].exists, "No Settings row: Settings is the tab.")
+        XCTAssertFalse(app.buttons["me.profile"].exists, "The profile sits under Profile, not on the Settings root.")
+        let profileRow = app.buttons["settings.profile"]
+        let appearanceRow = app.staticTexts["Appearance & theme"].firstMatch
+        XCTAssertTrue(appearanceRow.waitForExistence(timeout: 5), "Settings should list its groups.")
+        XCTAssertLessThan(profileRow.frame.minY, appearanceRow.frame.minY, "Profile should come first.")
+        profileRow.tap()
+        XCTAssertTrue(app.buttons["me.profile"].waitForExistence(timeout: 5), "Profile should open the profile.")
+        XCTAssertTrue(app.buttons["you.foodPreferences"].exists, "Profile should offer Food preferences.")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(profileRow.waitForExistence(timeout: 5), "Back should return to Settings.")
         let appearance = app.staticTexts["Appearance & theme"].firstMatch
         for _ in 0..<8 where !(appearance.exists && appearance.isHittable) { app.swipeUp() }
         checkpoint(app, "before Appearance & theme")

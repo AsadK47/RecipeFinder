@@ -83,6 +83,10 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         openSettingsTab(app)
         settle()
         snap(app, "17-settings")
+        app.buttons["settings.profile"].tap()
+        XCTAssertTrue(app.buttons["me.profile"].waitForExistence(timeout: 5), "Profile should open from Settings.")
+        settle()
+        snap(app, "17-profile")
         tab(app, "Recipes", shot: nil)
         let add = app.buttons["recipes.add"]
         if add.waitForExistence(timeout: 5) {
@@ -611,7 +615,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
-        openSettingsTab(app)
+        openProfile(app)
         let profile = app.buttons["me.profile"]
         for _ in 0..<6 where !(profile.exists && profile.isHittable) { app.swipeUp() }
         XCTAssertTrue(profile.waitForExistence(timeout: 5), "You should show the Badges row.")
@@ -644,7 +648,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
-        openSettingsTab(app)
+        openProfile(app)
         // The shelf lives one tap deeper than You, in Badges, behind the Badges row near the bottom.
         let profile = app.buttons["me.profile"]
         // Name and photo are edited on You's header and nowhere else: the photo is its own control beside the name.
@@ -1393,7 +1397,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
-        openSettingsTab(app)
+        openProfile(app)
         let pages = app.descendants(matching: .any).matching(identifier: "cookbook.pages").firstMatch
         if pages.waitForExistence(timeout: 5) {
             settle()
@@ -1406,7 +1410,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         // The seeded cooks can unlock a badge once the library loads; it waits while You is up, so clear it first.
         dismissBadgeSheet(app)
-        openSettingsTab(app)
+        openProfile(app)
         XCTAssertTrue(pages.waitForExistence(timeout: 10), "Cooked recipes should fill My Cookbook.")
         settle()
         snap(app, "43-cookbook-many")

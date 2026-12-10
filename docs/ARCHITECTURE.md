@@ -187,9 +187,10 @@ text / OCR / PDF ──► RecipeTextImportRouter ──► interpreter or TextR
   `DiscoveryPool` / `DiscoveryPager`, rebuilt on library/kitchen change, paged as you scroll) under Recently cooked,
   and above them one `DiscoverTonightLine` when `TonightDinner.toCook` finds tonight's open planned dinner.
 - Recipes (`RecipeSearchView`) is the library only: search, filters, favourites, collections — no feed or mode.
-- Settings is the last tab (`SettingsTabView`): the profile (photo, name, Food preferences, My Cookbook, taste, story,
-  Badges) then `SettingsList`. No avatar on any tab; "View all badges" selects it with `badgesRequest`, which pushes
-  Badges. `ScreenTitleHeader` is the title alone.
+- Settings is the last tab (`SettingsTabView`, `Views/Settings/SettingsView.swift`): a grouped list, Profile row first
+  (pushes `YouView` — photo, name, Food preferences, My Cookbook, taste, story, Badges via `ProfileRoute` on a
+  `NavigationPath`), then the settings groups. No avatar on any tab; "View all badges" selects the tab with
+  `badgesRequest`, which pushes Profile on Badges. `ScreenTitleHeader` is the title alone.
 - Shared picking rules (quick recipes, kitchen matches) are `RecipePicks`.
 
 ## Bundled recipes and art (`RecipeFinder/RecipeSeed`)

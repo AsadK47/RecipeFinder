@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Settings tab's header line under the name: "15 meals · 4-week streak". Badges have their own row near the bottom of the profile
+/// Profile's header line under the name: "15 meals · 4-week streak". Badges have their own row near the bottom of the profile
 /// (vision reset 2026-11-29), so the count is said there, once.
 struct MeSummary: Equatable {
     let meals: Int
@@ -13,7 +13,7 @@ struct MeSummary: Equatable {
     var isEmpty: Bool { text.isEmpty }
 }
 
-/// Counts for the Settings tab's header — meals cooked and the week streak come from the same metrics the badges use, so the
+/// Counts for Profile's header — meals cooked and the week streak come from the same metrics the badges use, so the
 /// header and the badge progress never disagree. "Meals", not "dinners": every cook counts, desserts and lunches
 /// too. Pure so the wording is pinned by tests.
 enum MeStats {

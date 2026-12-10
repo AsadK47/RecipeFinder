@@ -14,17 +14,27 @@ extension XCTestCase {
 }
 
 extension XCTestCase {
-    /// Opens the Settings tab (profile, badges, then the settings) at its first screen: a screen left pushed there
-    /// earlier is popped with Back.
+    /// Opens the Settings tab at its first screen (Profile row, then the settings): a screen left pushed there earlier
+    /// is popped with Back.
     @MainActor
     func openSettingsTab(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         app.tabBars.buttons["Settings"].tap()
-        let badges = app.buttons["me.profile"]
-        for _ in 0..<4 where !badges.waitForExistence(timeout: 1.5) {
+        let profile = app.buttons["settings.profile"]
+        for _ in 0..<5 where !profile.waitForExistence(timeout: 1.5) {
             let back = app.navigationBars.buttons.firstMatch
             guard back.exists, back.isHittable else { break }
             back.tap()
         }
-        XCTAssertTrue(badges.waitForExistence(timeout: 5), "The Settings tab should show the profile.", file: file, line: line)
+        XCTAssertTrue(profile.waitForExistence(timeout: 5), "The Settings tab should start with Profile.", file: file, line: line)
+    }
+
+    /// Settings › Profile: photo and name, Food preferences, cooking history, then the Badges row.
+    @MainActor
+    func openProfile(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        openSettingsTab(app, file: file, line: line)
+        checkpoint(app, "Settings before Profile")
+        app.buttons["settings.profile"].tap()
+        XCTAssertTrue(app.buttons["me.profile"].waitForExistence(timeout: 5), "Profile should open with its Badges row.",
+                      file: file, line: line)
     }
 }

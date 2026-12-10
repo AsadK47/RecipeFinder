@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// Settings — the last tab (owner 2026-12-10: "move the profile to its own tab and just call it Settings"): your photo
-/// and name (edited in place), Food preferences, My Cookbook, your taste and story, badges as one small row, then the
-/// settings themselves (`SettingsList`).
-struct SettingsTabView: View {
-    /// "View all badges" sets it: the tab pushes Badges (the trophy shelf), then clears it.
-    @Binding var badgesRequest: Bool
+/// Settings › Profile (owner 2026-12-10: the profile lives under Settings, not behind an avatar): your photo and name
+/// (edited in place), Food preferences, My Cookbook, your taste and story, then badges as one small row.
+struct YouView: View {
+    /// "View all badges": Profile opens already on Badges (the trophy shelf). Set at creation, not pushed on appear —
+    /// a push made while this screen is still sliding in can be dropped.
+    init(startsOnBadges: Bool = false) {
+        _showBadges = State(initialValue: startsOnBadges)
+    }
 
     @Environment(\.recipeStore) private var recipeStore
     @Environment(\.profile) private var profileManager
@@ -33,30 +35,22 @@ struct SettingsTabView: View {
     @State private var story: [StoryMoment] = []
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                AppBackground()
-
-                VStack(spacing: 0) {
-                    ScreenTitleHeader("Settings")
-                    content
-                }
+        ZStack {
+            AppBackground()
+            content
+        }
+        .appNavigationTitle("Profile")
+        .navigationDestination(isPresented: $showBadges) { ProfileView(shelfRequest: $trophyShelfRequest) }
+        .navigationDestination(isPresented: $showFoodPreferences) { FoodPreferencesView() }
+        // A cookbook page opens its recipe, to cook it again.
+        .navigationDestination(for: UUID.self) { id in
+            if let recipe = recipeStore.recipes.first(where: { $0.id == id }) {
+                RecipeDetailView(recipe: recipe)
             }
-            // Back from a settings screen reads "Settings"; the tab draws its own title header, so the bar stays hidden.
-            .appNavigationTitle("Settings")
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $showBadges) { ProfileView(shelfRequest: $trophyShelfRequest) }
-            .navigationDestination(isPresented: $showFoodPreferences) { FoodPreferencesView() }
-            // A cookbook page opens its recipe, to cook it again.
-            .navigationDestination(for: UUID.self) { id in
-                if let recipe = recipeStore.recipes.first(where: { $0.id == id }) {
-                    RecipeDetailView(recipe: recipe)
-                }
-            }
-            // A taste row opens the cooked recipes behind that trait.
-            .navigationDestination(for: TasteTrait.self) { trait in
-                TasteTraitRecipesView(trait: trait, recipes: taste.recipes(behind: trait, in: recipeStore.recipes))
-            }
+        }
+        // A taste row opens the cooked recipes behind that trait.
+        .navigationDestination(for: TasteTrait.self) { trait in
+            TasteTraitRecipesView(trait: trait, recipes: taste.recipes(behind: trait, in: recipeStore.recipes))
         }
         // No data travels into the picker, so isPresented (not item) can't render stale.
         .sheet(isPresented: $choosingPhoto) {
@@ -72,11 +66,6 @@ struct SettingsTabView: View {
             cookingStreak.reload()
             refreshCookbook()
             profileImage = profileManager.loadProfileImage()
-        }
-        .onChange(of: badgesRequest, initial: true) { _, requested in
-            guard requested else { return }
-            badgesRequest = false
-            showBadges = true
         }
         // Coming back from Badges: the chef type (avatar colour) or the badge count may have changed.
         .onChange(of: showBadges) { _, showing in
@@ -135,8 +124,6 @@ struct SettingsTabView: View {
                            value: earnedBadges > 0 ? "\(earnedBadges) earned" : nil, identifier: "me.profile") {
                     showBadges = true
                 }
-
-                SettingsList()
             }
             .padding(.top, AppTheme.spacing8)
             .padding(.horizontal, AppTheme.cardHorizontalPadding)
@@ -163,7 +150,7 @@ struct SettingsTabView: View {
     }
 }
 
-/// One of the profile's quiet rows (Food preferences, Badges): one card style, a chevron, the value small.
+/// One of Profile's quiet rows (Food preferences, Badges): one card style, a chevron, the value small.
 private struct YouLinkRow: View {
     let icon: String
     let title: String
@@ -188,5 +175,5 @@ private struct YouLinkRow: View {
 }
 
 #Preview {
-    SettingsTabView(badgesRequest: .constant(false))
+    NavigationStack { YouView() }
 }

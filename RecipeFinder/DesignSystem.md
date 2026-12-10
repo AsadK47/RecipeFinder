@@ -51,7 +51,7 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
 2. **Rank by style, not size.** Three sizes only — large (the one primary), regular (44 pt), compact (32 pt pill).
    Equal-rank controls in a row share height and width. Every tap target ≥ 44×44 pt.
 3. **The job sits in the top third** (exception, owner 2026-12-07 mock-up: Plan's Fill the week for me sits under the day's meals — the food is the job there); ≤ 3 controls side by side; rare options one tap deeper (a menu ≤ 7 items).
-4. **Say each fact once per screen,** and give each fact one home in the app (streak → Settings tab header, week → Plan).
+4. **Say each fact once per screen,** and give each fact one home in the app (streak → Profile header, week → Plan).
 5. **Past is read-only and quiet.** Days, meals or items you can't act on are hidden, collapsed into one line
    ("Last week: 4 cooked →") or dimmed, never drawn as dead tiles. Exception (owner 2026-12-07): Plan's day strip
    keeps every day of the week; a past day looks like any other and only one that had a meal is dimmed (done).
@@ -68,7 +68,8 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
 
 ## Lessons (dated — newest first)
 - **2026-12-10 — Settings is a tab; no avatar.** The owner disliked the avatar top right on every tab: the profile
-  and settings are now the fifth tab, Settings (`gearshape`), and the title row is the title alone.
+  and settings are now the fifth tab, Settings (`gearshape`): a grouped list like iOS Settings, Profile row first.
+  The title row is the title alone.
   `ScreenRulesTests.settingsIsATab` and `testSettingsIsTheLastTab` guard it.
 - **2026-12-04 — Title row = title (+ You until 2026-12-10).** A tab's ⋯ beside the avatar read as two look-alike circles (owner
   2026-12-03). Tab actions sit on the tab's own controls row: Recipes' Filter beside search (Collections inside

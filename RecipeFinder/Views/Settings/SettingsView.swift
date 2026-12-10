@@ -1,8 +1,15 @@
 import SwiftUI
 
-/// The settings themselves, under your profile on the Settings tab (`SettingsTabView`). Each sub-screen lives in
-/// Views/Settings/Screens/.
-struct SettingsList: View {
+/// The Settings tab (owner 2026-12-10), a plain grouped list like iOS Settings: Profile first (photo, name — opens what
+/// the You sheet held), then the settings groups. Each sub-screen lives in Views/Settings/Screens/.
+struct SettingsTabView: View {
+    /// "View all badges" sets it: the tab opens Profile on Badges (the trophy shelf), then clears it.
+    @Binding var badgesRequest: Bool
+
+    @Environment(\.profile) private var profileManager
+    /// Type-erased: Profile pushes recipes (UUID) and taste traits onto the same stack.
+    @State private var path = NavigationPath()
+    @State private var profileImage: UIImage?
     @AppStorage("appearanceMode") private var appearanceMode: AppearanceMode = .system
     @AppStorage("measurementSystem") private var measurementSystem: MeasurementSystem = .metric
     @AppStorage("webSearchEngine") private var webSearchEngine = WebRecipeSearchEngine.default.rawValue
@@ -16,7 +23,75 @@ struct SettingsList: View {
     }
     
     var body: some View {
+        NavigationStack(path: $path) {
+            ZStack {
+                AppBackground()
+
+                VStack(spacing: 0) {
+                    ScreenTitleHeader("Settings")
+                    ScrollView {
+                        list
+                            .padding(.horizontal, AppTheme.spacing20)
+                            .padding(.top, AppTheme.spacing8)
+                            .padding(.bottom, AppTheme.spacing40)
+                    }
+                }
+            }
+            // Back from a settings screen reads "Settings"; the tab draws its own title header, so the bar stays hidden.
+            .appNavigationTitle("Settings")
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: ProfileRoute.self) { route in
+                YouView(startsOnBadges: route.startsOnBadges)
+            }
+        }
+        // Back from Profile: the photo or name may have changed there.
+        .onAppear { profileImage = profileManager.loadProfileImage() }
+        .onChange(of: path.count) { _, count in
+            if count == 0 { profileImage = profileManager.loadProfileImage() }
+        }
+        .onChange(of: badgesRequest, initial: true) { _, requested in
+            guard requested else { return }
+            badgesRequest = false
+            path = NavigationPath([ProfileRoute(startsOnBadges: true)])
+        }
+    }
+
+    private var hasName: Bool { !(profileManager.firstName.isEmpty && profileManager.lastName.isEmpty) }
+
+    /// Profile, first: the photo (or initials / a person symbol), the name, and what's inside.
+    private var profileRow: some View {
+        SettingsCard {
+            NavigationLink(value: ProfileRoute(startsOnBadges: false)) {
+                HStack(spacing: AppTheme.spacing12) {
+                    ChefAvatar(image: profileImage, initials: hasName ? profileManager.initials : "",
+                               chefType: profileManager.chefType, size: AppTheme.height44)
+                    VStack(alignment: .leading, spacing: AppTheme.spacing2) {
+                        Text(hasName ? profileManager.fullName : "Profile")
+                            .font(.body.weight(.semibold))
+                            .adaptiveForegroundColor()
+                        Text("Food preferences · Badges")
+                            .font(.caption)
+                            .adaptiveSecondaryForeground()
+                    }
+                    Spacer(minLength: AppTheme.spacing8)
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .adaptiveSecondaryForeground()
+                }
+                .contentShape(Rectangle())
+                .padding(AppTheme.spacing20)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(hasName ? "Profile, \(profileManager.fullName)" : "Profile")
+            .accessibilityHint("Food preferences, cooking history and badges")
+            .accessibilityIdentifier("settings.profile")
+        }
+    }
+
+    private var list: some View {
         VStack(spacing: AppTheme.spacing20) {
+            profileRow
+
             SettingsSection(title: "Preferences", items: [
                 .init(
                     row: SettingsRow(icon: "paintpalette.fill", title: "Appearance & theme", value: ThemeStore.shared.theme.rawValue),
@@ -124,6 +199,11 @@ struct SettingsList: View {
     }
 }
 
+/// Opens Profile; `startsOnBadges` is "View all badges".
+struct ProfileRoute: Hashable {
+    let startsOnBadges: Bool
+}
+
 #Preview {
-    NavigationStack { ScrollView { SettingsList() } }
+    SettingsTabView(badgesRequest: .constant(false))
 }

@@ -266,24 +266,24 @@ struct ScreenRulesTests {
     }
 
     /// Owner 2026-12-10: Settings is the last tab, not a gear inside a You sheet behind an avatar on every tab.
-    @Test("Settings is a tab: no avatar, no gear, one Settings list")
+    @Test("Settings is a tab: no avatar, no gear, Profile opens from it")
     func settingsIsATab() throws {
         var leftovers: [String] = []
-        var lists: [String] = []
+        var profiles: [String] = []
         for url in try Self.swiftFiles(in: [""]) {
             let lines = try Self.codeLines(of: url)
             for (index, (number, line)) in lines.enumerated() {
                 for gone in ["YouAvatarButton", "openYou", "you.settings.bar", "showSettings = true"] where line.contains(gone) {
                     leftovers.append("\(url.lastPathComponent):\(number) \(gone)")
                 }
-                // A #Preview's list is not a way in.
+                // A #Preview's is not a way in.
                 let inPreview = index > 0 && lines[index - 1].1.contains("#Preview")
-                if line.contains("SettingsList()") && !inPreview { lists.append("\(url.lastPathComponent):\(number)") }
+                if line.contains("YouView(") && !inPreview { profiles.append("\(url.lastPathComponent):\(number)") }
             }
         }
         #expect(leftovers.isEmpty, "The You avatar and its gear are gone — found \(leftovers)")
-        #expect(lists.count == 1 && lists.allSatisfy { $0.hasPrefix("SettingsTabView.swift:") },
-                "The settings list should be built in one place, the Settings tab — found \(lists)")
+        #expect(profiles.count == 1 && profiles.allSatisfy { $0.hasPrefix("SettingsView.swift:") },
+                "Profile should open from one place, the Settings tab's Profile row — found \(profiles)")
     }
 
     @Test("A tab menu's default icon is More (•••)")

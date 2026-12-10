@@ -119,7 +119,7 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         // The streak's home is You's header, not the Recipes header (design pass: one home per fact).
         XCTAssertFalse(element(app, id: "streak.chip").exists, "No streak chip in the Recipes header.")
 
-        openSettingsTab(app)
+        openProfile(app)
         let summary = element(app, id: "me.summary")
         let summaryShown = summary.waitForExistence(timeout: 10)
         if !summaryShown {
