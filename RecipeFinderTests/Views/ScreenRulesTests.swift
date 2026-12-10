@@ -286,6 +286,16 @@ struct ScreenRulesTests {
                 "Profile should open from one place, the Settings tab's Profile row — found \(profiles)")
     }
 
+    /// Owner 2026-12-10 ("no app that's worth its salt does that"): tab titles are centred, not leading.
+    @Test("Tab titles are centred")
+    func tabTitlesAreCentred() throws {
+        let url = try #require(try Self.swiftFiles(in: ["Components/Layout/ScreenTitleHeader.swift"]).first)
+        let code = try Self.codeLines(of: url).map(\.1).joined(separator: "\n")
+        #expect(code.contains(".multilineTextAlignment(.center)"), "ScreenTitleHeader should centre its title")
+        #expect(code.contains("alignment: .center"), "ScreenTitleHeader should centre its title's frame")
+        #expect(!code.contains(".leading"), "ScreenTitleHeader should not align its title leading")
+    }
+
     @Test("A tab menu's default icon is More (•••)")
     func overflowDefaultIsEllipsis() {
         #expect(CircleMenuButton(accessibilityLabel: "More options") { EmptyView() }.icon == "ellipsis")
