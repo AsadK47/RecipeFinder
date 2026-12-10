@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-10 · Recipes in our own words, batch 10 · 2b1494c
+- For you: Twenty-five more bundled recipes, from Vegan Bao Buns and Tomato Tofu Soup to Biang Biang Noodles and Vietnamese Rice Paper Rolls, have freshly written methods with clear steps, °C temperatures and metric sizes.
+- Behind the build: a test checks every rewrite against its original text; a fact-checker and a challenger read all 25, and their catches — butter, sugar and oil steps that hid their amounts in cooking mode and a boiling step that showed the dough's water — were fixed before it shipped.
+
 ## 2026-12-10 · Safer chicken and meat prep · 9c5a707
 - For you: Ten bundled recipes, including Chicken 65, Sticky Asian Wings and Lamb Chops, now have you pat raw chicken and meat dry instead of washing it, which keeps germs from splashing round your kitchen.
 - Behind the build: a test reads every bundled step and note for washing raw poultry or meat; a food-safety reviewer found two more cases and a challenger checked the rest before it shipped.

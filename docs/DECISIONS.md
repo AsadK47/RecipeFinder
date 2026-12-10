@@ -4,6 +4,20 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · Own words batch 10 (builder)
+- same ranking (103 unflagged matched by name id or source URL; Apam Balik
+  and Thai Banana Pancakes have no source; top 25 by per-step 7-word runs, ties by id). Scripts rebuilt in scratch
+  (byte-identical round trip); checker now ports `StepIngredientMatcher` to flag lost ingredient matches and new
+  amount words per step. Pre-mortem: lost fact → fact-checker; amounts shown wrongly / ingredient lost from a step →
+  checker matcher port + challenger; installs keep old text → Tomato Tofu Soup refresh case + history pin. Review (both agreed): split lines of the same
+  ingredient ("plant-based butter" / "…, very soft"; "fine sugar" / "…, for the meringue"; two vegetable oils) were
+  drafted as "some of"/"the rest of" — that hides cooking mode's amount and the text no longer gave one. Name the line
+  instead ("the caster sugar for the buns"): the matcher shows both rows with amounts and the text says which.
+  Don't add a bare "water"/"flour" the list has as an ingredient when the step means boiling/dusting. Draft committed on
+  `agent/own-words-10-draft` (hook wants a clean tree); the landing branch got one seed commit after review.
+  `poultryWashCopyRefreshes` now takes the newest *washing* history copy: a rewrite of a washed recipe ships a pat-dry
+  version into the history.
+
 ## 2026-12-10 · Raw poultry/meat washes (builder)
 - Fixed by exact string replacement in `recipes_curated.json` + `recipes_seed.json` (generator copies steps verbatim),
   history regenerated (only shipped versions: intermediate branch versions equal today's or main's). Wording drops
