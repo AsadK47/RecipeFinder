@@ -100,6 +100,19 @@ struct TasteFingerprintTests {
         #expect(traits(recipe("Rice", prep: "1 hour", cook: "1 hour", tags: ["Quick"])).contains(.quick))
     }
 
+    /// Challenger 2026-12-09: the category was lowercased without trimming, so an imported "Soup\n" or " Dessert" lost
+    /// its comforting / baking trait.
+    @Test("a soup category with stray whitespace or case is still comforting", arguments: ["Soup\n", " soup", "SOUP\t"])
+    func soupCategoryWithStrayWhitespace(category: String) {
+        #expect(traits(recipe("Pho Ga", category: category)).contains(.comforting))
+    }
+
+    @Test("a dessert category with stray whitespace whose method bakes is baking", arguments: ["Dessert\n", " dessert "])
+    func dessertCategoryWithStrayWhitespace(category: String) {
+        #expect(traits(recipe("Apple Thing", category: category, instructions: ["Bake for 30 minutes"]))
+            .contains(.baking))
+    }
+
     @Test("baked goods by name are baking")
     func bakedGoodsByName() {
         #expect(traits(recipe("Banana Bread", category: "Dessert")).contains(.baking))
