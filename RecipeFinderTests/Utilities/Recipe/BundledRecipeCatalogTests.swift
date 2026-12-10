@@ -414,6 +414,23 @@ struct BundledRecipeCatalogTests {
         #expect(unnamed.isEmpty, "\(diet) swap notes miss ingredients: \(unnamed)")
     }
 
+    @Test("no bundled step tells the cook to wash or rinse raw poultry")
+    func noStepWashesRawPoultry() throws {
+        // FSA: washing raw poultry splashes germs round the kitchen — pat it dry instead. Herbal Chicken Soup rinses
+        // the chicken after blanching it, so it's no longer raw.
+        let washesPoultry = try Regex(
+            #"(?i)\b(wash|rins)\w*\b[^.!?]*\b(chicken|turkey|duck|poultry|wings?|drumsticks?|thighs?|legs?)\b"#
+                + #"|(?i)\bgive the (chicken|turkey|duck|wings|drumsticks|thighs|legs) a (wash|rinse)\b"#
+        )
+        let blanchedFirst: Set<String> = ["Chinese Herbal Chicken Soup"]
+        let unsafe = BundledRecipeCatalog.load().flatMap { recipe in
+            (recipe.prePrepInstructions + recipe.instructions)
+                .filter { !blanchedFirst.contains(recipe.name) && $0.contains(washesPoultry) }
+                .map { "\(recipe.name): \($0)" }
+        }
+        #expect(unsafe.isEmpty, "Steps wash raw poultry: \(unsafe)")
+    }
+
     @Test("no bundled title names a person or brand with a possessive (Mary Berry's, Pret's)")
     func titlesNameNoPersonOrBrand() throws {
         // A person's or shop's name in a title implies their endorsement (owner 2026-11-26). Family words are fine.
