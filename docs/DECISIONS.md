@@ -7,6 +7,9 @@ survives after the handoff is cleared. Read the entry for an area before "fixing
 ## 2026-12-10 · TasteFingerprint tags by `nameKey` (builder)
 - Same `nameKey` as the category fix; a strict superset of the old `.whitespaces` trim, so no tag that matched before stops matching. Pre-mortem: "Quick\n" tag ignored → `tagWithStrayNewline` (5 traits); over-matching → only edge whitespace/newlines collapse; DiscoveryPool tags left for their own Inbox item (WIP=1).
 
+## 2026-12-10 · Settings tab replaces the You avatar (builder)
+- Owner taste, final. Root is a grouped list, Profile row first → pushes `YouView` (titled Profile) via `ProfileRoute` on a type-erased `NavigationPath`; `SettingsTabView` is the tab root. Tab bar button matched by label "Settings" (tabItem can't take an identifier). "View all badges" → `badgesRequest` binding + `select(.settings)`; `presentAfterYou`/`youBusy` gone with the sheet. Both reviewers: the sheets moved into the tab rather than disappearing, so the badge reveal now waits while Settings is on screen (`BadgeReveal.isHeld`), as it waited for the You sheet. File-open over any sheet left as Inbox 🟡 (pre-existing for other tabs). Pre-mortem: settings rows unreachable → testSettingsTabShowsTheSettings; View all badges misses the shelf → testBadgeRevealViewAllClosesAndOpensYou; avatar left on a tab → ScreenRulesTests.settingsIsATab.
+
 ## 2026-12-10 · TasteFingerprint category by `nameKey` (builder)
 - Same `nameKey` as `PlanDeck`/`UseSoon`. Scope: category only (WIP=1); tags' `.whitespaces` trim → own Inbox 🟡. Pre-mortem: "Soup\n" not comforting → `soupCategoryWithStrayWhitespace`; " Dessert " bake missed → `dessertCategoryWithStrayWhitespace`; `nameKey` target membership → CI build.
 

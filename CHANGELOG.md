@@ -17,6 +17,10 @@ anything else between entries):
 - For you: Your taste profile on Me counts imported recipes toward Quick, Spicy, Comforting, Baking or Fresh even when their tags came in with a stray line break.
 - Behind the build: five new test cases failed first on the old code and pass with the fix; a challenger traced it and found no defects.
 
+## 2026-12-10 · Inbox Settings tab · c8fcd49
+- For you: Settings now has its own tab at the end of the tab bar, with your Profile at the top — photo, name, food preferences, cookbook and badges — and every setting below it.
+- Behind the build: UI tests open everything through the new tab; two independent reviews found a badge celebration could clash with a Settings alert, fixed before landing.
+
 ## 2026-12-10 · Inbox taste category key · 6acf328
 - For you: Your taste profile on Me counts imported soups as comforting and baked desserts as baking even when their course came in with stray spacing.
 - Behind the build: five new test cases failed first on the old code and pass with the fix; a challenger traced it and found no defects.
