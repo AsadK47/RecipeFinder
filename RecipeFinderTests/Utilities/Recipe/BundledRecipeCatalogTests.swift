@@ -593,8 +593,8 @@ struct BundledRecipeCatalogTests {
     func historyChangeBumpsRefreshVersion() throws {
         let url = try #require(Bundle.main.url(forResource: "recipes_seed_history", withExtension: "json"))
         let digest = SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
-        #expect(BundledRecipeCatalog.sampleRefreshVersion == 13)
-        #expect(digest == "ff5f9cf3030a67456b18dca93c9ca63a7b99081610a2f4cfd4ed9b066ea5780a",
+        #expect(BundledRecipeCatalog.sampleRefreshVersion == 14)
+        #expect(digest == "7fcb9ae10a32fd30a89ade229ed3e712fd23131951bc1630604b0c4c271faac1",
                 "recipes_seed_history.json changed: bump sampleRefreshVersion and update both pins")
     }
 
@@ -640,6 +640,8 @@ struct BundledRecipeCatalogTests {
         let today = try #require(current.first { $0.id.uuidString == id })
         // The newest shipped version is the one most installs hold: history is written oldest first.
         var old = try #require(history.last { $0.id == today.id }, "history should hold \(today.name)'s copied method")
+        // Main's last shipped copy differs only in the method; an older pre-curation copy would also refresh.
+        #expect(old.name == today.name && old.ingredients.map { $0.name } == today.ingredients.map { $0.name })
         old.isSampleRecipe = true
         let refreshed = try #require(BundledRecipeCatalog.staleSampleRefreshes(library: [old], current: current, history: history).first)
         #expect(refreshed.id == today.id)
