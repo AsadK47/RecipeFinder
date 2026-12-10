@@ -2,7 +2,6 @@
 
 ## In progress
 - 🚧 builder agent 2026-12-10 Inbox 🐞 TOP Settings tab replaces the You avatar on `agent/settings-tab`.
-- 🚧 builder agent 2026-12-10 Inbox 🟡 `TasteFingerprint` tags → `nameKey` on `agent/taste-tags-key`.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -73,6 +72,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `TasteFingerprint` tags → `nameKey` landed a511c43..e843cf9 (builder 2026-12-10; leftover branches agent/taste-tags-key auto-cleanup, agent/taste-tags-key-red unmerged — delete). Next: Inbox 🟡 `DiscoveryPool.swift:199,207` tags → `nameKey`, unless BACKLOG's top-priority own-words rewrite (owner 2026-12-10) comes first.
 ✅ Inbox 🟡 `TasteFingerprint` category → `nameKey` landed beb1427..6acf328 (builder 2026-12-10; leftover branches agent/taste-category-key auto-cleanup, agent/taste-category-key-red unmerged — delete). Next: Inbox 🟡 `TasteFingerprint.swift:136` tags → `nameKey` (freeze 14 Dec).
 ✅ Inbox 🟡 `MealPlanModel.recipe(in:)` name fallback → `nameKey` landed 7f61e5b..a976d65 (builder 2026-12-10; leftover branches agent/plan-recipe-name-key auto-cleanup, agent/plan-recipe-name-key-red unmerged — delete). Next: Inbox 🟡 `TasteFingerprint.swift:143` category → `nameKey` (freeze 14 Dec). Red-proof branch pushed at an already-pushed sha gets no push run — use workflow_dispatch.
 ✅ Inbox 🟡 `UseSoon` planned names → `nameKey` landed b6714fb..8bea224 (builder 2026-12-10; leftover branches agent/use-soon-planned-key auto-cleanup, agent/use-soon-planned-key-red unmerged — delete). Next: Inbox 🟡 `MealPlanModel.recipe(in:)` name fallback → `nameKey` (freeze 14 Dec).
