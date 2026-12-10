@@ -19,7 +19,7 @@ Simple and obvious beats clever. Research behind it (recipe-app layouts, planner
 | **Plan** | Your week on a calendar | A week calendar (Mon–Sun, "‹ 30 Nov – 6 Dec ›" + a Month button), tonight highlighted; tap a day's + to pick a recipe; move a meal by dragging. Every entry is dinner unless you choose otherwise |
 | **Groceries** | Get what you need | To buy (writes itself from the plan, Shop mode) and At home, where fresh food gets a use-by date guessed from its typical life — change it or pick "No date" |
 
-**Settings** (fifth tab, last; owner 2026-12-10: "move the profile to its own tab and just call it Settings" — final, don't re-argue): everything You held — photo and name, Food preferences, cooking history, badges, then the settings themselves. No avatar or profile button on any tab's title bar.
+**Settings** (fifth tab, last; owner 2026-12-10: "move the profile to its own tab and just call it Settings" — final, don't re-argue): a plain grouped list like iOS Settings: a **Profile** row first (photo, name; opens what You held — Food preferences, cooking history, badges), then the settings groups. No avatar or profile button on any tab's title bar.
 
 **Key flows**
 - *Plan a recipe:* on any recipe, **Add to plan** → a half sheet of the next 14 days with what's already planned → tap a
