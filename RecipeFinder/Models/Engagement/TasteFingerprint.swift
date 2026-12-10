@@ -140,7 +140,7 @@ struct TasteFingerprint: Equatable, Sendable {
         var methodText = (recipe.prePrepInstructions + recipe.instructions).joined(separator: " ").lowercased()
         for phrase in notBakingPhrases { methodText = methodText.replacingOccurrences(of: phrase, with: " ") }
         let method = Words(methodText)
-        let category = recipe.category.lowercased()
+        let category = recipe.category.nameKey
 
         var traits = Set<TasteTrait>()
         // "Sweet Chilli Chicken" isn't hot — drop the not-hot phrases before looking for heat in the name.
