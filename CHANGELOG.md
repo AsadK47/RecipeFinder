@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-10 · Recipes in our own words, batch 13 · e024b07
+- For you: Twenty-five more bundled recipes, from Thai Green Curry Chicken and Beef Lo Mein to Matcha Scones and Masala Chips, have freshly written methods with clear steps, °C temperatures and metric sizes.
+- Behind the build: a test checks every rewrite against its original text; a fact-checker and a challenger read all 25, and their catches — a cake that finished with strawberries nobody saved, doneness checks for pho and shawarma chicken, and steps that showed a whole ingredient where only part was used — were fixed before it shipped.
+
 ## 2026-12-10 · Recipes in our own words, batch 12 · 397cb44
 - For you: Twenty-five more bundled recipes, from Tofu Stir Fry and Bhindi Masala to Vietnamese Egg Rolls and Baked Malaysian Curry Wings, have freshly written methods with clear steps, °C temperatures and metric sizes.
 - Behind the build: a test checks every rewrite against its original text; a fact-checker and a challenger read all 25, and their catches — a cookie oven nudged 5°C too hot, cupcake steps that didn't say which butter and flour, and icing, iced-tea and sauce steps that showed ingredients already used — were fixed before it shipped.

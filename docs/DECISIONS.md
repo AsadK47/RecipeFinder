@@ -4,6 +4,10 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · Own words batch 13 (builder)
+- All 28 sourced recipes left had 0 seven-word runs, so the next 25 went by id (Thai Green Curry Chicken … Masala Chips); batch 14 = Matcha Frappe, Simple Garlic Butter, Instant Pot Chana Dal + the 2 sourceless pancakes. Scripts rebuilt in scratch (byte-identical round trip; keep curated's trailing newline). Pre-mortem: lost fact → fact-checker; amounts shown wrongly → checker matcher port + challenger; installs keep old text → Thai Green Curry refresh case + history pin.
+  Review: "the marinade oil" chips toasted sesame oil too — name the full key ("the marinade vegetable oil"); "jelly cubes" chips "ice cubes" (cut word); "rinse in several changes of water" chips the cooking water; a comma resets a partial word ("more fish sauce, palm sugar" → say "more" twice). A split the text can't give in a step (coconut milk to crack) goes in the notes. Draft committed locally for the hook, reset and rebuilt after review before the first push, so history only holds shipped versions.
+
 ## 2026-12-10 · Own words batch 12 (builder)
 - Same ranking (55 unflagged; 53 matched, Apam Balik and Thai Banana Pancakes have no source; only 3 with a 7-word run
   left, the rest by id). Scripts rebuilt in scratch (byte-identical round trip; matcher port); checker also runs the
