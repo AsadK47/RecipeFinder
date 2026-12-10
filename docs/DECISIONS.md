@@ -14,6 +14,18 @@ survives after the handoff is cleared. Read the entry for an area before "fixing
   Pre-mortem: a wash phrasing the regex misses → food-safety reviewer's own searches; installs keep old text →
   refresh cases + history pin; drift gate fails on escaping → strings had no escapes (challenger checked).
 
+## 2026-12-10 · Own words batch 9 (builder)
+- Same ranking (130 unflagged left, all matched by source URL; top 25 by per-step 7-word runs, ties by curated key:
+  Seafood Paella … Matcha Steamed Cake). Scripts rebuilt in scratch (byte-identical round trip of both JSON files);
+  local checker now also compares first durations per step, °F, raw-meat washing and the render audit's step rules.
+  Review fixes came after the first push → landed from `-land2` (`-land` red: "fat log" in a vegan step) (cherry-picked pin + one seed commit), history 1240 → 1265.
+  "Most of" isn't a partial word to the matcher — use "some of … (about three-quarters)". An ingredient named
+  "X or Y" must be named in full or by its head word in steps ("cornstarch" alone misses "cornstarch or potato starch").
+  Added a 74°C doneness check to the air-fryer wings (source gives it). Same-name split lines (salt for the meatballs /
+  for the sauce) can't be fixed by wording → existing Inbox 🟡 matcher item.
+  Pre-mortem: lost fact → fact-checker (caught halved frying time); amounts shown wrongly → challenger's matcher port;
+  installs keep old text → Seafood Paella refresh case + history pin.
+
 ## 2026-12-10 · Own words batch 8 (builder)
 - Same ranking (335/340 curated matched; top 25 unflagged by per-step
   7-word runs, ties by curated key: Mapo Tofu … Chocolate Kunafa). Scripts rebuilt in scratch (byte-identical round
