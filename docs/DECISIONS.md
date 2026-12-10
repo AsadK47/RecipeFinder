@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · TasteFingerprint category by `nameKey` (builder)
+- Same `nameKey` as `PlanDeck`/`UseSoon`. Scope: category only (WIP=1); tags' `.whitespaces` trim → own Inbox 🟡. Pre-mortem: "Soup\n" not comforting → `soupCategoryWithStrayWhitespace`; " Dessert " bake missed → `dessertCategoryWithStrayWhitespace`; `nameKey` target membership → CI build.
+
 ## 2026-12-10 · Use soon planned names by `nameKey` (builder)
 - Same `nameKey` as `isMain` and `PlanDeck`, so Plan's Use soon line and the deck agree on "same dish". Pre-mortem: planned "Curry\n" re-suggested → `planLineSkipsADishPlannedWithATrailingNewline` (both directions); over-matching distinct dishes → only whitespace/case collapse, existing past-day test unchanged. `recipe(in:)` left for its own Inbox item (WIP=1).
 

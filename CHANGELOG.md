@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-10 · Inbox taste category key · 6acf328
+- For you: Your taste profile on Me counts imported soups as comforting and baked desserts as baking even when their course came in with stray spacing.
+- Behind the build: five new test cases failed first on the old code and pass with the fix; a challenger traced it and found no defects.
+
 ## 2026-12-10 · Inbox plan recipe name key · a976d65
 - For you: A planned dish finds its recipe even when its name came in with stray spacing, so its photo, groceries and Made it stay linked.
 - Behind the build: a new test failed first on the old code and passes with the fix; a reviewer traced every caller and found no defects.
