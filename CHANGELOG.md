@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-10 · Centred tab titles · f355619
+- For you: Recipes, Plan, Groceries, Discover and Settings now have their titles centred at the top, for a cleaner, balanced look.
+- Behind the build: a design test keeps the title header centred, and screenshots of every tab were checked before it shipped.
+
 ## 2026-12-10 · Recipes in our own words, batch 5 · d8e6940
 - For you: Twenty-five more bundled recipes, from Tandoori Chicken and Lemon Drizzle Cake to Masala Chai and Meat Lasagne, have freshly written methods with clear steps, °C oven temperatures and doneness checks.
 - Behind the build: a test checks every rewrite against its original text; a fact-checker and a challenger read all 25, and their catch — a Haleem step that showed the full water amount in cooking mode — was fixed before it shipped.

@@ -72,6 +72,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Owner taste: centred tab titles landed ea4a437..f355619 (interactive 2026-12-10). Next: own-words batch 6.
 ✅ 🔴 TOP *Recipes in our own words* batch 5 landed 9198d36..d8e6940 (builder 2026-12-10; 127/332; leftover branches agent/own-words-5 draft unmerged — delete, agent/own-words-5-land auto-cleanup). Next: batch 6 — same process (DECISIONS *Own words batch 5*: draft in scratch with a local checker, land from a `-land` branch), then 🐞 Settings audit, then 🐞 Profile redesign.
 ✅ 🔴 TOP *Recipes in our own words* batch 4 landed 3cb5ac6..409ca96 (builder 2026-12-10; 102/332; leftover branches agent/own-words-4 draft unmerged — delete, agent/own-words-4-land auto-cleanup). Next: batch 5 — same process (DECISIONS *Own words batch 4*: count runs per step; no amounts in steps), then 🐞 Settings audit, then 🐞 Profile redesign.
 ✅ 🔴 TOP *Recipes in our own words* batch 3 landed e114ffe..f9535d2 (builder 2026-12-10; 77/332; leftover branches agent/own-words-3 unmerged — delete, agent/own-words-3-land auto-cleanup). Next: batch 4 — rerun the ranking (DECISIONS *Own words batch 3*), draft on a scratch branch, land from a fresh `-land` branch off main so history holds only shipped versions; then 🐞 Settings audit, then 🐞 Profile redesign.
