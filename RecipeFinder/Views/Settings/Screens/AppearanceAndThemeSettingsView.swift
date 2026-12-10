@@ -57,13 +57,6 @@ struct AppearanceAndThemeSettingsView: View {
                     .padding(AppTheme.spacing20)
                 }
             }
-
-            SettingsSection(title: "Extras", items: [
-                .init(
-                    row: SettingsRow(icon: "party.popper.fill", title: "Party Time"),
-                    destination: PartyTimeView()
-                )
-            ])
         }
     }
 

@@ -128,17 +128,13 @@
 		9E90AB032FA9040100096D9D /* RecipeViewMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E90AB022FA9040000096D9D /* RecipeViewMode.swift */; };
 		9E97EE963007958B00D35FAB /* AppearanceAndThemeSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EE953007958B00D35FAB /* AppearanceAndThemeSettingsView.swift */; };
 		9E97EE9C300795BA00D35FAB /* NotificationSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EE9B300795BA00D35FAB /* NotificationSettingsView.swift */; };
-		9E97EEA0300795D300D35FAB /* UnitsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EE9F300795D300D35FAB /* UnitsSettingsView.swift */; };
 		10CC690354B24D24857F1B59 /* FoodPreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAB24CD5F174BAA8022178C /* FoodPreferencesView.swift */; };
 		E4280864924C7F60117016F7 /* RecipeSearchSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22059C9408FBFE54A613292B /* RecipeSearchSettingsView.swift */; };
-		9E97EEA2300795DF00D35FAB /* DisplaySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEA1300795DF00D35FAB /* DisplaySettingsView.swift */; };
-		9E97EEA4300795F100D35FAB /* PrivacySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEA3300795F100D35FAB /* PrivacySettingsView.swift */; };
 		9E97EEA63007960600D35FAB /* DataManagementSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEA53007960600D35FAB /* DataManagementSettingsView.swift */; };
 		392D9B18ACD217D29B5A5E51 /* OtherAppImportSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 733DDB51933A585D3F0D3952 /* OtherAppImportSection.swift */; };
 		B16A96697B2A3E5E9ED49B0F /* ICloudSyncSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 934085D7DB9D6FF5667BE652 /* ICloudSyncSection.swift */; };
 		9E97EEA83007962900D35FAB /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEA73007962900D35FAB /* HelpView.swift */; };
 		9E97EEAA3007963C00D35FAB /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEA93007963C00D35FAB /* AboutView.swift */; };
-		9E97EEAC3007965300D35FAB /* PartyTimeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEAB3007965300D35FAB /* PartyTimeView.swift */; };
 		9E97EEAF30084C6800D35FAB /* SettingsComponentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEAE30084C6800D35FAB /* SettingsComponentsTests.swift */; };
 		9E97EEC130093B4100D35FAB /* RecipeShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9E97EEB730093B4000D35FAB /* RecipeShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		9E97EEC93009401100D35FAB /* SharedImportInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEC83009401100D35FAB /* SharedImportInbox.swift */; };
@@ -795,17 +791,13 @@
 		9E90AB022FA9040000096D9D /* RecipeViewMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViewMode.swift; sourceTree = "<group>"; };
 		9E97EE953007958B00D35FAB /* AppearanceAndThemeSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceAndThemeSettingsView.swift; sourceTree = "<group>"; };
 		9E97EE9B300795BA00D35FAB /* NotificationSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsView.swift; sourceTree = "<group>"; };
-		9E97EE9F300795D300D35FAB /* UnitsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitsSettingsView.swift; sourceTree = "<group>"; };
 		3BAB24CD5F174BAA8022178C /* FoodPreferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodPreferencesView.swift; sourceTree = "<group>"; };
 		22059C9408FBFE54A613292B /* RecipeSearchSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSearchSettingsView.swift; sourceTree = "<group>"; };
-		9E97EEA1300795DF00D35FAB /* DisplaySettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplaySettingsView.swift; sourceTree = "<group>"; };
-		9E97EEA3300795F100D35FAB /* PrivacySettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacySettingsView.swift; sourceTree = "<group>"; };
 		9E97EEA53007960600D35FAB /* DataManagementSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataManagementSettingsView.swift; sourceTree = "<group>"; };
 		733DDB51933A585D3F0D3952 /* OtherAppImportSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtherAppImportSection.swift; sourceTree = "<group>"; };
 		934085D7DB9D6FF5667BE652 /* ICloudSyncSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudSyncSection.swift; sourceTree = "<group>"; };
 		9E97EEA73007962900D35FAB /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
 		9E97EEA93007963C00D35FAB /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
-		9E97EEAB3007965300D35FAB /* PartyTimeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartyTimeView.swift; sourceTree = "<group>"; };
 		9E97EEAE30084C6800D35FAB /* SettingsComponentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsComponentsTests.swift; sourceTree = "<group>"; };
 		9E97EEB730093B4000D35FAB /* RecipeShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RecipeShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		9E97EEC83009401100D35FAB /* SharedImportInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedImportInbox.swift; sourceTree = "<group>"; };
@@ -2199,17 +2191,13 @@
 			children = (
 				9E97EE953007958B00D35FAB /* AppearanceAndThemeSettingsView.swift */,
 				9E97EE9B300795BA00D35FAB /* NotificationSettingsView.swift */,
-				9E97EE9F300795D300D35FAB /* UnitsSettingsView.swift */,
 				3BAB24CD5F174BAA8022178C /* FoodPreferencesView.swift */,
 				22059C9408FBFE54A613292B /* RecipeSearchSettingsView.swift */,
-				9E97EEA1300795DF00D35FAB /* DisplaySettingsView.swift */,
-				9E97EEA3300795F100D35FAB /* PrivacySettingsView.swift */,
 				9E97EEA53007960600D35FAB /* DataManagementSettingsView.swift */,
 				733DDB51933A585D3F0D3952 /* OtherAppImportSection.swift */,
 				934085D7DB9D6FF5667BE652 /* ICloudSyncSection.swift */,
 				9E97EEA73007962900D35FAB /* HelpView.swift */,
 				9E97EEA93007963C00D35FAB /* AboutView.swift */,
-				9E97EEAB3007965300D35FAB /* PartyTimeView.swift */,
 			);
 			path = Screens;
 			sourceTree = "<group>";
@@ -2898,7 +2886,6 @@
 				F3AEF8F7309C8BE500A9C5E0 /* Notification+Names.swift in Sources */,
 				9E6DEAA42EF5F053001E7B24 /* MealPlanningManager.swift in Sources */,
 				18002983937E8F90306951B8 /* MealPlanningManager+Series.swift in Sources */,
-				9E97EEA2300795DF00D35FAB /* DisplaySettingsView.swift in Sources */,
 				F36AED753043426F00935A3C /* RecipeResultsList.swift in Sources */,
 				F3E9D17E30444FA5008BF231 /* RecipeChecklistSection.swift in Sources */,
 				F3E9D24D30487E06008BF231 /* OnDeviceRecipeImportStatus.swift in Sources */,
@@ -2915,7 +2902,6 @@
 				9E6DEAAA2EF5F053001E7B24 /* PersistenceController.swift in Sources */,
 				9E97EECB300D0DA400D35FAB /* EditableStep.swift in Sources */,
 				F3E9D11C30434E20008BF231 /* MealPlannerHeader.swift in Sources */,
-				9E97EEA0300795D300D35FAB /* UnitsSettingsView.swift in Sources */,
 				10CC690354B24D24857F1B59 /* FoodPreferencesView.swift in Sources */,
 				E4280864924C7F60117016F7 /* RecipeSearchSettingsView.swift in Sources */,
 				9E77ABF42EB4483100666BB0 /* SettingsView.swift in Sources */,
@@ -3119,14 +3105,12 @@
 				9E2E34212E9D9F8500E2E49F /* KitchenSectionsView.swift in Sources */,
 				8C4ED3309F16CCBE317D2F61 /* KitchenAtHomeView.swift in Sources */,
 				F3E9D274304D7C87008BF231 /* RecipeTextImportRouter.swift in Sources */,
-				9E97EEA4300795F100D35FAB /* PrivacySettingsView.swift in Sources */,
 				F3E9D21B30470E39008BF231 /* BackupMerge.swift in Sources */,
 				9E51C3922EB3DE580064B917 /* RecipeWizardView.swift in Sources */,
 				3AC1297DFD097F090C3A66D5 /* RecipeWizardView+Form.swift in Sources */,
 				9EA778FD2EB4A4B00028F064 /* OnboardingView.swift in Sources */,
 				F36AED6D3043391A00935A3C /* RecipeSearchModifiers.swift in Sources */,
 				F3E9D11A30434E14008BF231 /* MealPlanEmptyStates.swift in Sources */,
-				9E97EEAC3007965300D35FAB /* PartyTimeView.swift in Sources */,
 				F3AD2EE030640B7500274E33 /* AppSearchField.swift in Sources */,
 				F3E9D1503043EB63008BF231 /* KitchenRecipeMatcher.swift in Sources */,
 				F3E9D25F30497270008BF231 /* KitchenShoppingView.swift in Sources */,

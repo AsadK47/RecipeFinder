@@ -13,6 +13,7 @@ struct SettingsTabView: View {
     @AppStorage("appearanceMode") private var appearanceMode: AppearanceMode = .system
     @AppStorage("measurementSystem") private var measurementSystem: MeasurementSystem = .metric
     @AppStorage("webSearchEngine") private var webSearchEngine = WebRecipeSearchEngine.default.rawValue
+    @AppStorage("keepScreenAwake") private var keepScreenAwake = false
     @State private var debugResetMessage: String?
     
     /// Real version string from the bundle — can never drift from the build settings
@@ -92,76 +93,33 @@ struct SettingsTabView: View {
         VStack(spacing: AppTheme.spacing20) {
             profileRow
 
-            SettingsSection(title: "Preferences", items: [
-                .init(
-                    row: SettingsRow(icon: "paintpalette.fill", title: "Appearance & theme", value: ThemeStore.shared.theme.rawValue),
-                    destination: AppearanceAndThemeSettingsView()
-                ),
-                .init(
-                    row: SettingsRow(icon: "bell.fill", title: "Notifications"),
-                    destination: NotificationSettingsView()
-                ),
-                .init(
-                    row: SettingsRow(icon: "ruler.fill", title: "Units & measurements", value: measurementSystem.rawValue),
-                    destination: UnitsSettingsView()
-                ),
-                .init(
-                    row: SettingsRow(icon: "display", title: "Display"),
-                    destination: DisplaySettingsView()
-                ),
-                .init(
-                    row: SettingsRow(
-                        icon: "globe", title: "Recipe search",
-                        value: (WebRecipeSearchEngine(rawValue: webSearchEngine) ?? .default).displayName
-                    ),
-                    destination: RecipeSearchSettingsView()
-                )
-            ])
+            VStack(spacing: AppTheme.spacing8) {
+                SettingsSectionHeader(title: "General")
+                SettingsCard { generalRows }
+            }
 
-            SettingsSection(title: "Privacy & data", items: [
-                .init(
-                    row: SettingsRow(icon: "hand.raised.fill", title: "Privacy"),
-                    destination: PrivacySettingsView()
-                ),
+            SettingsSection(title: "iCloud & data", items: [
                 .init(
                     row: SettingsRow(icon: "externaldrive.fill", title: "Data management"),
                     destination: DataManagementSettingsView()
+                )
+            ])
+
+            VStack(spacing: AppTheme.spacing8) {
+                SettingsSectionHeader(title: "Support")
+                SettingsCard { supportRows }
+            }
+
+            SettingsSection(title: "About", items: [
+                .init(
+                    row: SettingsRow(icon: "book.circle.fill", title: "About RecipeFinder"),
+                    destination: AboutView()
                 ),
                 .init(
                     row: SettingsRow(icon: "building.2.fill", title: "Legal information"),
                     destination: LegalInformationView()
                 )
             ])
-
-            SettingsSection(title: "Support", items: [
-                .init(
-                    row: SettingsRow(icon: "questionmark.circle.fill", title: "Help & support"),
-                    destination: HelpView()
-                ),
-                .init(
-                    row: SettingsRow(icon: "book.circle.fill", title: "About RecipeFinder"),
-                    destination: AboutView()
-                )
-            ])
-
-            // Until the App Store listing is live, share the marketing site (swap to the apps.apple.com link at launch).
-            if let shareURL = URL(string: "https://recipefinder.uk") {
-                SettingsCard {
-                    ShareLink(
-                        item: shareURL,
-                        subject: Text("RecipeFinder"),
-                        message: Text("Check out RecipeFinder — a private, offline-first recipe app.")
-                    ) {
-                        SettingsRow(
-                            icon: "square.and.arrow.up",
-                            title: "Share with a friend",
-                            accessory: .externalLink
-                        )
-                        .padding(AppTheme.spacing20)
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                }
-            }
 
 #if DEBUG
             SettingsSection(title: "Developer (debug)", items: [
@@ -190,6 +148,86 @@ struct SettingsTabView: View {
             }
             .padding(.top, AppTheme.spacing16)
         }
+    }
+
+    /// One card, iOS-Settings style: a setting with one control is a row here, not a screen of its own.
+    private var generalRows: some View {
+        VStack(spacing: 0) {
+            link(SettingsRow(icon: "paintpalette.fill", title: "Appearance & theme", value: ThemeStore.shared.theme.rawValue)) {
+                AppearanceAndThemeSettingsView()
+            }
+            SettingsRowDivider()
+            unitsRow
+            SettingsRowDivider()
+            SettingsToggleRow(
+                icon: "light.max",
+                title: "Keep screen awake",
+                subtitle: "Keeps the screen on while RecipeFinder is open",
+                isOn: $keepScreenAwake
+            )
+            .accessibilityIdentifier("settings.keepScreenAwake")
+            SettingsRowDivider()
+            link(SettingsRow(icon: "bell.fill", title: "Notifications")) {
+                NotificationSettingsView()
+            }
+            SettingsRowDivider()
+            link(SettingsRow(
+                icon: "globe", title: "Recipe search",
+                value: (WebRecipeSearchEngine(rawValue: webSearchEngine) ?? .default).displayName
+            )) {
+                RecipeSearchSettingsView()
+            }
+        }
+    }
+
+    private var unitsRow: some View {
+        HStack(spacing: AppTheme.spacing12) {
+            SettingsIconTile(systemName: "ruler.fill")
+            Text("Units")
+                .font(.body)
+                .adaptiveForegroundColor()
+            Spacer(minLength: AppTheme.spacing8)
+            Picker("Units", selection: $measurementSystem) {
+                ForEach(MeasurementSystem.allCases, id: \.self) { system in
+                    Text(system.rawValue).tag(system)
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(AppTheme.accentColor)
+            .labelsHidden()
+            .accessibilityLabel("Units")
+            .accessibilityIdentifier("settings.units")
+        }
+        .padding(.horizontal, AppTheme.spacing20)
+        .padding(.vertical, AppTheme.spacing12)
+    }
+
+    private var supportRows: some View {
+        VStack(spacing: 0) {
+            link(SettingsRow(icon: "questionmark.circle.fill", title: "Help & support")) {
+                HelpView()
+            }
+            // Until the App Store listing is live, share the marketing site (swap to the apps.apple.com link at launch).
+            if let shareURL = URL(string: "https://recipefinder.uk") {
+                SettingsRowDivider()
+                ShareLink(
+                    item: shareURL,
+                    subject: Text("RecipeFinder"),
+                    message: Text("Check out RecipeFinder — a private, offline-first recipe app.")
+                ) {
+                    SettingsRow(icon: "square.and.arrow.up", title: "Share with a friend", accessory: .externalLink)
+                        .padding(AppTheme.spacing20)
+                }
+                .buttonStyle(PlainButtonStyle())
+            }
+        }
+    }
+
+    private func link<Destination: View>(_ row: SettingsRow, @ViewBuilder to destination: () -> Destination) -> some View {
+        NavigationLink(destination: destination()) {
+            row.padding(AppTheme.spacing20)
+        }
+        .buttonStyle(PlainButtonStyle())
     }
 
     private func resetOnboarding() {
