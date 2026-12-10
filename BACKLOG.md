@@ -123,8 +123,8 @@ drop a line while moving it.
 ## Roadmap (owner OK 2026-11-14 — strategy in `docs/PRODUCT.md`; read it first)
 One phase at a time; within a phase, top to bottom. 🐞 / TestFlight (`owner-ok` only) / Inbox items still go first. Items marked `[~]`
 are merged into a newer item or parked — never start them; their text stays as reference spec.
-   **LAUNCH PLAN (owner OK 2026-11-22) — work in the order of [`docs/LAUNCH.md`](docs/LAUNCH.md) until the 4 Jan 2027
-   App Store release; feature freeze 14 Dec. It overrides the phase lines below where they differ.**
+   **LAUNCH PLAN (owner OK 2026-11-22) — work in the order of [`docs/LAUNCH.md`](docs/LAUNCH.md) until launch (no
+   date — owner 2026-12-10: launch when it's in its best position). It overrides the phase lines below where they differ.**
    **Next (owner order 2026-11-14, docs/PRODUCT.md):**
    **CI (owner 2026-11-16): free runners only, no paid minutes.** Target is ≤10 min once a runner starts; lanes
    stagger pushes (≤3 macOS jobs at once across lanes) so queueing stays short.
@@ -144,7 +144,7 @@ are merged into a newer item or parked — never start them; their text stays as
    **Website** runs in its own session (Site 3/6, 4/6).
 
 ## Queue
-- **Launch lane rule** (owner 2026-11-25, CHALLENGES B2): until the 14 Dec freeze a lane takes only LAUNCH must-ship items and 🔴/🐞
+- **Launch lane rule** (owner 2026-11-25, CHALLENGES B2): until launch a lane takes only LAUNCH must-ship items and 🔴/🐞
   bugs, in this order: (a) *Recipes in our own words*, (b) *Data safety 4/4 Recently deleted* (schema deployed,
   f50e21e9), (c) Inbox *CI hardening*. Anything else goes to Parking lot. Me's weekly cooks go in `docs/LOG.md` each
   Sunday (owner) as the dinners-cooked measure.
@@ -177,7 +177,7 @@ are merged into a newer item or parked — never start them; their text stays as
   aubergine, spicy) above the text field; (D) **why it's hidden**: Discover's chip shows "12 hidden" and opens them;
   (E) **swaps** on a clashing ingredient line (milk → oat milk, butter → olive oil) from a small tested table;
   (F) **household size** → default servings on Plan and Groceries (now used, so OK to collect). Pork / alcohol / beef
-  avoid → Needs owner (2026-12-04). *Done when:* A–D landed with tests + screenshots before 14 Dec; E–F after launch.
+  avoid → Needs owner (2026-12-04). *Done when:* A–D landed with tests + screenshots before launch; E–F after launch.
 - [ ] **Research audit of the app** (owner 2026-11-22: "do more research and document existing"). (1) Score every
   main screen against `docs/DESIGN-RESEARCH.md` rules 1–11 using current screenshots + code (a table: screen × rule →
   pass / gap + evidence), gaps → BACKLOG Inbox/Queue. (2) Extend the research doc with food-app sources: meal-planning
@@ -935,7 +935,7 @@ Format: `- <idea> — loop step: <Discover/Decide/Get/Cook/Remember/none> — wh
 - 🙋 Edited starter Greek salads keep the old gluten-free tag (the refresh only rewrites untouched copies). Clear `isGlutenFree` on every sample with that id, edited or not? Recommended: yes — an allergen claim the recipe contradicts outweighs the edit (challenger 2026-11-25)
 
 ## Inbox (reviewer findings — worked automatically as 🐞, see top)
-- 🔴 **TOP PRIORITY — Recipes in our own words** (owner 2026-12-10 "this should be top priority"; ahead of every other item incl. the Settings tab). 52 of 332 bundled methods rewritten, no batch since 27 Nov. Work the Queue item "Recipes in our own words" batch after batch (25 per batch, process unchanged), one builder run per batch until all 332 are `ownWords`. **Launch fallback (owner-approved priority, reversible):** on 17 Dec any bundled recipe still not `ownWords` is left out of the shipped seed (hidden, not deleted from the repo) so the 18 Dec submission carries only our own text; they come back in updates as batches land. Users' own imported recipes are unaffected and keep their source link.
+- 🔴 **TOP PRIORITY — Recipes in our own words** (owner 2026-12-10 "this should be top priority"; ahead of every other item incl. the Settings tab). 52 of 332 bundled methods rewritten, no batch since 27 Nov. Work the Queue item "Recipes in our own words" batch after batch (25 per batch, process unchanged), one builder run per batch until all 332 are `ownWords`. No launch date (owner 2026-12-10), so every bundled recipe is rewritten before launch — no hiding. Users' own imported recipes are unaffected and keep their source link.
 - 🐞 **Profile redesign** (owner 2026-12-10 "the way profile looks is ugly — design it better"; owner taste, final; mock-up https://claude.ai/artifact/2FPMfiXgDWo9DbvTkiDbLo). Screen = Settings › Profile (after the Settings tab item; `YouView.swift` + its sections). Evidence today (`17-you`, `48-me-taste`, `49-me-story`): placeholder name "Recipe Chef", see-through mint cards on mint, badges shown twice (story + row), US dates "Dec 8, 2026", empty My Cookbook takes half the screen. Build, top to bottom:
   (1) **Header** centred: 92pt photo (initials if none), name (or "Add your name"), "Cooking since <Month YYYY>" from the first cook; nav bar "Edit" opens one sheet for photo + name (remove the inline pencil and camera badge).
   (2) **Stats row** — one card, three columns: dinners cooked · weeks in a row · recipes saved (tabular numbers).
