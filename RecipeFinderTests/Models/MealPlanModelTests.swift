@@ -169,6 +169,15 @@ struct MealPlanRecipeLookupTests {
         #expect(plan.recipe(in: [reimported])?.id == reimported.id)
     }
 
+    /// Reviewer 2026-12-10: the name fallback compared untrimmed names, so an imported plan named "Fish pie\n" lost its
+    /// recipe (photo, groceries, Made it).
+    @Test(arguments: [("Fish pie\n", "Fish pie"), ("fish pie", " Fish Pie\n"), (" FISH PIE\t", "Fish pie")])
+    func aNameWithStrayWhitespaceStillFindsItsRecipe(planName: String, recipeName: String) {
+        let fishPie = recipe(recipeName)
+        let plan = MealPlanModel(recipeId: UUID(), recipeName: planName, date: Date(), mealTime: .dinner)
+        #expect(plan.recipe(in: [recipe("Dal"), fishPie])?.id == fishPie.id)
+    }
+
     @Test func aDeletedRecipeIsNil() {
         let plan = MealPlanModel(recipeId: UUID(), recipeName: "Popcorn", date: Date(), mealTime: .snack)
         #expect(plan.recipe(in: [recipe("Dal")]) == nil)
