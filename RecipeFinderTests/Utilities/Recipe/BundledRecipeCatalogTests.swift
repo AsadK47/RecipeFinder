@@ -673,7 +673,8 @@ struct BundledRecipeCatalogTests {
     }
 
     /// Sticky Asian Wings, Baked Smoked Turkey Legs and Slow Cooker Chicken Curry: installs holding the copy that
-    /// washed raw poultry pick up the "pat dry" step.
+    /// washed raw poultry pick up the "pat dry" step. The newest washing copy, not the newest copy: a later rewrite (Slow
+    /// Cooker Chicken Curry, own-words batch 10) ships pat-dry versions into the history too.
     @Test("an untouched copy that washed raw poultry refreshes to the pat-dry method",
           arguments: ["1FB2DE54-91A7-5A0B-A2E6-76874066CE96", "DC7B1424-7563-50D1-9371-5B2FDD47459F",
                       "3AD23F04-AAAD-5DF6-BFB1-76EFD1696965"])
@@ -681,9 +682,10 @@ struct BundledRecipeCatalogTests {
         let history = BundledRecipeCatalog.loadHistory()
         let current = BundledRecipeCatalog.load()
         let today = try #require(current.first { $0.id.uuidString == id })
-        var old = try #require(history.last { $0.id == today.id }, "history should hold \(today.name)'s washing step")
-        #expect(old.instructions.contains { $0.localizedCaseInsensitiveContains("wash")
-            || $0.localizedCaseInsensitiveContains("rinse") })
+        let washes = { (recipe: RecipeModel) in
+            recipe.instructions.contains { $0.localizedCaseInsensitiveContains("wash") || $0.localizedCaseInsensitiveContains("rinse") }
+        }
+        var old = try #require(history.last { $0.id == today.id && washes($0) }, "history should hold \(today.name)'s washing step")
         old.isSampleRecipe = true
         let refreshed = try #require(BundledRecipeCatalog.staleSampleRefreshes(library: [old], current: current, history: history).first)
         #expect(refreshed.instructions == today.instructions)
