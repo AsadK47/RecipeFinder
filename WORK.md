@@ -72,6 +72,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+🚧 builder agent 2026-12-10 🔴 TOP *Recipes in our own words* batch 5 on `agent/own-words-5` (b7954a2 test, 404ecd2 seed; 127/332) — pushed, waiting on Build & Test + reviewer/challenger. Next: land when green (ff main), tick progress, Log, CHANGELOG, DECISIONS.
 ✅ 🔴 TOP *Recipes in our own words* batch 4 landed 3cb5ac6..409ca96 (builder 2026-12-10; 102/332; leftover branches agent/own-words-4 draft unmerged — delete, agent/own-words-4-land auto-cleanup). Next: batch 5 — same process (DECISIONS *Own words batch 4*: count runs per step; no amounts in steps), then 🐞 Settings audit, then 🐞 Profile redesign.
 ✅ 🔴 TOP *Recipes in our own words* batch 3 landed e114ffe..f9535d2 (builder 2026-12-10; 77/332; leftover branches agent/own-words-3 unmerged — delete, agent/own-words-3-land auto-cleanup). Next: batch 4 — rerun the ranking (DECISIONS *Own words batch 3*), draft on a scratch branch, land from a fresh `-land` branch off main so history holds only shipped versions; then 🐞 Settings audit, then 🐞 Profile redesign.
 ✅ Inbox 🐞 TOP Settings tab replaces the You avatar landed 7965196..c8fcd49 (builder 2026-12-10; leftover branch agent/settings-tab auto-cleanup). Next: 🔴 TOP PRIORITY Recipes in our own words (next batch of 25), then 🐞 Settings audit on `agent/settings-audit`, then 🐞 Profile redesign.
@@ -234,6 +235,13 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Own words batch 5** (builder 2026-12-10): same ranking (top 25 unflagged by per-step 7-word runs, ties by curated key:
+  Tandoori Chicken … Slow Cooker Texas Beef Chili). Drafted by 3 agents to a scratch brief + local checker (7-word runs,
+  °F, amounts in steps, duration diff); one seed commit on the branch itself (no draft commits, so no `-land` branch
+  needed). °F figures in the current text converted (sourdough 230/200°C, inside 96°C; milk bread 180°C, 88°C); fan
+  figures added where missing; chili's "times are estimates" note dropped (source gives 8 h low / 5 h high / 35 min IP).
+  Pre-mortem: lost doneness/time → fact-checker + duration diff; amounts frozen in steps → checker + challenger;
+  installs keep old text → Tandoori refresh case + history pin.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
