@@ -13,20 +13,10 @@ struct ContentView: View {
     @Environment(\.madeItPresenter) private var madeItPresenter
     @Environment(\.mealPlanning) private var mealPlanning
     @Environment(\.scenePhase) private var scenePhase
-    /// The You sheet (avatar top right on every tab).
-    @State private var showYou = false
-    /// True from opening You until it has fully dismissed: a badge celebration waits for it, since a cover presented
-    /// over (or mid-dismissal of) a sheet is silently dropped.
-    @State private var youBusy = false
-    /// Bumped when You closes, so the tab avatars reload a photo or name changed there.
-    @State private var youProfileVersion = 0
-    /// Set by "View all badges"; You opens once the badge reveal has fully closed.
-    @State private var openYouAfterBadge = false
-    /// Opens You on Badges, where the trophy shelf lives; cleared when You closes.
-    @State private var showTrophyShelf = false
-    /// Something to present once You has fully closed (a file to import, the timer, an error): a second sheet or
-    /// alert raised while You is up is silently dropped.
-    @State private var afterYou: (@MainActor () -> Void)?
+    /// Set by "View all badges"; the Settings tab opens Badges once the badge reveal has fully closed.
+    @State private var openBadgesAfterReveal = false
+    /// Asks the Settings tab to push Badges, where the trophy shelf lives; the tab clears it.
+    @State private var badgesRequest = false
     @State private var showAddRecipe = false
     /// A filter for Recipes to apply (tapping a recipe's cuisine); Recipes clears it once applied.
     @State private var recipeBrowseRequest: RecipeBrowseRequest?
@@ -91,14 +81,14 @@ struct ContentView: View {
                 do {
                     let recipe = try await Task.detached { try RecipeFileExporter.read(from: url) }.value
                     guard !Task.isCancelled else { return }
-                    presentAfterYou { pendingFileImport = recipe }
+                    pendingFileImport = recipe
                 } catch {
                     guard !Task.isCancelled else { return }
                     // Surface the failure — tapping a shared recipe file that won't open must not be a silent no-op.
                     logger.error("Failed to open shared recipe file: \(error.localizedDescription)")
                     let message = (error as? RecipeFileError)?.errorDescription
                         ?? "This recipe file couldn't be read. If it's in iCloud Drive, let it finish downloading and try again."
-                    presentAfterYou { fileImportError = message }
+                    fileImportError = message
                 }
             }
         }
@@ -109,21 +99,21 @@ struct ContentView: View {
             get: {
                 BadgeReveal.showing(
                     badgeManager.pendingCelebration,
-                    isAnotherSheetUp: madeItPresenter.isBusy || addRecipeBusy || youBusy
+                    isAnotherSheetUp: madeItPresenter.isBusy || addRecipeBusy
                 )
             },
             set: { if $0 == nil { badgeManager.dismissCelebration() } }
         ), onDismiss: {
-            if openYouAfterBadge {
-                openYouAfterBadge = false
-                showTrophyShelf = true
-                openYou()
+            if openBadgesAfterReveal {
+                openBadgesAfterReveal = false
+                badgesRequest = true
+                select(.settings)
             }
         }) { badge in
             BadgeRevealView(badge: badge, onDismiss: {
                 badgeManager.dismissCelebration()
             }, onViewAllBadges: {
-                openYouAfterBadge = true
+                openBadgesAfterReveal = true
                 badgeManager.dismissCelebration()
             })
             // A queued badge swaps in under the same cover: a fresh view, or it kept the last one's closed state and
@@ -133,16 +123,6 @@ struct ContentView: View {
         .errorAlert("Couldn't Save Recipe", message: $fileSaveError)
         .sheet(isPresented: $showAddRecipe, onDismiss: { addRecipeBusy = false }) {
             ImportView()
-        }
-        .sheet(isPresented: $showYou, onDismiss: {
-            youBusy = false
-            showTrophyShelf = false
-            youProfileVersion &+= 1
-            let next = afterYou
-            afterYou = nil
-            next?()
-        }) {
-            YouView(startsOnBadges: showTrophyShelf)
         }
         .sheet(item: $pendingFileImport, onDismiss: {
             fileSaveError = pendingFileSaveError
@@ -168,22 +148,9 @@ struct ContentView: View {
         showAddRecipe = true
     }
 
-    private func openYou() {
-        youBusy = true
-        showYou = true
-    }
-
-    /// Runs `present` now, or — while You is up — closes You and runs it once You has gone.
-    private func presentAfterYou(_ present: @escaping @MainActor () -> Void) {
-        guard showYou || youBusy else { return present() }
-        afterYou = present
-        showYou = false
-    }
-
-    /// A navigation request (notification tap, badge "earn it here", imported file) closes You so the tab shows.
+    /// A navigation request (notification tap, badge "earn it here", imported file) shows its tab.
     private func select(_ tab: AppTab?) {
         guard let tab else { return }
-        showYou = false
         selectedTab = tab
         sidebarSelection = tab
     }
@@ -237,14 +204,8 @@ struct ContentView: View {
         tabRoot(sidebarSelection ?? .launchDefault)
     }
 
-    /// Each root shows the You avatar in its title header (`ScreenTitleHeader` reads `openYou`).
-    private func tabRoot(_ tab: AppTab) -> some View {
-        tabContent(tab)
-            .environment(\.openYou, YouSheetAction(open: { openYou() }, profileVersion: youProfileVersion))
-    }
-
     @ViewBuilder
-    private func tabContent(_ tab: AppTab) -> some View {
+    private func tabRoot(_ tab: AppTab) -> some View {
         switch tab {
         case .discover: DiscoverView(onAddRecipe: openAddRecipe)
         case .recipes: RecipeSearchView(isLoading: store.isLoading, browseRequest: $recipeBrowseRequest,
@@ -252,6 +213,7 @@ struct ContentView: View {
                                            onAddRecipe: openAddRecipe)
         case .plan: MealPlanningView(weekRequest: $planWeekRequest)
         case .groceries: KitchenShoppingView()
+        case .settings: SettingsTabView(badgesRequest: $badgesRequest)
         }
     }
 

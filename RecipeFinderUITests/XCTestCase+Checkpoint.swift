@@ -14,21 +14,17 @@ extension XCTestCase {
 }
 
 extension XCTestCase {
-    /// Taps the You avatar on the tab on screen. TabView keeps other tabs' headers in the hierarchy, so the hittable
-    /// one is picked, not `firstMatch`.
+    /// Opens the Settings tab (profile, badges, then the settings) at its first screen: a screen left pushed there
+    /// earlier is popped with Back.
     @MainActor
-    func openYou(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        let avatars = app.buttons.matching(identifier: "you.open")
-        let deadline = Date().addingTimeInterval(10)
-        while Date() < deadline {
-            if let avatar = avatars.allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) {
-                avatar.tap()
-                XCTAssertTrue(app.buttons["you.settings.bar"].waitForExistence(timeout: 5), "The avatar should open You.",
-                              file: file, line: line)
-                return
-            }
-            _ = avatars.firstMatch.waitForExistence(timeout: 0.5)
+    func openSettingsTab(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        app.tabBars.buttons["Settings"].tap()
+        let badges = app.buttons["me.profile"]
+        for _ in 0..<4 where !badges.waitForExistence(timeout: 1.5) {
+            let back = app.navigationBars.buttons.firstMatch
+            guard back.exists, back.isHittable else { break }
+            back.tap()
         }
-        XCTFail("The tab on screen should show the You avatar.", file: file, line: line)
+        XCTAssertTrue(badges.waitForExistence(timeout: 5), "The Settings tab should show the profile.", file: file, line: line)
     }
 }

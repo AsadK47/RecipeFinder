@@ -3,7 +3,7 @@ import SwiftUI
 struct CircleButton: View {
     let icon: String
     let action: () -> Void
-    /// 44 pt at the default size (the You avatar's), growing with the glyph's Dynamic Type so large text stays inside.
+    /// 44 pt at the default size (a standard tap target), growing with the glyph's Dynamic Type so large text stays inside.
     @ScaledMetric(relativeTo: .title2) private var side = AppTheme.height44
 
     var body: some View {

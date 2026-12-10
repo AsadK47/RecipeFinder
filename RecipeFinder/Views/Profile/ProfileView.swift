@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// You › Badges: the trophy shelf and chef type (saved on tap). Name and photo are edited on You's header only.
+/// Settings › Badges: the trophy shelf and chef type (saved on tap). Name and photo are edited on the Settings tab's header only.
 struct ProfileView: View {
     /// From a story moment on You: scroll to the trophy shelf and open that badge's card; cleared once handled.
     var shelfRequest: Binding<TrophyShelfRequest?> = .constant(nil)

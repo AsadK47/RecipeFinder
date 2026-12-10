@@ -80,10 +80,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         }
         tab(app, "Plan", shot: "04-meal-plan")
         tab(app, "Discover", shot: "16-discover")
-        openYou(app)
+        openSettingsTab(app)
         settle()
-        snap(app, "17-you")
-        closeYou(app)
+        snap(app, "17-settings")
         tab(app, "Recipes", shot: nil)
         let add = app.buttons["recipes.add"]
         if add.waitForExistence(timeout: 5) {
@@ -494,7 +493,6 @@ final class RecipeFinderScreenshotTests: XCTestCase {
                 settle(0.8)
                 snap(app, "61-theme-\(theme.lowercased())-\(mode)")
                 if discoverThemes.contains(theme) {
-                    closeYou(app)
                     pickerOpen = false
                     app.tabBars.buttons["Discover"].tap()
                     settle(0.8)
@@ -613,7 +611,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
-        openYou(app)
+        openSettingsTab(app)
         let profile = app.buttons["me.profile"]
         for _ in 0..<6 where !(profile.exists && profile.isHittable) { app.swipeUp() }
         XCTAssertTrue(profile.waitForExistence(timeout: 5), "You should show the Badges row.")
@@ -646,7 +644,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
-        openYou(app)
+        openSettingsTab(app)
         // The shelf lives one tap deeper than You, in Badges, behind the Badges row near the bottom.
         let profile = app.buttons["me.profile"]
         // Name and photo are edited on You's header and nowhere else: the photo is its own control beside the name.
@@ -754,15 +752,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         expectation(for: selected, evaluatedWith: discover)
         waitForExpectations(timeout: 5)
         XCTAssertFalse(app.staticTexts["badge.pager.position"].exists, "The pager should be closed before the tab switches.")
-        // You has Badges pushed here, so its gear is hidden either way — the tab's avatar being tappable again proves You closed.
-        let avatars = app.buttons.matching(identifier: "you.open")
-        let deadline = Date().addingTimeInterval(5)
-        var closed = false
-        while !closed && Date() < deadline {
-            closed = avatars.allElementsBoundByIndex.contains { $0.exists && $0.isHittable }
-            if !closed { _ = avatars.firstMatch.waitForExistence(timeout: 0.5) }
-        }
-        XCTAssertTrue(closed, "Switching tab should close You.")
+        XCTAssertFalse(app.tabBars.buttons["Settings"].isSelected, "Earn it here should leave the Settings tab.")
     }
 
     /// Badges 1/2 slice 2: the full-screen earn reveal (flip, shine, confetti) and closing it with the ✕.
@@ -1403,7 +1393,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
-        openYou(app)
+        openSettingsTab(app)
         let pages = app.descendants(matching: .any).matching(identifier: "cookbook.pages").firstMatch
         if pages.waitForExistence(timeout: 5) {
             settle()
@@ -1416,7 +1406,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         // The seeded cooks can unlock a badge once the library loads; it waits while You is up, so clear it first.
         dismissBadgeSheet(app)
-        openYou(app)
+        openSettingsTab(app)
         XCTAssertTrue(pages.waitForExistence(timeout: 10), "Cooked recipes should fill My Cookbook.")
         settle()
         snap(app, "43-cookbook-many")
@@ -1494,32 +1484,16 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "49-me-story")
     }
 
-    /// Settings is the gear in You's top bar (its one way in, owner 2026-12-08).
+    /// The Settings tab, scrolled past the profile until the settings' first row clears the tab bar.
     @MainActor
     private func openSettings(_ app: XCUIApplication) {
-        openYou(app)
-        checkpoint(app, "You before Settings")
-        app.buttons["you.settings.bar"].tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "You's gear should open Settings.")
+        openSettingsTab(app)
+        checkpoint(app, "Settings tab before its rows")
+        let first = app.staticTexts["Appearance & theme"].firstMatch
+        let tabTop = app.tabBars.firstMatch.frame.minY
+        for _ in 0..<8 where !(first.exists && first.isHittable && first.frame.maxY < tabTop) { app.swipeUp() }
+        XCTAssertTrue(first.isHittable, "The Settings tab should list the settings under the profile.")
         settle()
-    }
-
-    /// Closes the You sheet from wherever it is: Back to its first screen, then its ✕ (a drag from the top didn't
-    /// dismiss it in CI, run 46256242345).
-    @MainActor
-    private func closeYou(_ app: XCUIApplication) {
-        let close = app.buttons["sheet.close"].firstMatch
-        for _ in 0..<4 where !(close.exists && close.isHittable) {
-            let back = app.navigationBars.buttons.matching(NSPredicate(format: "(identifier == 'BackButton' OR label == 'Back' OR label == 'You' OR label == 'Settings') AND identifier != 'you.settings.bar'")).firstMatch
-            guard back.exists else { break }
-            back.tap()
-            settle(0.5)
-        }
-        checkpoint(app, "You before ✕")
-        XCTAssertTrue(close.waitForExistence(timeout: 5), "You's first screen should show ✕.")
-        close.tap()
-        XCTAssertTrue(app.buttons["you.settings.bar"].waitForNonExistence(timeout: 5), "✕ should close You.")
-        settle(0.8)
     }
 
     @MainActor

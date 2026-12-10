@@ -17,7 +17,7 @@ doc links to them rather than repeating them:
 |---|---|
 | `RecipeFinder/RecipeFinderApp.swift` | `@main` app: launch order, iCloud reload wiring, history purge; `AppRootView` (onboarding vs. main UI) |
 | `RecipeFinder/Views/Main/ContentView.swift` | Root `TabView` (iPhone) / `NavigationSplitView` (iPad), "+" sheet, `.recipefinderrecipe` file opening |
-| `RecipeFinder/Views/Main/AppTab.swift` | The four tabs (Discover, Recipes, Plan, Groceries) and notification → tab routing; You is a sheet (`YouView`) |
+| `RecipeFinder/Views/Main/AppTab.swift` | The five tabs (Discover, Recipes, Plan, Groceries, Settings) and notification → tab routing |
 | `RecipeFinder/Persistence/Core/PersistenceController.swift` | Core Data stack, store options, load/recovery |
 | `RecipeFinder/Utilities/Managers/RecipeStore.swift` | The recipe library: load, seed, save, delete |
 | `RecipeFinder/Persistence/Core/MirroredSnapshot.swift` | How every non-recipe list (plans, groceries, kitchen…) is stored and synced |
@@ -181,15 +181,15 @@ text / OCR / PDF ──► RecipeTextImportRouter ──► interpreter or TextR
   first URL or text opens (URL → import sheet, text → wizard) and the rest are re-queued. It is the Recipes tab's
   view, so with Discover as the launch tab a share is picked up once Recipes is opened.
 
-## Discover and You (vision reset 2026-11-29)
+## Discover and Settings (vision reset 2026-11-29; Settings tab 2026-12-10)
 
 - `Views/Main/DiscoverView.swift` is the whole Discover tab: `DiscoveryFeedModel` (chapters from the pure
   `DiscoveryPool` / `DiscoveryPager`, rebuilt on library/kitchen change, paged as you scroll) under Recently cooked,
   and above them one `DiscoverTonightLine` when `TonightDinner.toCook` finds tonight's open planned dinner.
 - Recipes (`RecipeSearchView`) is the library only: search, filters, favourites, collections — no feed or mode.
-- `ContentView` presents `YouView` as a sheet; each tab root gets `\.openYou` (`YouSheetAction`), which
-  `ScreenTitleHeader` reads to show `YouAvatarButton` top right. A navigation request (`select`) closes You first; a
-  badge celebration waits for it (`youBusy`), as it does for the "+" sheet.
+- Settings is the last tab (`SettingsTabView`): the profile (photo, name, Food preferences, My Cookbook, taste, story,
+  Badges) then `SettingsList`. No avatar on any tab; "View all badges" selects it with `badgesRequest`, which pushes
+  Badges. `ScreenTitleHeader` is the title alone.
 - Shared picking rules (quick recipes, kitchen matches) are `RecipePicks`.
 
 ## Bundled recipes and art (`RecipeFinder/RecipeSeed`)

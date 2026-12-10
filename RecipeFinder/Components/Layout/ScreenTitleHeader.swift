@@ -1,13 +1,11 @@
 import SwiftUI
 
-// Consistent main-tab title bar: bold title on the leading side and — on a tab root — the You avatar on the trailing
-// side (Apple's pattern for the account: top right; vision reset 2026-11-29). A tab's own actions sit on its controls
-// row below, not here (owner 2026-12-03: a ⋯ beside the avatar read as two look-alike circles); `trailing` is for a
-// sheet's close button. Leading, not centred, so a long title keeps its width.
+// Consistent main-tab title bar: the bold title on the leading side, nothing else (no avatar: Settings is its own tab,
+// owner 2026-12-10). A tab's own actions sit on its controls row below (owner 2026-12-03); `trailing` is for a sheet's
+// close button. Leading, not centred, so a long title keeps its width.
 struct ScreenTitleHeader<Trailing: View>: View {
     let title: String
     private let trailing: Trailing
-    @Environment(\.openYou) private var openYou
 
     init(_ title: String, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
@@ -23,11 +21,9 @@ struct ScreenTitleHeader<Trailing: View>: View {
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("screen.title")
 
             trailing
-            if let openYou {
-                YouAvatarButton(action: openYou)
-            }
         }
         .frame(minHeight: AppTheme.height44)
         .padding(.horizontal, AppTheme.spacing20)

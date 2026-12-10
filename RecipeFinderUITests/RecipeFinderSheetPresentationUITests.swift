@@ -185,25 +185,25 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
                       "Cook should open cooking mode.")
     }
 
-    /// You is the avatar top right on every tab, and ✕ closes it (a tab switch from inside it: testCaptureTrophyShelf).
+    /// Settings is the fifth and last tab (owner 2026-12-10), and no tab's title row carries an avatar.
     @MainActor
-    func testYouOpensFromEveryTab() {
+    func testSettingsIsTheLastTab() {
         let app = XCUIApplication()
         app.launchArguments += ["-ui-testing"]
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
+        let tabs = app.tabBars.firstMatch.buttons
+        XCTAssertEqual(tabs.count, 5, "Five tabs: Discover, Recipes, Plan, Groceries, Settings.")
+        XCTAssertEqual(tabs.element(boundBy: tabs.count - 1).label, "Settings", "Settings should be the last tab.")
         for tab in ["Discover", "Recipes", "Plan", "Groceries"] {
             app.tabBars.buttons[tab].tap()
-            checkpoint(app, "\(tab) before You")
-            openYou(app)
-            XCTAssertTrue(app.buttons["me.profile"].exists, "You should offer Badges.")
-            tapWhenReady(app.buttons["sheet.close"].firstMatch, "You should close with ✕.")
-            XCTAssertTrue(app.buttons["you.settings.bar"].waitForNonExistence(timeout: 5), "✕ should close You.")
+            checkpoint(app, "\(tab) title row")
+            XCTAssertFalse(app.buttons["you.open"].exists, "\(tab) should show no avatar.")
         }
     }
 
-    /// Title row = title + You on every tab (owner 2026-12-03): each tab's actions sit below it, on its own controls
+    /// Title row = the title alone on every tab (owner 2026-12-03/10): each tab's actions sit below it, on its own controls
     /// row — Filter beside search (Collections inside Filters), ⋯ ending Groceries' switch row, Plan's week arrows under its switch.
     @MainActor
     func testTabActionsSitBelowTheTitleRow() {
@@ -215,15 +215,15 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         for (tab, id) in [("Recipes", "recipes.filter"), ("Groceries", "groceries.more"), ("Plan", "plan.previous")] {
             app.tabBars.buttons[tab].tap()
             checkpoint(app, "\(tab) controls row")
-            // A tab builds on first select, and every tab's avatar stays in the tree: poll for the shown ones.
+            // A tab builds on first select, and every tab's title stays in the tree: poll for the shown ones.
             let action = firstHittable(app.buttons.matching(identifier: id))
-            let avatar = firstHittable(app.buttons.matching(identifier: "you.open"))
-            guard let action, let avatar else {
-                XCTFail("\(tab) should show its actions (\(id)) and the You avatar.")
+            let title = firstHittable(app.descendants(matching: .any).matching(identifier: "screen.title"))
+            guard let action, let title else {
+                XCTFail("\(tab) should show its actions (\(id)) and its title.")
                 return
             }
-            XCTAssertGreaterThanOrEqual(action.frame.minY, avatar.frame.maxY,
-                                        "\(tab)'s actions should sit below the title row, not beside You.")
+            XCTAssertGreaterThanOrEqual(action.frame.minY, title.frame.maxY,
+                                        "\(tab)'s actions should sit below the title row, not beside it.")
         }
 
         app.tabBars.buttons["Recipes"].tap()
@@ -256,23 +256,23 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         return nil
     }
 
-    /// Settings is one tap from opening You: the gear in its top bar, no scrolling to the last row.
+    /// The Settings tab holds the profile and then the settings, with one way in: the tab (no gear, no Settings row).
     @MainActor
-    func testYouGearOpensSettings() {
+    func testSettingsTabShowsTheSettings() {
         let app = XCUIApplication()
         app.launchArguments += ["-ui-testing"]
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
-        app.tabBars.buttons["Groceries"].tap()
-        checkpoint(app, "Groceries before You")
-        openYou(app)
-        let gear = app.buttons["you.settings.bar"]
-        checkpoint(app, "You before gear")
-        XCTAssertTrue(gear.waitForExistence(timeout: 5) && gear.isHittable, "You's top bar should show a Settings gear.")
-        XCTAssertFalse(app.buttons["me.settings"].exists, "Settings should have one way in — the gear, not also a row.")
-        gear.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "The gear should open Settings.")
+        checkpoint(app, "before Settings tab")
+        openSettingsTab(app)
+        XCTAssertFalse(app.buttons["you.settings.bar"].exists, "No gear: Settings is the tab.")
+        XCTAssertFalse(app.buttons["me.settings"].exists, "No Settings row: Settings is the tab.")
+        let appearance = app.staticTexts["Appearance & theme"].firstMatch
+        for _ in 0..<8 where !(appearance.exists && appearance.isHittable) { app.swipeUp() }
+        checkpoint(app, "before Appearance & theme")
+        appearance.tap()
+        XCTAssertTrue(app.buttons["theme.Teal"].waitForExistence(timeout: 5), "A settings row should open its screen.")
     }
 
     /// A badge earned at launch (seeding a plan can unlock one) would cover the tabs; drag it away if it shows.

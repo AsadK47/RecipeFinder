@@ -1,14 +1,11 @@
 import SwiftUI
 
-/// You — the sheet behind the avatar top right on every tab (replaces the Me tab; vision reset 2026-11-29): your photo
-/// and name (edited in place), My Cookbook, your taste and story, then badges as one small row; Settings is the gear
-/// in its top bar (one way in, owner 2026-12-08).
-struct YouView: View {
-    /// "View all badges": You opens already on Badges (the trophy shelf). Set at creation, not pushed on appear — a
-    /// push made while the sheet is still sliding in can be dropped.
-    init(startsOnBadges: Bool = false) {
-        _showBadges = State(initialValue: startsOnBadges)
-    }
+/// Settings — the last tab (owner 2026-12-10: "move the profile to its own tab and just call it Settings"): your photo
+/// and name (edited in place), Food preferences, My Cookbook, your taste and story, badges as one small row, then the
+/// settings themselves (`SettingsList`).
+struct SettingsTabView: View {
+    /// "View all badges" sets it: the tab pushes Badges (the trophy shelf), then clears it.
+    @Binding var badgesRequest: Bool
 
     @Environment(\.recipeStore) private var recipeStore
     @Environment(\.profile) private var profileManager
@@ -17,7 +14,6 @@ struct YouView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.foodPreferences) private var foodPreferences
 
-    @State private var showSettings = false
     @State private var showBadges = false
     @State private var showFoodPreferences = false
     /// From a story moment: Badges scrolls to the shelf and opens that badge; Badges clears it once handled.
@@ -37,6 +33,68 @@ struct YouView: View {
     @State private var story: [StoryMoment] = []
 
     var body: some View {
+        NavigationStack {
+            ZStack {
+                AppBackground()
+
+                VStack(spacing: 0) {
+                    ScreenTitleHeader("Settings")
+                    content
+                }
+            }
+            // Back from a settings screen reads "Settings"; the tab draws its own title header, so the bar stays hidden.
+            .appNavigationTitle("Settings")
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showBadges) { ProfileView(shelfRequest: $trophyShelfRequest) }
+            .navigationDestination(isPresented: $showFoodPreferences) { FoodPreferencesView() }
+            // A cookbook page opens its recipe, to cook it again.
+            .navigationDestination(for: UUID.self) { id in
+                if let recipe = recipeStore.recipes.first(where: { $0.id == id }) {
+                    RecipeDetailView(recipe: recipe)
+                }
+            }
+            // A taste row opens the cooked recipes behind that trait.
+            .navigationDestination(for: TasteTrait.self) { trait in
+                TasteTraitRecipesView(trait: trait, recipes: taste.recipes(behind: trait, in: recipeStore.recipes))
+            }
+        }
+        // No data travels into the picker, so isPresented (not item) can't render stale.
+        .sheet(isPresented: $choosingPhoto) {
+            ImagePicker(image: $pickedPhoto)
+        }
+        .onChange(of: pickedPhoto) { _, photo in
+            guard let photo else { return }
+            profileManager.saveProfileImage(photo)
+            profileImage = photo
+            pickedPhoto = nil
+        }
+        .onAppear {
+            cookingStreak.reload()
+            refreshCookbook()
+            profileImage = profileManager.loadProfileImage()
+        }
+        .onChange(of: badgesRequest, initial: true) { _, requested in
+            guard requested else { return }
+            badgesRequest = false
+            showBadges = true
+        }
+        // Coming back from Badges: the chef type (avatar colour) or the badge count may have changed.
+        .onChange(of: showBadges) { _, showing in
+            guard !showing else { return }
+            refreshCookbook()
+        }
+        .onChange(of: recipeStore.recipes) { _, _ in refreshCookbook() }
+        // A cook merged from iCloud moves the streak without touching this device's recipes.
+        .onChange(of: cookingStreak.streak) { _, _ in refreshCookbook() }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            // The streak and the pages' "today" move on overnight.
+            cookingStreak.reload()
+            refreshCookbook()
+        }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(spacing: AppTheme.spacing24) {
                 MeHeroCard(
@@ -77,68 +135,13 @@ struct YouView: View {
                            value: earnedBadges > 0 ? "\(earnedBadges) earned" : nil, identifier: "me.profile") {
                     showBadges = true
                 }
+
+                SettingsList()
             }
             .padding(.top, AppTheme.spacing8)
             .padding(.horizontal, AppTheme.cardHorizontalPadding)
             .padding(.bottom, AppTheme.spacing40)
         }
-        .navigationDestination(isPresented: $showSettings) { SettingsTabView() }
-        .navigationDestination(isPresented: $showBadges) { ProfileView(shelfRequest: $trophyShelfRequest) }
-        .navigationDestination(isPresented: $showFoodPreferences) { FoodPreferencesView() }
-        // A cookbook page opens its recipe, to cook it again.
-        .navigationDestination(for: UUID.self) { id in
-            if let recipe = recipeStore.recipes.first(where: { $0.id == id }) {
-                RecipeDetailView(recipe: recipe)
-            }
-        }
-        // A taste row opens the cooked recipes behind that trait.
-        .navigationDestination(for: TasteTrait.self) { trait in
-            TasteTraitRecipesView(trait: trait, recipes: taste.recipes(behind: trait, in: recipeStore.recipes))
-        }
-        // No data travels into the picker, so isPresented (not item) can't render stale.
-        .sheet(isPresented: $choosingPhoto) {
-            ImagePicker(image: $pickedPhoto)
-        }
-        .onChange(of: pickedPhoto) { _, photo in
-            guard let photo else { return }
-            profileManager.saveProfileImage(photo)
-            profileImage = photo
-            pickedPhoto = nil
-        }
-        .onAppear {
-            cookingStreak.reload()
-            refreshCookbook()
-            profileImage = profileManager.loadProfileImage()
-        }
-        // Coming back from Badges: the chef type (avatar colour) or the badge count may have changed.
-        .onChange(of: showBadges) { _, showing in
-            guard !showing else { return }
-            refreshCookbook()
-        }
-        .onChange(of: recipeStore.recipes) { _, _ in refreshCookbook() }
-        // A cook merged from iCloud moves the streak without touching this device's recipes.
-        .onChange(of: cookingStreak.streak) { _, _ in refreshCookbook() }
-        .onChange(of: scenePhase) { _, phase in
-            guard phase == .active else { return }
-            // The streak and the pages' "today" move on overnight.
-            cookingStreak.reload()
-            refreshCookbook()
-        }
-        // Settings one tap from opening You, where iOS apps put it — its only way in (owner 2026-12-08).
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    HapticManager.shared.light()
-                    showSettings = true
-                } label: {
-                    Label("Settings", systemImage: "gearshape")
-                        .labelStyle(.iconOnly)
-                }
-                .accessibilityIdentifier("you.settings.bar")
-            }
-        }
-        .sheetCloseButton()
-        .sheetScaffold("You")
     }
 
     private func refreshCookbook() {
@@ -160,7 +163,7 @@ struct YouView: View {
     }
 }
 
-/// One of You's quiet rows (Food preferences, Badges): one card style, a chevron, the value small.
+/// One of the profile's quiet rows (Food preferences, Badges): one card style, a chevron, the value small.
 private struct YouLinkRow: View {
     let icon: String
     let title: String
@@ -185,5 +188,5 @@ private struct YouLinkRow: View {
 }
 
 #Preview {
-    YouView()
+    SettingsTabView(badgesRequest: .constant(false))
 }

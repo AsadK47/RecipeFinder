@@ -19,7 +19,7 @@ final class RecipeFinderLaunchUITests: XCTestCase {
         let discoverTab = app.tabBars.buttons["Discover"]
         XCTAssertTrue(discoverTab.waitForExistence(timeout: 10), "Launch should land on the main tabs.")
         XCTAssertTrue(discoverTab.isSelected, "The Discover tab should be selected on launch.")
-        XCTAssertEqual(app.tabBars.buttons.count, 4, "Four tabs: Discover, Recipes, Plan, Groceries.")
+        XCTAssertEqual(app.tabBars.buttons.count, 5, "Five tabs: Discover, Recipes, Plan, Groceries, Settings.")
         XCTAssertTrue(app.descendants(matching: .any)["discovery.tile"].firstMatch.waitForExistence(timeout: 10),
                       "Discover should show recipes from the first launch.")
 

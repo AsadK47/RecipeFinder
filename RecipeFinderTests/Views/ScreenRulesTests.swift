@@ -265,24 +265,25 @@ struct ScreenRulesTests {
         #expect(menus >= 2, "The scan should find the tab menus")
     }
 
-    /// Owner 2026-12-08 "there should only be 1": Settings is the gear in You's top bar, not also a row near the bottom.
-    @Test("Settings has one way in: You's gear")
-    func oneWayIntoSettings() throws {
-        var ways: [String] = []
-        var screens: [String] = []
+    /// Owner 2026-12-10: Settings is the last tab, not a gear inside a You sheet behind an avatar on every tab.
+    @Test("Settings is a tab: no avatar, no gear, one Settings list")
+    func settingsIsATab() throws {
+        var leftovers: [String] = []
+        var lists: [String] = []
         for url in try Self.swiftFiles(in: [""]) {
             let lines = try Self.codeLines(of: url)
             for (index, (number, line)) in lines.enumerated() {
-                if line.contains("showSettings = true") { ways.append("\(url.lastPathComponent):\(number)") }
-                // Every route builds the Settings screen; a #Preview's is not a way in.
+                for gone in ["YouAvatarButton", "openYou", "you.settings.bar", "showSettings = true"] where line.contains(gone) {
+                    leftovers.append("\(url.lastPathComponent):\(number) \(gone)")
+                }
+                // A #Preview's list is not a way in.
                 let inPreview = index > 0 && lines[index - 1].1.contains("#Preview")
-                if line.contains("SettingsTabView()") && !inPreview { screens.append("\(url.lastPathComponent):\(number)") }
+                if line.contains("SettingsList()") && !inPreview { lists.append("\(url.lastPathComponent):\(number)") }
             }
         }
-        #expect(ways.count == 1, "Settings should open from one place, You's gear — found \(ways)")
-        #expect(ways.allSatisfy { $0.hasPrefix("YouView.swift:") }, "Settings opens from You — found \(ways)")
-        #expect(screens.count == 1 && screens.allSatisfy { $0.hasPrefix("YouView.swift:") },
-                "Settings should be built in one place, You — found \(screens)")
+        #expect(leftovers.isEmpty, "The You avatar and its gear are gone — found \(leftovers)")
+        #expect(lists.count == 1 && lists.allSatisfy { $0.hasPrefix("SettingsTabView.swift:") },
+                "The settings list should be built in one place, the Settings tab — found \(lists)")
     }
 
     @Test("A tab menu's default icon is More (•••)")

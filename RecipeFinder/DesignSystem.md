@@ -51,7 +51,7 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
 2. **Rank by style, not size.** Three sizes only — large (the one primary), regular (44 pt), compact (32 pt pill).
    Equal-rank controls in a row share height and width. Every tap target ≥ 44×44 pt.
 3. **The job sits in the top third** (exception, owner 2026-12-07 mock-up: Plan's Fill the week for me sits under the day's meals — the food is the job there); ≤ 3 controls side by side; rare options one tap deeper (a menu ≤ 7 items).
-4. **Say each fact once per screen,** and give each fact one home in the app (streak → You header, week → Plan).
+4. **Say each fact once per screen,** and give each fact one home in the app (streak → Settings tab header, week → Plan).
 5. **Past is read-only and quiet.** Days, meals or items you can't act on are hidden, collapsed into one line
    ("Last week: 4 cooked →") or dimmed, never drawn as dead tiles. Exception (owner 2026-12-07): Plan's day strip
    keeps every day of the week; a past day looks like any other and only one that had a meal is dimmed (done).
@@ -67,13 +67,16 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
    case; one section-header style; one card style per list. `ScreenRulesTests` scans the source for 7 and 9.
 
 ## Lessons (dated — newest first)
-- **2026-12-04 — Title row = title + You.** A tab's ⋯ beside the avatar read as two look-alike circles (owner
+- **2026-12-10 — Settings is a tab; no avatar.** The owner disliked the avatar top right on every tab: the profile
+  and settings are now the fifth tab, Settings (`gearshape`), and the title row is the title alone.
+  `ScreenRulesTests.settingsIsATab` and `testSettingsIsTheLastTab` guard it.
+- **2026-12-04 — Title row = title (+ You until 2026-12-10).** A tab's ⋯ beside the avatar read as two look-alike circles (owner
   2026-12-03). Tab actions sit on the tab's own controls row: Recipes' Filter beside search (Collections inside
   Filters), ⋯ ending Groceries' To buy / At home row and Plan's Week / Month row. `ScreenTitleHeader`'s trailing slot
   is for a sheet's ✕. `testTabActionsSitBelowTheTitleRow` guards it.
 - **2026-12-03 — Overflow is •••, never ☰.** Testers took a tab menu's ☰ for Settings. Tab menus use `CircleMenuButton`
   (default `ellipsis`, Apple's More); `CircleButton` draws a square 44 pt (scaled) circle so a short glyph isn't squat.
-  Settings lives in You: the gear top left, its one way in (owner 2026-12-08). `ScreenRulesTests.overflowIsMore` guards it.
+  Settings is its own tab (owner 2026-12-10). `ScreenRulesTests.overflowIsMore` guards it.
 - **2026-11-29 — Tab titles sit leading, the You avatar trailing.** With a screen menu and the avatar both top right,
   a centred title had ~160 pt between symmetric gutters and "Groceries" wrapped. `ScreenTitleHeader` puts the title on
   the leading side (Apple's pattern beside an account avatar) and shows the avatar only where `\.openYou` is set — the

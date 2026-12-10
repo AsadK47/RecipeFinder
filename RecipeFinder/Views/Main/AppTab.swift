@@ -1,9 +1,9 @@
 import Foundation
 
-/// The four main tabs (and iPad sidebar rows), in display order; one job each (PRODUCT.md, vision reset 2026-11-29).
-/// You is the avatar sheet top-right on every tab, not a tab.
+/// The five main tabs (and iPad sidebar rows), in display order; one job each (PRODUCT.md, vision reset 2026-11-29).
+/// Settings is last: your profile, cooking history and badges, then the settings (owner 2026-12-10).
 enum AppTab: String, CaseIterable, Hashable, Identifiable {
-    case discover, recipes, plan, groceries
+    case discover, recipes, plan, groceries, settings
 
     /// Discover opens first: something good to cook, even on day one.
     static let launchDefault: AppTab = .discover
@@ -16,6 +16,7 @@ enum AppTab: String, CaseIterable, Hashable, Identifiable {
         case .recipes: "Recipes"
         case .plan: "Plan"
         case .groceries: "Groceries"
+        case .settings: "Settings"
         }
     }
 
@@ -25,6 +26,8 @@ enum AppTab: String, CaseIterable, Hashable, Identifiable {
         case .recipes: "book.fill"
         case .plan: "calendar"
         case .groceries: "cart.fill"
+        // The tab bar fills it when selected (gearshape.fill).
+        case .settings: "gearshape"
         }
     }
 

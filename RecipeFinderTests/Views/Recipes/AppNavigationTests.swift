@@ -2,12 +2,18 @@ import Foundation
 import Testing
 @testable import RecipeFinder
 
-/// Tab structure (Discover · Recipes · Plan · Groceries; You is the avatar sheet) and the Recipes "+" sheet that replaced the Import tab.
+/// Tab structure (Discover · Recipes · Plan · Groceries · Settings) and the Recipes "+" sheet that replaced the Import tab.
 @Suite struct AppTabTests {
 
     @Test func tabsAreInDisplayOrder() {
-        #expect(AppTab.allCases == [.discover, .recipes, .plan, .groceries])
-        #expect(AppTab.allCases.map(\.title) == ["Discover", "Recipes", "Plan", "Groceries"])
+        #expect(AppTab.allCases == [.discover, .recipes, .plan, .groceries, .settings])
+        #expect(AppTab.allCases.map(\.title) == ["Discover", "Recipes", "Plan", "Groceries", "Settings"])
+    }
+
+    /// Owner 2026-12-10: the profile moved to its own last tab, called Settings, with the gear icon.
+    @Test func settingsIsTheLastTabWithAGear() {
+        #expect(AppTab.allCases.last == .settings)
+        #expect(AppTab.settings.icon == "gearshape")
     }
 
     @Test func launchLandsOnDiscover() {
