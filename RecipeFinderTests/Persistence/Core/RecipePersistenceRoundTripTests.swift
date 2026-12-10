@@ -304,6 +304,22 @@ struct RecipePersistenceRoundTripTests {
         #expect(fetched?.cuisine == "Italian")
     }
 
+    /// Imports before 86c9682 saved a course as the cuisine ("Dinner"); it read back as a cuisine in the filter and
+    /// Globetrotter. Read it as no cuisine; real cuisines, joined ones included, come back exactly as saved.
+    @Test("a saved course word reads back as no cuisine", arguments: [
+        ("Dinner", nil), ("  Main Course\n", nil), ("Lunch/Dinner", nil), ("Dinner, Lunch", nil),
+        ("Italian", "Italian"), ("Italian, Mediterranean", "Italian, Mediterranean"),
+        ("Italian & Sicilian", "Italian & Sicilian"), ("Soul Food", "Soul Food"),
+    ] as [(String, String?)])
+    func savedCourseWordReadsAsNoCuisine(stored: String, expected: String?) {
+        let store = makeStore()
+        let recipe = makeRecipe(cuisine: stored)
+        #expect(store.saveRecipeModel(recipe) == true)
+
+        let fetched = store.fetchRecipes().first { $0.id == recipe.id }
+        #expect(fetched?.cuisine == expected)
+    }
+
     @Test("photoNames round-trips through the store")
     func saveRecipeModel_persistsPhotoNames() {
         let store = makeStore()
