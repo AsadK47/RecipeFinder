@@ -4,6 +4,16 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · Raw poultry/meat washes (builder)
+- Fixed by exact string replacement in `recipes_curated.json` + `recipes_seed.json` (generator copies steps verbatim),
+  history regenerated (only shipped versions: intermediate branch versions equal today's or main's). Wording drops
+  only the wash ("pat dry with kitchen paper"); Slow Cooker Curry's "Clean" read as trim fat. Herbal Chicken Soup keeps
+  its rinse — the chicken is blanched first. Hakka velveting: "rinse well" dropped, baking soda cut to "a small pinch"
+  so no rinse is needed. The test regex is a pin, not a parser: word order like "give the chicken a rinse" and the
+  Hakka phrasing needed their own alternatives; "chops?" left out (matched "chop the tomatoes").
+  Pre-mortem: a wash phrasing the regex misses → food-safety reviewer's own searches; installs keep old text →
+  refresh cases + history pin; drift gate fails on escaping → strings had no escapes (challenger checked).
+
 ## 2026-12-10 · Own words batch 8 (builder)
 - Same ranking (335/340 curated matched; top 25 unflagged by per-step
   7-word runs, ties by curated key: Mapo Tofu … Chocolate Kunafa). Scripts rebuilt in scratch (byte-identical round

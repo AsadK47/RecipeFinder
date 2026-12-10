@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-10 · Safer chicken and meat prep · 9c5a707
+- For you: Ten bundled recipes, including Chicken 65, Sticky Asian Wings and Lamb Chops, now have you pat raw chicken and meat dry instead of washing it, which keeps germs from splashing round your kitchen.
+- Behind the build: a test reads every bundled step and note for washing raw poultry or meat; a food-safety reviewer found two more cases and a challenger checked the rest before it shipped.
+
 ## 2026-12-10 · Centred tab titles · f355619
 - For you: Recipes, Plan, Groceries, Discover and Settings now have their titles centred at the top, for a cleaner, balanced look.
 - Behind the build: a design test keeps the title header centred, and screenshots of every tab were checked before it shipped.
