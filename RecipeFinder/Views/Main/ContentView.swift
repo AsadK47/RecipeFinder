@@ -93,13 +93,17 @@ struct ContentView: View {
             }
         }
         .errorAlert("Couldn't Open Recipe", message: $fileImportError)
-        // A celebration waits for the Made it sheet: the same cook often unlocks a badge, and presenting both at once
-        // left neither on screen.
+        // A celebration waits for the Made it and "+" sheets and for Settings (`BadgeReveal.isHeld`): presenting two
+        // modals at once left neither on screen.
         .fullScreenCover(item: Binding(
             get: {
                 BadgeReveal.showing(
                     badgeManager.pendingCelebration,
-                    isAnotherSheetUp: madeItPresenter.isBusy || addRecipeBusy
+                    isAnotherSheetUp: BadgeReveal.isHeld(
+                        madeItBusy: madeItPresenter.isBusy,
+                        addingRecipe: addRecipeBusy,
+                        onSettings: shownTab == .settings
+                    )
                 )
             },
             set: { if $0 == nil { badgeManager.dismissCelebration() } }
@@ -146,6 +150,11 @@ struct ContentView: View {
     private func openAddRecipe() {
         addRecipeBusy = true
         showAddRecipe = true
+    }
+
+    /// The tab on screen: the sidebar's on iPad, the tab bar's on iPhone.
+    private var shownTab: AppTab {
+        horizontalSizeClass == .regular ? (sidebarSelection ?? .launchDefault) : selectedTab
     }
 
     /// A navigation request (notification tap, badge "earn it here", imported file) shows its tab.

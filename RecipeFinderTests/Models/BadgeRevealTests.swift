@@ -15,6 +15,15 @@ struct BadgeRevealTests {
         #expect(BadgeReveal.showing(.headChef, isAnotherSheetUp: false) == .headChef)
     }
 
+    @Test(arguments: [(true, false, false), (false, true, false), (false, false, true)])
+    func revealIsHeldWhileASheetOrSettingsIsUp(madeIt: Bool, adding: Bool, onSettings: Bool) {
+        #expect(BadgeReveal.isHeld(madeItBusy: madeIt, addingRecipe: adding, onSettings: onSettings))
+    }
+
+    @Test func revealIsNotHeldOnAnotherTabWithNothingUp() {
+        #expect(!BadgeReveal.isHeld(madeItBusy: false, addingRecipe: false, onSettings: false))
+    }
+
     @Test func nothingPendingShowsNothing() {
         #expect(BadgeReveal.showing(nil, isAnotherSheetUp: false) == nil)
     }

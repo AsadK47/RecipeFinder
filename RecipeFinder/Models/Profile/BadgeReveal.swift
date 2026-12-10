@@ -8,6 +8,13 @@ enum BadgeReveal {
         isAnotherSheetUp ? nil : pending
     }
 
+    /// Whether the reveal waits: the Made it or "+" sheet is up, or Settings is showing. Settings' screens raise their
+    /// own sheets and alerts (an import summary, a photo picker), and a cover presented with one drops one of them;
+    /// the badge shows once the cook moves to another tab.
+    static func isHeld(madeItBusy: Bool, addingRecipe: Bool, onSettings: Bool) -> Bool {
+        madeItBusy || addingRecipe || onSettings
+    }
+
     /// How long the reveal stays before closing itself; nil = it waits for the cook. 8 s, not 4: 4 was too short to
     /// reach "View all badges". VoiceOver users close it themselves (it would vanish mid-read), and the screenshot run
     /// holds it so a slow simulator's ✕ tap isn't beaten by the timer.
@@ -22,7 +29,7 @@ enum BadgeReveal {
         let flipFromDegrees: Double
         let sweepsShine: Bool
         let firesConfetti: Bool
-        /// Shrinks the medallion down toward the Me tab when the reveal closes.
+        /// Shrinks the medallion down toward the tab bar when the reveal closes.
         let settles: Bool
     }
 
