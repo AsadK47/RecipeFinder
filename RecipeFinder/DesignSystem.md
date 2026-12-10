@@ -62,11 +62,14 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
    (Groceries headers, Add ingredients) are the accent too.
 8. **Data over labels.** The value is prominent, the label small ("12 recipes", not "Recipes: 12"). No label that
    restates its header.
-9. **Consistency.** Titles match tab names (tab roots draw `ScreenTitleHeader`, leading); pushed screens and sheets use
+9. **Consistency.** Titles match tab names (tab roots draw `ScreenTitleHeader`, centred); pushed screens and sheets use
    inline nav titles; ✕ closes viewers, Cancel/Save for editors; sentence
    case; one section-header style; one card style per list. `ScreenRulesTests` scans the source for 7 and 9.
 
 ## Lessons (dated — newest first)
+- **2026-12-10 — Tab titles are centred.** Owner taste, final: leading titles looked shifted once the avatar went.
+  `ScreenTitleHeader` centres the title; a sheet's ✕ overlays the right with equal room kept on both sides.
+  `ScreenRulesTests.tabTitlesAreCentred` guards it. (Replaces the 2026-11-29 leading rule below.)
 - **2026-12-10 — Settings is a tab; no avatar.** The owner disliked the avatar top right on every tab: the profile
   and settings are now the fifth tab, Settings (`gearshape`): a grouped list like iOS Settings, Profile row first.
   The title row is the title alone.
