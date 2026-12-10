@@ -4,6 +4,15 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · Own words batch 8 (builder)
+- Same ranking (335/340 curated matched; top 25 unflagged by per-step
+  7-word runs, ties by curated key: Mapo Tofu … Chocolate Kunafa). Scripts rebuilt in scratch (byte-identical round
+  trip first); 3 drafting agents to a written brief: same step count, each step's first duration unchanged (timers). Landed from `-land2`: the first land branch went red on the render audit ("Pin on…" step).
+  Pre-mortem: lost fact → fact-checker; amounts frozen/doubled in steps → checker + challenger; installs keep old text
+  → Mapo Tofu refresh case + history pin.
+  Review: "quarter"/"last" aren't partial words to the matcher, so oil splits say "some of"/"a little more of"/"the rest of"
+  (Inbox 🟡 to add them); equal splits by "half"/"the rest of". Unsafe source advice (rinse raw chicken) is dropped, not reworded.
+
 ## 2026-12-10 · Own words batch 7 (builder)
 - Same ranking (top 25 unflagged by per-step 7-word runs, ties by curated key: Hotteok … Matcha Pound Cake; ranking,
   checker and Swift-style JSON writers rebuilt in session scratch — byte-identical round trip checked first). Drafted by
