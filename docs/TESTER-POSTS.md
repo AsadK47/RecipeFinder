@@ -1,6 +1,6 @@
 # Tester recruitment posts (drafts — owner posts when ready)
 
-Drafted 2026-11-25. Not posted. Edit freely; keep the copy rule (say what it does and why it helps).
+Drafted 2026-11-25. Not posted. Owner 2026-12-10: DM friends now; LinkedIn once the Settings tab, Profile and Plan day strip are on TestFlight. Edit freely; keep the copy rule (say what it does and why it helps).
 Beta link: https://testflight.apple.com/join/UJWrMbk2 · Site: https://recipefinder.uk
 
 ## Direct message (friends, family, colleagues who cook)
@@ -12,7 +12,7 @@ Beta link: https://testflight.apple.com/join/UJWrMbk2 · Site: https://recipefin
 
 ## LinkedIn
 
-> For the past few months I've been building RecipeFinder, an iPhone app for people who cook at home.
+> For the past two years I've been building RecipeFinder, an iPhone app for people who cook at home.
 >
 > It brings your recipes into one place (paste a link, a photo or a PDF), helps you pick the week's dinners with a
 > quick swipe, and turns them into a shopping list that follows your route round the shop. Your data stays on your
