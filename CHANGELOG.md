@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-10 · Recipes in our own words, batch 11 · d4720b2
+- For you: Twenty-five more bundled recipes, from Sichuan-Style Braised Tofu and Chicken Pot Pie to Yule Log and Oat Milk Tangzhong Bread, have freshly written methods with clear steps, °C temperatures and metric sizes.
+- Behind the build: a test checks every rewrite against its original text; a fact-checker and a challenger read all 25, and their catches — a tangzhong step that showed the dough's flour in cooking mode, doneness checks for drumsticks and meat pies, and a tofu that should boil, not simmer — were fixed before it shipped.
+
 ## 2026-12-10 · Recipes in our own words, batch 10 · 2b1494c
 - For you: Twenty-five more bundled recipes, from Vegan Bao Buns and Tomato Tofu Soup to Biang Biang Noodles and Vietnamese Rice Paper Rolls, have freshly written methods with clear steps, °C temperatures and metric sizes.
 - Behind the build: a test checks every rewrite against its original text; a fact-checker and a challenger read all 25, and their catches — butter, sugar and oil steps that hid their amounts in cooking mode and a boiling step that showed the dough's water — were fixed before it shipped.

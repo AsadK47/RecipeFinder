@@ -72,7 +72,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
-🚧 builder agent 2026-12-10 🔴 TOP *Recipes in our own words* batch 11 on `agent/own-words-11` (Sichuan-Style Braised Tofu … Oat Milk Tangzhong Bread; test pin 277 + Sichuan-Style Braised Tofu refresh case). Next: drafts → checker → fact-checker + challenger → seed commit → CI → land.
+✅ 🔴 TOP *Recipes in our own words* batch 11 landed 5cf13ab..d4720b2 (builder 2026-12-10; 277/332; leftover branch agent/own-words-11 auto-cleanup). Next: batch 12 — same process (DECISIONS *Own words batch 11*: "some of" IS a partial word; check drafts against main's curated, not the applied tree), then 🐞 Settings audit, then 🐞 Profile redesign.
 ✅ 🔴 TOP *Recipes in our own words* batch 10 landed e407816..4af09f9 (builder 2026-12-10; 252/332; leftover branch agent/own-words-10-draft unmerged — delete, agent/own-words-10 auto-cleanup). Next: batch 11 — same process (DECISIONS *Own words batch 10*: split same-name lines are named by line, not "some of"), then 🐞 Settings audit, then 🐞 Profile redesign.
 ✅ 🔴 TOP *Recipes in our own words* batch 9 landed c5fdc53..69b856d (builder 2026-12-10; 227/332; leftover branches agent/own-words-9 + -land unmerged — delete, -land2 auto-cleanup). Next: batch 10 — same process (DECISIONS *Own words batch 9*: scratch checker, land from `-land` if review fixes follow the first push), then 🐞 Settings audit, then 🐞 Profile redesign.
 ✅ Inbox 🐞 raw-poultry washes landed e2f9299..9c5a707 (builder 2026-12-10; 10 recipes incl. Lamb Chops + Hakka note; leftover branch agent/poultry-no-wash-red unmerged — delete, agent/poultry-no-wash auto-cleanup). Next: own-words batch 9 — same process (DECISIONS *Own words batch 8*), then 🐞 Settings audit, then 🐞 Profile redesign.
@@ -243,11 +243,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Own words batch 11** (builder 2026-12-10): same ranking (78 unflagged matched; top 25 by per-step 7-word runs,
-  ties by id — most have only 1–2 runs left). Scripts rebuilt in scratch (byte-identical round trip; Python matcher
-  port of `StepIngredientMatcher` + `IngredientNameFormatter.matchKey`). Pre-mortem: lost fact → fact-checker; amounts
-  shown wrongly / ingredient lost from a step → checker matcher port + challenger; installs keep old text → Sichuan-Style
-  Braised Tofu refresh case + history pin.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

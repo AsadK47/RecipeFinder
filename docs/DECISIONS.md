@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-10 · Own words batch 11 (builder)
+- Same ranking (78 unflagged matched; top 25 by per-step 7-word runs,
+  ties by id — most have only 1–2 runs left). Scripts rebuilt in scratch (byte-identical round trip; Python matcher
+  port of `StepIngredientMatcher` + `IngredientNameFormatter.matchKey`). Pre-mortem: lost fact → fact-checker; amounts
+  shown wrongly / ingredient lost from a step → checker matcher port + challenger; installs keep old text → Sichuan-Style
+  Braised Tofu refresh case + history pin.
+  Review: challenger's 8 fixes were all cooking-mode chips — a bare "water"/"oil" or "the rice" in a step now chips the
+  recipe's water/oil/rice row; "the salt for the batter" still chips the marinade's salt too (same key), so say "the batter
+  seasoning". Pot Pie now names the filling's "unsalted butter"/"plain flour" (old "the butter" chipped the pastry rows).
+  Brief error: "some of" is a partial word (hides the amount) — say "holding back about a fifth" instead.
+
 ## 2026-12-10 · Own words batch 10 (builder)
 - Same ranking (103 unflagged matched by name id or source URL; Apam Balik
   and Thai Banana Pancakes have no source; top 25 by per-step 7-word runs, ties by id). Scripts rebuilt in scratch
