@@ -191,6 +191,13 @@ struct SnackDatabase {
         return allSnacks.filter { $0.matches(dietaryFilters: dietaryFilters) }
     }
     
+    /// The snack whose name is `typed` (by `nameKey`), so the sheet shows its emoji and ✓; nil when none is.
+    static func snack(named typed: String) -> SnackItem? {
+        let key = typed.nameKey
+        guard !key.isEmpty else { return nil }
+        return allSnacks.first { $0.name.nameKey == key }
+    }
+
     static func popularSnacks() -> [SnackItem] {
         let names = ["Apple", "Banana", "Almonds", "Yogurt", "Popcorn", "String Cheese", "Granola Bar", "Carrots"]
         return names.compactMap { name in allSnacks.first { $0.name == name } }

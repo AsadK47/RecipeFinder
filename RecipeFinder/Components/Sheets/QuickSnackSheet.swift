@@ -20,7 +20,7 @@ struct QuickSnackSheet: View {
     }
 
     private var canAdd: Bool {
-        !searchText.trimmingCharacters(in: .whitespaces).isEmpty
+        !searchText.isBlank
     }
 
     var body: some View {
@@ -54,11 +54,7 @@ struct QuickSnackSheet: View {
                     TextField("Search or type a snack…", text: $searchText)
                         .autocorrectionDisabled()
                         .onChange(of: searchText) { _, newValue in
-                            let trimmed = newValue.trimmingCharacters(in: .whitespaces)
-                            let exactMatch = SnackDatabase.allSnacks.first {
-                                $0.name.localizedCaseInsensitiveCompare(trimmed) == .orderedSame
-                            }
-                            selectedEmoji = exactMatch?.emoji ?? emojiForName(trimmed)
+                            selectedEmoji = SnackDatabase.snack(named: newValue)?.emoji ?? emojiForName(newValue.trimmed)
                         }
 
                     if !searchText.isEmpty {
@@ -103,7 +99,7 @@ struct QuickSnackSheet: View {
 
                                     Spacer()
 
-                                    if searchText.localizedCaseInsensitiveCompare(snack.name) == .orderedSame {
+                                    if searchText.nameKey == snack.name.nameKey {
                                         Image(systemName: "checkmark")
                                             .foregroundStyle(AppTheme.accentColor)
                                             .font(.callout.weight(.semibold))
@@ -194,7 +190,7 @@ struct QuickSnackSheet: View {
     // MARK: - Actions
 
     private func addSnack() {
-        let name = searchText.trimmingCharacters(in: .whitespaces)
+        let name = searchText.trimmed
         guard !name.isEmpty else { return }
         let recipe = Self.makeSnack(name: name, servings: servings, emoji: selectedEmoji)
         // Snacks are ephemeral: in-memory only so the planned meal resolves this session, never persisted to the library.

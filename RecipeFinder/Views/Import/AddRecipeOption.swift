@@ -28,13 +28,9 @@ enum AddRecipeLinkResult: Equatable {
     case duplicate
 
     static func decide(recipeName: String, existingNames: [String]) -> AddRecipeLinkResult {
-        let key = normalized(recipeName)
+        let key = recipeName.nameKey
         guard !key.isEmpty else { return .review }
-        return existingNames.contains { normalized($0) == key } ? .duplicate : .review
-    }
-
-    private static func normalized(_ name: String) -> String {
-        name.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
+        return existingNames.contains { $0.nameKey == key } ? .duplicate : .review
     }
 }
 

@@ -96,6 +96,12 @@ import Foundation
         #expect(SharedImportPlan.verdict(for: Self.recipe(shared), existingNames: [existing]) == .duplicate)
     }
 
+    /// One rule with the link import (`AddRecipeLinkResult`): inner spacing doesn't make a twin either.
+    @Test(arguments: [("Fish  pie", "Fish pie"), ("Fish pie", "fish \t pie"), ("Fish\npie", "FISH PIE")])
+    func nameDifferingByInnerSpacingIsADuplicate(shared: String, existing: String) {
+        #expect(SharedImportPlan.verdict(for: Self.recipe(shared), existingNames: [existing]) == .duplicate)
+    }
+
     @Test func missingIngredientsOrStepsIsIncomplete() {
         #expect(SharedImportPlan.verdict(for: Self.recipe("Soup", ingredients: []), existingNames: []) == .incomplete)
         #expect(SharedImportPlan.verdict(for: Self.recipe("Soup", steps: []), existingNames: []) == .incomplete)
@@ -158,5 +164,20 @@ import Foundation
 
     @Test func addedShareWaitsForTheSave() {
         #expect(RecipeImportNote.forShare(.add, name: "Soup") == nil)
+    }
+}
+
+/// `String.nameKey` — the one "same named thing?" rule: case, outer and inner spacing ignored.
+@Suite struct NameKeyTests {
+    @Test(arguments: [
+        ("Fish pie", "fish pie"), ("  Fish pie\n", "fish pie"), ("Fish  pie", "fish pie"),
+        ("Fish \t\n pie", "fish pie"), ("", ""), ("   ", ""),
+    ])
+    func keyIgnoresCaseAndSpacing(name: String, key: String) {
+        #expect(name.nameKey == key)
+    }
+
+    @Test func differentWordsStayDifferent() {
+        #expect("Fishpie".nameKey != "Fish pie".nameKey)
     }
 }

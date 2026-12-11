@@ -1,4 +1,5 @@
 import XCTest
+import Testing
 @testable import RecipeFinder
 
 final class DietaryInfoTests: XCTestCase {
@@ -116,5 +117,22 @@ final class DietaryInfoTests: XCTestCase {
         category: SnackCategory = .fruit
     ) -> SnackItem {
         SnackItem(emoji: emoji, name: name, dietaryTags: tags, calories: calories, category: category)
+    }
+}
+
+/// The snack sheet's exact match (emoji + ✓) uses `nameKey`, like every other name match.
+@Suite struct SnackLookupTests {
+    @Test(arguments: ["Apple", " apple\n", "APPLE"])
+    func findsASnackIgnoringCaseAndOuterSpacing(typed: String) {
+        #expect(SnackDatabase.snack(named: typed)?.name == "Apple")
+    }
+
+    @Test func findsASnackIgnoringInnerSpacing() {
+        #expect(SnackDatabase.snack(named: "hard  boiled\tegg")?.name == "Hard Boiled Egg")
+    }
+
+    @Test(arguments: ["", "  ", "App", "Apple pie"])
+    func noExactMatchIsNil(typed: String) {
+        #expect(SnackDatabase.snack(named: typed) == nil)
     }
 }

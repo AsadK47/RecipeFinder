@@ -231,6 +231,19 @@ import Testing
                 == "You're already cooking lasagne.")
     }
 
+    /// Same recipe by `nameKey`, and spoken without the stray newline a scraped name carries.
+    @Test func startCookingKnowsTheSameRecipeDespiteSpacing() {
+        #expect(StartCookingIntent.busyReply(starting: "Fish pie\n", whileCooking: "fish  pie\n")
+                == "You're already cooking fish  pie.")
+        #expect(StartCookingIntent.busyReply(starting: "Lasagne", whileCooking: "Dal\n")
+                == "You're cooking Dal right now. Close it first, then ask again.")
+    }
+
+    @Test func voiceRepliesSpeakTheNameTrimmed() {
+        #expect(OpenRecipeIntent.reply(opening: " Fish pie\n") == "Opening Fish pie.")
+        #expect(StartCookingIntent.reply(starting: "Fish pie\n") == "Let's cook Fish pie.")
+    }
+
     @Test func startCookingLeavesAnotherRecipeCookingAndSaysSo() {
         let reply = StartCookingIntent.busyReply(starting: "Lasagne", whileCooking: "Dal")
         #expect(reply == "You're cooking Dal right now. Close it first, then ask again.")

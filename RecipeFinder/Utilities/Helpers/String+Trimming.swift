@@ -11,9 +11,10 @@ extension StringProtocol {
         trimmed.isEmpty
     }
 
-    /// Identity key for "is this the same named thing?" — trimmed and lowercased, so " Eggs" and "eggs" are one item.
+    /// Identity key for "is this the same named thing?" — lowercased, with outer spacing dropped and inner runs of
+    /// spaces/tabs/newlines made one space, so " Eggs", "eggs" and "Fish  pie"/"fish pie" are one item each.
     /// (Not `IngredientNameFormatter.matchKey`, which also strips qualifiers for fuzzy ingredient matching.)
     var nameKey: String {
-        trimmed.lowercased()
+        split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
     }
 }

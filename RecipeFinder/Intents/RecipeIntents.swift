@@ -80,6 +80,11 @@ struct OpenRecipeIntent: AppIntent {
             ?? recipes.first { $0.name.localizedCaseInsensitiveContains(name.trimmed) }
     }
 
+    /// Spoken without the stray newline or spaces a scraped name can carry.
+    static func reply(opening recipeName: String) -> String {
+        "Opening \(recipeName.trimmed)."
+    }
+
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let name = recipeName.trimmed
         guard !name.isEmpty else {
@@ -96,7 +101,7 @@ struct OpenRecipeIntent: AppIntent {
         }
         return .result(
             value: recipe.name,
-            dialog: IntentDialog(stringLiteral: "Opening \(recipe.name).")
+            dialog: IntentDialog(stringLiteral: Self.reply(opening: recipe.name))
         )
     }
 }
@@ -123,10 +128,16 @@ struct StartCookingIntent: AppIntent {
     /// the first, and Next step would keep driving the old recipe. Nil when nothing is cooking.
     static func busyReply(starting recipeName: String, whileCooking activeRecipe: String?) -> String? {
         guard let activeRecipe else { return nil }
-        if activeRecipe.localizedCaseInsensitiveCompare(recipeName) == .orderedSame {
-            return "You're already cooking \(activeRecipe)."
+        let spoken = activeRecipe.trimmed
+        if activeRecipe.nameKey == recipeName.nameKey {
+            return "You're already cooking \(spoken)."
         }
-        return "You're cooking \(activeRecipe) right now. Close it first, then ask again."
+        return "You're cooking \(spoken) right now. Close it first, then ask again."
+    }
+
+    /// Spoken without the stray newline or spaces a scraped name can carry.
+    static func reply(starting recipeName: String) -> String {
+        "Let's cook \(recipeName.trimmed)."
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
@@ -149,7 +160,7 @@ struct StartCookingIntent: AppIntent {
         }
         return .result(
             value: recipe.name,
-            dialog: IntentDialog(stringLiteral: "Let's cook \(recipe.name).")
+            dialog: IntentDialog(stringLiteral: Self.reply(starting: recipe.name))
         )
     }
 }
