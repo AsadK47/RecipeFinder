@@ -15,21 +15,10 @@ struct ProfileStat: Equatable, Identifiable {
 /// every cook. Pure so the wording is pinned by tests.
 enum ProfileStats {
     static func stats(recipes: [RecipeModel], streakWeeks: Int) -> [ProfileStat] {
-        let dinners = recipes.filter(isDinner).reduce(0) { $0 + max($1.cookCount, 0) }
+        let dinners = recipes.filter(RecipeCourse.isDinner).reduce(0) { $0 + max($1.cookCount, 0) }
         // Saved = recipes you added — the same count as the Collector badges, so Profile and Badges agree (rule 4).
         let saved = recipes.filter { !$0.isSampleRecipe }.count
         return stats(dinners: dinners, streakWeeks: streakWeeks, saved: saved)
-    }
-
-    /// Imports keep the source's course name ("Dinner", "Main Course"), so a dinner is any of these, not only the
-    /// bundled "Main" / "Soup" (challenger 2026-12-11: imported dinners counted 0).
-    static let dinnerCourses: Set<String> = [
-        "main", "mains", "main course", "main courses", "main dish", "main dishes", "dinner", "dinners", "supper",
-        "entree", "entrée", "entrees", "entrées", "soup", "soups",
-    ]
-
-    static func isDinner(_ recipe: RecipeModel) -> Bool {
-        dinnerCourses.contains(recipe.category.nameKey)
     }
 
     /// Zeros are left out (Screen rule 6), so a new cook sees no row at all.

@@ -63,7 +63,7 @@ struct ProfileStatsTests {
 
     @Test("not dinners: desserts, sides, breakfasts, drinks", arguments: ["Dessert", "Side", "Breakfast", "Drink", ""])
     func notDinners(category: String) {
-        #expect(!ProfileStats.isDinner(recipe("X", category: category)))
+        #expect(!RecipeCourse.isDinner(recipe("X", category: category)))
     }
 
     @Test("a negative cook count from bad data counts as zero")

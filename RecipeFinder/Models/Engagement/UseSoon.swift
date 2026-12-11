@@ -105,18 +105,13 @@ enum UseSoon {
         let ahead = plans.filter { $0.isRecurring || calendar.startOfDay(for: $0.date) >= today }
         let plannedIDs = Set(ahead.map(\.recipeId))
         let plannedNames = Set(ahead.map(\.recipeName.nameKey))
+        // Dinner courses only, never a cake; unlike `PlanDeck.dinnerRecipes`, no fallback — no main, no line.
         let mains = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
-            .filter(isMain)
+            .filter(RecipeCourse.isDinner)
             .filter { !plannedIDs.contains($0.id)
                 && !plannedNames.contains($0.name.nameKey) }
         return pairs(items: stillGood, recipes: mains, kitchenItemNames: kitchenItemNames, now: now, calendar: calendar)
             .first
-    }
-
-    /// Dinner dishes: mains and soups (never a cake for dinner). Unlike `PlanDeck.dinnerRecipes`, no fallback to
-    /// everything — a line that can't suggest a main stays hidden.
-    static func isMain(_ recipe: RecipeModel) -> Bool {
-        ["main", "soup"].contains(recipe.category.nameKey)
     }
 
     /// "today", "tomorrow", else the short weekday name.

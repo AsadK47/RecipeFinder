@@ -299,6 +299,7 @@
 		BF4E6E82435578E08495162A /* MyCookbook.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9D02120BF33B79B7515ECD0 /* MyCookbook.swift */; };
 		F04742E76A2F86933F65A338 /* BritishDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2DB8EA41ECD1E03F53C5A1D /* BritishDate.swift */; };
 		295DF1B6DFF9325558F11EDD /* ProfileStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29CD40979951378ED3AE960D /* ProfileStats.swift */; };
+		C229220FB5BAF5EC4BD1C5E9 /* RecipeCourse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BC49A5F71B18EBAD4E8CBBB /* RecipeCourse.swift */; };
 		6020E13BB357560769E33C1E /* TasteFingerprint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 038436622334664426EAE7CD /* TasteFingerprint.swift */; };
 		B5E8F6D58480D16E7AD79ED1 /* CookingStory.swift in Sources */ = {isa = PBXBuildFile; fileRef = C855C0F7624CFCCBC3CDEE7F /* CookingStory.swift */; };
 		39080F3DF876433E53B3C53F /* ClipboardRecipeLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9770A92FEC4FB2152358F08E /* ClipboardRecipeLink.swift */; };
@@ -966,6 +967,7 @@
 		DA9B791A8BA527A250E31727 /* MadeItMoment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MadeItMoment.swift; sourceTree = "<group>"; };
 		C9D02120BF33B79B7515ECD0 /* MyCookbook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyCookbook.swift; sourceTree = "<group>"; };
 		D2DB8EA41ECD1E03F53C5A1D /* BritishDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BritishDate.swift; sourceTree = "<group>"; };
+		5BC49A5F71B18EBAD4E8CBBB /* RecipeCourse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeCourse.swift; sourceTree = "<group>"; };
 		29CD40979951378ED3AE960D /* ProfileStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStats.swift; sourceTree = "<group>"; };
 		038436622334664426EAE7CD /* TasteFingerprint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasteFingerprint.swift; sourceTree = "<group>"; };
 		C855C0F7624CFCCBC3CDEE7F /* CookingStory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStory.swift; sourceTree = "<group>"; };
@@ -2266,6 +2268,7 @@
 				F3E9D1CB3045D7CB008BF231 /* RecipeDietaryInfo.swift */,
 				F3B7D91A30793B6300991908 /* CookingPlan.swift */,
 				D1FF1C0230A0000100D1FF02 /* Difficulty.swift */,
+				5BC49A5F71B18EBAD4E8CBBB /* RecipeCourse.swift */,
 				A7E2C1D0B9F84E6A5C3D2B12 /* StepIngredientMatcher.swift */,
 				B0B1CAFE3079000000000001 /* CookingTimerBoard.swift */,
 			);
@@ -2968,6 +2971,7 @@
 				BF4E6E82435578E08495162A /* MyCookbook.swift in Sources */,
 				F04742E76A2F86933F65A338 /* BritishDate.swift in Sources */,
 				295DF1B6DFF9325558F11EDD /* ProfileStats.swift in Sources */,
+				C229220FB5BAF5EC4BD1C5E9 /* RecipeCourse.swift in Sources */,
 				6020E13BB357560769E33C1E /* TasteFingerprint.swift in Sources */,
 				B5E8F6D58480D16E7AD79ED1 /* CookingStory.swift in Sources */,
 				39080F3DF876433E53B3C53F /* ClipboardRecipeLink.swift in Sources */,
