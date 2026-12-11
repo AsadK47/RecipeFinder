@@ -4,6 +4,12 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · One nameKey rule (builder)
+- Widened `String.nameKey` (collapse inner whitespace) rather than making `AddRecipeLinkResult` trim-only: the link import already treated "Fish  pie" as a duplicate and a test pinned it; one rule everywhere beats two. No `nameKey` value is persisted (both reviewers checked all ~56 sites), so nothing on disk changes.
+- Accepted: with iCloud sync on, `SyncMerge.foldSameThing` on load now folds shopping/pantry rows that differ only by inner spacing; shopping keeps the max quantity, pantry keeps the first row (existing fold rules, unchanged). Rare (scraped doubled spaces) and they were the same item.
+- `cuisineKey` now returns `nameKey` (reviewer: Discover chapters group by `nameKey`, the filter sheet by `cuisineKey` — they'd disagree). `GrocerySuggestions.make` still matches trim+lowercase (pre-existing, cosmetic "Add …" row) — left.
+- Siri busyReply speaks the name trimmed only; inner double spaces are inaudible in TTS (challenger nit, kept).
+
 ## 2026-12-11 · Shared file re-tap re-reads (builder)
 - Held value is `SharedFileOpen.HeldFile { url, tap: UUID }`, not a bare URL: `.task(id:)` restarts only when the id changes, and the
   `held() == file` guard must tell two taps of one URL apart. Rejected: a tap counter beside the URL (two pieces of state). The read

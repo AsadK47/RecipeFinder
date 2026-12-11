@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Names match however they're spaced · 1f66a9e
+- For you: Recipe, snack and cuisine names now count as the same whether they're typed with one space or two, so a recipe you already have is recognised on every import, a typed snack finds its emoji, Discover and the filter list agree on cuisines, and Siri says recipe names cleanly.
+- Behind the build: one shared name rule replaced two that disagreed; new tests failed on the old code (11 checks), and a reviewer's catch — the cuisine filter still used the older rule — was fixed before it shipped.
+
 ## 2026-12-11 · Tapping a shared recipe again reads it fresh · cceeae3f
 - For you: If you tap a recipe someone sent you again while it's still opening, for example while it downloads from iCloud Drive, RecipeFinder now starts reading it fresh and shows it once.
 - Behind the build: each tap is now held as its own value, so the second tap replaces the first; two new tests failed on the old behaviour, and a reviewer and a challenger found nothing to fix.
