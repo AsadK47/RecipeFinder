@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Settings audit, slice 1 · 9737fef
+- For you: Settings is tidier — Units and Keep screen awake now sit right on the main list, and everything is grouped into General, iCloud & data, Support and About, so each setting is a tap away.
+- Behind the build: new tests pin the Settings groups and check the retired screens are gone; a reviewer and a challenger read the change, and their catches — a Units row that crowded at the largest text sizes and read twice in VoiceOver — were fixed before it shipped.
+
 ## 2026-12-10 · Recipes in our own words, batch 14 · 05b7e59
 - For you: Every bundled recipe now has a freshly written method — the last five, including Instant Pot Chana Dal, Apam Balik and Thai Banana Pancakes, join the rest with clear steps and handy tips.
 - Behind the build: a new test checks that all 332 bundled recipes are written in our own words; a fact-checker and a challenger read the last five, and their catches — a dal step showing ingredients already used and a greasing step showing the filling butter — were fixed before it shipped.
