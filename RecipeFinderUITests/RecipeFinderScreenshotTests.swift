@@ -668,10 +668,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(["Add a photo", "Change photo"].contains(photo.label), "Photo button label: \(photo.label)")
         let field = app.textFields["me.name.field"]
         XCTAssertTrue(field.waitForExistence(timeout: 5), "Edit should offer the name field.")
-        // Cursor to the end (a tap mid-text would leave the tail), then clear what an earlier run saved.
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        // Focus first (the field's padded edge doesn't take a tap), then cursor to the end (a tap mid-text would
+        // leave the tail) and clear what an earlier run saved.
+        field.tap()
         let current = field.value as? String ?? ""
         if !current.isEmpty, current != "Your name" {
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         }
         // Never the name already saved (the simulator keeps the profile, so a fixed name would pass even if saving
