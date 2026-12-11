@@ -15,8 +15,9 @@ struct SettingsTabView: View {
     @AppStorage("webSearchEngine") private var webSearchEngine = WebRecipeSearchEngine.default.rawValue
     @AppStorage("keepScreenAwake") private var keepScreenAwake = false
     @AppStorage("skipRecipeDeleteConfirmation") private var skipDeleteConfirmation = false
-    /// nil until the switch is first touched; then `SyncPreference.isWanted` falls back to this launch's setting.
-    @AppStorage(SyncPreference.wantedKey) private var iCloudSyncWanted: Bool?
+    /// The iCloud switch as `SyncPreference.setWanted` stores it (LocalStore's prefix); nil until first touched, when
+    /// `SyncPreference.isWanted` falls back to this launch's setting. Read here so the row updates on Back.
+    @AppStorage(LocalStore.keyPrefix + SyncPreference.wantedKey) private var iCloudSyncWanted: Bool?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var debugResetMessage: String?
     // The legal documents open as sheets from the About group, one tap from the root.

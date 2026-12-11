@@ -220,7 +220,9 @@ import Foundation
         ]
         let knownConstantKeys: Set<String> = [
             "GroceriesMode.modeKey",
-            "RecentWebSearches.storageKey", "LocalStore.keyPrefix + SundayPlanNudge.settingKey"
+            "RecentWebSearches.storageKey", "LocalStore.keyPrefix + SundayPlanNudge.settingKey",
+            // Read-only mirror of the iCloud switch; kept through Reset (`SyncPreference.keptThroughReset`).
+            "LocalStore.keyPrefix + SyncPreference.wantedKey"
         ]
         let covered = LocalStore.unprefixedPreferenceKeys.union(LocalStore.unprefixedUserDataKeys).union(exempt)
         let literal = try Regex(#"@AppStorage\("([^"]+)""#)

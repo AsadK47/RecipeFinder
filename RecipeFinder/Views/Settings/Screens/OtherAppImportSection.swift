@@ -19,7 +19,8 @@ struct OtherAppImportSection: View {
 
     var body: some View {
         VStack(spacing: AppTheme.spacing8) {
-            SettingsSectionHeader(title: "Import from another app")
+            // As a whole screen, the screen's title already names it.
+            if !isPrimary { SettingsSectionHeader(title: "Import from another app") }
 
             SettingsCard {
                 VStack(alignment: .leading, spacing: AppTheme.spacing16) {

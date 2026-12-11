@@ -354,6 +354,9 @@ struct ScreenRulesTests {
                             "ResetSettingsView()"] {
             #expect(root.contains(destination), "The root should open \(destination)")
         }
+        // SyncPreference writes through LocalStore, which prefixes every key: a bare key would read nil forever.
+        #expect(root.contains("@AppStorage(LocalStore.keyPrefix + SyncPreference.wantedKey)"),
+                "The iCloud sync row should read the switch where SyncPreference stores it")
         #expect(root.contains("$skipDeleteConfirmation") || root.contains("skipDeleteConfirmation = !"),
                 "Ask before deleting recipes should be a switch on the root")
     }
