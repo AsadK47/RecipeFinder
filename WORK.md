@@ -1,7 +1,7 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
-- Settings: 🐞 Settings audit — ✅ slice 1 (..9737fef, 0f95b62), ✅ slice 2a About/Legal fold a6b0cb5..a058c87 (green 48691988981). Next: slice 2b on `agent/settings-audit-3` (see BACKLOG item *Left (slice 2b)* + Decisions *Settings audit*).
+- Settings: 🚧 builder agent 2026-12-11 🐞 Settings audit slice 2b on `agent/settings-audit-3` (ca16071 pushed; CI + 2 reviewers + challenger running) — Data management split into iCloud & data root rows (iCloud sync · Backup & restore · Import from another app · Ask before deleting switch · Reset), Privacy 4.3/7.1/rights + Help paths, About licence Link. Website privacy.html (other repo) must mirror the path wording.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -261,6 +261,10 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
   deleted — Help has email + website, policy text prints both. Left (2b): split Data management into root rows (iCloud
   sync, Backup & restore, Import, Ask before deleting, Reset) — moves Privacy 4.3/7.1 "Settings > Data Management" paths
   (legal → two reviewers) and `testCaptureOtherAppImportSummary`; licence as a tappable row; Help copy.
+  Slice 2b pre-mortem: (1) Reset easier to hit by accident → still a pushed screen + alert, its own screen (`resetStandsAlone`);
+  (2) root iCloud value stale/misleading → reads `@AppStorage(wantedKey)` live, screen explains next launch (shot 37);
+  (3) UI test can't find the new rows → Screenshots run on the branch. Files renamed (DataManagement→Reset,
+  ICloudSyncSection→ICloudSyncSettingsView) not kept as shims; Privacy lastUpdated not bumped (path-only wording).
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
