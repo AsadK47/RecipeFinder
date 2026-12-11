@@ -78,14 +78,24 @@ struct ContentView: View {
             // Read off the main actor: a file from iCloud Drive may still be downloading.
             fileOpenTask?.cancel()
             fileOpenTask = Task {
+                let read: Result<RecipeModel, Error>
                 do {
-                    let recipe = try await Task.detached { try RecipeFileExporter.read(from: url) }.value
-                    // Any sheet already up (a tab's, the "+" sheet, a badge reveal) would drop this one silently.
-                    try await SharedFileOpen.waitUntilClear(isSheetUp: Self.isAnySheetUp)
-                    guard !Task.isCancelled else { return }
-                    pendingFileImport = recipe
+                    read = .success(try await Task.detached { try RecipeFileExporter.read(from: url) }.value)
                 } catch {
-                    guard !Task.isCancelled else { return }
+                    read = .failure(error)
+                }
+                // Any sheet already up (a tab's, the "+" sheet, a badge reveal) would drop the import sheet or the
+                // error alert silently, so both wait for it to close.
+                do {
+                    try await SharedFileOpen.waitUntilClear(isSheetUp: { isAnySheetUp() })
+                } catch {
+                    return
+                }
+                guard !Task.isCancelled else { return }
+                switch read {
+                case .success(let recipe):
+                    pendingFileImport = recipe
+                case .failure(let error):
                     // Surface the failure — tapping a shared recipe file that won't open must not be a silent no-op.
                     logger.error("Failed to open shared recipe file: \(error.localizedDescription)")
                     let message = (error as? RecipeFileError)?.errorDescription
@@ -154,18 +164,32 @@ struct ContentView: View {
         showAddRecipe = true
     }
 
-    /// Whether a sheet, cover or alert is on screen anywhere: a tab's, this view's own, or one raised by a child
-    /// controller (looked up through the tab and split controllers, since a presenter needn't be the window's root).
-    private static func isAnySheetUp() -> Bool {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .filter { $0.activationState != .background && $0.activationState != .unattached }
-            .flatMap(\.windows)
-            .contains { window in window.rootViewController.map(isPresenting) ?? false }
+    /// Whether a sheet, cover or alert is on screen anywhere (a tab's, this view's own, one raised by a child
+    /// controller), a badge reveal is about to show, or the app isn't active (its modals are still presented).
+    private func isAnySheetUp() -> Bool {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let anyPresenting = scenes
+            .flatMap { $0.windows }
+            .compactMap { $0.rootViewController }
+            .contains { root in
+                SharedFileOpen.isPresenting(root, hasPresented: { $0.presentedViewController != nil }, children: { $0.children })
+            }
+        return SharedFileOpen.isSheetUp(
+            appActive: scenes.contains { $0.activationState == .foregroundActive },
+            anyPresenting: anyPresenting || isBadgeRevealDue
+        )
     }
 
-    private static func isPresenting(_ controller: UIViewController) -> Bool {
-        controller.presentedViewController != nil || controller.children.contains(where: isPresenting)
+    /// The badge reveal's own rule: a celebration that will present on the next update counts as a sheet up.
+    private var isBadgeRevealDue: Bool {
+        BadgeReveal.showing(
+            badgeManager.pendingCelebration,
+            isAnotherSheetUp: BadgeReveal.isHeld(
+                madeItBusy: madeItPresenter.isBusy,
+                addingRecipe: addRecipeBusy,
+                onSettings: shownTab == .settings
+            )
+        ) != nil
     }
 
     /// The tab on screen: the sidebar's on iPad, the tab bar's on iPhone.
