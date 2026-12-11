@@ -133,7 +133,7 @@ enum StepIngredientMatcher {
                 if candidate.isForm {
                     kept = formRivalled(candidate) ? [] : kept.filter { hit in
                         !madeFromWords.contains(word(after: hit, in: text) ?? "")
-                            && !isOtherRowsWord(wordsBefore(hit, in: text).last, candidate: candidate)
+                            && !isOtherRowsWord(wordsBefore(hit, in: text).last, candidate)
                     }
                 }
                 guard let first = kept.first else { continue }
