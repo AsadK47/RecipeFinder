@@ -1415,3 +1415,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - Profile slice 3 (2026-12-11): en_GB short September reads "Sept" on current CLDR — correct British style, untested; a test would pin an ICU detail.
 - Milestone row dates (`MilestonesSection.swift`) and the badge "Earned" date (`BadgePagerView.swift`) have no value assertion — thin `BritishDate` calls, the helper is tested.
 - `ProfileStats.cookingSince` builds its own en_GB formatter — fold into `BritishDate.monthYear` next time Profile is touched (WIP=1).
+
+## 2026-12-11 (One dinner-course rule — fixed: imported "Dinner"/"Main Course" never reached Plan my week or Use soon → shared `RecipeCourse`; "main meal" missing vs parser course words → added)
+- ⚔️ [Logic] `RecipeCourse.dinnerCourses` and the parser's `courseWords` are two lists tied only by a comment — derive one from the other if they drift again.
+- ⚔️ [Data] Joined categories ("Lunch/Dinner", "Dinner, Main Course") stored as-is aren't dinners; the parser's `isCourse` splits them, `RecipeCourse` doesn't.

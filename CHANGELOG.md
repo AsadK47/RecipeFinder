@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Imported dinners join Plan my week · ce65ff1
+- For you: Recipes you import as "Dinner", "Main Course" or "Main Meal" now count as dinners everywhere — Plan my week deals them, Use soon suggests them and your profile counts them when you cook.
+- Behind the build: new tests failed on the old rule and pass on the new one shared by all three places; a reviewer and a challenger read the change, and the challenger's catch — "Main Meal" missing — was fixed before it shipped.
+
 ## 2026-12-11 · Cooking mode tells same-name ingredients apart · e41c191
 - For you: When a recipe lists an ingredient twice, like cream for the ganache and cream for the filling, cooking mode now shows the right one on each step whenever the step says which, and tinned tuna shows up on the steps that use it.
 - Behind the build: new tests failed on the old matcher and pass on the new one; a reviewer and a challenger ran it over every bundled recipe twice, and their catches — guesses on steps that didn't say which — now keep both lines instead.
