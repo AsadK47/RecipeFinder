@@ -202,6 +202,29 @@ struct RecipeFilterCriteriaTests {
         #expect(criteria.apply(to: recipes).map(\.name) == ["Spicy"])
     }
 
+    /// Discover counts " vegan" and "Vegan\n" as the Vegan tag (`nameKey`); the Recipes filter must agree.
+    @Test("Tag filter ignores case and stray spacing", arguments: [" vegan", "Vegan\n", "VEGAN", "vegan"])
+    func tagFilterUsesNameKey(spelling: String) {
+        let recipes = [
+            makeRecipe(name: "Drifted", tags: [spelling]),
+            makeRecipe(name: "Other", tags: ["vegetarian"])
+        ]
+        var criteria = RecipeFilterCriteria()
+        criteria.selectedTags = ["Vegan"]
+        #expect(criteria.apply(to: recipes).map(\.name) == ["Drifted"])
+    }
+
+    @Test("Tag filter collapses inner spacing and skips blank tags")
+    func tagFilterInnerSpacingAndBlanks() {
+        let recipes = [
+            makeRecipe(name: "Quick", tags: ["quick  weeknight"]),
+            makeRecipe(name: "Blank", tags: ["  "])
+        ]
+        var criteria = RecipeFilterCriteria()
+        criteria.selectedTags = ["Quick weeknight", " "]
+        #expect(criteria.apply(to: recipes).map(\.name) == ["Quick"])
+    }
+
     // MARK: - Available ingredients (filter + ranking)
 
     @Test("Can-make-now keeps recipes matching >= 80% and ranks by match")

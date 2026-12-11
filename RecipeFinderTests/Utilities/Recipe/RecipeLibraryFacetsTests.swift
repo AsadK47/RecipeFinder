@@ -31,6 +31,14 @@ import Foundation
         #expect(facets.tags == ["Batch", "quick", "vegan"])
     }
 
+    /// One chip per tag whatever its spelling drift, like cuisines — else " vegan" and "vegan" show as two chips.
+    @Test func tagsFollowTheFilterSpellingRules() {
+        let facets = RecipeLibraryFacets(recipes: [
+            Self.recipe("Main", tags: ["vegan", " Vegan\n", "  "]), Self.recipe("Side", tags: ["quick  dinner", "Quick dinner"])
+        ])
+        #expect(facets.tags == ["quick dinner", "vegan"])
+    }
+
     @Test func cuisinesFollowTheFilterSpellingRules() {
         let recipes = [
             Self.recipe("Main", cuisine: "Italian"), Self.recipe("Main", cuisine: " italian "),
