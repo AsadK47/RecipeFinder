@@ -252,6 +252,15 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Tuna Pasta Bake + Yule Log methods** (`agent/tuna-yule-methods`, builder 2026-12-11): edited curated + seed by
+  re-serialising (seed via a byte-identical Swift-JSONEncoder clone in scratch), history regenerated (+2 = main's copies),
+  sampleRefreshVersion 26→27, both ids added to `ownWordsCopyRefreshes`. Tuna: pasta boiled 2 min under packet and
+  drained (source skipped it); leek/mushrooms/chillies/pepper fried with the onion (raw mushrooms water out under foil);
+  all tomato paste in one step; parsley's other half to serve; cook 65 min (55 bake + boil). Yule: source stops at the
+  ganache, so whip the 150ml cream, fill, re-roll, cover with ganache + fork bark; prep 45 min; note says those steps
+  are ours. Pre-mortem: unsafe/uncookable step → fact-checker reviewer; wrong chip in cooking mode → content test via
+  `StepIngredientMatcher` + challenger; installs keep old text → refresh test cases + history pin. Red proof:
+  `agent/tuna-yule-methods-red` (test only).
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
