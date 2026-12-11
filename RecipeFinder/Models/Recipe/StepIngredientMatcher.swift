@@ -17,7 +17,7 @@ enum StepIngredientMatcher {
         "powder", "sauce", "paste", "seeds", "seed", "leaves", "leaf", "extract", "juice", "zest", "mix",
         "stock", "cloves", "clove", "flakes", "water", "chunks", "chunk"
     ]
-    /// Cut or form words: "chicken breast" is "the chicken" in a step, "cinnamon stick" is "the cinnamon".
+    /// Cut words: "chicken breast" is "the chicken" in a step, "cinnamon stick" is "the cinnamon".
     private static let cutWords: Set<String> = [
         "breast", "breasts", "thigh", "thighs", "fillet", "fillets", "mince", "drumsticks", "wings", "legs", "stick",
         "sticks", "pod", "pods", "bulb", "cube", "cubes", "chunks", "chunk"
@@ -86,6 +86,20 @@ enum StepIngredientMatcher {
         let garnishRows = Set(garnishPurposes.keys)
         let yieldingGarnishes = Set(garnishPurposes.filter { $0.value.isDisjoint(with: stepStems) }.keys)
         let givesWay = { (candidate: Candidate) in yieldingGarnishes.contains(candidate.index) && !candidate.isFullName }
+        // A form match ("the chocolate" for "chocolate chips") is a guess: any other row named with that food
+        // ("chocolate bar", "dark chocolate"; a garnish giving way aside) may be the one meant, so it wins. Another
+        // row's word just before ("the white chocolate" with white and dark chips) points away from this row.
+        let formFoods = Dictionary(grouping: allCandidates.filter(\.isForm), by: \.index).mapValues { Set($0.flatMap(\.words)) }
+        let formRivalled = { (candidate: Candidate) in
+            keys.indices.contains { row in
+                keys[row] != keys[candidate.index] && !yieldingGarnishes.contains(row)
+                    && keys[row].contains(candidate.words[0]) && formFoods[row]?.contains(candidate.words[0]) != true
+            }
+        }
+        let isOtherRowsWord = { (word: String?, candidate: Candidate) -> Bool in
+            guard let word, !noteStopWords.contains(word), !keys[candidate.index].contains(word) else { return false }
+            return keys.contains { $0 != keys[candidate.index] && $0.contains(word) }
+        }
 
         // Longest phrase first, full names before partial ones; each tier claims its spans before the next, so
         // "sesame oil" and "spring onions" aren't also read as the plain oil or onion.
@@ -117,11 +131,9 @@ enum StepIngredientMatcher {
                 }.flatMap { $0.hits }
                 var kept = givesWay(candidate) ? hits.filter { hit in !cookingHits.contains { $0.overlaps(hit) } } : hits
                 if candidate.isForm {
-                    let namedHits = tierHits.filter { other in
-                        !other.candidate.isForm && !givesWay(other.candidate) && keys[other.candidate.index] != keys[candidate.index]
-                    }.flatMap { $0.hits }
-                    kept = kept.filter { hit in
-                        !namedHits.contains { $0.overlaps(hit) } && !madeFromWords.contains(word(after: hit, in: text) ?? "")
+                    kept = formRivalled(candidate) ? [] : kept.filter { hit in
+                        !madeFromWords.contains(word(after: hit, in: text) ?? "")
+                            && !isOtherRowsWord(wordsBefore(hit, in: text).last, candidate: candidate)
                     }
                 }
                 guard let first = kept.first else { continue }
@@ -222,11 +234,16 @@ enum StepIngredientMatcher {
                 + candidates(for: Array(key[..<split]), index: index)
         }
         var alternatives = key.split(separator: "or").map(Array.init)
-        // "white or rice vinegar" means white vinegar, not anything "white".
+        // "white or rice vinegar" means white vinegar, not anything "white". A borrowed head makes no form match:
+        // "milk or dark chocolate chips" has no "milk chips".
+        var padded: Set<Int> = []
         if let last = alternatives.last, let head = last.last, alternatives.count > 1 {
-            alternatives = alternatives.dropLast().map { $0.count < last.count ? $0 + [head] : $0 } + [last]
+            for i in alternatives.indices.dropLast() where alternatives[i].count < last.count {
+                alternatives[i].append(head)
+                padded.insert(i)
+            }
         }
-        return alternatives.flatMap { words -> [Candidate] in
+        return alternatives.enumerated().flatMap { offset, words -> [Candidate] in
             guard words.contains(where: { $0.contains(where: \.isLetter) }) else { return [] }
             var list = [Candidate(words: words, isFullName: true, index: index)]
             if words.count >= 3 { list.append(Candidate(words: Array(words.suffix(2)), isFullName: false, index: index)) }
@@ -237,7 +254,8 @@ enum StepIngredientMatcher {
                 let food = words[words.count - 2]
                 if cutWords.contains(head) {
                     list.append(Candidate(words: [food], isFullName: false, index: index))
-                } else if formWords.contains(head), !notFoodWords.contains(food), !noteStopWords.contains(food) {
+                } else if formWords.contains(head), !padded.contains(offset), !notFoodWords.contains(food),
+                          !noteStopWords.contains(food) {
                     list.append(Candidate(words: [food], isFullName: false, index: index, isForm: true))
                 }
             }

@@ -212,6 +212,11 @@ struct StepIngredientMatcherTests {
         #expect(used("Beat it into the chocolate mix.", ["chocolate chips"]).isEmpty)
         #expect(used("Spread the chocolate frosting over the cake.", ["chocolate chips", "icing sugar"]) == [])
         #expect(used("Season well and serve.", ["fish and chips", "salt"]).isEmpty)
+        // Another row named with the food may be the one meant, so the chips stand aside ("chocolate bar" is melted).
+        #expect(used("Melt the chocolate.", ["chocolate chips", "chocolate bar, chopped"]).isEmpty)
+        #expect(used("Melt the chocolate.", ["milk chocolate chips", "dark chocolate chips"]) == [0, 1])
+        #expect(used("Melt the white chocolate.", ["white chocolate chips", "dark chocolate chips"]) == [0])
+        #expect(used("Warm the milk.", ["milk or dark chocolate chips", "flour"]).isEmpty)
     }
 
     @Test("A garnish stays on a step that names its purpose ('Dust with sugar')", arguments: [
