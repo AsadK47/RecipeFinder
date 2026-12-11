@@ -4,6 +4,18 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · Tuna Pasta Bake + Yule Log methods (builder)
+- edited curated + seed by
+  re-serialising (seed via a byte-identical Swift-JSONEncoder clone in scratch), history regenerated (+2 = main's copies),
+  sampleRefreshVersion 26→27, both ids added to `ownWordsCopyRefreshes`. Tuna: pasta boiled 2 min under packet and
+  drained (source skipped it); leek/mushrooms/chillies/pepper fried with the onion (raw mushrooms water out under foil);
+  all tomato paste in one step; parsley's other half to serve; bake 20 covered + 15 uncovered, cook 45 min (both reviewers: the source's 25 + 30 assumed raw pasta). Yule: source stops at the
+  ganache, so whip the 150ml cream, fill, re-roll, cover with ganache + fork bark; prep 45 min; note says those steps
+  are ours. Pre-mortem: unsafe/uncookable step → fact-checker reviewer; wrong chip in cooking mode → content test via
+  `StepIngredientMatcher` + challenger; installs keep old text → refresh test cases + history pin. Red proof:
+  `agent/tuna-yule-methods-red` (test only).
+  History kept from the first fix commit: the review edit changed only today's text, so main's copies are still the +2.
+
 ## 2026-12-11 · Settings audit (builder)
 - premise checked — "Groceries reminders" + "Daily reminder at" are NOT dead:
   `NotificationSettingsView.syncGroceriesReminder` → `NotificationManager.syncGroceriesReminder` schedules a real daily

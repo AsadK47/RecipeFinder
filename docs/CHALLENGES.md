@@ -1394,3 +1394,5 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Simplify] `SettingsView.swift` is ~330 lines (> ~300 smell) — extract the data/support rows into `SettingsView+Rows.swift` in a refactor commit
 - ⚔️ [Copy] Import says "nothing leaves your device" (a "no X" phrasing) — pre-existing, true; reword with the next copy pass
 - ⚔️ [Naming] Screenshot `37-data-management-sync` now shows the iCloud sync screen — name kept so preview history lines up
+- ⚔️ [Tests] Tuna/Yule content tests check step order and chips, not times: a bake time copied from a raw-pasta source would pass — the fact-checker is the backstop
+- ⚔️ [Tests] Same-key rows ("double cream, for the ganache" + "double cream") both chip on every mention — matcher tie-break queued as Inbox 🟡

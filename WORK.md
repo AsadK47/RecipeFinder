@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
-- Inbox: 🚧 builder agent 2026-12-11 🐞 Tuna Pasta Bake + Yule Log methods on `agent/tuna-yule-methods`.
 - Profile: 🚧 builder agent 2026-12-11 🐞 Profile redesign slice 1 (header + stats row + Edit sheet + grouped surfaces) on `agent/profile-header`. Settings 2b held by another builder session (claim 03:39, Screenshots running) — skipped.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -74,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ 🐞 Tuna Pasta Bake + Yule Log methods landed 6509f08..9c6cb2d (builder 2026-12-11; leftover branches agent/tuna-yule-methods auto-cleanup, agent/tuna-yule-methods-red unmerged — delete). Next: 🐞 Profile redesign if `agent/profile-header` is no longer held, else the next unticked Inbox 🐞 (Seafood Paella/Mandarin sponge 🟡 is the sibling recipe fix).
 ✅ 🐞 Settings audit slice 2b landed 088b07d..dd848c4 (builder 2026-12-11) — Settings audit DONE (leftover branch agent/settings-audit-3 auto-cleanup). Next: 🐞 Profile redesign (claimed by another builder session on `agent/profile-header` — skip if still held), else the next unticked Inbox 🐞. Website session: privacy.html 4.3/7.1/rights paths → "Settings > iCloud & data > Reset / iCloud sync / Backup & restore".
 ✅ 🐞 nameKey everywhere landed e43c33a (builder 2026-12-11; leftover branch agent/name-key-everywhere auto-cleanup). Next: 🐞 Settings audit slice 2b on `agent/settings-audit-3` (Data management → root rows, Help copy) unless another session holds it, then 🐞 Profile redesign.
 ✅ 🐞 Settings audit slice 2a landed a6b0cb5..a058c87 (builder 2026-12-11; leftover branch agent/settings-audit-2 auto-cleanup). Next: slice 2b on `agent/settings-audit-3` — split Data management into iCloud & data root rows (Privacy 4.3/7.1 paths → two reviewers), licence row, Help copy; then 🐞 Profile redesign.
@@ -252,15 +252,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Tuna Pasta Bake + Yule Log methods** (`agent/tuna-yule-methods`, builder 2026-12-11): edited curated + seed by
-  re-serialising (seed via a byte-identical Swift-JSONEncoder clone in scratch), history regenerated (+2 = main's copies),
-  sampleRefreshVersion 26→27, both ids added to `ownWordsCopyRefreshes`. Tuna: pasta boiled 2 min under packet and
-  drained (source skipped it); leek/mushrooms/chillies/pepper fried with the onion (raw mushrooms water out under foil);
-  all tomato paste in one step; parsley's other half to serve; cook 65 min (55 bake + boil). Yule: source stops at the
-  ganache, so whip the 150ml cream, fill, re-roll, cover with ganache + fork bark; prep 45 min; note says those steps
-  are ours. Pre-mortem: unsafe/uncookable step → fact-checker reviewer; wrong chip in cooking mode → content test via
-  `StepIngredientMatcher` + challenger; installs keep old text → refresh test cases + history pin. Red proof:
-  `agent/tuna-yule-methods-red` (test only).
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

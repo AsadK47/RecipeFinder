@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Tuna Pasta Bake and Yule Log methods · 9c6cb2d
+- For you: Tuna Pasta Bake now boils the pasta, fries every vegetable it lists and uses all the tomato paste, and the Yule Log finishes with a whipped-cream filling and a ganache bark, ready to chill and serve.
+- Behind the build: new tests failed on the old methods and pass on the new ones; a fact-checker and a challenger read both recipes, and their catch — bake times written for raw pasta — was shortened before it shipped.
+
 ## 2026-12-11 · Settings audit, slice 2b · dd848c4
 - For you: iCloud sync, Backup & restore, Import from another app, Ask before deleting and Reset each have their own row under Settings › iCloud & data, so every one is a tap away. The iCloud sync row tells you whether sync is running or starts the next time you open the app, and About links the open-source licence.
 - Behind the build: new tests pin each row, the Reset confirmation and the delete switch's direction; a reviewer and a challenger read the change, and their catches — an iCloud row that missed your switch and could say On before syncing started — were fixed and checked by CI before it shipped.
