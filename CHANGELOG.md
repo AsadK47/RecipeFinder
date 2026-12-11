@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Shared recipes open after the sheet you're in · 9b02ce6
+- For you: Tapping a shared RecipeFinder recipe while a sheet is open in the app now brings it up as soon as you close that sheet.
+- Behind the build: new tests failed on the old code and pass on the new wait; a reviewer and a challenger read the change, and the challenger's catch — the moment between cooking mode closing and Made it opening — was fixed before it shipped.
+
 ## 2026-12-11 · Cooking mode reads "1 cup frosting" as frosting · 4e7cd03
 - For you: When a step measures something out, like "spread over about 1 cup frosting", cooking mode now leaves out ingredients that happen to be called cups, so Peanut Butter Chocolate Layer Cake's frosting steps stop showing the Reese's cups.
 - Behind the build: new tests failed on the old matcher and pass on the new one; a reviewer and a challenger checked it on every bundled recipe, and the challenger's catches — "4 slices bacon" and "2 sticks then simmer" losing their row — were fixed before it shipped.

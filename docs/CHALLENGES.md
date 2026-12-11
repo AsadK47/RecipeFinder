@@ -1429,3 +1429,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Logic] Pre-existing: "grated chocolate, to serve" reduces to the full name "chocolate", and full names never give way, so "melt the chocolate" shows the garnish. No bundled case.
 - ⚔️ [Simplify] The Mousse fold step was reworded rather than taught to the matcher: an import with "fold half the whipped cream" + "whipped cream, to serve" still shows the garnish (a full-name match has no general tell).
 - ⚔️ [Logic] Any adjective before "chips" makes a form candidate ("potato chips" → "peel the potato"); harmless when the step is about that row or a plain row of that food wins.
+
+## 2026-12-11 (Shared file open waits for sheets — fixed: Made it / "+" hand-off gap now covered by their own flags)
+- ⚔️ [Tests] The UIKit walk in `ContentView.isAnySheetUp` (presentedViewController, foregroundActive) has no automated test — only the pure `SharedFileOpen` helpers do; a UI test opening a file under a sheet would close it.
+- ⚔️ [Time] The wait has no time limit: a file opened during a long modal (cooking mode) appears when it closes, maybe much later; the import still needs an explicit Save.
+- ⚔️ [Function] A second file opened while the first's import sheet is up now waits behind it instead of replacing it.
+- ⚔️ [Platform] Any future always-presented controller (e.g. a `UISearchController` from `.searchable`) would make shared files wait forever.

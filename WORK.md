@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-11 Inbox 🟡 `ContentView` `onOpenURL` dropped while a sheet is up — `agent/file-open-sheet` (915344c9), red proof `agent/file-open-sheet-red`.
 - Profile: ✅ 🐞 Profile redesign DONE — slices 1 efa400e..4ca1e90, 2 638ed18..cdb5460, 3 8114447..fce728d (builder 2026-12-11).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -74,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `ContentView` `onOpenURL` dropped while a sheet is up landed 915344c..9b02ce6 (builder 2026-12-11, taken over from an idle session; leftover branches agent/file-open-sheet auto-cleanup, agent/file-open-sheet-red + -red2 unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. the new 🟡 first-run cold launch drops a shared file (`AppRootView` onboarding swap).
 ✅ Inbox 🟡 Peanut Butter Cake "1 cup frosting" unit word landed 39fbc99..4e7cd03 (builder 2026-12-11; leftover branches agent/unit-word-head auto-cleanup, agent/unit-word-head-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `ContentView` `onOpenURL` dropped while a sheet is up.
 ✅ Inbox 🟡 Chocolate Mousse fold/chips landed 2fd3fe9..1158a6b (builder 2026-12-11; leftover branches agent/mousse-chips auto-cleanup, agent/mousse-chips-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — 🟡 Peanut Butter Chocolate Layer Cake "1 cup frosting" chips "cups" rows (unit word as head), or 🟡 `ContentView` `onOpenURL` dropped while a sheet is up.
 ✅ Inbox 🟡 Chocolate Mousse "cream" garnish tie landed 4611621..e184e50 (builder 2026-12-11; leftover branches agent/mousse-cream-tie auto-cleanup, agent/mousse-cream-tie-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `ContentView` `onOpenURL` dropped while a sheet is up, or the new 🟡 Mousse fold/shaved-chocolate chips.
