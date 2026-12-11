@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
-- Recipes: 🚧 builder agent 2026-12-11 🟡 Seafood Paella parsley + Mandarin sponge cornstarch on `agent/paella-sponge-methods` (Profile redesign held by another session on `agent/profile-header`, Screenshots running 06:36).
 - Profile: 🚧 builder agent 2026-12-11 🐞 Profile redesign slice 1 (header + stats row + Edit sheet + grouped surfaces) on `agent/profile-header`. Settings 2b held by another builder session (claim 03:39, Screenshots running) — skipped.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -74,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 Seafood Paella parsley + Mandarin sponge cornstarch landed 229ea5c..135cb26 (builder 2026-12-11; leftover branches agent/paella-sponge-methods auto-cleanup, agent/paella-sponge-methods-red unmerged — delete). Next: 🐞 Profile redesign if `agent/profile-header` is no longer held, else Inbox 🟡 `StepIngredientMatcher.partialAmountWords` (quarter/third/last + catalogue-wide matcher test).
 ✅ 🐞 Tuna Pasta Bake + Yule Log methods landed 6509f08..9c6cb2d (builder 2026-12-11; leftover branches agent/tuna-yule-methods auto-cleanup, agent/tuna-yule-methods-red unmerged — delete). Next: 🐞 Profile redesign if `agent/profile-header` is no longer held, else the next unticked Inbox 🐞 (Seafood Paella/Mandarin sponge 🟡 is the sibling recipe fix).
 ✅ 🐞 Settings audit slice 2b landed 088b07d..dd848c4 (builder 2026-12-11) — Settings audit DONE (leftover branch agent/settings-audit-3 auto-cleanup). Next: 🐞 Profile redesign (claimed by another builder session on `agent/profile-header` — skip if still held), else the next unticked Inbox 🐞. Website session: privacy.html 4.3/7.1/rights paths → "Settings > iCloud & data > Reset / iCloud sync / Backup & restore".
 ✅ 🐞 nameKey everywhere landed e43c33a (builder 2026-12-11; leftover branch agent/name-key-everywhere auto-cleanup). Next: 🐞 Settings audit slice 2b on `agent/settings-audit-3` (Data management → root rows, Help copy) unless another session holds it, then 🐞 Profile redesign.
@@ -253,15 +253,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Seafood Paella + Mandarin sponge** (`agent/paella-sponge-methods`, builder 2026-12-11): sources checked — paella's
-  source lists parsley and never uses it, so the dried parsley goes in with the saffron (dried herbs want cooking; the
-  note's fresh swap kept). Sponge source "1 tbsp cornstarch/ 3 tbsp icing sugar" (one scaler figure, 3.0) reads as
-  either-or: icing sugar sweetens, cornstarch "too if you like" (double cream holds firm peaks alone); ingredient names
-  unchanged so refresh tests hold. Edited curated + seed by exact string replace (no re-serialise); history regenerated
-  (+4: both recipes + the never-shipped intermediate Tuna/Yule versions from 7240981 — harmless, only widens what
-  counts as untouched), sampleRefreshVersion 27→28, Mandarin id added to `ownWordsCopyRefreshes`. Pre-mortem: wrong
-  chip in cooking mode → matcher test on the rice step; installs keep old text → refresh case + pin; bad food advice →
-  reviewer. Red proof: `agent/paella-sponge-methods-red` (test only).
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

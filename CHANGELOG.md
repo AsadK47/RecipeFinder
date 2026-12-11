@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Seafood Paella and Mandarin Coconut Sponge Cake methods · 135cb26
+- For you: Seafood Paella now stirs its parsley into the rice, and the Mandarin Coconut Sponge Cake sweetens its cream with icing sugar, with cornstarch as a handy extra to help it hold its shape.
+- Behind the build: new tests failed on the old methods and pass on the new ones; a reviewer checked both recipes against their sources and the cooking-mode ingredient chips.
+
 ## 2026-12-11 · Tuna Pasta Bake and Yule Log methods · 9c6cb2d
 - For you: Tuna Pasta Bake now boils the pasta, fries every vegetable it lists and uses all the tomato paste, and the Yule Log finishes with a whipped-cream filling and a ganache bark, ready to chill and serve.
 - Behind the build: new tests failed on the old methods and pass on the new ones; a fact-checker and a challenger read both recipes, and their catch — bake times written for raw pasta — was shortened before it shipped.

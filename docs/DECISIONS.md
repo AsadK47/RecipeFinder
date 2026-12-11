@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · Seafood Paella + Mandarin sponge methods (builder)
+- sources checked — paella's
+  source lists parsley and never uses it, so the dried parsley goes in with the saffron (dried herbs want cooking; the
+  note's fresh swap kept). Sponge source "1 tbsp cornstarch/ 3 tbsp icing sugar" (one scaler figure, 3.0) reads as
+  either-or: icing sugar sweetens, cornstarch "too if you like" (double cream holds firm peaks alone); ingredient names
+  unchanged so refresh tests hold. Edited curated + seed by exact string replace (no re-serialise); history regenerated
+  (+4: both recipes + the never-shipped intermediate Tuna/Yule versions from 7240981 — reviewer: correct, the
+  earlier fix's review edit skipped regenerating), sampleRefreshVersion 27→28, Mandarin id added to `ownWordsCopyRefreshes`. Pre-mortem: wrong
+  chip in cooking mode → matcher test on the rice step; installs keep old text → refresh case + pin; bad food advice →
+  reviewer. Red proof: `agent/paella-sponge-methods-red` (test only).
+
 ## 2026-12-11 · Tuna Pasta Bake + Yule Log methods (builder)
 - edited curated + seed by
   re-serialising (seed via a byte-identical Swift-JSONEncoder clone in scratch), history regenerated (+2 = main's copies),
