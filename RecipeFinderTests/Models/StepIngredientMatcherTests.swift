@@ -134,13 +134,30 @@ struct StepIngredientMatcherTests {
         #expect(used("Spread the whipped cream over the sponge.", names) == [2])
     }
 
-    @Test("Of two rows that both have a purpose the step doesn't name, the step uses the first", arguments: [
-        ("Season the chicken with the salt.", [0]),
-        ("Whisk the salt into the batter.", [1]),
-        ("Marinate the chicken with the salt.", [0]),
+    @Test("A plain row wins with no other evidence wherever it sits in the list")
+    func plainRowFirst() {
+        #expect(used("Whip the cream.", ["double cream", "double cream, for the ganache"]) == [0])
+    }
+
+    @Test("A purpose matches its word's other forms ('Marinate' for 'for the marinade')", arguments: [
+        ("Marinate the chicken with the salt.", [1]),
+        ("Toss the marinated chicken in the salt.", [1]),
+        ("Whisk the salt into the batter.", [0]),
     ])
-    func sameNameRowsFirstByDefault(step: String, expected: [Int]) {
-        #expect(used(step, ["salt, for the marinade", "salt, for the batter"]) == expected)
+    func purposeWordForms(step: String, expected: [Int]) {
+        #expect(used(step, ["salt, for the batter", "salt, for the marinade"]) == expected)
+    }
+
+    @Test("Without evidence for one row, every same-name row stays", arguments: [
+        // No purpose named, and neither row is plain.
+        ("Season the chicken with the salt.", ["salt, for the marinade", "salt, for the batter"]),
+        // Both purposes named once.
+        ("As the cake cools, stir the drizzle sugar together.", ["caster sugar, for the cake", "caster sugar, for the drizzle"]),
+        // Prep notes only, and not named.
+        ("Add the garlic.", ["garlic, minced", "garlic, roughly chopped"]),
+    ])
+    func noEvidenceKeepsAll(step: String, names: [String]) {
+        #expect(used(step, names) == [0, 1])
     }
 
     @Test("A purpose word inside another ingredient's name ('oyster sauce') doesn't pick the 'for the sauce' row")
@@ -272,17 +289,18 @@ struct StepIngredientMatcherTests {
         #expect(matched * 2 > steps, "\(matched) of \(steps) steps list an ingredient")
     }
 
-    @Test("No bundled step shows two rows that share a name (both amounts would show for one mention)")
-    func noBundledStepShowsSameNameTwice() {
-        var twice: [String] = []
-        for recipe in BundledRecipeCatalog.load() {
-            let plan = CookingPlan(prePrep: recipe.prePrepInstructions, steps: recipe.instructions)
-            for (item, uses) in zip(plan.items, plan.ingredientUses(from: recipe.ingredients)) where !item.isIngredientList {
-                let keys = uses.map { IngredientNameFormatter.matchKey(recipe.ingredients[$0.index].name) }
-                if Set(keys).count < keys.count { twice.append("\(recipe.name): \(item.displayText)") }
-            }
+    @Test("Bundled Yule Log: the ganache step uses the ganache's cream, whipping and filling use the other")
+    func bundledYuleLogCream() throws {
+        let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == "Yule Log" })
+        let ganacheCream = try #require(recipe.ingredients.firstIndex { $0.name == "double cream, for the ganache" })
+        let fillingCream = try #require(recipe.ingredients.firstIndex { $0.name == "double cream" })
+        func creams(_ phrase: String) throws -> [Int] {
+            let step = try #require(recipe.instructions.first { $0.localizedCaseInsensitiveContains(phrase) })
+            return used(step, recipe.ingredients.map(\.name)).filter { [ganacheCream, fillingCream].contains($0) }
         }
-        #expect(twice.isEmpty, "\(twice.count) steps: \(twice.prefix(5))")
+        #expect(try creams("make the ganache") == [ganacheCream])
+        #expect(try creams("whip the 150ml") == [fillingCream])
+        #expect(try creams("spread the whipped cream") == [fillingCream])
     }
 
     // MARK: - CookingPlan
