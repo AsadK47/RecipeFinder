@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Profile redesign, slice 2 · cdb5460
+- For you: My Cookbook on your profile is now a row of photo cards you scroll sideways, each with the day you made it and your stars, and See all opens every page ready to share. Your four latest badges sit beneath as medals, with See all for the rest.
+- Behind the build: new tests pin British dates on the cards and that no badge shows twice; a challenger and a reviewer read the change, and their catch — medals too wide for the smallest screens — was fixed and checked by CI before it shipped.
+
 ## 2026-12-11 · Cooking mode reads partial amounts · 97a963c
 - For you: When a cooking step uses a third, a quarter, most or the last of an ingredient, cooking mode now shows it by name for that step, so you never see the full amount when the step needs part of it.
 - Behind the build: new tests failed on the old matcher and pass on the new one, and a new test runs it over every step of every bundled recipe; a challenger read the change and its test catches were fixed before it shipped.

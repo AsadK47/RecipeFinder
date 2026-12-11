@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · Profile redesign slice 2 (builder)
+- **Profile slice 2** (`agent/profile-cookbook`): small cards have no share button (mock-up has none) — share moved to
+  See all's full-size pages (one tap there) plus a long-press Share on each card; `CookbookPage.cardLine` always en_GB
+  ("2 Dec", "Today · ★★★★"); medals = `BadgeCard` with a smaller disc (4 × 88 pt overflowed a 375 pt phone; 4 × 76 pt overflows 320 pt Display Zoom, so `ViewThatFits` falls back to 60 pt), tap →
+  that badge on the shelf; `me.profile` moved to "See all N" so UI tests keep their handle. **Pre-mortem:** (1) share
+  unreachable → `testZZCaptureCookbook` opens See all and shares; (2) US device shows "Dec 2" → `cardLine` test with
+  en_US; (3) a badge shown twice in the medals → `profileMedalsNeverRepeatABadge`.
+
 ## 2026-12-11 · StepIngredientMatcher partial amounts (builder)
 - quarter/third/last/most (and hyphen forms read by their last part: three-quarters, two-thirds) count as the step's
   own amount only before "of" (`partialOfWords`): bare, they are verbs ("Quarter the tomato") or order words ("a third

@@ -1,8 +1,7 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-11 Profile redesign slice 2 on `agent/profile-cookbook`: (3) cookbook photo cards + See all (`MyCookbookView`) + slim empty card, (4) 4 medals + "See all N" (`me.profile`), Badges row removed.
-- Profile: 🐞 Profile redesign — ✅ slice 1 header + stats row + Edit sheet + grouped surfaces landed efa400e..4ca1e90 (builder 2026-12-11). Next: slice 2 on `agent/profile-cookbook` — (3) My Cookbook photo row + slim empty card, (4) medals + remove Badges row; then (5)–(7) + British dates.
+- Profile: 🐞 Profile redesign — ✅ slice 1 landed efa400e..4ca1e90, ✅ slice 2 cookbook cards + medals landed 638ed18..cdb5460 (builder 2026-12-11). Next: slice 3 on `agent/profile-taste` — (5) Your taste card, (6) Milestones, (7) Food preferences row last, British dates everywhere (See all pages + shared picture), DesignSystem.md note.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -74,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ 🐞 Profile redesign slice 2 landed 638ed18..cdb5460 (builder 2026-12-11; took over `agent/profile-cookbook` idle 2 h, landed via cherry-pick on agent/profile-cookbook-land — force-push refused; leftover branch agent/profile-cookbook unmerged — delete, agent/profile-cookbook-land auto-cleanup). Next: Profile slice 3 on `agent/profile-taste` — (5) Your taste card, (6) Milestones (3 latest, no badge entries, See all), (7) Food preferences row last with choices as value, en_GB dates on See all pages + share picture.
 ✅ Inbox 🟡 StepIngredientMatcher partial amounts landed 40c7305..97a963c (builder 2026-12-11; leftover branches agent/partial-amount-words auto-cleanup, agent/partial-amount-words-red unmerged — delete). Next: 🐞 Profile slice 2 on `agent/profile-cookbook` if no longer held (its Screenshots failed on 7f341e5b; a613c4a green), else the next unticked Inbox 🐞/🟡.
 ✅ 🐞 Profile redesign slice 1 landed efa400e..4ca1e90 (builder 2026-12-11; leftover branch agent/profile-header auto-cleanup). Next: Profile slice 2 on `agent/profile-cookbook` — (3) My Cookbook horizontal photo cards ("2 Dec · ★★★★★", See all, slim empty card) and (4) 4 latest badges as medals + "See all N", Badges row removed.
 ✅ Inbox 🟡 Seafood Paella parsley + Mandarin sponge cornstarch landed 229ea5c..135cb26 (builder 2026-12-11; leftover branches agent/paella-sponge-methods auto-cleanup, agent/paella-sponge-methods-red unmerged — delete). Next: 🐞 Profile redesign if `agent/profile-header` is no longer held, else Inbox 🟡 `StepIngredientMatcher.partialAmountWords` (quarter/third/last + catalogue-wide matcher test).
@@ -256,12 +256,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Profile slice 2** (`agent/profile-cookbook`): small cards have no share button (mock-up has none) — share moved to
-  See all's full-size pages (one tap there) plus a long-press Share on each card; `CookbookPage.cardLine` always en_GB
-  ("2 Dec", "Today · ★★★★"); medals = `BadgeCard` with a smaller disc (4 × 88 pt overflowed a 375 pt phone), tap →
-  that badge on the shelf; `me.profile` moved to "See all N" so UI tests keep their handle. **Pre-mortem:** (1) share
-  unreachable → `testZZCaptureCookbook` opens See all and shares; (2) US device shows "Dec 2" → `cardLine` test with
-  en_US; (3) a badge shown twice in the medals → `profileMedalsNeverRepeatABadge`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
