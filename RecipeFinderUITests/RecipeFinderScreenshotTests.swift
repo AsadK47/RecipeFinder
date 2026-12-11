@@ -1428,7 +1428,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         // The seeded cooks are a week apart up to this week, so the streak is above zero ("0 …" is never shown).
         XCTAssertNotNil(value.range(of: #"[1-9]\d* weeks? in a row"#, options: .regularExpression),
                         "Profile's stats row should count the seeded weeks: \(value)")
-        XCTAssertTrue(element(app, id: "me.cookingSince").exists, "With cooks recorded the header says since when.")
+        XCTAssertTrue(app.staticTexts["me.cookingSince"].exists, "With cooks recorded the header says since when.")
         // The meal count is said once on You (Screen rule 4): not again under the cookbook's title.
         XCTAssertFalse(app.staticTexts["cookbook.headline"].exists, "My Cookbook shouldn't repeat the meal count.")
         // A page shares as a picture: the share button on the page opens a preview of exactly what gets sent.
