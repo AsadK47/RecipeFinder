@@ -53,65 +53,6 @@ struct LegalBulletPoint: View {
     }
 }
 
-struct LegalDocRow: View {
-    let icon: String
-    let title: String
-    let subtitle: String
-    
-    
-    var body: some View {
-        HStack(spacing: AppTheme.spacing12) {
-            Image(systemName: icon)
-                .adaptiveForegroundColor()
-                .font(.title3)
-                .frame(width: AppTheme.width30)
-            
-            VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-                Text(title)
-                    .font(.subheadline)
-                    .adaptiveForegroundColor()
-                Text(subtitle)
-                    .font(.caption)
-                    .adaptiveSecondaryForeground()
-            }
-            
-            Spacer()
-            
-            Image(systemName: "chevron.right")
-                .font(.caption)
-                .adaptiveSecondaryForeground()
-        }
-        .padding(AppTheme.spacing24)
-    }
-}
-
-struct ComplianceBadge: View {
-    let icon: String
-    let title: String
-    let description: String
-    let color: Color
-    
-    
-    var body: some View {
-        HStack(alignment: .top, spacing: AppTheme.spacing12) {
-            IconBadge(systemName: icon, tint: color, diameter: AppTheme.height40, iconSize: AppTheme.fontSize18)
-            
-            VStack(alignment: .leading, spacing: AppTheme.spacing4) {
-                Text(title)
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .adaptiveForegroundColor()
-                
-                Text(description)
-                    .font(.caption)
-                    .adaptiveSecondaryForeground()
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(.vertical, AppTheme.spacing4)
-    }
-}
-
 /// A legal document the app shows, with the date its own text last changed — bump a document's date when you edit
 /// that document's copy, and only that one. (Was one shared date, so editing the Privacy Policy re-dated the Terms.)
 enum LegalDocument {

@@ -324,9 +324,36 @@ struct ScreenRulesTests {
         #expect(root.contains("$measurementSystem"), "Units should be a picker on the root")
     }
 
+    /// Legal information was a screen in front of two documents; the About group opens them in one tap now.
+    @Test("The Settings root opens the Privacy Policy and Terms of Service")
+    func legalDocumentsAreOnTheRoot() throws {
+        let root = try Self.settingsRootSource()
+        #expect(root.contains("PrivacyPolicyView()"), "Privacy Policy should open from the Settings root")
+        #expect(root.contains("TermsOfServiceView()"), "Terms of Service should open from the Settings root")
+    }
+
+    /// The AI import card reports what this iPhone can do — a fact about the app, not a setting.
+    @Test("AI recipe import status lives in About, not Data management")
+    func importStatusIsInAbout() throws {
+        let screens = Self.appDir.appendingPathComponent("Views/Settings/Screens")
+        let about = try String(contentsOf: screens.appendingPathComponent("AboutView.swift"), encoding: .utf8)
+        let data = try String(contentsOf: screens.appendingPathComponent("DataManagementSettingsView.swift"), encoding: .utf8)
+        #expect(about.contains("OnDeviceRecipeImport.currentStatus()"))
+        #expect(!data.contains("OnDeviceRecipeImport"))
+    }
+
+    @Test("Only Help & support opens the support email")
+    func supportEmailHasOneHome() throws {
+        let files = try Self.swiftFiles(in: ["Views", "Components"]).filter {
+            try String(contentsOf: $0, encoding: .utf8).contains("mailto:")
+        }
+        #expect(files.map(\.lastPathComponent) == ["HelpView.swift"])
+    }
+
     @Test("Removed settings screens are gone from the app", arguments: [
         "PartyTimeView", "DisplaySettingsView", "UnitsSettingsView", "PrivacySettingsView", "Party Time",
-        "Units & measurements", "Settings › Display"
+        "Units & measurements", "Settings › Display", "LegalInformationView", "LegalContactCard", "ComplianceBadge",
+        "LegalDocRow", "Legal information"
     ])
     func removedSettingsScreensAreGone(name: String) throws {
         for url in try Self.swiftFiles(in: [""]) {

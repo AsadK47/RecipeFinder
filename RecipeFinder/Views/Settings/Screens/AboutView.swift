@@ -1,7 +1,10 @@
 import SwiftUI
 
-/// App identity, version details, and support contact.
+/// App identity, version, what on-device import can do on this iPhone, and the licence. The Privacy Policy and Terms
+/// open from the Settings root's About group; the support email lives in Help & support.
 struct AboutView: View {
+    // Read on appear: whether this device's on-device model is ready can change between visits.
+    @State private var importStatus: OnDeviceRecipeImportStatus = .unknown
 
     private var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
@@ -55,47 +58,63 @@ struct AboutView: View {
                 .padding(AppTheme.spacing20)
             }
 
+            importStatusSection
+
             VStack(spacing: AppTheme.spacing8) {
-                SettingsSectionHeader(title: "Legal information")
+                SettingsSectionHeader(title: "Licence")
 
                 SettingsCard {
-                    VStack(alignment: .leading, spacing: AppTheme.spacing16) {
-                        VStack(alignment: .leading, spacing: AppTheme.spacing8) {
-                            Text("© 2024–2026 Asad Khan")
-                                .font(.subheadline)
-                                .adaptiveSecondaryForeground()
+                    VStack(alignment: .leading, spacing: AppTheme.spacing8) {
+                        Text("© 2024–2026 Asad Khan")
+                            .font(.subheadline)
+                            .adaptiveSecondaryForeground()
 
-                            Text("Open source under the GNU AGPL v3")
-                                .font(.caption)
-                                .adaptiveSecondaryForeground()
-                        }
-
-                        Divider()
-
-                        Text("The Terms of Service and Privacy Policy are in Settings › Legal information.")
+                        Text("Open source under the GNU AGPL v3")
                             .font(.caption)
                             .adaptiveSecondaryForeground()
-                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(AppTheme.spacing20)
                 }
             }
-
-            SettingsSection(title: "Support", items: [
-                .init(
-                    row: SettingsRow(icon: "envelope.fill", title: "Email support", subtitle: "recipefinderuk@gmail.com", accessory: .externalLink),
-                    action: {
-                        if let url = URL(string: "mailto:recipefinderuk@gmail.com") {
-                            UIApplication.shared.open(url)
-                        }
-                    }
-                )
-            ])
 
             Text("Made with ❤️ for home cooks")
                 .font(.caption)
                 .adaptiveForegroundColor(opacity: AppTheme.mediumEmphasisOpacity)
                 .padding(.top, AppTheme.spacing16)
+        }
+        .onAppear { importStatus = OnDeviceRecipeImport.currentStatus() }
+    }
+
+    /// A status, not a setting: whether AI recipe import runs on this iPhone, and why not when it doesn't.
+    private var importStatusSection: some View {
+        VStack(spacing: AppTheme.spacing8) {
+            SettingsSectionHeader(title: "On-device import")
+
+            SettingsCard {
+                HStack(alignment: .top, spacing: AppTheme.spacing12) {
+                    SettingsIconTile(systemName: "sparkles")
+
+                    VStack(alignment: .leading, spacing: AppTheme.spacing2) {
+                        Text("AI recipe import")
+                            .font(.body)
+                            .adaptiveForegroundColor()
+
+                        Text(importStatus.title)
+                            .font(.caption)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(importStatus.isAvailable ? AppTheme.accentColor : .secondary)
+
+                        Text(importStatus.detail)
+                            .font(.caption)
+                            .adaptiveSecondaryForeground()
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    Spacer(minLength: 0)
+                }
+                .padding(AppTheme.spacing20)
+            }
         }
     }
 }

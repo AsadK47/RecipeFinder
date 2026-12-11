@@ -16,9 +16,6 @@ struct DataManagementSettingsView: View {
     @State private var backupMessageIsError = false
     @State private var isPreparingBackup = false
 
-    // On-device import availability, read on appear.
-    @State private var importStatus: OnDeviceRecipeImportStatus = .unknown
-
     var body: some View {
         SettingsScreen("Data management") {
             ICloudSyncSection()
@@ -26,8 +23,6 @@ struct DataManagementSettingsView: View {
             backupSection
 
             OtherAppImportSection()
-
-            onDeviceImportSection
 
             VStack(spacing: AppTheme.spacing8) {
                 SettingsSectionHeader(title: "Reset")
@@ -93,7 +88,6 @@ struct DataManagementSettingsView: View {
         .animation(.appSpring, value: dataCleared)
         // An alert, not an inline label: the label rendered below the fold and auto-hid, so users saw no feedback.
         .errorAlert(backupMessageIsError ? "Backup problem" : "Done", message: $backupMessage)
-        .onAppear { importStatus = OnDeviceRecipeImport.currentStatus() }
         .fileExporter(
             isPresented: $isExporting,
             document: exportDocument,
@@ -124,37 +118,6 @@ struct DataManagementSettingsView: View {
             }
         } message: {
             Text(resetWarning)
-        }
-    }
-
-    private var onDeviceImportSection: some View {
-        VStack(spacing: AppTheme.spacing8) {
-            SettingsSectionHeader(title: "On-device import")
-
-            SettingsCard {
-                HStack(alignment: .top, spacing: AppTheme.spacing12) {
-                    SettingsIconTile(systemName: "sparkles")
-
-                    VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-                        Text("AI recipe import")
-                            .font(.body)
-                            .adaptiveForegroundColor()
-
-                        Text(importStatus.title)
-                            .font(.caption)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(importStatus.isAvailable ? AppTheme.accentColor : .secondary)
-
-                        Text(importStatus.detail)
-                            .font(.caption)
-                            .adaptiveSecondaryForeground()
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-
-                    Spacer(minLength: 0)
-                }
-                .padding(AppTheme.spacing20)
-            }
         }
     }
 

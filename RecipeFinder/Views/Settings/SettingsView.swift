@@ -16,6 +16,9 @@ struct SettingsTabView: View {
     @AppStorage("keepScreenAwake") private var keepScreenAwake = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var debugResetMessage: String?
+    // The legal documents open as sheets from the About group, one tap from the root.
+    @State private var showPrivacyPolicy = false
+    @State private var showTermsOfService = false
     
     /// Real version string from the bundle — can never drift from the build settings
     private var versionLabel: String {
@@ -51,6 +54,8 @@ struct SettingsTabView: View {
         .onChange(of: path.count) { _, count in
             if count == 0 { profileImage = profileManager.loadProfileImage() }
         }
+        .sheet(isPresented: $showPrivacyPolicy) { PrivacyPolicyView() }
+        .sheet(isPresented: $showTermsOfService) { TermsOfServiceView() }
         .onChange(of: badgesRequest, initial: true) { _, requested in
             guard requested else { return }
             badgesRequest = false
@@ -117,8 +122,12 @@ struct SettingsTabView: View {
                     destination: AboutView()
                 ),
                 .init(
-                    row: SettingsRow(icon: "building.2.fill", title: "Legal information"),
-                    destination: LegalInformationView()
+                    row: SettingsRow(icon: "hand.raised.fill", title: "Privacy Policy"),
+                    action: { showPrivacyPolicy = true }
+                ),
+                .init(
+                    row: SettingsRow(icon: "doc.text.fill", title: "Terms of Service"),
+                    action: { showTermsOfService = true }
                 )
             ])
 

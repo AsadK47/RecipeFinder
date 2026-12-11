@@ -35,7 +35,6 @@
 		9E4DC7542E9C12B200E17DDF /* ShoppingSectionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E4DC7532E9C12AF00E17DDF /* ShoppingSectionsView.swift */; };
 		9E4DC7602E9C1B6A00E17DDF /* RecipeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E4DC75F2E9C1B6700E17DDF /* RecipeModel.swift */; };
 		FAB9C2073DC3B7B21161C975 /* BundledRecipeArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1468E915EAEE531254ED2991 /* BundledRecipeArt.swift */; };
-		9E4EF5D32EBB6A0600C3C0E7 /* LegalInformationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E4EF5D02EBB6A0600C3C0E7 /* LegalInformationView.swift */; };
 		9E51C3922EB3DE580064B917 /* RecipeWizardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E51C3912EB3DE580064B917 /* RecipeWizardView.swift */; };
 		3AC1297DFD097F090C3A66D5 /* RecipeWizardView+Form.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501FD30AB3E9DD59A4023E2D /* RecipeWizardView+Form.swift */; };
 		9E51C3972EB3E6540064B917 /* MealPlanningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E51C3952EB3E6540064B917 /* MealPlanningView.swift */; };
@@ -436,7 +435,6 @@
 		F3E9D1463043AA7F008BF231 /* LegalComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D1453043AA7F008BF231 /* LegalComponents.swift */; };
 		F3E9D1483043AA96008BF231 /* PrivacyPolicyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D1473043AA96008BF231 /* PrivacyPolicyView.swift */; };
 		F3E9D14A3043AAB0008BF231 /* TermsOfServiceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D1493043AAB0008BF231 /* TermsOfServiceView.swift */; };
-		F3E9D14E3043AAD4008BF231 /* LegalContactCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D14D3043AAD4008BF231 /* LegalContactCard.swift */; };
 		F3E9D1503043EB63008BF231 /* KitchenRecipeMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D14F3043EB63008BF231 /* KitchenRecipeMatcher.swift */; };
 		F3E9D1523043EB86008BF231 /* KitchenRecipeMatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D1513043EB86008BF231 /* KitchenRecipeMatcherTests.swift */; };
 		F3E9D1543043EB98008BF231 /* KitchenItemRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D1533043EB98008BF231 /* KitchenItemRow.swift */; };
@@ -698,7 +696,6 @@
 		9E4DC7532E9C12AF00E17DDF /* ShoppingSectionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingSectionsView.swift; sourceTree = "<group>"; };
 		9E4DC75F2E9C1B6700E17DDF /* RecipeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeModel.swift; sourceTree = "<group>"; };
 		1468E915EAEE531254ED2991 /* BundledRecipeArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledRecipeArt.swift; sourceTree = "<group>"; };
-		9E4EF5D02EBB6A0600C3C0E7 /* LegalInformationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalInformationView.swift; sourceTree = "<group>"; };
 		9E51C3912EB3DE580064B917 /* RecipeWizardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeWizardView.swift; sourceTree = "<group>"; };
 		501FD30AB3E9DD59A4023E2D /* RecipeWizardView+Form.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RecipeWizardView+Form.swift"; sourceTree = "<group>"; };
 		9E51C3952EB3E6540064B917 /* MealPlanningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPlanningView.swift; sourceTree = "<group>"; };
@@ -1096,7 +1093,6 @@
 		F3E9D1453043AA7F008BF231 /* LegalComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalComponents.swift; sourceTree = "<group>"; };
 		F3E9D1473043AA96008BF231 /* PrivacyPolicyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPolicyView.swift; sourceTree = "<group>"; };
 		F3E9D1493043AAB0008BF231 /* TermsOfServiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TermsOfServiceView.swift; sourceTree = "<group>"; };
-		F3E9D14D3043AAD4008BF231 /* LegalContactCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalContactCard.swift; sourceTree = "<group>"; };
 		F3E9D14F3043EB63008BF231 /* KitchenRecipeMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenRecipeMatcher.swift; sourceTree = "<group>"; };
 		F3E9D1513043EB86008BF231 /* KitchenRecipeMatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenRecipeMatcherTests.swift; sourceTree = "<group>"; };
 		F3E9D1533043EB98008BF231 /* KitchenItemRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenItemRow.swift; sourceTree = "<group>"; };
@@ -2041,7 +2037,6 @@
 		9E7B9A842E9BECFE007E1786 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
-				9E4EF5D02EBB6A0600C3C0E7 /* LegalInformationView.swift */,
 				9E77ABF32EB4483100666BB0 /* SettingsView.swift */,
 				9E97EE943007958B00D35FAB /* Screens */,
 				F3E9D1443043AA7F008BF231 /* Legal */,
@@ -2526,7 +2521,6 @@
 				F3E9D1453043AA7F008BF231 /* LegalComponents.swift */,
 				F3E9D1473043AA96008BF231 /* PrivacyPolicyView.swift */,
 				F3E9D1493043AAB0008BF231 /* TermsOfServiceView.swift */,
-				F3E9D14D3043AAD4008BF231 /* LegalContactCard.swift */,
 			);
 			path = Legal;
 			sourceTree = "<group>";
@@ -2869,7 +2863,6 @@
 				F3D40547305615580076834D /* RecipePickerForCollectionSheet.swift in Sources */,
 				F3FF62EE305C243E0008B191 /* RecipeFileExporter.swift in Sources */,
 				9E97EEC93009401100D35FAB /* SharedImportInbox.swift in Sources */,
-				9E4EF5D32EBB6A0600C3C0E7 /* LegalInformationView.swift in Sources */,
 				F3AEF8EB309B890700A9C5E0 /* SheetScaffold.swift in Sources */,
 				9E4DC7382E9BF19700E17DDF /* AppTheme.swift in Sources */,
 				9E4DC7502E9C11FB00E17DDF /* RecipeDetailView.swift in Sources */,
@@ -2946,7 +2939,6 @@
 				9E6C2C1C2FB394290083A08B /* BadgeManager.swift in Sources */,
 				9E5B39972FACFF9000C96DB3 /* KitchenQuickAddSheet.swift in Sources */,
 				F3AD2EE2306414B500274E33 /* PrimaryButton.swift in Sources */,
-				F3E9D14E3043AAD4008BF231 /* LegalContactCard.swift in Sources */,
 				F3E9D20B30462807008BF231 /* RecipeParser+Microdata.swift in Sources */,
 				9E5B39982FACFF9000C96DB3 /* ShoppingQuickAddSheet.swift in Sources */,
 				F3B837D93055F14D0003AEF8 /* CollectionsInlineView.swift in Sources */,
