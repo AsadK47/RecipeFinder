@@ -87,11 +87,12 @@ enum StepIngredientMatcher {
                         && !isNegatedOrCompound(range, in: text, phraseLength: candidate.words.count, nameEnds: nameEnds)
                 })
             }
-            // A garnish sharing a word with a cooking row gives way: in "a quarter of the cream" with "heavy
-            // whipping cream" and "whipped cream, to serve", the cook means the cream they cook with.
+            // A garnish named only by a shortened form gives way to a cooking row there: in "a quarter of the cream"
+            // with "heavy whipping cream" and "whipped cream, to serve", the cook means the cream they cook with. A
+            // garnish named in full ("the butter" for "butter, to finish") stays — same-name rows are decided above.
             let cookingHits = tierHits.filter { !garnishRows.contains($0.candidate.index) }.flatMap { $0.hits }
             for (candidate, hits) in tierHits where found[candidate.index] == nil {
-                let kept = garnishRows.contains(candidate.index)
+                let kept = garnishRows.contains(candidate.index) && !candidate.isFullName
                     ? hits.filter { hit in !cookingHits.contains { $0.overlaps(hit) } }
                     : hits
                 guard let first = kept.first else { continue }

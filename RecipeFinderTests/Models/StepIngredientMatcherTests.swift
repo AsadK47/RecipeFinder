@@ -192,6 +192,9 @@ struct StepIngredientMatcherTests {
     func sharedWordWithoutGarnishKeepsBoth() {
         #expect(used("Whisk in the cream.", ["single cream", "double cream"]) == [0, 1])
         #expect(used("Top with the cream.", ["whipped cream, to serve", "clotted cream, to serve"]) == [0, 1])
+        // A garnish the step names in full stays beside a cooking row of that name.
+        #expect(used("Stir through the butter and cream.", ["ghee or butter", "butter, roughly chopped, to finish"]) == [0, 1])
+        #expect(used("Squeeze over the lemon.", ["lemons", "lemon, juiced, to serve"]) == [0, 1])
         // Seasoning "to taste" is cooked in, so it isn't a garnish.
         #expect(used("Season with the pepper.", ["red bell pepper", "black pepper, to taste"]) == [0, 1])
     }
