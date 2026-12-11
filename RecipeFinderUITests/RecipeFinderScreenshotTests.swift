@@ -1497,20 +1497,33 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         settle()
         snap(app, "48a-me-taste-recipes")
 
-        // Below Your taste: "Your cooking story" from the seeded cooks (a week apart), back to the first cook.
-        checkpoint(app, "back to Me for story")
+        // Below Your taste: Milestones from the seeded cooks (a week apart) — the latest three, no badges (they're
+        // the medals); See all opens every milestone, back to the first cook.
+        checkpoint(app, "back to Me for milestones")
         app.navigationBars.buttons.firstMatch.tap()
         let story = app.descendants(matching: .any).matching(identifier: "story.card").firstMatch
         let firstCook = app.descendants(matching: .any).matching(identifier: "story.row.first-cook").firstMatch
         let tabTop = app.tabBars.firstMatch.frame.minY
-        // The seeded story is longer than the latest three: See all opens it, so the oldest moment (the first cook) shows.
+        for _ in 0..<6 where !story.exists || story.frame.maxY > tabTop { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(story.waitForExistence(timeout: 5), "Cooked meals should show Milestones on Profile.")
+        XCTAssertFalse(app.descendants(matching: .any)
+                        .matching(NSPredicate(format: "identifier BEGINSWITH 'story.row.badge'")).firstMatch.exists,
+                       "Milestones shouldn't repeat badges.")
+        // Food preferences comes last, under Milestones.
+        let preferences = app.buttons["you.foodPreferences"]
+        XCTAssertTrue(preferences.exists, "Profile should end with Food preferences.")
+        XCTAssertGreaterThan(preferences.frame.minY, story.frame.maxY, "Food preferences should sit under Milestones.")
+        settle()
+        snap(app, "49a-me-milestones")
         let showAll = app.buttons["story.showAll"]
-        for _ in 0..<6 where !showAll.exists || showAll.frame.maxY > tabTop { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(story.waitForExistence(timeout: 5), "Cooked meals should show Your cooking story on Me.")
-        checkpoint(app, "story show all")
-        if showAll.exists { showAll.tap() }
+        checkpoint(app, "milestones see all")
+        if showAll.exists {
+            showAll.tap()
+            XCTAssertTrue(app.navigationBars["Milestones"].waitForExistence(timeout: 5),
+                          "See all should open every milestone.")
+        }
         for _ in 0..<8 where !firstCook.exists || firstCook.frame.maxY > tabTop { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(firstCook.exists, "The story should start with the first cook.")
+        XCTAssertTrue(firstCook.exists, "Milestones should go back to the first cook.")
         settle()
         snap(app, "49-me-story")
     }

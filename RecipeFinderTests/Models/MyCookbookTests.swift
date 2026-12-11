@@ -12,7 +12,6 @@ struct MyCookbookTests {
         calendar.timeZone = TimeZone(identifier: "Europe/London") ?? .gmt
         return calendar
     }()
-    private static let locale = Locale(identifier: "en_GB")
 
     private static func date(_ year: Int, _ month: Int, _ day: Int, hour: Int = 19) -> Date {
         calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour)) ?? .distantPast
@@ -124,7 +123,7 @@ struct MyCookbookTests {
     func pageLine(times: Int, cooked: Date, expected: String) throws {
         let page = try #require(MyCookbook.pages(
             from: [recipe("Dal", cookCount: times, lastCookedAt: cooked)],
-            now: Self.date(2026, 11, 15, hour: 20), calendar: Self.calendar, locale: Self.locale
+            now: Self.date(2026, 11, 15, hour: 20), calendar: Self.calendar
         ).first)
         #expect(page.line == expected)
     }
@@ -132,7 +131,7 @@ struct MyCookbookTests {
     @Test("a page with no cook date says only how often")
     func pageLineWithoutDate() throws {
         let page = try #require(MyCookbook.pages(from: [recipe("Dal", cookCount: 2)], now: Self.date(2026, 11, 15),
-                                                 calendar: Self.calendar, locale: Self.locale).first)
+                                                 calendar: Self.calendar).first)
         #expect(page.line == "Made 2 times")
     }
 
@@ -148,7 +147,7 @@ struct MyCookbookTests {
         // A US device still reads "2 Nov", not "Nov 2" (owner 2026-12-10: British dates everywhere).
         let page = try #require(MyCookbook.pages(
             from: [recipe("Dal", cookCount: 2, lastCookedAt: cooked, rating: rating)],
-            now: Self.date(2026, 11, 15, hour: 20), calendar: Self.calendar, locale: Locale(identifier: "en_US")
+            now: Self.date(2026, 11, 15, hour: 20), calendar: Self.calendar
         ).first)
         #expect(page.cardLine == expected)
     }
@@ -179,10 +178,10 @@ struct MyCookbookTests {
         let now = Self.date(2026, 11, 16)
         let pages = MyCookbook.pages(
             from: [recipe("Chicken Curry", cookCount: 3, lastCookedAt: Self.date(2026, 11, 2))],
-            now: now, calendar: Self.calendar, locale: Self.locale
+            now: now, calendar: Self.calendar
         )
         #expect(pages.count == 1)
-        #expect(pages.first.map { MyCookbook.shareCaption(for: $0, now: now, calendar: Self.calendar, locale: Self.locale) }
+        #expect(pages.first.map { MyCookbook.shareCaption(for: $0, now: now, calendar: Self.calendar) }
                 == "Chicken Curry · Made 3 times · 2 Nov — from my cookbook in RecipeFinder")
     }
 
@@ -192,9 +191,9 @@ struct MyCookbookTests {
     func shareLineIsAbsolute(day: Int, expected: String) {
         let now = Self.date(2026, 11, 16, hour: 21)
         let pages = MyCookbook.pages(from: [recipe("Dal", cookCount: 1, lastCookedAt: Self.date(2026, 11, day))],
-                                     now: now, calendar: Self.calendar, locale: Self.locale)
+                                     now: now, calendar: Self.calendar)
         #expect(pages.first?.line != expected)   // the page itself still says today / yesterday
-        #expect(pages.first.map { MyCookbook.shareLine(for: $0, now: now, calendar: Self.calendar, locale: Self.locale) }
+        #expect(pages.first.map { MyCookbook.shareLine(for: $0, now: now, calendar: Self.calendar) }
                 == expected)
     }
 
@@ -202,8 +201,8 @@ struct MyCookbookTests {
     func shareLineOtherYear() {
         let now = Self.date(2026, 11, 16)
         let pages = MyCookbook.pages(from: [recipe("Dal", cookCount: 2, lastCookedAt: Self.date(2025, 12, 30))],
-                                     now: now, calendar: Self.calendar, locale: Self.locale)
-        #expect(pages.first.map { MyCookbook.shareLine(for: $0, now: now, calendar: Self.calendar, locale: Self.locale) }
+                                     now: now, calendar: Self.calendar)
+        #expect(pages.first.map { MyCookbook.shareLine(for: $0, now: now, calendar: Self.calendar) }
                 == "Made 2 times · 30 Dec 2025")
     }
 }
@@ -300,3 +299,43 @@ struct CookbookShareCardTests {
     }
 }
 
+
+/// Profile's dates read British on every device (owner 2026-12-10): "23 Nov", the year only when it isn't this year.
+@Suite("BritishDate")
+struct BritishDateTests {
+    private static let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/London") ?? .gmt
+        calendar.locale = Locale(identifier: "en_US")   // a US device's calendar still gives British dates
+        return calendar
+    }()
+
+    private static func date(_ year: Int, _ month: Int, _ day: Int, hour: Int = 19) -> Date {
+        calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour)) ?? .distantPast
+    }
+
+    private static let now = date(2026, 11, 23, hour: 20)
+
+    @Test("day first, short month, no year this year", arguments: [
+        (BritishDateTests.date(2026, 11, 23, hour: 8), "23 Nov"),
+        (BritishDateTests.date(2026, 11, 2), "2 Nov"),
+        (BritishDateTests.date(2025, 12, 30), "30 Dec 2025"),
+    ])
+    func day(date: Date, expected: String) {
+        #expect(BritishDate.day(date, now: Self.now, calendar: Self.calendar) == expected)
+    }
+
+    @Test("relative: today and yesterday by name, other days as dates", arguments: [
+        (BritishDateTests.date(2026, 11, 23, hour: 8), "today"),
+        (BritishDateTests.date(2026, 11, 22), "yesterday"),
+        (BritishDateTests.date(2026, 11, 21), "21 Nov"),
+    ])
+    func relative(date: Date, expected: String) {
+        #expect(BritishDate.day(date, now: Self.now, calendar: Self.calendar, relative: true) == expected)
+    }
+
+    @Test("VoiceOver hears the whole date, day first")
+    func spoken() {
+        #expect(BritishDate.spoken(Self.date(2026, 11, 23), calendar: Self.calendar) == "23 November 2026")
+    }
+}

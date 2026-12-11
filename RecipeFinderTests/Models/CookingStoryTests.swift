@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import RecipeFinder
 
-/// Me's "Your cooking story": which moments the timeline tells, when, and in what order.
+/// Profile's Milestones: which moments the timeline tells, when, and in what order — never badges (they're the medals).
 @Suite("CookingStory")
 struct CookingStoryTests {
 
@@ -20,13 +20,8 @@ struct CookingStoryTests {
         return start.addingTimeInterval(TimeInterval((weeks * 7 + days) * 86_400))
     }
 
-    private func badge(_ type: BadgeType, earned: Date?) -> Badge {
-        Badge(id: type.rawValue, title: "Title \(type.rawValue)", description: "", icon: "star.fill", color: "blue",
-              dateEarned: earned, isUnlocked: earned != nil)
-    }
-
-    private func moments(_ cooks: [Date], badges: [Badge] = []) -> [StoryMoment] {
-        CookingStory.moments(cookDates: cooks, badges: badges, now: day(weeks: 200), calendar: calendar)
+    private func moments(_ cooks: [Date]) -> [StoryMoment] {
+        CookingStory.moments(cookDates: cooks, now: day(weeks: 200), calendar: calendar)
     }
 
     private func kinds(_ moments: [StoryMoment]) -> [StoryMoment.Kind] { moments.map(\.kind) }
@@ -36,9 +31,9 @@ struct CookingStoryTests {
         #expect(calendar.component(.weekday, from: day()) == 2)
     }
 
-    @Test("no cooks yet → no story, even with badges earned")
+    @Test("no cooks yet → no milestones")
     func emptyBeforeFirstCook() {
-        #expect(moments([], badges: [badge(.welcomeAboard, earned: day())]).isEmpty)
+        #expect(moments([]).isEmpty)
     }
 
     @Test("the first cook is dated by the earliest cook, whatever the log's order")
@@ -91,65 +86,22 @@ struct CookingStoryTests {
         #expect(streaks.count == 2)
     }
 
-    @Test("other badges show on the day they were earned")
-    func badgesShow() {
-        let story = moments([day(weeks: 1)], badges: [badge(.firstRecipe, earned: day()),
-                                                      badge(.firstCookPhoto, earned: day(weeks: 2))])
-        #expect(kinds(story).contains(.badge(id: BadgeType.firstRecipe.rawValue)))
-        #expect(story.first { $0.badgeID == BadgeType.firstCookPhoto.rawValue }?.date == day(weeks: 2))
-    }
-
-    @Test("locked or undated badges aren't told")
-    func lockedBadgesHidden() {
-        let undated = Badge(id: BadgeType.ratedTen.rawValue, title: "Critic", description: "", icon: "star", color: "blue",
-                            dateEarned: nil, isUnlocked: true)
-        let lockedButDated = Badge(id: BadgeType.mealPlanner.rawValue, title: "Planner", description: "", icon: "star",
-                                   color: "blue", dateEarned: day(), isUnlocked: false)
-        let story = moments([day()], badges: [badge(.firstImport, earned: nil), undated, lockedButDated])
-        #expect(story.allSatisfy { $0.badgeID == nil })
-    }
-
-    @Test("a cook or streak badge isn't told twice when the cook log tells its milestone")
-    func cookLogBadgesSkipped() {
-        let cooks = (0..<10).map { day(weeks: $0) }
-        let badges = [BadgeType.headChef, .cookedTen, .streakTwoWeeks, .streakFourWeeks].enumerated()
-            .map { badge($1, earned: day(weeks: 30 + $0 * 2)) }
-        #expect(moments(cooks, badges: badges).allSatisfy { $0.badgeID == nil })
-    }
-
-    @Test("a cook badge the log doesn't reach is still told (cooks recorded before the log)")
-    func cookBadgeBeyondLogKept() {
-        let story = moments([day()], badges: [badge(.cookedTen, earned: day(weeks: 1))])
-        #expect(story.first?.badgeID == BadgeType.cookedTen.rawValue)
-        #expect(!kinds(story).contains(.meals(10)))
-    }
-
-    @Test("badges earned on one day fold into one line that opens the newest")
-    func sameDayBadgesFold() {
-        let story = moments([day()], badges: [
-            badge(.firstRecipe, earned: day(weeks: 1)),
-            badge(.fiveRecipes, earned: day(weeks: 1).addingTimeInterval(60)),
-            badge(.tenRecipes, earned: day(weeks: 1).addingTimeInterval(60)),
-            badge(.firstImport, earned: day(weeks: 2)),
-        ])
-        let badgeLines = story.filter { $0.badgeID != nil }
-        #expect(badgeLines.count == 2)
-        let folded = badgeLines.first { $0.title == "3 badges earned" }
-        #expect(folded?.badgeID == BadgeType.fiveRecipes.rawValue)   // newest; same instant → by id
-        #expect(badgeLines.first { $0.badgeID == BadgeType.firstImport.rawValue }?.title == "Title first_import")
-    }
-
     @Test("a cook dated after now (another device's clock) isn't told")
     func futureCooksIgnored() {
-        let story = CookingStory.moments(cookDates: [day(), day(weeks: 1)], badges: [], now: day(days: 1),
-                                         calendar: calendar)
+        let story = CookingStory.moments(cookDates: [day(), day(weeks: 1)], now: day(days: 1), calendar: calendar)
         #expect(kinds(story) == [.firstCook])
     }
 
-    @Test("newest first; at the same moment the first cook comes before its badge-free milestones")
+    @Test("newest first, back to the first cook")
     func order() {
-        let story = moments([day(), day(weeks: 1)], badges: [badge(.firstRecipe, earned: day(weeks: 3))])
-        #expect(kinds(story) == [.badge(id: BadgeType.firstRecipe.rawValue), .streak(weeks: 2), .firstCook])
+        let cooks = (0..<10).map { day(weeks: $0) }
+        #expect(kinds(moments(cooks)) == [.meals(10), .streak(weeks: 4), .streak(weeks: 2), .firstCook])
+    }
+
+    @Test("ten cooks in one day: the first cook and the tenth meal share the day, first cook told last")
+    func sameDayOrder() {
+        let cooks = (0..<10).map { day().addingTimeInterval(TimeInterval($0)) }
+        #expect(kinds(moments(cooks)) == [.meals(10), .firstCook])
     }
 
     @Test("a single cook is both the first cook and nothing else")
@@ -160,11 +112,11 @@ struct CookingStoryTests {
     @Test("ids are unique across a long story")
     func uniqueIDs() {
         let cooks = (0..<60).map { day(weeks: $0) }
-        let story = moments(cooks, badges: [badge(.firstRecipe, earned: day())])
+        let story = moments(cooks)
         #expect(Set(story.map(\.id)).count == story.count)
     }
 
-    @Test("Me shows the latest three moments; the rest wait behind See all")
+    @Test("Profile shows the latest three milestones; the rest wait behind See all")
     func previewsThree() {
         #expect(CookingStory.previewCount == 3)
     }

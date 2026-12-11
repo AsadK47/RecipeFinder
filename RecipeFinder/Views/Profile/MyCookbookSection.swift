@@ -141,3 +141,10 @@ struct ProfileSectionHeader: View {
         .padding(.horizontal, AppTheme.spacing4)
     }
 }
+
+extension ProfileSectionHeader {
+    /// A title with no link (Your taste).
+    init(title: String) {
+        self.init(title: title, action: nil, actionIdentifier: "", onAction: {})
+    }
+}

@@ -71,7 +71,10 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
 - **2026-12-11 — Profile is opaque and grouped.** Owner taste, final: see-through mint cards on mint looked cheap.
   Profile draws `AppTheme.groupedBackground` with `.groupedCard()` surfaces and a grey bar, the accent kept for
   accents (avatar ring, Edit); centred header (92 pt photo, name or "Add your name", "Cooking since October 2026"),
-  one stats row with the number big and the label small; British dates. Other screens keep the gradient + `.appCard()`.
+  one stats row with the number big and the label small. Sections top to bottom: My Cookbook photo row, Badges as
+  four medals, Your taste, Milestones (latest three, no badges), Food preferences row last — each titled with
+  `ProfileSectionHeader` (title3 bold outside the card, "See all" in accent) over one `.groupedCard()`. Dates British
+  on every device via `BritishDate` ("23 Nov", "23 November 2026" spoken). Other screens keep the gradient + `.appCard()`.
 - **2026-12-10 — Tab titles are centred.** Owner taste, final: leading titles looked shifted once the avatar went.
   `ScreenTitleHeader` centres the title; a sheet's ✕ overlays the right with equal room kept on both sides.
   `ScreenRulesTests.tabTitlesAreCentred` guards it. (Replaces the 2026-11-29 leading rule below.)

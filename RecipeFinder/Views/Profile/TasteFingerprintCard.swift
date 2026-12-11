@@ -1,46 +1,43 @@
 import SwiftUI
 
-/// Me's "Your taste" card: a one-line headline and a bar for each of the three biggest traits the cook actually makes
-/// (no 0% rows); a row opens the recipes behind it. Accent bars only (Screen rule 7).
+/// Profile's "Your taste" (mock-up 2FPMfiXgDWo9DbvTkiDbLo): the section title, then one plain card with a one-line
+/// headline and a bar for each of the three biggest traits the cook actually makes (no 0% rows); a row opens the
+/// recipes behind it. Accent bars only (Screen rule 7).
 struct TasteFingerprintCard: View {
     let fingerprint: TasteFingerprint
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-            VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-                Label("Your taste", systemImage: "sparkles")
-                    .font(.headline)
-                    .adaptiveForegroundColor()
-                    .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: AppTheme.spacing8) {
+            ProfileSectionHeader(title: "Your taste")
+            VStack(alignment: .leading, spacing: AppTheme.spacing12) {
                 if let headline = fingerprint.headline {
                     Text(headline)
-                        .font(.subheadline.weight(.semibold))
-                        .adaptiveSecondaryForeground()
+                        .font(.subheadline)
+                        .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("taste.headline")
                 }
-            }
-
-            VStack(spacing: AppTheme.spacing8) {
-                ForEach(fingerprint.topShares) { share in
-                    NavigationLink(value: share.trait) {
-                        TasteRow(share: share)
+                VStack(spacing: AppTheme.spacing8) {
+                    ForEach(fingerprint.topShares) { share in
+                        NavigationLink(value: share.trait) {
+                            TasteRow(share: share)
+                        }
+                        .buttonStyle(.plain)
+                        // Straight on the link (no new element), so VoiceOver's double-tap still pushes.
+                        .accessibilityLabel(share.trait.title)
+                        .accessibilityValue(share.cooks == 1 ? "\(share.percent) percent, 1 meal"
+                                                : "\(share.percent) percent, \(share.cooks) meals")
+                        .accessibilityHint("Shows the recipes behind it")
+                        .accessibilityIdentifier("taste.row.\(share.trait.rawValue)")
                     }
-                    .buttonStyle(.plain)
-                    // Straight on the link (no new element), so VoiceOver's double-tap still pushes.
-                    .accessibilityLabel(share.trait.title)
-                    .accessibilityValue(share.cooks == 1 ? "\(share.percent) percent, 1 meal"
-                                            : "\(share.percent) percent, \(share.cooks) meals")
-                    .accessibilityHint("Shows the recipes behind it")
-                    .accessibilityIdentifier("taste.row.\(share.trait.rawValue)")
                 }
             }
+            .padding(AppTheme.spacing16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .groupedCard()
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("taste.card")
         }
-        .padding(AppTheme.spacing16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .groupedCard()
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("taste.card")
     }
 }
 

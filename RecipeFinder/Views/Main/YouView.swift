@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// Settings › Profile (owner 2026-12-10: the profile lives under Settings, not behind an avatar; redesign mock-up
-/// 2FPMfiXgDWo9DbvTkiDbLo): a centred header (photo, name, "Cooking since"), one stats row, Food preferences,
-/// My Cookbook as a photo row, the four latest badges as medals, your taste and story — on opaque grouped surfaces. Bar's Edit opens
-/// photo + name together.
+/// 2FPMfiXgDWo9DbvTkiDbLo): a centred header (photo, name, "Cooking since"), one stats row, My Cookbook as a photo
+/// row, the four latest badges as medals, Your taste, Milestones, then the Food preferences row — on opaque grouped
+/// surfaces, British dates. Bar's Edit opens photo + name together.
 struct YouView: View {
     /// "View all badges": Profile opens already on Badges (the trophy shelf). Set at creation, not pushed on appear —
     /// a push made while this screen is still sliding in can be dropped.
@@ -21,7 +21,8 @@ struct YouView: View {
     @State private var showBadges = false
     @State private var showFoodPreferences = false
     @State private var showCookbook = false
-    /// From a story moment: Badges scrolls to the shelf and opens that badge; Badges clears it once handled.
+    @State private var showMilestones = false
+    /// From a medal: Badges scrolls to the shelf and opens that badge; Badges clears it once handled.
     @State private var trophyShelfRequest: TrophyShelfRequest?
     /// My Cookbook's pages, rebuilt when recipes change rather than in `body`.
     @State private var cookbookPages: [CookbookPage] = []
@@ -36,8 +37,8 @@ struct YouView: View {
     @State private var medals: [Badge] = []
     /// What the cook makes (spicy, comforting…), refreshed with the cookbook rather than in `body`.
     @State private var taste = TasteFingerprint.empty
-    /// First cook, milestones and badges, newest first — refreshed with the cookbook rather than in `body`.
-    @State private var story: [StoryMoment] = []
+    /// First cook, meal and streak milestones, newest first — refreshed with the cookbook rather than in `body`.
+    @State private var milestones: [StoryMoment] = []
 
     var body: some View {
         ZStack {
@@ -61,6 +62,7 @@ struct YouView: View {
         .navigationDestination(isPresented: $showBadges) { ProfileView(shelfRequest: $trophyShelfRequest) }
         .navigationDestination(isPresented: $showFoodPreferences) { FoodPreferencesView() }
         .navigationDestination(isPresented: $showCookbook) { MyCookbookView(pages: cookbookPages) }
+        .navigationDestination(isPresented: $showMilestones) { MilestonesView(moments: milestones) }
         // A cookbook page opens its recipe, to cook it again.
         .navigationDestination(for: UUID.self) { id in
             if let recipe = recipeStore.recipes.first(where: { $0.id == id }) {
@@ -108,12 +110,6 @@ struct YouView: View {
                     ProfileStatsRow(stats: stats)
                 }
 
-                // Food preferences: optional, under the header; its summary ("Vegetarian · no nuts") once chosen.
-                YouLinkRow(icon: "leaf.fill", title: "Food preferences", value: foodPreferences.preferences.summary,
-                           identifier: "you.foodPreferences") {
-                    showFoodPreferences = true
-                }
-
                 MyCookbookSection(pages: cookbookPages) { showCookbook = true }
                 ProfileMedalsSection(medals: medals, earnedCount: earnedBadges) { badgeID in
                     openBadges(at: badgeID)
@@ -123,8 +119,13 @@ struct YouView: View {
                     TasteFingerprintCard(fingerprint: taste)
                 }
                 // Empty until the first cook, like the taste card.
-                if !story.isEmpty {
-                    CookingStoryCard(moments: story) { badgeID in openBadges(at: badgeID) }
+                if !milestones.isEmpty {
+                    MilestonesSection(moments: milestones) { showMilestones = true }
+                }
+                // Food preferences: optional, so last; its choices as the value ("Vegetarian · no nuts").
+                YouLinkRow(icon: "leaf.fill", title: "Food preferences", value: foodPreferences.preferences.summary,
+                           identifier: "you.foodPreferences") {
+                    showFoodPreferences = true
                 }
             }
             .padding(.top, AppTheme.spacing8)
@@ -141,7 +142,7 @@ struct YouView: View {
         earnedBadges = BadgeShelf.earned(badges).count
         medals = BadgeShelf.profileMedals(badges)
         taste = TasteFingerprint.from(recipes: recipeStore.recipes)
-        story = CookingStory.moments(cookDates: cookingStreak.recordedCookDates, badges: badges)
+        milestones = CookingStory.moments(cookDates: cookingStreak.recordedCookDates)
     }
 
     /// Badges (the trophy shelf), opening one badge's card when `badgeID` is set.

@@ -130,7 +130,7 @@ private struct BadgePage: View {
             Image(systemName: "checkmark.seal.fill")
                 .foregroundStyle(badgeColor)
             if let date = badge.dateEarned {
-                Text("Earned \(date.formatted(date: .long, time: .omitted))")
+                Text("Earned \(BritishDate.spoken(date))")
             } else {
                 Text("Earned")
             }
