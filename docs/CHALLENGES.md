@@ -56,6 +56,11 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-12-11 (item pass: StepIngredientMatcher same-name rows — reviewer + challenger fixed: first-row default and 1–1 ties picked wrong rows (Korean Chicken Bao, Fish Curry, Lemon Drizzle, Clay Pot) → evidence only, else every row stays; masking only full names → every candidate phrase; hyphenated notes never matched → split on non-letters; "(not the meringue sugar)" picked that row → brackets ignored; catalogue "never two same-key rows" test couldn't fail → Yule Log test; not fixed below)
+- ⚔️ [Logic] A stray note word elsewhere in the step still wins 1–0 ("…while you start the curry" in a marinade step picks "for the curry"). Later: score only near the mention, if testers see it.
+- ⚔️ [Logic] Keys differing only by plural ("green chilli" / "green chillies") aren't grouped, so both still show. Later: group by a singular key.
+- ⚔️ [Logic] 6-letter stems collide ("buttercream"/"butter", "marinara"/"marinade"); no wrong pick seen in the bundled data.
+
 ## 2026-12-11 (item pass: Settings audit slice 1 — reviewer 0 defects; challenger fixed: Units row 12pt vs 20pt padding, unit examples hidden from VoiceOver → hint; not fixed below)
 - ⚔️ [Copy] Display screen's note ("cooking and shop mode keep the screen on anyway", battery) is gone; the row subtitle is all that remains. Accepted: owner's call to inline it.
 - ⚔️ [UX] Inline Units menu loses the selection haptic and only its "Metric" label opens the menu, not the whole row. Later: revisit in slice 2 if testers miss it.
