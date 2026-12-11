@@ -1458,9 +1458,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         checkpoint(app, "back to Profile from My Cookbook")
         app.navigationBars.buttons.firstMatch.tap()
         // A card opens its recipe, to cook it again.
-        let card = app.descendants(matching: .any).matching(identifier: "cookbook.page").firstMatch
-        XCTAssertTrue(card.waitForExistence(timeout: 5), "Back on Profile, the cookbook cards should show.")
-        card.tap()
+        let cookbookCard = app.descendants(matching: .any).matching(identifier: "cookbook.page").firstMatch
+        XCTAssertTrue(cookbookCard.waitForExistence(timeout: 5), "Back on Profile, the cookbook cards should show.")
+        cookbookCard.tap()
         XCTAssertTrue(app.buttons["Start Cooking Mode"].waitForExistence(timeout: 10),
                       "Tapping a cookbook page should open the recipe.")
 
