@@ -22,6 +22,12 @@ enum StepIngredientMatcher {
         "breast", "breasts", "thigh", "thighs", "fillet", "fillets", "mince", "drumsticks", "wings", "legs", "stick",
         "sticks", "pod", "pods", "bulb", "cube", "cubes", "chunks", "chunk"
     ]
+    /// Shapes a food is bought in: "chocolate chips" is "the chocolate" in a step, unless another row is named
+    /// that ("melt the chocolate" with "dark chocolate" is the dark), the word isn't a food ("oven chips"), or
+    /// what follows makes it something else ("chocolate shavings", "the chocolate mix").
+    private static let formWords: Set<String> = ["chips"]
+    private static let notFoodWords: Set<String> = ["oven"]
+    private static let madeFromWords: Set<String> = ["shavings", "curls", "shards", "sprinkles", "mix", "mixture"]
     /// A word after a match that makes it a different ingredient: "garlic powder", "pepper flakes", "tomato paste".
     private static let compoundWords: Set<String> = [
         "powder", "sauce", "paste", "flakes", "extract", "juice", "zest", "stock", "seeds", "seed", "oil", "milk",
@@ -54,6 +60,7 @@ enum StepIngredientMatcher {
         let words: [String]
         let isFullName: Bool
         let index: Int
+        var isForm = false
     }
 
     /// The ingredients the step names, in recipe order, each once.
@@ -74,6 +81,7 @@ enum StepIngredientMatcher {
             ? [] : freeWordStems(in: text, outside: allCandidates.flatMap { ranges(of: $0.words, in: text) })
         let garnishRows = Set(garnishPurposes.keys)
         let yieldingGarnishes = Set(garnishPurposes.filter { $0.value.isDisjoint(with: stepStems) }.keys)
+        let givesWay = { (candidate: Candidate) in yieldingGarnishes.contains(candidate.index) && !candidate.isFullName }
 
         // Longest phrase first, full names before partial ones; each tier claims its spans before the next, so
         // "sesame oil" and "spring onions" aren't also read as the plain oil or onion.
@@ -103,9 +111,15 @@ enum StepIngredientMatcher {
                 let cookingHits = tierHits.filter { other in
                     !garnishRows.contains(other.candidate.index) && keys[other.candidate.index] != keys[candidate.index]
                 }.flatMap { $0.hits }
-                let kept = yieldingGarnishes.contains(candidate.index) && !candidate.isFullName
-                    ? hits.filter { hit in !cookingHits.contains { $0.overlaps(hit) } }
-                    : hits
+                var kept = givesWay(candidate) ? hits.filter { hit in !cookingHits.contains { $0.overlaps(hit) } } : hits
+                if candidate.isForm {
+                    let namedHits = tierHits.filter { other in
+                        !other.candidate.isForm && !givesWay(other.candidate) && keys[other.candidate.index] != keys[candidate.index]
+                    }.flatMap { $0.hits }
+                    kept = kept.filter { hit in
+                        !namedHits.contains { $0.overlaps(hit) } && !madeFromWords.contains(word(after: hit, in: text) ?? "")
+                    }
+                }
                 guard let first = kept.first else { continue }
                 found[candidate.index] = stepGivesAmount(before: first, in: text)
                 tierClaims += hits
@@ -196,7 +210,7 @@ enum StepIngredientMatcher {
 
     /// Phrases that may stand for an ingredient: its full name (each side of an "or"), its last two words
     /// ("light soy sauce" → "soy sauce"), its head word ("red onion" → "onion") unless that's generic, and the
-    /// word before a cut ("chicken breast" → "chicken").
+    /// word before a cut or form ("chicken breast" → "chicken", "chocolate chips" → "chocolate").
     private static func candidates(for key: [String], index: Int) -> [Candidate] {
         // "tuna in spring water" is the tuna: what follows "in" is what it's packed in, not the ingredient.
         if let split = key.firstIndex(of: "in"), split > 0, split < key.count - 1 {
@@ -215,8 +229,13 @@ enum StepIngredientMatcher {
             if words.count >= 2, let head = words.last, head.count >= 3, !genericHeadWords.contains(head) {
                 list.append(Candidate(words: [head], isFullName: false, index: index))
             }
-            if words.count >= 2, let head = words.last, cutWords.contains(head), words[words.count - 2].count >= 3 {
-                list.append(Candidate(words: [words[words.count - 2]], isFullName: false, index: index))
+            if words.count >= 2, let head = words.last, words[words.count - 2].count >= 3 {
+                let food = words[words.count - 2]
+                if cutWords.contains(head) {
+                    list.append(Candidate(words: [food], isFullName: false, index: index))
+                } else if formWords.contains(head), !notFoodWords.contains(food) {
+                    list.append(Candidate(words: [food], isFullName: false, index: index, isForm: true))
+                }
             }
             return list
         }

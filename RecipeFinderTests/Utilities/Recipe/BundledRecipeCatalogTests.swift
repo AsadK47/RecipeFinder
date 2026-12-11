@@ -666,8 +666,8 @@ struct BundledRecipeCatalogTests {
     func historyChangeBumpsRefreshVersion() throws {
         let url = try #require(Bundle.main.url(forResource: "recipes_seed_history", withExtension: "json"))
         let digest = SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
-        #expect(BundledRecipeCatalog.sampleRefreshVersion == 28)
-        #expect(digest == "dc4136c1b06f1848bafbe9bbc260227b428786a6cda0a7ccd461f9fddf8ab640",
+        #expect(BundledRecipeCatalog.sampleRefreshVersion == 29)
+        #expect(digest == "fdbde32005b796d880bfaa3d04476ad2a6bfc5fee6ddc26b7f8a9cca4f3f7ad5",
                 "recipes_seed_history.json changed: bump sampleRefreshVersion and update both pins")
     }
 
@@ -716,7 +716,7 @@ struct BundledRecipeCatalogTests {
                       "F465EC5D-6ED8-554C-AAF0-801AF9CA5570", "E8B6F0F5-8C83-56D0-B3C2-637264DDC3A7",
                       "71BF5C23-5644-5761-89B3-0F54666DDB82", "F763E2EA-686D-52AC-9421-97788B8FC1C2",
                       "C95E40E6-B30D-5D95-9C46-847A272D570E", "4F5BEAEE-200D-5697-9CA0-1B4910366DFE",
-                      "B4C371EB-4F51-5FB4-861E-2B15AAE68515"])
+                      "B4C371EB-4F51-5FB4-861E-2B15AAE68515", "0FCDF6C9-DFD0-51EC-9153-F40B8AE66112"])
     func ownWordsCopyRefreshes(id: String) throws {
         let history = BundledRecipeCatalog.loadHistory()
         let current = BundledRecipeCatalog.load()
