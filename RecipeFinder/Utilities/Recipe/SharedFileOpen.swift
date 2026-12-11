@@ -3,6 +3,18 @@ import Foundation
 /// A shared `.recipefinderrecipe` opened while any sheet, cover or alert is up waits for it to close: SwiftUI drops a
 /// sheet (or alert) presented over, or mid-dismissal of, another one silently, so the recipe never showed.
 enum SharedFileOpen {
+    /// One tap on a shared recipe file. Each tap is its own value, so tapping the same file again (an iCloud file whose
+    /// first read failed mid-download) restarts the read instead of matching the one already held.
+    struct HeldFile: Equatable, Sendable {
+        let url: URL
+        let tap: UUID
+    }
+
+    /// Holds an opened URL when it is a shared recipe file; nil for anything else.
+    static func hold(_ url: URL, tap: UUID = UUID()) -> HeldFile? {
+        isRecipeFile(url) ? HeldFile(url: url, tap: tap) : nil
+    }
+
     /// How often the wait looks again; short enough that the recipe follows the closing sheet without a visible gap.
     static let pollInterval: Duration = .milliseconds(300)
     /// Clear looks in a row before presenting: closing one modal often opens the next a SwiftUI update later (cooking
@@ -43,12 +55,13 @@ enum SharedFileOpen {
     /// root holds a different file by now (a newer one can arrive before SwiftUI cancels this open).
     @MainActor
     static func readIfStillHeld<Value: Sendable>(
-        _ url: URL,
+        _ file: HeldFile,
         read: @escaping @Sendable (URL) throws -> Value,
-        held: @MainActor () -> URL?,
+        held: @MainActor () -> HeldFile?,
         isSheetUp: @MainActor () -> Bool,
         sleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) async -> Result<Value, Error>? {
+        let url = file.url
         let result: Result<Value, Error>
         do {
             result = .success(try await Task.detached { try read(url) }.value)
@@ -60,7 +73,7 @@ enum SharedFileOpen {
         } catch {
             return nil
         }
-        guard !Task.isCancelled, held() == url else { return nil }
+        guard !Task.isCancelled, held() == file else { return nil }
         return result
     }
 

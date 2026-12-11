@@ -29,7 +29,7 @@ struct ContentView: View {
     @State private var addRecipeBusy = false
     /// A shared `.recipefinderrecipe` the app root holds (`AppRootView`); cleared only once it is shown, so a file
     /// opened on a first-run cold launch survives onboarding replacing this view.
-    @Binding private var openedFile: URL?
+    @Binding private var openedFile: SharedFileOpen.HeldFile?
     @State private var pendingFileImport: RecipeModel?
     /// True from showing a shared file's import sheet until it has fully dismissed: saving switches to Recipes while
     /// the sheet is still closing, and a badge the save earned must wait for it (`BadgeReveal.isHeld`).
@@ -39,7 +39,7 @@ struct ContentView: View {
     @State private var pendingFileSaveError: String?
     @State private var fileSaveError: String?
 
-    init(openedFile: Binding<URL?> = .constant(nil)) {
+    init(openedFile: Binding<SharedFileOpen.HeldFile?> = .constant(nil)) {
         _openedFile = openedFile
     }
 
@@ -122,9 +122,9 @@ struct ContentView: View {
 
     /// Shows the held file once no other sheet is up (a second sheet would be dropped silently), then lets it go.
     private func openHeldFile() async {
-        guard let url = openedFile else { return }
+        guard let file = openedFile else { return }
         guard let read = await SharedFileOpen.readIfStillHeld(
-            url, read: { try RecipeFileExporter.read(from: $0) }, held: { openedFile }, isSheetUp: { isAnySheetUp() }
+            file, read: { try RecipeFileExporter.read(from: $0) }, held: { openedFile }, isSheetUp: { isAnySheetUp() }
         ) else { return } // Stays held: a newer file replaced it, or this view went away (onboarding).
         openedFile = nil
         switch read {

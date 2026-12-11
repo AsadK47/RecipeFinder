@@ -200,7 +200,7 @@ struct AppRootView: View {
     @State private var showOnboarding = AppRootView.needsOnboarding()
     /// A shared recipe file opened from AirDrop/Files/Messages. Held here, above the onboarding swap, so a first-run
     /// cold launch doesn't lose it; `ContentView` shows it and clears it.
-    @State private var openedFile: URL?
+    @State private var openedFile: SharedFileOpen.HeldFile?
     @AppStorage("preferredColorScheme") private var colorSchemePreference: Int = 0
     @AppStorage("keepScreenAwake") private var keepScreenAwake = false
     @Environment(\.scenePhase) private var scenePhase
@@ -232,7 +232,7 @@ struct AppRootView: View {
             }
         }
         .onOpenURL { url in
-            if SharedFileOpen.isRecipeFile(url) { openedFile = url }
+            if let file = SharedFileOpen.hold(url) { openedFile = file }
         }
         .onAppear {
             keepAwake.appBecameActive(settingOn: keepScreenAwake)
