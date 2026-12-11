@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · Badge waits for the file import sheet (builder)
+- new `fileImportBusy` (true when the import sheet is shown, false in its `onDismiss`) feeds `BadgeReveal.isHeld(importingFile:)`
+  and `isAnySheetUp`, mirroring `addRecipeBusy`; `pendingFileImport` alone can't be used — it goes nil at dismissal *start*.
+  Cover binding + `isBadgeRevealDue` now share one `badgeToReveal`. **Pre-mortem:** (1) badge drops after saving a
+  file from any tab → `revealWaitsForAClosingFileImportAfterLeavingSettings`; (2) flag stuck true if the sheet never
+  presents → badge and later files wait forever — accepted like `addRecipeBusy` (`openHeldFile` presents only once no
+  sheet is up); (3) a call site missed → compile error (new required argument).
+
 ## 2026-12-11 · Shared file held above onboarding (builder)
 - chose *hold the URL in `AppRootView` and open it from `ContentView` with `.task(id:)`* over *defer onboarding when a
   file arrives* (changes first-run flow) and over *a shared singleton inbox* (more state; @State is enough while the

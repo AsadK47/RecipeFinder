@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Badges wait for a shared recipe to finish saving · 47e23f7
+- For you: Saving a recipe someone sent you that earns a badge now shows the badge celebration once the save sheet has closed, so you see both.
+- Behind the build: the badge now waits for the import sheet the same way it waits for the "+" and Made it sheets; a reviewer and a challenger each read the change and found nothing to fix.
+
 ## 2026-12-11 · A shared recipe opened on first launch waits for you · 4371437
 - For you: Opening a RecipeFinder recipe someone sent you as your very first launch now keeps it safe while you set up, and shows it as soon as you're in.
 - Behind the build: the opened file is now held at the top of the app and shown only once; a reviewer caught two timing edges (a newer file and the first-frame swap), both fixed and covered by tests before it shipped.

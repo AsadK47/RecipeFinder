@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-11 Inbox 🟡 `BadgeReveal.isHeld` + `pendingFileImport` on `agent/badge-held-file-import`.
 - Profile: ✅ 🐞 Profile redesign DONE — slices 1 efa400e..4ca1e90, 2 638ed18..cdb5460, 3 8114447..fce728d (builder 2026-12-11).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -74,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `BadgeReveal.isHeld` counts the file import sheet landed 47e23f7 (builder 2026-12-11; leftover branch agent/badge-held-file-import auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner.
 ✅ Inbox 🟡 `AppRootView` first-run cold launch drops a shared file landed 181fe3e..4371437 (builder 2026-12-11; leftover branch agent/file-open-onboarding auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner — 🟡 `BadgeReveal.isHeld` doesn't count `pendingFileImport`.
 ✅ Inbox 🟡 `ContentView` `onOpenURL` dropped while a sheet is up landed 915344c..9b02ce6 (builder 2026-12-11, taken over from an idle session; leftover branches agent/file-open-sheet auto-cleanup, agent/file-open-sheet-red + -red2 unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. the new 🟡 first-run cold launch drops a shared file (`AppRootView` onboarding swap).
 ✅ Inbox 🟡 Peanut Butter Cake "1 cup frosting" unit word landed 39fbc99..4e7cd03 (builder 2026-12-11; leftover branches agent/unit-word-head auto-cleanup, agent/unit-word-head-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `ContentView` `onOpenURL` dropped while a sheet is up.
@@ -265,13 +265,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Badge waits for the file import sheet** (`agent/badge-held-file-import`, builder 2026-12-11): new
-  `fileImportBusy` (true when the import sheet is shown, false in its `onDismiss`) feeds `BadgeReveal.isHeld(importingFile:)`
-  and `isAnySheetUp`, mirroring `addRecipeBusy`; `pendingFileImport` alone can't be used — it goes nil at dismissal *start*.
-  Cover binding + `isBadgeRevealDue` now share one `badgeToReveal`. **Pre-mortem:** (1) badge drops after saving a
-  file from Settings → `revealWaitsForAClosingFileImportAfterLeavingSettings`; (2) flag stuck true if the sheet never
-  presents → badge and later files wait forever — accepted like `addRecipeBusy` (`openHeldFile` presents only once no
-  sheet is up); (3) a call site missed → compile error (new required argument).
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

@@ -1435,3 +1435,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Time] The wait has no time limit: a file opened during a long modal (cooking mode) appears when it closes, maybe much later; the import still needs an explicit Save.
 - ⚔️ [Function] A second file opened while the first's import sheet is up now waits behind it instead of replacing it.
 - ⚔️ [Platform] Any future always-presented controller (e.g. a `UISearchController` from `.searchable`) would make shared files wait forever.
+
+## 2026-12-11 (Badge waits for the file import sheet — accepted, not fixed)
+- ⚔️ [Tests] Wiring of `fileImportBusy` (set before `pendingFileImport`, cleared in `onDismiss`) has no test, same as `addRecipeBusy`; a UI test (open file → save → badge shows) if testers see a dropped badge.
+- ⚔️ [Logic] `onDismiss` clears `fileImportBusy` and raises `fileSaveError` in one update: a badge already pending (e.g. via sync) plus a failed save could present cover and alert together — no current path, no worse than before.
+- ⚔️ [Tests] `revealWaitsForAClosingFileImportAfterLeavingSettings` overlaps the parameterized case; kept as the named regression.
+- ⚔️ [Structure] `ContentView.swift` is 337 lines — later: extract the shared-file open/save flow into its own type.
