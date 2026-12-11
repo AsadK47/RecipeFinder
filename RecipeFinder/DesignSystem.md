@@ -13,6 +13,7 @@ inputs **blend** into the glass via translucent fills, not solid fills.
 | Token | Use for | Definition |
 |---|---|---|
 | `.appCard()` | any card / tile / section container; `elevated: true` for stand-alone cards (drop shadow); `.appCard(in: Circle())` / `Capsule()` for icon buttons and pills | `Theme/View+AppCard.swift` — `.ultraThinMaterial`; solid `AppTheme.solidCard` under Reduce Transparency. The only card surface (`GlassCard` removed). |
+| `.groupedCard()` / `AppTheme.groupedBackground` | Settings › Profile only (owner 2026-12-10 redesign): opaque white cards on light grey, dark grey on black | `Theme/View+AppCard.swift` — `secondarySystemGroupedBackground` on `systemGroupedBackground`; never on the gradient |
 | `.appInputField()` | any text field / menu-style input on a card | `Theme/View+AppInputField.swift` — translucent `white.opacity(dividerOpacity)` fill + a 0.5pt `dividerColor` hairline border, radius 12. Pair with `.textFieldStyle(.plain)`. |
 | `.shimmering(active:)` | loading skeleton sweep | `Components/Recipe/Shimmer.swift` |
 | `AppBackground()` | every screen backdrop (`ZStack { AppBackground(); content }`); sheets use `.sheetScaffold(title)` + `.sheetCloseButton()` (✕, viewers) or `.sheetCancelButton()` (editors with a Save) (`Components/Sheets/SheetScaffold.swift`) instead; a screen with its own header closes with `SheetCloseButton` (44 pt frosted ✕) | `Theme/ThemeStore.swift` — themed gradient, ignores safe area |
@@ -67,6 +68,10 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
    case; one section-header style; one card style per list. `ScreenRulesTests` scans the source for 7 and 9.
 
 ## Lessons (dated — newest first)
+- **2026-12-11 — Profile is opaque and grouped.** Owner taste, final: see-through mint cards on mint looked cheap.
+  Profile draws `AppTheme.groupedBackground` with `.groupedCard()` surfaces and a grey bar, the accent kept for
+  accents (avatar ring, Edit); centred header (92 pt photo, name or "Add your name", "Cooking since October 2026"),
+  one stats row with the number big and the label small; British dates. Other screens keep the gradient + `.appCard()`.
 - **2026-12-10 — Tab titles are centred.** Owner taste, final: leading titles looked shifted once the avatar went.
   `ScreenTitleHeader` centres the title; a sheet's ✕ overlays the right with equal room kept on both sides.
   `ScreenRulesTests.tabTitlesAreCentred` guards it. (Replaces the 2026-11-29 leading rule below.)

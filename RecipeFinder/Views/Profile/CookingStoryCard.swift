@@ -44,7 +44,7 @@ struct CookingStoryCard: View {
         }
         .padding(AppTheme.spacing16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .appCard(cornerRadius: AppTheme.cornerRadius16)
+        .groupedCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("story.card")
     }

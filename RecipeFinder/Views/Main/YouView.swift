@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// Settings › Profile (owner 2026-12-10: the profile lives under Settings, not behind an avatar): your photo and name
-/// (edited in place), Food preferences, My Cookbook, your taste and story, then badges as one small row.
+/// Settings › Profile (owner 2026-12-10: the profile lives under Settings, not behind an avatar; redesign mock-up
+/// 2FPMfiXgDWo9DbvTkiDbLo): a centred header (photo, name, "Cooking since"), one stats row, Food preferences,
+/// My Cookbook, your taste and story, then badges as one small row — on opaque grouped surfaces. Bar's Edit opens
+/// photo + name together.
 struct YouView: View {
     /// "View all badges": Profile opens already on Badges (the trophy shelf). Set at creation, not pushed on appear —
     /// a push made while this screen is still sliding in can be dropped.
@@ -23,11 +25,11 @@ struct YouView: View {
     /// My Cookbook's pages, rebuilt when recipes change rather than in `body`.
     @State private var cookbookPages: [CookbookPage] = []
     @State private var profileImage: UIImage?
-    /// Set only by the photo picker, so loading the saved photo never writes it back.
-    @State private var pickedPhoto: UIImage?
-    @State private var choosingPhoto = false
-    /// "15 meals · 4-week streak", refreshed with the cookbook rather than in `body`.
-    @State private var summary = MeStats.summary(meals: 0, streakWeeks: 0)
+    /// The Edit sheet's starting point; nil when it's closed.
+    @State private var editDraft: ProfileDraft?
+    /// Dinners cooked · weeks in a row · recipes saved, refreshed with the cookbook rather than in `body`.
+    @State private var stats: [ProfileStat] = []
+    @State private var cookingSince: String?
     @State private var earnedBadges = 0
     /// What the cook makes (spicy, comforting…), refreshed with the cookbook rather than in `body`.
     @State private var taste = TasteFingerprint.empty
@@ -36,10 +38,23 @@ struct YouView: View {
 
     var body: some View {
         ZStack {
-            AppBackground()
+            AppTheme.groupedBackground.ignoresSafeArea()
             content
         }
-        .appNavigationTitle("Profile")
+        // Grouped screen, grouped bar: grey that appears as content scrolls under it (not the gradient's clear bar).
+        .navigationTitle("Profile")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(AppTheme.groupedBackground, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Edit", action: edit)
+                    .tint(AppTheme.accentColor)
+                    .accessibilityIdentifier("profile.edit")
+            }
+        }
+        .sheet(item: $editDraft) { draft in
+            ProfileEditSheet(draft: draft) { name, photo in save(name: name, photo: photo) }
+        }
         .navigationDestination(isPresented: $showBadges) { ProfileView(shelfRequest: $trophyShelfRequest) }
         .navigationDestination(isPresented: $showFoodPreferences) { FoodPreferencesView() }
         // A cookbook page opens its recipe, to cook it again.
@@ -51,16 +66,6 @@ struct YouView: View {
         // A taste row opens the cooked recipes behind that trait.
         .navigationDestination(for: TasteTrait.self) { trait in
             TasteTraitRecipesView(trait: trait, recipes: taste.recipes(behind: trait, in: recipeStore.recipes))
-        }
-        // No data travels into the picker, so isPresented (not item) can't render stale.
-        .sheet(isPresented: $choosingPhoto) {
-            ImagePicker(image: $pickedPhoto)
-        }
-        .onChange(of: pickedPhoto) { _, photo in
-            guard let photo else { return }
-            profileManager.saveProfileImage(photo)
-            profileImage = photo
-            pickedPhoto = nil
         }
         .onAppear {
             cookingStreak.reload()
@@ -86,20 +91,18 @@ struct YouView: View {
     private var content: some View {
         ScrollView {
             VStack(spacing: AppTheme.spacing24) {
-                MeHeroCard(
+                ProfileHeader(
                     image: profileImage,
-                    // No name yet → a person symbol, not "RC" from the "Recipe Chef" stand-in.
-                    initials: profileManager.firstName.isEmpty && profileManager.lastName.isEmpty
-                        ? "" : profileManager.initials,
-                    name: profileManager.fullName,
-                    editableName: ProfileNameFormatter.editableName(
-                        firstName: profileManager.firstName, lastName: profileManager.lastName
-                    ),
+                    initials: hasName ? profileManager.initials : "",
+                    name: hasName ? profileManager.fullName : nil,
                     chefType: profileManager.chefType,
-                    summary: summary,
-                    onRename: { rename(to: $0) },
-                    onChangePhoto: { choosingPhoto = true }
+                    cookingSince: cookingSince,
+                    onEdit: edit
                 )
+                // Zeros hidden (Screen rule 6): a new cook sees no row until there's something to count.
+                if !stats.isEmpty {
+                    ProfileStatsRow(stats: stats)
+                }
 
                 // Food preferences: optional, under the header; its summary ("Vegetarian · no nuts") once chosen.
                 YouLinkRow(icon: "leaf.fill", title: "Food preferences", value: foodPreferences.preferences.summary,
@@ -134,18 +137,35 @@ struct YouView: View {
     private func refreshCookbook() {
         cookbookPages = MyCookbook.pages(from: recipeStore.recipes)
         let badges = badgeManager.getAllBadges(recipeCount: recipeStore.recipes.count)
-        summary = MeStats.summary(recipes: recipeStore.recipes, streakWeeks: cookingStreak.streak.currentWeeks)
+        stats = ProfileStats.stats(recipes: recipeStore.recipes, streakWeeks: cookingStreak.streak.currentWeeks)
+        cookingSince = ProfileStats.cookingSince(cookDates: cookingStreak.recordedCookDates)
         earnedBadges = BadgeShelf.earned(badges).count
         taste = TasteFingerprint.from(recipes: recipeStore.recipes)
         story = CookingStory.moments(cookDates: cookingStreak.recordedCookDates, badges: badges)
     }
 
-    /// The header's inline name field: first word → first name, the rest → last name; chef type unchanged.
-    private func rename(to text: String) {
-        guard let name = ProfileNameFormatter.rename(
+    private var hasName: Bool { !(profileManager.firstName.isEmpty && profileManager.lastName.isEmpty) }
+
+    private func edit() {
+        editDraft = ProfileDraft(
+            name: ProfileNameFormatter.editableName(firstName: profileManager.firstName,
+                                                    lastName: profileManager.lastName),
+            image: profileImage, initials: hasName ? profileManager.initials : "", chefType: profileManager.chefType
+        )
+    }
+
+    /// Edit's Save: a new photo if one was picked; the name split first word → first name, the rest → last name
+    /// (an unchanged name writes nothing; a cleared one removes it); chef type unchanged.
+    private func save(name text: String, photo: UIImage?) {
+        if let photo {
+            profileManager.saveProfileImage(photo)
+            profileImage = photo
+        }
+        if let name = ProfileNameFormatter.rename(
             firstName: profileManager.firstName, lastName: profileManager.lastName, to: text
-        ) else { return }
-        profileManager.updateProfile(firstName: name.first, lastName: name.last, chefType: profileManager.chefType)
+        ) {
+            profileManager.updateProfile(firstName: name.first, lastName: name.last, chefType: profileManager.chefType)
+        }
         HapticManager.shared.success()
     }
 }
@@ -167,7 +187,7 @@ private struct YouLinkRow: View {
                 .frame(minHeight: AppTheme.height44)
                 .padding(.horizontal, AppTheme.spacing16)
                 .padding(.vertical, AppTheme.spacing8)
-                .appCard()
+                .groupedCard()
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)

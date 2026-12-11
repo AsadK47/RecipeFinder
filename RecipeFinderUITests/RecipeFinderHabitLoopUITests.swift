@@ -120,14 +120,14 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         XCTAssertFalse(element(app, id: "streak.chip").exists, "No streak chip in the Recipes header.")
 
         openProfile(app)
-        let summary = element(app, id: "me.summary")
+        let summary = element(app, id: "profile.stats")
         let summaryShown = summary.waitForExistence(timeout: 10)
         if !summaryShown {
             // CI logs are the only window into a cloud-run failure: dump what is on screen instead.
             print("STREAK-DEBUG hierarchy on You after cooking:\n\(app.debugDescription)")
         }
         XCTAssertTrue(summaryShown, "You's header should count the cook.")
-        XCTAssertTrue(summary.label.contains("week streak"), "A cook this week should show the streak on You.")
+        XCTAssertTrue(summary.label.contains(" in a row"), "A cook this week should show the streak on Profile.")
 
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "You — streak after cooking"

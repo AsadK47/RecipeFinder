@@ -93,7 +93,7 @@ struct MyCookbookSection: View {
         }
         .frame(maxWidth: .infinity)
         .padding(AppTheme.spacing20)
-        .appCard()
+        .groupedCard()
         .accessibilityIdentifier("cookbook.empty")
     }
 }

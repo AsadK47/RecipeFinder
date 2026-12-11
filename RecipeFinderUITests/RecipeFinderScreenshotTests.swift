@@ -658,18 +658,16 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         openProfile(app)
         // The shelf lives one tap deeper than You, in Badges, behind the Badges row near the bottom.
         let profile = app.buttons["me.profile"]
-        // Name and photo are edited on You's header and nowhere else: the photo is its own control beside the name.
+        // Name and photo are edited together in one sheet from the bar's Edit (Profile redesign, owner 2026-12-10).
+        let edit = app.buttons["profile.edit"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 5), "Profile should offer Edit in the bar.")
+        checkpoint(app, "profile edit")
+        edit.tap()
         let photo = app.buttons["me.photo"]
-        XCTAssertTrue(photo.exists && photo.isHittable, "Me's header should offer the photo as its own button.")
+        XCTAssertTrue(photo.waitForExistence(timeout: 5), "Edit should offer the photo.")
         XCTAssertTrue(["Add a photo", "Change photo"].contains(photo.label), "Photo button label: \(photo.label)")
-
-        // The name is edited in place on the hero: tap it, type, Done — no form, no Save.
-        let name = app.buttons["me.name"]
-        XCTAssertTrue(name.waitForExistence(timeout: 5), "Me's hero should show the name as a button.")
-        checkpoint(app, "hero name")
-        name.tap()
         let field = app.textFields["me.name.field"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "Tapping the name should open the inline field.")
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Edit should offer the name field.")
         // Cursor to the end (a tap mid-text would leave the tail), then clear what an earlier run saved.
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
         let current = field.value as? String ?? ""
@@ -677,12 +675,14 @@ final class RecipeFinderScreenshotTests: XCTestCase {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         }
         // Never the name already saved (the simulator keeps the profile, so a fixed name would pass even if saving
-        // broke), but a real-looking one: it shows in the published Me screenshots.
+        // broke), but a real-looking one: it shows in the published Profile screenshots.
         let newName = ["Sam Rivera", "Alex Morgan"].first { $0 != current } ?? "Sam Rivera"
         field.typeText(newName)
         app.buttons["me.name.done"].tap()
-        XCTAssertTrue(field.waitForNonExistence(timeout: 5), "Done should close the inline field.")
-        XCTAssertEqual(app.buttons["me.name"].label, newName, "The hero should show the new name.")
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5), "Save should close the Edit sheet.")
+        let name = app.staticTexts["me.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5), "The header should show the name.")
+        XCTAssertEqual(name.label, newName, "The header should show the new name.")
 
         for _ in 0..<6 where !(profile.exists && profile.isHittable) { app.swipeUp() }
         XCTAssertTrue(profile.waitForExistence(timeout: 5), "You should show the Badges row.")
@@ -1421,13 +1421,14 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(pages.waitForExistence(timeout: 10), "Cooked recipes should fill My Cookbook.")
         settle()
         snap(app, "43-cookbook-many")
-        // You's header sits above the cookbook: with cooks recorded, its one line counts them.
-        let summary = app.descendants(matching: .any).matching(identifier: "me.summary").firstMatch
-        XCTAssertTrue(summary.waitForExistence(timeout: 5), "You's header should count the cooks.")
-        let value = summary.label
-        // A count above zero, so an empty line or "0 meals cooked" fail.
-        XCTAssertNotNil(value.range(of: #"[1-9]\d* meals cooked"#, options: .regularExpression),
-                        "You's header should count the seeded meals: \(value)")
+        // Profile's stats row sits above the cookbook: with cooks recorded, it counts them.
+        let stats = app.descendants(matching: .any).matching(identifier: "profile.stats").firstMatch
+        XCTAssertTrue(stats.waitForExistence(timeout: 5), "Profile's stats row should count the cooks.")
+        let value = stats.label
+        // The seeded cooks are a week apart up to this week, so the streak is above zero ("0 …" is never shown).
+        XCTAssertNotNil(value.range(of: #"[1-9]\d* weeks? in a row"#, options: .regularExpression),
+                        "Profile's stats row should count the seeded weeks: \(value)")
+        XCTAssertTrue(element(app, id: "me.cookingSince").exists, "With cooks recorded the header says since when.")
         // The meal count is said once on You (Screen rule 4): not again under the cookbook's title.
         XCTAssertFalse(app.staticTexts["cookbook.headline"].exists, "My Cookbook shouldn't repeat the meal count.")
         // A page shares as a picture: the share button on the page opens a preview of exactly what gets sent.

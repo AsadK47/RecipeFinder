@@ -40,3 +40,17 @@ private struct AppCardModifier<S: Shape>: ViewModifier {
         }
     }
 }
+
+/// Profile's opaque grouped surfaces (owner 2026-12-10 redesign: "see-through mint cards on mint" looked cheap):
+/// white cards on light grey, dark grey on black at night — Apple's own grouped look, the accent kept for accents.
+extension AppTheme {
+    static let groupedBackground = Color(.systemGroupedBackground)
+    static let groupedCard = Color(.secondarySystemGroupedBackground)
+}
+
+extension View {
+    /// A card on `AppTheme.groupedBackground`; never on the gradient, where `.appCard()` is the surface.
+    func groupedCard(cornerRadius: CGFloat = AppTheme.cornerRadius16) -> some View {
+        background(AppTheme.groupedCard, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+    }
+}
