@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · Shared recipe file waits for sheets (builder)
+- chose *hold until no sheet is up*
+  (poll 300 ms, `SharedFileOpen.waitUntilClear`, probe walks every foreground window's controller tree for a
+  `presentedViewController`) over *present from the top-most controller* (UIKit hosting outside SwiftUI's sheet state)
+  and over *dismiss what's up* (could drop a half-typed edit). Pre-mortem: (1) probe misses a child tab's sheet → recipe
+  still dropped — device check, no UI test can open a file URL; (2) a sheet that never closes (cooking mode) → silent
+  wait until it closes, accepted, the recipe appears then; (3) newer file during the wait → cancelled by
+  `fileOpenTask`, pinned by `aNewerFileCancelsTheWait`. Review fixes (reviewer + challenger agreed): two clear looks in a row
+  (modal hand-off gap), keep waiting while backgrounded, the error alert waits too, badge reveal / Made it / "+" flags
+  count. Landed 915344c..9b02ce6.
+
 ## 2026-12-11 · StepIngredientMatcher unit word as head (builder)
 - a one-word shortened match on a unit word (`UnitConversion.unitSynonyms`) after an amount (numeral, glyph, a/an/one–six/half) measures the food named next (skipping "of"/"the") when that food is another row's word or a `madeFromWords` word (frosting, icing…) — challenger showed a "any next non-stop word" rule dropped "4 slices bacon" and "2 sticks then simmer" — "1 cup frosting" isn't the peanut butter cups. Kept narrow: full names untouched, "add 2 sticks to the pan" still the cinnamon sticks. Python scan: only the 2 Peanut Butter Cake steps change. Not reworded: "half the chopped Reese's" names no candidate, so step 7 lists nothing (precision over recall). Pre-mortem: (1) drops a real unit-named food → `unitWordAsIngredient` + catalogue scan; (2) misses "1 cup of frosting" → `unitBeforeAnotherFood`; (3) bundled step still chips → `bundledPeanutButterCupFrosting`.
 

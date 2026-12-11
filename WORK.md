@@ -263,13 +263,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Shared file waits for sheets** (`agent/file-open-sheet`, builder 2026-12-11): chose *hold until no sheet is up*
-  (poll 300 ms, `SharedFileOpen.waitUntilClear`, probe walks every foreground window's controller tree for a
-  `presentedViewController`) over *present from the top-most controller* (UIKit hosting outside SwiftUI's sheet state)
-  and over *dismiss what's up* (could drop a half-typed edit). Pre-mortem: (1) probe misses a child tab's sheet → recipe
-  still dropped — device check, no UI test can open a file URL; (2) a sheet that never closes (cooking mode) → silent
-  wait until it closes, accepted, the recipe appears then; (3) newer file during the wait → cancelled by
-  `fileOpenTask`, pinned by `aNewerFileCancelsTheWait`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
