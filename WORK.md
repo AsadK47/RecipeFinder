@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
-- Cook: 🚧 builder agent 2026-12-11 Inbox 🟡 Peanut Butter Cake "1 cup frosting" chips "cups" rows — `agent/unit-word-head` (42e30bc), red proof `agent/unit-word-head-red` (39fbc99).
 - Profile: ✅ 🐞 Profile redesign DONE — slices 1 efa400e..4ca1e90, 2 638ed18..cdb5460, 3 8114447..fce728d (builder 2026-12-11).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -74,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 Peanut Butter Cake "1 cup frosting" unit word landed 39fbc99..4e7cd03 (builder 2026-12-11; leftover branches agent/unit-word-head auto-cleanup, agent/unit-word-head-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `ContentView` `onOpenURL` dropped while a sheet is up.
 ✅ Inbox 🟡 Chocolate Mousse fold/chips landed 2fd3fe9..1158a6b (builder 2026-12-11; leftover branches agent/mousse-chips auto-cleanup, agent/mousse-chips-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — 🟡 Peanut Butter Chocolate Layer Cake "1 cup frosting" chips "cups" rows (unit word as head), or 🟡 `ContentView` `onOpenURL` dropped while a sheet is up.
 ✅ Inbox 🟡 Chocolate Mousse "cream" garnish tie landed 4611621..e184e50 (builder 2026-12-11; leftover branches agent/mousse-cream-tie auto-cleanup, agent/mousse-cream-tie-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `ContentView` `onOpenURL` dropped while a sheet is up, or the new 🟡 Mousse fold/shaved-chocolate chips.
 ✅ Inbox 🟡 One dinner-course rule (`RecipeCourse`) landed ad31f82..ce65ff1 (builder 2026-12-11; leftover branches agent/dinner-courses auto-cleanup, agent/dinner-courses-red unmerged — delete). Next: the next unticked Inbox 🟡 needing no owner — 🟡 Chocolate Mousse "cream" different-key same-span tie (`StepIngredientMatcher`).
@@ -262,7 +262,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Unit word as head** (`agent/unit-word-head`, builder 2026-12-11): a one-word shortened match on a unit word (`UnitConversion.unitSynonyms`) after an amount (numeral, glyph, a/an/one–six/half) measures the food named next (skipping "of"/"the") when that food is another row's word or a `madeFromWords` word (frosting, icing…) — challenger showed a "any next non-stop word" rule dropped "4 slices bacon" and "2 sticks then simmer" — "1 cup frosting" isn't the peanut butter cups. Kept narrow: full names untouched, "add 2 sticks to the pan" still the cinnamon sticks. Python scan: only the 2 Peanut Butter Cake steps change. Not reworded: "half the chopped Reese's" names no candidate, so step 7 lists nothing (precision over recall). Pre-mortem: (1) drops a real unit-named food → `unitWordAsIngredient` + catalogue scan; (2) misses "1 cup of frosting" → `unitBeforeAnotherFood`; (3) bundled step still chips → `bundledPeanutButterCupFrosting`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · StepIngredientMatcher unit word as head (builder)
+- a one-word shortened match on a unit word (`UnitConversion.unitSynonyms`) after an amount (numeral, glyph, a/an/one–six/half) measures the food named next (skipping "of"/"the") when that food is another row's word or a `madeFromWords` word (frosting, icing…) — challenger showed a "any next non-stop word" rule dropped "4 slices bacon" and "2 sticks then simmer" — "1 cup frosting" isn't the peanut butter cups. Kept narrow: full names untouched, "add 2 sticks to the pan" still the cinnamon sticks. Python scan: only the 2 Peanut Butter Cake steps change. Not reworded: "half the chopped Reese's" names no candidate, so step 7 lists nothing (precision over recall). Pre-mortem: (1) drops a real unit-named food → `unitWordAsIngredient` + catalogue scan; (2) misses "1 cup of frosting" → `unitBeforeAnotherFood`; (3) bundled step still chips → `bundledPeanutButterCupFrosting`.
+
 ## 2026-12-11 · StepIngredientMatcher form word "chips" (builder)
 - "chips" is a *form* word, not a cut word: its "chocolate" candidate gives way to
   another row's own name on the same span ("dark chocolate" in Cupcake Jemma, "bittersweet chocolate" in Mocha cake —

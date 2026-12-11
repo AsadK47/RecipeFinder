@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Cooking mode reads "1 cup frosting" as frosting · 4e7cd03
+- For you: When a step measures something out, like "spread over about 1 cup frosting", cooking mode now leaves out ingredients that happen to be called cups, so Peanut Butter Chocolate Layer Cake's frosting steps stop showing the Reese's cups.
+- Behind the build: new tests failed on the old matcher and pass on the new one; a reviewer and a challenger checked it on every bundled recipe, and the challenger's catches — "4 slices bacon" and "2 sticks then simmer" losing their row — were fixed before it shipped.
+
 ## 2026-12-11 · Cooking mode knows chocolate chips are the chocolate · 1158a6b
 - For you: When a step says "melt the chocolate", cooking mode now shows your chocolate chips, and Chocolate Mousse's folding step shows the cream you whipped instead of the cream set aside to serve.
 - Behind the build: new tests failed on the old matcher and pass on the new one; a reviewer and a challenger tried it on every bundled recipe and on tricky imports, and their catches — "chocolate frosting", a separate chocolate bar, white versus dark chips — were fixed before it shipped.
