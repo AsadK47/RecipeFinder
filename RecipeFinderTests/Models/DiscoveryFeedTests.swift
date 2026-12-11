@@ -22,14 +22,15 @@ import Foundation
         lastCookedAt: Date? = nil,
         isFavorite: Bool = false,
         rating: Int = 0,
-        cuisine: String? = nil
+        cuisine: String? = nil,
+        tags: [String] = []
     ) -> RecipeModel {
         RecipeModel(
             name: name, category: category, difficulty: "Basic", prepTime: prepTime,
             cookingTime: cookingTime, baseServings: 2,
             ingredients: ingredients.map { Ingredient(baseQuantity: 1, unit: "", name: $0) },
             prePrepInstructions: [], instructions: ["Cook"], notes: "",
-            isFavorite: isFavorite, cookCount: cookCount, lastCookedAt: lastCookedAt, rating: rating, cuisine: cuisine
+            isFavorite: isFavorite, tags: tags, cookCount: cookCount, lastCookedAt: lastCookedAt, rating: rating, cuisine: cuisine
         )
     }
 
@@ -276,6 +277,32 @@ import Foundation
         let first = a.next(10)
         #expect(first == b.next(10))
         #expect(first.map(\.recipes) != c.next(10).map(\.recipes))
+    }
+
+    @Test func sharedTagsIgnoreCaseSpacesAndNewlines() {
+        let loved = recipe("Pasta", isFavorite: true, cuisine: "Italian", tags: ["Vegan\n"])
+        let tagged = recipe("Zucchini Bake", cuisine: "Italian", tags: [" vegan"])
+        let untagged = recipe("Arancini", cuisine: "Italian")
+        #expect(source(.becauseYouLoved("Pasta"), in: pool([loved, tagged, untagged])) == ["Zucchini Bake", "Arancini"])
+    }
+
+    @Test(arguments: [(" italian\n", "A trip to Italy"), ("Middle  Eastern", "A trip to the Middle East")])
+    func tripTitlesIgnoreCaseSpacesAndNewlines(cuisine: String, title: String) {
+        #expect(DiscoveryChapter.tripTitle(cuisine) == title)
+    }
+
+    @Test func categoryTitlesIgnoreSpacesAndNewlines() {
+        let chapter = DiscoveryChapter(id: 0, kind: .category("Dessert\n"), layout: .row, recipes: [])
+        #expect(chapter.title == "Something sweet")
+    }
+
+    @Test func aLowercaseFirstSpellingStillGivesACapitalisedTitle() {
+        let lowerFirst = pool([recipe("Bao Tacos", cuisine: "fusion"), recipe("Kimchi Fries", cuisine: "Fusion")])
+        #expect(source(.cuisine("Fusion"), in: lowerFirst) != nil)
+        let allLower = pool([recipe("Bao Tacos", cuisine: "fusion"), recipe("Kimchi Fries", cuisine: "fusion")])
+        #expect(source(.cuisine("Fusion"), in: allLower) != nil)
+        let brunch = pool([recipe("Eggs", category: "brunch"), recipe("Waffles", category: "brunch")])
+        #expect(source(.category("Brunch"), in: brunch) != nil)
     }
 
     @Test func unrelatedRecipesAreNotSimilar() {
