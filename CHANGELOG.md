@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Tapping a shared recipe again reads it fresh · cceeae3f
+- For you: If you tap a recipe someone sent you again while it's still opening, for example while it downloads from iCloud Drive, RecipeFinder now starts reading it fresh and shows it once.
+- Behind the build: each tap is now held as its own value, so the second tap replaces the first; two new tests failed on the old behaviour, and a reviewer and a challenger found nothing to fix.
+
 ## 2026-12-11 · Badges wait for a shared recipe to finish saving · 47e23f7
 - For you: Saving a recipe someone sent you that earns a badge now shows the badge celebration once the save sheet has closed, so you see both.
 - Behind the build: the badge now waits for the import sheet the same way it waits for the "+" and Made it sheets; a reviewer and a challenger each read the change and found nothing to fix.

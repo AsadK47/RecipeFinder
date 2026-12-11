@@ -56,6 +56,10 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-12-11 (item pass: shared file re-tap — reviewer 0, challenger 0 defects; not fixed below)
+- Narrower than the Inbox line read: a failed read already clears the hold, so only a re-tap during a slow read or a wait behind a sheet benefits.
+- No test checks that `ContentView` keys `.task` on the whole `HeldFile` (`.task(id: openedFile?.url)` would regress silently) — view wiring, no unit seam.
+
 ## 2026-12-11 (item pass: StepIngredientMatcher same-name rows — reviewer + challenger fixed: first-row default and 1–1 ties picked wrong rows (Korean Chicken Bao, Fish Curry, Lemon Drizzle, Clay Pot) → evidence only, else every row stays; masking only full names → every candidate phrase; hyphenated notes never matched → split on non-letters; "(not the meringue sugar)" picked that row → brackets ignored; prep notes ("melt") picked rows → purposes only; plain beat garnishes ("to finish") → garnish keeps all; catalogue "never two same-key rows" test couldn't fail → Yule Log test; not fixed below)
 - ⚔️ [Logic] A stray note word elsewhere in the step still wins 1–0 ("…while you start the curry" in a marinade step picks "for the curry"). Later: score only near the mention, if testers see it.
 - ⚔️ [Logic] A lone plain row still beats a "for …" row the step doesn't name (Kofta curry step keeps the meatballs' plain salt; Apam Balik topping sugar) — ~2 bundled steps. Later: if testers see it.

@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 Shared file follow-ups — re-tap part landed cceeae3f (builder 2026-12-11; leftover branches agent/file-retap auto-cleanup, agent/file-retap-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 Name matching left raw (`QuickSnackSheet`, `SharedImportPlan.verdict` → `nameKey`); the Shared file line's rest (persist across kill, first-run UI test) is lower value.
 ✅ Inbox 🟡 `BadgeReveal.isHeld` counts the file import sheet landed 47e23f7 (builder 2026-12-11; leftover branch agent/badge-held-file-import auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner.
 ✅ Inbox 🟡 `AppRootView` first-run cold launch drops a shared file landed 181fe3e..4371437 (builder 2026-12-11; leftover branch agent/file-open-onboarding auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner — 🟡 `BadgeReveal.isHeld` doesn't count `pendingFileImport`.
 ✅ Inbox 🟡 `ContentView` `onOpenURL` dropped while a sheet is up landed 915344c..9b02ce6 (builder 2026-12-11, taken over from an idle session; leftover branches agent/file-open-sheet auto-cleanup, agent/file-open-sheet-red + -red2 unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. the new 🟡 first-run cold launch drops a shared file (`AppRootView` onboarding swap).

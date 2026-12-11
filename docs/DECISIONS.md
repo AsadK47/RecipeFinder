@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · Shared file re-tap re-reads (builder)
+- Held value is `SharedFileOpen.HeldFile { url, tap: UUID }`, not a bare URL: `.task(id:)` restarts only when the id changes, and the
+  `held() == file` guard must tell two taps of one URL apart. Rejected: a tap counter beside the URL (two pieces of state). The read
+  already cleared the hold after a failure, so the fix matters only for a re-tap during a slow/stuck read or a wait behind a sheet.
+  The stuck first `Task.detached` read can't be cancelled; its result is dropped. **Pre-mortem:** (1) same-file re-tap ignored →
+  `eachTapOfTheSameFileIsANewHold`; (2) the older open clears the newer tap → `aRetapOfTheSameFileWinsOverTheFirstOpen`; (3) one tap
+  delivered twice shows two sheets → second hold cancels the first task (traced; same as before).
+
 ## 2026-12-11 · Badge waits for the file import sheet (builder)
 - new `fileImportBusy` (true when the import sheet is shown, false in its `onDismiss`) feeds `BadgeReveal.isHeld(importingFile:)`
   and `isAnySheetUp`, mirroring `addRecipeBusy`; `pendingFileImport` alone can't be used — it goes nil at dismissal *start*.
