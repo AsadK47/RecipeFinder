@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · Profile redesign slice 3 (builder)
+- **Profile slice 3** (`agent/profile-taste`): Milestones are cook-log only — `CookingStory` lost its badge folding and
+  `badges:` input (badges live once, as medals); titles keep "meals cooked" (milestones count every cook, the stats row
+  counts dinners — `ProfileStats` doc). Rows show title + date only (the old detail line repeated the title). "See all"
+  pushes `MilestonesView` instead of expanding in place, like My Cookbook's See all. `BritishDate` is the one home for
+  Profile dates: en_GB, Gregorian years in the caller's time zone (challenger: a Buddhist calendar showed 2569);
+  MyCookbook lost its `locale:` parameters. Taste's headline wording kept ("You lean towards…") — the mock-up's
+  sentence was sample copy. **Pre-mortem:** (1) badges reappear in Milestones → the type has no badge case + UI test;
+  (2) US device shows "Nov 26" → `BritishDateTests` on the en_US simulator; (3) See all hides the first cook →
+  `testZZCaptureCookbook` asserts `story.row.first-cook` after See all (seeded log gives 4 milestones).
+
 ## 2026-12-11 · Profile redesign slice 2 (builder)
 - **Profile slice 2** (`agent/profile-cookbook`): small cards have no share button (mock-up has none) — share moved to
   See all's full-size pages (one tap there) plus a long-press Share on each card; `CookbookPage.cardLine` always en_GB

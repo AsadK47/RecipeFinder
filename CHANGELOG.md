@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Profile redesign, slice 3 · fce728d
+- For you: Your profile now shows your taste in one clear card and your Milestones — first cook, meals cooked and weeks in a row — with See all for the rest, then Food preferences at the bottom. Dates across your profile read the British way, like "26 Nov".
+- Behind the build: new tests pin British dates on any device and calendar and the order of milestones; a reviewer and a challenger read the change, and their catch — years on non-Gregorian calendars — was fixed and checked by CI before it shipped.
+
 ## 2026-12-11 · Profile redesign, slice 2 · cdb5460
 - For you: My Cookbook on your profile is now a row of photo cards you scroll sideways, each with the day you made it and your stars, and See all opens every page ready to share. Your four latest badges sit beneath as medals, with See all for the rest.
 - Behind the build: new tests pin British dates on the cards and that no badge shows twice; a challenger and a reviewer read the change, and their catch — medals too wide for the smallest screens — was fixed and checked by CI before it shipped.

@@ -1406,3 +1406,6 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - `MyCookbookView` has no empty state if every cooked dish goes while it's open (iCloud merge / delete) — rare; Back returns to Profile's slim card.
 - 0 earned badges shows "Badges · See all" with no medals — Welcome Aboard is earned on first open, so it's a transient state.
 - Long-press Share on cards is hidden from VoiceOver; See all's pages keep one-tap share with a label.
+- Profile slice 3 (2026-12-11): en_GB short September reads "Sept" on current CLDR — correct British style, untested; a test would pin an ICU detail.
+- Milestone row dates (`MilestonesSection.swift`) and the badge "Earned" date (`BadgePagerView.swift`) have no value assertion — thin `BritishDate` calls, the helper is tested.
+- `ProfileStats.cookingSince` builds its own en_GB formatter — fold into `BritishDate.monthYear` next time Profile is touched (WIP=1).
