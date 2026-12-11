@@ -89,9 +89,12 @@ enum StepIngredientMatcher {
             }
             // A garnish named only by a shortened form gives way to a cooking row there: in "a quarter of the cream"
             // with "heavy whipping cream" and "whipped cream, to serve", the cook means the cream they cook with. A
-            // garnish named in full ("the butter" for "butter, to finish") stays — same-name rows are decided above.
-            let cookingHits = tierHits.filter { !garnishRows.contains($0.candidate.index) }.flatMap { $0.hits }
+            // garnish named in full ("the butter" for "butter, to finish") or sharing the cooking row's name stays — same-name
+            // rows are decided above.
             for (candidate, hits) in tierHits where found[candidate.index] == nil {
+                let cookingHits = tierHits.filter { other in
+                    !garnishRows.contains(other.candidate.index) && keys[other.candidate.index] != keys[candidate.index]
+                }.flatMap { $0.hits }
                 let kept = garnishRows.contains(candidate.index) && !candidate.isFullName
                     ? hits.filter { hit in !cookingHits.contains { $0.overlaps(hit) } }
                     : hits
