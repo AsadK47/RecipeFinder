@@ -34,6 +34,11 @@ enum StepIngredientMatcher {
         "half", "remaining", "rest", "more", "extra", "some", "few", "little", "handful", "pinch", "splash",
         "dash"
     ]
+    /// Words that set an amount only before "of" ("a third of the oil", "the last of the oil"), since they also
+    /// order things ("a third bowl", "add the oil last") or are verbs ("quarter the tomato").
+    private static let partialOfWords: Set<String> = [
+        "quarter", "quarters", "third", "thirds", "last", "most"
+    ]
 
     private struct Candidate {
         let words: [String]
@@ -112,8 +117,14 @@ enum StepIngredientMatcher {
     private static func stepGivesAmount(before range: Range<String.Index>, in text: String) -> Bool {
         let words = wordsBefore(range, in: text)
         let own = words.lastIndex { ["and", "or", "then"].contains($0) }.map { words[($0 + 1)...] } ?? words[...]
-        return own.contains { word in
-            partialAmountWords.contains(word) || word.contains(where: { $0.isNumber || "½¼¾⅓⅔".contains($0) })
+        let clause = Array(own)
+        return clause.indices.contains { i in
+            let word = clause[i]
+            // "three-quarters" and "two-thirds" are read by their last part.
+            let part = word.split(separator: "-").last.map(String.init) ?? word
+            let beforeOf = i + 1 < clause.count && clause[i + 1] == "of"
+            return partialAmountWords.contains(word) || (beforeOf && partialOfWords.contains(part))
+                || word.contains(where: { $0.isNumber || "½¼¾⅓⅔".contains($0) })
         }
     }
 
