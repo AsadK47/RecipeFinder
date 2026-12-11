@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-11 Inbox 🟡 StepIngredientMatcher same-key rows + "tuna in spring water" — `agent/step-twin-rows` (red proof `agent/step-twin-rows-red`).
 - Profile: ✅ 🐞 Profile redesign DONE — slices 1 efa400e..4ca1e90, 2 638ed18..cdb5460, 3 8114447..fce728d (builder 2026-12-11).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -257,6 +258,7 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **StepIngredientMatcher same-name rows** (builder 2026-12-11): one row per step per shared key, chosen by note words in the step (stemmed; words inside any ingredient name don't count, so "soy sauce" never picks "for the sauce") > no "for/to" purpose > first row (lists follow cooking order). Rejected: chip none on a tie (loses the amount on ~100 recipes' first uses), per-span winners (a loser's shorter candidate re-chips on a second mention). Different-key same-span ties (Mousse "cream") left to their own Inbox line. "X in Y" names match by X; "chunks" generic + cut. Pre-mortem: (1) wrong row on a step → purpose/serve/marinade tests; (2) packed food still silent → packed-food tests; (3) a twin still double-chips somewhere → catalogue-wide `noBundledStepShowsSameNameTwice`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
