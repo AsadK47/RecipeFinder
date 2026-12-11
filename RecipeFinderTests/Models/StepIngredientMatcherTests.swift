@@ -329,7 +329,7 @@ struct StepIngredientMatcherTests {
     @Test("A unit measuring another food isn't an ingredient named after that unit", arguments: [
         "Spread over about 1 cup frosting.",
         "Pour in 2 cups of milk.",
-        "Stir in a cup milk.",
+        "Stir in a cup flour.",
     ])
     func unitBeforeAnotherFood(step: String) {
         #expect(used(step, ["peanut butter cups, chopped"]).isEmpty)
