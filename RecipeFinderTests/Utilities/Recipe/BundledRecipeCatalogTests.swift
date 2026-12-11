@@ -449,10 +449,10 @@ struct BundledRecipeCatalogTests {
         // Each row cooking mode should chip on some step, with the list's amount (tomato paste: all 2 tbsp).
         let used = steps.flatMap { StepIngredientMatcher.uses(in: $0, from: recipe.ingredients) }
         for name in ["leek", "mushrooms", "chillies, diced", "bell pepper", "carrots", "tomato paste", "parsley"] {
-            let index = try #require(recipe.ingredients.firstIndex { $0.name.hasPrefix(name) })
+            let index = try #require(recipe.ingredients.firstIndex { $0.name.lowercased().hasPrefix(name) })
             #expect(used.contains { $0.index == index }, "no step uses the \(name)")
         }
-        let paste = try #require(recipe.ingredients.firstIndex { $0.name == "tomato paste" })
+        let paste = try #require(recipe.ingredients.firstIndex { $0.name.lowercased() == "tomato paste" })
         #expect(!used.contains { $0.index == paste && $0.stepGivesAmount }, "a step uses only part of the tomato paste")
     }
 
