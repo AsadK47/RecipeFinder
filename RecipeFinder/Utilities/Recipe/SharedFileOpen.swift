@@ -8,6 +8,7 @@ enum SharedFileOpen {
     struct HeldFile: Equatable, Sendable {
         let url: URL
         let tap: UUID
+        static func == (lhs: HeldFile, rhs: HeldFile) -> Bool { lhs.url == rhs.url } // red proof: old URL identity
     }
 
     /// Holds an opened URL when it is a shared recipe file; nil for anything else.
