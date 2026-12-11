@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `AppRootView` first-run cold launch drops a shared file landed 181fe3e..4371437 (builder 2026-12-11; leftover branch agent/file-open-onboarding auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner — 🟡 `BadgeReveal.isHeld` doesn't count `pendingFileImport`.
 ✅ Inbox 🟡 `ContentView` `onOpenURL` dropped while a sheet is up landed 915344c..9b02ce6 (builder 2026-12-11, taken over from an idle session; leftover branches agent/file-open-sheet auto-cleanup, agent/file-open-sheet-red + -red2 unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. the new 🟡 first-run cold launch drops a shared file (`AppRootView` onboarding swap).
 ✅ Inbox 🟡 Peanut Butter Cake "1 cup frosting" unit word landed 39fbc99..4e7cd03 (builder 2026-12-11; leftover branches agent/unit-word-head auto-cleanup, agent/unit-word-head-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `ContentView` `onOpenURL` dropped while a sheet is up.
 ✅ Inbox 🟡 Chocolate Mousse fold/chips landed 2fd3fe9..1158a6b (builder 2026-12-11; leftover branches agent/mousse-chips auto-cleanup, agent/mousse-chips-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — 🟡 Peanut Butter Chocolate Layer Cake "1 cup frosting" chips "cups" rows (unit word as head), or 🟡 `ContentView` `onOpenURL` dropped while a sheet is up.

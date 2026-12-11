@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · Shared file held above onboarding (builder)
+- chose *hold the URL in `AppRootView` and open it from `ContentView` with `.task(id:)`* over *defer onboarding when a
+  file arrives* (changes first-run flow) and over *a shared singleton inbox* (more state; @State is enough while the
+  process lives). `.task(id:)` gives cancel-on-newer-file and cancel-on-view-gone for free, replacing `fileOpenTask`.
+  The open clears the URL only if the root still holds that same URL — a newer file can land before SwiftUI cancels
+  the older open (reviewer). `showOnboarding` is now computed before the first frame, so ContentView no longer flashes
+  then leaves mid-open. Accepted: URL lost if the app dies mid-onboarding; same-URL re-tap doesn't re-read (Inbox 🟡).
+
 ## 2026-12-11 · Shared recipe file waits for sheets (builder)
 - chose *hold until no sheet is up*
   (poll 300 ms, `SharedFileOpen.waitUntilClear`, probe walks every foreground window's controller tree for a

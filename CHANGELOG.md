@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · A shared recipe opened on first launch waits for you · 4371437
+- For you: Opening a RecipeFinder recipe someone sent you as your very first launch now keeps it safe while you set up, and shows it as soon as you're in.
+- Behind the build: the opened file is now held at the top of the app and shown only once; a reviewer caught two timing edges (a newer file and the first-frame swap), both fixed and covered by tests before it shipped.
+
 ## 2026-12-11 · Shared recipes open after the sheet you're in · 9b02ce6
 - For you: Tapping a shared RecipeFinder recipe while a sheet is open in the app now brings it up as soon as you close that sheet.
 - Behind the build: new tests failed on the old code and pass on the new wait; a reviewer and a challenger read the change, and the challenger's catch — the moment between cooking mode closing and Made it opening — was fixed before it shipped.
