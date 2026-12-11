@@ -4,8 +4,9 @@ import Foundation
 /// Imports keep the source's course name ("Dinner", "Main Course"), so a dinner is any of these, not only the
 /// bundled "Main" / "Soup" (challenger 2026-12-11: imported dinners counted 0 and never reached the deck).
 enum RecipeCourse {
+    /// Keep in step with the parser's course words (`RecipeParser+WPRM.swift` `courseWords`).
     static let dinnerCourses: Set<String> = [
-        "main", "mains", "main course", "main courses", "main dish", "main dishes", "dinner", "dinners", "supper",
+        "main meal", "main meals", "main", "mains", "main course", "main courses", "main dish", "main dishes", "dinner", "dinners", "supper",
         "entree", "entrée", "entrees", "entrées", "soup", "soups",
     ]
 

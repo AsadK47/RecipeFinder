@@ -54,14 +54,16 @@ struct ProfileStatsTests {
     }
 
     @Test("an imported dinner counts whatever the source calls the course", arguments: [
-        "Dinner", "Main Course", "main dish", " Mains ", "Entrée", "Supper", "SOUP",
+        "Dinner", "Main Course", "main dish", " Mains ", "Entrée", "Supper", "SOUP", "Main Meal",
     ])
     func importedCourses(category: String) {
         let stats = ProfileStats.stats(recipes: [recipe("Imported", cookCount: 2, category: category)], streakWeeks: 0)
         #expect(stats.first { $0.id == "dinners" }?.value == 2)
     }
 
-    @Test("not dinners: desserts, sides, breakfasts, drinks", arguments: ["Dessert", "Side", "Breakfast", "Drink", ""])
+    @Test("not dinners: desserts, sides, breakfasts, drinks", arguments: [
+        "Dessert", "Side", "Breakfast", "Drink", "", "Starter", "Lunch", "Snack",
+    ])
     func notDinners(category: String) {
         #expect(!RecipeCourse.isDinner(recipe("X", category: category)))
     }
