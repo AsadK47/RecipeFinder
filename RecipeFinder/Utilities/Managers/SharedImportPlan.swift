@@ -53,14 +53,10 @@ struct SharedImportPlan: Equatable {
     }
 
     static func verdict(for recipe: RecipeModel, existingNames: [String]) -> Verdict {
-        let key = nameKey(recipe.name)
-        if existingNames.contains(where: { nameKey($0) == key }) { return .duplicate }
+        let key = recipe.name.nameKey
+        if existingNames.contains(where: { $0.nameKey == key }) { return .duplicate }
         if recipe.ingredients.isEmpty || recipe.instructions.isEmpty { return .incomplete }
         return .add
-    }
-
-    private static func nameKey(_ name: String) -> String {
-        name.trimmingCharacters(in: .whitespaces).lowercased()
     }
 }
 

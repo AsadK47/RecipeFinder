@@ -236,6 +236,26 @@ import Testing
         #expect(reply == "You're cooking Dal right now. Close it first, then ask again.")
     }
 
+    private static func recipe(_ name: String) -> RecipeModel {
+        RecipeModel(
+            name: name, category: "Main", difficulty: "Basic", prepTime: "5 min", cookingTime: "10 min",
+            baseServings: 2, ingredients: [Ingredient(baseQuantity: 1, unit: "", name: "egg")],
+            prePrepInstructions: [], instructions: ["Whisk"], notes: ""
+        )
+    }
+
+    /// A saved name with a stray newline (scraped titles) still answers "Open Fish pie" exactly.
+    @Test func voiceFindsASavedNameWithATrailingNewline() {
+        let recipes = [Self.recipe("Fish pie topping"), Self.recipe("Fish pie\n")]
+        #expect(OpenRecipeIntent.recipe(named: "fish pie", in: recipes)?.name == "Fish pie\n")
+    }
+
+    @Test func voiceFallsBackToAPartOfTheName() {
+        let recipes = [Self.recipe("Chicken soup"), Self.recipe("Dal")]
+        #expect(OpenRecipeIntent.recipe(named: "chicken", in: recipes)?.name == "Chicken soup")
+        #expect(OpenRecipeIntent.recipe(named: "Lasagne", in: recipes) == nil)
+    }
+
     @Test func openRecipeIntentOnlyOpensThePage() {
         #expect(OpenRecipeIntent.request(for: id) == RecipeOpenRequest(recipeId: id, startsCooking: false))
     }

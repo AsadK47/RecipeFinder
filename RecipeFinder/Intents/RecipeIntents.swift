@@ -72,15 +72,21 @@ struct OpenRecipeIntent: AppIntent {
         RecipeOpenRequest(recipeId: recipeId)
     }
 
+    /// The recipe a spoken name means: an exact `nameKey` match first, so "Chicken Soup" doesn't open "Chicken" and a
+    /// saved "Fish pie\n" still answers "Fish pie"; else the first name containing it. Shared with Start Cooking.
+    static func recipe(named name: String, in recipes: [RecipeModel]) -> RecipeModel? {
+        let key = name.nameKey
+        return recipes.first { $0.name.nameKey == key }
+            ?? recipes.first { $0.name.localizedCaseInsensitiveContains(name.trimmed) }
+    }
+
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let name = recipeName.trimmed
         guard !name.isEmpty else {
             throw $recipeName.needsValueError("Which recipe would you like to open?")
         }
         let recipes = await MainActor.run { PersistenceController.shared.fetchRecipes() }
-        // Prefer an exact name match so "Chicken Soup" doesn't open "Chicken"; fall back to a substring match.
-        let match = recipes.first { $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }
-            ?? recipes.first { $0.name.localizedCaseInsensitiveContains(name) }
+        let match = Self.recipe(named: name, in: recipes)
         guard let recipe = match else {
             throw $recipeName.needsValueError("Couldn't find a recipe called \"\(name)\". Try a different name.")
         }
@@ -129,9 +135,7 @@ struct StartCookingIntent: AppIntent {
             throw $recipeName.needsValueError("What would you like to cook?")
         }
         let recipes = await MainActor.run { PersistenceController.shared.fetchRecipes() }
-        // Prefer an exact name match so a substring doesn't open the wrong recipe; fall back to a substring match.
-        let match = recipes.first { $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }
-            ?? recipes.first { $0.name.localizedCaseInsensitiveContains(name) }
+        let match = OpenRecipeIntent.recipe(named: name, in: recipes)
         guard let recipe = match else {
             throw $recipeName.needsValueError("Couldn't find a recipe called \"\(name)\". Try a different name.")
         }

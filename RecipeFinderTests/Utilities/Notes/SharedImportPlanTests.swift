@@ -90,9 +90,10 @@ import Foundation
         #expect(SharedImportPlan.verdict(for: Self.recipe(" Soup"), existingNames: [existing]) == .duplicate)
     }
 
-    @Test func nameDifferingByANewlineIsNotADuplicate() {
-        // Pins the original rule: only spaces are trimmed, so a trailing newline makes a different name.
-        #expect(SharedImportPlan.verdict(for: Self.recipe("Soup\n"), existingNames: ["Soup"]) == .add)
+    /// Same rule as `String.nameKey` everywhere else: a scraped "Soup\n" is the saved "Soup", not a twin.
+    @Test(arguments: [("Soup\n", "Soup"), ("Soup", "soup\n"), ("\tSoup", "Soup"), ("Soup\r\n", "SOUP")])
+    func nameDifferingByANewlineIsADuplicate(shared: String, existing: String) {
+        #expect(SharedImportPlan.verdict(for: Self.recipe(shared), existingNames: [existing]) == .duplicate)
     }
 
     @Test func missingIngredientsOrStepsIsIncomplete() {

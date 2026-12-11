@@ -6,7 +6,7 @@ struct ShoppingQuickAddSheet: View {
     var body: some View {
         QuickAddSheetView(
             isItemAdded: { ingredient in
-                shoppingManager.items.contains { $0.name.lowercased() == ingredient.lowercased() }
+                shoppingManager.items.contains { $0.name.nameKey == ingredient.nameKey }
             },
             onAdd: { ingredient in
                 shoppingManager.addItem(name: ingredient)
