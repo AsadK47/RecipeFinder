@@ -47,6 +47,11 @@ import Foundation
         #expect(RecipeLibraryFacets(recipes: recipes).cuisines == ["Italian", "Thai"])
     }
 
+    @Test func cuisineChipsTidyInnerSpacing() {
+        let recipes = [Self.recipe("Main", cuisine: "Middle  Eastern"), Self.recipe("Main", cuisine: "middle eastern")]
+        #expect(RecipeLibraryFacets(recipes: recipes).cuisines == ["Middle Eastern"])
+    }
+
     /// The filter sheet lists difficulty easiest first, the same list the recipe editor offers.
     @Test func difficultiesMatchTheEditorEasiestFirst() {
         #expect(RecipeLibraryFacets.difficulties == ["Basic", "Intermediate", "Expert"])
