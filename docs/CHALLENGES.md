@@ -1419,3 +1419,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-12-11 (One dinner-course rule — fixed: imported "Dinner"/"Main Course" never reached Plan my week or Use soon → shared `RecipeCourse`; "main meal" missing vs parser course words → added)
 - ⚔️ [Logic] `RecipeCourse.dinnerCourses` and the parser's `courseWords` are two lists tied only by a comment — derive one from the other if they drift again.
 - ⚔️ [Data] Joined categories ("Lunch/Dinner", "Dinner, Main Course") stored as-is aren't dinners; the parser's `isCourse` splits them, `RecipeCourse` doesn't.
+
+## 2026-12-11 (Chocolate Mousse cream garnish tie — fixed: garnish dropped on serving steps / same-name twins / full names, "to fry" read as garnish)
+- ⚔️ [Logic] `stem("topped")` is "topp", so "topped with…" doesn't count as naming a "to top" garnish, which may then give way. No bundled case; fix if an import shows it.
+- ⚔️ [Logic] The give-way works within one tier only: "double cream" + "cream, to serve" on "Top with the cream" still shows only the garnish (full-name tier first). No bundled case.

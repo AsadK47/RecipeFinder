@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 Chocolate Mousse "cream" garnish tie landed 4611621..e184e50 (builder 2026-12-11; leftover branches agent/mousse-cream-tie auto-cleanup, agent/mousse-cream-tie-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `ContentView` `onOpenURL` dropped while a sheet is up, or the new 🟡 Mousse fold/shaved-chocolate chips.
 ✅ Inbox 🟡 One dinner-course rule (`RecipeCourse`) landed ad31f82..ce65ff1 (builder 2026-12-11; leftover branches agent/dinner-courses auto-cleanup, agent/dinner-courses-red unmerged — delete). Next: the next unticked Inbox 🟡 needing no owner — 🟡 Chocolate Mousse "cream" different-key same-span tie (`StepIngredientMatcher`).
 ✅ Inbox 🟡 StepIngredientMatcher same-name rows + packed foods landed dd8a43c..e41c191 (builder 2026-12-11; leftover branches agent/step-twin-rows auto-cleanup, agent/step-twin-rows-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner (e.g. 🟡 Chocolate Mousse "cream" — different-key same-span tie, same mechanism could extend `sameNameRowsLeftOut`; or 🟡 `PlanDeck.dinnerRecipes` dinner courses).
 ✅ 🐞 Profile redesign slice 3 landed 8114447..fce728d (builder 2026-12-11) — item done (leftover branch agent/profile-taste auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner and not held by another session (e.g. 🟡 `StepIngredientMatcher` same-key rows, BACKLOG ~938).

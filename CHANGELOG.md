@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Cooking mode keeps garnishes for the finish · e184e50
+- For you: Cooking mode now shows the cream you cook with on steps like "a quarter of the cream", and keeps cream, sugar or herbs set aside to serve for the steps where you finish the dish.
+- Behind the build: new tests failed on the old matcher and pass on the new one; a reviewer and a challenger ran it over every bundled recipe twice, and their catches — serving steps losing their garnish, frying oil read as a garnish — were fixed before it shipped.
+
 ## 2026-12-11 · Imported dinners join Plan my week · ce65ff1
 - For you: Recipes you import as "Dinner", "Main Course" or "Main Meal" now count as dinners everywhere — Plan my week deals them, Use soon suggests them and your profile counts them when you cook.
 - Behind the build: new tests failed on the old rule and pass on the new one shared by all three places; a reviewer and a challenger read the change, and the challenger's catch — "Main Meal" missing — was fixed before it shipped.
