@@ -174,9 +174,10 @@ struct RecipeFilterCriteria: Hashable {
         timeOption > 120 ? minutes > 120 : minutes <= timeOption
     }
 
-    /// "Italian", "italian " and "ITALIAN" are one cuisine: typed, imported and edited spellings drift.
+    /// "Italian", "italian " and "ITALIAN" are one cuisine: typed, imported and edited spellings drift. Same rule as
+    /// `String.nameKey`, which Discover's chapters group by.
     static func cuisineKey(_ cuisine: String) -> String {
-        cuisine.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        cuisine.nameKey
     }
 
     /// The filter sheet's cuisine list: one entry per cuisine (first spelling, trimmed), sorted, blanks dropped.

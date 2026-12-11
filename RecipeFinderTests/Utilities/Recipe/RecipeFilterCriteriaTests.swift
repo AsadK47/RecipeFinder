@@ -379,6 +379,14 @@ struct RecipeFilterCriteriaTests {
         #expect(RecipeFilterCriteria.distinctCuisines(in: recipes) == ["Italian", "Mexican"])
     }
 
+    /// One rule with `String.nameKey`, so Discover chapters and the filter sheet agree on what one cuisine is.
+    @Test("Inner spacing doesn't split a cuisine")
+    func cuisineKey_collapsesInnerSpacing() {
+        #expect(RecipeFilterCriteria.cuisineKey("Middle  Eastern") == RecipeFilterCriteria.cuisineKey("middle eastern"))
+        let recipes = [makeRecipe(name: "A", cuisine: "Middle Eastern"), makeRecipe(name: "B", cuisine: "Middle  Eastern")]
+        #expect(RecipeFilterCriteria.distinctCuisines(in: recipes) == ["Middle Eastern"])
+    }
+
     // MARK: - Sort order
 
     @Test("Sort nameAZ orders recipes alphabetically ascending")
