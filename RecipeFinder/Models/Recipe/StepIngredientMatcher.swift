@@ -62,12 +62,13 @@ enum StepIngredientMatcher {
         let keys = ingredients.map { IngredientNameFormatter.matchKey($0.name).split(separator: " ").map(String.init) }
         // The last word of every ingredient name: "garlic cloves" is garlic, so "cloves" there isn't the spice.
         let nameEnds = Set(keys.compactMap(\.last))
-        let twinsLeftOut = sameNameRowsLeftOut(in: text, ingredients: ingredients, keys: keys)
+        let allCandidates = keys.enumerated().flatMap { i, key in self.candidates(for: key, index: i) }
+        let nameSpans = allCandidates.flatMap { ranges(of: $0.words, in: text) }
+        let twinsLeftOut = sameNameRowsLeftOut(in: text, ingredients: ingredients, keys: keys, nameSpans: nameSpans)
 
         // Longest phrase first, full names before partial ones; each tier claims its spans before the next, so
         // "sesame oil" and "spring onions" aren't also read as the plain oil or onion.
-        let candidates = keys.enumerated().filter { !twinsLeftOut.contains($0.offset) }
-            .flatMap { i, key in self.candidates(for: key, index: i) }
+        let candidates = allCandidates.filter { !twinsLeftOut.contains($0.index) }
             .sorted { ($0.words.count, $0.isFullName ? 1 : 0) > ($1.words.count, $1.isFullName ? 1 : 0) }
         var claimed: [Range<String.Index>] = []
         var found: [Int: Bool] = [:]
@@ -95,29 +96,46 @@ enum StepIngredientMatcher {
     }
 
     /// Rows sharing a name ("double cream, for the ganache" + "double cream") would both show, with both amounts,
-    /// on every step naming it. Each step keeps one: the row whose note words it uses outside any ingredient name
-    /// ("To make the ganache…", "Marinate…" for "for the marinade"), else a row with no "for …"/"to …" purpose,
-    /// else the first — recipes list ingredients in the order they're used.
-    private static func sameNameRowsLeftOut(in text: String, ingredients: [Ingredient], keys: [[String]]) -> Set<Int> {
+    /// on every step naming it. A step drops a row only on evidence: rows whose note words it uses outside any
+    /// ingredient name ("To make the ganache…", "Marinate…" for "for the marinade") beat those it doesn't, and with
+    /// no such word a lone plain row beats rows set aside "for …"/"to …" something. Otherwise every row stays —
+    /// a guess would show the wrong amount as if it were right.
+    private static func sameNameRowsLeftOut(in text: String, ingredients: [Ingredient], keys: [[String]],
+                                            nameSpans: [Range<String.Index>]) -> Set<Int> {
         let groups = Dictionary(grouping: keys.indices.filter { !keys[$0].isEmpty }) { keys[$0] }
             .values.filter { $0.count > 1 }
         guard !groups.isEmpty else { return [] }
-        let nameSpans = keys.flatMap { ranges(of: $0, in: text) }
         let stepStems = freeWordStems(in: text, outside: nameSpans)
         var leftOut: Set<Int> = []
         for group in groups {
-            let ranked = group.map { index -> (index: Int, score: Int, plain: Int) in
-                let clauses = (IngredientNameFormatter.extractPreparationNotes(ingredients[index].name) ?? "")
-                    .split(separator: ",").map { $0.split(whereSeparator: \.isWhitespace).map(String.init) }
-                let stems = Set(clauses.joined().map { String($0.filter(\.isLetter)) }
-                    .filter { $0.count >= 3 && !noteStopWords.contains($0) }.map(stem))
-                let hasPurpose = clauses.contains { ["for", "to"].contains($0.first ?? "") }
-                return (index, stems.intersection(stepStems).count, hasPurpose ? 0 : 1)
+            let rows = group.map { index -> (index: Int, score: Int, clauses: [[String]]) in
+                let clauses = noteClauses(ingredients[index].name)
+                let stems = Set(clauses.joined().filter { $0.count >= 3 && !noteStopWords.contains($0) }.map(stem))
+                return (index, stems.intersection(stepStems).count, clauses)
             }
-            let keep = ranked.max { ($0.score, $0.plain, -$0.index) < ($1.score, $1.plain, -$1.index) }?.index
-            leftOut.formUnion(group.filter { $0 != keep })
+            let top = rows.map(\.score).max() ?? 0
+            if top > 0 {
+                leftOut.formUnion(rows.filter { $0.score < top }.map(\.index))
+                continue
+            }
+            let plain = rows.filter { $0.clauses.isEmpty }
+            let restHavePurpose = rows.allSatisfy { row in
+                row.clauses.isEmpty || row.clauses.contains { ["for", "to"].contains($0.first ?? "") }
+            }
+            if plain.count == 1, restHavePurpose {
+                leftOut.formUnion(rows.filter { !$0.clauses.isEmpty }.map(\.index))
+            }
         }
         return leftOut
+    }
+
+    /// The comma clauses after an ingredient's name, as lowercase words: "double cream, for the ganache" →
+    /// [["for", "the", "ganache"]]. Brackets are dropped ("salt (0.75 tsp if using unsalted butter)" has none).
+    private static func noteClauses(_ name: String) -> [[String]] {
+        let unbracketed = name.lowercased().replacingOccurrences(of: #"\([^)]*\)?"#, with: "", options: .regularExpression)
+        return unbracketed.split(separator: ",").dropFirst()
+            .map { clause in clause.split { !$0.isLetter }.map(String.init) }
+            .filter { !$0.isEmpty }
     }
 
     /// Stems of the step's words that aren't part of an ingredient's name ("sauce" in "soy sauce" names no purpose).
