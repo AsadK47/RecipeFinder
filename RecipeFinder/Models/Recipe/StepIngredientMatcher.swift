@@ -65,7 +65,15 @@ enum StepIngredientMatcher {
         let nameEnds = Set(keys.compactMap(\.last))
         let allCandidates = keys.enumerated().flatMap { i, key in self.candidates(for: key, index: i) }
         let twinsLeftOut = sameNameRowsLeftOut(in: text, ingredients: ingredients, keys: keys, names: allCandidates)
-        let garnishRows = Set(ingredients.indices.filter { isGarnish(ingredients[$0].name) })
+        // Garnish rows whose purpose ("to serve", "to dust") the step doesn't name may give way below.
+        let garnishPurposes = ingredients.indices.reduce(into: [Int: Set<String>]()) { purposes, i in
+            let words = garnishPurposeWords(ingredients[i].name)
+            if !words.isEmpty { purposes[i] = Set(words.map(stem)) }
+        }
+        let stepStems: Set<String> = garnishPurposes.isEmpty
+            ? [] : freeWordStems(in: text, outside: allCandidates.flatMap { ranges(of: $0.words, in: text) })
+        let garnishRows = Set(garnishPurposes.keys)
+        let yieldingGarnishes = Set(garnishPurposes.filter { $0.value.isDisjoint(with: stepStems) }.keys)
 
         // Longest phrase first, full names before partial ones; each tier claims its spans before the next, so
         // "sesame oil" and "spring onions" aren't also read as the plain oil or onion.
@@ -88,14 +96,14 @@ enum StepIngredientMatcher {
                 })
             }
             // A garnish named only by a shortened form gives way to a cooking row there: in "a quarter of the cream"
-            // with "heavy whipping cream" and "whipped cream, to serve", the cook means the cream they cook with. A
-            // garnish named in full ("the butter" for "butter, to finish") or sharing the cooking row's name stays — same-name
-            // rows are decided above.
+            // with "heavy whipping cream" and "whipped cream, to serve", the cook means the cream they cook with. It
+            // stays when named in full ("the butter" for "butter, to finish"), when it shares the cooking row's name
+            // (same-name rows are decided above) or when the step names its purpose ("Dust with sugar").
             for (candidate, hits) in tierHits where found[candidate.index] == nil {
                 let cookingHits = tierHits.filter { other in
                     !garnishRows.contains(other.candidate.index) && keys[other.candidate.index] != keys[candidate.index]
                 }.flatMap { $0.hits }
-                let kept = garnishRows.contains(candidate.index) && !candidate.isFullName
+                let kept = yieldingGarnishes.contains(candidate.index) && !candidate.isFullName
                     ? hits.filter { hit in !cookingHits.contains { $0.overlaps(hit) } }
                     : hits
                 guard let first = kept.first else { continue }
@@ -141,10 +149,16 @@ enum StepIngredientMatcher {
         return leftOut
     }
 
-    /// A row set aside "to serve" or "to garnish" rather than cooked in. "Black pepper, to taste" is cooked in, so a
-    /// step's "pepper" with a bell pepper in the recipe still shows both.
-    private static func isGarnish(_ name: String) -> Bool {
-        noteClauses(name).contains { $0.first == "to" && !$0.contains("taste") }
+    /// Verbs of a row set aside to finish a dish ("to serve", "to dust"), not cooked in ("to taste", "to fry").
+    private static let garnishVerbs: Set<String> = [
+        "serve", "garnish", "finish", "decorate", "dust", "top", "drizzle", "sprinkle", "scatter"
+    ]
+
+    /// The garnish verbs of a row's "to …" notes: "icing sugar, to dust" → ["dust"]; "oil, to fry" → [].
+    private static func garnishPurposeWords(_ name: String) -> [String] {
+        noteClauses(name).compactMap { clause in
+            clause.count > 1 && clause[0] == "to" && garnishVerbs.contains(clause[1]) ? clause[1] : nil
+        }
     }
 
     /// The comma clauses after an ingredient's name, as lowercase words: "double cream, for the ganache" →

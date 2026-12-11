@@ -197,8 +197,18 @@ struct StepIngredientMatcherTests {
         #expect(used("Squeeze over the lemon.", ["lemons", "lemon, juiced, to serve"]) == [0, 1])
         // Same-name rows named by a shortened form are left to the same-name rule, which keeps both here.
         #expect(used("Finish with a drizzle of condensed milk.", ["sweetened condensed milk", "sweetened condensed milk, to serve"]) == [0, 1])
-        // Seasoning "to taste" is cooked in, so it isn't a garnish.
+        // Seasoning "to taste" and frying oil are cooked in, so they aren't garnishes.
         #expect(used("Season with the pepper.", ["red bell pepper", "black pepper, to taste"]) == [0, 1])
+        #expect(used("Heat the oil in a wok.", ["vegetable oil, to fry", "toasted sesame oil"]) == [0, 1])
+    }
+
+    @Test("A garnish stays on a step that names its purpose ('Dust with sugar')", arguments: [
+        ("Dust with sugar and serve.", ["icing sugar, to dust", "caster sugar"]),
+        ("Scatter over the almonds and serve.", ["flaked almonds, to serve", "ground almonds"]),
+        ("Garnish with the onions.", ["spring onions, sliced, to garnish", "brown onion"]),
+    ])
+    func garnishStaysWhenStepNamesPurpose(step: String, names: [String]) {
+        #expect(used(step, names) == [0, 1])
     }
 
     @Test("A purpose word inside a shorter form of another name ('soy sauce' for 'light soy sauce') isn't evidence")
