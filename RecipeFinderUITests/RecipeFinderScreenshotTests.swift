@@ -1429,8 +1429,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertNotNil(value.range(of: #"[1-9]\d* weeks? in a row"#, options: .regularExpression),
                         "Profile's stats row should count the seeded weeks: \(value)")
         XCTAssertTrue(app.staticTexts["me.cookingSince"].exists, "With cooks recorded the header says since when.")
-        // The meal count is said once on You (Screen rule 4): not again under the cookbook's title.
-        XCTAssertFalse(app.staticTexts["cookbook.headline"].exists, "My Cookbook shouldn't repeat the meal count.")
+        // Cooking counts live once, in Profile's stats row (Screen rule 4): not again under the cookbook's title.
+        XCTAssertFalse(app.staticTexts["cookbook.headline"].exists, "My Cookbook shouldn't repeat the cook count.")
         // A page shares as a picture: the share button on the page opens a preview of exactly what gets sent.
         let share = app.buttons["cookbook.page.share"].firstMatch
         checkpoint(app, "cookbook share button")

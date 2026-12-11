@@ -53,12 +53,34 @@ struct ProfileStatsTests {
         #expect(stats.first { $0.id == "dinners" }?.value == 5)
     }
 
-    @Test("saved = recipes you added or hearted, not the untouched starters")
+    @Test("an imported dinner counts whatever the source calls the course", arguments: [
+        "Dinner", "Main Course", "main dish", " Mains ", "Entrée", "Supper", "SOUP",
+    ])
+    func importedCourses(category: String) {
+        let stats = ProfileStats.stats(recipes: [recipe("Imported", cookCount: 2, category: category)], streakWeeks: 0)
+        #expect(stats.first { $0.id == "dinners" }?.value == 2)
+    }
+
+    @Test("not dinners: desserts, sides, breakfasts, drinks", arguments: ["Dessert", "Side", "Breakfast", "Drink", ""])
+    func notDinners(category: String) {
+        #expect(!ProfileStats.isDinner(recipe("X", category: category)))
+    }
+
+    @Test("a negative cook count from bad data counts as zero")
+    func negativeCookCount() {
+        let stats = ProfileStats.stats(recipes: [recipe("Dal", cookCount: -3), recipe("Pie", cookCount: 2)],
+                                       streakWeeks: 0)
+        #expect(stats.first { $0.id == "dinners" }?.value == 2)
+    }
+
+    @Test("saved = recipes you added, the Collector badges' count — not starters, hearted or not")
     func savedRecipes() {
         let recipes = [recipe("Mine"), recipe("Starter", sample: true),
                        recipe("Loved starter", sample: true, favourite: true)]
         let stats = ProfileStats.stats(recipes: recipes, streakWeeks: 0)
-        #expect(stats.first { $0.id == "saved" }?.value == 2)
+        #expect(stats.first { $0.id == "saved" }?.value == 1)
+        #expect(stats.first { $0.id == "saved" }?.value == BadgeMetrics.from(recipes: recipes, streakWeeks: 0)
+            .recipesCollected)
     }
 
     @Test("the streak is the cook log's weeks in a row")

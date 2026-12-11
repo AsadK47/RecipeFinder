@@ -72,7 +72,7 @@ struct TasteFingerprint: Equatable, Sendable {
     /// (spicy — chilli is in most curries) doesn't win every tie.
     var strongest: TasteShare? { ranked.first }
 
-    /// "You lean towards comfort food"; nil when there's no trait to name. No meal count: Me's header says it once.
+    /// "You lean towards comfort food"; nil when there's no trait to name. No cook count: Profile's stats row says it once.
     var headline: String? {
         strongest.map { "You lean towards \($0.trait.headlinePhrase)" }
     }

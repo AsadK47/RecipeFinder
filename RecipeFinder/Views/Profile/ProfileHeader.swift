@@ -155,6 +155,8 @@ struct ProfileEditSheet: View {
         }
         .sheetCancelButton()
         .sheetScaffold("Edit profile")
+        // A typed name or picked photo isn't thrown away by a stray swipe: Cancel or Save says which.
+        .interactiveDismissDisabled(name != draft.name || pickedPhoto != nil)
         .presentationDetents([.large])
     }
 
