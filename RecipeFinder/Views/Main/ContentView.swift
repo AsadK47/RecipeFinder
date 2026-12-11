@@ -176,7 +176,8 @@ struct ContentView: View {
             }
         return SharedFileOpen.isSheetUp(
             appActive: scenes.contains { $0.activationState == .foregroundActive },
-            anyPresenting: anyPresenting || isBadgeRevealDue
+            // Made it and the "+" sheet hand off across a frame gap; their own flags cover it exactly.
+            anyPresenting: anyPresenting || madeItPresenter.isBusy || addRecipeBusy || isBadgeRevealDue
         )
     }
 
