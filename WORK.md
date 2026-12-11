@@ -2,6 +2,7 @@
 
 ## In progress
 - Settings: 🐞 Settings audit — ✅ slice 1 (..9737fef, 0f95b62), ✅ slice 2a About/Legal fold a6b0cb5..a058c87 (green 48691988981). Next: slice 2b on `agent/settings-audit-3` (see BACKLOG item *Left (slice 2b)* + Decisions *Settings audit*).
+- Names: 🚧 builder agent 2026-12-11 🐞 nameKey everywhere (SharedImportPlan / intents / quick add) on `agent/name-key-everywhere`.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -249,6 +250,14 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **nameKey everywhere** (builder 2026-12-11): `SharedImportPlanTests.nameDifferingByANewlineIsNotADuplicate` was a
+  refactor-time pin of the old rule, flipped (not weakened) per the 🐞 and CHALLENGES:65. Voice lookup moved into
+  `OpenRecipeIntent.recipe(named:in:)` so Open + Start Cooking share it (DRY) and it's unit-testable; exact match is
+  now `nameKey` (lowercased) instead of `localizedCaseInsensitiveCompare` — same for ASCII names; substring fallback
+  unchanged. `busyReply` left as is (compares two app-held names). Pre-mortem: (1) share import still twins a
+  "Soup\n" → parameterised verdict test; (2) Siri opens "Fish pie topping" for "Fish pie" → AppNavigationTests
+  newline test (red on old code: exact match missed, fallback picked the first substring); (3) quick add shows an
+  item as not added → thin glue, same `nameKey` the managers' merge keys use.
 - **Settings audit** (builder 2026-12-10): premise checked — "Groceries reminders" + "Daily reminder at" are NOT dead:
   `NotificationSettingsView.syncGroceriesReminder` → `NotificationManager.syncGroceriesReminder` schedules a real daily
   notification (tested in NotificationManagerTests) — kept; so a grep-for-dead-`@AppStorage` check would flag live keys, not
