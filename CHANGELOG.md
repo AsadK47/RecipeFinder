@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Cooking mode reads partial amounts · 97a963c
+- For you: When a cooking step uses a third, a quarter, most or the last of an ingredient, cooking mode now shows it by name for that step, so you never see the full amount when the step needs part of it.
+- Behind the build: new tests failed on the old matcher and pass on the new one, and a new test runs it over every step of every bundled recipe; a challenger read the change and its test catches were fixed before it shipped.
+
 ## 2026-12-11 · Profile redesign, slice 1 · 4ca1e90
 - For you: Your profile opens with a large photo, your name and the month you started cooking, then your dinners cooked, weeks in a row and recipes saved at a glance. Edit, top right, changes your photo and name together, on calm solid cards.
 - Behind the build: new tests pin each number, what counts as a dinner and the "Cooking since" month; a reviewer and a challenger read the change, and their catches — imported dinners not counted and a swipe that could lose a typed name — were fixed and checked by CI before it shipped.

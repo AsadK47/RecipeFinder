@@ -4,6 +4,13 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · StepIngredientMatcher partial amounts (builder)
+- quarter/third/last/most (and hyphen forms read by their last part: three-quarters, two-thirds) count as the step's
+  own amount only before "of" (`partialOfWords`): bare, they are verbs ("Quarter the tomato") or order words ("a third
+  bowl", "the last layer"). Checked against all 332 bundled recipes via a Python port: 14 steps change, all correct.
+- Catalogue-wide test asserts only that most steps (>50%; port says 74%) list an ingredient — index/order invariants
+  were dropped as tautological (`uses` sorts its own keys).
+
 ## 2026-12-11 · Seafood Paella + Mandarin sponge methods (builder)
 - sources checked — paella's
   source lists parsley and never uses it, so the dried parsley goes in with the saffron (dried herbs want cooking; the
