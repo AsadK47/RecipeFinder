@@ -10,13 +10,22 @@ enum BritishDate {
         if relative, calendar.isDate(date, inSameDayAs: now) { return "today" }
         if relative, let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
            calendar.isDate(date, inSameDayAs: yesterday) { return "yesterday" }
-        let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
-        return formatter(template: sameYear ? "dMMM" : "dMMMyyyy", calendar: calendar).string(from: date)
+        let gregorian = gregorian(in: calendar)
+        let sameYear = gregorian.component(.year, from: date) == gregorian.component(.year, from: now)
+        return formatter(template: sameYear ? "dMMM" : "dMMMyyyy", calendar: gregorian).string(from: date)
     }
 
     /// What VoiceOver reads: "23 November 2026".
     static func spoken(_ date: Date, calendar: Calendar = .current) -> String {
-        formatter(template: "dMMMMyyyy", calendar: calendar).string(from: date)
+        formatter(template: "dMMMMyyyy", calendar: gregorian(in: calendar)).string(from: date)
+    }
+
+    /// Gregorian years whatever the device calendar (a Buddhist or Japanese calendar would show 2569 or an era), in
+    /// the caller's time zone so "today" and the day shown agree.
+    private static func gregorian(in calendar: Calendar) -> Calendar {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        return gregorian
     }
 
     private static func formatter(template: String, calendar: Calendar) -> DateFormatter {

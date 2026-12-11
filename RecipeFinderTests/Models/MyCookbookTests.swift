@@ -144,7 +144,6 @@ struct MyCookbookTests {
         (MyCookbookTests.date(2025, 12, 25), 3, "25 Dec 2025 · ★★★"),
     ])
     func cardLine(cooked: Date, rating: Int, expected: String) throws {
-        // A US device still reads "2 Nov", not "Nov 2" (owner 2026-12-10: British dates everywhere).
         let page = try #require(MyCookbook.pages(
             from: [recipe("Dal", cookCount: 2, lastCookedAt: cooked, rating: rating)],
             now: Self.date(2026, 11, 15, hour: 20), calendar: Self.calendar
@@ -306,7 +305,6 @@ struct BritishDateTests {
     private static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/London") ?? .gmt
-        calendar.locale = Locale(identifier: "en_US")   // a US device's calendar still gives British dates
         return calendar
     }()
 
@@ -332,6 +330,19 @@ struct BritishDateTests {
     ])
     func relative(date: Date, expected: String) {
         #expect(BritishDate.day(date, now: Self.now, calendar: Self.calendar, relative: true) == expected)
+    }
+
+    @Test("British wording whatever the device language")
+    func locale() {
+        #expect(BritishDate.locale.identifier == "en_GB")
+    }
+
+    @Test("a Buddhist-calendar device still sees Gregorian years")
+    func gregorianYears() {
+        var buddhist = Calendar(identifier: .buddhist)
+        buddhist.timeZone = Self.calendar.timeZone
+        #expect(BritishDate.day(Self.date(2025, 12, 30), now: Self.now, calendar: buddhist) == "30 Dec 2025")
+        #expect(BritishDate.day(Self.date(2026, 11, 2), now: Self.now, calendar: buddhist) == "2 Nov")
     }
 
     @Test("VoiceOver hears the whole date, day first")

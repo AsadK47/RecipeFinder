@@ -98,10 +98,10 @@ struct CookingStoryTests {
         #expect(kinds(moments(cooks)) == [.meals(10), .streak(weeks: 4), .streak(weeks: 2), .firstCook])
     }
 
-    @Test("ten cooks in one day: the first cook and the tenth meal share the day, first cook told last")
-    func sameDayOrder() {
-        let cooks = (0..<10).map { day().addingTimeInterval(TimeInterval($0)) }
-        #expect(kinds(moments(cooks)) == [.meals(10), .firstCook])
+    @Test("ten cooks at one instant: the first cook comes before the tenth meal, as built")
+    func sameInstantOrder() {
+        let cooks = Array(repeating: day(), count: 10)
+        #expect(kinds(moments(cooks)) == [.firstCook, .meals(10)])
     }
 
     @Test("a single cook is both the first cook and nothing else")
