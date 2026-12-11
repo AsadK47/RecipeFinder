@@ -468,6 +468,25 @@ struct BundledRecipeCatalogTests {
         #expect(!recipe.notes.localizedCaseInsensitiveContains("doesn't explain"))
     }
 
+    @Test("Seafood Paella cooks its listed parsley into the rice")
+    func seafoodPaellaUsesItsParsley() throws {
+        let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == "Seafood Paella" })
+        let parsley = try #require(recipe.ingredients.firstIndex { $0.name.lowercased() == "dried parsley" })
+        let rice = try #require(recipe.instructions.firstIndex { $0.localizedCaseInsensitiveContains("arborio rice") })
+        let used = StepIngredientMatcher.uses(in: recipe.instructions[rice], from: recipe.ingredients)
+        #expect(used.contains { $0.index == parsley }, "no step uses the dried parsley")
+    }
+
+    @Test("Mandarin Coconut Sponge Cake sweetens the cream with icing sugar and makes the cornstarch optional")
+    func mandarinSpongeCornstarchIsOptional() throws {
+        // The source's "1 tbsp cornstarch/ 3 tbsp icing sugar" reads as either-or; double cream holds firm peaks alone.
+        let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == "Mandarin Coconut Sponge Cake" })
+        let whip = try #require(recipe.instructions.first { $0.localizedCaseInsensitiveContains("double cream") && $0.localizedCaseInsensitiveContains("whisk") })
+        #expect(whip.localizedCaseInsensitiveContains("icing sugar"))
+        #expect(whip.localizedCaseInsensitiveContains("cornstarch") && whip.localizedCaseInsensitiveContains("if you like"),
+                "the cornstarch reads as required: \(whip)")
+    }
+
     @Test("no bundled title names a person or brand with a possessive (Mary Berry's, Pret's)")
     func titlesNameNoPersonOrBrand() throws {
         // A person's or shop's name in a title implies their endorsement (owner 2026-11-26). Family words are fine.
