@@ -37,30 +37,30 @@ enum SharedFileOpen {
         url.pathExtension.lowercased() == "recipefinderrecipe"
     }
 
-    /// Whether a finished open may show `url` and let it go: only while the root still holds that same file. A newer
-    /// file can arrive before SwiftUI cancels the older open, and clearing then would lose the newer one.
-    static func mayShow(_ url: URL, held: URL?) -> Bool {
-        held == url
-    }
-
     /// Reads the file off the main actor (one in iCloud Drive may still be downloading), then waits for any sheet to
-    /// close. A read failure comes back as `.failure` to show the user. Throws `CancellationError` when a newer file
-    /// replaces it or the view that would show it goes away (first-run onboarding swaps `ContentView` out), so the
-    /// caller keeps the URL held.
+    /// close, and returns what to show — the recipe, or a read failure to tell the user about. Returns nil when the
+    /// file must stay held: a newer file replaced it or the view that would show it went away (cancelled), or the
+    /// root holds a different file by now (a newer one can arrive before SwiftUI cancels this open).
     @MainActor
-    static func readWhenClear<Value: Sendable>(
+    static func readIfStillHeld<Value: Sendable>(
         _ url: URL,
         read: @escaping @Sendable (URL) throws -> Value,
+        held: @MainActor () -> URL?,
         isSheetUp: @MainActor () -> Bool,
         sleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
-    ) async throws -> Result<Value, Error> {
+    ) async -> Result<Value, Error>? {
         let result: Result<Value, Error>
         do {
             result = .success(try await Task.detached { try read(url) }.value)
         } catch {
             result = .failure(error)
         }
-        try await waitUntilClear(isSheetUp: isSheetUp, sleep: sleep)
+        do {
+            try await waitUntilClear(isSheetUp: isSheetUp, sleep: sleep)
+        } catch {
+            return nil
+        }
+        guard !Task.isCancelled, held() == url else { return nil }
         return result
     }
 

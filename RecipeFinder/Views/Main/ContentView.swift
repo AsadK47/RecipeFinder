@@ -128,15 +128,9 @@ struct ContentView: View {
     /// Shows the held file once no other sheet is up (a second sheet would be dropped silently), then lets it go.
     private func openHeldFile() async {
         guard let url = openedFile else { return }
-        let read: Result<RecipeModel, Error>
-        do {
-            read = try await SharedFileOpen.readWhenClear(
-                url, read: { try RecipeFileExporter.read(from: $0) }, isSheetUp: { isAnySheetUp() }
-            )
-        } catch {
-            return // A newer file replaced it, or this view went away: the URL stays held for the next run.
-        }
-        guard !Task.isCancelled, SharedFileOpen.mayShow(url, held: openedFile) else { return }
+        guard let read = await SharedFileOpen.readIfStillHeld(
+            url, read: { try RecipeFileExporter.read(from: $0) }, held: { openedFile }, isSheetUp: { isAnySheetUp() }
+        ) else { return } // Stays held: a newer file replaced it, or this view went away (onboarding).
         openedFile = nil
         switch read {
         case .success(let recipe):
