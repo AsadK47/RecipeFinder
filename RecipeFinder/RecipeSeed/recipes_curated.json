@@ -10172,9 +10172,9 @@
     }
    ],
    "name": "Yule Log",
-   "notes": "Times are estimates because the original recipe gave none. The source stops after the ganache, so it doesn't explain what the 150ml cream is for or how to put the log together.",
+   "notes": "Times are estimates because the original recipe gave none. The source stops after the ganache, so the cream filling and finishing steps are ours.",
    "prePrep": [],
-   "prepMinutes": 30,
+   "prepMinutes": 45,
    "servings": 4,
    "steps": [
     "Grease a shallow 43x28 cm tin. Cut a sheet of greaseproof paper to fit, snipping squares from the corners so it lies flat, press it in and grease the paper too.",
@@ -10185,7 +10185,10 @@
     "Bake for 10 minutes, until the sponge bounces back when you press it lightly. Leave it for 2 minutes.",
     "Sprinkle icing sugar over a tea towel laid flat and turn the sponge out onto it. Remove the tin and slowly peel off the paper.",
     "Roll the sponge up with the tea towel inside and let it cool fully.",
-    "To make the ganache, melt the butter and chocolate chips together in the microwave, then stir in 100g double cream. Let it cool fully, on the side or in the fridge, giving it a frequent stir."
+    "To make the ganache, melt the butter and chocolate chips together in the microwave, then stir in 100g double cream. Let it cool fully, on the side or in the fridge, giving it a frequent stir.",
+    "Whip the 150ml double cream until it just holds soft peaks.",
+    "Gently unroll the cooled sponge and lift away the tea towel. Spread the whipped cream over it, leaving a small border, then roll it back up along the same edge and set it on a plate with the seam underneath.",
+    "Spread the cooled ganache all over the log, drag a fork along it to look like bark and dust with a little icing sugar to serve."
    ]
   }
  },
@@ -25396,7 +25399,7 @@
   "ownWords": true,
   "recipe": {
    "category": "Main",
-   "cookMinutes": 40,
+   "cookMinutes": 65,
    "difficulty": "Basic",
    "ingredients": [
     {
@@ -25497,14 +25500,16 @@
    "servings": 4,
    "steps": [
     "Prepare all the vegetables.",
-    "Bring water to the boil in a kettle, pour into a saucepan, add 0.5 tsp salt and cook the carrots in it.",
-    "Fry the onion, then stir in the garlic and half the chopped parsley.",
+    "Cook the pasta in a large pan of salted boiling water for 2 minutes less than the packet says, then drain it well.",
+    "Meanwhile, simmer the carrots in a saucepan of water with 0.5 tsp salt for 5 minutes, until just tender, then drain.",
+    "Fry the onion, leek, mushrooms, chillies and bell pepper for 8 minutes until soft, then stir in the garlic and half the chopped parsley.",
     "When everything has fried, add the chopped tomatoes.",
-    "Mix in 1 tbsp tomato paste along with the pasta bake sauce, chicken seasoning, chilli flakes and Italian seasoning. Taste and season as needed.",
+    "Mix in the tomato paste along with the pasta bake sauce, chicken seasoning, chilli flakes and Italian seasoning. Taste and season as needed.",
     "Heat the oven to 190°C (170°C fan) / gas mark 5.",
-    "Spread the pasta in a baking tray, scatter over the vegetables, tuna and sweetcorn, then pour on the cooked sauce and toss so everything is evenly coated.",
+    "Spread the pasta in a baking tray, scatter over the carrots, tuna and sweetcorn, then pour on the cooked sauce and toss so everything is evenly coated.",
     "Cover the tray with foil and bake for 25 minutes.",
-    "Give the pasta a good stir, top with the grated cheddar and bake for a further 30 minutes."
+    "Give the pasta a good stir, top with the grated cheddar and bake uncovered for a further 30 minutes, until golden and bubbling.",
+    "Scatter over the rest of the parsley and serve."
    ]
   }
  },
