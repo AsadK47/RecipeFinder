@@ -202,6 +202,16 @@ struct StepIngredientMatcherTests {
         #expect(used("Heat the oil in a wok.", ["vegetable oil, to fry", "toasted sesame oil"]) == [0, 1])
     }
 
+    @Test("Chocolate chips are 'the chocolate', unless another row is named that or it's something else")
+    func formWordChips() {
+        #expect(used("Melt the chocolate.", ["semi-sweet chocolate chips"]) == [0])
+        #expect(used("Melt the chocolate.", ["chocolate chips", "dark chocolate"]) == [1])
+        #expect(used("Add the chocolate.", ["chocolate chips", "shaved chocolate, to serve"]) == [0])
+        #expect(used("Preheat the oven.", ["oven chips"]).isEmpty)
+        #expect(used("Finish with chocolate shavings.", ["chocolate chips"]).isEmpty)
+        #expect(used("Beat it into the chocolate mix.", ["chocolate chips"]).isEmpty)
+    }
+
     @Test("A garnish stays on a step that names its purpose ('Dust with sugar')", arguments: [
         ("Dust with sugar and serve.", ["icing sugar, to dust", "caster sugar"]),
         ("Scatter over the almonds and serve.", ["flaked almonds, to serve", "ground almonds"]),
@@ -369,6 +379,24 @@ struct StepIngredientMatcherTests {
             let creams = uses(step, recipe.ingredients.map(\.name)).filter { [whipping, serving].contains($0.index) }
             #expect(creams == [StepIngredientMatcher.Use(index: whipping, stepGivesAmount: true)], "\(phrase): \(creams)")
         }
+    }
+
+    @Test("Bundled Chocolate Mousse: melting uses the chocolate chips and folding the whipping cream, not the garnishes")
+    func bundledMousseChocolateAndFold() throws {
+        let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == "Chocolate Mousse" })
+        let names = recipe.ingredients.map(\.name)
+        let chips = try #require(names.firstIndex { $0.lowercased() == "semi-sweet chocolate chips" })
+        let whipping = try #require(names.firstIndex { $0.lowercased() == "heavy whipping cream" })
+        let garnishes = names.indices.filter { names[$0].lowercased().hasSuffix(", to serve") }
+        #expect(garnishes.count == 3)
+        for phrase in ["add the chocolate", "the chocolate isn't silky", "into the melted chocolate", "fold half"] {
+            let step = try #require(recipe.instructions.first { $0.localizedCaseInsensitiveContains(phrase) })
+            let found = used(step, names)
+            #expect(found.contains(chips), "\(phrase): \(found)")
+            #expect(found.allSatisfy { !garnishes.contains($0) }, "\(phrase): \(found)")
+        }
+        let fold = try #require(recipe.instructions.first { $0.localizedCaseInsensitiveContains("fold half") })
+        #expect(used(fold, names) == [whipping, chips])
     }
 
     // MARK: - CookingPlan
