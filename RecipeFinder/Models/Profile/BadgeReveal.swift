@@ -8,11 +8,13 @@ enum BadgeReveal {
         isAnotherSheetUp ? nil : pending
     }
 
-    /// Whether the reveal waits: the Made it or "+" sheet is up, or Settings is showing. Settings' screens raise their
-    /// own sheets and alerts (an import summary, a photo picker), and a cover presented with one drops one of them;
-    /// the badge shows once the cook moves to another tab.
-    static func isHeld(madeItBusy: Bool, addingRecipe: Bool, onSettings: Bool) -> Bool {
-        madeItBusy || addingRecipe || onSettings
+    /// Whether the reveal waits: the Made it, "+" or shared-file import sheet is up (until fully dismissed), or
+    /// Settings is showing. Settings' screens raise their own sheets and alerts (an import summary, a photo
+    /// picker), and a cover presented with one drops one of them; the badge shows once the cook moves to another
+    /// tab. Saving a shared file switches to Recipes while its sheet is still closing, so leaving Settings alone
+    /// doesn't release the badge.
+    static func isHeld(madeItBusy: Bool, addingRecipe: Bool, importingFile: Bool, onSettings: Bool) -> Bool {
+        madeItBusy || addingRecipe || importingFile || onSettings
     }
 
     /// How long the reveal stays before closing itself; nil = it waits for the cook. 8 s, not 4: 4 was too short to

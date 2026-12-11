@@ -15,13 +15,27 @@ struct BadgeRevealTests {
         #expect(BadgeReveal.showing(.headChef, isAnotherSheetUp: false) == .headChef)
     }
 
-    @Test(arguments: [(true, false, false), (false, true, false), (false, false, true)])
-    func revealIsHeldWhileASheetOrSettingsIsUp(madeIt: Bool, adding: Bool, onSettings: Bool) {
-        #expect(BadgeReveal.isHeld(madeItBusy: madeIt, addingRecipe: adding, onSettings: onSettings))
+    @Test(arguments: [
+        (true, false, false, false), (false, true, false, false),
+        (false, false, true, false), (false, false, false, true),
+    ])
+    func revealIsHeldWhileASheetOrSettingsIsUp(madeIt: Bool, adding: Bool, importingFile: Bool, onSettings: Bool) {
+        #expect(BadgeReveal.isHeld(
+            madeItBusy: madeIt, addingRecipe: adding, importingFile: importingFile, onSettings: onSettings
+        ))
+    }
+
+    /// Saving a shared file from Settings switches to Recipes while the import sheet is still closing: the badge the
+    /// save earned waits for the sheet, not just for Settings.
+    @Test func revealWaitsForAClosingFileImportAfterLeavingSettings() {
+        #expect(BadgeReveal.isHeld(madeItBusy: false, addingRecipe: false, importingFile: true, onSettings: false))
+        #expect(BadgeReveal.showing(.headChef, isAnotherSheetUp: BadgeReveal.isHeld(
+            madeItBusy: false, addingRecipe: false, importingFile: true, onSettings: false
+        )) == nil)
     }
 
     @Test func revealIsNotHeldOnAnotherTabWithNothingUp() {
-        #expect(!BadgeReveal.isHeld(madeItBusy: false, addingRecipe: false, onSettings: false))
+        #expect(!BadgeReveal.isHeld(madeItBusy: false, addingRecipe: false, importingFile: false, onSettings: false))
     }
 
     @Test func nothingPendingShowsNothing() {

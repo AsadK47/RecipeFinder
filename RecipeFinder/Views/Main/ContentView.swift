@@ -31,6 +31,9 @@ struct ContentView: View {
     /// opened on a first-run cold launch survives onboarding replacing this view.
     @Binding private var openedFile: URL?
     @State private var pendingFileImport: RecipeModel?
+    /// True from showing a shared file's import sheet until it has fully dismissed: saving switches to Recipes while
+    /// the sheet is still closing, and a badge the save earned must wait for it (`BadgeReveal.isHeld`).
+    @State private var fileImportBusy = false
     @State private var fileImportError: String?
     /// Held until the import sheet finishes dismissing — an alert raised while it's still up never appears.
     @State private var pendingFileSaveError: String?
@@ -80,19 +83,10 @@ struct ContentView: View {
         // A shared recipe file the app root holds; a newer file, or this view going away, cancels and restarts it.
         .task(id: openedFile) { await openHeldFile() }
         .errorAlert("Couldn't Open Recipe", message: $fileImportError)
-        // A celebration waits for the Made it and "+" sheets and for Settings (`BadgeReveal.isHeld`): presenting two
+        // A celebration waits for the Made it, "+" and file import sheets and for Settings (`BadgeReveal.isHeld`): two
         // modals at once left neither on screen.
         .fullScreenCover(item: Binding(
-            get: {
-                BadgeReveal.showing(
-                    badgeManager.pendingCelebration,
-                    isAnotherSheetUp: BadgeReveal.isHeld(
-                        madeItBusy: madeItPresenter.isBusy,
-                        addingRecipe: addRecipeBusy,
-                        onSettings: shownTab == .settings
-                    )
-                )
-            },
+            get: { badgeToReveal },
             set: { if $0 == nil { badgeManager.dismissCelebration() } }
         ), onDismiss: {
             if openBadgesAfterReveal {
@@ -116,6 +110,7 @@ struct ContentView: View {
             ImportView()
         }
         .sheet(item: $pendingFileImport, onDismiss: {
+            fileImportBusy = false
             fileSaveError = pendingFileSaveError
             pendingFileSaveError = nil
         }) { recipe in
@@ -134,6 +129,7 @@ struct ContentView: View {
         openedFile = nil
         switch read {
         case .success(let recipe):
+            fileImportBusy = true
             pendingFileImport = recipe
         case .failure(let error):
             // Surface the failure — tapping a shared recipe file that won't open must not be a silent no-op.
@@ -169,21 +165,26 @@ struct ContentView: View {
             }
         return SharedFileOpen.isSheetUp(
             appActive: scenes.contains { $0.activationState == .foregroundActive },
-            // Made it and the "+" sheet hand off across a frame gap; their own flags cover it exactly.
-            anyPresenting: anyPresenting || madeItPresenter.isBusy || addRecipeBusy || isBadgeRevealDue
+            // Made it, "+" and file import sheets hand off across a frame gap; their own flags cover it exactly.
+            anyPresenting: anyPresenting || madeItPresenter.isBusy || addRecipeBusy || fileImportBusy
+                || isBadgeRevealDue
         )
     }
 
     /// The badge reveal's own rule: a celebration that will present on the next update counts as a sheet up.
-    private var isBadgeRevealDue: Bool {
+    private var isBadgeRevealDue: Bool { badgeToReveal != nil }
+
+    /// The celebration to show now, or nil while it waits (`BadgeReveal.isHeld`).
+    private var badgeToReveal: BadgeType? {
         BadgeReveal.showing(
             badgeManager.pendingCelebration,
             isAnotherSheetUp: BadgeReveal.isHeld(
                 madeItBusy: madeItPresenter.isBusy,
                 addingRecipe: addRecipeBusy,
+                importingFile: fileImportBusy,
                 onSettings: shownTab == .settings
             )
-        ) != nil
+        )
     }
 
     /// The tab on screen: the sidebar's on iPad, the tab bar's on iPhone.
