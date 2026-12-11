@@ -138,6 +138,14 @@ import Foundation
         #expect(makeDeck(days: [day(1)], recipes: [cake, main]).current?.recipe.name == "Stew")
     }
 
+    /// Imports keep the source's course name, so "Dinner" or "Main Course" is a dinner too, never the cake.
+    @Test(arguments: ["Dinner", "Main Course", "main dish", "Entrée", "Supper"])
+    func importedDinnerCoursesAreDinners(category: String) {
+        let cake = recipe("Cake", minutes: 20, category: "Dessert", isFavorite: true)
+        let imported = recipe("Imported", minutes: 60, category: category)
+        #expect(makeDeck(days: [day(1)], recipes: [cake, imported]).current?.recipe.name == "Imported")
+    }
+
     @Test func libraryWithNoMainsStillDeals() {
         let cake = recipe("Cake", category: "Dessert")
         #expect(makeDeck(days: [day(1)], recipes: [cake]).current?.recipe.name == "Cake")

@@ -184,6 +184,12 @@ import Foundation
         #expect(planLine(on: 0, [item("Lemons", days: 1)], [cake, soup])?.recipe == soup)
     }
 
+    @Test(arguments: ["Dinner", "Main Course", "main dish", "Entrée", "Supper"])
+    func planLineCountsImportedDinnerCourses(category: String) {
+        let pie = recipe("Fish pie", ["lemons"], category: category)
+        #expect(planLine(on: 0, [item("Lemons", days: 1)], [pie])?.recipe == pie)
+    }
+
     @Test func planLineCountsAMainWithATrailingNewline() {
         let pie = recipe("Fish pie", ["lemons"], category: "Main\n")
         #expect(planLine(on: 0, [item("Lemons", days: 1)], [pie])?.recipe == pie)
