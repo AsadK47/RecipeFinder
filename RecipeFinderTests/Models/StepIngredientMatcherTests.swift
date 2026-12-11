@@ -328,20 +328,30 @@ struct StepIngredientMatcherTests {
 
     @Test("A unit measuring another food isn't an ingredient named after that unit", arguments: [
         "Spread over about 1 cup frosting.",
-        "Pour in 2 cups of milk.",
+        "Pour in 2 cups of the milk.",
         "Stir in a cup flour.",
     ])
     func unitBeforeAnotherFood(step: String) {
-        #expect(used(step, ["peanut butter cups, chopped"]).isEmpty)
+        #expect(!used(step, ["peanut butter cups, chopped", "milk", "flour"]).contains(0))
     }
 
     @Test("A unit word that is the ingredient itself still matches", arguments: [
         "Add 2 sticks to the pan.",
         "Drop in the sticks and simmer.",
         "Add 2 sticks.",
+        "Add 2 sticks then simmer.",
+        "Tuck 2 sticks under the chicken.",
     ])
     func unitWordAsIngredient(step: String) {
         #expect(used(step, ["cinnamon sticks"]) == [0])
+    }
+
+    @Test("A unit before its own row's food still names that row", arguments: [
+        ("Lay 4 slices bacon in the pan.", "bacon slices"),
+        ("Toast 2 slices of bread.", "bread slices"),
+    ])
+    func unitBeforeOwnFood(step: String, name: String) {
+        #expect(used(step, [name]) == [0])
     }
 
     // MARK: - Real bundled recipe steps (Chicken Chow Mein, Tofu Stir Fry)

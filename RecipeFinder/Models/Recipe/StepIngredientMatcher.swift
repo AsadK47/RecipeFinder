@@ -121,7 +121,8 @@ enum StepIngredientMatcher {
                     !claimed.contains { $0.overlaps(range) }
                         && !compoundWords.contains(word(after: range, in: text) ?? "")
                         && !isNegatedOrCompound(range, in: text, phraseLength: candidate.words.count, nameEnds: nameEnds)
-                        && !(candidate.isShortened && isMeasure(range, in: text))
+                        && !(candidate.isShortened
+                            && isMeasure(range, in: text, ownKey: keys[candidate.index], keys: keys))
                 })
             }
             // A garnish named only by a shortened form gives way to a cooking row there: in "a quarter of the cream"
@@ -274,16 +275,21 @@ enum StepIngredientMatcher {
     }
 
     /// Words that state an amount before a unit ("a cup of milk"), besides numerals.
-    private static let amountWords: Set<String> = ["a", "an", "one", "two", "three", "four", "half"]
+    private static let amountWords: Set<String> = ["a", "an", "one", "two", "three", "four", "five", "six", "half"]
 
-    /// A unit after an amount and before another word ("1 cup frosting", "2 cups of milk") measures what follows,
-    /// so it isn't "peanut butter cups"; "add 2 sticks to the pan" still means the cinnamon sticks.
-    private static func isMeasure(_ range: Range<String.Index>, in text: String) -> Bool {
+    /// A unit after an amount measures the food named next when that food is another row or something made
+    /// ("1 cup frosting", "2 cups of the milk"), so it isn't "peanut butter cups"; "4 slices bacon" (its own row)
+    /// and "add 2 sticks then simmer" still mean the bacon slices and cinnamon sticks.
+    private static func isMeasure(_ range: Range<String.Index>, in text: String, ownKey: [String],
+                                  keys: [[String]]) -> Bool {
         guard UnitConversion.unitSynonyms[String(text[range])] != nil,
               let amount = wordsBefore(range, in: text).last,
-              amountWords.contains(amount) || amount.contains(where: { $0.isNumber || "½¼¾⅓⅔".contains($0) }),
-              let next = word(after: range, in: text) else { return false }
-        return next == "of" || !noteStopWords.contains(next)
+              amountWords.contains(amount) || amount.contains(where: { $0.isNumber || "½¼¾⅓⅔".contains($0) })
+        else { return false }
+        let clause = text[range.upperBound...].prefix(while: { !",.;:()".contains($0) })
+        let next = clause.split { !$0.isLetter }.map(String.init).drop(while: { ["of", "the"].contains($0) })
+        guard let food = next.first, !ownKey.contains(food) else { return false }
+        return madeFromWords.contains(food) || keys.contains { $0 != ownKey && $0.contains(food) }
     }
 
     /// Only words since the last "and"/"or"/"then" count: in "2 eggs and the butter" the 2 is the eggs'.
