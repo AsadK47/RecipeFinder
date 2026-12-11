@@ -15,12 +15,12 @@ enum StepIngredientMatcher {
     /// Head words too generic to stand for one ingredient ("the sauce" with soy and fish sauce in the recipe).
     private static let genericHeadWords: Set<String> = [
         "powder", "sauce", "paste", "seeds", "seed", "leaves", "leaf", "extract", "juice", "zest", "mix",
-        "stock", "cloves", "clove", "flakes", "water"
+        "stock", "cloves", "clove", "flakes", "water", "chunks", "chunk"
     ]
     /// Cut or form words: "chicken breast" is "the chicken" in a step, "cinnamon stick" is "the cinnamon".
     private static let cutWords: Set<String> = [
         "breast", "breasts", "thigh", "thighs", "fillet", "fillets", "mince", "drumsticks", "wings", "legs", "stick",
-        "sticks", "pod", "pods", "bulb", "cube", "cubes"
+        "sticks", "pod", "pods", "bulb", "cube", "cubes", "chunks", "chunk"
     ]
     /// A word after a match that makes it a different ingredient: "garlic powder", "pepper flakes", "tomato paste".
     private static let compoundWords: Set<String> = [
@@ -40,6 +40,15 @@ enum StepIngredientMatcher {
         "quarter", "quarters", "third", "thirds", "last", "most"
     ]
 
+    /// Note words that say nothing about which of two same-name rows a step means.
+    private static let noteStopWords: Set<String> = [
+        "for", "the", "a", "an", "to", "and", "or", "of", "plus", "extra", "if", "using", "optional", "more",
+        "divided", "heaped", "very", "into", "per", "up", "about", "with", "in", "on", "at", "as", "each", "cut",
+        "inch", "piece", "pieces", "large", "small", "medium", "finely", "roughly", "thinly"
+    ]
+    // A fixed pattern, so it always compiles; nil would only mean no note words are read.
+    private static let wordRegex = try? NSRegularExpression(pattern: #"\p{L}+"#, options: [])
+
     private struct Candidate {
         let words: [String]
         let isFullName: Bool
@@ -53,10 +62,12 @@ enum StepIngredientMatcher {
         let keys = ingredients.map { IngredientNameFormatter.matchKey($0.name).split(separator: " ").map(String.init) }
         // The last word of every ingredient name: "garlic cloves" is garlic, so "cloves" there isn't the spice.
         let nameEnds = Set(keys.compactMap(\.last))
+        let twinsLeftOut = sameNameRowsLeftOut(in: text, ingredients: ingredients, keys: keys)
 
         // Longest phrase first, full names before partial ones; each tier claims its spans before the next, so
         // "sesame oil" and "spring onions" aren't also read as the plain oil or onion.
-        let candidates = keys.enumerated().flatMap { i, key in self.candidates(for: key, index: i) }
+        let candidates = keys.enumerated().filter { !twinsLeftOut.contains($0.offset) }
+            .flatMap { i, key in self.candidates(for: key, index: i) }
             .sorted { ($0.words.count, $0.isFullName ? 1 : 0) > ($1.words.count, $1.isFullName ? 1 : 0) }
         var claimed: [Range<String.Index>] = []
         var found: [Int: Bool] = [:]
@@ -83,10 +94,61 @@ enum StepIngredientMatcher {
         return found.keys.sorted().map { Use(index: $0, stepGivesAmount: found[$0] ?? false) }
     }
 
+    /// Rows sharing a name ("double cream, for the ganache" + "double cream") would both show, with both amounts,
+    /// on every step naming it. Each step keeps one: the row whose note words it uses outside any ingredient name
+    /// ("To make the ganache…", "Marinate…" for "for the marinade"), else a row with no "for …"/"to …" purpose,
+    /// else the first — recipes list ingredients in the order they're used.
+    private static func sameNameRowsLeftOut(in text: String, ingredients: [Ingredient], keys: [[String]]) -> Set<Int> {
+        let groups = Dictionary(grouping: keys.indices.filter { !keys[$0].isEmpty }) { keys[$0] }
+            .values.filter { $0.count > 1 }
+        guard !groups.isEmpty else { return [] }
+        let nameSpans = keys.flatMap { ranges(of: $0, in: text) }
+        let stepStems = freeWordStems(in: text, outside: nameSpans)
+        var leftOut: Set<Int> = []
+        for group in groups {
+            let ranked = group.map { index -> (index: Int, score: Int, plain: Int) in
+                let clauses = (IngredientNameFormatter.extractPreparationNotes(ingredients[index].name) ?? "")
+                    .split(separator: ",").map { $0.split(whereSeparator: \.isWhitespace).map(String.init) }
+                let stems = Set(clauses.joined().map { String($0.filter(\.isLetter)) }
+                    .filter { $0.count >= 3 && !noteStopWords.contains($0) }.map(stem))
+                let hasPurpose = clauses.contains { ["for", "to"].contains($0.first ?? "") }
+                return (index, stems.intersection(stepStems).count, hasPurpose ? 0 : 1)
+            }
+            let keep = ranked.max { ($0.score, $0.plain, -$0.index) < ($1.score, $1.plain, -$1.index) }?.index
+            leftOut.formUnion(group.filter { $0 != keep })
+        }
+        return leftOut
+    }
+
+    /// Stems of the step's words that aren't part of an ingredient's name ("sauce" in "soy sauce" names no purpose).
+    private static func freeWordStems(in text: String, outside spans: [Range<String.Index>]) -> Set<String> {
+        guard let regex = wordRegex else { return [] }
+        let words = regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
+            .compactMap { Range($0.range, in: text) }
+            .filter { word in !spans.contains { $0.overlaps(word) } }
+        return Set(words.map { stem(String(text[$0])) })
+    }
+
+    /// "glazing"/"glaze", "marinate"/"marinade", "yolks"/"yolk" share a stem; "saucepan" and "sauce" don't.
+    private static func stem(_ word: String) -> String {
+        var stem = word
+        for suffix in ["ing", "ed", "es", "s"] where stem.hasSuffix(suffix) && stem.count > suffix.count + 2 {
+            stem = String(stem.dropLast(suffix.count))
+            break
+        }
+        if stem.hasSuffix("e"), stem.count > 3 { stem = String(stem.dropLast()) }
+        return String(stem.prefix(6))
+    }
+
     /// Phrases that may stand for an ingredient: its full name (each side of an "or"), its last two words
     /// ("light soy sauce" → "soy sauce"), its head word ("red onion" → "onion") unless that's generic, and the
     /// word before a cut ("chicken breast" → "chicken").
     private static func candidates(for key: [String], index: Int) -> [Candidate] {
+        // "tuna in spring water" is the tuna: what follows "in" is what it's packed in, not the ingredient.
+        if let split = key.firstIndex(of: "in"), split > 0, split < key.count - 1 {
+            return [Candidate(words: key, isFullName: true, index: index)]
+                + candidates(for: Array(key[..<split]), index: index)
+        }
         var alternatives = key.split(separator: "or").map(Array.init)
         // "white or rice vinegar" means white vinegar, not anything "white".
         if let last = alternatives.last, let head = last.last, alternatives.count > 1 {
