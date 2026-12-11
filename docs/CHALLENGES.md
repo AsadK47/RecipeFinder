@@ -1423,3 +1423,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-12-11 (Chocolate Mousse cream garnish tie — fixed: garnish dropped on serving steps / same-name twins / full names, "to fry" read as garnish)
 - ⚔️ [Logic] `stem("topped")` is "topp", so "topped with…" doesn't count as naming a "to top" garnish, which may then give way. No bundled case; fix if an import shows it.
 - ⚔️ [Logic] The give-way works within one tier only: "double cream" + "cream, to serve" on "Top with the cream" still shows only the garnish (full-name tier first). No bundled case.
+
+## 2026-12-11 (Chocolate Mousse fold/chips — fixed: dish words after "chocolate", "fish and chips", a sibling "chocolate bar", "white chocolate" vs dark chips, "milk or dark chocolate chips")
+- ⚔️ [Logic] A one-word compound row ("tinned sweetcorn") gives no "corn" candidate, so "drain the corn" with "corn chips" chips the corn chips. No bundled case; rare pairing.
+- ⚔️ [Logic] Pre-existing: "grated chocolate, to serve" reduces to the full name "chocolate", and full names never give way, so "melt the chocolate" shows the garnish. No bundled case.
+- ⚔️ [Simplify] The Mousse fold step was reworded rather than taught to the matcher: an import with "fold half the whipped cream" + "whipped cream, to serve" still shows the garnish (a full-name match has no general tell).
+- ⚔️ [Logic] Any adjective before "chips" makes a form candidate ("potato chips" → "peel the potato"); harmless when the step is about that row or a plain row of that food wins.

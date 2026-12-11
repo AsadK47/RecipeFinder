@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · StepIngredientMatcher form word "chips" (builder)
+- "chips" is a *form* word, not a cut word: its "chocolate" candidate gives way to
+  another row's own name on the same span ("dark chocolate" in Cupcake Jemma, "bittersweet chocolate" in Mocha cake —
+  plain cut-word handling chipped the chips there), skips "oven chips", and is dropped before shavings/curls/shards/
+  sprinkles/mix/mixture (Easy Mousse "chocolate shavings", Yule Log "chocolate mix"). Fold step reworded ("whipped heavy
+  cream") rather than a code rule: a full-name garnish match has no general tell. Python port diff: 10 bundled steps
+  change (Mousse ×4, Easy Mousse ×3, Cornflake Clusters ×2 …), all correct. **Pre-mortem:** (1) chips on a step that
+  uses another chocolate → `formWordChips` "dark chocolate" case; (2) garnish still on melting/fold steps →
+  `bundledMousseChocolateAndFold`; (3) installs keep the old fold text → history regen + version 29 + `ownWordsCopyRefreshes`.
+- After review: the chips also stand aside for any other row named with the food (a "chocolate bar" has no bare "chocolate" candidate but may be the one melted), for another row's word just before ("the white chocolate"), dish words after (frosting, batter, cake…), stop words ("fish and chips") and heads borrowed by "or".
+
 ## 2026-12-11 · StepIngredientMatcher garnish tie (builder)
 - A garnish row gives way only when all hold: its note is an allow-listed finishing verb ("to serve/garnish/finish/decorate/dust/top/drizzle/sprinkle/scatter" — "to taste"/"to fry" are cooked in); the step names it by a shortened form (head word / last two words), not its full name; the overlapping row is a non-garnish with a *different* match key (same-key rows stay with `sameNameRowsLeftOut`, which keeps garnishes on purpose); and the step's free words don't name its purpose ("Dust with…", "…serve"). Rejected: "prefer the earlier row" (a guess, shows a wrong amount as right) and "garnish always gives way" (reviewer: broke `servingRow`, dropped 9 correct serving-step chips). Different tiers (e.g. "double cream" + "cream, to serve") aren't handled — no bundled case.
 

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Cooking mode knows chocolate chips are the chocolate · 1158a6b
+- For you: When a step says "melt the chocolate", cooking mode now shows your chocolate chips, and Chocolate Mousse's folding step shows the cream you whipped instead of the cream set aside to serve.
+- Behind the build: new tests failed on the old matcher and pass on the new one; a reviewer and a challenger tried it on every bundled recipe and on tricky imports, and their catches — "chocolate frosting", a separate chocolate bar, white versus dark chips — were fixed before it shipped.
+
 ## 2026-12-11 · Cooking mode keeps garnishes for the finish · e184e50
 - For you: Cooking mode now shows the cream you cook with on steps like "a quarter of the cream", and keeps cream, sugar or herbs set aside to serve for the steps where you finish the dish.
 - Behind the build: new tests failed on the old matcher and pass on the new one; a reviewer and a challenger ran it over every bundled recipe twice, and their catches — serving steps losing their garnish, frying oil read as a garnish — were fixed before it shipped.
