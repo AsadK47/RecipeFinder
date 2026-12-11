@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+🚧 builder agent 2026-12-11 Inbox 🟡 Chocolate Mousse fold/chips — `agent/mousse-chips` (5c4d780) pushed, red proof `agent/mousse-chips-red` (2fd3fe9); waiting on Build & Test + reviewer/challenger.
 ✅ Inbox 🟡 Chocolate Mousse "cream" garnish tie landed 4611621..e184e50 (builder 2026-12-11; leftover branches agent/mousse-cream-tie auto-cleanup, agent/mousse-cream-tie-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `ContentView` `onOpenURL` dropped while a sheet is up, or the new 🟡 Mousse fold/shaved-chocolate chips.
 ✅ Inbox 🟡 One dinner-course rule (`RecipeCourse`) landed ad31f82..ce65ff1 (builder 2026-12-11; leftover branches agent/dinner-courses auto-cleanup, agent/dinner-courses-red unmerged — delete). Next: the next unticked Inbox 🟡 needing no owner — 🟡 Chocolate Mousse "cream" different-key same-span tie (`StepIngredientMatcher`).
 ✅ Inbox 🟡 StepIngredientMatcher same-name rows + packed foods landed dd8a43c..e41c191 (builder 2026-12-11; leftover branches agent/step-twin-rows auto-cleanup, agent/step-twin-rows-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner (e.g. 🟡 Chocolate Mousse "cream" — different-key same-span tie, same mechanism could extend `sameNameRowsLeftOut`; or 🟡 `PlanDeck.dinnerRecipes` dinner courses).
@@ -260,6 +261,14 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Mousse fold/chips (2026-12-11):** "chips" is a *form* word, not a cut word: its "chocolate" candidate gives way to
+  another row's own name on the same span ("dark chocolate" in Cupcake Jemma, "bittersweet chocolate" in Mocha cake —
+  plain cut-word handling chipped the chips there), skips "oven chips", and is dropped before shavings/curls/shards/
+  sprinkles/mix/mixture (Easy Mousse "chocolate shavings", Yule Log "chocolate mix"). Fold step reworded ("whipped heavy
+  cream") rather than a code rule: a full-name garnish match has no general tell. Python port diff: 11 bundled steps
+  change (Mousse ×4, Easy Mousse ×3, Cornflake Clusters ×2 …), all correct. **Pre-mortem:** (1) chips on a step that
+  uses another chocolate → `formWordChips` "dark chocolate" case; (2) garnish still on melting/fold steps →
+  `bundledMousseChocolateAndFold`; (3) installs keep the old fold text → history regen + version 29 + `ownWordsCopyRefreshes`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
