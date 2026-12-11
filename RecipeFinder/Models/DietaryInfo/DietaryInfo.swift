@@ -193,9 +193,8 @@ struct SnackDatabase {
     
     /// The snack whose name is `typed` (by `nameKey`), so the sheet shows its emoji and ✓; nil when none is.
     static func snack(named typed: String) -> SnackItem? {
-        let key = typed.nameKey
-        guard !key.isEmpty else { return nil }
-        return allSnacks.first { $0.name.nameKey == key }
+        let key = typed.trimmingCharacters(in: .whitespaces)
+        return allSnacks.first { $0.name.localizedCaseInsensitiveCompare(key) == .orderedSame }
     }
 
     static func popularSnacks() -> [SnackItem] {

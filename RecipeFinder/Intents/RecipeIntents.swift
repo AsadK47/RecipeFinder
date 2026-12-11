@@ -82,7 +82,7 @@ struct OpenRecipeIntent: AppIntent {
 
     /// Spoken without the stray newline or spaces a scraped name can carry.
     static func reply(opening recipeName: String) -> String {
-        "Opening \(recipeName.trimmed)."
+        "Opening \(recipeName)."
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
@@ -128,8 +128,8 @@ struct StartCookingIntent: AppIntent {
     /// the first, and Next step would keep driving the old recipe. Nil when nothing is cooking.
     static func busyReply(starting recipeName: String, whileCooking activeRecipe: String?) -> String? {
         guard let activeRecipe else { return nil }
-        let spoken = activeRecipe.trimmed
-        if activeRecipe.nameKey == recipeName.nameKey {
+        let spoken = activeRecipe
+        if activeRecipe.localizedCaseInsensitiveCompare(recipeName) == .orderedSame {
             return "You're already cooking \(spoken)."
         }
         return "You're cooking \(spoken) right now. Close it first, then ask again."
@@ -137,7 +137,7 @@ struct StartCookingIntent: AppIntent {
 
     /// Spoken without the stray newline or spaces a scraped name can carry.
     static func reply(starting recipeName: String) -> String {
-        "Let's cook \(recipeName.trimmed)."
+        "Let's cook \(recipeName)."
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
