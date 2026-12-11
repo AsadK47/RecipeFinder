@@ -179,6 +179,21 @@ struct StepIngredientMatcherTests {
         #expect(used("Fry the chilli flakes in the oil.", names) == [0, 1])
     }
 
+    @Test("A garnish row sharing a word with a cooking row gives way ('the cream' is the whipping cream)", arguments: [
+        ("Stir the gelatin into a quarter of the cream.", [0]),
+        ("Pour the remaining cream into the cold bowl.", [0]),
+        ("Finish with whipped cream and serve.", [1]),
+    ])
+    func garnishGivesWayOnSharedWord(step: String, expected: [Int]) {
+        #expect(used(step, ["heavy whipping cream", "whipped cream, to serve"]) == expected)
+    }
+
+    @Test("Two cooking rows sharing a word both stay ('the cream' with single and double cream)")
+    func sharedWordWithoutGarnishKeepsBoth() {
+        #expect(used("Whisk in the cream.", ["single cream", "double cream"]) == [0, 1])
+        #expect(used("Top with the cream.", ["whipped cream, to serve", "clotted cream, to serve"]) == [0, 1])
+    }
+
     @Test("A purpose word inside a shorter form of another name ('soy sauce' for 'light soy sauce') isn't evidence")
     func purposeInsidePartialName() {
         let names = ["light soy sauce", "oyster sauce, for the marinade", "oyster sauce, for the sauce"]
@@ -325,6 +340,18 @@ struct StepIngredientMatcherTests {
         #expect(try creams("make the ganache") == [ganacheCream])
         #expect(try creams("whip the 150ml") == [fillingCream])
         #expect(try creams("spread the whipped cream") == [fillingCream])
+    }
+
+    @Test("Bundled Chocolate Mousse: 'a quarter of the cream' is the whipping cream, not the cream to serve")
+    func bundledMousseCream() throws {
+        let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == "Chocolate Mousse" })
+        let whipping = try #require(recipe.ingredients.firstIndex { $0.name.lowercased() == "heavy whipping cream" })
+        let serving = try #require(recipe.ingredients.firstIndex { $0.name.lowercased() == "whipped cream, to serve" })
+        for phrase in ["a quarter of the cream", "the remaining cream"] {
+            let step = try #require(recipe.instructions.first { $0.localizedCaseInsensitiveContains(phrase) })
+            let creams = uses(step, recipe.ingredients.map(\.name)).filter { [whipping, serving].contains($0.index) }
+            #expect(creams == [StepIngredientMatcher.Use(index: whipping, stepGivesAmount: true)], "\(phrase): \(creams)")
+        }
     }
 
     // MARK: - CookingPlan
