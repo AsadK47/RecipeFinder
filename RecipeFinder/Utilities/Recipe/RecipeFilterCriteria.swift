@@ -181,7 +181,21 @@ struct RecipeFilterCriteria: Hashable {
         cuisine.nameKey
     }
 
-    /// The filter sheet's cuisine list: one entry per cuisine (first spelling, trimmed), sorted, blanks dropped.
+    /// Whether a chip is on: chips list the first spelling met, which can change as the library reorders, so a chip
+    /// is selected when any selected name shares its `nameKey`.
+    static func containsName(_ name: String, in selected: Set<String>) -> Bool {
+        let key = name.nameKey
+        return selected.contains { $0.nameKey == key }
+    }
+
+    /// Tapping a chip: off removes every selected spelling of it (no stuck twin), on adds it.
+    static func togglingName(_ name: String, in selected: Set<String>) -> Set<String> {
+        let key = name.nameKey
+        let others = selected.filter { $0.nameKey != key }
+        return others.count == selected.count ? selected.union([name]) : others
+    }
+
+    /// The filter sheet's cuisine list: one entry per cuisine (first spelling, spacing tidied), sorted, blanks dropped.
     static func distinctCuisines(in recipes: [RecipeModel]) -> [String] {
         distinctNames(recipes.compactMap(\.cuisine))
     }
@@ -194,7 +208,7 @@ struct RecipeFilterCriteria: Hashable {
         for spelling in spellings {
             let key = spelling.nameKey
             guard !key.isEmpty, seen.insert(key).inserted else { continue }
-            names.append(spelling.split(whereSeparator: \.isWhitespace).joined(separator: " "))
+            names.append(spelling.spacingCollapsed)
         }
         return names.sorted()
     }

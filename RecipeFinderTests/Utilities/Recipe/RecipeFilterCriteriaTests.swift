@@ -214,6 +214,18 @@ struct RecipeFilterCriteriaTests {
         #expect(criteria.apply(to: recipes).map(\.name) == ["Drifted"])
     }
 
+    @Test("A chip shows selected for any spelling of its name")
+    func chipSelectionUsesNameKey() {
+        #expect(RecipeFilterCriteria.containsName("vegan", in: ["Vegan"]))
+        #expect(!RecipeFilterCriteria.containsName("vegetarian", in: ["Vegan"]))
+    }
+
+    @Test("Tapping a chip off removes every spelling of it; on adds it")
+    func chipToggleUsesNameKey() {
+        #expect(RecipeFilterCriteria.togglingName("vegan", in: ["Vegan", " VEGAN", "Quick"]) == ["Quick"])
+        #expect(RecipeFilterCriteria.togglingName("Vegan", in: ["Quick"]) == ["Quick", "Vegan"])
+    }
+
     @Test("Tag filter collapses inner spacing and skips blank tags")
     func tagFilterInnerSpacingAndBlanks() {
         let recipes = [

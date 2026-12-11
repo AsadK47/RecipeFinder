@@ -174,9 +174,9 @@ struct FilterSheet: View {
                             ForEach(availableTags, id: \.self) { tag in
                                 RecipeFilterButton(
                                     label: tag,
-                                    isSelected: selectedTags.contains(tag)
+                                    isSelected: RecipeFilterCriteria.containsName(tag, in: selectedTags)
                                 ) {
-                                    toggleSelection(tag, in: $selectedTags)
+                                    selectedTags = RecipeFilterCriteria.togglingName(tag, in: selectedTags)
                                 }
                             }
                         }
@@ -196,9 +196,9 @@ struct FilterSheet: View {
                             ForEach(availableCuisines, id: \.self) { cuisine in
                                 RecipeFilterButton(
                                     label: cuisine,
-                                    isSelected: selectedCuisines.contains(cuisine)
+                                    isSelected: RecipeFilterCriteria.containsName(cuisine, in: selectedCuisines)
                                 ) {
-                                    toggleSelection(cuisine, in: $selectedCuisines)
+                                    selectedCuisines = RecipeFilterCriteria.togglingName(cuisine, in: selectedCuisines)
                                 }
                             }
                         }

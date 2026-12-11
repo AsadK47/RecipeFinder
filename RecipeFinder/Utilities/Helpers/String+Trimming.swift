@@ -15,6 +15,11 @@ extension StringProtocol {
     /// spaces/tabs/newlines made one space, so " Eggs", "eggs" and "Fish  pie"/"fish pie" are one item each.
     /// (Not `IngredientNameFormatter.matchKey`, which also strips qualifiers for fuzzy ingredient matching.)
     var nameKey: String {
-        split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
+        spacingCollapsed.lowercased()
+    }
+
+    /// Outer spacing dropped and inner runs of spaces/tabs/newlines made one space, case kept — a name to show.
+    var spacingCollapsed: String {
+        split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 }
