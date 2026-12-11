@@ -14,6 +14,9 @@ struct SettingsTabView: View {
     @AppStorage("measurementSystem") private var measurementSystem: MeasurementSystem = .metric
     @AppStorage("webSearchEngine") private var webSearchEngine = WebRecipeSearchEngine.default.rawValue
     @AppStorage("keepScreenAwake") private var keepScreenAwake = false
+    @AppStorage("skipRecipeDeleteConfirmation") private var skipDeleteConfirmation = false
+    /// nil until the switch is first touched; then `SyncPreference.isWanted` falls back to this launch's setting.
+    @AppStorage(SyncPreference.wantedKey) private var iCloudSyncWanted: Bool?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var debugResetMessage: String?
     // The legal documents open as sheets from the About group, one tap from the root.
@@ -104,12 +107,10 @@ struct SettingsTabView: View {
                 SettingsCard { generalRows }
             }
 
-            SettingsSection(title: "iCloud & data", items: [
-                .init(
-                    row: SettingsRow(icon: "externaldrive.fill", title: "Data management"),
-                    destination: DataManagementSettingsView()
-                )
-            ])
+            VStack(spacing: AppTheme.spacing8) {
+                SettingsSectionHeader(title: "iCloud & data")
+                SettingsCard { dataRows }
+            }
 
             VStack(spacing: AppTheme.spacing8) {
                 SettingsSectionHeader(title: "Support")
@@ -194,6 +195,43 @@ struct SettingsTabView: View {
                 RecipeSearchSettingsView()
             }
         }
+    }
+
+    /// Each data job is its own row (they were one long screen); the one-switch job is a switch right here.
+    private var dataRows: some View {
+        VStack(spacing: 0) {
+            link(SettingsRow(icon: "icloud.fill", title: "iCloud sync", value: iCloudSyncLabel)) {
+                ICloudSyncSettingsView()
+            }
+            SettingsRowDivider()
+            link(SettingsRow(icon: "externaldrive.fill", title: "Backup & restore")) {
+                BackupSettingsView()
+            }
+            SettingsRowDivider()
+            link(SettingsRow(icon: "tray.and.arrow.down.fill", title: "Import from another app")) {
+                SettingsScreen("Import from another app") { OtherAppImportSection(isPrimary: true) }
+            }
+            SettingsRowDivider()
+            SettingsToggleRow(
+                icon: "trash.fill",
+                title: "Ask before deleting recipes",
+                subtitle: skipDeleteConfirmation ? "Recipes delete straight away" : "You'll be asked to confirm first",
+                isOn: Binding(
+                    get: { !skipDeleteConfirmation },
+                    set: { skipDeleteConfirmation = !$0 }
+                )
+            )
+            .accessibilityIdentifier("settings.askBeforeDeleting")
+            SettingsRowDivider()
+            link(SettingsRow(icon: "arrow.counterclockwise", title: "Reset")) {
+                ResetSettingsView()
+            }
+        }
+    }
+
+    /// The switch's state, like iOS Settings shows "On"/"Off"; the screen behind it says when it takes effect.
+    private var iCloudSyncLabel: String {
+        (iCloudSyncWanted ?? SyncPreference.isOn(in: .shared)) ? "On" : "Off"
     }
 
     /// Stacks the menu under the label at accessibility text sizes, where "Units" and "Imperial" won't share a line.

@@ -1,11 +1,11 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Settings → Data → "Import from another app": reads a Paprika, Mela or CSV export on device, skips recipes the
+/// Settings › iCloud & data › "Import from another app" (and Import › From another app): reads a Paprika, Mela or CSV export on device, skips recipes the
 /// library already has, and reports what happened ("Imported 182 recipes, skipped 3 duplicates.").
 struct OtherAppImportSection: View {
-    /// Filled when the section is the whole screen (Import › From another app); secondary on Data management, whose
-    /// one filled button is Export backup (Screen rule 1).
+    /// Filled when the section is the whole screen (both homes today); secondary if it ever shares a screen with
+    /// another filled button (Screen rule 1).
     let isPrimary: Bool
     @Environment(\.recipeStore) private var recipeStore
     @State private var isPicking = false

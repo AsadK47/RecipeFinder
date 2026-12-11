@@ -255,7 +255,7 @@ final class InMemoryKitchenStore: KitchenStoring {
     }
 
     @Test func resetAsSettingsRunsItClearsTheKitchen() {
-        // DataManagementSettingsView: LocalStore.clearAll() (drops blobs + flags), then removeAllKitchenData().
+        // ResetSettingsView: LocalStore.clearAll() (drops blobs + flags), then removeAllKitchenData().
         writeBlobs([flour], inventory: [milk])
         let store = InMemoryKitchenStore()
         let sut = manager(store)

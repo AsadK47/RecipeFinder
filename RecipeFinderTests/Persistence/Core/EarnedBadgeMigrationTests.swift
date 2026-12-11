@@ -273,7 +273,7 @@ final class InMemoryEarnedBadgeStore: EarnedBadgeStoring {
     }
 
     @Test func resetAsSettingsRunsItClearsBadges() {
-        // DataManagementSettingsView: LocalStore.clearAll() (drops keys + flags), then removeAllBadges().
+        // ResetSettingsView: LocalStore.clearAll() (drops keys + flags), then removeAllBadges().
         writeOldKeys([earned(.headChef, on: headChefDate)], shown: [headChef])
         let store = InMemoryEarnedBadgeStore()
         let sut = manager(store)

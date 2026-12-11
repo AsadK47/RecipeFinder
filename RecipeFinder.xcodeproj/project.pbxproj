@@ -129,9 +129,10 @@
 		9E97EE9C300795BA00D35FAB /* NotificationSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EE9B300795BA00D35FAB /* NotificationSettingsView.swift */; };
 		10CC690354B24D24857F1B59 /* FoodPreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAB24CD5F174BAA8022178C /* FoodPreferencesView.swift */; };
 		E4280864924C7F60117016F7 /* RecipeSearchSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22059C9408FBFE54A613292B /* RecipeSearchSettingsView.swift */; };
-		9E97EEA63007960600D35FAB /* DataManagementSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEA53007960600D35FAB /* DataManagementSettingsView.swift */; };
+		9E97EEA63007960600D35FAB /* ResetSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEA53007960600D35FAB /* ResetSettingsView.swift */; };
+		5A1C0B2E7D4F4E3A9B8C6D11 /* BackupSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1C0B2E7D4F4E3A9B8C6D10 /* BackupSettingsView.swift */; };
 		392D9B18ACD217D29B5A5E51 /* OtherAppImportSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 733DDB51933A585D3F0D3952 /* OtherAppImportSection.swift */; };
-		B16A96697B2A3E5E9ED49B0F /* ICloudSyncSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 934085D7DB9D6FF5667BE652 /* ICloudSyncSection.swift */; };
+		B16A96697B2A3E5E9ED49B0F /* ICloudSyncSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 934085D7DB9D6FF5667BE652 /* ICloudSyncSettingsView.swift */; };
 		9E97EEA83007962900D35FAB /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEA73007962900D35FAB /* HelpView.swift */; };
 		9E97EEAA3007963C00D35FAB /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEA93007963C00D35FAB /* AboutView.swift */; };
 		9E97EEAF30084C6800D35FAB /* SettingsComponentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEAE30084C6800D35FAB /* SettingsComponentsTests.swift */; };
@@ -790,9 +791,10 @@
 		9E97EE9B300795BA00D35FAB /* NotificationSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsView.swift; sourceTree = "<group>"; };
 		3BAB24CD5F174BAA8022178C /* FoodPreferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodPreferencesView.swift; sourceTree = "<group>"; };
 		22059C9408FBFE54A613292B /* RecipeSearchSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSearchSettingsView.swift; sourceTree = "<group>"; };
-		9E97EEA53007960600D35FAB /* DataManagementSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataManagementSettingsView.swift; sourceTree = "<group>"; };
+		9E97EEA53007960600D35FAB /* ResetSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResetSettingsView.swift; sourceTree = "<group>"; };
+		5A1C0B2E7D4F4E3A9B8C6D10 /* BackupSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupSettingsView.swift; sourceTree = "<group>"; };
 		733DDB51933A585D3F0D3952 /* OtherAppImportSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtherAppImportSection.swift; sourceTree = "<group>"; };
-		934085D7DB9D6FF5667BE652 /* ICloudSyncSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudSyncSection.swift; sourceTree = "<group>"; };
+		934085D7DB9D6FF5667BE652 /* ICloudSyncSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudSyncSettingsView.swift; sourceTree = "<group>"; };
 		9E97EEA73007962900D35FAB /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
 		9E97EEA93007963C00D35FAB /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		9E97EEAE30084C6800D35FAB /* SettingsComponentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsComponentsTests.swift; sourceTree = "<group>"; };
@@ -2188,9 +2190,10 @@
 				9E97EE9B300795BA00D35FAB /* NotificationSettingsView.swift */,
 				3BAB24CD5F174BAA8022178C /* FoodPreferencesView.swift */,
 				22059C9408FBFE54A613292B /* RecipeSearchSettingsView.swift */,
-				9E97EEA53007960600D35FAB /* DataManagementSettingsView.swift */,
+				9E97EEA53007960600D35FAB /* ResetSettingsView.swift */,
+				5A1C0B2E7D4F4E3A9B8C6D10 /* BackupSettingsView.swift */,
 				733DDB51933A585D3F0D3952 /* OtherAppImportSection.swift */,
-				934085D7DB9D6FF5667BE652 /* ICloudSyncSection.swift */,
+				934085D7DB9D6FF5667BE652 /* ICloudSyncSettingsView.swift */,
 				9E97EEA73007962900D35FAB /* HelpView.swift */,
 				9E97EEA93007963C00D35FAB /* AboutView.swift */,
 			);
@@ -2993,9 +2996,10 @@
 				8BE2A877F9779CF4F241A906 /* SharedImportPlan.swift in Sources */,
 				F3E9D1C63045D77D008BF231 /* IngredientNameFormatter.swift in Sources */,
 				AB1E7E570000000000000004 /* IngredientLineText.swift in Sources */,
-				9E97EEA63007960600D35FAB /* DataManagementSettingsView.swift in Sources */,
+				9E97EEA63007960600D35FAB /* ResetSettingsView.swift in Sources */,
+				5A1C0B2E7D4F4E3A9B8C6D11 /* BackupSettingsView.swift in Sources */,
 				392D9B18ACD217D29B5A5E51 /* OtherAppImportSection.swift in Sources */,
-				B16A96697B2A3E5E9ED49B0F /* ICloudSyncSection.swift in Sources */,
+				B16A96697B2A3E5E9ED49B0F /* ICloudSyncSettingsView.swift in Sources */,
 				F3E9D1AA3045197F008BF231 /* AppTheme+Metrics.swift in Sources */,
 				F3E9D1C43045D76D008BF231 /* Ingredient.swift in Sources */,
 				9E6C2C472FB477D70083A08B /* BadgePagerView.swift in Sources */,

@@ -169,7 +169,7 @@ struct HelpView: View {
 
                         FAQItem(
                             question: "How do I back up my data?",
-                            answer: "Your data is automatically saved. You can also export a backup from Settings > Data management."
+                            answer: "Your data is automatically saved. You can also export a backup from Settings > iCloud & data > Backup & restore."
                         )
 
                         FAQItem(
@@ -189,7 +189,7 @@ struct HelpView: View {
 
                         FAQItem(
                             question: "How do I delete my data?",
-                            answer: "Go to Settings > Data management > Reset to default. This clears your recipes, lists, plans, photos, history and settings from the app (your iCloud sync choice is kept), and with iCloud sync on, from every device signed in to your iCloud. It can't be undone. Safety copies made before app updates stay on this device until you uninstall; the Privacy Policy has the details."
+                            answer: "Go to Settings > iCloud & data > Reset, then Reset to default. This clears your recipes, lists, plans, photos, history and settings from the app (your iCloud sync choice is kept), and with iCloud sync on, from every device signed in to your iCloud. It can't be undone. Safety copies made before app updates stay on this device until you uninstall; the Privacy Policy has the details."
                         )
                     }
                     .padding(AppTheme.spacing20)

@@ -22,6 +22,7 @@ import SwiftUI
 // Updated 2026-11-29 (owner OK, vision reset; DECISIONS "App vision reset": food preferences are health data → device
 // only): 4.2 lists food preferences (FoodPreferencesManager: LocalStore only — not Core Data, so no iCloud sync and not
 // in BackupArchive); 4.3 Reset clears them (removeAll + clearAll).
+// Updated 2026-12-11 (Settings audit 2b, path only): 4.3, 7.1 and the rights list name the new Settings › iCloud & data rows.
 // Updated 2026-12-04 (untrue copy, two reviewers): 4.2 food preferences choose what the Application suggests —
 // Discover and Plan my week (MealPlanningView+Actions `preferences:`), not Discover alone; 10.1 capital "Your".
 // (The 2026-11-23 public-issue/artifact design above is superseded by 2026-11-25.) Open legal questions: the US transfer
@@ -73,7 +74,7 @@ struct PrivacyPolicyView: View {
                 LegalBulletPoint("Up to three safety copies of your recipe database, made before an app update changes how it is stored, to help recover your recipes if an update goes wrong. Newer copies replace older ones after later updates, and they are kept out of device backups.")
                 LegalBulletPoint("If your recipe database can't be opened, a copy of it set aside so it can be recovered")
 
-                BodyText("4.3 Reset (Settings > Data Management) clears the information in Section 4.1, your recent web searches, the dishes you passed on in Plan my week, the aisle order learned in shop mode (Shop on Groceries), your food preferences, the copies of website pictures and your app preferences and settings (your iCloud sync choice is kept), and restores the sample recipes. The safety copies and set-aside database copies stay until you uninstall the Application.")
+                BodyText("4.3 Reset (Settings > iCloud & data > Reset) clears the information in Section 4.1, your recent web searches, the dishes you passed on in Plan my week, the aisle order learned in shop mode (Shop on Groceries), your food preferences, the copies of website pictures and your app preferences and settings (your iCloud sync choice is kept), and restores the sample recipes. The safety copies and set-aside database copies stay until you uninstall the Application.")
 
                 BodyText("4.4 Your Device's own backups (iCloud Backup or a computer) include this information, except the safety copies, and are managed by Apple or your computer.")
             }
@@ -107,7 +108,7 @@ struct PrivacyPolicyView: View {
 
                 SectionTitle("7. Optional Sync and Sharing")
 
-                BodyText("7.1 iCloud sync. You can turn on iCloud sync in Settings > Data Management. It is off until you turn it on. Turning it on or off takes effect the next time you open the Application. While it is on, everything described in Section 4.1, including photos you add to recipes, is stored in the private database of your own iCloud account, using Apple's CloudKit service under Apple's terms and privacy policy, and kept up to date on each device signed in to that account. Each device fetches its own copy of pictures from recipe websites (Section 5.2). The Developer cannot access your iCloud account or the data in it.")
+                BodyText("7.1 iCloud sync. You can turn on iCloud sync in Settings > iCloud & data > iCloud sync. It is off until you turn it on. Turning it on or off takes effect the next time you open the Application. While it is on, everything described in Section 4.1, including photos you add to recipes, is stored in the private database of your own iCloud account, using Apple's CloudKit service under Apple's terms and privacy policy, and kept up to date on each device signed in to that account. Each device fetches its own copy of pictures from recipe websites (Section 5.2). The Developer cannot access your iCloud account or the data in it.")
 
                 BodyText("7.2 You can turn iCloud sync off at any time in the same place; sync stops the next time you open the Application, and your data stays on your Device. Data already stored in iCloud stays in your iCloud account until you remove it, which you can do in your device's iCloud settings. While sync is on, deleting data in the Application, including through Reset, removes it from your iCloud account and from every device signed in to it. Reset keeps your iCloud sync choice. If you turn sync off, make changes (including deletions) and later turn it back on, the Application then sends those changes to your iCloud account and to every device signed in to it.")
 
@@ -124,8 +125,8 @@ struct PrivacyPolicyView: View {
                 SectionTitle("9. Your Rights and Control")
 
                 BodyText("9.1 You stay in control of your data. You may at any time:")
-                LegalBulletPoint("Export your recipes and other data via Settings > Data Management (photos are not included in the export)")
-                LegalBulletPoint("Delete your data via Settings > Data Management")
+                LegalBulletPoint("Export your recipes and other data via Settings > iCloud & data > Backup & restore (photos are not included in the export)")
+                LegalBulletPoint("Delete your data via Settings > iCloud & data > Reset")
                 LegalBulletPoint("Remove all data from your Device by uninstalling the Application (data in your iCloud account is removed as described in Section 7.2)")
             }
 

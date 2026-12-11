@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Settings → Data → "iCloud sync": the opt-in switch (Data safety 2/4) and what it's doing right now. The switch
+/// Settings › iCloud & data › iCloud sync: the opt-in switch (Data safety 2/4) and what it's doing right now. The switch
 /// takes effect next launch (`SyncPreference`), so the status line says so instead of pretending it's instant.
-struct ICloudSyncSection: View {
+struct ICloudSyncSettingsView: View {
     @State private var wanted = SyncPreference.isWanted(in: .shared)
     @State private var hasICloudAccount: Bool?
     private let launchedOn = SyncPreference.isOn(in: .shared)
@@ -12,9 +12,7 @@ struct ICloudSyncSection: View {
         let status = SyncStatus(
             wanted: wanted, launchedOn: launchedOn, isSyncing: isSyncing, hasICloudAccount: hasICloudAccount
         )
-        VStack(spacing: AppTheme.spacing8) {
-            SettingsSectionHeader(title: "iCloud sync")
-
+        SettingsScreen("iCloud sync") {
             SettingsCard {
                 VStack(alignment: .leading, spacing: 0) {
                     SettingsToggleRow(
@@ -50,8 +48,6 @@ struct ICloudSyncSection: View {
 
 #Preview {
     NavigationStack {
-        SettingsScreen("Data management") {
-            ICloudSyncSection()
-        }
+        ICloudSyncSettingsView()
     }
 }

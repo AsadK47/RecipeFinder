@@ -160,7 +160,7 @@ final class InMemoryMealPlanStore: MealPlanStoring {
     }
 
     @Test func resetAsSettingsRunsItClearsPlans() {
-        // DataManagementSettingsView: LocalStore.clearAll() (drops blob + flag), then removeAllMealPlans().
+        // ResetSettingsView: LocalStore.clearAll() (drops blob + flag), then removeAllMealPlans().
         writeBlob(both)
         let store = InMemoryMealPlanStore()
         let sut = manager(store)

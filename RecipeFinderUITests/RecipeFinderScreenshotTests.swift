@@ -402,21 +402,27 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         openSettings(app)
         settle()
-        let data = app.staticTexts["Data management"].firstMatch
-        for _ in 0..<4 where !data.isHittable { app.swipeUp() }
-        data.tap()
-        checkpoint(app, "after Data management")
+        let importRow = app.staticTexts["Import from another app"].firstMatch
+        for _ in 0..<4 where !importRow.isHittable { app.swipeUp() }
+        importRow.tap()
+        checkpoint(app, "after Import from another app")
         XCTAssertTrue(app.alerts["Import finished"].waitForExistence(timeout: 10),
-                      "The import summary should appear on Data management.")
+                      "The import summary should appear on Import from another app.")
         snap(app, "15-other-app-import")
 
-        // Data safety 2/4: the same screen opens on the iCloud sync switch (off on a fresh install). Matched by
-        // label: a Toggle folds its text into the switch, so neither a static text nor the row's identifier is
-        // guaranteed to surface as its own element.
+        // Data safety 2/4: iCloud & data › iCloud sync opens on the switch (off on a fresh install). Matched by
+        // label: a Toggle folds its text into the switch, and the root row folds its value ("Off") into its label.
         app.alerts["Import finished"].buttons["OK"].tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        let syncRow = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH[c] %@", "iCloud sync")).firstMatch
+        XCTAssertTrue(syncRow.waitForExistence(timeout: 10), "The Settings root should list iCloud sync.")
+        for _ in 0..<4 where !syncRow.isHittable { app.swipeUp() }
+        syncRow.tap()
+        checkpoint(app, "after iCloud sync")
         let sync = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] %@", "Sync with iCloud")).firstMatch
-        XCTAssertTrue(sync.waitForExistence(timeout: 10), "Data management should show the iCloud sync switch.")
+        XCTAssertTrue(sync.waitForExistence(timeout: 10), "iCloud sync should show the Sync with iCloud switch.")
         settle()
         snap(app, "37-data-management-sync")
     }

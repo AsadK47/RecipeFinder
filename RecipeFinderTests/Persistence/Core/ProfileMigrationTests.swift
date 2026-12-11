@@ -348,7 +348,7 @@ final class InMemoryProfileStore: ProfileStoring {
     }
 
     @Test func resetAsSettingsRunsItClearsTheProfile() {
-        // DataManagementSettingsView: LocalStore.clearAll() (drops keys + flags), then removeProfile().
+        // ResetSettingsView: LocalStore.clearAll() (drops keys + flags), then removeProfile().
         writeOldKeys(asad)
         let store = InMemoryProfileStore()
         let sut = manager(store)

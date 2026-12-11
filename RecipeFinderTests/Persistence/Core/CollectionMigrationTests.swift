@@ -261,7 +261,7 @@ final class InMemoryCollectionStore: CollectionStoring {
     }
 
     @Test func resetAsSettingsRunsItClearsCollections() {
-        // DataManagementSettingsView: LocalStore.clearAll() (drops blob + flag), then removeAllCollections().
+        // ResetSettingsView: LocalStore.clearAll() (drops blob + flag), then removeAllCollections().
         writeBlob(both)
         let store = InMemoryCollectionStore()
         let sut = manager(store)

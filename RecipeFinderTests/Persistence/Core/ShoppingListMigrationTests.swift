@@ -244,7 +244,7 @@ final class InMemoryShoppingListStore: ShoppingListStoring {
     }
 
     @Test func resetAsSettingsRunsItClearsTheList() {
-        // DataManagementSettingsView: LocalStore.clearAll() (drops blobs + flags), then removeAllShoppingData().
+        // ResetSettingsView: LocalStore.clearAll() (drops blobs + flags), then removeAllShoppingData().
         writeBlobs(both)
         let store = InMemoryShoppingListStore()
         let sut = manager(store)

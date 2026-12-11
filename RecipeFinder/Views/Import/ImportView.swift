@@ -48,7 +48,7 @@ struct ImportView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
-            // Same Paprika/Mela/CSV import as Settings → Data management.
+            // Same Paprika/Mela/CSV import as Settings › iCloud & data › Import from another app.
             .navigationDestination(isPresented: $showOtherApps) {
                 SettingsScreen("From another app") { OtherAppImportSection(isPrimary: true) }
             }

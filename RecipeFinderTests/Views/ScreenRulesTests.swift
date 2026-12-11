@@ -336,13 +336,44 @@ struct ScreenRulesTests {
     }
 
     /// The AI import card reports what this iPhone can do — a fact about the app, not a setting.
-    @Test("AI recipe import status lives in About, not Data management")
+    @Test("AI recipe import status lives in About, not another settings screen")
     func importStatusIsInAbout() throws {
+        let screens = try Self.swiftFiles(in: ["Views/Settings/Screens"])
+        let holders = try screens.filter {
+            try String(contentsOf: $0, encoding: .utf8).contains("OnDeviceRecipeImport.currentStatus()")
+        }
+        #expect(holders.map(\.lastPathComponent) == ["AboutView.swift"])
+    }
+
+    /// Data management was one long screen of five unrelated jobs; each is its own row on the root now, and the
+    /// one-switch job (Ask before deleting) is a switch right there.
+    @Test("iCloud & data lists iCloud sync, Backup, Import, Ask before deleting and Reset on the root")
+    func dataRowsAreOnTheRoot() throws {
+        let root = try Self.settingsRootSource()
+        for destination in ["ICloudSyncSettingsView()", "BackupSettingsView()", "OtherAppImportSection(isPrimary: true)",
+                            "ResetSettingsView()"] {
+            #expect(root.contains(destination), "The root should open \(destination)")
+        }
+        #expect(root.contains("$skipDeleteConfirmation") || root.contains("skipDeleteConfirmation = !"),
+                "Ask before deleting recipes should be a switch on the root")
+    }
+
+    /// Reset erases data: its screen holds Reset alone, so Backup's buttons never sit beside it.
+    @Test("Reset and Backup are separate screens")
+    func resetStandsAlone() throws {
         let screens = Self.appDir.appendingPathComponent("Views/Settings/Screens")
-        let about = try String(contentsOf: screens.appendingPathComponent("AboutView.swift"), encoding: .utf8)
-        let data = try String(contentsOf: screens.appendingPathComponent("DataManagementSettingsView.swift"), encoding: .utf8)
-        #expect(about.contains("OnDeviceRecipeImport.currentStatus()"))
-        #expect(!data.contains("OnDeviceRecipeImport"))
+        let reset = try String(contentsOf: screens.appendingPathComponent("ResetSettingsView.swift"), encoding: .utf8)
+        let backup = try String(contentsOf: screens.appendingPathComponent("BackupSettingsView.swift"), encoding: .utf8)
+        #expect(!reset.contains("BackupService") && !reset.contains("ICloudSyncSection") && !reset.contains("OtherAppImportSection"))
+        #expect(backup.contains("BackupService().exportData()") && !backup.contains("deleteAllRecipes"))
+    }
+
+    @Test("About links the open-source licence")
+    func licenceIsTappable() throws {
+        let about = try String(contentsOf: Self.appDir.appendingPathComponent("Views/Settings/Screens/AboutView.swift"),
+                               encoding: .utf8)
+        #expect(about.contains("https://www.gnu.org/licenses/agpl-3.0.html"))
+        #expect(about.contains("Link("))
     }
 
     @Test("Only Help & support opens the support email")
@@ -356,7 +387,7 @@ struct ScreenRulesTests {
     @Test("Removed settings screens are gone from the app", arguments: [
         "PartyTimeView", "DisplaySettingsView", "UnitsSettingsView", "PrivacySettingsView", "Party Time",
         "Units & measurements", "Settings › Display", "LegalInformationView", "LegalContactCard", "ComplianceBadge",
-        "LegalDocRow", "Legal information"
+        "LegalDocRow", "Legal information", "DataManagementSettingsView", "Data management"
     ])
     func removedSettingsScreensAreGone(name: String) throws {
         for url in try Self.swiftFiles(in: [""]) {

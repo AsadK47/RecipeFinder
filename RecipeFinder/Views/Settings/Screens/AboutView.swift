@@ -64,17 +64,25 @@ struct AboutView: View {
                 SettingsSectionHeader(title: "Licence")
 
                 SettingsCard {
-                    VStack(alignment: .leading, spacing: AppTheme.spacing8) {
+                    VStack(spacing: 0) {
                         Text("© 2024–2026 Asad Khan")
                             .font(.subheadline)
                             .adaptiveSecondaryForeground()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(AppTheme.spacing20)
 
-                        Text("Open source under the GNU AGPL v3")
-                            .font(.caption)
-                            .adaptiveSecondaryForeground()
+                        // The licence text itself, one tap away: AGPL asks that users can read the terms.
+                        if let licenceURL = URL(string: "https://www.gnu.org/licenses/agpl-3.0.html") {
+                            SettingsRowDivider()
+                            Link(destination: licenceURL) {
+                                SettingsRow(icon: "doc.plaintext", title: "Open source licence",
+                                            subtitle: "GNU AGPL v3", accessory: .externalLink)
+                                    .padding(AppTheme.spacing20)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Opens the licence in Safari")
+                        }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(AppTheme.spacing20)
                 }
             }
 
