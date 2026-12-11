@@ -123,6 +123,52 @@ struct StepIngredientMatcherTests {
         #expect(used("Put the chicken in a pot without oil.", ["chicken", "oil"]) == [0])
     }
 
+    // MARK: - Rows sharing a name ("double cream, for the ganache" + "double cream")
+
+    @Test("Of two rows with one name, a step uses the one whose purpose it names, else the one with no purpose")
+    func sameNameRowsByPurpose() {
+        let names = ["unsalted butter", "double cream, for the ganache", "double cream"]
+        #expect(used("To make the ganache, melt the butter, then stir in 100g double cream.", names) == [0, 1])
+        #expect(uses("Whip the 150ml double cream until it just holds soft peaks.", names)
+            == [.init(index: 2, stepGivesAmount: true)])
+        #expect(used("Spread the whipped cream over the sponge.", names) == [2])
+    }
+
+    @Test("Of two rows that both have a purpose the step doesn't name, the step uses the first", arguments: [
+        ("Season the chicken with the salt.", [0]),
+        ("Whisk the salt into the batter.", [1]),
+        ("Marinate the chicken with the salt.", [0]),
+    ])
+    func sameNameRowsFirstByDefault(step: String, expected: [Int]) {
+        #expect(used(step, ["salt, for the marinade", "salt, for the batter"]) == expected)
+    }
+
+    @Test("A purpose word inside another ingredient's name ('oyster sauce') doesn't pick the 'for the sauce' row")
+    func purposeInsideAnotherName() {
+        let names = ["soy sauce, for the marinade", "soy sauce, for the sauce", "oyster sauce"]
+        #expect(used("Marinate the beef with the soy sauce and oyster sauce.", names) == [0, 2])
+        #expect(used("Mix the sauce: soy sauce, oyster sauce and sugar.", names) == [1, 2])
+    }
+
+    @Test("A garnish row ('to serve') gives way to the cooking row unless the step serves")
+    func servingRow() {
+        let names = ["chilli flakes", "chilli flakes, to serve"]
+        #expect(used("Fry the chilli flakes in the oil.", names) == [0])
+        #expect(used("Scatter over the chilli flakes and serve.", names) == [1])
+    }
+
+    // MARK: - Packed foods ("tuna in spring water")
+
+    @Test("A packed food is named by what's packed, not what it's packed in", arguments: [
+        ("Scatter over the carrots, tuna and sweetcorn.", ["carrots, sliced", "tuna in spring water, drained", "sweetcorn"], [0, 1, 2]),
+        ("Put the tuna in a bowl.", ["tuna chunks in brine (135g cans), drained"], [0]),
+        ("Pour in the spring water.", ["tuna in spring water, drained"], []),
+        ("Cut the potatoes into chunks.", ["tuna chunks in brine, drained"], []),
+    ])
+    func packedFood(step: String, names: [String], expected: [Int]) {
+        #expect(used(step, names) == expected)
+    }
+
     // MARK: - Amounts
 
     @Test("A step that sets its own amount says so", arguments: [
@@ -224,6 +270,19 @@ struct StepIngredientMatcherTests {
         }
         // The matcher names ingredients on most real steps; a regression that silences it would drop this sharply.
         #expect(matched * 2 > steps, "\(matched) of \(steps) steps list an ingredient")
+    }
+
+    @Test("No bundled step shows two rows that share a name (both amounts would show for one mention)")
+    func noBundledStepShowsSameNameTwice() {
+        var twice: [String] = []
+        for recipe in BundledRecipeCatalog.load() {
+            let plan = CookingPlan(prePrep: recipe.prePrepInstructions, steps: recipe.instructions)
+            for (item, uses) in zip(plan.items, plan.ingredientUses(from: recipe.ingredients)) where !item.isIngredientList {
+                let keys = uses.map { IngredientNameFormatter.matchKey(recipe.ingredients[$0.index].name) }
+                if Set(keys).count < keys.count { twice.append("\(recipe.name): \(item.displayText)") }
+            }
+        }
+        #expect(twice.isEmpty, "\(twice.count) steps: \(twice.prefix(5))")
     }
 
     // MARK: - CookingPlan
