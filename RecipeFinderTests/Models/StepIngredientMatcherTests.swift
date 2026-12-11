@@ -210,6 +210,8 @@ struct StepIngredientMatcherTests {
         #expect(used("Preheat the oven.", ["oven chips"]).isEmpty)
         #expect(used("Finish with chocolate shavings.", ["chocolate chips"]).isEmpty)
         #expect(used("Beat it into the chocolate mix.", ["chocolate chips"]).isEmpty)
+        #expect(used("Spread the chocolate frosting over the cake.", ["chocolate chips", "icing sugar"]) == [])
+        #expect(used("Season well and serve.", ["fish and chips", "salt"]).isEmpty)
     }
 
     @Test("A garnish stays on a step that names its purpose ('Dust with sugar')", arguments: [

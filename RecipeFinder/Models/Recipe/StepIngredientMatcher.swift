@@ -27,7 +27,11 @@ enum StepIngredientMatcher {
     /// what follows makes it something else ("chocolate shavings", "the chocolate mix").
     private static let formWords: Set<String> = ["chips"]
     private static let notFoodWords: Set<String> = ["oven"]
-    private static let madeFromWords: Set<String> = ["shavings", "curls", "shards", "sprinkles", "mix", "mixture"]
+    private static let madeFromWords: Set<String> = [
+        "shavings", "curls", "shards", "sprinkles", "mix", "mixture", "batter", "dough", "frosting", "icing",
+        "buttercream", "ganache", "glaze", "sauce", "cake", "sponge", "layer", "topping", "drizzle", "coating",
+        "brownies", "cookies", "biscuits", "filling", "cream", "mousse"
+    ]
     /// A word after a match that makes it a different ingredient: "garlic powder", "pepper flakes", "tomato paste".
     private static let compoundWords: Set<String> = [
         "powder", "sauce", "paste", "flakes", "extract", "juice", "zest", "stock", "seeds", "seed", "oil", "milk",
@@ -233,7 +237,7 @@ enum StepIngredientMatcher {
                 let food = words[words.count - 2]
                 if cutWords.contains(head) {
                     list.append(Candidate(words: [food], isFullName: false, index: index))
-                } else if formWords.contains(head), !notFoodWords.contains(food) {
+                } else if formWords.contains(head), !notFoodWords.contains(food), !noteStopWords.contains(food) {
                     list.append(Candidate(words: [food], isFullName: false, index: index, isForm: true))
                 }
             }
