@@ -192,30 +192,38 @@ private struct ProfileMedalsSection: View {
                 onOpen(nil)
             }
             if !medals.isEmpty {
-                HStack(alignment: .top, spacing: 0) {
-                    ForEach(medals) { badge in
-                        Button {
-                            HapticManager.shared.light()
-                            onOpen(badge.id)
-                        } label: {
-                            BadgeCard(badge: badge, discSize: 54, width: 76)
-                                .frame(maxWidth: .infinity)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(badge.title)
-                        .accessibilityValue("Earned")
-                        .accessibilityHint("Opens the badge")
-                        .accessibilityIdentifier("profile.medal.\(badge.id)")
-                    }
-                    // Fewer than four: medals keep their place on the left instead of spreading out.
-                    ForEach(0..<max(0, 4 - medals.count), id: \.self) { _ in
-                        Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
-                    }
+                // 4 × 76 pt overflows a 320 pt screen (Display Zoom on a mini/SE): fall back to narrower medals.
+                ViewThatFits(in: .horizontal) {
+                    medalRow(discSize: 54, width: 76)
+                    medalRow(discSize: 44, width: 60)
                 }
                 .padding(.vertical, AppTheme.spacing12)
                 .padding(.horizontal, AppTheme.spacing8)
                 .groupedCard()
+            }
+        }
+    }
+
+    private func medalRow(discSize: CGFloat, width: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(medals) { badge in
+                Button {
+                    HapticManager.shared.light()
+                    onOpen(badge.id)
+                } label: {
+                    BadgeCard(badge: badge, discSize: discSize, width: width)
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(badge.title)
+                .accessibilityValue("Earned")
+                .accessibilityHint("Opens the badge")
+                .accessibilityIdentifier("profile.medal.\(badge.id)")
+            }
+            // Fewer than four: medals keep their place on the left instead of spreading out.
+            ForEach(0..<max(0, 4 - medals.count), id: \.self) { _ in
+                Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
             }
         }
     }
