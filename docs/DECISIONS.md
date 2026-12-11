@@ -4,6 +4,10 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · Tag filter by nameKey (RecipeFilterCriteria)
+- Chips keep the first spelling met (single-spaced), shared with cuisines via `distinctNames`; selection is checked by `nameKey` (`containsName`/`togglingName`) because that first spelling can change when the library reorders — rejected: re-keying `selectedTags` on facet rebuild (more state). Toggle-off removes every spelling so no twin sticks in `ActiveFiltersBar`.
+- Kept test-then-fix commit order (repo pattern, red proof) despite a reviewer's bisect note.
+
 ## 2026-12-11 · Discover chapter spelling (DiscoveryPool nameKey)
 - Display spelling = first capitalised spelling (single-spaced), else first with only its first letter capitalised — not `.capitalized`, which mangles "BBQ"/"iCook"; accepted: an all-lowercase "bbq" still reads "Bbq", and "ITALIAN" beats "italian".
 - Blank tags now match whitespace-only tags (+2 score) — accepted, wizard drops blank tags; same as `TasteFingerprint`.

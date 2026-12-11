@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Tag filters match however a tag is typed · edb8cf4
+- For you: In Recipes › Filter, a tag typed "Vegan", "vegan" or " vegan" now shows as one chip and finds every recipe that has it, the same way Discover reads your tags.
+- Behind the build: new tests failed on the old code first; a reviewer and a challenger both caught a chip that could look switched off while its filter was on, fixed before it shipped.
+
 ## 2026-12-11 · Discover chapters read cleanly however a recipe is labelled · 1a458cf
 - For you: Discover's cuisine and category chapters now have tidy, capitalised titles whatever the spacing or case of your recipes' labels, and "Because you loved" picks up recipes that share a tag even when it was typed differently.
 - Behind the build: four new tests failed on the old code first; a reviewer and a challenger each found a gap (spacing inside titles, an untested spelling choice), both fixed before it shipped.
