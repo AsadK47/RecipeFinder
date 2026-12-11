@@ -88,11 +88,11 @@ struct DiscoveryChapter: Identifiable, Equatable {
     ]
 
     static func tripTitle(_ cuisine: String) -> String {
-        places[cuisine.lowercased()].map { "A trip to \($0)" } ?? "A taste of \(cuisine)"
+        places[cuisine.nameKey].map { "A trip to \($0)" } ?? "A taste of \(cuisine)"
     }
 
     private static func categoryTitle(_ category: String) -> String {
-        switch category.lowercased() {
+        switch category.nameKey {
         case "dessert": "Something sweet"
         case "soup": "Soup's on"
         case "breakfast": "Start the day well"
@@ -196,7 +196,7 @@ struct DiscoveryPool: Equatable {
         to anchor: RecipeModel, in recipes: [RecipeModel], words: [UUID: Set<String>]? = nil
     ) -> [RecipeModel] {
         let anchorWords = words?[anchor.id] ?? keyWords(anchor)
-        let anchorTags = Set(anchor.tags.map { $0.lowercased() })
+        let anchorTags = Set(anchor.tags.map(\.nameKey))
         let anchorCuisine = anchor.cuisine.map(RecipeFilterCriteria.cuisineKey).flatMap { $0.isEmpty ? nil : $0 }
         let scored = recipes.compactMap { recipe -> (RecipeModel, Int)? in
             guard recipe.id != anchor.id else { return nil }
@@ -204,7 +204,7 @@ struct DiscoveryPool: Equatable {
             let sameCuisine = anchorCuisine != nil
                 && recipe.cuisine.map(RecipeFilterCriteria.cuisineKey) == anchorCuisine
             guard shared >= 2 || sameCuisine else { return nil }
-            let tags = anchorTags.intersection(recipe.tags.map { $0.lowercased() }).count
+            let tags = anchorTags.intersection(recipe.tags.map(\.nameKey)).count
             let score = shared * 2 + (sameCuisine ? 3 : 0) + tags * 2 + (recipe.category.nameKey == anchor.category.nameKey ? 1 : 0)
             return (recipe, score)
         }
@@ -247,7 +247,7 @@ struct DiscoveryPool: Equatable {
 
     /// Groups with at least two recipes, biggest first, so a lone recipe never makes a chapter of its own. Recipes
     /// group by `nameKey` (case, spaces and newlines ignored — the same rule as `RecipeFilterCriteria.cuisineKey`);
-    /// the chapter shows the first spelling, trimmed.
+    /// the chapter shows the first capitalised spelling, trimmed (else the first, with its first letter made capital).
     private static func grouped(
         _ recipes: [RecipeModel], by value: (RecipeModel) -> String?
     ) -> [(key: String, recipes: [RecipeModel])] {
@@ -258,11 +258,20 @@ struct DiscoveryPool: Equatable {
             let normalized = raw.nameKey
             guard !normalized.isEmpty else { continue }
             groups[normalized, default: []].append(recipe)
-            if display[normalized] == nil { display[normalized] = raw.trimmed }
+            if display[normalized].map(Self.startsLowercase) ?? true { display[normalized] = raw.trimmed }
         }
         return groups
             .filter { $0.value.count >= 2 }
-            .map { (key: display[$0.key] ?? $0.key, recipes: $0.value) }
+            .map { (key: Self.capitalisingFirst(display[$0.key] ?? $0.key), recipes: $0.value) }
             .sorted { $0.recipes.count != $1.recipes.count ? $0.recipes.count > $1.recipes.count : $0.key < $1.key }
+    }
+
+    private static func startsLowercase(_ text: String) -> Bool {
+        text.first?.isLowercase ?? false
+    }
+
+    private static func capitalisingFirst(_ text: String) -> String {
+        guard let first = text.first, first.isLowercase else { return text }
+        return first.uppercased() + text.dropFirst()
     }
 }
