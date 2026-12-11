@@ -4,6 +4,16 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · nameKey everywhere (builder)
+- `SharedImportPlanTests.nameDifferingByANewlineIsNotADuplicate` was a
+  refactor-time pin of the old rule, flipped (not weakened) per the 🐞 and CHALLENGES:65. Voice lookup moved into
+  `OpenRecipeIntent.recipe(named:in:)` so Open + Start Cooking share it (DRY) and it's unit-testable; exact match is
+  now `nameKey` (lowercased) instead of `localizedCaseInsensitiveCompare` — same for ASCII names; substring fallback
+  unchanged. `busyReply` left as is (compares two app-held names). Pre-mortem: (1) share import still twins a
+  "Soup\n" → parameterised verdict test; (2) Siri opens "Fish pie topping" for "Fish pie" → AppNavigationTests
+  newline test (red on old code: exact match missed, fallback picked the first substring); (3) quick add shows an
+  item as not added → thin glue, same `nameKey` the managers' merge keys use.
+
 ## 2026-12-10 · Own words batch 14 — last 5 (builder)
 - Apam Balik and Thai Banana Pancakes do have source text (SEO-titled entries); the Python ranking couldn't link them, but the Swift test's `makeModel` id path does, so the pin is 332, plus `everyCuratedRecipeIsOwnWords` (all curated recipes flagged). Same step/pre-prep counts as before, so the seed was patched by exact string replacement per recipe block. Pre-mortem: lost fact → fact-checker; wrong chips → challenger's matcher port (scratch); installs keep old text → Chana Dal refresh case + history pin. Review: naming a row's full key again in a later step ("the cumin seeds", "the dal", "the banana") re-chips it — say "the cumin", "the soak", "the filling"; "with butter" on a greasing step chips the filling butter too (same key), so "a little butter" hides both amounts. Draft committed locally for the stop hook, reset and rebuilt after review before the first push.
 

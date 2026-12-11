@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · nameKey everywhere · e43c33a
+- For you: Sharing a recipe you already have no longer saves a second copy when its name ends in a stray line break, and asking Siri to open or cook a recipe finds the one you meant.
+- Behind the build: new tests reproduce both cases and failed on the old code; a reviewer and a challenger read the change and found no defects.
+
 ## 2026-12-11 · Settings audit, slice 2a · a058c87
 - For you: The Privacy Policy and Terms of Service now open with one tap from Settings, and About RecipeFinder shows your version and whether AI recipe import is ready on your iPhone.
 - Behind the build: new tests check the legal documents open from the main Settings list and that support email has one home; a reviewer and a challenger read the change, and their small catches — a missing tap feel and a test that could miss an unreachable policy — were fixed before it shipped.
