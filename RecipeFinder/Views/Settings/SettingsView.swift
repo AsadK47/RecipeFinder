@@ -193,7 +193,7 @@ struct SettingsTabView: View {
                     Text("Units")
                         .font(.body)
                         .adaptiveForegroundColor()
-                    Text(measurementSystem == .metric ? "kg, g, ml, l" : "lb, oz, cups, fl oz")
+                    Text(unitsExample)
                         .font(.caption)
                         .adaptiveSecondaryForeground()
                 }
@@ -210,10 +210,14 @@ struct SettingsTabView: View {
             .tint(AppTheme.accentColor)
             .labelsHidden()
             .accessibilityLabel("Units")
+            .accessibilityHint(unitsExample)
             .accessibilityIdentifier("settings.units")
         }
-        .padding(.horizontal, AppTheme.spacing20)
-        .padding(.vertical, AppTheme.spacing12)
+        .padding(AppTheme.spacing20)
+    }
+
+    private var unitsExample: String {
+        measurementSystem == .metric ? "kg, g, ml, l" : "lb, oz, cups, fl oz"
     }
 
     private var supportRows: some View {
