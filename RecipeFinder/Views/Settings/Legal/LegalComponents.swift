@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shared text/row primitives for the legal information screens.
+/// Shared text primitives and the frame for the legal documents (Privacy Policy, Terms of Service).
 
 struct SectionTitle: View {
     let text: String

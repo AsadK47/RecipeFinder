@@ -123,11 +123,17 @@ struct SettingsTabView: View {
                 ),
                 .init(
                     row: SettingsRow(icon: "hand.raised.fill", title: "Privacy Policy"),
-                    action: { showPrivacyPolicy = true }
+                    action: {
+                        showPrivacyPolicy = true
+                        HapticManager.shared.light()
+                    }
                 ),
                 .init(
                     row: SettingsRow(icon: "doc.text.fill", title: "Terms of Service"),
-                    action: { showTermsOfService = true }
+                    action: {
+                        showTermsOfService = true
+                        HapticManager.shared.light()
+                    }
                 )
             ])
 

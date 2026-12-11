@@ -328,8 +328,11 @@ struct ScreenRulesTests {
     @Test("The Settings root opens the Privacy Policy and Terms of Service")
     func legalDocumentsAreOnTheRoot() throws {
         let root = try Self.settingsRootSource()
-        #expect(root.contains("PrivacyPolicyView()"), "Privacy Policy should open from the Settings root")
-        #expect(root.contains("TermsOfServiceView()"), "Terms of Service should open from the Settings root")
+        // Both the sheet and a row that raises it: a sheet nobody can open would still pass a sheet-only check.
+        #expect(root.contains("PrivacyPolicyView()") && root.contains("showPrivacyPolicy = true"),
+                "Privacy Policy should open from a row on the Settings root")
+        #expect(root.contains("TermsOfServiceView()") && root.contains("showTermsOfService = true"),
+                "Terms of Service should open from a row on the Settings root")
     }
 
     /// The AI import card reports what this iPhone can do — a fact about the app, not a setting.
