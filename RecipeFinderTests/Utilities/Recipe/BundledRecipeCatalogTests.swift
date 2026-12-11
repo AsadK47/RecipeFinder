@@ -438,6 +438,36 @@ struct BundledRecipeCatalogTests {
         #expect(unsafe.isEmpty, "Steps wash raw poultry or meat: \(unsafe)")
     }
 
+    @Test("Tuna Pasta Bake boils its pasta, drains the carrots and cooks every vegetable it lists")
+    func tunaPastaBakeMethodIsComplete() throws {
+        let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == "Tuna Pasta Bake" })
+        let steps = recipe.instructions
+        let boilsPasta = try #require(steps.firstIndex { $0.localizedCaseInsensitiveContains("pasta") && $0.localizedCaseInsensitiveContains("boiling") })
+        let bakes = try #require(steps.firstIndex { $0.localizedCaseInsensitiveContains("baking tray") })
+        #expect(boilsPasta < bakes, "the pasta goes into the oven raw")
+        #expect(steps.contains { $0.localizedCaseInsensitiveContains("carrots") && $0.localizedCaseInsensitiveContains("drain") })
+        // Each row cooking mode should chip on some step, with the list's amount (tomato paste: all 2 tbsp).
+        let used = steps.flatMap { StepIngredientMatcher.uses(in: $0, from: recipe.ingredients) }
+        for name in ["leek", "mushrooms", "chillies, diced", "bell pepper", "carrots", "tomato paste", "parsley"] {
+            let index = try #require(recipe.ingredients.firstIndex { $0.name.hasPrefix(name) })
+            #expect(used.contains { $0.index == index }, "no step uses the \(name)")
+        }
+        let paste = try #require(recipe.ingredients.firstIndex { $0.name == "tomato paste" })
+        #expect(!used.contains { $0.index == paste && $0.stepGivesAmount }, "a step uses only part of the tomato paste")
+    }
+
+    @Test("Yule Log whips its 150ml cream, fills and rolls the sponge and covers it with the ganache")
+    func yuleLogIsAssembled() throws {
+        let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == "Yule Log" })
+        let steps = recipe.instructions
+        let ganache = try #require(steps.firstIndex { $0.localizedCaseInsensitiveContains("make the ganache") })
+        let whips = try #require(steps.firstIndex { $0.contains("150ml") && $0.localizedCaseInsensitiveContains("whip") })
+        let fills = try #require(steps.firstIndex { $0.localizedCaseInsensitiveContains("whipped cream") && $0.localizedCaseInsensitiveContains("roll") })
+        let covers = try #require(steps.lastIndex { $0.localizedCaseInsensitiveContains("ganache") && $0.localizedCaseInsensitiveContains("log") })
+        #expect(ganache < covers && whips < fills && fills < covers)
+        #expect(!recipe.notes.localizedCaseInsensitiveContains("doesn't explain"))
+    }
+
     @Test("no bundled title names a person or brand with a possessive (Mary Berry's, Pret's)")
     func titlesNameNoPersonOrBrand() throws {
         // A person's or shop's name in a title implies their endorsement (owner 2026-11-26). Family words are fine.
