@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
+- Cook: 🚧 builder agent 2026-12-11 Inbox 🟡 Peanut Butter Cake "1 cup frosting" chips "cups" rows — `agent/unit-word-head` (42e30bc), red proof `agent/unit-word-head-red` (39fbc99).
 - Profile: ✅ 🐞 Profile redesign DONE — slices 1 efa400e..4ca1e90, 2 638ed18..cdb5460, 3 8114447..fce728d (builder 2026-12-11).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -261,6 +262,7 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Unit word as head** (`agent/unit-word-head`, builder 2026-12-11): a one-word shortened match on a unit word (`UnitConversion.unitSynonyms`) after an amount (numeral, glyph, a/an/one–four/half) and before another word ("of" or a non-stop word) measures what follows — "1 cup frosting" isn't the peanut butter cups. Kept narrow: full names untouched, "add 2 sticks to the pan" still the cinnamon sticks. Python scan: only the 2 Peanut Butter Cake steps change. Not reworded: "half the chopped Reese's" names no candidate, so step 7 lists nothing (precision over recall). Pre-mortem: (1) drops a real unit-named food → `unitWordAsIngredient` + catalogue scan; (2) misses "1 cup of frosting" → `unitBeforeAnotherFood`; (3) bundled step still chips → `bundledPeanutButterCupFrosting`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
