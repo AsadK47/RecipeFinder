@@ -136,7 +136,7 @@ struct ContentView: View {
         } catch {
             return // A newer file replaced it, or this view went away: the URL stays held for the next run.
         }
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, SharedFileOpen.mayShow(url, held: openedFile) else { return }
         openedFile = nil
         switch read {
         case .success(let recipe):

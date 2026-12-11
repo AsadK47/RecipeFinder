@@ -37,6 +37,12 @@ enum SharedFileOpen {
         url.pathExtension.lowercased() == "recipefinderrecipe"
     }
 
+    /// Whether a finished open may show `url` and let it go: only while the root still holds that same file. A newer
+    /// file can arrive before SwiftUI cancels the older open, and clearing then would lose the newer one.
+    static func mayShow(_ url: URL, held: URL?) -> Bool {
+        held == url
+    }
+
     /// Reads the file off the main actor (one in iCloud Drive may still be downloading), then waits for any sheet to
     /// close. A read failure comes back as `.failure` to show the user. Throws `CancellationError` when a newer file
     /// replaces it or the view that would show it goes away (first-run onboarding swaps `ContentView` out), so the

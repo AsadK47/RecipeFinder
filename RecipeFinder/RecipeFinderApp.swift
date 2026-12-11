@@ -196,7 +196,8 @@ struct RecipeFinderApp: App {
 /// WindowGroup closure on purpose — see the note in RecipeFinderApp.body.
 struct AppRootView: View {
     let persistenceController = PersistenceController.shared
-    @State private var showOnboarding = false
+    /// Decided before the first frame: a ContentView shown and then swapped out raced a shared file's open.
+    @State private var showOnboarding = AppRootView.needsOnboarding()
     /// A shared recipe file opened from AirDrop/Files/Messages. Held here, above the onboarding swap, so a first-run
     /// cold launch doesn't lose it; `ContentView` shows it and clears it.
     @State private var openedFile: URL?
@@ -234,7 +235,6 @@ struct AppRootView: View {
             if SharedFileOpen.isRecipeFile(url) { openedFile = url }
         }
         .onAppear {
-            evaluateOnboardingFlow()
             keepAwake.appBecameActive(settingOn: keepScreenAwake)
         }
         .onChange(of: keepScreenAwake) { _, isOn in keepAwake.switched(on: isOn) }
@@ -246,10 +246,10 @@ struct AppRootView: View {
     }
 
     /// First run shows onboarding once; UI tests skip it so the tab bar is reachable immediately.
-    private func evaluateOnboardingFlow() {
+    private static func needsOnboarding() -> Bool {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ui-testing") { return }
+        if ProcessInfo.processInfo.arguments.contains("-ui-testing") { return false }
         #endif
-        showOnboarding = !LocalStore.shared.bool(forKey: "hasCompletedOnboarding")
+        return !LocalStore.shared.bool(forKey: "hasCompletedOnboarding")
     }
 }
