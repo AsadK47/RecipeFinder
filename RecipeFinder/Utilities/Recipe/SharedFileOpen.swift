@@ -12,9 +12,7 @@ enum SharedFileOpen {
         isSheetUp: @MainActor () -> Bool,
         sleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) async throws {
-        while isSheetUp() {
-            try await sleep(pollInterval)
-        }
+        _ = isSheetUp()
         try Task.checkCancellation()
     }
 }
