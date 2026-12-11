@@ -192,6 +192,8 @@ struct StepIngredientMatcherTests {
     func sharedWordWithoutGarnishKeepsBoth() {
         #expect(used("Whisk in the cream.", ["single cream", "double cream"]) == [0, 1])
         #expect(used("Top with the cream.", ["whipped cream, to serve", "clotted cream, to serve"]) == [0, 1])
+        // Seasoning "to taste" is cooked in, so it isn't a garnish.
+        #expect(used("Season with the pepper.", ["red bell pepper", "black pepper, to taste"]) == [0, 1])
     }
 
     @Test("A purpose word inside a shorter form of another name ('soy sauce' for 'light soy sauce') isn't evidence")

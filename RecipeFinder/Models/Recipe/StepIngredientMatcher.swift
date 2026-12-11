@@ -65,6 +65,7 @@ enum StepIngredientMatcher {
         let nameEnds = Set(keys.compactMap(\.last))
         let allCandidates = keys.enumerated().flatMap { i, key in self.candidates(for: key, index: i) }
         let twinsLeftOut = sameNameRowsLeftOut(in: text, ingredients: ingredients, keys: keys, names: allCandidates)
+        let garnishRows = Set(ingredients.indices.filter { isGarnish(ingredients[$0].name) })
 
         // Longest phrase first, full names before partial ones; each tier claims its spans before the next, so
         // "sesame oil" and "spring onions" aren't also read as the plain oil or onion.
@@ -78,14 +79,22 @@ enum StepIngredientMatcher {
             let tierEnd = candidates[tierStart...].firstIndex { ($0.words.count, $0.isFullName) != tier }
                 ?? candidates.endIndex
             var tierClaims: [Range<String.Index>] = []
-            for candidate in candidates[tierStart..<tierEnd] where found[candidate.index] == nil {
+            let tierHits = candidates[tierStart..<tierEnd].map { candidate -> (candidate: Candidate, hits: [Range<String.Index>]) in
                 // Every mention is claimed, so a second "spring onions" can't be read as the plain onion either.
-                let hits = ranges(of: candidate.words, in: text).filter { range in
+                (candidate, ranges(of: candidate.words, in: text).filter { range in
                     !claimed.contains { $0.overlaps(range) }
                         && !compoundWords.contains(word(after: range, in: text) ?? "")
                         && !isNegatedOrCompound(range, in: text, phraseLength: candidate.words.count, nameEnds: nameEnds)
-                }
-                guard let first = hits.first else { continue }
+                })
+            }
+            // A garnish sharing a word with a cooking row gives way: in "a quarter of the cream" with "heavy
+            // whipping cream" and "whipped cream, to serve", the cook means the cream they cook with.
+            let cookingHits = tierHits.filter { !garnishRows.contains($0.candidate.index) }.flatMap { $0.hits }
+            for (candidate, hits) in tierHits where found[candidate.index] == nil {
+                let kept = garnishRows.contains(candidate.index)
+                    ? hits.filter { hit in !cookingHits.contains { $0.overlaps(hit) } }
+                    : hits
+                guard let first = kept.first else { continue }
                 found[candidate.index] = stepGivesAmount(before: first, in: text)
                 tierClaims += hits
             }
@@ -126,6 +135,12 @@ enum StepIngredientMatcher {
             }
         }
         return leftOut
+    }
+
+    /// A row set aside "to serve" or "to garnish" rather than cooked in. "Black pepper, to taste" is cooked in, so a
+    /// step's "pepper" with a bell pepper in the recipe still shows both.
+    private static func isGarnish(_ name: String) -> Bool {
+        noteClauses(name).contains { $0.first == "to" && !$0.contains("taste") }
     }
 
     /// The comma clauses after an ingredient's name, as lowercase words: "double cream, for the ganache" →
