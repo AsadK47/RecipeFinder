@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Settings audit, slice 2a · a058c87
+- For you: The Privacy Policy and Terms of Service now open with one tap from Settings, and About RecipeFinder shows your version and whether AI recipe import is ready on your iPhone.
+- Behind the build: new tests check the legal documents open from the main Settings list and that support email has one home; a reviewer and a challenger read the change, and their small catches — a missing tap feel and a test that could miss an unreachable policy — were fixed before it shipped.
+
 ## 2026-12-11 · Settings audit, slice 1 follow-up · 0f95b62
 - For you: The Units row on Settings lines up with its neighbours, and VoiceOver now reads which units you're using.
 - Behind the build: a challenger's two catches on slice 1 — a shorter row and a hidden unit hint — were fixed and checked by CI before it shipped.

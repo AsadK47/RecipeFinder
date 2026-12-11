@@ -1,7 +1,7 @@
-# WORK.md — handoff (2026-12-10, builder agent)
+# WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
-- Settings: 🚧 builder agent 2026-12-11 🐞 Settings audit — ✅ slice 1 landed ..9737fef (green 48674418000) + follow-up 0f95b62 (green 48683467916). Slice 2 next (see Decisions *Settings audit*).
+- Settings: 🐞 Settings audit — ✅ slice 1 (..9737fef, 0f95b62), ✅ slice 2a About/Legal fold a6b0cb5..a058c87 (green 48691988981). Next: slice 2b on `agent/settings-audit-3` (see BACKLOG item *Left (slice 2b)* + Decisions *Settings audit*).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ 🐞 Settings audit slice 2a landed a6b0cb5..a058c87 (builder 2026-12-11; leftover branch agent/settings-audit-2 auto-cleanup). Next: slice 2b on `agent/settings-audit-3` — split Data management into iCloud & data root rows (Privacy 4.3/7.1 paths → two reviewers), licence row, Help copy; then 🐞 Profile redesign.
 ✅ 🐞 Settings audit slice 1 landed ..9737fef (builder 2026-12-11; leftover branch agent/settings-audit auto-cleanup). Next: slice 2 on `agent/settings-audit-2` — split Data management into iCloud & data root rows, fold Legal information + GDPR/DPA rows into About (two reviewers), AI import status → About, Help copy; then 🐞 Profile redesign.
 ✅ 🔴 TOP *Recipes in our own words* DONE — batch 14 (last 5) landed c14a419..05b7e59 (builder 2026-12-10; 332/332; leftover branch agent/own-words-14 auto-cleanup). Next: 🐞 Settings audit on `agent/settings-audit` (LAUNCH must-ship 2), then 🐞 Profile redesign.
 ✅ 🔴 TOP *Recipes in our own words* batch 13 landed 411b037..e024b07 (builder 2026-12-10; 327/332; leftover branch agent/own-words-13 auto-cleanup). Next: batch 14 — the last 5 (Matcha Frappe, Simple Garlic Butter, Instant Pot Chana Dal, Apam Balik, Thai Banana Pancakes; the last two have no source so the pin counts only 330 max — check `ownWordsMethodsCopyNoSourceRun` counts sourced ids), same process (DECISIONS *Own words batch 13*), then 🐞 Settings audit, then 🐞 Profile redesign.
@@ -254,9 +255,11 @@ no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swi
   added. Root keeps the row titles "Appearance & theme" and "Data management" for now (UI tests find them by text).
   Notifications is a General row, not its own group (a one-row group). Pre-mortem: (1) inline menu Picker clips at AX
   sizes → screenshot of root at AX; (2) a UI test still opens a deleted screen → Screenshots run; (3) Privacy Policy
-  unreachable → still in Legal information + About. Left for slice 2: split Data management into root rows (iCloud sync,
-  Backup & restore, Import, Ask before deleting, Reset); fold Legal information + GDPR/DPA rows into About (legal text →
-  two reviewers); AI import status card → About; About's duplicate email → Help only; Help copy.
+  unreachable → slice 2a puts it on the root About group (`legalDocumentsAreOnTheRoot` checks sheet + row). Slice 2a
+  (landed a058c87): GDPR/DPA badges deleted, not reworded — Privacy 10.1 already says "designed to comply"; contact card
+  deleted — Help has email + website, policy text prints both. Left (2b): split Data management into root rows (iCloud
+  sync, Backup & restore, Import, Ask before deleting, Reset) — moves Privacy 4.3/7.1 "Settings > Data Management" paths
+  (legal → two reviewers) and `testCaptureOtherAppImportSummary`; licence as a tappable row; Help copy.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
