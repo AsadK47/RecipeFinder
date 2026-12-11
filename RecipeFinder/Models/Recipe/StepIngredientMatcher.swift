@@ -48,6 +48,7 @@ enum StepIngredientMatcher {
     ]
     // A fixed pattern, so it always compiles; nil would only mean no note words are read.
     private static let wordRegex = try? NSRegularExpression(pattern: #"\p{L}+"#, options: [])
+    private static let bracketRegex = try? NSRegularExpression(pattern: #"\([^)]*\)?"#, options: [])
 
     private struct Candidate {
         let words: [String]
@@ -138,9 +139,13 @@ enum StepIngredientMatcher {
             .filter { !$0.isEmpty }
     }
 
-    /// Stems of the step's words that aren't part of an ingredient's name ("sauce" in "soy sauce" names no purpose).
-    private static func freeWordStems(in text: String, outside spans: [Range<String.Index>]) -> Set<String> {
+    /// Stems of the step's words that aren't part of an ingredient's name ("sauce" in "soy sauce" names no purpose)
+    /// or in brackets ("the fine sugar (not the meringue sugar)").
+    private static func freeWordStems(in text: String, outside names: [Range<String.Index>]) -> Set<String> {
         guard let regex = wordRegex else { return [] }
+        let whole = NSRange(text.startIndex..., in: text)
+        let brackets = (bracketRegex?.matches(in: text, range: whole) ?? []).compactMap { Range($0.range, in: text) }
+        let spans = names + brackets
         let words = regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
             .compactMap { Range($0.range, in: text) }
             .filter { word in !spans.contains { $0.overlaps(word) } }
