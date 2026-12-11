@@ -130,9 +130,29 @@ struct StepIngredientMatcherTests {
         "Add the remaining oil.",
         "Add half the oil.",
         "Add ½ the oil.",
+        "Add a quarter of the oil.",
+        "Add a third of the oil.",
+        "Add a second third of the oil.",
+        "Pour the last of the oil into the gap.",
+        "Tip away most of the oil.",
+        "Pour over three-quarters of the oil.",
+        "Add two-thirds of the oil.",
+        "Fry in the last quarter of the oil.",
     ])
     func stepGivesAmount(step: String) {
         #expect(uses(step, ["oil"]) == [.init(index: 0, stepGivesAmount: true)])
+    }
+
+    @Test("'Quarter', 'third', 'last' and 'most' set an amount only as 'a third of', not as a verb or an order",
+          arguments: [
+        "Quarter the oil.",
+        "In a third bowl beat the oil.",
+        "For the most flavour, add the oil.",
+        "Add the batter a quarter-cup at a time, then the oil.",
+        "Add the oil last.",
+    ])
+    func orderWordsAreNotAmounts(step: String) {
+        #expect(uses(step, ["oil"]) == [.init(index: 0, stepGivesAmount: false)])
     }
 
     @Test("A step with no amount of its own uses the recipe's amount")
@@ -187,6 +207,26 @@ struct StepIngredientMatcherTests {
                      "oil, divided", "firm tofu, drained and cubed", "red bell pepper, julienned"]
         let step = "Mix all the sauce ingredients (stock, soy sauce, sugar, cornstarch and pepper flakes) until combined."
         #expect(used(step, names) == [1, 2, 3, 4])
+    }
+
+    @Test("Every bundled recipe step reads cleanly: each ingredient listed once, in recipe order, from its own list")
+    func everyBundledStep() {
+        let recipes = BundledRecipeCatalog.load()
+        #expect(recipes.count > 300)
+        var matched = 0, steps = 0
+        for recipe in recipes {
+            let plan = CookingPlan(prePrep: recipe.prePrepInstructions, steps: recipe.instructions)
+            for (item, uses) in zip(plan.items, plan.ingredientUses(from: recipe.ingredients)) {
+                let indices = uses.map(\.index)
+                #expect(indices == Array(Set(indices)).sorted(), "\(recipe.name): \(item.displayText)")
+                #expect(indices.allSatisfy { recipe.ingredients.indices.contains($0) }, "\(recipe.name): \(item.displayText)")
+                guard !item.isIngredientList else { continue }
+                steps += 1
+                if !uses.isEmpty { matched += 1 }
+            }
+        }
+        // The matcher names ingredients on most real steps; a regression that silences it would drop this sharply.
+        #expect(matched * 2 > steps, "\(matched) of \(steps) steps list an ingredient")
     }
 
     // MARK: - CookingPlan
