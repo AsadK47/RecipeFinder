@@ -253,6 +253,15 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Profile redesign slice 1** (builder 2026-12-11, `agent/profile-header`): header + stats row + Edit sheet + grouped
+  surfaces for the whole Profile screen (cards swapped to `.groupedCard()` so no frosted card sits on grey). "Dinners
+  cooked" = `cookCount` of `ProfileStats.dinnerCourses` (owner's word; imports' "Dinner"/"Main Course" count);
+  "recipes saved" = non-sample, same as Collector badges (rule 4); zero stats hidden (rule 6). Edit sheet: Cancel/Save,
+  swipe-down blocked once changed; `MeStats`/`MeHeroCard` replaced (renamed files, not shims); `me.summary` →
+  `profile.stats`. Pre-mortem: (1) name can't be changed → `testCaptureTrophyShelf` edits it via `profile.edit`;
+  (2) stats row empty for a cook → `-seed-cookbook` asserts weeks in a row + cooking since; (3) grey bar/text
+  illegible in dark → Screenshots 17 look. Left: slices (3) cookbook row, (4) medals, (5) taste card, (6) milestones,
+  (7) food preferences last; British dates.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

@@ -1396,3 +1396,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Naming] Screenshot `37-data-management-sync` now shows the iCloud sync screen — name kept so preview history lines up
 - ⚔️ [Tests] Tuna/Yule content tests check step order and chips, not times: a bake time copied from a raw-pasta source would pass — the fact-checker is the backstop
 - ⚔️ [Tests] Same-key rows ("double cream, for the ganache" + "double cream") both chip on every mention — matcher tie-break queued as Inbox 🟡
+
+## 2026-12-11 (Profile redesign slice 1 — fixed: imported dinners counted 0 → `ProfileStats.dinnerCourses`; saved ≠ Collector count → same count; swipe-down lost edits → `interactiveDismissDisabled`; UI test helper missing)
+- ⚔️ [Consistency] Stats row mixes bases: dinners (mains, `cookCount`) beside weeks in a row (every cook, cook log). Accepted: owner's labels, final (2026-12-10).
+- ⚔️ [Tests] `YouView.save(name:photo:)` and Cancel discarding a photo have no test (thin glue over `ProfileNameFormatter`, which is tested). No check: photo picking can't be driven in CI.
