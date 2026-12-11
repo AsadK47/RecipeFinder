@@ -172,11 +172,30 @@ struct StepIngredientMatcherTests {
         #expect(used("Mix the sauce: soy sauce, oyster sauce and sugar.", names) == [1, 2])
     }
 
-    @Test("A garnish row ('to serve') gives way to the cooking row unless the step serves")
+    @Test("A garnish row ('to serve') is chosen when the step serves, and otherwise stays beside the plain row")
     func servingRow() {
         let names = ["chilli flakes", "chilli flakes, to serve"]
-        #expect(used("Fry the chilli flakes in the oil.", names) == [0])
         #expect(used("Scatter over the chilli flakes and serve.", names) == [1])
+        #expect(used("Fry the chilli flakes in the oil.", names) == [0, 1])
+    }
+
+    @Test("A purpose word inside a shorter form of another name ('soy sauce' for 'light soy sauce') isn't evidence")
+    func purposeInsidePartialName() {
+        let names = ["light soy sauce", "oyster sauce, for the marinade", "oyster sauce, for the sauce"]
+        #expect(used("Marinate the beef with the soy sauce and oyster sauce.", names) == [0, 1])
+    }
+
+    @Test("Prep notes aren't evidence: 'garlic' and 'garlic, minced' both stay on 'the minced garlic'")
+    func prepNotesAreNotEvidence() {
+        #expect(used("Add the minced garlic.", ["garlic", "garlic, minced"]) == [0, 1])
+        #expect(used("Melt the chocolate.", ["chocolate, for the ganache", "chocolate, melted, for the buttercream"]) == [0, 1])
+    }
+
+    @Test("Hyphenated and bracketed purposes are read word by word ('for pan-frying (about 2 tbsp)')")
+    func hyphenatedPurpose() {
+        let names = ["oil, for deep-frying", "oil, for pan-frying (about 2 tbsp)"]
+        #expect(used("Heat the oil in a pan.", names) == [1])
+        #expect(used("Heat the oil until deep enough to cover.", names) == [0])
     }
 
     // MARK: - Packed foods ("tuna in spring water")
@@ -297,8 +316,8 @@ struct StepIngredientMatcherTests {
     @Test("Bundled Yule Log: the ganache step uses the ganache's cream, whipping and filling use the other")
     func bundledYuleLogCream() throws {
         let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == "Yule Log" })
-        let ganacheCream = try #require(recipe.ingredients.firstIndex { $0.name == "double cream, for the ganache" })
-        let fillingCream = try #require(recipe.ingredients.firstIndex { $0.name == "double cream" })
+        let ganacheCream = try #require(recipe.ingredients.firstIndex { $0.name.lowercased() == "double cream, for the ganache" })
+        let fillingCream = try #require(recipe.ingredients.firstIndex { $0.name.lowercased() == "double cream" })
         func creams(_ phrase: String) throws -> [Int] {
             let step = try #require(recipe.instructions.first { $0.localizedCaseInsensitiveContains(phrase) })
             return used(step, recipe.ingredients.map(\.name)).filter { [ganacheCream, fillingCream].contains($0) }
