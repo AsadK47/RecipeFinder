@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
+- Profile: 🚧 builder agent 2026-12-11 🐞 Profile redesign slice 1 (header + stats row + Edit sheet + grouped surfaces) on `agent/profile-header`. Settings 2b held by another builder session (claim 03:39, Screenshots running) — skipped.
 - Settings: 🐞 Settings audit — ✅ slice 1 (..9737fef, 0f95b62), ✅ slice 2a About/Legal fold a6b0cb5..a058c87 (green 48691988981). Next: slice 2b on `agent/settings-audit-3` (see BACKLOG item *Left (slice 2b)* + Decisions *Settings audit*).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
