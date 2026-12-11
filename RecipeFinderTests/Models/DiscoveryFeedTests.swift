@@ -305,6 +305,12 @@ import Foundation
         #expect(source(.category("Brunch"), in: brunch) != nil)
     }
 
+    @Test(arguments: [(["bbq", "BBQ"], "BBQ"), (["Tex-Mex", "tex-mex"], "Tex-Mex"), (["South  Indian", "south\nindian"], "South Indian")])
+    func chaptersShowTheFirstCapitalisedSpellingSingleSpaced(spellings: [String], expected: String) {
+        let recipes = spellings.enumerated().map { recipe("Dish \($0.offset)", cuisine: $0.element) }
+        #expect(source(.cuisine(expected), in: pool(recipes)) != nil)
+    }
+
     @Test func unrelatedRecipesAreNotSimilar() {
         var recipes = library(20)
         recipes.append(recipe("Loved", ingredients: [word(900), word(901)], isFavorite: true))

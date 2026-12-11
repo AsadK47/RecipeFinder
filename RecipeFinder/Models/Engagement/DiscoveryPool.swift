@@ -247,7 +247,7 @@ struct DiscoveryPool: Equatable {
 
     /// Groups with at least two recipes, biggest first, so a lone recipe never makes a chapter of its own. Recipes
     /// group by `nameKey` (case, spaces and newlines ignored — the same rule as `RecipeFilterCriteria.cuisineKey`);
-    /// the chapter shows the first capitalised spelling, trimmed (else the first, with its first letter made capital).
+    /// the chapter shows the first capitalised spelling, spaced like `nameKey` (else the first, its first letter made capital).
     private static func grouped(
         _ recipes: [RecipeModel], by value: (RecipeModel) -> String?
     ) -> [(key: String, recipes: [RecipeModel])] {
@@ -258,7 +258,9 @@ struct DiscoveryPool: Equatable {
             let normalized = raw.nameKey
             guard !normalized.isEmpty else { continue }
             groups[normalized, default: []].append(recipe)
-            if display[normalized].map(Self.startsLowercase) ?? true { display[normalized] = raw.trimmed }
+            if display[normalized].map(Self.startsLowercase) ?? true {
+                display[normalized] = raw.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            }
         }
         return groups
             .filter { $0.value.count >= 2 }
