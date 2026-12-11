@@ -4,6 +4,27 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · Settings audit (builder)
+- premise checked — "Groceries reminders" + "Daily reminder at" are NOT dead:
+  `NotificationSettingsView.syncGroceriesReminder` → `NotificationManager.syncGroceriesReminder` schedules a real daily
+  notification (tested in NotificationManagerTests) — kept; so a grep-for-dead-`@AppStorage` check would flag live keys, not
+  added. Root keeps the row titles "Appearance & theme" and "Data management" for now (UI tests find them by text).
+  Notifications is a General row, not its own group (a one-row group). Pre-mortem: (1) inline menu Picker clips at AX
+  sizes → screenshot of root at AX; (2) a UI test still opens a deleted screen → Screenshots run; (3) Privacy Policy
+  unreachable → slice 2a puts it on the root About group (`legalDocumentsAreOnTheRoot` checks sheet + row). Slice 2a
+  (landed a058c87): GDPR/DPA badges deleted, not reworded — Privacy 10.1 already says "designed to comply"; contact card
+  deleted — Help has email + website, policy text prints both. Left (2b): split Data management into root rows (iCloud
+  sync, Backup & restore, Import, Ask before deleting, Reset) — moves Privacy 4.3/7.1 "Settings > Data Management" paths
+  (legal → two reviewers) and `testCaptureOtherAppImportSummary`; licence as a tappable row; Help copy.
+  Slice 2b pre-mortem: (1) Reset easier to hit by accident → still a pushed screen + alert, its own screen (`resetStandsAlone`);
+  (2) root iCloud value stale/misleading → reads `@AppStorage(wantedKey)` live, screen explains next launch (shot 37);
+  (3) UI test can't find the new rows → Screenshots run on the branch. Files renamed (DataManagement→Reset,
+  ICloudSyncSection→ICloudSyncSettingsView) not kept as shims; Privacy lastUpdated not bumped (path-only wording).
+- Slice 2b: the root iCloud row shows `SyncStatus.shortTitle`, not the bare switch — "On" before the next open would let a
+  cook wipe a phone believing it synced (challenger). Reads the switch via `@AppStorage(LocalStore.keyPrefix + …)`:
+  LocalStore prefixes every key (reviewer). Reset kept its alert and moved to a screen of its own; force-push refused,
+  so the rebased branch landed via a merge commit instead.
+
 ## 2026-12-11 · nameKey everywhere (builder)
 - `SharedImportPlanTests.nameDifferingByANewlineIsNotADuplicate` was a
   refactor-time pin of the old rule, flipped (not weakened) per the 🐞 and CHALLENGES:65. Voice lookup moved into

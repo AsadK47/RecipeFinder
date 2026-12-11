@@ -1387,3 +1387,10 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Data] Imports saved before `sourceText` existed keep a stored "Dinner". Accepted: no safe way to tell them from typed values.
 - ⚔️ [Rules] Shared fetch mappers must not call HTML/parser utilities that decode. Candidate check: a script test grepping `decodeHTMLEntities`/`cuisineName(` under `Persistence/`. Not added (one site).
 
+
+## 2026-12-11 (item pass: Settings audit slice 2b — fixed: iCloud row read the unprefixed key (reviewer), row said "On" before sync ran, no pin on Reset's alert, inverted delete switch uncaught, repeated copy on Backup/Reset/Import, Safari-only hint (challenger); not fixed below)
+- ⚔️ [Accessibility] `SettingsRow` folds its value into the label (`.combine`) and also sets `.accessibilityValue` — VoiceOver may read "On"/"Teal" twice; pre-existing, shared by every value row
+- ⚔️ [Tests] Root source-pin tests don't strip comments, so a commented-out row still passes; Screenshots 17-settings is the backstop
+- ⚔️ [Simplify] `SettingsView.swift` is ~330 lines (> ~300 smell) — extract the data/support rows into `SettingsView+Rows.swift` in a refactor commit
+- ⚔️ [Copy] Import says "nothing leaves your device" (a "no X" phrasing) — pre-existing, true; reword with the next copy pass
+- ⚔️ [Naming] Screenshot `37-data-management-sync` now shows the iCloud sync screen — name kept so preview history lines up

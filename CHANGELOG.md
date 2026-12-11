@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Settings audit, slice 2b · dd848c4
+- For you: iCloud sync, Backup & restore, Import from another app, Ask before deleting and Reset each have their own row under Settings › iCloud & data, so every one is a tap away. The iCloud sync row tells you whether sync is running or starts the next time you open the app, and About links the open-source licence.
+- Behind the build: new tests pin each row, the Reset confirmation and the delete switch's direction; a reviewer and a challenger read the change, and their catches — an iCloud row that missed your switch and could say On before syncing started — were fixed and checked by CI before it shipped.
+
 ## 2026-12-11 · nameKey everywhere · e43c33a
 - For you: Sharing a recipe you already have no longer saves a second copy when its name ends in a stray line break, and asking Siri to open or cook a recipe finds the one you meant.
 - Behind the build: new tests reproduce both cases and failed on the old code; a reviewer and a challenger read the change and found no defects.

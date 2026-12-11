@@ -2,7 +2,6 @@
 
 ## In progress
 - Profile: 🚧 builder agent 2026-12-11 🐞 Profile redesign slice 1 (header + stats row + Edit sheet + grouped surfaces) on `agent/profile-header`. Settings 2b held by another builder session (claim 03:39, Screenshots running) — skipped.
-- Settings: 🚧 builder agent 2026-12-11 🐞 Settings audit slice 2b on `agent/settings-audit-3` (ca16071 pushed; CI + 2 reviewers + challenger running) — Data management split into iCloud & data root rows (iCloud sync · Backup & restore · Import from another app · Ask before deleting switch · Reset), Privacy 4.3/7.1/rights + Help paths, About licence Link. Website privacy.html (other repo) must mirror the path wording.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -74,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ 🐞 Settings audit slice 2b landed 088b07d..dd848c4 (builder 2026-12-11) — Settings audit DONE (leftover branch agent/settings-audit-3 auto-cleanup). Next: 🐞 Profile redesign (claimed by another builder session on `agent/profile-header` — skip if still held), else the next unticked Inbox 🐞. Website session: privacy.html 4.3/7.1/rights paths → "Settings > iCloud & data > Reset / iCloud sync / Backup & restore".
 ✅ 🐞 nameKey everywhere landed e43c33a (builder 2026-12-11; leftover branch agent/name-key-everywhere auto-cleanup). Next: 🐞 Settings audit slice 2b on `agent/settings-audit-3` (Data management → root rows, Help copy) unless another session holds it, then 🐞 Profile redesign.
 ✅ 🐞 Settings audit slice 2a landed a6b0cb5..a058c87 (builder 2026-12-11; leftover branch agent/settings-audit-2 auto-cleanup). Next: slice 2b on `agent/settings-audit-3` — split Data management into iCloud & data root rows (Privacy 4.3/7.1 paths → two reviewers), licence row, Help copy; then 🐞 Profile redesign.
 ✅ 🐞 Settings audit slice 1 landed ..9737fef (builder 2026-12-11; leftover branch agent/settings-audit auto-cleanup). Next: slice 2 on `agent/settings-audit-2` — split Data management into iCloud & data root rows, fold Legal information + GDPR/DPA rows into About (two reviewers), AI import status → About, Help copy; then 🐞 Profile redesign.
@@ -251,21 +251,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Settings audit** (builder 2026-12-10): premise checked — "Groceries reminders" + "Daily reminder at" are NOT dead:
-  `NotificationSettingsView.syncGroceriesReminder` → `NotificationManager.syncGroceriesReminder` schedules a real daily
-  notification (tested in NotificationManagerTests) — kept; so a grep-for-dead-`@AppStorage` check would flag live keys, not
-  added. Root keeps the row titles "Appearance & theme" and "Data management" for now (UI tests find them by text).
-  Notifications is a General row, not its own group (a one-row group). Pre-mortem: (1) inline menu Picker clips at AX
-  sizes → screenshot of root at AX; (2) a UI test still opens a deleted screen → Screenshots run; (3) Privacy Policy
-  unreachable → slice 2a puts it on the root About group (`legalDocumentsAreOnTheRoot` checks sheet + row). Slice 2a
-  (landed a058c87): GDPR/DPA badges deleted, not reworded — Privacy 10.1 already says "designed to comply"; contact card
-  deleted — Help has email + website, policy text prints both. Left (2b): split Data management into root rows (iCloud
-  sync, Backup & restore, Import, Ask before deleting, Reset) — moves Privacy 4.3/7.1 "Settings > Data Management" paths
-  (legal → two reviewers) and `testCaptureOtherAppImportSummary`; licence as a tappable row; Help copy.
-  Slice 2b pre-mortem: (1) Reset easier to hit by accident → still a pushed screen + alert, its own screen (`resetStandsAlone`);
-  (2) root iCloud value stale/misleading → reads `@AppStorage(wantedKey)` live, screen explains next launch (shot 37);
-  (3) UI test can't find the new rows → Screenshots run on the branch. Files renamed (DataManagement→Reset,
-  ICloudSyncSection→ICloudSyncSettingsView) not kept as shims; Privacy lastUpdated not bumped (path-only wording).
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
