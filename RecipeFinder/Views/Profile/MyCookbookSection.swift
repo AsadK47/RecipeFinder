@@ -10,13 +10,16 @@ struct MyCookbookSection: View {
     @State private var sharing: CookbookPage?
 
     /// Grows with Dynamic Type so a long name and its line still fit under the picture.
-    @ScaledMetric(relativeTo: .footnote) private var cardWidth: CGFloat = 138
-    @ScaledMetric(relativeTo: .footnote) private var pictureHeight: CGFloat = 104
+    @ScaledMetric(relativeTo: .footnote) private var scaledCardWidth: CGFloat = 138
+    /// Capped so at the largest text sizes one card still fits whole on a 375 pt phone.
+    private var cardWidth: CGFloat { min(scaledCardWidth, 260) }
+    private var pictureHeight: CGFloat { cardWidth * 104 / 138 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacing8) {
             ProfileSectionHeader(title: "My Cookbook", action: pages.isEmpty ? nil : "See all",
-                                 actionIdentifier: "cookbook.seeAll", onAction: onSeeAll)
+                                 actionIdentifier: "cookbook.seeAll", actionLabel: "See all of My Cookbook",
+                                 onAction: onSeeAll)
 
             if pages.isEmpty {
                 emptyCard
@@ -111,6 +114,8 @@ struct ProfileSectionHeader: View {
     let title: String
     let action: String?
     let actionIdentifier: String
+    /// What VoiceOver reads for the link, so several "See all"s on one screen are told apart.
+    var actionLabel: String?
     let onAction: () -> Void
 
     var body: some View {
@@ -129,6 +134,7 @@ struct ProfileSectionHeader: View {
                 .tint(AppTheme.accentColor)
                 .frame(minHeight: AppTheme.height44)
                 .contentShape(Rectangle())
+                .accessibilityLabel(actionLabel ?? "\(action) \(title)")
                 .accessibilityIdentifier(actionIdentifier)
             }
         }

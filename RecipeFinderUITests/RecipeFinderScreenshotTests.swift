@@ -1433,6 +1433,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["me.cookingSince"].exists, "With cooks recorded the header says since when.")
         // Cooking counts live once, in Profile's stats row (Screen rule 4): not again under the cookbook's title.
         XCTAssertFalse(app.staticTexts["cookbook.headline"].exists, "My Cookbook shouldn't repeat the cook count.")
+        // Badges sit on Profile once, as medals (Welcome Aboard at least), not as a separate row.
+        let medal = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'profile.medal.'")).firstMatch
+        XCTAssertTrue(medal.exists, "Profile should show the latest badges as medals.")
         // Profile shows small photo cards; See all opens every page full size, each with its share button.
         let seeAll = app.buttons["cookbook.seeAll"]
         XCTAssertTrue(seeAll.waitForExistence(timeout: 5), "My Cookbook should offer See all.")

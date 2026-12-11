@@ -1400,3 +1400,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-12-11 (Profile redesign slice 1 — fixed: imported dinners counted 0 → `ProfileStats.dinnerCourses`; saved ≠ Collector count → same count; swipe-down lost edits → `interactiveDismissDisabled`; UI test helper missing)
 - ⚔️ [Consistency] Stats row mixes bases: dinners (mains, `cookCount`) beside weeks in a row (every cook, cook log). Accepted: owner's labels, final (2026-12-10).
 - ⚔️ [Tests] `YouView.save(name:photo:)` and Cancel discarding a photo have no test (thin glue over `ProfileNameFormatter`, which is tested). No check: photo picking can't be driven in CI.
+
+## 2026-12-11 · Profile slice 2 (cookbook cards + medals) — accepted, not fixed
+- Card says "2 Dec" (en_GB) while See all's page and the shared picture still follow the device locale — British dates everywhere is the item's remaining step, done next slice.
+- `MyCookbookView` has no empty state if every cooked dish goes while it's open (iCloud merge / delete) — rare; Back returns to Profile's slim card.
+- 0 earned badges shows "Badges · See all" with no medals — Welcome Aboard is earned on first open, so it's a transient state.
+- Long-press Share on cards is hidden from VoiceOver; See all's pages keep one-tap share with a label.

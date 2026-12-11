@@ -187,7 +187,10 @@ private struct ProfileMedalsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacing8) {
             ProfileSectionHeader(title: "Badges", action: BadgeShelf.seeAllText(earnedCount: earnedCount),
-                                 actionIdentifier: "me.profile") { onOpen(nil) }
+                                 actionIdentifier: "me.profile",
+                                 actionLabel: earnedCount > 0 ? "See all badges, \(earnedCount) earned" : "See all badges") {
+                onOpen(nil)
+            }
             if !medals.isEmpty {
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(medals) { badge in
