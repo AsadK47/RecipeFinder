@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-11 Inbox 🟡 StepIngredientMatcher same-key rows + "tuna in spring water" — `agent/step-twin-rows` (red proof `agent/step-twin-rows-red`).
 - Profile: ✅ 🐞 Profile redesign DONE — slices 1 efa400e..4ca1e90, 2 638ed18..cdb5460, 3 8114447..fce728d (builder 2026-12-11).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -74,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 StepIngredientMatcher same-name rows + packed foods landed dd8a43c..e41c191 (builder 2026-12-11; leftover branches agent/step-twin-rows auto-cleanup, agent/step-twin-rows-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner (e.g. 🟡 Chocolate Mousse "cream" — different-key same-span tie, same mechanism could extend `sameNameRowsLeftOut`; or 🟡 `PlanDeck.dinnerRecipes` dinner courses).
 ✅ 🐞 Profile redesign slice 3 landed 8114447..fce728d (builder 2026-12-11) — item done (leftover branch agent/profile-taste auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner and not held by another session (e.g. 🟡 `StepIngredientMatcher` same-key rows, BACKLOG ~938).
 ✅ 🐞 Profile redesign slice 2 landed 638ed18..cdb5460 (builder 2026-12-11; took over `agent/profile-cookbook` idle 2 h, landed via cherry-pick on agent/profile-cookbook-land — force-push refused; leftover branch agent/profile-cookbook unmerged — delete, agent/profile-cookbook-land auto-cleanup). Next: Profile slice 3 on `agent/profile-taste` — (5) Your taste card, (6) Milestones (3 latest, no badge entries, See all), (7) Food preferences row last with choices as value, en_GB dates on See all pages + share picture.
 ✅ Inbox 🟡 StepIngredientMatcher partial amounts landed 40c7305..97a963c (builder 2026-12-11; leftover branches agent/partial-amount-words auto-cleanup, agent/partial-amount-words-red unmerged — delete). Next: 🐞 Profile slice 2 on `agent/profile-cookbook` if no longer held (its Screenshots failed on 7f341e5b; a613c4a green), else the next unticked Inbox 🐞/🟡.
@@ -258,7 +258,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **StepIngredientMatcher same-name rows** (builder 2026-12-11): a step drops a same-key row only on evidence — rows whose "for/to" purpose words (stemmed, split on non-letters; prep notes like "melted" aren't evidence) appear in the step outside every candidate ingredient phrase and outside brackets beat rows that score less; with no note word, a lone row with no purpose beats "for …" rows unless a "to …" garnish row is present; else every row stays (old behaviour). v1 (first row on a tie, item's "no step chips two same-key rows" test) rejected: reviewer + challenger both showed wrong picks (Korean Chicken Bao, Fish Curry, Lemon Drizzle, Clay Pot) and that the catalogue test couldn't fail — replaced by a bundled Yule Log test. Known gaps → CHALLENGES: a stray single note word elsewhere in the step still wins 1–0; plural-different keys ("green chilli"/"green chillies") aren't grouped; 6-letter stems collide (buttercream/butter). Different-key same-span ties (Mousse "cream") stay on their own Inbox line. "X in Y" names match by X; "chunks" generic + cut. Pre-mortem: (1) wrong row → purpose/forms/brackets tests; (2) packed food silent → packed-food tests; (3) a guess presented as fact → noEvidenceKeepsAll.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

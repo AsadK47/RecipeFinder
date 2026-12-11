@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Cooking mode tells same-name ingredients apart · e41c191
+- For you: When a recipe lists an ingredient twice, like cream for the ganache and cream for the filling, cooking mode now shows the right one on each step whenever the step says which, and tinned tuna shows up on the steps that use it.
+- Behind the build: new tests failed on the old matcher and pass on the new one; a reviewer and a challenger ran it over every bundled recipe twice, and their catches — guesses on steps that didn't say which — now keep both lines instead.
+
 ## 2026-12-11 · Profile redesign, slice 3 · fce728d
 - For you: Your profile now shows your taste in one clear card and your Milestones — first cook, meals cooked and weeks in a row — with See all for the rest, then Food preferences at the bottom. Dates across your profile read the British way, like "26 Nov".
 - Behind the build: new tests pin British dates on any device and calendar and the order of milestones; a reviewer and a challenger read the change, and their catch — years on non-Gregorian calendars — was fixed and checked by CI before it shipped.

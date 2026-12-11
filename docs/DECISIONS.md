@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · StepIngredientMatcher same-name rows (builder)
+- **StepIngredientMatcher same-name rows** (builder 2026-12-11): a step drops a same-key row only on evidence — rows whose "for/to" purpose words (stemmed, split on non-letters; prep notes like "melted" aren't evidence) appear in the step outside every candidate ingredient phrase and outside brackets beat rows that score less; with no note word, a lone row with no purpose beats "for …" rows unless a "to …" garnish row is present; else every row stays (old behaviour). v1 (first row on a tie, item's "no step chips two same-key rows" test) rejected: reviewer + challenger both showed wrong picks (Korean Chicken Bao, Fish Curry, Lemon Drizzle, Clay Pot) and that the catalogue test couldn't fail — replaced by a bundled Yule Log test. Known gaps → CHALLENGES: a stray single note word elsewhere in the step still wins 1–0; plural-different keys ("green chilli"/"green chillies") aren't grouped; 6-letter stems collide (buttercream/butter). Different-key same-span ties (Mousse "cream") stay on their own Inbox line. "X in Y" names match by X; "chunks" generic + cut. Pre-mortem: (1) wrong row → purpose/forms/brackets tests; (2) packed food silent → packed-food tests; (3) a guess presented as fact → noEvidenceKeepsAll.
+
 ## 2026-12-11 · Profile redesign slice 3 (builder)
 - **Profile slice 3** (`agent/profile-taste`): Milestones are cook-log only — `CookingStory` lost its badge folding and
   `badges:` input (badges live once, as medals); titles keep "meals cooked" (milestones count every cook, the stats row
