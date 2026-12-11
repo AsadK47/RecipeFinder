@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 DiscoveryPool lowercases without trimming (4 lines) landed 91b0f31..1a458cf (builder 2026-12-11; leftover branches agent/discovery-name-key auto-cleanup, agent/discovery-name-key-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. the new 🟡 `RecipeFilterCriteria` tag filter → `nameKey`.
 ✅ Inbox 🟡 Name matching left raw landed 103370d..1f66a9e (builder 2026-12-11; leftover branches agent/name-key-one-rule auto-cleanup, agent/name-key-one-rule-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 Shared file follow-ups (persist held file across kill; first-run UI test), or 🔴 website privacy.html (website session).
 ✅ Inbox 🟡 Shared file follow-ups — re-tap part landed cceeae3f (builder 2026-12-11; leftover branches agent/file-retap auto-cleanup, agent/file-retap-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 Name matching left raw (`QuickSnackSheet`, `SharedImportPlan.verdict` → `nameKey`); the Shared file line's rest (persist across kill, first-run UI test) is lower value.
 ✅ Inbox 🟡 `BadgeReveal.isHeld` counts the file import sheet landed 47e23f7 (builder 2026-12-11; leftover branch agent/badge-held-file-import auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner.

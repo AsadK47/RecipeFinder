@@ -4,6 +4,10 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-11 · Discover chapter spelling (DiscoveryPool nameKey)
+- Display spelling = first capitalised spelling (single-spaced), else first with only its first letter capitalised — not `.capitalized`, which mangles "BBQ"/"iCook"; accepted: an all-lowercase "bbq" still reads "Bbq", and "ITALIAN" beats "italian".
+- Blank tags now match whitespace-only tags (+2 score) — accepted, wizard drops blank tags; same as `TasteFingerprint`.
+
 ## 2026-12-11 · One nameKey rule (builder)
 - Widened `String.nameKey` (collapse inner whitespace) rather than making `AddRecipeLinkResult` trim-only: the link import already treated "Fish  pie" as a duplicate and a test pinned it; one rule everywhere beats two. No `nameKey` value is persisted (both reviewers checked all ~56 sites), so nothing on disk changes.
 - Accepted: with iCloud sync on, `SyncMerge.foldSameThing` on load now folds shopping/pantry rows that differ only by inner spacing; shopping keeps the max quantity, pantry keeps the first row (existing fold rules, unchanged). Rare (scraped doubled spaces) and they were the same item.

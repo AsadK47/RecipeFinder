@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Discover chapters read cleanly however a recipe is labelled · 1a458cf
+- For you: Discover's cuisine and category chapters now have tidy, capitalised titles whatever the spacing or case of your recipes' labels, and "Because you loved" picks up recipes that share a tag even when it was typed differently.
+- Behind the build: four new tests failed on the old code first; a reviewer and a challenger each found a gap (spacing inside titles, an untested spelling choice), both fixed before it shipped.
+
 ## 2026-12-11 · Names match however they're spaced · 1f66a9e
 - For you: Recipe, snack and cuisine names now count as the same whether they're typed with one space or two, so a recipe you already have is recognised on every import, a typed snack finds its emoji, Discover and the filter list agree on cuisines, and Siri says recipe names cleanly.
 - Behind the build: one shared name rule replaced two that disagreed; new tests failed on the old code (11 checks), and a reviewer's catch — the cuisine filter still used the older rule — was fixed before it shipped.
