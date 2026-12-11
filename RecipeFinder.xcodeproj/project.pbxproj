@@ -477,6 +477,7 @@
 		F7ABF05A0EC83F6ECDCFE552 /* CookingStoryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 895B22526F87F075415B0F63 /* CookingStoryCard.swift */; };
 		F3E9D1A430451832008BF231 /* ProfileBadgesSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D1A330451832008BF231 /* ProfileBadgesSection.swift */; };
 		44DF152DF50D585D5CB6B002 /* MyCookbookSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1292E64485F3A8F9BA9E5A4 /* MyCookbookSection.swift */; };
+		D085461E621A7DD12C5BF7A2 /* MyCookbookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB02C1685DDC06BA2B64D106 /* MyCookbookView.swift */; };
 		C0B5A1E2D3F4A5B6C7D8E9F0 /* CookbookShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0B5A1E2D3F4A5B6C7D8E9F1 /* CookbookShareSheet.swift */; };
 		F3E9D1A830451864008BF231 /* ProfileChefTypeSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D1A730451864008BF231 /* ProfileChefTypeSection.swift */; };
 		F3E9D1AA3045197F008BF231 /* AppTheme+Metrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D1A93045197F008BF231 /* AppTheme+Metrics.swift */; };
@@ -1135,6 +1136,7 @@
 		895B22526F87F075415B0F63 /* CookingStoryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStoryCard.swift; sourceTree = "<group>"; };
 		F3E9D1A330451832008BF231 /* ProfileBadgesSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileBadgesSection.swift; sourceTree = "<group>"; };
 		B1292E64485F3A8F9BA9E5A4 /* MyCookbookSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyCookbookSection.swift; sourceTree = "<group>"; };
+		AB02C1685DDC06BA2B64D106 /* MyCookbookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyCookbookView.swift; sourceTree = "<group>"; };
 		C0B5A1E2D3F4A5B6C7D8E9F1 /* CookbookShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookbookShareSheet.swift; sourceTree = "<group>"; };
 		F3E9D1A730451864008BF231 /* ProfileChefTypeSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileChefTypeSection.swift; sourceTree = "<group>"; };
 		F3E9D1A93045197F008BF231 /* AppTheme+Metrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppTheme+Metrics.swift"; sourceTree = "<group>"; };
@@ -1474,6 +1476,7 @@
 				F3E9D1A330451832008BF231 /* ProfileBadgesSection.swift */,
 				C0B5A1E2D3F4A5B6C7D8E9F1 /* CookbookShareSheet.swift */,
 				B1292E64485F3A8F9BA9E5A4 /* MyCookbookSection.swift */,
+				AB02C1685DDC06BA2B64D106 /* MyCookbookView.swift */,
 				F3E9D1A730451864008BF231 /* ProfileChefTypeSection.swift */,
 			);
 			path = Profile;
@@ -2852,6 +2855,7 @@
 				F3B7D8F2306E8C7E00991908 /* MealReminderScheduling.swift in Sources */,
 				F3E9D1A430451832008BF231 /* ProfileBadgesSection.swift in Sources */,
 				44DF152DF50D585D5CB6B002 /* MyCookbookSection.swift in Sources */,
+				D085461E621A7DD12C5BF7A2 /* MyCookbookView.swift in Sources */,
 				C0B5A1E2D3F4A5B6C7D8E9F0 /* CookbookShareSheet.swift in Sources */,
 				F3E9D1DA3045DCE8008BF231 /* RecipeDetailView+Content.swift in Sources */,
 				9E40CAF12EB9891700ED9594 /* ShoppingListModel.swift in Sources */,

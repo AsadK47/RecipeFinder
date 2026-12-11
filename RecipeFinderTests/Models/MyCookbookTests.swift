@@ -136,6 +136,30 @@ struct MyCookbookTests {
         #expect(page.line == "Made 2 times")
     }
 
+    // MARK: - Cards (Profile's photo row)
+
+    @Test("a card says when and the stars, in British dates", arguments: [
+        (MyCookbookTests.date(2026, 11, 15, hour: 8), 4, "Today · ★★★★"),
+        (MyCookbookTests.date(2026, 11, 14), 0, "Yesterday"),
+        (MyCookbookTests.date(2026, 11, 2), 5, "2 Nov · ★★★★★"),
+        (MyCookbookTests.date(2025, 12, 25), 3, "25 Dec 2025 · ★★★"),
+    ])
+    func cardLine(cooked: Date, rating: Int, expected: String) throws {
+        // A US device still reads "2 Nov", not "Nov 2" (owner 2026-12-10: British dates everywhere).
+        let page = try #require(MyCookbook.pages(
+            from: [recipe("Dal", cookCount: 2, lastCookedAt: cooked, rating: rating)],
+            now: Self.date(2026, 11, 15, hour: 20), calendar: Self.calendar, locale: Locale(identifier: "en_US")
+        ).first)
+        #expect(page.cardLine == expected)
+    }
+
+    @Test("a card with no cook date says how often, then the stars")
+    func cardLineWithoutDate() throws {
+        let page = try #require(MyCookbook.pages(from: [recipe("Dal", cookCount: 2, rating: 9)],
+                                                 now: Self.date(2026, 11, 15), calendar: Self.calendar).first)
+        #expect(page.cardLine == "Made 2 times · ★★★★★")
+    }
+
     // MARK: - Share a page
 
     @Test("a shared page's stars read as filled and empty stars", arguments: [
@@ -191,7 +215,8 @@ struct CookbookShareCardTests {
 
     private let page = CookbookPage(
         id: UUID(), name: "Chicken Curry", imageName: nil, category: "Main", cuisine: "Indian",
-        lastCookedAt: Date(timeIntervalSince1970: 1_700_000_000), timesCooked: 3, rating: 4, line: "Made 3 times · today"
+        lastCookedAt: Date(timeIntervalSince1970: 1_700_000_000), timesCooked: 3, rating: 4, line: "Made 3 times · today",
+        cardLine: "Today · ★★★★"
     )
 
     private static func solid(_ color: UIColor, size: CGSize) -> UIImage {

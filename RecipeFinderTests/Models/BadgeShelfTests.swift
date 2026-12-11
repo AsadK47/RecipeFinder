@@ -104,6 +104,24 @@ import Testing
 
     // MARK: Earned first
 
+    @Test func profileMedalsAreTheFourNewestEarned() {
+        let medals = BadgeShelf.profileMedals(all([
+            earned(.welcomeAboard, daysAgo: 9), earned(.firstRecipe, daysAgo: 8), earned(.cookedTen, daysAgo: 1),
+            earned(.headChef, daysAgo: 3), earned(.streakTwoWeeks, daysAgo: 2),
+        ]))
+        #expect(medals.map(\.id) == [BadgeType.cookedTen, .streakTwoWeeks, .headChef, .firstRecipe].map(\.rawValue))
+    }
+
+    @Test func profileMedalsNeverRepeatABadge() {
+        let twice = [earned(.cookedTen, daysAgo: 1), earned(.cookedTen, daysAgo: 4)]
+        #expect(BadgeShelf.profileMedals(twice + all([])).map(\.id) == [BadgeType.cookedTen.rawValue])
+    }
+
+    @Test(arguments: [(0, "See all"), (1, "See all 1"), (5, "See all 5")])
+    func seeAllCountsEarnedBadges(earnedCount: Int, expected: String) {
+        #expect(BadgeShelf.seeAllText(earnedCount: earnedCount) == expected)
+    }
+
     @Test func medalRowIsEveryEarnedBadgeNewestFirstAcrossGroups() {
         let medals = BadgeShelf.earned(all([
             earned(.headChef, daysAgo: 10),

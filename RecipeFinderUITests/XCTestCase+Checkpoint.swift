@@ -28,13 +28,13 @@ extension XCTestCase {
         XCTAssertTrue(profile.waitForExistence(timeout: 5), "The Settings tab should start with Profile.", file: file, line: line)
     }
 
-    /// Settings › Profile: photo and name, Food preferences, cooking history, then the Badges row.
+    /// Settings › Profile: photo and name, Food preferences, cooking history, then Badges' See all.
     @MainActor
     func openProfile(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         openSettingsTab(app, file: file, line: line)
         checkpoint(app, "Settings before Profile")
         app.buttons["settings.profile"].tap()
-        XCTAssertTrue(app.buttons["me.profile"].waitForExistence(timeout: 5), "Profile should open with its Badges row.",
+        XCTAssertTrue(app.buttons["me.profile"].waitForExistence(timeout: 5), "Profile should open with its Badges link.",
                       file: file, line: line)
     }
 }

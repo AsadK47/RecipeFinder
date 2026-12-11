@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-11 Profile redesign slice 2 on `agent/profile-cookbook`: (3) cookbook photo cards + See all (`MyCookbookView`) + slim empty card, (4) 4 medals + "See all N" (`me.profile`), Badges row removed.
 - Profile: 🐞 Profile redesign — ✅ slice 1 header + stats row + Edit sheet + grouped surfaces landed efa400e..4ca1e90 (builder 2026-12-11). Next: slice 2 on `agent/profile-cookbook` — (3) My Cookbook photo row + slim empty card, (4) medals + remove Badges row; then (5)–(7) + British dates.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -255,6 +256,12 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Profile slice 2** (`agent/profile-cookbook`): small cards have no share button (mock-up has none) — share moved to
+  See all's full-size pages (one tap there) plus a long-press Share on each card; `CookbookPage.cardLine` always en_GB
+  ("2 Dec", "Today · ★★★★"); medals = `BadgeCard` with a smaller disc (4 × 88 pt overflowed a 375 pt phone), tap →
+  that badge on the shelf; `me.profile` moved to "See all N" so UI tests keep their handle. **Pre-mortem:** (1) share
+  unreachable → `testZZCaptureCookbook` opens See all and shares; (2) US device shows "Dec 2" → `cardLine` test with
+  en_US; (3) a badge shown twice in the medals → `profileMedalsNeverRepeatABadge`.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

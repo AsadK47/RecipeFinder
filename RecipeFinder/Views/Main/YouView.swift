@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings › Profile (owner 2026-12-10: the profile lives under Settings, not behind an avatar; redesign mock-up
 /// 2FPMfiXgDWo9DbvTkiDbLo): a centred header (photo, name, "Cooking since"), one stats row, Food preferences,
-/// My Cookbook, your taste and story, then badges as one small row — on opaque grouped surfaces. Bar's Edit opens
+/// My Cookbook as a photo row, the four latest badges as medals, your taste and story — on opaque grouped surfaces. Bar's Edit opens
 /// photo + name together.
 struct YouView: View {
     /// "View all badges": Profile opens already on Badges (the trophy shelf). Set at creation, not pushed on appear —
@@ -20,6 +20,7 @@ struct YouView: View {
 
     @State private var showBadges = false
     @State private var showFoodPreferences = false
+    @State private var showCookbook = false
     /// From a story moment: Badges scrolls to the shelf and opens that badge; Badges clears it once handled.
     @State private var trophyShelfRequest: TrophyShelfRequest?
     /// My Cookbook's pages, rebuilt when recipes change rather than in `body`.
@@ -31,6 +32,8 @@ struct YouView: View {
     @State private var stats: [ProfileStat] = []
     @State private var cookingSince: String?
     @State private var earnedBadges = 0
+    /// The four newest earned badges, shown as medals.
+    @State private var medals: [Badge] = []
     /// What the cook makes (spicy, comforting…), refreshed with the cookbook rather than in `body`.
     @State private var taste = TasteFingerprint.empty
     /// First cook, milestones and badges, newest first — refreshed with the cookbook rather than in `body`.
@@ -57,6 +60,7 @@ struct YouView: View {
         }
         .navigationDestination(isPresented: $showBadges) { ProfileView(shelfRequest: $trophyShelfRequest) }
         .navigationDestination(isPresented: $showFoodPreferences) { FoodPreferencesView() }
+        .navigationDestination(isPresented: $showCookbook) { MyCookbookView(pages: cookbookPages) }
         // A cookbook page opens its recipe, to cook it again.
         .navigationDestination(for: UUID.self) { id in
             if let recipe = recipeStore.recipes.first(where: { $0.id == id }) {
@@ -110,22 +114,17 @@ struct YouView: View {
                     showFoodPreferences = true
                 }
 
-                MyCookbookSection(pages: cookbookPages)
+                MyCookbookSection(pages: cookbookPages) { showCookbook = true }
+                ProfileMedalsSection(medals: medals, earnedCount: earnedBadges) { badgeID in
+                    openBadges(at: badgeID)
+                }
                 // No trait cooked yet → no card; the cookbook's empty page carries the first-cook invitation.
                 if !taste.isEmpty {
                     TasteFingerprintCard(fingerprint: taste)
                 }
                 // Empty until the first cook, like the taste card.
                 if !story.isEmpty {
-                    CookingStoryCard(moments: story) { badgeID in
-                        trophyShelfRequest = TrophyShelfRequest(badgeID: badgeID)
-                        showBadges = true
-                    }
-                }
-
-                YouLinkRow(icon: "rosette", title: "Badges",
-                           value: earnedBadges > 0 ? "\(earnedBadges) earned" : nil, identifier: "me.profile") {
-                    showBadges = true
+                    CookingStoryCard(moments: story) { badgeID in openBadges(at: badgeID) }
                 }
             }
             .padding(.top, AppTheme.spacing8)
@@ -140,8 +139,15 @@ struct YouView: View {
         stats = ProfileStats.stats(recipes: recipeStore.recipes, streakWeeks: cookingStreak.streak.currentWeeks)
         cookingSince = ProfileStats.cookingSince(cookDates: cookingStreak.recordedCookDates)
         earnedBadges = BadgeShelf.earned(badges).count
+        medals = BadgeShelf.profileMedals(badges)
         taste = TasteFingerprint.from(recipes: recipeStore.recipes)
         story = CookingStory.moments(cookDates: cookingStreak.recordedCookDates, badges: badges)
+    }
+
+    /// Badges (the trophy shelf), opening one badge's card when `badgeID` is set.
+    private func openBadges(at badgeID: String?) {
+        trophyShelfRequest = badgeID.map { TrophyShelfRequest(badgeID: $0) }
+        showBadges = true
     }
 
     private var hasName: Bool { !(profileManager.firstName.isEmpty && profileManager.lastName.isEmpty) }
@@ -170,7 +176,49 @@ struct YouView: View {
     }
 }
 
-/// One of Profile's quiet rows (Food preferences, Badges): one card style, a chevron, the value small.
+/// Profile's badges (mock-up 2FPMfiXgDWo9DbvTkiDbLo): the four latest as medals in one card, "See all N" to the shelf.
+/// Badges are shown here once — the separate Badges row is gone. Tap a medal → its card on the shelf.
+private struct ProfileMedalsSection: View {
+    let medals: [Badge]
+    let earnedCount: Int
+    /// nil = the shelf itself (See all).
+    let onOpen: (String?) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppTheme.spacing8) {
+            ProfileSectionHeader(title: "Badges", action: BadgeShelf.seeAllText(earnedCount: earnedCount),
+                                 actionIdentifier: "me.profile") { onOpen(nil) }
+            if !medals.isEmpty {
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(medals) { badge in
+                        Button {
+                            HapticManager.shared.light()
+                            onOpen(badge.id)
+                        } label: {
+                            BadgeCard(badge: badge, discSize: 54, width: 76)
+                                .frame(maxWidth: .infinity)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(badge.title)
+                        .accessibilityValue("Earned")
+                        .accessibilityHint("Opens the badge")
+                        .accessibilityIdentifier("profile.medal.\(badge.id)")
+                    }
+                    // Fewer than four: medals keep their place on the left instead of spreading out.
+                    ForEach(0..<max(0, 4 - medals.count), id: \.self) { _ in
+                        Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+                    }
+                }
+                .padding(.vertical, AppTheme.spacing12)
+                .padding(.horizontal, AppTheme.spacing8)
+                .groupedCard()
+            }
+        }
+    }
+}
+
+/// One of Profile's quiet rows (Food preferences): one card style, a chevron, the value small.
 private struct YouLinkRow: View {
     let icon: String
     let title: String

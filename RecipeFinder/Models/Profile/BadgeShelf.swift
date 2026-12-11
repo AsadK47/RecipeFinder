@@ -190,6 +190,16 @@ enum BadgeShelf {
         return newestFirst(known)
     }
 
+    /// Profile's medal row: the `limit` newest earned badges, each once; the rest sit behind "See all N".
+    static func profileMedals(_ badges: [Badge], limit: Int = 4) -> [Badge] {
+        Array(earned(badges).prefix(max(0, limit)))
+    }
+
+    /// Profile's link to the full shelf, counting what's earned (no "See all 0", Screen rule 6).
+    static func seeAllText(earnedCount: Int) -> String {
+        earnedCount > 0 ? "See all \(earnedCount)" : "See all"
+    }
+
     /// Me's "Next up": the `limit` locked badges you're closest to, with a count to show (one-off badges have none).
     static func nextUp(_ badges: [Badge], metrics: BadgeMetrics, limit: Int = 3) -> [Badge] {
         let unlocked = Set(badges.filter(\.isUnlocked).map(\.id))

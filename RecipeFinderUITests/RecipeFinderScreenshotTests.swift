@@ -625,7 +625,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         openProfile(app)
         let profile = app.buttons["me.profile"]
         for _ in 0..<6 where !(profile.exists && profile.isHittable) { app.swipeUp() }
-        XCTAssertTrue(profile.waitForExistence(timeout: 5), "You should show the Badges row.")
+        XCTAssertTrue(profile.waitForExistence(timeout: 5), "You should show Badges' See all.")
         checkpoint(app, "you badges row")
         profile.tap()
         let nextUp = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'me.nextUp.'")).firstMatch
@@ -656,7 +656,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
         openProfile(app)
-        // The shelf lives one tap deeper than You, in Badges, behind the Badges row near the bottom.
+        // The shelf lives one tap deeper than You, in Badges, behind Badges' See all near the bottom.
         let profile = app.buttons["me.profile"]
         // Name and photo are edited together in one sheet from the bar's Edit (Profile redesign, owner 2026-12-10).
         let edit = app.buttons["profile.edit"]
@@ -687,7 +687,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertEqual(name.label, newName, "The header should show the new name.")
 
         for _ in 0..<6 where !(profile.exists && profile.isHittable) { app.swipeUp() }
-        XCTAssertTrue(profile.waitForExistence(timeout: 5), "You should show the Badges row.")
+        XCTAssertTrue(profile.waitForExistence(timeout: 5), "You should show Badges' See all.")
         profile.tap()
         XCTAssertTrue(app.navigationBars["Badges"].waitForExistence(timeout: 5), "The Badges row should open Badges.")
         // Chef type saves on tap — no Save button: pick one that isn't chosen, leave, come back, it's still chosen.
@@ -1433,6 +1433,16 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["me.cookingSince"].exists, "With cooks recorded the header says since when.")
         // Cooking counts live once, in Profile's stats row (Screen rule 4): not again under the cookbook's title.
         XCTAssertFalse(app.staticTexts["cookbook.headline"].exists, "My Cookbook shouldn't repeat the cook count.")
+        // Profile shows small photo cards; See all opens every page full size, each with its share button.
+        let seeAll = app.buttons["cookbook.seeAll"]
+        XCTAssertTrue(seeAll.waitForExistence(timeout: 5), "My Cookbook should offer See all.")
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "cookbook.page").firstMatch.exists,
+                      "Profile should show the cookbook's photo cards.")
+        checkpoint(app, "cookbook see all")
+        seeAll.tap()
+        XCTAssertTrue(app.navigationBars["My Cookbook"].waitForExistence(timeout: 5), "See all should open My Cookbook.")
+        settle()
+        snap(app, "45-cookbook-all")
         // A page shares as a picture: the share button on the page opens a preview of exactly what gets sent.
         let share = app.buttons["cookbook.page.share"].firstMatch
         checkpoint(app, "cookbook share button")
@@ -1445,8 +1455,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "44-cookbook-share")
         app.buttons["sheet.close"].firstMatch.tap()
         XCTAssertTrue(preview.waitForNonExistence(timeout: 5), "The ✕ should close the share preview.")
-        // A page opens its recipe, to cook it again.
-        app.descendants(matching: .any).matching(identifier: "cookbook.page").firstMatch.tap()
+        checkpoint(app, "back to Profile from My Cookbook")
+        app.navigationBars.buttons.firstMatch.tap()
+        // A card opens its recipe, to cook it again.
+        let card = app.descendants(matching: .any).matching(identifier: "cookbook.page").firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "Back on Profile, the cookbook cards should show.")
+        card.tap()
         XCTAssertTrue(app.buttons["Start Cooking Mode"].waitForExistence(timeout: 10),
                       "Tapping a cookbook page should open the recipe.")
 

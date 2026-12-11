@@ -13,6 +13,8 @@ struct CookbookPage: Identifiable, Equatable {
     let rating: Int
     /// "Made 3 times · 2 Nov", worked out when the pages are built rather than on every render.
     let line: String
+    /// Profile's photo-row card: "2 Dec · ★★★★★", always British dates.
+    let cardLine: String
 }
 
 /// My Cookbook builds itself from cook history — no entry. Pure so the page rules are pinned by tests.
@@ -35,7 +37,9 @@ enum MyCookbook {
                     timesCooked: timesCooked,
                     rating: recipe.rating,
                     line: pageLine(timesCooked: timesCooked, lastCookedAt: recipe.lastCookedAt, now: now,
-                                   calendar: calendar, locale: locale)
+                                   calendar: calendar, locale: locale),
+                    cardLine: cardLine(timesCooked: timesCooked, lastCookedAt: recipe.lastCookedAt,
+                                       rating: recipe.rating, now: now, calendar: calendar)
                 )
             }
             .sorted(by: isBefore)
@@ -47,6 +51,18 @@ enum MyCookbook {
         let made = "Made \(timesText(timesCooked))"
         guard let cooked = lastCookedAt else { return made }
         return "\(made) · \(dayText(cooked, now: now, calendar: calendar, locale: locale))"
+    }
+
+    /// "2 Dec · ★★★★★" on a card: when (or how often, for older data without a date), then the filled stars.
+    /// British dates on every device (owner 2026-12-10).
+    static func cardLine(timesCooked: Int, lastCookedAt: Date?, rating: Int, now: Date,
+                         calendar: Calendar) -> String {
+        let when = lastCookedAt.map { date -> String in
+            let day = dayText(date, now: now, calendar: calendar, locale: Locale(identifier: "en_GB"))
+            return day.prefix(1).uppercased() + day.dropFirst()
+        } ?? "Made \(timesText(timesCooked))"
+        guard rating > 0 else { return when }
+        return "\(when) · \(String(repeating: "★", count: min(rating, 5)))"
     }
 
     // MARK: - Share a page

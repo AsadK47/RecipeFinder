@@ -1,48 +1,48 @@
 import SwiftUI
 
-/// Me's hero: a swipeable book of every dish the cook has made, built from cook history, in big photo pages. Tap a
-/// page → the recipe, to cook it again. Empty → one card with one button to go and pick something to cook.
+/// Profile's My Cookbook (redesign mock-up 2FPMfiXgDWo9DbvTkiDbLo): a row of small photo cards — name, "2 Dec ·
+/// ★★★★★" — most recent first, with See all opening every page full size (and its share button). Tap a card → the
+/// recipe, to cook it again. Empty → one slim card that is the button to go and pick something to cook.
 struct MyCookbookSection: View {
     let pages: [CookbookPage]
+    let onSeeAll: () -> Void
 
     @State private var sharing: CookbookPage?
 
-    /// Grows with Dynamic Type so the text over the picture is never clipped.
-    @ScaledMetric(relativeTo: .title3) private var pageHeight: CGFloat = 360
+    /// Grows with Dynamic Type so a long name and its line still fit under the picture.
+    @ScaledMetric(relativeTo: .footnote) private var cardWidth: CGFloat = 138
+    @ScaledMetric(relativeTo: .footnote) private var pictureHeight: CGFloat = 104
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-            // No count under the title: Me's header says how many meals, once (Screen rule 4).
-            Label("My Cookbook", systemImage: "book.closed.fill")
-                .font(.headline)
-                .adaptiveForegroundColor()
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: AppTheme.spacing8) {
+            ProfileSectionHeader(title: "My Cookbook", action: pages.isEmpty ? nil : "See all",
+                                 actionIdentifier: "cookbook.seeAll", onAction: onSeeAll)
 
             if pages.isEmpty {
-                emptyPage
+                emptyCard
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: AppTheme.spacing12) {
+                    LazyHStack(alignment: .top, spacing: AppTheme.spacing12) {
                         ForEach(pages) { page in
                             NavigationLink(value: page.id) {
-                                CookbookPageView(page: page, height: pageHeight)
+                                card(page)
                             }
                             .buttonStyle(.plain)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(page.name)
-                            .accessibilityValue(Self.spokenDetails(page))
+                            .accessibilityValue(CookbookPageView.spokenDetails(page))
                             .accessibilityHint("Opens the recipe to cook it again")
                             .accessibilityAddTraits(.isButton)
                             .accessibilityIdentifier("cookbook.page")
-                            // The next page peeks in, so it's clear there are more to swipe through.
-                            .containerRelativeFrame(.horizontal, count: 10, span: 9, spacing: AppTheme.spacing12)
-                            .overlay(alignment: .topTrailing) { shareButton(for: page) }
+                            .contextMenu {
+                                Button("Share", systemImage: "square.and.arrow.up") { sharing = page }
+                            }
                         }
                     }
-                    .scrollTargetLayout()
+                    .padding(.horizontal, AppTheme.cardHorizontalPadding)
                 }
-                .scrollTargetBehavior(.viewAligned)
-                .frame(height: pageHeight)
+                // Edge to edge, so the next card visibly slides in from the screen's side.
+                .padding(.horizontal, -AppTheme.cardHorizontalPadding)
                 .accessibilityIdentifier("cookbook.pages")
             }
         }
@@ -51,92 +51,87 @@ struct MyCookbookSection: View {
         }
     }
 
-    /// On the page itself, so sharing a dish is one tap and doesn't hide behind a long-press.
-    private func shareButton(for page: CookbookPage) -> some View {
+    private func card(_ page: CookbookPage) -> some View {
+        VStack(alignment: .leading, spacing: AppTheme.spacing4) {
+            RecipeImageView(imageName: page.imageName, height: pictureHeight, recipeName: page.name,
+                            category: page.category, cuisine: page.cuisine)
+                .frame(width: cardWidth, height: pictureHeight)
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius12, style: .continuous))
+            // Width on the Text itself: a horizontal scroll proposes infinite width (DesignSystem 2026-11-12).
+            Text(page.name)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(2, reservesSpace: true)
+                .frame(width: cardWidth, alignment: .leading)
+            Text(page.cardLine)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(width: cardWidth, alignment: .leading)
+        }
+        .contentShape(Rectangle())
+    }
+
+    /// One slim row, not a half-screen box: the whole card is the one button (Screen rule 6).
+    private var emptyCard: some View {
         Button {
             HapticManager.shared.light()
-            sharing = page
+            NotificationCenter.default.post(name: BadgeEarnAction.cook.notification, object: nil)
         } label: {
-            // Fixed size: the circle is a fixed 44 pt tap target, so a Dynamic Type glyph would overflow it.
-            Image(systemName: "square.and.arrow.up")
-                .font(.system(size: 16, weight: .semibold))
-                .adaptiveForegroundColor()
-                .frame(width: 44, height: 44)
-                .appCard(in: Circle())
+            HStack(spacing: AppTheme.spacing12) {
+                IconBadge(systemName: "book.closed.fill", tint: AppTheme.accentColor, diameter: 40)
+                VStack(alignment: .leading, spacing: AppTheme.spacing2) {
+                    Text(BadgeEarnAction.cook.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text("Cook something and it lands here")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .frame(minHeight: AppTheme.height44)
+            .padding(.horizontal, AppTheme.spacing16)
+            .padding(.vertical, AppTheme.spacing12)
+            .groupedCard()
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(AppTheme.spacing8)
-        .accessibilityLabel("Share \(page.name)")
-        .accessibilityIdentifier("cookbook.page.share")
-    }
-
-    private static func spokenDetails(_ page: CookbookPage) -> String {
-        let line = page.line
-        return page.rating > 0 ? "\(line), \(page.rating) of 5 stars" : line
-    }
-
-    private var emptyPage: some View {
-        VStack(spacing: AppTheme.spacing12) {
-            IconBadge(systemName: "book.closed.fill", tint: AppTheme.accentColor, diameter: 56)
-            Text("Cook something and it lands here")
-                .font(.headline)
-                .adaptiveForegroundColor()
-                .multilineTextAlignment(.center)
-            Text("Every dish you make gets its own page — your photo, the date and your stars.")
-                .font(.subheadline)
-                .adaptiveSecondaryForeground()
-                .multilineTextAlignment(.center)
-            PrimaryButton("Pick something to cook", systemImage: BadgeEarnAction.cook.icon) {
-                NotificationCenter.default.post(name: BadgeEarnAction.cook.notification, object: nil)
-            }
-            .accessibilityIdentifier("cookbook.empty.cook")
-        }
-        .frame(maxWidth: .infinity)
-        .padding(AppTheme.spacing20)
-        .groupedCard()
-        .accessibilityIdentifier("cookbook.empty")
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("cookbook.empty.cook")
     }
 }
 
-/// One full-bleed page: the dish picture with its name, when it was made and its stars over a soft shade.
-private struct CookbookPageView: View {
-    let page: CookbookPage
-    let height: CGFloat
+/// Profile's section title: the name on the left, an optional accent link ("See all", "See all 5") on the right.
+struct ProfileSectionHeader: View {
+    let title: String
+    let action: String?
+    let actionIdentifier: String
+    let onAction: () -> Void
 
     var body: some View {
-        RecipeImageView(imageName: page.imageName, height: height, recipeName: page.name,
-                        category: page.category, cuisine: page.cuisine)
-            .frame(maxWidth: .infinity)
-            .frame(height: height)
-            .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: AppTheme.spacing4) {
-                    Text(page.name)
-                        .font(.title3.weight(.bold))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                    Text(page.line)
-                        .font(.subheadline.weight(.medium))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    if page.rating > 0 {
-                        HStack(spacing: AppTheme.spacing2) {
-                            ForEach(1...5, id: \.self) { star in
-                                Image(systemName: star <= page.rating ? "star.fill" : "star")
-                                    .font(.caption)
-                            }
-                        }
-                    }
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(.primary)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            if let action {
+                Button(action) {
+                    HapticManager.shared.light()
+                    onAction()
                 }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(AppTheme.spacing16)
-                // Dark under every line of text, so a pale dish or light art never washes the name out.
-                .background(
-                    LinearGradient(colors: [.black.opacity(0.35), .black.opacity(0.75)], startPoint: .top,
-                                   endPoint: .bottom)
-                )
+                .font(.subheadline)
+                .tint(AppTheme.accentColor)
+                .frame(minHeight: AppTheme.height44)
+                .contentShape(Rectangle())
+                .accessibilityIdentifier(actionIdentifier)
             }
-            .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius16, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius16, style: .continuous))
+        }
+        .padding(.horizontal, AppTheme.spacing4)
     }
 }
