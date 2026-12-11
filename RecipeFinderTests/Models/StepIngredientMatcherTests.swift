@@ -324,6 +324,26 @@ struct StepIngredientMatcherTests {
         #expect(used("Add half the butter, then the rest of the butter.", ["butter"]) == [0])
     }
 
+    // MARK: - Units
+
+    @Test("A unit measuring another food isn't an ingredient named after that unit", arguments: [
+        "Spread over about 1 cup frosting.",
+        "Pour in 2 cups of milk.",
+        "Stir in a cup milk.",
+    ])
+    func unitBeforeAnotherFood(step: String) {
+        #expect(used(step, ["peanut butter cups, chopped"]).isEmpty)
+    }
+
+    @Test("A unit word that is the ingredient itself still matches", arguments: [
+        "Add 2 sticks to the pan.",
+        "Drop in the sticks and simmer.",
+        "Add 2 sticks.",
+    ])
+    func unitWordAsIngredient(step: String) {
+        #expect(used(step, ["cinnamon sticks"]) == [0])
+    }
+
     // MARK: - Real bundled recipe steps (Chicken Chow Mein, Tofu Stir Fry)
 
     @Test("A bundled stir-fry step lists what it uses and nothing it doesn't")
@@ -404,6 +424,20 @@ struct StepIngredientMatcherTests {
         }
         let fold = try #require(recipe.instructions.first { $0.localizedCaseInsensitiveContains("fold half") })
         #expect(used(fold, names) == [whipping, chips])
+    }
+
+    @Test("Bundled Peanut Butter Chocolate Layer Cake: '1 cup frosting' doesn't list the peanut butter cups")
+    func bundledPeanutButterCupFrosting() throws {
+        let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == "Peanut Butter Chocolate Layer Cake" })
+        let names = recipe.ingredients.map(\.name)
+        let cups = names.indices.filter { names[$0].lowercased().hasPrefix("reese's peanut butter cups") }
+        #expect(cups.count == 3)
+        let steps = recipe.instructions.filter { $0.localizedCaseInsensitiveContains("1 cup frosting") }
+        #expect(steps.count == 2)
+        for step in steps {
+            let found = used(step, names)
+            #expect(found.allSatisfy { !cups.contains($0) }, "\(step): \(found)")
+        }
     }
 
     // MARK: - CookingPlan
