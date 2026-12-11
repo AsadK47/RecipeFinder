@@ -139,6 +139,11 @@ struct StepIngredientMatcherTests {
         #expect(used("Whip the cream.", ["double cream", "double cream, for the ganache"]) == [0])
     }
 
+    @Test("A purpose named in brackets ('not the meringue sugar') isn't evidence for that row")
+    func bracketedPurpose() {
+        #expect(used("Beat the yolks with the fine sugar (not the meringue sugar).", ["fine sugar", "fine sugar, for the meringue"]) == [0])
+    }
+
     @Test("A purpose matches its word's other forms ('Marinate' for 'for the marinade')", arguments: [
         ("Marinate the chicken with the salt.", [1]),
         ("Toss the marinated chicken in the salt.", [1]),
