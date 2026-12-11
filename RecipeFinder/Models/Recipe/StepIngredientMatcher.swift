@@ -64,8 +64,7 @@ enum StepIngredientMatcher {
         // The last word of every ingredient name: "garlic cloves" is garlic, so "cloves" there isn't the spice.
         let nameEnds = Set(keys.compactMap(\.last))
         let allCandidates = keys.enumerated().flatMap { i, key in self.candidates(for: key, index: i) }
-        let nameSpans = allCandidates.flatMap { ranges(of: $0.words, in: text) }
-        let twinsLeftOut = sameNameRowsLeftOut(in: text, ingredients: ingredients, keys: keys, nameSpans: nameSpans)
+        let twinsLeftOut = sameNameRowsLeftOut(in: text, ingredients: ingredients, keys: keys, names: allCandidates)
 
         // Longest phrase first, full names before partial ones; each tier claims its spans before the next, so
         // "sesame oil" and "spring onions" aren't also read as the plain oil or onion.
@@ -97,34 +96,33 @@ enum StepIngredientMatcher {
     }
 
     /// Rows sharing a name ("double cream, for the ganache" + "double cream") would both show, with both amounts,
-    /// on every step naming it. A step drops a row only on evidence: rows whose note words it uses outside any
+    /// on every step naming it. A step drops a row only on evidence: rows whose purpose words it uses outside any
     /// ingredient name ("To make the ganache…", "Marinate…" for "for the marinade") beat those it doesn't, and with
-    /// no such word a lone plain row beats rows set aside "for …"/"to …" something. Otherwise every row stays —
-    /// a guess would show the wrong amount as if it were right.
+    /// no such word a lone row without a purpose beats rows set aside "for …" something. Otherwise every row stays,
+    /// garnishes ("to serve") included — a guess would show the wrong amount as if it were right.
     private static func sameNameRowsLeftOut(in text: String, ingredients: [Ingredient], keys: [[String]],
-                                            nameSpans: [Range<String.Index>]) -> Set<Int> {
+                                            names: [Candidate]) -> Set<Int> {
         let groups = Dictionary(grouping: keys.indices.filter { !keys[$0].isEmpty }) { keys[$0] }
             .values.filter { $0.count > 1 }
         guard !groups.isEmpty else { return [] }
-        let stepStems = freeWordStems(in: text, outside: nameSpans)
+        let stepStems = freeWordStems(in: text, outside: names.flatMap { ranges(of: $0.words, in: text) })
         var leftOut: Set<Int> = []
         for group in groups {
-            let rows = group.map { index -> (index: Int, score: Int, clauses: [[String]]) in
-                let clauses = noteClauses(ingredients[index].name)
-                let stems = Set(clauses.joined().filter { $0.count >= 3 && !noteStopWords.contains($0) }.map(stem))
-                return (index, stems.intersection(stepStems).count, clauses)
+            let rows = group.map { index -> (index: Int, score: Int, purposes: [[String]]) in
+                // Prep notes ("melted") describe the row, not the step it's for, so only purposes are evidence.
+                let purposes = noteClauses(ingredients[index].name).filter { ["for", "to"].contains($0.first ?? "") }
+                let stems = Set(purposes.joined().filter { $0.count >= 3 && !noteStopWords.contains($0) }.map(stem))
+                return (index, stems.intersection(stepStems).count, purposes)
             }
             let top = rows.map(\.score).max() ?? 0
             if top > 0 {
                 leftOut.formUnion(rows.filter { $0.score < top }.map(\.index))
                 continue
             }
-            let plain = rows.filter { $0.clauses.isEmpty }
-            let restHavePurpose = rows.allSatisfy { row in
-                row.clauses.isEmpty || row.clauses.contains { ["for", "to"].contains($0.first ?? "") }
-            }
-            if plain.count == 1, restHavePurpose {
-                leftOut.formUnion(rows.filter { !$0.clauses.isEmpty }.map(\.index))
+            let plain = rows.filter { $0.purposes.isEmpty }
+            let garnish = rows.contains { row in row.purposes.contains { $0.first == "to" } }
+            if plain.count == 1, !garnish {
+                leftOut.formUnion(rows.filter { !$0.purposes.isEmpty }.map(\.index))
             }
         }
         return leftOut
