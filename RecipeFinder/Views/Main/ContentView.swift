@@ -80,6 +80,8 @@ struct ContentView: View {
             fileOpenTask = Task {
                 do {
                     let recipe = try await Task.detached { try RecipeFileExporter.read(from: url) }.value
+                    // Any sheet already up (a tab's, the "+" sheet, a badge reveal) would drop this one silently.
+                    try await SharedFileOpen.waitUntilClear(isSheetUp: Self.isAnySheetUp)
                     guard !Task.isCancelled else { return }
                     pendingFileImport = recipe
                 } catch {
@@ -150,6 +152,20 @@ struct ContentView: View {
     private func openAddRecipe() {
         addRecipeBusy = true
         showAddRecipe = true
+    }
+
+    /// Whether a sheet, cover or alert is on screen anywhere: a tab's, this view's own, or one raised by a child
+    /// controller (looked up through the tab and split controllers, since a presenter needn't be the window's root).
+    private static func isAnySheetUp() -> Bool {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .filter { $0.activationState != .background && $0.activationState != .unattached }
+            .flatMap(\.windows)
+            .contains { window in window.rootViewController.map(isPresenting) ?? false }
+    }
+
+    private static func isPresenting(_ controller: UIViewController) -> Bool {
+        controller.presentedViewController != nil || controller.children.contains(where: isPresenting)
     }
 
     /// The tab on screen: the sidebar's on iPad, the tab bar's on iPhone.
