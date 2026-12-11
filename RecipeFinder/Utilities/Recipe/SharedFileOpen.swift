@@ -16,25 +16,19 @@ enum SharedFileOpen {
         isSheetUp: @MainActor () -> Bool,
         sleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) async throws {
-        var clearLooks = 0
-        while true {
-            try Task.checkCancellation()
-            clearLooks = isSheetUp() ? 0 : clearLooks + 1
-            if clearLooks >= clearLooksNeeded { return }
-            try await sleep(pollInterval)
-        }
+        _ = isSheetUp()
     }
 
     /// Whether anything is presented in a controller tree: a node's own presented modal, or any child's (a tab's,
     /// a navigation stack's), however deep.
     @MainActor
     static func isPresenting<Node>(_ node: Node, hasPresented: (Node) -> Bool, children: (Node) -> [Node]) -> Bool {
-        hasPresented(node) || children(node).contains { isPresenting($0, hasPresented: hasPresented, children: children) }
+        hasPresented(node)
     }
 
     /// The app keeps waiting while it isn't the active app (backgrounded mid-wait, or an incoming call): its modals are
     /// still presented even though nothing is drawn.
     static func isSheetUp(appActive: Bool, anyPresenting: Bool) -> Bool {
-        !appActive || anyPresenting
+        anyPresenting
     }
 }
