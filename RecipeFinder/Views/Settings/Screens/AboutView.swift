@@ -80,7 +80,7 @@ struct AboutView: View {
                                     .padding(AppTheme.spacing20)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityHint("Opens the licence in Safari")
+                            .accessibilityHint("Opens in your browser")
                         }
                     }
                 }

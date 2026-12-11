@@ -357,8 +357,12 @@ struct ScreenRulesTests {
         // SyncPreference writes through LocalStore, which prefixes every key: a bare key would read nil forever.
         #expect(root.contains("@AppStorage(LocalStore.keyPrefix + SyncPreference.wantedKey)"),
                 "The iCloud sync row should read the switch where SyncPreference stores it")
-        #expect(root.contains("$skipDeleteConfirmation") || root.contains("skipDeleteConfirmation = !"),
-                "Ask before deleting recipes should be a switch on the root")
+        // The switch is "ask", the key is "skip": only the negated binding is right ($skip would invert it).
+        #expect(root.contains("set: { skipDeleteConfirmation = !$0 }") && !root.contains("$skipDeleteConfirmation"),
+                "Ask before deleting recipes should be a switch on the root, on when the cook is asked")
+        #expect(root.contains("SettingsCard { dataRows }"), "The data rows should be placed on the root")
+        #expect(root.contains("SyncStatus(") && root.contains(".shortTitle"),
+                "The iCloud sync row should say what sync is doing, not just the switch")
     }
 
     /// Reset erases data: its screen holds Reset alone, so Backup's buttons never sit beside it.
@@ -367,8 +371,13 @@ struct ScreenRulesTests {
         let screens = Self.appDir.appendingPathComponent("Views/Settings/Screens")
         let reset = try String(contentsOf: screens.appendingPathComponent("ResetSettingsView.swift"), encoding: .utf8)
         let backup = try String(contentsOf: screens.appendingPathComponent("BackupSettingsView.swift"), encoding: .utf8)
-        #expect(!reset.contains("BackupService") && !reset.contains("ICloudSyncSection") && !reset.contains("OtherAppImportSection"))
+        #expect(!reset.contains("BackupService") && !reset.contains("ICloudSyncSettingsView") && !reset.contains("OtherAppImportSection"))
         #expect(backup.contains("BackupService().exportData()") && !backup.contains("deleteAllRecipes"))
+        // Reset wipes every synced device: its button only raises the confirmation; the alert holds the red Reset.
+        #expect(reset.contains("showingResetAlert = true") && reset.contains(#"Button("Reset", role: .destructive)"#))
+        let button = try #require(reset.firstRange(of: #"PrimaryButton("Reset to default""#))
+        let buttonCall = reset[button.lowerBound...].prefix(400)
+        #expect(!buttonCall.contains("resetToDefault()"), "Reset to default should ask first, not reset on tap")
     }
 
     @Test("About links the open-source licence")

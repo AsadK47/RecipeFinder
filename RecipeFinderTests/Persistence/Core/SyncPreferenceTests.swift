@@ -76,6 +76,16 @@ import Foundation
 
     // MARK: - Status line
 
+    /// The Settings root row's value: "On" only when sync is really running, so a cook never wipes a phone on a
+    /// promise (turned on but not reopened, paused, signed out).
+    @Test("The root row's short label says what sync is doing", arguments: [
+        (SyncStatus.off, "Off"), (.on, "On"), (.startsAfterRestart, "On next open"),
+        (.stopsAfterRestart, "Off next open"), (.unavailableHere, "Paused"), (.signInNeeded, "Sign in")
+    ])
+    func shortTitle(status: SyncStatus, expected: String) {
+        #expect(status.shortTitle == expected)
+    }
+
     @Test func offWhenNeverTurnedOn() {
         #expect(SyncStatus(wanted: false, launchedOn: false, isSyncing: false, hasICloudAccount: nil) == .off)
     }

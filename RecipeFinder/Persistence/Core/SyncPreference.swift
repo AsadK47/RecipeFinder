@@ -81,6 +81,18 @@ enum SyncStatus: Equatable, Sendable {
         }
     }
 
+    /// The Settings root row's value, iOS-style: short enough to sit beside "iCloud sync".
+    var shortTitle: String {
+        switch self {
+        case .off: "Off"
+        case .on: "On"
+        case .startsAfterRestart: "On next open"
+        case .stopsAfterRestart: "Off next open"
+        case .unavailableHere: "Paused"
+        case .signInNeeded: "Sign in"
+        }
+    }
+
     var detail: String {
         switch self {
         case .off:

@@ -22,7 +22,7 @@ struct BackupSettingsView: View {
                                 .font(.body)
                                 .adaptiveForegroundColor()
 
-                            Text("Save your library to a file (photos not included), or restore from one")
+                            Text("Save your library to a file, or restore from one")
                                 .font(.caption)
                                 .adaptiveSecondaryForeground()
                         }

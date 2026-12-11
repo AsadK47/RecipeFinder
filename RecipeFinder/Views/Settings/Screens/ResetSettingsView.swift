@@ -10,36 +10,34 @@ struct ResetSettingsView: View {
 
     var body: some View {
         SettingsScreen("Reset") {
-            VStack(spacing: AppTheme.spacing8) {
-                SettingsCard {
-                    VStack(alignment: .leading, spacing: AppTheme.spacing16) {
-                        HStack(spacing: AppTheme.spacing12) {
-                            SettingsIconTile(systemName: "arrow.counterclockwise")
+            SettingsCard {
+                VStack(alignment: .leading, spacing: AppTheme.spacing16) {
+                    HStack(spacing: AppTheme.spacing12) {
+                        SettingsIconTile(systemName: "arrow.counterclockwise")
 
-                            VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-                                Text("Reset the app")
-                                    .font(.body)
-                                    .adaptiveForegroundColor()
+                        VStack(alignment: .leading, spacing: AppTheme.spacing2) {
+                            Text("Reset the app")
+                                .font(.body)
+                                .adaptiveForegroundColor()
 
-                                Text("Use this option if something goes wrong")
-                                    .font(.caption)
-                                    .adaptiveSecondaryForeground()
-                            }
-                        }
-
-                        Text("This will reset the app to its initial state, clearing all your data and restoring default settings with sample recipes. Use this if you encounter issues or want a fresh start.")
-                            .font(.subheadline)
-                            .adaptiveSecondaryForeground()
-                            .fixedSize(horizontal: false, vertical: true)
-
-                        // Destructive is never the primary (Screen rule 1): the alert carries the red Reset.
-                        PrimaryButton("Reset to default", systemImage: "arrow.counterclockwise", fillWidth: true,
-                                      variant: .secondary) {
-                            showingResetAlert = true
+                            Text("A fresh start with the sample recipes")
+                                .font(.caption)
+                                .adaptiveSecondaryForeground()
                         }
                     }
-                    .padding(AppTheme.spacing20)
+
+                    Text("Clears your recipes, lists, plans, photos and history, and restores the default settings. Your iCloud sync choice is kept.")
+                        .font(.subheadline)
+                        .adaptiveSecondaryForeground()
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    // Destructive is never the primary (Screen rule 1): the alert carries the red Reset.
+                    PrimaryButton("Reset to default", systemImage: "arrow.counterclockwise", fillWidth: true,
+                                  variant: .secondary) {
+                        showingResetAlert = true
+                    }
                 }
+                .padding(AppTheme.spacing20)
             }
 
             if dataCleared {
@@ -74,8 +72,8 @@ struct ResetSettingsView: View {
         )
         let base = "This will reset the app to factory defaults, clearing all your data and restoring sample recipes."
         return status.resetErasesEveryDevice(everSynced: SyncPreference.hasEverSynced(in: .shared))
-            ? base + " With iCloud sync, this also clears your data on every device signed in to your iCloud. This action cannot be undone!"
-            : base + " Use this if you encounter any issues. This action cannot be undone!"
+            ? base + " With iCloud sync, this also clears your data on every device signed in to your iCloud. This can't be undone."
+            : base + " This can't be undone."
     }
 
     private func resetToDefault() {

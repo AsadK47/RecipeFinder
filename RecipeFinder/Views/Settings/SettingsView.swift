@@ -230,9 +230,12 @@ struct SettingsTabView: View {
         }
     }
 
-    /// The switch's state, like iOS Settings shows "On"/"Off"; the screen behind it says when it takes effect.
+    /// What sync is doing, not just the switch: "On" only once it runs (the switch takes effect next open). The
+    /// account check is async, so the row can't say "Sign in"; the screen behind it does.
     private var iCloudSyncLabel: String {
-        (iCloudSyncWanted ?? SyncPreference.isOn(in: .shared)) ? "On" : "Off"
+        let launchedOn = SyncPreference.isOn(in: .shared)
+        return SyncStatus(wanted: iCloudSyncWanted ?? launchedOn, launchedOn: launchedOn,
+                          isSyncing: PersistenceController.shared.isSyncing, hasICloudAccount: nil).shortTitle
     }
 
     /// Stacks the menu under the label at accessibility text sizes, where "Units" and "Imperial" won't share a line.
