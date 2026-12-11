@@ -1,7 +1,7 @@
 # WORK.md — handoff (2026-12-11, builder agent)
 
 ## In progress
-- Profile: 🚧 builder agent 2026-12-11 🐞 Profile redesign slice 1 (header + stats row + Edit sheet + grouped surfaces) on `agent/profile-header`. Settings 2b held by another builder session (claim 03:39, Screenshots running) — skipped.
+- Profile: 🐞 Profile redesign — ✅ slice 1 header + stats row + Edit sheet + grouped surfaces landed efa400e..4ca1e90 (builder 2026-12-11). Next: slice 2 on `agent/profile-cookbook` — (3) My Cookbook photo row + slim empty card, (4) medals + remove Badges row; then (5)–(7) + British dates.
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
 - Design: ✅ Design pass (6) Recipe page + cooking landed 7d62202..441365e in batch 2be6b3c, logged (builder 2026-11-29). Next design slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions. Leftover `agent/design-recipe-red` (red run 46190011435) unmerged — delete.
@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ 🐞 Profile redesign slice 1 landed efa400e..4ca1e90 (builder 2026-12-11; leftover branch agent/profile-header auto-cleanup). Next: Profile slice 2 on `agent/profile-cookbook` — (3) My Cookbook horizontal photo cards ("2 Dec · ★★★★★", See all, slim empty card) and (4) 4 latest badges as medals + "See all N", Badges row removed.
 ✅ Inbox 🟡 Seafood Paella parsley + Mandarin sponge cornstarch landed 229ea5c..135cb26 (builder 2026-12-11; leftover branches agent/paella-sponge-methods auto-cleanup, agent/paella-sponge-methods-red unmerged — delete). Next: 🐞 Profile redesign if `agent/profile-header` is no longer held, else Inbox 🟡 `StepIngredientMatcher.partialAmountWords` (quarter/third/last + catalogue-wide matcher test).
 ✅ 🐞 Tuna Pasta Bake + Yule Log methods landed 6509f08..9c6cb2d (builder 2026-12-11; leftover branches agent/tuna-yule-methods auto-cleanup, agent/tuna-yule-methods-red unmerged — delete). Next: 🐞 Profile redesign if `agent/profile-header` is no longer held, else the next unticked Inbox 🐞 (Seafood Paella/Mandarin sponge 🟡 is the sibling recipe fix).
 ✅ 🐞 Settings audit slice 2b landed 088b07d..dd848c4 (builder 2026-12-11) — Settings audit DONE (leftover branch agent/settings-audit-3 auto-cleanup). Next: 🐞 Profile redesign (claimed by another builder session on `agent/profile-header` — skip if still held), else the next unticked Inbox 🐞. Website session: privacy.html 4.3/7.1/rights paths → "Settings > iCloud & data > Reset / iCloud sync / Backup & restore".
@@ -253,15 +254,6 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Profile redesign slice 1** (builder 2026-12-11, `agent/profile-header`): header + stats row + Edit sheet + grouped
-  surfaces for the whole Profile screen (cards swapped to `.groupedCard()` so no frosted card sits on grey). "Dinners
-  cooked" = `cookCount` of `ProfileStats.dinnerCourses` (owner's word; imports' "Dinner"/"Main Course" count);
-  "recipes saved" = non-sample, same as Collector badges (rule 4); zero stats hidden (rule 6). Edit sheet: Cancel/Save,
-  swipe-down blocked once changed; `MeStats`/`MeHeroCard` replaced (renamed files, not shims); `me.summary` →
-  `profile.stats`. Pre-mortem: (1) name can't be changed → `testCaptureTrophyShelf` edits it via `profile.edit`;
-  (2) stats row empty for a cook → `-seed-cookbook` asserts weeks in a row + cooking since; (3) grey bar/text
-  illegible in dark → Screenshots 17 look. Left: slices (3) cookbook row, (4) medals, (5) taste card, (6) milestones,
-  (7) food preferences last; British dates.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't

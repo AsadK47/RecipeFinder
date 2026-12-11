@@ -15,6 +15,17 @@ survives after the handoff is cleared. Read the entry for an area before "fixing
   chip in cooking mode → matcher test on the rice step; installs keep old text → refresh case + pin; bad food advice →
   reviewer. Red proof: `agent/paella-sponge-methods-red` (test only).
 
+## 2026-12-11 · Profile redesign slice 1 (builder)
+- header + stats row + Edit sheet + grouped
+  surfaces for the whole Profile screen (cards swapped to `.groupedCard()` so no frosted card sits on grey). "Dinners
+  cooked" = `cookCount` of `ProfileStats.dinnerCourses` (owner's word; imports' "Dinner"/"Main Course" count);
+  "recipes saved" = non-sample, same as Collector badges (rule 4); zero stats hidden (rule 6). Edit sheet: Cancel/Save,
+  swipe-down blocked once changed; `MeStats`/`MeHeroCard` replaced (renamed files, not shims); `me.summary` →
+  `profile.stats`. Pre-mortem: (1) name can't be changed → `testCaptureTrophyShelf` edits it via `profile.edit`;
+  (2) stats row empty for a cook → `-seed-cookbook` asserts weeks in a row + cooking since; (3) grey bar/text
+  illegible in dark → Screenshots 17 look. Left: slices (3) cookbook row, (4) medals, (5) taste card, (6) milestones,
+  (7) food preferences last; British dates.
+
 ## 2026-12-11 · Tuna Pasta Bake + Yule Log methods (builder)
 - edited curated + seed by
   re-serialising (seed via a byte-identical Swift-JSONEncoder clone in scratch), history regenerated (+2 = main's copies),

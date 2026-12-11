@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Profile redesign, slice 1 · 4ca1e90
+- For you: Your profile opens with a large photo, your name and the month you started cooking, then your dinners cooked, weeks in a row and recipes saved at a glance. Edit, top right, changes your photo and name together, on calm solid cards.
+- Behind the build: new tests pin each number, what counts as a dinner and the "Cooking since" month; a reviewer and a challenger read the change, and their catches — imported dinners not counted and a swipe that could lose a typed name — were fixed and checked by CI before it shipped.
+
 ## 2026-12-11 · Seafood Paella and Mandarin Coconut Sponge Cake methods · 135cb26
 - For you: Seafood Paella now stirs its parsley into the rice, and the Mandarin Coconut Sponge Cake sweetens its cream with icing sugar, with cornstarch as a handy extra to help it hold its shape.
 - Behind the build: new tests failed on the old methods and pass on the new ones; a reviewer checked both recipes against their sources and the cooking-mode ingredient chips.
