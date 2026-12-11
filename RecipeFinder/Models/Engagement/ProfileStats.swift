@@ -11,7 +11,7 @@ struct ProfileStat: Equatable, Identifiable {
 
 /// Profile's header (owner 2026-12-10 redesign): one stats row — dinners cooked · weeks in a row · recipes saved — and
 /// "Cooking since <Month YYYY>". Dinners, not meals (owner's word; the app's success measure is dinners cooked,
-/// PRODUCT.md), so a cake doesn't count; the cooking story's "meals cooked" milestones and the streak still count
+/// PRODUCT.md), so a cake doesn't count; Milestones' "meals cooked" and the streak still count
 /// every cook. Pure so the wording is pinned by tests.
 enum ProfileStats {
     static func stats(recipes: [RecipeModel], streakWeeks: Int) -> [ProfileStat] {

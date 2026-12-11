@@ -4,7 +4,7 @@ import SwiftUI
 @MainActor
 protocol CookingStreakTracking: AnyObject, Observable {
     var streak: CookingStreak { get }
-    /// Every recorded cook, in no promised order — Me's cooking story sorts them for its milestones.
+    /// Every recorded cook, in no promised order — Profile's Milestones sort them.
     var recordedCookDates: [Date] { get }
     /// Records a cook; returns `true` if it extended the weekly streak (a new week was counted), so the UI can celebrate.
     @discardableResult func recordCook(on date: Date) -> Bool
