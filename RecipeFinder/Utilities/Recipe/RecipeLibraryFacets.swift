@@ -20,7 +20,7 @@ struct RecipeLibraryFacets: Equatable {
 
     init(recipes: [RecipeModel]) {
         categories = Set(recipes.map(\.category)).intersection(Self.knownCategories).sorted()
-        tags = Set(recipes.flatMap(\.tags)).sorted()
+        tags = RecipeFilterCriteria.distinctNames(recipes.flatMap(\.tags))
         cuisines = RecipeFilterCriteria.distinctCuisines(in: recipes)
     }
 }

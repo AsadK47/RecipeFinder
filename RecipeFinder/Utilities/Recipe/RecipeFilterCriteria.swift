@@ -109,9 +109,10 @@ struct RecipeFilterCriteria: Hashable {
             }
         }
 
-        if !selectedTags.isEmpty {
+        let tagKeys = Set(selectedTags.map(\.nameKey)).subtracting([""])
+        if !tagKeys.isEmpty {
             results = results.filter { recipe in
-                !Set(recipe.tags).isDisjoint(with: selectedTags)
+                recipe.tags.contains { tagKeys.contains($0.nameKey) }
             }
         }
 
@@ -182,12 +183,18 @@ struct RecipeFilterCriteria: Hashable {
 
     /// The filter sheet's cuisine list: one entry per cuisine (first spelling, trimmed), sorted, blanks dropped.
     static func distinctCuisines(in recipes: [RecipeModel]) -> [String] {
+        distinctNames(recipes.compactMap(\.cuisine))
+    }
+
+    /// One entry per `nameKey` (first spelling, outer spacing dropped, inner runs one space), sorted, blanks dropped —
+    /// the filter sheet's cuisine and tag chips, so " vegan" and "Vegan" are one chip.
+    static func distinctNames(_ spellings: [String]) -> [String] {
         var seen = Set<String>()
         var names: [String] = []
-        for cuisine in recipes.compactMap({ $0.cuisine }) {
-            let key = cuisineKey(cuisine)
+        for spelling in spellings {
+            let key = spelling.nameKey
             guard !key.isEmpty, seen.insert(key).inserted else { continue }
-            names.append(cuisine.trimmingCharacters(in: .whitespacesAndNewlines))
+            names.append(spelling.split(whereSeparator: \.isWhitespace).joined(separator: " "))
         }
         return names.sorted()
     }
