@@ -27,14 +27,18 @@ struct ContentView: View {
     /// True from opening the "+" sheet until it has fully dismissed: a badge earned by the import waits for it, since a
     /// second sheet presented over (or mid-dismissal of) another is silently dropped.
     @State private var addRecipeBusy = false
+    /// A shared `.recipefinderrecipe` the app root holds (`AppRootView`); cleared only once it is shown, so a file
+    /// opened on a first-run cold launch survives onboarding replacing this view.
+    @Binding private var openedFile: URL?
     @State private var pendingFileImport: RecipeModel?
     @State private var fileImportError: String?
-    /// The latest file being read — a newer tap cancels it so a slow earlier read can't replace the newer recipe.
-    @State private var fileOpenTask: Task<Void, Never>?
     /// Held until the import sheet finishes dismissing — an alert raised while it's still up never appears.
     @State private var pendingFileSaveError: String?
     @State private var fileSaveError: String?
 
+    init(openedFile: Binding<URL?> = .constant(nil)) {
+        _openedFile = openedFile
+    }
 
     var body: some View {
         Group {
@@ -73,37 +77,8 @@ struct ContentView: View {
             recipeOpenRequest = RecipeOpenRequest(userInfo: $0.userInfo)
             select(AppTab.destination(for: $0.name))
         }
-        .onOpenURL { url in
-            guard url.pathExtension.lowercased() == "recipefinderrecipe" else { return }
-            // Read off the main actor: a file from iCloud Drive may still be downloading.
-            fileOpenTask?.cancel()
-            fileOpenTask = Task {
-                let read: Result<RecipeModel, Error>
-                do {
-                    read = .success(try await Task.detached { try RecipeFileExporter.read(from: url) }.value)
-                } catch {
-                    read = .failure(error)
-                }
-                // Any sheet already up (a tab's, the "+" sheet, a badge reveal) would drop the import sheet or the
-                // error alert silently, so both wait for it to close.
-                do {
-                    try await SharedFileOpen.waitUntilClear(isSheetUp: { isAnySheetUp() })
-                } catch {
-                    return
-                }
-                guard !Task.isCancelled else { return }
-                switch read {
-                case .success(let recipe):
-                    pendingFileImport = recipe
-                case .failure(let error):
-                    // Surface the failure — tapping a shared recipe file that won't open must not be a silent no-op.
-                    logger.error("Failed to open shared recipe file: \(error.localizedDescription)")
-                    let message = (error as? RecipeFileError)?.errorDescription
-                        ?? "This recipe file couldn't be read. If it's in iCloud Drive, let it finish downloading and try again."
-                    fileImportError = message
-                }
-            }
-        }
+        // A shared recipe file the app root holds; a newer file, or this view going away, cancels and restarts it.
+        .task(id: openedFile) { await openHeldFile() }
         .errorAlert("Couldn't Open Recipe", message: $fileImportError)
         // A celebration waits for the Made it and "+" sheets and for Settings (`BadgeReveal.isHeld`): presenting two
         // modals at once left neither on screen.
@@ -147,6 +122,30 @@ struct ContentView: View {
             RecipeFileImportSheet(recipe: recipe) { confirmed in
                 saveImportedRecipe(confirmed)
             }
+        }
+    }
+
+    /// Shows the held file once no other sheet is up (a second sheet would be dropped silently), then lets it go.
+    private func openHeldFile() async {
+        guard let url = openedFile else { return }
+        let read: Result<RecipeModel, Error>
+        do {
+            read = try await SharedFileOpen.readWhenClear(
+                url, read: { try RecipeFileExporter.read(from: $0) }, isSheetUp: { isAnySheetUp() }
+            )
+        } catch {
+            return // A newer file replaced it, or this view went away: the URL stays held for the next run.
+        }
+        guard !Task.isCancelled else { return }
+        openedFile = nil
+        switch read {
+        case .success(let recipe):
+            pendingFileImport = recipe
+        case .failure(let error):
+            // Surface the failure — tapping a shared recipe file that won't open must not be a silent no-op.
+            logger.error("Failed to open shared recipe file: \(error.localizedDescription)")
+            fileImportError = (error as? RecipeFileError)?.errorDescription
+                ?? "This recipe file couldn't be read. If it's in iCloud Drive, let it finish downloading and try again."
         }
     }
 

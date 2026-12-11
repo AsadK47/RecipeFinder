@@ -32,6 +32,32 @@ enum SharedFileOpen {
         hasPresented(node) || children(node).contains { isPresenting($0, hasPresented: hasPresented, children: children) }
     }
 
+    /// Whether an opened URL is a shared recipe file; the app root holds these until a `ContentView` shows them.
+    static func isRecipeFile(_ url: URL) -> Bool {
+        url.pathExtension.lowercased() == "recipefinderrecipe"
+    }
+
+    /// Reads the file off the main actor (one in iCloud Drive may still be downloading), then waits for any sheet to
+    /// close. A read failure comes back as `.failure` to show the user. Throws `CancellationError` when a newer file
+    /// replaces it or the view that would show it goes away (first-run onboarding swaps `ContentView` out), so the
+    /// caller keeps the URL held.
+    @MainActor
+    static func readWhenClear<Value: Sendable>(
+        _ url: URL,
+        read: @escaping @Sendable (URL) throws -> Value,
+        isSheetUp: @MainActor () -> Bool,
+        sleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    ) async throws -> Result<Value, Error> {
+        let result: Result<Value, Error>
+        do {
+            result = .success(try await Task.detached { try read(url) }.value)
+        } catch {
+            result = .failure(error)
+        }
+        try await waitUntilClear(isSheetUp: isSheetUp, sleep: sleep)
+        return result
+    }
+
     /// The app keeps waiting while it isn't the active app (backgrounded mid-wait, or an incoming call): its modals are
     /// still presented even though nothing is drawn.
     static func isSheetUp(appActive: Bool, anyPresenting: Bool) -> Bool {
