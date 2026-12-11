@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-11 · Settings audit, slice 1 follow-up · 0f95b62
+- For you: The Units row on Settings lines up with its neighbours, and VoiceOver now reads which units you're using.
+- Behind the build: a challenger's two catches on slice 1 — a shorter row and a hidden unit hint — were fixed and checked by CI before it shipped.
+
 ## 2026-12-11 · Settings audit, slice 1 · 9737fef
 - For you: Settings is tidier — Units and Keep screen awake now sit right on the main list, and everything is grouped into General, iCloud & data, Support and About, so each setting is a tap away.
 - Behind the build: new tests pin the Settings groups and check the retired screens are gone; a reviewer and a challenger read the change, and their catches — a Units row that crowded at the largest text sizes and read twice in VoiceOver — were fixed before it shipped.

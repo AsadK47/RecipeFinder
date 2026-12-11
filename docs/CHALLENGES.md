@@ -56,6 +56,11 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-12-11 (item pass: Settings audit slice 1 — reviewer 0 defects; challenger fixed: Units row 12pt vs 20pt padding, unit examples hidden from VoiceOver → hint; not fixed below)
+- ⚔️ [Copy] Display screen's note ("cooking and shop mode keep the screen on anyway", battery) is gone; the row subtitle is all that remains. Accepted: owner's call to inline it.
+- ⚔️ [UX] Inline Units menu loses the selection haptic and only its "Metric" label opens the menu, not the whole row. Later: revisit in slice 2 if testers miss it.
+- ⚔️ [Tests] No screenshot of the Settings root at accessibility text sizes survives a green run (checkpoint only); `oneControlScreensAreInline` checks `$keepScreenAwake` text, not the storage key or group. Later: slice 2 adds a root AX shot.
+
 ## 2026-12-10 (daily challenger — name matching patched one call site at a time, the import duplicate check is a third copy with the old bug, freeze in 4 days, own words still 52; methods 1, 2, 6, 7, 8 + strategy)
 - ⚔️ [Break] "Recipe names match by `nameKey`" is claimed fixed, but the import duplicate check has its own private copy that still trims spaces only: `SharedImportPlan.swift:62` is `trimmingCharacters(in: .whitespaces).lowercased()`, not `String.nameKey` (`String+Trimming.swift:16`). Trace: a shared recipe file named "Fish pie\n" next to a saved "Fish pie" → keys differ → verdict `.add` not `.duplicate` → library gets a twin. This is the exact bug that commits 3dac8f4c, 8bea2248 and a976d65f fixed elsewhere; `RecipeIntents.swift:82,133` and `ShoppingQuickAddSheet.swift:9` / `KitchenQuickAddSheet.swift:9` also compare names raw (`localizedCaseInsensitiveCompare`, `lowercased() ==`). — Alternative: delete the private copy, call `nameKey`, and grep-gate `name.lowercased() ==` in the Kaizen trap list — cost if we're wrong: duplicate recipes on a Share-extension import, a data-quality bug on the Get-recipe-in path
   → Owner: Accept / Reject (why) / Later
