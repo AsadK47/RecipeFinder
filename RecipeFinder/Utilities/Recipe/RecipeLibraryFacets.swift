@@ -9,7 +9,14 @@ struct RecipeLibraryFacets: Equatable {
 
     /// The chosen difficulties easiest first (the editor's order), then any others alphabetically.
     static func orderedDifficulties(_ chosen: Set<String>) -> [String] {
-        difficulties.filter(chosen.contains) + chosen.subtracting(difficulties).sorted()
+        ordered(chosen, by: difficulties)
+    }
+
+    /// The chosen names in `options`' order, then any others A–Z ignoring case with numbers by value — the active
+    /// filter chips, in the filter sheet's order however the `Set` holds them.
+    static func ordered(_ chosen: Set<String>, by options: [String] = []) -> [String] {
+        options.filter(chosen.contains)
+            + chosen.subtracting(options).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
     var categories: [String] = []

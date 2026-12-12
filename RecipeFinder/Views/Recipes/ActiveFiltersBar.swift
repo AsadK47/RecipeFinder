@@ -49,7 +49,7 @@ struct ActiveFiltersBar: View {
                     }
                 }
                 
-                ForEach(Array(selectedCategories), id: \.self) { category in
+                ForEach(RecipeLibraryFacets.ordered(selectedCategories), id: \.self) { category in
                     FilterChip(label: category, icon: "fork.knife") {
                         HapticManager.shared.light()
                         selectedCategories.remove(category)
@@ -63,28 +63,28 @@ struct ActiveFiltersBar: View {
                     }
                 }
                 
-                ForEach(Array(selectedCookTimes), id: \.self) { time in
+                ForEach(selectedCookTimes.sorted(), id: \.self) { time in
                     FilterChip(label: RecipeFilterCriteria.timeLabel(time), icon: "clock.fill") {
                         HapticManager.shared.light()
                         selectedCookTimes.remove(time)
                     }
                 }
                 
-                ForEach(Array(selectedDietaryFilters), id: \.self) { diet in
+                ForEach(RecipeLibraryFacets.ordered(selectedDietaryFilters, by: RecipeFilterCriteria.dietaryFilterOptions), id: \.self) { diet in
                     FilterChip(label: diet, icon: "leaf.circle.fill") {
                         HapticManager.shared.light()
                         selectedDietaryFilters.remove(diet)
                     }
                 }
                 
-                ForEach(Array(selectedTags), id: \.self) { tag in
+                ForEach(RecipeLibraryFacets.ordered(selectedTags), id: \.self) { tag in
                     FilterChip(label: tag, icon: "tag.fill") {
                         HapticManager.shared.light()
                         selectedTags.remove(tag)
                     }
                 }
 
-                ForEach(Array(selectedCuisines), id: \.self) { cuisine in
+                ForEach(RecipeLibraryFacets.ordered(selectedCuisines), id: \.self) { cuisine in
                     FilterChip(label: cuisine, icon: "globe") {
                         HapticManager.shared.light()
                         selectedCuisines.remove(cuisine)
