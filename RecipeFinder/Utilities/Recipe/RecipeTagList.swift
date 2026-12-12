@@ -14,4 +14,16 @@ enum RecipeTagList {
         let taken = Set(tags.map(\.nameKey))
         return suggestions.filter { !taken.contains($0.nameKey) }
     }
+
+    /// `tags` as the editor shows them: spacing tidied, blanks dropped, one per `nameKey` (first spelling wins), so an
+    /// older recipe holding "Vegan" twice gets unique row ids.
+    static func shown(_ tags: [String]) -> [String] {
+        var seen = Set<String>()
+        return tags.map(\.spacingCollapsed).filter { !$0.isEmpty && seen.insert($0.nameKey).inserted }
+    }
+
+    /// `tags` without every tag sharing `tag`'s `nameKey`, since the editor shows those twins as one chip.
+    static func removing(_ tag: String, from tags: [String]) -> [String] {
+        tags.filter { $0.nameKey != tag.nameKey }
+    }
 }

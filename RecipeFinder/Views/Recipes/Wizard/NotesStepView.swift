@@ -94,6 +94,7 @@ struct NotesStepView: View {
 
     @ViewBuilder
     private var tagsSection: some View {
+        let shownTags = RecipeTagList.shown(tags)
         VStack(alignment: .leading, spacing: AppTheme.spacing12) {
             Text("Tags")
                 .font(.headline)
@@ -102,17 +103,17 @@ struct NotesStepView: View {
                 .font(.caption)
                 .adaptiveSecondaryForeground()
 
-            if !tags.isEmpty {
+            if !shownTags.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: AppTheme.spacing8) {
-                        ForEach(tags, id: \.self) { tag in
+                        ForEach(shownTags, id: \.self) { tag in
                             HStack(spacing: AppTheme.spacing4) {
                                 Text(tag)
                                     .font(.caption)
                                     .fontWeight(.medium)
                                 Button(action: {
                                     HapticManager.shared.light()
-                                    tags.removeAll { $0 == tag }
+                                    tags = RecipeTagList.removing(tag, from: tags)
                                 }) {
                                     Image(systemName: "xmark")
                                         .font(.system(size: 10, weight: .bold))
