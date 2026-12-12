@@ -97,7 +97,9 @@ extension PersistenceController {
             self.isFavorite = recipe.isFavorite
             self.isSampleRecipe = recipe.isSampleRecipe
             self.dietaryInfo = recipe.dietaryInfo
-            self.tags = recipe.tags
+            // Backup additions and editor saves can carry blank, untidy or twin tags; store them the way the editor
+            // shows them.
+            self.tags = RecipeTagList.shown(recipe.tags)
             self.cookCount = recipe.cookCount
             self.lastCookedAt = recipe.lastCookedAt
             self.rating = recipe.rating

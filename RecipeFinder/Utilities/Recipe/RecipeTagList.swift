@@ -1,6 +1,7 @@
 import Foundation
 
-/// Adding tags in the recipe editor: one tag per `nameKey`, the same rule restore, filter and Discover use.
+/// Recipe tags: one tag per `nameKey`, the same rule restore, filter and Discover use. The editor adds and shows tags
+/// with it, and every recipe save stores `shown(_:)`.
 enum RecipeTagList {
     /// `tags` with `input` added (spacing tidied, case kept), or nil when `input` is blank or already a tag.
     static func adding(_ input: String, to tags: [String]) -> [String]? {

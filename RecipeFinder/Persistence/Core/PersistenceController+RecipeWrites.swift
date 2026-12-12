@@ -160,7 +160,7 @@ extension PersistenceController {
                 managedRecipe.setValue(recipe.imageName, forKey: RecipeKey.imageName)
                 managedRecipe.setValue(recipe.isFavorite, forKey: RecipeKey.isFavorite)
                 managedRecipe.setValue(recipe.isSampleRecipe, forKey: RecipeKey.isSampleRecipe)
-                managedRecipe.setValue(recipe.tags as NSArray, forKey: RecipeKey.tags)
+                managedRecipe.setValue(RecipeTagList.shown(recipe.tags) as NSArray, forKey: RecipeKey.tags)
                 managedRecipe.setValue(recipe.rating, forKey: RecipeKey.rating)
                 managedRecipe.setValue(recipe.cuisine, forKey: RecipeKey.cuisine)
                 managedRecipe.setValue(recipe.photoNames as NSArray, forKey: RecipeKey.photoNames)
