@@ -4,6 +4,10 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-12 · TagRowView shows one pill per name
+- `TagRowView.init` runs `RecipeTagList.shown` once (not in `body`) and stores `visibleTags`/`hiddenCount`, so "+N" counts names, not raw twins; an empty result renders nothing, and the detail Tags card gates on `shown` too (reviewer: all-blank legacy tags left an empty card). Stored tags stay raw until next save (see below).
+- Pre-mortem: twin pills → `tagRowDedupes`; "+N" miscount → `tagRowHiddenCountAfterDedupe`; Swift 6 isolation in tests → `@MainActor` tests, CI compiled.
+
 ## 2026-12-12 · RecipeStore keeps tidy tags in memory (save / legacy repair / sample refresh)
 - `RecipeStore.save`, the legacy sample repair and the sample refresh's written copies hold `RecipeTagList.shown` tags, matching the store. Rejected: re-fetching after save (a Core Data round-trip per edit); tidying on fetch (broader, covers older stored data — the `TagRowView` Inbox item). Challenger's `sync` drift dismissed: `RecipeDetailView` onChange takes the store's tidy copy before any favourite/cook/rating `sync`.
 - Pre-mortem: rows show twins until relaunch → `saveKeepsTidyTagsInMemory`; photo sync diff → tags don't feed `removedPaths`; refresh skips a repaired untidy sample → repair tidies in memory (untested, one-time `LocalStore.shared` key → CHALLENGES).

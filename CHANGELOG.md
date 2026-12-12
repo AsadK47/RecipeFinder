@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-12 · Tag pills show once each · 56927ac
+- For you: Recipe rows and recipe pages now show each tag once, and the "+N" count matches the tags you'll see, even on recipes saved before tags were tidied.
+- Behind the build: the tag row reuses the same shared tag rule as saving; two new tests cover the pills and the count, and a reviewer's catch (an empty Tags card for blank tags) was fixed before landing.
+
 ## 2026-12-12 · Tidy tags show straight after saving · 894e696
 - For you: After you save a recipe, its tags show tidy and once each right away, with no restart needed.
 - Behind the build: the app's in-memory recipe list now keeps the same tidy tags the store saves; the new test failed on the old code first, and a reviewer and a challenger found nothing to fix.
