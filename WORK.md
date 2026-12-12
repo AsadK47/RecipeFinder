@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+🚧 builder agent 2026-12-12 Inbox 🟡 `aStoreOpenAtLaunchSendsNoLateOpen` can't fail → replaced by `lateOpenSignalsOnceAcrossRepeatedUnlocks` on `agent/late-open-once` (e003a67; red proof `agent/late-open-once-red` drops the observer removal + loaded guard). Next: both CI runs, review, land.
 ✅ Inbox 🟡 Chocolate Aquafaba Mousse 200 → 100 g landed 8757a50..451b0ee (builder 2026-12-12; leftover branches agent/mousse-chocolate auto-cleanup, agent/mousse-chocolate-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner.
 ⏸ Inbox 🟡 Matcha Cupcakes baking soda → Needs owner (builder 2026-12-12): 2019 source amount unverifiable (Wayback blocked), live page is a 2025 rewrite; recommendation (a) adopt live version. Next: Inbox 🟡 Chocolate Aquafaba Mousse 200 g vs source 100 g chocolate, or the next unticked Inbox 🐞/🟡 needing no owner.
 ✅ Inbox 🟡 `tools/seed-history.py` shallow-clone exit landed 606c1fa..a21706d (builder 2026-12-12; leftover branch agent/seed-history-shallow auto-cleanup). Next: Inbox 🟡 Matcha Cupcakes baking soda (check source amount; seed edit → `git fetch --unshallow`, run seed-history, bump `sampleRefreshVersion`).
@@ -284,6 +285,7 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Late open once** (builder 2026-12-12): rewrote rather than dropped — the launch-open case can't fail alone (no observer is ever registered), so it rides along in a test that also posts unlock 3× after a real late open and expects one signal. Pre-mortem: (1) lists reload on every unlock (double load, flicker) → `heard == 1`; (2) launch-opened store reloads on unlock → `heardAtLaunch == 0`; (3) late open never signals → `heard == 1` (not 0). Two guards (observer removal + `!isStoreLoaded`) each stop a re-fire, so only losing both goes red — accepted; red branch removes both. Stale while here: Inbox `TodaySnapshotTests` / `TodayFeed.swift` lines — both files gone with Today.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
