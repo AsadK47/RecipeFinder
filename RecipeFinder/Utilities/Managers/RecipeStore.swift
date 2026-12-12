@@ -138,7 +138,11 @@ final class RecipeStore: RecipeStoring {
             && repaired[index].importedFromURL == nil
             && sampleNames.contains(repaired[index].name.nameKey) {
             repaired[index].isSampleRecipe = true
-            if persistence.updateRecipe(repaired[index]) { fixedCount += 1 }
+            if persistence.updateRecipe(repaired[index]) {
+                // The store now holds tidy tags; keep the same here so the sample refresh sees it unchanged.
+                repaired[index].tags = RecipeTagList.shown(repaired[index].tags)
+                fixedCount += 1
+            }
         }
         let collected = repaired.filter { !$0.isSampleRecipe }.count
         BadgeManager.shared.revokeUnearnedCollectionBadges(collectedCount: collected)
@@ -184,8 +188,9 @@ final class RecipeStore: RecipeStoring {
             Self.logger.info("Skipped \(refreshes.count - update.written.count) sample recipes changed during the refresh")
         }
         // A skipped copy shows as the store holds it now, never the stale snapshot a later save would write back.
+        let written = refreshes.filter { update.written.contains($0.id) }.map(Self.asStored)
         let byID = Dictionary(
-            refreshes.filter { update.written.contains($0.id) }.map { ($0.id, $0) } + update.kept.map { ($0.id, $0) },
+            written.map { ($0.id, $0) } + update.kept.map { ($0.id, $0) },
             uniquingKeysWith: { first, _ in first }
         )
         guard !byID.isEmpty else { return library }
@@ -405,6 +410,7 @@ final class RecipeStore: RecipeStoring {
     @discardableResult
     func save(_ recipe: RecipeModel) -> Bool {
         guard persistence.saveRecipeModel(recipe) else { return false }
+        let recipe = Self.asStored(recipe)
         let before = recipes.first { $0.id == recipe.id }
         if let index = recipes.firstIndex(where: { $0.id == recipe.id }) {
             recipes[index] = recipe
@@ -414,6 +420,13 @@ final class RecipeStore: RecipeStoring {
         keepWebPictures(of: [recipe])
         syncPhotosWithICloud(removing: RecipePhotoSync.removedPaths(before: before, after: recipe, library: recipes))
         return true
+    }
+
+    /// `recipe` as a save stores it (tags tidied, one per name), so the in-memory library matches the store.
+    private static func asStored(_ recipe: RecipeModel) -> RecipeModel {
+        var stored = recipe
+        stored.tags = RecipeTagList.shown(recipe.tags)
+        return stored
     }
 
     /// Persists a new recipe and appends it. Returns false on failure.
