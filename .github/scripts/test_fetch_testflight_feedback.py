@@ -1,5 +1,7 @@
 """Tests for fetch_testflight_feedback's retired ids and notices. Run from the repo root:
 python3 -m unittest discover -s .github/scripts -p 'test_fetch_testflight_feedback.py'"""
+import contextlib
+import io
 import os
 import sys
 import unittest
@@ -73,6 +75,35 @@ class MainWiringTests(unittest.TestCase):
                 mock.patch("sys.stdout"):
             self.assertEqual(ftf.main(), 0)
         self.assertEqual([b["body"].count("<!-- tf:kept-one -->") for b in posted], [1])
+
+
+    def run_main(self, retired_env):
+        """Runs main() with no submissions and returns what it printed."""
+        def fake_call(method, url, token):
+            return {"data": [{"id": "app"}]} if "/apps?" in url else {"data": []}
+
+        env = {"ASC_KEY_ID": "k", "ASC_ISSUER_ID": "i", "ASC_KEY_PATH": "p", "GITHUB_TOKEN": "t",
+               "GITHUB_REPOSITORY": "o/r"}
+        if retired_env is not None:
+            env["TF_RETIRED_IDS"] = retired_env
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, env), mock.patch.object(ftf, "make_token", return_value="tok"), \
+                mock.patch.object(ftf, "call", side_effect=fake_call), \
+                mock.patch.object(ftf, "github", return_value=[]), \
+                contextlib.redirect_stdout(out):
+            if retired_env is None:
+                os.environ.pop("TF_RETIRED_IDS", None)
+            self.assertEqual(ftf.main(), 0)
+        return out.getvalue()
+
+    def test_main_prints_the_retired_count_but_no_ids(self):
+        printed = self.run_main("`retired-one`, retired-two")
+        self.assertIn("2 retired id(s)", printed)
+        self.assertNotIn("retired-one", printed)
+        self.assertNotIn("retired-two", printed)
+
+    def test_main_shows_zero_when_the_secret_is_unset(self):
+        self.assertIn("0 retired id(s)", self.run_main(None))
 
 
 class NoticeTests(unittest.TestCase):
