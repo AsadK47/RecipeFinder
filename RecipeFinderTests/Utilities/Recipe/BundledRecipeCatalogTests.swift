@@ -739,13 +739,13 @@ struct BundledRecipeCatalogTests {
         let history = BundledRecipeCatalog.loadHistory()
         let current = BundledRecipeCatalog.load()
         let today = try #require(current.first { $0.id.uuidString == "917722D6-7FAB-58D3-9C18-F119F7F4DEF3" })
-        let chocolate = try #require(today.ingredients.first { $0.name == "dark chocolate" })
+        let chocolate = try #require(today.ingredients.first { $0.name.lowercased() == "dark chocolate" })
         #expect(chocolate.baseQuantity == 100 && chocolate.unit == "g")
         var old = try #require(history.last { $0.id == today.id }, "history should hold the 200 g copy")
-        #expect(old.ingredients.first { $0.name == "dark chocolate" }?.baseQuantity == 200)
+        #expect(old.ingredients.first { $0.name.lowercased() == "dark chocolate" }?.baseQuantity == 200)
         old.isSampleRecipe = true
         let refreshed = try #require(BundledRecipeCatalog.staleSampleRefreshes(library: [old], current: current, history: history).first)
-        #expect(refreshed.ingredients.first { $0.name == "dark chocolate" }?.baseQuantity == 100)
+        #expect(refreshed.ingredients.first { $0.name.lowercased() == "dark chocolate" }?.baseQuantity == 100)
     }
 
     /// Sticky Asian Wings, Baked Smoked Turkey Legs and Slow Cooker Chicken Curry: installs holding the copy that
