@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 feedback "no public trace" wording + secret test names landed b74ee31..10bebed (builder 2026-12-12; leftover branch agent/tf-feedback-wording auto-cleanup). Next: Inbox 🟡 docs/OPERATIONS.md:25 retired-id condition (only when App Store Connect still lists the submission), or the next unticked Inbox 🐞/🟡 needing no owner.
 ✅ Inbox 🟡 `TF_RETIRED_IDS` count line landed (builder 2026-12-12; leftover branch agent/retired-ids-count auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 fetch_testflight_feedback.py:16 "no public trace" + test names "secret", or 🟡 docs/OPERATIONS.md:25 retired-id condition.
 ✅ Inbox 🟡 dependabot swift entry ticked stale (builder 2026-12-12): run 48623825432 green, reads the Xcode project's Package.resolved. Next: the next unticked Inbox 🐞/🟡 needing no owner.
 ✅ Inbox 🟡 `aStoreOpenAtLaunchSendsNoLateOpen` → `lateOpenSignalsOnceAcrossRepeatedUnlocks` landed 50f9afe (builder 2026-12-12; leftover branch agent/late-open-once-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `.github/dependabot.yml` swift entry (check `tools/RecipeArt/Package.swift` first: it exists, so the premise may be partly wrong).
