@@ -12,6 +12,10 @@ struct RecipeLibraryFacets: Equatable {
         difficulties.filter(chosen.contains) + chosen.subtracting(difficulties).sorted()
     }
 
+    static func ordered(_ chosen: Set<String>, by options: [String] = []) -> [String] {
+        Array(chosen)
+    }
+
     var categories: [String] = []
     var tags: [String] = []
     var cuisines: [String] = []
