@@ -39,6 +39,23 @@ import Foundation
         #expect(facets.tags == ["quick dinner", "vegan"])
     }
 
+    /// Chips read A–Z whatever the case — else "Vegan" sorts before "apple" and capitalised tags jump the queue.
+    @Test func tagsSortIgnoringCase() {
+        let facets = RecipeLibraryFacets(recipes: [Self.recipe("Main", tags: ["Vegan", "apple", "Batch", "dinner"])])
+        #expect(facets.tags == ["apple", "Batch", "dinner", "Vegan"])
+    }
+
+    /// Numbers in a tag sort by value, so "5-ingredient" comes before "10-ingredient".
+    @Test func tagsSortNumbersByValue() {
+        let facets = RecipeLibraryFacets(recipes: [Self.recipe("Main", tags: ["10-ingredient", "5-ingredient"])])
+        #expect(facets.tags == ["5-ingredient", "10-ingredient"])
+    }
+
+    @Test func cuisinesSortIgnoringCase() {
+        let recipes = [Self.recipe("Main", cuisine: "Thai"), Self.recipe("Main", cuisine: "indian"), Self.recipe("Main", cuisine: "Greek")]
+        #expect(RecipeLibraryFacets(recipes: recipes).cuisines == ["Greek", "indian", "Thai"])
+    }
+
     @Test func cuisinesFollowTheFilterSpellingRules() {
         let recipes = [
             Self.recipe("Main", cuisine: "Italian"), Self.recipe("Main", cuisine: " italian "),
