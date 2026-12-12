@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-12, builder agent)
 
 ## In progress
-- 🚧 builder agent 2026-12-12 Inbox 🟡 `tools/seed-history.py` exits non-zero on a shallow clone — branch `agent/seed-history-shallow`.
 - Profile: ✅ 🐞 Profile redesign DONE — slices 1 efa400e..4ca1e90, 2 638ed18..cdb5460, 3 8114447..fce728d (builder 2026-12-11).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -74,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `tools/seed-history.py` shallow-clone exit landed 606c1fa..a21706d (builder 2026-12-12; leftover branch agent/seed-history-shallow auto-cleanup). Next: Inbox 🟡 Matcha Cupcakes baking soda (check source amount; seed edit → `git fetch --unshallow`, run seed-history, bump `sampleRefreshVersion`).
 ✅ Inbox 🟡 `load()` → `refreshStaleSamples` test seam landed f847f10..81ef82a (builder 2026-12-12; leftover branches agent/load-storage-seam auto-cleanup, agent/load-storage-seam-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 Matcha Cupcakes baking soda, or 🟡 `tools/seed-history.py` shallow-clone exit.
 ✅ Inbox 🟡 dead `groupSimilarIngredients` removed def9779 (builder 2026-12-12; leftover branch agent/group-similar-dead auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `RecipeStore.swift:108` `refreshStaleSamples` test seam.
 ✅ Inbox 🟡 `IngredientCatalog` chip sort resolved by deleting the unused type, 20a130c (builder 2026-12-12; leftover branch agent/ingredient-catalog-dead auto-cleanup). Next: Inbox 🟡 delete dead `CategoryClassifier.groupSimilarIngredients` + `descriptorWords` with `CategoryClassifierGroupingTests`.

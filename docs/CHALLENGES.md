@@ -1463,3 +1463,6 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 ## 2026-12-12 (RecipeStore storage seam — accepted, not fixed)
 - ⚔️ [Tests] `seedIfNeeded`, `refreshStaleSamples` and `clearPhotosErasedElsewhere` keep `storage: LocalStore = .shared` defaults, so a new call inside `load()` that omits it falls back to shared storage silently; the legacy-repair and dedupe guards have no load-level test that fails if they read `.shared` again. Later: drop the defaults (tests already pass `storage`).
+
+## 2026-12-12 (seed-history shallow guard — accepted, not fixed)
+- ⚔️ [Tests] `tools/test_seed_history.py` `git()` passes the parent env through; run from inside a git hook, `GIT_DIR`/`GIT_INDEX_FILE` could aim the temp-repo commands at the real repo. No hooks today — strip `GIT_*` from `env` if hooks are added.
