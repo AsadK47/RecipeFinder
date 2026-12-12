@@ -732,6 +732,22 @@ struct BundledRecipeCatalogTests {
         #expect(refreshed.instructions != old.instructions)
     }
 
+    /// The source's method melts 85 g and grates 15 g, but its ingredients list said 200 g, so cooks bought twice
+    /// the chocolate the mousse uses. An untouched copy of the old list refreshes to the corrected amount.
+    @Test("the bundled chocolate aquafaba mousse lists the 100 g its method uses, and old copies refresh")
+    func aquafabaMousseChocolateAmount() throws {
+        let history = BundledRecipeCatalog.loadHistory()
+        let current = BundledRecipeCatalog.load()
+        let today = try #require(current.first { $0.id.uuidString == "917722D6-7FAB-58D3-9C18-F119F7F4DEF3" })
+        let chocolate = try #require(today.ingredients.first { $0.name == "dark chocolate" })
+        #expect(chocolate.baseQuantity == 100 && chocolate.unit == "g")
+        var old = try #require(history.last { $0.id == today.id }, "history should hold the 200 g copy")
+        #expect(old.ingredients.first { $0.name == "dark chocolate" }?.baseQuantity == 200)
+        old.isSampleRecipe = true
+        let refreshed = try #require(BundledRecipeCatalog.staleSampleRefreshes(library: [old], current: current, history: history).first)
+        #expect(refreshed.ingredients.first { $0.name == "dark chocolate" }?.baseQuantity == 100)
+    }
+
     /// Sticky Asian Wings, Baked Smoked Turkey Legs and Slow Cooker Chicken Curry: installs holding the copy that
     /// washed raw poultry pick up the "pat dry" step. The newest washing copy, not the newest copy: a later rewrite (Slow
     /// Cooker Chicken Curry, own-words batch 10) ships pat-dry versions into the history too.
