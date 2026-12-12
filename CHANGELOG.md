@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-12 · Filter chips read A–Z · c2abd6c
+- For you: In Recipes › Filter, tags and cuisines now read A to Z whatever their capitals, and numbers sort by value, so "5-ingredient" comes before "10-ingredient".
+- Behind the build: three new tests cover case and number order; a challenger found nothing to fix and flagged two related lists for follow-up.
+
 ## 2026-12-12 · Tag pills show once each · 56927ac
 - For you: Recipe rows and recipe pages now show each tag once, and the "+N" count matches the tags you'll see, even on recipes saved before tags were tidied.
 - Behind the build: the tag row reuses the same shared tag rule as saving; two new tests cover the pills and the count, and a reviewer's catch (an empty Tags card for blank tags) was fixed before landing.

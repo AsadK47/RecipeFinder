@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort landed f23111c..c2abd6c (builder 2026-12-12; leftover branches agent/facet-sort auto-cleanup, agent/facet-sort-red unmerged — delete). Next: Inbox 🟡 `ActiveFiltersBar` selected chips from `Array(Set)` → sorted, then 🟡 `IngredientCatalog` chips → `localizedStandardCompare`.
 ✅ Inbox 🟡 `TagRowView` twin ids landed 159b985..56927ac (builder 2026-12-12; leftover branch agent/tag-row-shown auto-cleanup). Next: Inbox 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort → `localizedStandardCompare`.
 ✅ Inbox 🟡 `RecipeStore.save` in-memory tags landed b3c3a1b..894e696 (builder 2026-12-12; leftover branches agent/store-tag-tidy auto-cleanup, agent/store-tag-tidy-red unmerged — delete). Next: Inbox 🟡 `TagRowView` twin ids (pass `RecipeTagList.shown`), then 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort.
 ✅ Inbox 🟡 tidy + dedupe tags on save landed 18f616e..6dc331b (builder 2026-12-12; leftover branches agent/save-tag-tidy auto-cleanup, agent/save-tag-tidy-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. the new 🟡 `RecipeStore.save` in-memory tags → `RecipeTagList.shown`, 🟡 `TagRowView` twin ids, or 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort.
