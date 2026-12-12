@@ -200,8 +200,8 @@ struct RecipeFilterCriteria: Hashable {
         distinctNames(recipes.compactMap(\.cuisine))
     }
 
-    /// One entry per `nameKey` (first spelling, outer spacing dropped, inner runs one space), sorted, blanks dropped —
-    /// the filter sheet's cuisine and tag chips, so " vegan" and "Vegan" are one chip.
+    /// One entry per `nameKey` (first spelling, outer spacing dropped, inner runs one space), sorted A–Z ignoring case
+    /// with numbers by value, blanks dropped — the filter sheet's cuisine and tag chips, so " vegan" and "Vegan" are one chip.
     static func distinctNames(_ spellings: [String]) -> [String] {
         var seen = Set<String>()
         var names: [String] = []
@@ -210,6 +210,6 @@ struct RecipeFilterCriteria: Hashable {
             guard !key.isEmpty, seen.insert(key).inserted else { continue }
             names.append(spelling.spacingCollapsed)
         }
-        return names.sorted()
+        return names.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 }
