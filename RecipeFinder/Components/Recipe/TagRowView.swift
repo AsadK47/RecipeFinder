@@ -2,14 +2,23 @@ import SwiftUI
 
 /// A horizontal scrolling row of tag pills. Used in recipe rows and detail views.
 struct TagRowView: View {
-    let tags: [String]
-    var font: Font = .caption
-    var maxVisible: Int = 5
+    /// One pill per name (`RecipeTagList.shown`), so an older recipe holding "Vegan" twice shows one pill and the
+    /// `ForEach` gets unique ids.
+    let visibleTags: [String]
+    let hiddenCount: Int
+    let font: Font
+
+    init(tags: [String], font: Font = .caption, maxVisible: Int = 5) {
+        let shown = RecipeTagList.shown(tags)
+        visibleTags = Array(shown.prefix(maxVisible))
+        hiddenCount = max(0, shown.count - maxVisible)
+        self.font = font
+    }
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: AppTheme.spacing4) {
-                ForEach(tags.prefix(maxVisible), id: \.self) { tag in
+                ForEach(visibleTags, id: \.self) { tag in
                     Text(tag)
                         .font(font)
                         .adaptiveSecondaryForeground()
@@ -17,8 +26,8 @@ struct TagRowView: View {
                         .padding(.vertical, AppTheme.spacing2)
                         .background(Color(.systemGray5), in: Capsule())
                 }
-                if tags.count > maxVisible {
-                    Text("+\(tags.count - maxVisible)")
+                if hiddenCount > 0 {
+                    Text("+\(hiddenCount)")
                         .font(font)
                         .adaptiveSecondaryForeground()
                 }
