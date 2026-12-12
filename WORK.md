@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+⏸ Inbox 🟡 Matcha Cupcakes baking soda → Needs owner (builder 2026-12-12): 2019 source amount unverifiable (Wayback blocked), live page is a 2025 rewrite; recommendation (a) adopt live version. Next: Inbox 🟡 Chocolate Aquafaba Mousse 200 g vs source 100 g chocolate, or the next unticked Inbox 🐞/🟡 needing no owner.
 ✅ Inbox 🟡 `tools/seed-history.py` shallow-clone exit landed 606c1fa..a21706d (builder 2026-12-12; leftover branch agent/seed-history-shallow auto-cleanup). Next: Inbox 🟡 Matcha Cupcakes baking soda (check source amount; seed edit → `git fetch --unshallow`, run seed-history, bump `sampleRefreshVersion`).
 ✅ Inbox 🟡 `load()` → `refreshStaleSamples` test seam landed f847f10..81ef82a (builder 2026-12-12; leftover branches agent/load-storage-seam auto-cleanup, agent/load-storage-seam-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 Matcha Cupcakes baking soda, or 🟡 `tools/seed-history.py` shallow-clone exit.
 ✅ Inbox 🟡 dead `groupSimilarIngredients` removed def9779 (builder 2026-12-12; leftover branch agent/group-similar-dead auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `RecipeStore.swift:108` `refreshStaleSamples` test seam.
