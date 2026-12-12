@@ -45,6 +45,8 @@ final class RecipeStore: RecipeStoring {
     @ObservationIgnored private let imageStore: RecipeImageStore
     // Internal so RecipeStore+RemoteImages.swift can use them.
     @ObservationIgnored let imageLocalizer: RecipeImageLocalizer
+    /// The launch passes' one-time flags and versions (seeding, legacy repair, dedupe, sample refresh, erased photos).
+    @ObservationIgnored private let storage: LocalStore
     /// Latest queued picture download; each waits for the one before.
     @ObservationIgnored var imageLocalization: Task<Void, Never>?
     /// Web pictures already tried this launch.
@@ -58,9 +60,11 @@ final class RecipeStore: RecipeStoring {
     init(
         persistence: PersistenceController = .shared,
         imageStore: RecipeImageStore = RecipeImageStore(),
-        imageLocalizer: RecipeImageLocalizer = RecipeImageLocalizer()
+        imageLocalizer: RecipeImageLocalizer = RecipeImageLocalizer(),
+        storage: LocalStore = .shared
     ) {
         self.persistence = persistence
+        self.storage = storage
         self.imageStore = imageStore
         self.imageLocalizer = imageLocalizer
         // The launch load gives up after a few retries; a store opened after unlock would leave the list empty.

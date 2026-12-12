@@ -218,6 +218,32 @@ struct RecipeStoreTests {
         #expect(storage.integer(forKey: Self.refreshKey) == BundledRecipeCatalog.sampleRefreshVersion)
     }
 
+    @Test("load runs the sample refresh with the store's own storage")
+    func loadRefreshesStaleStarters() async throws {
+        let persistence = PersistenceController(inMemory: true)
+        _ = try await storedOldGreekSalad(in: persistence)
+        let storage = LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
+        // The other launch passes already ran on this install; only the refresh is due.
+        for key in ["seedRecipesLoaded", "bundledRecipesSeeded_v1", "legacySampleFlagsRepaired_v1",
+                    "duplicateSampleCopiesRemoved_v1"] {
+            storage.set(true, forKey: key)
+        }
+        let store = RecipeStore(persistence: persistence, storage: storage)
+
+        store.load()
+        for _ in 0..<1000 where store.isLoading {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        // Regression guard: deleting the `load()` → `refreshStaleSamples` call, or running it on shared storage,
+        // left every starter install on its old copy with nothing failing.
+        #expect(!store.isLoading)
+        #expect(store.recipes.first?.dietaryInfo.isGlutenFree == false)
+        #expect(await persistence.fetchRecipesAsync().first?.dietaryInfo.isGlutenFree == false)
+        #expect(storage.integer(forKey: Self.refreshKey) == BundledRecipeCatalog.sampleRefreshVersion)
+        #expect(store.recipes.count == 1)
+    }
+
     @Test("a starter rated on another device during the refresh keeps the rating, and the refresh retries next launch")
     func launchRefreshKeepsChangesSyncedInMeanwhile() async throws {
         let persistence = PersistenceController(inMemory: true)
