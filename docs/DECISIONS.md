@@ -4,6 +4,10 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-12 · Branch cleanup keeps edited merges, not every merge
+- `git cherry` skips merges, so a batch whose only unlanded change is a conflict fix inside its merge read as merged. Rejected the Inbox's `git diff origin/main...ref` (non-empty for every rebased branch → nothing deleted) and "any merge not on main" (challenger: catch-up and FETCH_HEAD merges then keep landed branches forever); kept: a merge whose `git show --remerge-diff` is non-empty (git ≥2.36).
+- Loop moved into `.github/scripts/cleanup-agent-branches.sh` so Script tests can run it against a local bare origin.
+
 ## 2026-12-12 · Late-open signal test rewritten, not dropped
 - rewrote rather than dropped — the launch-open case can't fail alone (no observer is ever registered), so it rides along in a test that also posts unlock 3× after a real late open and expects one signal. Pre-mortem: (1) lists reload on every unlock (double load, flicker) → `heard == 1`; (2) launch-opened store reloads on unlock → `heardAtLaunch == 0`; (3) late open never signals → `heard == 1` (not 0). Two guards (observer removal + `!isStoreLoaded`) each stop a re-fire, so only losing both goes red — accepted; red branch removes both. Stale while here: Inbox `TodaySnapshotTests` / `TodayFeed.swift` lines — both files gone with Today.
 

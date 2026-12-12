@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 cleanup-agent-branches.yml merge-commit check landed cc079bb9..4ebfe0f7 (builder 2026-12-12, CI script + tests; leftover branch agent/cleanup-merge-check auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 WORK.md ✅-line prune / DECISIONS move (BACKLOG ~1030).
 ✅ Inbox 🟡 CHANGELOG pre-rebase hashes + file-coordination name landed 40cf6736 (builder 2026-12-12, docs-only; leftover branch agent/changelog-hashes auto-cleanup). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 WORK.md ✅-line prune (BACKLOG ~1180), or 🟡 cleanup-agent-branches.yml:34 merge-commit check.
 ✅ Inbox 🟡 CHANGELOG:613 My Cookbook privacy wording landed c715aa02..05b659fc (builder 2026-12-12, docs-only). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 CHANGELOG pre-rebase hashes + "Inbox Import file coordination" name (BACKLOG ~1178), or 🟡 WORK.md ✅-line prune.
 ✅ Inbox 🟡 CHANGELOG/TESTER-POSTS/OPERATIONS wording sweep landed ac79984..aa7c8a1 (builder 2026-12-12, docs-only). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 CHANGELOG.md:17 run-on list / "your photo" (BACKLOG ~1190; check the line still exists), or 🟡 CHANGELOG pre-rebase hashes (~1178).
