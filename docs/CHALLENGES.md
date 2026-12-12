@@ -1452,3 +1452,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Logic] `onDismiss` clears `fileImportBusy` and raises `fileSaveError` in one update: a badge already pending (e.g. via sync) plus a failed save could present cover and alert together — no current path, no worse than before.
 - ⚔️ [Tests] `revealWaitsForAClosingFileImportAfterLeavingSettings` overlaps the parameterized case; kept as the named regression.
 - ⚔️ [Structure] `ContentView.swift` is 337 lines — later: extract the shared-file open/save flow into its own type.
+
+## 2026-12-12 (Store tags tidy in memory — accepted, not fixed)
+- ⚔️ [Tests] The repair (`repairLegacySampleFlags`, one-time `LocalStore.shared` key) and refresh (`.map(Self.asStored)`, bundle tags already tidy) hunks have no test that fails on revert; one shared rule with the tested `save`.
+- ⚔️ [Data] Recipes saved by older builds still hold raw tags until edited (fetch doesn't tidy); twin pills on rows/detail are the open Inbox 🟡 `TagRowView` item.

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-12 · Tidy tags show straight after saving · 894e696
+- For you: After you save a recipe, its tags show tidy and once each right away, with no restart needed.
+- Behind the build: the app's in-memory recipe list now keeps the same tidy tags the store saves; the new test failed on the old code first, and a reviewer and a challenger found nothing to fix.
+
 ## 2026-12-12 · Saved recipes keep tidy tags · 6dc331b
 - For you: Saving a recipe, or adding recipes from a backup, now stores each tag once, with tidy spacing and empty tags left out.
 - Behind the build: one shared tag rule now runs on every recipe save; two new tests failed on the old code first, and a reviewer and a challenger found nothing to fix.
