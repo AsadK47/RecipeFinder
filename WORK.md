@@ -1,4 +1,4 @@
-# WORK.md — handoff (2026-12-11, builder agent)
+# WORK.md — handoff (2026-12-12, builder agent)
 
 ## In progress
 - Profile: ✅ 🐞 Profile redesign DONE — slices 1 efa400e..4ca1e90, 2 638ed18..cdb5460, 3 8114447..fce728d (builder 2026-12-11).
@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `NotesStepView` editor tags → `nameKey` landed 7852b83..e95f390 (builder 2026-12-12; leftover branches agent/notes-tag-key auto-cleanup, agent/notes-tag-key-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `BackupMerge.restoredUserState` blank/untrimmed tags, or 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort.
 ✅ Inbox 🟡 `BackupMerge` tags → `nameKey` landed 76df786..d5d6367 (builder 2026-12-12; TasteFingerprint "quick" ticked stale; leftover branches agent/backup-tag-key auto-cleanup, agent/backup-tag-key-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort, or the new 🟡 `NotesStepView` exact tags.
 ✅ Inbox 🟡 `RecipeFilterCriteria` tag filter → `nameKey` landed e0ee3e7..edb8cf4 (builder 2026-12-11; leftover branches agent/tag-name-key auto-cleanup, agent/tag-name-key-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. the new 🟡 `TasteFingerprint` "quick" tag → `nameKey`.
 ✅ Inbox 🟡 DiscoveryPool lowercases without trimming (4 lines) landed 91b0f31..1a458cf (builder 2026-12-11; leftover branches agent/discovery-name-key auto-cleanup, agent/discovery-name-key-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. the new 🟡 `RecipeFilterCriteria` tag filter → `nameKey`.

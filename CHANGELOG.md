@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-12 · Recipe tags stay one of each as you type · e95f390
+- For you: When you add tags to a recipe, typing "vegan" where "Vegan" is already there keeps the one tag, and the suggestions hide any tag you already have, however it's spelled.
+- Behind the build: the tag rules moved into a small tested helper; the new tests failed on the old code first, and a reviewer and a challenger found nothing to fix.
+
 ## 2026-12-12 · Restoring a backup keeps your tags tidy · d5d6367
 - For you: Restoring a backup onto recipes you already have now recognises a tag however it was typed, so "Vegan" stays one tag instead of gaining a " vegan" twin.
 - Behind the build: three new tests failed on the old code first; two reviewers found nothing to fix and noted two older tag tidy-ups for next time.

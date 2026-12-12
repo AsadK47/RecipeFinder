@@ -4,6 +4,10 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-12 · Editor tags by nameKey (RecipeTagList)
+- Logic pulled out of `NotesStepView` into `RecipeTagList` (pure, testable) — rejected: testing the view. A typed tag is stored `spacingCollapsed` (case kept), matching what filters and Discover key on; tags already on a recipe in two spellings are left as they are (not this item's scope).
+- Pre-mortem: twin tag by case → `sameNameNotAddedTwice`; suggestion shown though present → `suggestionsHideSameName`; messy spacing stored → `collapsesInnerSpacing`.
+
 ## 2026-12-11 · Tag filter by nameKey (RecipeFilterCriteria)
 - Chips keep the first spelling met (single-spaced), shared with cuisines via `distinctNames`; selection is checked by `nameKey` (`containsName`/`togglingName`) because that first spelling can change when the library reorders — rejected: re-keying `selectedTags` on facet rebuild (more state). Toggle-off removes every spelling so no twin sticks in `ActiveFiltersBar`.
 - Kept test-then-fix commit order (repo pattern, red proof) despite a reviewer's bisect note.
