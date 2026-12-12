@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 CHANGELOG:613 My Cookbook privacy wording landed c715aa02..05b659fc (builder 2026-12-12, docs-only). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 CHANGELOG pre-rebase hashes + "Inbox Import file coordination" name (BACKLOG ~1178), or 🟡 WORK.md ✅-line prune.
 ✅ Inbox 🟡 CHANGELOG/TESTER-POSTS/OPERATIONS wording sweep landed ac79984..aa7c8a1 (builder 2026-12-12, docs-only). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 CHANGELOG.md:17 run-on list / "your photo" (BACKLOG ~1190; check the line still exists), or 🟡 CHANGELOG pre-rebase hashes (~1178).
 ✅ Inbox 🟡 docs/OPERATIONS.md:25 retired-id condition landed (builder 2026-12-12, docs-only). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 CHANGELOG/TESTER-POSTS/OPERATIONS wording sweep (BACKLOG ~1141; OPERATIONS public-beta row still says daily 06:23).
 ✅ Inbox 🟡 feedback "no public trace" wording + secret test names landed b74ee31..10bebed (builder 2026-12-12; leftover branch agent/tf-feedback-wording auto-cleanup). Next: Inbox 🟡 docs/OPERATIONS.md:25 retired-id condition (only when App Store Connect still lists the submission), or the next unticked Inbox 🐞/🟡 needing no owner.
