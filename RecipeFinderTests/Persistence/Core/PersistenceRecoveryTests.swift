@@ -108,17 +108,31 @@ import UIKit
         #expect(openWhenHeard == [true])
     }
 
-    /// A store that opened at launch never sends a late-open signal, so lists don't load twice.
-    @Test func aStoreOpenAtLaunchSendsNoLateOpen() throws {
+    /// A late open is signalled once: further unlocks (every unlock posts the notification) don't reload the lists
+    /// again, and a store that opened at launch never signals at all.
+    @Test func lateOpenSignalsOnceAcrossRepeatedUnlocks() throws {
+        let directory = try Self.makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storeURL = try Self.unreadableStore(in: directory)
         let center = NotificationCenter()
-        let controller = PersistenceController(inMemory: true, notificationCenter: center)
+        let device = DeviceLock()
+        let controller = PersistenceController(
+            storeURL: storeURL, isProtectedDataAvailable: { device.isUnlocked }, notificationCenter: center
+        )
         var heard = 0
         controller.whenStoreOpensLate { heard += 1 }
+        let openAtLaunch = PersistenceController(inMemory: true, notificationCenter: center)
+        var heardAtLaunch = 0
+        openAtLaunch.whenStoreOpensLate { heardAtLaunch += 1 }
 
-        center.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
+        device.isUnlocked = true
+        for _ in 0..<3 {
+            center.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
+        }
 
         #expect(controller.isStoreLoaded)
-        #expect(heard == 0)
+        #expect(heard == 1)
+        #expect(heardAtLaunch == 0)
     }
 
     /// The library loads once the store opens after unlock, instead of staying empty until relaunch.
