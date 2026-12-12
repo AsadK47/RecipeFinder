@@ -171,6 +171,28 @@ struct RecipePersistenceRoundTripTests {
         #expect(Set(fetched?.tags ?? []) == ["new-tag", "quick"])
     }
 
+    @Test("A new recipe saves its tags tidied: blanks dropped, spacing collapsed, one per name")
+    func saveRecipeModel_newRecipe_tidiesTags() {
+        let store = makeStore()
+        let recipe = makeRecipe(tags: ["", " Spicy ", "spicy", "Vegan", "  ", "vegan"])
+        #expect(store.saveRecipeModel(recipe) == true)
+
+        let fetched = store.fetchRecipes().first { $0.id == recipe.id }
+        #expect(fetched?.tags == ["Spicy", "Vegan"])
+    }
+
+    @Test("Updating a recipe saves its tags tidied: blanks dropped, spacing collapsed, one per name")
+    func updateRecipe_tidiesTags() {
+        let store = makeStore()
+        let id = UUID()
+        #expect(store.saveRecipeModel(makeRecipe(id: id, tags: ["Quick"])) == true)
+
+        #expect(store.saveRecipeModel(makeRecipe(id: id, tags: ["Quick", " quick", "", "Family  Meal"])) == true)
+
+        let fetched = store.fetchRecipes().first { $0.id == id }
+        #expect(fetched?.tags == ["Quick", "Family Meal"])
+    }
+
     @Test("recipe with empty tags round-trips to empty tags")
     func saveRecipeModel_emptyTags_roundTrips() {
         let store = makeStore()
