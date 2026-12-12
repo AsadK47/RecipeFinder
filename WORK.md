@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-12, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-12 Inbox 🟡 `RecipeStore.save` in-memory tags — `agent/store-tag-tidy` (red proof `agent/store-tag-tidy-red`), CI running.
 - Profile: ✅ 🐞 Profile redesign DONE — slices 1 efa400e..4ca1e90, 2 638ed18..cdb5460, 3 8114447..fce728d (builder 2026-12-11).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -274,6 +275,12 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Store tags tidy in memory** (`agent/store-tag-tidy`, builder 2026-12-12): `RecipeStore.save`, the legacy sample
+  repair and the sample refresh's written copies now hold `RecipeTagList.shown` tags, matching the store. Rejected:
+  re-fetching after save (a Core Data round-trip per edit). Repair path untested directly (uses `LocalStore.shared`
+  one-time key) — covered by the same one-line rule. **Pre-mortem:** (1) rows show twins until relaunch → new
+  `RecipeStoreTests` save test; (2) photo sync diff uses the tidied copy → tags don't feed `removedPaths`; (3) refresh
+  skips an untidy legacy sample → repair now tidies in memory before the refresh snapshot.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
