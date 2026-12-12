@@ -56,6 +56,10 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-12-12 (item pass: active filter chip order — reviewer 0, challenger 0 defects; not fixed below)
+- ⚔️ [UX] Chip bar groups (Favourites, Can Make Now, Has:, Course, Difficulty, Time, Diet, Tags, Cuisine, Collection) don't follow the sheet's section order (Collection … Time) — order matches within each facet only; owner's call if the bar should mirror the sheet.
+- ⚔️ [Code] `RecipeLibraryFacets.init` sorts courses with `.sorted()` while chips use `localizedStandardCompare` — same result for today's 7 capitalised courses; unify if `knownCategories` changes. View wiring (`ForEach` back to `Array(set)`) has no unit seam — accepted like earlier view-wiring items.
+
 ## 2026-12-12 (item pass: save tag tidy — reviewer 0, challenger 0 defects; not fixed below)
 - ⚔️ [Data] `repairLegacySampleFlags` saves tidied tags but snapshots its untidy in-memory copy, so `refreshStaleSamples` skips such a sample for one launch and refreshes it the next — accepted (one-time path, no data lost); the Inbox 🟡 `RecipeStore.save` in-memory fix removes it.
 

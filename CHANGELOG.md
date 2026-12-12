@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-12 · Active filter chips stay in order · 548cd21
+- For you: The filter chips above your recipes now stay in a steady order — courses, tags and cuisines A to Z, cook times shortest first and diets as in the filter sheet — so a chip stays where you saw it.
+- Behind the build: two new tests failed on the old order first, then passed; a reviewer and a challenger found nothing to fix.
+
 ## 2026-12-12 · Filter chips read A–Z · c2abd6c
 - For you: In Recipes › Filter, tags and cuisines now read A to Z whatever their capitals, and numbers sort by value, so "5-ingredient" comes before "10-ingredient".
 - Behind the build: three new tests cover case and number order; a challenger found nothing to fix and flagged two related lists for follow-up.
