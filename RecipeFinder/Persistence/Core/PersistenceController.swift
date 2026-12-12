@@ -179,10 +179,7 @@ final class PersistenceController {
             forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let self, let observer = self.unlockObserver else { return }
-                self.notificationCenter.removeObserver(observer)
-                self.unlockObserver = nil
-                guard !self.isStoreLoaded else { return }
+                guard let self else { return }
                 if let backupDirectory = self.backupDirectory { self.backUpBeforeMigration(into: backupDirectory) }
                 // Loads synchronously (recovery included), so the flag is final here.
                 self.loadStore()
