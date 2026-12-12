@@ -56,6 +56,10 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-12-12 (item pass: backup tag tidy — reviewer 0, challenger 0 defects; not fixed below)
+- ⚔️ [Data] Zero-width characters (U+200B, U+FEFF) aren't whitespace to Swift, so a "\u{200B}" tag survives as invisible and "Vegan\u{200B}" ≠ "Vegan" — same in `RecipeTagList`; `nameKey` is the place to fix it if it ever shows up.
+- ⚔️ [Data] No length cap on tags (restore or editor) — no current harm.
+
 ## 2026-12-11 (item pass: shared file re-tap — reviewer 0, challenger 0 defects; not fixed below)
 - Narrower than the Inbox line read: a failed read already clears the hold, so only a re-tap during a slow read or a wait behind a sheet benefits.
 - No test checks that `ContentView` keys `.task` on the whole `HeldFile` (`.task(id: openedFile?.url)` would regress silently) — view wiring, no unit seam.

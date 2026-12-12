@@ -4,6 +4,10 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-12 · Restore tidies a backup's new tags (BackupMerge)
+- Only the backup's *new* tags are tidied; stored tags stay as the user wrote them (dedupe already uses `nameKey`). Added recipes left for a separate Inbox item — different code path (save).
+- Pre-mortem: blank tag lands → case `["", "  ", " Spicy"]`; untidy spacing stored → `"  Hot \t sauce\n"` case; a tag-only no-op restore reports a change → `nothingToChange` + empty `newTags` keeps `merged.tags == stored.tags`.
+
 ## 2026-12-12 · Editor tags by nameKey (RecipeTagList)
 - Logic pulled out of `NotesStepView` into `RecipeTagList` (pure, testable) — rejected: testing the view. A typed tag is stored `spacingCollapsed` (case kept), matching what filters and Discover key on; tags already on a recipe in two spellings are left as they are (not this item's scope).
 - Pre-mortem: twin tag by case → `sameNameNotAddedTwice`; suggestion shown though present → `suggestionsHideSameName`; messy spacing stored → `collapsesInnerSpacing`.

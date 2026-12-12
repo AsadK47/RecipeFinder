@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-12 · Restored tags arrive tidy · 235a240
+- For you: Restoring a backup onto recipes you already have now leaves out empty tags and tidies stray spaces, so " Spicy" arrives as "Spicy".
+- Behind the build: two new tests failed on the old code first; a reviewer and a challenger found nothing to fix and flagged the same tidy-up for recipes a backup adds.
+
 ## 2026-12-12 · Recipe tags stay one of each as you type · e95f390
 - For you: When you add tags to a recipe, typing "vegan" where "Vegan" is already there keeps the one tag, and the suggestions hide any tag you already have, however it's spelled.
 - Behind the build: the tag rules moved into a small tested helper; the new tests failed on the old code first, and a reviewer and a challenger found nothing to fix.
