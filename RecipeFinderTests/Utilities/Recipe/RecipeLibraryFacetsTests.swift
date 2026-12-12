@@ -89,4 +89,21 @@ import Foundation
     @Test func noChosenDifficultiesGiveNoChips() {
         #expect(RecipeLibraryFacets.orderedDifficulties([]).isEmpty)
     }
+
+    /// Active filter chips for courses, tags and cuisines read A–Z ignoring case, like the filter sheet — a `Set`'s
+    /// own order can shuffle between renders.
+    @Test func chosenNamesRunAToZIgnoringCase() {
+        #expect(RecipeLibraryFacets.ordered(["Vegan", "apple", "Batch", "dinner", "10-min", "5-min"])
+            == ["5-min", "10-min", "apple", "Batch", "dinner", "Vegan"])
+    }
+
+    /// Chosen diets follow the filter sheet's order, then any others A–Z, so each can still be removed.
+    @Test func chosenDietsFollowTheSheetOrder() {
+        #expect(RecipeLibraryFacets.ordered(["Vegan", "keto", "Vegetarian", "Halal"], by: RecipeFilterCriteria.dietaryFilterOptions)
+            == ["Vegetarian", "Vegan", "Halal", "keto"])
+    }
+
+    @Test func noChosenNamesGiveNoChips() {
+        #expect(RecipeLibraryFacets.ordered([]).isEmpty)
+    }
 }
