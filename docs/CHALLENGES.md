@@ -1460,3 +1460,6 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-12-12 (Store tags tidy in memory — accepted, not fixed)
 - ⚔️ [Tests] The repair (`repairLegacySampleFlags`, one-time `LocalStore.shared` key) and refresh (`.map(Self.asStored)`, bundle tags already tidy) hunks have no test that fails on revert; one shared rule with the tested `save`.
 - ⚔️ [Data] Recipes saved by older builds still hold raw tags until edited (fetch doesn't tidy); twin pills on rows/detail were the Inbox 🟡 `TagRowView` item — ✅ fixed 56927ac (rows show one pill per name).
+
+## 2026-12-12 (RecipeStore storage seam — accepted, not fixed)
+- ⚔️ [Tests] `seedIfNeeded`, `refreshStaleSamples` and `clearPhotosErasedElsewhere` keep `storage: LocalStore = .shared` defaults, so a new call inside `load()` that omits it falls back to shared storage silently; the legacy-repair and dedupe guards have no load-level test that fails if they read `.shared` again. Later: drop the defaults (tests already pass `storage`).
