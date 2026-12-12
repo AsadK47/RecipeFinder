@@ -8,7 +8,7 @@ Helper scripts that sit outside the app. Run from the repo root. None ship in th
 |---|---|---|
 | `RecipeArt/run.sh` | Draws a picture per bundled recipe with Apple Image Playground into `RecipeArt/Output/<id>.jpg`. Prompts: `descriptions.json`; bad pictures: list ids in `rejected.txt` | A Mac with Apple Intelligence (macOS 15.4+) |
 | `bundle-recipe-art.py` | Shrinks `RecipeArt/Output` into the app's `RecipeFinder/RecipeSeed/RecipeArt/` (960px JPEG), skipping rejected ids | Python 3 + Pillow |
-| `seed-history.py` | Rebuilds `recipes_seed_history.json` from git history so edited built-in recipes update on installs | Python 3, full git history |
+| `seed-history.py` | Rebuilds `recipes_seed_history.json` from git history so edited built-in recipes update on installs | Python 3, full git history (stops on a shallow clone) |
 | `audit-missing-amounts.py` | Lists built-in recipes with missing amounts or times (exit 1 if any; `--list` for all) | Python 3 |
 | `import-corpus/` | Fetches and labels sample recipe pages to test the importer | Python 3, network |
 | `recipe-review/` | Briefs for agent reviews of the built-in recipe set | — |
