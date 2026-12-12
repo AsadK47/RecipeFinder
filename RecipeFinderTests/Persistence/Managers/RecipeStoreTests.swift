@@ -218,6 +218,31 @@ struct RecipeStoreTests {
         #expect(storage.integer(forKey: Self.refreshKey) == BundledRecipeCatalog.sampleRefreshVersion)
     }
 
+    @Test("launch load refreshes an untouched old starter and marks the version in the injected storage")
+    func launchLoadRunsSampleRefresh() async throws {
+        let persistence = PersistenceController(inMemory: true)
+        _ = try await storedOldGreekSalad(in: persistence)
+        let storage = LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
+        // Past the one-time seeding and repairs, so the library stays the salad alone and no shared badge state is touched.
+        for key in ["seedRecipesLoaded", "bundledRecipesSeeded_v1", "legacySampleFlagsRepaired_v1",
+                    "duplicateSampleCopiesRemoved_v1"] {
+            storage.set(true, forKey: key)
+        }
+        let store = RecipeStore(persistence: persistence, storage: storage)
+
+        store.load()
+        for _ in 0..<500 where store.isLoading {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+
+        // Regression guard: dropping the refresh from `load()` (or reading `.shared` instead) fails these.
+        #expect(store.isLoading == false)
+        #expect(store.recipes.map(\.name) == ["Greek Salad"])
+        #expect(store.recipes.first?.dietaryInfo.isGlutenFree == false)
+        #expect(store.recipes.first?.isFavorite == true)
+        #expect(storage.integer(forKey: Self.refreshKey) == BundledRecipeCatalog.sampleRefreshVersion)
+    }
+
     @Test("a starter rated on another device during the refresh keeps the rating, and the refresh retries next launch")
     func launchRefreshKeepsChangesSyncedInMeanwhile() async throws {
         let persistence = PersistenceController(inMemory: true)
