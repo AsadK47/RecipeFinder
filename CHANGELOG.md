@@ -661,19 +661,19 @@ anything else between entries):
 - For you: "Expiring tomorrow" reminders arrive at 6 pm the evening before, including for things that run out early the next morning.
 - Behind the build: the reminder time is worked out by one tested function, checked by tests that failed on the old code; a reviewer and a challenger read the change.
 
-## 2026-11-26 · Today drops the Plan the week row · 0cb13a9
+## 2026-11-26 · Today drops the Plan the week row · 10886b4
 - For you: Today stays focused on tonight; swipe through dinners for the week from Plan → Plan my week.
 - Behind the build: the row and the code that only it used are gone; a reviewer checked nothing else still pointed at them.
 
-## 2026-11-26 · Today leads with the next meal · f02cbbf
+## 2026-11-26 · Today leads with the next meal · e96eceb
 - For you: In the morning and at lunchtime, Today now leads with an idea for that meal, with tonight's planned dinner one Shuffle away; a dinner that needs defrosting or marinating still comes first in the morning so you see the reminder.
 - Behind the build: a new test reproduced the 8am dinner card first; a reviewer caught the morning prep reminder getting hidden and tonight's plan sinking behind every idea, both fixed before it shipped.
 
-## 2026-11-26 · Today Shuffle keeps going · 40babe2
+## 2026-11-26 · Today Shuffle keeps going · e70be1c
 - For you: Shuffle on Today now keeps going past the quick recipes with longer ones for the same meal, each marked with how long it takes.
 - Behind the build: a new test failed on the old Shuffle first; a reviewer caught longer picks crowding out Plan tomorrow and drifting into the wrong meal, fixed before it shipped.
 
-## 2026-11-26 · Inbox Import resource limits · 719e3ef
+## 2026-11-26 · Inbox Import file coordination · 719e3ef
 - For you: Opening a shared recipe file from Files or iCloud Drive now fetches it from iCloud first when it isn't on your phone yet, and tells you clearly if it isn't ready to open.
 - Behind the build: the file is read through the system's file coordinator with a 30-second limit, checked by tests that failed on the old code; a reviewer and a challenger read the change.
 
