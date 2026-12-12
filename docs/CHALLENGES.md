@@ -1455,4 +1455,4 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 ## 2026-12-12 (Store tags tidy in memory — accepted, not fixed)
 - ⚔️ [Tests] The repair (`repairLegacySampleFlags`, one-time `LocalStore.shared` key) and refresh (`.map(Self.asStored)`, bundle tags already tidy) hunks have no test that fails on revert; one shared rule with the tested `save`.
-- ⚔️ [Data] Recipes saved by older builds still hold raw tags until edited (fetch doesn't tidy); twin pills on rows/detail are the open Inbox 🟡 `TagRowView` item.
+- ⚔️ [Data] Recipes saved by older builds still hold raw tags until edited (fetch doesn't tidy); twin pills on rows/detail were the Inbox 🟡 `TagRowView` item — ✅ fixed 56927ac (rows show one pill per name).
