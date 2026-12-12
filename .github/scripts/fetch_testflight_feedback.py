@@ -92,6 +92,8 @@ def issue_for(kind: str, sub: dict) -> dict:
 
 def main() -> int:
     retired = parse_retired(os.environ.get("TF_RETIRED_IDS", ""))
+    # Count only (the ids are secret): a 0 here when ids were saved means the secret is missing or misnamed.
+    print(f"{len(retired)} retired id(s) in TF_RETIRED_IDS.")
     token = make_token(os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"], os.environ["ASC_KEY_PATH"])
     bundle_id = os.environ.get("BUNDLE_ID", "com.asadkhan.recipefinder")
 
