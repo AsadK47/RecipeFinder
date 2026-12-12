@@ -1,7 +1,7 @@
 import Testing
 @testable import RecipeFinder
 
-/// Characterization tests locking `groupSimilarIngredients` (used by `IngredientCatalog`) compound/descriptor/comma behaviour, so the precedence cleanup is provably behaviour-preserving.
+/// Characterization tests locking `groupSimilarIngredients` compound/descriptor/comma behaviour, so the precedence cleanup is provably behaviour-preserving.
 @Suite("CategoryClassifier grouping")
 struct CategoryClassifierGroupingTests {
 
