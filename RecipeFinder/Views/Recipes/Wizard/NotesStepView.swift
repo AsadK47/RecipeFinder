@@ -145,7 +145,7 @@ struct NotesStepView: View {
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: AppTheme.spacing8) {
-                        ForEach(tagSuggestions.filter { !tags.contains($0) }, id: \.self) { suggestion in
+                        ForEach(RecipeTagList.suggestions(tagSuggestions, excluding: tags), id: \.self) { suggestion in
                             SuggestionChip(suggestion) { tags.append(suggestion) }
                         }
                     }
@@ -155,10 +155,9 @@ struct NotesStepView: View {
     }
 
     private func addTag() {
-        let trimmed = tagInput.trimmed
-        guard !trimmed.isEmpty, !tags.contains(trimmed) else { return }
+        guard let added = RecipeTagList.adding(tagInput, to: tags) else { return }
         HapticManager.shared.light()
-        tags.append(trimmed)
+        tags = added
         tagInput = ""
     }
 }
