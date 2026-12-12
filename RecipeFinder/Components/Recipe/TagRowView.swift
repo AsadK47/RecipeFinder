@@ -16,6 +16,13 @@ struct TagRowView: View {
     }
 
     var body: some View {
+        // An older recipe whose tags are all blank has nothing to show — no empty strip.
+        if !visibleTags.isEmpty {
+            row
+        }
+    }
+
+    private var row: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: AppTheme.spacing4) {
                 ForEach(visibleTags, id: \.self) { tag in

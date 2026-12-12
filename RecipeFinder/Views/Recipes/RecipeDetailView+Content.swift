@@ -81,7 +81,7 @@ extension RecipeDetailView {
     var recipeInfoCardsView: some View {
         VStack(spacing: AppTheme.spacing16) {
             factsCard
-            if !recipe.tags.isEmpty {
+            if !RecipeTagList.shown(recipe.tags).isEmpty {
                 tagsCard
             }
         }
