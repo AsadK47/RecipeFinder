@@ -52,6 +52,21 @@ struct RecipeStoreTests {
         #expect(store.recipes.first?.rating == 5)
     }
 
+    @Test("save keeps the tags in memory as the store holds them: tidy, one per name")
+    func saveKeepsTidyTagsInMemory() async throws {
+        let store = makeStore()
+        var recipe = makeRecipe()
+        recipe.tags = ["Vegan", " vegan ", "", "  ", "Date   Night", "VEGAN", "Spicy"]
+
+        #expect(store.save(recipe))
+
+        let shown = try #require(store.recipes.first?.tags)
+        #expect(shown == ["Vegan", "Date Night", "Spicy"])
+        // Rows and detail read the in-memory copy, so it must match a fresh load from the store.
+        await store.refresh()
+        #expect(store.recipes.first?.tags == shown)
+    }
+
     @Test("delete removes the recipe by id")
     func deleteRemoves() {
         let store = makeStore()
