@@ -8,11 +8,13 @@ on:
     branches: [ main, 'agent/**' ]
     paths:
       - '**.py'
+      - '.github/scripts/*.sh'
       - 'CHANGELOG.md'
       - '.github/workflows/script-tests.yml'
   pull_request:
     paths:
       - '**.py'
+      - '.github/scripts/*.sh'
       - 'CHANGELOG.md'
       - '.github/workflows/script-tests.yml'
   workflow_dispatch:
