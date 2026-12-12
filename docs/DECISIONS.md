@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-12 · Late-open signal test rewritten, not dropped
+- rewrote rather than dropped — the launch-open case can't fail alone (no observer is ever registered), so it rides along in a test that also posts unlock 3× after a real late open and expects one signal. Pre-mortem: (1) lists reload on every unlock (double load, flicker) → `heard == 1`; (2) launch-opened store reloads on unlock → `heardAtLaunch == 0`; (3) late open never signals → `heard == 1` (not 0). Two guards (observer removal + `!isStoreLoaded`) each stop a re-fire, so only losing both goes red — accepted; red branch removes both. Stale while here: Inbox `TodaySnapshotTests` / `TodayFeed.swift` lines — both files gone with Today.
+
 ## 2026-12-12 · Chocolate Aquafaba Mousse uses 100 g chocolate
 - The bosh.tv source lists 200 g but its method melts 85 g and grates "the remaining 15 g"; we follow the method (100 g, ~25 g a serving). Live page unreachable from the agent container. Step says "most of the chocolate" rather than grams so it stays right when scaled.
 - Pre-mortem: wrong amount ships → `aquafabaMousseChocolateAmount`; old installs keep 200 g → same test checks the refresh + history pin bump; curated/seed drift → generator drift test.
