@@ -91,7 +91,7 @@ final class RecipeStore: RecipeStoring {
         let generation = loadGeneration
         Task {
             var fetched = await persistence.fetchRecipesAsync()
-            if let seeded = await seedIfNeeded(existing: fetched) {
+            if let seeded = await seedIfNeeded(existing: fetched, storage: storage) {
                 fetched = seeded
             }
             #if DEBUG
@@ -114,13 +114,13 @@ final class RecipeStore: RecipeStoring {
             // Repair flags first: dedupe only removes sample copies, and legacy samples lacked the flag.
             let repaired = await repairLegacySampleFlags(in: fetched)
             let deduped = removeDuplicateCopies(from: repaired)
-            let refreshed = await refreshStaleSamples(in: deduped)
+            let refreshed = await refreshStaleSamples(in: deduped, storage: storage)
             // The repair and refresh await too; a newer load's library wins.
             guard generation == loadGeneration else { return }
             recipes = refreshed
             isLoading = false
             keepWebPictures(of: recipes)
-            clearPhotosErasedElsewhere()
+            clearPhotosErasedElsewhere(storage: storage)
             syncPhotosWithICloud()
         }
     }
@@ -130,8 +130,8 @@ final class RecipeStore: RecipeStoring {
     /// by name (never imported ones), then drop the collection badges that only those copies had earned.
     private func repairLegacySampleFlags(in library: [RecipeModel]) async -> [RecipeModel] {
         let key = "legacySampleFlagsRepaired_v1"
-        guard !LocalStore.shared.bool(forKey: key) else { return library }
-        LocalStore.shared.set(true, forKey: key)
+        guard !storage.bool(forKey: key) else { return library }
+        storage.set(true, forKey: key)
 
         let bundled = await Task.detached(priority: .utility) { BundledRecipeCatalog.load() }.value
         let sampleNames = Set((bundled + SeedRecipeProvider.recipes).map { $0.name.nameKey })
@@ -207,8 +207,8 @@ final class RecipeStore: RecipeStoring {
     /// than `delete(id:)` so image files shared with the kept copy are never removed.
     private func removeDuplicateCopies(from library: [RecipeModel]) -> [RecipeModel] {
         let key = "duplicateSampleCopiesRemoved_v1"
-        guard !LocalStore.shared.bool(forKey: key) else { return library }
-        LocalStore.shared.set(true, forKey: key)
+        guard !storage.bool(forKey: key) else { return library }
+        storage.set(true, forKey: key)
         let duplicates = BackupMerge.duplicateRecipeIDs(in: library)
         guard !duplicates.isEmpty else { return library }
         for id in duplicates {
