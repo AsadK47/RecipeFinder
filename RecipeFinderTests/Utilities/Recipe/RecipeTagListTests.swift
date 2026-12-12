@@ -52,4 +52,20 @@ struct RecipeTagListTests {
     func removingAbsentTag() {
         #expect(RecipeTagList.removing("Quick", from: ["Vegan", "Spicy"]) == ["Vegan", "Spicy"])
     }
+
+    @MainActor
+    @Test("A tag row shows each name once, so twins get no duplicate ids")
+    func tagRowDedupes() {
+        let row = TagRowView(tags: ["Vegan", "vegan", " Vegan ", "  ", "Spicy"])
+        #expect(row.visibleTags == ["Vegan", "Spicy"])
+        #expect(row.hiddenCount == 0)
+    }
+
+    @MainActor
+    @Test("A tag row counts hidden tags after removing twins")
+    func tagRowHiddenCountAfterDedupe() {
+        let row = TagRowView(tags: ["A", "a", "B", "C", "D"], maxVisible: 2)
+        #expect(row.visibleTags == ["A", "B"])
+        #expect(row.hiddenCount == 2)
+    }
 }
