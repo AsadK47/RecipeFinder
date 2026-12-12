@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `IngredientCatalog` chip sort resolved by deleting the unused type, 20a130c (builder 2026-12-12; leftover branch agent/ingredient-catalog-dead auto-cleanup). Next: Inbox 🟡 delete dead `CategoryClassifier.groupSimilarIngredients` + `descriptorWords` with `CategoryClassifierGroupingTests`.
 ✅ Inbox 🟡 `ActiveFiltersBar` selected chip order landed e06cb88..548cd21 (builder 2026-12-12; leftover branches agent/active-chips-order auto-cleanup, agent/active-chips-order-red unmerged — delete). Next: Inbox 🟡 `IngredientCatalog` chips → `localizedStandardCompare` (IngredientCatalog.swift:9,23).
 ✅ Inbox 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort landed f23111c..c2abd6c (builder 2026-12-12; leftover branches agent/facet-sort auto-cleanup, agent/facet-sort-red unmerged — delete). Next: Inbox 🟡 `ActiveFiltersBar` selected chips from `Array(Set)` → sorted, then 🟡 `IngredientCatalog` chips → `localizedStandardCompare`.
 ✅ Inbox 🟡 `TagRowView` twin ids landed 159b985..56927ac (builder 2026-12-12; leftover branch agent/tag-row-shown auto-cleanup). Next: Inbox 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort → `localizedStandardCompare`.
