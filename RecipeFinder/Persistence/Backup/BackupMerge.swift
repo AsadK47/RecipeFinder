@@ -44,7 +44,7 @@ enum BackupMerge {
     /// Restoring onto recipes already here (same id). Samples are re-seeded with fixed ids before a restore, so a
     /// plain union kept the fresh copy and dropped the user's cooks, favourite, rating, tags and edits. Returns the
     /// stored recipes that change: state is merged (most cooks, latest cook, favourite if either, the stored rating
-    /// unless unrated, tags unioned by `nameKey`); the backup's text replaces a stored copy only when that copy is an untouched
+    /// unless unrated, tags unioned by `nameKey` — a backup's new tags tidied, blanks skipped); the backup's text replaces a stored copy only when that copy is an untouched
     /// sample. Photos stay as stored — backups don't carry the image files.
     static func restoredUserState(
         existing: [RecipeModel],
@@ -65,7 +65,8 @@ enum BackupMerge {
             merged.isFavorite = stored.isFavorite || backup.isFavorite
             merged.rating = stored.rating > 0 ? stored.rating : backup.rating
             var seenTags = Set(stored.tags.map(\.nameKey))
-            merged.tags = stored.tags + backup.tags.filter { seenTags.insert($0.nameKey).inserted }
+            let newTags = backup.tags.map(\.spacingCollapsed).filter { !$0.isEmpty && seenTags.insert($0.nameKey).inserted }
+            merged.tags = stored.tags + newTags
             let stateChanged = merged.cookCount != stored.cookCount || merged.lastCookedAt != stored.lastCookedAt
                 || merged.isFavorite != stored.isFavorite || merged.rating != stored.rating || merged.tags != stored.tags
             return takeText || stateChanged ? merged : nil
