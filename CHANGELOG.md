@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-12 · Chocolate mousse lists the right chocolate · 451b0ee
+- For you: The bundled Chocolate Aquafaba Mousse now asks for 100 g dark chocolate, the amount its method melts and grates, so your shopping list matches what you'll use.
+- Behind the build: the new test failed on the old 200 g first, then passed; a reviewer caught a test bug before landing and a challenger found nothing to fix.
+
 ## 2026-12-12 · Active filter chips stay in order · 548cd21
 - For you: The filter chips above your recipes now stay in a steady order — courses, tags and cuisines A to Z, cook times shortest first and diets as in the filter sheet — so a chip stays where you saw it.
 - Behind the build: two new tests failed on the old order first, then passed; a reviewer and a challenger found nothing to fix.
