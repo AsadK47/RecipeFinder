@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-12, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-12 Inbox 🟡 `TagRowView` twin ids — `agent/tag-row-shown` (00b702e), CI pending.
 - Profile: ✅ 🐞 Profile redesign DONE — slices 1 efa400e..4ca1e90, 2 638ed18..cdb5460, 3 8114447..fce728d (builder 2026-12-11).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -275,6 +276,11 @@ auto-cleanup). ✅ 🟡 seen-red runs recorded (run 45013327147; leftover unmerg
 no shop chosen") + §4.3 clause and date 22 Nov 2026 from `PrivacyPolicyView.swift` to `privacy.html`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **TagRowView twin ids** (`agent/tag-row-shown`, builder 2026-12-12): `TagRowView.init` runs `RecipeTagList.shown`
+  once (not in `body`) and stores `visibleTags`/`hiddenCount`, so "+N" counts names, not raw twins. Pre-mortem:
+  (1) twin pills still show → `tagRowDedupes`; (2) "+N" miscounts → `tagRowHiddenCountAfterDedupe`; (3) Swift 6
+  isolation on the View in tests → `@MainActor` tests, CI compiles. Left: an all-blank old tag list still shows an
+  empty Tags card / row (callers gate on raw `recipe.tags.isEmpty`) — only pre-tidy recipes.
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
   `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
