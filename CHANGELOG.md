@@ -714,7 +714,7 @@ anything else between entries):
 - Behind the build: a test that failed on the old recipe now checks every gluten-free starter names no gluten source; a reviewer and a challenger checked the update path.
 
 ## 2026-11-25 · Inbox hide unmatched diet chips · 138fb26
-- For you: Recipe filters now offer Vegetarian and Vegan, the diets every recipe is tagged for, so each chip you tap finds dishes. More diets arrive with a fuller diet feature.
+- For you: Recipe filters now offer Vegetarian and Vegan, the diets the bundled recipes are tagged with, so each chip you tap finds dishes. More diets arrive with a fuller diet feature.
 - Behind the build: a test now checks every diet chip on offer finds bundled recipes; a reviewer and a challenger read the change.
 
 ## 2026-11-25 · TestFlight feedback stays private · 8b04b9f
@@ -734,7 +734,7 @@ anything else between entries):
 - Behind the build: new tests failed on the old code first; a reviewer and a challenger checked it, and the challenger's iCloud case is now handled too.
 
 ## 2026-11-25 · Inbox undoNote Task not cancelled · 061585b
-- For you: On Plan, taking a meal off straight after an Undo now shows its own message with Undo clearly, without the earlier "stayed off" note covering it.
+- For you: On Plan, taking a meal off straight after an Undo now shows its own message and Undo button, without the earlier "stayed off" note covering it.
 - Behind the build: a reviewer and a challenger checked the timing; the challenger also caught a note that could appear late after leaving Plan, fixed too.
 
 ## 2026-11-25 · Inbox take-off count counts later-week copies · 5476015
@@ -742,7 +742,7 @@ anything else between entries):
 - Behind the build: a reviewer and a challenger each found a miscount in the first fix, so the count now follows your taps, with tests for every case they found.
 
 ## 2026-11-24 · Inbox Privacy 6.5 + 7.3 wording · d4f516e
-- For you: The Privacy Policy now describes the sharing you can already do — recipes, your shopping list and My Cookbook pages through the share sheet — and says plainly that beta crash reports are public too.
+- For you: The Privacy Policy now describes the sharing you can already do — recipes, your shopping list and My Cookbook pages through the share sheet — and how beta feedback reaches the Developer.
 - Behind the build: a reviewer and a challenger checked every line against the app's code and both found the shopping list share the first draft missed.
 
 ## 2026-11-24 · Inbox search placeholder copy · 57e10d0

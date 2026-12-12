@@ -7,7 +7,7 @@ Beta link: https://testflight.apple.com/join/UJWrMbk2 · Site: https://recipefin
 
 > Hey! I've been building a recipe app called RecipeFinder and I'm looking for a few people who cook to try it
 > for a week or two. It keeps your recipes, plans the week's dinners and writes the shopping list for you.
-> Everything stays on your phone (or your own iCloud). If you're up for it, this link installs the beta:
+> Your recipes and plans stay on your phone (and in your own iCloud if you turn on sync). If you're up for it, this link installs the beta:
 > https://testflight.apple.com/join/UJWrMbk2 — any feedback, even "this bit confused me", is gold. Thanks!
 
 ## LinkedIn
@@ -15,8 +15,8 @@ Beta link: https://testflight.apple.com/join/UJWrMbk2 · Site: https://recipefin
 > For the past two years I've been building RecipeFinder, an iPhone app for people who cook at home.
 >
 > It brings your recipes into one place (paste a link, a photo or a PDF), helps you pick the week's dinners with a
-> quick swipe, and turns them into a shopping list that follows your route round the shop. Your data stays on your
-> phone and in your own iCloud.
+> quick swipe, and turns them into a shopping list that follows your route round the shop. Your recipes and plans
+> stay on your phone, and in your own iCloud when you turn on sync.
 >
 > It's open source, and it's now in public beta. I'm looking for 10 home cooks to use it for a couple of weeks and
 > tell me what works and what doesn't.
