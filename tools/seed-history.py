@@ -7,7 +7,7 @@ sample against these to tell an untouched old copy (refresh it) from one the use
 Run from the repo root with full history (`git fetch --unshallow`), then bump
 BundledRecipeCatalog.sampleRefreshVersion.
 """
-import json, subprocess
+import json, subprocess, sys
 
 SEED = "RecipeFinder/RecipeSeed/recipes_seed.json"
 OUT = "RecipeFinder/RecipeSeed/recipes_seed_history.json"
@@ -19,6 +19,12 @@ KEEP = ["id", "name", "category", "difficulty", "prepTime", "cookingTime", "base
 
 def key(r):
     return json.dumps({f: r.get(f) for f in CONTENT}, sort_keys=True, ensure_ascii=False)
+
+shallow = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], capture_output=True, text=True,
+                         check=True).stdout.strip()
+if shallow != "false":
+    sys.exit("seed-history: this clone is shallow, so older seed versions are missing; "
+             "run `git fetch --unshallow` first. Nothing written.")
 
 current = {r["id"]: r for r in json.load(open(SEED))}
 commits = subprocess.run(["git", "log", "--format=%H", "--", SEED], capture_output=True, text=True,
