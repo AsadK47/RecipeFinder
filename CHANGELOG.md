@@ -610,7 +610,7 @@ anything else between entries):
 - Behind the build: a new test failed on the old take-off first; a reviewer and a challenger read it, and the reviewer caught next week's dropped copy of a weekly meal, fixed before it shipped.
 
 ## 2026-11-27 · Inbox Privacy sharing and feedback wording · d23f5d9
-- For you: The Privacy Policy now describes what a shared My Cookbook page shows (your photo or the recipe's picture, the dish's name, how often you've made it and your stars) and how beta feedback is deleted on request.
+- For you: The Privacy Policy now describes what a shared My Cookbook page shows (your photo or the recipe's picture, the dish's name, how often and when you last made it, and your stars) and how beta feedback is deleted on request.
 - Behind the build: each sentence was checked against the share card and feedback code; a reviewer and a challenger both caught the photo order, fixed before it shipped.
 
 ## 2026-11-27 · Inbox TimeExtractor dash/fraction normalisation · 227fa51
