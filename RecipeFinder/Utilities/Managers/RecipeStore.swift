@@ -115,7 +115,7 @@ final class RecipeStore: RecipeStoring {
             // Repair flags first: dedupe only removes sample copies, and legacy samples lacked the flag.
             let repaired = await repairLegacySampleFlags(in: fetched)
             let deduped = removeDuplicateCopies(from: repaired)
-            let refreshed = await refreshStaleSamples(in: deduped, storage: storage)
+            let refreshed = deduped
             // The repair and refresh await too; a newer load's library wins.
             guard generation == loadGeneration else { return }
             recipes = refreshed
