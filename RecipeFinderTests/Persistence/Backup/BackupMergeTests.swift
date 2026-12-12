@@ -198,6 +198,20 @@ import Foundation
         #expect(merged.photoNames == ["RecipeImages/x.jpg"])
     }
 
+    /// Challenger 2026-12-11: tags were unioned by exact string, so restoring added " vegan" beside "Vegan".
+    @Test(arguments: [(["Vegan"], [" vegan", "Quick"], ["Vegan", "Quick"]),
+                      (["Vegan"], ["vegan\n"], ["Vegan"]),
+                      ([], ["Quick", "quick ", "Spicy"], ["Quick", "Spicy"])])
+    func restoredUserState_tagsUnionByNameKey(stored: [String], backup: [String], expected: [String]) {
+        let id = UUID()
+        let mine = Self.sample(id: id, tags: stored)
+        let theirs = Self.sample(id: id, tags: backup)
+
+        let updates = BackupMerge.restoredUserState(existing: [mine], incoming: [theirs]) { _ in false }
+
+        #expect((updates.first?.tags ?? stored) == expected)
+    }
+
     @Test func restoredUserState_nothingToChange_returnsNothing() {
         let id = UUID()
         let stored = Self.sample(id: id, cookCount: 2)
