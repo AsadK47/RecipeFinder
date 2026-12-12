@@ -2,7 +2,7 @@ name: Clean up agent branches
 
 # Daily: delete `agent/*` branches whose changes are already on main (agents can't delete remote branches themselves).
 # "Already on main" uses patch identity (`git cherry`), so branches merged after a rebase count too. Branches with
-# any commit not on main, or a merge commit main doesn't contain, are left alone.
+# any commit not on main, or a merge commit (not on main) that changes more than a clean merge, are left alone.
 
 on:
   schedule:

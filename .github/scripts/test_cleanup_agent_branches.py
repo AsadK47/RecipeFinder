@@ -87,7 +87,26 @@ class CleanupAgentBranchesTests(unittest.TestCase):
         out = self.run_cleanup()
 
         self.assertEqual(self.remote_agent_branches(), ["agent/batch"], out)
-        self.assertIn("has a merge commit not on main", out)
+        self.assertIn("has a merge commit with its own changes", out)
+
+    def test_deletes_branch_with_catch_up_merge_after_it_lands_by_rebase(self):
+        # A lane merged origin/main in to catch up, then landed by rebase: main never holds that merge commit,
+        # but it changed nothing a clean merge wouldn't, so the branch is done.
+        self.git("checkout", "-q", "-b", "agent/catchup")
+        self.commit("lane", "lane.txt")
+        self.git("checkout", "-q", "main")
+        self.commit("main moves", "main.txt")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "agent/catchup")
+        self.git("merge", "-q", "--no-ff", "-m", "catch up", "main")
+        self.push_branch("agent/catchup")
+        self.git("checkout", "-q", "main")
+        self.git("cherry-pick", "agent/catchup~1")
+        self.git("push", "-q", "origin", "main")
+
+        out = self.run_cleanup()
+
+        self.assertEqual(self.remote_agent_branches(), [], out)
 
     def test_deletes_batch_once_main_fast_forwards_to_it(self):
         self.git("checkout", "-q", "-b", "agent/side")
