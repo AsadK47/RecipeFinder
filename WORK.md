@@ -73,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `BackupMerge` tags → `nameKey` landed 76df786..d5d6367 (builder 2026-12-12; TasteFingerprint "quick" ticked stale; leftover branches agent/backup-tag-key auto-cleanup, agent/backup-tag-key-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort, or the new 🟡 `NotesStepView` exact tags.
 ✅ Inbox 🟡 `RecipeFilterCriteria` tag filter → `nameKey` landed e0ee3e7..edb8cf4 (builder 2026-12-11; leftover branches agent/tag-name-key auto-cleanup, agent/tag-name-key-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. the new 🟡 `TasteFingerprint` "quick" tag → `nameKey`.
 ✅ Inbox 🟡 DiscoveryPool lowercases without trimming (4 lines) landed 91b0f31..1a458cf (builder 2026-12-11; leftover branches agent/discovery-name-key auto-cleanup, agent/discovery-name-key-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. the new 🟡 `RecipeFilterCriteria` tag filter → `nameKey`.
 ✅ Inbox 🟡 Name matching left raw landed 103370d..1f66a9e (builder 2026-12-11; leftover branches agent/name-key-one-rule auto-cleanup, agent/name-key-one-rule-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 Shared file follow-ups (persist held file across kill; first-run UI test), or 🔴 website privacy.html (website session).
