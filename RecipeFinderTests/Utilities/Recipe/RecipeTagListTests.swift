@@ -30,4 +30,26 @@ struct RecipeTagListTests {
         let shown = RecipeTagList.suggestions(["Quick", "Vegan", "Date Night"], excluding: ["vegan", " date  night"])
         #expect(shown == ["Quick"])
     }
+
+    @Test("Shown tags keep one per name, tidied, first spelling wins")
+    func shownDedupesByNameKey() {
+        let shown = RecipeTagList.shown(["Vegan", "Vegan", " vegan ", "", "  ", "Date   Night", "Spicy"])
+        #expect(shown == ["Vegan", "Date Night", "Spicy"])
+    }
+
+    @Test("Shown tags are empty for no tags")
+    func shownEmpty() {
+        #expect(RecipeTagList.shown([]).isEmpty)
+    }
+
+    @Test("Removing a tag removes every twin of its name and keeps the rest")
+    func removingDropsTwins() {
+        let left = RecipeTagList.removing("Vegan", from: ["Vegan", "Spicy", " vegan", "VEGAN"])
+        #expect(left == ["Spicy"])
+    }
+
+    @Test("Removing a tag that is not there changes nothing")
+    func removingAbsentTag() {
+        #expect(RecipeTagList.removing("Quick", from: ["Vegan", "Spicy"]) == ["Vegan", "Spicy"])
+    }
 }
