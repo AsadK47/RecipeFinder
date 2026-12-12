@@ -742,7 +742,7 @@ anything else between entries):
 - Behind the build: a reviewer and a challenger each found a miscount in the first fix, so the count now follows your taps, with tests for every case they found.
 
 ## 2026-11-24 · Inbox Privacy 6.5 + 7.3 wording · d4f516e
-- For you: The Privacy Policy now describes the sharing you can already do — recipes, your shopping list and My Cookbook pages through the share sheet — and how beta feedback reaches the Developer.
+- For you: The Privacy Policy now describes the sharing you can already do — recipes, your shopping list and My Cookbook pages through the share sheet — and said beta crash reports were public (private since 25 Nov).
 - Behind the build: a reviewer and a challenger checked every line against the app's code and both found the shopping list share the first draft missed.
 
 ## 2026-11-24 · Inbox search placeholder copy · 57e10d0

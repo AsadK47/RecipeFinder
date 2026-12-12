@@ -36,7 +36,7 @@ Title: **[iOS] RecipeFinder — recipes, weekly dinner planning and a smart shop
 > - Swipe through dinners to plan your week
 > - A shopping list built from your plan, sorted in the order you walk the shop
 > - Cooking mode with step timers
-> - Your data stays on your device and your own iCloud; open source (AGPL-3.0)
+> - Your recipes and plans stay on your device, and in your own iCloud when you turn on sync; open source (AGPL-3.0)
 >
 > Looking for people who'll cook with it for a week or two and send feedback through TestFlight.
 > Link: https://testflight.apple.com/join/UJWrMbk2
