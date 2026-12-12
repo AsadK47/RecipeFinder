@@ -201,7 +201,10 @@ import Foundation
     /// Challenger 2026-12-11: tags were unioned by exact string, so restoring added " vegan" beside "Vegan".
     @Test(arguments: [(["Vegan"], [" vegan", "Quick"], ["Vegan", "Quick"]),
                       (["Vegan"], ["vegan\n"], ["Vegan"]),
-                      ([], ["Quick", "quick ", "Spicy"], ["Quick", "Spicy"])])
+                      ([], ["Quick", "quick ", "Spicy"], ["Quick", "Spicy"]),
+                      // Reviewers 2026-12-12: a backup's blank or untidy tags landed as written.
+                      ([], ["", "  ", " Spicy"], ["Spicy"]),
+                      (["Vegan"], ["  Hot \t sauce\n"], ["Vegan", "Hot sauce"])])
     func restoredUserState_tagsUnionByNameKey(stored: [String], backup: [String], expected: [String]) {
         let id = UUID()
         let mine = Self.sample(id: id, tags: stored)
