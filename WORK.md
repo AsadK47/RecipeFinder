@@ -1,7 +1,6 @@
 # WORK.md — handoff (2026-12-12, builder agent)
 
 ## In progress
-- Inbox: 🚧 builder agent 2026-12-12 🟡 `NotesStepView` duplicate tag ForEach ids — branch agent/notes-tag-dupes.
 - Profile: ✅ 🐞 Profile redesign DONE — slices 1 efa400e..4ca1e90, 2 638ed18..cdb5460, 3 8114447..fce728d (builder 2026-12-11).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
@@ -74,6 +73,7 @@ Three parallel lanes (owner 2026-11-15), batch landing via `agent/batch` (BACKLO
   (leftover branch agent/theme-symbols, auto-cleanup).
 
 ## Next action
+✅ Inbox 🟡 `NotesStepView` duplicate tag ForEach ids landed 9bcbd00..bed4f0d (builder 2026-12-12; leftover branches agent/notes-tag-dupes auto-cleanup, agent/notes-tag-dupes-red unmerged — delete). Next: Inbox 🟡 tidy + dedupe tags on save (backup-added recipes and the recipe editor) — one `RecipeTagList.shown` call where recipes are saved, or 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort.
 ✅ Inbox 🟡 `BackupMerge.restoredUserState` blank/untrimmed tags landed 9826c81..235a240 (builder 2026-12-12; leftover branches agent/backup-tag-tidy auto-cleanup, agent/backup-tag-tidy-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. the new 🟡 recipes a backup adds keep raw tags, 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort, or 🟡 `NotesStepView` duplicate ForEach ids.
 ✅ Inbox 🟡 `NotesStepView` editor tags → `nameKey` landed 7852b83..e95f390 (builder 2026-12-12; leftover branches agent/notes-tag-key auto-cleanup, agent/notes-tag-key-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `BackupMerge.restoredUserState` blank/untrimmed tags, or 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort.
 ✅ Inbox 🟡 `BackupMerge` tags → `nameKey` landed 76df786..d5d6367 (builder 2026-12-12; TasteFingerprint "quick" ticked stale; leftover branches agent/backup-tag-key auto-cleanup, agent/backup-tag-key-red unmerged — delete). Next: the next unticked Inbox 🐞/🟡 needing no owner — e.g. 🟡 `RecipeFilterCriteria.distinctNames` case-sensitive sort, or the new 🟡 `NotesStepView` exact tags.
