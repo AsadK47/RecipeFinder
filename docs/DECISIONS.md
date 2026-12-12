@@ -4,6 +4,10 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-12 · Every recipe save stores tidy tags (RecipeSaveParameters / updateRecipe)
+- Tidy at the persistence write, not at each caller (editor, backup add): one place covers editor, backup additions, seeding, background updates and iCloud copy merge. Fetch stays raw, so existing stored tags change only when that recipe is next saved (rejected: a migration pass — rewrites every synced recipe for an invisible gain). Twins collapse to the first spelling, the editor's existing rule.
+- Pre-mortem: blank/twin tag still stored on insert → `saveRecipeModel_newRecipe_tidiesTags`; on update → `updateRecipe_tidiesTags`; devices flip-flop over tags → tidy is idempotent and only on local save (challenger checked). Not fixed: in-memory copy after save stays untidy (Inbox 🟡).
+
 ## 2026-12-12 · Editor shows one tag chip per name (RecipeTagList.shown/removing)
 - Display-only: the editor shows tidied, de-duplicated tags and × removes every `nameKey` twin; the stored array is not rewritten on load (rejected: `onAppear` rewrite — marks the draft dirty, and tidying on save is its own Inbox item). Rejected: iterating indices (would still show twin chips).
 - Pre-mortem: duplicate ids → `shown` unique-by-nameKey test; × leaves a raw twin (" vegan") → `removing` twins test; blank chip → blanks-dropped case. Not caught by tests: a view regressing to `ForEach(tags…)` (no view test, accepted).

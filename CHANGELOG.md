@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-12 · Saved recipes keep tidy tags · 6dc331b
+- For you: Saving a recipe, or adding recipes from a backup, now stores each tag once, with tidy spacing and empty tags left out.
+- Behind the build: one shared tag rule now runs on every recipe save; two new tests failed on the old code first, and a reviewer and a challenger found nothing to fix.
+
 ## 2026-12-12 · Recipe tags show once each in the editor · bed4f0d
 - For you: Editing a recipe that picked up the same tag twice now shows it once, and tapping × removes it cleanly.
 - Behind the build: two small tested helpers now pick the chips to show and what to remove; the new tests failed on the old code first, and a reviewer and a challenger found nothing to fix.

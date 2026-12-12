@@ -56,6 +56,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-12-12 (item pass: save tag tidy — reviewer 0, challenger 0 defects; not fixed below)
+- ⚔️ [Data] `repairLegacySampleFlags` saves tidied tags but snapshots its untidy in-memory copy, so `refreshStaleSamples` skips such a sample for one launch and refreshes it the next — accepted (one-time path, no data lost); the Inbox 🟡 `RecipeStore.save` in-memory fix removes it.
+
 ## 2026-12-12 (item pass: backup tag tidy — reviewer 0, challenger 0 defects; not fixed below)
 - ⚔️ [Data] Zero-width characters (U+200B, U+FEFF) aren't whitespace to Swift, so a "\u{200B}" tag survives as invisible and "Vegan\u{200B}" ≠ "Vegan" — same in `RecipeTagList`; `nameKey` is the place to fix it if it ever shows up.
 - ⚔️ [Data] No length cap on tags (restore or editor) — no current harm.
