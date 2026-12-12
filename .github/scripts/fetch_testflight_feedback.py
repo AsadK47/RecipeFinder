@@ -13,7 +13,7 @@ Deleting a notice removes its marker, so before deleting one whose submission Ap
 owner first saves its submission id in the repository Actions secret `TF_RETIRED_IDS` (Settings → Secrets and
 variables → Actions; one line, ids separated by spaces or commas — a secret can't be read back, so re-enter the
 whole list), then deletes the notice; the job skips those ids. A secret, not a file or a variable: the repo and its
-run logs are public (a variable is printed in the step's env; a one-line secret is masked), so no trace is left.
+run logs are public (a variable is printed in the step's env; a one-line secret is masked), so no public trace is left.
 
 Env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, BUNDLE_ID, GITHUB_TOKEN, GITHUB_REPOSITORY, TF_RETIRED_IDS (optional).
 """

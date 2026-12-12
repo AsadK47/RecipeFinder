@@ -25,7 +25,7 @@ class RetiredIdTests(unittest.TestCase):
         # The notice shows the id as `id`; a copy with the backticks must still match.
         self.assertEqual(parse_retired("`abc-123`, def-456"), {"abc-123", "def-456"})
 
-    def test_unset_variable_is_empty(self):
+    def test_unset_secret_is_empty(self):
         self.assertEqual(parse_retired(""), set())
         self.assertEqual(parse_retired(None), set())
 
@@ -51,7 +51,7 @@ class RetiredIdTests(unittest.TestCase):
 
 
 class MainWiringTests(unittest.TestCase):
-    def test_main_skips_ids_in_the_variable(self):
+    def test_main_skips_ids_in_the_secret(self):
         posted = []
 
         def fake_call(method, url, token):
