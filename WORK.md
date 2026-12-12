@@ -1,6 +1,7 @@
 # WORK.md — handoff (2026-12-12, builder agent)
 
 ## In progress
+- 🚧 builder agent 2026-12-12 Inbox 🟡 `RecipeStore.load()` storage seam + load-level sample-refresh test — `agent/load-refresh-seam` (92d3cb9), red proof `agent/load-refresh-seam-red`. Pre-mortem: (1) seam misses a `.shared` path → grep; (2) test passes without the refresh call → red branch; (3) wait loop flaky → asserts isLoading false.
 - Profile: ✅ 🐞 Profile redesign DONE — slices 1 efa400e..4ca1e90, 2 638ed18..cdb5460, 3 8114447..fce728d (builder 2026-12-11).
 - Plan: ✅ 🐞 Plan week redesign (2)+(3) day strip landed 2f42c61, (1) header df44f34, (4) use soon 38a2ecb, (5) fill the week d8eb8a0 (builder 2026-12-07). ✅ Month dots b312ea8 (builder 2026-12-08) — redesign done.
 - Vision reset: ✅ all four slices landed (D 3d96dc1, C 3ff6c19, A 2f2fc78, B ab8bc8c). Open: website privacy.html (separate repo) to mirror 4.2/4.3 food preferences lines. `UseSoon.pairs` dead since Today went → Smells.
