@@ -14,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ Inbox 🟡 split-line purpose word landed 5a478b22..f91f886f (builder 2026-12-13). Next: the next unticked Inbox 🐞/🟡 needing no owner.
+✅ Inbox 🐞 workflow (e) What to Test scopes landed 265978a..61530d3 (builder 2026-12-13). Next: the next unticked Inbox 🐞/🟡 needing no owner (candidate: promote `.p8` `trap` + owner-OK note in `testflight-promote.yml`, Inbox line after the notes one).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and

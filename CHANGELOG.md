@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-13 · What to Test lists app changes · 61530d3
+- For you: Each TestFlight build's "What to Test" now lists the changes you can try in the app, so the notes are quicker to read.
+- Behind the build: the notes script sets aside commits about tests, CI and build tooling; a reviewer and a challenger ran it over the whole commit history and their catches were fixed before landing.
+
 ## 2026-12-13 · Cooking steps show the right half of a split ingredient · f91f886f
 - For you: When a recipe lists an ingredient twice for different jobs, like caster sugar for the cake and for the drizzle, a cooking step that says "the drizzle sugar" or "the oil for the rice" now shows just that amount.
 - Behind the build: new tests failed on the old code first, then passed; a reviewer and a challenger checked every bundled recipe it changes, and the challenger's two tricky phrasings were fixed before landing.

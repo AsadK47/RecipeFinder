@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-13 · What to Test: drop test-worded subjects whole
+- **Whole subject, not a clause cut** (`.github/scripts/testflight_notes.py`): the first version cut ", "/" and "
+  clauses naming tests; the reviewer showed it garbles real subjects ("sharpen, darken and test the card" → "Sharpen,
+  darken"; "salt and pepper tests" → "Show salt") and lets test-first commits through as features. Accepted cost: an
+  app fix whose subject also mentions tests/screenshots/Xcode/main actor gets no line (testers see fewer, never
+  broken, lines). Scope filter drops a subject only when *all* its scopes are internal (`debug,import` stays).
+  Landing the script triggers a TestFlight upload (its path is in testflight.yml's filter, on purpose).
+
 ## 2026-12-13 · Split-line ingredients: purpose word beside the name
 - **Purpose word beside the name** (`StepIngredientMatcher.rowsNamedBeside`): local evidence ("the drizzle sugar",
   "the oil for the rice", "the red-sauce salt") overrides the whole-step rule only when *every* mention of the shared
