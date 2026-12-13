@@ -156,13 +156,46 @@ struct StepIngredientMatcherTests {
     @Test("Without evidence for one row, every same-name row stays", arguments: [
         // No purpose named, and neither row is plain.
         ("Season the chicken with the salt.", ["salt, for the marinade", "salt, for the batter"]),
-        // Both purposes named once.
-        ("As the cake cools, stir the drizzle sugar together.", ["caster sugar, for the cake", "caster sugar, for the drizzle"]),
+        // Both purposes named, and the sugar named bare.
+        ("The cake and the drizzle both take the sugar.", ["caster sugar, for the cake", "caster sugar, for the drizzle"]),
         // Prep notes only, and not named.
         ("Add the garlic.", ["garlic, minced", "garlic, roughly chopped"]),
     ])
     func noEvidenceKeepsAll(step: String, names: [String]) {
         #expect(used(step, names) == [0, 1])
+    }
+
+    @Test("A purpose word beside the name picks that row, even when the step names other purposes", arguments: [
+        // Before the name ("the drizzle sugar"), after it ("the sugar for the cake").
+        ("As the cake cools in the tin, stir the lemon juice and the drizzle sugar together.", [1]),
+        ("Cream the butter with the cake sugar until light, ready for the drizzle later.", [0]),
+        ("Stir the caster sugar for the drizzle into the juice while the cake bakes.", [1]),
+        // Each mention names its own row: both stay.
+        ("Add the cake sugar now and the drizzle sugar later.", [0, 1]),
+        // One mention with nothing beside it: the whole step is the evidence, which names both.
+        ("Stir the drizzle sugar into the juice, then sprinkle the cake with sugar.", [0, 1]),
+    ])
+    func purposeBesideTheName(step: String, expected: [Int]) {
+        #expect(used(step, ["caster sugar, for the cake", "caster sugar, for the drizzle"]) == expected)
+    }
+
+    @Test("A hyphenated purpose beside the name picks its row ('the red-sauce salt')")
+    func hyphenatedPurposeBesideTheName() {
+        let names = ["salt, for the white sauce", "salt, for the red sauce", "ketchup"]
+        #expect(used("Make the white sauce later; now stir the red-sauce salt into the ketchup.", names) == [1, 2])
+    }
+
+    @Test("A name inside a purpose phrase ('for the egg wash') isn't a mention of that ingredient")
+    func nameInsidePurposeIsNotAMention() {
+        let names = ["large egg", "large egg, for the egg wash", "oat milk", "oat milk, for the egg wash"]
+        let step = "Beat the egg for the egg wash with the oat milk for the egg wash, then knead the dough."
+        #expect(used(step, names) == [1, 3])
+    }
+
+    @Test("A name inside another row's longer name ('dark soy sauce') isn't a mention of the shorter rows")
+    func mentionInsideLongerName() {
+        let names = ["soy sauce, for the marinade", "soy sauce, for the sauce", "dark soy sauce"]
+        #expect(used("Marinate the beef, then stir the sauce soy sauce with the dark soy sauce.", names) == [1, 2])
     }
 
     @Test("A purpose word inside another ingredient's name ('oyster sauce') doesn't pick the 'for the sauce' row")

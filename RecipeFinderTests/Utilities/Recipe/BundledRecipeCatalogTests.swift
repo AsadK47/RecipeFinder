@@ -477,6 +477,17 @@ struct BundledRecipeCatalogTests {
         #expect(used.contains { $0.index == parsley }, "no step uses the dried parsley")
     }
 
+    @Test("Lemon Drizzle Cake's steps show the cake sugar and the drizzle sugar each on their own step")
+    func lemonDrizzleSugarsSplit() throws {
+        let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == "Lemon Drizzle Cake" })
+        let cake = try #require(recipe.ingredients.firstIndex { $0.name == "caster sugar, for the cake" })
+        let drizzle = try #require(recipe.ingredients.firstIndex { $0.name == "caster sugar, for the drizzle" })
+        let creams = try #require(recipe.instructions.first { $0.localizedCaseInsensitiveContains("cake sugar") })
+        let stirs = try #require(recipe.instructions.first { $0.localizedCaseInsensitiveContains("drizzle sugar") })
+        #expect(StepIngredientMatcher.uses(in: creams, from: recipe.ingredients).map(\.index).filter { [cake, drizzle].contains($0) } == [cake])
+        #expect(StepIngredientMatcher.uses(in: stirs, from: recipe.ingredients).map(\.index).filter { [cake, drizzle].contains($0) } == [drizzle])
+    }
+
     @Test("Mandarin Coconut Sponge Cake sweetens the cream with icing sugar and makes the cornstarch optional")
     func mandarinSpongeCornstarchIsOptional() throws {
         // The source's "1 tbsp cornstarch/ 3 tbsp icing sugar" reads as either-or; double cream holds firm peaks alone.
