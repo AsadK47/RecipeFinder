@@ -150,6 +150,16 @@ struct RecipeFinderApp: App {
     }
     
     private func configureNavigationBar() {
+        let navBarAppearance = UINavigationBar.appearance()
+        let appearance = Self.navigationBarAppearance()
+        navBarAppearance.tintColor = AppTheme.navigationBarText
+        navBarAppearance.standardAppearance = appearance
+        navBarAppearance.compactAppearance = appearance
+        navBarAppearance.scrollEdgeAppearance = appearance
+    }
+
+    /// The nav bar's look, built apart from the global proxy so tests can check its colours.
+    static func navigationBarAppearance() -> UINavigationBarAppearance {
         let appearance = UINavigationBarAppearance()
         appearance.configureWithTransparentBackground()
         appearance.backgroundColor = AppTheme.navigationBarScrim
@@ -169,12 +179,7 @@ struct RecipeFinderApp: App {
         ]
         
         appearance.backButtonAppearance.normal.titleTextAttributes = [.foregroundColor: AppTheme.navigationBarText]
-        
-        let navBarAppearance = UINavigationBar.appearance()
-        navBarAppearance.tintColor = AppTheme.navigationBarText
-        navBarAppearance.standardAppearance = appearance
-        navBarAppearance.compactAppearance = appearance
-        navBarAppearance.scrollEdgeAppearance = appearance
+        return appearance
     }
     
     private func configureSearchBar() {

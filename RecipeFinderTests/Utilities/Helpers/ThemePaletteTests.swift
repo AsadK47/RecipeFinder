@@ -156,6 +156,23 @@ struct ThemePaletteTests {
         }
     }
 
+    @Test("The nav bar's title, large title and back button use the adaptive nav-bar text colour")
+    @MainActor
+    func navigationBarAppearanceUsesAdaptiveText() {
+        let appearance = RecipeFinderApp.navigationBarAppearance()
+        let colours = [appearance.titleTextAttributes[.foregroundColor],
+                       appearance.largeTitleTextAttributes[.foregroundColor],
+                       appearance.backButtonAppearance.normal.titleTextAttributes[.foregroundColor]]
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            let expected = AppTheme.navigationBarText.resolvedColor(with: traits)
+            for colour in colours {
+                #expect((colour as? UIColor)?.resolvedColor(with: traits) == expected, "\(style.rawValue)")
+            }
+        }
+        #expect(appearance.backgroundColor == AppTheme.navigationBarScrim)
+    }
+
     @Test("White text reads on every Dark gradient stop (≥4.5:1)", arguments: themes)
     func darkGradientCarriesWhiteText(theme: AppTheme.ThemeType) {
         #expect(theme.swatch.gradientDark.allSatisfy { $0.srgb.contrast(with: .white) >= 4.5 })

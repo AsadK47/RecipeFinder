@@ -34,7 +34,12 @@ struct BadgePagerView: View {
 
     /// VoiceOver's Next / Previous badge actions (on the title), so paging isn't three-finger-swipe only.
     private func step(_ offset: Int) {
-        if let next = BadgeShelf.neighbour(of: selection, in: badges, offset: offset) { selection = next }
+        guard let next = BadgeShelf.neighbour(of: selection, in: badges, offset: offset) else { return }
+        selection = next
+        // The acting title scrolls away with its page, so say which badge is now showing.
+        if let index = badges.firstIndex(where: { $0.id == next }) {
+            AccessibilityNotification.Announcement("\(badges[index].title), \(index + 1) of \(badges.count)").post()
+        }
     }
 
     var body: some View {
@@ -46,7 +51,9 @@ struct BadgePagerView: View {
                     BadgePage(badge: badge, metrics: metrics, tilt: reduceMotion ? nil : tilt, onEarn: { action in
                         dismiss()
                         onEarn(action)
-                    }, onStep: step)
+                    }, onStep: step,
+                    hasPrevious: BadgeShelf.neighbour(of: badge.id, in: badges, offset: -1) != nil,
+                    hasNext: BadgeShelf.neighbour(of: badge.id, in: badges, offset: 1) != nil)
                     .padding(.horizontal, AppTheme.spacing20)
                     .tag(badge.id)
                 }
@@ -83,6 +90,8 @@ private struct BadgePage: View {
     let tilt: TiltMotion?
     let onEarn: (BadgeEarnAction) -> Void
     let onStep: (Int) -> Void
+    let hasPrevious: Bool
+    let hasNext: Bool
 
     private var type: BadgeType? { BadgeType(rawValue: badge.id) }
     private var badgeColor: Color { Badge.color(for: badge.color) }
@@ -105,8 +114,10 @@ private struct BadgePage: View {
                         .font(.system(size: AppTheme.fontSize28, weight: .bold))
                         .adaptiveForegroundColor()
                         .accessibilityAddTraits(.isHeader)
-                        .accessibilityAction(named: "Next badge") { onStep(1) }
-                        .accessibilityAction(named: "Previous badge") { onStep(-1) }
+                        .accessibilityActions {
+                            if hasNext { Button("Next badge") { onStep(1) } }
+                            if hasPrevious { Button("Previous badge") { onStep(-1) } }
+                        }
                     Text(badge.description)
                         .font(.title3)
                         .adaptiveForegroundColor(opacity: AppTheme.highEmphasisOpacity)
