@@ -516,4 +516,62 @@ struct RecipeFilterCriteriaTests {
         criteria.showFavoritesOnly = true
         #expect(criteria.emptyStateMessage == "Remove a filter above, or tap Clear All")
     }
+
+    // MARK: - Fits you (owner #28)
+
+    private static let vegetarian = FoodPreferences(diets: [.vegetarian])
+
+    private func fitsYouRecipes() -> [RecipeModel] {
+        [
+            makeRecipe(name: "Bean Chilli", ingredientNames: ["kidney beans", "tomatoes"]),
+            makeRecipe(name: "Chicken Pie", ingredientNames: ["chicken thighs", "puff pastry"]),
+            makeRecipe(name: "Mystery Stew", ingredientNames: [])
+        ]
+    }
+
+    @Test("Fits you is on by default and hides what clashes with the cook's preferences, as Discover does")
+    func fitsYouOnByDefault() {
+        var criteria = RecipeFilterCriteria()
+        criteria.foodPreferences = Self.vegetarian
+        #expect(criteria.fitsYouOnly)
+        #expect(criteria.fitsYouApplies)
+        #expect(criteria.apply(to: fitsYouRecipes()).map(\.name) == ["Bean Chilli"])
+        #expect(criteria.activeCount == 1)
+    }
+
+    @Test("Without food preferences, Fits you narrows nothing and shows no chip")
+    func fitsYouWithoutPreferences() {
+        let criteria = RecipeFilterCriteria()
+        #expect(!criteria.fitsYouApplies)
+        #expect(criteria.apply(to: fitsYouRecipes()).count == 3)
+        #expect(criteria.activeCount == 0)
+    }
+
+    @Test("Turning Fits you off shows every recipe again")
+    func fitsYouOff() {
+        var criteria = RecipeFilterCriteria()
+        criteria.foodPreferences = Self.vegetarian
+        criteria.fitsYouOnly = false
+        #expect(!criteria.fitsYouApplies)
+        #expect(criteria.apply(to: fitsYouRecipes()).count == 3)
+        #expect(criteria.activeCount == 0)
+    }
+
+    @Test("Fits you keeps exactly the recipes FoodPreferenceMatcher says fit, with other filters on")
+    func fitsYouMatchesMatcher() {
+        var criteria = RecipeFilterCriteria()
+        criteria.foodPreferences = FoodPreferences(avoid: [.milk], dislikes: ["mushrooms"])
+        criteria.searchText = "e"
+        let recipes = fitsYouRecipes() + [
+            makeRecipe(name: "Mushroom Risotto", ingredientNames: ["rice", "mushrooms"]),
+            makeRecipe(name: "Cheese Toastie", ingredientNames: ["bread", "cheddar"])
+        ]
+        let expected = recipes
+            .filter { $0.name.localizedCaseInsensitiveContains("e") }
+            .filter { FoodPreferenceMatcher.fits($0, criteria.foodPreferences) }
+            .map(\.name)
+            .sorted()
+        #expect(criteria.apply(to: recipes).map(\.name) == expected)
+        #expect(expected == ["Bean Chilli", "Chicken Pie"])
+    }
 }

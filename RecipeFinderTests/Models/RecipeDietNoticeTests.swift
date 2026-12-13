@@ -199,4 +199,39 @@ struct RecipeDietNoticeTests {
             }
         }
     }
+
+    // MARK: - Card mark (owner #28)
+
+    @Test("the card mark names the first clash, with +N for the rest",
+          arguments: [
+            (["milk"], FoodPreferences(avoid: [.milk]), "Has milk"),
+            (["milk", "1 egg"], FoodPreferences(avoid: [.milk, .eggs]), "Has egg +1"),
+            (["chicken", "mushrooms"], FoodPreferences(diets: [.vegetarian], dislikes: ["mushrooms"]), "Not vegetarian +1"),
+            ([], FoodPreferences(avoid: [.milk]), "Can't check")
+          ])
+    func cardMark(ingredients: [String], preferences: FoodPreferences, expected: String) {
+        #expect(Self.notice(ingredients, preferences).cardMark == expected)
+    }
+
+    @Test("no card mark when nothing clashes or the cook has no preferences")
+    func noCardMark() {
+        #expect(Self.notice(["rice"], FoodPreferences(avoid: [.milk])).cardMark == nil)
+        #expect(Self.notice(["milk"]).cardMark == nil)
+    }
+
+    @Test("on every bundled recipe, a card is marked exactly when Fits you would hide it",
+          arguments: preferenceSets.indices)
+    func cardMarksAgreeWithFits(index: Int) {
+        let preferences = Self.preferenceSets[index]
+        let recipes = BundledRecipeCatalog.load()
+        let marks = RecipeDietNotice.cardMarks(for: recipes, preferences: preferences)
+        for recipe in recipes {
+            #expect((marks[recipe.id] == nil) == FoodPreferenceMatcher.fits(recipe, preferences), "\(recipe.name)")
+        }
+    }
+
+    @Test("no card marks at all without food preferences")
+    func noCardMarksWithoutPreferences() {
+        #expect(RecipeDietNotice.cardMarks(for: BundledRecipeCatalog.load(), preferences: .empty).isEmpty)
+    }
 }
