@@ -25,8 +25,12 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
   recipes* clears `isSampleRecipe` (no model change; syncs; counts as a collected recipe — intended, the cook added
   it). Starters (5EED… ids) aren't in the catalogue → never hidden (spec says the 30). Filter lives in `RecipeStore`
   (`recipes.didSet` → split) so lookups by id, plans, collections, backups and badges keep the whole library.
-  **Gap accepted:** "planned or listed stays visible" — plans resolve by id against the whole library so a planned
-  hidden dish still shows in Plan/Tonight; list items are text. It doesn't show in the Recipes tab unless touched.
+  Planned = `MealPlanningManaging.plannedRecipeIDs` → `RecipeStore.plannedRecipeIDs` (app root `PlanNamesFollowRecipes`)
+  keeps one visible; "listed" can't apply (list items carry no recipe id). Review round 1 (reviewer + challenger):
+  smart collections leaked (fixed), planned (fixed), backup restore + iCloud copy merge dropped the added flag (fixed:
+  AND of `isSampleRecipe`, and `RecipeCopyMerge.plan` compares it since `==` skips it), row vanishing under a pushed
+  page could pop it (fixed: Settings row and list read on appear), hard-coded 30/302 (now counted from the bundle).
+  Accepted: adding counts toward collected-recipe badges/stats — the cook chose to add it.
   **Pre-mortem:** (1) a hidden one leaks into a browse surface → store split test + shipped 302/30 test; (2) Add to my
   recipes doesn't stick after relaunch → persistence reload test; (3) Settings row shows 0/missing → screenshot of
   Settings + the list.
