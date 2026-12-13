@@ -25,7 +25,12 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
   (`RecipeLink`) rather than dismiss + push on Discover. **Pre-mortem:** (1) count disagrees with the feed → test
   `listsExactlyTheLeftOut` compares against `FoodPreferenceMatcher.suggestions`; (2) long summary truncates the count
   → count `fixedSize` + layoutPriority, shot 49c; (3) chip with nothing hidden opens an empty sheet → not a button
-  when `countLabel` is nil, test `countLabel`.
+  when `countLabel` is nil, test `countLabel`. **Review round 1** (reviewer + challenger): sheet list froze at tap
+  time (both) → sheet builds its list in `onAppear` via a `load` closure; count now `DiscoveryFeedModel.leftOutCount`
+  from the feed's own pass (challenger: extra full matcher pass on every pantry change) and the reasons are built only
+  when the sheet opens; Show everything moved under the intro (was below hundreds of cards); count no longer
+  `fixedSize` (AX overflow); PRODUCT.md chip line. Not taken: open the Recipes tab instead of a sheet (owner asked
+  "tapping shows them"); "Show everything" can't be undone in-visit (pre-existing, same as old ✕).
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
   tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's

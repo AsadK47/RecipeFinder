@@ -3,7 +3,7 @@ import Foundation
 /// What Discover leaves out for the cook's food preferences (owner #30, Diet D): the chip's "12 hidden" and the sheet
 /// that lists them, each with its reason ("Has milk"). Built from `RecipeDietNotice.cardNotices`, whose `cardMark` is
 /// set exactly when `FoodPreferenceMatcher.fits` leaves a recipe out — so the list and the feed can't disagree.
-struct HiddenSuggestions: Equatable, Identifiable {
+struct HiddenSuggestions: Equatable {
     struct Entry: Equatable, Identifiable {
         let recipe: RecipeModel
         let notice: RecipeDietNotice
@@ -14,9 +14,6 @@ struct HiddenSuggestions: Equatable, Identifiable {
 
     /// Left-out recipes, by name.
     let entries: [Entry]
-
-    /// Presented with `.sheet(item:)`: a different list is a different sheet.
-    var id: [UUID] { entries.map(\.id) }
 
     static var none: HiddenSuggestions { HiddenSuggestions(entries: []) }
 
@@ -31,11 +28,14 @@ struct HiddenSuggestions: Equatable, Identifiable {
 
     var count: Int { entries.count }
 
-    /// The chip's words: "12 hidden"; nil when nothing is hidden.
-    var countLabel: String? { entries.isEmpty ? nil : "\(count) hidden" }
+    /// The chip's words: "12 hidden"; nil when nothing is hidden. The chip takes its count from the feed's own pass
+    /// (`DiscoveryFeedModel.leftOutCount`), so the reasons are only worked out when the sheet opens.
+    static func countLabel(_ count: Int) -> String? {
+        count > 0 ? "\(count.formatted()) hidden" : nil
+    }
 
     /// What VoiceOver says for it: "12 recipes hidden".
-    var spokenCountLabel: String? {
-        entries.isEmpty ? nil : "\(count) \(count == 1 ? "recipe" : "recipes") hidden"
+    static func spokenCountLabel(_ count: Int) -> String? {
+        count > 0 ? "\(count.formatted()) \(count == 1 ? "recipe" : "recipes") hidden" : nil
     }
 }

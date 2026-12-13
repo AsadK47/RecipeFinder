@@ -6,7 +6,7 @@ import SwiftUI
 struct FoodPreferencesFilterChip: View {
     /// `FoodPreferences.summary`.
     let summary: String
-    /// `HiddenSuggestions.countLabel` / `spokenCountLabel`; nil when nothing is hidden (the chip then opens nothing).
+    /// `HiddenSuggestions.countLabel(_:)` / `spokenCountLabel(_:)`; nil when nothing is hidden (the chip then opens nothing).
     var hiddenLabel: String?
     var spokenHiddenLabel: String?
     var onShowHidden: () -> Void = {}
@@ -69,11 +69,10 @@ struct FoodPreferencesFilterChip: View {
                 .fontWeight(.semibold)
                 .lineLimit(1)
             if let hiddenLabel {
-                // The count never truncates; the summary gives way first.
+                // The summary gives way first, so the count stays readable.
                 Text("· \(hiddenLabel)")
                     .font(.subheadline)
                     .lineLimit(1)
-                    .fixedSize()
                     .layoutPriority(1)
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.bold))

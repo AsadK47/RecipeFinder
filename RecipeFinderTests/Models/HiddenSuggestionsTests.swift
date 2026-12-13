@@ -57,26 +57,38 @@ struct HiddenSuggestionsTests {
 
     @Test("the chip's words: \"1 hidden\", \"4 hidden\"; nothing when none are hidden")
     func countLabel() {
-        let one = HiddenSuggestions(recipes: Self.library, preferences: FoodPreferences(dislikes: ["beef"]))
-        #expect(one.countLabel == "1 hidden")
-        #expect(one.spokenCountLabel == "1 recipe hidden")
-        let four = HiddenSuggestions(
-            recipes: Self.library,
-            preferences: FoodPreferences(diets: [.vegetarian], avoid: [.milk], dislikes: ["mushrooms"])
-        )
-        #expect(four.countLabel == "4 hidden")
-        #expect(four.spokenCountLabel == "4 recipes hidden")
-        let none = HiddenSuggestions(recipes: Self.library, preferences: FoodPreferences(dislikes: ["anchovies"]))
-        #expect(none.entries.isEmpty)
-        #expect(none.countLabel == nil)
-        #expect(none.spokenCountLabel == nil)
+        #expect(HiddenSuggestions.countLabel(1) == "1 hidden")
+        #expect(HiddenSuggestions.spokenCountLabel(1) == "1 recipe hidden")
+        #expect(HiddenSuggestions.countLabel(4) == "4 hidden")
+        #expect(HiddenSuggestions.spokenCountLabel(4) == "4 recipes hidden")
+        #expect(HiddenSuggestions.countLabel(0) == nil)
+        #expect(HiddenSuggestions.spokenCountLabel(0) == nil)
     }
 
     @Test("no preferences hide nothing")
     func noPreferencesHideNothing() {
-        let hidden = HiddenSuggestions(recipes: Self.library, preferences: .empty)
-        #expect(hidden.entries.isEmpty)
-        #expect(hidden.countLabel == nil)
+        #expect(HiddenSuggestions(recipes: Self.library, preferences: .empty).entries.isEmpty)
         #expect(HiddenSuggestions.none.entries.isEmpty)
+    }
+
+    @MainActor @Test("the chip's count, from the feed's own pass, is the sheet's list length", arguments: [
+        FoodPreferences(diets: [.vegetarian], avoid: [.milk], dislikes: ["mushrooms"]),
+        FoodPreferences(dislikes: ["beef"]),
+        FoodPreferences(dislikes: ["anchovies"]),
+        FoodPreferences.empty
+    ])
+    func feedCountMatchesSheet(preferences: FoodPreferences) {
+        let feed = DiscoveryFeedModel(seed: 7)
+        feed.update(recipes: Self.library, kitchenItemNames: [], preferences: preferences)
+        #expect(feed.leftOutCount == HiddenSuggestions(recipes: Self.library, preferences: preferences).count)
+    }
+
+    @MainActor @Test("show everything hides nothing: the count drops to zero")
+    func showEverythingZeroesTheCount() {
+        let feed = DiscoveryFeedModel(seed: 7)
+        feed.update(recipes: Self.library, kitchenItemNames: [], preferences: FoodPreferences(dislikes: ["beef"]))
+        #expect(feed.leftOutCount == 1)
+        feed.update(recipes: Self.library, kitchenItemNames: [], preferences: .empty)
+        #expect(feed.leftOutCount == 0)
     }
 }

@@ -26,7 +26,8 @@ Simple and obvious beats clever. Research behind it (recipe-app layouts, planner
   day → done, with an Undo toast; Breakfast / Lunch / Dinner / Snack sits on top, set to the recipe's own meal. From
   Plan: tap a day's + → the same meal choice, search / recent / favourites → tap one.
 - *Food preferences:* never asked at launch. The first time Discover opens, one skippable card: "Tailor your
-  suggestions". Choices filter the feed and show as a chip ("Without: nuts, dairy ✕"). Never claim a recipe is
+  suggestions". Choices filter the feed and show as a chip ("Without: nuts, dairy · 12 hidden ›" opens the hidden recipes,
+  each with its reason; ✕ beside it shows everything this time). Never claim a recipe is
   allergen-safe — "Always check labels."
 - *Use-by:* adding fresh food sets an estimate from USDA FoodKeeper (public domain) with UK adjustments, cautious end
   of the range, shown as "about 5 days"; a printed date always wins; food with no match takes its aisle's typical figure (cautious end for chilled aisles), and frozen food gets no date.

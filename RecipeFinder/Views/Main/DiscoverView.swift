@@ -25,9 +25,8 @@ struct DiscoverView: View {
     /// The chip's ✕: show everything for this visit; preferences stay saved.
     @State private var showsEverything = false
     @State private var showFoodPreferences = false
-    /// What preferences keep out of the feed (owner #30); the chip says how many and opens them.
-    @State private var hidden = HiddenSuggestions.none
-    @State private var hiddenSheet: HiddenSuggestions?
+    /// The chip's "12 hidden" opens what preferences keep out of the feed (owner #30).
+    @State private var showsHidden = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -58,8 +57,10 @@ struct DiscoverView: View {
                 }
             }
         }
-        .sheet(item: $hiddenSheet) { list in
-            DiscoverHiddenSheet(hidden: list, onShowEverything: showEverything)
+        // The sheet reads the library itself each time its list shows, so a recipe edited or deleted from inside it
+        // doesn't linger with an old reason.
+        .sheet(isPresented: $showsHidden) {
+            DiscoverHiddenSheet(load: hiddenSuggestions, onShowEverything: showEverything)
         }
         .onAppear {
             refreshTonight()
@@ -88,8 +89,10 @@ struct DiscoverView: View {
                         .onAppear { foodPreferences.markSuggestionCardSeen() }
                 } else if !showsEverything, let summary = foodPreferences.preferences.summary {
                     FoodPreferencesFilterChip(
-                        summary: summary, hiddenLabel: hidden.countLabel, spokenHiddenLabel: hidden.spokenCountLabel,
-                        onShowHidden: { hiddenSheet = hidden }, onShowEverything: showEverything
+                        summary: summary,
+                        hiddenLabel: HiddenSuggestions.countLabel(feed.leftOutCount),
+                        spokenHiddenLabel: HiddenSuggestions.spokenCountLabel(feed.leftOutCount),
+                        onShowHidden: { showsHidden = true }, onShowEverything: showEverything
                     )
                 }
                 // The Recently cooked row may still hold the one or two that fit; then it isn't a blank feed.
@@ -155,13 +158,17 @@ struct DiscoverView: View {
         updateFeed()
     }
 
+    /// What the chip's sheet lists: the same recipes and preferences the feed was dealt from.
+    private func hiddenSuggestions() -> HiddenSuggestions {
+        HiddenSuggestions(recipes: recipeStore.browsableRecipes, preferences: foodPreferences.preferences)
+    }
+
     /// Reads the kitchen here, not in `body`, so pantry toggles in a pushed recipe don't re-render the feed.
     private func updateFeed() {
         // Built-ins without a picture stay out of suggestions (`PicturelessRecipes`).
         let recipes = recipeStore.browsableRecipes
         let preferences: FoodPreferences = showsEverything ? .empty : foodPreferences.preferences
         recentlyCooked = DiscoveryFeedModel.recentlyCooked(recipes, preferences: preferences)
-        hidden = HiddenSuggestions(recipes: recipes, preferences: preferences)
         // Kept out of the first deal: the Recently cooked row above already shows these.
         feed.update(
             recipes: recipes, kitchenItemNames: kitchen.items.map(\.name), alreadyShown: Set(recentlyCooked.map(\.id)),

@@ -9,6 +9,8 @@ final class DiscoveryFeedModel {
     /// The library has recipes but `preferences` leave too few to deal a chapter (one fitting recipe can't fill one) —
     /// Discover offers "Show everything" instead of a blank feed under the filter chip.
     private(set) var fitsTooFew = false
+    /// How many of the recipes given to `update` the preferences leave out — the chip's "12 hidden" (owner #30).
+    private(set) var leftOutCount = 0
     @ObservationIgnored private var pager: DiscoveryPager?
     @ObservationIgnored private let seed: UInt64
     @ObservationIgnored private let now: () -> Date
@@ -34,6 +36,7 @@ final class DiscoveryFeedModel {
     ) {
         defer { fitsTooFew = preferences.narrowsSuggestions && !recipes.isEmpty && chapters.isEmpty }
         let suggested = FoodPreferenceMatcher.suggestions(from: recipes, for: preferences)
+        leftOutCount = recipes.count - suggested.count
         let pool = DiscoveryPool.make(
             recipes: suggested,
             kitchenItemNames: kitchenItemNames,
