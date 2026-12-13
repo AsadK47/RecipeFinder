@@ -300,7 +300,8 @@ struct ScreenRulesTests {
     /// background and frosted cards, so no screen can drift onto a system grey/black again.
     @Test("No screen draws Apple's grouped background or grouped cards")
     func noGroupedSurfaces() throws {
-        let grouped = try Regex(#"systemGroupedBackground|secondarySystemGroupedBackground|groupedBackground|groupedCard"#)
+        // `.secondarySystemGroupedBackground` stays allowed: it's `AppTheme.solidCard`, `.appCard()` under Reduce Transparency.
+        let grouped = try Regex(#"\bgroupedBackground|\bgroupedCard|\.systemGroupedBackground\b"#)
         var scanned = 0
         for url in try Self.swiftFiles(in: ["Views", "Components", "Theme"]) {
             scanned += 1
