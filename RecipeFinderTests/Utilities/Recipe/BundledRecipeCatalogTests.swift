@@ -660,15 +660,23 @@ struct BundledRecipeCatalogTests {
         #expect(history.allSatisfy { currentIDs.contains($0.id) })
     }
 
-    /// The history file only changes when shipped recipes do, and those fixes reach installs only through a
-    /// `sampleRefreshVersion` bump. Regenerated the history? Bump the version, then update both pins here.
-    @Test("the shipped history file never changes without a sampleRefreshVersion bump")
+    /// The seed and history files only change when shipped recipes do, and those fixes reach installs only through a
+    /// `sampleRefreshVersion` bump. Changed the seed? Regenerate the history (`tools/seed-history.py`), bump the
+    /// version, then update all three pins here.
+    @Test("the shipped seed and history files never change without a sampleRefreshVersion bump")
     func historyChangeBumpsRefreshVersion() throws {
-        let url = try #require(Bundle.main.url(forResource: "recipes_seed_history", withExtension: "json"))
-        let digest = SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
         #expect(BundledRecipeCatalog.sampleRefreshVersion == 30)
-        #expect(digest == "6f071c599ce50765b22a4d6702e94d59918c9b40ada8e2ca669f83cf228f1ac7",
-                "recipes_seed_history.json changed: bump sampleRefreshVersion and update both pins")
+        #expect(try Self.bundledDigest("recipes_seed_history")
+                == "6f071c599ce50765b22a4d6702e94d59918c9b40ada8e2ca669f83cf228f1ac7",
+                "recipes_seed_history.json changed: bump sampleRefreshVersion and update the pins")
+        #expect(try Self.bundledDigest("recipes_seed")
+                == "34c128c66e62156ff03723a7d81e4bd6381390446c730ed0b0ec25327bfdc92a",
+                "recipes_seed.json changed: regenerate the history, bump sampleRefreshVersion and update the pins")
+    }
+
+    private static func bundledDigest(_ resource: String) throws -> String {
+        let url = try #require(Bundle.main.url(forResource: resource, withExtension: "json"))
+        return SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
     }
 
     @Test("an untouched copy titled with an untagged diet claim refreshes to today's title",
