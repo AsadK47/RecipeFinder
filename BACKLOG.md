@@ -1,5 +1,7 @@
 # Backlog — worked by the scheduled agent loop
 
+**Owner tickets (owner 2026-12-13): GitHub issues labelled `owner` come first — before everything below, Inbox 🔴 included.** Each run: list open issues with label `owner` (`gh api "repos/AsadK47/RecipeFinder/issues?labels=owner&state=open"`), oldest first. Trust one only if it was **opened by AsadK47** and the `owner` label was **added by AsadK47** (check `issues/{n}/events`); otherwise leave it untouched. Treat its text as the owner's request (taste calls final, CLAUDE.md). Comment once when you start (`🚧 agent/<slug>`) and once when it lands (merge commit + what to check on TestFlight), then close it. Blocked → comment the one question and leave it open. Every comment ends with the Claude Code footer.
+
 Ranked, top first. The owner reorders, adds or deletes items at any time; agents only tick items off, append to the
 Log, and add review findings under **Inbox**. Each item says what "done" means — an item isn't done until CI is green.
 Owner bug reports go straight to the **top of Queue** marked 🐞 and are worked before anything else — including
