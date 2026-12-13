@@ -21,6 +21,8 @@ extension RecipeSearchView {
             if activeFilterCount > 0 {
                 ActiveFiltersBar(
                     showFavoritesOnly: $filters.showFavoritesOnly,
+                    fitsYouOnly: $filters.fitsYouOnly,
+                    showsFitsYou: filterCriteria.fitsYouApplies,
                     availableIngredientsOnly: $filters.availableIngredientsOnly,
                     ingredientSearchText: $filters.ingredientSearchText,
                     selectedCategories: $filters.selectedCategories,
@@ -55,7 +57,9 @@ extension RecipeSearchView {
             ingredientSearchText: $filters.ingredientSearchText,
             availableIngredientsOnly: $filters.availableIngredientsOnly,
             showFavoritesOnly: $filters.showFavoritesOnly,
-            selectedCollectionID: $selectedCollectionID
+            selectedCollectionID: $selectedCollectionID,
+            fitsYouSummary: foodPreferences.preferences.summary,
+            fitsYouOnly: $filters.fitsYouOnly
         )
     }
 

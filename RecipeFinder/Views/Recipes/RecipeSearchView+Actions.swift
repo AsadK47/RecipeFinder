@@ -6,7 +6,9 @@ extension RecipeSearchView {
     func applyBrowseRequest() {
         guard let request = browseRequest else { return }
         browseRequest = nil
-        let criteria = request.criteria(keepingSort: filters.sortOrder)
+        var criteria = request.criteria(keepingSort: filters.sortOrder)
+        // The cook's Fits you choice stays: it's how they eat, not a filter they picked for this search.
+        criteria.fitsYouOnly = filters.fitsYouOnly
         returnToRoot()
         selectedCollectionID = nil
         filters = criteria
@@ -84,7 +86,12 @@ extension RecipeSearchView {
 
     /// Recomputes the displayed list only via `FilterCacheUpdateModifier` (debounced on criteria change, immediate on library change) + initial onAppear, so filter passes never run in `body`.
     func updateFilterCache() {
-        cachedFilteredRecipes = filterCriteria.apply(to: recipes)
+        let criteria = filterCriteria
+        let results = criteria.apply(to: recipes)
+        cachedFilteredRecipes = results
+        // With Fits you on every shown recipe fits, so there is nothing to mark.
+        cardMarks = criteria.fitsYouApplies
+            ? [:] : RecipeDietNotice.cardMarks(for: results, preferences: criteria.foodPreferences)
     }
 
     /// Closes this tab's sheets and pops everything pushed, for requests that arrive from another tab.
@@ -105,6 +112,8 @@ extension RecipeSearchView {
         isSearchFocused = false
         withAnimation {
             filters = RecipeFilterCriteria()
+            // Clear all means everything: Fits you too (the filter sheet turns it back on).
+            filters.fitsYouOnly = false
             selectedCollectionID = nil
         }
     }

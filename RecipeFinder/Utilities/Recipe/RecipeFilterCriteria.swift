@@ -30,6 +30,15 @@ struct RecipeFilterCriteria: Hashable {
     /// When non-nil, only recipes whose `id` is in this set pass; caller resolves the collection so criteria stays independent of `CollectionManager`.
     var selectedCollectionRecipeIDs: Set<UUID>? = nil
 
+    /// "Fits you" (owner #28): on until the cook turns it off; narrows only while `foodPreferences` narrow anything.
+    var fitsYouOnly: Bool = true
+
+    /// The cook's food preferences, supplied by the view (like `availableIngredients`); `.empty` narrows nothing.
+    var foodPreferences: FoodPreferences = .empty
+
+    /// Whether Fits you hides anything now: on, and the cook has preferences. Same rule as Discover and Plan.
+    var fitsYouApplies: Bool { fitsYouOnly && foodPreferences.narrowsSuggestions }
+
     /// Lowercased kitchen inventory; only consulted when `availableIngredientsOnly` is set, to filter and rank by how much you can make.
     var availableIngredients: Set<String> = []
 
@@ -44,7 +53,8 @@ struct RecipeFilterCriteria: Hashable {
         (showFavoritesOnly ? 1 : 0) +
         (availableIngredientsOnly ? 1 : 0) +
         (!ingredientSearchText.isEmpty ? 1 : 0) +
-        (selectedCollectionRecipeIDs != nil ? 1 : 0)
+        (selectedCollectionRecipeIDs != nil ? 1 : 0) +
+        (fitsYouApplies ? 1 : 0)
     }
 
     /// No-results clear-button label: "Clear Search" when the search is the only narrowing, else nil — with filters on,
@@ -107,6 +117,10 @@ struct RecipeFilterCriteria: Hashable {
                     }
                 }
             }
+        }
+
+        if fitsYouApplies {
+            results = FoodPreferenceMatcher.suggestions(from: results, for: foodPreferences)
         }
 
         let tagKeys = Set(selectedTags.map(\.nameKey)).subtracting([""])

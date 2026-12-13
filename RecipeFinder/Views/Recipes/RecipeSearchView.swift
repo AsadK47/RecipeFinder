@@ -24,6 +24,10 @@ struct RecipeSearchView: View {
     @State var facets = RecipeLibraryFacets()
     @FocusState var isSearchFocused: Bool
     @Environment(\.collections) var collectionManager
+    @Environment(\.foodPreferences) var foodPreferences
+    /// "Has milk"-style marks for the shown recipes that clash with the cook's food preferences (owner #28); built
+    /// with the list in `updateFilterCache`, not in `body`.
+    @State var cardMarks: [UUID: String] = [:]
     @State var selectedCollectionID: UUID? = nil
     @State var navigationPath = NavigationPath()
     /// Changed to rebuild the stack at its root (see `applyBrowseRequest`).
@@ -35,6 +39,7 @@ struct RecipeSearchView: View {
     var filterCriteria: RecipeFilterCriteria {
         var c = filters
         c.availableIngredients = availableIngredients
+        c.foodPreferences = foodPreferences.preferences
         c.selectedCollectionRecipeIDs = selectedCollectionID
             .flatMap { collectionManager.collection(withID: $0) }
             .map { Set($0.recipeIDs) }
@@ -59,7 +64,9 @@ struct RecipeSearchView: View {
         self._openRequest = openRequest
         self.onAddRecipe = onAddRecipe
         // Seed from the shared store (the env default) so the first frame isn't an empty-state flash.
-        _cachedFilteredRecipes = State(initialValue: RecipeFilterCriteria().apply(to: RecipeStore.shared.browsableRecipes))
+        var seed = RecipeFilterCriteria()
+        seed.foodPreferences = FoodPreferencesManager.shared.preferences
+        _cachedFilteredRecipes = State(initialValue: seed.apply(to: RecipeStore.shared.browsableRecipes))
     }
 
     var body: some View {
@@ -104,6 +111,8 @@ struct RecipeSearchView: View {
         }
         .onChange(of: browseRequest) { _, _ in applyBrowseRequest() }
         .onChange(of: openRequest) { _, _ in openPendingRecipeIfAvailable() }
+        // New preferences: Fits you is on again, as Discover's chip comes back.
+        .onChange(of: foodPreferences.preferences) { _, _ in filters.fitsYouOnly = true }
         .onChange(of: recipes) { _, _ in
             updateDerivedMetadata()
             openPendingRecipeIfAvailable()
@@ -149,6 +158,7 @@ struct RecipeSearchView: View {
             } else {
                 RecipeResultsList(
                     filteredRecipes: current,
+                    cardMarks: cardMarks,
                     onRequestDelete: { recipeToDelete = $0 },
                     onRefresh: refreshRecipesAsync
                 )
