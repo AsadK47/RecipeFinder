@@ -14,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ owner #31 Launch kit slice 1 landed (builder 2026-12-13, 64b9406b..4d29074e: `docs/APP-STORE.md`). Issue #31 stays open for the owner's OK at gate 4. Next: Inbox 🟡 README stale (untrue copy, fix-without-asking), then owner #32 (oldest open `owner` issue). Launch kit screenshots need *Showcase screenshots* first.
+✅ Inbox 🟡 README stale landed (builder 2026-12-13, agent/readme-stale). Next: owner #32 (oldest open `owner` issue: readable nav titles, badge VoiceOver, trace nutrients). Note: Screenshots on main failed in Capture (49135243747) but still publishes — 0 green of the last 9 runs; worth an Inbox 🐞 if not already one. Launch kit screenshots need *Showcase screenshots* first.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
