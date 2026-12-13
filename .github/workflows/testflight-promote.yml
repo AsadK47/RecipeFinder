@@ -1,10 +1,13 @@
 name: TestFlight public beta
 
-# Hand the newest build to public-link testers (Beta App Review + add to the "Public Beta" group). Manual only
-# ("Run workflow") until bundled recipe method text is in our own words (owner 2026-11-25, challenges 114/178, BACKLOG
-# Inbox (c)); the daily schedule (owner OK 2026-11-22) comes back after that. Named testflight-* so Build & Test skips it.
+# Daily: hand the newest build to public-link testers (Beta App Review + add to the "Public Beta" group), so the public
+# link never points at an old or expired build (owner OK 2026-11-22; schedule restored 2026-12-13, owner issue #26, after
+# every bundled method was rewritten in our own words, 05b7e59). "Run workflow" to promote now. Named testflight-* so
+# Build & Test skips it.
 
 on:
+  schedule:
+    - cron: '23 6 * * *'
   workflow_dispatch:
 
 permissions:
