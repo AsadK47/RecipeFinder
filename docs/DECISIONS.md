@@ -13,9 +13,14 @@ survives after the handoff is cleared. Read the entry for an area before "fixing
   (`recipes.didSet` → split) so lookups by id, plans, collections, backups and badges keep the whole library.
   Planned = `MealPlanningManaging.plannedRecipeIDs` → `RecipeStore.plannedRecipeIDs` (app root `PlanNamesFollowRecipes`)
   keeps one visible; "listed" can't apply (list items carry no recipe id). Review round 1 (reviewer + challenger):
-  smart collections leaked (fixed), planned (fixed), backup restore + iCloud copy merge dropped the added flag (fixed:
-  AND of `isSampleRecipe`, and `RecipeCopyMerge.plan` compares it since `==` skips it), row vanishing under a pushed
-  page could pop it (fixed: Settings row and list read on appear), hard-coded 30/302 (now counted from the bundle).
+  smart collections leaked (fixed), planned (fixed), row vanishing under a pushed page could pop it (fixed: Settings
+  row and list read on appear), hard-coded 30/302 (now counted from the bundle). Round 1 let an unflagged backup or
+  iCloud copy clear the flag (shipped in 64a8cb41); round 2 (reviewer, verified at `RecipeModel.swift:107` +
+  `RecipeStore.swift:145`): older builds saved built-ins unflagged, so an old backup or copy un-hid all 30 and counted
+  them as collected (the badge bug the one-time legacy repair fixed) → reverted, the stored/kept flag wins. Tradeoff:
+  an added built-in merged with a flagged copy hides again but stays one tap away in Settings. Round 2 also: the
+  collection picker listed hidden ones (fixed: `browsableRecipes`). Not fixed (nits): Discover/Plan picker refresh on
+  `recipes`, so an add or plan change from another tab shows on their next appear.
   Accepted: adding counts toward collected-recipe badges/stats — the cook chose to add it.
   **Pre-mortem:** (1) a hidden one leaks into a browse surface → store split test + shipped 302/30 test; (2) Add to my
   recipes doesn't stick after relaunch → persistence reload test; (3) Settings row shows 0/missing → screenshot of

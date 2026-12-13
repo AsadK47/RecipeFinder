@@ -14,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ owner #24 Hide built-ins without pictures landed 64a8cb41 (builder 2026-12-13). Next: the oldest open `owner`-labelled issue — #25 Confirm the badge-reveal freeze is fixed; verify opener + labeller are AsadK47 first.
+✅ owner #24 Hide built-ins without pictures landed 64a8cb41 + review round 2 follow-up 3ce614df (builder 2026-12-13). Next: the oldest open `owner`-labelled issue — #25 Confirm the badge-reveal freeze is fixed; verify opener + labeller are AsadK47 first.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
