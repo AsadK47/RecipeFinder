@@ -1541,6 +1541,20 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(mushrooms.isSelected, "A tapped dislike chip should show as chosen.")
         settle()
         snap(app, "49b-food-preferences")
+
+        // Discover's chip says what the preferences hide and opens them (owner #30).
+        checkpoint(app, "Discover with a dislike")
+        tab(app, "Discover", shot: nil)
+        let chip = app.buttons["foodPreferences.chip"]
+        for _ in 0..<4 where !chip.waitForExistence(timeout: 2) { app.swipeDown(velocity: .fast) }
+        XCTAssertTrue(chip.waitForExistence(timeout: 5), "Discover's chip should say how many recipes are hidden.")
+        XCTAssertTrue(chip.label.contains("hidden"), "The chip should count the hidden recipes: \(chip.label)")
+        snap(app, "49c-discover-hidden-chip")
+        chip.tap()
+        XCTAssertTrue(app.buttons["discover.hidden.row"].firstMatch.waitForExistence(timeout: 5),
+                      "The chip should list the hidden recipes.")
+        settle()
+        snap(app, "49d-discover-hidden")
     }
 
     /// The Settings tab, scrolled past the profile until the settings' first row clears the tab bar.

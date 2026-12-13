@@ -25,6 +25,9 @@ struct DiscoverView: View {
     /// The chip's ✕: show everything for this visit; preferences stay saved.
     @State private var showsEverything = false
     @State private var showFoodPreferences = false
+    /// What preferences keep out of the feed (owner #30); the chip says how many and opens them.
+    @State private var hidden = HiddenSuggestions.none
+    @State private var hiddenSheet: HiddenSuggestions?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -55,6 +58,9 @@ struct DiscoverView: View {
                 }
             }
         }
+        .sheet(item: $hiddenSheet) { list in
+            DiscoverHiddenSheet(hidden: list, onShowEverything: showEverything)
+        }
         .onAppear {
             refreshTonight()
             updateFeed()
@@ -81,7 +87,10 @@ struct DiscoverView: View {
                     FoodPreferencesCard(onTailor: { showFoodPreferences = true })
                         .onAppear { foodPreferences.markSuggestionCardSeen() }
                 } else if !showsEverything, let summary = foodPreferences.preferences.summary {
-                    FoodPreferencesFilterChip(summary: summary, onShowEverything: showEverything)
+                    FoodPreferencesFilterChip(
+                        summary: summary, hiddenLabel: hidden.countLabel, spokenHiddenLabel: hidden.spokenCountLabel,
+                        onShowHidden: { hiddenSheet = hidden }, onShowEverything: showEverything
+                    )
                 }
                 // The Recently cooked row may still hold the one or two that fit; then it isn't a blank feed.
                 if feed.fitsTooFew, recentlyCooked.isEmpty {
@@ -152,6 +161,7 @@ struct DiscoverView: View {
         let recipes = recipeStore.browsableRecipes
         let preferences: FoodPreferences = showsEverything ? .empty : foodPreferences.preferences
         recentlyCooked = DiscoveryFeedModel.recentlyCooked(recipes, preferences: preferences)
+        hidden = HiddenSuggestions(recipes: recipes, preferences: preferences)
         // Kept out of the first deal: the Recently cooked row above already shows these.
         feed.update(
             recipes: recipes, kitchenItemNames: kitchen.items.map(\.name), alreadyShown: Set(recentlyCooked.map(\.id)),
