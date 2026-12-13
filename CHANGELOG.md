@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-13 · Tonight line at midnight · 725c54da
+- For you: Leave Discover open past midnight and the Tonight line moves on to the new day's dinner by itself.
+- Behind the build: Discover now listens for the calendar day changing, alongside its refresh when you come back to the app; a challenger found no defects.
+
 ## 2026-12-13 · Plans stay linked with iCloud · 7818f5c0
 - For you: With iCloud sync on, a planned meal finds its recipe again after the recipe is re-imported, so it keeps its photo, groceries and Made it, and weekly meals carry the recipe's current name.
 - Behind the build: plans relink by title once iCloud has finished bringing recipes in; a reviewer and a challenger found two timing gaps, both fixed before landing.

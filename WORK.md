@@ -14,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ owner #36 Plans relink with iCloud landed (builder 2026-12-13, de61d993..7818f5c0; #36 open until confirmed on device). Next: oldest open `owner` issue after #36 (check `gh api repos/AsadK47/RecipeFinder/issues?labels=owner`). Screenshots cap still hit (49154643382, 36 min) → Inbox 🟡.
+✅ owner #35 tonight line at midnight landed (725c54da; issue left open as unconfirmed until device check). Next: oldest open `owner` issue after #35 → #38 Plan deck: remove swipe-up (relates to `agent/plan-deck-tonight`). Leftover #35 gaps on the Inbox "Today refresh" line. Screenshots cap still hit (49154643382, 36 min) → Inbox 🟡.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
