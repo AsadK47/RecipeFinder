@@ -4,8 +4,8 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
-## 2026-12-13 · Fits you filter in Recipes (Diet B)
-- **2026-12-13 Common dislikes (#29):** chips save their title into the same `dislikes` array (no new stored field → no
+## 2026-12-13 · One-tap common dislikes (Diet C, #29)
+- **Common dislikes (#29):** chips save their title into the same `dislikes` array (no new stored field → no
   migration, iCloud/prefs blob unchanged); a typed "mushroom" lights the Mushrooms chip and isn't listed twice. Each
   chip also skips its other names (cilantro, eggplant, Stilton, chillies — Spicy reuses `TasteFingerprint.spicyIngredients`,
   DRY) and leaves in near-misses ("olive oil", "ground coriander", "sweet chilli"), else the Olives chip would hide
@@ -16,6 +16,8 @@ survives after the handoff is cleared. Read the entry for an area before "fixing
   **Pre-mortem:** (1) Olives chip empties Discover via olive oil → `CommonDislikeTests.nearMisses/matcher`; (2) Spicy
   chip does nothing because recipes say "chillies" not "spicy" → `otherNames`; (3) feed rebuild slows with 7 chips ×
   ~25 keywords → `PerformanceBudgetTests.foodPreferencesBudget` now has all 7 (tokens cached).
+
+## 2026-12-13 · Fits you filter in Recipes (Diet B)
 - **Diet B Fits you (#28):** `RecipeFilterCriteria.fitsYouOnly` (default true) + `foodPreferences` supplied by the
   view; filters with `FoodPreferenceMatcher.suggestions` (one rule with Discover/Plan/recipe page). Off via chip ✕,
   Clear all (bar or sheet, `RecipeFilterCriteria.cleared`) or the empty state's Show all; back on via the filter-sheet
