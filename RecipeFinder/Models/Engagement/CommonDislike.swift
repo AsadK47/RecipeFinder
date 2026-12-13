@@ -102,7 +102,7 @@ enum CommonDislike: String, CaseIterable, Sendable, Identifiable {
 
     /// The chip a typed dislike is, any case or plural ("mushroom", "BLUE CHEESE"); nil for anything else.
     init?(dislike: String) {
-        let words = singulars(IngredientWordMatcher.words(in: dislike))
+        let words = Self.singulars(IngredientWordMatcher.words(in: dislike))
         guard let match = Self.allCases.first(where: { Self.tokens[$0]?.title == words }) else { return nil }
         self = match
     }
