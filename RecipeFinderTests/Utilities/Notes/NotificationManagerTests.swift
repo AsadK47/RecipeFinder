@@ -27,9 +27,12 @@ final class FakeNotificationCenter: @unchecked Sendable {
     private var permissionAsks = 0
     /// The cook's answer to the permission prompt.
     let grants: Bool
+    /// What iOS reports when asked without prompting.
+    let status: UNAuthorizationStatus
 
-    init(grants: Bool = true) {
+    init(grants: Bool = true, status: UNAuthorizationStatus = .authorized) {
         self.grants = grants
+        self.status = status
     }
 
     var added: [UNNotificationRequest] { lock.withLock { addedRequests } }
@@ -48,6 +51,9 @@ final class FakeNotificationCenter: @unchecked Sendable {
             requestAuthorization: { [self] done in
                 lock.withLock { permissionAsks += 1 }
                 done(grants, nil)
+            },
+            authorizationStatus: { [self] done in
+                done(status)
             }
         )
     }
@@ -276,5 +282,43 @@ final class FakeNotificationCenter: @unchecked Sendable {
     /// removes nothing and never prompts, so no other test can see it.
     @Test func sharedInstanceRoutesTaps() {
         #expect(UNUserNotificationCenter.current().delegate === NotificationManager.shared)
+    }
+}
+
+/// "Notifications are off" where a reminder is set (owner #34): shown on a definite no only, worded per reminder,
+/// fed by iOS's answer read without prompting. The note's layout is exempt (pure UI).
+@MainActor
+@Suite struct NotificationsOffNoteTests {
+
+    @Test func showsWhenIOSSaysNo() {
+        #expect(NotificationsOffNote.isShown(.denied))
+    }
+
+    @Test(arguments: [UNAuthorizationStatus.notDetermined, .authorized, .provisional, .ephemeral])
+    func staysAwayWhenAReminderCanStillArrive(status: UNAuthorizationStatus) {
+        #expect(!NotificationsOffNote.isShown(status))
+    }
+
+    @Test func titleIsTheOwnersWords() {
+        #expect(NotificationsOffNote.title == "Notifications are off")
+    }
+
+    @Test(arguments: [NotificationsOffNote.Reminder.meal, .useBy, .timer])
+    func eachReminderPointsAtSettings(reminder: NotificationsOffNote.Reminder) {
+        #expect(reminder.message.contains("Settings"))
+    }
+
+    @Test func eachReminderHasItsOwnLine() {
+        let lines = Set([NotificationsOffNote.Reminder.meal, .useBy, .timer].map(\.message))
+        #expect(lines.count == 3)
+    }
+
+    @Test(arguments: [UNAuthorizationStatus.denied, .authorized, .notDetermined])
+    func managerReportsIOSAnswerWithoutAsking(status: UNAuthorizationStatus) async {
+        let fake = FakeNotificationCenter(status: status)
+        let manager = NotificationManager(center: fake.client)
+
+        #expect(await manager.authorizationStatus() == status)
+        #expect(fake.asks == 0)
     }
 }

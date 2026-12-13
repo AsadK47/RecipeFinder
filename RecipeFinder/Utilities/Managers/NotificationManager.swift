@@ -19,6 +19,10 @@ struct NotificationCenterClient: Sendable {
     let add: @Sendable (UNNotificationRequest, @escaping @Sendable ((any Error)?) -> Void) -> Void
     let removePending: @Sendable ([String]) -> Void
     let requestAuthorization: @Sendable (@escaping @Sendable (Bool, (any Error)?) -> Void) -> Void
+    /// iOS's current answer for this app, read without prompting.
+    var authorizationStatus: @Sendable (@escaping @Sendable (UNAuthorizationStatus) -> Void) -> Void = { done in
+        done(.notDetermined)
+    }
 
     static let system = NotificationCenterClient(
         add: { request, done in
@@ -30,6 +34,11 @@ struct NotificationCenterClient: Sendable {
         requestAuthorization: { done in
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
                 done(granted, error)
+            }
+        },
+        authorizationStatus: { done in
+            UNUserNotificationCenter.current().getNotificationSettings { settings in
+                done(settings.authorizationStatus)
             }
         }
     )
@@ -70,6 +79,13 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, Sen
     func requestPermission() async -> Bool {
         await withCheckedContinuation { continuation in
             requestPermission { continuation.resume(returning: $0) }
+        }
+    }
+
+    /// iOS's current answer, read without prompting, so a screen setting a reminder can say when it won't arrive.
+    func authorizationStatus() async -> UNAuthorizationStatus {
+        await withCheckedContinuation { continuation in
+            center.authorizationStatus { continuation.resume(returning: $0) }
         }
     }
 

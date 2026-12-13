@@ -70,6 +70,7 @@ struct UseBySheet: View {
                     .padding(AppTheme.spacing8)
                     .appCard()
                     .accessibilityIdentifier("useBy.picker")
+                NotificationsOffNote(reminder: .useBy)
                 PrimaryButton("No date", fillWidth: true, variant: .secondary) { save(nil) }
                     .accessibilityIdentifier("useBy.none")
             }

@@ -34,6 +34,8 @@ struct MealReminderSheet: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
 
+                NotificationsOffNote(reminder: .meal)
+
                 Spacer()
             }
             .padding(AppTheme.spacing20)
@@ -48,6 +50,6 @@ struct MealReminderSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 }

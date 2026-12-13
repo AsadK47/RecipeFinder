@@ -4,9 +4,15 @@ import SwiftUI
 /// earlier stays in sight. Tap a pill for Pause / +1 min / Stop.
 struct CookingTimerStrip: View {
     @Environment(\.cookingTimers) private var cookingTimers
+    /// Settings → Timer alerts; switched off there, no alert is expected, so the off note stays away.
+    @AppStorage("timerNotifications") private var timerAlerts = true
 
     var body: some View {
         if !cookingTimers.timers.isEmpty {
+            if timerAlerts {
+                NotificationsOffNote(reminder: .timer)
+                    .padding(.bottom, AppTheme.spacing8)
+            }
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: AppTheme.spacing8) {

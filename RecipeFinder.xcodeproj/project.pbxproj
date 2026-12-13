@@ -229,6 +229,7 @@
 		F3AD2ED73064063100274E33 /* RecipeLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AD2ED63064063100274E33 /* RecipeLink.swift */; };
 		028ACBFA36DFEA84FF1B065E /* DiscoveryChapterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52A312DC42726C4AE73B3903 /* DiscoveryChapterView.swift */; };
 		F3AD2EDA306409A800274E33 /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AD2ED9306409A800274E33 /* Toast.swift */; };
+		F3AD2EDA306409A800274E40 /* NotificationsOffNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AD2ED9306409A800274E40 /* NotificationsOffNote.swift */; };
 		F3AD2EDC30640A6300274E33 /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AD2EDB30640A6300274E33 /* EmptyStateView.swift */; };
 		F3AD2EE030640B7500274E33 /* AppSearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AD2EDF30640B7500274E33 /* AppSearchField.swift */; };
 		F3AD2EE2306414B500274E33 /* PrimaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AD2EE1306414B500274E33 /* PrimaryButton.swift */; };
@@ -910,6 +911,7 @@
 		F3AD2ED63064063100274E33 /* RecipeLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeLink.swift; sourceTree = "<group>"; };
 		52A312DC42726C4AE73B3903 /* DiscoveryChapterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryChapterView.swift; sourceTree = "<group>"; };
 		F3AD2ED9306409A800274E33 /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
+		F3AD2ED9306409A800274E40 /* NotificationsOffNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsOffNote.swift; sourceTree = "<group>"; };
 		F3AD2EDB30640A6300274E33 /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
 		F3AD2EDF30640B7500274E33 /* AppSearchField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSearchField.swift; sourceTree = "<group>"; };
 		F3AD2EE1306414B500274E33 /* PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryButton.swift; sourceTree = "<group>"; };
@@ -2408,6 +2410,7 @@
 			isa = PBXGroup;
 			children = (
 				F3AD2ED9306409A800274E33 /* Toast.swift */,
+				F3AD2ED9306409A800274E40 /* NotificationsOffNote.swift */,
 			);
 			path = Feedback;
 			sourceTree = "<group>";
@@ -3111,6 +3114,7 @@
 				F3D40550305620EE0076834D /* NutritionCalculator.swift in Sources */,
 				9E6DEA602EF5EF47001E7B24 /* DifficultyBarsView.swift in Sources */,
 				F3AD2EDA306409A800274E33 /* Toast.swift in Sources */,
+				F3AD2EDA306409A800274E40 /* NotificationsOffNote.swift in Sources */,
 				F36AED63304333DB00935A3C /* MemoCache.swift in Sources */,
 				9E5B39822FABC2C700C96DB3 /* CircleButton.swift in Sources */,
 				F3B837D53055F1170003AEF8 /* TagRowView.swift in Sources */,
