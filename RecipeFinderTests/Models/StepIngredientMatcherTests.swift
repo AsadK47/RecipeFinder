@@ -179,6 +179,26 @@ struct StepIngredientMatcherTests {
         #expect(used(step, ["caster sugar, for the cake", "caster sugar, for the drizzle"]) == expected)
     }
 
+    @Test("Two purposes beside one mention keep both rows ('the salt for the marinade and batter')", arguments: [
+        "Toss the chicken with the salt for the marinade and batter.",
+        "Toss the chicken with the marinade and batter salt.",
+    ])
+    func twoPurposesBesideOneMention(step: String) {
+        #expect(used(step, ["salt, for the marinade", "salt, for the batter"]) == [0, 1])
+    }
+
+    @Test("A sentence's opening verb isn't a purpose ('Drizzle olive oil…' with oil to drizzle and oil for frying)")
+    func openingVerbIsNotAPurpose() {
+        let names = ["olive oil, for frying", "olive oil, to drizzle"]
+        #expect(used("Drizzle olive oil into a hot pan and fry the onion.", names) == [0, 1])
+    }
+
+    @Test("A mention in brackets isn't read beside its purpose ('(not the cake sugar)')")
+    func bracketedMentionIsNotAMention() {
+        let names = ["caster sugar, for the cake", "caster sugar, for the meringue"]
+        #expect(used("Whisk in the meringue sugar (not the cake sugar).", names) == [1])
+    }
+
     @Test("A hyphenated purpose beside the name picks its row ('the red-sauce salt')")
     func hyphenatedPurposeBesideTheName() {
         let names = ["salt, for the white sauce", "salt, for the red sauce", "ketchup"]

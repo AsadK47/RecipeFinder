@@ -208,7 +208,7 @@ enum StepIngredientMatcher {
         guard !mentions.isEmpty else { return nil }
         var named: Set<Int> = []
         for mention in mentions {
-            let beside = besideStems(mention, in: text)
+            guard let beside = besideStems(mention, in: text) else { return nil }
             let scores = rows.map { (index: $0.index, score: $0.stems.intersection(beside).count) }
             guard let top = scores.map(\.score).max(), top > 0 else { return nil }
             named.formUnion(scores.filter { $0.score == top }.map(\.index))
@@ -217,18 +217,30 @@ enum StepIngredientMatcher {
     }
 
     /// Stems of up to two words just before a mention ("the red-sauce salt") and of what a "for" right after it names
-    /// ("the oil for the rice").
-    private static func besideStems(_ range: Range<String.Index>, in text: String) -> Set<String> {
+    /// ("the oil for the rice"); nil when they name two purposes ("the salt for the marinade and batter"). A sentence's
+    /// opening verb isn't a purpose ("Drizzle olive oil into the pan" isn't the oil "to drizzle").
+    private static func besideStems(_ range: Range<String.Index>, in text: String) -> Set<String>? {
+        let joiners: Set<String> = ["and", "or"]
+        let sentence = text[..<range.lowerBound].split(omittingEmptySubsequences: false) { ".;:!?".contains($0) }.last ?? ""
+        let sentenceLength = sentence.split(whereSeparator: \.isWhitespace).count
+        let before = wordsBefore(range, in: text)
         var words: [String] = []
-        for token in wordsBefore(range, in: text).reversed() {
+        for (offset, token) in before.enumerated().reversed() {
             let parts = token.split { !$0.isLetter }.map(String.init)
-            guard let last = parts.last, !noteStopWords.contains(last) else { break }
+            guard let last = parts.last, !noteStopWords.contains(last),
+                  sentenceLength - (before.count - offset) > 0 else {
+                if !words.isEmpty, joiners.contains(token) { return nil }
+                break
+            }
             words += parts
             if words.count >= 2 { break }
         }
         let after = text[range.upperBound...].prefix { !",.;:()".contains($0) }.split { !$0.isLetter }.map(String.init)
         if after.first == "for" {
-            words += after.dropFirst().drop { ["the", "a", "an"].contains($0) }.prefix(2).prefix { !noteStopWords.contains($0) }
+            let purpose = after.dropFirst().drop { ["the", "a", "an"].contains($0) }
+            let named = purpose.prefix(2).prefix { !noteStopWords.contains($0) }
+            if let next = purpose.dropFirst(named.count).first, !named.isEmpty, joiners.contains(next) { return nil }
+            words += named
         }
         return Set(words.map(stem))
     }
