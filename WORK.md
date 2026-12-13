@@ -18,6 +18,14 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 ✅ owner #27 Diet A landed (builder 2026-12-13, 09025d24). Next: the oldest open `owner`-labelled issue — #28 Diet B: Fits you filter in Recipes (reuse `RecipeDietNotice` for the card clash mark); verify opener + labeller are AsadK47 first.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Diet B Fits you (#28):** `RecipeFilterCriteria.fitsYouOnly` (default true) + `foodPreferences` supplied by the
+  view; filters with `FoodPreferenceMatcher.suggestions` (one rule with Discover/Plan/recipe page). Off via chip ✕ or
+  Clear all; back on via filter-sheet toggle or any preferences change (as Discover's chip). Card mark =
+  `RecipeDietNotice.cardMark`, nil exactly when `warning` is nil (tested over the bundled catalog × 7 preference
+  sets). Diet clash reads "Not vegetarian" on a card (page keeps "non-vegetarian ingredients"). Browse requests keep
+  the cook's Fits you choice. **Pre-mortem:** (1) a cook's own recipe vanishes from search → chip "Fits you" in the
+  bar + empty-state "Remove a filter above" (screenshot); (2) filter and mark disagree → `cardMarksAgreeWithFits`;
+  (3) chip shows with no preferences → `fitsYouWithoutPreferences`.
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
   tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's
