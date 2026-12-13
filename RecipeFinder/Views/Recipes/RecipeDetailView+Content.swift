@@ -258,8 +258,6 @@ extension RecipeDetailView {
                               rating: recipe.rating, onRate: updateRating)
     }
 
-    /// The recipe's actions under the title, so nothing important is a scroll away: Cook is the page's one large
-    /// filled button (Screen rule 1); Shop and Made it (logs a cook) are secondary, equal width, beneath it.
     /// A built-in waiting for its picture (opened from Settings › Recipes without pictures): one tap makes it the
     /// cook's own, so it joins Discover, Recipes and Plan (`PicturelessRecipes`).
     @ViewBuilder var addToMyRecipesCard: some View {
@@ -281,6 +279,8 @@ extension RecipeDetailView {
         }
     }
 
+    /// The recipe's actions under the title, so nothing important is a scroll away: Cook is the page's one large
+    /// filled button (Screen rule 1); Shop and Made it (logs a cook) are secondary, equal width, beneath it.
     var primaryActionsRow: some View {
         let cookedToday = recipe.wasCookedToday()
         return VStack(spacing: AppTheme.spacing8) {
