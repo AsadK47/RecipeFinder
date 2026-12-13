@@ -17,6 +17,10 @@ anything else between entries):
 - For you: Profile, My Cookbook and Milestones now wear the app's colour and cards, day and night, so Settings › Profile feels like the rest of RecipeFinder.
 - Behind the build: new source checks failed on the old screens first, then passed; a reviewer and a challenger agreed on one test fix, made before landing.
 
+## 2026-12-13 · Built-in recipes waiting for a picture move to Settings · 64a8cb41
+- For you: Every recipe you browse in Discover, Recipes and Plan now has a picture. The 30 built-in recipes still waiting for theirs are in Settings › Recipes without pictures, and Add to my recipes brings any of them into your library.
+- Behind the build: new tests cover hiding, adding, planning and iCloud and backup merges; a reviewer and a challenger found 7 issues, all fixed before landing.
+
 ## 2026-12-13 · What to Test lists app changes · 61530d3
 - For you: Each TestFlight build's "What to Test" now lists the changes you can try in the app, so the notes are quicker to read.
 - Behind the build: the notes script sets aside commits about tests, CI and build tooling; a reviewer and a challenger ran it over the whole commit history and their catches were fixed before landing.

@@ -120,7 +120,7 @@ runs on the kept copy. `CookingStreakManager` uses the older one-shot `LegacyBlo
   the store (`SyncMerge.addKeptCopy`), never replaces it. Rows with different ids that mean the same thing (e.g. the
   same grocery added on two devices) fold into the lowest-ranked row (`SyncMerge.foldSameThing`).
 - **Built-in recipe duplicates.** Bundled recipes have fixed ids on every device; `RecipeCopyMerge` folds the copies,
-  keeping the one with the lowest CloudKit record name and merging cooks, favourite, rating and photos.
+  keeping the one with the lowest CloudKit record name and merging cooks, favourite, rating, photos and *Add to my recipes* (`isSampleRecipe` off if any copy is).
   `RecipeStore.load()` runs `mergeSyncedRecipeCopies` then `RecipeCopyMerge.oneCopyEach`.
 - **`RecipePhotoSync`.** Photos are files under `Documents/RecipeImages/`; CloudKit only syncs the store, so each
   photo is copied into a `RecipePhotoEntity` row (path + JPEG, external storage). Newer wins per path. Rows are deleted

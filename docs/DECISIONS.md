@@ -4,6 +4,23 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-13 · Built-ins without pictures hide until added
+- **Hide built-ins without pictures (#24):** hidden = sample recipe whose id is a bundled recipe with no bundled art
+  (`BundledRecipeArt.availableIDs`, which `bundle-recipe-art.py` builds from rejected.txt — so a recipe shows again
+  when its picture ships) AND untouched (no hero/photos/favourite/cooks/rating/tags, same text as shipped). *Add to my
+  recipes* clears `isSampleRecipe` (no model change; syncs; counts as a collected recipe — intended, the cook added
+  it). Starters (5EED… ids) aren't in the catalogue → never hidden (spec says the 30). Filter lives in `RecipeStore`
+  (`recipes.didSet` → split) so lookups by id, plans, collections, backups and badges keep the whole library.
+  Planned = `MealPlanningManaging.plannedRecipeIDs` → `RecipeStore.plannedRecipeIDs` (app root `PlanNamesFollowRecipes`)
+  keeps one visible; "listed" can't apply (list items carry no recipe id). Review round 1 (reviewer + challenger):
+  smart collections leaked (fixed), planned (fixed), backup restore + iCloud copy merge dropped the added flag (fixed:
+  AND of `isSampleRecipe`, and `RecipeCopyMerge.plan` compares it since `==` skips it), row vanishing under a pushed
+  page could pop it (fixed: Settings row and list read on appear), hard-coded 30/302 (now counted from the bundle).
+  Accepted: adding counts toward collected-recipe badges/stats — the cook chose to add it.
+  **Pre-mortem:** (1) a hidden one leaks into a browse surface → store split test + shipped 302/30 test; (2) Add to my
+  recipes doesn't stick after relaunch → persistence reload test; (3) Settings row shows 0/missing → screenshot of
+  Settings + the list.
+
 ## 2026-12-13 · Profile wears the app background
 - **Profile background (owner 2026-12-13, taste final):** Profile, My Cookbook, Milestones → `AppBackground()` +
   `.appCard()` + `appNavigationTitle` + `NavigationBarScrollFade` (the pattern `SettingsScreen`/Badges use);
