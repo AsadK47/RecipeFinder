@@ -10,7 +10,11 @@ enum IngredientWordMatcher {
 
     /// Hot-path overload: tokenise `text` once, test many keywords against it (e.g. `CategoryClassifier.categorize`).
     static func matches(textWords: [String], keyword: String) -> Bool {
-        let keywordWords = words(in: keyword)
+        matches(textWords: textWords, keywordWords: words(in: keyword))
+    }
+
+    /// Both sides tokenised once, for callers that test the same keywords against many lines (`CommonDislike`).
+    static func matches(textWords: [String], keywordWords: [String]) -> Bool {
         guard !keywordWords.isEmpty, keywordWords.count <= textWords.count else {
             return false
         }

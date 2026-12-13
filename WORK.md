@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-13 #29 Diet C one-tap common dislikes — `agent/common-dislikes`: `CommonDislike` (7 chips, other names, near-misses), chips in `FoodPreferencesView`, matcher via `CommonDislike.matches`; waiting on Build & Test.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Plan swipe to match slice 3 (up = tonight): ⏸ Needs owner; branch `agent/plan-deck-tonight` (e45d1ce) unmerged — rework per owner's (a)/(b)/(c); also fix `tonight` fixed at deck open (midnight-open deck plans yesterday).
@@ -17,6 +18,14 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 ✅ owner #26 daily promote cron restored (builder 2026-12-13, a04bf07d). Next: the oldest open `owner`-labelled issue — #27 Diet A: Contains line and clash warning on recipe page; verify opener + labeller are AsadK47 first.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Common dislikes (#29):** chips save their title into the same `dislikes` array (no new stored field → no
+  migration, iCloud/prefs blob unchanged); a typed "mushroom" lights the Mushrooms chip and isn't listed twice. Each
+  chip also skips its other names (cilantro, eggplant, Stilton, chillies — Spicy reuses `TasteFingerprint.spicyIngredients`,
+  DRY) and leaves in near-misses ("olive oil", "ground coriander", "sweet chilli"), else the Olives chip would hide
+  every olive-oil recipe. Rejected: a separate Set<CommonDislike> field (needs decode/migration, two homes for one fact).
+  **Pre-mortem:** (1) Olives chip empties Discover via olive oil → `CommonDislikeTests.nearMisses/matcher`; (2) Spicy
+  chip does nothing because recipes say "chillies" not "spicy" → `otherNames`; (3) feed rebuild slows with 7 chips ×
+  ~25 keywords → `PerformanceBudgetTests.foodPreferencesBudget` now has all 7 (tokens cached).
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
   tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's

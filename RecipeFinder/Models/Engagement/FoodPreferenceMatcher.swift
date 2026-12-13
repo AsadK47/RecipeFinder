@@ -66,7 +66,7 @@ enum FoodPreferenceMatcher {
         if !dislikes.isEmpty {
             let textWords = texts.map(IngredientWordMatcher.words(in:))
             for dislike in dislikes where textWords.contains(where: {
-                IngredientWordMatcher.matches(textWords: $0, keyword: dislike)
+                CommonDislike.matches(dislike: dislike, textWords: $0)
             }) {
                 return false
             }

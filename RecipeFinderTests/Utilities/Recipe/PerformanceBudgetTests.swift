@@ -91,7 +91,7 @@ struct PerformanceBudgetTests {
         #expect(best < .milliseconds(500))
     }
 
-    /// Food preferences narrow the feed's input on every rebuild: every allergen, three diets and a dislike over a
+    /// Food preferences narrow the feed's input on every rebuild: every allergen, three diets and every dislike chip over a
     /// 350-recipe library of realistic lines.
     @Test("FoodPreferenceMatcher.suggestions stays within budget for a 350-recipe library")
     func foodPreferencesBudget() {
@@ -110,7 +110,7 @@ struct PerformanceBudgetTests {
         }
         let preferences = FoodPreferences(
             diets: [.vegetarian, .pescatarian, .glutenFree], avoid: Set(FoodPreferences.Allergen.allCases),
-            dislikes: ["mushrooms"]
+            dislikes: ["mushrooms"] + CommonDislike.allCases.map(\.title)
         )
         let lenient = FoodPreferences(avoid: [.lupin])
         // Plant-only lines get past every allergen, so the diet checks (`DietaryInference`, pescatarian) run too.
