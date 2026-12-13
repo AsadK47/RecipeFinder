@@ -213,7 +213,8 @@ struct MealPlanningView: View {
     // MARK: - Use soon
 
     private func updateUseSoonLines() {
-        let currentRecipes = recipes
+        // Suggests from what the cook browses: built-ins without a picture stay out (`PicturelessRecipes`).
+        let currentRecipes = recipeStore.browsableRecipes
         let currentInventory = kitchenManager.inventoryItems
         let kitchenNames = kitchenManager.items.map(\.name)
         let currentPreferences = foodPreferences.preferences

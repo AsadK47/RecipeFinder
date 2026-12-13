@@ -7,6 +7,7 @@ struct SettingsTabView: View {
     @Binding var badgesRequest: Bool
 
     @Environment(\.profile) private var profileManager
+    @Environment(\.recipeStore) private var recipeStore
     /// Type-erased: Profile pushes recipes (UUID) and taste traits onto the same stack.
     @State private var path = NavigationPath()
     @State private var profileImage: UIImage?
@@ -211,6 +212,15 @@ struct SettingsTabView: View {
             SettingsRowDivider()
             link(SettingsRow(icon: "tray.and.arrow.down.fill", title: "Import from another app")) {
                 SettingsScreen("Import from another app") { OtherAppImportSection(isPrimary: true) }
+            }
+            // Built-ins waiting for their picture stay out of browsing; here they're one tap away (owner 2026-12-13).
+            if !recipeStore.picturelessRecipes.isEmpty {
+                SettingsRowDivider()
+                link(SettingsRow(icon: "photo.on.rectangle.angled", title: "Recipes without pictures",
+                                 value: "\(recipeStore.picturelessRecipes.count)")) {
+                    PicturelessRecipesView()
+                }
+                .accessibilityIdentifier("settings.picturelessRecipes")
             }
             SettingsRowDivider()
             SettingsToggleRow(

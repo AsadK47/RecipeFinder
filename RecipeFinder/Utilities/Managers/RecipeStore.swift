@@ -7,6 +7,12 @@ protocol RecipeStoring: AnyObject, Observable {
     var isLoading: Bool { get }
     /// `recipes` is the whole library: loaded, and no iCloud import can still add recipes to it.
     var holdsWholeLibrary: Bool { get }
+    /// `recipes` without the untouched built-ins that have no picture: what Discover, Recipes, search and Plan show.
+    var browsableRecipes: [RecipeModel] { get }
+    /// Those built-ins, listed in Settings › Recipes without pictures (`PicturelessRecipes`).
+    var picturelessRecipes: [RecipeModel] { get }
+    /// Settings' *Add to my recipes*: makes a picture-less built-in the cook's own so it shows everywhere.
+    @discardableResult func addToMyRecipes(_ recipe: RecipeModel) -> Bool
     func load()
     func refresh() async
     @discardableResult func save(_ recipe: RecipeModel) -> Bool
@@ -36,7 +42,11 @@ final class RecipeStore: RecipeStoring {
     static let shared = RecipeStore()
 
     /// Settable for ephemeral in-memory adds (e.g. quick snacks) that shouldn't touch Core Data.
-    var recipes: [RecipeModel] = []
+    var recipes: [RecipeModel] = [] {
+        didSet { splitPictureless() }
+    }
+    private(set) var browsableRecipes: [RecipeModel] = []
+    private(set) var picturelessRecipes: [RecipeModel] = []
     private(set) var isLoading = true
     var holdsWholeLibrary: Bool { !isLoading && persistence.isStoreLoaded && !persistence.isSyncing }
 
@@ -115,6 +125,8 @@ final class RecipeStore: RecipeStoring {
             let repaired = await repairLegacySampleFlags(in: fetched)
             let deduped = removeDuplicateCopies(from: repaired)
             let refreshed = await refreshStaleSamples(in: deduped, storage: storage)
+            // Decodes the bundle once, off the main thread, before the first split reads it.
+            _ = await Task.detached(priority: .utility) { PicturelessRecipes.shippedWithoutArt.count }.value
             // The repair and refresh await too; a newer load's library wins.
             guard generation == loadGeneration else { return }
             recipes = refreshed
@@ -450,6 +462,16 @@ final class RecipeStore: RecipeStoring {
         recipes.removeAll { $0.id == id }
         persistence.deleteRecipe(withId: id)
         syncPhotosWithICloud(removing: RecipePhotoSync.removedPaths(before: deleted, after: nil, library: recipes))
+    }
+
+    func addToMyRecipes(_ recipe: RecipeModel) -> Bool {
+        save(PicturelessRecipes.addedToMyRecipes(recipe))
+    }
+
+    private func splitPictureless() {
+        let split = PicturelessRecipes.split(recipes, withoutArt: PicturelessRecipes.shippedWithoutArt)
+        browsableRecipes = split.shown
+        picturelessRecipes = split.hidden.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
     /// Upserts an already-persisted recipe into the in-memory library without re-writing — for ops (recordCook/updateRating) that persist via their own path but still need the observable array synced.

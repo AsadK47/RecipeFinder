@@ -132,7 +132,7 @@ extension MealPlanningView {
             .sorted { ($0.daysUntilExpiry ?? .max) < ($1.daysUntilExpiry ?? .max) }
             .map(\.name)
         planDeck = PlanDeck(
-            days: days, recipes: recipes, plannedThisWeek: plans, expiringItemNames: expiring,
+            days: days, recipes: recipeStore.browsableRecipes, plannedThisWeek: plans, expiringItemNames: expiring,
             recentlyPassed: mealPlanningManager.recentlyPassedDinners(),
             preferences: foodPreferences.preferences,
             seed: UInt64.random(in: .min ... .max)

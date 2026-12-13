@@ -79,6 +79,7 @@ struct RecipeDetailView: View {
                 ScrollView([.vertical], showsIndicators: true) {
                     VStack(spacing: 0) {
                         recipeTitleView
+                        addToMyRecipesCard
                         primaryActionsRow
                         recipeInfoCardsView
                         ingredientsSection

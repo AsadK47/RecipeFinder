@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-13 owner #24 Hide built-ins without pictures — `agent/hide-pictureless`: `PicturelessRecipes` + `RecipeStore.browsableRecipes/picturelessRecipes/addToMyRecipes`, wired into Recipes tab/search, Discover feed, Plan picker, Plan deck, Use soon; Settings row + `PicturelessRecipesView`; detail card *Add to my recipes*. Waiting on Build & Test.
 - 🚧 builder agent 2026-12-13 Inbox 🐞 Profile background — `agent/profile-app-background`: red 1f5ff2ad, fix 1a881df9 + regex narrowed (solidCard allowed); then screenshots 17/43/48/49.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
@@ -18,6 +19,17 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 ✅ Inbox 🐞 workflow (e) What to Test scopes landed 265978a..61530d3 (builder 2026-12-13). Next: the next unticked Inbox 🐞/🟡 needing no owner (candidate: promote `.p8` `trap` + owner-OK note in `testflight-promote.yml`, Inbox line after the notes one).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Hide built-ins without pictures (#24):** hidden = sample recipe whose id is a bundled recipe with no bundled art
+  (`BundledRecipeArt.availableIDs`, which `bundle-recipe-art.py` builds from rejected.txt — so a recipe shows again
+  when its picture ships) AND untouched (no hero/photos/favourite/cooks/rating/tags, same text as shipped). *Add to my
+  recipes* clears `isSampleRecipe` (no model change; syncs; counts as a collected recipe — intended, the cook added
+  it). Starters (5EED… ids) aren't in the catalogue → never hidden (spec says the 30). Filter lives in `RecipeStore`
+  (`recipes.didSet` → split) so lookups by id, plans, collections, backups and badges keep the whole library.
+  **Gap accepted:** "planned or listed stays visible" — plans resolve by id against the whole library so a planned
+  hidden dish still shows in Plan/Tonight; list items are text. It doesn't show in the Recipes tab unless touched.
+  **Pre-mortem:** (1) a hidden one leaks into a browse surface → store split test + shipped 302/30 test; (2) Add to my
+  recipes doesn't stick after relaunch → persistence reload test; (3) Settings row shows 0/missing → screenshot of
+  Settings + the list.
 - **Profile background (owner 2026-12-13, taste final):** Profile, My Cookbook, Milestones → `AppBackground()` +
   `.appCard()` + `appNavigationTitle` + `NavigationBarScrollFade` (the pattern `SettingsScreen`/Badges use);
   `groupedCard`/`groupedBackground` deleted, source scan guards it. **Pre-mortem:** (1) a screen keeps grey/black →
