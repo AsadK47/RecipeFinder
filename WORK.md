@@ -3,8 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-13 owner #24 Hide built-ins without pictures — `agent/hide-pictureless`: `PicturelessRecipes` + `RecipeStore.browsableRecipes/picturelessRecipes/addToMyRecipes`, wired into Recipes tab/search, Discover feed, Plan picker, Plan deck, Use soon; Settings row + `PicturelessRecipesView`; detail card *Add to my recipes*. Waiting on Build & Test.
-- 🚧 builder agent 2026-12-13 Inbox 🐞 Profile background — `agent/profile-app-background`: red 1f5ff2ad, fix 1a881df9 + regex narrowed (solidCard allowed); then screenshots 17/43/48/49.
+- 🚧 builder agent 2026-12-13 owner #24 Hide built-ins without pictures — `agent/hide-pictureless`: `PicturelessRecipes` + `RecipeStore.browsableRecipes/picturelessRecipes/addToMyRecipes`, wired into Recipes tab/search, Discover feed, Plan picker, Plan deck, Use soon; Settings row + `PicturelessRecipesView`; detail card *Add to my recipes*. Review round 2 fixes: red c325870b, fix pending CI; screenshots 49074626212 looked at (17-settings row 30, 01-recipes, 71-plan-picker).
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Plan swipe to match slice 3 (up = tonight): ⏸ Needs owner; branch `agent/plan-deck-tonight` (e45d1ce) unmerged — rework per owner's (a)/(b)/(c); also fix `tonight` fixed at deck open (midnight-open deck plans yesterday).
@@ -27,9 +26,14 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
   (`recipes.didSet` → split) so lookups by id, plans, collections, backups and badges keep the whole library.
   Planned = `MealPlanningManaging.plannedRecipeIDs` → `RecipeStore.plannedRecipeIDs` (app root `PlanNamesFollowRecipes`)
   keeps one visible; "listed" can't apply (list items carry no recipe id). Review round 1 (reviewer + challenger):
-  smart collections leaked (fixed), planned (fixed), backup restore + iCloud copy merge dropped the added flag (fixed:
-  AND of `isSampleRecipe`, and `RecipeCopyMerge.plan` compares it since `==` skips it), row vanishing under a pushed
-  page could pop it (fixed: Settings row and list read on appear), hard-coded 30/302 (now counted from the bundle).
+  smart collections leaked (fixed), planned (fixed), row vanishing under a pushed page could pop it (fixed: Settings
+  row and list read on appear), hard-coded 30/302 (now counted from the bundle). Round 1 also made backup restore and
+  iCloud copy merge let an unflagged copy clear the flag; round 2 (reviewer, verified at `RecipeModel.swift:107` +
+  `RecipeStore.swift:145`) showed older builds saved built-ins unflagged, so an old backup or copy would un-hide all
+  30 and count them as collected (the badge bug the one-time legacy repair fixed) → reverted: the stored/kept flag
+  wins. Tradeoff accepted: an added built-in merged with a flagged copy hides again but stays one tap away in Settings.
+  Round 2 also: collection picker listed hidden ones (fixed: `browsableRecipes`). Not fixed (nits): Discover/Plan
+  picker refresh on `recipes` changes, so an add or plan change from another tab shows on their next appear.
   Accepted: adding counts toward collected-recipe badges/stats — the cook chose to add it.
   **Pre-mortem:** (1) a hidden one leaks into a browse surface → store split test + shipped 302/30 test; (2) Add to my
   recipes doesn't stick after relaunch → persistence reload test; (3) Settings row shows 0/missing → screenshot of
