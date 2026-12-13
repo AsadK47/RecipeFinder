@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-13 owner #27 Diet A (Contains line + clash warning): `agent/diet-contains-line` (09025d24) — CI + Screenshots, then land.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Plan swipe to match slice 3 (up = tonight): ⏸ Needs owner; branch `agent/plan-deck-tonight` (e45d1ce) unmerged — rework per owner's (a)/(b)/(c); also fix `tonight` fixed at deck open (midnight-open deck plans yesterday).
@@ -17,6 +18,16 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 ✅ owner #26 daily promote cron restored (builder 2026-12-13, a04bf07d). Next: the oldest open `owner`-labelled issue — #27 Diet A: Contains line and clash warning on recipe page; verify opener + labeller are AsadK47 first.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Diet A (#27) recipe-page food card:** `RecipeDietNotice` is built only from `FoodPreferenceMatcher` helpers
+  (`fits` split into `allergens(in:recipe)`, `avoidedAllergens`, `dislikes`, `unmetDiets`, `hasKnownIngredients`,
+  behaviour unchanged) so the page warns exactly when Discover/Plan hide the recipe — tested over all bundled recipes ×
+  8 preference sets. Diet clashes say "non-vegetarian ingredients", not "meat": the diet words count parmesan
+  (rennet), gelatine and plain stock (both reviewers). Unreadable ingredients + a diet/allergen → "Ingredients not
+  listed – we can't check this"; checked + nothing found → "Nothing you avoid spotted in the ingredients." — never
+  "free from"; caption "Read from the ingredients. Always check labels." always. "egg" singular per owner's example.
+  Rejected: hiding the card when nothing found (silence reads as safe — challenger). **Pre-mortem:** (1) warning shown
+  where Discover shows the recipe → `agreesWithFits`; (2) untrue diet wording → parmesan case; (3) allergic cook
+  reads silence as safe → `noneSpotted` / `noIngredientsCannotCheck`.
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
   tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's
