@@ -3,15 +3,10 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- ⛔ builder agent 2026-12-13 #29 Diet C one-tap common dislikes — `agent/common-dislikes` (a25d0593) unmerged after
-  4 failed CI attempts: compiles, 2912/2913 unit tests pass; only `PerformanceBudgetTests.foodPreferencesBudget`
-  (now 8 dislikes incl. all 7 chips, 400 ms) fails (49100988127, 49103293024; amount not logged). Built: `CommonDislike`
-  (7 chips, other names, near-misses, Spicy skips `TasteFingerprint.notHotLineWords` lines, clauses split at commas,
-  `Rule`/`Line` pre-folded), chips + "Foods you'd rather skip" heading in `FoodPreferencesView`, `addDislike` no
-  repeat of an on chip, UI-test hook resets food preferences, screenshot `49b-food-preferences`. Reviewer (2 found,
-  both fixed) + challenger (4 found, 3 fixed, rest → CHALLENGES on the branch) done. Screenshots 49099403223 hit its
-  36-min cap — no look yet. Decisions + pre-mortem are in the branch's WORK.md. Main now has Diet A (#27), which
-  reworked `FoodPreferenceMatcher` dislikes into `dislikes(in:)` → rebase conflicts there.
+- 🚧 builder agent 2026-12-13 #29 Diet C one-tap common dislikes — `agent/common-dislikes-2` = old branch (a25d0593)
+  rebased on main as one commit (force-push refused); `FoodPreferenceMatcher.dislikes(in:)` reads `CommonDislike.Line`/
+  `Rule`; `Rule.firstWords` prefilter skips clauses without any keyword's first word; budget `#expect` prints `best`.
+  Old `agent/common-dislikes` is a leftover. Waiting on Build & Test.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Plan swipe to match slice 3 (up = tonight): ⏸ Needs owner; branch `agent/plan-deck-tonight` (e45d1ce) unmerged — rework per owner's (a)/(b)/(c); also fix `tonight` fixed at deck open (midnight-open deck plans yesterday).
@@ -23,12 +18,21 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-#29: rebase `agent/common-dislikes` on main (resolve `FoodPreferenceMatcher.dislikes(in:)` to use `CommonDislike.Line`/
-`Rule`), add `"\(best)"` to the budget `#expect` message, then cut the cost: per `Rule` keep a `Set` of each keyword's
-first word and skip a clause with none of them before `removing`/`containsRun` (Spicy has ~30 keywords). Push, read
-the measured ms; land when green + Screenshots `49b-food-preferences` looked at.
+#29: read Build & Test for `agent/common-dislikes-2`; if `foodPreferencesBudget` still fails, read the printed ms and
+cache `Rule`s across recipes (built once per `suggestions` call). Land when green + Screenshots `49b-food-preferences` looked at.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Common dislikes (#29):** chips save their title into the same `dislikes` array (no new stored field → no
+  migration, iCloud/prefs blob unchanged); a typed "mushroom" lights the Mushrooms chip and isn't listed twice. Each
+  chip also skips its other names (cilantro, eggplant, Stilton, chillies — Spicy reuses `TasteFingerprint.spicyIngredients`,
+  DRY) and leaves in near-misses ("olive oil", "ground coriander", "sweet chilli"), else the Olives chip would hide
+  every olive-oil recipe. Spicy also leaves in whole lines the taste profile doesn't count as hot (`notHotLineWords`:
+  optional, to serve, garnish, Kashmiri…); near-misses never span a comma (`CommonDislike.clauses`). Accepted: dislikes
+  typed before now act like their chip (challenger's port over 332 seed recipes: typed "spicy" 7 → 120 hidden, "olive"
+  34 → 0, "coriander" 55 → 61). Rejected: a separate Set<CommonDislike> field (needs decode/migration, two homes for one fact).
+  **Pre-mortem:** (1) Olives chip empties Discover via olive oil → `CommonDislikeTests.nearMisses/matcher`; (2) Spicy
+  chip does nothing because recipes say "chillies" not "spicy" → `otherNames`; (3) feed rebuild slows with 7 chips ×
+  ~25 keywords → `PerformanceBudgetTests.foodPreferencesBudget` now has all 7 (tokens cached).
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
   tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's
