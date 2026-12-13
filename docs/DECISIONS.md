@@ -5,6 +5,7 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## 2026-12-13 · Show what Discover hides (Diet D, #30)
+- **App Store listing** (owner #31, builder 2026-12-13): `docs/APP-STORE.md` is the single home of listing text; claims are checked against code with file:line and Apple limits by `tools/app-store-check.py` (Script tests on listing edits). Rejected: naming other apps in keywords (`keeper` → Recipe Keeper, guideline 2.3.7), "332" (302 show with pictures), Siri phrases without the app name. Age rating 16+ comes from the open in-app web search; owner either/or (keep it, or limit to recipe sites → 13+). Privacy label Data Not Collected: every off-device path is the cook's own request or their own iCloud.
 - **Diet D — show what Discover hides (owner #30):** the chip itself shows "· 12 hidden ›" and opens a sheet "Hidden
   for you" (RecipeCards with the Recipes tab's clash mark, sorted by name, "Show everything" secondary at the end);
   ✕ became its own 44 pt button beside the chip (was: whole chip = show everything). Built on

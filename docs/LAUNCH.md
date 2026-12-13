@@ -17,7 +17,9 @@ in `SHIP_BAR.md`.
 3. ✅ **Profile redesign** (black background fix queued).
 4. ✅ **Plan week — day strip** + Month dots.
 5. **Your diet, everywhere** — slices A–D.
-6. **Launch kit** — App Store screenshots, description, keywords, privacy label, press kit page.
+6. **Launch kit** — App Store screenshots, description, keywords, privacy label, press kit page. Text, keywords,
+   privacy label and age rating drafted in [`APP-STORE.md`](APP-STORE.md) (2026-12-13); screenshots wait on the
+   Showcase seed; press page is the website session's.
 Done before the cut: ✅ Cooking flow · ✅ Kitchen you can find.
 
 ## Moved to after launch (owner 2026-12-10)
