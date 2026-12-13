@@ -1,0 +1,127 @@
+# App Store listing — draft for owner approval (owner #31, Launch kit)
+
+Status: **draft, waiting for the owner's OK at LAUNCH gate 4.** Paste each block into App Store Connect as written.
+Limits and copy rules are checked by `python3 tools/app-store-check.py` (Script tests); edit a block, re-run it.
+Every feature claim was checked against the code on 2026-12-13 (evidence column below). Change a claim here in the
+same commit as the feature it describes.
+
+## Text fields
+
+<!-- field: name max=30 -->
+```text
+RecipeFinder: Dinner, Sorted
+```
+
+<!-- field: subtitle max=30 -->
+```text
+Save, plan, shop and cook
+```
+
+<!-- field: promotional max=170 -->
+```text
+Paste any recipe link and get a clean recipe with its picture. Plan your week, let your grocery list write itself and cook step by step with big, clear text.
+```
+
+<!-- field: keywords max=100 -->
+```text
+keeper,meal,planner,grocery,list,organiser,organizer,pantry,kitchen,weekly,food,allergy,vegan,import
+```
+
+<!-- field: description max=4000 -->
+```text
+Dinner, sorted. RecipeFinder helps you find something you'll love, plan your week, get what you need and cook it well, with your kitchen kept private on your iPhone and iPad.
+
+BRING IN ANY RECIPE
+• Paste a link and RecipeFinder reads the recipe straight from the page: ingredients, steps, times and picture, tidied and ready to cook
+• Share a recipe from Safari, Instagram, TikTok or any app with the share sheet
+• Scan cookbook pages, handwritten cards and screenshots, or open a PDF, all read on your device
+• Search the web inside the app and bring in any recipe you find in one tap
+• Move your collection over from other recipe apps or a CSV file
+
+DISCOVER WHAT TO COOK
+• 332 starter recipes in an endless photo feed, so there's something good to cook from the first day
+• Tell it how you eat (vegetarian, vegan, pescatarian, gluten-free, dairy-free, the 14 major allergens and foods you'd rather skip) and suggestions follow your choices
+• Each recipe shows the allergens found in its ingredients, so you can check at a glance (always check labels too)
+
+PLAN YOUR WEEK
+• A week calendar with tonight up front: add any recipe to any day in two taps
+• Plan my week deals you recipe cards to swipe through until the week is full
+• Meal reminders, so dinner is decided before you're hungry
+
+SHOP IN ONE PASS
+• Your grocery list writes itself from your plan, sorted by aisle
+• Shop mode learns the order you walk the aisles
+• At home keeps track of what you have, with a use-by guess for fresh food
+
+COOK WITH CONFIDENCE
+• Cooking mode shows one step at a time in large, clear text and keeps the screen on
+• Step timers keep running in the background and tell you when they're done
+• Scale servings and switch between metric and imperial
+• Missing amounts? Apple Intelligence suggests them on your device for you to review, on supported devices
+
+REMEMBER WHAT YOU LOVE
+• Tap Made it to rate a dish and add your photo
+• My Cookbook gives every dish you make its own page
+• Streaks and badges celebrate your cooking
+
+PRIVATE BY DESIGN
+• Your recipes, plans and lists live on your device, and iCloud sync, when you turn it on, keeps them on every device signed in to your iCloud account
+• Smart features like reading photos and tidying text run on your device
+• Siri & Shortcuts: "What's for dinner", "Start cooking", "Add to my list"
+• Open source under AGPL-3.0: read the code on GitHub
+```
+
+## Other App Store Connect fields
+
+| Field | Value | Evidence |
+|---|---|---|
+| Primary category | Food & Drink | `INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.food-and-drink` (project.pbxproj:3697) |
+| Secondary category | Lifestyle | website JSON-LD `applicationCategory: LifestyleApplication` |
+| Price | Free (owner confirms at gate 4 — LAUNCH.md › Owner tasks) | — |
+| Support URL | https://recipefinder.uk/support.html | HTTP 200 on 2026-12-13 |
+| Marketing URL | https://recipefinder.uk | HTTP 200 on 2026-12-13 |
+| Privacy Policy URL | https://recipefinder.uk/privacy | `/privacy.html` 308 → `/privacy` 200 on 2026-12-13 |
+| Copyright | 2026 Asad Khan | CLAUDE.md › Apple Developer (individual, no company) |
+| Version | 1.0 | `MARKETING_VERSION = 1.0` (project.pbxproj:3709) |
+| Devices | iPhone and iPad | `TARGETED_DEVICE_FAMILY = "1,2"` (project.pbxproj:3715) |
+
+## App Privacy ("nutrition label")
+
+**Answer: Data Not Collected.** Apple counts data as *collected* when it leaves the device so that the developer or
+its third-party partners can access it for longer than it takes to service the request in real time
+(developer.apple.com/app-store/app-privacy-details). Each path that leaves the device:
+
+| Path | Who can read it | Collected? | Evidence |
+|---|---|---|---|
+| Recipe import from a link | the website the cook names, request only | No — direct, real-time | `Services/HTMLFetcher.swift:23` ephemeral `URLSession`; Privacy 5.1 |
+| Pictures from recipe websites | that website, request only | No | `Services/RemoteImageFetcher.swift:35` ephemeral session; Privacy 5.2 |
+| In-app web search | the search engine the cook picks | No — the cook's own browsing, not sent to us | `Views/Import/RecipeWebSearchView.swift:272` `WKWebView`; Privacy 5.1 |
+| iCloud sync (off until turned on) | the cook's own iCloud private database | No — the developer can't read it | Privacy 7.1; `CloudSyncStore` |
+| Analytics, ads, tracking | — | None present | `PrivacyInfo.xcprivacy`: `NSPrivacyTracking` false, `NSPrivacyCollectedDataTypes` empty; packages = ConfettiSwiftUI, Kingfisher, ViewInspector (tests) |
+| TestFlight feedback | Apple → developer | Beta only, outside the App Store label | Privacy 6.4–6.6 |
+
+Tracking: **No.** Food preferences (health data) stay in `LocalStore` on the device (Privacy 4.2).
+
+## Age rating
+
+Answer the questionnaire with *None* everywhere except:
+- **Alcohol references: Infrequent/Mild** — starter and imported recipes use wine, beer and spirits as ingredients.
+- **Unrestricted web access: Yes** — in-app web search is a full `WKWebView` with no site list
+  (`RecipeWebSearchView.swift:269–279`). Under Apple's pre-2026 scheme this alone set the app to **17+**; App Store
+  Connect shows the resulting band when you answer. ⚠️ Owner either/or before submitting: keep the open web search
+  (higher age band) or limit search results to recipe sites (later item, lower band).
+
+## Screenshots (6.9" iPhone 1320 × 2868 required; 13" iPad 2064 × 2752 required because the app runs on iPad)
+
+Order follows the loop (PRODUCT.md: Find → Plan → Get → Cook). Captions sit above the device frame, ≤ 32 characters.
+Today's `screenshots` release (28 Nov, 1320 × 2868) shows test data — empty plan, empty cookbook, a recipe with no
+amounts — so these frames need the **Showcase screenshots** seed (BACKLOG Queue) before they can be captured.
+
+| # | Caption | Screen (UI test name) | Must show |
+|---|---|---|---|
+| 1 | Paste a link. Get a recipe. | Add → Paste a link → saved recipe | a real blog link becoming a clean recipe with its picture |
+| 2 | Find dinner you'll love | Discover feed | photo cards from mixed cuisines, a filled "Tonight" line |
+| 3 | Your week, planned | Plan | 5+ nights filled, tonight highlighted |
+| 4 | The list writes itself | Groceries › To buy | items from 3+ recipes grouped by aisle, 2 ticked |
+| 5 | Cook one step at a time | Cooking mode | a step mid-recipe with a running timer |
+| 6 | Every dish you make, kept | My Cookbook | 4+ pages with the cook's photos and stars |
