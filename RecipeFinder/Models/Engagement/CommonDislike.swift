@@ -166,7 +166,7 @@ enum CommonDislike: String, CaseIterable, Sendable, Identifiable {
     }
 
     private static let tokens: [CommonDislike: Tokens] = Dictionary(uniqueKeysWithValues: allCases.map { common in
-        let fold = { (text: String) in singulars(IngredientWordMatcher.words(in: text)) }
+        let fold = { (text: String) in CommonDislike.singulars(IngredientWordMatcher.words(in: text)) }
         return (common, Tokens(
             title: fold(common.title),
             alsoNamed: common.alsoNamed.map(fold).filter { !$0.isEmpty },
