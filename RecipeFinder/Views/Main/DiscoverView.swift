@@ -20,7 +20,7 @@ struct DiscoverView: View {
     /// Endless chapters, rebuilt on library/kitchen change and paged as you scroll.
     @State private var feed = DiscoveryFeedModel()
     @State private var recentlyCooked: [RecipeModel] = []
-    /// Tonight's planned dinner while it's still to cook; refreshed on data change, not in `body`.
+    /// Tonight's planned dinner while it's still to cook; refreshed on data change and day change, not in `body`.
     @State private var tonight: RecipeModel?
     /// The chip's ✕: show everything for this visit; preferences stay saved.
     @State private var showsEverything = false
@@ -78,6 +78,12 @@ struct DiscoverView: View {
         // Back after midnight: tonight is a new day's dinner.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshTonight() }
+        }
+        // Left open across midnight (or the clock/time zone changes the day): yesterday's dinner mustn't linger (#35).
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in () }) {
+                refreshTonight()
+            }
         }
     }
 
