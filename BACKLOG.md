@@ -1106,7 +1106,7 @@ Format: `- <idea> — loop step: <Discover/Decide/Get/Cook/Remember/none> — wh
 - 🟡 **UI tests seed their own state** (owner 2026-11-25, CHALLENGES B7): each UI test seeds via launch args (no `testZZZ…` order), `screenshots.yml` also runs on main pushes touching `Views/**`, split the 1,444-line screenshot file by tab
 - 🟡 **Look & accessibility fixes** (owner 2026-11-25, CHALLENGES B12): adaptive nav-title colour (`RecipeFinderApp.swift:157` `UIColor.white` ≈1.9:1 on Light); badge pager next/previous VoiceOver actions; "<1%" for trace nutrients
 - 🟡 Filters footnote — Vegetarian tag sits on rennet cheeses (cheddar, mascarpone) — state one standard in the filter footnote ("cheese counted as vegetarian") (owner 2026-11-25, CHALLENGES 160)
-- 🟡 Queue *Your diet, everywhere* — cut allergen inference (UK GDPR Art. 9 health data): diets only; allergens wait for a legal review and tester demand — rewrite the item (owner 2026-11-25, CHALLENGES 180)
+- ✅ (superseded 2026-12-13: owner kept the 14 allergens in Food preferences 2026-11-29 and Privacy 4.2/10.1 name them; diet A–D is ticket #27–#30) Queue *Your diet, everywhere* — cut allergen inference (UK GDPR Art. 9 health data): diets only; allergens wait for a legal review and tester demand — rewrite the item (owner 2026-11-25, CHALLENGES 180)
 _Review 2026-11-09 (60 commits, 8–9 Nov; CI on main green):_
 - 🧹 13 `origin/agent/*` branches already merged (or superseded) still exist — delete by hand (proxy refuses).
 _Review 2026-11-21 (166 commits, 19–21 Nov; reviewers: correctness, tests/rules, copy/privacy + screenshots):_
