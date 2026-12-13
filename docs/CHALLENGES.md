@@ -1489,3 +1489,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [UX] With results showing, nothing says how many recipes Fits you hid (only an empty list says so); a "3 more don't fit you · Show" footer would cover a cook's own recipe missing from a non-empty search. Slice D ("12 hidden" on Discover) is the place to decide one pattern for both.
 - ⚔️ [Function] Recipes added through the app root's + flow show their toast outside the Recipes tab, so it has no "hidden by Fits you" note; share-extension and wizard saves in the tab have it.
 - ⚔️ [Tests] `.onChange(of: foodPreferences.preferences)` turning Fits you back on is untested view wiring; whitespace-only dislike edits (`"mushrooms "`) also count as a change and turn it on. Harmless.
+
+## 2026-12-13 (Readable Ideas chips #33 — accepted, not fixed)
+- ⚔️ [Layout] `FlowLayout.swift:26` proposes `.unspecified` to each chip, so a long Recent query at AX Dynamic Type sizes runs past the screen edge instead of wrapping. Pre-existing; not changed by #33.
+- ⚔️ [DRY] `SuggestionChip` (`NotesStepView.swift:167`) is another tappable pill (caption font, `secondaryBackground`, light haptic); the web-search chips use `.appCard(in: Capsule())` per DesignSystem.md. One shared pill with a font parameter is the follow-up refactor (own commit).
+- ⚔️ [Tests] Accessibility audits skip `.contrast` and never open web search; chip contrast is checked only by looking at screenshot 13-web-search.
