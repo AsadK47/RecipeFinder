@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-13 owner #36 Plans relink with iCloud sync — branch `agent/plans-relink-icloud`.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Plan swipe to match slice 3 (up = tonight): ⏸ Needs owner; branch `agent/plan-deck-tonight` (e45d1ce) unmerged — rework per owner's (a)/(b)/(c); also fix `tonight` fixed at deck open (midnight-open deck plans yesterday).
@@ -15,19 +14,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ owner #34 Notifications are off landed (builder 2026-12-13, f4f1ab68..9d5464cb). Next: oldest open `owner` issue after #31 (Launch kit waits on Showcase screenshots) → #36 Plans lose recipe link with iCloud sync. Screenshots cap still hit (49154643382, 36 min) → Inbox 🟡.
+✅ owner #36 Plans relink with iCloud landed (builder 2026-12-13, de61d993..7818f5c0; #36 open until confirmed on device). Next: oldest open `owner` issue after #36 (check `gh api repos/AsadK47/RecipeFinder/issues?labels=owner`). Screenshots cap still hit (49154643382, 36 min) → Inbox 🟡.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Plans relink with iCloud (owner #36):** `RecipeStore.holdsWholeLibrary` with sync on = a load *started after* a
-  succeeded `.import` end event (`ICloudImportPhase`) has landed, and no import has started since
-  (`isImportingFromICloud`; both reviewers: imports save in batches). Plans relink by title only inside
-  `followRecipeNames` with the fresh list — not on plan reload/merge/restore (reviewer 1: plans reload before recipes,
-  the stale map bound them to a same-titled dish). Rejected: flipping on the event itself — `recipes` in memory is still the pre-import fetch, so
-  a plan could bind to a same-titled sample. Weekly copies run through `followingRecipe` (same rule as
-  `applyRecipeNames`) so a past template's dead id/old title isn't copied. **Pre-mortem:** (1) event never arrives
-  (no account, observer late) → no relink, same as before (safe); (2) flag flips on a stale list → `importFinishedCatchesUp`
-  + `launchLoadIsNotCaughtUp`; (3) copy keeps dead id / old title → `aWeeklyCopyOfAGoneRecipeTakesTheLiveId`,
-  `aWeeklyCopyTakesTheRenamedTitle`, partial library guard `aWeeklyCopyKeepsItsIdWhileTheLibraryIsPartial`.
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
   tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's

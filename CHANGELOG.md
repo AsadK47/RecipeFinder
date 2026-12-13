@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-13 · Plans stay linked with iCloud · 7818f5c0
+- For you: With iCloud sync on, a planned meal finds its recipe again after the recipe is re-imported, so it keeps its photo, groceries and Made it, and weekly meals carry the recipe's current name.
+- Behind the build: plans relink by title once iCloud has finished bringing recipes in; a reviewer and a challenger found two timing gaps, both fixed before landing.
+
 ## 2026-12-13 · Notifications are off · 9d5464cb
 - For you: When iOS has notifications turned off, setting a meal reminder, a use-by date or a cooking timer now shows "Notifications are off" with an Open Settings button, so you know a reminder needs them.
 - Behind the build: one shared card reads iOS's answer without asking and disappears when you allow notifications; a reviewer and a challenger found four gaps, all fixed before landing.

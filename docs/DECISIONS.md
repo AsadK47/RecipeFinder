@@ -4,6 +4,18 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-13 · Plans relink with iCloud (#36)
+- **Plans relink with iCloud (owner #36):** `RecipeStore.holdsWholeLibrary` with sync on = a load *started after* a
+  succeeded `.import` end event (`ICloudImportPhase`) has landed, and no import has started since
+  (`isImportingFromICloud`; both reviewers: imports save in batches). Plans relink by title only inside
+  `followRecipeNames` with the fresh list — not on plan reload/merge/restore (reviewer 1: plans reload before recipes,
+  the stale map bound them to a same-titled dish). Rejected: flipping on the event itself — `recipes` in memory is still the pre-import fetch, so
+  a plan could bind to a same-titled sample. Weekly copies run through `followingRecipe` (same rule as
+  `applyRecipeNames`) so a past template's dead id/old title isn't copied. **Pre-mortem:** (1) event never arrives
+  (no account, observer late) → no relink, same as before (safe); (2) flag flips on a stale list → `importFinishedCatchesUp`
+  + `launchLoadIsNotCaughtUp`; (3) copy keeps dead id / old title → `aWeeklyCopyOfAGoneRecipeTakesTheLiveId`,
+  `aWeeklyCopyTakesTheRenamedTitle`, partial library guard `aWeeklyCopyKeepsItsIdWhileTheLibraryIsPartial`.
+
 ## 2026-12-13 · Notifications are off (#34)
 - **Notifications off note (#34):** Settings switches already show off while iOS denies (`shownIsOn`, landed
   earlier), so this slice covers the places a reminder is *set*: meal reminder sheet, use-by sheet, cooking timers.
