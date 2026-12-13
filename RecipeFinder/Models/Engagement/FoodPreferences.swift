@@ -4,7 +4,7 @@ import Foundation
 /// Discover feed and Plan my week (`PlanDeck`) through `FoodPreferenceMatcher`; stays on the device
 /// (`FoodPreferencesManager`, `LocalStore`).
 /// Religious diets (Halal, Kosher) are deliberately absent: special-category data, and ingredients can't show them.
-struct FoodPreferences: Codable, Equatable, Sendable {
+struct FoodPreferences: Codable, Hashable, Sendable {
 
     enum Diet: String, CaseIterable, Codable, Sendable, Identifiable {
         case vegetarian, vegan, pescatarian, glutenFree, dairyFree

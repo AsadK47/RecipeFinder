@@ -1471,6 +1471,11 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Data] A bare mention anywhere in the step ("the salt and turmeric for the meat", Clay Pot "their own oyster sauce") falls back to the whole-step rule, which may still show both rows or the wrong one there — safe side, unchanged from before.
 - ⚔️ [Function] "Add 2 tbsp oil" reads "tbsp" as the word beside the name; harmless while no purpose is a unit word.
 
+## 2026-12-13 (Diet B Fits you — accepted, not fixed)
+- ⚔️ [UX] With results showing, nothing says how many recipes Fits you hid (only an empty list says so); a "3 more don't fit you · Show" footer would cover a cook's own recipe missing from a non-empty search. Slice D ("12 hidden" on Discover) is the place to decide one pattern for both.
+- ⚔️ [Function] Recipes added through the app root's + flow show their toast outside the Recipes tab, so it has no "hidden by Fits you" note; share-extension and wizard saves in the tab have it.
+- ⚔️ [Tests] `.onChange(of: foodPreferences.preferences)` turning Fits you back on is untested view wiring; whitespace-only dislike edits (`"mushrooms "`) also count as a change and turn it on. Harmless.
+
 ## 2026-12-13 (One-tap common dislikes #29 — accepted, not fixed)
 - ⚔️ [Data] Spicy misses hot dish names with no chilli line (vindaloo, madras, jalfrezi, arrabbiata — 0 of 332 seed recipes) and "Tabasco", "jerk seasoning", "green curry paste"; later: one shared "brings heat" check for line + title with `TasteFingerprint`.
 - ⚔️ [Data] "Birds Eye frozen peas" (brand) counts as Spicy via "birds eye" in the shared heat list; also true of the taste profile.

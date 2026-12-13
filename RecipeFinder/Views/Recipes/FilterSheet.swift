@@ -19,6 +19,9 @@ struct FilterSheet: View {
     @Binding var availableIngredientsOnly: Bool
     @Binding var showFavoritesOnly: Bool
     @Binding var selectedCollectionID: UUID?
+    /// `FoodPreferences.summary`; nil hides the Fits you row (the cook has no food preferences).
+    let fitsYouSummary: String?
+    @Binding var fitsYouOnly: Bool
     
     private let columns = [
         GridItem(.adaptive(minimum: 100, maximum: 120), spacing: AppTheme.spacing8, alignment: .center)
@@ -51,6 +54,13 @@ struct FilterSheet: View {
                             .adaptiveForegroundColor()
                     }
                     .tint(AppTheme.accentColor)
+                }
+
+                if let fitsYouSummary {
+                    Divider()
+                        .background(AppTheme.subtleStroke)
+
+                    FitsYouToggleRow(summary: fitsYouSummary, isOn: $fitsYouOnly)
                 }
 
                 Divider()
@@ -281,6 +291,7 @@ struct FilterSheet: View {
                     showFavoritesOnly = false
                     sortOrder = .nameAZ
                     selectedCollectionID = nil
+                    fitsYouOnly = false
                 }
                 .adaptiveForegroundColor()
             }

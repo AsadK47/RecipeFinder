@@ -3,15 +3,18 @@ import SwiftUI
 struct RecipeCard: View {
     let recipe: RecipeModel
     let viewMode: RecipeViewMode
+    /// Set when the recipe clashes with the cook's food preferences: shows its `cardMark` ("Has milk").
+    let dietNotice: RecipeDietNotice?
 
     private enum Layout {
         static let nameLineLimit: Int = 2
         static let nameMinScaleFactor: CGFloat = 0.9
     }
 
-    init(recipe: RecipeModel, viewMode: RecipeViewMode = .list) {
+    init(recipe: RecipeModel, viewMode: RecipeViewMode = .list, dietNotice: RecipeDietNotice? = nil) {
         self.recipe = recipe
         self.viewMode = viewMode
+        self.dietNotice = dietNotice
     }
 
     var body: some View {
@@ -55,6 +58,20 @@ struct RecipeCard: View {
                         }
                     }
                 }
+
+                if let dietMark = dietNotice?.cardMark {
+                    HStack(spacing: AppTheme.spacing5) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: AppTheme.fontSize12, weight: .medium))
+                            .foregroundStyle(AppTheme.warning)
+                            .accessibilityHidden(true)
+                        Text(dietMark)
+                            .font(.system(size: AppTheme.fontSize13, weight: .medium))
+                            .foregroundStyle(AppTheme.adaptiveCardTextEmphasis)
+                            .lineLimit(1)
+                    }
+                    .accessibilityIdentifier("recipe.card.dietMark")
+                }
             }
 
             Image(systemName: "chevron.right")
@@ -65,7 +82,9 @@ struct RecipeCard: View {
         .appCard(cornerRadius: AppTheme.cardCornerRadius)
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(facts.accessibilityLabel(name: recipe.name))
+        .accessibilityLabel(
+            ([facts.accessibilityLabel(name: recipe.name)] + [dietNotice?.spokenCardMark].compactMap { $0 }).joined(separator: ", ")
+        )
         .accessibilityHint("Double tap to view recipe details")
     }
 

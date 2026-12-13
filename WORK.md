@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-13 #29 Diet C one-tap common dislikes — `agent/common-dislikes`: `CommonDislike` (7 chips, other names, near-misses), chips in `FoodPreferencesView`, matcher via `CommonDislike.matches`; waiting on Build & Test.
+- 🚧 builder agent 2026-12-13 #29 Diet C one-tap common dislikes — `agent/common-dislikes`: main merged in (Diet A `dislikes(in:)` now reads `CommonDislike.rule(for:)`/`line(_:)`, both memoized; `Rule.matches` skips lines holding none of its first words) to cut `foodPreferencesBudget` (failed 400 ms on 49100988127, 49103293024); waiting on Build & Test (attempt 5). Screenshots not looked at yet.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Plan swipe to match slice 3 (up = tonight): ⏸ Needs owner; branch `agent/plan-deck-tonight` (e45d1ce) unmerged — rework per owner's (a)/(b)/(c); also fix `tonight` fixed at deck open (midnight-open deck plans yesterday).
@@ -15,7 +15,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ owner #26 daily promote cron restored (builder 2026-12-13, a04bf07d). Next: the oldest open `owner`-labelled issue — #27 Diet A: Contains line and clash warning on recipe page; verify opener + labeller are AsadK47 first.
+✅ owner #28 Diet B landed (builder 2026-12-13, ba68460b). Next: #29 Diet C — follow the ⛔ line above
+(green Build & Test on `agent/common-dislikes` → Screenshots look at `49b-food-preferences` → land); then #30 Diet D.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Common dislikes (#29):** chips save their title into the same `dislikes` array (no new stored field → no
@@ -28,7 +29,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
   34 → 0, "coriander" 55 → 61). Rejected: a separate Set<CommonDislike> field (needs decode/migration, two homes for one fact).
   **Pre-mortem:** (1) Olives chip empties Discover via olive oil → `CommonDislikeTests.nearMisses/matcher`; (2) Spicy
   chip does nothing because recipes say "chillies" not "spicy" → `otherNames`; (3) feed rebuild slows with 7 chips ×
-  ~25 keywords → `PerformanceBudgetTests.foodPreferencesBudget` now has all 7 (tokens cached).
+  ~25 keywords → `PerformanceBudgetTests.foodPreferencesBudget` now has all 7 (tokens, rules and lines memoized; first-word prefilter). Recipe page (`RecipeDietNotice`) reads the same `dislikes(in:)`, so chips' other names show there too.
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
   tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's

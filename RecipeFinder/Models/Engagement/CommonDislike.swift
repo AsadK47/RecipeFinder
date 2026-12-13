@@ -59,11 +59,28 @@ enum CommonDislike: String, CaseIterable, Sendable, Identifiable {
     struct Line: Sendable {
         let text: String
         let clauses: [[String]]
+        /// Every word in any clause, so a rule whose words aren't there skips the clause-by-clause check.
+        let words: Set<String>
 
         init(_ text: String) {
             self.text = text.lowercased()
             clauses = CommonDislike.clauses(of: text).map(CommonDislike.singulars)
+            words = Set(clauses.joined())
         }
+    }
+
+    // Memoized: every feed rebuild reads the same lines against the same dislikes (`MemoCache`, as the allergens).
+    private static let lineCache = MemoCache<String, Line>(maxSize: 8000)
+    private static let ruleCache = MemoCache<String, Rule>(maxSize: 64)
+
+    /// `Line(text)`, read once per distinct line.
+    static func line(_ text: String) -> Line {
+        lineCache.value(for: text, compute: Line.init)
+    }
+
+    /// `Rule(dislike)`, built once per distinct dislike.
+    static func rule(for dislike: String) -> Rule {
+        ruleCache.value(for: dislike, compute: Rule.init)
     }
 
     /// One dislike read once per recipe (feed rebuilds test it against every line): its words and, for a chip, its
@@ -84,6 +101,8 @@ enum CommonDislike: String, CaseIterable, Sendable, Identifiable {
 
         /// Whether `line` names it; a chip's skip words leave the whole line in.
         func matches(_ line: Line) -> Bool {
+            // Most lines hold none of its words: no clause can match, so skip the substring and run checks.
+            guard keywords.contains(where: { $0.first.map(line.words.contains) ?? false }) else { return false }
             if skipsLinesWith.contains(where: { line.text.contains($0) }) { return false }
             return line.clauses.contains(where: matches(singularWords:))
         }
@@ -97,7 +116,7 @@ enum CommonDislike: String, CaseIterable, Sendable, Identifiable {
 
     /// Whether `line` names `dislike`.
     static func matches(dislike: String, line: Line) -> Bool {
-        Rule(dislike).matches(line)
+        rule(for: dislike).matches(line)
     }
 
     /// The chip a typed dislike is, any case or plural ("mushroom", "BLUE CHEESE"); nil for anything else.
@@ -110,7 +129,7 @@ enum CommonDislike: String, CaseIterable, Sendable, Identifiable {
     /// Whether one clause's words (as `IngredientWordMatcher.words` gives them) name `dislike`: the word itself, or
     /// for a chip, any of its other names — after its near-misses are taken out.
     static func matches(dislike: String, textWords: [String]) -> Bool {
-        Rule(dislike).matches(singularWords: singulars(textWords))
+        rule(for: dislike).matches(singularWords: singulars(textWords))
     }
 
     /// A line's words, one list per comma-separated clause, so a near-miss never spans a comma ("black olives,

@@ -32,11 +32,6 @@ enum FoodPreferenceMatcher {
         }
     }
 
-    /// Whether `text` may contain any of `allergens`.
-    static func names(_ text: String, anyOf allergens: Set<Allergen>) -> Bool {
-        !self.allergens(in: text).isDisjoint(with: allergens)
-    }
-
     private static let clauseBreaks: Set<String> = ["or", "and", "with", "plus"]
 
     /// The line's words, split at punctuation and at "or" / "and" / "with" / "plus".
@@ -59,27 +54,45 @@ enum FoodPreferenceMatcher {
 
     static func fits(_ recipe: RecipeModel, _ preferences: FoodPreferences) -> Bool {
         guard preferences.narrowsSuggestions else { return true }
-        let lines = recipe.ingredients.map(\.name)
-        let texts = lines + [recipe.name]
-
-        let dislikes = preferences.cleanDislikes
-        if !dislikes.isEmpty {
-            let textLines = texts.map(CommonDislike.Line.init)
-            for rule in dislikes.map(CommonDislike.Rule.init) where textLines.contains(where: { rule.matches($0) }) {
-                return false
-            }
-        }
-
-        let excluded = preferences.excludedAllergens
-        guard !preferences.diets.isEmpty || !excluded.isEmpty else { return true }
+        if !dislikes(in: recipe, preferences).isEmpty { return false }
+        guard !preferences.diets.isEmpty || !preferences.excludedAllergens.isEmpty else { return true }
         // Nothing listed (or the "See recipe" placeholder): we can't tell, so leave it out.
-        let known = lines.filter { DietaryInference.words(in: $0) != ["see", "recipe"] }
-        guard !known.isEmpty else { return false }
+        guard hasKnownIngredients(recipe) else { return false }
+        if !avoidedAllergens(in: recipe, preferences).isEmpty { return false }
+        return unmetDiets(preferences.diets, recipe).isEmpty
+    }
 
-        if !excluded.isEmpty, texts.contains(where: { names($0, anyOf: excluded) }) {
-            return false
+    /// Whether any ingredient line says what it is (not empty, not the "See recipe" placeholder).
+    static func hasKnownIngredients(_ recipe: RecipeModel) -> Bool {
+        recipe.ingredients.contains { DietaryInference.words(in: $0.name) != ["see", "recipe"] }
+    }
+
+    /// The allergens the title or any ingredient line may contain, in the FSA's order.
+    static func allergens(in recipe: RecipeModel) -> [Allergen] {
+        var found = Set<Allergen>()
+        for text in recipe.ingredients.map(\.name) + [recipe.name] {
+            found.formUnion(allergens(in: text))
         }
-        return fitsDiets(preferences.diets, recipe)
+        return Allergen.allCases.filter(found.contains)
+    }
+
+    /// The allergens the cook leaves out (chosen, or implied by gluten-free / dairy-free) that `recipe` may contain.
+    static func avoidedAllergens(in recipe: RecipeModel, _ preferences: FoodPreferences) -> [Allergen] {
+        let excluded = preferences.excludedAllergens
+        guard !excluded.isEmpty else { return [] }
+        return allergens(in: recipe).filter(excluded.contains)
+    }
+
+    /// The cook's dislikes the title or an ingredient line names, as typed (a chip counts its other names too).
+    static func dislikes(in recipe: RecipeModel, _ preferences: FoodPreferences) -> [String] {
+        let dislikes = preferences.cleanDislikes
+        guard !dislikes.isEmpty else { return [] }
+        // A chip also skips its other names and leaves its near-misses in (`CommonDislike`).
+        let lines = (recipe.ingredients.map(\.name) + [recipe.name]).map(CommonDislike.line)
+        return dislikes.filter { dislike in
+            let rule = CommonDislike.rule(for: dislike)
+            return lines.contains { rule.matches($0) }
+        }
     }
 
     /// The feed's input: recipes that fit, in their order.
@@ -88,15 +101,16 @@ enum FoodPreferenceMatcher {
         return recipes.filter { fits($0, preferences) }
     }
 
-    private static func fitsDiets(_ diets: Set<FoodPreferences.Diet>, _ recipe: RecipeModel) -> Bool {
+    /// The chosen diets `recipe` doesn't keep to (gluten-free and dairy-free are checked as allergens instead).
+    static func unmetDiets(_ diets: Set<FoodPreferences.Diet>, _ recipe: RecipeModel) -> Set<FoodPreferences.Diet> {
         let needsInference = diets.contains(.vegetarian) || diets.contains(.vegan)
         let inferred = needsInference ? inferredDiet(recipe) : DietaryInfo()
-        if diets.contains(.vegetarian), !inferred.isVegetarian { return false }
-        if diets.contains(.vegan), !inferred.isVegan { return false }
+        var unmet = Set<FoodPreferences.Diet>()
+        if diets.contains(.vegetarian), !inferred.isVegetarian { unmet.insert(.vegetarian) }
+        if diets.contains(.vegan), !inferred.isVegan { unmet.insert(.vegan) }
         // Vegetarian (or vegan) already rules out meat, so pescatarian needs its own check only without them.
-        if diets.contains(.pescatarian), !needsInference, !isPescatarian(recipe) { return false }
-        // Gluten-free and dairy-free were checked as allergens (`excludedAllergens`).
-        return true
+        if diets.contains(.pescatarian), !needsInference, !isPescatarian(recipe) { unmet.insert(.pescatarian) }
+        return unmet
     }
 
     /// `DietaryInference.infer`, memoized by the title and ingredient names it reads.
