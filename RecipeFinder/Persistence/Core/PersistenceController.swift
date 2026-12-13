@@ -10,7 +10,8 @@ final class PersistenceController {
     static let shared = PersistenceController(
         backupDirectory: StoreBackup.defaultDirectory(),
         syncOn: SyncPreference.isOn(in: .shared),
-        isProtectedDataAvailable: { UIApplication.shared.isProtectedDataAvailable }
+        isProtectedDataAvailable: { UIApplication.shared.isProtectedDataAvailable },
+        syncOnWhenOpenedLate: { SyncPreference.applyAtLaunch(in: .shared) }
     )
 
     let container: NSPersistentContainer
@@ -28,6 +29,9 @@ final class PersistenceController {
     private let isProtectedDataAvailable: @MainActor () -> Bool
     private let notificationCenter: NotificationCenter
     private let backupDirectory: URL?
+    /// Read again when the store opens after unlock: before first unlock the settings file is locked too, so the
+    /// launch read saw sync off. Nil keeps the launch setting (tests).
+    private let syncOnWhenOpenedLate: (@MainActor () -> Bool)?
     private var unlockObservers: [any NSObjectProtocol] = []
     /// Run once the store opens after unlock: whoever read it at launch saw nothing and gave up.
     private var lateOpenActions: [@MainActor () -> Void] = []
@@ -78,15 +82,18 @@ final class PersistenceController {
     /// `syncOn`: mirror the store to the cook's iCloud (`CloudSyncStore`); read once at launch. Never in tests.
     /// `isProtectedDataAvailable` / `notificationCenter`: whether the device is unlocked, and where its
     /// `protectedDataDidBecomeAvailable` arrives — injected so tests can lock and unlock.
+    /// `syncOnWhenOpenedLate`: the sync switch, applied again before a late open (`openLateIfUnlocked`).
     init(
         inMemory: Bool = false,
         storeURL: URL? = nil,
         backupDirectory: URL? = nil,
         syncOn: Bool = false,
         isProtectedDataAvailable: @escaping @MainActor () -> Bool = { true },
-        notificationCenter: NotificationCenter = .default
+        notificationCenter: NotificationCenter = .default,
+        syncOnWhenOpenedLate: (@MainActor () -> Bool)? = nil
     ) {
         self.isProtectedDataAvailable = isProtectedDataAvailable
+        self.syncOnWhenOpenedLate = inMemory ? nil : syncOnWhenOpenedLate
         self.notificationCenter = notificationCenter
         self.backupDirectory = inMemory ? nil : backupDirectory
         container = NSPersistentCloudKitContainer(name: "RecipeModel")
@@ -190,6 +197,8 @@ final class PersistenceController {
         for observer in unlockObservers { notificationCenter.removeObserver(observer) }
         unlockObservers = []
         guard !isStoreLoaded else { return }
+        // Nothing has read or written the store yet, so applying the switch now is the same as at launch.
+        if let syncOnWhenOpenedLate { configureStore(syncOn: syncOnWhenOpenedLate()) }
         if let backupDirectory { backUpBeforeMigration(into: backupDirectory) }
         // Loads synchronously (recovery included), so the flag is final here.
         loadStore()

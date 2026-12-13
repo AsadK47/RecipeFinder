@@ -189,6 +189,29 @@ import UIKit
         #expect(heard == 1)
     }
 
+    /// The sync switch read at launch was locked too (it read "off"), so it is read again just before the late open
+    /// and the lists reload after it — never after a store that opened at launch.
+    @Test func lateOpenReadsTheSyncSwitchAgainBeforeOpening() throws {
+        let directory = try Self.makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storeURL = try Self.unreadableStore(in: directory)
+        let center = NotificationCenter()
+        let device = DeviceLock()
+        var events: [String] = []
+        let controller = PersistenceController(
+            storeURL: storeURL, isProtectedDataAvailable: { device.isUnlocked }, notificationCenter: center,
+            syncOnWhenOpenedLate: { events.append("read switch"); return false }
+        )
+        controller.whenStoreOpensLate { events.append("lists reload") }
+        #expect(events.isEmpty)
+
+        device.isUnlocked = true
+        center.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
+
+        #expect(controller.isStoreLoaded)
+        #expect(events == ["read switch", "lists reload"])
+    }
+
     /// A list manager that read nothing while the store was locked shows the store's rows once it reloads on the
     /// late open — the reload the app runs for every list (owner #37).
     @Test func shoppingListReloadShowsTheStoreAfterALateOpen() throws {

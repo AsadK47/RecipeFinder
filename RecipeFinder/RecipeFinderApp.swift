@@ -65,8 +65,8 @@ struct RecipeFinderApp: App {
     }
 
     /// A store that opened after unlock: every list read it closed at launch, and the iCloud reloader (which needs
-    /// `isSyncing`) never started. `RecipeStore` reloads itself; the rest reload here (owner #37). The reloader starts
-    /// only if the store opened with the iCloud mirror, which follows the sync switch as read at launch.
+    /// `isSyncing`) never started. `RecipeStore` reloads itself; the rest reload here (owner #37). The switch is read
+    /// again before the late open (`PersistenceController.shared`), so a cook with sync on gets the mirror too.
     @MainActor private static func reloadListsWhenStoreOpensLate() {
         PersistenceController.shared.whenStoreOpensLate {
             Task { for reload in listReloads { await reload.run() } }
