@@ -30,7 +30,8 @@ enum CommonDislike: String, CaseIterable, Sendable, Identifiable {
         case .blueCheese: ["stilton", "gorgonzola", "roquefort", "dolcelatte", "danish blue", "cambozola"]
         case .anchovies: ["anchovy"]
         case .aubergine: ["eggplant", "brinjal", "baingan"]
-        case .spicy: TasteFingerprint.spicyIngredients
+        case .spicy:
+            TasteFingerprint.spicyIngredients + ["sichuan peppercorn", "szechuan peppercorn", "crushed red pepper"]
         }
     }
 
@@ -42,6 +43,35 @@ enum CommonDislike: String, CaseIterable, Sendable, Identifiable {
         case .spicy: ["sweet chilli", "sweet chili", "mild chilli", "mild chili", "kashmiri chilli", "kashmiri chili"]
         case .mushrooms, .blueCheese, .anchovies, .aubergine: []
         }
+    }
+
+    /// Words that leave a whole line in ("chilli flakes, optional"), matched anywhere in the line as the taste profile
+    /// does, so the Spicy chip and `TasteFingerprint` agree on what brings heat.
+    var skipsLinesWith: [String] {
+        switch self {
+        case .spicy: TasteFingerprint.notHotLineWords
+        case .mushrooms, .coriander, .olives, .blueCheese, .anchovies, .aubergine: []
+        }
+    }
+
+    /// One recipe line (an ingredient or the title) read once for every dislike: lowercased, and split into
+    /// comma-separated clauses of words.
+    struct Line: Sendable {
+        let text: String
+        let clauses: [[String]]
+
+        init(_ text: String) {
+            self.text = text.lowercased()
+            clauses = CommonDislike.clauses(of: text)
+        }
+    }
+
+    /// Whether `line` names `dislike` — a chip's skip words leave the whole line in.
+    static func matches(dislike: String, line: Line) -> Bool {
+        if let common = CommonDislike(dislike: dislike), common.skipsLinesWith.contains(where: { line.text.contains($0) }) {
+            return false
+        }
+        return line.clauses.contains { matches(dislike: dislike, textWords: $0) }
     }
 
     /// The chip a typed dislike is, any case or plural ("mushroom", "BLUE CHEESE"); nil for anything else.

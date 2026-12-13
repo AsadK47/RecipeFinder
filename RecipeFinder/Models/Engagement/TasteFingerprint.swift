@@ -183,8 +183,9 @@ struct TasteFingerprint: Equatable, Sendable {
         "gochugaru", "chipotle", "scotch bonnet", "habanero", "hot sauce", "red pepper flakes", "peri peri",
         "piri piri", "sambal", "wasabi", "szechuan pepper", "sichuan pepper", "bird's eye", "birds eye",
     ]
-    /// A chilli line that doesn't bring heat: optional, for colour (Kashmiri), mild or sweet, or a garnish.
-    private static let notHotLineWords = ["optional", "kashmiri", "mild", "sweet chilli", "sweet chili", "to serve",
+    /// A chilli line that doesn't bring heat: optional, for colour (Kashmiri), mild or sweet, or a garnish. The Spicy
+    /// dislike chip leaves these lines in too.
+    static let notHotLineWords = ["optional", "kashmiri", "mild", "sweet chilli", "sweet chili", "to serve",
                                           "garnish", "paprika"]
     /// A chilli in a dish's name that doesn't bring heat.
     private static let notHotNamePhrases = ["sweet chilli", "sweet chili", "mild chilli", "mild chili"]

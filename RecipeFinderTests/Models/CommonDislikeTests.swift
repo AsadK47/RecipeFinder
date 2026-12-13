@@ -8,7 +8,7 @@ import Foundation
 struct CommonDislikeTests {
 
     private static func names(_ dislike: String, in line: String) -> Bool {
-        CommonDislike.clauses(of: line).contains { CommonDislike.matches(dislike: dislike, textWords: $0) }
+        CommonDislike.matches(dislike: dislike, line: CommonDislike.Line(line))
     }
 
     private static func recipe(_ name: String, _ ingredients: [String]) -> RecipeModel {
@@ -36,6 +36,8 @@ struct CommonDislikeTests {
         ("cheese", nil),
         ("blue", nil),
         ("capers", nil),
+        ("olive oil", nil),
+        ("coriander seeds", nil),
         ("", nil)
     ])
     func typedWord(text: String, expected: CommonDislike?) {
@@ -57,7 +59,8 @@ struct CommonDislikeTests {
         ("Spicy", "2 green chillies"),
         ("Spicy", "1 tsp cayenne pepper"),
         ("Spicy", "scotch bonnet, deseeded"),
-        ("Spicy", "spicy sausage")
+        ("Spicy", "spicy sausage"),
+        ("Spicy", "1 tbsp Sichuan peppercorns")
     ])
     func otherNames(dislike: String, line: String) {
         #expect(Self.names(dislike, in: line))
@@ -69,6 +72,9 @@ struct CommonDislikeTests {
         ("Coriander", "coriander seeds, toasted"),
         ("Spicy", "sweet chilli sauce, to serve"),
         ("Spicy", "1 tsp Kashmiri chilli powder"),
+        ("Spicy", "1 tsp Kashmiri red chilli powder"),
+        ("Spicy", "sriracha sauce, optional"),
+        ("Spicy", "red pepper flakes, to serve"),
         ("Mushrooms", "button onions"),
         ("Blue cheese", "cheddar cheese"),
         ("Aubergine", "courgette")
@@ -80,7 +86,7 @@ struct CommonDislikeTests {
     @Test("a near-miss doesn't hide the real thing on the same line")
     func nearMissAndRealThing() {
         #expect(Self.names("Olives", in: "olive oil and green olives"))
-        #expect(Self.names("Spicy", in: "sweet chilli sauce and a fresh red chilli"))
+        #expect(Self.names("Coriander", in: "ground coriander and fresh coriander leaves"))
     }
 
     @Test("a near-miss never spans a comma", arguments: [
@@ -126,6 +132,18 @@ struct CommonDislikeTests {
         typed.toggleDislike(.mushrooms)
         #expect(typed.dislikes == ["olives"])
         #expect(!typed.dislikes(.mushrooms))
+    }
+
+    @Test("typing a chip's word while the chip is on adds nothing, so the summary names it once")
+    func typedChipWordOnce() {
+        var prefs = FoodPreferences()
+        prefs.toggleDislike(.mushrooms)
+        let added = prefs.addDislike("mushroom")
+        #expect(!added)
+        #expect(prefs.dislikes == ["Mushrooms"])
+        #expect(prefs.summary == "Without: mushrooms")
+        #expect(prefs.addDislike("olive"))
+        #expect(prefs.dislikes(.olives))
     }
 
     @Test("typed words that are chips show on the chips, not twice")

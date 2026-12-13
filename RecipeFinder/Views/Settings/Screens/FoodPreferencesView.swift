@@ -75,6 +75,12 @@ struct FoodPreferencesView: View {
 
     private var dislikesEditor: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacing8) {
+            // Taste, not safety: a heading keeps these apart from the allergens above, on screen and in VoiceOver.
+            Text("Foods you'd rather skip")
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
             LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
                 ForEach(CommonDislike.allCases) { common in
                     let isSelected = preferences.dislikes(common)

@@ -111,12 +111,14 @@ struct FoodPreferences: Codable, Equatable, Sendable {
         return result
     }
 
-    /// Adds a dislike unless it's blank or already there; returns whether it was added.
+    /// Adds a dislike unless it's blank or already there (any case, or a chip under another spelling: "mushroom"
+    /// with Mushrooms on); returns whether it was added.
     @discardableResult
     mutating func addDislike(_ text: String) -> Bool {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !cleanDislikes.contains(where: { $0.caseInsensitiveCompare(trimmed) == .orderedSame })
         else { return false }
+        if let common = CommonDislike(dislike: trimmed), dislikes(common) { return false }
         dislikes.append(trimmed)
         return true
     }

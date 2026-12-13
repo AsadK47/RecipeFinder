@@ -64,9 +64,9 @@ enum FoodPreferenceMatcher {
 
         let dislikes = preferences.cleanDislikes
         if !dislikes.isEmpty {
-            let textWords = texts.flatMap(CommonDislike.clauses(of:))
-            for dislike in dislikes where textWords.contains(where: {
-                CommonDislike.matches(dislike: dislike, textWords: $0)
+            let textLines = texts.map(CommonDislike.Line.init)
+            for dislike in dislikes where textLines.contains(where: {
+                CommonDislike.matches(dislike: dislike, line: $0)
             }) {
                 return false
             }

@@ -22,7 +22,10 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
   migration, iCloud/prefs blob unchanged); a typed "mushroom" lights the Mushrooms chip and isn't listed twice. Each
   chip also skips its other names (cilantro, eggplant, Stilton, chillies — Spicy reuses `TasteFingerprint.spicyIngredients`,
   DRY) and leaves in near-misses ("olive oil", "ground coriander", "sweet chilli"), else the Olives chip would hide
-  every olive-oil recipe. Rejected: a separate Set<CommonDislike> field (needs decode/migration, two homes for one fact).
+  every olive-oil recipe. Spicy also leaves in whole lines the taste profile doesn't count as hot (`notHotLineWords`:
+  optional, to serve, garnish, Kashmiri…); near-misses never span a comma (`CommonDislike.clauses`). Accepted: dislikes
+  typed before now act like their chip (challenger's port over 332 seed recipes: typed "spicy" 7 → 120 hidden, "olive"
+  34 → 0, "coriander" 55 → 61). Rejected: a separate Set<CommonDislike> field (needs decode/migration, two homes for one fact).
   **Pre-mortem:** (1) Olives chip empties Discover via olive oil → `CommonDislikeTests.nearMisses/matcher`; (2) Spicy
   chip does nothing because recipes say "chillies" not "spicy" → `otherNames`; (3) feed rebuild slows with 7 chips ×
   ~25 keywords → `PerformanceBudgetTests.foodPreferencesBudget` now has all 7 (tokens cached).
