@@ -53,7 +53,7 @@ struct CollectionDetailView: View {
             }
         }
         .sheet(isPresented: $showAddRecipes) {
-            RecipePickerForCollectionSheet(collection: currentCollection, recipes: recipes)
+            RecipePickerForCollectionSheet(collection: currentCollection, recipes: recipeStore.browsableRecipes)
         }
         .toast($shoppingListFeedback)
     }
