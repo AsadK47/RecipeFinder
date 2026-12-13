@@ -296,6 +296,31 @@ struct ScreenRulesTests {
         #expect(!code.contains(".leading"), "ScreenTitleHeader should not align its title leading")
     }
 
+    /// Owner 2026-12-13: Profile went black at night on Apple's grouped colours — every screen wears the app's
+    /// background and frosted cards, so no screen can drift onto a system grey/black again.
+    @Test("No screen draws Apple's grouped background or grouped cards")
+    func noGroupedSurfaces() throws {
+        let grouped = try Regex(#"systemGroupedBackground|secondarySystemGroupedBackground|groupedBackground|groupedCard"#)
+        var scanned = 0
+        for url in try Self.swiftFiles(in: ["Views", "Components", "Theme"]) {
+            scanned += 1
+            for (number, line) in try Self.codeLines(of: url) where line.contains(grouped) {
+                Issue.record("\(url.lastPathComponent):\(number) uses a grouped surface — use AppBackground() and .appCard()")
+            }
+        }
+        #expect(scanned > 50, "The scan should find the app's views")
+    }
+
+    @Test("Profile and its pushed screens draw the app background", arguments: [
+        "Views/Main/YouView.swift", "Views/Profile/MyCookbookView.swift", "Views/Profile/MilestonesSection.swift"
+    ])
+    func profileScreensUseAppBackground(path: String) throws {
+        let url = try #require(try Self.swiftFiles(in: [path]).first)
+        let code = try Self.codeLines(of: url).map(\.1).joined(separator: "\n")
+        #expect(code.contains("AppBackground()"), "\(path) should draw AppBackground()")
+        #expect(code.contains("appNavigationTitle("), "\(path) should use the app's transparent bar")
+    }
+
     @Test("A tab menu's default icon is More (•••)")
     func overflowDefaultIsEllipsis() {
         #expect(CircleMenuButton(accessibilityLabel: "More options") { EmptyView() }.icon == "ellipsis")
