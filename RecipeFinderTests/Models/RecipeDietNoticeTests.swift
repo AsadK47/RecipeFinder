@@ -1,0 +1,161 @@
+import Testing
+import Foundation
+@testable import RecipeFinder
+
+/// The recipe page's food line (owner #27): "Contains: …" read from the ingredients, and a clash warning that agrees
+/// with `FoodPreferenceMatcher.fits` — the page warns exactly when Discover and Plan would leave the recipe out.
+@Suite("RecipeDietNotice")
+struct RecipeDietNoticeTests {
+
+    typealias Allergen = FoodPreferences.Allergen
+
+    private static func recipe(_ name: String = "Dinner", _ ingredients: [String]) -> RecipeModel {
+        RecipeModel(
+            name: name, category: "Main", difficulty: "Basic", prepTime: "10 minutes", cookingTime: "20 minutes",
+            baseServings: 2,
+            ingredients: ingredients.map { Ingredient(baseQuantity: 1, unit: "", name: $0) },
+            prePrepInstructions: [], instructions: ["Cook"], notes: ""
+        )
+    }
+
+    private static func notice(_ ingredients: [String], name: String = "Dinner",
+                               _ preferences: FoodPreferences = .empty) -> RecipeDietNotice {
+        RecipeDietNotice(recipe: recipe(name, ingredients), preferences: preferences)
+    }
+
+    // MARK: - Contains line
+
+    @Test("the contains line names the allergens in the FSA's order, in label words")
+    func containsLineInFSAOrder() {
+        let notice = Self.notice(["2 eggs", "whole milk", "plain flour", "walnuts"])
+        #expect(notice.contains == [.cerealsWithGluten, .eggs, .milk, .treeNuts])
+        #expect(notice.containsLine == "Contains: gluten, egg, milk, tree nuts")
+    }
+
+    @Test("the owner's example: milk and egg, in the FSA's order")
+    func ownerExample() {
+        #expect(Self.notice(["milk", "1 egg"]).containsLine == "Contains: egg, milk")
+    }
+
+    @Test("an allergen counted once though several lines name it")
+    func allergenOnce() {
+        #expect(Self.notice(["butter", "double cream", "cheddar"]).containsLine == "Contains: milk")
+    }
+
+    @Test("the title counts, as it does for Discover")
+    func titleCounts() {
+        #expect(Self.notice(["sugar"], name: "Peanut Brittle").contains == [.peanuts])
+    }
+
+    @Test("nothing found means no line — never a free-from claim")
+    func nothingFoundNoLine() {
+        let notice = Self.notice(["carrots", "olive oil", "salt"])
+        #expect(notice.containsLine == nil)
+        #expect(notice.warning == nil)
+        #expect(notice.isEmpty)
+    }
+
+    @Test("no ingredients means nothing shown")
+    func noIngredients() {
+        #expect(Self.notice([], FoodPreferences(avoid: [.milk])).isEmpty)
+    }
+
+    @Test("every allergen has a lower-case label word", arguments: Allergen.allCases)
+    func labelWords(allergen: Allergen) {
+        let name = RecipeDietNotice.name(allergen)
+        #expect(!name.isEmpty)
+        #expect(name == name.lowercased())
+    }
+
+    // MARK: - Clash warning
+
+    @Test("an avoided allergen warns in the owner's words")
+    func avoidedAllergenWarns() {
+        let notice = Self.notice(["whole milk", "oats"], FoodPreferences(avoid: [.milk]))
+        #expect(notice.warning == "Has milk – you avoid this")
+    }
+
+    @Test("no preferences, no warning")
+    func noPreferencesNoWarning() {
+        #expect(Self.notice(["whole milk"]).warning == nil)
+    }
+
+    @Test("an allergen the cook doesn't avoid doesn't warn")
+    func otherAllergenNoWarning() {
+        #expect(Self.notice(["whole milk"], FoodPreferences(avoid: [.peanuts])).warning == nil)
+    }
+
+    @Test("dairy-free and gluten-free warn through their allergens")
+    func dietImpliedAllergens() {
+        let notice = Self.notice(["butter", "plain flour"], FoodPreferences(diets: [.dairyFree, .glutenFree]))
+        #expect(notice.warning == "Has gluten and milk – you avoid these")
+    }
+
+    @Test("an unmet diet names what it rules out", arguments: [
+        (FoodPreferences.Diet.vegetarian, ["chicken thighs", "rice"], "Has meat or fish – you avoid this"),
+        (.vegetarian, ["cod fillets", "rice"], "Has meat or fish – you avoid this"),
+        (.pescatarian, ["bacon", "rice"], "Has meat – you avoid this"),
+        (.vegan, ["honey", "rice"], "Has animal products – you avoid this")
+    ])
+    func unmetDiet(diet: FoodPreferences.Diet, ingredients: [String], expected: String) {
+        #expect(Self.notice(ingredients, FoodPreferences(diets: [diet])).warning == expected)
+    }
+
+    @Test("a kept diet doesn't warn", arguments: [
+        (FoodPreferences.Diet.vegetarian, ["paneer", "spinach"]),
+        (.pescatarian, ["salmon fillets", "lemon"]),
+        (.vegan, ["chickpeas", "tahini"])
+    ])
+    func keptDiet(diet: FoodPreferences.Diet, ingredients: [String]) {
+        #expect(Self.notice(ingredients, FoodPreferences(diets: [diet])).warning == nil)
+    }
+
+    @Test("a disliked food warns as typed, lower-cased")
+    func dislikeWarns() {
+        let notice = Self.notice(["chestnut mushrooms", "garlic"], FoodPreferences(dislikes: ["Mushrooms"]))
+        #expect(notice.warning == "Has mushrooms – you avoid this")
+    }
+
+    @Test("allergen, diet and dislike list together, a word said once")
+    func everythingTogether() {
+        let preferences = FoodPreferences(diets: [.vegetarian], avoid: [.milk], dislikes: ["milk", "olives"])
+        let notice = Self.notice(["chicken", "butter", "black olives"], preferences)
+        #expect(notice.warning == "Has milk, meat or fish and olives – you avoid these")
+    }
+
+    // MARK: - Agrees with Discover and Plan
+
+    static let preferenceSets: [FoodPreferences] = [
+        FoodPreferences(diets: [.vegetarian]),
+        FoodPreferences(diets: [.vegan]),
+        FoodPreferences(diets: [.pescatarian]),
+        FoodPreferences(diets: [.glutenFree, .dairyFree]),
+        FoodPreferences(avoid: [.peanuts, .treeNuts, .sesame]),
+        FoodPreferences(avoid: [.eggs, .fish, .crustaceans, .molluscs]),
+        FoodPreferences(avoid: [.celery, .mustard, .soya, .sulphites, .lupin]),
+        FoodPreferences(dislikes: ["mushrooms", "coriander"])
+    ]
+
+    @Test("on every bundled recipe, the page warns exactly when Discover leaves it out",
+          arguments: preferenceSets.indices)
+    func agreesWithFits(index: Int) {
+        let preferences = Self.preferenceSets[index]
+        let recipes = BundledRecipeCatalog.load().filter(FoodPreferenceMatcher.hasKnownIngredients)
+        #expect(recipes.count > 100)
+        for recipe in recipes {
+            let notice = RecipeDietNotice(recipe: recipe, preferences: preferences)
+            let fits = FoodPreferenceMatcher.fits(recipe, preferences)
+            #expect((notice.warning == nil) == fits, "\(recipe.name)")
+        }
+    }
+
+    @Test("on every bundled recipe, the contains line holds every allergen a line names")
+    func containsEveryLineAllergen() {
+        for recipe in BundledRecipeCatalog.load() {
+            let notice = RecipeDietNotice(recipe: recipe, preferences: .empty)
+            for line in recipe.ingredients.map(\.name) {
+                #expect(FoodPreferenceMatcher.allergens(in: line).isSubset(of: Set(notice.contains)), "\(line)")
+            }
+        }
+    }
+}
