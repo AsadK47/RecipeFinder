@@ -91,8 +91,8 @@ struct PerformanceBudgetTests {
         #expect(best < .milliseconds(500))
     }
 
-    /// Food preferences narrow the feed's input on every rebuild: every allergen, three diets and every dislike chip over a
-    /// 350-recipe library of realistic lines.
+    /// Food preferences narrow the feed's input on every rebuild: every allergen, three diets and every dislike chip
+    /// over a 350-recipe library of realistic lines.
     @Test("FoodPreferenceMatcher.suggestions stays within budget for a 350-recipe library")
     func foodPreferencesBudget() {
         let lines = [
