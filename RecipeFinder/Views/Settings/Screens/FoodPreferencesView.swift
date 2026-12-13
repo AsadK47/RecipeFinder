@@ -75,8 +75,24 @@ struct FoodPreferencesView: View {
 
     private var dislikesEditor: some View {
         VStack(alignment: .leading, spacing: AppTheme.spacing8) {
+            // Taste, not safety: a heading keeps these apart from the allergens above, on screen and in VoiceOver.
+            Text("Foods you'd rather skip")
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
+                ForEach(CommonDislike.allCases) { common in
+                    let isSelected = preferences.dislikes(common)
+                    RecipeFilterButton(label: common.title, isSelected: isSelected) {
+                        update { $0.toggleDislike(common) }
+                    }
+                    .accessibilityIdentifier("foodPreferences.dislike.\(common.rawValue)")
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
             HStack(spacing: AppTheme.spacing8) {
-                TextField("Foods you'd rather skip", text: $newDislike)
+                TextField("Something else you'd skip", text: $newDislike)
                     .textFieldStyle(.plain)
                     .appInputField()
                     .submitLabel(.done)
@@ -85,9 +101,9 @@ struct FoodPreferencesView: View {
                 PrimaryButton("Add", size: .regular, variant: .secondary, action: addDislike)
                     .disabled(newDislike.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            if !preferences.cleanDislikes.isEmpty {
+            if !preferences.otherDislikes.isEmpty {
                 FlowLayout(spacing: AppTheme.spacing8) {
-                    ForEach(preferences.cleanDislikes, id: \.self) { dislike in
+                    ForEach(preferences.otherDislikes, id: \.self) { dislike in
                         Button {
                             update { $0.dislikes.removeAll { $0.caseInsensitiveCompare(dislike) == .orderedSame } }
                         } label: {

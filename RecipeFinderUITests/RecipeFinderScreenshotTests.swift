@@ -1526,6 +1526,21 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(firstCook.exists, "Milestones should go back to the first cook.")
         settle()
         snap(app, "49-me-story")
+
+        // Food preferences: one-tap common dislikes above the typed field (owner #29).
+        checkpoint(app, "back to Me for food preferences")
+        if app.navigationBars["Milestones"].exists { app.navigationBars.buttons.firstMatch.tap() }
+        for _ in 0..<6 where !preferences.isHittable { app.swipeUp(velocity: .slow) }
+        preferences.tap()
+        let mushrooms = app.buttons["foodPreferences.dislike.mushrooms"]
+        XCTAssertTrue(mushrooms.waitForExistence(timeout: 5), "Food preferences should offer common dislikes.")
+        let field = app.textFields["foodPreferences.dislikeField"]
+        for _ in 0..<6 where !(mushrooms.isHittable && field.isHittable) { app.swipeUp(velocity: .slow) }
+        checkpoint(app, "tap a common dislike")
+        mushrooms.tap()
+        XCTAssertTrue(mushrooms.isSelected, "A tapped dislike chip should show as chosen.")
+        settle()
+        snap(app, "49b-food-preferences")
     }
 
     /// The Settings tab, scrolled past the profile until the settings' first row clears the tab bar.

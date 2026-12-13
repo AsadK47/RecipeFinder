@@ -87,9 +87,10 @@ enum FoodPreferenceMatcher {
     static func dislikes(in recipe: RecipeModel, _ preferences: FoodPreferences) -> [String] {
         let dislikes = preferences.cleanDislikes
         guard !dislikes.isEmpty else { return [] }
-        let textWords = (recipe.ingredients.map(\.name) + [recipe.name]).map(IngredientWordMatcher.words(in:))
+        let lines = (recipe.ingredients.map(\.name) + [recipe.name]).map(CommonDislike.Line.init)
         return dislikes.filter { dislike in
-            textWords.contains { IngredientWordMatcher.matches(textWords: $0, keyword: dislike) }
+            let rule = CommonDislike.Rule(dislike)
+            return lines.contains { rule.matches($0) }
         }
     }
 

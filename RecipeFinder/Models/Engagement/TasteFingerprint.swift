@@ -176,14 +176,16 @@ struct TasteFingerprint: Equatable, Sendable {
         return traits
     }
 
-    /// Substrings of an ingredient line that bring heat ("green chillies", "kashmiri chilli powder").
-    private static let spicyIngredients = [
+    /// Substrings of an ingredient line that bring heat ("green chillies", "kashmiri chilli powder"); also what the
+    /// Spicy dislike chip skips (`CommonDislike`).
+    static let spicyIngredients = [
         "chilli", "chili", "chile", "cayenne", "jalapeño", "jalapeno", "sriracha", "harissa", "gochujang",
         "gochugaru", "chipotle", "scotch bonnet", "habanero", "hot sauce", "red pepper flakes", "peri peri",
         "piri piri", "sambal", "wasabi", "szechuan pepper", "sichuan pepper", "bird's eye", "birds eye",
     ]
-    /// A chilli line that doesn't bring heat: optional, for colour (Kashmiri), mild or sweet, or a garnish.
-    private static let notHotLineWords = ["optional", "kashmiri", "mild", "sweet chilli", "sweet chili", "to serve",
+    /// A chilli line that doesn't bring heat: optional, for colour (Kashmiri), mild or sweet, or a garnish. The Spicy
+    /// dislike chip leaves these lines in too.
+    static let notHotLineWords = ["optional", "kashmiri", "mild", "sweet chilli", "sweet chili", "to serve",
                                           "garnish", "paprika"]
     /// A chilli in a dish's name that doesn't bring heat.
     private static let notHotNamePhrases = ["sweet chilli", "sweet chili", "mild chilli", "mild chili"]

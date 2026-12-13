@@ -91,8 +91,8 @@ struct PerformanceBudgetTests {
         #expect(best < .milliseconds(500))
     }
 
-    /// Food preferences narrow the feed's input on every rebuild: every allergen, three diets and a dislike over a
-    /// 350-recipe library of realistic lines.
+    /// Food preferences narrow the feed's input on every rebuild: every allergen, three diets and every dislike chip
+    /// over a 350-recipe library of realistic lines.
     @Test("FoodPreferenceMatcher.suggestions stays within budget for a 350-recipe library")
     func foodPreferencesBudget() {
         let lines = [
@@ -110,7 +110,7 @@ struct PerformanceBudgetTests {
         }
         let preferences = FoodPreferences(
             diets: [.vegetarian, .pescatarian, .glutenFree], avoid: Set(FoodPreferences.Allergen.allCases),
-            dislikes: ["mushrooms"]
+            dislikes: ["mushrooms"] + CommonDislike.allCases.map(\.title)
         )
         let lenient = FoodPreferences(avoid: [.lupin])
         // Plant-only lines get past every allergen, so the diet checks (`DietaryInference`, pescatarian) run too.
@@ -137,7 +137,7 @@ struct PerformanceBudgetTests {
                 _ = FoodPreferenceMatcher.suggestions(from: plantRecipes, for: FoodPreferences(diets: [.pescatarian]))
             })
         }
-        #expect(best < .milliseconds(400))
+        #expect(best < .milliseconds(400), "\(best)")
     }
 
     /// Groceries header search: typing "garlic granules" letter by letter works out each prefix's suggestions once

@@ -1470,3 +1470,10 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-12-13 (Purpose word beside the name — accepted, not fixed)
 - ⚔️ [Data] A bare mention anywhere in the step ("the salt and turmeric for the meat", Clay Pot "their own oyster sauce") falls back to the whole-step rule, which may still show both rows or the wrong one there — safe side, unchanged from before.
 - ⚔️ [Function] "Add 2 tbsp oil" reads "tbsp" as the word beside the name; harmless while no purpose is a unit word.
+
+## 2026-12-13 (One-tap common dislikes #29 — accepted, not fixed)
+- ⚔️ [Data] Spicy misses hot dish names with no chilli line (vindaloo, madras, jalfrezi, arrabbiata — 0 of 332 seed recipes) and "Tabasco", "jerk seasoning", "green curry paste"; later: one shared "brings heat" check for line + title with `TasteFingerprint`.
+- ⚔️ [Data] "Birds Eye frozen peas" (brand) counts as Spicy via "birds eye" in the shared heat list; also true of the taste profile.
+- ⚔️ [Data] Missing other names: girolles, ceps, truffle (Mushrooms); Shropshire Blue, Saint Agur (Blue cheese); "coriander, ground" still counts as the leaf.
+- ⚔️ [Function] Coriander hides recipes whose only coriander is a garnish line (24 of 61 seed hides) — same as a typed dislike before.
+- ⚔️ [UX] Summary puts an adjective in a noun list ("Without: dairy, spicy").
