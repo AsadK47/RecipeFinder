@@ -1477,3 +1477,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Data] Missing other names: girolles, ceps, truffle (Mushrooms); Shropshire Blue, Saint Agur (Blue cheese); "coriander, ground" still counts as the leaf.
 - ⚔️ [Function] Coriander hides recipes whose only coriander is a garnish line (24 of 61 seed hides) — same as a typed dislike before.
 - ⚔️ [UX] Summary puts an adjective in a noun list ("Without: dairy, spicy").
+
+## 2026-12-13 (Diet B Fits you — accepted, not fixed)
+- ⚔️ [UX] With results showing, nothing says how many recipes Fits you hid (only an empty list says so); a "3 more don't fit you · Show" footer would cover a cook's own recipe missing from a non-empty search. Slice D ("12 hidden" on Discover) is the place to decide one pattern for both.
+- ⚔️ [Function] Recipes added through the app root's + flow show their toast outside the Recipes tab, so it has no "hidden by Fits you" note; share-extension and wizard saves in the tab have it.
+- ⚔️ [Tests] `.onChange(of: foodPreferences.preferences)` turning Fits you back on is untested view wiring; whitespace-only dislike edits (`"mushrooms "`) also count as a change and turn it on. Harmless.

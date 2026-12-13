@@ -18,8 +18,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-#29: read Build & Test for `agent/common-dislikes-2`; if `foodPreferencesBudget` still fails, read the printed ms and
-cache `Rule`s across recipes (built once per `suggestions` call). Land when green + Screenshots `49b-food-preferences` looked at.
+#29: Build & Test on the merge commit of `agent/common-dislikes-2` (main had Diet B); land when green (37ba1724 was
+green 49110366558; Screenshots 49112157643 hit the 36-min cap but `49b-food-preferences` was captured and looked at). Then #30 Diet D.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Common dislikes (#29):** chips save their title into the same `dislikes` array (no new stored field → no

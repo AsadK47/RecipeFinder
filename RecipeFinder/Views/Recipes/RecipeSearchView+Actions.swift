@@ -6,7 +6,7 @@ extension RecipeSearchView {
     func applyBrowseRequest() {
         guard let request = browseRequest else { return }
         browseRequest = nil
-        let criteria = request.criteria(keepingSort: filters.sortOrder)
+        let criteria = request.criteria(keepingSort: filters.sortOrder, fitsYouOnly: filters.fitsYouOnly)
         returnToRoot()
         selectedCollectionID = nil
         filters = criteria
@@ -63,7 +63,8 @@ extension RecipeSearchView {
         }
 
         HapticManager.shared.success()
-        showImportToast(source.note(name: recipe.name))
+        let note = source.note(name: recipe.name)
+        showImportToast(filterCriteria.fitsYouHides(recipe) ? note.hiddenByFitsYou : note)
     }
 
     private func showImportToast(_ note: RecipeImportNote) {
@@ -84,7 +85,11 @@ extension RecipeSearchView {
 
     /// Recomputes the displayed list only via `FilterCacheUpdateModifier` (debounced on criteria change, immediate on library change) + initial onAppear, so filter passes never run in `body`.
     func updateFilterCache() {
-        cachedFilteredRecipes = filterCriteria.apply(to: recipes)
+        let criteria = filterCriteria
+        let results = criteria.apply(to: recipes)
+        cachedFilteredRecipes = results
+        cardNotices = criteria.cardNotices(for: results)
+        hiddenByFitsYou = results.isEmpty ? criteria.hiddenByFitsYou(in: recipes) : 0
     }
 
     /// Closes this tab's sheets and pops everything pushed, for requests that arrive from another tab.
@@ -104,7 +109,7 @@ extension RecipeSearchView {
     private func resetFilters() {
         isSearchFocused = false
         withAnimation {
-            filters = RecipeFilterCriteria()
+            filters = RecipeFilterCriteria.cleared
             selectedCollectionID = nil
         }
     }

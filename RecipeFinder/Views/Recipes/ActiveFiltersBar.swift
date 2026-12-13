@@ -3,6 +3,9 @@ import SwiftUI
 // Clear All, then removable chips summarising active filters.
 struct ActiveFiltersBar: View {
     @Binding var showFavoritesOnly: Bool
+    @Binding var fitsYouOnly: Bool
+    /// `RecipeFilterCriteria.fitsYouApplies`: on, and the cook has food preferences.
+    let showsFitsYou: Bool
     @Binding var availableIngredientsOnly: Bool
     @Binding var ingredientSearchText: String
     @Binding var selectedCategories: Set<String>
@@ -35,6 +38,14 @@ struct ActiveFiltersBar: View {
                     }
                 }
                 
+                if showsFitsYou {
+                    FilterChip(label: "Fits you", icon: "leaf.circle.fill") {
+                        HapticManager.shared.light()
+                        fitsYouOnly = false
+                    }
+                    .accessibilityIdentifier("recipes.fitsYou.chip")
+                }
+
                 if availableIngredientsOnly {
                     FilterChip(label: "Can Make Now", icon: "checkmark.circle.fill") {
                         HapticManager.shared.light()
