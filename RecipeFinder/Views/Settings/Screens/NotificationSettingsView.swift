@@ -30,7 +30,8 @@ struct NotificationSettingsView: View {
 
     var body: some View {
         SettingsScreen("Notifications") {
-            if notificationPermission != .authorized && !showsSundayNudgeDeniedNote {
+            // Only a definite no: "off" before iOS has asked would be untrue (owner #34).
+            if Self.isBlockedByiOS(notificationPermission) && !showsSundayNudgeDeniedNote {
                 permissionBanner
             }
 

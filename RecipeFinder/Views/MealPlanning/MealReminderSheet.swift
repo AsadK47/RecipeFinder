@@ -24,21 +24,21 @@ struct MealReminderSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: AppTheme.spacing24) {
-                DatePicker("Reminder time", selection: $time, displayedComponents: .hourAndMinute)
-                    .datePickerStyle(.wheel)
-                    .labelsHidden()
+            // Scrolls so the off note (above the wheel, in sight at the medium detent) never pushes the wheel away.
+            ScrollView {
+                VStack(spacing: AppTheme.spacing24) {
+                    DatePicker("Reminder time", selection: $time, displayedComponents: .hourAndMinute)
+                        .datePickerStyle(.wheel)
+                        .labelsHidden()
+                        .notificationsOffNote(.meal, above: true, spacing: AppTheme.spacing24)
 
-                Text("We'll remind you to make \(recipeName) at this time.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-
-                NotificationsOffNote(reminder: .meal)
-
-                Spacer()
+                    Text("We'll remind you to make \(recipeName) at this time.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(AppTheme.spacing20)
             }
-            .padding(AppTheme.spacing20)
             .navigationTitle("\(mealTime.rawValue) Reminder")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

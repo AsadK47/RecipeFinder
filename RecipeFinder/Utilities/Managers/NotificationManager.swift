@@ -20,9 +20,7 @@ struct NotificationCenterClient: Sendable {
     let removePending: @Sendable ([String]) -> Void
     let requestAuthorization: @Sendable (@escaping @Sendable (Bool, (any Error)?) -> Void) -> Void
     /// iOS's current answer for this app, read without prompting.
-    var authorizationStatus: @Sendable (@escaping @Sendable (UNAuthorizationStatus) -> Void) -> Void = { done in
-        done(.notDetermined)
-    }
+    let authorizationStatus: @Sendable (@escaping @Sendable (UNAuthorizationStatus) -> Void) -> Void
 
     static let system = NotificationCenterClient(
         add: { request, done in

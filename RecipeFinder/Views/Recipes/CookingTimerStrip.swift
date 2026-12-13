@@ -9,10 +9,6 @@ struct CookingTimerStrip: View {
 
     var body: some View {
         if !cookingTimers.timers.isEmpty {
-            if timerAlerts {
-                NotificationsOffNote(reminder: .timer)
-                    .padding(.bottom, AppTheme.spacing8)
-            }
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: AppTheme.spacing8) {
@@ -27,6 +23,7 @@ struct CookingTimerStrip: View {
                     if !new.subtracting(old).isEmpty { HapticManager.shared.celebrate() }
                 }
             }
+            .notificationsOffNote(.timer, above: true, spacing: AppTheme.spacing8, isActive: timerAlerts)
             .padding(.bottom, AppTheme.spacing12)
             .transition(.opacity)
         }
