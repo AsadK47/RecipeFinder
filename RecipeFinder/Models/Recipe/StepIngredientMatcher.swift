@@ -151,10 +151,11 @@ enum StepIngredientMatcher {
     }
 
     /// Rows sharing a name ("double cream, for the ganache" + "double cream") would both show, with both amounts,
-    /// on every step naming it. A step drops a row only on evidence: rows whose purpose words it uses outside any
-    /// ingredient name ("To make the ganache…", "Marinate…" for "for the marinade") beat those it doesn't, and with
-    /// no such word a lone row without a purpose beats rows set aside "for …" something. Otherwise every row stays,
-    /// garnishes ("to serve") included — a guess would show the wrong amount as if it were right.
+    /// on every step naming it. A step drops a row only on evidence: a purpose word beside every mention ("the
+    /// drizzle sugar", "the oil for the rice") picks those rows; else rows whose purpose words the step uses outside
+    /// any ingredient name ("To make the ganache…", "Marinate…" for "for the marinade") beat those it doesn't, and
+    /// with no such word a lone row without a purpose beats rows set aside "for …" something. Otherwise every row
+    /// stays, garnishes ("to serve") included — a guess would show the wrong amount as if it were right.
     private static func sameNameRowsLeftOut(in text: String, ingredients: [Ingredient], keys: [[String]],
                                             names: [Candidate]) -> Set<Int> {
         let groups = Dictionary(grouping: keys.indices.filter { !keys[$0].isEmpty }) { keys[$0] }
@@ -163,11 +164,15 @@ enum StepIngredientMatcher {
         let stepStems = freeWordStems(in: text, outside: names.flatMap { ranges(of: $0.words, in: text) })
         var leftOut: Set<Int> = []
         for group in groups {
-            let rows = group.map { index -> (index: Int, score: Int, purposes: [[String]]) in
+            let rows = group.map { index -> (index: Int, score: Int, purposes: [[String]], stems: Set<String>) in
                 // Prep notes ("melted") describe the row, not the step it's for, so only purposes are evidence.
                 let purposes = noteClauses(ingredients[index].name).filter { ["for", "to"].contains($0.first ?? "") }
                 let stems = Set(purposes.joined().filter { $0.count >= 3 && !noteStopWords.contains($0) }.map(stem))
-                return (index, stems.intersection(stepStems).count, purposes)
+                return (index, stems.intersection(stepStems).count, purposes, stems)
+            }
+            if let named = rowsNamedBeside(rows.map { (index: $0.index, stems: $0.stems) }, in: text, names: names) {
+                leftOut.formUnion(group.filter { !named.contains($0) })
+                continue
             }
             let top = rows.map(\.score).max() ?? 0
             if top > 0 {
@@ -181,6 +186,51 @@ enum StepIngredientMatcher {
             }
         }
         return leftOut
+    }
+
+    /// The rows a purpose word right beside each mention picks ("the cake sugar" and "the drizzle sugar" in one
+    /// step pick both), or nil when some mention has none — then the whole step is the evidence. A mention inside
+    /// brackets, inside another row's longer name ("dark soy sauce") or inside a purpose ("for the egg wash") isn't one.
+    private static func rowsNamedBeside(_ rows: [(index: Int, stems: Set<String>)], in text: String,
+                                        names: [Candidate]) -> Set<Int>? {
+        let group = Set(rows.map(\.index))
+        let own = names.filter { group.contains($0.index) }.flatMap { ranges(of: $0.words, in: text) }
+        let others = names.filter { !group.contains($0.index) }.flatMap { ranges(of: $0.words, in: text) }
+        let whole = NSRange(text.startIndex..., in: text)
+        let brackets = (bracketRegex?.matches(in: text, range: whole) ?? []).compactMap { Range($0.range, in: text) }
+        let length = { (range: Range<String.Index>) in text.distance(from: range.lowerBound, to: range.upperBound) }
+        let mentions = own.filter { mention in
+            !own.contains { $0 != mention && $0.lowerBound <= mention.lowerBound && mention.upperBound <= $0.upperBound }
+                && !others.contains { $0.overlaps(mention) && length($0) > length(mention) }
+                && !brackets.contains { $0.overlaps(mention) }
+                && wordsBefore(mention, in: text).reversed().first { !["the", "a", "an"].contains($0) } != "for"
+        }
+        guard !mentions.isEmpty else { return nil }
+        var named: Set<Int> = []
+        for mention in mentions {
+            let beside = besideStems(mention, in: text)
+            let scores = rows.map { (index: $0.index, score: $0.stems.intersection(beside).count) }
+            guard let top = scores.map(\.score).max(), top > 0 else { return nil }
+            named.formUnion(scores.filter { $0.score == top }.map(\.index))
+        }
+        return named
+    }
+
+    /// Stems of up to two words just before a mention ("the red-sauce salt") and of what a "for" right after it names
+    /// ("the oil for the rice").
+    private static func besideStems(_ range: Range<String.Index>, in text: String) -> Set<String> {
+        var words: [String] = []
+        for token in wordsBefore(range, in: text).reversed() {
+            let parts = token.split { !$0.isLetter }.map(String.init)
+            guard let last = parts.last, !noteStopWords.contains(last) else { break }
+            words += parts
+            if words.count >= 2 { break }
+        }
+        let after = text[range.upperBound...].prefix { !",.;:()".contains($0) }.split { !$0.isLetter }.map(String.init)
+        if after.first == "for" {
+            words += after.dropFirst().drop { ["the", "a", "an"].contains($0) }.prefix(2).prefix { !noteStopWords.contains($0) }
+        }
+        return Set(words.map(stem))
     }
 
     /// Verbs of a row set aside to finish a dish ("to serve", "to dust"), not cooked in ("to taste", "to fry").
