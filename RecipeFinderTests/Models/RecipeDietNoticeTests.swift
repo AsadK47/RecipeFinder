@@ -224,14 +224,23 @@ struct RecipeDietNoticeTests {
     func cardMarksAgreeWithFits(index: Int) {
         let preferences = Self.preferenceSets[index]
         let recipes = BundledRecipeCatalog.load()
-        let marks = RecipeDietNotice.cardMarks(for: recipes, preferences: preferences)
+        let notices = RecipeDietNotice.cardNotices(for: recipes, preferences: preferences)
         for recipe in recipes {
-            #expect((marks[recipe.id] == nil) == FoodPreferenceMatcher.fits(recipe, preferences), "\(recipe.name)")
+            #expect((notices[recipe.id] == nil) == FoodPreferenceMatcher.fits(recipe, preferences), "\(recipe.name)")
         }
     }
 
     @Test("no card marks at all without food preferences")
     func noCardMarksWithoutPreferences() {
-        #expect(RecipeDietNotice.cardMarks(for: BundledRecipeCatalog.load(), preferences: .empty).isEmpty)
+        #expect(RecipeDietNotice.cardNotices(for: BundledRecipeCatalog.load(), preferences: .empty).isEmpty)
+    }
+
+    @Test("VoiceOver hears the whole clash, not the card's short mark")
+    func spokenCardMark() {
+        let both = Self.notice(["milk", "1 egg"], FoodPreferences(avoid: [.milk, .eggs]))
+        #expect(both.spokenCardMark == "Doesn't fit your food preferences: has egg and milk")
+        let unknown = Self.notice([], FoodPreferences(avoid: [.milk]))
+        #expect(unknown.spokenCardMark == "Ingredients not listed, can't check against your food preferences")
+        #expect(Self.notice(["rice"], FoodPreferences(avoid: [.milk])).spokenCardMark == nil)
     }
 }

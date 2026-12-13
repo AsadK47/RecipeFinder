@@ -97,6 +97,9 @@ struct RecipeImportNote: Equatable {
         }
     }
 
+    /// The save toast when Fits you keeps the recipe out of the list, so it isn't a mystery where it went.
+    var hiddenByFitsYou: Self { Self(message: message + " · hidden by Fits you", kind: kind) }
+
     /// A recipe from a link or share was saved to the library.
     static func imported(name: String) -> Self { .saved("Imported \"\(name)\"") }
 

@@ -574,4 +574,53 @@ struct RecipeFilterCriteriaTests {
         #expect(criteria.apply(to: recipes).map(\.name) == expected)
         #expect(expected == ["Bean Chilli", "Chicken Pie"])
     }
+
+    @Test("Clear all leaves no chip, Fits you included")
+    func clearedTurnsFitsYouOff() {
+        var criteria = RecipeFilterCriteria.cleared
+        criteria.foodPreferences = Self.vegetarian
+        #expect(!criteria.fitsYouApplies)
+        #expect(criteria.activeCount == 0)
+        #expect(criteria.apply(to: fitsYouRecipes()).count == 3)
+    }
+
+    @Test("More <cuisine> keeps the cook's Fits you choice", arguments: [true, false])
+    func browseRequestKeepsFitsYou(on: Bool) throws {
+        let criteria = try #require(RecipeBrowseRequest(cuisine: "Italian")).criteria(keepingSort: .nameAZ, fitsYouOnly: on)
+        #expect(criteria.fitsYouOnly == on)
+        #expect(criteria.selectedCuisines == ["Italian"])
+    }
+
+    @Test("An empty list Fits you caused says how many it hid")
+    func hiddenByFitsYou() {
+        var criteria = RecipeFilterCriteria()
+        criteria.foodPreferences = Self.vegetarian
+        criteria.searchText = "pie"
+        #expect(criteria.apply(to: fitsYouRecipes()).isEmpty)
+        #expect(criteria.hiddenByFitsYou(in: fitsYouRecipes()) == 1)
+        #expect(RecipeFilterCriteria.fitsYouEmptyMessage(hidden: 1) == "1 recipe doesn't fit your food preferences")
+        #expect(RecipeFilterCriteria.fitsYouEmptyMessage(hidden: 3) == "3 recipes don't fit your food preferences")
+        criteria.fitsYouOnly = false
+        #expect(criteria.hiddenByFitsYou(in: fitsYouRecipes()) == 0)
+    }
+
+    @Test("A just-saved recipe Fits you hides is named, one that fits isn't")
+    func fitsYouHides() {
+        var criteria = RecipeFilterCriteria()
+        criteria.foodPreferences = Self.vegetarian
+        let recipes = fitsYouRecipes()
+        #expect(!criteria.fitsYouHides(recipes[0]))
+        #expect(criteria.fitsYouHides(recipes[1]))
+        #expect(RecipeImportNote.added(name: "Pie").hiddenByFitsYou.message == "Added \"Pie\" · hidden by Fits you")
+    }
+
+    @Test("Cards are marked only while Fits you is off")
+    func cardNoticesOnlyWhenOff() {
+        var criteria = RecipeFilterCriteria()
+        criteria.foodPreferences = Self.vegetarian
+        let recipes = fitsYouRecipes()
+        #expect(criteria.cardNotices(for: recipes).isEmpty)
+        criteria.fitsYouOnly = false
+        #expect(Set(criteria.cardNotices(for: recipes).keys) == Set(recipes.dropFirst().map(\.id)))
+    }
 }

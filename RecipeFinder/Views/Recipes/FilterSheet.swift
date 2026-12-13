@@ -60,19 +60,7 @@ struct FilterSheet: View {
                     Divider()
                         .background(AppTheme.subtleStroke)
 
-                    Toggle(isOn: $fitsYouOnly) {
-                        VStack(alignment: .leading, spacing: AppTheme.spacing4) {
-                            Text("Fits you")
-                                .font(.headline)
-                                .adaptiveForegroundColor()
-                            Text("\(fitsYouSummary). Always check labels.")
-                                .font(.caption)
-                                .adaptiveSecondaryForeground()
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .tint(AppTheme.accentColor)
-                    .accessibilityIdentifier("filters.fitsYou")
+                    FitsYouToggleRow(summary: fitsYouSummary, isOn: $fitsYouOnly)
                 }
 
                 Divider()
@@ -303,6 +291,7 @@ struct FilterSheet: View {
                     showFavoritesOnly = false
                     sortOrder = .nameAZ
                     selectedCollectionID = nil
+                    fitsYouOnly = false
                 }
                 .adaptiveForegroundColor()
             }

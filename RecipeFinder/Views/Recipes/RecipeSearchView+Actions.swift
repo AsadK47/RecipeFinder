@@ -6,9 +6,7 @@ extension RecipeSearchView {
     func applyBrowseRequest() {
         guard let request = browseRequest else { return }
         browseRequest = nil
-        var criteria = request.criteria(keepingSort: filters.sortOrder)
-        // The cook's Fits you choice stays: it's how they eat, not a filter they picked for this search.
-        criteria.fitsYouOnly = filters.fitsYouOnly
+        let criteria = request.criteria(keepingSort: filters.sortOrder, fitsYouOnly: filters.fitsYouOnly)
         returnToRoot()
         selectedCollectionID = nil
         filters = criteria
@@ -65,7 +63,8 @@ extension RecipeSearchView {
         }
 
         HapticManager.shared.success()
-        showImportToast(source.note(name: recipe.name))
+        let note = source.note(name: recipe.name)
+        showImportToast(filterCriteria.fitsYouHides(recipe) ? note.hiddenByFitsYou : note)
     }
 
     private func showImportToast(_ note: RecipeImportNote) {
@@ -89,9 +88,8 @@ extension RecipeSearchView {
         let criteria = filterCriteria
         let results = criteria.apply(to: recipes)
         cachedFilteredRecipes = results
-        // With Fits you on every shown recipe fits, so there is nothing to mark.
-        cardMarks = criteria.fitsYouApplies
-            ? [:] : RecipeDietNotice.cardMarks(for: results, preferences: criteria.foodPreferences)
+        cardNotices = criteria.cardNotices(for: results)
+        hiddenByFitsYou = results.isEmpty ? criteria.hiddenByFitsYou(in: recipes) : 0
     }
 
     /// Closes this tab's sheets and pops everything pushed, for requests that arrive from another tab.
@@ -111,9 +109,7 @@ extension RecipeSearchView {
     private func resetFilters() {
         isSearchFocused = false
         withAnimation {
-            filters = RecipeFilterCriteria()
-            // Clear all means everything: Fits you too (the filter sheet turns it back on).
-            filters.fitsYouOnly = false
+            filters = RecipeFilterCriteria.cleared
             selectedCollectionID = nil
         }
     }

@@ -61,10 +61,12 @@ struct RecipeBrowseRequest: Equatable {
 
     /// Filters showing every recipe of this cuisine: search and other filters cleared so none hides a match; the
     /// chosen sort stays.
-    func criteria(keepingSort sortOrder: SortOrder) -> RecipeFilterCriteria {
+    /// Keeps the cook's sort and Fits you choice (how they eat, not a filter picked for this search).
+    func criteria(keepingSort sortOrder: SortOrder, fitsYouOnly: Bool = true) -> RecipeFilterCriteria {
         var criteria = RecipeFilterCriteria()
         criteria.selectedCuisines = [cuisine]
         criteria.sortOrder = sortOrder
+        criteria.fitsYouOnly = fitsYouOnly
         return criteria
     }
 }

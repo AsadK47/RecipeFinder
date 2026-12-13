@@ -40,6 +40,29 @@ struct FoodPreferencesFilterChip: View {
     }
 }
 
+/// The Recipes filter sheet's Fits you switch (owner #28), with what it leaves out and the labels reminder.
+struct FitsYouToggleRow: View {
+    /// `FoodPreferences.summary`.
+    let summary: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: AppTheme.spacing4) {
+                Text("Fits you")
+                    .font(.headline)
+                    .adaptiveForegroundColor()
+                Text("\(summary). Always check labels.")
+                    .font(.caption)
+                    .adaptiveSecondaryForeground()
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .tint(AppTheme.accentColor)
+        .accessibilityIdentifier("filters.fitsYou")
+    }
+}
+
 #Preview {
     FoodPreferencesFilterChip(summary: "Without: nuts, dairy", onShowEverything: {})
         .padding()

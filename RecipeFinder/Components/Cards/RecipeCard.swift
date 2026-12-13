@@ -3,18 +3,18 @@ import SwiftUI
 struct RecipeCard: View {
     let recipe: RecipeModel
     let viewMode: RecipeViewMode
-    /// `RecipeDietNotice.cardMark` ("Has milk") when the recipe clashes with the cook's food preferences.
-    let dietMark: String?
+    /// Set when the recipe clashes with the cook's food preferences: shows its `cardMark` ("Has milk").
+    let dietNotice: RecipeDietNotice?
 
     private enum Layout {
         static let nameLineLimit: Int = 2
         static let nameMinScaleFactor: CGFloat = 0.9
     }
 
-    init(recipe: RecipeModel, viewMode: RecipeViewMode = .list, dietMark: String? = nil) {
+    init(recipe: RecipeModel, viewMode: RecipeViewMode = .list, dietNotice: RecipeDietNotice? = nil) {
         self.recipe = recipe
         self.viewMode = viewMode
-        self.dietMark = dietMark
+        self.dietNotice = dietNotice
     }
 
     var body: some View {
@@ -59,7 +59,7 @@ struct RecipeCard: View {
                     }
                 }
 
-                if let dietMark {
+                if let dietMark = dietNotice?.cardMark {
                     HStack(spacing: AppTheme.spacing5) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.system(size: AppTheme.fontSize12, weight: .medium))
@@ -83,7 +83,7 @@ struct RecipeCard: View {
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-            ([facts.accessibilityLabel(name: recipe.name)] + [dietMark].compactMap { $0 }).joined(separator: ", ")
+            ([facts.accessibilityLabel(name: recipe.name)] + [dietNotice?.spokenCardMark].compactMap { $0 }).joined(separator: ", ")
         )
         .accessibilityHint("Double tap to view recipe details")
     }

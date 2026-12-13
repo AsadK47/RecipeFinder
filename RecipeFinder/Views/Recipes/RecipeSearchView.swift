@@ -25,9 +25,11 @@ struct RecipeSearchView: View {
     @FocusState var isSearchFocused: Bool
     @Environment(\.collections) var collectionManager
     @Environment(\.foodPreferences) var foodPreferences
-    /// "Has milk"-style marks for the shown recipes that clash with the cook's food preferences (owner #28); built
-    /// with the list in `updateFilterCache`, not in `body`.
-    @State var cardMarks: [UUID: String] = [:]
+    /// Clash notices ("Has milk" on the card) for the shown recipes that clash with the cook's food preferences
+    /// (owner #28); built with the list in `updateFilterCache`, not in `body`.
+    @State var cardNotices: [UUID: RecipeDietNotice] = [:]
+    /// Recipes Fits you hides when the list is empty, for the empty state's "Show all"; 0 otherwise.
+    @State var hiddenByFitsYou = 0
     @State var selectedCollectionID: UUID? = nil
     @State var navigationPath = NavigationPath()
     /// Changed to rebuild the stack at its root (see `applyBrowseRequest`).
@@ -64,6 +66,7 @@ struct RecipeSearchView: View {
         self._openRequest = openRequest
         self.onAddRecipe = onAddRecipe
         // Seed from the shared store (the env default) so the first frame isn't an empty-state flash.
+        // Food preferences too, so a clashing recipe doesn't flash in before the first filter pass.
         var seed = RecipeFilterCriteria()
         seed.foodPreferences = FoodPreferencesManager.shared.preferences
         _cachedFilteredRecipes = State(initialValue: seed.apply(to: RecipeStore.shared.browsableRecipes))
@@ -149,6 +152,13 @@ struct RecipeSearchView: View {
         return Group {
             if isLoading && recipes.isEmpty {
                 RecipeListSkeleton()
+            } else if current.isEmpty, hiddenByFitsYou > 0 {
+                // Fits you hid them: say so, and one button shows them without losing the search.
+                RecipeEmptyStateView(
+                    clearActionTitle: "Show all",
+                    message: RecipeFilterCriteria.fitsYouEmptyMessage(hidden: hiddenByFitsYou),
+                    onClearFilters: { filters.fitsYouOnly = false }
+                )
             } else if current.isEmpty {
                 RecipeEmptyStateView(
                     clearActionTitle: filterCriteria.clearActionTitle,
@@ -158,7 +168,7 @@ struct RecipeSearchView: View {
             } else {
                 RecipeResultsList(
                     filteredRecipes: current,
-                    cardMarks: cardMarks,
+                    cardNotices: cardNotices,
                     onRequestDelete: { recipeToDelete = $0 },
                     onRefresh: refreshRecipesAsync
                 )

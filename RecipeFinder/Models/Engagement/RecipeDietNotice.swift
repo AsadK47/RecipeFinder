@@ -68,16 +68,22 @@ struct RecipeDietNotice: Equatable, Sendable {
         return cannotCheck ? "Can't check" : nil
     }
 
-    /// Card marks by recipe id for the recipes that clash with `preferences`; empty when nothing narrows.
-    static func cardMarks(for recipes: [RecipeModel], preferences: FoodPreferences) -> [UUID: String] {
+    /// What VoiceOver says for the card mark: "Doesn't fit your food preferences: has milk and egg".
+    var spokenCardMark: String? {
+        if let list = Self.spokenList(clashes) { return "Doesn't fit your food preferences: has \(list)" }
+        return cannotCheck ? "Ingredients not listed, can't check against your food preferences" : nil
+    }
+
+    /// The notices of the recipes that clash with `preferences` (a `cardMark` each), by recipe id; empty when
+    /// nothing narrows.
+    static func cardNotices(for recipes: [RecipeModel], preferences: FoodPreferences) -> [UUID: RecipeDietNotice] {
         guard preferences.narrowsSuggestions else { return [:] }
-        var marks: [UUID: String] = [:]
+        var notices: [UUID: RecipeDietNotice] = [:]
         for recipe in recipes {
-            if let mark = RecipeDietNotice(recipe: recipe, preferences: preferences).cardMark {
-                marks[recipe.id] = mark
-            }
+            let notice = RecipeDietNotice(recipe: recipe, preferences: preferences)
+            if notice.cardMark != nil { notices[recipe.id] = notice }
         }
-        return marks
+        return notices
     }
 
     /// Said when the cook's preferences were checked and nothing turned up.
