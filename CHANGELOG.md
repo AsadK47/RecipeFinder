@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-13 · Discover shows what it hides · 54cc8375
+- For you: With food preferences set, Discover's chip now says how many recipes it's keeping out, like "22 hidden"; tap it to see each one and why, such as "Has mushrooms", and open any of them.
+- Behind the build: the count comes from the same matcher pass that fills the feed, with tests that the list and the feed always agree; a reviewer and a challenger found five gaps, all fixed before landing.
+
 ## 2026-12-13 · Recipes shows what fits you · ba68460b
 - For you: With food preferences set, Recipes opens on the dishes that suit you, with a "Fits you" filter you can switch off in one tap; then any recipe that clashes says why on its card, like "Has milk".
 - Behind the build: Recipes, Discover, Plan and the recipe page share one matcher, tested over every built-in recipe; a reviewer and a challenger found four gaps, all fixed before landing.

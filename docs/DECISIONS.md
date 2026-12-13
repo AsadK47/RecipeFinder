@@ -4,6 +4,21 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-13 · Show what Discover hides (Diet D, #30)
+- **Diet D — show what Discover hides (owner #30):** the chip itself shows "· 12 hidden ›" and opens a sheet "Hidden
+  for you" (RecipeCards with the Recipes tab's clash mark, sorted by name, "Show everything" secondary at the end);
+  ✕ became its own 44 pt button beside the chip (was: whole chip = show everything). Built on
+  `RecipeDietNotice.cardNotices` so list == what `fits` leaves out (one home). Rows push the recipe inside the sheet
+  (`RecipeLink`) rather than dismiss + push on Discover. **Pre-mortem:** (1) count disagrees with the feed → test
+  `listsExactlyTheLeftOut` compares against `FoodPreferenceMatcher.suggestions`; (2) long summary truncates the count
+  → count `fixedSize` + layoutPriority, shot 49c; (3) chip with nothing hidden opens an empty sheet → not a button
+  when `countLabel` is nil, test `countLabel`. **Review round 1** (reviewer + challenger): sheet list froze at tap
+  time (both) → sheet builds its list in `onAppear` via a `load` closure; count now `DiscoveryFeedModel.leftOutCount`
+  from the feed's own pass (challenger: extra full matcher pass on every pantry change) and the reasons are built only
+  when the sheet opens; Show everything moved under the intro (was below hundreds of cards); count no longer
+  `fixedSize` (AX overflow); PRODUCT.md chip line. Not taken: open the Recipes tab instead of a sheet (owner asked
+  "tapping shows them"); "Show everything" can't be undone in-visit (pre-existing, same as old ✕).
+
 ## 2026-12-13 · One-tap common dislikes (Diet C, #29)
 - **Common dislikes (#29):** chips save their title into the same `dislikes` array (no new stored field → no
   migration, iCloud/prefs blob unchanged); a typed "mushroom" lights the Mushrooms chip and isn't listed twice. Each

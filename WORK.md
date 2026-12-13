@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-13 owner #30 Diet D (Discover chip "N hidden" → sheet listing them): branch `agent/diet-hidden`; `HiddenSuggestions` (model), `DiscoverHiddenSheet`, chip in `FoodPreferencesFilterChip`, shots 49c/49d.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Plan swipe to match slice 3 (up = tonight): ⏸ Needs owner; branch `agent/plan-deck-tonight` (e45d1ce) unmerged — rework per owner's (a)/(b)/(c); also fix `tonight` fixed at deck open (midnight-open deck plans yesterday).
@@ -15,22 +14,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ owner #29 Diet C landed (builder 2026-12-13, c701dda7). Next: #30 Diet D (why it's hidden: Discover "12 hidden").
+✅ owner #30 Diet D landed (builder 2026-12-13, 54cc8375..0465afa1). Next: owner #31 Launch kit: App Store page (oldest open `owner` issue).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Diet D — show what Discover hides (owner #30):** the chip itself shows "· 12 hidden ›" and opens a sheet "Hidden
-  for you" (RecipeCards with the Recipes tab's clash mark, sorted by name, "Show everything" secondary at the end);
-  ✕ became its own 44 pt button beside the chip (was: whole chip = show everything). Built on
-  `RecipeDietNotice.cardNotices` so list == what `fits` leaves out (one home). Rows push the recipe inside the sheet
-  (`RecipeLink`) rather than dismiss + push on Discover. **Pre-mortem:** (1) count disagrees with the feed → test
-  `listsExactlyTheLeftOut` compares against `FoodPreferenceMatcher.suggestions`; (2) long summary truncates the count
-  → count `fixedSize` + layoutPriority, shot 49c; (3) chip with nothing hidden opens an empty sheet → not a button
-  when `countLabel` is nil, test `countLabel`. **Review round 1** (reviewer + challenger): sheet list froze at tap
-  time (both) → sheet builds its list in `onAppear` via a `load` closure; count now `DiscoveryFeedModel.leftOutCount`
-  from the feed's own pass (challenger: extra full matcher pass on every pantry change) and the reasons are built only
-  when the sheet opens; Show everything moved under the intro (was below hundreds of cards); count no longer
-  `fixedSize` (AX overflow); PRODUCT.md chip line. Not taken: open the Recipes tab instead of a sheet (owner asked
-  "tapping shows them"); "Show everything" can't be undone in-visit (pre-existing, same as old ✕).
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
   tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's
