@@ -41,30 +41,23 @@ class NotesTests(unittest.TestCase):
             notes(["fix(debug,import): frost import tiles in dark mode"]), "• Fixed: Frost import tiles in dark mode"
         )
 
-    def test_test_only_subject_is_dropped(self):
-        self.assertEqual(notes(["fix(profile): rename the cookbook card in the screenshot test"]), EMPTY)
-        self.assertEqual(notes(["fix(cooking): run checklist line tests on the main actor"]), EMPTY)
-
-    def test_test_clause_is_cut_from_a_mixed_subject(self):
-        cases = {
-            "fix(theme): accent text follows Increase Contrast on every accent fill and AX picker test scrolls":
-                "• Fixed: Accent text follows Increase Contrast on every accent fill",
-            "fix(settings): show Sunday Planning off while denied and wait for the refresh in its UI test":
-                "• Fixed: Show Sunday Planning off while denied",
-            "fix(me): test chef type saves on tap, match spoken header, drop dead profile sheet":
-                "• Fixed: Match spoken header, drop dead profile sheet",
-            "fix(import): widen private address ranges and test the redirect wiring":
-                "• Fixed: Widen private address ranges",
-            "fix(recipes): one illustration rule for lists and detail, stable art cache key, tests through app paths":
-                "• Fixed: One illustration rule for lists and detail, stable art cache key",
-        }
-        for subject, expected in cases.items():
-            with self.subTest(subject=subject):
-                self.assertEqual(notes([subject]), expected)
+    def test_subject_mentioning_tests_is_dropped_whole(self):
+        # Cutting the test clause garbled real subjects ("Sharpen, darken", "Show salt"; reviewer 2026-12-13).
+        subjects = [
+            "fix(profile): rename the cookbook card in the screenshot test",
+            "fix(cooking): run checklist line tests on the main actor",
+            "fix(theme): accent text follows Increase Contrast on every accent fill and AX picker test scrolls",
+            "fix(me): sharpen, darken and test the shared cookbook card",
+            "fix(import): widen private address ranges and test the redirect wiring",
+            "fix(debug,import): gate dev test-account to UI testing; frost import tiles in dark mode",
+            "feat(sharing): add RecipeFileExporterTests — 12 checks covering round-trip",
+            "fix(ui): stop UI-tests flaking",
+        ]
+        self.assertEqual(notes(subjects), EMPTY)
 
     def test_words_containing_test_are_kept(self):
-        self.assertEqual(notes(["fix(recipes): show the latest and fastest picks"]),
-                         "• Fixed: Show the latest and fastest picks")
+        self.assertEqual(notes(["fix(recipes): show the latest and fastest picks, Contest cake"]),
+                         "• Fixed: Show the latest and fastest picks, Contest cake")
 
     def test_empty_input_says_nothing_new(self):
         self.assertEqual(notes([]), EMPTY)
