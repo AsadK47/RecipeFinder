@@ -4,6 +4,42 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-11-28 · Design pass (2) Groceries
+- **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
+  To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical
+  `fixedSize`), secondary while the plan card asks. Brief said `ShopTrip.amount` already hid a lone "1" — it didn't
+  (premise checked); it now does, and only the To buy row uses it (shop mode's merged `Row.amount` unchanged). Amount
+  changes in a small `ShoppingAmountSheet` (`.sheet(item:)`, reads the live item), opened by tapping the name or
+  amount, or ⋯ › Change Amount (VoiceOver also gets a "Change amount" action). One context card, plan before Still
+  got (`GroceriesMode.contextCard`) — reverses slice 4's "Still got above the plan card" (owner-approved brief).
+  At home: Add More + count row gone, so `GroceriesMode.atHomeCount` and its test went with them (owner OK
+  2026-11-28, the brief removes the row); ⋯ "Add Ingredient" **kept** — not a duplicate: it browses `FoodsList` by
+  category, which the header field (search) and Quick Add (a fixed grid) don't (challenger, verified). Review fixes:
+  compact pills hit 44 pt (`contentShape` inset), one VoiceOver stop per row (tick carries name/amount/Change
+  amount), the sheet steps by item id, `.medium` detent for big text, Settings copy "shop mode". Left: Privacy §4.2/4.3
+  still say "I'm in the shop" — legal text mirrored on the website, so owner + two reviewers, both repos. "Pantry Alerts"
+  → "Use soon", the shared aisle header (collapsible, `clock` icon, no count) and `KitchenItemRow`'s look with the
+  status in neutral words; expiry capture is item (5). **Pre-mortem:** (1) Shop can't be found → UI
+  `testZZZZGroceriesFromPlan` taps `groceries.shopMode` + shot 58; (2) amount can't be changed → same test opens
+  the sheet from a row name; (3) Still got never shows behind the plan card → `testZZZZZGroceriesStillGot` puts the
+  plan off first + `showsOneContextCardPlanFirst`.
+
+## 2026-11-19 · Plan week photos (slice 2)
+- **Plan week photos (slice 2):** photos sit *under* the week strip + day list for now (strip still picks a day for
+  breakfast/lunch); trimming the strip waits for *Groceries writes itself* (deletes duplicated views). Hold = context
+  menu (Cook / Move to <day> / Swap with <day> (dish) / Take off the plan), not drag-and-drop — a drag across a
+  2-column grid inside a ScrollView fights scrolling. Moving onto a planned night swaps, so a night never has two
+  dinners; nothing moves into the past. Tap = open the recipe (owner 2026-11-20; was push into cooking), hold menu Cook = cooking like Today's "Cook this" (needs a NavigationStack on
+  Plan, same pattern as Today). **Pre-mortem:** (1) swap leaves two dinners on one night → `moveOntoAPlannedNight…`;
+  (2) a move across the October clock change lands on the wrong day → `moveKeepsTheTimeAcrossAClockChange`;
+  (3) tap does nothing / doesn't reach cooking → UI test asserts `cooking.stepPosition`.
+
+## 2026-11-16 · Docs refresh (5) CHANGELOG per change
+- **Docs refresh (5) CHANGELOG** : entries are per shipped *change*, not per build number — batch landing puts several
+  items in one build and the number isn't known at landing. Item name + commit stay in the heading for the team but
+  off the page. Parser is strict (stray line = error) so a typo can't silently drop an entry. Log archive moved to
+  `docs/LOG.md` so CHANGELOG stays readable. No CI job for `--check` (workflow change → owner, CHALLENGES 16 Nov).
+
 ## 2026-12-12 · Branch cleanup keeps edited merges, not every merge
 - `git cherry` skips merges, so a batch whose only unlanded change is a conflict fix inside its merge read as merged. Rejected the Inbox's `git diff origin/main...ref` (non-empty for every rebased branch → nothing deleted) and "any merge not on main" (challenger: catch-up and FETCH_HEAD merges then keep landed branches forever); kept: a merge whose `git show --remerge-diff` is non-empty (git ≥2.36).
 - Loop moved into `.github/scripts/cleanup-agent-branches.sh` so Script tests can run it against a local bare origin.
