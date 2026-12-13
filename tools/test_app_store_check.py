@@ -39,8 +39,19 @@ class AppStoreCheckTests(unittest.TestCase):
         self.assertTrue(any("limiting word 'just'" in p.lower() for p in check.problems(doc(promotional="Just cook."))))
 
     def test_no_x_no_y_list_fails(self):
-        found = check.problems(doc(description="No ads, no accounts."))
-        self.assertTrue(any("'no X, no Y' list" in p for p in found))
+        for text in ("No ads, no accounts.", "No ads. No accounts."):
+            self.assertTrue(any("'no X, no Y' list" in p for p in check.problems(doc(description=text))), text)
+
+    def test_other_apps_names_fail_in_name_subtitle_and_keywords(self):
+        self.assertIn("keywords: other apps' names ['keeper']", check.problems(doc(keywords="keeper,meal")))
+        self.assertIn("subtitle: other apps' names ['instagram']", check.problems(doc(subtitle="Save from Instagram")))
+        self.assertEqual(check.problems(doc(description="Share from Instagram.")), [])
+
+    def test_empty_and_repeated_fields_fail(self):
+        self.assertIn("description: empty", check.problems(doc(description=" ")))
+        text = doc() + "<!-- field: name max=30 -->\n```text\nOther\n```\n"
+        self.assertIn("name: field appears more than once", check.problems(text))
+        self.assertNotIn("keywords: already in name/subtitle ['']", check.problems(doc(keywords="meal,")))
 
     def test_keyword_spaces_repeats_and_title_words_fail(self):
         self.assertIn("keywords: spaces or empty entries waste characters", check.problems(doc(keywords="meal, list")))

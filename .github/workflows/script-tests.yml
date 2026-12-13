@@ -10,12 +10,14 @@ on:
       - '**.py'
       - '.github/scripts/*.sh'
       - 'CHANGELOG.md'
+      - 'docs/APP-STORE.md'
       - '.github/workflows/script-tests.yml'
   pull_request:
     paths:
       - '**.py'
       - '.github/scripts/*.sh'
       - 'CHANGELOG.md'
+      - 'docs/APP-STORE.md'
       - '.github/workflows/script-tests.yml'
   workflow_dispatch:
 
@@ -44,5 +46,7 @@ jobs:
             echo "== $f"
             python3 -m unittest discover -v -s "$(dirname "$f")" -p "$(basename "$f")"
           done
+      - name: App Store listing meets limits and copy rules
+        run: python3 tools/app-store-check.py
       - name: CHANGELOG parses for the website
         run: python3 tools/website-behind-the-build.py --check

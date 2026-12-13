@@ -1,7 +1,9 @@
 # App Store listing — draft for owner approval (owner #31, Launch kit)
 
 Status: **draft, waiting for the owner's OK at LAUNCH gate 4.** Paste each block into App Store Connect as written.
-Limits and copy rules are checked by `python3 tools/app-store-check.py` (Script tests); edit a block, re-run it.
+Limits, copy rules and other apps' names are checked by `python3 tools/app-store-check.py` (Script tests run it on
+every change to this file); edit a block, re-run it. Before submitting, import one Instagram reel and one TikTok
+from a device; if either fails, say "your browser or social apps" instead of naming them.
 Every feature claim was checked against the code on 2026-12-13 (evidence column below). Change a claim here in the
 same commit as the feature it describes.
 
@@ -19,12 +21,12 @@ Save, plan, shop and cook
 
 <!-- field: promotional max=170 -->
 ```text
-Paste any recipe link and get a clean recipe with its picture. Plan your week, let your grocery list write itself and cook step by step with big, clear text.
+Paste a recipe link and get a clean recipe with its picture. Plan your week, fill your grocery list from it in one tap and cook step by step with big, clear text.
 ```
 
 <!-- field: keywords max=100 -->
 ```text
-keeper,meal,planner,grocery,list,organiser,organizer,pantry,kitchen,weekly,food,allergy,vegan,import
+recipe,recipes,meal,planner,shopping,grocery,list,cookbook,organiser,pantry,kitchen,allergy,vegan
 ```
 
 <!-- field: description max=4000 -->
@@ -35,21 +37,21 @@ BRING IN ANY RECIPE
 • Paste a link and RecipeFinder reads the recipe straight from the page: ingredients, steps, times and picture, tidied and ready to cook
 • Share a recipe from Safari, Instagram, TikTok or any app with the share sheet
 • Scan cookbook pages, handwritten cards and screenshots, or open a PDF, all read on your device
-• Search the web inside the app and bring in any recipe you find in one tap
+• Search the web inside the app and bring in the recipe you're looking at with a tap of Import
 • Move your collection over from other recipe apps or a CSV file
 
 DISCOVER WHAT TO COOK
-• 332 starter recipes in an endless photo feed, so there's something good to cook from the first day
-• Tell it how you eat (vegetarian, vegan, pescatarian, gluten-free, dairy-free, the 14 major allergens and foods you'd rather skip) and suggestions follow your choices
+• 300+ starter recipes in an endless picture feed, so there's something good to cook from the first day
+• Tell it how you eat (vegetarian, vegan, pescatarian, gluten-free, dairy-free, the 14 UK and EU allergens and foods you'd rather skip) and suggestions follow your choices
 • Each recipe shows the allergens found in its ingredients, so you can check at a glance (always check labels too)
 
 PLAN YOUR WEEK
-• A week calendar with tonight up front: add any recipe to any day in two taps
+• A week calendar with tonight up front: add any recipe to any of the next 14 days in two taps
 • Plan my week deals you recipe cards to swipe through until the week is full
 • Meal reminders, so dinner is decided before you're hungry
 
 SHOP IN ONE PASS
-• Your grocery list writes itself from your plan, sorted by aisle
+• Add everything your week's plan needs to your grocery list in one tap, sorted by aisle
 • Shop mode learns the order you walk the aisles
 • At home keeps track of what you have, with a use-by guess for fresh food
 
@@ -67,7 +69,7 @@ REMEMBER WHAT YOU LOVE
 PRIVATE BY DESIGN
 • Your recipes, plans and lists live on your device, and iCloud sync, when you turn it on, keeps them on every device signed in to your iCloud account
 • Smart features like reading photos and tidying text run on your device
-• Siri & Shortcuts: "What's for dinner", "Start cooking", "Add to my list"
+• Siri & Shortcuts: "What's for dinner in RecipeFinder", "Start cooking in RecipeFinder", "Add item to my RecipeFinder list"
 • Open source under AGPL-3.0: read the code on GitHub
 ```
 
@@ -94,22 +96,27 @@ its third-party partners can access it for longer than it takes to service the r
 | Path | Who can read it | Collected? | Evidence |
 |---|---|---|---|
 | Recipe import from a link | the website the cook names, request only | No — direct, real-time | `Services/HTMLFetcher.swift:23` ephemeral `URLSession`; Privacy 5.1 |
-| Pictures from recipe websites | that website, request only | No | `Services/RemoteImageFetcher.swift:35` ephemeral session; Privacy 5.2 |
-| In-app web search | the search engine the cook picks | No — the cook's own browsing, not sent to us | `Views/Import/RecipeWebSearchView.swift:272` `WKWebView`; Privacy 5.1 |
+| Pictures from recipe websites | that website, request only | No | `Services/RemoteImageFetcher.swift:35` ephemeral session; Kingfisher loads uncached ones directly (`Components/Recipe/RecipeImageView.swift:51`); Privacy 5.2 |
+| Hang and crash reports (MetricKit) | nobody — written to the on-device log | No | `Utilities/Managers/DiagnosticReporter.swift:6-13` |
+| In-app web search | the search engine the cook picks | No — the cook's own browsing, not sent to us | `Views/Import/RecipeWebSearchView.swift:266-267` `WKWebView`, `.nonPersistent()` data store; Privacy 5.1 |
 | iCloud sync (off until turned on) | the cook's own iCloud private database | No — the developer can't read it | Privacy 7.1; `CloudSyncStore` |
 | Analytics, ads, tracking | — | None present | `PrivacyInfo.xcprivacy`: `NSPrivacyTracking` false, `NSPrivacyCollectedDataTypes` empty; packages = ConfettiSwiftUI, Kingfisher, ViewInspector (tests) |
 | TestFlight feedback | Apple → developer | Beta only, outside the App Store label | Privacy 6.4–6.6 |
 
 Tracking: **No.** Food preferences (health data) stay in `LocalStore` on the device (Privacy 4.2).
 
-## Age rating
+## Age rating → **16+** (Apple's 2025 bands 4+/9+/13+/16+/18+)
 
-Answer the questionnaire with *None* everywhere except:
-- **Alcohol references: Infrequent/Mild** — starter and imported recipes use wine, beer and spirits as ingredients.
-- **Unrestricted web access: Yes** — in-app web search is a full `WKWebView` with no site list
-  (`RecipeWebSearchView.swift:269–279`). Under Apple's pre-2026 scheme this alone set the app to **17+**; App Store
-  Connect shows the resulting band when you answer. ⚠️ Owner either/or before submitting: keep the open web search
-  (higher age band) or limit search results to recipe sites (later item, lower band).
+Source: developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions
+(read 2026-12-13). Answer *No/None* to every item except:
+- **Unrestricted Web Access: Yes → 16+** — in-app web search is a full `WKWebView` with no site list
+  (`RecipeWebSearchView.swift:264-274`).
+- **Alcohol, Tobacco, or Drug Use or References: Infrequent → 13+** — 40 of 332 starter recipes cook with wine or
+  spirits (e.g. Shaoxing wine, red wine).
+- **Health or Wellness Topics: Yes → 9+** — food preferences filter by diet and the 14 allergens.
+
+The highest answer sets the band, so the app is **16+**. ⚠️ Owner either/or before submitting: keep the open web
+search (16+) or limit search to recipe sites (later item → 13+, because of the alcohol in recipes).
 
 ## Screenshots (6.9" iPhone 1320 × 2868 required; 13" iPad 2064 × 2752 required because the app runs on iPad)
 
