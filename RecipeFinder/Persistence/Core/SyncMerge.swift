@@ -110,10 +110,7 @@ enum RecipeCopyMerge {
                   let keep = named.min(by: { $0.name < $1.name }) else { continue }
             let others = named.filter { $0.name != keep.name }
             let merged = merging(others.map { $0.recipe }, into: keep.recipe)
-            // `==` skips the sample flag, and a copy the cook added to their recipes must stay theirs.
-            if merged != keep.recipe || merged.isSampleRecipe != keep.recipe.isSampleRecipe {
-                plan.update[keep.name] = merged
-            }
+            if merged != keep.recipe { plan.update[keep.name] = merged }
             plan.delete.formUnion(others.map { $0.name })
         }
         return plan
@@ -143,8 +140,6 @@ enum RecipeCopyMerge {
             merged.cookCount = max(merged.cookCount, other.cookCount)
             merged.lastCookedAt = [merged.lastCookedAt, other.lastCookedAt].compactMap { $0 }.max()
             merged.isFavorite = merged.isFavorite || other.isFavorite
-            // Added to my recipes on either device (`PicturelessRecipes`) stays added.
-            merged.isSampleRecipe = merged.isSampleRecipe && other.isSampleRecipe
             if kept.rating == 0 { merged.rating = max(merged.rating, other.rating) }
             merged.photoNames += other.photoNames.filter { !merged.photoNames.contains($0) }
             if let hero = losingHero(of: other, keptIn: merged) { merged.imageName = hero }
