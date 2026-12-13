@@ -34,7 +34,7 @@ well and remember it. Smart features like reading photos, tidying messy text and
 your device, and when you turn on iCloud sync your kitchen follows you to every device signed in to your iCloud
 account.
 
-It ships with 300+ starter recipes with pictures, so there's something good to cook from the first launch.
+It ships with 302 starter recipes with pictures, so there's something good to cook from the first launch.
 
 ## Features
 
@@ -82,7 +82,8 @@ Five tabs: **Discover** · **Recipes** · **Plan** · **Groceries** · **Setting
 **Your data, everywhere you cook**
 - iCloud sync (Settings › iCloud & data › iCloud sync, from the next time you open the app): your recipes, photos,
   collections, plans, lists, kitchen, cooking history and profile follow you to every device signed in to your
-  iCloud account; each device fetches its own copy of pictures from recipe websites
+  iCloud account; each device fetches its own copy of pictures from recipe websites, and food preferences stay on
+  the device you set them on
 - Back up and restore your recipes and lists to a file you keep
 - Eight colour themes, light and dark
 
