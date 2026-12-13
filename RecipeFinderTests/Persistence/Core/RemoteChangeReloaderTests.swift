@@ -412,6 +412,14 @@ import os
         #expect(HistoryPurgeRule.sentUpTo(isExport: false, succeeded: true, startDate: start, endDate: now) == nil)
     }
 
+    /// Owner #36: an import's start (no end date) must not count as finished, or Plan would relink mid-import.
+    @Test func anImportIsStartedUntilItHasAnEndDate() {
+        #expect(ICloudImportPhase.of(isImport: true, succeeded: false, endDate: nil) == .started)
+        #expect(ICloudImportPhase.of(isImport: true, succeeded: true, endDate: now) == .ended(succeeded: true))
+        #expect(ICloudImportPhase.of(isImport: true, succeeded: false, endDate: now) == .ended(succeeded: false))
+        #expect(ICloudImportPhase.of(isImport: false, succeeded: true, endDate: now) == nil)
+    }
+
     @Test func anOlderExportReportedLateDoesNotMoveTheMarkBack() {
         let storage = storage()
         HistoryPurgeRule.recordExport(startedAt: now, in: storage)

@@ -19,8 +19,10 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Plans relink with iCloud (owner #36):** `RecipeStore.holdsWholeLibrary` with sync on = a load *started after* a
-  succeeded `.import` event (`eventChangedNotification`, endDate set) has landed (`catchUpGeneration`); first such
-  event per launch only. Rejected: flipping on the event itself — `recipes` in memory is still the pre-import fetch, so
+  succeeded `.import` end event (`ICloudImportPhase`) has landed, and no import has started since
+  (`isImportingFromICloud`; both reviewers: imports save in batches). Plans relink by title only inside
+  `followRecipeNames` with the fresh list — not on plan reload/merge/restore (reviewer 1: plans reload before recipes,
+  the stale map bound them to a same-titled dish). Rejected: flipping on the event itself — `recipes` in memory is still the pre-import fetch, so
   a plan could bind to a same-titled sample. Weekly copies run through `followingRecipe` (same rule as
   `applyRecipeNames`) so a past template's dead id/old title isn't copied. **Pre-mortem:** (1) event never arrives
   (no account, observer late) → no relink, same as before (safe); (2) flag flips on a stale list → `importFinishedCatchesUp`

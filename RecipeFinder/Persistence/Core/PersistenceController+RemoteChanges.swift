@@ -159,6 +159,19 @@ enum HistoryPurgeRule {
     }
 }
 
+/// Where a CloudKit import stands, read from its `eventChangedNotification` (owner #36: Plan relinks plans by title
+/// only when no import is still bringing recipes in). CloudKit posts each event twice: started (no end date), ended.
+enum ICloudImportPhase: Equatable {
+    case started
+    case ended(succeeded: Bool)
+
+    /// nil for exports and setup events.
+    static func of(isImport: Bool, succeeded: Bool, endDate: Date?) -> ICloudImportPhase? {
+        guard isImport else { return nil }
+        return endDate == nil ? .started : .ended(succeeded: succeeded)
+    }
+}
+
 extension PersistenceController {
     /// Folds copies of the same recipe that iCloud brought together into one (`RecipeCopyMerge`). Only while the
     /// store syncs: without iCloud there are no record names to agree on. `ids` are the recipes the last fetch held

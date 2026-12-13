@@ -145,16 +145,26 @@ struct RecipeStoreTests {
         #expect(store.holdsWholeLibrary)
     }
 
-    /// Owner #36: with sync on the library is whole only once a load after iCloud's import has landed.
-    @Test("whole library: loaded, and synced only after catching up with iCloud", arguments: [
-        (true, false, false, true), (true, true, false, false), (true, true, true, true),
-        (false, false, false, false), (false, true, true, false)
+    /// Owner #36: with sync on the library is whole only once a load after a successful import has landed and no
+    /// import is running.
+    @Test("whole library: loaded, and synced only when caught up with no import running", arguments: [
+        (true, false, false, false, true), (true, false, false, true, true),
+        (true, true, false, false, false), (true, true, true, false, true), (true, true, true, true, false),
+        (false, false, false, false, false), (false, true, true, false, false)
     ])
-    func holdsWholeLibraryRule(loaded: Bool, syncing: Bool, caughtUp: Bool, whole: Bool) {
-        #expect(RecipeStore.holdsWholeLibrary(loaded: loaded, syncing: syncing, caughtUpWithICloud: caughtUp) == whole)
+    func holdsWholeLibraryRule(loaded: Bool, syncing: Bool, caughtUp: Bool, importing: Bool, whole: Bool) {
+        #expect(RecipeStore.holdsWholeLibrary(
+            loaded: loaded, syncing: syncing, caughtUpWithICloud: caughtUp, importing: importing
+        ) == whole)
     }
 
-    @Test("a load before iCloud's import finished doesn't count as caught up")
+    private func waitUntil(_ store: RecipeStore, _ condition: @escaping @MainActor (RecipeStore) -> Bool) async {
+        for _ in 0..<200 where !condition(store) {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    @Test("a load before any iCloud import doesn't count as caught up")
     func launchLoadIsNotCaughtUp() async {
         let store = makeStore()
         store.load()
@@ -162,16 +172,43 @@ struct RecipeStoreTests {
         #expect(!store.hasCaughtUpWithICloud)
     }
 
-    @Test("the load iCloud's finished import starts catches the library up")
-    func importFinishedCatchesUp() async {
+    @Test("the load a successful import's end starts catches the library up")
+    func importEndCatchesUp() async {
         let store = makeStore()
         store.load()
         await waitUntilLoaded(store)
-        store.iCloudImportFinished()
-        for _ in 0..<200 where !store.hasCaughtUpWithICloud {
-            try? await Task.sleep(for: .milliseconds(10))
-        }
+        store.iCloudImport(.started)
+        #expect(store.isImportingFromICloud)
+        store.iCloudImport(.ended(succeeded: true))
+        await waitUntil(store) { $0.hasCaughtUpWithICloud }
         #expect(store.hasCaughtUpWithICloud)
+        #expect(!store.isImportingFromICloud)
+    }
+
+    @Test("a failed import ends the wait but doesn't catch the library up")
+    func failedImportIsNotCaughtUp() async {
+        let store = makeStore()
+        store.load()
+        await waitUntilLoaded(store)
+        store.iCloudImport(.started)
+        store.iCloudImport(.ended(succeeded: false))
+        await waitUntil(store) { !$0.isImportingFromICloud }
+        #expect(!store.isImportingFromICloud)
+        #expect(!store.hasCaughtUpWithICloud)
+    }
+
+    @Test("an import that starts before the last one's reload lands keeps the library partial")
+    func aNewImportKeepsTheLibraryPartial() async {
+        let store = makeStore()
+        store.load()
+        await waitUntilLoaded(store)
+        store.iCloudImport(.ended(succeeded: true))
+        store.iCloudImport(.started)
+        store.load()
+        // Both loads land well inside this; neither may end the newer import's wait.
+        try? await Task.sleep(for: .milliseconds(500))
+        #expect(store.isImportingFromICloud)
+        #expect(!store.hasCaughtUpWithICloud)
     }
 
     @Test("an added recipe survives a relaunch (fresh store, same database)")

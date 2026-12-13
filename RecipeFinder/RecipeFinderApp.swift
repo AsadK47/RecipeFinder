@@ -74,7 +74,7 @@ struct RecipeFinderApp: App {
     @MainActor private static var exportObserver: NSObjectProtocol?
 
     /// Records each export CloudKit finishes, so the launch purge keeps what it hasn't sent (`HistoryPurgeRule`), and
-    /// tells the recipe store when an import finishes, so Plan can relink plans by title (owner #36).
+    /// tells the recipe store where each import stands, so Plan relinks plans by title only after one (owner #36).
     @MainActor private static func recordICloudExports() {
         guard exportObserver == nil else { return }
         exportObserver = NotificationCenter.default.addObserver(
@@ -82,8 +82,10 @@ struct RecipeFinderApp: App {
         ) { notification in
             guard let event = notification.userInfo?[NSPersistentCloudKitContainer.eventNotificationUserInfoKey]
                     as? NSPersistentCloudKitContainer.Event else { return }
-            if event.type == .import, event.succeeded, event.endDate != nil {
-                MainActor.assumeIsolated { RecipeStore.shared.iCloudImportFinished() }
+            if let phase = ICloudImportPhase.of(
+                isImport: event.type == .import, succeeded: event.succeeded, endDate: event.endDate
+            ) {
+                MainActor.assumeIsolated { RecipeStore.shared.iCloudImport(phase) }
             }
             guard let sent = HistoryPurgeRule.sentUpTo(
                 isExport: event.type == .export, succeeded: event.succeeded,

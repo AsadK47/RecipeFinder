@@ -1500,3 +1500,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Layout] `FlowLayout.swift:26` proposes `.unspecified` to each chip, so a long Recent query at AX Dynamic Type sizes runs past the screen edge instead of wrapping. Pre-existing; not changed by #33.
 - ⚔️ [DRY] `SuggestionChip` (`NotesStepView.swift:167`) is another tappable pill (caption font, `secondaryBackground`, light haptic); the web-search chips use `.appCard(in: Capsule())` per DesignSystem.md. One shared pill with a font parameter is the follow-up refactor (own commit).
 - ⚔️ [Tests] Accessibility audits skip `.contrast` and never open web search; chip contrast is checked only by looking at screenshot 13-web-search.
+
+## 2026-12-13 (Plans relink with iCloud #36 — accepted, not fixed)
+- ⚔️ [Tests] `.onChange(of: store.holdsWholeLibrary)` (`ContentView.swift` `PlanNamesFollowRecipes`) and the `RecipeFinderApp` event observer have no test: view/app-root glue; the rules they call (`ICloudImportPhase.of`, `RecipeStore.iCloudImport`, `holdsWholeLibrary`) are tested.
+- ⚔️ [Data] A plan that arrives without its recipe in an import that ends, where the recipe syncs only in a *later* import (other device mid-export), can still bind to a same-titled bundled sample. Needs both a title clash and a split export across devices; no CloudKit signal says another device has more to send.
+- ⚔️ [Data] Weekly copies (`propagateRecurring`) relink from the last `followRecipeNames` map; the template is at least a day old, so its recipe has almost always arrived.
