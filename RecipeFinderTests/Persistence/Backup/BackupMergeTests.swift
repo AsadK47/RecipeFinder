@@ -181,13 +181,14 @@ import Foundation
         #expect(merged.isSampleRecipe)
     }
 
-    /// A built-in added to my recipes (`PicturelessRecipes`) before the backup stays added on a fresh seed.
-    @Test func restoredUserState_addedToMyRecipesStaysAdded() throws {
+    /// Older builds saved built-ins without the sample flag, so a backup's `false` can't tell an added built-in from
+    /// a legacy copy: the stored flag wins, or restoring an old backup would bring every picture-less built-in back
+    /// and count it as collected (`PicturelessRecipes`; an added one stays one tap away in Settings).
+    @Test func restoredUserState_backupWithoutSampleFlagKeepsStoredFlag() {
         let id = UUID()
         let updates = BackupMerge.restoredUserState(
             existing: [Self.sample(id: id)], incoming: [Self.sample(id: id, isSample: false)]) { _ in true }
-        let merged = try #require(updates.first)
-        #expect(!merged.isSampleRecipe)
+        #expect(updates.allSatisfy(\.isSampleRecipe))
     }
 
     @Test func restoredUserState_editedCopyKeepsItsTextButMergesState() throws {

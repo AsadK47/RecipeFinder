@@ -422,13 +422,13 @@ private func recipe(
         #expect(plan.delete == ["b"])
     }
 
-    /// A built-in added to my recipes on one device (`PicturelessRecipes`) stays added when its copy is the one merged away.
-    @Test func addedToMyRecipesOnTheLosingCopyIsKept() throws {
-        var added = recipe(fishPie)
-        added.isSampleRecipe = false
-        let plan = RecipeCopyMerge.plan([copy("a", recipe(fishPie)), copy("b", added)])
-        let merged = try #require(plan.update["a"])
-        #expect(!merged.isSampleRecipe)
+    /// A losing copy without the sample flag (an older build's built-in, or one added on another device) can't
+    /// unflag the kept copy: older builds' copies would bring every picture-less built-in back (`PicturelessRecipes`).
+    @Test func losingCopyWithoutSampleFlagKeepsKeptFlag() {
+        var unflagged = recipe(fishPie)
+        unflagged.isSampleRecipe = false
+        let plan = RecipeCopyMerge.plan([copy("a", recipe(fishPie)), copy("b", unflagged)])
+        #expect(plan.update["a"] == nil)
         #expect(plan.delete == ["b"])
     }
 
