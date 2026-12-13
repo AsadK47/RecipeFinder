@@ -207,9 +207,9 @@ struct StepIngredientMatcherTests {
 
     @Test("A name inside a purpose phrase ('for the egg wash') isn't a mention of that ingredient")
     func nameInsidePurposeIsNotAMention() {
-        let names = ["large egg", "large egg, for the egg wash", "oat milk", "oat milk, for the egg wash"]
-        let step = "Beat the egg for the egg wash with the oat milk for the egg wash, then knead the dough."
-        #expect(used(step, names) == [1, 3])
+        // The step names both purposes, so only the words beside "the egg" can pick the egg-wash row.
+        let names = ["egg, for the dough", "egg, for the egg wash"]
+        #expect(used("Beat the egg for the egg wash while the dough rests.", names) == [1])
     }
 
     @Test("A name inside another row's longer name ('dark soy sauce') isn't a mention of the shorter rows")
