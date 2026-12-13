@@ -158,6 +158,37 @@ import UIKit
         #expect(!store.isLoading)
     }
 
+    /// The app coming back to the front opens a store still waiting for the unlock notification (it can arrive
+    /// before the observer, or not at all), so the lists don't stay empty until the next unlock (owner #37).
+    @Test func becomingActiveOpensAStoreStillWaitingForUnlock() throws {
+        let directory = try Self.makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storeURL = try Self.unreadableStore(in: directory)
+        let center = NotificationCenter()
+        let device = DeviceLock()
+        let controller = PersistenceController(
+            storeURL: storeURL, isProtectedDataAvailable: { device.isUnlocked }, notificationCenter: center
+        )
+        var heard = 0
+        controller.whenStoreOpensLate { heard += 1 }
+
+        // Still locked: becoming active changes nothing and keeps waiting.
+        center.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        #expect(!controller.isStoreLoaded)
+        #expect(heard == 0)
+
+        // Unlocked, but the unlock notification never came: becoming active alone opens the store.
+        device.isUnlocked = true
+        center.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        #expect(controller.isStoreLoaded)
+        #expect(heard == 1)
+
+        // Later unlocks and returns don't signal again.
+        center.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
+        center.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        #expect(heard == 1)
+    }
+
     @MainActor private final class DeviceLock {
         var isUnlocked = false
     }
