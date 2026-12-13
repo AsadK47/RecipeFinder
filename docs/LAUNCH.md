@@ -5,7 +5,7 @@ This file sets the order of work until launch; `BACKLOG.md` → Roadmap points h
 in `SHIP_BAR.md`.
 
 ## Gates (in order, no dates)
-1. Every must-ship item below done, plus the owner's 2026-12 design items in BACKLOG Inbox (Settings tab + audit, Profile, Plan week).
+1. SHIP_BAR.md met (0 🔴, 0 F-codes, 0 user-visible 🟡) and every must-ship item below done, plus the owner's 2026-12 design items in BACKLOG Inbox (Settings tab + audit, Profile, Plan week).
 2. **Feature freeze** — after this only bugs, copy and App Store assets.
 3. Full test pass: UI tests, fresh-install check, testers on the latest build for at least a week.
 4. Owner approves App Store text and screenshots → submit to App Review, release set to *manual*.

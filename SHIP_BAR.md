@@ -3,8 +3,7 @@
 The line for "done enough to ship" (TestFlight beta → App Store). Its job is to make "done" **finite**:
 decide once what blocks a release, and send everything else to the backlog instead of fixing forever.
 
-**Rule of thumb:** a bug only blocks ship if it's a **crash, data loss, broken core loop, or privacy failure**.
-Everything else is backlog. When in doubt, it does **not** block.
+**Owner 2026-12-13: "make everything exceptional now, no holding back."** Launch is blocked by any open 🔴, any open "feels off" defect (F1–F12), or any open 🟡 on a screen a cook sees. Order of work stays 🔴 → 🐞/F-codes → must-ship → 🟡, but nothing user-visible is deferred past launch. When in doubt, it **blocks**.
 
 ## Blocks ship (must-fix) 🔴
 A release cannot go out while any of these are open:
@@ -36,8 +35,8 @@ Each is a 🐞: worked before launch items, never left as 🟡. A ticket or revi
 | F11 | **Empty dead end** — an empty screen with no button to fill it | empty-state UI test per screen |
 | F12 | **Looks unfinished** — placeholder icons where a picture belongs, mismatched picture styles, default system grey where the app has its own colour | screenshot review |
 
-## Fix only if cheap, else backlog 🟡
-Real but not release-blocking. Fix now **only** if it's a small, low-risk change; otherwise log and move on:
+## Fix before launch, after must-ship 🟡
+Real and user-visible: fixed before launch, after 🔴, F-codes and must-ship items:
 - Edge-case import parsing (unusual sites, malformed OCR, rare schema variants).
 - Cosmetic/polish: spacing, animation feel, cold-cache image pop-in, minor copy.
 - Rare-path behaviour (iPad split-view sync, offline image load).
@@ -60,5 +59,5 @@ Run once before pushing a build; if all pass and no 🔴 is open, **ship it**.
 
 ## How to use this
 - Found a bug? Classify it 🔴 / 🟡 / 🟢 **before** fixing. Only 🔴 (and cheap 🟡) get worked now.
-- Stop auditing for more once no 🔴 remain and the checklist passes. More hunting = more 🟡/🟢 = never shipping.
+- Launch when: 0 🔴, 0 F-codes, 0 user-visible 🟡, checklist passes, testers ≥7 days on the latest build.
 - This bar is the definition of done. If something isn't on it, it isn't blocking the release.
