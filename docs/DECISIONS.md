@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-13 · Split-line ingredients: purpose word beside the name
+- **Purpose word beside the name** (`StepIngredientMatcher.rowsNamedBeside`): local evidence ("the drizzle sugar",
+  "the oil for the rice", "the red-sauce salt") overrides the whole-step rule only when *every* mention of the shared
+  name has one; a bare mention anywhere falls back to the old rule (Clay Pot "their own oyster sauce" stays as it was).
+  Rejected: per-mention mix of local + global (guesses on bare mentions). Python sketch over the 332 recipes: ~90 steps
+  get local evidence, every pick read right. Challenger: a "for" naming two purposes ("for the marinade and batter")
+  or a sentence's opening verb ("Drizzle olive oil…") isn't evidence → fall back (tests added). **Pre-mortem:** (1) a step's bare "the sugar" really is the other row →
+  fallback keeps both (test `purposeBesideTheName` case 5); (2) "dark soy sauce" read as a soy-sauce mention →
+  excluded (test `mentionInsideLongerName`); (3) "for the egg wash" read as an egg mention → excluded (test
+  `nameInsidePurposeIsNotAMention`).
+
 ## 2026-11-28 · Design pass (2) Groceries
 - **Design pass (2) Groceries** (`agent/design-groceries`, builder 2026-11-28): Shop is a compact pill beside the
   To buy / At home switch, filling the switch's height (`PrimaryButton(fillHeight:)` + the row's vertical

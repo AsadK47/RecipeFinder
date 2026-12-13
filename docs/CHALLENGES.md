@@ -1466,3 +1466,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 ## 2026-12-12 (seed-history shallow guard — accepted, not fixed)
 - ⚔️ [Tests] `tools/test_seed_history.py` `git()` passes the parent env through; run from inside a git hook, `GIT_DIR`/`GIT_INDEX_FILE` could aim the temp-repo commands at the real repo. No hooks today — strip `GIT_*` from `env` if hooks are added.
+
+## 2026-12-13 (Purpose word beside the name — accepted, not fixed)
+- ⚔️ [Data] A bare mention anywhere in the step ("the salt and turmeric for the meat", Clay Pot "their own oyster sauce") falls back to the whole-step rule, which may still show both rows or the wrong one there — safe side, unchanged from before.
+- ⚔️ [Function] "Add 2 tbsp oil" reads "tbsp" as the word beside the name; harmless while no purpose is a unit word.

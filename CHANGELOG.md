@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-13 · Cooking steps show the right half of a split ingredient · f91f886f
+- For you: When a recipe lists an ingredient twice for different jobs, like caster sugar for the cake and for the drizzle, a cooking step that says "the drizzle sugar" or "the oil for the rice" now shows just that amount.
+- Behind the build: new tests failed on the old code first, then passed; a reviewer and a challenger checked every bundled recipe it changes, and the challenger's two tricky phrasings were fixed before landing.
+
 ## 2026-12-12 · Chocolate mousse lists the right chocolate · 451b0ee
 - For you: The bundled Chocolate Aquafaba Mousse now asks for 100 g dark chocolate, the amount its method melts and grates, so your shopping list matches what you'll use.
 - Behind the build: the new test failed on the old 200 g first, then passed; a reviewer caught a test bug before landing and a challenger found nothing to fix.
