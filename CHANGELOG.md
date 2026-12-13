@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-13 · Profile matches the app · 306600a
+- For you: Profile, My Cookbook and Milestones now wear the app's colour and cards, day and night, so Settings › Profile feels like the rest of RecipeFinder.
+- Behind the build: new source checks failed on the old screens first, then passed; a reviewer and a challenger agreed on one test fix, made before landing.
+
 ## 2026-12-13 · What to Test lists app changes · 61530d3
 - For you: Each TestFlight build's "What to Test" now lists the changes you can try in the app, so the notes are quicker to read.
 - Behind the build: the notes script sets aside commits about tests, CI and build tooling; a reviewer and a challenger ran it over the whole commit history and their catches were fixed before landing.

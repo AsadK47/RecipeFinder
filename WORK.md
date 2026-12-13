@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-13 Inbox 🐞 Profile background — `agent/profile-app-background`: red 1f5ff2ad, fix 1a881df9 + regex narrowed (solidCard allowed); then screenshots 17/43/48/49.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Plan swipe to match slice 3 (up = tonight): ⏸ Needs owner; branch `agent/plan-deck-tonight` (e45d1ce) unmerged — rework per owner's (a)/(b)/(c); also fix `tonight` fixed at deck open (midnight-open deck plans yesterday).
@@ -15,14 +14,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ Inbox 🐞 workflow (e) What to Test scopes landed 265978a..61530d3 (builder 2026-12-13). Next: the next unticked Inbox 🐞/🟡 needing no owner (candidate: promote `.p8` `trap` + owner-OK note in `testflight-promote.yml`, Inbox line after the notes one).
+✅ Inbox 🐞 Profile background landed 7461360..306600a (owner issue #23, builder 2026-12-13). Next: the oldest open `owner`-labelled GitHub issue (BACKLOG top rule) — #24 Hide starter recipes without pictures; verify opener + labeller are AsadK47 first.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Profile background (owner 2026-12-13, taste final):** Profile, My Cookbook, Milestones → `AppBackground()` +
-  `.appCard()` + `appNavigationTitle` + `NavigationBarScrollFade` (the pattern `SettingsScreen`/Badges use);
-  `groupedCard`/`groupedBackground` deleted, source scan guards it. **Pre-mortem:** (1) a screen keeps grey/black →
-  noGroupedSurfaces + profileScreensUseAppBackground; (2) scrolled content shows through the clear bar → scroll fade,
-  screenshots 17/48/49; (3) frosted cards unreadable over photos/gradient → look at 17/43/48/49 light+dark.
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
   tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's

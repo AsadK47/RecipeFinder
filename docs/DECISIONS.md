@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-13 · Profile wears the app background
+- **Profile background (owner 2026-12-13, taste final):** Profile, My Cookbook, Milestones → `AppBackground()` +
+  `.appCard()` + `appNavigationTitle` + `NavigationBarScrollFade` (the pattern `SettingsScreen`/Badges use);
+  `groupedCard`/`groupedBackground` deleted, source scan guards it. **Pre-mortem:** (1) a screen keeps grey/black →
+  noGroupedSurfaces + profileScreensUseAppBackground; (2) scrolled content shows through the clear bar → scroll fade,
+  screenshots 17/48/49; (3) frosted cards unreadable over photos/gradient → look at 17/43/48/49 light+dark.
+  Reduce Transparency's `AppTheme.solidCard` (`secondarySystemGroupedBackground`) is allowed by the scan on purpose.
+
 ## 2026-12-13 · What to Test: drop test-worded subjects whole
 - **Whole subject, not a clause cut** (`.github/scripts/testflight_notes.py`): the first version cut ", "/" and "
   clauses naming tests; the reviewer showed it garbles real subjects ("sharpen, darken and test the card" → "Sharpen,
