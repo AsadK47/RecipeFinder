@@ -142,7 +142,8 @@ struct CommonDislikeTests {
         #expect(!added)
         #expect(prefs.dislikes == ["Mushrooms"])
         #expect(prefs.summary == "Without: mushrooms")
-        #expect(prefs.addDislike("olive"))
+        let olive = prefs.addDislike("olive")
+        #expect(olive)
         #expect(prefs.dislikes(.olives))
     }
 
