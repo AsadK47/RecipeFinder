@@ -33,6 +33,9 @@ class NotesTests(unittest.TestCase):
             "fix(feedback): print the retired-id count",
             "feat(tests): slice 4 HTMLFetcher + sign-in and import UI tests",
             "fix(CI): upper-case scope",
+            "fix(lint): swiftlint warnings",
+            "feat(website): new hero",
+            "fix(scripts): x", "fix(deps): x", "fix(docs): x", "fix(debug): x", "fix(release): x", "fix(readme): x",
         ]
         self.assertEqual(notes(subjects), EMPTY)
 
@@ -52,12 +55,19 @@ class NotesTests(unittest.TestCase):
             "fix(debug,import): gate dev test-account to UI testing; frost import tiles in dark mode",
             "feat(sharing): add RecipeFileExporterTests — 12 checks covering round-trip",
             "fix(ui): stop UI-tests flaking",
+            "fix(import): Test Kitchen pages parse",
+            "fix(badges): hold the reveal open during the screenshot run",
+            "fix(discover): split DiscoveryPool expressions for the Xcode 27 type checker",
+            "fix(sync): isolate iCloud rules to the main actor",
         ]
         self.assertEqual(notes(subjects), EMPTY)
 
     def test_words_containing_test_are_kept(self):
         self.assertEqual(notes(["fix(recipes): show the latest and fastest picks, Contest cake"]),
                          "• Fixed: Show the latest and fastest picks, Contest cake")
+
+    def test_empty_scope_is_an_app_change(self):
+        self.assertEqual(notes(["fix(): keep timers", "fix(,): keep rows"]), "• Fixed: Keep timers\n• Fixed: Keep rows")
 
     def test_empty_input_says_nothing_new(self):
         self.assertEqual(notes([]), EMPTY)

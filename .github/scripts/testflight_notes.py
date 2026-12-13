@@ -12,9 +12,11 @@ import sys
 
 PATTERN = re.compile(r"^(feat|fix)(?:\(([^)]*)\))?!?:\s*(.+)$")
 # Scopes that never change what a tester sees. A subject with several scopes stays if any is an app scope.
-INTERNAL_SCOPES = {"ci", "build", "test", "tests", "ui-tests", "tools", "feedback", "debug", "scripts", "deps", "docs"}
-# "test", "tests", "testing", "test-account", "UI-tests", "RecipeFileExporterTests"; not "latest" or "fastest".
-TEST_WORD = re.compile(r"\b[Tt]est|[a-z]Tests?\b|\bTEST")
+INTERNAL_SCOPES = {"ci", "build", "test", "tests", "ui-tests", "tools", "feedback", "debug", "scripts", "deps", "docs",
+                   "lint", "release", "website", "readme"}
+# Wording about tests or the toolchain: "test", "tests", "testing", "test-account", "UI-tests",
+# "RecipeFileExporterTests", "screenshot run", "Xcode 27 type checker", "main actor"; not "latest" or "fastest".
+TEST_WORD = re.compile(r"\b[Tt]est|[a-z]Tests?\b|\bTEST|\b[Ss]creenshot|\bXcode\b|type checker|main[ -]actor|MainActor")
 EMPTY = "Behind-the-scenes improvements — nothing new to test."
 
 
