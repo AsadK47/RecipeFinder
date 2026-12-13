@@ -320,6 +320,18 @@ struct ScreenRulesTests {
         let code = try Self.codeLines(of: url).map(\.1).joined(separator: "\n")
         #expect(code.contains("AppBackground()"), "\(path) should draw AppBackground()")
         #expect(code.contains("appNavigationTitle("), "\(path) should use the app's transparent bar")
+        #expect(code.contains("NavigationBarScrollFade()"), "\(path) should fade content under the transparent bar")
+    }
+
+    /// Black at night came from a system colour; Profile's screens take every surface from the theme.
+    @Test("Profile draws no system colour")
+    func profileHasNoSystemColour() throws {
+        let system = try Regex(#"Color\((?:uiColor:\s*)?\.system|\.insetGrouped|systemGray"#)
+        for url in try Self.swiftFiles(in: ["Views/Profile", "Views/Main/YouView.swift"]) {
+            for (number, line) in try Self.codeLines(of: url) where line.contains(system) {
+                Issue.record("\(url.lastPathComponent):\(number) draws a system colour — use AppBackground() and .appCard()")
+            }
+        }
     }
 
     @Test("A tab menu's default icon is More (•••)")
