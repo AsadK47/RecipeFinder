@@ -1,0 +1,28 @@
+name: Owner request
+description: Something to change or fix (owner only — the builder works these first)
+labels: ["owner"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong or what you want
+      description: Plain words. A screenshot helps.
+    validations:
+      required: true
+  - type: checkboxes
+    id: off
+    attributes:
+      label: Which "feels off" codes fit? (SHIP_BAR.md)
+      options:
+        - label: "F1 Inconsistent screen"
+        - label: "F2 Saved but invisible"
+        - label: "F3 Action with no visible result"
+        - label: "F4 Hidden control"
+        - label: "F5 Two ways in"
+        - label: "F6 Too many steps"
+        - label: "F7 Clutter before content"
+        - label: "F8 Broken layout"
+        - label: "F9 Slow"
+        - label: "F10 Wrong or unclear words"
+        - label: "F11 Empty dead end"
+        - label: "F12 Looks unfinished"

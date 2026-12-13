@@ -19,6 +19,23 @@ A release cannot go out while any of these are open:
    unrecoverable error, blank library that never reloads).
 6. **Build/CI red**, or a visibly broken first-run (fresh install can't reach the recipe list).
 
+## "Feels off" — named defects 🐞 (owner 2026-12-13: "define it, codify it")
+Each is a 🐞: worked before launch items, never left as 🟡. A ticket or review names the code; the fix adds the check.
+| Code | Defect (measurable) | Check |
+|---|---|---|
+| F1 | **Inconsistent screen** — background isn't `AppBackground()`, cards aren't `.appCard()`, or title/body fonts differ from sibling screens | `tools/` grep in CI for other backgrounds/card styles in `Views/`; screenshot review |
+| F2 | **Saved but invisible** — something you added (meal, item, recipe, setting) isn't shown on the screen you added it from, without a tap | UI test per add flow asserts the new item is on screen |
+| F3 | **Action with no visible result** — a tap that deletes, clears, saves or changes produces no on-screen change within 1 s (toast, row gone, value changed) | UI test asserts the visible change (`assertVisibleChange`) |
+| F4 | **Hidden control** — a choice needed for a core task (meal type, servings, day) only reachable via a menu, title tap, long-press or swipe | review against DESIGN-RESEARCH 10; every gesture has a visible twin |
+| F5 | **Two ways in** — the same screen or action reachable from two places in one tab or in Settings | review; navigation map in `docs/ARCHITECTURE.md` |
+| F6 | **Too many steps** — a core task (plan a meal, add to groceries, start cooking, import a link) takes more than 3 taps from its tab | UI test counts taps per core task |
+| F7 | **Clutter before content** — more than 2 rows of controls above a tab's first piece of food or list | screenshot review (owner 2026-12-04, Plan) |
+| F8 | **Broken layout** — clipped or truncated text, overlap, tap target under 44 pt, or horizontal scroll at default or largest Dynamic Type | UI test at XXXL; `minTapTarget` tests |
+| F9 | **Slow** — tap not acknowledged within 100 ms, or a screen takes over 400 ms to show useful content | `PerformanceBudgetTests` |
+| F10 | **Wrong or unclear words** — jargon, US dates/spellings, placeholders ("Recipe Chef"), or copy that says something the app doesn't do | copy review (2 reviewers for legal); `en_GB` date test |
+| F11 | **Empty dead end** — an empty screen with no button to fill it | empty-state UI test per screen |
+| F12 | **Looks unfinished** — placeholder icons where a picture belongs, mismatched picture styles, default system grey where the app has its own colour | screenshot review |
+
 ## Fix only if cheap, else backlog 🟡
 Real but not release-blocking. Fix now **only** if it's a small, low-risk change; otherwise log and move on:
 - Edge-case import parsing (unusual sites, malformed OCR, rare schema variants).
