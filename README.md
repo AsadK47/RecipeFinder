@@ -34,14 +34,14 @@ well and remember it. Smart features like reading photos, tidying messy text and
 your device, and when you turn on iCloud sync your kitchen follows you to every device signed in to your iCloud
 account.
 
-It ships with 300+ starter recipes, each with its own picture, so there's something good to cook from the first launch.
+It ships with 300+ starter recipes with pictures, so there's something good to cook from the first launch.
 
 ## Features
 
 Five tabs: **Discover** · **Recipes** · **Plan** · **Groceries** · **Settings**.
 
 **Discover — find something you'll love**
-- Tonight's dinner up top with one tap to start cooking
+- Tonight's planned dinner up top with one tap to start cooking
 - An endless picture feed of chapters: "Because you loved…", "Under 30 minutes", "Uses what you have",
   "Cook it again", "New to you" and trips through cuisines
 - Tell it how you eat (diets, the 14 UK and EU allergens, foods you'd rather skip) and suggestions follow your choices
