@@ -3,7 +3,8 @@ import SwiftUI
 /// Collections grid inside `RecipeSearchView`'s `NavigationStack`; links push onto the parent stack.
 struct CollectionsInlineView: View {
     @Environment(\.recipeStore) private var recipeStore
-    private var recipes: [RecipeModel] { recipeStore.recipes }
+    /// Smart collections match by rule, so built-ins without a picture stay out (`PicturelessRecipes`).
+    private var recipes: [RecipeModel] { recipeStore.browsableRecipes }
     @Environment(\.collections) private var manager
     @State private var showNewCollection = false
     @State private var collectionToEdit: RecipeCollection?

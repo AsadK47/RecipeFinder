@@ -59,7 +59,8 @@ enum BackupMerge {
             merged.id = stored.id
             merged.imageName = stored.imageName
             merged.photoNames = stored.photoNames
-            merged.isSampleRecipe = stored.isSampleRecipe
+            // A built-in the cook added to their recipes (`PicturelessRecipes`) stays theirs after a restore.
+            merged.isSampleRecipe = stored.isSampleRecipe && backup.isSampleRecipe
             merged.cookCount = max(stored.cookCount, backup.cookCount)
             merged.lastCookedAt = [stored.lastCookedAt, backup.lastCookedAt].compactMap { $0 }.max()
             merged.isFavorite = stored.isFavorite || backup.isFavorite
@@ -69,6 +70,7 @@ enum BackupMerge {
             merged.tags = stored.tags + newTags
             let stateChanged = merged.cookCount != stored.cookCount || merged.lastCookedAt != stored.lastCookedAt
                 || merged.isFavorite != stored.isFavorite || merged.rating != stored.rating || merged.tags != stored.tags
+                || merged.isSampleRecipe != stored.isSampleRecipe
             return takeText || stateChanged ? merged : nil
         }
     }

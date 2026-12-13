@@ -7,6 +7,10 @@ struct SettingsTabView: View {
     @Binding var badgesRequest: Bool
 
     @Environment(\.profile) private var profileManager
+    @Environment(\.recipeStore) private var recipeStore
+    /// The Recipes without pictures row's count, read when this screen shows: the row leaving while its screen is
+    /// pushed (the cook added the last one) would pop the cook back here mid-action.
+    @State private var picturelessCount = 0
     /// Type-erased: Profile pushes recipes (UUID) and taste traits onto the same stack.
     @State private var path = NavigationPath()
     @State private var profileImage: UIImage?
@@ -40,6 +44,11 @@ struct SettingsTabView: View {
                     ScreenTitleHeader("Settings")
                     ScrollView {
                         list
+                            .onAppear { picturelessCount = recipeStore.picturelessRecipes.count }
+                            // Grows live (the library loads late); shrinks only on the next visit, see above.
+                            .onChange(of: recipeStore.picturelessRecipes.count) { _, count in
+                                if count > 0 { picturelessCount = count }
+                            }
                             .padding(.horizontal, AppTheme.spacing20)
                             .padding(.top, AppTheme.spacing8)
                             .padding(.bottom, AppTheme.spacing40)
@@ -211,6 +220,15 @@ struct SettingsTabView: View {
             SettingsRowDivider()
             link(SettingsRow(icon: "tray.and.arrow.down.fill", title: "Import from another app")) {
                 SettingsScreen("Import from another app") { OtherAppImportSection(isPrimary: true) }
+            }
+            // Built-ins waiting for their picture stay out of browsing; here they're one tap away (owner 2026-12-13).
+            if picturelessCount > 0 {
+                SettingsRowDivider()
+                link(SettingsRow(icon: "photo.on.rectangle.angled", title: "Recipes without pictures",
+                                 value: "\(picturelessCount)")) {
+                    PicturelessRecipesView()
+                }
+                .accessibilityIdentifier("settings.picturelessRecipes")
             }
             SettingsRowDivider()
             SettingsToggleRow(

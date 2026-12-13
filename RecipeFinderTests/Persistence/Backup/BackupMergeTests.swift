@@ -181,6 +181,15 @@ import Foundation
         #expect(merged.isSampleRecipe)
     }
 
+    /// A built-in added to my recipes (`PicturelessRecipes`) before the backup stays added on a fresh seed.
+    @Test func restoredUserState_addedToMyRecipesStaysAdded() throws {
+        let id = UUID()
+        let updates = BackupMerge.restoredUserState(
+            existing: [Self.sample(id: id)], incoming: [Self.sample(id: id, isSample: false)]) { _ in true }
+        let merged = try #require(updates.first)
+        #expect(!merged.isSampleRecipe)
+    }
+
     @Test func restoredUserState_editedCopyKeepsItsTextButMergesState() throws {
         let id = UUID()
         let stored = Self.sample(id: id, steps: ["edited here"], cookCount: 2, rating: 3, tags: ["a"],

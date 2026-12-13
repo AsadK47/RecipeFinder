@@ -16,7 +16,7 @@ extension RecipeSearchView {
     /// until then, so the request survives arriving before `recipes` loads instead of being dropped. Starts from the
     /// root so a recipe already open (or cooking) here makes way for the new one.
     func openPendingRecipeIfAvailable() {
-        guard let request = openRequest, recipes.contains(where: { $0.id == request.recipeId }) else { return }
+        guard let request = openRequest, recipeStore.recipes.contains(where: { $0.id == request.recipeId }) else { return }
         openRequest = nil
         returnToRoot()
         navigationPath.append(request)
@@ -47,7 +47,7 @@ extension RecipeSearchView {
     }
 
     private func ingest(sharedRecipe recipe: RecipeModel) {
-        let verdict = SharedImportPlan.verdict(for: recipe, existingNames: recipes.map { $0.name })
+        let verdict = SharedImportPlan.verdict(for: recipe, existingNames: recipeStore.recipes.map { $0.name })
         if let note = RecipeImportNote.forShare(verdict, name: recipe.name) {
             showImportToast(note)
         } else {

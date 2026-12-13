@@ -33,7 +33,7 @@ struct DiscoverView: View {
 
                 VStack(spacing: 0) {
                     ScreenTitleHeader("Discover")
-                    if recipeStore.recipes.isEmpty, !recipeStore.isLoading {
+                    if recipeStore.browsableRecipes.isEmpty, !recipeStore.isLoading {
                         emptyLibrary
                     } else {
                         scroll
@@ -148,7 +148,8 @@ struct DiscoverView: View {
 
     /// Reads the kitchen here, not in `body`, so pantry toggles in a pushed recipe don't re-render the feed.
     private func updateFeed() {
-        let recipes = recipeStore.recipes
+        // Built-ins without a picture stay out of suggestions (`PicturelessRecipes`).
+        let recipes = recipeStore.browsableRecipes
         let preferences: FoodPreferences = showsEverything ? .empty : foodPreferences.preferences
         recentlyCooked = DiscoveryFeedModel.recentlyCooked(recipes, preferences: preferences)
         // Kept out of the first deal: the Recently cooked row above already shows these.

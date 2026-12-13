@@ -33,6 +33,8 @@ protocol MealPlanningManaging: AnyObject, Observable {
     func mealPlansForWeek(starting startDate: Date) -> WeeklyMealPlan
     /// Every weekly copy (the series later weeks are filled from).
     var recurringMealPlans: [MealPlanModel] { get }
+    /// Every recipe on the plan, any day or weekly (keeps a picture-less built-in visible, `PicturelessRecipes`).
+    var plannedRecipeIDs: Set<UUID> { get }
     func weekShoppingSummary(forWeekStarting startDate: Date, recipes: [RecipeModel]) -> WeekShoppingSummary
     /// Re-reads the Sunday-nudge switch and plans, then schedules or cancels the one pending nudge.
     func syncPlanNudge()
@@ -508,6 +510,7 @@ final class MealPlanningManager: MealPlanningManaging {
     }
 
     var recurringMealPlans: [MealPlanModel] { mealPlans.filter(\.isRecurring) }
+    var plannedRecipeIDs: Set<UUID> { Set(mealPlans.map(\.recipeId)) }
 
     var todaysMealPlans: [MealPlanModel] {
         mealPlans(for: Date())

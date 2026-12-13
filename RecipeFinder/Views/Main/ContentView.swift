@@ -320,7 +320,8 @@ struct ContentView: View {
         .environment(\.managedObjectContext, PersistenceController.shared.container.viewContext)
 }
 
-/// Hands every recipe change to Plan (`followRecipeNames`); its own view so only it observes the recipe list.
+/// Hands every recipe change to Plan (`followRecipeNames`) and the plan's recipes back to the store; its own view so
+/// only it observes the recipe list and plans.
 private struct PlanNamesFollowRecipes: View {
     @Environment(\.recipeStore) private var store
     @Environment(\.mealPlanning) private var mealPlanning
@@ -329,6 +330,8 @@ private struct PlanNamesFollowRecipes: View {
         Color.clear
             .onChange(of: store.recipes, initial: true) { _, recipes in follow(recipes) }
             .onChange(of: store.isLoading) { _, _ in follow(store.recipes) }
+            // A planned built-in without a picture stays in Recipes and search (`PicturelessRecipes`).
+            .onChange(of: mealPlanning.plannedRecipeIDs, initial: true) { _, ids in store.plannedRecipeIDs = ids }
     }
 
     private func follow(_ recipes: [RecipeModel]) {

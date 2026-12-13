@@ -4,8 +4,9 @@ import SwiftUI
 // resets in `RecipeSearchView+Actions.swift`; state is internal (not private) only so those extensions can use it.
 struct RecipeSearchView: View {
     @Environment(\.recipeStore) var recipeStore
-    /// Library from the store; reading it in a body re-renders that view on any write.
-    var recipes: [RecipeModel] { recipeStore.recipes }
+    /// What this tab browses: the library without untouched built-ins that have no picture (`PicturelessRecipes`);
+    /// reading it in a body re-renders that view on any write. Opening by id and duplicate checks use the whole library.
+    var recipes: [RecipeModel] { recipeStore.browsableRecipes }
     /// True while the library is still fetching on launch, so empty `recipes` shows a skeleton, not the empty state.
     var isLoading: Bool = false
     /// One-time tip for "+", which replaced the Import tab.
@@ -58,7 +59,7 @@ struct RecipeSearchView: View {
         self._openRequest = openRequest
         self.onAddRecipe = onAddRecipe
         // Seed from the shared store (the env default) so the first frame isn't an empty-state flash.
-        _cachedFilteredRecipes = State(initialValue: RecipeFilterCriteria().apply(to: RecipeStore.shared.recipes))
+        _cachedFilteredRecipes = State(initialValue: RecipeFilterCriteria().apply(to: RecipeStore.shared.browsableRecipes))
     }
 
     var body: some View {
@@ -72,7 +73,7 @@ struct RecipeSearchView: View {
                 ))
                 .recipeDeleteFlow(pending: $recipeToDelete)
                 .sheet(item: $sharedImportURL) { shared in
-                    AddRecipeImportFlow(source: .from(shared.url), existingNames: recipes.map { $0.name }) { importedRecipe in
+                    AddRecipeImportFlow(source: .from(shared.url), existingNames: recipeStore.recipes.map { $0.name }) { importedRecipe in
                         addRecipe(importedRecipe, as: .imported)
                     }
                 }
@@ -87,7 +88,7 @@ struct RecipeSearchView: View {
                     updateAction: updateFilterCache
                 ))
                 .navigationDestination(for: RecipeOpenRequest.self) { request in
-                    if let recipe = recipes.first(where: { $0.id == request.recipeId }) {
+                    if let recipe = recipeStore.recipes.first(where: { $0.id == request.recipeId }) {
                         RecipeDetailView(recipe: recipe, startsCooking: request.startsCooking)
                     }
                 }

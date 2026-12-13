@@ -100,7 +100,7 @@ struct RecipeSelectionSheet: View {
     }
 
     private func rebuild() {
-        sections = RecipePicker.sections(recipes: recipeStore.recipes, search: searchText)
+        sections = RecipePicker.sections(recipes: recipeStore.browsableRecipes, search: searchText)
         loaded = true
     }
 }

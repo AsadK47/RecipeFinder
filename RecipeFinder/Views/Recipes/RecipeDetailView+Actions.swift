@@ -72,6 +72,15 @@ extension RecipeDetailView {
         return true
     }
 
+    func addToMyRecipes() {
+        guard recipeStore.addToMyRecipes(recipe) else {
+            saveError = Self.saveErrorMessage
+            return
+        }
+        recipe = PicturelessRecipes.addedToMyRecipes(recipe)
+        HapticManager.shared.success()
+    }
+
     private func addCookPhoto(_ image: UIImage) {
         let store = RecipeImageStore()
         let newPaths = store.persistGallery([image], recipeId: recipe.id)
