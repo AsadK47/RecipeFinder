@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-13 · Fits you filter in Recipes (Diet B)
+- **Diet B Fits you (#28):** `RecipeFilterCriteria.fitsYouOnly` (default true) + `foodPreferences` supplied by the
+  view; filters with `FoodPreferenceMatcher.suggestions` (one rule with Discover/Plan/recipe page). Off via chip ✕,
+  Clear all (bar or sheet, `RecipeFilterCriteria.cleared`) or the empty state's Show all; back on via the filter-sheet
+  toggle or any preferences change (as Discover's chip). Card mark = `RecipeDietNotice.cardMark`, nil exactly when
+  `warning` is nil (tested over the bundled catalog × 7 preference sets); VoiceOver reads `spokenCardMark`. Diet clash
+  reads "Not vegetarian" on a card. Browse requests keep the cook's choice. Save toast adds "· hidden by Fits you".
+  **Pre-mortem:** (1) own recipe vanishes from search → empty state "N recipes don't fit your food preferences" + Show
+  all (`hiddenByFitsYou`); (2) filter and mark disagree → `cardMarksAgreeWithFits`; (3) chip with no preferences →
+  `fitsYouWithoutPreferences`.
+
 ## 2026-12-13 · Recipe page food card (Diet A)
 - **Diet A (#27) recipe-page food card:** `RecipeDietNotice` is built only from `FoodPreferenceMatcher` helpers
   (`fits` split into `allergens(in:recipe)`, `avoidedAllergens`, `dislikes`, `unmetDiets`, `hasKnownIngredients`,

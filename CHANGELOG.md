@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-13 · Recipes shows what fits you · ba68460b
+- For you: With food preferences set, Recipes opens on the dishes that suit you, with a "Fits you" filter you can switch off in one tap; then any recipe that clashes says why on its card, like "Has milk".
+- Behind the build: Recipes, Discover, Plan and the recipe page share one matcher, tested over every built-in recipe; a reviewer and a challenger found four gaps, all fixed before landing.
+
 ## 2026-12-13 · Recipe page shows what's in it · 09025d24
 - For you: Every recipe now shows the allergens its ingredients name, like "Contains: gluten, milk", and warns you first when it has something you avoid in Food preferences, such as "Has milk – you avoid this".
 - Behind the build: one matcher now drives both Discover and the recipe page, tested over every built-in recipe; a reviewer and a challenger caught three wording and edge cases, fixed before landing.

@@ -23,21 +23,10 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-#29: rebase `agent/common-dislikes` on main (resolve `FoodPreferenceMatcher.dislikes(in:)` to use `CommonDislike.Line`/
-`Rule`), add `"\(best)"` to the budget `#expect` message, then cut the cost: per `Rule` keep a `Set` of each keyword's
-first word and skip a clause with none of them before `removing`/`containsRun` (Spicy has ~30 keywords). Push, read
-the measured ms; land when green + Screenshots `49b-food-preferences` looked at.
+✅ owner #28 Diet B landed (builder 2026-12-13, ba68460b). Next: #29 Diet C — follow the ⛔ line above
+(rebase `agent/common-dislikes`, cut the `foodPreferencesBudget` cost); then #30 Diet D.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Diet B Fits you (#28):** `RecipeFilterCriteria.fitsYouOnly` (default true) + `foodPreferences` supplied by the
-  view; filters with `FoodPreferenceMatcher.suggestions` (one rule with Discover/Plan/recipe page). Off via chip ✕,
-  Clear all (bar or sheet, `RecipeFilterCriteria.cleared`) or the empty state's Show all; back on via the filter-sheet
-  toggle or any preferences change (as Discover's chip). Card mark = `RecipeDietNotice.cardMark`, nil exactly when
-  `warning` is nil (tested over the bundled catalog × 7 preference sets); VoiceOver reads `spokenCardMark`. Diet clash
-  reads "Not vegetarian" on a card. Browse requests keep the cook's choice. Save toast adds "· hidden by Fits you".
-  **Pre-mortem:** (1) own recipe vanishes from search → empty state "N recipes don't fit your food preferences" + Show
-  all (`hiddenByFitsYou`); (2) filter and mark disagree → `cardMarksAgreeWithFits`; (3) chip with no preferences →
-  `fitsYouWithoutPreferences`.
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
   tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's

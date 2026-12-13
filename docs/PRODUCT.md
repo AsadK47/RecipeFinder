@@ -15,7 +15,7 @@ Simple and obvious beats clever. Research behind it (recipe-app layouts, planner
 | Tab | Its one job | What's on it |
 |---|---|---|
 | **Discover** (opens first; was Today) | Find something you want to cook | Endless photo feed (moved from Recipes), tailored by your food preferences. If tonight is planned, one slim "Tonight: X · Cook" line at the top — nothing else above the food |
-| **Recipes** | All your recipes | One plain grid/list of every recipe you have, search on top, filters, favourites and collections. No feed |
+| **Recipes** | All your recipes | One plain grid/list of every recipe you have, search on top, filters, favourites and collections; with food preferences set, a "Fits you" filter (on by default) shows the dishes that suit you, and with it off a card says what clashes ("Has milk"). No feed |
 | **Plan** | Your week on a calendar | A week calendar (Mon–Sun, "‹ 30 Nov – 6 Dec ›" + a Month button), tonight highlighted; tap a day's + to pick a recipe; move a meal by dragging. Every entry is dinner unless you choose otherwise |
 | **Groceries** | Get what you need | To buy (writes itself from the plan, Shop mode) and At home, where fresh food gets a use-by date guessed from its typical life — change it or pick "No date" |
 
