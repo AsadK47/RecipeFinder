@@ -422,6 +422,16 @@ private func recipe(
         #expect(plan.delete == ["b"])
     }
 
+    /// A built-in added to my recipes on one device (`PicturelessRecipes`) stays added when its copy is the one merged away.
+    @Test func addedToMyRecipesOnTheLosingCopyIsKept() throws {
+        var added = recipe(fishPie)
+        added.isSampleRecipe = false
+        let plan = RecipeCopyMerge.plan([copy("a", recipe(fishPie)), copy("b", added)])
+        let merged = try #require(plan.update["a"])
+        #expect(!merged.isSampleRecipe)
+        #expect(plan.delete == ["b"])
+    }
+
     @Test func theKeptCopysOwnRatingWins() {
         let plan = RecipeCopyMerge.plan([copy("a", recipe(fishPie, rating: 2)), copy("b", recipe(fishPie, rating: 5))])
         #expect(plan.update["a"] == nil)

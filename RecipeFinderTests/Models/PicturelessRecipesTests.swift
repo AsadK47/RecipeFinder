@@ -61,12 +61,19 @@ import Testing
         #expect(PicturelessRecipes.split([pictured, bare], withoutArt: [:]).shown.count == 2)
     }
 
-    /// The shipped bundle: 30 built-ins have no picture today (rejected.txt), and the rest all have one.
-    @Test func shippedBundleHidesTheThirtyWithoutPictures() {
+    @Test func plannedBuiltInStaysVisible() {
+        let split = PicturelessRecipes.split([pictured, bare], withoutArt: withoutArt, planned: [bare.id])
+        #expect(split.hidden.isEmpty)
+    }
+
+    /// The shipped bundle: every built-in without a bundled picture (30 of 332 on 2026-12-13, rejected.txt) hides,
+    /// and every one shown has a picture. Counted from the bundle so it holds as pictures ship.
+    @Test func shippedBundleHidesEveryBuiltInWithoutAPicture() {
         let bundledRecipes = BundledRecipeCatalog.load()
         let split = PicturelessRecipes.split(bundledRecipes, withoutArt: PicturelessRecipes.shippedWithoutArt)
-        #expect(split.hidden.count == 30)
-        #expect(split.shown.count == 302)
+        #expect(!split.hidden.isEmpty)
+        #expect(split.hidden.count == bundledRecipes.count - BundledRecipeArt.availableIDs.count)
+        #expect(split.shown.count == BundledRecipeArt.availableIDs.count)
         #expect(split.shown.allSatisfy { $0.heroImageName != nil })
         #expect(split.hidden.allSatisfy { $0.heroImageName == nil })
     }
@@ -107,5 +114,14 @@ import Testing
         #expect(store.browsableRecipes.map(\.id) == [bare.id])
         let reloaded = await persistence.fetchRecipesAsync()
         #expect(reloaded.first { $0.id == bare.id }?.isSampleRecipe == false)
+    }
+
+    @Test func plannedRecipeShowsInStore() throws {
+        let store = RecipeStore(persistence: PersistenceController(inMemory: true))
+        let bare = try shippedPictureless()
+        store.recipes = [bare]
+        store.plannedRecipeIDs = [bare.id]
+        #expect(store.browsableRecipes.map(\.id) == [bare.id])
+        #expect(store.picturelessRecipes.isEmpty)
     }
 }

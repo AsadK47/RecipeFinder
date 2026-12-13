@@ -4,7 +4,7 @@ import Foundation
 /// in the library but out of Discover, Recipes, search and Plan, so every card the cook browses has a picture (owner
 /// 2026-12-13). Settings › Recipes without pictures lists them. Driven by the bundle, so a recipe shows again once
 /// its picture ships. A copy the cook has made their own (edited, favourited, cooked, rated, tagged, given a photo,
-/// or added with *Add to my recipes*, which clears `isSampleRecipe`) always shows.
+/// planned, or added with *Add to my recipes*, which clears `isSampleRecipe`) always shows.
 enum PicturelessRecipes {
 
     /// The bundled recipes with no bundled picture, by id, as shipped (to tell an edited copy from an untouched one).
@@ -19,8 +19,9 @@ enum PicturelessRecipes {
     static let shippedWithoutArt: [UUID: RecipeModel] =
         withoutArt(bundled: BundledRecipeCatalog.load(), available: BundledRecipeArt.availableIDs)
 
-    static func isHidden(_ recipe: RecipeModel, withoutArt: [UUID: RecipeModel]) -> Bool {
-        guard recipe.isSampleRecipe, let shipped = withoutArt[recipe.id] else { return false }
+    /// `planned`: recipes on the cook's plan, which show wherever they did before.
+    static func isHidden(_ recipe: RecipeModel, withoutArt: [UUID: RecipeModel], planned: Set<UUID> = []) -> Bool {
+        guard recipe.isSampleRecipe, let shipped = withoutArt[recipe.id], !planned.contains(recipe.id) else { return false }
         return (recipe.imageName ?? "").isEmpty
             && recipe.photoNames.isEmpty
             && !recipe.isFavorite
@@ -32,14 +33,14 @@ enum PicturelessRecipes {
 
     /// The library split into what the cook browses and what Settings lists, each in library order.
     static func split(
-        _ library: [RecipeModel], withoutArt: [UUID: RecipeModel]
+        _ library: [RecipeModel], withoutArt: [UUID: RecipeModel], planned: Set<UUID> = []
     ) -> (shown: [RecipeModel], hidden: [RecipeModel]) {
         guard !withoutArt.isEmpty else { return (library, []) }
         var shown: [RecipeModel] = []
         var hidden: [RecipeModel] = []
         shown.reserveCapacity(library.count)
         for recipe in library {
-            if isHidden(recipe, withoutArt: withoutArt) { hidden.append(recipe) } else { shown.append(recipe) }
+            if isHidden(recipe, withoutArt: withoutArt, planned: planned) { hidden.append(recipe) } else { shown.append(recipe) }
         }
         return (shown, hidden)
     }

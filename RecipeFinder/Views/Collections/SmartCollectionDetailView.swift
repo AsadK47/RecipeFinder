@@ -4,7 +4,8 @@ import SwiftUI
 struct SmartCollectionDetailView: View {
     let smartCollection: SmartCollection
     @Environment(\.recipeStore) private var recipeStore
-    private var recipes: [RecipeModel] { recipeStore.recipes }
+    /// Rule-matched, so built-ins without a picture stay out like the rest of the tab (`PicturelessRecipes`).
+    private var recipes: [RecipeModel] { recipeStore.browsableRecipes }
 
 
     private var matchingRecipes: [RecipeModel] {

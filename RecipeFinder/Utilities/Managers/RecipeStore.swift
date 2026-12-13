@@ -13,6 +13,8 @@ protocol RecipeStoring: AnyObject, Observable {
     var picturelessRecipes: [RecipeModel] { get }
     /// Settings' *Add to my recipes*: makes a picture-less built-in the cook's own so it shows everywhere.
     @discardableResult func addToMyRecipes(_ recipe: RecipeModel) -> Bool
+    /// Recipes on the cook's plan (set by the app root from `MealPlanningManaging.plannedRecipeIDs`): never hidden.
+    var plannedRecipeIDs: Set<UUID> { get set }
     func load()
     func refresh() async
     @discardableResult func save(_ recipe: RecipeModel) -> Bool
@@ -47,6 +49,9 @@ final class RecipeStore: RecipeStoring {
     }
     private(set) var browsableRecipes: [RecipeModel] = []
     private(set) var picturelessRecipes: [RecipeModel] = []
+    var plannedRecipeIDs: Set<UUID> = [] {
+        didSet { if plannedRecipeIDs != oldValue { splitPictureless() } }
+    }
     private(set) var isLoading = true
     var holdsWholeLibrary: Bool { !isLoading && persistence.isStoreLoaded && !persistence.isSyncing }
 
@@ -469,7 +474,8 @@ final class RecipeStore: RecipeStoring {
     }
 
     private func splitPictureless() {
-        let split = PicturelessRecipes.split(recipes, withoutArt: PicturelessRecipes.shippedWithoutArt)
+        let split = PicturelessRecipes.split(
+            recipes, withoutArt: PicturelessRecipes.shippedWithoutArt, planned: plannedRecipeIDs)
         browsableRecipes = split.shown
         picturelessRecipes = split.hidden.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }

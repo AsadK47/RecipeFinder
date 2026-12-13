@@ -33,7 +33,7 @@ struct DiscoverView: View {
 
                 VStack(spacing: 0) {
                     ScreenTitleHeader("Discover")
-                    if recipeStore.recipes.isEmpty, !recipeStore.isLoading {
+                    if recipeStore.browsableRecipes.isEmpty, !recipeStore.isLoading {
                         emptyLibrary
                     } else {
                         scroll
