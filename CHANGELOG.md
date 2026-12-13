@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-13 · Clearer titles and badges · 44b3313e
+- For you: Screen titles and back buttons are now easy to read in Light mode, VoiceOver can move between badge cards with Next badge and Previous badge, and nutrition shows "<1%" for tiny amounts.
+- Behind the build: a new test checks every theme's title contrast in Light and Dark; a reviewer and a challenger found five gaps, all fixed before landing.
+
 ## 2026-12-13 · Discover shows what it hides · 54cc8375
 - For you: With food preferences set, Discover's chip now says how many recipes it's keeping out, like "22 hidden"; tap it to see each one and why, such as "Has mushrooms", and open any of them.
 - Behind the build: the count comes from the same matcher pass that fills the feed, with tests that the list and the feed always agree; a reviewer and a challenger found five gaps, all fixed before landing.

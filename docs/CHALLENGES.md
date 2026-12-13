@@ -56,6 +56,13 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-12-13 (item pass: owner #32 look & a11y — fixed: misplaced doc comment, no VoiceOver feedback after Next/Previous badge, actions offered at the ends, nav-bar wiring untested, 0.5% rounding-edge test case; not fixed below)
+- ⚔️ [Tests] Removing the badge title's `.accessibilityActions` fails no test — `neighbour` is tested, the view wiring isn't (ViewInspector could) — cost if wrong: VoiceOver paging silently lost.
+- ⚔️ [Look] Light mode: a black title can sit over a dark photo scrolled under the bar on screens without `NavigationBarScrollFade` — brief; white was unreadable at rest.
+- ⚔️ [Look] System controllers (photo library picker) pick up the global black/white tint — readable on system bars, better than white on white.
+- ⚔️ [Operations] Nutrition rows read as 4 separate VoiceOver elements — pre-existing.
+- ⚔️ [Operations] Badge actions sit on the title only (a heading, so the headings rotor reaches it).
+
 ## 2026-12-12 (item pass: active filter chip order — reviewer 0, challenger 0 defects; not fixed below)
 - ⚔️ [UX] Chip bar groups (Favourites, Can Make Now, Has:, Course, Difficulty, Time, Diet, Tags, Cuisine, Collection) don't follow the sheet's section order (Collection … Time) — order matches within each facet only; owner's call if the bar should mirror the sheet.
 - ⚔️ [Code] `RecipeLibraryFacets.init` sorts courses with `.sorted()` while chips use `localizedStandardCompare` — same result for today's 7 capitalised courses; unify if `knownCategories` changes. View wiring (`ForEach` back to `Array(set)`) has no unit seam — accepted like earlier view-wiring items.
