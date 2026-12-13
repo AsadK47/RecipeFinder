@@ -13,12 +13,14 @@ enum NutritionLabelFormat {
         static let salt: Double = 6
     }
 
-    /// "% RI" text: none at all reads 0%, a trace rounds up to 1%. Blank when there's no reference.
+    /// "% RI" text: none at all reads 0%, a trace that rounds below 1% reads "<1%" (as on UK packs), so it
+    /// neither claims none nor overstates. Blank when there's no reference.
     /// Non-numbers (NaN, infinity) read 0% rather than trapping in `Int(_:)`.
     static func percent(_ value: Double, of reference: Double) -> String {
         guard reference > 0 else { return "" }
         guard value > 0, value.isFinite else { return "0%" }
-        return "\(max(1, Int((value / reference * 100).rounded())))%"
+        let rounded = Int((value / reference * 100).rounded())
+        return rounded < 1 ? "<1%" : "\(rounded)%"
     }
 
     /// Grams: whole numbers from 10 g up, one decimal below.

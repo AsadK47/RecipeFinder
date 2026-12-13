@@ -32,6 +32,11 @@ struct BadgePagerView: View {
 
     private var position: Int { BadgeShelf.startIndex(of: selection, in: badges) + 1 }
 
+    /// VoiceOver's Next / Previous badge actions (on the title), so paging isn't three-finger-swipe only.
+    private func step(_ offset: Int) {
+        if let next = BadgeShelf.neighbour(of: selection, in: badges, offset: offset) { selection = next }
+    }
+
     var body: some View {
         ZStack {
             AppBackground()
@@ -41,7 +46,7 @@ struct BadgePagerView: View {
                     BadgePage(badge: badge, metrics: metrics, tilt: reduceMotion ? nil : tilt, onEarn: { action in
                         dismiss()
                         onEarn(action)
-                    })
+                    }, onStep: step)
                     .padding(.horizontal, AppTheme.spacing20)
                     .tag(badge.id)
                 }
@@ -77,6 +82,7 @@ private struct BadgePage: View {
     let metrics: BadgeMetrics
     let tilt: TiltMotion?
     let onEarn: (BadgeEarnAction) -> Void
+    let onStep: (Int) -> Void
 
     private var type: BadgeType? { BadgeType(rawValue: badge.id) }
     private var badgeColor: Color { Badge.color(for: badge.color) }
@@ -98,6 +104,9 @@ private struct BadgePage: View {
                     Text(badge.title)
                         .font(.system(size: AppTheme.fontSize28, weight: .bold))
                         .adaptiveForegroundColor()
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityAction(named: "Next badge") { onStep(1) }
+                        .accessibilityAction(named: "Previous badge") { onStep(-1) }
                     Text(badge.description)
                         .font(.title3)
                         .adaptiveForegroundColor(opacity: AppTheme.highEmphasisOpacity)

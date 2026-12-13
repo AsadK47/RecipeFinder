@@ -13,7 +13,9 @@ import Foundation
     @Test(arguments: [
         (1000.0, 2000.0, "50%"),
         (35.4, 70.0, "51%"),
-        (0.1, 70.0, "1%"),   // a trace rounds up to 1%, never 0%…
+        (0.1, 70.0, "<1%"),  // a trace under half a percent reads "<1%", never 0%… (owner #32)
+        (0.004, 6.0, "<1%"), // salt that prints as 0.00 g isn't claimed as 1%
+        (0.35, 70.0, "1%"),  // 0.5% rounds to 1%
         (0.0, 6.0, "0%"),    // …but none at all reads 0%, as on UK labels
         (-1.0, 70.0, "0%"),  // bad data never shows a negative share
         (Double.nan, 70.0, "0%"),

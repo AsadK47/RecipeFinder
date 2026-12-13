@@ -133,6 +133,29 @@ struct ThemePaletteTests {
         #expect(theme.swatch.gradientLight.allSatisfy { $0.srgb.contrast(with: .black) >= 4.5 })
     }
 
+    @Test("Nav-bar titles read on every gradient stop under the bar's scrim (≥4.5:1), in Light and Dark", arguments: themes)
+    func navigationTitleReadsOnGradient(theme: AppTheme.ThemeType) {
+        func srgb(_ colour: UIColor, _ style: UIUserInterfaceStyle) -> (SRGB, Double) {
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+            colour.resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+                .getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            return (SRGB(r: Double(red), g: Double(green), b: Double(blue)), Double(alpha))
+        }
+        for (style, stops) in [(UIUserInterfaceStyle.light, theme.swatch.gradientLight),
+                               (.dark, theme.swatch.gradientDark)] {
+            let (title, _) = srgb(AppTheme.navigationBarText, style)
+            let (scrim, scrimAlpha) = srgb(AppTheme.navigationBarScrim, style)
+            for stop in stops {
+                let base = stop.srgb
+                // The bar lays its scrim over the gradient: blend in sRGB, as UIKit composites.
+                let under = SRGB(r: base.r * (1 - scrimAlpha) + scrim.r * scrimAlpha,
+                                 g: base.g * (1 - scrimAlpha) + scrim.g * scrimAlpha,
+                                 b: base.b * (1 - scrimAlpha) + scrim.b * scrimAlpha)
+                #expect(title.contrast(with: under) >= 4.5, "\(theme) \(style.rawValue) stop \(stop)")
+            }
+        }
+    }
+
     @Test("White text reads on every Dark gradient stop (≥4.5:1)", arguments: themes)
     func darkGradientCarriesWhiteText(theme: AppTheme.ThemeType) {
         #expect(theme.swatch.gradientDark.allSatisfy { $0.srgb.contrast(with: .white) >= 4.5 })

@@ -49,6 +49,13 @@ extension AppTheme {
     })
 
     /// Trait-resolved light/dark colour, so views and shared modifiers needn't read `@Environment(\.colorScheme)` (which warns when evaluated outside a view, e.g. under ViewInspector).
+    /// Nav-bar titles, back button and bar tint (UIKit appearance): the mode's text colour, since Light gradients
+    /// carry black text and Dark ones white (ThemePaletteTests). White in Light was ≈1.9:1 (owner #32).
+    static let navigationBarText = UIColor { $0.userInterfaceStyle == .dark ? .white : .black }
+
+    /// The light wash the transparent nav bar lays over the gradient.
+    static let navigationBarScrim = UIColor.black.withAlphaComponent(0.1)
+
     static func adaptive(light: Color, dark: Color) -> Color {
         Color(UIColor { traits in
             traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)

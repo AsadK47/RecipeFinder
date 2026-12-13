@@ -246,6 +246,17 @@ import Testing
         #expect(BadgeShelf.startIndex(of: "missing", in: pager) == 0)
     }
 
+    @Test func voiceOverNextAndPreviousStepOneCardWithoutWrapping() throws {
+        let pager = BadgeShelf.pagerOrder(BadgeShelf.sections(all([])))
+        let ids = pager.map(\.id)
+        try #require(ids.count >= 3)
+        #expect(BadgeShelf.neighbour(of: ids[1], in: pager, offset: 1) == ids[2])
+        #expect(BadgeShelf.neighbour(of: ids[1], in: pager, offset: -1) == ids[0])
+        #expect(BadgeShelf.neighbour(of: ids[0], in: pager, offset: -1) == nil)
+        #expect(BadgeShelf.neighbour(of: ids[ids.count - 1], in: pager, offset: 1) == nil)
+        #expect(BadgeShelf.neighbour(of: "missing", in: pager, offset: 1) == nil)
+    }
+
     // MARK: Locked progress
 
     @Test(arguments: [

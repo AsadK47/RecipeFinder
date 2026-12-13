@@ -250,6 +250,14 @@ enum BadgeShelf {
         pager.firstIndex { $0.id == badgeID } ?? 0
     }
 
+    /// The badge `offset` cards away in the pager (VoiceOver's Next / Previous badge actions); nil past either end,
+    /// so the action does nothing rather than wrapping round.
+    static func neighbour(of badgeID: String, in pager: [Badge], offset: Int) -> String? {
+        guard let index = pager.firstIndex(where: { $0.id == badgeID }) else { return nil }
+        let target = index + offset
+        return pager.indices.contains(target) ? pager[target].id : nil
+    }
+
     /// VoiceOver reads "/" as "slash".
     static func spokenCount(_ sections: [BadgeShelfSection]) -> String {
         "\(sections.reduce(0) { $0 + $1.earnedCount }) of \(sections.reduce(0) { $0 + $1.total }) badges earned"

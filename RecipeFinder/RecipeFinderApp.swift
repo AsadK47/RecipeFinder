@@ -152,26 +152,26 @@ struct RecipeFinderApp: App {
     private func configureNavigationBar() {
         let appearance = UINavigationBarAppearance()
         appearance.configureWithTransparentBackground()
-        appearance.backgroundColor = .black.withAlphaComponent(0.1)
+        appearance.backgroundColor = AppTheme.navigationBarScrim
         
         appearance.titleTextAttributes = [
-            .foregroundColor: UIColor.white,
+            .foregroundColor: AppTheme.navigationBarText,
             .font: UIFontMetrics(forTextStyle: .headline).scaledFont(
                 for: UIFont.systemFont(ofSize: AppTheme.fontSize18, weight: .semibold)
             )
         ]
 
         appearance.largeTitleTextAttributes = [
-            .foregroundColor: UIColor.white,
+            .foregroundColor: AppTheme.navigationBarText,
             .font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(
                 for: UIFont.systemFont(ofSize: AppTheme.fontSize34, weight: .bold)
             )
         ]
         
-        appearance.backButtonAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.white]
+        appearance.backButtonAppearance.normal.titleTextAttributes = [.foregroundColor: AppTheme.navigationBarText]
         
         let navBarAppearance = UINavigationBar.appearance()
-        navBarAppearance.tintColor = .white
+        navBarAppearance.tintColor = AppTheme.navigationBarText
         navBarAppearance.standardAppearance = appearance
         navBarAppearance.compactAppearance = appearance
         navBarAppearance.scrollEdgeAppearance = appearance
