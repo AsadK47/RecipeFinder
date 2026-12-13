@@ -146,13 +146,19 @@ struct RecipeWebSearchView: View {
                 .adaptiveSecondaryForeground()
             FlowLayout(spacing: AppTheme.spacing8) {
                 ForEach(items, id: \.self) { item in
-                    Button(item) {
+                    // Primary text on a frosted pill (AGENT_LESSONS 6): the system bordered style drew accent-blue
+                    // text on a faint grey fill, unreadable over the teal gradient (owner #33).
+                    Button {
                         query = item
                         search(item)
+                    } label: {
+                        Text(item)
+                            .font(.subheadline)
+                            .adaptiveForegroundColor()
+                            .chipStyle(.ultraThinMaterial)
+                            .contentShape(Capsule())
                     }
-                    .font(.subheadline)
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
+                    .buttonStyle(.plain)
                 }
             }
         }
