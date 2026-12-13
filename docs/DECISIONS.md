@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-13 · Notifications are off (#34)
+- **Notifications off note (#34):** Settings switches already show off while iOS denies (`shownIsOn`, landed
+  earlier), so this slice covers the places a reminder is *set*: meal reminder sheet, use-by sheet, cooking timers.
+  Shown on `.denied` only (before the first ask iOS still prompts on save). Status read via a new
+  `NotificationCenterClient.authorizationStatus` (default `.notDetermined` keeps old fakes compiling). Rejected:
+  stop scheduling while denied (iOS delivers already-pending ones if the cook allows later). **Pre-mortem:** (1) note
+  shows when allowed → `staysAwayWhenAReminderCanStillArrive`; (2) status read prompts the cook →
+  `managerReportsIOSAnswerWithoutAsking` (asks == 0); (3) note clips in the medium reminder sheet → detent adds
+  `.large`, screenshot check.
+  **Review round 1:** note became a modifier (an empty VStack still took parent spacing); meal sheet scrolls with the note above the wheel; Settings banner only on `.denied`; `authorizationStatus` required on the client.
+
 ## 2026-12-13 · Show what Discover hides (Diet D, #30)
 - **App Store listing** (owner #31, builder 2026-12-13): `docs/APP-STORE.md` is the single home of listing text; claims are checked against code with file:line and Apple limits by `tools/app-store-check.py` (Script tests on listing edits). Rejected: naming other apps in keywords (`keeper` → Recipe Keeper, guideline 2.3.7), "332" (302 show with pictures), Siri phrases without the app name. Age rating 16+ comes from the open in-app web search; owner either/or (keep it, or limit to recipe sites → 13+). Privacy label Data Not Collected: every off-device path is the cook's own request or their own iCloud.
 - **Diet D — show what Discover hides (owner #30):** the chip itself shows "· 12 hidden ›" and opens a sheet "Hidden

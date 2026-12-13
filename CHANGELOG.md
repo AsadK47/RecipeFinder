@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-13 · Notifications are off · 9d5464cb
+- For you: When iOS has notifications turned off, setting a meal reminder, a use-by date or a cooking timer now shows "Notifications are off" with an Open Settings button, so you know a reminder needs them.
+- Behind the build: one shared card reads iOS's answer without asking and disappears when you allow notifications; a reviewer and a challenger found four gaps, all fixed before landing.
+
 ## 2026-12-13 · Readable search ideas · 18863a12
 - For you: The Ideas and Recent chips in Search the web now show dark-on-light (or light-on-dark) text on frosted pills, so every suggestion is easy to read and tap.
 - Behind the build: the chips now use the app's card surface, which turns solid with Reduce Transparency; a reviewer and a challenger found two gaps, both fixed before landing.

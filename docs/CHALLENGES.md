@@ -22,6 +22,12 @@ the challenger must not raise it again unless the evidence changes) or **Later**
 Format, newest first:
 
 ```
+## 2026-12-13 (item pass: owner #34 Notifications are off; fixed: gaps when hidden, meal note below fold, banner before first ask, silent status default, timer copy)
+- ⚔️ [Break] The timer note is a ~110pt card above the step on every step while a timer runs — tight on small phones; alternative: a one-line pill on the strip — kept the card (owner asked for an Open Settings button).
+- ⚔️ [Rules] `NotificationsOffNote` reads `NotificationManager.shared` directly, not an `@Environment` seam (same as MealPlanningView+Actions:96, NotificationSettingsView:209) — add a seam when Notifications gets one.
+- ⚔️ [Simplify] Settings banner and Sunday denied note duplicate the new card and still read `UNUserNotificationCenter` themselves — fold into `NotificationsOffNote` later (WIP=1).
+- ⚔️ [Tests] Placement of the note on each screen has no test (view glue, same B6 gap); 51-cooking-timers screenshot shows it.
+
 ## YYYY-MM-DD
 - ⚔️ [Break|Attack|Simplify|Delete|Tests|…] <what we assume> — <why it may be wrong, with evidence> — <alternative> — cost if we're wrong: <…>
   → Owner: Accept / Reject (<why>) / Later

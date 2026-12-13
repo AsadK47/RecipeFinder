@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-13 owner #34 Notifications off note — `agent/notifications-off-note`: `NotificationsOffNote` (Components/Feedback) in MealReminderSheet, UseBySheet, CookingTimerStrip; `NotificationManager.authorizationStatus()` seam. Waiting on Build & Test.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Plan swipe to match slice 3 (up = tonight): ⏸ Needs owner; branch `agent/plan-deck-tonight` (e45d1ce) unmerged — rework per owner's (a)/(b)/(c); also fix `tonight` fixed at deck open (midnight-open deck plans yesterday).
@@ -15,17 +14,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ owner #33 readable Ideas chips landed (builder 2026-12-13, 57c04283..18863a12). Next: oldest open `owner` issue (`gh api 'repos/AsadK47/RecipeFinder/issues?labels=owner&state=open&direction=asc'`). Screenshots cap → Inbox 🟡 (tooling, waits per Launch scope). Launch kit screenshots need *Showcase screenshots* first.
+✅ owner #34 Notifications are off landed (builder 2026-12-13, f4f1ab68..9d5464cb). Next: oldest open `owner` issue after #31 (Launch kit waits on Showcase screenshots) → #36 Plans lose recipe link with iCloud sync. Screenshots cap still hit (49154643382, 36 min) → Inbox 🟡.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Notifications off note (#34):** Settings switches already show off while iOS denies (`shownIsOn`, landed
-  earlier), so this slice covers the places a reminder is *set*: meal reminder sheet, use-by sheet, cooking timers.
-  Shown on `.denied` only (before the first ask iOS still prompts on save). Status read via a new
-  `NotificationCenterClient.authorizationStatus` (default `.notDetermined` keeps old fakes compiling). Rejected:
-  stop scheduling while denied (iOS delivers already-pending ones if the cook allows later). **Pre-mortem:** (1) note
-  shows when allowed → `staysAwayWhenAReminderCanStillArrive`; (2) status read prompts the cook →
-  `managerReportsIOSAnswerWithoutAsking` (asks == 0); (3) note clips in the medium reminder sheet → detent adds
-  `.large`, screenshot check.
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
   tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's
