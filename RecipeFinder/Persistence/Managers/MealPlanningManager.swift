@@ -339,7 +339,9 @@ final class MealPlanningManager: MealPlanningManaging {
     /// Materialises the latest recurring template into each empty slot of the target week (stays recurring); idempotent.
     func propagateRecurring(toWeekStarting startDate: Date) {
         // A template whose recipe was re-imported or renamed since: its copy takes the live recipe (owner #36).
-        let newEntries = Self.weeklyCopies(of: mealPlans, forWeekStarting: startDate).map { followingRecipe($0) ?? $0 }
+        let newEntries = Self.weeklyCopies(of: mealPlans, forWeekStarting: startDate).map {
+            followingRecipe($0, relinking: true) ?? $0
+        }
         guard !newEntries.isEmpty else { return }
         mealPlans.append(contentsOf: newEntries)
         saveMealPlans()
@@ -380,23 +382,26 @@ final class MealPlanningManager: MealPlanningManaging {
         recipeNames = Dictionary(recipes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         guard relinkingByTitle else {
             recipeIDsByTitle = [:]
-            applyRecipeNames()
+            applyRecipeNames(relinking: false)
             return
         }
         let byTitle = Dictionary(grouping: recipes.filter { !$0.name.trimmed.isEmpty }) { $0.name.trimmed.lowercased() }
         // A title two recipes share links neither: guessing could link the wrong dish.
         recipeIDsByTitle = byTitle.compactMapValues { $0.count == 1 ? $0.first?.id : nil }
-        applyRecipeNames()
+        applyRecipeNames(relinking: true)
     }
 
-    private func applyRecipeNames() {
+    /// `relinking` only with the list `followRecipeNames` was just handed: a plan reloaded from iCloud can arrive
+    /// before its own recipe has loaded, and the last list's title map would bind it to a same-titled dish for good
+    /// (reviewer 2026-12-13). Such a plan relinks at the next `followRecipeNames`, once its recipe load lands.
+    private func applyRecipeNames(relinking: Bool = false) {
         guard !recipeNames.isEmpty else { return }
         // Past plans keep their title: each rewrite syncs the whole row, and a stale copy here could undo a Made it
         // marked on another device that hasn't arrived yet (two reviewers 2026-12-09).
         let today = Calendar.current.startOfDay(for: Date())
         var changed: [MealPlanModel] = []
         for index in mealPlans.indices where mealPlans[index].date >= today {
-            guard let followed = followingRecipe(mealPlans[index]) else { continue }
+            guard let followed = followingRecipe(mealPlans[index], relinking: relinking) else { continue }
             mealPlans[index] = followed
             changed.append(followed)
         }
@@ -405,11 +410,11 @@ final class MealPlanningManager: MealPlanningManaging {
         for plan in changed where plan.reminderTime != nil { syncReminder(for: plan) }
     }
 
-    /// `plan` linked to its live recipe (by title, when its id is gone and relinking is on) and under that recipe's
-    /// current title, never a blank one; nil when nothing changes.
-    private func followingRecipe(_ plan: MealPlanModel) -> MealPlanModel? {
+    /// `plan` linked to its live recipe (by title, when `relinking`, its id is gone and the library was whole) and
+    /// under that recipe's current title, never a blank one; nil when nothing changes.
+    private func followingRecipe(_ plan: MealPlanModel, relinking: Bool) -> MealPlanModel? {
         var followed = plan
-        if recipeNames[followed.recipeId] == nil,
+        if relinking, recipeNames[followed.recipeId] == nil,
            let live = recipeIDsByTitle[followed.recipeName.trimmed.lowercased()] {
             followed.recipeId = live
         }

@@ -1553,14 +1553,27 @@ struct PlanNamesFollowRecipeTests {
         #expect(sut.mealPlans.map(\.recipeId) == [old])
     }
 
-    /// Plans synced in later under a gone id link up with the recipe already known.
-    @Test func reloadedPlansFoundByNameTakeTheId() {
+    /// A plan synced in under an id the last list didn't have keeps it: its own recipe may have arrived with it and
+    /// not loaded yet, so the old title map would bind it to the wrong dish for good (reviewer 2026-12-13).
+    @Test func aReloadedPlanIsNotRelinkedFromTheLastList() {
+        let old = UUID()
+        let store = InMemoryMealPlanStore()
+        let sut = makeManager([], store: store)
+        sut.followRecipeNames([recipe("Fish Pie")], relinkingByTitle: true)
+        store.plans = [plan(old, "Fish Pie", on: future(1))]
+        sut.reload()
+        #expect(sut.mealPlans.map(\.recipeId) == [old])
+    }
+
+    /// Once the recipe list after the reload still lacks its id, the plan links to the one recipe with its title.
+    @Test func reloadedPlansFoundByNameTakeTheIdOnTheNextList() {
         let live = UUID()
         let store = InMemoryMealPlanStore()
         let sut = makeManager([], store: store)
         sut.followRecipeNames([recipe("Fish Pie", id: live)], relinkingByTitle: true)
         store.plans = [plan(UUID(), "Fish Pie", on: future(1))]
         sut.reload()
+        sut.followRecipeNames([recipe("Fish Pie", id: live)], relinkingByTitle: true)
         #expect(sut.mealPlans.map(\.recipeId) == [live])
     }
 

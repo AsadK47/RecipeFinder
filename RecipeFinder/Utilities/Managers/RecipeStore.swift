@@ -434,7 +434,6 @@ final class RecipeStore: RecipeStoring {
         return await persistence.fetchRecipesAsync()
     }
 
-    /// Awaitable reload from the store (used by pull-to-refresh and post-write syncs).
     /// With sync off the store is the whole library; with it on, only once a load after iCloud's import has landed.
     nonisolated static func holdsWholeLibrary(loaded: Bool, syncing: Bool, caughtUpWithICloud: Bool) -> Bool {
         loaded && (!syncing || caughtUpWithICloud)
@@ -447,6 +446,7 @@ final class RecipeStore: RecipeStoring {
         catchUpGeneration = loadGeneration
     }
 
+    /// Awaitable reload from the store (used by pull-to-refresh and post-write syncs).
     func refresh() async {
         recipes = await persistence.fetchRecipesAsync()
     }
