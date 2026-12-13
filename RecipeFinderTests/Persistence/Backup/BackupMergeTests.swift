@@ -188,7 +188,8 @@ import Foundation
         let id = UUID()
         let updates = BackupMerge.restoredUserState(
             existing: [Self.sample(id: id)], incoming: [Self.sample(id: id, isSample: false)]) { _ in true }
-        #expect(updates.allSatisfy(\.isSampleRecipe))
+        let unflagged = updates.filter { !$0.isSampleRecipe }
+        #expect(unflagged.isEmpty)
     }
 
     @Test func restoredUserState_editedCopyKeepsItsTextButMergesState() throws {
