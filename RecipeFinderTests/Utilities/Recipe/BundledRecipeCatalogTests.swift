@@ -480,8 +480,8 @@ struct BundledRecipeCatalogTests {
     @Test("Lemon Drizzle Cake's steps show the cake sugar and the drizzle sugar each on their own step")
     func lemonDrizzleSugarsSplit() throws {
         let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == "Lemon Drizzle Cake" })
-        let cake = try #require(recipe.ingredients.firstIndex { $0.name == "caster sugar, for the cake" })
-        let drizzle = try #require(recipe.ingredients.firstIndex { $0.name == "caster sugar, for the drizzle" })
+        let cake = try #require(recipe.ingredients.firstIndex { $0.name.lowercased() == "caster sugar, for the cake" })
+        let drizzle = try #require(recipe.ingredients.firstIndex { $0.name.lowercased() == "caster sugar, for the drizzle" })
         let creams = try #require(recipe.instructions.first { $0.localizedCaseInsensitiveContains("cake sugar") })
         let stirs = try #require(recipe.instructions.first { $0.localizedCaseInsensitiveContains("drizzle sugar") })
         #expect(StepIngredientMatcher.uses(in: creams, from: recipe.ingredients).map(\.index).filter { [cake, drizzle].contains($0) } == [cake])
