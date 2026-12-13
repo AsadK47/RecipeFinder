@@ -4,6 +4,18 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-13 · Recipe page food card (Diet A)
+- **Diet A (#27) recipe-page food card:** `RecipeDietNotice` is built only from `FoodPreferenceMatcher` helpers
+  (`fits` split into `allergens(in:recipe)`, `avoidedAllergens`, `dislikes`, `unmetDiets`, `hasKnownIngredients`,
+  behaviour unchanged) so the page warns exactly when Discover/Plan hide the recipe — tested over all bundled recipes ×
+  8 preference sets. Diet clashes say "non-vegetarian ingredients", not "meat": the diet words count parmesan
+  (rennet), gelatine and plain stock (both reviewers). Unreadable ingredients + a diet/allergen → "Ingredients not
+  listed – we can't check this"; checked + nothing found → "Nothing you avoid spotted in the ingredients." — never
+  "free from"; caption "Read from the ingredients. Always check labels." always. "egg" singular per owner's example.
+  Rejected: hiding the card when nothing found (silence reads as safe — challenger). **Pre-mortem:** (1) warning shown
+  where Discover shows the recipe → `agreesWithFits`; (2) untrue diet wording → parmesan case; (3) allergic cook
+  reads silence as safe → `noneSpotted` / `noIngredientsCannotCheck`.
+
 ## 2026-12-13 · Built-ins without pictures hide until added
 - **Hide built-ins without pictures (#24):** hidden = sample recipe whose id is a bundled recipe with no bundled art
   (`BundledRecipeArt.availableIDs`, which `bundle-recipe-art.py` builds from rejected.txt — so a recipe shows again

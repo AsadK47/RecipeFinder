@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-13 · Recipe page shows what's in it · 09025d24
+- For you: Every recipe now shows the allergens its ingredients name, like "Contains: gluten, milk", and warns you first when it has something you avoid in Food preferences, such as "Has milk – you avoid this".
+- Behind the build: one matcher now drives both Discover and the recipe page, tested over every built-in recipe; a reviewer and a challenger caught three wording and edge cases, fixed before landing.
+
 ## 2026-12-13 · Profile matches the app · 306600a
 - For you: Profile, My Cookbook and Milestones now wear the app's colour and cards, day and night, so Settings › Profile feels like the rest of RecipeFinder.
 - Behind the build: new source checks failed on the old screens first, then passed; a reviewer and a challenger agreed on one test fix, made before landing.
