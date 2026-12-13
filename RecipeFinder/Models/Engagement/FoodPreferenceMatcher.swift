@@ -32,11 +32,6 @@ enum FoodPreferenceMatcher {
         }
     }
 
-    /// Whether `text` may contain any of `allergens`.
-    static func names(_ text: String, anyOf allergens: Set<Allergen>) -> Bool {
-        !self.allergens(in: text).isDisjoint(with: allergens)
-    }
-
     private static let clauseBreaks: Set<String> = ["or", "and", "with", "plus"]
 
     /// The line's words, split at punctuation and at "or" / "and" / "with" / "plus".

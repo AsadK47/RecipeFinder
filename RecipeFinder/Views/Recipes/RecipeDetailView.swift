@@ -41,6 +41,9 @@ struct RecipeDetailView: View {
     @Environment(\.recipeStore) var recipeStore
     @Environment(\.cookingStreak) var cookingStreak
     @Environment(\.mealPlanning) var mealPlanning
+    @Environment(\.foodPreferences) private var foodPreferences
+    /// The food card's Contains line and clash warning; rebuilt when the recipe or preferences change.
+    @State var dietNotice: RecipeDietNotice
     @AppStorage("measurementSystem") var measurementSystem: MeasurementSystem = .metric
     // Once the cook has ticked an ingredient, the first circle stops pulsing (it replaces the old hint text).
     @AppStorage("hasTickedIngredient") var hasTickedIngredient = false
@@ -65,6 +68,7 @@ struct RecipeDetailView: View {
         _recipe = State(initialValue: recipe)
         self.startsCooking = startsCooking
         _galleryImageNames = State(initialValue: RecipeDetailView.galleryNames(for: recipe))
+        _dietNotice = State(initialValue: RecipeDietNotice(recipe: recipe, preferences: .empty))
 
         _ingredientTicks = State(initialValue: IngredientTicks(count: recipe.ingredients.count))
         _instructionsState = State(initialValue: Array(repeating: false, count: recipe.instructions.count))
@@ -168,8 +172,12 @@ struct RecipeDetailView: View {
         .onChange(of: instructionsState) { _, newValue in
             checkForCompletion(newValue)
         }
+        .onChange(of: foodPreferences.preferences, initial: true) { _, preferences in
+            dietNotice = RecipeDietNotice(recipe: recipe, preferences: preferences)
+        }
         .onChange(of: recipe) { oldRecipe, newRecipe in
             galleryImageNames = RecipeDetailView.galleryNames(for: newRecipe)
+            dietNotice = RecipeDietNotice(recipe: newRecipe, preferences: foodPreferences.preferences)
             // Ticks follow their item, not their row: after an edit removes "Chicken", "Butter" stays ticked.
             ingredientTicks.remap(from: oldRecipe.ingredients, to: newRecipe.ingredients)
             instructionsState = ChecklistState.remap(
