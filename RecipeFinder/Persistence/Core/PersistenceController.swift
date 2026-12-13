@@ -28,7 +28,7 @@ final class PersistenceController {
     private let isProtectedDataAvailable: @MainActor () -> Bool
     private let notificationCenter: NotificationCenter
     private let backupDirectory: URL?
-    private var unlockObserver: (any NSObjectProtocol)?
+    private var unlockObservers: [any NSObjectProtocol] = []
     /// Run once the store opens after unlock: whoever read it at launch saw nothing and gave up.
     private var lateOpenActions: [@MainActor () -> Void] = []
 
@@ -171,25 +171,30 @@ final class PersistenceController {
     }
 
     /// The device is locked, so the store's file is unreadable, not broken (a background launch before first
-    /// unlock). Moving it aside would hide every recipe; open it again once the cook unlocks instead.
+    /// unlock). Moving it aside would hide every recipe; open it again once the cook unlocks instead — on the unlock
+    /// notification, or when the app next becomes active unlocked (the notification can come before the observer is
+    /// added, and then never again until the next lock; owner #37).
     private func openAfterUnlock() {
-        guard unlockObserver == nil else { return }
+        guard unlockObservers.isEmpty else { return }
         persistenceLogger.error("⚠️ Store unreadable while the device is locked; opening it after unlock")
-        unlockObserver = notificationCenter.addObserver(
-            forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self, let observer = self.unlockObserver else { return }
-                self.notificationCenter.removeObserver(observer)
-                self.unlockObserver = nil
-                guard !self.isStoreLoaded else { return }
-                if let backupDirectory = self.backupDirectory { self.backUpBeforeMigration(into: backupDirectory) }
-                // Loads synchronously (recovery included), so the flag is final here.
-                self.loadStore()
-                guard self.isStoreLoaded else { return }
-                for action in self.lateOpenActions { action() }
+        let names = [UIApplication.protectedDataDidBecomeAvailableNotification, UIApplication.didBecomeActiveNotification]
+        unlockObservers = names.map { name in
+            notificationCenter.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.openLateIfUnlocked() }
             }
         }
+    }
+
+    private func openLateIfUnlocked() {
+        guard !unlockObservers.isEmpty, isProtectedDataAvailable() else { return }
+        for observer in unlockObservers { notificationCenter.removeObserver(observer) }
+        unlockObservers = []
+        guard !isStoreLoaded else { return }
+        if let backupDirectory { backUpBeforeMigration(into: backupDirectory) }
+        // Loads synchronously (recovery included), so the flag is final here.
+        loadStore()
+        guard isStoreLoaded else { return }
+        for action in lateOpenActions { action() }
     }
 
     /// `action` runs each time the store opens late (after unlock), so readers that found it closed at launch

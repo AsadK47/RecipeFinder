@@ -59,8 +59,31 @@ struct RecipeFinderApp: App {
         // App.init runs on the main thread.
         MainActor.assumeIsolated {
             Self.reloadOnICloudChanges()
+            Self.reloadListsWhenStoreOpensLate()
             Self.purgeOldStoreHistory()
         }
+    }
+
+    /// A store that opened after unlock: every list read it closed at launch, and the iCloud reloader (which needs
+    /// `isSyncing`) never started. `RecipeStore` reloads itself; the rest reload here (owner #37).
+    @MainActor private static func reloadListsWhenStoreOpensLate() {
+        PersistenceController.shared.whenStoreOpensLate {
+            Task { for reload in listReloads { await reload.run() } }
+            reloadOnICloudChanges()
+        }
+    }
+
+    /// Every list but the recipes, each re-read from the store.
+    @MainActor private static var listReloads: [RemoteChangeReloader.Reload] {
+        [
+            .init(name: "collections") { CollectionManager.shared.reload() },
+            .init(name: "meal plans") { MealPlanningManager.shared.reload() },
+            .init(name: "shopping list") { ShoppingListManager.shared.reload() },
+            .init(name: "kitchen") { KitchenInventoryManager.shared.reload() },
+            .init(name: "badges") { BadgeManager.shared.reload() },
+            .init(name: "cooking streak") { CookingStreakManager.shared.reload() },
+            .init(name: "profile") { ProfileManager.shared.loadProfile() }
+        ]
     }
 
     /// Keeps the store's history to the last week, unless iCloud still needs it (`HistoryPurgeRule`).
@@ -106,17 +129,8 @@ struct RecipeFinderApp: App {
         recordICloudExports()
         let reloader = RemoteChangeReloader(
             hasOutsideChanges: { await persistence.takeOutsideChanges() },
-            reloads: [
-                // Starts the recipe fetch and returns; the fetch itself runs off the main thread.
-                .init(name: "recipes") { RecipeStore.shared.load() },
-                .init(name: "collections") { CollectionManager.shared.reload() },
-                .init(name: "meal plans") { MealPlanningManager.shared.reload() },
-                .init(name: "shopping list") { ShoppingListManager.shared.reload() },
-                .init(name: "kitchen") { KitchenInventoryManager.shared.reload() },
-                .init(name: "badges") { BadgeManager.shared.reload() },
-                .init(name: "cooking streak") { CookingStreakManager.shared.reload() },
-                .init(name: "profile") { ProfileManager.shared.loadProfile() }
-            ]
+            // Starts the recipe fetch and returns; the fetch itself runs off the main thread.
+            reloads: [.init(name: "recipes") { RecipeStore.shared.load() }] + listReloads
         )
         reloader.observe(persistence.container.persistentStoreCoordinator)
         iCloudReloader = reloader
