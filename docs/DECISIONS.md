@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-13 · Plan deck swipe-up dropped (#38)
+- **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
+  tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave
+  tonight open* → parked for the owner rather than landed. Rejected: up *replacing* a planned tonight (drops the cook's
+  choice) — a swap that moves the old dish keeps it (option a).
+  **Outcome (owner #38, option b):** no swipe-up on the week deck; up = tonight stays for a future Inspire me deck;
+  branch closed unmerged.
+
 ## 2026-12-13 · Plans relink with iCloud (#36)
 - **Plans relink with iCloud (owner #36):** `RecipeStore.holdsWholeLibrary` with sync on = a load *started after* a
   succeeded `.import` end event (`ICloudImportPhase`) has landed, and no import has started since
