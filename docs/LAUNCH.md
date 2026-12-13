@@ -34,7 +34,7 @@ Smart search → Ask the kitchen · Theme palette + accessibility · Import tort
 - ✅ 2026-11-25: model 18 `deletedAt` added by hand in Development (`CD_Recipe.CD_deletedAt`, Date/Time) and deployed to
   Production, so `agent/recently-deleted` can land without another owner step.
 - **When ready:** recruit testers (friends who cook, LinkedIn, r/TestFlight) — drafts in `docs/TESTER-POSTS.md`; five
-  who really cook beat twenty who open it once. Public promotion is manual now, so run it before posting.
+  who really cook beat twenty who open it once. Public promotion runs daily at 06:23 UTC; run it by hand before posting if a newer build landed since.
 - **At gate 4:** approve the App Store text and screenshots agents prepare; confirm price (free).
 - **At release:** post on LinkedIn, Product Hunt, Hacker News (Show HN), r/iosapps; email the website waitlist.
 

@@ -45,5 +45,5 @@ Title: **[iOS] RecipeFinder — recipes, weekly dinner planning and a smart shop
 
 ## Checklist before posting
 - [ ] Public link points at a recent build (TestFlight public beta workflow promotes daily at 06:23 UTC; Run workflow to promote now)
-- [ ] Bundled recipe method text is in our own words (LAUNCH item; why promotion is manual)
+- [x] Bundled recipe method text is in our own words (done 2026-12-10, 05b7e59)
 - [ ] Screenshot picked from the `screenshots` release
