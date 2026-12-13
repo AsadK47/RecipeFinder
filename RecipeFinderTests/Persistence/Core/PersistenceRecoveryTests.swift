@@ -177,12 +177,15 @@ import UIKit
         #expect(!controller.isStoreLoaded)
         #expect(heard == 0)
 
+        // Unlocked, but the unlock notification never came: becoming active alone opens the store.
         device.isUnlocked = true
         center.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        #expect(controller.isStoreLoaded)
+        #expect(heard == 1)
+
+        // Later unlocks and returns don't signal again.
         center.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
         center.post(name: UIApplication.didBecomeActiveNotification, object: nil)
-
-        #expect(controller.isStoreLoaded)
         #expect(heard == 1)
     }
 
