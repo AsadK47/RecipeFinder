@@ -13,9 +13,9 @@ in `SHIP_BAR.md`.
 
 ## Must ship (owner 2026-12-10: "launch when ready but as soon as possible"; in order; bugs and Inbox 🔴/🐞 first)
 1. ✅ **Recipes in our own words** — all 332 bundled methods rewritten (legal blocker; done 2026-12-10, 05b7e59).
-2. **Settings tab + Settings audit** (BACKLOG Inbox).
-3. **Profile redesign** (BACKLOG Inbox).
-4. **Plan week — day strip** + Month dots (BACKLOG Inbox).
+2. ✅ **Settings tab + Settings audit**.
+3. ✅ **Profile redesign** (black background fix queued).
+4. ✅ **Plan week — day strip** + Month dots.
 5. **Your diet, everywhere** — slices A–D.
 6. **Launch kit** — App Store screenshots, description, keywords, privacy label, press kit page.
 Done before the cut: ✅ Cooking flow · ✅ Kitchen you can find.
