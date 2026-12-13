@@ -145,6 +145,35 @@ struct RecipeStoreTests {
         #expect(store.holdsWholeLibrary)
     }
 
+    /// Owner #36: with sync on the library is whole only once a load after iCloud's import has landed.
+    @Test("whole library: loaded, and synced only after catching up with iCloud", arguments: [
+        (true, false, false, true), (true, true, false, false), (true, true, true, true),
+        (false, false, false, false), (false, true, true, false)
+    ])
+    func holdsWholeLibraryRule(loaded: Bool, syncing: Bool, caughtUp: Bool, whole: Bool) {
+        #expect(RecipeStore.holdsWholeLibrary(loaded: loaded, syncing: syncing, caughtUpWithICloud: caughtUp) == whole)
+    }
+
+    @Test("a load before iCloud's import finished doesn't count as caught up")
+    func launchLoadIsNotCaughtUp() async {
+        let store = makeStore()
+        store.load()
+        await waitUntilLoaded(store)
+        #expect(!store.hasCaughtUpWithICloud)
+    }
+
+    @Test("the load iCloud's finished import starts catches the library up")
+    func importFinishedCatchesUp() async {
+        let store = makeStore()
+        store.load()
+        await waitUntilLoaded(store)
+        store.iCloudImportFinished()
+        for _ in 0..<200 where !store.hasCaughtUpWithICloud {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(store.hasCaughtUpWithICloud)
+    }
+
     @Test("an added recipe survives a relaunch (fresh store, same database)")
     func addedRecipePersistsAcrossRelaunch() async {
         let persistence = PersistenceController(inMemory: true)

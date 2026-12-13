@@ -53,7 +53,18 @@ final class RecipeStore: RecipeStoring {
         didSet { if plannedRecipeIDs != oldValue { splitPictureless() } }
     }
     private(set) var isLoading = true
-    var holdsWholeLibrary: Bool { !isLoading && persistence.isStoreLoaded && !persistence.isSyncing }
+    var holdsWholeLibrary: Bool {
+        Self.holdsWholeLibrary(
+            loaded: !isLoading && persistence.isStoreLoaded,
+            syncing: persistence.isSyncing,
+            caughtUpWithICloud: hasCaughtUpWithICloud
+        )
+    }
+    /// A load started after iCloud's import finished this launch has landed: `recipes` holds what iCloud had then
+    /// (owner #36 — Plan relinks plans by title only to a whole library).
+    private(set) var hasCaughtUpWithICloud = false
+    /// The load `iCloudImportFinished` started; any load from it on catches up.
+    @ObservationIgnored private var catchUpGeneration: Int?
 
     // Internal so RecipeStore+RemoteImages.swift can sync photos through it.
     @ObservationIgnored let persistence: PersistenceController
@@ -136,6 +147,7 @@ final class RecipeStore: RecipeStoring {
             guard generation == loadGeneration else { return }
             recipes = refreshed
             isLoading = false
+            if let catchUpGeneration, generation >= catchUpGeneration { hasCaughtUpWithICloud = true }
             keepWebPictures(of: recipes)
             clearPhotosErasedElsewhere(storage: storage)
             syncPhotosWithICloud()
@@ -423,6 +435,18 @@ final class RecipeStore: RecipeStoring {
     }
 
     /// Awaitable reload from the store (used by pull-to-refresh and post-write syncs).
+    /// With sync off the store is the whole library; with it on, only once a load after iCloud's import has landed.
+    nonisolated static func holdsWholeLibrary(loaded: Bool, syncing: Bool, caughtUpWithICloud: Bool) -> Bool {
+        loaded && (!syncing || caughtUpWithICloud)
+    }
+
+    /// iCloud finished an import: reload so `recipes` has everything it brought, then count the library as whole.
+    func iCloudImportFinished() {
+        guard catchUpGeneration == nil, persistence.isStoreLoaded else { return }
+        load()
+        catchUpGeneration = loadGeneration
+    }
+
     func refresh() async {
         recipes = await persistence.fetchRecipesAsync()
     }

@@ -1584,6 +1584,36 @@ struct PlanNamesFollowRecipeTests {
         #expect(sut.mealPlans.map(\.recipeId) == [old])
     }
 
+    /// Owner #36: a weekly copy of a past template whose recipe was re-imported links to the live recipe.
+    @Test func aWeeklyCopyOfAGoneRecipeTakesTheLiveId() throws {
+        let live = UUID()
+        let lastWeek = try #require(Calendar.current.date(byAdding: .day, value: -7, to: Date()))
+        let sut = makeManager([plan(UUID(), "Fish Pie", on: lastWeek, recurring: true)])
+        sut.followRecipeNames([recipe("Fish Pie", id: live)], relinkingByTitle: true)
+        sut.propagateRecurring(toWeekStarting: future(7))
+        #expect(sut.mealPlans.filter { $0.date > Date() }.map(\.recipeId) == [live])
+    }
+
+    /// While the library may be partial, a copy keeps its template's id (same reason as `noRelinkUnlessTheLibraryIsWhole`).
+    @Test func aWeeklyCopyKeepsItsIdWhileTheLibraryIsPartial() throws {
+        let old = UUID()
+        let lastWeek = try #require(Calendar.current.date(byAdding: .day, value: -7, to: Date()))
+        let sut = makeManager([plan(old, "Fish Pie", on: lastWeek, recurring: true)])
+        sut.followRecipeNames([recipe("Fish Pie")], relinkingByTitle: false)
+        sut.propagateRecurring(toWeekStarting: future(7))
+        #expect(sut.mealPlans.filter { $0.date > Date() }.map(\.recipeId) == [old])
+    }
+
+    /// A past template keeps its old title; its new copy is planned under the recipe's current one.
+    @Test func aWeeklyCopyTakesTheRenamedTitle() throws {
+        let id = UUID()
+        let lastWeek = try #require(Calendar.current.date(byAdding: .day, value: -7, to: Date()))
+        let sut = makeManager([plan(id, "Fish Pie", on: lastWeek, recurring: true)])
+        sut.followRecipeNames([recipe("Classic Fish Pie", id: id)])
+        sut.propagateRecurring(toWeekStarting: future(7))
+        #expect(sut.mealPlans.filter { $0.date > Date() }.map(\.recipeName) == ["Classic Fish Pie"])
+    }
+
     @Test func nothingChangesWhenNamesMatch() {
         let id = UUID()
         let fake = FakeMealReminderScheduler()

@@ -330,6 +330,8 @@ private struct PlanNamesFollowRecipes: View {
         Color.clear
             .onChange(of: store.recipes, initial: true) { _, recipes in follow(recipes) }
             .onChange(of: store.isLoading) { _, _ in follow(store.recipes) }
+            // iCloud's import landing makes the library whole: plans linked by title only can relink now.
+            .onChange(of: store.holdsWholeLibrary) { _, _ in follow(store.recipes) }
             // A planned built-in without a picture stays in Recipes and search (`PicturelessRecipes`).
             .onChange(of: mealPlanning.plannedRecipeIDs, initial: true) { _, ids in store.plannedRecipeIDs = ids }
     }

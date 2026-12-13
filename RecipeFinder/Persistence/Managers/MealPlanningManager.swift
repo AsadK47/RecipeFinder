@@ -338,7 +338,8 @@ final class MealPlanningManager: MealPlanningManaging {
 
     /// Materialises the latest recurring template into each empty slot of the target week (stays recurring); idempotent.
     func propagateRecurring(toWeekStarting startDate: Date) {
-        let newEntries = Self.weeklyCopies(of: mealPlans, forWeekStarting: startDate)
+        // A template whose recipe was re-imported or renamed since: its copy takes the live recipe (owner #36).
+        let newEntries = Self.weeklyCopies(of: mealPlans, forWeekStarting: startDate).map { followingRecipe($0) ?? $0 }
         guard !newEntries.isEmpty else { return }
         mealPlans.append(contentsOf: newEntries)
         saveMealPlans()
@@ -395,24 +396,27 @@ final class MealPlanningManager: MealPlanningManaging {
         let today = Calendar.current.startOfDay(for: Date())
         var changed: [MealPlanModel] = []
         for index in mealPlans.indices where mealPlans[index].date >= today {
-            var relinked = false
-            if recipeNames[mealPlans[index].recipeId] == nil,
-               let live = recipeIDsByTitle[mealPlans[index].recipeName.trimmed.lowercased()] {
-                mealPlans[index].recipeId = live
-                relinked = true
-            }
-            guard let name = recipeNames[mealPlans[index].recipeId],
-                  !name.trimmed.isEmpty,
-                  name != mealPlans[index].recipeName else {
-                if relinked { changed.append(mealPlans[index]) }
-                continue
-            }
-            mealPlans[index].recipeName = name
-            changed.append(mealPlans[index])
+            guard let followed = followingRecipe(mealPlans[index]) else { continue }
+            mealPlans[index] = followed
+            changed.append(followed)
         }
         guard !changed.isEmpty else { return }
         saveMealPlans()
         for plan in changed where plan.reminderTime != nil { syncReminder(for: plan) }
+    }
+
+    /// `plan` linked to its live recipe (by title, when its id is gone and relinking is on) and under that recipe's
+    /// current title, never a blank one; nil when nothing changes.
+    private func followingRecipe(_ plan: MealPlanModel) -> MealPlanModel? {
+        var followed = plan
+        if recipeNames[followed.recipeId] == nil,
+           let live = recipeIDsByTitle[followed.recipeName.trimmed.lowercased()] {
+            followed.recipeId = live
+        }
+        if let name = recipeNames[followed.recipeId], !name.trimmed.isEmpty {
+            followed.recipeName = name
+        }
+        return followed.recipeId == plan.recipeId && followed.recipeName == plan.recipeName ? nil : followed
     }
 
     /// Days a past plan waits before Plan tidies it, so a cook marked on another device has time to sync.
