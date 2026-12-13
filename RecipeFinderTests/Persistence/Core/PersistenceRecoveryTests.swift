@@ -158,6 +158,70 @@ import UIKit
         #expect(!store.isLoading)
     }
 
+    /// The app coming back to the front opens a store still waiting for the unlock notification (it can arrive
+    /// before the observer, or not at all), so the lists don't stay empty until the next unlock (owner #37).
+    @Test func becomingActiveOpensAStoreStillWaitingForUnlock() throws {
+        let directory = try Self.makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storeURL = try Self.unreadableStore(in: directory)
+        let center = NotificationCenter()
+        let device = DeviceLock()
+        let controller = PersistenceController(
+            storeURL: storeURL, isProtectedDataAvailable: { device.isUnlocked }, notificationCenter: center
+        )
+        var heard = 0
+        controller.whenStoreOpensLate { heard += 1 }
+
+        // Still locked: becoming active changes nothing and keeps waiting.
+        center.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        #expect(!controller.isStoreLoaded)
+        #expect(heard == 0)
+
+        device.isUnlocked = true
+        center.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        center.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
+        center.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+
+        #expect(controller.isStoreLoaded)
+        #expect(heard == 1)
+    }
+
+    /// A list manager that read nothing while the store was locked shows the store's rows once it reloads on the
+    /// late open — the reload the app runs for every list (owner #37).
+    @Test func shoppingListReloadShowsTheStoreAfterALateOpen() throws {
+        let directory = try Self.makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let healthy = directory.appendingPathComponent("Healthy", isDirectory: true)
+        try FileManager.default.createDirectory(at: healthy, withIntermediateDirectories: true)
+        let healthyURL = healthy.appendingPathComponent("RecipeModel.sqlite")
+        do {
+            let writer = PersistenceController(storeURL: healthyURL)
+            try CoreDataShoppingListStore(persistence: writer).replaceItems(with: [ShoppingListModel(name: "Milk")])
+        }
+        let storeURL = try Self.unreadableStore(in: directory)
+        let center = NotificationCenter()
+        let device = DeviceLock()
+        let controller = PersistenceController(
+            storeURL: storeURL, isProtectedDataAvailable: { device.isUnlocked }, notificationCenter: center
+        )
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let manager = ShoppingListManager(
+            storage: LocalStore(userDefaults: defaults),
+            shoppingListStore: CoreDataShoppingListStore(persistence: controller)
+        )
+        controller.whenStoreOpensLate { manager.reload() }
+        #expect(manager.items.isEmpty)
+
+        try FileManager.default.removeItem(at: storeURL)
+        for sidecar in ["", "-wal", "-shm"] where FileManager.default.fileExists(atPath: healthyURL.path + sidecar) {
+            try FileManager.default.copyItem(atPath: healthyURL.path + sidecar, toPath: storeURL.path + sidecar)
+        }
+        device.isUnlocked = true
+        center.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
+
+        #expect(manager.items.map { $0.name } == ["Milk"])
+    }
+
     @MainActor private final class DeviceLock {
         var isUnlocked = false
     }
