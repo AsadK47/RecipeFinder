@@ -66,6 +66,14 @@ enum CommonDislike: String, CaseIterable, Sendable, Identifiable {
             || tokens.alsoNamed.contains { IngredientWordMatcher.matches(textWords: words, keywordWords: $0) }
     }
 
+    /// A line's words, one list per comma-separated clause, so a near-miss never spans a comma ("black olives,
+    /// oil-cured" isn't "olive oil").
+    static func clauses(of text: String) -> [[String]] {
+        text.split(whereSeparator: { ",;/()&+".contains($0) })
+            .map { IngredientWordMatcher.words(in: String($0)) }
+            .filter { !$0.isEmpty }
+    }
+
     /// `textWords` with every run of a phrase replaced by a gap, so words either side don't join into a new match.
     static func removing(_ phrases: [String], from textWords: [String]) -> [String] {
         removing(phrases.map(IngredientWordMatcher.words(in:)), from: textWords)

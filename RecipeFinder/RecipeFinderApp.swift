@@ -39,6 +39,8 @@ struct RecipeFinderApp: App {
                 UserDefaults.standard.set(GroceriesMode.toBuy.rawValue, forKey: GroceriesMode.modeKey)
                 // Cooking timers are saved across launches; every run starts with none on screen.
                 UserDefaults.standard.removeObject(forKey: CookingTimers.storageKey)
+                // Food preferences narrow Discover and Plan; the cookbook shot taps a dislike, so every run starts with none.
+                LocalStore.shared.removeObject(forKey: FoodPreferencesManager.preferencesKey)
                 // The theme shots change theme and appearance; every run starts on the defaults (or the asked-for mode).
                 UserDefaults.standard.set(AppTheme.ThemeType.teal.rawValue, forKey: ThemeStore.storageKey)
                 let args = ProcessInfo.processInfo.arguments

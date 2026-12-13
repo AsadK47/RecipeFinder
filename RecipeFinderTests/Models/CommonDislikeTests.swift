@@ -8,7 +8,7 @@ import Foundation
 struct CommonDislikeTests {
 
     private static func names(_ dislike: String, in line: String) -> Bool {
-        CommonDislike.matches(dislike: dislike, textWords: IngredientWordMatcher.words(in: line))
+        CommonDislike.clauses(of: line).contains { CommonDislike.matches(dislike: dislike, textWords: $0) }
     }
 
     private static func recipe(_ name: String, _ ingredients: [String]) -> RecipeModel {
@@ -81,6 +81,22 @@ struct CommonDislikeTests {
     func nearMissAndRealThing() {
         #expect(Self.names("Olives", in: "olive oil and green olives"))
         #expect(Self.names("Spicy", in: "sweet chilli sauce and a fresh red chilli"))
+    }
+
+    @Test("a near-miss never spans a comma", arguments: [
+        ("Olives", "black olives, oil-cured"),
+        ("Coriander", "coriander, seeds from 1 pomegranate"),
+        ("Spicy", "sweet, chilli-glazed carrots")
+    ])
+    func commaSplitsNearMiss(dislike: String, line: String) {
+        #expect(Self.names(dislike, in: line))
+        #expect(!FoodPreferenceMatcher.fits(Self.recipe("Dinner", [line]), FoodPreferences(dislikes: [dislike])))
+    }
+
+    @Test("a line splits into its clauses")
+    func clauses() {
+        #expect(CommonDislike.clauses(of: "olives, oil-cured (pitted)") == [["olives"], ["oil", "cured"], ["pitted"]])
+        #expect(CommonDislike.clauses(of: " , ").isEmpty)
     }
 
     @Test("taking a phrase out leaves a gap, so its neighbours don't join up")
