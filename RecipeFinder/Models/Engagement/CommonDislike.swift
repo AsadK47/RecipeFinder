@@ -55,45 +55,62 @@ enum CommonDislike: String, CaseIterable, Sendable, Identifiable {
     }
 
     /// One recipe line (an ingredient or the title) read once for every dislike: lowercased, and split into
-    /// comma-separated clauses of words.
+    /// comma-separated clauses of singular words ("Chillies" → "chilli"), so no comparison folds a plural again.
     struct Line: Sendable {
         let text: String
         let clauses: [[String]]
 
         init(_ text: String) {
             self.text = text.lowercased()
-            clauses = CommonDislike.clauses(of: text)
+            clauses = CommonDislike.clauses(of: text).map(CommonDislike.singulars)
         }
     }
 
-    /// Whether `line` names `dislike` — a chip's skip words leave the whole line in.
-    static func matches(dislike: String, line: Line) -> Bool {
-        if let common = CommonDislike(dislike: dislike), common.skipsLinesWith.contains(where: { line.text.contains($0) }) {
-            return false
+    /// One dislike read once per recipe (feed rebuilds test it against every line): its words and, for a chip, its
+    /// other names, near-misses and skip words, all as singular words.
+    struct Rule: Sendable {
+        let keywords: [[String]]
+        let notThis: [[String]]
+        let skipsLinesWith: [String]
+
+        init(_ dislike: String) {
+            let common = CommonDislike(dislike: dislike)
+            let tokens = common.flatMap { CommonDislike.tokens[$0] }
+            keywords = ([CommonDislike.singulars(IngredientWordMatcher.words(in: dislike))] + (tokens?.alsoNamed ?? []))
+                .filter { !$0.isEmpty }
+            notThis = tokens?.notThis ?? []
+            skipsLinesWith = common?.skipsLinesWith ?? []
         }
-        return line.clauses.contains { matches(dislike: dislike, textWords: $0) }
+
+        /// Whether `line` names it; a chip's skip words leave the whole line in.
+        func matches(_ line: Line) -> Bool {
+            if skipsLinesWith.contains(where: { line.text.contains($0) }) { return false }
+            return line.clauses.contains(where: matches(singularWords:))
+        }
+
+        /// Whether one clause (singular words) names it, once its near-misses are taken out.
+        func matches(singularWords: [String]) -> Bool {
+            let words = CommonDislike.removing(notThis, from: singularWords)
+            return keywords.contains { CommonDislike.containsRun($0, in: words) }
+        }
+    }
+
+    /// Whether `line` names `dislike`.
+    static func matches(dislike: String, line: Line) -> Bool {
+        Rule(dislike).matches(line)
     }
 
     /// The chip a typed dislike is, any case or plural ("mushroom", "BLUE CHEESE"); nil for anything else.
     init?(dislike: String) {
-        let words = IngredientWordMatcher.words(in: dislike)
-        guard let match = Self.allCases.first(where: { common in
-            let titleWords = Self.tokens[common]?.title ?? []
-            return titleWords.count == words.count
-                && IngredientWordMatcher.matches(textWords: words, keywordWords: titleWords)
-        }) else { return nil }
+        let words = singulars(IngredientWordMatcher.words(in: dislike))
+        guard let match = Self.allCases.first(where: { Self.tokens[$0]?.title == words }) else { return nil }
         self = match
     }
 
-    /// Whether a recipe's text (one tokenised line or title) names `dislike`: the word itself, or for a chip, any of
-    /// its other names — after its near-misses are taken out.
+    /// Whether one clause's words (as `IngredientWordMatcher.words` gives them) name `dislike`: the word itself, or
+    /// for a chip, any of its other names — after its near-misses are taken out.
     static func matches(dislike: String, textWords: [String]) -> Bool {
-        guard let common = CommonDislike(dislike: dislike), let tokens = tokens[common] else {
-            return IngredientWordMatcher.matches(textWords: textWords, keyword: dislike)
-        }
-        let words = removing(tokens.notThis, from: textWords)
-        return IngredientWordMatcher.matches(textWords: words, keyword: dislike)
-            || tokens.alsoNamed.contains { IngredientWordMatcher.matches(textWords: words, keywordWords: $0) }
+        Rule(dislike).matches(singularWords: singulars(textWords))
     }
 
     /// A line's words, one list per comma-separated clause, so a near-miss never spans a comma ("black olives,
@@ -106,33 +123,42 @@ enum CommonDislike: String, CaseIterable, Sendable, Identifiable {
 
     /// `textWords` with every run of a phrase replaced by a gap, so words either side don't join into a new match.
     static func removing(_ phrases: [String], from textWords: [String]) -> [String] {
-        removing(phrases.map(IngredientWordMatcher.words(in:)), from: textWords)
+        removing(phrases.map { singulars(IngredientWordMatcher.words(in: $0)) }, from: singulars(textWords))
     }
 
-    private static func removing(_ phraseWords: [[String]], from textWords: [String]) -> [String] {
-        let phrases = phraseWords.filter { !$0.isEmpty }
-        guard !phrases.isEmpty else { return textWords }
+    private static func removing(_ phrases: [[String]], from words: [String]) -> [String] {
+        guard !phrases.isEmpty else { return words }
         var result: [String] = []
         var index = 0
-        while index < textWords.count {
-            let hit = phrases.first { phrase in
-                index + phrase.count <= textWords.count
-                    && IngredientWordMatcher.matches(
-                        textWords: Array(textWords[index..<index + phrase.count]), keywordWords: phrase
-                    )
-            }
-            if let hit {
+        while index < words.count {
+            if let hit = phrases.first(where: { runStarts($0, at: index, in: words) }) {
                 result.append("")
                 index += hit.count
             } else {
-                result.append(textWords[index])
+                result.append(words[index])
                 index += 1
             }
         }
         return result
     }
 
-    /// Every chip's words tokenised once: the feed tests them against each line of every recipe on each rebuild.
+    /// Whether `phrase` appears in `words` as a run of whole words (both already singular).
+    private static func containsRun(_ phrase: [String], in words: [String]) -> Bool {
+        guard !phrase.isEmpty, phrase.count <= words.count else { return false }
+        return (0...(words.count - phrase.count)).contains { runStarts(phrase, at: $0, in: words) }
+    }
+
+    private static func runStarts(_ phrase: [String], at index: Int, in words: [String]) -> Bool {
+        guard !phrase.isEmpty, index + phrase.count <= words.count else { return false }
+        return phrase.indices.allSatisfy { words[index + $0] == phrase[$0] }
+    }
+
+    /// Each word folded to its singular, the same folding `IngredientWordMatcher` compares by.
+    private static func singulars(_ words: [String]) -> [String] {
+        words.map(EnglishPlural.singular)
+    }
+
+    /// Every chip's words tokenised and folded once.
     private struct Tokens: Sendable {
         let title: [String]
         let alsoNamed: [[String]]
@@ -140,10 +166,11 @@ enum CommonDislike: String, CaseIterable, Sendable, Identifiable {
     }
 
     private static let tokens: [CommonDislike: Tokens] = Dictionary(uniqueKeysWithValues: allCases.map { common in
-        (common, Tokens(
-            title: IngredientWordMatcher.words(in: common.title),
-            alsoNamed: common.alsoNamed.map(IngredientWordMatcher.words(in:)),
-            notThis: common.notThis.map(IngredientWordMatcher.words(in:))
+        let fold = { (text: String) in singulars(IngredientWordMatcher.words(in: text)) }
+        return (common, Tokens(
+            title: fold(common.title),
+            alsoNamed: common.alsoNamed.map(fold).filter { !$0.isEmpty },
+            notThis: common.notThis.map(fold).filter { !$0.isEmpty }
         ))
     })
 }
