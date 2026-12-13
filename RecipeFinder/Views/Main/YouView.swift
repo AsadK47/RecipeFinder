@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Settings › Profile (owner 2026-12-10: the profile lives under Settings, not behind an avatar; redesign mock-up
 /// 2FPMfiXgDWo9DbvTkiDbLo): a centred header (photo, name, "Cooking since"), one stats row, My Cookbook as a photo
-/// row, the four latest badges as medals, Your taste, Milestones, then the Food preferences row — on opaque grouped
-/// surfaces, British dates. Bar's Edit opens photo + name together.
+/// row, the four latest badges as medals, Your taste, Milestones, then the Food preferences row — on the app's
+/// background and cards like every screen (owner 2026-12-13), British dates. Bar's Edit opens photo + name together.
 struct YouView: View {
     /// "View all badges": Profile opens already on Badges (the trophy shelf). Set at creation, not pushed on appear —
     /// a push made while this screen is still sliding in can be dropped.
@@ -42,13 +42,12 @@ struct YouView: View {
 
     var body: some View {
         ZStack {
-            AppTheme.groupedBackground.ignoresSafeArea()
+            AppBackground()
             content
+            // The bar is transparent like every screen's: content fades under it rather than showing through the title.
+            NavigationBarScrollFade()
         }
-        // Grouped screen, grouped bar: grey that appears as content scrolls under it (not the gradient's clear bar).
-        .navigationTitle("Profile")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(AppTheme.groupedBackground, for: .navigationBar)
+        .appNavigationTitle("Profile")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Edit", action: edit)
@@ -200,7 +199,7 @@ private struct ProfileMedalsSection: View {
                 }
                 .padding(.vertical, AppTheme.spacing12)
                 .padding(.horizontal, AppTheme.spacing8)
-                .groupedCard()
+                .appCard()
             }
         }
     }
@@ -247,7 +246,7 @@ private struct YouLinkRow: View {
                 .frame(minHeight: AppTheme.height44)
                 .padding(.horizontal, AppTheme.spacing16)
                 .padding(.vertical, AppTheme.spacing8)
-                .groupedCard()
+                .appCard()
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)

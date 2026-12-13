@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Profile's Milestones (mock-up 2FPMfiXgDWo9DbvTkiDbLo): the latest three — first cook, meals, weeks in a row — in one
-/// grouped card, British dates; "See all" opens every milestone. Badges aren't repeated here; they're the medals.
+/// card, British dates; "See all" opens every milestone. Badges aren't repeated here; they're the medals.
 struct MilestonesSection: View {
     let moments: [StoryMoment]
     let onSeeAll: () -> Void
@@ -14,7 +14,7 @@ struct MilestonesSection: View {
                                  actionLabel: "See all milestones, \(moments.count)",
                                  onAction: onSeeAll)
             MilestoneList(moments: Array(moments.prefix(CookingStory.previewCount)))
-                .groupedCard()
+                .appCard()
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("story.card")
         }
@@ -27,22 +27,21 @@ struct MilestonesView: View {
 
     var body: some View {
         ZStack {
-            AppTheme.groupedBackground.ignoresSafeArea()
+            AppBackground()
             ScrollView {
                 MilestoneList(moments: moments)
-                    .groupedCard()
+                    .appCard()
                     .padding(.top, AppTheme.spacing8)
                     .padding(.horizontal, AppTheme.cardHorizontalPadding)
                     .padding(.bottom, AppTheme.spacing40)
             }
+            NavigationBarScrollFade()
         }
-        .navigationTitle("Milestones")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(AppTheme.groupedBackground, for: .navigationBar)
+        .appNavigationTitle("Milestones")
     }
 }
 
-/// Milestone rows as a grouped list: icon, title, the day it happened ("23 Nov"), a hairline between rows.
+/// Milestone rows as a list: icon, title, the day it happened ("23 Nov"), a hairline between rows.
 private struct MilestoneList: View {
     let moments: [StoryMoment]
 

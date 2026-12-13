@@ -34,7 +34,7 @@ struct TasteFingerprintCard: View {
             }
             .padding(AppTheme.spacing16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .groupedCard()
+            .appCard()
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("taste.card")
         }

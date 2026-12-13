@@ -12,7 +12,7 @@ struct MyCookbookView: View {
 
     var body: some View {
         ZStack {
-            AppTheme.groupedBackground.ignoresSafeArea()
+            AppBackground()
             ScrollView {
                 LazyVStack(spacing: AppTheme.spacing16) {
                     ForEach(pages) { page in
@@ -33,10 +33,9 @@ struct MyCookbookView: View {
                 .padding(.horizontal, AppTheme.cardHorizontalPadding)
                 .padding(.bottom, AppTheme.spacing40)
             }
+            NavigationBarScrollFade()
         }
-        .navigationTitle("My Cookbook")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(AppTheme.groupedBackground, for: .navigationBar)
+        .appNavigationTitle("My Cookbook")
         .sheet(item: $sharing) { page in
             CookbookShareSheet(page: page)
         }

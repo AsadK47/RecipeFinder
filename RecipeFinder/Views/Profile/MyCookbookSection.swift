@@ -100,7 +100,7 @@ struct MyCookbookSection: View {
             .frame(minHeight: AppTheme.height44)
             .padding(.horizontal, AppTheme.spacing16)
             .padding(.vertical, AppTheme.spacing12)
-            .groupedCard()
+            .appCard()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

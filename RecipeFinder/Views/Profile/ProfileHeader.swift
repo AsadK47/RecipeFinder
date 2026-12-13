@@ -86,7 +86,7 @@ struct ProfileStatsRow: View {
             }
         }
         .padding(.vertical, AppTheme.spacing12)
-        .groupedCard()
+        .appCard()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ProfileStats.spoken(stats))
         .accessibilityIdentifier("profile.stats")
@@ -221,11 +221,11 @@ extension ChefType {
         ProfileStatsRow(stats: ProfileStats.stats(dinners: 10, streakWeeks: 4, saved: 38))
     }
     .padding()
-    .background(AppTheme.groupedBackground)
+    .background(AppBackground())
 }
 
 #Preview("New cook") {
     ProfileHeader(image: nil, initials: "", name: nil, chefType: .homeCook, cookingSince: nil, onEdit: {})
         .padding()
-        .background(AppTheme.groupedBackground)
+        .background(AppBackground())
 }
