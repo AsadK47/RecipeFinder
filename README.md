@@ -6,7 +6,7 @@
 
 [![Build & Test](https://github.com/AsadK47/RecipeFinder/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/AsadK47/RecipeFinder/actions/workflows/build.yml)
 [![TestFlight](https://github.com/AsadK47/RecipeFinder/actions/workflows/testflight.yml/badge.svg?branch=main)](https://github.com/AsadK47/RecipeFinder/actions/workflows/testflight.yml)
-[![UI tests (nightly)](https://github.com/AsadK47/RecipeFinder/actions/workflows/screenshots.yml/badge.svg?branch=main)](https://github.com/AsadK47/RecipeFinder/actions/workflows/screenshots.yml)
+[![Screenshots](https://github.com/AsadK47/RecipeFinder/actions/workflows/screenshots.yml/badge.svg?branch=main)](https://github.com/AsadK47/RecipeFinder/actions/workflows/screenshots.yml)
 [![Platform](https://img.shields.io/badge/platform-iOS%2017.5%2B-blue.svg)](https://www.apple.com/ios/)
 [![Swift](https://img.shields.io/badge/Swift-6.0-orange.svg)](https://swift.org/)
 [![Xcode](https://img.shields.io/badge/Xcode-16.0%2B-blue.svg)](https://developer.apple.com/xcode/)
@@ -14,16 +14,16 @@
 
 **[Join the TestFlight beta](https://testflight.apple.com/join/UJWrMbk2)** · **[recipefinder.uk](https://recipefinder.uk)**
 
-<img src="https://github.com/AsadK47/RecipeFinder/releases/download/screenshots/16-today-web.jpg" alt="Today" width="160"/>
+<img src="https://github.com/AsadK47/RecipeFinder/releases/download/screenshots/16-discover-web.jpg" alt="Discover" width="160"/>
 <img src="https://github.com/AsadK47/RecipeFinder/releases/download/screenshots/01-recipes-web.jpg" alt="Recipes" width="160"/>
 <img src="https://github.com/AsadK47/RecipeFinder/releases/download/screenshots/02-recipe-web.jpg" alt="Recipe" width="160"/>
 <img src="https://github.com/AsadK47/RecipeFinder/releases/download/screenshots/06-cooking-mode-web.jpg" alt="Cooking mode" width="160"/>
 <img src="https://github.com/AsadK47/RecipeFinder/releases/download/screenshots/05-import-web.jpg" alt="Add a recipe" width="160"/>
 <img src="https://github.com/AsadK47/RecipeFinder/releases/download/screenshots/04-meal-plan-web.jpg" alt="Meal plan" width="160"/>
 <img src="https://github.com/AsadK47/RecipeFinder/releases/download/screenshots/03-groceries-web.jpg" alt="Groceries" width="160"/>
-<img src="https://github.com/AsadK47/RecipeFinder/releases/download/screenshots/17-me-web.jpg" alt="Me" width="160"/>
+<img src="https://github.com/AsadK47/RecipeFinder/releases/download/screenshots/17-settings-web.jpg" alt="Settings" width="160"/>
 
-<sub>Screenshots refresh nightly from the UI tests.</sub>
+<sub>Screenshots come from the app's UI tests (Screenshots workflow).</sub>
 
 </div>
 
@@ -34,23 +34,23 @@ well and remember it. Smart features like reading photos, tidying messy text and
 your device, and when you turn on iCloud sync your kitchen follows you to every device signed in to your iCloud
 account.
 
-It ships with 332 starter recipes, so there's something good to cook from the first launch.
+It ships with 300+ starter recipes, each with its own picture, so there's something good to cook from the first launch.
 
 ## Features
 
-Five tabs: **Today** · **Recipes** · **Plan** · **Groceries** · **Me**.
+Five tabs: **Discover** · **Recipes** · **Plan** · **Groceries** · **Settings**.
 
-**Today — decide tonight**
-- Tonight's pick from your plan, what's in your kitchen or something quick, with one tap to start cooking
-- Your week at a glance, plus your streak, this week's cooks and your next badge
-- Copied a recipe link? Today offers to bring it in
-
-**Recipes — discover**
-- Your library plus an endless feed of chapters: "Because you loved…", "Under 30 minutes", "Uses what you have",
+**Discover — find something you'll love**
+- Tonight's dinner up top with one tap to start cooking
+- An endless picture feed of chapters: "Because you loved…", "Under 30 minutes", "Uses what you have",
   "Cook it again", "New to you" and trips through cuisines
+- Tell it how you eat (diets, the 14 UK and EU allergens, foods you'd rather skip) and suggestions follow your choices
+
+**Recipes — your library**
 - Big pictures throughout: your own photos, pictures from the recipe's website, or illustrations for the starter
   recipes
-- Collections and smart collections, favourites, ratings, tags and filters
+- Collections and smart collections, favourites, ratings, tags and filters, including "Fits you"
+- Each recipe shows the allergens found in its ingredients (always check labels too)
 
 **Add a recipe from anywhere — tap "+"**
 - Paste a link or any text into one box — recipe data is read straight from the page, with automatic ingredient parsing
@@ -70,13 +70,14 @@ Five tabs: **Today** · **Recipes** · **Plan** · **Groceries** · **Me**.
 - Siri & Shortcuts: "What's for dinner", "Start cooking", "Next step", "Add to my list"
 
 **Plan & shop**
-- Weekly meal planner with reminders
-- Groceries list that sorts itself by aisle; add a recipe or a whole week in one tap
-- Kitchen inventory with "what can I make?" matching and use-it-up suggestions
+- Plan with tonight up front, meal reminders, and Plan my week: swipe recipe cards until the week is full
+- Groceries list that sorts itself by aisle; add a recipe or a whole week in one tap; Shop mode for the trip
+- At home keeps track of what you have, with a use-by guess for fresh food and use-it-up suggestions
 
-**Me — remember**
-- My Cookbook: a book of every dish you've made, built as you cook — tap a page to cook it again
-- Your profile, streak and badges
+**Settings — your profile and your app**
+- Profile: My Cookbook (a page for every dish you've made — tap one to cook it again), your taste, streak, badges
+  and food preferences
+- Appearance, units, notifications, recipe search, iCloud sync, backup and import from another app
 
 **Your data, everywhere you cook**
 - iCloud sync (Settings › iCloud & data › iCloud sync, from the next time you open the app): your recipes, photos,
@@ -129,8 +130,8 @@ xcodebuild test -scheme RecipeFinder -destination "platform=iOS Simulator,id=$SI
 
 ```
 RecipeFinder/            App target
-├── Views/               Screens (Main = tab shell, Today and Me; Recipes, Import, MealPlanning, Shopping,
-│                        Kitchen, Profile = profile, badges and My Cookbook; Settings…)
+├── Views/               Screens (Main = tab shell, Discover and Profile; Recipes, Import, MealPlanning, Shopping,
+│                        Kitchen, Profile = badges and My Cookbook; Settings…)
 ├── Components/          Reusable UI
 ├── Models/              Domain models
 ├── Utilities/Recipe/    Parsing, import pipeline, scaling, nutrition, matching (pure, tested)
@@ -146,7 +147,8 @@ RecipeFinderUITests/     UI, screenshot and accessibility tests
 
 ### How it's built
 
-- **CI** — `build.yml` builds and tests every `agent/*` branch and `main`; UI screenshots run nightly.
+- **CI** — `build.yml` builds and tests every `agent/*` branch and `main`, with the UI tests nightly; `screenshots.yml`
+  captures the screenshots above on demand.
 - **TestFlight** — every app-code push to `main` uploads a beta build; each tester report opens a GitHub issue for follow-up.
 - **Agent loop** — work is planned in [`BACKLOG.md`](BACKLOG.md) and built by scheduled Claude Code agents on
   `agent/<slug>` branches; `main` advances when a branch is green. Start at [`HANDBOOK.md`](HANDBOOK.md): product
