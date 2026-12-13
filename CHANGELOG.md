@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-13 · Readable search ideas · 18863a12
+- For you: The Ideas and Recent chips in Search the web now show dark-on-light (or light-on-dark) text on frosted pills, so every suggestion is easy to read and tap.
+- Behind the build: the chips now use the app's card surface, which turns solid with Reduce Transparency; a reviewer and a challenger found two gaps, both fixed before landing.
+
 ## 2026-12-13 · Clearer titles and badges · 44b3313e
 - For you: Screen titles and back buttons are now easy to read in Light mode, VoiceOver can move between badge cards with Next badge and Previous badge, and nutrition shows "<1%" for tiny amounts.
 - Behind the build: a new test checks every theme's title contrast in Light and Dark; a reviewer and a challenger found five gaps, all fixed before landing.
