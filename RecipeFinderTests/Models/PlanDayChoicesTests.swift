@@ -146,6 +146,15 @@ import Foundation
         #expect(addition.message == "Planned for tomorrow")
     }
 
+    /// SHIP_BAR F10: a day a week or more off is named by its date, day first, on a US-region phone too.
+    @Test func addingAWeekAheadNamesTheDateBritish() {
+        var american = cal
+        american.locale = Locale(identifier: "en_US")
+        let addition = PlanAddition.make(recipe: recipe("Pasta"), on: day(9), plans: [], today: now,
+                                         calendar: american)
+        #expect(addition.message == "Planned for Monday 7 Dec")
+    }
+
     @Test func addingTonightSaysTonight() {
         let addition = PlanAddition.make(recipe: recipe("Pasta"), on: day(0), plans: [], today: now, calendar: cal)
         #expect(addition.message == "Planned for tonight")

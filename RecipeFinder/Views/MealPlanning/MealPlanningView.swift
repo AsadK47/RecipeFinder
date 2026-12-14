@@ -247,7 +247,7 @@ struct MealPlanningView: View {
 
     // MARK: - Derived values
 
-    // FormatStyle follows the user's locale (field order, month names); fixed dateFormat strings didn't.
+    // British field order on every device (SHIP_BAR F10), in the device's calendar like the Plan grid.
     var selectedDateString: String { BritishDate.full(selectedDate) }
     var shortDateString: String { BritishDate.day(selectedDate) }
 

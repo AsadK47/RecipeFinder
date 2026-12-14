@@ -143,6 +143,7 @@ import Foundation
         #expect(grid.compactMap { $0 }.count == 30)
     }
 
+    /// A pin, not a red test: en_US and en_GB both read "December 2026".
     @Test func monthHeaderNamesMonthAndYear() {
         #expect(PlanWeek.monthTitle(monthsFromNow: 1, today: now, calendar: cal) == "December 2026")
     }

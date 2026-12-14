@@ -21,27 +21,34 @@ enum BritishDate {
         formatter(template: "dMMMMyyyy", calendar: gregorian(in: calendar)).string(from: date)
     }
 
+    // Plan's and import's dates below keep the caller's calendar (unlike Profile's, above), so on an Islamic or Hebrew
+    // calendar the header names the same month the Plan grid shows; only the field order and words are fixed British.
+    // FormatStyle, not DateFormatter: Foundation caches it, and Plan's views read these from `body`.
+
     /// "28 Nov 2026", year always: text that is kept (import notes) and Plan's day header.
     static func full(_ date: Date, calendar: Calendar = .current) -> String {
-        formatter(template: "dMMMyyyy", calendar: gregorian(in: calendar)).string(from: date)
+        date.formatted(style(calendar).day().month(.abbreviated).year())
     }
 
     /// "Saturday 28 Nov": Plan's day titles.
     static func weekdayDay(_ date: Date, calendar: Calendar = .current) -> String {
-        formatter(template: "EEEEdMMM", calendar: gregorian(in: calendar)).string(from: date)
+        date.formatted(style(calendar).weekday(.wide).day().month(.abbreviated))
     }
 
     /// "November 2026": Plan's month header.
     static func month(_ date: Date, calendar: Calendar = .current) -> String {
-        formatter(template: "MMMMyyyy", calendar: gregorian(in: calendar)).string(from: date)
+        date.formatted(style(calendar).month(.wide).year())
     }
 
     /// "23–29 Nov", "30 Nov – 6 Dec": Plan's week header, `first` and `last` both shown.
     static func range(_ first: Date, _ last: Date, calendar: Calendar = .current) -> String {
-        let gregorian = gregorian(in: calendar)
-        let style = Date.IntervalFormatStyle(locale: locale, calendar: gregorian, timeZone: gregorian.timeZone)
+        let style = Date.IntervalFormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
             .day().month(.abbreviated)
         return (min(first, last)..<max(first, last)).formatted(style)
+    }
+
+    private static func style(_ calendar: Calendar) -> Date.FormatStyle {
+        Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
     }
 
     /// Gregorian years whatever the device calendar (a Buddhist or Japanese calendar would show 2569 or an era), in

@@ -374,6 +374,18 @@ struct BritishDateTests {
         #expect(BritishDate.spoken(date, calendar: Self.american) == "28 November 2026")
     }
 
+    /// Plan's grid follows the device calendar, so its headers must too: on an Islamic calendar "Nov" would name a
+    /// different month from the grid's (challenger 2026-12-14).
+    @Test("Plan's headers keep the device calendar")
+    func planHeadersKeepTheCalendar() {
+        var islamic = Calendar(identifier: .islamicUmmAlQura)
+        islamic.timeZone = Self.american.timeZone
+        let date = Self.usDate(2026, 11, 28)
+        #expect(!BritishDate.month(date, calendar: islamic).contains("November"))
+        #expect(!BritishDate.weekdayDay(date, calendar: islamic).contains("Nov"))
+        #expect(BritishDate.weekdayDay(date, calendar: islamic).hasPrefix("Saturday"))
+    }
+
     /// The range's separators are ICU's (an en dash, spacing varies by iOS), so only the order is pinned.
     @Test("a week's range reads day first on a US device", arguments: [
         (BritishDateTests.usDate(2026, 11, 23), BritishDateTests.usDate(2026, 11, 29), "23", "29 Nov"),
