@@ -20,6 +20,8 @@ struct ExtractedRecipeData: Equatable, Sendable, Codable {
     /// The page's readable text (≤ 50 KB), saved on the recipe as `sourceText` for "Re-import from original".
     /// Optional + defaulted so older App Group payloads still decode.
     var pageText: String? = nil
+    /// Diet words the page put in its cuisine, saved as the recipe's tags. Optional for older App Group payloads.
+    var dietTags: [String]? = nil
 }
 
 struct RecipeImportOutcome: Equatable, Sendable {
@@ -117,7 +119,8 @@ struct RecipeImportPipeline: Sendable {
             category: parsed.category,
             cuisine: parsed.cuisine,
             imageURL: parsed.imageURL,
-            pageText: Self.storedSourceText(RecipeParser.cleanHTML(html))
+            pageText: Self.storedSourceText(RecipeParser.cleanHTML(html)),
+            dietTags: parsed.dietTags.isEmpty ? nil : parsed.dietTags
         )
 
         return RecipeImportOutcome(data: extracted, confidence: parsed.confidence)

@@ -109,8 +109,8 @@ extension RecipeParser {
         result.instructions = instructions
 
         // Whole class token only: WPRM also has `wprm-recipe-cuisine-label` ("Cuisine:") and `-container` elements.
-        if let cuisine = wprmText(wprmClassPattern("wprm-recipe-cuisine"), in: html) { result.cuisine = cuisineName(cuisine) }
         if let course = wprmText(wprmClassPattern("wprm-recipe-course"), in: html) { result.category = course }
+        if let cuisine = wprmText(wprmClassPattern("wprm-recipe-cuisine"), in: html) { applyCuisine(cuisine, to: &result) }
 
         if result.name != nil && !result.ingredients.isEmpty && !result.instructions.isEmpty {
             return result
@@ -135,35 +135,91 @@ extension RecipeParser {
         "class=\"(?:[^\"]*\\s)?\(token)(?:\\s[^\"]*)?\"[^>]*>([^<]+)<"
     }
 
-    /// One cuisine from a page's value: entities decoded, the first named entry of a list ("Italian, Mediterranean"
-    /// → "Italian") so the Recipes cuisine filter groups it with other Italian recipes. Course or meal words some
-    /// sites put here ("Dinner", "Main Course") are skipped — they'd show as a cuisine and count toward Globetrotter;
-    /// nil when nothing is left.
-    static func cuisineName(_ raw: String) -> String? {
-        decodeHTMLEntities(raw).split(whereSeparator: { $0 == "," || $0 == ";" })
-            .lazy
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .first { !$0.isEmpty && !isCourse($0) }
+    /// A page's cuisine value sorted (owner #40): the first real cuisine, diet words as tags, the first course word.
+    struct CuisineFields: Equatable {
+        var cuisine: String?
+        var dietTags: [String] = []
+        var course: String?
     }
 
-    /// Whether a stored cuisine is only courses ("Dinner", "Lunch/Dinner", "Dinner, Lunch"); blank is not. No entity
-    /// decoding: it runs for every recipe read, and the HTML importer behind `decodeHTMLEntities` is slow and main-only.
-    static func isCourseOnly(_ stored: String) -> Bool {
-        let entries = stored.split(whereSeparator: { $0 == "," || $0 == ";" })
+    /// Splits a cuisine value ("Vegetarian, Christmas, Italian, Mediterranean") into its parts, entities decoded. The
+    /// first named cuisine stays so the Recipes filter groups it; course words ("Dinner") and occasions or descriptors
+    /// ("Christmas", "Comfort Food", "Healthy") would show as a cuisine and count toward Globetrotter, so they don't.
+    static func cuisineFields(_ raw: String) -> CuisineFields {
+        var fields = CuisineFields()
+        for entry in entries(of: decodeHTMLEntities(raw)) {
+            if let tag = dietTag(entry) {
+                if !fields.dietTags.contains(tag) { fields.dietTags.append(tag) }
+            } else if isCourse(entry) {
+                if fields.course == nil { fields.course = entry }
+            } else if !isNotACuisine(entry), fields.cuisine == nil {
+                fields.cuisine = entry
+            }
+        }
+        return fields
+    }
+
+    static func cuisineName(_ raw: String) -> String? { cuisineFields(raw).cuisine }
+
+    /// Sets cuisine and diet tags from a page's cuisine value; a course word fills the category only when the page
+    /// gave none.
+    static func applyCuisine(_ raw: String, to result: inout ParsedRecipe) {
+        let fields = cuisineFields(raw)
+        result.cuisine = fields.cuisine
+        result.dietTags = fields.dietTags
+        if result.category?.trimmed.isEmpty ?? true, let course = fields.course { result.category = course }
+    }
+
+    /// Whether a stored cuisine holds no cuisine at all, only courses, diets or occasions ("Dinner", "Lunch/Dinner",
+    /// "Vegetarian, Christmas"); blank is not. No entity decoding: it runs for every recipe read, and the HTML
+    /// importer behind `decodeHTMLEntities` is slow and main-only.
+    static func isNonCuisineOnly(_ stored: String) -> Bool {
+        let parts = entries(of: stored)
+        return !parts.isEmpty && parts.allSatisfy { dietTag($0) != nil || isCourse($0) || isNotACuisine($0) }
+    }
+
+    private static func entries(of value: String) -> [String] {
+        value.split(whereSeparator: { $0 == "," || $0 == ";" })
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-        return !entries.isEmpty && entries.allSatisfy(isCourse)
     }
 
     /// "Dinner", or a joined value whose every part is a course ("Lunch/Dinner", "Breakfast & Brunch");
     /// "Italian & Sicilian" stays a cuisine.
-    private static func isCourse(_ entry: String) -> Bool {
+    private static func isCourse(_ entry: String) -> Bool { allParts(of: entry, in: courseWords) }
+
+    /// Occasions and descriptors ("Christmas", "Quick & Easy", "Comfort Food", "Fusion").
+    private static func isNotACuisine(_ entry: String) -> Bool { allParts(of: entry, in: nonCuisineWords) }
+
+    private static func allParts(of entry: String, in words: Set<String>) -> Bool {
         entry.lowercased()
             .replacingOccurrences(of: " and ", with: "&")
             .split(whereSeparator: { $0 == "/" || $0 == "&" })
             .map { $0.trimmingCharacters(in: .whitespaces) }
-            .allSatisfy(courseWords.contains)
+            .allSatisfy(words.contains)
     }
+
+    /// The diet tag an entry names ("gluten free", "Dairy-Free" → "Gluten-Free", "Dairy-Free"), else nil.
+    private static func dietTag(_ entry: String) -> String? {
+        let key = entry.lowercased().replacingOccurrences(of: "-", with: " ")
+            .split(separator: " ").joined(separator: " ")
+        return dietWords[key]
+    }
+
+    /// Diets a page may file as a cuisine, keyed lowercased with hyphens as spaces; values match `DietaryInfo.activeTags`.
+    private static let dietWords: [String: String] = [
+        "vegetarian": "Vegetarian", "veggie": "Vegetarian", "vegan": "Vegan", "plant based": "Vegan",
+        "gluten free": "Gluten-Free", "dairy free": "Dairy-Free", "nut free": "Nut-Free", "low carb": "Low-Carb",
+        "keto": "Keto", "ketogenic": "Keto",
+    ]
+
+    /// Occasions, seasons and descriptors pages put in their cuisine (compared lowercased, trimmed).
+    private static let nonCuisineWords: Set<String> = [
+        "healthy", "comfort food", "comfort", "fusion", "christmas", "easter", "thanksgiving", "halloween", "holiday",
+        "holidays", "new year", "new year's eve", "valentine's day", "party", "party food", "summer", "winter",
+        "autumn", "fall", "spring", "easy", "quick", "weeknight", "family", "family friendly", "kid friendly",
+        "budget", "game day", "picnic", "international", "world", "other",
+    ]
 
     /// Courses and meals, not cuisines (compared lowercased, trimmed). The share extension compiles this file too.
     private static let courseWords: Set<String> = [

@@ -249,6 +249,21 @@ final class RecipeImportBuilderTests: XCTestCase {
         XCTAssertEqual(recipe.cuisine, "Italian")
     }
 
+    /// Owner #40: diet words a page put in its cuisine arrive as the recipe's tags.
+    func testBuild_dietTagsBecomeTags() {
+        var data = makeData(cuisine: "Thai")
+        data.dietTags = ["Vegan", "Gluten-Free"]
+        XCTAssertEqual(builder.build(from: data).tags, ["Vegan", "Gluten-Free"])
+        XCTAssertEqual(builder.build(from: makeData()).tags, [])
+    }
+
+    /// Payloads the share extension queued before `dietTags` existed still decode.
+    func testExtractedData_decodesWithoutDietTags() throws {
+        let json = Data(#"{"name":"Soup","matchedIngredients":[],"rawIngredients":[],"rawText":"","instructions":[],"sourceURL":"https://example.com"}"#.utf8)
+        let data = try JSONDecoder().decode(RecipeImporter.ExtractedRecipeData.self, from: json)
+        XCTAssertNil(data.dietTags)
+    }
+
     func testBuild_cuisineIsNilWhenAbsent() {
         let recipe = builder.build(from: makeData(cuisine: nil))
         XCTAssertNil(recipe.cuisine)

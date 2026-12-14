@@ -329,9 +329,10 @@ struct RecipePersistenceRoundTripTests {
     }
 
     /// Imports before 86c9682 saved a course as the cuisine ("Dinner"); it read back as a cuisine in the filter and
-    /// Globetrotter. Read it as no cuisine; real cuisines, joined ones included, come back exactly as saved.
+    /// Globetrotter. Same for diets and occasions (owner #40). Read it as no cuisine; real cuisines, joined ones included, come back exactly as saved.
     @Test("an imported course word reads back as no cuisine", arguments: [
         ("Dinner", nil), ("  Main Course\n", nil), ("Lunch/Dinner", nil), ("Dinner, Lunch", nil),
+        ("Vegetarian", nil), ("Christmas, Comfort Food", nil), ("Healthy", nil), ("Dinner, Vegan", nil),
         ("Italian", "Italian"), ("Italian, Mediterranean", "Italian, Mediterranean"),
         ("Italian & Sicilian", "Italian & Sicilian"), ("Soul Food", "Soul Food"), ("Tex<Mex", "Tex<Mex"), ("  ", "  "),
     ] as [(String, String?)])

@@ -22,6 +22,7 @@ struct RecipeImportBuilder {
             notes: buildNotes(from: data),
             imageName: data.imageURL,
             isFavorite: false,
+            tags: data.dietTags ?? [],
             cuisine: data.cuisine,
             sourceText: data.pageText
         )

@@ -139,9 +139,9 @@ extension RecipeParser {
         }
 
         if let cuisine = data["recipeCuisine"] as? String {
-            result.cuisine = cuisineName(cuisine)
+            applyCuisine(cuisine, to: &result)
         } else if let cuisineArray = data["recipeCuisine"] as? [String] {
-            result.cuisine = cuisineArray.lazy.compactMap(cuisineName).first
+            applyCuisine(cuisineArray.joined(separator: ","), to: &result)
         }
 
         if let imageString = data["image"] as? String {

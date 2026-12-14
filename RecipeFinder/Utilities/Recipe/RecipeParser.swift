@@ -17,6 +17,8 @@ struct RecipeParser {
         var servings: Int?
         var difficulty: String?
         var cuisine: String?
+        /// Diet words a page put in its cuisine ("Vegetarian"), in `DietaryInfo.activeTags` spelling.
+        var dietTags: [String] = []
         var category: String?
         var imageURL: String?
         var confidence: Double = 0.0

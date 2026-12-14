@@ -858,6 +858,46 @@ struct RecipeParserDOMListHeaderTests {
         let markup = "<span class=\"wprm-recipe-cuisine\">Dinner</span>"
         #expect(RecipeParser.parse(html: wprm(cuisineMarkup: markup)).cuisine == nil)
     }
+
+    /// Owner #40: diets, occasions and descriptors in `recipeCuisine` aren't cuisines. Diet words become diet tags,
+    /// occasions and descriptors are dropped, the first real cuisine stays.
+    @Test(arguments: [
+        ("Vegetarian", nil, ["Vegetarian"]), ("Healthy", nil, []), ("Christmas", nil, []),
+        ("Comfort Food", nil, []), ("Fusion", nil, []), ("Quick & Easy", nil, []),
+        ("Vegan, Gluten Free, Thai", "Thai", ["Vegan", "Gluten-Free"]),
+        ("Christmas, British", "British", []), ("dairy-free; Keto", nil, ["Dairy-Free", "Keto"]),
+        ("Vegetarian, Indian, Vegetarian", "Indian", ["Vegetarian"]), ("Low Carb", nil, ["Low-Carb"]),
+        ("Italian", "Italian", []), ("Soul Food", "Soul Food", []), ("Tex-Mex", "Tex-Mex", []),
+    ] as [(String, String?, [String])])
+    func dietAndOccasionWordsAreNotACuisine(raw: String, cuisine: String?, diets: [String]) {
+        let fields = RecipeParser.cuisineFields(raw)
+        #expect(fields.cuisine == cuisine)
+        #expect(fields.dietTags == diets)
+        #expect(RecipeParser.cuisineName(raw) == cuisine)
+    }
+
+    @Test func jsonLDCuisineDietWordsBecomeDietTags() {
+        let result = RecipeParser.parse(html: jsonLD(cuisine: "[\"Vegetarian\", \"Healthy\", \"Mexican\"]"))
+        #expect(result.cuisine == "Mexican")
+        #expect(result.dietTags == ["Vegetarian"])
+    }
+
+    /// A course word in `recipeCuisine` fills an empty category; a page's own `recipeCategory` wins.
+    @Test func cuisineCourseWordFillsAnEmptyCategory() {
+        #expect(RecipeParser.parse(html: jsonLD(cuisine: "\"Dessert, French\"")).category == "Dessert")
+        let markup = "<span class=\"wprm-recipe-course\">Main Course</span><span class=\"wprm-recipe-cuisine\">Dinner, Vegan</span>"
+        let wprmResult = RecipeParser.parse(html: wprm(cuisineMarkup: markup))
+        #expect(wprmResult.category == "Main Course")
+        #expect(wprmResult.cuisine == nil)
+        #expect(wprmResult.dietTags == ["Vegan"])
+        let courseOnly = RecipeParser.parse(html: wprm(cuisineMarkup: "<span class=\"wprm-recipe-cuisine\">Dinner</span>"))
+        #expect(courseOnly.category == "Dinner")
+    }
+
+    @Test func pageCategoryWinsOverACuisineCourseWord() {
+        let html = jsonLD(cuisine: "\"Dessert\", \"recipeCategory\": \"Main\"")
+        #expect(RecipeParser.parse(html: html).category == "Main")
+    }
 }
 
 @Suite("RecipeParser extractDifficulty")

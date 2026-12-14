@@ -141,11 +141,11 @@ extension PersistenceController {
         let rating       = object.value(forKey: RecipeKey.rating)       as? Int ?? 0
         let photoNames   = (object.value(forKey: RecipeKey.photoNames)  as? [String]) ?? []
         let sourceText   =  object.value(forKey: RecipeKey.sourceText)  as? String
-        // Imports before 86c9682 stored a course ("Dinner") as the cuisine: read it as none, so it leaves the cuisine
-        // filter and Globetrotter without a write. Imports only (they keep their source text): a course word the cook
+        // Imports before 86c9682 stored a course ("Dinner") as the cuisine, and before owner #40 a diet or occasion
+        // ("Vegetarian", "Christmas"): read it as none, so it leaves the cuisine filter and Globetrotter without a write. Imports only (they keep their source text): a course word the cook
         // typed in the editor stays theirs.
         let cuisine      = (object.value(forKey: RecipeKey.cuisine)     as? String)
-            .flatMap { sourceText != nil && RecipeParser.isCourseOnly($0) ? nil : $0 }
+            .flatMap { sourceText != nil && RecipeParser.isNonCuisineOnly($0) ? nil : $0 }
 
         return RecipeModel(
             id: id,
