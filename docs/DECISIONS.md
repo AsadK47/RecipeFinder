@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · Lists after a late store open (#37)
+- **Retry on `didBecomeActive` as well as the unlock notification:** the unlock notification can be missed (it fires
+  once per unlock, before or without the observer), so the app returning unlocked opens a waiting store too. Both kept
+  (challenger, Chesterton): unlock alone was the bug; active alone misses background work after unlock. Both observers
+  removed together before the open, so late actions run once.
+- **Sync switch read again at the late open** (`syncOnWhenOpenedLate` = `SyncPreference.applyAtLaunch`): before first
+  unlock UserDefaults reads empty, so the launch read said "off" (both reviewers; platform premise not seen on device).
+  Safe because nothing has read or written the store yet — same as launch. Rejected: leaving sync off for the session.
+- **One `listReloads` list** shared by the iCloud reloader and the late open; `RecipeStore` keeps its own late-open
+  load (f1b15a8), so it isn't in the list (no double load).
+
 ## 2026-12-13 · Plan deck swipe-up dropped (#38)
 - **Plan deck up = tonight (slice 3):** built as "plan this dish for tonight while tonight is open" (pre-mortem and
   tests on the branch's WORK.md). Challenger showed tonight's card deals first, so up is reachable only after *Leave

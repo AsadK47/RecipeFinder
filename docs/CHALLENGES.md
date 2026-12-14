@@ -62,6 +62,11 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-12-14 (item pass: owner #37 lists after a late store open; fixed: active-retry test couldn't fail, late open kept iCloud sync off)
+- ⚔️ [Tests] `RecipeFinderApp.listReloads` / `reloadListsWhenStoreOpensLate` have no test — dropping a manager from the list fails nothing (app-root glue, same B6 gap); `shoppingListReloadShowsTheStoreAfterALateOpen` covers the reload itself.
+- ⚔️ [Break] `FoodPreferencesManager`, `ThemeStore` and other UserDefaults-only settings read at launch aren't re-read on a late open; if the settings file was locked too they show defaults until relaunch (pre-existing).
+- ⚔️ [Data] `purgeOldStoreHistory` returns while the store is closed and isn't retried after a late open — history untrimmed for that session, no data loss.
+
 ## 2026-12-13 (item pass: owner #32 look & a11y — fixed: misplaced doc comment, no VoiceOver feedback after Next/Previous badge, actions offered at the ends, nav-bar wiring untested, 0.5% rounding-edge test case; not fixed below)
 - ⚔️ [Tests] Removing the badge title's `.accessibilityActions` fails no test — `neighbour` is tested, the view wiring isn't (ViewInspector could) — cost if wrong: VoiceOver paging silently lost.
 - ⚔️ [Look] Light mode: a black title can sit over a dark photo scrolled under the bar on screens without `NavigationBarScrollFade` — brief; white was unreadable at rest.

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · Lists after unlock · 8b83cb00
+- For you: Open the app before unlocking your phone after a restart, and once you unlock, your plan, groceries, kitchen and badges all appear, with iCloud sync running as you set it.
+- Behind the build: every list now reloads when the database opens after unlock, which also happens when you return to the app; a reviewer and a challenger found two gaps, both fixed before landing.
+
 ## 2026-12-13 · Tonight line at midnight · 725c54da
 - For you: Leave Discover open past midnight and the Tonight line moves on to the new day's dinner by itself.
 - Behind the build: Discover now listens for the calendar day changing, alongside its refresh when you come back to the app; a challenger found no defects.
