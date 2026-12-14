@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · Import times read whole · d2e38df8
+- For you: Imported recipes now keep the full prep and cook time when a site writes a range like "45 minutes to 1 hour", "1/2 - 3/4 hour" or "1 hr 30 - 2 hrs" next to other details, and a web page that was cut off partway through no longer stalls the import.
+- Behind the build: a test for each of the owner's example times failed first and passes now; a reviewer found no defects and a challenger found three gaps, all fixed before landing.
+
 ## 2026-12-14 · Lists after unlock · 8b83cb00
 - For you: Open the app before unlocking your phone after a restart, and once you unlock, your plan, groceries, kitchen and badges all appear, with iCloud sync running as you set it.
 - Behind the build: every list now reloads when the database opens after unlock, which also happens when you return to the app; a reviewer and a challenger found two gaps, both fixed before landing.

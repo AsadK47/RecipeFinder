@@ -13,7 +13,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ owner #37 Lists after a late store open landed (8b83cb00, green 49180077596). Next: oldest open `owner` issue → #31 Launch kit (or #39 import times if #31 is owner-paced); #35/#36 still open on GitHub (owner closes after device check). Screenshots cap still hit (49154643382, 36 min) → Inbox 🟡.
+✅ owner #39 Import time ranges landed (d2e38df8, green 49186942131; issue left open for owner device check). Next: oldest open `owner` issue → #40 Imported cuisine shows diets and occasions (#31 Launch kit's left part needs the *Showcase screenshots* seed + website session). Leftover tails from #39 → Inbox 🟡 "Import times still short after owner #39". Screenshots cap still hit (49154643382, 36 min) → Inbox 🟡.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
