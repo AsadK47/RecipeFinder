@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-14 Inbox 🐞 Codify "feels off" — slice F1: `agent/f1-surface-lint` — `tools/screen-surfaces-check.py` (+ allowlist, 9 tests, script-tests step) and the 14 hand-drawn Material fills → `.appCard()`.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -14,18 +13,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ Inbox 🟡 seed new bundled ids landed (00848050, green 49229146351). Next: oldest open `owner` issue not yet landed (all 6 open ones have landed and wait on the owner's device check or approval), else Launch lane (a) *Recipes in our own words* / next LAUNCH.md must-ship slice.
+✅ Inbox 🐞 Codify "feels off" slice F1 landed (89de33eb). Next: same 🐞, slice F10 — `en_GB` date-format unit test (BritishDate) — then F3/F2 `assertVisibleChange`, F6 tap counts; then Launch lane (a) *Recipes in our own words*.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **F1 surface lint** (`agent/f1-surface-lint`): a Python script in `script-tests.yml` (~10 s, runs on `Views/**`/`Components/**`
-  pushes), not another `ScreenRulesTests` case — that file is 486 lines and needs a full Xcode build to say red. Rules: any
-  SwiftUI Material, UIKit system background colour or `Color.x.ignoresSafeArea()` in Views/Components; allowlist with a reason
-  per line (photo viewer's black). Fixed the 14 hits instead of baselining them: SHIP_BAR says open F-codes block launch, and
-  `.appCard()` adds the Reduce Transparency solid card they all lacked. Left out: chip fills (`Color(.systemGray5)` tags) —
-  not a card/backdrop. **Pre-mortem:** (1) `.appCard()` corners are `.continuous` and Onboarding's circle loses nothing but
-  a hand shadow → Screenshots look at onboarding, cook, collections, web search; (2) a bar background via `.appCard(in:
-  Rectangle())` stops short of the home indicator → keep `ignoresSafeArea` behaviour, look at web search + Add snack shots;
-  (3) the lint misses a split chain → test pins what it can't see.
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build

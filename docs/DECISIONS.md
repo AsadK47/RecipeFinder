@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · F1 screen-surface lint (d96bd50e..89de33eb)
+- a Python script in `script-tests.yml` (~10 s, runs on `Views/**`/`Components/**`
+  pushes), not another `ScreenRulesTests` case — that file is 486 lines and needs a full Xcode build to say red. Rules: any
+  SwiftUI Material, UIKit system background colour or `Color.x.ignoresSafeArea()` in Views/Components; allowlist with a reason
+  per line (photo viewer's black). Fixed the 14 hits instead of baselining them: SHIP_BAR says open F-codes block launch, and
+  `.appCard()` adds the Reduce Transparency solid card they all lacked. Left out: chip fills (`Color(.systemGray5)` tags) —
+  not a card/backdrop. **Pre-mortem:** (1) `.appCard()` corners are `.continuous` and Onboarding's circle loses nothing but
+  a hand shadow → Screenshots look at onboarding, cook, collections, web search; (2) a bar background via `.appCard(in:
+  Rectangle())` stops short of the home indicator → keep `ignoresSafeArea` behaviour, look at web search + Add snack shots;
+  (3) the lint misses a split chain → test pins what it can't see.
+
 ## 2026-12-14 · New bundled recipes on existing installs
 - record the ids each install was offered (LocalStore
   `offeredBundledRecipeIDs`) instead of a v2 flag per batch, so future additions need no code. Installs from before

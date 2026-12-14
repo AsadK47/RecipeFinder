@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · Cards drawn one way · 89de33eb
+- For you: Cards, bars and buttons across cooking, web search, Add a recipe, collections, At home and welcome now share the app's one card style — and with Reduce Transparency on, every one of them turns solid so text stays easy to read.
+- Behind the build: a new check reads every screen file on each push and fails on a card drawn by hand; it failed on the 14 found first, and a reviewer and a challenger each tested it, their 4 shared catches fixed before landing.
+
 ## 2026-12-14 · New starter recipes reach your phone · 00848050
 - For you: Starter recipes added in an update now arrive on the phone you already use — the 20 new breakfasts appear in Settings › iCloud & data › Recipes without pictures — and a starter you deleted stays deleted.
 - Behind the build: 13 new tests cover old and new installs, iCloud sync and two loads at once; a reviewer and a challenger each found a gap (a double add, and sync users waiting too long), both fixed before landing.
