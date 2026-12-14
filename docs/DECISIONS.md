@@ -4,6 +4,15 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · Shared file through first run (#44)
+- a bookmark in LocalStore, not the
+  path (open-in-place URLs need the access a bookmark carries) and not a copy of the bytes (an iCloud placeholder can't
+  be read synchronously in `onOpenURL`). Kept until the import sheet closes (saved or cancelled) or the read fails —
+  "until imported", not "until shown". `forget` matches the path so an older sheet closing can't drop a newer file;
+  `restore` re-keeps the resolved path. **Pre-mortem:** (1) a gone file resurrects every launch → `aFileThatIsGoneIsForgotten`;
+  (2) a newer file lost when the older sheet closes → `forgettingAnOlderFileKeepsTheNewerOne`; (3) kept file leaks into
+  other UI tests → `-ui-testing` clears the key unless `-ui-onboarding`; first-run path → `testSharedFileSurvivesClosingTheAppDuringOnboarding` (nightly UI).
+
 ## 2026-12-14 · More starter breakfasts (#43)
 - Original recipes (no outside source) go through the normal pipeline — a source entry
 holding only title + ingredients (so the 7-word own-words gate has nothing to match), a curated `keep` entry with the

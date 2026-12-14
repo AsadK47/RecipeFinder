@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · Shared recipe through first run · e28c08ec
+- For you: Open a recipe someone shared with you before you've finished the welcome screens, and it waits for you — even if you close the app partway — then opens once you're in, ready to save.
+- Behind the build: a new test closes the app mid-welcome and checks the recipe opens after, then cancels and checks it stays gone; a reviewer and a challenger found six gaps, all fixed before landing.
+
 ## 2026-12-14 · More starter breakfasts · bc39803e
 - For you: New installs come with 20 more breakfasts — porridge, overnight oats, granola, smoothies, eggs several ways, shakshuka, poha and more — each with prep and cook times. They wait in Settings › iCloud & data › Recipes without pictures until their pictures are drawn, and Add to my recipes brings any of them into Recipes now.
 - Behind the build: every recipe was written for RecipeFinder and checked by a fact-checker, whose 11 fixes (including an FSA note on smoked salmon) landed first; a new test checks all 20 ship as timed breakfasts.

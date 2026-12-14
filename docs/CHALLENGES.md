@@ -1531,3 +1531,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Data] Restoring a backup made before refresh version 31 writes the old brand title back over an untouched sample (`BackupMerge.swift:57-58` `takeText`), and the refresh never re-runs. Pre-existing for every bundled fix; fix = take backup text only when it matches no shipped history version.
 - ⚔️ [Data] A legacy plan linked only by title ("Instant Pot X", no `recipeId`) no longer finds its recipe (`MealPlanModel.swift:107-111`); rare old-build plans, same after any rename.
 - ⚔️ [Data] Legacy-flag repair (`RecipeStore.swift:172-176`) matches current titles only, so a never-repaired very old install won't re-flag "Instant Pot …" copies; matching history titles would close it.
+
+## 2026-12-14 (Shared file through first run #44 — accepted, not fixed)
+- ⚔️ [Speculative] A file whose import sheet crashed the app would now come back every launch (kept until save/cancel); no crash vector found (5 MB cap, 30 s iCloud timeout). Fix if seen: count restores in `SharedFileKeeper.Kept` and drop after 2.
+- ⚔️ [Speculative] `restore()` resolves the bookmark synchronously while `AppRootView` is created; a third-party file provider could be slow. Only when a file is kept; move into a `.task` if launch hang reports name it.
+- 🔍 Privacy 4.2 lists what stays on the device; a kept shared-file reference (path + name, until saved or cancelled, cleared by Reset) is arguably "app preferences and settings" — re-check in the next privacy pass.
