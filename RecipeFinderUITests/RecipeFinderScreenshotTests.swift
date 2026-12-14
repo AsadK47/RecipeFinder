@@ -1540,22 +1540,19 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         preferences.tap()
         XCTAssertTrue(app.navigationBars["Food preferences"].waitForExistence(timeout: 5),
                       "The Food preferences row should open its screen.")
+        // A grid's first row once never reached accessibility (drawn but unfindable, Build & Test 49272649002).
+        XCTAssertTrue(app.buttons["foodPreferences.diet.vegetarian"].waitForExistence(timeout: 5),
+                      "The first diet chip should be reachable by VoiceOver.")
         let mushrooms = app.buttons["foodPreferences.dislike.mushrooms"]
         let field = app.textFields["foodPreferences.dislikeField"]
-        // The chips are a lazy grid: a chip exists only while on screen, and one swipe's momentum carries the first
-        // row from below the fold to above it. Short held drags (a third of the screen, no fling) stop on it.
+        // Short held drags (a third of the screen, no fling) stop with the chips and the field both on screen.
         let window = app.windows.firstMatch
         for _ in 0..<10 where !(mushrooms.isHittable && field.isHittable) {
             window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
                 .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)),
                        withVelocity: .slow, thenHoldForDuration: 0.1)
         }
-        if !mushrooms.isHittable {
-            // What the tree holds instead (the chip is drawn in the failure shot but not found, 2026-12-14).
-            let tree = app.debugDescription.split(separator: "\n")
-                .filter { $0.contains("ushroom") || $0.contains("oriander") || $0.contains("rather skip") }
-            XCTFail("Food preferences should offer common dislikes. Tree: \(tree.joined(separator: " | "))")
-        }
+        XCTAssertTrue(mushrooms.isHittable, "Food preferences should offer common dislikes.")
         checkpoint(app, "tap a common dislike")
         mushrooms.tap()
         XCTAssertTrue(mushrooms.isSelected, "A tapped dislike chip should show as chosen.")
