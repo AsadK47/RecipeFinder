@@ -24,7 +24,8 @@ enum ShowcaseSeed {
     ]
     /// Six of seven nights: a full week with one night left free reads like a real cook's plan.
     static let plannedNights = 6
-    static let groceryRecipeCount = 3
+    /// Every planned dinner, so Groceries has no "From your plan" card above the list.
+    static let groceryRecipeCount = plannedNights
     static let tickedGroceries = 2
     static let cookbook = [
         Cook(name: "Chicken Pad Thai", rating: 5, daysAgo: 1),
@@ -57,17 +58,18 @@ enum ShowcaseSeed {
 
 extension RecipeStore {
     /// UI-test hook (`-seed-showcase`): fills the plan, groceries and cookbook from `ShowcaseSeed` for the App Store
-    /// frames. Once per launch (a reload mid-test mustn't re-tick the list). Replaces the showcase nights' dinners and
-    /// the list, so shots earlier tests left on the simulator don't show through.
+    /// frames. Once per launch (a reload mid-test mustn't re-tick the list). Replaces the week's meals, the list and
+    /// every other recipe's cooks, so what earlier tests left on the simulator doesn't show through.
     func seedShowcaseIfRequested(into library: [RecipeModel]) -> [RecipeModel] {
         guard ProcessInfo.processInfo.arguments.contains("-seed-showcase"), !didSeedShowcase else { return library }
         didSeedShowcase = true
         let now = Date()
         let planner = MealPlanningManager.shared
-        for plan in ShowcaseSeed.dinnerPlans(from: library, today: now) {
-            planner.removeMealPlan(for: plan.date, mealTime: .dinner)
-            planner.addMealPlan(plan)
+        for offset in 0..<7 {
+            guard let day = Calendar.current.date(byAdding: .day, value: offset, to: now) else { continue }
+            for meal in planner.mealPlans(for: day) { planner.removeMealPlan(for: meal.date, mealTime: meal.mealTime) }
         }
+        for plan in ShowcaseSeed.dinnerPlans(from: library, today: now) { planner.addMealPlan(plan) }
         let shopping = ShoppingListManager.shared
         shopping.clearAllItems()
         shopping.addIngredients(from: ShowcaseSeed.groceryRecipes(from: library))
@@ -77,7 +79,15 @@ extension RecipeStore {
         let cooks = Dictionary(ShowcaseSeed.cookbook.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
         var cookDates: [Date] = []
         let seeded = library.map { recipe in
-            guard recipe.isSampleRecipe, let cook = cooks[recipe.name],
+            guard let cook = cooks[recipe.name], recipe.isSampleRecipe else {
+                guard recipe.lastCookedAt != nil || recipe.cookCount > 0 || recipe.rating > 0 else { return recipe }
+                var uncooked = recipe
+                uncooked.cookCount = 0
+                uncooked.lastCookedAt = nil
+                uncooked.rating = 0
+                return persistence.saveRecipeModel(uncooked) ? uncooked : recipe
+            }
+            guard
                   let cookedAt = Calendar.current.date(byAdding: .day, value: -cook.daysAgo, to: now) else { return recipe }
             var cooked = recipe
             cooked.cookCount = max(cooked.cookCount, 1)

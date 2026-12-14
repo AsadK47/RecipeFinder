@@ -1437,6 +1437,10 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         tab(app, "Groceries", shot: nil)
         let toBuy = app.buttons["To buy"]
         if toBuy.waitForExistence(timeout: 5) { toBuy.tap() }
+        // An old perishable At home (left by the use-soon tests) can bring up "Still got …?" above the list.
+        let later = app.buttons["groceries.stillGot.later"]
+        for _ in 0..<3 where later.waitForExistence(timeout: 2) { later.tap() }
+        XCTAssertFalse(app.buttons["groceries.fromPlan.add"].exists, "The list should already hold the whole plan.")
         let row = app.staticTexts.matching(identifier: "groceries.row.name").firstMatch
         checkpoint(app, "showcase groceries")
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Groceries should list the showcase dinners' ingredients.")
@@ -1448,6 +1452,10 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let pages = app.descendants(matching: .any).matching(identifier: "cookbook.pages").firstMatch
         checkpoint(app, "showcase cookbook")
         XCTAssertTrue(pages.waitForExistence(timeout: 10), "The showcase cooks should fill My Cookbook.")
+        // Latest first, and only the showcase's cooks: earlier tests' cooks are cleared by the seed.
+        let firstPages = app.buttons.matching(identifier: "cookbook.page")
+        XCTAssertEqual(firstPages.element(boundBy: 0).label, "Chicken Pad Thai", "The latest cook should lead.")
+        XCTAssertEqual(firstPages.element(boundBy: 1).label, "Lemon Drizzle Cake", "Only showcase cooks should show.")
         settle()
         snap(app, "appstore-6-cookbook")
     }
