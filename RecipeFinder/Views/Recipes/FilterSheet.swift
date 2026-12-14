@@ -23,9 +23,8 @@ struct FilterSheet: View {
     let fitsYouSummary: String?
     @Binding var fitsYouOnly: Bool
     
-    private let columns = [
-        GridItem(.adaptive(minimum: 100, maximum: 120), spacing: AppTheme.spacing8, alignment: .center)
-    ]
+    /// Built up front, not a `LazyVGrid`: a lazy grid kept its first rows out of VoiceOver (`ColumnsLayout`).
+    private let chipGrid = ColumnsLayout(minimum: 100, maximum: 120, spacing: AppTheme.spacing8)
     
     var body: some View {
         ScrollView {
@@ -92,7 +91,7 @@ struct FilterSheet: View {
                     }
 
                     if !availableCollections.isEmpty {
-                        LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
+                        chipGrid {
                             ForEach(availableCollections) { collection in
                                 RecipeFilterButton(
                                     label: collection.name,
@@ -159,7 +158,7 @@ struct FilterSheet: View {
                         .font(.headline)
                         .adaptiveForegroundColor()
 
-                    LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
+                    chipGrid {
                         ForEach(RecipeFilterCriteria.dietaryFilterOptions, id: \.self) { diet in
                             RecipeFilterButton(
                                 label: diet,
@@ -184,7 +183,7 @@ struct FilterSheet: View {
                             .font(.headline)
                             .adaptiveForegroundColor()
 
-                        LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
+                        chipGrid {
                             ForEach(availableTags, id: \.self) { tag in
                                 RecipeFilterButton(
                                     label: tag,
@@ -206,7 +205,7 @@ struct FilterSheet: View {
                             .font(.headline)
                             .adaptiveForegroundColor()
 
-                        LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
+                        chipGrid {
                             ForEach(availableCuisines, id: \.self) { cuisine in
                                 RecipeFilterButton(
                                     label: cuisine,
@@ -227,7 +226,7 @@ struct FilterSheet: View {
                         .font(.headline)
                         .adaptiveForegroundColor()
 
-                    LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
+                    chipGrid {
                         ForEach(categories, id: \.self) { category in
                             RecipeFilterButton(
                                 label: category,
@@ -247,7 +246,7 @@ struct FilterSheet: View {
                         .font(.headline)
                         .adaptiveForegroundColor()
 
-                    LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
+                    chipGrid {
                         ForEach(difficulties, id: \.self) { difficulty in
                             RecipeFilterButton(
                                 label: difficulty,
@@ -267,7 +266,7 @@ struct FilterSheet: View {
                         .font(.headline)
                         .adaptiveForegroundColor()
 
-                    LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
+                    chipGrid {
                         ForEach(RecipeFilterCriteria.timeOptions, id: \.self) { time in
                             RecipeFilterButton(
                                 label: RecipeFilterCriteria.timeLabel(time),

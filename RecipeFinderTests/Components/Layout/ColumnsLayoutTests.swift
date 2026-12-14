@@ -66,4 +66,37 @@ struct ColumnsLayoutTests {
         #expect(cells.columns == 1)
         #expect(cells.columnWidth == 120)
     }
+
+    /// Appearance's swatches: two flexible columns in a 322 pt card, 12 pt apart.
+    @Test("a fixed count shares the width equally")
+    func fixedCount() {
+        let cells = ColumnsLayout.Cells(width: 322, minimum: 0, maximum: .infinity, spacing: 12, count: 2)
+        #expect(cells.columns == 2)
+        #expect(cells.columnWidth == 155)
+        #expect(cells.leading == 0)
+        #expect(cells.arrange(heights: [44, 44, 44]).origins[2] == CGPoint(x: 0, y: 56))
+    }
+
+    @Test("a fixed count of one fills the width")
+    func fixedOne() {
+        let layout = ColumnsLayout.fixed(1, spacing: 12)
+        let cells = ColumnsLayout.Cells(width: 322, minimum: layout.minimum, maximum: layout.maximum,
+                                        spacing: layout.spacing, count: layout.count)
+        #expect(cells.columns == 1)
+        #expect(cells.columnWidth == 322)
+    }
+
+    @Test("a fixed count below one still gives one column")
+    func fixedZero() {
+        let cells = ColumnsLayout.Cells(width: 322, minimum: 0, maximum: .infinity, spacing: 12, count: 0)
+        #expect(cells.columns == 1)
+    }
+
+    /// Filters: 100–120 pt chips in a 354 pt sheet (402 pt phone less 24 pt padding a side).
+    @Test("filter chips fit three capped columns, centred")
+    func filterChips() {
+        let cells = ColumnsLayout.Cells(width: 354, minimum: 100, maximum: 120, spacing: 8)
+        #expect(cells.columns == 3)
+        #expect(abs(cells.columnWidth - 338.0 / 3) < 0.001)
+    }
 }
