@@ -4,6 +4,11 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · Filters + Appearance — eager `ColumnsLayout` (2c5840a5..f65841dd)
+- **Preventative, said so:** no red run proved FilterSheet's lazy grids hid a row, and Appearance's passed nightly 49059398830; landed anyway so every short chip set uses one eager layout (cost ~2N measurements per pass, fine for hundreds of tags). Rejected SwiftUI `Grid` (can't pick its own column count) and a second layout type (DRY: `count` on `ColumnsLayout`).
+- **Swatch spacing kept:** old `GridItem(.flexible())` columns were ~8 pt apart, rows 12 → `rowSpacing` added rather than accept a 12 pt column gap (both reviewers).
+- **Open:** `.fixed` in an unbounded width measures 0 pt columns — no caller does that today (CHALLENGES).
+
 ## 2026-12-14 · Food preferences chips — eager `ColumnsLayout` (01bb7d2a..d7c21d7d)
 - **Root cause from the tree, not the scroll:** two test-side scroll fixes (short held drags) still failed; a
   diagnostic `XCTFail` with `app.debugDescription` (run 49272649002) showed "Foods you'd rather skip" on screen at

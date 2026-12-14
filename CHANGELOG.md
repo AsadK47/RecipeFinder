@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · Filters and colour themes reach VoiceOver · f65841dd
+- For you: Every chip in Recipes › Filter and every colour in Settings › Appearance & theme is now built up front, so VoiceOver reaches the first row of each set; they look and sit just as before.
+- Behind the build: the column layout made for Food preferences now also takes a fixed column count, with new unit tests and UI checks for the first chip and swatch; a reviewer and a challenger agreed on two tweaks, both fixed before landing.
+
 ## 2026-12-14 · Food preferences chips reach VoiceOver · d7c21d7d
 - For you: Every chip in Food preferences — Mushrooms, Coriander and the top diets included — can now be found and chosen with VoiceOver, and the chips sit in the same tidy two columns as before.
 - Behind the build: a UI test showed the first chips were drawn but missing from what VoiceOver reads, so the screen now lays its chips out with a new tested column layout; a reviewer and a challenger checked both rounds.

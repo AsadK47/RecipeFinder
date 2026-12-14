@@ -22,6 +22,9 @@ the challenger must not raise it again unless the evidence changes) or **Later**
 Format, newest first:
 
 ```
+## 2026-12-14 (item pass: Filters + Appearance eager grids; fixed: swatch column gap, chip id, layout-level `count` test)
+- Not fixed: `ColumnsLayout.fixed` with an unbounded width measures 0 pt columns (`ColumnsLayout.swift` Cells init fallback) — no caller sits in a horizontal ScrollView; Later, if one ever does.
+
 ## 2026-12-14 (item pass: Groceries F3 Return timing; fixed: none needed)
 - ⚔️ [Tests] `testGroceriesReachesAtHomeInOneTap` now times Return alone; lag while typing (`onChange` → `GrocerySuggestions.make` per keystroke, `KitchenShoppingView.swift:102`) is measured by no UI test. Accepted — typing latency is F9's (`PerformanceBudgetTests`), not F3's.
 
