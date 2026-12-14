@@ -1540,14 +1540,13 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         preferences.tap()
         XCTAssertTrue(app.buttons["foodPreferences.diet.vegetarian"].waitForExistence(timeout: 5),
                       "Profile's last row should open Food preferences.")
-        // The chips sit in a LazyVGrid below the fold: they exist only once on screen, and a momentum swipe can
-        // carry the first row past the top (nightly 49202478523 saw rows 3–4, never mushrooms). Short drags
-        // with no momentum (~150 pt, under the ~600 pt viewport) can't skip it.
+        // The chips sit in a LazyVGrid below the fold: a row exists only while on screen. Stop as soon as the
+        // first row is hittable — waiting for the text field too scrolled it off the top (runs 49202478523,
+        // 49277342168: rows 2–4 present, mushrooms gone). Drags of 0.18 × screen height, no momentum.
         let mushrooms = app.buttons["foodPreferences.dislike.mushrooms"]
-        let field = app.textFields["foodPreferences.dislikeField"]
         let dragFrom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
         let dragTo = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42))
-        for _ in 0..<12 where !(mushrooms.isHittable && field.isHittable) {
+        for _ in 0..<12 where !mushrooms.isHittable {
             dragFrom.press(forDuration: 0.1, thenDragTo: dragTo, withVelocity: .slow, thenHoldForDuration: 0.3)
         }
         XCTAssertTrue(mushrooms.isHittable, "Food preferences should offer common dislikes.")
