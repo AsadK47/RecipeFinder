@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 extension XCTestCase {
     /// Screenshot just before a critical step, kept only when the test fails: a red run shows the screens that led
@@ -14,11 +15,21 @@ extension XCTestCase {
 }
 
 extension XCTestCase {
+    /// A main tab's button: the tab bar's on iPhone; on iPad the tabs sit in a sidebar (a cell or button with the
+    /// tab's name) and `app.tabBars` finds nothing (Screenshots `device=ipad` run 49421040591).
+    @MainActor
+    func mainTab(_ app: XCUIApplication, _ name: String) -> XCUIElement {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return app.tabBars.buttons[name] }
+        let types = [XCUIElement.ElementType.button, .cell].map { NSNumber(value: $0.rawValue) }
+        return app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ AND elementType IN %@", name, types)).firstMatch
+    }
+
     /// Opens the Settings tab at its first screen (Profile row, then the settings): a screen left pushed there earlier
     /// is popped with Back.
     @MainActor
     func openSettingsTab(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        app.tabBars.buttons["Settings"].tap()
+        mainTab(app, "Settings").tap()
         let profile = app.buttons["settings.profile"]
         for _ in 0..<5 where !profile.waitForExistence(timeout: 1.5) {
             let back = app.navigationBars.buttons.firstMatch

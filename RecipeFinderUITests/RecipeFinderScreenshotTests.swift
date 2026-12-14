@@ -1416,7 +1416,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         // `CookingTimers`' `as? Bool` reads as unset (on) — run 49375144183 still showed the prompt.
         app.launchArguments += ["-ui-testing", "-seed-showcase", "-timerNotifications", "<false/>"]
         app.launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        XCTAssertTrue(mainTab(app, "Discover").waitForExistence(timeout: 15), "App should reach the main tabs.")
         // Five cooks and a planned week can unlock badges whose sheets would cover the shots.
         dismissBadgeSheet(app)
         let tonight = "Thai Green Curry Chicken"
@@ -1504,7 +1504,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.terminate()
         app.launchArguments += ["-import-fixture"]
         app.launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        XCTAssertTrue(mainTab(app, "Discover").waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
         tab(app, "Recipes", shot: nil)
         let add = app.buttons["recipes.add"]
@@ -1722,7 +1722,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
 
     @MainActor
     private func tab(_ app: XCUIApplication, _ name: String, shot: String?) {
-        let button = app.tabBars.buttons[name]
+        let button = mainTab(app, name)
         guard button.waitForExistence(timeout: 5) else { return }
         button.tap()
         settle()
