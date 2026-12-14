@@ -48,6 +48,15 @@ import Foundation
         #expect(days([]).map(\.date) == (0..<14).map { cal.startOfDay(for: day($0)) })
     }
 
+    /// SHIP_BAR F10: a US-region phone still reads "Monday 30 Nov", not "Monday, Nov 30".
+    @Test func laterDaysReadBritishOnAUSDevice() {
+        var american = cal
+        american.locale = Locale(identifier: "en_US")
+        let shown = PlanDayChoices.days(today: now, plans: [], mealTime: .dinner, calendar: american)
+        #expect(shown[2].title == "Monday 30 Nov")
+        #expect(shown[3].title == "Tuesday 1 Dec")
+    }
+
     @Test func todayIsTonightAndTomorrowIsNamed() {
         let shown = days([])
         #expect(shown[0].title == "Tonight")

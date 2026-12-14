@@ -349,4 +349,40 @@ struct BritishDateTests {
     func spoken() {
         #expect(BritishDate.spoken(Self.date(2026, 11, 23), calendar: Self.calendar) == "23 November 2026")
     }
+    // MARK: SHIP_BAR F10 — en_GB on a US device
+
+    /// What a phone set to the United States hands the formatters: US locale, Sunday-first weeks, New York time.
+    private static let american: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "en_US")
+        calendar.firstWeekday = 1
+        calendar.timeZone = TimeZone(identifier: "America/New_York") ?? .gmt
+        return calendar
+    }()
+
+    private static func usDate(_ year: Int, _ month: Int, _ day: Int) -> Date {
+        american.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) ?? .distantPast
+    }
+
+    @Test("a US device still reads day before month, no comma")
+    func americanDevice() {
+        let date = Self.usDate(2026, 11, 28)
+        #expect(BritishDate.full(date, calendar: Self.american) == "28 Nov 2026")
+        #expect(BritishDate.weekdayDay(date, calendar: Self.american) == "Saturday 28 Nov")
+        #expect(BritishDate.month(date, calendar: Self.american) == "November 2026")
+        #expect(BritishDate.day(date, now: Self.usDate(2026, 12, 1), calendar: Self.american) == "28 Nov")
+        #expect(BritishDate.spoken(date, calendar: Self.american) == "28 November 2026")
+    }
+
+    /// The range's separators are ICU's (an en dash, spacing varies by iOS), so only the order is pinned.
+    @Test("a week's range reads day first on a US device", arguments: [
+        (BritishDateTests.usDate(2026, 11, 23), BritishDateTests.usDate(2026, 11, 29), "23", "29 Nov"),
+        (BritishDateTests.usDate(2026, 11, 30), BritishDateTests.usDate(2026, 12, 6), "30 Nov", "6 Dec"),
+    ])
+    func americanRange(first: Date, last: Date, starts: String, ends: String) {
+        let range = BritishDate.range(first, last, calendar: Self.american)
+        #expect(range.hasPrefix(starts))
+        #expect(range.hasSuffix(ends))
+        #expect(range.contains("–"))
+    }
 }

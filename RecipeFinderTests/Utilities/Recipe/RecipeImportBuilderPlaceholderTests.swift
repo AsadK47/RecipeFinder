@@ -26,6 +26,18 @@ struct RecipeImportBuilderPlaceholderTests {
         )
     }
 
+    /// SHIP_BAR F10: the kept import line reads British on a US-region phone ("14 Dec 2026", not "Dec 14, 2026").
+    @Test("import notes date the recipe day first")
+    func importDateIsBritish() throws {
+        var american = Calendar(identifier: .gregorian)
+        american.locale = Locale(identifier: "en_US")
+        american.timeZone = try #require(TimeZone(identifier: "America/New_York"))
+        let now = try #require(american.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 9)))
+        let notes = RecipeImportBuilder().buildNotes(from: makeData(rawIngredients: [], instructions: []), now: now,
+                                                     calendar: american)
+        #expect(notes == "Imported · 14 Dec 2026\nhttps://example.com/recipe")
+    }
+
     @Test("no ingredients → empty, not a 'See recipe' placeholder")
     func noFabricatedIngredient() {
         let recipe = RecipeImportBuilder().build(from: makeData(rawIngredients: [], instructions: ["Cook."]))

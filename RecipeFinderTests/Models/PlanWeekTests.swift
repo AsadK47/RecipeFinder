@@ -71,14 +71,17 @@ import Foundation
         #expect(PlanWeek.opening(showing: day(dayOffset), today: now, calendar: cal) == expected)
     }
 
-    /// The header shows every week by its dates, this one too ("‹ Nov 23 – 29 ›", Plan redesign slice 1), read in the
-    /// calendar's own time zone and locale so the day numbers can't slip a day on a host west of London.
+    /// The header shows every week by its dates, this one too ("‹ 23–29 Nov ›", Plan redesign slice 1), read in the
+    /// calendar's own time zone so the day numbers can't slip a day on a host west of London; British order on this
+    /// en_US calendar (SHIP_BAR F10).
     @Test(arguments: [(0, ["23", "29"], ["Nov"]), (1, ["30", "6"], ["Nov", "Dec"]), (-1, ["16", "22"], ["Nov"]),
                       (2, ["7", "13"], ["Dec"])])
     func everyWeekShowsItsDates(offset: Int, days: [String], months: [String]) {
         let title = PlanWeek.title(nights: nights(offset), calendar: cal)
         #expect(title.split(whereSeparator: { !$0.isNumber }).map(String.init) == days)
         for month in months { #expect(title.contains(month)) }
+        #expect(title.hasPrefix(days[0]))
+        #expect(title.hasSuffix(months[months.count - 1]))
         #expect(!title.contains("week"))
     }
 
@@ -138,6 +141,10 @@ import Foundation
         #expect(grid.prefix(6).allSatisfy { $0 == nil })
         #expect(grid[6] == cal.date(from: DateComponents(year: 2026, month: 11, day: 1)))
         #expect(grid.compactMap { $0 }.count == 30)
+    }
+
+    @Test func monthHeaderNamesMonthAndYear() {
+        #expect(PlanWeek.monthTitle(monthsFromNow: 1, today: now, calendar: cal) == "December 2026")
     }
 
     @Test func nextMonthIsDecember() {

@@ -1,7 +1,8 @@
 import Foundation
 
-/// Profile's dates, British on every device (owner 2026-12-10, "23 Nov" not "Nov 23, 2026"): the year only when it
-/// isn't this year, and "today" / "yesterday" where a relative day reads better. Pure so the wording is pinned by tests.
+/// The app's dates, British on every device (owner 2026-12-10, "23 Nov" not "Nov 23, 2026"; SHIP_BAR F10): the year
+/// only when it isn't this year, and "today" / "yesterday" where a relative day reads better. Pure so the wording is
+/// pinned by tests that run with a US calendar.
 enum BritishDate {
     static let locale = Locale(identifier: "en_GB")
 
@@ -18,6 +19,29 @@ enum BritishDate {
     /// What VoiceOver reads: "23 November 2026".
     static func spoken(_ date: Date, calendar: Calendar = .current) -> String {
         formatter(template: "dMMMMyyyy", calendar: gregorian(in: calendar)).string(from: date)
+    }
+
+    /// "28 Nov 2026", year always: text that is kept (import notes) and Plan's day header.
+    static func full(_ date: Date, calendar: Calendar = .current) -> String {
+        formatter(template: "dMMMyyyy", calendar: gregorian(in: calendar)).string(from: date)
+    }
+
+    /// "Saturday 28 Nov": Plan's day titles.
+    static func weekdayDay(_ date: Date, calendar: Calendar = .current) -> String {
+        formatter(template: "EEEEdMMM", calendar: gregorian(in: calendar)).string(from: date)
+    }
+
+    /// "November 2026": Plan's month header.
+    static func month(_ date: Date, calendar: Calendar = .current) -> String {
+        formatter(template: "MMMMyyyy", calendar: gregorian(in: calendar)).string(from: date)
+    }
+
+    /// "23–29 Nov", "30 Nov – 6 Dec": Plan's week header, `first` and `last` both shown.
+    static func range(_ first: Date, _ last: Date, calendar: Calendar = .current) -> String {
+        let gregorian = gregorian(in: calendar)
+        let style = Date.IntervalFormatStyle(locale: locale, calendar: gregorian, timeZone: gregorian.timeZone)
+            .day().month(.abbreviated)
+        return (min(first, last)..<max(first, last)).formatted(style)
     }
 
     /// Gregorian years whatever the device calendar (a Buddhist or Japanese calendar would show 2569 or an era), in
