@@ -146,4 +146,78 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Try these examples:"].exists,
                        "The dead example links should no longer ship.")
     }
+
+    // MARK: - F6: a core task is at most 3 taps from its tab (SHIP_BAR.md)
+
+    /// Taps `element` once it's ready and counts it toward the task's budget.
+    @MainActor
+    private func countedTap(_ element: XCUIElement, _ message: String, taps: inout Int) {
+        tapWhenReady(element, message)
+        taps += 1
+    }
+
+    /// F6: Recipes → a recipe → Cook opens cooking mode in 2 taps.
+    @MainActor
+    func testStartCookingTakesAtMostThreeTaps() {
+        let app = launchApp()
+        var taps = 0
+        countedTap(element(app, id: "recipe.row"), "Recipes should list a recipe.", taps: &taps)
+        countedTap(app.buttons["Start Cooking Mode"], "A recipe page should lead with Cook.", taps: &taps)
+        XCTAssertTrue(element(app, id: "cooking.progress").waitForExistence(timeout: 5), "Cook should open cooking mode.")
+        XCTAssertLessThanOrEqual(taps, 3, "F6: starting to cook took \(taps) taps.")
+    }
+
+    /// F6: Recipes → a recipe → Plan → a night plans it (Undo toast) in 3 taps.
+    @MainActor
+    func testPlanAMealTakesAtMostThreeTaps() {
+        let app = launchApp()
+        var taps = 0
+        countedTap(element(app, id: "recipe.row"), "Recipes should list a recipe.", taps: &taps)
+        countedTap(app.buttons["recipe.addToPlan"], "A recipe page should offer Plan.", taps: &taps)
+        XCTAssertTrue(app.buttons["planDay.1"].waitForExistence(timeout: 5), "Plan should offer the next 14 days.")
+        // "Pick a night for X": a night that doesn't already hold X, so the tap changes the plan and offers Undo.
+        let lead = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Pick a '")).firstMatch.label
+        let recipeName = lead.range(of: " for ").map { String(lead[$0.upperBound...]) } ?? lead
+        let night = (1..<14).map { app.buttons["planDay.\($0)"] }
+            .first { !$0.label.contains(recipeName) } ?? app.buttons["planDay.1"]
+        countedTap(night, "Plan should offer a free night.", taps: &taps)
+        let undo = app.buttons["toast.action"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5), "Picking a night should plan it and offer Undo.")
+        XCTAssertLessThanOrEqual(taps, 3, "F6: planning a meal took \(taps) taps.")
+        undo.tap()   // leave the plan as it was for later tests
+    }
+
+    /// F6: Recipes → a recipe → Shop → Add puts its ingredients on Groceries in 3 taps.
+    @MainActor
+    func testAddToGroceriesTakesAtMostThreeTaps() {
+        let app = launchApp()
+        var taps = 0
+        countedTap(element(app, id: "recipe.row"), "Recipes should list a recipe.", taps: &taps)
+        countedTap(app.buttons["Add all ingredients to groceries"], "A recipe page should offer Shop.", taps: &taps)
+        countedTap(app.buttons["shop.confirm"], "Shop should confirm the ingredients to add.", taps: &taps)
+        let added = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'added to Groceries'")).firstMatch
+        XCTAssertTrue(added.waitForExistence(timeout: 5), "Adding should confirm with a toast.")
+        XCTAssertLessThanOrEqual(taps, 3, "F6: adding to groceries took \(taps) taps.")
+    }
+
+    /// F6: Recipes → + → the box → Continue starts reading a link in 3 taps (typing stands in for the paste; the
+    /// system Paste button would make it 2). example.com has no recipe, so nothing is saved.
+    @MainActor
+    func testImportALinkTakesAtMostThreeTaps() {
+        let app = launchApp()
+        var taps = 0
+        countedTap(app.buttons["recipes.add"], "Recipes should offer +.", taps: &taps)
+        let box = element(app, id: "add.input")
+        countedTap(box, "The Add a recipe sheet should lead with the paste box.", taps: &taps)
+        box.typeText("https://example.com/pancakes")
+        countedTap(app.buttons["add.continue"], "A link in the box should offer Continue.", taps: &taps)
+        let started = NSPredicate { _, _ in
+            app.descendants(matching: .any)["add.reading"].exists
+                || app.staticTexts["Couldn't read this page"].exists
+                || app.buttons["draft.name"].exists
+        }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: started, object: nil)], timeout: 15),
+                       .completed, "Continue should start reading the link.")
+        XCTAssertLessThanOrEqual(taps, 3, "F6: importing a link took \(taps) taps.")
+    }
 }
