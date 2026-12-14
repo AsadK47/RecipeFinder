@@ -52,8 +52,9 @@ enum VisibleChange {
 extension XCTestCase {
     /// SHIP_BAR F3 "Action with no visible result": runs `action`, then fails unless every `change` shows within
     /// `budget` (1 s). The clock starts when `action` returns — XCUITest's tap and typeText return once the app is
-    /// idle — and stops at the start of the look that sees the change, so a slow accessibility query on a loaded
-    /// simulator isn't counted as the app's delay. A change seen after the budget but within 5 s fails as slow; one
+    /// idle — and stops, per change, at the start of the look that first sees it, so a slow accessibility query on a
+    /// loaded simulator isn't counted as the app's delay. Work that blocks the main thread inside the tap is F9's
+    /// (`PerformanceBudgetTests`), not this budget's. A change seen after the budget but within 5 s fails as slow; one
     /// never seen fails as missing. `.appears` / `.disappears` also fail when the element was already in that state
     /// before the action: no change happened.
     @MainActor
@@ -76,29 +77,29 @@ extension XCTestCase {
         }
         action()
         let start = Date()
-        func holds() -> Bool {
-            zip(changes, before).allSatisfy { change, label in
-                switch change {
+        // Each change keeps the start of its own first look that saw it: one change's slow query isn't billed to another.
+        var seenAt = [TimeInterval?](repeating: nil, count: changes.count)
+        while Date().timeIntervalSince(start) <= 5 {
+            for index in changes.indices where seenAt[index] == nil {
+                let lookStart = Date().timeIntervalSince(start)
+                let holds = switch changes[index] {
                 case .appears(let element): element.exists
                 case .disappears(let element): !element.exists
-                case .relabels(let element): element.exists && element.label != label
+                case .relabels(let element): element.exists && element.label != before[index]
                 }
+                if holds { seenAt[index] = lookStart }
             }
-        }
-        var seenAt: TimeInterval?
-        while seenAt == nil {
-            let lookStart = Date().timeIntervalSince(start)
-            if holds() { seenAt = lookStart; break }
-            if lookStart > 5 { break }
+            if !seenAt.contains(where: { $0 == nil }) { break }
             RunLoop.current.run(until: Date().addingTimeInterval(0.1))
         }
-        guard let seenAt else {
+        let slowest = seenAt.compactMap { $0 }.max() ?? 0
+        guard !seenAt.contains(where: { $0 == nil }) else {
             checkpoint(app, "F3 no change: \(what)")
             return XCTFail("F3 \(what): no visible change within 5 s.", file: file, line: line)
         }
-        if seenAt > budget {
+        if slowest > budget {
             checkpoint(app, "F3 slow: \(what)")
-            XCTFail(String(format: "F3 %@: visible change took %.1f s, budget %.1f s.", what, seenAt, budget),
+            XCTFail(String(format: "F3 %@: visible change took %.1f s, budget %.1f s.", what, slowest, budget),
                     file: file, line: line)
         }
     }

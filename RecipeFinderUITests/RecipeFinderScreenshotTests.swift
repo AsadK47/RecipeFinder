@@ -1155,8 +1155,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(pick.waitForExistence(timeout: 5), "Pick dinner should open the recipe picker.")
         settle()
         snap(app, "71-plan-picker")
-        // F2/F3: the day's Pick dinner card gives way to the planned dinner.
-        assertVisibleChange(app, "Picking a recipe plans the day's dinner", .disappears(pick), .disappears(add)) {
+        // F3: the picker closes at once; F2 is the dinner label check below (the card under the sheet may be hidden
+        // from the accessibility tree, so it can't be a before/after here).
+        assertVisibleChange(app, "Picking a recipe closes the picker", .disappears(pick)) {
             pick.tap()
         }
         dismissBadgeSheet(app)
