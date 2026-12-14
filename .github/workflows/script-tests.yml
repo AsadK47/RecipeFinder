@@ -12,6 +12,9 @@ on:
       - 'CHANGELOG.md'
       - 'docs/APP-STORE.md'
       - '.github/workflows/script-tests.yml'
+      - 'tools/screen-surfaces-allowlist.txt'
+      - 'RecipeFinder/Views/**'
+      - 'RecipeFinder/Components/**'
   pull_request:
     paths:
       - '**.py'
@@ -19,6 +22,9 @@ on:
       - 'CHANGELOG.md'
       - 'docs/APP-STORE.md'
       - '.github/workflows/script-tests.yml'
+      - 'tools/screen-surfaces-allowlist.txt'
+      - 'RecipeFinder/Views/**'
+      - 'RecipeFinder/Components/**'
   workflow_dispatch:
 
 permissions:
@@ -46,6 +52,8 @@ jobs:
             echo "== $f"
             python3 -m unittest discover -v -s "$(dirname "$f")" -p "$(basename "$f")"
           done
+      - name: Screens use AppBackground and appCard (SHIP_BAR F1)
+        run: python3 tools/screen-surfaces-check.py
       - name: App Store listing meets limits and copy rules
         run: python3 tools/app-store-check.py
       - name: CHANGELOG parses for the website
