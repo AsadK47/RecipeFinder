@@ -10,20 +10,26 @@ struct ColumnsLayout: Layout {
     let spacing: CGFloat
     /// A fixed column count (like `GridItem(.flexible())` × n) instead of as many as fit at `minimum`.
     var count: Int?
+    /// Space between rows when it differs from the space between columns.
+    var rowSpacing: CGFloat?
 
     /// `count` equal columns sharing the width, like a `LazyVGrid` of flexible items.
-    static func fixed(_ count: Int, spacing: CGFloat) -> ColumnsLayout {
-        ColumnsLayout(minimum: 0, maximum: .infinity, spacing: spacing, count: count)
+    static func fixed(_ count: Int, spacing: CGFloat, rowSpacing: CGFloat? = nil) -> ColumnsLayout {
+        ColumnsLayout(minimum: 0, maximum: .infinity, spacing: spacing, count: count, rowSpacing: rowSpacing)
+    }
+
+    /// The cells for a given width — both layout passes go through here, so tests cover what is drawn.
+    func cells(width: CGFloat) -> Cells {
+        Cells(width: width, minimum: minimum, maximum: maximum, spacing: spacing, count: count, rowSpacing: rowSpacing)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let cells = Cells(width: proposal.replacingUnspecifiedDimensions().width,
-                          minimum: minimum, maximum: maximum, spacing: spacing, count: count)
+        let cells = self.cells(width: proposal.replacingUnspecifiedDimensions().width)
         return cells.arrange(heights: heights(of: subviews, in: cells)).size
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let cells = Cells(width: bounds.width, minimum: minimum, maximum: maximum, spacing: spacing, count: count)
+        let cells = self.cells(width: bounds.width)
         let heights = heights(of: subviews, in: cells)
         let origins = cells.arrange(heights: heights).origins
         for (index, subview) in subviews.enumerated() {
@@ -46,9 +52,12 @@ struct ColumnsLayout: Layout {
         /// Space before the first column, so capped columns sit centred.
         let leading: CGFloat
         let spacing: CGFloat
+        let rowSpacing: CGFloat
 
-        init(width: CGFloat, minimum: CGFloat, maximum: CGFloat, spacing: CGFloat, count: Int? = nil) {
+        init(width: CGFloat, minimum: CGFloat, maximum: CGFloat, spacing: CGFloat, count: Int? = nil,
+             rowSpacing: CGFloat? = nil) {
             self.spacing = spacing
+            self.rowSpacing = rowSpacing ?? spacing
             guard width.isFinite, width > 0 else {
                 columns = max(1, count ?? 1)
                 columnWidth = minimum
@@ -71,13 +80,13 @@ struct ColumnsLayout: Layout {
             var top: CGFloat = 0
             for height in rowHeights {
                 rowTops.append(top)
-                top += height + spacing
+                top += height + rowSpacing
             }
             let origins = heights.indices.map { index in
                 CGPoint(x: leading + CGFloat(index % columns) * (columnWidth + spacing), y: rowTops[index / columns])
             }
             let width = leading * 2 + columnWidth * CGFloat(columns) + spacing * CGFloat(columns - 1)
-            return (origins, CGSize(width: width, height: rowHeights.isEmpty ? 0 : top - spacing))
+            return (origins, CGSize(width: width, height: rowHeights.isEmpty ? 0 : top - rowSpacing))
         }
     }
 }

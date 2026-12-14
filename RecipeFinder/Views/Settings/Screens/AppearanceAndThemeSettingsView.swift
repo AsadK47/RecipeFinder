@@ -9,7 +9,7 @@ struct AppearanceAndThemeSettingsView: View {
     /// Two columns squeeze names like "Raspberry" at accessibility text sizes, so they get one. Built up front, not a
     /// `LazyVGrid`: a lazy grid kept its first rows out of VoiceOver (`ColumnsLayout`).
     private var swatchGrid: ColumnsLayout {
-        .fixed(dynamicTypeSize.isAccessibilitySize ? 1 : 2, spacing: AppTheme.spacing12)
+        .fixed(dynamicTypeSize.isAccessibilitySize ? 1 : 2, spacing: AppTheme.spacing8, rowSpacing: AppTheme.spacing12)
     }
 
     private let appearanceModes = ["System", "Light", "Dark"]

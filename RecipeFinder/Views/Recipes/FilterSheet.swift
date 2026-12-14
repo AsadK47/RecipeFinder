@@ -166,6 +166,7 @@ struct FilterSheet: View {
                             ) {
                                 toggleSelection(diet, in: $selectedDietaryFilters)
                             }
+                            .accessibilityIdentifier("filters.diet.\(diet.lowercased())")
                         }
                     }
 
