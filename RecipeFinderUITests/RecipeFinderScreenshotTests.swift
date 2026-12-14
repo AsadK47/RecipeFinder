@@ -1155,7 +1155,10 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(pick.waitForExistence(timeout: 5), "Pick dinner should open the recipe picker.")
         settle()
         snap(app, "71-plan-picker")
-        pick.tap()
+        // F2/F3: the day's Pick dinner card gives way to the planned dinner.
+        assertVisibleChange(app, "Picking a recipe plans the day's dinner", .disappears(pick), .disappears(add)) {
+            pick.tap()
+        }
         dismissBadgeSheet(app)
         let dinner = app.descendants(matching: .any).matching(identifier: "plan.meal.Dinner").firstMatch
         XCTAssertTrue(dinner.waitForExistence(timeout: 5))
@@ -1220,13 +1223,15 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         }
         let before = night.label
         let nightID = night.identifier
-        night.tap()
-        XCTAssertTrue(night.waitForNonExistence(timeout: 5), "Picking a day should close the sheet.")
         let undo = app.buttons["toast.action"]
+        // F3: picking a day closes the sheet and confirms with an Undo toast.
+        assertVisibleChange(app, "Picking a day adds to the plan", .disappears(night), .appears(undo)) {
+            night.tap()
+        }
         checkpoint(app, "undo toast")
-        XCTAssertTrue(undo.waitForExistence(timeout: 5), "Adding should confirm with an Undo toast.")
-        undo.tap()
-        XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "Undo should close the toast.")
+        assertVisibleChange(app, "Undo closes the toast", .disappears(undo)) {
+            undo.tap()
+        }
         // Undo leaves the night as it was.
         addToPlan.tap()
         let again = app.buttons[nightID]
@@ -1606,8 +1611,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         clear.tap()
         let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clear all items'")).firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Clearing should ask to confirm.")
-        confirm.tap()
-        XCTAssertTrue(confirm.waitForNonExistence(timeout: 5), "Confirming should close the dialog.")
+        // F3: the list empties — the plan's card or the empty message takes its place.
+        let emptied = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == 'groceries.fromPlan.add' OR label == 'Your groceries list is empty'")).firstMatch
+        assertVisibleChange(app, "Clear all items empties To buy", .disappears(confirm), .appears(emptied)) {
+            confirm.tap()
+        }
     }
 
     /// Lets images load and any toast fade before the shot.

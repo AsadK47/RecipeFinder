@@ -38,3 +38,68 @@ extension XCTestCase {
                       file: file, line: line)
     }
 }
+
+/// What a tap must visibly do on screen (SHIP_BAR F2/F3).
+enum VisibleChange {
+    /// Not on screen before the action, on screen after it (a new row, a toast).
+    case appears(XCUIElement)
+    /// On screen before the action, gone after it (a deleted row, a closed card).
+    case disappears(XCUIElement)
+    /// Its label after the action differs from its label before (a count, a value).
+    case relabels(XCUIElement)
+}
+
+extension XCTestCase {
+    /// SHIP_BAR F3 "Action with no visible result": runs `action`, then fails unless every `change` shows within
+    /// `budget` (1 s). The clock starts when `action` returns — XCUITest's tap and typeText return once the app is
+    /// idle — and stops at the start of the look that sees the change, so a slow accessibility query on a loaded
+    /// simulator isn't counted as the app's delay. A change seen after the budget but within 5 s fails as slow; one
+    /// never seen fails as missing. `.appears` / `.disappears` also fail when the element was already in that state
+    /// before the action: no change happened.
+    @MainActor
+    func assertVisibleChange(_ app: XCUIApplication, _ what: String, _ changes: VisibleChange...,
+                             budget: TimeInterval = 1, file: StaticString = #filePath, line: UInt = #line,
+                             action: () -> Void) {
+        let before: [String?] = changes.map { change -> String? in
+            switch change {
+            case .appears(let element):
+                XCTAssertFalse(element.exists, "F3 \(what): already on screen before the action.", file: file, line: line)
+                return nil
+            case .disappears(let element):
+                XCTAssertTrue(element.exists, "F3 \(what): not on screen before the action.", file: file, line: line)
+                return nil
+            case .relabels(let element):
+                XCTAssertTrue(element.waitForExistence(timeout: 5), "F3 \(what): nothing to relabel on screen.",
+                              file: file, line: line)
+                return element.label
+            }
+        }
+        action()
+        let start = Date()
+        func holds() -> Bool {
+            zip(changes, before).allSatisfy { change, label in
+                switch change {
+                case .appears(let element): element.exists
+                case .disappears(let element): !element.exists
+                case .relabels(let element): element.exists && element.label != label
+                }
+            }
+        }
+        var seenAt: TimeInterval?
+        while seenAt == nil {
+            let lookStart = Date().timeIntervalSince(start)
+            if holds() { seenAt = lookStart; break }
+            if lookStart > 5 { break }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        guard let seenAt else {
+            checkpoint(app, "F3 no change: \(what)")
+            return XCTFail("F3 \(what): no visible change within 5 s.", file: file, line: line)
+        }
+        if seenAt > budget {
+            checkpoint(app, "F3 slow: \(what)")
+            XCTFail(String(format: "F3 %@: visible change took %.1f s, budget %.1f s.", what, seenAt, budget),
+                    file: file, line: line)
+        }
+    }
+}

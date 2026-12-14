@@ -122,13 +122,14 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         // A name unique to this test, so a rerun on a shared simulator finds it already there rather than toggled off.
         let field = app.textFields["groceries.search"]
         tapWhenReady(field, "The header field should be there on At home.")
-        field.typeText("Saffron threads\n")
+        // F2/F3: the new item is listed in the kitchen straight away, on the screen it was added from.
+        assertVisibleChange(app, "Return adds Saffron threads to the kitchen", .appears(app.staticTexts["Saffron threads"])) {
+            field.typeText("Saffron threads\n")
+        }
         checkpoint(app, "after adding to the kitchen")
         // The suggestions echo what was typed ("Add \"Saffron threads\""); they close only once the add went through.
         XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
                       "Return on At home should add the item and close the suggestions.")
-        let added = app.staticTexts["Saffron threads"]
-        XCTAssertTrue(added.waitForExistence(timeout: 5), "The new item should be listed in the kitchen.")
 
         tapWhenReady(app.buttons["To buy"], "The switch should lead back to the shopping list.")
         XCTAssertTrue(element(app, id: "groceries.atHome").waitForNonExistence(timeout: 5),
@@ -161,10 +162,12 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     private func removeRow(_ app: XCUIApplication, named name: String, timeout: TimeInterval = 5) {
         let row = app.staticTexts[name]
         guard row.waitForExistence(timeout: timeout) else { return }
-        row.swipeLeft()
-        let delete = app.buttons["Delete"]
-        if delete.waitForExistence(timeout: 2) { delete.tap() }
-        XCTAssertTrue(row.waitForNonExistence(timeout: 5), "\(name) should be removed after the test.")
+        // F3: the row is gone within a second of Delete.
+        assertVisibleChange(app, "Delete removes \(name)", .disappears(row)) {
+            row.swipeLeft()
+            let delete = app.buttons["Delete"]
+            if delete.waitForExistence(timeout: 2) { delete.tap() }
+        }
     }
 
     /// Discover's one slim line: tonight's planned dinner, and Cook opens cooking mode straight away.
