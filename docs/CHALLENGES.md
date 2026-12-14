@@ -1556,3 +1556,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Tests] `ColumnsLayoutTests` cover `Cells` maths only; a slip in `placeSubviews` (e.g. swapped x/y) is caught by the UI test and screenshots, not a unit test.
 - ⚔️ [Speculative] With an unspecified width proposal `ColumnsLayout.swift:13` sizes against SwiftUI's 10 pt fallback; its one host (padded VStack in a ScrollView) always gives a real width.
 
+## 2026-12-14 (F6 tap counts — accepted, not fixed)
+- ⚔️ [Tests] The cook's real link path is + → Paste → Save; `PasteButton` is a system secure control, so `testImportALinkTakesAtMostThreeTaps` types the link and stops at reading (Save needs a real recipe page).
+- ⚔️ [Tests] The `taps <= 3` asserts can't fail on their own (each counted tap adds 1); an added step fails the wait for the next screen instead.
+- ⚔️ [State] `testAddToGroceriesTakesAtMostThreeTaps` leaves the first recipe's ingredients on To buy; tests needing an empty list clear it first (`RecipeFinderScreenshotTests.swift` GroceriesFromPlan), as `testCaptureScreenshots` already does.
+- ⚔️ [Spec] F6 is measured from Recipes for all four; Plan's own day + → recipe is 2 taps in `testZZZPlanCalendarAndAddToPlan`; Groceries' typed add is one field.

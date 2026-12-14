@@ -17,6 +17,10 @@ anything else between entries):
 - For you: In Groceries › Manage Stores, swiping a store away now closes the gap neatly, and once the last one goes the list shows "No stores yet" under the box where you add one.
 - Behind the build: new tests add two stores, swipe each away and check every row still shows something; a reviewer and a challenger found 6 gaps in the test, all fixed before landing.
 
+## 2026-12-14 · Core tasks stay three taps away · fd7fb168
+- For you: Starting to cook, planning a meal, adding a recipe's ingredients to Groceries and starting a link import are each checked on every build to stay within three taps of Recipes.
+- Behind the build: four new UI tests count the taps for each task and time the plan and groceries confirmations; a reviewer and a challenger caught a button label shared by two controls, fixed before landing.
+
 ## 2026-12-14 · Filters and colour themes reach VoiceOver · f65841dd
 - For you: Every chip in Recipes › Filter and every colour in Settings › Appearance & theme is now built up front, so VoiceOver reaches the first row of each set; they look and sit just as before.
 - Behind the build: the column layout made for Food preferences now also takes a fixed column count, with new unit tests and UI checks for the first chip and swatch; a reviewer and a challenger agreed on two tweaks, both fixed before landing.
