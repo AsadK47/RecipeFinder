@@ -61,10 +61,12 @@ import Testing
         let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == tonight })
         let plan = CookingPlan(prePrep: recipe.prePrepInstructions, steps: recipe.instructions)
         let step = ShowcaseSeed.cookingFrameStep
+        // testZZZZZZShowcaseFrames steps to the literal "Step 5 of 8"; change both together.
+        #expect(step == 5)
         #expect(step > 1 && step < recipe.instructions.count, "Step \(step) of \(recipe.instructions.count)")
         let index = 1 + recipe.prePrepInstructions.count + step - 1
         try #require(plan.items.indices.contains(index))
-        #expect(plan.positionDescription(at: index) == "Step \(step) of 8")
+        #expect(plan.positionDescription(at: index) == "Step 5 of 8")
         #expect((plan.timerMinutes(at: index) ?? 0) > 0, "No timer in: \(plan.items[index].displayText)")
     }
 }

@@ -1403,7 +1403,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(same.waitForNonExistence(timeout: 5), "Answering should settle that question: \(asked)")
     }
 
-    /// App Store frames 2, 3, 4 and 6 (`docs/APP-STORE.md` › Screenshots) from `-seed-showcase`: a week of varied
+    /// App Store frames 2–6 (`docs/APP-STORE.md` › Screenshots) from `-seed-showcase`: a week of varied
     /// dinners from tonight, the list the plan writes with two ticked, five rated cooks. Sorts last, and runs only
     /// in the Screenshots workflow (`SCREENSHOT_DIR` set): the seed replaces a week of plans and the grocery list,
     /// which Build & Test's UI shards share with other tests.
@@ -1411,7 +1411,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     func testZZZZZZShowcaseFrames() {
         guard ProcessInfo.processInfo.environment["SCREENSHOT_DIR"]?.isEmpty == false else { return }
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-seed-showcase"]
+        // Timer alerts off (argument domain, not saved): frame 5's timer would otherwise ask for notifications and,
+        // once denied, show the "Notifications are off" card above it.
+        app.launchArguments += ["-ui-testing", "-seed-showcase", "-timerNotifications", "NO"]
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         // Five cooks and a planned week can unlock badges whose sheets would cover the shots.
@@ -1463,8 +1465,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "appstore-6-cookbook")
 
         // Frame 5 last, so its running timer can't show on the other frames: tonight's Cook → "Step 5 of 8" (the
-        // simmer, `ShowcaseSeed.cookingFrameStep`) with its timer started. Steps both ways: cooking mode resumes
-        // where an earlier run on this simulator left the recipe.
+        // simmer, `ShowcaseSeed.cookingFrameStep`) with its timer started. Each launch opens cooking mode on the
+        // ingredient list (resume memory is per session; `-ui-testing` clears saved timers).
         dismissBadgeSheet(app)
         tab(app, "Discover", shot: nil)
         let cook = app.buttons["discover.tonight.cook"]
@@ -1475,28 +1477,22 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let frameStep = "Step 5 of 8"
         let position = app.descendants(matching: .any).matching(identifier: "cooking.progress").firstMatch
         XCTAssertTrue(position.waitForExistence(timeout: 5), "Cooking mode should show its position.")
-        for _ in 0..<12 {
-            let value = position.value as? String ?? ""
-            guard value != frameStep else { break }
-            let ahead = value.hasPrefix("Step ") && (Int(value.split(separator: " ")[1]) ?? 0) > 5
-            checkpoint(app, "showcase step \(value)")
-            app.buttons[ahead ? "cooking.back" : "cooking.next"].tap()
+        for _ in 0..<8 where position.value as? String != frameStep {
+            checkpoint(app, "showcase step \(position.value as? String ?? "")")
+            app.buttons["cooking.next"].tap()
             settle(1)
         }
         XCTAssertEqual(position.value as? String, frameStep, "Frame 5 should be the simmer step.")
-        let pill = app.descendants(matching: .any).matching(identifier: "cooking.timer").firstMatch
         let startTimer = app.buttons["cooking.startTimer"]
-        // A timer left running by an earlier run shows as the pill already.
-        if !pill.exists {
-            XCTAssertTrue(startTimer.waitForExistence(timeout: 3), "The simmer step should offer a timer.")
-            checkpoint(app, "showcase start timer")
-            startTimer.tap()
-            // Starting a timer asks for notification permission once.
-            let allowPrompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Don’t Allow"]
-            if allowPrompt.waitForExistence(timeout: 6) { allowPrompt.tap() }
-        }
+        XCTAssertTrue(startTimer.waitForExistence(timeout: 3), "The simmer step should offer a timer.")
+        checkpoint(app, "showcase start timer")
+        startTimer.tap()
+        let pill = app.descendants(matching: .any).matching(identifier: "cooking.timer").firstMatch
         XCTAssertTrue(pill.waitForExistence(timeout: 3), "The started timer should show as a pill.")
         settle(2)
+        // Timer alerts are off for this launch, so no permission prompt and no "Notifications are off" card.
+        XCTAssertFalse(app.descendants(matching: .any)["notificationsOff.note"].exists,
+                       "Nothing should sit above the timer in frame 5.")
         snap(app, "appstore-5-cooking")
     }
 
