@@ -115,7 +115,8 @@ struct ContentView: View {
         }
         .sheet(item: $pendingFileImport, onDismiss: {
             fileImportBusy = false
-            if let shownFileURL { fileKeeper.forget(shownFileURL) }
+            // Cancelled: let it go. A failed save keeps it, so a relaunch can offer it again.
+            if let shownFileURL, pendingFileSaveError == nil { fileKeeper.forget(shownFileURL) }
             shownFileURL = nil
             fileSaveError = pendingFileSaveError
             pendingFileSaveError = nil

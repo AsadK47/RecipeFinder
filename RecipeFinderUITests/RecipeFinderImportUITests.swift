@@ -126,15 +126,15 @@ final class RecipeFinderImportUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-ui-testing", "-ui-onboarding", "-ui-shared-file"]
         app.launch()
-        XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 10), "First run should open on onboarding.")
+        checkpoint(app, "first run before onboarding")
+        XCTAssertTrue(app.buttons["Next"].firstMatch.waitForExistence(timeout: 10), "First run should open on onboarding.")
         app.terminate()
 
         app.launchArguments = ["-ui-testing", "-ui-onboarding"]
         app.launch()
-        XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 10), "Onboarding should show again.")
-        while app.buttons["Next"].exists { app.buttons["Next"].tap() }
-        checkpoint(app, "last onboarding slide")
-        app.buttons["Get Started"].tap()
+        checkpoint(app, "relaunch before onboarding")
+        XCTAssertTrue(app.buttons["Next"].firstMatch.waitForExistence(timeout: 10), "Onboarding should show again.")
+        finishOnboarding(app)
 
         XCTAssertTrue(
             app.staticTexts["UI Test Soup"].waitForExistence(timeout: 10),
@@ -149,11 +149,24 @@ final class RecipeFinderImportUITests: XCTestCase {
         app.buttons["Cancel"].firstMatch.tap()
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 10), "Onboarding should show again.")
-        while app.buttons["Next"].exists { app.buttons["Next"].tap() }
-        app.buttons["Get Started"].tap()
+        checkpoint(app, "relaunch before onboarding")
+        XCTAssertTrue(app.buttons["Next"].firstMatch.waitForExistence(timeout: 10), "Onboarding should show again.")
+        finishOnboarding(app)
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10), "Onboarding should end on the tabs.")
         XCTAssertFalse(app.staticTexts["UI Test Soup"].waitForExistence(timeout: 5),
                        "A cancelled shared file should not come back on the next launch.")
+    }
+
+    /// Pages through onboarding: a paged TabView can keep a neighbour's "Next" in the tree, so it's bounded and uses
+    /// the first match.
+    @MainActor
+    private func finishOnboarding(_ app: XCUIApplication) {
+        let getStarted = app.buttons["Get Started"].firstMatch
+        for _ in 0..<6 where !(getStarted.exists && getStarted.isHittable) {
+            app.buttons["Next"].firstMatch.tap()
+        }
+        checkpoint(app, "last onboarding slide")
+        XCTAssertTrue(getStarted.waitForExistence(timeout: 5), "Onboarding should end on Get Started.")
+        getStarted.tap()
     }
 }

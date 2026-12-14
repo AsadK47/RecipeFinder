@@ -132,7 +132,11 @@ struct SharedFileKeeper: Sendable {
 
     /// The file kept by an earlier launch, held again; nil (and forgotten) when it can no longer be found.
     func restore(tap: UUID = UUID()) -> SharedFileOpen.HeldFile? {
-        guard let kept = store.decodable(Kept.self, forKey: Self.storageKey) else { return nil }
+        guard let kept = store.decodable(Kept.self, forKey: Self.storageKey) else {
+            // An entry that no longer decodes would be logged and copied aside on every launch.
+            if store.data(forKey: Self.storageKey) != nil { store.removeObject(forKey: Self.storageKey) }
+            return nil
+        }
         do {
             if let file = SharedFileOpen.hold(try resolve(kept.bookmark), tap: tap) {
                 // Re-kept so the path `forget` compares is the one this launch resolved (a moved file, a stale bookmark).
