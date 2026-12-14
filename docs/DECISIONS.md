@@ -4,6 +4,18 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · Launch kit frame 1, import (owner #31, af0a0afa..37413d32)
+- a DEBUG `-import-fixture` fetcher answers any link with a local
+  JSON-LD page read by the real parser — the frame can't depend on (or show) someone else's blog; link on
+  `example.com` (reserved). Picture = Meat Lasagne's bundled art (`bundled-art:` reference), name "Weeknight Lasagne"
+  (no bundled clash → no duplicate alert). Captured last, on a relaunch, and not saved, so frames 2–6 and later runs
+  never see it. Rejected: live fetch of a real blog (flaky, someone else's content). **Pre-mortem:** (1) parser misses
+  times/yield → banner on frame → `reviewOpensWithoutTheLowConfidenceBanner` + UI assert; (2) picture missing →
+  `pictureIsABundledIllustration` + `draft.photo` "Change photo"; (3) fixture reaches release → `#if DEBUG` around the
+  enum + factory branch, release path is `RecipeImporter()`.
+- Every check gates the snap (challenger): Screenshots publishes on failure with `--clobber`, so an error card
+  must never replace the good frame. Fixture says 800g, not "2 x 400g tins" — the parser drops the "2 x" (Inbox 🐞).
+
 ## 2026-12-14 · Launch kit frame 5, cooking mode (owner #31, 9aa069b8..b99aec8b)
 - taken last in `testZZZZZZShowcaseFrames` so the running
   timer can't show on frames 2/3/4/6; reached by Discover's tonight Cook (the loop's own path), not Recipes. Step 5 of 8

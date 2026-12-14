@@ -124,12 +124,12 @@ Order follows the loop (PRODUCT.md: Find → Plan → Get → Cook). Captions si
 Frames 2–6 come from the DEBUG `-seed-showcase` state (`ShowcaseSeed.swift`) via
 `testZZZZZZShowcaseFrames` as `appstore-<#>-<screen>.png` (dispatch Screenshots with
 `tests=RecipeFinderScreenshotTests/testZZZZZZShowcaseFrames`; on `main` they publish to the `screenshots` release).
-Frame 1 is still to capture. Frame 5 is tonight's "Step 5 of 8" (`ShowcaseSeed.cookingFrameStep`) with its timer running. Frame 4's two ticked lines sit at the end of their aisle (ticked lines sink), so
+Frame 1 pastes a link answered by a local blog page (DEBUG `-import-fixture`, `ShowcaseImportFixture.swift`: JSON-LD read by the real parser, Meat Lasagne's illustration as its picture) and shows the recipe ready to save; it isn't saved, so later frames and runs never see it. Frame 5 is tonight's "Step 5 of 8" (`ShowcaseSeed.cookingFrameStep`) with its timer running. Frame 4's two ticked lines sit at the end of their aisle (ticked lines sink), so
 the "2/100 completed" bar shows them.
 
 | # | Caption | Screen (UI test name) | Must show |
 |---|---|---|---|
-| 1 | Paste a link. Get a recipe. | Add → Paste a link → saved recipe | a real blog link becoming a clean recipe with its picture |
+| 1 | Paste a link. Get a recipe. | Add → Paste a link → recipe ready to save (`appstore-1-import`) | a real blog link becoming a clean recipe with its picture |
 | 2 | Find dinner you'll love | Discover feed | photo cards from mixed cuisines, a filled "Tonight" line |
 | 3 | Your week, planned | Plan | 5+ nights filled, tonight highlighted |
 | 4 | The list writes itself | Groceries › To buy | items from 3+ recipes grouped by aisle, 2 ticked |
