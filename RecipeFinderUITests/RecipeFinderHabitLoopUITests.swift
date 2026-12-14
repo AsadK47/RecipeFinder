@@ -157,6 +157,25 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         taps += 1
     }
 
+    /// The first plan or groceries add on a fresh simulator earns a badge whose full-screen cover hides the toast
+    /// (`MealPlanningManager`/`ShoppingListManager` → `unlockBadge`); either one is the tap's visible result.
+    @MainActor
+    private func toastOrBadge(_ app: XCUIApplication, _ toast: NSPredicate) -> XCUIElement {
+        let badge = NSPredicate(format: "label ==[c] 'Badge Earned!'")
+        return app.descendants(matching: .any)
+            .matching(NSCompoundPredicate(orPredicateWithSubpredicates: [toast, badge])).firstMatch
+    }
+
+    /// Drags away a badge cover if one shows, so the flow's own toast is reachable again.
+    @MainActor
+    private func dismissBadgeIfShown(_ app: XCUIApplication) {
+        let badge = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Badge Earned!'")).firstMatch
+        guard badge.exists else { return }
+        let window = app.windows.firstMatch
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+            .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        XCTAssertTrue(badge.waitForNonExistence(timeout: 5), "The badge cover should close.")
+    }
     /// F6: Recipes → a recipe → Cook opens cooking mode in 2 taps.
     @MainActor
     func testStartCookingTakesAtMostThreeTaps() {
@@ -185,9 +204,11 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
             ?? nights.first { !$0.label.contains(recipeName) } ?? app.buttons["planDay.1"]
         let undo = app.buttons["toast.action"]
         taps += 1
-        assertVisibleChange(app, "Picking a night plans it", .appears(undo)) { night.tap() }
+        assertVisibleChange(app, "Picking a night plans it",
+                            .appears(toastOrBadge(app, NSPredicate(format: "identifier == 'toast.action'")))) { night.tap() }
         XCTAssertLessThanOrEqual(taps, 3, "F6: planning a meal took \(taps) taps.")
-        undo.tap()   // leave the plan as it was for later tests
+        dismissBadgeIfShown(app)
+        if undo.waitForExistence(timeout: 2) { undo.tap() }   // leave the plan as it was for later tests
     }
 
     /// F6: Recipes → a recipe → Shop → Add puts its ingredients on Groceries in 3 taps.
@@ -199,10 +220,11 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         countedTap(app.buttons["recipe.shop"], "A recipe page should offer Shop.", taps: &taps)
         let confirm = app.buttons["shop.confirm"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Shop should confirm the ingredients to add.")
-        let added = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'added to Groceries'")).firstMatch
+        let added = toastOrBadge(app, NSPredicate(format: "label ENDSWITH 'added to Groceries'"))
         taps += 1
         assertVisibleChange(app, "Adding confirms with a toast", .appears(added)) { confirm.tap() }
         XCTAssertLessThanOrEqual(taps, 3, "F6: adding to groceries took \(taps) taps.")
+        dismissBadgeIfShown(app)
     }
 
     /// F6: Recipes → + → the box → Continue starts reading a typed link in 3 taps. A cook's path is + → Paste → Save
