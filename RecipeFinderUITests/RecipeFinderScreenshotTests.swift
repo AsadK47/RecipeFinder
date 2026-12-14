@@ -1550,7 +1550,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
                 .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)),
                        withVelocity: .slow, thenHoldForDuration: 0.1)
         }
-        XCTAssertTrue(mushrooms.isHittable, "Food preferences should offer common dislikes.")
+        if !mushrooms.isHittable {
+            // What the tree holds instead (the chip is drawn in the failure shot but not found, 2026-12-14).
+            let tree = app.debugDescription.split(separator: "\n")
+                .filter { $0.contains("ushroom") || $0.contains("oriander") || $0.contains("rather skip") }
+            XCTFail("Food preferences should offer common dislikes. Tree: \(tree.joined(separator: " | "))")
+        }
         checkpoint(app, "tap a common dislike")
         mushrooms.tap()
         XCTAssertTrue(mushrooms.isSelected, "A tapped dislike chip should show as chosen.")
