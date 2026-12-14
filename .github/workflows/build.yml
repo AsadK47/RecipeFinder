@@ -17,6 +17,7 @@ on:
       - 'tools/**'
       - '.github/scripts/**'
       - '!.github/scripts/shard-ui-tests.py'   # used by the UI shards
+      - '!.github/scripts/restore_file_dates.py'   # used by the prepare action
       - '.github/workflows/testflight*.yml'
       - '.github/workflows/screenshots.yml'
       - '.github/workflows/cleanup-agent-branches.yml'
@@ -28,6 +29,7 @@ on:
       - 'tools/**'
       - '.github/scripts/**'
       - '!.github/scripts/shard-ui-tests.py'   # used by the UI shards
+      - '!.github/scripts/restore_file_dates.py'   # used by the prepare action
       - '.github/workflows/testflight*.yml'
       - '.github/workflows/screenshots.yml'
       - '.github/workflows/cleanup-agent-branches.yml'

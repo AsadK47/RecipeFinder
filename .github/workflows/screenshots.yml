@@ -40,18 +40,7 @@ jobs:
       # Reuse Build & Test's compiled output (read-only) instead of building from scratch every time.
       - name: Restore file dates
         run: |
-          python3 - <<'EOF'
-          import os, subprocess
-          out = subprocess.run(["git", "log", "--format=@%ct", "--name-only"],
-                               capture_output=True, text=True, check=True).stdout
-          seen, ts = set(), None
-          for line in out.splitlines():
-              if line.startswith("@"):
-                  ts = int(line[1:])
-              elif line and line not in seen and os.path.isfile(line):
-                  seen.add(line)
-                  os.utime(line, (ts, ts))
-          EOF
+          python3 .github/scripts/restore_file_dates.py
           defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
 
       - name: Restore build cache
