@@ -160,6 +160,22 @@ struct GroceryStoresTests {
         #expect(sut.items.first?.stores.isEmpty == true)
     }
 
+    /// Owner #45: each save is another list change landing while the swipe-delete row animates out — a store no item
+    /// carries changes the stores only, so the list itself isn't written.
+    @Test("Deleting a store no item carries writes the stores only")
+    func deleteUntaggedStoreWritesStoresOnly() throws {
+        let backing = InMemoryShoppingListStore()
+        let sut = ShoppingListManager(storage: try makeStorage(), shoppingListStore: backing)
+        sut.addStore("Aldi")
+        sut.addItem(name: "Rice")
+        let writesBefore = backing.writeCount
+
+        sut.deleteStore("Aldi")
+        #expect(backing.writeCount - writesBefore == 1)
+        #expect(sut.stores.isEmpty)
+        #expect(sut.items.map(\.name) == ["Rice"])
+    }
+
     @Test("Assigning tags only the chosen items, and unassigning removes the tag")
     func bulkAssignAndUnassign() throws {
         let sut = ShoppingListManager(storage: try makeStorage(), shoppingListStore: InMemoryShoppingListStore())
