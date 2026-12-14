@@ -54,7 +54,7 @@ enum ShowcaseImportFixture {
         "500g beef mince",
         "1 onion, finely chopped",
         "2 garlic cloves, crushed",
-        "2 x 400g tins chopped tomatoes",
+        "800g tinned chopped tomatoes",
         "2 tbsp tomato purée",
         "1 tsp dried oregano",
         "50g butter",
