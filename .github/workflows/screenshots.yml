@@ -6,6 +6,10 @@ name: Screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      tests:
+        description: "Tests to run under RecipeFinderUITests (a class, or Class/testName for one screen)"
+        default: RecipeFinderScreenshotTests
 
 permissions:
   contents: write
@@ -14,7 +18,7 @@ jobs:
   capture:
     name: Capture screenshots
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
-    timeout-minutes: 50   # boot (10) + capture (36) caps + ~4 setup/publish, so publish always gets its turn
+    timeout-minutes: 65   # boot (10) + capture (45) caps + ~4 setup/publish (measured 49312104148) + margin, so publish always gets its turn
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -80,15 +84,19 @@ jobs:
             --cellularMode active --cellularBars 4 --wifiBars 3
 
       # Capped so a slow run still publishes the shots it took (step timeout counts as failure(), cancel doesn't).
+      # 45, not 36: the whole class took over 36 min in 48513069516, 48521308047 and 49312104148 (cut at the Plan tests).
       - name: Capture
-        timeout-minutes: 36
+        timeout-minutes: 45
+        env:
+          TESTS: ${{ inputs.tests || 'RecipeFinderScreenshotTests' }}
         run: |
+          case "$TESTS" in RecipeFinderScreenshotTests*) ;; *) echo "::error::tests must be in RecipeFinderScreenshotTests"; exit 1;; esac
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/shots"
           TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots" xcodebuild test \
             -scheme RecipeFinder \
             -destination "id=$SIM" \
-            -only-testing:RecipeFinderUITests/RecipeFinderScreenshotTests \
+            -only-testing:"RecipeFinderUITests/$TESTS" \
             -derivedDataPath DerivedData \
             -resultBundlePath Screenshots.xcresult \
             -parallel-testing-enabled NO \
