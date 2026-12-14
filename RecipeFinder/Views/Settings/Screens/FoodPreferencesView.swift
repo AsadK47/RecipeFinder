@@ -6,9 +6,8 @@ struct FoodPreferencesView: View {
     @Environment(\.foodPreferences) private var foodPreferences
     @State private var newDislike = ""
 
-    private let columns = [
-        GridItem(.adaptive(minimum: 120, maximum: 200), spacing: AppTheme.spacing8, alignment: .center)
-    ]
+    /// Built up front, not a `LazyVGrid`: the lazy grid kept its first rows out of VoiceOver (`ColumnsLayout`).
+    private let chipGrid = ColumnsLayout(minimum: 120, maximum: 200, spacing: AppTheme.spacing8)
 
     private var preferences: FoodPreferences { foodPreferences.preferences }
 
@@ -19,7 +18,7 @@ struct FoodPreferencesView: View {
                 why: "Discover and Plan my week suggest recipes that look like a fit for how you eat. "
                     + RecipeFilterCriteria.dietaryFootnote
             ) {
-                LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
+                chipGrid {
                     ForEach(FoodPreferences.Diet.allCases) { diet in
                         RecipeFilterButton(label: diet.title, isSelected: preferences.diets.contains(diet)) {
                             update { $0.diets.formSymmetricDifference([diet]) }
@@ -35,7 +34,7 @@ struct FoodPreferencesView: View {
                 why: "Recipes that list these are left out of suggestions. Always check labels."
             ) {
                 VStack(alignment: .leading, spacing: AppTheme.spacing16) {
-                    LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
+                    chipGrid {
                         ForEach(FoodPreferences.Allergen.allCases) { allergen in
                             RecipeFilterButton(label: allergen.title, isSelected: preferences.avoid.contains(allergen)) {
                                 update { $0.avoid.formSymmetricDifference([allergen]) }
@@ -82,7 +81,7 @@ struct FoodPreferencesView: View {
                 .fontWeight(.semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
+            chipGrid {
                 ForEach(CommonDislike.allCases) { common in
                     let isSelected = preferences.dislikes(common)
                     RecipeFilterButton(label: common.title, isSelected: isSelected) {

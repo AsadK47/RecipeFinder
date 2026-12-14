@@ -22,6 +22,9 @@ the challenger must not raise it again unless the evidence changes) or **Later**
 Format, newest first:
 
 ```
+## 2026-12-14 (item pass: Groceries F3 Return timing; fixed: none needed)
+- ⚔️ [Tests] `testGroceriesReachesAtHomeInOneTap` now times Return alone; lag while typing (`onChange` → `GrocerySuggestions.make` per keystroke, `KitchenShoppingView.swift:102`) is measured by no UI test. Accepted — typing latency is F9's (`PerformanceBudgetTests`), not F3's.
+
 ## 2026-12-14 (item pass: F3/F2 `assertVisibleChange`; fixed: per-change timing, under-sheet precondition, store/staple empty states, post-suggestions check, unused case)
 - ⚔️ [Assumption] The 1 s clock starts when XCUITest's tap returns, i.e. after the app is idle: a tap that blocks the main thread 3 s still passes (`XCTestCase+Checkpoint.swift`). Kept — the tap's own latency is F9's (`PerformanceBudgetTests`); starting the clock before the action would bill typing and swipe setup.
 - ⚔️ [Break] Clear all items keeps staples (`ShoppingListManager.swift:373`): with a staple and no plan card, `emptied` never appears → false red. No UI test makes a staple today.
@@ -1544,3 +1547,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 ### 2026-12-14 · F1 surface lint (`agent/f1-surface-lint`) — not fixed
 - `backdrop` rule depends on line layout: a chain split over two lines escapes it, and a one-line scrim (`Color.black.opacity(0.4).ignoresSafeArea()`) or `Color.clear` tap-catcher would be flagged — allowlist it with a reason; a Swift-syntax parser is out of proportion for a grep check (reviewer 2026-12-14). Later.
+
+## 2026-12-14 (Food preferences chips / `ColumnsLayout` — accepted, not fixed)
+- ⚔️ [Tests] `RecipeFinderScreenshotTests.swift:1544` checks `foodPreferences.diet.vegetarian` before any scroll, so it would also pass on the old lazy grid; only the dislike chip check (`:1555`) proves the fix.
+- ⚔️ [Tests] `ColumnsLayoutTests` cover `Cells` maths only; a slip in `placeSubviews` (e.g. swapped x/y) is caught by the UI test and screenshots, not a unit test.
+- ⚔️ [Speculative] With an unspecified width proposal `ColumnsLayout.swift:13` sizes against SwiftUI's 10 pt fallback; its one host (padded VStack in a ScrollView) always gives a real width.
+

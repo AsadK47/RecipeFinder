@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · Food preferences chips reach VoiceOver · d7c21d7d
+- For you: Every chip in Food preferences — Mushrooms, Coriander and the top diets included — can now be found and chosen with VoiceOver, and the chips sit in the same tidy two columns as before.
+- Behind the build: a UI test showed the first chips were drawn but missing from what VoiceOver reads, so the screen now lays its chips out with a new tested column layout; a reviewer and a challenger checked both rounds.
+
 ## 2026-12-14 · Dates read the British way · 31162f24
 - For you: Plan's days, weeks and months, the "Planned for …" message and the date saved with an imported recipe now read day first — "Monday 30 Nov", "23–29 Nov", "14 Dec 2026" — whatever region your phone is set to.
 - Behind the build: new tests set a United States calendar and failed on the old dates before the fix; a reviewer and a challenger checked it, and their 4 catches were fixed before landing.

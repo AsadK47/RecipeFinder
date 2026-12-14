@@ -1538,10 +1538,21 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         if app.navigationBars["Milestones"].exists { app.navigationBars.buttons.firstMatch.tap() }
         for _ in 0..<6 where !preferences.isHittable { app.swipeUp(velocity: .slow) }
         preferences.tap()
+        XCTAssertTrue(app.navigationBars["Food preferences"].waitForExistence(timeout: 5),
+                      "The Food preferences row should open its screen.")
+        // A grid's first row once never reached accessibility (drawn but unfindable, Build & Test 49272649002).
+        XCTAssertTrue(app.buttons["foodPreferences.diet.vegetarian"].waitForExistence(timeout: 5),
+                      "The first diet chip should be reachable by VoiceOver.")
         let mushrooms = app.buttons["foodPreferences.dislike.mushrooms"]
-        XCTAssertTrue(mushrooms.waitForExistence(timeout: 5), "Food preferences should offer common dislikes.")
         let field = app.textFields["foodPreferences.dislikeField"]
-        for _ in 0..<6 where !(mushrooms.isHittable && field.isHittable) { app.swipeUp(velocity: .slow) }
+        // Short held drags (a third of the screen, no fling) stop with the chips and the field both on screen.
+        let window = app.windows.firstMatch
+        for _ in 0..<10 where !(mushrooms.isHittable && field.isHittable) {
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)),
+                       withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        XCTAssertTrue(mushrooms.isHittable, "Food preferences should offer common dislikes.")
         checkpoint(app, "tap a common dislike")
         mushrooms.tap()
         XCTAssertTrue(mushrooms.isSelected, "A tapped dislike chip should show as chosen.")

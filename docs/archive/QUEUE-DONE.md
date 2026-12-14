@@ -2,6 +2,30 @@
 
 Ticked Queue items moved unchanged from `BACKLOG.md` (2026-12-13) so agents read less each run.
 
+- [x] **Large Class: `TodayView` (379 lines)** — 379→292: pure `TodaySnapshot` + `TodayFeed.shelves(excluding:)`, intro cards to `TodayIntroCards.swift` (46d38d1, d81af16).
+- [x] **Batch A — Large Class: `RecipeDetailView+Content.swift` (745) + `RecipeDetailView` (398)** — Content 794→295,
+  Detail 474→286 over 4 slices (e3ba711..2ce0a78): nutrition label, star rating, shop sheet, timer, cook history, facts
+  card, notes → own views; copy in tested `RecipeDetailCopy`; actions → `RecipeDetailView+Actions.swift` +
+  `RecipeModel.recordingCook`.
+- [x] **Batch B — Duplicate Code: persisted managers.** — already done by Data safety 1/4: Collection, Kitchen,
+  MealPlanning, ShoppingList, Badge (and Profile) share `MirroredSnapshot`; CookingStreak keeps `LegacyBlobMigration`
+  on purpose (add-only cook dates, union on sync). Verified by builder 2026-11-17, no code change.
+- [x] **Batch C — Duplicate Code: chip styling** — the 12×6 `Capsule().fill` chip was copied in 4 files (FilterChip,
+  store picker, Clear All, Data cleared) → `.chipStyle(fill)` in `View+AppCard.swift` (e39fe71); other capsules differ
+  on purpose.
+- [x] **Batch D — Large Class: big screens** — `RecipeSearchView` (515), `CookingModeView`
+  (392): extract subviews + move logic into tested pure functions. One branch per screen. **✅ Screen 1
+  (0de6457..d52b80d):** MealPlanningView 440→278 — `WeekGroceryPlan`, `MealPlanDayContent` (+ tests),
+  `MealPlanningView+Actions.swift`. `RecipeImportView` no longer exists. **✅ Screen 2 (2e7db80..eaaccc2):**
+  RecipeSearchView 515→191 (+Content 124, +Actions 138) — `SharedImportPlan`, `RecipeLibraryFacets` (+ tests), one
+  `filters` value for 11 filter states. **✅ Screen 3 (705446b..7f4580c):** CookingModeView 392→201 —
+  `CookingModeParts.swift` (progress bar, checklist, nav row, finished card), timer parsing + session lines → `CookingPlan`.
+- [x] **Batch E — Large Class: `PersistenceController+RecipeWrites` (445)** — 449→254: field mapping → `+RecipeSaveParameters` (147), seed + merge-restore → `+RecipeBatchWrites` (62) (c663219, 46d6749). `updateRecipesInBackground` moves to `+RecipeBatchWrites` after agent/recently-deleted lands.
+- [x] **Large Class: `RecipeWizardView` (376 lines, limit ~300)** — 242 lines after Manual 2/3 slice 3 (14b1f63).
+- [x] 🟡 `StepIngredientMatcher.partialAmountWords` lacks "quarter", "third", "last": "a quarter of the corn oil" shows the whole amount (batch 8 reworded around it). Add them with a test, plus a catalogue-wide test that runs the matcher over every bundled step (no test does today) (challenger 2026-12-10, own-words batch 8)
+- [x] 🟡 Filters footnote — Vegetarian tag sits on rennet cheeses (cheddar, mascarpone) — state one standard in the filter footnote ("cheese counted as vegetarian") (owner 2026-11-25, CHALLENGES 160) — ✅ owner #41, 80354bb5
+- [x] 🟡 Screenshot 13-web-search (main) — ✅ owner #33 2026-12-13 — the Ideas chips' blue text on the teal card is hard to read — use primary text on the chip fill (AGENT_LESSONS 6) (reviewer 2026-11-24)
+- [x] 🟡 .github/scripts/fetch_testflight_feedback.py:16 — "no trace is left" overclaims (Apple keeps its copy) → "no public trace"; test names still say "variable", not "secret" (reviewer 2026-11-27)
 - [x] **App vision reset** (owner 2026-11-29, approved "do it asap, don't wait for me"; vision in `docs/PRODUCT.md` › The app; why in `docs/DECISIONS.md`; supersedes Design pass tab layouts — **no other agent changes Today/Discover, Recipes, Plan or Me/You layout outside these slices**). Slices, one branch each, reviewed against PRODUCT.md: ✅ (A, landed 2f2fc78) tabs → Discover · Recipes · Plan · Groceries, feed moves to Discover with slim Tonight line, Recipes library only, Me tab → You avatar sheet (badges small, Settings inside); ✅ (B, landed ab8bc8c) Food preferences (diet, 14 UK allergens, dislikes, household size) in You + first-Discover skippable card + feed filter chip + Privacy Policy line (two reviewers); ✅ (C, landed 3ff6c19) Plan calendar (week grid + month, tap + to add, drag to move) + Add to plan half sheet from every recipe with Undo toast; ✅ (D, landed 3d96dc1) use-by estimates from bundled USDA FoodKeeper (CC0) + UK overrides, replacing `StillGotCheck.keepsDays` category guesses.
 - [x] **Theme palette by colour theory** (owner 2026-11-21: "use colour theory to determine best colours").
   ✅ **Slice 1 landed** 1a5ba5a..a45fecd (builder 2026-11-21): 8 OKLCH food hues (Tomato, Saffron, Honey, Herb, Teal,
