@@ -144,5 +144,16 @@ final class RecipeFinderImportUITests: XCTestCase {
         shot.name = "Import — Shared file after first run"
         shot.lifetime = .keepAlways
         add(shot)
+
+        // Cancelled means done: the next launch must not offer it again.
+        app.buttons["Cancel"].firstMatch.tap()
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 10), "Onboarding should show again.")
+        while app.buttons["Next"].exists { app.buttons["Next"].tap() }
+        app.buttons["Get Started"].tap()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10), "Onboarding should end on the tabs.")
+        XCTAssertFalse(app.staticTexts["UI Test Soup"].waitForExistence(timeout: 5),
+                       "A cancelled shared file should not come back on the next launch.")
     }
 }

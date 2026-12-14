@@ -106,6 +106,13 @@ struct SharedFileKeeper: Sendable {
         store: .shared, bookmark: { try makeBookmark($0) }, resolve: { try resolveBookmark($0) }
     )
 
+    /// An opened URL: held and kept when it is a shared recipe file; nil (and nothing kept) for anything else.
+    func receive(_ url: URL) -> SharedFileOpen.HeldFile? {
+        guard let file = SharedFileOpen.hold(url) else { return nil }
+        keep(url)
+        return file
+    }
+
     /// Remembers `url` in place of any file kept before.
     func keep(_ url: URL) {
         do {

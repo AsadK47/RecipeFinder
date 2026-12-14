@@ -153,6 +153,8 @@ struct ContentView: View {
             pendingFileSaveError = "\"\(recipe.name)\" couldn't be saved. Please try again."
             return
         }
+        // Let go now, not when the sheet finishes closing: the app closed in between would offer it again.
+        if let shownFileURL { fileKeeper.forget(shownFileURL) }
         select(.recipes)
     }
 

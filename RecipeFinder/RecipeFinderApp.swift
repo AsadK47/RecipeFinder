@@ -287,9 +287,7 @@ struct AppRootView: View {
             }
         }
         .onOpenURL { url in
-            guard let file = SharedFileOpen.hold(url) else { return }
-            SharedFileKeeper.shared.keep(url)
-            openedFile = file
+            if let file = SharedFileKeeper.shared.receive(url) { openedFile = file }
         }
         .onAppear {
             keepAwake.appBecameActive(settingOn: keepScreenAwake)
