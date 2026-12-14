@@ -180,6 +180,18 @@ struct RecipeFilterCriteriaTests {
         #expect(RecipeFilterCriteria.dietaryFilterOptions == ["Vegetarian", "Vegan"])
     }
 
+    @Test("The diet chips say how cheese is counted, and the inference counts it that way (owner #41)")
+    func vegetarianCheeseNote() {
+        #expect(RecipeFilterCriteria.dietaryFootnote == "Cheese counted as vegetarian — check labels for rennet.")
+        let cheesy = RecipeModel(
+            name: "Cheese Board", category: "Main", difficulty: "Basic", prepTime: "10 minutes", cookingTime: "0 minutes",
+            baseServings: 2,
+            ingredients: ["mature cheddar", "mascarpone"].map { Ingredient(baseQuantity: 1, unit: "", name: $0) },
+            prePrepInstructions: [], instructions: [], notes: ""
+        )
+        #expect(DietaryInference.infer(cheesy).isVegetarian)
+    }
+
     @Test("Multiple dietary filters require all to be satisfied")
     func dietaryFilterAllRequired() {
         let recipes = [

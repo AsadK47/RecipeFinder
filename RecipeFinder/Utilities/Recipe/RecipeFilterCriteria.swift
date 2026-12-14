@@ -12,6 +12,9 @@ struct RecipeFilterCriteria: Hashable {
     /// Diet chips the filter sheet offers: the diets `DietaryInference` tags bundled recipes with.
     /// Gluten-Free, Dairy-Free, Nut-Free, Low-Carb and Keto return with *Your diet, everywhere* (owner 2026-11-25).
     static let dietaryFilterOptions = ["Vegetarian", "Vegan"]
+    /// One line under the diet chips: `DietaryInference` tags rennet cheeses (cheddar, mascarpone) vegetarian, so the
+    /// filter states that standard (owner #41, CHALLENGES 160).
+    static let dietaryFootnote = "Cheese counted as vegetarian — check labels for rennet."
 
     var searchText: String = ""
     var ingredientSearchText: String = ""

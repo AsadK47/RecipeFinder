@@ -169,6 +169,10 @@ struct FilterSheet: View {
                             }
                         }
                     }
+
+                    Text(RecipeFilterCriteria.dietaryFootnote)
+                        .font(.caption)
+                        .adaptiveSecondaryForeground()
                 }
 
                 Divider()
