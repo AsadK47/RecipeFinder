@@ -62,6 +62,10 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 <!-- challenger adds new entries at the top, right below this line -->
 
+## 2026-12-14 (item pass: owner #40 imported cuisine words; fixed: plant-based tagged Vegan, joined diets kept as cuisine, "Gluten-Free" vs editor "Gluten Free" facets)
+- ⚔️ [Data] `isNonCuisineOnly` read-back applies to any recipe with `sourceText`: "Fusion" or "Healthy" typed on an import's cuisine reads as none and the next save stores it empty. Accepted: the word lists hold no real cuisine; comment at `PersistenceController+RecipeFetch.swift` corrected.
+- ⚔️ [Data] Old imports whose cuisine was "Vegetarian" read back with no cuisine and don't gain the tag (read-time only, no write; re-import keeps stored tags). Accepted: matches the #37-era course-word decision.
+
 ## 2026-12-14 (item pass: owner #37 lists after a late store open; fixed: active-retry test couldn't fail, late open kept iCloud sync off)
 - ⚔️ [Tests] `RecipeFinderApp.listReloads` / `reloadListsWhenStoreOpensLate` have no test — dropping a manager from the list fails nothing (app-root glue, same B6 gap); `shoppingListReloadShowsTheStoreAfterALateOpen` covers the reload itself.
 - ⚔️ [Break] `FoodPreferencesManager`, `ThemeStore` and other UserDefaults-only settings read at launch aren't re-read on a late open; if the settings file was locked too they show defaults until relaunch (pre-existing).
