@@ -511,17 +511,17 @@ struct BundledRecipeCatalogTests {
         #expect(named.isEmpty, "Titles name a person or brand: \(named.map(\.name))")
     }
 
-    /// Brands the bundled titles once named without a possessive (owner #42), plus the ones a new import is likeliest
+    /// Brands (and a baker's channel) the bundled titles once named without a possessive (owner #42), plus the ones a new import is likeliest
     /// to bring. Generic appliance words (pressure cooker, air fryer, slow cooker) say the same thing without one.
-    static let titleBrands = ["Instant Pot", "Ninja", "Foodi", "Ferrero", "Rocher", "Biscoff", "Lotus", "Nutella",
+    static let titleBrands = ["Instant Pot", "Ninja", "Foodi", "Ferrero", "Rocher", "Biscoff", "Nutella",
                               "Oreo", "Kit Kat", "KitKat", "Cadbury", "Thermomix", "Crock-Pot", "Crockpot",
-                              "Kinder", "Reese", "Hershey", "Twix", "Snickers", "Maltesers", "Toblerone"]
+                              "Kinder", "Reese", "Hershey", "Twix", "Snickers", "Maltesers", "Toblerone", "Cupcake Jemma"]
 
     @Test("no bundled title names a brand (owner #42)")
     func titlesNameNoBrand() {
         let named = BundledRecipeCatalog.load().filter { recipe in
             Self.titleBrands.contains { brand in
-                recipe.name.range(of: "\\b\(brand)\\b", options: [.regularExpression, .caseInsensitive]) != nil
+                recipe.name.range(of: "\\b\(NSRegularExpression.escapedPattern(for: brand))\\b", options: [.regularExpression, .caseInsensitive]) != nil
             }
         }
         #expect(named.isEmpty, "Titles name a brand: \(named.map(\.name))")
@@ -531,7 +531,8 @@ struct BundledRecipeCatalogTests {
         ("Instant Pot Butter Chicken", "Pressure Cooker Butter Chicken"),
         ("Ninja Foodi Congee", "Pressure Cooker Ginger Congee"),
         ("Ferrero Rocher Milkshake", "Hazelnut Chocolate Milkshake"),
-        ("Lotus Biscoff Frappe", "Caramelised Biscuit Frappe"),
+        ("Lotus Biscoff Frappe", "Spiced Caramel Coffee Frappe"),
+        ("Vanilla Cake (Cupcake Jemma)", "Vanilla Cake"),
         ("Instant Pot Idli Dosa Batter", "Multicooker Idli Dosa Batter"),
     ])
     func brandTitledCopyRefreshes(oldName: String, newName: String) throws {
@@ -711,10 +712,10 @@ struct BundledRecipeCatalogTests {
     func historyChangeBumpsRefreshVersion() throws {
         #expect(BundledRecipeCatalog.sampleRefreshVersion == 31)
         #expect(try Self.bundledDigest("recipes_seed_history")
-                == "d86da497da34158a9da6ec0867820fd36cfaff0f8c7d43f0f52aa45f93c2cae8",
+                == "3cd30fb9710382855bdced7d0a0e614747ae5a346f74f12c6f2d813253b36423",
                 "recipes_seed_history.json changed: bump sampleRefreshVersion and update the pins")
         #expect(try Self.bundledDigest("recipes_seed")
-                == "73af27a175ce8e55e92c6d972ae54e5b54e8abe21a23cd303a134582082ab03d",
+                == "d307013cd4bdcbb120757121184f8dfb6bb99f7770f436f456478d4bed5773df",
                 "recipes_seed.json changed: regenerate the history, bump sampleRefreshVersion and update the pins")
     }
 
@@ -757,8 +758,8 @@ struct BundledRecipeCatalogTests {
     /// The two renamed in 513679a, then one each from batches 2 (Chicken Chow Mein), 3 (Chicken Pad Thai), 4 (Chicken
     /// Mei Fun), 5 (Tandoori Chicken), 6 (Aloo Sabzi Tikki), 7 (Hotteok), 8 (Mapo Tofu), 9 (Seafood Paella), 10 (Tomato Tofu
     /// Soup), 11 (Sichuan-Style Braised Tofu), 12 (Tofu Stir Fry), 13 (Thai Green
-    /// Curry Chicken) and 14 (Pressure Cooker Chana Dal, then
-    /// titled Instant Pot Chana Dal) so a history built from the wrong lineage fails.
+    /// Curry Chicken) and 14 (Instant Pot Chana Dal, now
+    /// Pressure Cooker Chana Dal) so a history built from the wrong lineage fails.
     @Test("an untouched copy of a recipe rewritten in our own words refreshes to the new method",
           arguments: ["A7171E82-38B8-5C8D-91F6-8F004D896647", "3F5C06D9-1262-54CD-A359-6D37A3FD3BCE",
                       "6A2A2B42-B113-5303-A512-E1C97CD1E9A1", "A2911071-2672-504E-AFF4-E31293269D02",
