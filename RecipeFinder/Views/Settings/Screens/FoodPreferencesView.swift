@@ -16,7 +16,8 @@ struct FoodPreferencesView: View {
         SettingsScreen("Food preferences") {
             question(
                 "How do you eat?",
-                why: "Discover and Plan my week suggest recipes that look like a fit for how you eat."
+                why: "Discover and Plan my week suggest recipes that look like a fit for how you eat. "
+                    + RecipeFilterCriteria.dietaryFootnote
             ) {
                 LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
                     ForEach(FoodPreferences.Diet.allCases) { diet in
