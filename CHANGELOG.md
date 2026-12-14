@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · New starter recipes reach your phone · 00848050
+- For you: Starter recipes added in an update now arrive on the phone you already use — the 20 new breakfasts appear in Settings › iCloud & data › Recipes without pictures — and a starter you deleted stays deleted.
+- Behind the build: 13 new tests cover old and new installs, iCloud sync and two loads at once; a reviewer and a challenger each found a gap (a double add, and sync users waiting too long), both fixed before landing.
+
 ## 2026-12-14 · Shared recipe through first run · e28c08ec
 - For you: Open a recipe someone shared with you before you've finished the welcome screens, and it waits for you — even if you close the app partway — then opens once you're in, ready to save.
 - Behind the build: a new test closes the app mid-welcome and checks the recipe opens after, then cancels and checks it stays gone; a reviewer and a challenger found six gaps, all fixed before landing.

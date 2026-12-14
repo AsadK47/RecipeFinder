@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-14 Inbox 🟡 seed new bundled ids on existing installs — `agent/seed-new-bundled`: `RecipeStore+BundledAdditions.swift` (`seedBundledAdditions`, record key `offeredBundledRecipeIDs`), `BundledRecipeCatalog.addedBeforeOfferRecord/offeredBeforeRecord/unoffered`, tests `RecipeStoreBundledAdditionsTests`. Waiting on CI.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -14,21 +13,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ owner #44 shared file through first run landed (e28c08ec, green 49221379444; UI test first runs nightly — check it). Next: Inbox 🟡 "seed new bundled ids on existing installs" (data path, needs 2 reviewers), or the oldest open `owner` issue not yet landed.
+✅ Inbox 🟡 seed new bundled ids landed (00848050, green 49229146351). Next: oldest open `owner` issue not yet landed (all 6 open ones have landed and wait on the owner's device check or approval), else Launch lane (a) *Recipes in our own words* / next LAUNCH.md must-ship slice.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Seed new bundled ids** (`agent/seed-new-bundled`): record the ids each install was offered (LocalStore
-  `offeredBundledRecipeIDs`) instead of a v2 flag per batch, so future additions need no code. Installs from before
-  the record: offered = bundle − the 20 breakfasts (hand list, never grows; ids diffed from fca8c017's seed), unless
-  any breakfast is already there (a 14 Dec fresh install took all 20; a missing one was deleted). Sync on: waits for
-  `holdsWholeLibrary` (another device may have seeded them → no second copy), seeds anyway with no iCloud account.
-  Accepted risk: a breakfast deleted on device A before device B ever catches up on this build comes back once via B
-  (no tombstones until Recently deleted lands); and a 14 Dec TestFlight fresh install that deleted all 20 breakfasts
-  gets them back once (nothing on the device tells it apart; ~1-day TestFlight window). Rejected: skipping sync-on installs entirely (most real users would
-  never get them). **Pre-mortem:** (1) deleted recipe returns → `deletedAdditionStaysDeleted`,
-  `firstSeedFromTheBreakfastBuildIsNotRefilled`; (2) duplicate copies with sync → `syncingWaitsForTheWholeLibrary`,
-  `syncedCopyIsNotSeededAgain` (+ `mergeSyncedRecipeCopies`); (3) pass never wired into launch →
-  `launchLoadAddsTheBreakfasts`.
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build

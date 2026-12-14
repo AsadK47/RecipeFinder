@@ -4,6 +4,20 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · New bundled recipes on existing installs
+- record the ids each install was offered (LocalStore
+  `offeredBundledRecipeIDs`) instead of a v2 flag per batch, so future additions need no code. Installs from before
+  the record: offered = bundle − the 20 breakfasts (hand list, never grows; ids diffed from fca8c017's seed), unless
+  any breakfast is already there (a 14 Dec fresh install took all 20; a missing one was deleted). Sync on: waits for
+  `holdsWholeLibrary` (another device may have seeded them → no second copy), seeds anyway with no iCloud account.
+  Accepted risk: a breakfast deleted on device A before device B ever catches up on this build comes back once via B
+  (no tombstones until Recently deleted lands); and a 14 Dec TestFlight fresh install that deleted all 20 breakfasts
+  gets them back once (nothing on the device tells it apart; ~1-day TestFlight window). Rejected: skipping sync-on installs entirely (most real users would
+  never get them). **Pre-mortem:** (1) deleted recipe returns → `deletedAdditionStaysDeleted`,
+  `firstSeedFromTheBreakfastBuildIsNotRefilled`; (2) duplicate copies with sync → `syncingWaitsForTheWholeLibrary`,
+  `syncedCopyIsNotSeededAgain` (+ `mergeSyncedRecipeCopies`); (3) pass never wired into launch →
+  `launchLoadAddsTheBreakfasts`.
+
 ## 2026-12-14 · Shared file through first run (#44)
 - a bookmark in LocalStore, not the
   path (open-in-place URLs need the access a bookmark carries) and not a copy of the bytes (an iCloud placeholder can't
