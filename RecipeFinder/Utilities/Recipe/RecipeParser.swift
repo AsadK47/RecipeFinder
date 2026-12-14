@@ -159,14 +159,36 @@ struct RecipeParser {
 
     // MARK: - Shared utilities
 
+    /// `html` without its `<tag …>…</tag>` blocks (tag names in any case, `</tag >` too). Once an opening tag has no
+    /// close, no later one can either, so the scan stops there and the rest stays as text — a lazy regex rescanned to the
+    /// page's end from every later opening tag, quadratic on a page cut off inside a `<script>`.
+    static func removingBlocks(_ tag: String, from html: String) -> String {
+        let source = html as NSString
+        let options: NSString.CompareOptions = [.regularExpression, .caseInsensitive]
+        var kept = ""
+        var cursor = 0
+        while true {
+            let open = source.range(of: "<\(tag)\\b[^>]*>", options: options,
+                                    range: NSRange(location: cursor, length: source.length - cursor))
+            guard open.location != NSNotFound else { break }
+            let body = NSMaxRange(open)
+            let close = source.range(of: "</\(tag)\\s*>", options: options,
+                                     range: NSRange(location: body, length: source.length - body))
+            guard close.location != NSNotFound else { break }
+            kept += source.substring(with: NSRange(location: cursor, length: open.location - cursor))
+            cursor = NSMaxRange(close)
+        }
+        return kept + source.substring(from: cursor)
+    }
+
     static func cleanHTML(_ html: String) -> String {
         var text = html
 
         // Tag names are case-insensitive and a close tag may carry space before its ">" (`</TD >`), so every rule below
         // matches both — `<SCRIPT>` text would otherwise leak into the page text and `<BR>` would glue two lines.
         let tagOptions: String.CompareOptions = [.regularExpression, .caseInsensitive]
-        text = text.replacingOccurrences(of: "<script\\b[^>]*>[\\s\\S]*?</script\\s*>", with: "", options: tagOptions)
-        text = text.replacingOccurrences(of: "<style\\b[^>]*>[\\s\\S]*?</style\\s*>", with: "", options: tagOptions)
+        text = removingBlocks("script", from: text)
+        text = removingBlocks("style", from: text)
 
         text = text.replacingOccurrences(of: "<br\\b[^>]*>", with: "\n", options: tagOptions)
         text = text.replacingOccurrences(of: "</p\\s*>", with: "\n\n", options: tagOptions)
