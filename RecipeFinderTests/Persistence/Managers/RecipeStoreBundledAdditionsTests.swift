@@ -156,6 +156,22 @@ struct RecipeStoreBundledAdditionsTests {
         #expect(RecipeStore.offeredBundledIDs(in: storage) == [bundled.id])
     }
 
+    @Test("a second load during a first launch's seed doesn't add the breakfasts again")
+    func loadDuringFirstSeedAddsNothingTwice() async throws {
+        let storage = LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
+        let persistence = PersistenceController(inMemory: true)
+        let store = RecipeStore(persistence: persistence)
+        let added = makeRecipe(id: Self.shakshuka, name: "Shakshuka")
+
+        // `ContentView`'s empty-list reload can start while the launch load is still seeding.
+        let first = Task { await store.seedIfNeeded(existing: [], storage: storage, isSyncing: false, bundled: { [added] }) }
+        let second = Task { await store.seedIfNeeded(existing: [], storage: storage, isSyncing: false, bundled: { [added] }) }
+        _ = await (first.value, second.value)
+
+        let ids = await persistence.fetchRecipesAsync().map(\.id)
+        #expect(ids.filter { $0 == added.id }.count == 1)
+    }
+
     @Test("the pass runs once per launch")
     func runsOncePerLaunch() async throws {
         let storage = try seededBeforeTheRecord()

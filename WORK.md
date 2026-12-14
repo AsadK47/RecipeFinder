@@ -23,7 +23,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
   any breakfast is already there (a 14 Dec fresh install took all 20; a missing one was deleted). Sync on: waits for
   `holdsWholeLibrary` (another device may have seeded them → no second copy), seeds anyway with no iCloud account.
   Accepted risk: a breakfast deleted on device A before device B ever catches up on this build comes back once via B
-  (no tombstones until Recently deleted lands). Rejected: skipping sync-on installs entirely (most real users would
+  (no tombstones until Recently deleted lands); and a 14 Dec TestFlight fresh install that deleted all 20 breakfasts
+  gets them back once (nothing on the device tells it apart; ~1-day TestFlight window). Rejected: skipping sync-on installs entirely (most real users would
   never get them). **Pre-mortem:** (1) deleted recipe returns → `deletedAdditionStaysDeleted`,
   `firstSeedFromTheBreakfastBuildIsNotRefilled`; (2) duplicate copies with sync → `syncingWaitsForTheWholeLibrary`,
   `syncedCopyIsNotSeededAgain` (+ `mergeSyncedRecipeCopies`); (3) pass never wired into launch →

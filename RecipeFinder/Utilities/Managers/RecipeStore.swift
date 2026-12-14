@@ -438,7 +438,11 @@ final class RecipeStore: RecipeStoring {
             )
         }
         if seedStarters { storage.set(true, forKey: startersKey) }
-        if seedBundled { storage.set(true, forKey: bundledKey) }
+        if seedBundled {
+            storage.set(true, forKey: bundledKey)
+            // This seed offers the whole bundle; a load during it must not run the additions pass with no record yet.
+            bundledAdditionsChecked = true
+        }
 
         var toSeed = seedStarters ? SeedRecipeProvider.recipes : []
         var catalogIDs: Set<UUID> = []
@@ -455,7 +459,10 @@ final class RecipeStore: RecipeStoring {
         }
         guard await persistence.seedRecipes(toSeed) else {
             if seedStarters { storage.set(false, forKey: startersKey) }
-            if seedBundled { storage.set(false, forKey: bundledKey) }
+            if seedBundled {
+                storage.set(false, forKey: bundledKey)
+                bundledAdditionsChecked = false
+            }
             return nil
         }
         if !catalogIDs.isEmpty { Self.recordOfferedBundledIDs(catalogIDs, in: storage) }
