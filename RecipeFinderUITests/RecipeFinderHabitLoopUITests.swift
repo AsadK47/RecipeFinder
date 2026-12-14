@@ -149,7 +149,8 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
 
     // MARK: - F6: a core task is at most 3 taps from its tab (SHIP_BAR.md)
 
-    /// Taps `element` once it's ready and counts it toward the task's budget.
+    /// Taps `element` once it's ready and counts it toward the task's budget. The `taps <= 3` asserts record the
+    /// budget; the waits for each next screen are what fail when a step is added.
     @MainActor
     private func countedTap(_ element: XCUIElement, _ message: String, taps: inout Int) {
         tapWhenReady(element, message)
@@ -175,15 +176,16 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         countedTap(element(app, id: "recipe.row"), "Recipes should list a recipe.", taps: &taps)
         countedTap(app.buttons["recipe.addToPlan"], "A recipe page should offer Plan.", taps: &taps)
         XCTAssertTrue(app.buttons["planDay.1"].waitForExistence(timeout: 5), "Plan should offer the next 14 days.")
-        // "Pick a night for X": a night that doesn't already hold X, so the tap changes the plan and offers Undo.
+        // "Pick a night for X": a free night on screen (the sheet opens at medium height), so the tap adds rather than
+        // replaces another dish; else any on-screen night without X. Either way the tap changes the plan and offers Undo.
         let lead = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Pick a '")).firstMatch.label
         let recipeName = lead.range(of: " for ").map { String(lead[$0.upperBound...]) } ?? lead
-        // On screen too: the sheet opens at its medium height, so later nights can sit below the fold.
-        let night = (1..<14).map { app.buttons["planDay.\($0)"] }
-            .first { $0.isHittable && !$0.label.contains(recipeName) } ?? app.buttons["planDay.1"]
-        countedTap(night, "Plan should offer a free night.", taps: &taps)
+        let nights = (1..<14).map { app.buttons["planDay.\($0)"] }.filter { $0.isHittable }
+        let night = nights.first { $0.label.hasSuffix(", free") }
+            ?? nights.first { !$0.label.contains(recipeName) } ?? app.buttons["planDay.1"]
         let undo = app.buttons["toast.action"]
-        XCTAssertTrue(undo.waitForExistence(timeout: 5), "Picking a night should plan it and offer Undo.")
+        taps += 1
+        assertVisibleChange(app, "Picking a night plans it", .appears(undo)) { night.tap() }
         XCTAssertLessThanOrEqual(taps, 3, "F6: planning a meal took \(taps) taps.")
         undo.tap()   // leave the plan as it was for later tests
     }
@@ -195,14 +197,17 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         var taps = 0
         countedTap(element(app, id: "recipe.row"), "Recipes should list a recipe.", taps: &taps)
         countedTap(app.buttons["recipe.shop"], "A recipe page should offer Shop.", taps: &taps)
-        countedTap(app.buttons["shop.confirm"], "Shop should confirm the ingredients to add.", taps: &taps)
+        let confirm = app.buttons["shop.confirm"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Shop should confirm the ingredients to add.")
         let added = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'added to Groceries'")).firstMatch
-        XCTAssertTrue(added.waitForExistence(timeout: 5), "Adding should confirm with a toast.")
+        taps += 1
+        assertVisibleChange(app, "Adding confirms with a toast", .appears(added)) { confirm.tap() }
         XCTAssertLessThanOrEqual(taps, 3, "F6: adding to groceries took \(taps) taps.")
     }
 
-    /// F6: Recipes → + → the box → Continue starts reading a link in 3 taps (typing stands in for the paste; the
-    /// system Paste button would make it 2). example.com has no recipe, so nothing is saved.
+    /// F6: Recipes → + → the box → Continue starts reading a typed link in 3 taps. A cook's path is + → Paste → Save
+    /// (3, `ImportView`); Paste is a system secure control XCUITest can't drive reliably, and Save needs a real recipe
+    /// page, so this pins the typed path to reading. example.com has no recipe, so nothing is saved.
     @MainActor
     func testImportALinkTakesAtMostThreeTaps() {
         let app = launchApp()

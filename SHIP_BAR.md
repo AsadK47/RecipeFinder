@@ -27,7 +27,7 @@ Each is a 🐞: worked before launch items, never left as 🟡. A ticket or revi
 | F3 | **Action with no visible result** — a tap that deletes, clears, saves or changes produces no on-screen change within 1 s (toast, row gone, value changed) | UI test asserts the visible change: `assertVisibleChange` (`RecipeFinderUITests/XCTestCase+Checkpoint.swift`, 1 s budget from the tap's return) |
 | F4 | **Hidden control** — a choice needed for a core task (meal type, servings, day) only reachable via a menu, title tap, long-press or swipe | review against DESIGN-RESEARCH 10; every gesture has a visible twin |
 | F5 | **Two ways in** — the same screen or action reachable from two places in one tab or in Settings | review; navigation map in `docs/ARCHITECTURE.md` |
-| F6 | **Too many steps** — a core task (plan a meal, add to groceries, start cooking, import a link) takes more than 3 taps from its tab | UI test counts taps per core task |
+| F6 | **Too many steps** — a core task (plan a meal, add to groceries, start cooking, import a link) takes more than 3 taps from its tab | `RecipeFinderHabitLoopUITests` `test*TakesAtMostThreeTaps` (from Recipes: cook 2, plan 3, groceries 3, typed link to reading 3); Plan tab day + → recipe is 2 in `testZZZPlanCalendarAndAddToPlan` |
 | F7 | **Clutter before content** — more than 2 rows of controls above a tab's first piece of food or list | screenshot review (owner 2026-12-04, Plan) |
 | F8 | **Broken layout** — clipped or truncated text, overlap, tap target under 44 pt, or horizontal scroll at default or largest Dynamic Type | UI test at XXXL; `minTapTarget` tests |
 | F9 | **Slow** — tap not acknowledged within 100 ms, or a screen takes over 400 ms to show useful content | `PerformanceBudgetTests` |
