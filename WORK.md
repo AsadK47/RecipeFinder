@@ -17,6 +17,13 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 ✅ owner #43 breakfasts landed (bc39803e, green 49214444468; #43 left open — no art, old installs not seeded). Next: owner #44 (keep a shared recipe file through first run) on its own `agent/*` branch; then the Inbox 🟡 follow-up "seed new bundled ids on existing installs" (data path, needs 2 reviewers).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Keep a shared file through first run** (owner #44, `agent/keep-shared-file`): a bookmark in LocalStore, not the
+  path (open-in-place URLs need the access a bookmark carries) and not a copy of the bytes (an iCloud placeholder can't
+  be read synchronously in `onOpenURL`). Kept until the import sheet closes (saved or cancelled) or the read fails —
+  "until imported", not "until shown". `forget` matches the path so an older sheet closing can't drop a newer file;
+  `restore` re-keeps the resolved path. **Pre-mortem:** (1) a gone file resurrects every launch → `aFileThatIsGoneIsForgotten`;
+  (2) a newer file lost when the older sheet closes → `forgettingAnOlderFileKeepsTheNewerOne`; (3) kept file leaks into
+  other UI tests → `-ui-testing` clears the key unless `-ui-onboarding`; first-run path → `testSharedFileSurvivesClosingTheAppDuringOnboarding` (nightly UI).
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build
