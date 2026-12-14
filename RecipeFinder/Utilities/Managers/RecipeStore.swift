@@ -86,6 +86,10 @@ final class RecipeStore: RecipeStoring {
     /// Bumped on each load so a slow earlier fetch can't overwrite a newer one's result.
     @ObservationIgnored private var loadGeneration = 0
     @ObservationIgnored private var didSeedStillGot = false
+    #if DEBUG
+    /// `-seed-showcase` runs once per launch (`seedShowcaseIfRequested`, `ShowcaseSeed.swift`).
+    @ObservationIgnored var didSeedShowcase = false
+    #endif
     /// The new-bundled-recipes pass (`seedBundledAdditions`) is running or done this launch; internal for that file.
     @ObservationIgnored var bundledAdditionsChecked = false
 
@@ -137,6 +141,7 @@ final class RecipeStore: RecipeStoring {
             seedUITestStillGotIfRequested(from: fetched)
             seedUITestUseSoonIfRequested()
             fetched = seedUITestCookbookIfRequested(into: fetched)
+            fetched = seedShowcaseIfRequested(into: fetched)
             #endif
             // Ignore a stale fetch superseded by a newer load.
             guard generation == loadGeneration else { return }

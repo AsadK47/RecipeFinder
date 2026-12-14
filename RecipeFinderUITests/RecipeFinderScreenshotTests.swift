@@ -1403,6 +1403,55 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(same.waitForNonExistence(timeout: 5), "Answering should settle that question: \(asked)")
     }
 
+    /// App Store frames 2, 3, 4 and 6 (`docs/APP-STORE.md` › Screenshots) from `-seed-showcase`: a week of varied
+    /// dinners from tonight, groceries from three of them with two ticked, five rated cooks. Sorts last, and runs only
+    /// in the Screenshots workflow (`SCREENSHOT_DIR` set): the seed replaces a week of plans and the grocery list,
+    /// which Build & Test's UI shards share with other tests.
+    @MainActor
+    func testZZZZZZShowcaseFrames() {
+        guard ProcessInfo.processInfo.environment["SCREENSHOT_DIR"]?.isEmpty == false else { return }
+        let app = XCUIApplication()
+        app.launchArguments += ["-ui-testing", "-seed-showcase"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        // Five cooks and a planned week can unlock badges whose sheets would cover the shots.
+        dismissBadgeSheet(app)
+        let tonight = "Thai Green Curry Chicken"
+
+        tab(app, "Discover", shot: nil)
+        let line = app.descendants(matching: .any).matching(identifier: "discover.tonight").firstMatch
+        checkpoint(app, "showcase tonight line")
+        XCTAssertTrue(line.waitForExistence(timeout: 10), "Discover should show tonight's planned dinner.")
+        XCTAssertTrue(line.label.contains(tonight), "Tonight should be the showcase's first dinner: \(line.label)")
+        settle()
+        snap(app, "appstore-2-discover")
+
+        tab(app, "Plan", shot: nil)
+        let planned = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", tonight)).firstMatch
+        checkpoint(app, "showcase plan")
+        XCTAssertTrue(planned.waitForExistence(timeout: 10), "Plan should lead with tonight's showcase dinner.")
+        settle()
+        snap(app, "appstore-3-plan")
+
+        tab(app, "Groceries", shot: nil)
+        let toBuy = app.buttons["To buy"]
+        if toBuy.waitForExistence(timeout: 5) { toBuy.tap() }
+        let row = app.staticTexts.matching(identifier: "groceries.row.name").firstMatch
+        checkpoint(app, "showcase groceries")
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Groceries should list the showcase dinners' ingredients.")
+        settle()
+        snap(app, "appstore-4-groceries")
+
+        dismissBadgeSheet(app)
+        openProfile(app)
+        let pages = app.descendants(matching: .any).matching(identifier: "cookbook.pages").firstMatch
+        checkpoint(app, "showcase cookbook")
+        XCTAssertTrue(pages.waitForExistence(timeout: 10), "The showcase cooks should fill My Cookbook.")
+        settle()
+        snap(app, "appstore-6-cookbook")
+    }
+
     /// Me's hero above My Cookbook: one page (the cook testZCaptureMadeIt just recorded), then many (`-seed-cookbook`).
     /// The empty cookbook is 17-me on a fresh simulator. Named to sort after testZCaptureMadeIt for the same reason.
     @MainActor
