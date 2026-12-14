@@ -1,9 +1,8 @@
-# WORK.md — handoff (2026-12-13, builder agent)
+# WORK.md — handoff (2026-12-14, builder agent)
 
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-14 owner #43 More starter breakfasts — `agent/more-breakfasts`: 20 own-words breakfasts in source/curated/seed (seed written by a Python port of the generator, byte-checked against the old file), `addedBreakfastsShip` test, pins 332→352 + seed digest, RecipeArt descriptions for 4 non-English names.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -14,18 +13,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ owner #42 brand titles landed (d180e99f, green 49209009245; issue closed). Next: oldest open `owner` issue (#39 waits on owner device check; #31 needs the Showcase seed + website session) — else LAUNCH must-ship order.
+✅ owner #43 breakfasts landed (bc39803e, green 49214444468; #43 left open — no art, old installs not seeded). Next: owner #44 (keep a shared recipe file through first run) on its own `agent/*` branch; then the Inbox 🟡 follow-up "seed new bundled ids on existing installs" (data path, needs 2 reviewers).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **More breakfasts (#43)**: original recipes (no outside source) go through the normal pipeline — a source entry
-  holding only title + ingredients (so the 7-word own-words gate has nothing to match), a curated `keep` entry with the
-  full recipe, `ownWords: true`. No `sampleRefreshVersion` bump: additions have no older copy, history unchanged.
-  They ship without art, so #24 hides them (Settings › Recipes without pictures 30 → 50) until the owner draws them
-  with `tools/RecipeArt/run.sh` (Mac only). Existing installs don't get new bundled recipes at all
-  (`bundledRecipesSeeded_v1` seeds once) — follow-up slice, data path, own branch. **Pre-mortem:** (1) a wrong or
-  unsafe fact in a method → fact-checker review; (2) a seed-wide gate breaks (render audit, step matcher, vegan
-  method, editor round-trip) → full Build & Test; (3) the cook never sees them (no art / old install) → recorded
-  as follow-ups, stated in the Log and issue.
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build

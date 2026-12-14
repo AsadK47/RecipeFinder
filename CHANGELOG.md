@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · More starter breakfasts · bc39803e
+- For you: New installs come with 20 more breakfasts — porridge, overnight oats, granola, smoothies, eggs several ways, shakshuka, poha and more — each with prep and cook times. They wait in Settings › iCloud & data › Recipes without pictures until their pictures are drawn, and Add to my recipes brings any of them into Recipes now.
+- Behind the build: every recipe was written for RecipeFinder and checked by a fact-checker, whose 11 fixes (including an FSA note on smoked salmon) landed first; a new test checks all 20 ship as timed breakfasts.
+
 ## 2026-12-14 · Generic recipe titles · d180e99f
 - For you: Starter recipes now have plain, descriptive titles — pressure-cooker dishes say "Pressure Cooker", and the milkshake, frappe and cupcakes are named for what's in them — and recipes you haven't changed update to the new titles.
 - Behind the build: a new test keeps brand names out of starter titles and another checks old copies pick up the new names; a reviewer and a challenger found two more titles to rename, both done before landing.

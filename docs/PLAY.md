@@ -53,7 +53,7 @@ Each unit = 4–6 nodes: Bites (learn) → Cook nodes (cook one of 3 suggested r
 difficulty; any of the cook's own recipes with that technique also counts) → finale ("Cook it for someone" or "Cook it
 from memory" — cooking mode with amounts hidden until tapped). Unit done → unit badge + skill level (feeds Me 2/3's
 Skills row).
-Needs technique tags on the 332 bundled recipes: curated `recipe_techniques.json` + drift test (same process as the
+Needs technique tags on the 352 bundled recipes: curated `recipe_techniques.json` + drift test (same process as the
 catalog). **Recipe mastery:** cooked 1× bronze, 3× silver, 5× + rated + photo gold crown; a gold recipe can be the
 cook's *Signature dish*. **Collection book:** per unit/cuisine grid — cooked dishes show their photo/art, the rest a
 silhouette (completion pull). **Cuisine passport:** stamp book with a stamp-press animation.

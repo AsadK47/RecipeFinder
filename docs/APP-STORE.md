@@ -111,7 +111,7 @@ Source: developer.apple.com/help/app-store-connect/reference/app-information/age
 (read 2026-12-13). Answer *No/None* to every item except:
 - **Unrestricted Web Access: Yes → 16+** — in-app web search is a full `WKWebView` with no site list
   (`RecipeWebSearchView.swift:264-274`).
-- **Alcohol, Tobacco, or Drug Use or References: Infrequent → 13+** — 40 of 332 starter recipes cook with wine or
+- **Alcohol, Tobacco, or Drug Use or References: Infrequent → 13+** — 40 of 352 starter recipes cook with wine or
   spirits (e.g. Shaoxing wine, red wine).
 - **Health or Wellness Topics: Yes → 9+** — food preferences filter by diet and the 14 allergens.
 

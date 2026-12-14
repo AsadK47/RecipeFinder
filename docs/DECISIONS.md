@@ -4,6 +4,18 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · More starter breakfasts (#43)
+- Original recipes (no outside source) go through the normal pipeline — a source entry
+holding only title + ingredients (so the 7-word own-words gate has nothing to match), a curated `keep` entry with the
+full recipe, `ownWords: true`. No `sampleRefreshVersion` bump: additions have no older copy, history unchanged.
+They ship without art, so #24 hides them (Settings › Recipes without pictures 30 → 50) until the owner draws them
+with `tools/RecipeArt/run.sh` (Mac only). Existing installs don't get new bundled recipes at all
+(`bundledRecipesSeeded_v1` seeds once) — follow-up slice, data path, own branch. **Pre-mortem:** (1) a wrong or
+unsafe fact in a method → fact-checker review; (2) a seed-wide gate breaks (render audit, step matcher, vegan
+method, editor round-trip) → full Build & Test; (3) the cook never sees them (no art / old install) → recorded
+as follow-ups, stated in the Log and issue.
+- Seed `recipes_seed.json` written by a Python port of the Swift generator (`stableUUID`, `apply`, `DietaryInference`, JSONEncoder pretty/sorted output incl. `[\n\n    ]` for empty arrays) — byte-identical on the 332-recipe file before adding; CI drift test confirmed. Frozen-berry "boil first" advice not added (couldn't verify FSA says it); note dropped instead. Art descriptions avoid eggs per descriptions.json rule (model draws them on top).
+
 ## 2026-12-14 · Rename starter recipes that name brands (#42)
 - Titles only, per the issue: 43 method steps still say "Instant Pot" (descriptive appliance use, not endorsement); ingredient lines keep "Nutella"/"Biscoff spread" (that's what you buy). Only "into the Ninja" was reworded, because its title no longer names the cooker.
 - "Pressure Cooker" for Instant Pot/Ninja; "Multicooker" for the idli batter (it ferments on the Yogurt programme). Frappe avoids "biscuit": `TasteFingerprint.bakedGoods` would tag a drink as baking (challenger).
