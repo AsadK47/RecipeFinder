@@ -13,6 +13,17 @@ survives after the handoff is cleared. Read the entry for an area before "fixing
   screen. Rejected: SwiftUI `Grid` (fixed column count, can't adapt to width), `FlowLayout` (uneven chip widths —
   changes the look), test-only scrolling (hides a real VoiceOver bug). Other 8 `LazyVGrid`s → Inbox 🐞, not this item (WIP=1).
 
+## 2026-12-14 · Groceries F3 Return timing (4d6a65c4..93b7786b)
+- **Groceries F3 1.4 s = CI typing backlog, not the add**: in jobs 151575156942,
+  151614852501, 151610907394, 151540666195 the first look after `typeText("Saffron threads\n")` took 1.4–2.6 s vs
+  ~0.04 s for looks earlier in the test — the app was still handling 16 machine-speed keystrokes (suggestions per key)
+  when the clock started. `KitchenShoppingView.add` → `toggleItem` is synchronous, no delay. Fix: type, wait for the
+  final `Add "Saffron threads"` row (proves every key was handled), time Return alone; budget stays 1 s. Rejected:
+  raising the budget (hides a real regression), changing `assertVisibleChange` (other 5 call sites are single taps).
+  **Pre-mortem:** (1) Return alone still >1 s → stays red, then it's the add path (Core Data replace on main) → profile;
+  (2) the free-text row's label differs → waitForExistence fails with its own message, checkpoint shows it;
+  (3) typing without Return leaves focus such that `\n` goes elsewhere → `.appears` fails within 5 s.
+
 ## 2026-12-14 · F3/F2 `assertVisibleChange` (fda2748d..cc9f42b4)
 - **F3 `assertVisibleChange`**: budget is SHIP_BAR's 1 s, clock starts when the tap
   returns (XCUITest waits for app idle) and stops at the *start* of the look that sees the change, so a slow

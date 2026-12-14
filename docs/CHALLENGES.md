@@ -22,6 +22,9 @@ the challenger must not raise it again unless the evidence changes) or **Later**
 Format, newest first:
 
 ```
+## 2026-12-14 (item pass: Groceries F3 Return timing; fixed: none needed)
+- ⚔️ [Tests] `testGroceriesReachesAtHomeInOneTap` now times Return alone; lag while typing (`onChange` → `GrocerySuggestions.make` per keystroke, `KitchenShoppingView.swift:102`) is measured by no UI test. Accepted — typing latency is F9's (`PerformanceBudgetTests`), not F3's.
+
 ## 2026-12-14 (item pass: F3/F2 `assertVisibleChange`; fixed: per-change timing, under-sheet precondition, store/staple empty states, post-suggestions check, unused case)
 - ⚔️ [Assumption] The 1 s clock starts when XCUITest's tap returns, i.e. after the app is idle: a tap that blocks the main thread 3 s still passes (`XCTestCase+Checkpoint.swift`). Kept — the tap's own latency is F9's (`PerformanceBudgetTests`); starting the clock before the action would bill typing and swipe setup.
 - ⚔️ [Break] Clear all items keeps staples (`ShoppingListManager.swift:373`): with a staple and no plan card, `emptied` never appears → false red. No UI test makes a staple today.

@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-14 Inbox 🐞 `testGroceriesReachesAtHomeInOneTap` F3 1.4 s — `agent/groceries-f3-return`: type the name, wait for `Add "Saffron threads"`, time Return alone.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -14,18 +13,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ Inbox 🐞 `testZZCaptureCookbook` landed (d7c21d7d, eager `ColumnsLayout`). Next: Inbox 🐞 `testGroceriesReachesAtHomeInOneTap` F3 1.4 s red (measure app vs CI), then 🐞 other `LazyVGrid`s vs VoiceOver, then "feels off" slice F6 tap counts; then Launch lane (a) *Recipes in our own words*. UI-test branches need a dispatched Build & Test (`gh api -X POST repos/AsadK47/RecipeFinder/actions/workflows/build.yml/dispatches -f ref=<branch>`).
+✅ Inbox 🐞 `testGroceriesReachesAtHomeInOneTap` landed (93b7786b, Return timed alone; CI typing backlog). Next: Inbox 🐞 other `LazyVGrid`s vs VoiceOver (`FilterSheet.swift`, `AppearanceAndThemeSettingsView.swift:51`), then "feels off" slice F6 tap counts; then Launch lane (a) *Recipes in our own words*. UI-test branches need a dispatched Build & Test (`gh api -X POST repos/AsadK47/RecipeFinder/actions/workflows/build.yml/dispatches -f ref=<branch>`).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Groceries F3 1.4 s = CI typing backlog, not the add** (`agent/groceries-f3-return`): in jobs 151575156942,
-  151614852501, 151610907394, 151540666195 the first look after `typeText("Saffron threads\n")` took 1.4–2.6 s vs
-  ~0.04 s for looks earlier in the test — the app was still handling 16 machine-speed keystrokes (suggestions per key)
-  when the clock started. `KitchenShoppingView.add` → `toggleItem` is synchronous, no delay. Fix: type, wait for the
-  final `Add "Saffron threads"` row (proves every key was handled), time Return alone; budget stays 1 s. Rejected:
-  raising the budget (hides a real regression), changing `assertVisibleChange` (other 5 call sites are single taps).
-  **Pre-mortem:** (1) Return alone still >1 s → stays red, then it's the add path (Core Data replace on main) → profile;
-  (2) the free-text row's label differs → waitForExistence fails with its own message, checkpoint shows it;
-  (3) typing without Return leaves focus such that `\n` goes elsewhere → `.appears` fails within 5 s.
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build
