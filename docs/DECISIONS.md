@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · How cheese is counted (#41)
+- One `RecipeFilterCriteria.dietaryFootnote` string feeds the filter sheet and Food preferences: both read `DietaryInference`, so both state its cheese rule (challenger). Owner's wording kept although parmesan/pecorino/grana are excluded (safe side); changing the inference to drop rennet cheeses was rejected — it would empty most cheesy vegetarian recipes on a guess.
+
 ## 2026-12-14 · Imported cuisine words (#40)
 - diet words go to the recipe's free `tags` (DietaryInfo spelling), **not**
   `dietaryInfo` flags — a site's unverified "Gluten Free" must not drive the safety-relevant diet filters

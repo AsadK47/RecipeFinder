@@ -13,7 +13,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ owner #40 Imported cuisine words landed (183781fe, green 49193164106; issue closed). Next: oldest open `owner` issue → #41 Vegetarian filter: say how cheese is counted (#39 stays open for owner device check; #31 needs the Showcase seed + website session).
+✅ owner #41 How cheese is counted landed (80354bb5, green 49199664006; close issue #41). Next: oldest open `owner` issue → #42 Rename starter recipes that name brands (#39 stays open for owner device check; #31 needs the Showcase seed + website session).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first

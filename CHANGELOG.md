@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · How cheese is counted · 80354bb5
+- For you: Recipes › Filter and Settings › Food preferences now say how cheese is counted for Vegetarian, so you know to check labels for rennet.
+- Behind the build: one shared line feeds both screens, and a test pins the wording and the cheese rule behind it; a reviewer and a challenger checked it, and the challenger's catch (Food preferences) was added before landing.
+
 ## 2026-12-14 · Imported cuisine words · 183781fe
 - For you: Imported recipes now show a real cuisine like Thai or Italian, a site's diet words such as Vegetarian or Gluten Free arrive as tags you can filter by, and a course word fills an empty category; older imports stop listing words like Christmas or Healthy as a cuisine.
 - Behind the build: a test for each of the owner's example words failed first and passes now; a reviewer and a challenger found three gaps, all fixed before landing.
