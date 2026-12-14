@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · Stores swipe away cleanly · 8d03cf22
+- For you: In Groceries › Manage Stores, swiping a store away now closes the gap neatly, and once the last one goes the list shows "No stores yet" under the box where you add one.
+- Behind the build: new tests add two stores, swipe each away and check every row still shows something; a reviewer and a challenger found 6 gaps in the test, all fixed before landing.
+
 ## 2026-12-14 · Filters and colour themes reach VoiceOver · f65841dd
 - For you: Every chip in Recipes › Filter and every colour in Settings › Appearance & theme is now built up front, so VoiceOver reaches the first row of each set; they look and sit just as before.
 - Behind the build: the column layout made for Food preferences now also takes a fixed column count, with new unit tests and UI checks for the first chip and swatch; a reviewer and a challenger agreed on two tweaks, both fixed before landing.
