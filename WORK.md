@@ -18,6 +18,14 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 ✅ Inbox 🐞 `testGroceriesReachesAtHomeInOneTap` landed (93b7786b, Return timed alone; CI typing backlog). ✅ LazyVGrid item landed (f65841dd). ✅ F6 tap counts landed (fd7fb168). ✅ #31 frame 5 landed (b99aec8b). Own words is done (LAUNCH #1, 05b7e59). Next: Inbox 🐞 `testDeletingStoresLeavesNoBlankCell` (shard 3 red 3/3, blocks UI dispatches), then land `agent/f6-badge-cover`, then #31 frame 1 (import fixture), then Inbox 🐞 CI stale build after a merge. UI-test branches need a dispatched Build & Test (`gh api -X POST repos/AsadK47/RecipeFinder/actions/workflows/build.yml/dispatches -f ref=<branch>`).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **#31 frame 1** (`agent/showcase-import-frame`): a DEBUG `-import-fixture` fetcher answers any link with a local
+  JSON-LD page read by the real parser — the frame can't depend on (or show) someone else's blog; link on
+  `example.com` (reserved). Picture = Meat Lasagne's bundled art (`bundled-art:` reference), name "Weeknight Lasagne"
+  (no bundled clash → no duplicate alert). Captured last, on a relaunch, and not saved, so frames 2–6 and later runs
+  never see it. Rejected: live fetch of a real blog (flaky, someone else's content). **Pre-mortem:** (1) parser misses
+  times/yield → banner on frame → `reviewOpensWithoutTheLowConfidenceBanner` + UI assert; (2) picture missing →
+  `pictureIsABundledIllustration` + `draft.photo` "Change photo"; (3) fixture reaches release → `#if DEBUG` around the
+  enum + factory branch, release path is `RecipeImporter()`.
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build
