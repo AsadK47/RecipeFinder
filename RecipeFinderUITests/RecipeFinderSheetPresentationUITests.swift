@@ -333,4 +333,72 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Delete Recipe"].waitForExistence(timeout: 5),
                       "Detail overflow menu should offer Delete Recipe.")
     }
+
+    /// Owner #45: swiping a store away in Groceries › Stores left a blank cell, sharpest when the last store went (its
+    /// Section vanished mid-animation). After each delete the sheet lists exactly the stores left, every cell shows
+    /// something, and the last delete leaves "No stores yet".
+    @MainActor
+    func testDeletingStoresLeavesNoBlankCell() {
+        let app = launchApp()
+        app.tabBars.buttons["Groceries"].tap()
+        dismissBadgeSheet(app)
+        let itemName = "Stores test item"
+        let field = app.textFields["groceries.search"]
+        if !app.staticTexts[itemName].waitForExistence(timeout: 1) {
+            tapWhenReady(field, "Groceries should show its header field.")
+            field.typeText("\(itemName)\n")
+            dismissBadgeSheet(app)
+        }
+
+        // The row's menu reaches the sheet whether or not this simulator already has stores.
+        tapWhenReady(app.buttons["More for \(itemName)"], "The new item should have a More menu.")
+        tapWhenReady(app.buttons["Stores"], "The item menu should offer Stores.")
+        let manage = app.buttons.matching(NSPredicate(format: "label IN %@", ["Add a Store…", "Manage Stores…"])).firstMatch
+        tapWhenReady(manage, "The Stores menu should open the stores sheet.")
+        let addField = app.textFields["stores.add"]
+        XCTAssertTrue(addField.waitForExistence(timeout: 5), "The stores sheet should open with its add field.")
+        let sheetList = app.collectionViews.containing(.textField, identifier: "stores.add").firstMatch
+        let rows = sheetList.buttons.matching(identifier: "stores.row")
+
+        for name in ["UITest Lidl", "UITest Aldi"] where !sheetList.buttons[name].exists {
+            tapWhenReady(addField, "The add field should take a store name.")
+            addField.typeText("\(name)\n")
+            XCTAssertTrue(sheetList.buttons[name].waitForExistence(timeout: 5), "Return should add \(name).")
+        }
+        checkpoint(app, "stores sheet with stores")
+
+        // Delete every store (earlier runs' too), checking the sheet after each swipe.
+        while rows.count > 0 {
+            let before = rows.count
+            let row = rows.firstMatch
+            let name = row.label
+            assertVisibleChange(app, "Delete removes store \(name)", .disappears(sheetList.buttons[name])) {
+                row.swipeLeft()
+                let delete = app.buttons["Delete"]
+                if delete.waitForExistence(timeout: 2) { delete.tap() }
+            }
+            checkpoint(app, "after deleting \(name)")
+            XCTAssertEqual(rows.count, before - 1, "The sheet should list one store fewer after deleting \(name).")
+            assertNoBlankCell(sheetList, after: "deleting \(name)")
+        }
+        XCTAssertTrue(sheetList.staticTexts["No stores yet"].waitForExistence(timeout: 2),
+                      "Deleting the last store should leave the empty-state row.")
+        assertNoBlankCell(sheetList, after: "deleting the last store")
+
+        // Leave the shared simulator as it was.
+        tapWhenReady(app.buttons["sheet.close"].firstMatch, "The stores sheet should close with ✕.")
+        removeRow(app, named: itemName)
+    }
+
+    /// Every cell of `list` shows a label or holds a labelled element: a swiped-away row left behind is a blank cell.
+    @MainActor
+    private func assertNoBlankCell(_ list: XCUIElement, after step: String, file: StaticString = #filePath, line: UInt = #line) {
+        let labelled = NSPredicate(format: "label != '' OR placeholderValue != nil")
+        let cells = list.cells.allElementsBoundByIndex
+        XCTAssertFalse(cells.isEmpty, "The stores sheet should have cells after \(step).", file: file, line: line)
+        for (index, cell) in cells.enumerated() where cell.label.isEmpty {
+            XCTAssertGreaterThan(cell.descendants(matching: .any).matching(labelled).count, 0,
+                                 "Cell \(index) is blank after \(step).", file: file, line: line)
+        }
+    }
 }
