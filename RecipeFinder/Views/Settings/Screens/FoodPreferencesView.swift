@@ -82,14 +82,16 @@ struct FoodPreferencesView: View {
                 .fontWeight(.semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: columns, spacing: AppTheme.spacing8) {
-                ForEach(CommonDislike.allCases) { common in
-                    let isSelected = preferences.dislikes(common)
-                    RecipeFilterButton(label: common.title, isSelected: isSelected) {
-                        update { $0.toggleDislike(common) }
+            // A plain Grid, not LazyVGrid: under this heading the lazy grid's first row (Mushrooms, Coriander) was
+            // drawn but missing from the accessibility tree — VoiceOver and UI tests couldn't reach it
+            // (UI run 49291697822). Two columns, as the adaptive grid gave on a phone.
+            Grid(horizontalSpacing: AppTheme.spacing8, verticalSpacing: AppTheme.spacing8) {
+                ForEach(Array(stride(from: 0, to: CommonDislike.allCases.count, by: 2)), id: \.self) { start in
+                    GridRow {
+                        ForEach(Array(CommonDislike.allCases[start..<min(start + 2, CommonDislike.allCases.count)])) {
+                            dislikeChip($0)
+                        }
                     }
-                    .accessibilityIdentifier("foodPreferences.dislike.\(common.rawValue)")
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
             HStack(spacing: AppTheme.spacing8) {
@@ -127,6 +129,15 @@ struct FoodPreferencesView: View {
                 }
             }
         }
+    }
+
+    private func dislikeChip(_ common: CommonDislike) -> some View {
+        let isSelected = preferences.dislikes(common)
+        return RecipeFilterButton(label: common.title, isSelected: isSelected) {
+            update { $0.toggleDislike(common) }
+        }
+        .accessibilityIdentifier("foodPreferences.dislike.\(common.rawValue)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func addDislike() {

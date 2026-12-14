@@ -1540,9 +1540,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         preferences.tap()
         XCTAssertTrue(app.buttons["foodPreferences.diet.vegetarian"].waitForExistence(timeout: 5),
                       "Profile's last row should open Food preferences.")
-        // The chips sit in a LazyVGrid below the fold. Runs 49202478523, 49277342168 and 49282679964 drew the
-        // Mushrooms chip on screen yet `app.buttons[...]` never matched it (rows 2–4 did), so match any element
-        // type and, on a miss, print what the tree holds for the first row. Drags: 0.18 × screen, no momentum.
+        // The chips sit below the fold. While they were a LazyVGrid, the first row was drawn but absent from the
+        // accessibility tree (runs 49202478523–49291697822); on a miss, print what the tree holds for that row.
+        // Drags: 0.18 × screen, no momentum, so the row can't be carried past the top.
         let mushrooms = app.descendants(matching: .any)
             .matching(identifier: "foodPreferences.dislike.mushrooms").firstMatch
         let dragFrom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
