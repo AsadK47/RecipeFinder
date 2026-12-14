@@ -31,6 +31,9 @@ struct ContentView: View {
     /// opened on a first-run cold launch survives onboarding replacing this view.
     @Binding private var openedFile: SharedFileOpen.HeldFile?
     @State private var pendingFileImport: RecipeModel?
+    /// The file behind the import sheet; let go from disk (`SharedFileKeeper`) once the sheet closes, saved or not.
+    @State private var shownFileURL: URL?
+    private let fileKeeper: SharedFileKeeper
     /// True from showing a shared file's import sheet until it has fully dismissed: saving switches to Recipes while
     /// the sheet is still closing, and a badge the save earned must wait for it (`BadgeReveal.isHeld`).
     @State private var fileImportBusy = false
@@ -39,8 +42,9 @@ struct ContentView: View {
     @State private var pendingFileSaveError: String?
     @State private var fileSaveError: String?
 
-    init(openedFile: Binding<SharedFileOpen.HeldFile?> = .constant(nil)) {
+    init(openedFile: Binding<SharedFileOpen.HeldFile?> = .constant(nil), fileKeeper: SharedFileKeeper = .shared) {
         _openedFile = openedFile
+        self.fileKeeper = fileKeeper
     }
 
     var body: some View {
@@ -111,6 +115,8 @@ struct ContentView: View {
         }
         .sheet(item: $pendingFileImport, onDismiss: {
             fileImportBusy = false
+            if let shownFileURL { fileKeeper.forget(shownFileURL) }
+            shownFileURL = nil
             fileSaveError = pendingFileSaveError
             pendingFileSaveError = nil
         }) { recipe in
@@ -129,9 +135,11 @@ struct ContentView: View {
         openedFile = nil
         switch read {
         case .success(let recipe):
+            shownFileURL = file.url
             fileImportBusy = true
             pendingFileImport = recipe
         case .failure(let error):
+            fileKeeper.forget(file.url)
             // Surface the failure — tapping a shared recipe file that won't open must not be a silent no-op.
             logger.error("Failed to open shared recipe file: \(error.localizedDescription)")
             fileImportError = (error as? RecipeFileError)?.errorDescription

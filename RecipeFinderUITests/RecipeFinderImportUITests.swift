@@ -116,4 +116,33 @@ final class RecipeFinderImportUITests: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
     }
+
+    // MARK: - Shared file on first run
+
+    /// A recipe file opened before onboarding finished survives the app being closed, and shows once onboarding
+    /// ends (owner #44). `-ui-shared-file` keeps a file as the open would; the relaunch passes only `-ui-onboarding`.
+    @MainActor
+    func testSharedFileSurvivesClosingTheAppDuringOnboarding() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-ui-testing", "-ui-onboarding", "-ui-shared-file"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 10), "First run should open on onboarding.")
+        app.terminate()
+
+        app.launchArguments = ["-ui-testing", "-ui-onboarding"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 10), "Onboarding should show again.")
+        while app.buttons["Next"].exists { app.buttons["Next"].tap() }
+        checkpoint(app, "last onboarding slide")
+        app.buttons["Get Started"].tap()
+
+        XCTAssertTrue(
+            app.staticTexts["UI Test Soup"].waitForExistence(timeout: 10),
+            "The shared recipe kept through the relaunch should open once onboarding ends."
+        )
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Import — Shared file after first run"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
 }

@@ -83,3 +83,70 @@ enum SharedFileOpen {
         !appActive || anyPresenting
     }
 }
+
+private let keeperLogger = AppLogger.logger(category: "SharedFileKeeper")
+
+/// Keeps a held shared recipe file across launches until the cook has saved or cancelled it (owner #44): a file held
+/// only in memory was lost when the app was closed mid-onboarding. A bookmark rather than the path, because a file
+/// opened in place (Files, iCloud Drive) is reachable only through the access its URL carries, which a bookmark keeps.
+struct SharedFileKeeper: Sendable {
+    static let storageKey = "heldSharedRecipeFile"
+
+    /// The bookmark, plus the path it resolved to, so the file that finished can clear it (and a newer one can't).
+    struct Kept: Codable, Equatable {
+        let bookmark: Data
+        let path: String
+    }
+
+    let store: LocalStore
+    let bookmark: @Sendable (URL) throws -> Data
+    let resolve: @Sendable (Data) throws -> URL
+
+    static let shared = SharedFileKeeper(
+        store: .shared, bookmark: { try makeBookmark($0) }, resolve: { try resolveBookmark($0) }
+    )
+
+    /// Remembers `url` in place of any file kept before.
+    func keep(_ url: URL) {
+        do {
+            store.setEncodable(Kept(bookmark: try bookmark(url), path: url.path), forKey: Self.storageKey)
+        } catch {
+            // Still held in memory; an older kept file must not come back in its place on the next launch.
+            keeperLogger.error("Couldn't keep shared recipe file across launches: \(error.localizedDescription)")
+            store.removeObject(forKey: Self.storageKey)
+        }
+    }
+
+    /// Lets the kept file go once it was saved, cancelled or failed to read — unless a newer file has replaced it.
+    func forget(_ url: URL) {
+        guard let kept = store.decodable(Kept.self, forKey: Self.storageKey), kept.path == url.path else { return }
+        store.removeObject(forKey: Self.storageKey)
+    }
+
+    /// The file kept by an earlier launch, held again; nil (and forgotten) when it can no longer be found.
+    func restore(tap: UUID = UUID()) -> SharedFileOpen.HeldFile? {
+        guard let kept = store.decodable(Kept.self, forKey: Self.storageKey) else { return nil }
+        do {
+            if let file = SharedFileOpen.hold(try resolve(kept.bookmark), tap: tap) {
+                // Re-kept so the path `forget` compares is the one this launch resolved (a moved file, a stale bookmark).
+                keep(file.url)
+                return file
+            }
+        } catch {
+            keeperLogger.error("Kept shared recipe file is gone: \(error.localizedDescription)")
+        }
+        store.removeObject(forKey: Self.storageKey)
+        return nil
+    }
+
+    static func makeBookmark(_ url: URL) throws -> Data {
+        let didAccess = url.startAccessingSecurityScopedResource()
+        defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+        return try url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+    }
+
+    static func resolveBookmark(_ data: Data) throws -> URL {
+        var isStale = false
+        return try URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &isStale)
+    }
+}

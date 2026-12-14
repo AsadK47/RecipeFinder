@@ -47,6 +47,7 @@ struct RecipeFinderApp: App {
                 UserDefaults.standard.set(args.contains("-ui-dark") ? 2 : args.contains("-ui-light") ? 1 : 0,
                                           forKey: "preferredColorScheme")
             }
+            Self.prepareSharedFileForUITesting()
             if ProcessInfo.processInfo.arguments.contains("-show-badge-reveal") {
                 BadgeManager.shared.showRevealForUITesting(.headChef)
             }
@@ -63,6 +64,32 @@ struct RecipeFinderApp: App {
             Self.purgeOldStoreHistory()
         }
     }
+
+    #if DEBUG
+    /// `-ui-shared-file` keeps a recipe file as if one was opened before onboarding; the first-run UI test relaunches
+    /// with `-ui-onboarding` alone to see it survive. Any other UI-test run starts with no kept file.
+    @MainActor private static func prepareSharedFileForUITesting() {
+        let args = ProcessInfo.processInfo.arguments
+        guard args.contains("-ui-testing") else { return }
+        if args.contains("-ui-shared-file") {
+            let url = URL.cachesDirectory.appending(path: "UI Test Soup.recipefinderrecipe")
+            let recipe = RecipeModel(
+                name: "UI Test Soup", category: "Main", difficulty: "Basic", prepTime: "5 minutes",
+                cookingTime: "20 minutes", baseServings: 2,
+                ingredients: [Ingredient(baseQuantity: 1, unit: "", name: "onion")],
+                prePrepInstructions: [], instructions: ["Simmer."], notes: ""
+            )
+            do {
+                try RecipeFileExporter.write(recipe, to: url)
+                SharedFileKeeper.shared.keep(url)
+            } catch {
+                logger.error("UI test shared file not written: \(error.localizedDescription)")
+            }
+        } else if !args.contains("-ui-onboarding") {
+            LocalStore.shared.removeObject(forKey: SharedFileKeeper.storageKey)
+        }
+    }
+    #endif
 
     /// A store that opened after unlock: every list read it closed at launch, and the iCloud reloader (which needs
     /// `isSyncing`) never started. `RecipeStore` reloads itself; the rest reload here (owner #37). The switch is read
@@ -226,8 +253,9 @@ struct AppRootView: View {
     /// Decided before the first frame: a ContentView shown and then swapped out raced a shared file's open.
     @State private var showOnboarding = AppRootView.needsOnboarding()
     /// A shared recipe file opened from AirDrop/Files/Messages. Held here, above the onboarding swap, so a first-run
-    /// cold launch doesn't lose it; `ContentView` shows it and clears it.
-    @State private var openedFile: SharedFileOpen.HeldFile?
+    /// cold launch doesn't lose it, and kept on disk (`SharedFileKeeper`) so closing the app mid-onboarding doesn't
+    /// either; `ContentView` shows it and clears it.
+    @State private var openedFile: SharedFileOpen.HeldFile? = SharedFileKeeper.shared.restore()
     @AppStorage("preferredColorScheme") private var colorSchemePreference: Int = 0
     @AppStorage("keepScreenAwake") private var keepScreenAwake = false
     @Environment(\.scenePhase) private var scenePhase
@@ -259,7 +287,9 @@ struct AppRootView: View {
             }
         }
         .onOpenURL { url in
-            if let file = SharedFileOpen.hold(url) { openedFile = file }
+            guard let file = SharedFileOpen.hold(url) else { return }
+            SharedFileKeeper.shared.keep(url)
+            openedFile = file
         }
         .onAppear {
             keepAwake.appBecameActive(settingOn: keepScreenAwake)
@@ -275,6 +305,8 @@ struct AppRootView: View {
     /// First run shows onboarding once; UI tests skip it so the tab bar is reachable immediately.
     private static func needsOnboarding() -> Bool {
         #if DEBUG
+        // The first-run shared-file UI test needs onboarding in front of the tabs.
+        if ProcessInfo.processInfo.arguments.contains("-ui-onboarding") { return true }
         if ProcessInfo.processInfo.arguments.contains("-ui-testing") { return false }
         #endif
         return !LocalStore.shared.bool(forKey: "hasCompletedOnboarding")
