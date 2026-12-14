@@ -304,6 +304,7 @@ extension RecipeDetailView {
                               action: addAllIngredientsToShoppingList)
                     .disabled(recipe.ingredients.isEmpty)
                     .accessibilityLabel("Add all ingredients to groceries")
+                    .accessibilityIdentifier("recipe.shop")
 
                 PrimaryButton(cookedToday ? "Made" : "Made it", systemImage: "checkmark.circle", fillWidth: true,
                               variant: .secondary, action: { recordCook() })

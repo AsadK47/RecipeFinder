@@ -178,8 +178,9 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         // "Pick a night for X": a night that doesn't already hold X, so the tap changes the plan and offers Undo.
         let lead = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Pick a '")).firstMatch.label
         let recipeName = lead.range(of: " for ").map { String(lead[$0.upperBound...]) } ?? lead
+        // On screen too: the sheet opens at its medium height, so later nights can sit below the fold.
         let night = (1..<14).map { app.buttons["planDay.\($0)"] }
-            .first { !$0.label.contains(recipeName) } ?? app.buttons["planDay.1"]
+            .first { $0.isHittable && !$0.label.contains(recipeName) } ?? app.buttons["planDay.1"]
         countedTap(night, "Plan should offer a free night.", taps: &taps)
         let undo = app.buttons["toast.action"]
         XCTAssertTrue(undo.waitForExistence(timeout: 5), "Picking a night should plan it and offer Undo.")
@@ -193,7 +194,7 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         let app = launchApp()
         var taps = 0
         countedTap(element(app, id: "recipe.row"), "Recipes should list a recipe.", taps: &taps)
-        countedTap(app.buttons["Add all ingredients to groceries"], "A recipe page should offer Shop.", taps: &taps)
+        countedTap(app.buttons["recipe.shop"], "A recipe page should offer Shop.", taps: &taps)
         countedTap(app.buttons["shop.confirm"], "Shop should confirm the ingredients to add.", taps: &taps)
         let added = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'added to Groceries'")).firstMatch
         XCTAssertTrue(added.waitForExistence(timeout: 5), "Adding should confirm with a toast.")
@@ -214,7 +215,6 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         let started = NSPredicate { _, _ in
             app.descendants(matching: .any)["add.reading"].exists
                 || app.staticTexts["Couldn't read this page"].exists
-                || app.buttons["draft.name"].exists
         }
         XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: started, object: nil)], timeout: 15),
                        .completed, "Continue should start reading the link.")
