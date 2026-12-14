@@ -4,6 +4,18 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · Imported cuisine words (#40)
+- diet words go to the recipe's free `tags` (DietaryInfo spelling), **not**
+  `dietaryInfo` flags — a site's unverified "Gluten Free" must not drive the safety-relevant diet filters
+  (`DietaryInference` never guesses allergen flags). Blocklist of occasions/descriptors, not a cuisine allowlist: an
+  allowlist would drop real but unlisted cuisines ("Sri Lankan"). Saved imports: read-time `isNonCuisineOnly` widens
+  `isCourseOnly`, no write. Pre-mortem: (1) real cuisine dropped → `realCuisinesAreKept` + Tex-Mex/Soul Food rows;
+  (2) site category overwritten by a cuisine course word → `pageCategoryWinsOverACuisineCourseWord`; (3) old App Group
+  payload fails to decode → `extractedDataDecodesWithoutDietTags`.
+  Review: "plant based" ≠ Vegan (both reviewers) → now dropped; joined diets ("Vegan & Gluten Free") split like courses;
+  tags spelt as the editor's suggestions ("Gluten Free") so one diet is one tag facet. Accepted: a descriptor typed on
+  an import's cuisine reads as none; old "Vegetarian" cuisines read as none without becoming tags (no write).
+
 ## 2026-12-14 · Lists after a late store open (#37)
 - **Retry on `didBecomeActive` as well as the unlock notification:** the unlock notification can be missed (it fires
   once per unlock, before or without the observer), so the app returning unlocked opens a waiting store too. Both kept

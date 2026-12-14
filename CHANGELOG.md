@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · Imported cuisine words · 183781fe
+- For you: Imported recipes now show a real cuisine like Thai or Italian, a site's diet words such as Vegetarian or Gluten Free arrive as tags you can filter by, and a course word fills an empty category; older imports stop listing words like Christmas or Healthy as a cuisine.
+- Behind the build: a test for each of the owner's example words failed first and passes now; a reviewer and a challenger found three gaps, all fixed before landing.
+
 ## 2026-12-14 · Import times read whole · d2e38df8
 - For you: Imported recipes now keep the full prep and cook time when a site writes a range like "45 minutes to 1 hour", "1/2 - 3/4 hour" or "1 hr 30 - 2 hrs" next to other details, and a web page that was cut off partway through no longer stalls the import.
 - Behind the build: a test for each of the owner's example times failed first and passes now; a reviewer found no defects and a challenger found three gaps, all fixed before landing.

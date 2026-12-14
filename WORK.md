@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-14 owner #40 Imported cuisine words — `agent/import-cuisine-words`.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -14,16 +13,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ owner #39 Import time ranges landed (d2e38df8, green 49186942131; issue left open for owner device check). Next: oldest open `owner` issue → #40 Imported cuisine shows diets and occasions (#31 Launch kit's left part needs the *Showcase screenshots* seed + website session). Leftover tails from #39 → Inbox 🟡 "Import times still short after owner #39". Screenshots cap still hit (49154643382, 36 min) → Inbox 🟡.
+✅ owner #40 Imported cuisine words landed (183781fe, green 49193164106; issue closed). Next: oldest open `owner` issue → #41 Vegetarian filter: say how cheese is counted (#39 stays open for owner device check; #31 needs the Showcase seed + website session).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **owner #40 imported cuisine words** (2026-12-14): diet words go to the recipe's free `tags` (DietaryInfo spelling), **not**
-  `dietaryInfo` flags — a site's unverified "Gluten Free" must not drive the safety-relevant diet filters
-  (`DietaryInference` never guesses allergen flags). Blocklist of occasions/descriptors, not a cuisine allowlist: an
-  allowlist would drop real but unlisted cuisines ("Sri Lankan"). Saved imports: read-time `isNonCuisineOnly` widens
-  `isCourseOnly`, no write. Pre-mortem: (1) real cuisine dropped → `realCuisinesAreKept` + Tex-Mex/Soul Food rows;
-  (2) site category overwritten by a cuisine course word → `pageCategoryWinsOverACuisineCourseWord`; (3) old App Group
-  payload fails to decode → `extractedDataDecodesWithoutDietTags`.
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build
