@@ -38,7 +38,8 @@ inputs **blend** into the glass via translucent fills, not solid fills.
   through `.appCard()` / `.appInputField()` so surfaces can't drift.
 - Chips/pills (suggestions, tags) are a **separate** element class — a small
   `secondaryBackground` pill is fine; don't confuse them with input fields. Small 12×6 capsule chips with a colour fill use
-  `.chipStyle(fill)` (`View+AppCard.swift`).
+  `.chipStyle(fill)` (`View+AppCard.swift`). A short set of equal-width choice chips sits in `ColumnsLayout` (adaptive 120–200 pt), not
+  `LazyVGrid`, which left its first row out of VoiceOver on Food preferences (2026-12-14).
 - Form section content stacks are `VStack(alignment: .leading)` **and** full
   width, or narrow controls (menus, steppers) drift to centre while wide ones
   (segmented pickers) look left-aligned. See the Details section.

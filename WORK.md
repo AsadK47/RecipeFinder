@@ -13,7 +13,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ Inbox 🐞 Codify "feels off" slice F3/F2 landed (cc9f42b4). Next: Inbox 🐞 `testZZCaptureCookbook` red (food-preference dislike chips), then same "feels off" 🐞 slice F6 tap counts; then Launch lane (a) *Recipes in our own words*. UI-test branches need a dispatched Build & Test (`gh api -X POST repos/AsadK47/RecipeFinder/actions/workflows/build.yml/dispatches -f ref=<branch>`).
+✅ Inbox 🐞 `testZZCaptureCookbook` landed (d7c21d7d, eager `ColumnsLayout`). Next: Inbox 🐞 `testGroceriesReachesAtHomeInOneTap` F3 1.4 s red (measure app vs CI), then 🐞 other `LazyVGrid`s vs VoiceOver, then "feels off" slice F6 tap counts; then Launch lane (a) *Recipes in our own words*. UI-test branches need a dispatched Build & Test (`gh api -X POST repos/AsadK47/RecipeFinder/actions/workflows/build.yml/dispatches -f ref=<branch>`).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first

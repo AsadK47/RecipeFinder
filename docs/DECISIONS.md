@@ -4,6 +4,15 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · Food preferences chips — eager `ColumnsLayout` (01bb7d2a..d7c21d7d)
+- **Root cause from the tree, not the scroll:** two test-side scroll fixes (short held drags) still failed; a
+  diagnostic `XCTFail` with `app.debugDescription` (run 49272649002) showed "Foods you'd rather skip" on screen at
+  y=421 but no Mushrooms/Coriander element, while the failure shot drew them. Adaptive `LazyVGrid` left its first row
+  out of the accessibility tree, so VoiceOver users couldn't reach those chips either.
+- **Fix:** `ColumnsLayout` (eager `Layout`, same adaptive 120–200 pt / 8 pt maths, centred) for the 3 grids on that
+  screen. Rejected: SwiftUI `Grid` (fixed column count, can't adapt to width), `FlowLayout` (uneven chip widths —
+  changes the look), test-only scrolling (hides a real VoiceOver bug). Other 8 `LazyVGrid`s → Inbox 🐞, not this item (WIP=1).
+
 ## 2026-12-14 · F3/F2 `assertVisibleChange` (fda2748d..cc9f42b4)
 - **F3 `assertVisibleChange`**: budget is SHIP_BAR's 1 s, clock starts when the tap
   returns (XCUITest waits for app idle) and stops at the *start* of the look that sees the change, so a slow
