@@ -89,9 +89,10 @@ extension RecipeParser {
     static func rangeOrClockTail(wordBreak: Bool) -> String {
         let unit = #"(?=[ \t]*(?:(?:"# + hoursUnitPattern + "|" + minutesUnitPattern + ")" + unitEnd(wordBreak: wordBreak)
             + #"|[hm]\b))"#
-        return "(?:" + rangeJoiner + "(?:" + bareTimeFraction + unit + #"|\d+(?:\.\d+)?(?:"# + fractionPart + unit
-            + #"|(?![\d/⁄]|\.\d))|[¼½¾⅓⅔]"#
-            + unit + ")" + #"|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
+        // A bare fraction ends a range only after an amount that isn't a mixed number: "2 1/2 - 3/4 hours" is no 45.
+        let bareUpperBound = #"(?<!\d[ \t-]\d/\d)"# + rangeJoiner + bareTimeFraction + unit + "|"
+        return "(?:" + bareUpperBound + rangeJoiner + #"(?:\d+(?:\.\d+)?(?:"# + fractionPart + unit
+            + #"|(?![\d/⁄]|\.\d))|[¼½¾⅓⅔]"# + unit + ")" + #"|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
     }
 
     /// The dash or " to " between a range's two amounts in `rangeOrClockTail`.
@@ -120,12 +121,15 @@ extension RecipeParser {
         let end = unitEnd(wordBreak: wordBreak)
         let gluedMinutes = wordBreak ? "" : #"(?:(?<=[a-z])[0-5]\d(?![\d/⁄:]|\.\d))?"#
         let unit = "(?:" + hoursUnitPattern + end + gluedMinutes + "|" + minutesUnitPattern + end + #"|[hm]\b)"#
-        let nextLabel = #"|[ \t]+(?:"# + gluedLabelWords + #")\p{L}*(?:[ \t]+time)?[ \t]*:"#
-        let phraseEnd = #"(?=[ \t]*(?:$|[\r\n,.;:()|•·])"# + nextLabel + ")"
+        let phraseEnd = #"(?=[ \t]*(?:$|[\r\n,.;:()|•·])|"# + nextLabel + ")"
         let gluedEnd = wordBreak ? "" : #"|(?<=[a-z\d])(?=\d|"# + rangeEndLabels + ")"
         return #"(?<rangeTail>[ \t]*(?:[-–—]|to\b)[ \t]*(?<rangeEnd>"# + timeAmountPattern + #"[ \t]*"# + unit
             + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: wordBreak) + ")?)(?:" + phraseEnd + gluedEnd + "))?"
     }
+
+    /// A next label after a space, with its colon ("… Cook time: 30 minutes", "… Serves: 4"): it ends a duration as
+    /// a line end does. A word with no colon may be a step ("15 minutes - 2 hours chilling"), so it ends nothing.
+    static let nextLabel = #"[ \t]+(?:"# + gluedLabelWords + #")\p{L}*(?:[ \t]+time)?[ \t]*:"#
 
     /// `gluedLabelWords` that start a next label, not a step of this time: "ACTIVE" / "REST" alone are a step
     /// ("15 minRest 10 min"), but with "time" they are the next label ("2 hrsRest time: 10 min").
@@ -142,7 +146,7 @@ extension RecipeParser {
     /// "10 minutes</span><span>Yield" into "10 minutesYield"), so "5 mint leaves" and "2 hourglass moulds" stay out.
     static func durationUnit(wordBreak: Bool) -> String {
         let hours = "(?:\(hoursUnitPattern)|h)", minutes = "(?:\(minutesUnitPattern)|m)"
-        let lineEnd = #"(?=[ \t]*(?:$|[\r\n]))"#, joiner = #"[ \t]*(?:[-–—]|to\b)[ \t]*"#
+        let lineEnd = #"(?=[ \t]*(?:$|[\r\n])|"# + nextLabel + ")", joiner = #"[ \t]*(?:[-–—]|to\b)[ \t]*"#
         // On web text a range's unit may also end where the next label or a digit is glued on ("30-45 minServes",
         // "30-45 min4 servings", "2 hrsServes").
         let gluedMinutes = wordBreak ? "" : "|" + minutesUnitPattern + #"(?=\d|"# + rangeEndLabels + ")"

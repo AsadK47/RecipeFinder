@@ -278,6 +278,11 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 1 hr 30 - 2 hrs Rest time: 10 min", .cook, 120),
             ("Cook time: 1 hr 30-45 min4 servings", .cook, 105),
             ("Cook time: 3/4 hour", .cook, 45),
+            // A next label after a space ends an hour's bare minutes too (challenger 2026-12-14).
+            ("Cook time: 1 hr 30-45 min Serves: 4", .cook, 105),
+            ("Prep time: 1 hr 30 Cook time: 20 min", .prep, 90),
+            // A bare fraction after a mixed number is no range's end: 2½–¾ h is not 45 minutes.
+            ("Cook time: 2 1/2 - 3/4 hours", .cook, nil),
             // A step word stays a step: "Rest"/"Active" without "time", or a word with no colon.
             ("Cook time: 25 min - 15 minRest 10 min", .cook, 25),
             ("Cook time: 1 hr 30-45 minActive", .cook, 60),
