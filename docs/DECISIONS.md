@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · F10 en_GB dates (88a69f66..31162f24)
+- Plan and import dates go through `BritishDate` (en_GB locale) like Profile's, so a US-region phone reads "Monday 30 Nov",
+  "23–29 Nov". The Plan/import helpers (`full`, `weekdayDay`, `month`, `range`) keep the **caller's calendar**, unlike
+  Profile's `day`/`spoken` (Gregorian): Plan's grid is built from `Calendar.current`, so on an Islamic/Hebrew calendar a
+  Gregorian header would name a different month from the grid (challenger). `Date.FormatStyle`, not `DateFormatter`, because
+  Plan views read them from `body` and Foundation caches format styles. Range separators are ICU's (en dash, spacing varies
+  by iOS), so tests pin order, not exact strings. Weekday-only labels left on the device format (language, not order).
+  Tests seen red first (49245938359). **Pre-mortem:** (1) en_GB template adds a comma → exact-string tests; (2) header and
+  grid disagree on a lunar calendar → `planHeadersKeepTheCalendar`; (3) old notes in US format stop parsing → only
+  `hasPrefix("Imported ·")` reads them (RecipeModel.swift:204).
+
 ## 2026-12-14 · F1 screen-surface lint (d96bd50e..89de33eb)
 - a Python script in `script-tests.yml` (~10 s, runs on `Views/**`/`Components/**`
   pushes), not another `ScreenRulesTests` case — that file is 486 lines and needs a full Xcode build to say red. Rules: any

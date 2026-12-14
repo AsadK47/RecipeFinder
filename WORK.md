@@ -13,7 +13,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ Inbox 🐞 Codify "feels off" slice F1 landed (89de33eb). Next: same 🐞, slice F10 — `en_GB` date-format unit test (BritishDate) — then F3/F2 `assertVisibleChange`, F6 tap counts; then Launch lane (a) *Recipes in our own words*.
+✅ Inbox 🐞 Codify "feels off" slice F10 landed (31162f24). Next: same 🐞, slice F3/F2 `assertVisibleChange` UI helper, then F6 tap counts; then Launch lane (a) *Recipes in our own words*.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first

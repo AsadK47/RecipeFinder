@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · Dates read the British way · 31162f24
+- For you: Plan's days, weeks and months, the "Planned for …" message and the date saved with an imported recipe now read day first — "Monday 30 Nov", "23–29 Nov", "14 Dec 2026" — whatever region your phone is set to.
+- Behind the build: new tests set a United States calendar and failed on the old dates before the fix; a reviewer and a challenger checked it, and their 4 catches were fixed before landing.
+
 ## 2026-12-14 · Cards drawn one way · 89de33eb
 - For you: Cards, bars and buttons across cooking, web search, Add a recipe, collections, At home and welcome now share the app's one card style — and with Reduce Transparency on, every one of them turns solid so text stays easy to read.
 - Behind the build: a new check reads every screen file on each push and fails on a card drawn by hand; it failed on the 14 found first, and a reviewer and a challenger each tested it, their 4 shared catches fixed before landing.
