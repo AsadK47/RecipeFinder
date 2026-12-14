@@ -4,6 +4,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 ## In progress (open threads only)
 - 🚧 builder agent 2026-12-14 Inbox 🐞 "feels off" F6 tap counts — `agent/f6-tap-counts`: 4 UI tests in `RecipeFinderHabitLoopUITests` (cook 2, plan 3, groceries 3, import link 3 taps from Recipes).
+- 🚧 builder agent 2026-12-14 owner #45 store swipe-delete blank cell — `agent/store-delete-blank-cell` (fix, dispatch 49288121757) + `agent/store-delete-blank-cell-red` (tests only, dispatch 49288016965). Then: reviewer + challenger, Screenshots look, land, close #45.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -18,6 +19,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 ✅ Inbox 🐞 `testGroceriesReachesAtHomeInOneTap` landed (93b7786b, Return timed alone; CI typing backlog). ✅ LazyVGrid item landed (f65841dd). Next: land F6 tap counts; then Launch lane (a) *Recipes in our own words*. UI-test branches need a dispatched Build & Test (`gh api -X POST repos/AsadK47/RecipeFinder/actions/workflows/build.yml/dispatches -f ref=<branch>`).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **#45 store delete blank cell**: Section stays mounted with a "No stores yet" row (owner spec, option 1) + `withAnimation` on delete; `deleteStore` skips the items write when no item carries the store (an @Observable change of 3 props in one call is already one SwiftUI transaction, so "one update" = no needless list write). Rejected: deferring delete until swipe ends (timing hack). **Pre-mortem:** (1) blank cell still there after deleting the last store → UI test `testDeletingStoresLeavesNoBlankCell` checks every cell has a label after each delete; (2) items keep a deleted store tag → `deleteUntagsItems`; (3) empty sheet looks dead → "No stores yet" sits right under the add field (actionable), screenshot check.
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build
