@@ -66,7 +66,7 @@ import Testing
         #expect(split.hidden.isEmpty)
     }
 
-    /// The shipped bundle: every built-in without a bundled picture (30 of 332 on 2026-12-13, rejected.txt) hides,
+    /// The shipped bundle: every built-in without a bundled picture (50 of 352 on 2026-12-14: rejected.txt + 20 breakfasts awaiting art) hides,
     /// and every one shown has a picture. Counted from the bundle so it holds as pictures ship.
     @Test func shippedBundleHidesEveryBuiltInWithoutAPicture() {
         let bundledRecipes = BundledRecipeCatalog.load()

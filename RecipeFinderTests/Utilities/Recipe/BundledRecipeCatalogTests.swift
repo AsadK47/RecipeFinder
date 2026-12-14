@@ -742,7 +742,7 @@ struct BundledRecipeCatalogTests {
                 == "26a22c39f60c62c3c3d7511395d0c702a6b213765e8bfb61b38fdb8eb49a5b38",
                 "recipes_seed_history.json changed: bump sampleRefreshVersion and update the pins")
         #expect(try Self.bundledDigest("recipes_seed")
-                == "1b0755f51637d4f6330765d174983ffaf66a415166f6ce08f4a77df052b9b1e4",
+                == "5d3b66206ba42e5e815ad717a24deab7b1b50da25428010ab4863d82799112ae",
                 "recipes_seed.json changed: regenerate the history, bump sampleRefreshVersion and update the pins")
     }
 
