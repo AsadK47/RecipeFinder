@@ -70,3 +70,51 @@ import Testing
         #expect((plan.timerMinutes(at: index) ?? 0) > 0, "No timer in: \(plan.items[index].displayText)")
     }
 }
+
+/// `-import-fixture` (App Store frame 1): any pasted link reads the local showcase page, which imports cleanly — a
+/// name, amounts, times, steps and a bundled picture — and doesn't clash with a bundled recipe's name.
+@MainActor @Suite struct ShowcaseImportFixtureTests {
+    private func importFixture() async throws -> RecipeImportOutcome {
+        let url = try #require(URL(string: ShowcaseImportFixture.pastedLink))
+        return try await RecipeImportPipeline(fetcher: ShowcaseImportFixture.Fetcher()).fetchAndParse(from: url)
+    }
+
+    @Test func pageReadsAsACompleteRecipe() async throws {
+        let outcome = try await importFixture()
+        #expect(outcome.data.name == ShowcaseImportFixture.recipeName)
+        #expect(outcome.data.rawIngredients.count >= 8)
+        #expect(outcome.data.instructions.count >= 5)
+        #expect(outcome.data.servings == 6)
+        #expect(outcome.data.prepTimeMinutes == 20)
+        #expect(outcome.data.cookTimeMinutes == 45)
+    }
+
+    /// The review screen shows no "We couldn't read this one well" banner and no section outlined.
+    @Test func reviewOpensWithoutTheLowConfidenceBanner() async throws {
+        let outcome = try await importFixture()
+        var prefill = RecipeWizardView.PrefilledRecipeData(recipe: RecipeImportBuilder().build(from: outcome.data))
+        prefill.sourceConfidence = outcome.confidence
+        let assessment = ImportQuality.assess(prefill)
+        #expect(!assessment.isLow, "score \(assessment.score)")
+        #expect(assessment.missing.isEmpty, "missing \(assessment.missing)")
+    }
+
+    @Test func pictureIsABundledIllustration() async throws {
+        let outcome = try await importFixture()
+        #expect(BundledRecipeArt.fileURL(for: outcome.data.imageURL) != nil, "No file for \(outcome.data.imageURL ?? "nil")")
+    }
+
+    /// A bundled recipe of the same name would raise "Recipe Already Saved" over the frame.
+    @Test func nameIsNotABundledRecipe() {
+        let names = BundledRecipeCatalog.load().map(\.name)
+        #expect(AddRecipeLinkResult.decide(recipeName: ShowcaseImportFixture.recipeName, existingNames: names) == .review)
+    }
+
+    @Test func anyLinkAnswersWithThePage() async throws {
+        let url = try #require(URL(string: "https://example.org/anything"))
+        let (data, response) = try await ShowcaseImportFixture.Fetcher().fetch(URLRequest(url: url))
+        #expect(response.statusCode == 200)
+        #expect(response.url == url)
+        #expect(String(decoding: data, as: UTF8.self).contains(ShowcaseImportFixture.recipeName))
+    }
+}

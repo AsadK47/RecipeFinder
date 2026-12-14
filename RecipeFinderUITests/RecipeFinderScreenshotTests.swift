@@ -1403,7 +1403,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(same.waitForNonExistence(timeout: 5), "Answering should settle that question: \(asked)")
     }
 
-    /// App Store frames 2–6 (`docs/APP-STORE.md` › Screenshots) from `-seed-showcase`: a week of varied
+    /// App Store frames 1–6 (`docs/APP-STORE.md` › Screenshots); 2–6 from `-seed-showcase`: a week of varied
     /// dinners from tonight, the list the plan writes with two ticked, five rated cooks. Sorts last, and runs only
     /// in the Screenshots workflow (`SCREENSHOT_DIR` set): the seed replaces a week of plans and the grocery list,
     /// which Build & Test's UI shards share with other tests.
@@ -1497,6 +1497,35 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let prompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Don’t Allow"]
         XCTAssertFalse(prompt.exists, "No notification prompt should cover frame 5.")
         snap(app, "appstore-5-cooking")
+
+        // Frame 1 on a fresh launch (no timer running): paste a link, it opens as a clean recipe ready to save.
+        // `-import-fixture` answers any link with a local blog page (`ShowcaseImportFixture`); nothing is saved, so
+        // the other frames and later runs never see it.
+        app.terminate()
+        app.launchArguments += ["-import-fixture"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        tab(app, "Recipes", shot: nil)
+        let add = app.buttons["recipes.add"]
+        checkpoint(app, "showcase add")
+        XCTAssertTrue(add.waitForExistence(timeout: 5), "Recipes should offer +.")
+        add.tap()
+        let field = addInput(in: app)
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "The + sheet should lead with the paste box.")
+        field.tap()
+        field.typeText("https://www.example.com/recipes/weeknight-lasagne")
+        checkpoint(app, "showcase paste link")
+        app.buttons["add.continue"].tap()
+        let name = app.buttons["draft.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10), "The link should open as a recipe ready to check and save.")
+        XCTAssertTrue(name.label.contains("Weeknight Lasagne"), "The draft should carry the page's name: \(name.label)")
+        XCTAssertEqual(app.buttons["draft.photo"].label, "Change photo", "The page's picture should come with it.")
+        XCTAssertFalse(app.descendants(matching: .any)["import.lowConfidenceBanner"].exists,
+                       "A clean page shouldn't warn that it was read poorly.")
+        XCTAssertTrue(app.buttons["draft.save"].exists, "Save should be pinned under the recipe.")
+        settle()
+        snap(app, "appstore-1-import")
     }
 
     /// Me's hero above My Cookbook: one page (the cook testZCaptureMadeIt just recorded), then many (`-seed-cookbook`).
