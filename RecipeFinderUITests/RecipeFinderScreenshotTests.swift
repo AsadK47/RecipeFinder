@@ -1404,7 +1404,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     }
 
     /// App Store frames 2, 3, 4 and 6 (`docs/APP-STORE.md` › Screenshots) from `-seed-showcase`: a week of varied
-    /// dinners from tonight, groceries from three of them with two ticked, five rated cooks. Sorts last, and runs only
+    /// dinners from tonight, the list the plan writes with two ticked, five rated cooks. Sorts last, and runs only
     /// in the Screenshots workflow (`SCREENSHOT_DIR` set): the seed replaces a week of plans and the grocery list,
     /// which Build & Test's UI shards share with other tests.
     @MainActor
@@ -1419,6 +1419,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let tonight = "Thai Green Curry Chicken"
 
         tab(app, "Discover", shot: nil)
+        // The one-time "Tailor your suggestions" card would sit above tonight's line.
+        let notNow = app.buttons["foodPreferences.card.dismiss"]
+        if notNow.waitForExistence(timeout: 3) { notNow.tap() }
         let line = app.descendants(matching: .any).matching(identifier: "discover.tonight").firstMatch
         checkpoint(app, "showcase tonight line")
         XCTAssertTrue(line.waitForExistence(timeout: 10), "Discover should show tonight's planned dinner.")

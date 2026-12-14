@@ -29,7 +29,6 @@ import Testing
         #expect(ShowcaseSeed.dinnerNames.count >= ShowcaseSeed.plannedNights)
         #expect(ShowcaseSeed.plannedNights >= 5, "APP-STORE.md frame 3 needs 5+ nights")
         #expect(ShowcaseSeed.cookbook.count >= 4, "APP-STORE.md frame 6 needs 4+ pages")
-        #expect(ShowcaseSeed.groceryRecipeCount >= 3, "APP-STORE.md frame 4 needs 3+ recipes")
         #expect(ShowcaseSeed.cookbook.allSatisfy { (1...5).contains($0.rating) && $0.daysAgo > 0 })
     }
 
@@ -53,11 +52,5 @@ import Testing
         }
         let ids = Dictionary(library.map { ($0.name, $0.id) }, uniquingKeysWith: { first, _ in first })
         #expect(plans.allSatisfy { ids[$0.recipeName] == $0.recipeId })
-    }
-
-    @Test func groceriesComeFromTheFirstPlannedDinners() {
-        let library = ShowcaseSeed.dinnerNames.map(recipe)
-        #expect(ShowcaseSeed.groceryRecipes(from: library).map(\.name)
-                == Array(ShowcaseSeed.dinnerNames.prefix(ShowcaseSeed.groceryRecipeCount)))
     }
 }

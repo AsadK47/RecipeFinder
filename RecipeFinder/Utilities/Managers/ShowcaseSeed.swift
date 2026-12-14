@@ -2,8 +2,8 @@ import Foundation
 
 #if DEBUG
 /// What `-seed-showcase` fills in for the App Store frames (`docs/APP-STORE.md` › Screenshots): a week of dinners from
-/// different kitchens starting tonight, a grocery list from the first three with two lines ticked, and five rated
-/// cooks in My Cookbook. All bundled recipes with a picture, picked by name; `ShowcaseSeedTests` fails if a name stops
+/// different kitchens starting tonight, the grocery list the plan writes with two lines ticked, and five rated cooks
+/// in My Cookbook. All bundled recipes with a picture, picked by name; `ShowcaseSeedTests` fails if a name stops
 /// matching the bundle.
 enum ShowcaseSeed {
     struct Cook: Sendable {
@@ -22,10 +22,8 @@ enum ShowcaseSeed {
         "Mapo Tofu",
         "Seafood Paella"
     ]
-    /// Six of seven nights: a full week with one night left free reads like a real cook's plan.
-    static let plannedNights = 6
-    /// Every planned dinner, so Groceries has no "From your plan" card above the list.
-    static let groceryRecipeCount = plannedNights
+    /// Every night of the week, so Plan offers groceries rather than "Fill the week for me".
+    static let plannedNights = 7
     static let tickedGroceries = 2
     static let cookbook = [
         Cook(name: "Chicken Pad Thai", rating: 5, daysAgo: 1),
@@ -49,11 +47,6 @@ enum ShowcaseSeed {
             }
         }
     }
-
-    /// What the grocery list is made from: the first `groceryRecipeCount` planned dinners.
-    static func groceryRecipes(from library: [RecipeModel]) -> [RecipeModel] {
-        Array(pick(dinnerNames, from: library).prefix(groceryRecipeCount))
-    }
 }
 
 extension RecipeStore {
@@ -72,7 +65,13 @@ extension RecipeStore {
         for plan in ShowcaseSeed.dinnerPlans(from: library, today: now) { planner.addMealPlan(plan) }
         let shopping = ShoppingListManager.shared
         shopping.clearAllItems()
-        shopping.addIngredients(from: ShowcaseSeed.groceryRecipes(from: library))
+        // The same add as Groceries' "From your plan" card (`KitchenShoppingView.addPlanNeeds`), so no card is left.
+        let kitchen = KitchenInventoryManager.shared
+        WeekGroceryPlan(
+            summary: planner.weekShoppingSummary(forWeekStarting: now, recipes: library),
+            kitchenNames: kitchen.items.map(\.name) + kitchen.inventoryItems.map(\.name),
+            listItems: shopping.items
+        ).add(to: shopping)
         for index in 0..<min(ShowcaseSeed.tickedGroceries, shopping.getItems().count) {
             shopping.toggleItem(at: index)
         }
