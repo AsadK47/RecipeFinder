@@ -67,23 +67,31 @@ struct ColumnsLayoutTests {
         #expect(cells.columnWidth == 120)
     }
 
-    /// Appearance's swatches: two flexible columns in a 322 pt card, 12 pt apart.
-    @Test("a fixed count shares the width equally")
+    /// Appearance's swatches: two flexible columns in a 322 pt card, 8 pt apart (the old grid's default), rows 12 apart.
+    @Test("a fixed count shares the width equally, with its own row spacing")
     func fixedCount() {
-        let cells = ColumnsLayout.Cells(width: 322, minimum: 0, maximum: .infinity, spacing: 12, count: 2)
+        let cells = ColumnsLayout.fixed(2, spacing: 8, rowSpacing: 12).cells(width: 322)
         #expect(cells.columns == 2)
-        #expect(cells.columnWidth == 155)
+        #expect(cells.columnWidth == 157)
         #expect(cells.leading == 0)
-        #expect(cells.arrange(heights: [44, 44, 44]).origins[2] == CGPoint(x: 0, y: 56))
+        let result = cells.arrange(heights: [44, 44, 44])
+        #expect(result.origins[1] == CGPoint(x: 165, y: 0))
+        #expect(result.origins[2] == CGPoint(x: 0, y: 56))
+        #expect(result.size == CGSize(width: 322, height: 100))
     }
 
     @Test("a fixed count of one fills the width")
     func fixedOne() {
-        let layout = ColumnsLayout.fixed(1, spacing: 12)
-        let cells = ColumnsLayout.Cells(width: 322, minimum: layout.minimum, maximum: layout.maximum,
-                                        spacing: layout.spacing, count: layout.count)
+        let cells = ColumnsLayout.fixed(1, spacing: 8, rowSpacing: 12).cells(width: 322)
         #expect(cells.columns == 1)
         #expect(cells.columnWidth == 322)
+    }
+
+    @Test("the adaptive layout's cells match the column maths, rows as far apart as columns")
+    func adaptiveLayoutCells() {
+        let cells = ColumnsLayout(minimum: 120, maximum: 200, spacing: 8).cells(width: 330)
+        #expect(cells == phone)
+        #expect(cells.rowSpacing == 8)
     }
 
     @Test("a fixed count below one still gives one column")

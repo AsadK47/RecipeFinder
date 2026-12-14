@@ -253,7 +253,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(element(app, id: "filters.collections").waitForExistence(timeout: 5),
                       "Filters should lead to all collections.")
         // A lazy grid's first row once never reached accessibility (drawn but unfindable, Build & Test 49272649002).
-        let vegetarian = app.buttons.matching(NSPredicate(format: "label == %@", "Vegetarian")).firstMatch
+        let vegetarian = app.buttons["filters.diet.vegetarian"]
         XCTAssertTrue(vegetarian.waitForExistence(timeout: 5), "The first diet chip in Filters should be reachable by VoiceOver.")
         tapWhenReady(app.buttons["sheet.close"].firstMatch, "Filters should close with ✕.")
 
