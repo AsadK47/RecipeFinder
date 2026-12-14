@@ -1543,13 +1543,14 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let mushrooms = app.buttons["foodPreferences.dislike.mushrooms"]
         let field = app.textFields["foodPreferences.dislikeField"]
         // The chips are a lazy grid: a chip exists only while on screen, and one swipe's momentum carries the first
-        // row from below the fold to above it. Short drags (a third of the screen, no fling) stop on it.
+        // row from below the fold to above it. Short held drags (a third of the screen, no fling) stop on it.
         let window = app.windows.firstMatch
         for _ in 0..<10 where !(mushrooms.isHittable && field.isHittable) {
             window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)),
+                       withVelocity: .slow, thenHoldForDuration: 0.1)
         }
-        XCTAssertTrue(mushrooms.exists, "Food preferences should offer common dislikes.")
+        XCTAssertTrue(mushrooms.isHittable, "Food preferences should offer common dislikes.")
         checkpoint(app, "tap a common dislike")
         mushrooms.tap()
         XCTAssertTrue(mushrooms.isSelected, "A tapped dislike chip should show as chosen.")
