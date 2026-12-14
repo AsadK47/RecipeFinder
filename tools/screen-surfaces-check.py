@@ -16,10 +16,10 @@ SCAN_DIRS = ("RecipeFinder/Views", "RecipeFinder/Components")
 ALLOWLIST = os.path.join(ROOT, "tools", "screen-surfaces-allowlist.txt")
 
 RULES = {
-    "material": (re.compile(r"\b(?:ultraThin|thin|regular|thick|ultraThick)Material\b"),
+    "material": (re.compile(r"\b(?:ultraThin|thin|regular|thick|ultraThick|bar)Material\b|\bMaterial\.\w+|\.background\(\.bar\b|\.glassEffect\("),
                  "hand-drawn Material surface — use .appCard() / .appCard(in:)"),
-    "system-background": (re.compile(r"\b(?:secondary|tertiary)?[sS]ystem(?:Grouped)?Background\b"),
-                          "UIKit system background colour — use AppBackground() or .appCard()"),
+    "system-background": (re.compile(r"\b(?:secondary|tertiary)?[sS]ystem(?:Grouped)?Background\b|\bsystemGray\d\b"),
+                          "UIKit system background or grey — use AppBackground() or .appCard()"),
     "backdrop": (re.compile(r"\bColor(?:\.\w+|\([^)]*\))(?:\.opacity\([^)]*\))?\s*\.ignoresSafeArea\("),
                  "hand-drawn screen backdrop — use AppBackground()"),
 }
@@ -42,8 +42,26 @@ def code_part(line):
     return line
 
 
-def problems_in(path, text, allowed=frozenset()):
-    """`path:line rule — message` for each hand-drawn surface in one Swift file's text."""
+def block_comment_start(line):
+    """Index of a `/*` outside a string literal, else -1."""
+    in_string = False
+    i = 0
+    while i < len(line):
+        c = line[i]
+        if c == "\\" and in_string:
+            i += 2
+            continue
+        if c == '"':
+            in_string = not in_string
+        elif not in_string and line.startswith("/*", i):
+            return i
+        i += 1
+    return -1
+
+
+def problems_in(path, text, allowed=frozenset(), used=None):
+    """`path:line rule — message` for each hand-drawn surface in one Swift file's text.
+    Allowlist entries that excused something are added to `used`, so stale ones can be reported."""
     found = []
     in_block_comment = False
     for number, raw in enumerate(text.splitlines(), 1):
@@ -53,13 +71,19 @@ def problems_in(path, text, allowed=frozenset()):
                 continue
             line = line.split("*/", 1)[1]
             in_block_comment = False
-        if "/*" in line:
-            before, after = line.split("/*", 1)
+        start = block_comment_start(line)
+        if start >= 0:
+            before, after = line[:start], line[start + 2:]
             in_block_comment = "*/" not in after
             line = before + (after.split("*/", 1)[1] if not in_block_comment else "")
         line = code_part(line)
         for rule, (pattern, message) in RULES.items():
-            if (path, rule) not in allowed and pattern.search(line):
+            if not pattern.search(line):
+                continue
+            if (path, rule) in allowed:
+                if used is not None:
+                    used.add((path, rule))
+            else:
                 found.append(f"{path}:{number} {rule} — {message}")
     return found
 
@@ -93,12 +117,12 @@ def main():
     files = sorted(swift_files())
     if len(files) < 50:
         errors.append(f"scanned {len(files)} Swift files under {SCAN_DIRS} — expected the app's views")
+    used = set()
     for rel in files:
         with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
-            errors.extend(problems_in(rel, f.read(), allowed))
-    for path, rule in sorted(allowed):
-        if not os.path.exists(os.path.join(ROOT, path)):
-            errors.append(f"allowlist names {path} ({rule}), which no longer exists — drop the line")
+            errors.extend(problems_in(rel, f.read(), allowed, used))
+    for path, rule in sorted(allowed - used):
+        errors.append(f"allowlist excuses {path} ({rule}), which no longer has one — drop the line")
     for e in errors:
         print(f"::error::{e}" if os.environ.get("GITHUB_ACTIONS") else e)
     print(f"screen surfaces: {len(files)} files scanned, {len(errors)} problem(s)")

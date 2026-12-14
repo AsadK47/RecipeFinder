@@ -30,11 +30,15 @@ class ScreenSurfacesCheckTests(unittest.TestCase):
         self.assertEqual(rules('.background(Circle().fill(.regularMaterial))'), ["material"])
         self.assertEqual(rules('RoundedRectangle(cornerRadius: 16)\n    .fill(.thickMaterial)'), ["material"])
         self.assertEqual(rules('.background(Material.ultraThinMaterial)'), ["material"])
+        self.assertEqual(rules('.background(Material.regular)'), ["material"])
+        self.assertEqual(rules('.background(.bar)'), ["material"])
+        self.assertEqual(rules('.glassEffect()'), ["material"])
 
     def test_planted_system_background_fails(self):
         self.assertEqual(rules('.background(Color(.systemBackground))'), ["system-background"])
         self.assertEqual(rules('.background(Color(uiColor: .secondarySystemGroupedBackground))'), ["system-background"])
         self.assertEqual(rules('.fill(Color(UIColor.tertiarySystemBackground))'), ["system-background"])
+        self.assertEqual(rules('.background(Color(.systemGray6))'), ["system-background"])
 
     def test_planted_backdrop_fails(self):
         self.assertEqual(rules('ZStack {\n  Color.black.ignoresSafeArea()'), ["backdrop"])
@@ -46,10 +50,16 @@ class ScreenSurfacesCheckTests(unittest.TestCase):
         self.assertEqual(rules('Text("x") // was .ultraThinMaterial'), [])
         self.assertEqual(rules('/* old:\n .background(.ultraThinMaterial)\n*/ Text("x")'), [])
         self.assertEqual(rules('Text("see https://example.com") .background(.thinMaterial)'), ["material"])
+        self.assertEqual(rules('Text("/*")\n.background(.thinMaterial)'), ["material"])
 
     def test_allowlist_skips_only_its_rule(self):
         text = 'Color.black.ignoresSafeArea()\n.background(.ultraThinMaterial)'
         self.assertEqual(rules(text, {(P, "backdrop")}), ["material"])
+
+    def test_allowlist_records_what_it_excused(self):
+        used = set()
+        check.problems_in(P, 'Color.black.ignoresSafeArea()', {(P, "backdrop"), (P, "material")}, used)
+        self.assertEqual(used, {(P, "backdrop")})
 
     def test_allowlist_needs_a_known_rule_and_reason(self):
         allowed, errors = check.load_allowlist(

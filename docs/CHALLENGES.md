@@ -1536,3 +1536,6 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Speculative] A file whose import sheet crashed the app would now come back every launch (kept until save/cancel); no crash vector found (5 MB cap, 30 s iCloud timeout). Fix if seen: count restores in `SharedFileKeeper.Kept` and drop after 2.
 - ⚔️ [Speculative] `restore()` resolves the bookmark synchronously while `AppRootView` is created; a third-party file provider could be slow. Only when a file is kept; move into a `.task` if launch hang reports name it.
 - 🔍 Privacy 4.2 lists what stays on the device; a kept shared-file reference (path + name, until saved or cancelled, cleared by Reset) is arguably "app preferences and settings" — re-check in the next privacy pass.
+
+### 2026-12-14 · F1 surface lint (`agent/f1-surface-lint`) — not fixed
+- `backdrop` rule depends on line layout: a chain split over two lines escapes it, and a one-line scrim (`Color.black.opacity(0.4).ignoresSafeArea()`) or `Color.clear` tap-catcher would be flagged — allowlist it with a reason; a Swift-syntax parser is out of proportion for a grep check (reviewer 2026-12-14). Later.

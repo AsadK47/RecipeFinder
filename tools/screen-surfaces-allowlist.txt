@@ -1,3 +1,4 @@
 # Hand-drawn surfaces that are right on purpose (tools/screen-surfaces-check.py, SHIP_BAR F1).
 # One per line: <path> <material|system-background|backdrop> — <reason>
 RecipeFinder/Components/Recipe/FullScreenPhotoViewer.swift backdrop — a photo viewer sits on black, like Photos
+RecipeFinder/Components/Recipe/TagRowView.swift system-background — a tag chip, not a card (DesignSystem chips/pills)

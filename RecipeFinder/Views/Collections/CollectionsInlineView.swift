@@ -155,7 +155,7 @@ private struct SmartCollectionCard: View {
         .frame(maxWidth: .infinity, minHeight: 80, alignment: .topLeading)
         .appCard(cornerRadius: AppTheme.cornerRadius12)
         .overlay(
-            RoundedRectangle(cornerRadius: AppTheme.cornerRadius12)
+            RoundedRectangle(cornerRadius: AppTheme.cornerRadius12, style: .continuous)
                 .strokeBorder(collection.color.opacity(0.3), lineWidth: 1)
         )
     }

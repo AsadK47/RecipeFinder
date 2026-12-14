@@ -25,7 +25,7 @@ struct CollectionCard: View {
         .frame(maxWidth: .infinity, minHeight: 80, alignment: .topLeading)
         .appCard(cornerRadius: AppTheme.cornerRadius12)
         .overlay(
-            RoundedRectangle(cornerRadius: AppTheme.cornerRadius12)
+            RoundedRectangle(cornerRadius: AppTheme.cornerRadius12, style: .continuous)
                 .strokeBorder(collection.colorName.swiftUIColor.opacity(0.3), lineWidth: 1)
         )
     }
