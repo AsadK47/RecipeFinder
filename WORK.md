@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-14 Inbox 🐞 Codify "feels off" slice F3/F2 — `agent/f3-visible-change`: `assertVisibleChange` in `RecipeFinderUITests/XCTestCase+Checkpoint.swift`, used by groceries add/remove, Clear groceries, Plan pick dinner, Add to plan + Undo.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -14,18 +13,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ Inbox 🐞 Codify "feels off" slice F10 landed (31162f24). Next: same 🐞, slice F3/F2 `assertVisibleChange` UI helper, then F6 tap counts; then Launch lane (a) *Recipes in our own words*.
+✅ Inbox 🐞 Codify "feels off" slice F3/F2 landed (cc9f42b4). Next: Inbox 🐞 `testZZCaptureCookbook` red (food-preference dislike chips), then same "feels off" 🐞 slice F6 tap counts; then Launch lane (a) *Recipes in our own words*. UI-test branches need a dispatched Build & Test (`gh api -X POST repos/AsadK47/RecipeFinder/actions/workflows/build.yml/dispatches -f ref=<branch>`).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **F3 `assertVisibleChange`** (`agent/f3-visible-change`): budget is SHIP_BAR's 1 s, clock starts when the tap
-  returns (XCUITest waits for app idle) and stops at the *start* of the look that sees the change, so a slow
-  accessibility snapshot on CI isn't billed to the app; 5 s hard limit splits "slow" from "missing". `.appears` /
-  `.disappears` fail if already in that state before — no before/after, no change. Rejected: XCTNSPredicateExpectation
-  (polls ~1 s, can't measure a 1 s budget). Second "Saffron threads" add on To buy not wrapped: its row can sit below
-  the fold (lazy list), so `.appears` would be false-red. **Pre-mortem:** (1) a lingering toast makes `.appears(undo)`
-  red on the precondition → checkpoint shot shows it; (2) CI slowness flakes the 1 s budget → message gives seconds,
-  re-run once per SHIP_BAR before changing the budget; (3) helper passes on the wrong element → each call also keeps
-  the test's existing label assertions (dinner label, empty list).
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build

@@ -24,7 +24,7 @@ Each is a 🐞: worked before launch items, never left as 🟡. A ticket or revi
 |---|---|---|
 | F1 | **Inconsistent screen** — background isn't `AppBackground()`, cards aren't `.appCard()`, or title/body fonts differ from sibling screens | `tools/screen-surfaces-check.py` in Script tests (Material / system background / hand backdrop in Views+Components); screenshot review |
 | F2 | **Saved but invisible** — something you added (meal, item, recipe, setting) isn't shown on the screen you added it from, without a tap | UI test per add flow asserts the new item is on screen |
-| F3 | **Action with no visible result** — a tap that deletes, clears, saves or changes produces no on-screen change within 1 s (toast, row gone, value changed) | UI test asserts the visible change (`assertVisibleChange`) |
+| F3 | **Action with no visible result** — a tap that deletes, clears, saves or changes produces no on-screen change within 1 s (toast, row gone, value changed) | UI test asserts the visible change: `assertVisibleChange` (`RecipeFinderUITests/XCTestCase+Checkpoint.swift`, 1 s budget from the tap's return) |
 | F4 | **Hidden control** — a choice needed for a core task (meal type, servings, day) only reachable via a menu, title tap, long-press or swipe | review against DESIGN-RESEARCH 10; every gesture has a visible twin |
 | F5 | **Two ways in** — the same screen or action reachable from two places in one tab or in Settings | review; navigation map in `docs/ARCHITECTURE.md` |
 | F6 | **Too many steps** — a core task (plan a meal, add to groceries, start cooking, import a link) takes more than 3 taps from its tab | UI test counts taps per core task |

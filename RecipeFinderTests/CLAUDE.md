@@ -21,7 +21,7 @@ label the fix *unconfirmed*, and leave the issue open until the device or Metric
 - Parameterise data-driven cases with `@Test(arguments: [...])`.
 - One behaviour per test. Arrange–Act–Assert. Name the behaviour, not the method.
 - Pyramid: many unit tests, targeted integration tests, small set of UI tests for critical flows.
-- UI tests: call `checkpoint(app, "…")` before each critical tap/wait (kept only on failure); no per-step screenshots.
+- UI tests: call `checkpoint(app, "…")` before each critical tap/wait (kept only on failure); no per-step screenshots. Wrap every add/delete/clear/save tap in `assertVisibleChange` (SHIP_BAR F3, 1 s); UI tests skip push CI — dispatch Build & Test on the branch before landing.
 
 ## Coverage
 **100% of logic-bearing code.** Accepted exemptions (note with a comment in the test file):

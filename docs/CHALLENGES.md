@@ -22,6 +22,11 @@ the challenger must not raise it again unless the evidence changes) or **Later**
 Format, newest first:
 
 ```
+## 2026-12-14 (item pass: F3/F2 `assertVisibleChange`; fixed: per-change timing, under-sheet precondition, store/staple empty states, post-suggestions check, unused case)
+- ⚔️ [Assumption] The 1 s clock starts when XCUITest's tap returns, i.e. after the app is idle: a tap that blocks the main thread 3 s still passes (`XCTestCase+Checkpoint.swift`). Kept — the tap's own latency is F9's (`PerformanceBudgetTests`); starting the clock before the action would bill typing and swipe setup.
+- ⚔️ [Break] Clear all items keeps staples (`ShoppingListManager.swift:373`): with a staple and no plan card, `emptied` never appears → false red. No UI test makes a staple today.
+- ⚔️ [Tests] UI tests run only nightly / on dispatch (`build.yml` ui job): a branch touching `RecipeFinderUITests/` needs a dispatched run before landing.
+
 ## 2026-12-13 (item pass: owner #34 Notifications are off; fixed: gaps when hidden, meal note below fold, banner before first ask, silent status default, timer copy)
 - ⚔️ [Break] The timer note is a ~110pt card above the step on every step while a timer runs — tight on small phones; alternative: a one-line pill on the strip — kept the card (owner asked for an Open Settings button).
 - ⚔️ [Rules] `NotificationsOffNote` reads `NotificationManager.shared` directly, not an `@Environment` seam (same as MealPlanningView+Actions:96, NotificationSettingsView:209) — add a seam when Notifications gets one.

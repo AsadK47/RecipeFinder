@@ -4,6 +4,18 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · F3/F2 `assertVisibleChange` (fda2748d..cc9f42b4)
+- **F3 `assertVisibleChange`**: budget is SHIP_BAR's 1 s, clock starts when the tap
+  returns (XCUITest waits for app idle) and stops at the *start* of the look that sees the change, so a slow
+  accessibility snapshot on CI isn't billed to the app; 5 s hard limit splits "slow" from "missing". `.appears` /
+  `.disappears` fail if already in that state before — no before/after, no change. Rejected: XCTNSPredicateExpectation
+  (polls ~1 s, can't measure a 1 s budget). Second "Saffron threads" add on To buy not wrapped: its row can sit below
+  the fold (lazy list), so `.appears` would be false-red. **Pre-mortem:** (1) a lingering toast makes `.appears(undo)`
+  red on the precondition → checkpoint shot shows it; (2) CI slowness flakes the 1 s budget → message gives seconds,
+  re-run once per SHIP_BAR before changing the budget; (3) helper passes on the wrong element → each call also keeps
+  the test's existing label assertions (dinner label, empty list).
+  Review: failed looks were billed to the app → each change keeps the start of its own first successful look; Plan card under the picker sheet dropped from the before-check.
+
 ## 2026-12-14 · F10 en_GB dates (88a69f66..31162f24)
 - Plan and import dates go through `BritishDate` (en_GB locale) like Profile's, so a US-region phone reads "Monday 30 Nov",
   "23–29 Nov". The Plan/import helpers (`full`, `weekdayDay`, `month`, `range`) keep the **caller's calendar**, unlike
