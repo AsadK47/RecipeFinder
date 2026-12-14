@@ -1461,6 +1461,43 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertEqual(firstPages.element(boundBy: 1).label, "Lemon Drizzle Cake", "Only showcase cooks should show.")
         settle()
         snap(app, "appstore-6-cookbook")
+
+        // Frame 5 last, so its running timer can't show on the other frames: tonight's Cook → "Step 5 of 8" (the
+        // simmer, `ShowcaseSeed.cookingFrameStep`) with its timer started. Steps both ways: cooking mode resumes
+        // where an earlier run on this simulator left the recipe.
+        dismissBadgeSheet(app)
+        tab(app, "Discover", shot: nil)
+        let cook = app.buttons["discover.tonight.cook"]
+        checkpoint(app, "showcase cook")
+        XCTAssertTrue(cook.waitForExistence(timeout: 10), "Tonight's line should offer Cook.")
+        cook.tap()
+        XCTAssertTrue(app.buttons["cooking.done"].waitForExistence(timeout: 10), "Cook should open cooking mode.")
+        let frameStep = "Step 5 of 8"
+        let position = app.descendants(matching: .any).matching(identifier: "cooking.progress").firstMatch
+        XCTAssertTrue(position.waitForExistence(timeout: 5), "Cooking mode should show its position.")
+        for _ in 0..<12 {
+            let value = position.value as? String ?? ""
+            guard value != frameStep else { break }
+            let ahead = value.hasPrefix("Step ") && (Int(value.split(separator: " ")[1]) ?? 0) > 5
+            checkpoint(app, "showcase step \(value)")
+            app.buttons[ahead ? "cooking.back" : "cooking.next"].tap()
+            settle(1)
+        }
+        XCTAssertEqual(position.value as? String, frameStep, "Frame 5 should be the simmer step.")
+        let pill = app.descendants(matching: .any).matching(identifier: "cooking.timer").firstMatch
+        let startTimer = app.buttons["cooking.startTimer"]
+        // A timer left running by an earlier run shows as the pill already.
+        if !pill.exists {
+            XCTAssertTrue(startTimer.waitForExistence(timeout: 3), "The simmer step should offer a timer.")
+            checkpoint(app, "showcase start timer")
+            startTimer.tap()
+            // Starting a timer asks for notification permission once.
+            let allowPrompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Don’t Allow"]
+            if allowPrompt.waitForExistence(timeout: 6) { allowPrompt.tap() }
+        }
+        XCTAssertTrue(pill.waitForExistence(timeout: 3), "The started timer should show as a pill.")
+        settle(2)
+        snap(app, "appstore-5-cooking")
     }
 
     /// Me's hero above My Cookbook: one page (the cook testZCaptureMadeIt just recorded), then many (`-seed-cookbook`).

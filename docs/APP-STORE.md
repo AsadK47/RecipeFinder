@@ -121,10 +121,10 @@ search (16+) or limit search to recipe sites (later item → 13+, because of the
 ## Screenshots (6.9" iPhone 1320 × 2868 required; 13" iPad 2064 × 2752 required because the app runs on iPad)
 
 Order follows the loop (PRODUCT.md: Find → Plan → Get → Cook). Captions sit above the device frame, ≤ 32 characters.
-Frames 2, 3, 4 and 6 come from the DEBUG `-seed-showcase` state (`ShowcaseSeed.swift`) via
+Frames 2–6 come from the DEBUG `-seed-showcase` state (`ShowcaseSeed.swift`) via
 `testZZZZZZShowcaseFrames` as `appstore-<#>-<screen>.png` (dispatch Screenshots with
 `tests=RecipeFinderScreenshotTests/testZZZZZZShowcaseFrames`; on `main` they publish to the `screenshots` release).
-Frames 1 and 5 are still to capture. Frame 4's two ticked lines sit at the end of their aisle (ticked lines sink), so
+Frame 1 is still to capture. Frame 5 is tonight's "Step 5 of 8" (`ShowcaseSeed.cookingFrameStep`) with its timer running. Frame 4's two ticked lines sit at the end of their aisle (ticked lines sink), so
 the "2/100 completed" bar shows them.
 
 | # | Caption | Screen (UI test name) | Must show |

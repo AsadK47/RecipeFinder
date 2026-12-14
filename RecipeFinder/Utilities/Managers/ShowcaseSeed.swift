@@ -22,6 +22,9 @@ enum ShowcaseSeed {
         "Mapo Tofu",
         "Seafood Paella"
     ]
+    /// Frame 5: the step of tonight's dinner (the first name) cooking mode shows with its timer running — mid-recipe
+    /// ("Step 5 of 8": "Keep at a gentle simmer for 10–15 minutes"). `testZZZZZZShowcaseFrames` steps to it.
+    static let cookingFrameStep = 5
     /// Every night of the week, so Plan offers groceries rather than "Fill the week for me".
     static let plannedNights = 7
     static let tickedGroceries = 2

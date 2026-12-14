@@ -53,4 +53,18 @@ import Testing
         let ids = Dictionary(library.map { ($0.name, $0.id) }, uniquingKeysWith: { first, _ in first })
         #expect(plans.allSatisfy { ids[$0.recipeName] == $0.recipeId })
     }
+
+    /// Frame 5 shows a timer running mid-recipe: the chosen step of tonight's dinner has a time in it and is neither
+    /// the first nor the last step (the UI test steps to "Step 5 of 8").
+    @Test func cookingFrameStepIsATimedMidRecipeStep() throws {
+        let tonight = try #require(ShowcaseSeed.dinnerNames.first)
+        let recipe = try #require(BundledRecipeCatalog.load().first { $0.name == tonight })
+        let plan = CookingPlan(prePrep: recipe.prePrepInstructions, steps: recipe.instructions)
+        let step = ShowcaseSeed.cookingFrameStep
+        #expect(step > 1 && step < recipe.instructions.count, "Step \(step) of \(recipe.instructions.count)")
+        let index = 1 + recipe.prePrepInstructions.count + step - 1
+        try #require(plan.items.indices.contains(index))
+        #expect(plan.positionDescription(at: index) == "Step \(step) of 8")
+        #expect((plan.timerMinutes(at: index) ?? 0) > 0, "No timer in: \(plan.items[index].displayText)")
+    }
 }
