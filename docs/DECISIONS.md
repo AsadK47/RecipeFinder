@@ -9,6 +9,17 @@ survives after the handoff is cleared. Read the entry for an area before "fixing
 - **Swatch spacing kept:** old `GridItem(.flexible())` columns were ~8 pt apart, rows 12 → `rowSpacing` added rather than accept a 12 pt column gap (both reviewers).
 - **Open:** `.fixed` in an unbounded width measures 0 pt columns — no caller does that today (CHALLENGES).
 
+## 2026-12-14 · Showcase seed for App Store frames (edfc7fa7..c11be8bb)
+- **Hand-picked names, not a picker:** bundled recipes carry no cuisine, so "varied" is 7 named dinners + 5 cooks, all
+  with bundled art; `ShowcaseSeedTests` fails if one is renamed or loses its picture.
+- **Screenshots-only test:** the seed replaces a week of meals, the grocery list and every other recipe's cooks, which
+  Build & Test's UI shards share with other tests, so `testZZZZZZShowcaseFrames` returns unless `SCREENSHOT_DIR` is set.
+- **List via the plan's own add** (`WeekGroceryPlan.add`): filling it from recipes left a "76 items" plan card above
+  the list (plan servings differ from recipe servings). Rejected: ticking rows on screen — ticked lines sink to their
+  aisle's end (`ShoppingListGrouping.usualOrder`), so the progress bar shows the ticks.
+- **CI:** Capture cap 45 min and a `tests` input, not shards: the class ran past 36 min three times; sharding the
+  release publish is a bigger change.
+
 ## 2026-12-14 · Food preferences chips — eager `ColumnsLayout` (01bb7d2a..d7c21d7d)
 - **Root cause from the tree, not the scroll:** two test-side scroll fixes (short held drags) still failed; a
   diagnostic `XCTFail` with `app.debugDescription` (run 49272649002) showed "Foods you'd rather skip" on screen at
