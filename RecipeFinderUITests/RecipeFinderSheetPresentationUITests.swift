@@ -366,8 +366,16 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         // The row's menu reaches the sheet whether or not this simulator already has stores. An earlier test in the
         // shard can fill the list, leaving the new row below the fold or behind the tab bar (shard 3 after
         // testZZZZGroceriesFromPlan: the ⋯ existed but sat under the tab bar, so the tap never opened its menu).
+        // `exists` alone isn't enough (a lazy list keeps a row under the tab bar): drag in short, held steps until
+        // the ⋯ is hittable (same pattern as RecipeFinderImportUITests).
         let more = app.buttons["More for \(itemName)"]
-        scrollClearOfTabBar(more, in: app)
+        let window = app.windows.firstMatch
+        for _ in 0..<10 where !(more.exists && more.isHittable) {
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
+                       withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        XCTAssertTrue(more.exists && more.isHittable, "The new item's ⋯ should scroll clear of the tab bar.")
         tapWhenReady(more, "The new item should have a More menu.")
         tapWhenReady(app.buttons["Stores"], "The item menu should offer Stores.")
         let manage = app.buttons.matching(NSPredicate(format: "label IN %@", ["Add a Store…", "Manage Stores…"])).firstMatch
@@ -411,27 +419,6 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         // Leave the shared simulator as it was.
         tapWhenReady(app.buttons["sheet.close"].firstMatch, "The stores sheet should close with ✕.")
         removeRow(app, named: itemName)
-    }
-
-    /// Drags the list up in short steps until `element` sits fully between the top bars and the tab bar.
-    /// `exists` alone isn't enough: a lazy list keeps a row just under the tab bar in the hierarchy.
-    @MainActor
-    private func scrollClearOfTabBar(_ element: XCUIElement, in app: XCUIApplication, maxDrags: Int = 10) {
-        let window = app.windows.firstMatch
-        let tabBarTop = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : window.frame.maxY
-        func isClear() -> Bool {
-            guard element.exists else { return false }
-            let frame = element.frame
-            return frame.minY > window.frame.minY + 120 && frame.maxY < tabBarTop - 8
-        }
-        for _ in 0..<maxDrags where !isClear() {
-            // Above the band (a long list scrolled past it) drags down; otherwise up.
-            let tooHigh = element.exists && element.frame.minY <= window.frame.minY + 120
-            let (from, to): (CGFloat, CGFloat) = tooHigh ? (0.45, 0.7) : (0.7, 0.45)
-            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from))
-                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to)))
-        }
-        XCTAssertTrue(isClear(), "\(element) should scroll clear of the tab bar.")
     }
 
     /// A screenshot kept on success too, for the owner's look at the screen (#45).
