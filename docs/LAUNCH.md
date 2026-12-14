@@ -27,6 +27,12 @@ Recently deleted · Share a recipe as a card + rating prompt · Discover polish 
 Your diet E–F (swaps, household size).
 
 ## After launch (in rough order)
+**First (owner 2026-12-14):** (1) **Household plan** — share the week plan and Groceries list with one partner via
+iCloud sharing (`CKShare`); both edit; no server or account. Needs a new Core Data model version + shared store, so it
+waits for the owner's yes on the model version and entitlement (CLAUDE.md guardrail), and Privacy Policy §4 text first.
+(2) **Week ring + Sunday recap** — ring on Plan fills per "Made it" on a planned dinner (4 of 5 = 80%); Sunday 18:00
+recap "4 dinners cooked — best week yet"; no guilt copy for a missed night. Mock-up approved by the owner first
+(AGENT_LESSONS O1). Then:
 Smart search → Ask the kitchen · Theme palette + accessibility · Import torture tests · Groceries by recipe and
 "Use soon" · Plan skip-a-week · Growth loops 2–4 (shared recipe web page, Made-it share, invite) · Friends' kitchen
 (owner call) · Xcode 27 / iOS 27 SDK (**hard deadline March 2027**).
