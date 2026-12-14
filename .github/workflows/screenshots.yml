@@ -1,6 +1,6 @@
 name: Screenshots
 
-# Press "Run workflow" to capture fresh screenshots of the app on an iPhone simulator.
+# Press "Run workflow" to capture fresh screenshots of the app on an iPhone (or 13" iPad) simulator.
 # The PNGs are published to the "screenshots" release:
 #   https://github.com/AsadK47/RecipeFinder/releases/tag/screenshots
 
@@ -10,6 +10,11 @@ on:
       tests:
         description: "Tests to run under RecipeFinderUITests (a class, or Class/testName for one screen)"
         default: RecipeFinderScreenshotTests
+      device:
+        description: "iphone (6.9\" Pro Max) or ipad (13\" iPad Pro, App Store set; files get an ipad- prefix)"
+        type: choice
+        options: [iphone, ipad]
+        default: iphone
 
 permissions:
   contents: write
@@ -52,10 +57,19 @@ jobs:
 
       - name: Boot simulator with a clean status bar
         timeout-minutes: 10
+        env:
+          DEVICE: ${{ inputs.device || 'iphone' }}
         run: |
           DEVICES=$(xcrun simctl list devices available -j)
-          SIM=$(echo "$DEVICES" | jq -r '[.devices[][] | select(.name | test("iPhone.*Pro Max"))][0].udid // empty')
-          [ -z "$SIM" ] && SIM=$(echo "$DEVICES" | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          if [ "$DEVICE" = ipad ]; then
+            # App Store's 13" iPad set is 2064 x 2752: the iPad Pro 13-inch. No other iPad stands in for it.
+            SIM=$(echo "$DEVICES" | jq -r '[.devices[][] | select(.name | test("iPad Pro.*13"))][0].udid // empty')
+            [ -z "$SIM" ] && { echo "::error::no iPad Pro 13-inch simulator on this image"; exit 1; }
+          else
+            SIM=$(echo "$DEVICES" | jq -r '[.devices[][] | select(.name | test("iPhone.*Pro Max"))][0].udid // empty')
+            [ -z "$SIM" ] && SIM=$(echo "$DEVICES" | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          fi
+          echo "Simulator: $(echo "$DEVICES" | jq -r --arg u "$SIM" '.devices[][] | select(.udid == $u) | .name')"
           echo "SIM=$SIM" >> "$GITHUB_ENV"
           xcrun simctl boot "$SIM"
           # Same list as the prepare action: services the app never uses that peg the CPUs for minutes after a boot.
@@ -92,6 +106,16 @@ jobs:
             -enableCodeCoverage NO \
             -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log
+          ls -la "$RUNNER_TEMP/shots"
+
+      # iPad shots share the release with the iPhone ones, so they carry an ipad- prefix (appstore-1-import →
+      # ipad-appstore-1-import) and never overwrite them.
+      - name: Name iPad shots
+        if: (success() || failure()) && inputs.device == 'ipad'
+        run: |
+          for f in "$RUNNER_TEMP"/shots/*.png; do
+            [ -e "$f" ] && mv "$f" "$RUNNER_TEMP/shots/ipad-$(basename "$f")"
+          done
           ls -la "$RUNNER_TEMP/shots"
 
       - name: Make web-sized copies
