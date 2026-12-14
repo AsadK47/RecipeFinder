@@ -266,8 +266,8 @@ final class ShoppingListManager: ShoppingListManaging {
         return true
     }
 
-    /// Removes a store; its items stay on the list, untagged from it. The list is written only when an item carried the
-    /// store, so a swipe-delete doesn't land a needless list change mid-animation (owner #45).
+    /// Removes a store; its items stay on the list, untagged from it. The list is written (and synced) only when an item
+    /// carried the store.
     func deleteStore(_ store: String) {
         saveStores(stores.filter { $0 != store })
         updateAisleOrder { $0.forgetShop(store) }

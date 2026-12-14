@@ -348,22 +348,31 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         app.tabBars.buttons["Groceries"].tap()
         dismissBadgeSheet(app)
         let itemName = "Stores test item"
+        // A run stopped midway can leave Groceries on At home, whose rows have no Stores menu.
+        tapWhenReady(app.buttons["To buy"], "Groceries should offer the To buy side.")
         let field = app.textFields["groceries.search"]
         if !app.staticTexts[itemName].waitForExistence(timeout: 1) {
             tapWhenReady(field, "Groceries should show its header field.")
             field.typeText("\(itemName)\n")
+            XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+                          "Return on To buy should add the item and close the suggestions.")
             dismissBadgeSheet(app)
         }
 
-        // The row's menu reaches the sheet whether or not this simulator already has stores.
-        tapWhenReady(app.buttons["More for \(itemName)"], "The new item should have a More menu.")
+        // The row's menu reaches the sheet whether or not this simulator already has stores. An earlier test in the
+        // shard can fill the list, leaving the new row below the fold.
+        let more = app.buttons["More for \(itemName)"]
+        for _ in 0..<6 where !more.exists { app.swipeUp() }
+        tapWhenReady(more, "The new item should have a More menu.")
         tapWhenReady(app.buttons["Stores"], "The item menu should offer Stores.")
         let manage = app.buttons.matching(NSPredicate(format: "label IN %@", ["Add a Store…", "Manage Stores…"])).firstMatch
         tapWhenReady(manage, "The Stores menu should open the stores sheet.")
         let addField = app.textFields["stores.add"]
         XCTAssertTrue(addField.waitForExistence(timeout: 5), "The stores sheet should open with its add field.")
         let sheetList = app.collectionViews.containing(.textField, identifier: "stores.add").firstMatch
-        let rows = sheetList.buttons.matching(identifier: "stores.row")
+        // Only this test's stores: others on a shared simulator are left alone.
+        let rows = sheetList.buttons.matching(NSPredicate(format: "identifier == 'stores.row' AND label BEGINSWITH 'UITest'"))
+        let allRows = sheetList.buttons.matching(identifier: "stores.row")
 
         for name in ["UITest Lidl", "UITest Aldi"] where !sheetList.buttons[name].exists {
             tapWhenReady(addField, "The add field should take a store name.")
@@ -372,7 +381,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         }
         checkpoint(app, "stores sheet with stores")
 
-        // Delete every store (earlier runs' too), checking the sheet after each swipe.
+        // Delete this test's stores (earlier runs' too), checking the sheet after each swipe.
         while rows.count > 0 {
             let before = rows.count
             let row = rows.firstMatch
@@ -386,9 +395,12 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
             XCTAssertEqual(rows.count, before - 1, "The sheet should list one store fewer after deleting \(name).")
             assertNoBlankCell(sheetList, after: "deleting \(name)")
         }
-        XCTAssertTrue(sheetList.staticTexts["No stores yet"].waitForExistence(timeout: 2),
-                      "Deleting the last store should leave the empty-state row.")
-        assertNoBlankCell(sheetList, after: "deleting the last store")
+        // CI's fresh simulator has no other stores, so the last delete empties the Section (the sharpest case).
+        if allRows.count == 0 {
+            XCTAssertTrue(sheetList.staticTexts["No stores yet"].waitForExistence(timeout: 2),
+                          "Deleting the last store should leave the empty-state row.")
+            assertNoBlankCell(sheetList, after: "deleting the last store")
+        }
 
         // Leave the shared simulator as it was.
         tapWhenReady(app.buttons["sheet.close"].firstMatch, "The stores sheet should close with ✕.")

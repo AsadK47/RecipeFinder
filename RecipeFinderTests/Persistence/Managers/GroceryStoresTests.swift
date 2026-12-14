@@ -160,8 +160,7 @@ struct GroceryStoresTests {
         #expect(sut.items.first?.stores.isEmpty == true)
     }
 
-    /// Owner #45: each save is another list change landing while the swipe-delete row animates out — a store no item
-    /// carries changes the stores only, so the list itself isn't written.
+    /// A store no item carries changes the stores only, so the list itself isn't rewritten (or synced).
     @Test("Deleting a store no item carries writes the stores only")
     func deleteUntaggedStoreWritesStoresOnly() throws {
         let backing = InMemoryShoppingListStore()
