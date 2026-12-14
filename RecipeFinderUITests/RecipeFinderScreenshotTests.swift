@@ -1412,8 +1412,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         guard ProcessInfo.processInfo.environment["SCREENSHOT_DIR"]?.isEmpty == false else { return }
         let app = XCUIApplication()
         // Timer alerts off (argument domain, not saved): frame 5's timer would otherwise ask for notifications and,
-        // once denied, show the "Notifications are off" card above it.
-        app.launchArguments += ["-ui-testing", "-seed-showcase", "-timerNotifications", "NO"]
+        // once denied, show the "Notifications are off" card above it. A plist Bool: "NO" arrives as a String, which
+        // `CookingTimers`' `as? Bool` reads as unset (on) — run 49375144183 still showed the prompt.
+        app.launchArguments += ["-ui-testing", "-seed-showcase", "-timerNotifications", "<false/>"]
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         // Five cooks and a planned week can unlock badges whose sheets would cover the shots.
@@ -1493,6 +1494,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         // Timer alerts are off for this launch, so no permission prompt and no "Notifications are off" card.
         XCTAssertFalse(app.descendants(matching: .any)["notificationsOff.note"].exists,
                        "Nothing should sit above the timer in frame 5.")
+        let prompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Don’t Allow"]
+        XCTAssertFalse(prompt.exists, "No notification prompt should cover frame 5.")
         snap(app, "appstore-5-cooking")
     }
 
