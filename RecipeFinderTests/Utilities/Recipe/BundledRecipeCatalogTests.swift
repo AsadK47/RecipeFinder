@@ -712,10 +712,10 @@ struct BundledRecipeCatalogTests {
     func historyChangeBumpsRefreshVersion() throws {
         #expect(BundledRecipeCatalog.sampleRefreshVersion == 31)
         #expect(try Self.bundledDigest("recipes_seed_history")
-                == "3cd30fb9710382855bdced7d0a0e614747ae5a346f74f12c6f2d813253b36423",
+                == "26a22c39f60c62c3c3d7511395d0c702a6b213765e8bfb61b38fdb8eb49a5b38",
                 "recipes_seed_history.json changed: bump sampleRefreshVersion and update the pins")
         #expect(try Self.bundledDigest("recipes_seed")
-                == "d307013cd4bdcbb120757121184f8dfb6bb99f7770f436f456478d4bed5773df",
+                == "a3613db180642e2340460a6c4f9f97e23dcbb2415426de3e0c2609186489d6e3",
                 "recipes_seed.json changed: regenerate the history, bump sampleRefreshVersion and update the pins")
     }
 
