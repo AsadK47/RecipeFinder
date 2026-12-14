@@ -56,7 +56,8 @@ progressive disclosure, button states), Laws of UX; detail in `docs/DESIGN-RESEA
    ("Last week: 4 cooked →") or dimmed, never drawn as dead tiles. Exception (owner 2026-12-07): Plan's day strip
    keeps every day of the week; a past day looks like any other and only one that had a meal is dimmed (done).
 6. **No empty zeros.** "0 / 0", "0 week streak", "0/5 completed" are hidden until they're non-zero; an empty
-   section is one invitation with one button.
+   section is one invitation with one button. Exception (owner #45, 2026-12-14): Groceries › Stores keeps "Your
+   Stores" with a secondary-text "No stores yet" row — the add field directly above is the invitation.
 7. **Calm colour.** Accent and neutrals only; status colour always comes with words ("Use in 2 days"). No
    multi-colour icon sets. Settings tiles are all `SettingsIconTile` in the accent (no colour parameter); aisle icons
    (Groceries headers, Add ingredients) are the accent too.
