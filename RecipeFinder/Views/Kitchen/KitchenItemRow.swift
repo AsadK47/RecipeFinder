@@ -65,7 +65,7 @@ struct KitchenItemRow: View {
                             .font(.system(size: AppTheme.fontSize12, weight: .bold))
                             .adaptiveForegroundColor()
                             .frame(width: 30, height: 30)
-                            .background(Circle().fill(.ultraThinMaterial))
+                            .appCard(in: Circle())
                     }
                 )
                 .buttonStyle(.plain)
@@ -88,7 +88,7 @@ struct KitchenItemRow: View {
                             .font(.system(size: AppTheme.fontSize12, weight: .bold))
                             .adaptiveForegroundColor()
                             .frame(width: 30, height: 30)
-                            .background(Circle().fill(.ultraThinMaterial))
+                            .appCard(in: Circle())
                     }
                 )
                 .buttonStyle(.plain)

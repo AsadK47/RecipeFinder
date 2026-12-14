@@ -93,7 +93,7 @@ struct RecipeImportToast: View {
         }
         .padding(.horizontal, AppTheme.spacing16)
         .padding(.vertical, AppTheme.spacing12)
-        .background(.ultraThinMaterial, in: Capsule())
+        .appCard(in: Capsule())
         .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
         .padding(.top, AppTheme.spacing8)
         .padding(.horizontal, AppTheme.spacing20)

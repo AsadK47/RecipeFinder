@@ -78,9 +78,9 @@ struct OnboardingSlideView: View {
                 .fill(slide.accentColor.opacity(0.12))
                 .frame(width: 120, height: 120)
 
-            Circle()
-                .fill(.ultraThinMaterial)
+            Color.clear
                 .frame(width: 104, height: 104)
+                .appCard(in: Circle())
                 .overlay(
                     Circle().stroke(Color.white.opacity(0.25), lineWidth: 1)
                 )

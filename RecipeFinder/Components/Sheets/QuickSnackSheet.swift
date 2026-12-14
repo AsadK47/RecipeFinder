@@ -182,7 +182,8 @@ struct QuickSnackSheet: View {
                 }
                 .padding(.horizontal, AppTheme.spacing20)
                 .padding(.vertical, AppTheme.spacing12)
-                .background(.ultraThinMaterial)
+                // The frosting runs under the home indicator, as the bar's Material background did.
+                .background { Color.clear.appCard(in: Rectangle()).ignoresSafeArea() }
             }
         }
     }

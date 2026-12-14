@@ -12,7 +12,7 @@ inputs **blend** into the glass via translucent fills, not solid fills.
 ## Tokens — use these, never hand-roll a surface
 | Token | Use for | Definition |
 |---|---|---|
-| `.appCard()` | any card / tile / section container; `elevated: true` for stand-alone cards (drop shadow); `.appCard(in: Circle())` / `Capsule()` for icon buttons and pills | `Theme/View+AppCard.swift` — `.ultraThinMaterial`; solid `AppTheme.solidCard` under Reduce Transparency. The only card surface (`GlassCard` removed). |
+| `.appCard()` | any card / tile / section container; `elevated: true` for stand-alone cards (drop shadow); `.appCard(in: Circle())` / `Capsule()` for icon buttons and pills | `Theme/View+AppCard.swift` — `.ultraThinMaterial`; solid `AppTheme.solidCard` under Reduce Transparency. The only card surface (`GlassCard` removed); bars and pills too — `tools/screen-surfaces-check.py` (script-tests) fails on a Material, system background colour or `Color.x.ignoresSafeArea()` backdrop in Views/Components (SHIP_BAR F1). |
 | `.appInputField()` | any text field / menu-style input on a card | `Theme/View+AppInputField.swift` — translucent `white.opacity(dividerOpacity)` fill + a 0.5pt `dividerColor` hairline border, radius 12. Pair with `.textFieldStyle(.plain)`. |
 | `.shimmering(active:)` | loading skeleton sweep | `Components/Recipe/Shimmer.swift` |
 | `AppBackground()` | every screen backdrop (`ZStack { AppBackground(); content }`); sheets use `.sheetScaffold(title)` + `.sheetCloseButton()` (✕, viewers) or `.sheetCancelButton()` (editors with a Save) (`Components/Sheets/SheetScaffold.swift`) instead; a screen with its own header closes with `SheetCloseButton` (44 pt frosted ✕) | `Theme/ThemeStore.swift` — themed gradient, ignores safe area |

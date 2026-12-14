@@ -163,7 +163,7 @@ struct ImportView: View {
             Spacer(minLength: 0)
         }
         .padding(AppTheme.spacing16)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadius12))
+        .appCard(cornerRadius: AppTheme.cornerRadius12)
         .padding(.top, AppTheme.spacing8)
     }
 }

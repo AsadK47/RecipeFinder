@@ -103,7 +103,7 @@ struct RecipeWebSearchView: View {
         }
         .padding(.horizontal, AppTheme.spacing12)
         .frame(minHeight: AppTheme.height44)
-        .background(.ultraThinMaterial, in: Capsule())
+        .appCard(in: Capsule())
         .padding(.horizontal, AppTheme.spacing16)
         .padding(.vertical, AppTheme.spacing8)
     }
@@ -194,7 +194,7 @@ struct RecipeWebSearchView: View {
                 .adaptiveForegroundColor()
                 .padding(.horizontal, AppTheme.spacing12)
                 .padding(.vertical, AppTheme.spacing6)
-                .background(.ultraThinMaterial, in: Capsule())
+                .appCard(in: Capsule())
                 .padding(.bottom, AppTheme.spacing12)
                 .transition(.opacity)
                 .accessibilityIdentifier("webSearch.tryImport")
@@ -214,7 +214,8 @@ struct RecipeWebSearchView: View {
         }
         .padding(.horizontal, AppTheme.spacing32)
         .frame(height: AppTheme.height44)
-        .background(.ultraThinMaterial)
+        // The frosting runs under the home indicator, as the bar's Material background did.
+        .background { Color.clear.appCard(in: Rectangle()).ignoresSafeArea() }
     }
 
     private func navButton(_ icon: String, label: String, enabled: Bool,

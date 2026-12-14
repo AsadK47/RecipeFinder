@@ -49,6 +49,6 @@ struct RecipeRow: View {
             }
         }
         .padding(AppTheme.spacing12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadius12))
+        .appCard(cornerRadius: AppTheme.cornerRadius12)
     }
 }

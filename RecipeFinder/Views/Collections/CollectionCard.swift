@@ -23,7 +23,7 @@ struct CollectionCard: View {
         }
         .padding(AppTheme.spacing12)
         .frame(maxWidth: .infinity, minHeight: 80, alignment: .topLeading)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadius12))
+        .appCard(cornerRadius: AppTheme.cornerRadius12)
         .overlay(
             RoundedRectangle(cornerRadius: AppTheme.cornerRadius12)
                 .strokeBorder(collection.colorName.swiftUIColor.opacity(0.3), lineWidth: 1)

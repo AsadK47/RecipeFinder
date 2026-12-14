@@ -198,10 +198,7 @@ struct CookingModeView: View {
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(AppTheme.spacing24)
-                        .background(
-                            RoundedRectangle(cornerRadius: AppTheme.cornerRadius16)
-                                .fill(.ultraThinMaterial)
-                        )
+                        .appCard()
 
                     let used = currentStepIngredients
                     if !used.isEmpty {

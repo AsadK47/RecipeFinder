@@ -94,7 +94,7 @@ struct CollectionsInlineView: View {
                             .font(.caption.weight(.medium))
                     }
                     .frame(maxWidth: .infinity, minHeight: 80)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadius12))
+                    .appCard(cornerRadius: AppTheme.cornerRadius12)
                 }
                 .foregroundStyle(.primary.opacity(0.5))
                 .buttonStyle(.plain)
@@ -153,7 +153,7 @@ private struct SmartCollectionCard: View {
         }
         .padding(AppTheme.spacing12)
         .frame(maxWidth: .infinity, minHeight: 80, alignment: .topLeading)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: AppTheme.cornerRadius12))
+        .appCard(cornerRadius: AppTheme.cornerRadius12)
         .overlay(
             RoundedRectangle(cornerRadius: AppTheme.cornerRadius12)
                 .strokeBorder(collection.color.opacity(0.3), lineWidth: 1)
