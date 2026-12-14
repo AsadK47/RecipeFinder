@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- builder agent 2026-12-14 F6 follow-up `agent/f6-badge-cover` (on main 9aa069b8^ base, cherry-pick of f84588d6): plan/groceries F6 tests accept a first-earned "Badge Earned!" cover as the visible result and drag it away (`MealPlanningManager:194`/`ShoppingListManager:234` → `unlockBadge` → `ContentView:92` fullScreenCover hides the toast on a fresh shard; reviewer finding, verified in code) + SHIP_BAR F6 drops the unenforced "Plan tab 2 taps" claim. UI dispatch 49380703892: all 4 F6 tests pass; only red is shard 3 `testDeletingStoresLeavesNoBlankCell` (Inbox 🐞, pre-existing). Unblocked: store test fixed 88c1e5fd — rebase on main, re-dispatch, ff main.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -15,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ Inbox 🐞 `testGroceriesReachesAtHomeInOneTap` landed (93b7786b, Return timed alone; CI typing backlog). ✅ LazyVGrid item landed (f65841dd). ✅ F6 tap counts landed (fd7fb168). ✅ #31 frame 5 landed (b99aec8b). Own words is done (LAUNCH #1, 05b7e59). ✅ Inbox 🐞 `testDeletingStoresLeavesNoBlankCell` landed (88c1e5fd). Next: rebase `agent/f6-badge-cover` on main as `agent/f6-badge-cover-2`, dispatch Build & Test, land, then Inbox 🐞 CI stale build after a merge, then #31 13" iPad set (frame 1 landed 37413d32). UI-test branches need a dispatched Build & Test (`gh api -X POST repos/AsadK47/RecipeFinder/actions/workflows/build.yml/dispatches -f ref=<branch>`).
+✅ F6 badge cover landed (464bfb58). ✅ Inbox 🐞 CI stale build after a merge landed (e72af99f). Next: owner tickets first — open `owner` issues #45 (swipe-delete store blank cell — check whether 88c1e5fd covers it), #43, #37, #36, #35, #31 (verify author/label per BACKLOG line 3); then #31 13" iPad set. UI-test branches need a dispatched Build & Test (`gh api -X POST repos/AsadK47/RecipeFinder/actions/workflows/build.yml/dispatches -f ref=<branch>`).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
