@@ -186,6 +186,23 @@ struct RecipeStoreBundledAdditionsTests {
         #expect(Set(store.recipes.map(\.id)) == BundledRecipeCatalog.addedBeforeOfferRecord)
     }
 
+    struct WholeCase: Sendable, CustomTestStringConvertible {
+        let holds: Bool, generation: Int, catchUpGeneration: Int?, succeeded: Bool, expected: Bool, testDescription: String
+    }
+
+    @Test("a load reads the whole library once caught up, or when a successful import's end started it", arguments: [
+        WholeCase(holds: false, generation: 5, catchUpGeneration: nil, succeeded: true, expected: false, testDescription: "no import ended yet"),
+        WholeCase(holds: true, generation: 5, catchUpGeneration: nil, succeeded: true, expected: true, testDescription: "caught up already"),
+        WholeCase(holds: false, generation: 5, catchUpGeneration: 5, succeeded: true, expected: true, testDescription: "the load the import's end started"),
+        WholeCase(holds: false, generation: 6, catchUpGeneration: 5, succeeded: true, expected: true, testDescription: "a later load, no import since"),
+        WholeCase(holds: false, generation: 4, catchUpGeneration: 5, succeeded: true, expected: false, testDescription: "an older load still running"),
+        WholeCase(holds: false, generation: 5, catchUpGeneration: 5, succeeded: false, expected: false, testDescription: "the import failed")
+    ])
+    func loadReadsWholeLibrary(_ c: WholeCase) {
+        let catchUp = c.catchUpGeneration.map { (generation: $0, succeeded: c.succeeded) }
+        #expect(RecipeStore.loadReadsWholeLibrary(holdsWholeLibrary: c.holds, generation: c.generation, catchUp: catchUp) == c.expected)
+    }
+
     // MARK: - The pre-record list
 
     @Test("the pre-record list is the 20 added breakfasts, all in the bundle")

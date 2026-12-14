@@ -123,7 +123,11 @@ final class RecipeStore: RecipeStoring {
         let generation = loadGeneration
         Task {
             var fetched = await persistence.fetchRecipesAsync()
-            if let seeded = await seedIfNeeded(existing: fetched, storage: storage) {
+            let whole = Self.loadReadsWholeLibrary(
+                holdsWholeLibrary: holdsWholeLibrary, generation: generation,
+                catchUp: catchUp.map { ($0.generation, $0.succeeded) }
+            )
+            if let seeded = await seedIfNeeded(existing: fetched, storage: storage, libraryIsWhole: whole) {
                 fetched = seeded
             }
             #if DEBUG
@@ -464,6 +468,15 @@ final class RecipeStore: RecipeStoring {
         loaded: Bool, syncing: Bool, caughtUpWithICloud: Bool, importing: Bool
     ) -> Bool {
         loaded && (!syncing || (caughtUpWithICloud && !importing))
+    }
+
+    /// Whether load `generation` reads the whole library: already caught up, or started by (or after) a successful
+    /// import's end with no import since (`iCloudImport` clears `catchUp` when one starts). `holdsWholeLibrary` only
+    /// turns true once that load lands, too late for the passes inside it.
+    nonisolated static func loadReadsWholeLibrary(
+        holdsWholeLibrary: Bool, generation: Int, catchUp: (generation: Int, succeeded: Bool)?
+    ) -> Bool {
+        holdsWholeLibrary || catchUp.map { $0.succeeded && generation >= $0.generation } ?? false
     }
 
     /// An import started: the library may be partial until it ends. Ended: reload so `recipes` has all it brought;
