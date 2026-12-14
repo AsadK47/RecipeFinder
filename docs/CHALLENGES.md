@@ -1514,3 +1514,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Tests] `.onChange(of: store.holdsWholeLibrary)` (`ContentView.swift` `PlanNamesFollowRecipes`) and the `RecipeFinderApp` event observer have no test: view/app-root glue; the rules they call (`ICloudImportPhase.of`, `RecipeStore.iCloudImport`, `holdsWholeLibrary`) are tested.
 - ⚔️ [Data] A plan that arrives without its recipe in an import that ends, where the recipe syncs only in a *later* import (other device mid-export), can still bind to a same-titled bundled sample. Needs both a title clash and a split export across devices; no CloudKit signal says another device has more to send.
 - ⚔️ [Data] Weekly copies (`propagateRecurring`) relink from the last `followRecipeNames` map; the template is at least a day old, so its recipe has almost always arrived.
+
+## 2026-12-14 (Brand titles #42 — accepted, not fixed)
+- ⚔️ [Data] Restoring a backup made before refresh version 31 writes the old brand title back over an untouched sample (`BackupMerge.swift:57-58` `takeText`), and the refresh never re-runs. Pre-existing for every bundled fix; fix = take backup text only when it matches no shipped history version.
+- ⚔️ [Data] A legacy plan linked only by title ("Instant Pot X", no `recipeId`) no longer finds its recipe (`MealPlanModel.swift:107-111`); rare old-build plans, same after any rename.
+- ⚔️ [Data] Legacy-flag repair (`RecipeStore.swift:172-176`) matches current titles only, so a never-repaired very old install won't re-flag "Instant Pot …" copies; matching history titles would close it.

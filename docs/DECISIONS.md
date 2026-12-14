@@ -4,6 +4,12 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · Rename starter recipes that name brands (#42)
+- Titles only, per the issue: 43 method steps still say "Instant Pot" (descriptive appliance use, not endorsement); ingredient lines keep "Nutella"/"Biscoff spread" (that's what you buy). Only "into the Ninja" was reworded, because its title no longer names the cooker.
+- "Pressure Cooker" for Instant Pot/Ninja; "Multicooker" for the idli batter (it ferments on the Yogurt programme). Frappe avoids "biscuit": `TasteFingerprint.bakedGoods` would tag a drink as baking (challenger).
+- Brand list test, not a possessive regex: no "'s" to catch. "Lotus" dropped from the list (lotus root/seed are food); brands regex-escaped.
+- The intermediate "Caramelised Biscuit Frappe" and 64-char Keema title were branch-only commits but sit in the history; harmless (a copy matching them just refreshes).
+
 ## 2026-12-14 · How cheese is counted (#41)
 - One `RecipeFilterCriteria.dietaryFootnote` string feeds the filter sheet and Food preferences: both read `DietaryInference`, so both state its cheese rule (challenger). Owner's wording kept although parmesan/pecorino/grana are excluded (safe side); changing the inference to drop rennet cheeses was rejected — it would empty most cheesy vegetarian recipes on a guess.
 

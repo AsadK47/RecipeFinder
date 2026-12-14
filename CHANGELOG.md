@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-14 · Generic recipe titles · d180e99f
+- For you: Starter recipes now have plain, descriptive titles — pressure-cooker dishes say "Pressure Cooker", and the milkshake, frappe and cupcakes are named for what's in them — and recipes you haven't changed update to the new titles.
+- Behind the build: a new test keeps brand names out of starter titles and another checks old copies pick up the new names; a reviewer and a challenger found two more titles to rename, both done before landing.
+
 ## 2026-12-14 · How cheese is counted · 80354bb5
 - For you: Recipes › Filter and Settings › Food preferences now say how cheese is counted for Vegetarian, so you know to check labels for rennet.
 - Behind the build: one shared line feeds both screens, and a test pins the wording and the cheese rule behind it; a reviewer and a challenger checked it, and the challenger's catch (Food preferences) was added before landing.
