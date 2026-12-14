@@ -1517,13 +1517,22 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         field.typeText("https://www.example.com/recipes/weeknight-lasagne")
         checkpoint(app, "showcase paste link")
         app.buttons["add.continue"].tap()
+        // `continueAfterFailure` is on and Screenshots publishes even on failure, so a broken import (error card,
+        // "Reading…", banner) must not be snapped over the good frame: every check gates the snap.
         let name = app.buttons["draft.name"]
-        XCTAssertTrue(name.waitForExistence(timeout: 10), "The link should open as a recipe ready to check and save.")
-        XCTAssertTrue(name.label.contains("Weeknight Lasagne"), "The draft should carry the page's name: \(name.label)")
-        XCTAssertEqual(app.buttons["draft.photo"].label, "Change photo", "The page's picture should come with it.")
-        XCTAssertFalse(app.descendants(matching: .any)["import.lowConfidenceBanner"].exists,
-                       "A clean page shouldn't warn that it was read poorly.")
-        XCTAssertTrue(app.buttons["draft.save"].exists, "Save should be pinned under the recipe.")
+        guard name.waitForExistence(timeout: 10) else {
+            return XCTFail("The link should open as a recipe ready to check and save.")
+        }
+        dismissBadgeSheet(app)
+        let checks: [(Bool, String)] = [
+            (name.label.contains("Weeknight Lasagne"), "The draft should carry the page's name: \(name.label)"),
+            (app.buttons["draft.photo"].label == "Change photo", "The page's picture should come with it."),
+            (!app.descendants(matching: .any)["import.lowConfidenceBanner"].exists,
+             "A clean page shouldn't warn that it was read poorly."),
+            (app.buttons["draft.save"].exists, "Save should be pinned under the recipe.")
+        ]
+        let failed = checks.filter { !$0.0 }
+        guard failed.isEmpty else { return failed.forEach { XCTFail($0.1) } }
         settle()
         snap(app, "appstore-1-import")
     }

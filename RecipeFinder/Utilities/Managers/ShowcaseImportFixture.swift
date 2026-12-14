@@ -43,7 +43,7 @@ enum ShowcaseImportFixture {
       "@context": "https://schema.org",
       "@type": "Recipe",
       "name": "\(recipeName)",
-      "description": "A rich beef ragù layered with silky white sauce, ready for the oven in twenty minutes.",
+      "description": "A rich beef ragù layered with silky white sauce and baked until golden and bubbling.",
       "image": "\(pictureReference)",
       "prepTime": "PT20M",
       "cookTime": "PT45M",
