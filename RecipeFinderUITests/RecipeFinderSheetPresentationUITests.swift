@@ -122,9 +122,14 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         // A name unique to this test, so a rerun on a shared simulator finds it already there rather than toggled off.
         let field = app.textFields["groceries.search"]
         tapWhenReady(field, "The header field should be there on At home.")
-        // F2/F3: the new item is listed in the kitchen straight away, on the screen it was added from.
+        // F2/F3: the new item is listed in the kitchen straight away, on the screen it was added from. Return alone is
+        // timed: typed at machine speed, the keystrokes were still being handled when the clock started (first look
+        // 1.4–2.6 s in jobs 151575156942, 151614852501), so typing waits for its "Add" suggestion first.
+        field.typeText("Saffron threads")
+        XCTAssertTrue(app.staticTexts["Add \"Saffron threads\""].waitForExistence(timeout: 5),
+                      "Typing should offer to add the name as typed.")
         assertVisibleChange(app, "Return adds Saffron threads to the kitchen", .appears(app.staticTexts["Saffron threads"])) {
-            field.typeText("Saffron threads\n")
+            field.typeText("\n")
         }
         checkpoint(app, "after adding to the kitchen")
         // The suggestions echo what was typed ("Add \"Saffron threads\""); they close only once the add went through.
