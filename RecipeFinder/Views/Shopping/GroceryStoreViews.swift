@@ -107,6 +107,7 @@ struct GroceryStoresSheet: View {
                     TextField("Add a store, e.g. Lidl", text: $newStoreName)
                         .submitLabel(.done)
                         .onSubmit(addStore)
+                        .accessibilityIdentifier("stores.add")
                     Button("Add", action: addStore)
                         .disabled(newStoreName.isBlank)
                 }
@@ -129,6 +130,7 @@ struct GroceryStoresSheet: View {
                             }
                         }
                         .accessibilityHint("Double tap to rename; swipe to delete")
+                        .accessibilityIdentifier("stores.row")
                     }
                 } header: {
                     Text("Your Stores")
