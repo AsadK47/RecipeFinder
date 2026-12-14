@@ -34,7 +34,7 @@ enum PlanDayChoices {
         if calendar.isDate(date, inSameDayAs: today) { return mealTime == .dinner ? "Tonight" : "Today" }
         if let tomorrow = calendar.date(byAdding: .day, value: 1, to: today),
            calendar.isDate(date, inSameDayAs: tomorrow) { return "Tomorrow" }
-        return date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
+        return BritishDate.weekdayDay(date, calendar: calendar)
     }
 
     /// The meal a recipe is planned as by default: a Breakfast-category recipe for breakfast, anything else dinner.
@@ -100,7 +100,7 @@ struct PlanAddition: Equatable, Identifiable {
         case 0: mealTime == .dinner ? "tonight" : "today"
         case 1: "tomorrow"
         case 2...6: date.formatted(.dateTime.weekday(.wide))
-        default: date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
+        default: BritishDate.weekdayDay(date, calendar: calendar)
         }
         return mealTime == .dinner ? when : "\(mealTime.rawValue.lowercased()) \(when)"
     }

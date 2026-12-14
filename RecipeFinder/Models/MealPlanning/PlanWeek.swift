@@ -63,10 +63,7 @@ enum PlanWeek {
     /// The week's dates ("30 Nov – 6 Dec") for every week, this one too (Plan redesign slice 1, owner 2026-12-07).
     static func title(nights: [Date], calendar: Calendar = .current) -> String {
         guard let first = nights.first, let last = nights.last else { return "" }
-        let style = Date.IntervalFormatStyle(
-            locale: calendar.locale ?? .current, calendar: calendar, timeZone: calendar.timeZone
-        ).day().month(.abbreviated)
-        return (first..<last).formatted(style)
+        return BritishDate.range(first, last, calendar: calendar)
     }
 
     /// What VoiceOver reads for the header: "This week, 30 Nov – 6 Dec"; weeks further off by their dates alone.
@@ -96,7 +93,7 @@ enum PlanWeek {
 
     /// "December 2026".
     static func monthTitle(monthsFromNow offset: Int, today: Date, calendar: Calendar = .current) -> String {
-        month(offset, today: today, calendar: calendar)?.formatted(.dateTime.month(.wide).year()) ?? ""
+        month(offset, today: today, calendar: calendar).map { BritishDate.month($0, calendar: calendar) } ?? ""
     }
 
     /// The main button for `weeksFromNow`'s `nights`: Fill the week for me shows exactly when the deck has a night to

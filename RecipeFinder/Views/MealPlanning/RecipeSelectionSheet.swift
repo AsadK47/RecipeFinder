@@ -86,7 +86,7 @@ struct RecipeSelectionSheet: View {
         .onChange(of: searchText) { _, _ in rebuild() }
         .onChange(of: recipeStore.recipes) { _, _ in rebuild() }
         .sheetCancelButton()
-        .sheetScaffold(day.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)))
+        .sheetScaffold(BritishDate.weekdayDay(day))
     }
 
     /// Breakfast / Lunch / Dinner / Snack in view, not hidden in a title menu (owner 2026-12-04: "why can you only add

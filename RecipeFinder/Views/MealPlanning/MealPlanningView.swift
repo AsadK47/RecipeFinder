@@ -248,8 +248,8 @@ struct MealPlanningView: View {
     // MARK: - Derived values
 
     // FormatStyle follows the user's locale (field order, month names); fixed dateFormat strings didn't.
-    var selectedDateString: String { selectedDate.formatted(.dateTime.month(.abbreviated).day().year()) }
-    var shortDateString: String { selectedDate.formatted(.dateTime.month(.abbreviated).day()) }
+    var selectedDateString: String { BritishDate.full(selectedDate) }
+    var shortDateString: String { BritishDate.day(selectedDate) }
 
     /// Monday to Sunday of the week on show (`PlanWeek`).
     var shownNights: [Date] {

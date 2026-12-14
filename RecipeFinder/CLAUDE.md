@@ -20,7 +20,7 @@ These are non-negotiable. Violations are bugs, not style choices.
 - Comments explain *why*, not *what*.
 
 ## Design system
-Visual language + shared UI tokens live in `RecipeFinder/DesignSystem.md` (living doc — update it when you make a styling call). Cards → `.appCard()`, inputs → `.textFieldStyle(.plain)` + `.appInputField()`; never `.roundedBorder` or a hand-rolled opaque fill on a frosted card. To match an existing element, read its modifiers and reuse the token — don't approximate.
+Visual language + shared UI tokens live in `RecipeFinder/DesignSystem.md` (living doc — update it when you make a styling call). Cards → `.appCard()`, dates shown → `BritishDate` (day before month on every device, SHIP_BAR F10), inputs → `.textFieldStyle(.plain)` + `.appInputField()`; never `.roundedBorder` or a hand-rolled opaque fill on a frosted card. To match an existing element, read its modifiers and reuse the token — don't approximate.
 
 ## Design principles
 

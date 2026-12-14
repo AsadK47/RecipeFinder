@@ -43,10 +43,6 @@ struct RecipeImportBuilder {
 
     // MARK: - Notes generation
 
-    private static let importDateFormatter: DateFormatter = {
-        let f = DateFormatter(); f.dateStyle = .medium; return f
-    }()
-
     /// "Imported · 14 Dec 2026" whatever the device's region (SHIP_BAR F10).
     func buildNotes(from data: RecipeImporter.ExtractedRecipeData, now: Date = Date(),
                     calendar: Calendar = .current) -> String {
@@ -60,7 +56,7 @@ struct RecipeImportBuilder {
         }
 
         if !lines.isEmpty { lines.append("") }
-        lines.append("Imported · \(Self.importDateFormatter.string(from: now))")
+        lines.append("Imported · \(BritishDate.full(now, calendar: calendar))")
         lines.append(data.sourceURL.absoluteString)
 
         return lines.joined(separator: "\n")
