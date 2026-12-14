@@ -305,8 +305,34 @@ struct BundledRecipeCatalogTests {
                 .flatMap { Self.wordRuns($0).intersection(source) }
             #expect(copied.isEmpty, "\(recipe.name) still repeats its source: \(copied.sorted().prefix(3))")
         }
-        // Batches 1–14 + the two renamed in 513679a: every curated recipe, so a lost flag or source link fails here.
-        #expect(sourceRuns.count >= 332, "only \(sourceRuns.count) recipes are marked ownWords")
+        // Batches 1–14 + the two renamed in 513679a + 20 breakfasts (owner #43): every curated recipe, so a lost
+        // flag or source link fails here.
+        #expect(sourceRuns.count >= 352, "only \(sourceRuns.count) recipes are marked ownWords")
+    }
+
+    /// Owner #43: Shuffle cycled 7 breakfasts (5 pancakes); these 20 were written for RecipeFinder.
+    static let addedBreakfasts = [
+        "Creamy Porridge with Berries", "Overnight Oats", "Apple Bircher Muesli", "Crunchy Honey Granola",
+        "Berry Yoghurt Pots", "Banana Oat Smoothie", "Green Breakfast Smoothie", "Soft Scrambled Eggs on Toast",
+        "Masala Omelette", "Egg Bhurji", "Shakshuka", "Turkish Eggs", "Huevos Rancheros", "Breakfast Burritos",
+        "Baked Egg Muffins", "Cinnamon French Toast", "Garlic Mushrooms on Toast", "Kanda Poha", "Smoked Salmon Bagels",
+        "Fruit Salad with Lime and Mint"
+    ]
+
+    @Test("the bundle ships the 20 added breakfasts, each a timed Breakfast with a method (owner #43)")
+    func addedBreakfastsShip() {
+        let bundled = Dictionary(BundledRecipeCatalog.load().map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        for name in Self.addedBreakfasts {
+            guard let recipe = bundled[name] else {
+                Issue.record("\(name) is missing from recipes_seed.json")
+                continue
+            }
+            #expect(recipe.category == "Breakfast", "\(name)")
+            #expect(recipe.isSampleRecipe, "\(name)")
+            #expect(recipe.prepTime != "0 minutes", "\(name) needs a prep time")
+            #expect(recipe.instructions.count >= 3, "\(name)")
+        }
+        #expect(bundled.values.filter { $0.category == "Breakfast" }.count >= 27)
     }
 
     @Test("every bundled recipe's method is written in our own words")
@@ -707,7 +733,8 @@ struct BundledRecipeCatalogTests {
 
     /// The seed and history files only change when shipped recipes do, and those fixes reach installs only through a
     /// `sampleRefreshVersion` bump. Changed the seed? Regenerate the history (`tools/seed-history.py`), bump the
-    /// version, then update all three pins here.
+    /// version, then update all three pins here. Only adding recipes (owner #43's breakfasts) needs no bump: there is
+    /// no older copy of them to refresh, so the history is unchanged.
     @Test("the shipped seed and history files never change without a sampleRefreshVersion bump")
     func historyChangeBumpsRefreshVersion() throws {
         #expect(BundledRecipeCatalog.sampleRefreshVersion == 31)
@@ -715,7 +742,7 @@ struct BundledRecipeCatalogTests {
                 == "26a22c39f60c62c3c3d7511395d0c702a6b213765e8bfb61b38fdb8eb49a5b38",
                 "recipes_seed_history.json changed: bump sampleRefreshVersion and update the pins")
         #expect(try Self.bundledDigest("recipes_seed")
-                == "a3613db180642e2340460a6c4f9f97e23dcbb2415426de3e0c2609186489d6e3",
+                == "1b0755f51637d4f6330765d174983ffaf66a415166f6ce08f4a77df052b9b1e4",
                 "recipes_seed.json changed: regenerate the history, bump sampleRefreshVersion and update the pins")
     }
 

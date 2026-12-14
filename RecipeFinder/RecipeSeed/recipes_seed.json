@@ -40665,5 +40665,1834 @@
     "tags" : [
 
     ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "6 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "05E207B5-6597-5DDF-9CC0-C26C4FC9B931",
+    "ingredients" : [
+      {
+        "baseQuantity" : 80,
+        "id" : "87AD4D54-9F95-5741-B74A-9E61FC134D50",
+        "name" : "porridge oats",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 500,
+        "id" : "FC071A8E-21FE-57C1-8161-18EC766C5206",
+        "name" : "milk",
+        "unit" : "ml"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "8396CDBB-B9A5-5EF1-9FEB-D1606D30C946",
+        "name" : "salt",
+        "unit" : "pinch"
+      },
+      {
+        "baseQuantity" : 150,
+        "id" : "5162059D-C3AA-57E2-9424-AA0388247258",
+        "name" : "mixed berries",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "6F812160-703D-55ED-990D-3660433B06C9",
+        "name" : "maple syrup",
+        "unit" : "tbsp"
+      }
+    ],
+    "instructions" : [
+      "Put the oats, milk and salt in a small saucepan over a medium heat.",
+      "Bring to a gentle simmer and cook for 4-5 minutes, stirring often, until thick and creamy.",
+      "Take the pan off the heat and let it stand for 1 minute. Stir in a splash more milk if you like it looser.",
+      "Spoon into bowls, top with the berries and drizzle over the maple syrup."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Creamy Porridge with Berries",
+    "notes" : "Use any plant milk to make it vegan. In the microwave: cook in a large bowl on high for 2 minutes, stir, then cook for 1-2 minutes more.",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "2 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "0 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "6849A6BB-A6F5-51AE-9D27-232B6091C1F1",
+    "ingredients" : [
+      {
+        "baseQuantity" : 100,
+        "id" : "C27881C7-F5EE-59DC-B08C-871CEC995EF2",
+        "name" : "porridge oats",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 200,
+        "id" : "CFB808A0-7B6A-5E35-8772-F5FAADD5BD85",
+        "name" : "milk",
+        "unit" : "ml"
+      },
+      {
+        "baseQuantity" : 150,
+        "id" : "A5C4BBC3-2461-521D-82C9-A1308C22D872",
+        "name" : "natural yoghurt",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "FC94A516-0D59-58DF-9B4B-97389FA073EF",
+        "name" : "chia seeds",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "EBA1FE89-077E-5D11-8B01-3BAC69BFF33E",
+        "name" : "honey",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 100,
+        "id" : "DFB5202C-2FD1-5DCC-99E2-9F2AF6E4937F",
+        "name" : "blueberries",
+        "unit" : "g"
+      }
+    ],
+    "instructions" : [
+      "Stir the oats, milk, yoghurt, chia seeds and honey together in a bowl, or split between two jars.",
+      "Cover and chill overnight, or for at least 4 hours, so the oats soften.",
+      "In the morning, give it a good stir and loosen with a splash of milk if it has set too thick.",
+      "Top with the blueberries and eat cold."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Overnight Oats",
+    "notes" : "Keeps covered in the fridge for up to 2 days.",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "5 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "0 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "3CD73E75-99D1-58D4-96D7-6DC41DB972A2",
+    "ingredients" : [
+      {
+        "baseQuantity" : 100,
+        "id" : "4FAE1AF7-4768-5AA9-97C3-02248A72207F",
+        "name" : "porridge oats",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "0A4EC0DE-0E38-5D50-9BD3-00B17B31F27B",
+        "name" : "raisins",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 150,
+        "id" : "844FFDFA-D51A-5A48-AE37-D4536353516B",
+        "name" : "apple juice",
+        "unit" : "ml"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "D5414A07-5DB2-5290-96E7-BB3423E2DED8",
+        "name" : "eating apple",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 100,
+        "id" : "EF1124DF-E7AD-513E-A03D-EFDE316929C6",
+        "name" : "natural yoghurt",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "7B27AB6E-783B-5BC9-96FF-8ACFBBEC9A49",
+        "name" : "chopped hazelnuts",
+        "unit" : "tbsp"
+      }
+    ],
+    "instructions" : [
+      "Mix the oats, raisins and apple juice in a bowl, cover and leave in the fridge overnight.",
+      "In the morning, coarsely grate the apple, skin and all, and stir it through with the yoghurt.",
+      "Divide between two bowls and scatter over the hazelnuts."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Apple Bircher Muesli",
+    "notes" : "Any nuts or seeds work in place of the hazelnuts.",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "10 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 10,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "25 minutes",
+    "currentServings" : 10,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "EFCA1E11-8CA4-5F00-AA46-09CEDE3F5D6B",
+    "ingredients" : [
+      {
+        "baseQuantity" : 300,
+        "id" : "0E44D7A6-BB3A-50E5-B686-E53509E1B01F",
+        "name" : "jumbo oats",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 100,
+        "id" : "B6D5BC14-FC95-549D-B6B2-4DE00422042E",
+        "name" : "mixed nuts, roughly chopped",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 50,
+        "id" : "939E5B5C-FDEB-52EB-9596-1DFA26F374EA",
+        "name" : "pumpkin seeds",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "73BFAF13-6190-5902-95EF-69DE07626152",
+        "name" : "ground cinnamon",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "3D995D09-C3C4-5C2B-82A0-8E6ED6FA690A",
+        "name" : "salt",
+        "unit" : "pinch"
+      },
+      {
+        "baseQuantity" : 4,
+        "id" : "B5CABE02-B635-5569-AFCD-BD94F71EB689",
+        "name" : "honey",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 3,
+        "id" : "CABA05F4-2541-5AA6-BEB5-1593AFE82395",
+        "name" : "sunflower oil",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 100,
+        "id" : "4534E77C-DF1F-5409-9BC4-5468CADD4568",
+        "name" : "dried cranberries",
+        "unit" : "g"
+      }
+    ],
+    "instructions" : [
+      "Combine the oats, nuts, pumpkin seeds, cinnamon and salt in a large bowl.",
+      "Warm the honey and oil together in a small pan until runny, then pour over the dry mix and stir until everything is coated.",
+      "Spread it thinly over the tray and bake for 20-25 minutes, stirring halfway, until golden.",
+      "Leave on the tray until completely cold, as it crisps while it cools, then stir in the cranberries."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Crunchy Honey Granola",
+    "notes" : "Store in an airtight jar for up to 2 weeks. Maple syrup in place of the honey makes a vegan batch.",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+      "Heat the oven to 160°C (140°C fan) and line a large baking tray with baking paper."
+    ],
+    "prepTime" : "10 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "0 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "A00DFA0D-41A6-53B5-A3F9-77BC618C4FC8",
+    "ingredients" : [
+      {
+        "baseQuantity" : 300,
+        "id" : "33F66E8B-3CF1-5985-94AB-69ACE80D2D0D",
+        "name" : "Greek yoghurt",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 150,
+        "id" : "25F5497D-9368-56ED-A7C7-2EE2029A1543",
+        "name" : "mixed berries",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 60,
+        "id" : "0A83D1DC-A6FE-53BF-A3BD-523B1BBFBB2E",
+        "name" : "granola",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "8F563985-B495-5B1B-B03D-F9A71CFAF4C6",
+        "name" : "honey",
+        "unit" : "tsp"
+      }
+    ],
+    "instructions" : [
+      "Spoon half the yoghurt into two glasses or small bowls.",
+      "Add half the berries, then the rest of the yoghurt.",
+      "Just before eating, top with the remaining berries and the granola so it stays crunchy.",
+      "Finish with a drizzle of honey."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Berry Yoghurt Pots",
+    "notes" : "Frozen berries work too: leave them to thaw in the fridge overnight.",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "5 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "0 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "8B37C77C-F78E-5863-9A28-BECAEAF1C838",
+    "ingredients" : [
+      {
+        "baseQuantity" : 2,
+        "id" : "96D0E1E3-002D-5ECE-9842-42839522D9C3",
+        "name" : "ripe bananas",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 40,
+        "id" : "28F2C1DB-D99F-5F55-91D4-4BD3FB62351A",
+        "name" : "porridge oats",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 400,
+        "id" : "6DE1D711-43AB-5215-8406-8A1B773243B8",
+        "name" : "milk",
+        "unit" : "ml"
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "1FEEBE83-3A2C-52FB-81CF-418BE9836676",
+        "name" : "peanut butter",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "EE433A0B-B6BE-5380-8DE2-2F7BADE8F48B",
+        "name" : "honey",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 4,
+        "id" : "ED48B869-6E05-5083-9531-5A2576A720F6",
+        "name" : "ice cubes",
+        "unit" : ""
+      }
+    ],
+    "instructions" : [
+      "Break the bananas into a blender and add the oats, milk, peanut butter and honey.",
+      "Add the ice cubes and blend for about 1 minute, until completely smooth.",
+      "Pour into glasses and drink straight away."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Banana Oat Smoothie",
+    "notes" : "Slice and freeze the bananas the night before for a thicker, colder smoothie, and leave out the ice.",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "5 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "0 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : true,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "AF295453-A40A-5393-AC88-B55CEB25BBCB",
+    "ingredients" : [
+      {
+        "baseQuantity" : 2,
+        "id" : "FE06C3E4-9B53-5A3C-BFC8-A01169D63DFA",
+        "name" : "baby spinach",
+        "unit" : "handful"
+      },
+      {
+        "baseQuantity" : 300,
+        "id" : "2A0F6215-41E7-5902-ACBD-0C756F7FE211",
+        "name" : "oat milk",
+        "unit" : "ml"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "7B209DB6-4EBE-5C90-8CBC-005C49F3B422",
+        "name" : "ripe banana",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 150,
+        "id" : "EBDAAA8C-A2CE-529F-B551-A2D19B9ACBDD",
+        "name" : "frozen mango chunks",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "475A0A6E-51E5-58C7-84A7-8AFE372C7688",
+        "name" : "ground flaxseed",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "0F3CE9FE-3CDD-5B66-A287-D067C6014D34",
+        "name" : "lime juice",
+        "unit" : "tbsp"
+      }
+    ],
+    "instructions" : [
+      "Blend the spinach with the oat milk until no flecks of leaf are left.",
+      "Add the banana, mango, flaxseed and lime juice and blend again until smooth.",
+      "Pour into glasses and serve cold."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Green Breakfast Smoothie",
+    "notes" : "Add a splash of water if it's too thick to pour.",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "5 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "5 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "21A67DE0-8C7D-5542-A855-C54B2A07AA25",
+    "ingredients" : [
+      {
+        "baseQuantity" : 4,
+        "id" : "3268D3D3-EA12-5099-ABB6-1E761B94E8EA",
+        "name" : "large eggs",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "48743055-3532-5ED2-9F08-145C3560E826",
+        "name" : "milk",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "3886F8E6-B8B0-5ED7-AB1D-FA8FF979A372",
+        "name" : "salt",
+        "unit" : "pinch"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "E2147C60-C8B9-571E-B716-05AAE17DC024",
+        "name" : "black pepper",
+        "unit" : "pinch"
+      },
+      {
+        "baseQuantity" : 15,
+        "id" : "65611405-C539-5003-AA7F-190D9396C03B",
+        "name" : "butter",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "46593C66-82B2-53EC-8537-F7558078D049",
+        "name" : "bread",
+        "unit" : "slice"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "EE2FDC57-BA48-583D-8EBE-8057049E8B4F",
+        "name" : "chopped chives",
+        "unit" : "tbsp"
+      }
+    ],
+    "instructions" : [
+      "Crack the eggs into a bowl, add the milk, salt and pepper and beat with a fork until evenly yellow.",
+      "Melt the butter in a non-stick pan over a low heat, then pour in the eggs.",
+      "Stir slowly with a spatula for 3-4 minutes, drawing the set egg in from the edges. Toast the bread meanwhile.",
+      "Take the pan off the heat while the eggs still look a little wet, as they carry on cooking. Spoon onto the toast and scatter with the chives."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Soft Scrambled Eggs on Toast",
+    "notes" : "",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "2 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 1,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "5 minutes",
+    "currentServings" : 1,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "AE92B2F7-B697-5D94-9B5C-ADD61FCDFE2C",
+    "ingredients" : [
+      {
+        "baseQuantity" : 3,
+        "id" : "478C4F2F-4312-5EF2-99AE-DE51BF5A7010",
+        "name" : "eggs",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 0.25,
+        "id" : "007A2CD4-ABEA-567C-8D7A-9B2F97B17631",
+        "name" : "ground turmeric",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 0.25,
+        "id" : "832213E1-F974-5712-8674-B0AC6121D41F",
+        "name" : "salt",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 0.5,
+        "id" : "25B44EFC-A42D-5589-915D-07820AF76188",
+        "name" : "small red onion, finely chopped",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "1DB325BD-2C63-5C19-AEC3-F10E07D62087",
+        "name" : "green chilli, finely chopped",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "8A2D4C0B-1103-51F4-96EA-7CA88742F9CA",
+        "name" : "small tomato, deseeded and chopped",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "0784E33C-BB78-56F6-B269-CB582780FD90",
+        "name" : "chopped coriander",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "42EBE1E8-7C29-50D4-8FD2-54CA2EA00CAD",
+        "name" : "vegetable oil",
+        "unit" : "tbsp"
+      }
+    ],
+    "instructions" : [
+      "Beat the eggs with the turmeric and salt, then stir in the onion, chilli, tomato and coriander.",
+      "Heat the oil in a frying pan over a medium heat. Pour in the egg mixture and tilt the pan to spread it evenly.",
+      "Cook for 2-3 minutes, until the underside is golden and the top has almost set.",
+      "Fold it in half, or flip it over, and cook for 1 minute more. Serve hot with toast or paratha."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Masala Omelette",
+    "notes" : "",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "5 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "10 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "1E38BB3E-A452-5351-A606-2F6FEA28F947",
+    "ingredients" : [
+      {
+        "baseQuantity" : 1,
+        "id" : "F1E0133C-BA19-5927-B7B9-10C917CDF526",
+        "name" : "ghee or butter",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "A9DECB80-7C83-5808-9AB8-FC6D9C85652E",
+        "name" : "cumin seeds",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "9AC614DF-ABF0-59A0-883A-56C6641FBC76",
+        "name" : "onion, finely chopped",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "34DBD799-16A5-55AC-B9C4-81112EAD65F9",
+        "name" : "green chilli, finely chopped",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "5CB1D8DD-B5BA-5F37-A86D-BA0E4B6A6542",
+        "name" : "ginger garlic paste",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "CE0085A5-D54B-50E1-A127-375FDB23BF9D",
+        "name" : "tomato, chopped",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 0.5,
+        "id" : "DEDAB03D-5A99-51AD-9ABA-899122D5DF27",
+        "name" : "ground turmeric",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 0.5,
+        "id" : "44AD1639-BFB9-5BA8-AE19-ECD82C865B7C",
+        "name" : "chilli powder",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 0.5,
+        "id" : "50ED5EEA-2998-567D-898C-0EB726DAA37E",
+        "name" : "salt",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 4,
+        "id" : "71F7ACB9-9AAD-5BC4-8917-821751D31228",
+        "name" : "eggs",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "938061ED-FBBA-57D2-9411-C98CBA239DC2",
+        "name" : "chopped coriander",
+        "unit" : "tbsp"
+      }
+    ],
+    "instructions" : [
+      "Melt the ghee in a frying pan over a medium heat and add the cumin seeds. Let them sizzle for a few seconds.",
+      "Add the onion and chilli and fry for 4-5 minutes until soft.",
+      "Stir in the ginger garlic paste for 30 seconds, then add the tomato, turmeric, chilli powder and salt. Cook for 2-3 minutes until the tomato softens.",
+      "Turn the heat to low, crack in the eggs and keep stirring for 2-3 minutes until they set in soft curds.",
+      "Stir through the coriander and serve with toast or warm rotis."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Egg Bhurji",
+    "notes" : "",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "10 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 4,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "25 minutes",
+    "currentServings" : 4,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "2299C95F-BBCA-57E3-9167-DB6CFC8B6BA6",
+    "ingredients" : [
+      {
+        "baseQuantity" : 2,
+        "id" : "83EAFF96-1378-56F8-BB51-F2D15FB39A53",
+        "name" : "olive oil",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "3692833B-5CEF-5D28-8FF2-32D0107C07A0",
+        "name" : "onion, sliced",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "6C6D4B90-B331-55E2-ABF0-C986A601352A",
+        "name" : "red pepper, sliced",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "CB9BF36D-EFA5-523D-BA7F-FE439E83419C",
+        "name" : "garlic, crushed",
+        "unit" : "clove"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "ECCBD3EB-24DA-585D-9CB8-89B2E2A10F68",
+        "name" : "ground cumin",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "C12336B5-1857-5FF7-A52B-47E35EDEF629",
+        "name" : "smoked paprika",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "4F1247A3-1AED-5DFA-A645-FCB7915DFB7E",
+        "name" : "chilli flakes",
+        "unit" : "pinch"
+      },
+      {
+        "baseQuantity" : 800,
+        "id" : "2CD537A7-0ED7-5A4C-BD25-2561CFC0C43F",
+        "name" : "chopped tomatoes",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "1D21225A-2CEA-5298-8A03-3A6BFB7A2713",
+        "name" : "sugar",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 0.5,
+        "id" : "1F1ED51E-FBFB-5A81-8A93-A546E253CF0B",
+        "name" : "salt",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 4,
+        "id" : "8F44D47D-28B7-5CD5-8438-6DC9F244F49D",
+        "name" : "eggs",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 50,
+        "id" : "5BFF62C7-1B1E-59A4-8C0B-F00762A4B702",
+        "name" : "feta, crumbled",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "D8368C1E-8192-536B-9993-C9F051B48C9E",
+        "name" : "chopped parsley",
+        "unit" : "tbsp"
+      }
+    ],
+    "instructions" : [
+      "Heat the oil in a large lidded frying pan over a medium heat. Cook the onion and red pepper for 8 minutes, stirring now and then, until soft.",
+      "Add the garlic, cumin, paprika and chilli flakes and stir for 1 minute.",
+      "Tip in the tomatoes, sugar and salt and simmer for 10 minutes, until the sauce thickens.",
+      "Make four hollows in the sauce and crack an egg into each. Cover and cook on a low heat for 5-8 minutes, until the whites have set and the yolks are as runny as you like.",
+      "Scatter over the feta and parsley and serve from the pan, with crusty bread for dipping."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Shakshuka",
+    "notes" : "Leave out the feta to make it dairy-free.",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "10 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "10 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Intermediate",
+    "id" : "AC8C4DD6-9E0B-502F-9DCD-2277A0B04CF2",
+    "ingredients" : [
+      {
+        "baseQuantity" : 200,
+        "id" : "43AEADDF-F8C8-5E50-9C5E-021AEE9A545E",
+        "name" : "Greek yoghurt",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "334688F7-EB40-5E6E-A016-03B157874D08",
+        "name" : "garlic, finely grated",
+        "unit" : "clove"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "97970706-5243-56A7-8347-FC56257EEBA7",
+        "name" : "salt",
+        "unit" : "pinch"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "7405A799-0191-55A7-AC66-10C8FD61BCE3",
+        "name" : "white wine vinegar",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 4,
+        "id" : "FC9F7995-349C-5213-B9EC-083B7FE3779C",
+        "name" : "eggs",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 30,
+        "id" : "AE109162-6237-5214-9912-5CD50FC42DFF",
+        "name" : "butter",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "BE5EA162-42A5-5484-9C75-2CBFEDD21369",
+        "name" : "pul biber or chilli flakes",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "32CA68FD-94F2-556A-A4FE-10EA7E7B25F0",
+        "name" : "chopped dill",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "6E48CDEE-7174-526F-A0C8-F59B22821E81",
+        "name" : "flatbreads, warmed, to serve",
+        "unit" : ""
+      }
+    ],
+    "instructions" : [
+      "Mix the yoghurt with the garlic and salt and spread it over two plates.",
+      "Bring a deep pan of water to a gentle simmer and add the vinegar.",
+      "Crack each egg into a cup. Stir the water to make a gentle whirlpool and slide in the eggs, one or two at a time. Poach for 3 minutes, until the whites have set, then lift out with a slotted spoon onto kitchen paper.",
+      "Melt the butter in a small pan until it foams, then take it off the heat and stir in the pul biber.",
+      "Sit two eggs on each plate of yoghurt, spoon over the spiced butter and scatter with the dill. Serve with the flatbreads."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Turkish Eggs",
+    "notes" : "",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+      "Take the yoghurt out of the fridge 30 minutes ahead so it isn't fridge-cold."
+    ],
+    "prepTime" : "10 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "20 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Intermediate",
+    "id" : "B04F57C5-4398-5968-BE9A-524B866A99C7",
+    "ingredients" : [
+      {
+        "baseQuantity" : 1,
+        "id" : "9C094829-965B-5B3A-9312-CDCF4A61A60D",
+        "name" : "olive oil",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "D630D45A-2CAD-58AE-ADD0-AF2444CE9D1A",
+        "name" : "small onion, finely chopped",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "C90B279C-D768-5DBE-953A-3F8C97206380",
+        "name" : "garlic, crushed",
+        "unit" : "clove"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "98FED2B0-BD11-532B-BE62-99C53F6F9292",
+        "name" : "jalapeño, finely chopped",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "4FD05AEB-FBE3-5F50-BEF5-5DC9BE18E488",
+        "name" : "ground cumin",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 400,
+        "id" : "5B734A7B-9B1F-5E2E-B95D-EDEA1D3D7733",
+        "name" : "chopped tomatoes",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 0.5,
+        "id" : "7E921D42-37DB-5745-A41F-FCB98F0F6EEF",
+        "name" : "salt",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 400,
+        "id" : "831303A7-6841-5BBD-A320-63712FF2E4F1",
+        "name" : "can black beans, drained and rinsed",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 4,
+        "id" : "C2569BFC-E51E-519B-BB68-95B6C22BFD23",
+        "name" : "small corn tortillas",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "70E555B2-F7D9-5427-B462-246BC6E3B805",
+        "name" : "vegetable oil",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 4,
+        "id" : "6FD89B83-482C-5A21-9482-39F9C6FF1D09",
+        "name" : "eggs",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "C6CA1D08-BB7B-5677-970D-7E05462E9E50",
+        "name" : "avocado, sliced",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "171757AC-E5FA-5F84-840F-113E4180B8B2",
+        "name" : "chopped coriander",
+        "unit" : "tbsp"
+      }
+    ],
+    "instructions" : [
+      "Heat the olive oil in a saucepan over a medium heat and soften the onion for 5 minutes.",
+      "Add the garlic, jalapeño and cumin and cook for 1 minute, then add the tomatoes and salt and simmer for 8-10 minutes until thick.",
+      "Stir in the black beans and warm through for 2 minutes.",
+      "Meanwhile, warm the tortillas in a dry frying pan for 30 seconds a side, then keep them wrapped in a clean tea towel.",
+      "Heat the vegetable oil in the frying pan and fry the eggs for 3-4 minutes, until the whites have set.",
+      "Put two tortillas on each plate, spoon over the bean sauce, top with the eggs and finish with the avocado and coriander."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Huevos Rancheros",
+    "notes" : "",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "10 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 4,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "20 minutes",
+    "currentServings" : 4,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "72030E40-6492-5D1F-B0A7-2678848E40B0",
+    "ingredients" : [
+      {
+        "baseQuantity" : 1,
+        "id" : "5C134321-389F-5AA1-ABCD-3D34ED741FB2",
+        "name" : "olive oil",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "D9F1E6A4-4C8B-5D69-BAC8-C8EDEEBC45ED",
+        "name" : "large potato, cut into 1 cm cubes",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "83A2D6FB-610E-593E-906E-72545E11506A",
+        "name" : "red pepper, diced",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 6,
+        "id" : "6D11A12B-4248-50AA-B7EA-856F24ED001A",
+        "name" : "eggs",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "DCDACD60-9A9D-5E9C-B0B3-E5A3DB9B8328",
+        "name" : "salt",
+        "unit" : "pinch"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "46CB404E-4C8D-5EE9-9B38-4F951891883E",
+        "name" : "black pepper",
+        "unit" : "pinch"
+      },
+      {
+        "baseQuantity" : 4,
+        "id" : "B46559D3-CF56-54AF-ADAB-470C7CD78C6C",
+        "name" : "large flour tortillas",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 80,
+        "id" : "29CF58A9-645E-532A-A9B5-55425A691A98",
+        "name" : "grated cheddar",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 4,
+        "id" : "65A64843-880E-5ADF-8759-D4C134F01A6D",
+        "name" : "salsa",
+        "unit" : "tbsp"
+      }
+    ],
+    "instructions" : [
+      "Heat the oil in a large non-stick frying pan over a medium heat and fry the potato for 10-12 minutes, turning often, until golden and tender.",
+      "Add the red pepper and cook for 3 minutes more.",
+      "Beat the eggs with the salt and black pepper, pour into the pan and stir gently for 2-3 minutes until just set.",
+      "Warm the tortillas for a few seconds in a dry pan or the microwave so they fold without cracking.",
+      "Divide the egg filling between the tortillas, top with the cheddar and salsa, fold in the sides and roll up tightly."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Breakfast Burritos",
+    "notes" : "To freeze, wrap each cooled burrito and freeze for up to 1 month. Defrost in the fridge overnight, then reheat until piping hot all the way through.",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "10 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 6,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "20 minutes",
+    "currentServings" : 6,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "AB0B0FAC-241F-5C01-821A-31D86BD49D4A",
+    "ingredients" : [
+      {
+        "baseQuantity" : 1,
+        "id" : "7942786C-D488-5DCC-8A41-94C91F584824",
+        "name" : "vegetable oil, for greasing",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 8,
+        "id" : "3A1AB8DF-ACD0-599D-A984-6AB2ECB2EC20",
+        "name" : "eggs",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 60,
+        "id" : "57C0D0AE-7491-5EB2-9B1C-E0825713BDEC",
+        "name" : "milk",
+        "unit" : "ml"
+      },
+      {
+        "baseQuantity" : 0.5,
+        "id" : "DA9FBE9C-62DE-545D-A441-F60BFD6C2600",
+        "name" : "salt",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "7919B166-1976-55F1-A83A-B5A315A7FB85",
+        "name" : "black pepper",
+        "unit" : "pinch"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "933F8F2F-857D-57A9-BBFC-F847C0950A1C",
+        "name" : "red pepper, finely diced",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "D5E99851-71B0-535F-B7FE-346DB2FF863D",
+        "name" : "spring onions, sliced",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 50,
+        "id" : "C0AF6BAE-33BC-5ECD-9869-74DF73749284",
+        "name" : "baby spinach, chopped",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 60,
+        "id" : "151AE356-029F-5AB1-B53D-4F349286D99D",
+        "name" : "grated cheddar",
+        "unit" : "g"
+      }
+    ],
+    "instructions" : [
+      "Whisk the eggs, milk, salt and black pepper together in a jug.",
+      "Share the red pepper, spring onions, spinach and half the cheddar between the muffin holes.",
+      "Pour the egg mixture over the vegetables so each hole is about three-quarters full, then sprinkle with the rest of the cheddar.",
+      "Bake for 18-20 minutes, until puffed and set in the middle.",
+      "Leave in the tin for 5 minutes, then run a knife round each one and lift out."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Baked Egg Muffins",
+    "notes" : "Makes 12. They keep in the fridge for up to 3 days; eat cold or reheat until hot through.",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+      "Heat the oven to 180°C (160°C fan) and grease a 12-hole muffin tin with the oil."
+    ],
+    "prepTime" : "10 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "10 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "BFBB89D7-D315-55F7-A779-6CFBC05612F9",
+    "ingredients" : [
+      {
+        "baseQuantity" : 2,
+        "id" : "E6026CA6-9C2C-5122-89E1-43C556C59146",
+        "name" : "eggs",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 100,
+        "id" : "DD49AB74-0AA6-5802-B69B-3DCDEFA54044",
+        "name" : "milk",
+        "unit" : "ml"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "5987F871-13D8-5D2B-91F5-C77EE68A593E",
+        "name" : "ground cinnamon",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "A1292CD5-187E-5AF9-BA19-6C0BE38541B8",
+        "name" : "vanilla extract",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "4A9967E8-879D-5DEC-A802-480DCCAF1C2B",
+        "name" : "caster sugar",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 4,
+        "id" : "0085ECA0-0DDE-56E2-9068-875733448612",
+        "name" : "brioche or thick white bread",
+        "unit" : "slice"
+      },
+      {
+        "baseQuantity" : 20,
+        "id" : "36E23913-54F9-5FDE-9845-273067F89037",
+        "name" : "butter",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 100,
+        "id" : "B29E9F5A-F18C-505F-A367-78454DAD2556",
+        "name" : "fresh berries, to serve",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "D44A1E71-CB14-55CC-9A2A-87CBD265440B",
+        "name" : "maple syrup",
+        "unit" : "tbsp"
+      }
+    ],
+    "instructions" : [
+      "Whisk the eggs, milk, cinnamon, vanilla extract and sugar in a shallow dish.",
+      "Lay a slice of brioche in the mixture for about 10 seconds a side, so it soaks some up without falling apart.",
+      "Melt half the butter in a frying pan over a medium heat and fry two soaked slices for 2-3 minutes a side, until golden.",
+      "Repeat with the rest of the butter and brioche.",
+      "Serve hot with the berries and a drizzle of maple syrup."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Cinnamon French Toast",
+    "notes" : "",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "5 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "10 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "301E5900-1E05-587C-8AA1-F84F31D74E6C",
+    "ingredients" : [
+      {
+        "baseQuantity" : 1,
+        "id" : "EEE73F86-B834-5A5A-9909-CDED2CDCD763",
+        "name" : "olive oil",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 20,
+        "id" : "755B7ECB-EA2D-53EA-B84F-8CDAD924FD46",
+        "name" : "butter",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 250,
+        "id" : "9EA4E0FC-17B7-5CCB-A1C4-E3587D7B0BA1",
+        "name" : "chestnut mushrooms, sliced",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "040E8C56-9CAE-5979-9CE2-3D542141F79A",
+        "name" : "garlic, crushed",
+        "unit" : "clove"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "6F5C7EDB-D442-5F38-8E57-121D4EDB8759",
+        "name" : "fresh thyme leaves",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "68672829-E08A-5429-833D-E3E857BBAF3C",
+        "name" : "salt",
+        "unit" : "pinch"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "CDF30529-66EF-5CCA-B9E8-0E21CF4261CB",
+        "name" : "black pepper",
+        "unit" : "pinch"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "F858090D-8254-5B64-8CBF-FD213F5E57E9",
+        "name" : "lemon juice",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "D09A208E-78A9-55A8-BE83-AA55380C77B3",
+        "name" : "chopped parsley",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "94A10531-F1EE-5C9A-8953-44D292C1A878",
+        "name" : "sourdough bread",
+        "unit" : "slice"
+      }
+    ],
+    "instructions" : [
+      "Heat the oil and butter in a large frying pan over a high heat until the butter foams.",
+      "Add the mushrooms in a single layer and leave them for 2 minutes to brown before stirring, then cook for 4-5 minutes more until golden.",
+      "Turn the heat down, stir in the garlic and thyme and cook for 1 minute.",
+      "Season with the salt and black pepper, then add the lemon juice and parsley.",
+      "Toast the sourdough and pile the mushrooms on top."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Garlic Mushrooms on Toast",
+    "notes" : "Leave out the butter and add a little more olive oil to make it vegan.",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "5 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "10 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : true,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "C5C6F073-D97F-58CE-A340-1A9DD1AA1A4F",
+    "ingredients" : [
+      {
+        "baseQuantity" : 150,
+        "id" : "CE0C5183-92C6-5723-A58B-83B065E865ED",
+        "name" : "thick poha (flattened rice)",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "04FBF5DC-F6F0-5DBC-8B42-C80787C06A72",
+        "name" : "vegetable oil",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 30,
+        "id" : "9EF713DA-A629-5302-A43A-FC80DB9F71C2",
+        "name" : "raw peanuts",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "DFAC3F1A-9A22-5963-B44D-CFB5608A41A0",
+        "name" : "mustard seeds",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 10,
+        "id" : "AB03200B-3546-5507-A954-D8D26B6232C7",
+        "name" : "curry leaves",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "408EE1D1-09DE-53ED-BA89-91E8DD0C0BD6",
+        "name" : "green chilli, chopped",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "06B2AE28-2904-5C10-8A8A-6330147AFF44",
+        "name" : "onion, finely chopped",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 0.5,
+        "id" : "257AB7EB-E2DA-559D-B3EB-2F3FFB110BE8",
+        "name" : "ground turmeric",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 0.5,
+        "id" : "FFC35A63-BCB7-5600-AC1F-5BB372DAFB4D",
+        "name" : "salt",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "1D5FCDA3-B198-545A-9CD0-299D9455F66F",
+        "name" : "sugar",
+        "unit" : "tsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "DA683140-5BAF-51C6-AFE1-A7A9C5143B5F",
+        "name" : "lemon juice",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "767D186B-83A2-5DBA-8A26-ED00835B7A60",
+        "name" : "chopped coriander",
+        "unit" : "tbsp"
+      }
+    ],
+    "instructions" : [
+      "Heat the oil in a frying pan over a medium heat and fry the peanuts for 2-3 minutes until golden. Lift them out and set aside.",
+      "Add the mustard seeds to the same oil and, once they pop, add the curry leaves and chilli.",
+      "Add the onion and cook for 3-4 minutes until soft and translucent, then stir in the turmeric.",
+      "Fluff the poha with a fork, sprinkle over the salt and sugar and add it to the pan. Toss gently over a low heat for 2-3 minutes until hot through.",
+      "Take off the heat, stir in the lemon juice and peanuts and scatter with the coriander."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Kanda Poha",
+    "notes" : "Thin poha turns mushy here, so use the thick kind.",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+      "Put the poha in a sieve and run cold water through it for about 30 seconds, until just soft, then leave to drain for 10 minutes."
+    ],
+    "prepTime" : "10 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 2,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "3 minutes",
+    "currentServings" : 2,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : false,
+      "isVegetarian" : false
+    },
+    "difficulty" : "Basic",
+    "id" : "95C6C6F1-5B1D-592D-9120-1A39597B3FB2",
+    "ingredients" : [
+      {
+        "baseQuantity" : 2,
+        "id" : "5AD7DA38-9036-56E5-9E31-999A0A6E9350",
+        "name" : "bagels, split",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 100,
+        "id" : "8309EE37-6613-58C1-BEC1-FD440E8ECC5C",
+        "name" : "cream cheese",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 100,
+        "id" : "CE6E0A87-E92C-5123-A3F6-512C7472B296",
+        "name" : "smoked salmon",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 0.5,
+        "id" : "DD341C86-24F3-5903-ADEF-A7D3FE894A74",
+        "name" : "small red onion, very thinly sliced",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "D720CC0E-B38E-56E9-B0AE-2D598423CBB9",
+        "name" : "capers",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "82FEB9A9-813E-57B5-92A8-29547F13F703",
+        "name" : "chopped dill",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "38AEBA97-45F3-5F62-A309-51497988DCD1",
+        "name" : "black pepper",
+        "unit" : "pinch"
+      },
+      {
+        "baseQuantity" : 0.5,
+        "id" : "ADF38D73-5126-5407-8452-081B34C731FB",
+        "name" : "lemon, cut into wedges",
+        "unit" : ""
+      }
+    ],
+    "instructions" : [
+      "Toast the bagel halves until golden.",
+      "Spread the cream cheese thickly over each half.",
+      "Drape the smoked salmon on top and scatter over the red onion, capers and dill.",
+      "Finish with a twist of black pepper and serve with the lemon wedges for squeezing."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Smoked Salmon Bagels",
+    "notes" : "",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "10 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
+  },
+  {
+    "baseServings" : 4,
+    "category" : "Breakfast",
+    "cookCount" : 0,
+    "cookingTime" : "0 minutes",
+    "currentServings" : 4,
+    "dietaryInfo" : {
+      "isDairyFree" : false,
+      "isGlutenFree" : false,
+      "isKeto" : false,
+      "isLowCarb" : false,
+      "isNutFree" : false,
+      "isVegan" : true,
+      "isVegetarian" : true
+    },
+    "difficulty" : "Basic",
+    "id" : "29406756-0D01-5159-81B2-2E3F5413496B",
+    "ingredients" : [
+      {
+        "baseQuantity" : 300,
+        "id" : "69A9FD03-58B0-5F60-A5E7-F1ABAE68ADA5",
+        "name" : "pineapple chunks",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "93E98FFF-4E9E-5EE2-9317-0D8FDDB435B8",
+        "name" : "mango, peeled and diced",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 200,
+        "id" : "A22DB458-BD40-5B1A-8693-40A5BE91D036",
+        "name" : "strawberries, hulled and halved",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "C6F5FDC5-B8CE-55F5-B845-B9DB9BE9B63F",
+        "name" : "kiwis, peeled and sliced",
+        "unit" : ""
+      },
+      {
+        "baseQuantity" : 150,
+        "id" : "93E7336C-61C8-5507-8B5F-5822EE72113F",
+        "name" : "blueberries",
+        "unit" : "g"
+      },
+      {
+        "baseQuantity" : 2,
+        "id" : "C6322715-9ABA-57A4-A788-9717D5297F6D",
+        "name" : "lime juice",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 1,
+        "id" : "21E218A6-01E9-5ECD-ACB8-03A86E68806B",
+        "name" : "maple syrup",
+        "unit" : "tbsp"
+      },
+      {
+        "baseQuantity" : 10,
+        "id" : "C78AFC24-8C78-5A17-8F7F-008580F1CC80",
+        "name" : "fresh mint leaves, shredded",
+        "unit" : "g"
+      }
+    ],
+    "instructions" : [
+      "Put the pineapple, mango, strawberries, kiwis and blueberries in a large bowl.",
+      "Whisk the lime juice and maple syrup together and pour over the fruit.",
+      "Add the mint and toss gently so the soft fruit keeps its shape.",
+      "Chill for 15 minutes before serving if you have time."
+    ],
+    "isFavorite" : false,
+    "isSampleRecipe" : true,
+    "name" : "Fruit Salad with Lime and Mint",
+    "notes" : "",
+    "photoNames" : [
+
+    ],
+    "prePrepInstructions" : [
+
+    ],
+    "prepTime" : "15 minutes",
+    "rating" : 0,
+    "tags" : [
+
+    ]
   }
 ]

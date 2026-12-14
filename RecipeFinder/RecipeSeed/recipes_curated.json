@@ -853,6 +853,56 @@
    ]
   }
  },
+ "05E207B5-6597-5DDF-9CC0-C26C4FC9B931": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 6,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "porridge oats",
+     "quantity": 80,
+     "unit": "g"
+    },
+    {
+     "name": "milk",
+     "quantity": 500,
+     "unit": "ml"
+    },
+    {
+     "name": "salt",
+     "quantity": 1,
+     "unit": "pinch"
+    },
+    {
+     "name": "mixed berries",
+     "quantity": 150,
+     "unit": "g"
+    },
+    {
+     "name": "maple syrup",
+     "quantity": 1,
+     "unit": "tbsp"
+    }
+   ],
+   "name": "Creamy Porridge with Berries",
+   "notes": "Use any plant milk to make it vegan. In the microwave: cook in a large bowl on high for 2 minutes, stir, then cook for 1-2 minutes more.",
+   "prePrep": [],
+   "prepMinutes": 2,
+   "servings": 2,
+   "steps": [
+    "Put the oats, milk and salt in a small saucepan over a medium heat.",
+    "Bring to a gentle simmer and cook for 4-5 minutes, stirring often, until thick and creamy.",
+    "Take the pan off the heat and let it stand for 1 minute. Stir in a splash more milk if you like it looser.",
+    "Spoon into bowls, top with the berries and drizzle over the maple syrup."
+   ]
+  }
+ },
  "05FAB513-DA54-5535-A2B3-4AB8FFE08028": {
   "action": "fix",
   "issues": [
@@ -3460,6 +3510,87 @@
    ]
   }
  },
+ "1E38BB3E-A452-5351-A606-2F6FEA28F947": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 10,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "ghee or butter",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "cumin seeds",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "onion, finely chopped",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "green chilli, finely chopped",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "ginger garlic paste",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "tomato, chopped",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "ground turmeric",
+     "quantity": 0.5,
+     "unit": "tsp"
+    },
+    {
+     "name": "chilli powder",
+     "quantity": 0.5,
+     "unit": "tsp"
+    },
+    {
+     "name": "salt",
+     "quantity": 0.5,
+     "unit": "tsp"
+    },
+    {
+     "name": "eggs",
+     "quantity": 4,
+     "unit": ""
+    },
+    {
+     "name": "chopped coriander",
+     "quantity": 2,
+     "unit": "tbsp"
+    }
+   ],
+   "name": "Egg Bhurji",
+   "notes": "",
+   "prePrep": [],
+   "prepMinutes": 10,
+   "servings": 2,
+   "steps": [
+    "Melt the ghee in a frying pan over a medium heat and add the cumin seeds. Let them sizzle for a few seconds.",
+    "Add the onion and chilli and fry for 4-5 minutes until soft.",
+    "Stir in the ginger garlic paste for 30 seconds, then add the tomato, turmeric, chilli powder and salt. Cook for 2-3 minutes until the tomato softens.",
+    "Turn the heat to low, crack in the eggs and keep stirring for 2-3 minutes until they set in soft curds.",
+    "Stir through the coriander and serve with toast or warm rotis."
+   ]
+  }
+ },
  "1E8B634D-CB4B-5B53-87D8-B3C339711371": {
   "action": "fix",
   "issues": [
@@ -4025,6 +4156,157 @@
     "Spread them out on trays so they don't touch and freeze for 15 minutes, then transfer to airtight bags.",
     "Bring a pan of water to a rolling boil, drop in the tangyuan one at a time so the pan isn't crowded and boil for 15 minutes, stirring now and then.",
     "Serve warm in bowls with a little of the cooking water."
+   ]
+  }
+ },
+ "21A67DE0-8C7D-5542-A855-C54B2A07AA25": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 5,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "large eggs",
+     "quantity": 4,
+     "unit": ""
+    },
+    {
+     "name": "milk",
+     "quantity": 2,
+     "unit": "tbsp"
+    },
+    {
+     "name": "salt",
+     "quantity": 1,
+     "unit": "pinch"
+    },
+    {
+     "name": "black pepper",
+     "quantity": 1,
+     "unit": "pinch"
+    },
+    {
+     "name": "butter",
+     "quantity": 15,
+     "unit": "g"
+    },
+    {
+     "name": "bread",
+     "quantity": 2,
+     "unit": "slice"
+    },
+    {
+     "name": "chopped chives",
+     "quantity": 1,
+     "unit": "tbsp"
+    }
+   ],
+   "name": "Soft Scrambled Eggs on Toast",
+   "notes": "",
+   "prePrep": [],
+   "prepMinutes": 2,
+   "servings": 2,
+   "steps": [
+    "Crack the eggs into a bowl, add the milk, salt and pepper and beat with a fork until evenly yellow.",
+    "Melt the butter in a non-stick pan over a low heat, then pour in the eggs.",
+    "Stir slowly with a spatula for 3-4 minutes, drawing the set egg in from the edges. Toast the bread meanwhile.",
+    "Take the pan off the heat while the eggs still look a little wet, as they carry on cooking. Spoon onto the toast and scatter with the chives."
+   ]
+  }
+ },
+ "2299C95F-BBCA-57E3-9167-DB6CFC8B6BA6": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 25,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "olive oil",
+     "quantity": 2,
+     "unit": "tbsp"
+    },
+    {
+     "name": "onion, sliced",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "red pepper, sliced",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "garlic, crushed",
+     "quantity": 2,
+     "unit": "clove"
+    },
+    {
+     "name": "ground cumin",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "smoked paprika",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "chilli flakes",
+     "quantity": 1,
+     "unit": "pinch"
+    },
+    {
+     "name": "chopped tomatoes",
+     "quantity": 800,
+     "unit": "g"
+    },
+    {
+     "name": "sugar",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "salt",
+     "quantity": 0.5,
+     "unit": "tsp"
+    },
+    {
+     "name": "eggs",
+     "quantity": 4,
+     "unit": ""
+    },
+    {
+     "name": "feta, crumbled",
+     "quantity": 50,
+     "unit": "g"
+    },
+    {
+     "name": "chopped parsley",
+     "quantity": 2,
+     "unit": "tbsp"
+    }
+   ],
+   "name": "Shakshuka",
+   "notes": "Leave out the feta to make it dairy-free.",
+   "prePrep": [],
+   "prepMinutes": 10,
+   "servings": 4,
+   "steps": [
+    "Heat the oil in a large lidded frying pan over a medium heat. Cook the onion and red pepper for 8 minutes, stirring now and then, until soft.",
+    "Add the garlic, cumin, paprika and chilli flakes and stir for 1 minute.",
+    "Tip in the tomatoes, sugar and salt and simmer for 10 minutes, until the sauce thickens.",
+    "Make four hollows in the sauce and crack an egg into each. Cover and cook on a low heat for 5-8 minutes, until the whites have set and the yolks are as runny as you like.",
+    "Scatter over the feta and parsley and serve from the pan, with crusty bread for dipping."
    ]
   }
  },
@@ -5136,6 +5418,71 @@
     "Add the rest of the oil to the pan and stir-fry the pepper, onion, carrots and broccoli until the onion has softened.",
     "Return the beef to the pan with the cabbage and cook until the cabbage wilts.",
     "Drain the linguine and toss it through the beef and vegetables along with the reserved sauce until everything is glossy. Finish with sesame seeds and chilli flakes, and serve straight away."
+   ]
+  }
+ },
+ "29406756-0D01-5159-81B2-2E3F5413496B": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 0,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "pineapple chunks",
+     "quantity": 300,
+     "unit": "g"
+    },
+    {
+     "name": "mango, peeled and diced",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "strawberries, hulled and halved",
+     "quantity": 200,
+     "unit": "g"
+    },
+    {
+     "name": "kiwis, peeled and sliced",
+     "quantity": 2,
+     "unit": ""
+    },
+    {
+     "name": "blueberries",
+     "quantity": 150,
+     "unit": "g"
+    },
+    {
+     "name": "lime juice",
+     "quantity": 2,
+     "unit": "tbsp"
+    },
+    {
+     "name": "maple syrup",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "fresh mint leaves, shredded",
+     "quantity": 10,
+     "unit": "g"
+    }
+   ],
+   "name": "Fruit Salad with Lime and Mint",
+   "notes": "",
+   "prePrep": [],
+   "prepMinutes": 15,
+   "servings": 4,
+   "steps": [
+    "Put the pineapple, mango, strawberries, kiwis and blueberries in a large bowl.",
+    "Whisk the lime juice and maple syrup together and pour over the fruit.",
+    "Add the mint and toss gently so the soft fruit keeps its shape.",
+    "Chill for 15 minutes before serving if you have time."
    ]
   }
  },
@@ -6279,6 +6626,82 @@
     "Sift in half the icing sugar and beat it in, then sift in the remainder and beat for 5 minutes.",
     "Beat in the milk, followed by the melted chocolate or Nutella, mixing until evenly combined.",
     "Fill a piping bag with the buttercream and pipe it over the cooled cupcakes."
+   ]
+  }
+ },
+ "301E5900-1E05-587C-8AA1-F84F31D74E6C": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 10,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "olive oil",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "butter",
+     "quantity": 20,
+     "unit": "g"
+    },
+    {
+     "name": "chestnut mushrooms, sliced",
+     "quantity": 250,
+     "unit": "g"
+    },
+    {
+     "name": "garlic, crushed",
+     "quantity": 2,
+     "unit": "clove"
+    },
+    {
+     "name": "fresh thyme leaves",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "salt",
+     "quantity": 1,
+     "unit": "pinch"
+    },
+    {
+     "name": "black pepper",
+     "quantity": 1,
+     "unit": "pinch"
+    },
+    {
+     "name": "lemon juice",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "chopped parsley",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "sourdough bread",
+     "quantity": 2,
+     "unit": "slice"
+    }
+   ],
+   "name": "Garlic Mushrooms on Toast",
+   "notes": "Leave out the butter and add a little more olive oil to make it vegan.",
+   "prePrep": [],
+   "prepMinutes": 5,
+   "servings": 2,
+   "steps": [
+    "Heat the oil and butter in a large frying pan over a high heat until the butter foams.",
+    "Add the mushrooms in a single layer and leave them for 2 minutes to brown before stirring, then cook for 4-5 minutes more until golden.",
+    "Turn the heat down, stir in the garlic and thyme and cook for 1 minute.",
+    "Season with the salt and black pepper, then add the lemon juice and parsley.",
+    "Toast the sourdough and pile the mushrooms on top."
    ]
   }
  },
@@ -7634,6 +8057,60 @@
     "Mix in the lemon juice.",
     "If you like a smoky finish, turn off and unplug the slow cooker, sit a steel bowl on top of the chicken, place the live charcoal in it and pour the ghee onto the coal. Put the lid straight back on for 5 minutes, then remove the charcoal.",
     "Scatter with the coriander leaves and serve with roti, naan or rice."
+   ]
+  }
+ },
+ "3CD73E75-99D1-58D4-96D7-6DC41DB972A2": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 0,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "porridge oats",
+     "quantity": 100,
+     "unit": "g"
+    },
+    {
+     "name": "raisins",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "apple juice",
+     "quantity": 150,
+     "unit": "ml"
+    },
+    {
+     "name": "eating apple",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "natural yoghurt",
+     "quantity": 100,
+     "unit": "g"
+    },
+    {
+     "name": "chopped hazelnuts",
+     "quantity": 1,
+     "unit": "tbsp"
+    }
+   ],
+   "name": "Apple Bircher Muesli",
+   "notes": "Any nuts or seeds work in place of the hazelnuts.",
+   "prePrep": [],
+   "prepMinutes": 10,
+   "servings": 2,
+   "steps": [
+    "Mix the oats, raisins and apple juice in a bowl, cover and leave in the fridge overnight.",
+    "In the morning, coarsely grate the apple, skin and all, and stir it through with the yoghurt.",
+    "Divide between two bowls and scatter over the hazelnuts."
    ]
   }
  },
@@ -13215,6 +13692,61 @@
    ]
   }
  },
+ "6849A6BB-A6F5-51AE-9D27-232B6091C1F1": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 0,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "porridge oats",
+     "quantity": 100,
+     "unit": "g"
+    },
+    {
+     "name": "milk",
+     "quantity": 200,
+     "unit": "ml"
+    },
+    {
+     "name": "natural yoghurt",
+     "quantity": 150,
+     "unit": "g"
+    },
+    {
+     "name": "chia seeds",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "honey",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "blueberries",
+     "quantity": 100,
+     "unit": "g"
+    }
+   ],
+   "name": "Overnight Oats",
+   "notes": "Keeps covered in the fridge for up to 2 days.",
+   "prePrep": [],
+   "prepMinutes": 5,
+   "servings": 2,
+   "steps": [
+    "Stir the oats, milk, yoghurt, chia seeds and honey together in a bowl, or split between two jars.",
+    "Cover and chill overnight, or for at least 4 hours, so the oats soften.",
+    "In the morning, give it a good stir and loosen with a splash of milk if it has set too thick.",
+    "Top with the blueberries and eat cold."
+   ]
+  }
+ },
  "68C4F5BE-056F-57AA-A5D8-1086AD488D9F": {
   "action": "fix",
   "issues": [
@@ -14677,6 +15209,77 @@
     "Stir in the bamboo shoot strips (add the red pepper now too if you prefer it softer), bring to the boil and take the pot off the heat.",
     "Taste, then season with more fish sauce, more palm sugar or both as needed.",
     "Stir through the Thai basil leaves and red pepper until the basil just wilts, then serve with jasmine rice."
+   ]
+  }
+ },
+ "72030E40-6492-5D1F-B0A7-2678848E40B0": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 20,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "olive oil",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "large potato, cut into 1 cm cubes",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "red pepper, diced",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "eggs",
+     "quantity": 6,
+     "unit": ""
+    },
+    {
+     "name": "salt",
+     "quantity": 1,
+     "unit": "pinch"
+    },
+    {
+     "name": "black pepper",
+     "quantity": 1,
+     "unit": "pinch"
+    },
+    {
+     "name": "large flour tortillas",
+     "quantity": 4,
+     "unit": ""
+    },
+    {
+     "name": "grated cheddar",
+     "quantity": 80,
+     "unit": "g"
+    },
+    {
+     "name": "salsa",
+     "quantity": 4,
+     "unit": "tbsp"
+    }
+   ],
+   "name": "Breakfast Burritos",
+   "notes": "To freeze, wrap each cooled burrito and freeze for up to 1 month. Defrost in the fridge overnight, then reheat until piping hot all the way through.",
+   "prePrep": [],
+   "prepMinutes": 10,
+   "servings": 4,
+   "steps": [
+    "Heat the oil in a large non-stick frying pan over a medium heat and fry the potato for 10-12 minutes, turning often, until golden and tender.",
+    "Add the red pepper and cook for 3 minutes more.",
+    "Beat the eggs with the salt and black pepper, pour into the pan and stir gently for 2-3 minutes until just set.",
+    "Warm the tortillas for a few seconds in a dry pan or the microwave so they fold without cracking.",
+    "Divide the egg filling between the tortillas, top with the cheddar and salsa, fold in the sides and roll up tightly."
    ]
   }
  },
@@ -17967,6 +18570,60 @@
    ]
   }
  },
+ "8B37C77C-F78E-5863-9A28-BECAEAF1C838": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 0,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "ripe bananas",
+     "quantity": 2,
+     "unit": ""
+    },
+    {
+     "name": "porridge oats",
+     "quantity": 40,
+     "unit": "g"
+    },
+    {
+     "name": "milk",
+     "quantity": 400,
+     "unit": "ml"
+    },
+    {
+     "name": "peanut butter",
+     "quantity": 2,
+     "unit": "tbsp"
+    },
+    {
+     "name": "honey",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "ice cubes",
+     "quantity": 4,
+     "unit": ""
+    }
+   ],
+   "name": "Banana Oat Smoothie",
+   "notes": "Slice and freeze the bananas the night before for a thicker, colder smoothie, and leave out the ice.",
+   "prePrep": [],
+   "prepMinutes": 5,
+   "servings": 2,
+   "steps": [
+    "Break the bananas into a blender and add the oats, milk, peanut butter and honey.",
+    "Add the ice cubes and blend for about 1 minute, until completely smooth.",
+    "Pour into glasses and drink straight away."
+   ]
+  }
+ },
  "8BCF6D05-08F7-53DC-B774-11EB1A5A6653": {
   "action": "fix",
   "issues": [
@@ -18831,6 +19488,71 @@
     "Leave it at room temperature until it's barely set: sticky on top but not coming away on your finger. Gently pour a third of the coconut mixture over the back of a spoon onto it, then wait for that to barely set too.",
     "Keep layering coffee and coconut the same way until both are used. If either starts to firm up in its pan, warm it again briefly.",
     "Cover and chill for at least 2–4 hours. Loosen the edges with a knife, turn the jelly out and cut it into small squares."
+   ]
+  }
+ },
+ "95C6C6F1-5B1D-592D-9120-1A39597B3FB2": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 3,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "bagels, split",
+     "quantity": 2,
+     "unit": ""
+    },
+    {
+     "name": "cream cheese",
+     "quantity": 100,
+     "unit": "g"
+    },
+    {
+     "name": "smoked salmon",
+     "quantity": 100,
+     "unit": "g"
+    },
+    {
+     "name": "small red onion, very thinly sliced",
+     "quantity": 0.5,
+     "unit": ""
+    },
+    {
+     "name": "capers",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "chopped dill",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "black pepper",
+     "quantity": 1,
+     "unit": "pinch"
+    },
+    {
+     "name": "lemon, cut into wedges",
+     "quantity": 0.5,
+     "unit": ""
+    }
+   ],
+   "name": "Smoked Salmon Bagels",
+   "notes": "",
+   "prePrep": [],
+   "prepMinutes": 10,
+   "servings": 2,
+   "steps": [
+    "Toast the bagel halves until golden.",
+    "Spread the cream cheese thickly over each half.",
+    "Drape the smoked salmon on top and scatter over the red onion, capers and dill.",
+    "Finish with a twist of black pepper and serve with the lemon wedges for squeezing."
    ]
   }
  },
@@ -19828,6 +20550,51 @@
     "Fold half the whipped cream gently into the chocolate, then fold in the rest until the mousse is smooth and light.",
     "Divide between serving dishes and chill for 3 hours, covering them if you're keeping them for longer.",
     "Finish with a swirl of whipped cream, some chocolate shavings and fresh berries."
+   ]
+  }
+ },
+ "A00DFA0D-41A6-53B5-A3F9-77BC618C4FC8": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 0,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "Greek yoghurt",
+     "quantity": 300,
+     "unit": "g"
+    },
+    {
+     "name": "mixed berries",
+     "quantity": 150,
+     "unit": "g"
+    },
+    {
+     "name": "granola",
+     "quantity": 60,
+     "unit": "g"
+    },
+    {
+     "name": "honey",
+     "quantity": 2,
+     "unit": "tsp"
+    }
+   ],
+   "name": "Berry Yoghurt Pots",
+   "notes": "Frozen berries work too: leave them to thaw in the fridge overnight.",
+   "prePrep": [],
+   "prepMinutes": 5,
+   "servings": 2,
+   "steps": [
+    "Spoon half the yoghurt into two glasses or small bowls.",
+    "Add half the berries, then the rest of the yoghurt.",
+    "Just before eating, top with the remaining berries and the granola so it stays crunchy.",
+    "Finish with a drizzle of honey."
    ]
   }
  },
@@ -21199,6 +21966,79 @@
    ]
   }
  },
+ "AB0B0FAC-241F-5C01-821A-31D86BD49D4A": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 20,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "vegetable oil, for greasing",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "eggs",
+     "quantity": 8,
+     "unit": ""
+    },
+    {
+     "name": "milk",
+     "quantity": 60,
+     "unit": "ml"
+    },
+    {
+     "name": "salt",
+     "quantity": 0.5,
+     "unit": "tsp"
+    },
+    {
+     "name": "black pepper",
+     "quantity": 1,
+     "unit": "pinch"
+    },
+    {
+     "name": "red pepper, finely diced",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "spring onions, sliced",
+     "quantity": 2,
+     "unit": ""
+    },
+    {
+     "name": "baby spinach, chopped",
+     "quantity": 50,
+     "unit": "g"
+    },
+    {
+     "name": "grated cheddar",
+     "quantity": 60,
+     "unit": "g"
+    }
+   ],
+   "name": "Baked Egg Muffins",
+   "notes": "Makes 12. They keep in the fridge for up to 3 days; eat cold or reheat until hot through.",
+   "prePrep": [
+    "Heat the oven to 180°C (160°C fan) and grease a 12-hole muffin tin with the oil."
+   ],
+   "prepMinutes": 10,
+   "servings": 6,
+   "steps": [
+    "Whisk the eggs, milk, salt and black pepper together in a jug.",
+    "Share the red pepper, spring onions, spinach and half the cheddar between the muffin holes.",
+    "Pour the egg mixture over the vegetables so each hole is about three-quarters full, then sprinkle with the rest of the cheddar.",
+    "Bake for 18-20 minutes, until puffed and set in the middle.",
+    "Leave in the tin for 5 minutes, then run a knife round each one and lift out."
+   ]
+  }
+ },
  "AB43BB04-BA8B-5A2B-ADD9-4361A66B48E2": {
   "action": "fix",
   "issues": [
@@ -21607,6 +22447,79 @@
    ]
   }
  },
+ "AC8C4DD6-9E0B-502F-9DCD-2277A0B04CF2": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 10,
+   "difficulty": "Intermediate",
+   "ingredients": [
+    {
+     "name": "Greek yoghurt",
+     "quantity": 200,
+     "unit": "g"
+    },
+    {
+     "name": "garlic, finely grated",
+     "quantity": 1,
+     "unit": "clove"
+    },
+    {
+     "name": "salt",
+     "quantity": 1,
+     "unit": "pinch"
+    },
+    {
+     "name": "white wine vinegar",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "eggs",
+     "quantity": 4,
+     "unit": ""
+    },
+    {
+     "name": "butter",
+     "quantity": 30,
+     "unit": "g"
+    },
+    {
+     "name": "pul biber or chilli flakes",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "chopped dill",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "flatbreads, warmed, to serve",
+     "quantity": 2,
+     "unit": ""
+    }
+   ],
+   "name": "Turkish Eggs",
+   "notes": "",
+   "prePrep": [
+    "Take the yoghurt out of the fridge 30 minutes ahead so it isn't fridge-cold."
+   ],
+   "prepMinutes": 10,
+   "servings": 2,
+   "steps": [
+    "Mix the yoghurt with the garlic and salt and spread it over two plates.",
+    "Bring a deep pan of water to a gentle simmer and add the vinegar.",
+    "Crack each egg into a cup. Stir the water to make a gentle whirlpool and slide in the eggs, one or two at a time. Poach for 3 minutes, until the whites have set, then lift out with a slotted spoon onto kitchen paper.",
+    "Melt the butter in a small pan until it foams, then take it off the heat and stir in the pul biber.",
+    "Sit two eggs on each plate of yoghurt, spoon over the spiced butter and scatter with the dill. Serve with the flatbreads."
+   ]
+  }
+ },
  "AC936D96-1A17-5547-AB97-9052D70B2A7C": {
   "action": "fix",
   "issues": [
@@ -21967,6 +22880,71 @@
    ]
   }
  },
+ "AE92B2F7-B697-5D94-9B5C-ADD61FCDFE2C": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 5,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "eggs",
+     "quantity": 3,
+     "unit": ""
+    },
+    {
+     "name": "ground turmeric",
+     "quantity": 0.25,
+     "unit": "tsp"
+    },
+    {
+     "name": "salt",
+     "quantity": 0.25,
+     "unit": "tsp"
+    },
+    {
+     "name": "small red onion, finely chopped",
+     "quantity": 0.5,
+     "unit": ""
+    },
+    {
+     "name": "green chilli, finely chopped",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "small tomato, deseeded and chopped",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "chopped coriander",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "vegetable oil",
+     "quantity": 1,
+     "unit": "tbsp"
+    }
+   ],
+   "name": "Masala Omelette",
+   "notes": "",
+   "prePrep": [],
+   "prepMinutes": 5,
+   "servings": 1,
+   "steps": [
+    "Beat the eggs with the turmeric and salt, then stir in the onion, chilli, tomato and coriander.",
+    "Heat the oil in a frying pan over a medium heat. Pour in the egg mixture and tilt the pan to spread it evenly.",
+    "Cook for 2-3 minutes, until the underside is golden and the top has almost set.",
+    "Fold it in half, or flip it over, and cook for 1 minute more. Serve hot with toast or paratha."
+   ]
+  }
+ },
  "AE972DCE-A0CE-58D5-8B75-B3E16B1AF4E2": {
   "action": "fix",
   "issues": [
@@ -22027,6 +23005,60 @@
     "Heat the oven to 190°C (170°C fan).",
     "Spoon the batter into a mini muffin or financier mould, filling each hole about 2/3 of the way.",
     "Bake for 10–15 minutes, until the edges turn golden. Leave to cool."
+   ]
+  }
+ },
+ "AF295453-A40A-5393-AC88-B55CEB25BBCB": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 0,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "baby spinach",
+     "quantity": 2,
+     "unit": "handful"
+    },
+    {
+     "name": "oat milk",
+     "quantity": 300,
+     "unit": "ml"
+    },
+    {
+     "name": "ripe banana",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "frozen mango chunks",
+     "quantity": 150,
+     "unit": "g"
+    },
+    {
+     "name": "ground flaxseed",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "lime juice",
+     "quantity": 1,
+     "unit": "tbsp"
+    }
+   ],
+   "name": "Green Breakfast Smoothie",
+   "notes": "Add a splash of water if it's too thick to pour.",
+   "prePrep": [],
+   "prepMinutes": 5,
+   "servings": 2,
+   "steps": [
+    "Blend the spinach with the oat milk until no flecks of leaf are left.",
+    "Add the banana, mango, flaxseed and lime juice and blend again until smooth.",
+    "Pour into glasses and serve cold."
    ]
   }
  },
@@ -22139,6 +23171,98 @@
     "Fit the lid, set the valve to sealing and pressure cook on high (Manual/Pressure Cook) for 2 minutes. Allow about 15 minutes for the pot to reach pressure first.",
     "Leave the pot alone for 8-10 minutes so the pressure drops by itself and the soup doesn't spit, then open the valve.",
     "Stir the spinach through, check the seasoning, adding 1 tsp sugar if the tomato paste tastes sharp, and serve."
+   ]
+  }
+ },
+ "B04F57C5-4398-5968-BE9A-524B866A99C7": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 20,
+   "difficulty": "Intermediate",
+   "ingredients": [
+    {
+     "name": "olive oil",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "small onion, finely chopped",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "garlic, crushed",
+     "quantity": 1,
+     "unit": "clove"
+    },
+    {
+     "name": "jalapeño, finely chopped",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "ground cumin",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "chopped tomatoes",
+     "quantity": 400,
+     "unit": "g"
+    },
+    {
+     "name": "salt",
+     "quantity": 0.5,
+     "unit": "tsp"
+    },
+    {
+     "name": "can black beans, drained and rinsed",
+     "quantity": 400,
+     "unit": "g"
+    },
+    {
+     "name": "small corn tortillas",
+     "quantity": 4,
+     "unit": ""
+    },
+    {
+     "name": "vegetable oil",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "eggs",
+     "quantity": 4,
+     "unit": ""
+    },
+    {
+     "name": "avocado, sliced",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "chopped coriander",
+     "quantity": 2,
+     "unit": "tbsp"
+    }
+   ],
+   "name": "Huevos Rancheros",
+   "notes": "",
+   "prePrep": [],
+   "prepMinutes": 10,
+   "servings": 2,
+   "steps": [
+    "Heat the olive oil in a saucepan over a medium heat and soften the onion for 5 minutes.",
+    "Add the garlic, jalapeño and cumin and cook for 1 minute, then add the tomatoes and salt and simmer for 8-10 minutes until thick.",
+    "Stir in the black beans and warm through for 2 minutes.",
+    "Meanwhile, warm the tortillas in a dry frying pan for 30 seconds a side, then keep them wrapped in a clean tea towel.",
+    "Heat the vegetable oil in the frying pan and fry the eggs for 3-4 minutes, until the whites have set.",
+    "Put two tortillas on each plate, spoon over the bean sauce, top with the eggs and finish with the avocado and coriander."
    ]
   }
  },
@@ -24467,6 +25591,77 @@
    ]
   }
  },
+ "BFBB89D7-D315-55F7-A779-6CFBC05612F9": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 10,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "eggs",
+     "quantity": 2,
+     "unit": ""
+    },
+    {
+     "name": "milk",
+     "quantity": 100,
+     "unit": "ml"
+    },
+    {
+     "name": "ground cinnamon",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "vanilla extract",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "caster sugar",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "brioche or thick white bread",
+     "quantity": 4,
+     "unit": "slice"
+    },
+    {
+     "name": "butter",
+     "quantity": 20,
+     "unit": "g"
+    },
+    {
+     "name": "fresh berries, to serve",
+     "quantity": 100,
+     "unit": "g"
+    },
+    {
+     "name": "maple syrup",
+     "quantity": 2,
+     "unit": "tbsp"
+    }
+   ],
+   "name": "Cinnamon French Toast",
+   "notes": "",
+   "prePrep": [],
+   "prepMinutes": 5,
+   "servings": 2,
+   "steps": [
+    "Whisk the eggs, milk, cinnamon, vanilla extract and sugar in a shallow dish.",
+    "Lay a slice of brioche in the mixture for about 10 seconds a side, so it soaks some up without falling apart.",
+    "Melt half the butter in a frying pan over a medium heat and fry two soaked slices for 2-3 minutes a side, until golden.",
+    "Repeat with the rest of the butter and brioche.",
+    "Serve hot with the berries and a drizzle of maple syrup."
+   ]
+  }
+ },
  "C0767C29-4D3B-51FF-9FC8-0BD3BE97B949": {
   "action": "fix",
   "issues": [
@@ -24968,6 +26163,94 @@
     "Tip the grated cucumber into a sieve and squeeze out as much liquid as possible (or twist it tightly inside a clean tea towel).",
     "In a medium bowl, mix the cumin, cayenne, paprika and mint through the yoghurt.",
     "Fold in the cucumber, add salt and pepper to taste, then keep it in the fridge until serving."
+   ]
+  }
+ },
+ "C5C6F073-D97F-58CE-A340-1A9DD1AA1A4F": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 10,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "thick poha (flattened rice)",
+     "quantity": 150,
+     "unit": "g"
+    },
+    {
+     "name": "vegetable oil",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "raw peanuts",
+     "quantity": 30,
+     "unit": "g"
+    },
+    {
+     "name": "mustard seeds",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "curry leaves",
+     "quantity": 10,
+     "unit": ""
+    },
+    {
+     "name": "green chilli, chopped",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "onion, finely chopped",
+     "quantity": 1,
+     "unit": ""
+    },
+    {
+     "name": "ground turmeric",
+     "quantity": 0.5,
+     "unit": "tsp"
+    },
+    {
+     "name": "salt",
+     "quantity": 0.5,
+     "unit": "tsp"
+    },
+    {
+     "name": "sugar",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "lemon juice",
+     "quantity": 1,
+     "unit": "tbsp"
+    },
+    {
+     "name": "chopped coriander",
+     "quantity": 2,
+     "unit": "tbsp"
+    }
+   ],
+   "name": "Kanda Poha",
+   "notes": "Thin poha turns mushy here, so use the thick kind.",
+   "prePrep": [
+    "Put the poha in a sieve and run cold water through it for about 30 seconds, until just soft, then leave to drain for 10 minutes."
+   ],
+   "prepMinutes": 10,
+   "servings": 2,
+   "steps": [
+    "Heat the oil in a frying pan over a medium heat and fry the peanuts for 2-3 minutes until golden. Lift them out and set aside.",
+    "Add the mustard seeds to the same oil and, once they pop, add the curry leaves and chilli.",
+    "Add the onion and cook for 3-4 minutes until soft and translucent, then stir in the turmeric.",
+    "Fluff the poha with a fork, sprinkle over the salt and sugar and add it to the pan. Toss gently over a low heat for 2-3 minutes until hot through.",
+    "Take off the heat, stir in the lemon juice and peanuts and scatter with the coriander."
    ]
   }
  },
@@ -30292,6 +31575,73 @@
     "Dust the worktop and dough with a little extra flour. Roll it out, fold it over and repeat several times, then cut into whatever shapes you like.",
     "Arrange on a tray lined with baking paper, spaced well apart as they grow in the oven, and brush the tops with a little extra milk (or beaten egg).",
     "Bake in an oven heated to 180°C (160°C fan) for 25 minutes, then move to a wire rack to cool."
+   ]
+  }
+ },
+ "EFCA1E11-8CA4-5F00-AA46-09CEDE3F5D6B": {
+  "action": "keep",
+  "issues": [
+   "original breakfast written for RecipeFinder (owner #43)"
+  ],
+  "ownWords": true,
+  "recipe": {
+   "category": "Breakfast",
+   "cookMinutes": 25,
+   "difficulty": "Basic",
+   "ingredients": [
+    {
+     "name": "jumbo oats",
+     "quantity": 300,
+     "unit": "g"
+    },
+    {
+     "name": "mixed nuts, roughly chopped",
+     "quantity": 100,
+     "unit": "g"
+    },
+    {
+     "name": "pumpkin seeds",
+     "quantity": 50,
+     "unit": "g"
+    },
+    {
+     "name": "ground cinnamon",
+     "quantity": 1,
+     "unit": "tsp"
+    },
+    {
+     "name": "salt",
+     "quantity": 1,
+     "unit": "pinch"
+    },
+    {
+     "name": "honey",
+     "quantity": 4,
+     "unit": "tbsp"
+    },
+    {
+     "name": "sunflower oil",
+     "quantity": 3,
+     "unit": "tbsp"
+    },
+    {
+     "name": "dried cranberries",
+     "quantity": 100,
+     "unit": "g"
+    }
+   ],
+   "name": "Crunchy Honey Granola",
+   "notes": "Store in an airtight jar for up to 2 weeks. Maple syrup in place of the honey makes a vegan batch.",
+   "prePrep": [
+    "Heat the oven to 160°C (140°C fan) and line a large baking tray with baking paper."
+   ],
+   "prepMinutes": 10,
+   "servings": 10,
+   "steps": [
+    "Combine the oats, nuts, pumpkin seeds, cinnamon and salt in a large bowl.",
+    "Warm the honey and oil together in a small pan until runny, then pour over the dry mix and stir until everything is coated.",
+    "Spread it thinly over the tray and bake for 20-25 minutes, stirring halfway, until golden.",
+    "Leave on the tray until completely cold, as it crisps while it cools, then stir in the cranberries."
    ]
   }
  },
