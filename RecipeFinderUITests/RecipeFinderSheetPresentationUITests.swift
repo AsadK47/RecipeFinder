@@ -398,6 +398,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
             checkpoint(app, "after deleting \(name)")
             XCTAssertEqual(rows.count, before - 1, "The sheet should list one store fewer after deleting \(name).")
             assertNoBlankCell(sheetList, after: "deleting \(name)")
+            keepShot(app, "Stores sheet after deleting \(name) — \(rows.count) test stores left")
         }
         // CI's fresh simulator has no other stores, so the last delete empties the Section (the sharpest case).
         if allRows.count == 0 {
@@ -409,6 +410,15 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         // Leave the shared simulator as it was.
         tapWhenReady(app.buttons["sheet.close"].firstMatch, "The stores sheet should close with ✕.")
         removeRow(app, named: itemName)
+    }
+
+    /// A screenshot kept on success too, for the owner's look at the screen (#45).
+    @MainActor
+    private func keepShot(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
     }
 
     /// Every cell of `list` shows a label or holds a labelled element: a swiped-away row left behind is a blank cell.
