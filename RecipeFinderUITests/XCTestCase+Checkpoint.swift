@@ -45,8 +45,6 @@ enum VisibleChange {
     case appears(XCUIElement)
     /// On screen before the action, gone after it (a deleted row, a closed card).
     case disappears(XCUIElement)
-    /// Its label after the action differs from its label before (a count, a value).
-    case relabels(XCUIElement)
 }
 
 extension XCTestCase {
@@ -61,18 +59,12 @@ extension XCTestCase {
     func assertVisibleChange(_ app: XCUIApplication, _ what: String, _ changes: VisibleChange...,
                              budget: TimeInterval = 1, file: StaticString = #filePath, line: UInt = #line,
                              action: () -> Void) {
-        let before: [String?] = changes.map { change -> String? in
+        for change in changes {
             switch change {
             case .appears(let element):
                 XCTAssertFalse(element.exists, "F3 \(what): already on screen before the action.", file: file, line: line)
-                return nil
             case .disappears(let element):
                 XCTAssertTrue(element.exists, "F3 \(what): not on screen before the action.", file: file, line: line)
-                return nil
-            case .relabels(let element):
-                XCTAssertTrue(element.waitForExistence(timeout: 5), "F3 \(what): nothing to relabel on screen.",
-                              file: file, line: line)
-                return element.label
             }
         }
         action()
@@ -85,7 +77,6 @@ extension XCTestCase {
                 let holds = switch changes[index] {
                 case .appears(let element): element.exists
                 case .disappears(let element): !element.exists
-                case .relabels(let element): element.exists && element.label != before[index]
                 }
                 if holds { seenAt[index] = lookStart }
             }

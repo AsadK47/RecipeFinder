@@ -130,6 +130,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         // The suggestions echo what was typed ("Add \"Saffron threads\""); they close only once the add went through.
         XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
                       "Return on At home should add the item and close the suggestions.")
+        XCTAssertTrue(app.staticTexts["Saffron threads"].exists, "The new item should stay listed once the suggestions close.")
 
         tapWhenReady(app.buttons["To buy"], "The switch should lead back to the shopping list.")
         XCTAssertTrue(element(app, id: "groceries.atHome").waitForNonExistence(timeout: 5),

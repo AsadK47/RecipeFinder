@@ -1604,7 +1604,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     private func clearGroceries(_ app: XCUIApplication) {
         if app.buttons["groceries.fromPlan.add"].waitForExistence(timeout: 3)
-            || app.staticTexts["Your groceries list is empty"].exists { return }
+            || app.staticTexts["Your groceries list is empty"].exists
+            || app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Nothing to buy at'")).firstMatch.exists { return }
         app.buttons["groceries.more"].tap()
         let clear = app.buttons["Clear groceries"]
         checkpoint(app, "clear groceries")
@@ -1612,9 +1613,10 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         clear.tap()
         let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clear all items'")).firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Clearing should ask to confirm.")
-        // F3: the list empties — the plan's card or the empty message takes its place.
-        let emptied = app.descendants(matching: .any).matching(NSPredicate(
-            format: "identifier == 'groceries.fromPlan.add' OR label == 'Your groceries list is empty'")).firstMatch
+        // F3: the list empties — the plan's card, the empty message or a store's "Nothing to buy at …" takes its place.
+        let emptied = app.descendants(matching: .any).matching(NSPredicate(format:
+            "identifier == 'groceries.fromPlan.add' OR label == 'Your groceries list is empty' OR label BEGINSWITH 'Nothing to buy at'"
+        )).firstMatch
         assertVisibleChange(app, "Clear all items empties To buy", .disappears(confirm), .appears(emptied)) {
             confirm.tap()
         }
