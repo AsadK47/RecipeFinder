@@ -148,8 +148,8 @@ extension RecipeParser {
     static func cuisineFields(_ raw: String) -> CuisineFields {
         var fields = CuisineFields()
         for entry in entries(of: decodeHTMLEntities(raw)) {
-            if let tag = dietTag(entry) {
-                if !fields.dietTags.contains(tag) { fields.dietTags.append(tag) }
+            if let tags = dietTags(entry) {
+                for tag in tags where !fields.dietTags.contains(tag) { fields.dietTags.append(tag) }
             } else if isCourse(entry) {
                 if fields.course == nil { fields.course = entry }
             } else if !isNotACuisine(entry), fields.cuisine == nil {
@@ -175,7 +175,7 @@ extension RecipeParser {
     /// importer behind `decodeHTMLEntities` is slow and main-only.
     static func isNonCuisineOnly(_ stored: String) -> Bool {
         let parts = entries(of: stored)
-        return !parts.isEmpty && parts.allSatisfy { dietTag($0) != nil || isCourse($0) || isNotACuisine($0) }
+        return !parts.isEmpty && parts.allSatisfy { dietTags($0) != nil || isCourse($0) || isNotACuisine($0) }
     }
 
     private static func entries(of value: String) -> [String] {
@@ -192,24 +192,31 @@ extension RecipeParser {
     private static func isNotACuisine(_ entry: String) -> Bool { allParts(of: entry, in: nonCuisineWords) }
 
     private static func allParts(of entry: String, in words: Set<String>) -> Bool {
+        parts(of: entry).allSatisfy(words.contains)
+    }
+
+    /// An entry's lowercased parts, split where pages join two values ("Lunch/Dinner", "Vegan & Gluten Free").
+    private static func parts(of entry: String) -> [String] {
         entry.lowercased()
             .replacingOccurrences(of: " and ", with: "&")
             .split(whereSeparator: { $0 == "/" || $0 == "&" })
             .map { $0.trimmingCharacters(in: .whitespaces) }
-            .allSatisfy(words.contains)
     }
 
-    /// The diet tag an entry names ("gluten free", "Dairy-Free" → "Gluten-Free", "Dairy-Free"), else nil.
-    private static func dietTag(_ entry: String) -> String? {
-        let key = entry.lowercased().replacingOccurrences(of: "-", with: " ")
-            .split(separator: " ").joined(separator: " ")
-        return dietWords[key]
+    /// The diet tags an entry names when every part is a diet ("Vegan & Gluten-Free" → "Vegan", "Gluten Free"), else nil.
+    private static func dietTags(_ entry: String) -> [String]? {
+        let tags = parts(of: entry).map { dietWords[$0.replacingOccurrences(of: "-", with: " ")
+            .split(separator: " ").joined(separator: " ")] }
+        guard !tags.isEmpty, tags.allSatisfy({ $0 != nil }) else { return nil }
+        return tags.compactMap { $0 }
     }
 
-    /// Diets a page may file as a cuisine, keyed lowercased with hyphens as spaces; values match `DietaryInfo.activeTags`.
+    /// Diets a page may file as a cuisine, keyed lowercased with hyphens as spaces; values are spelt as the editor's
+    /// suggested tags ("Gluten Free", `NotesStepView`) so one diet is one tag facet. "Plant-based" is left out: it
+    /// allows honey or eggs, so it can't stand for Vegan.
     private static let dietWords: [String: String] = [
-        "vegetarian": "Vegetarian", "veggie": "Vegetarian", "vegan": "Vegan", "plant based": "Vegan",
-        "gluten free": "Gluten-Free", "dairy free": "Dairy-Free", "nut free": "Nut-Free", "low carb": "Low-Carb",
+        "vegetarian": "Vegetarian", "veggie": "Vegetarian", "vegan": "Vegan",
+        "gluten free": "Gluten Free", "dairy free": "Dairy Free", "nut free": "Nut Free", "low carb": "Low Carb",
         "keto": "Keto", "ketogenic": "Keto",
     ]
 
@@ -218,7 +225,7 @@ extension RecipeParser {
         "healthy", "comfort food", "comfort", "fusion", "christmas", "easter", "thanksgiving", "halloween", "holiday",
         "holidays", "new year", "new year's eve", "valentine's day", "party", "party food", "summer", "winter",
         "autumn", "fall", "spring", "easy", "quick", "weeknight", "family", "family friendly", "kid friendly",
-        "budget", "game day", "picnic", "international", "world", "other",
+        "budget", "game day", "picnic", "international", "world", "other", "plant based", "plant-based",
     ]
 
     /// Courses and meals, not cuisines (compared lowercased, trimmed). The share extension compiles this file too.

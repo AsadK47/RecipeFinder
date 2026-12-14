@@ -249,21 +249,6 @@ final class RecipeImportBuilderTests: XCTestCase {
         XCTAssertEqual(recipe.cuisine, "Italian")
     }
 
-    /// Owner #40: diet words a page put in its cuisine arrive as the recipe's tags.
-    func testBuild_dietTagsBecomeTags() {
-        var data = makeData(cuisine: "Thai")
-        data.dietTags = ["Vegan", "Gluten-Free"]
-        XCTAssertEqual(builder.build(from: data).tags, ["Vegan", "Gluten-Free"])
-        XCTAssertEqual(builder.build(from: makeData()).tags, [])
-    }
-
-    /// Payloads the share extension queued before `dietTags` existed still decode.
-    func testExtractedData_decodesWithoutDietTags() throws {
-        let json = Data(#"{"name":"Soup","matchedIngredients":[],"rawIngredients":[],"rawText":"","instructions":[],"sourceURL":"https://example.com"}"#.utf8)
-        let data = try JSONDecoder().decode(RecipeImporter.ExtractedRecipeData.self, from: json)
-        XCTAssertNil(data.dietTags)
-    }
-
     func testBuild_cuisineIsNilWhenAbsent() {
         let recipe = builder.build(from: makeData(cuisine: nil))
         XCTAssertNil(recipe.cuisine)
@@ -324,5 +309,32 @@ struct RecipeImportBuilderDifficultyTests {
             servings: nil, difficulty: site, category: nil, cuisine: nil, imageURL: nil
         )
         #expect(RecipeImportBuilder().build(from: data).difficulty == expected)
+    }
+}
+
+/// Owner #40: diet words a page put in its cuisine arrive as the recipe's tags.
+@Suite struct ImportedDietTagsTests {
+
+    private func data(dietTags: [String]?) -> RecipeImporter.ExtractedRecipeData {
+        var data = RecipeImporter.ExtractedRecipeData(
+            name: "Green Curry", description: nil, matchedIngredients: [], rawIngredients: ["1 aubergine"],
+            rawText: "", instructions: ["Simmer it."], sourceURL: URL(fileURLWithPath: "/recipe"),
+            cookTimeMinutes: nil, prepTimeMinutes: nil, servings: nil, difficulty: nil, category: nil,
+            cuisine: "Thai", imageURL: nil
+        )
+        data.dietTags = dietTags
+        return data
+    }
+
+    @Test func dietTagsBecomeTags() {
+        #expect(RecipeImportBuilder().build(from: data(dietTags: ["Vegan", "Gluten Free"])).tags == ["Vegan", "Gluten Free"])
+        #expect(RecipeImportBuilder().build(from: data(dietTags: nil)).tags.isEmpty)
+    }
+
+    /// Payloads the share extension queued before `dietTags` existed still decode.
+    @Test func extractedDataDecodesWithoutDietTags() throws {
+        let json = Data(#"{"name":"Soup","matchedIngredients":[],"rawIngredients":[],"rawText":"","instructions":[],"sourceURL":"https://example.com"}"#.utf8)
+        let decoded = try JSONDecoder().decode(RecipeImporter.ExtractedRecipeData.self, from: json)
+        #expect(decoded.dietTags == nil)
     }
 }

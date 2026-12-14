@@ -23,7 +23,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
   allowlist would drop real but unlisted cuisines ("Sri Lankan"). Saved imports: read-time `isNonCuisineOnly` widens
   `isCourseOnly`, no write. Pre-mortem: (1) real cuisine dropped → `realCuisinesAreKept` + Tex-Mex/Soul Food rows;
   (2) site category overwritten by a cuisine course word → `pageCategoryWinsOverACuisineCourseWord`; (3) old App Group
-  payload fails to decode → `testExtractedData_decodesWithoutDietTags`.
+  payload fails to decode → `extractedDataDecodesWithoutDietTags`.
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build

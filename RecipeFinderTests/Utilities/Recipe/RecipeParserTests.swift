@@ -864,9 +864,11 @@ struct RecipeParserDOMListHeaderTests {
     @Test(arguments: [
         ("Vegetarian", nil, ["Vegetarian"]), ("Healthy", nil, []), ("Christmas", nil, []),
         ("Comfort Food", nil, []), ("Fusion", nil, []), ("Quick & Easy", nil, []),
-        ("Vegan, Gluten Free, Thai", "Thai", ["Vegan", "Gluten-Free"]),
-        ("Christmas, British", "British", []), ("dairy-free; Keto", nil, ["Dairy-Free", "Keto"]),
-        ("Vegetarian, Indian, Vegetarian", "Indian", ["Vegetarian"]), ("Low Carb", nil, ["Low-Carb"]),
+        ("Vegan, Gluten-Free, Thai", "Thai", ["Vegan", "Gluten Free"]),
+        ("Christmas, British", "British", []), ("dairy-free; Keto", nil, ["Dairy Free", "Keto"]),
+        ("Vegetarian, Indian, Vegetarian", "Indian", ["Vegetarian"]), ("Low Carb", nil, ["Low Carb"]),
+        ("Vegan & Gluten Free", nil, ["Vegan", "Gluten Free"]), ("Vegetarian/Vegan", nil, ["Vegetarian", "Vegan"]),
+        ("Plant-Based", nil, []),
         ("Italian", "Italian", []), ("Soul Food", "Soul Food", []), ("Tex-Mex", "Tex-Mex", []),
     ] as [(String, String?, [String])])
     func dietAndOccasionWordsAreNotACuisine(raw: String, cuisine: String?, diets: [String]) {
