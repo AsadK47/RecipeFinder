@@ -1540,16 +1540,21 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         preferences.tap()
         XCTAssertTrue(app.buttons["foodPreferences.diet.vegetarian"].waitForExistence(timeout: 5),
                       "Profile's last row should open Food preferences.")
-        // The chips sit in a LazyVGrid below the fold: a row exists only while on screen. Stop as soon as the
-        // first row is hittable — waiting for the text field too scrolled it off the top (runs 49202478523,
-        // 49277342168: rows 2–4 present, mushrooms gone). Drags of 0.18 × screen height, no momentum.
-        let mushrooms = app.buttons["foodPreferences.dislike.mushrooms"]
+        // The chips sit in a LazyVGrid below the fold. Runs 49202478523, 49277342168 and 49282679964 drew the
+        // Mushrooms chip on screen yet `app.buttons[...]` never matched it (rows 2–4 did), so match any element
+        // type and, on a miss, print what the tree holds for the first row. Drags: 0.18 × screen, no momentum.
+        let mushrooms = app.descendants(matching: .any)
+            .matching(identifier: "foodPreferences.dislike.mushrooms").firstMatch
         let dragFrom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
         let dragTo = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42))
         for _ in 0..<12 where !mushrooms.isHittable {
             dragFrom.press(forDuration: 0.1, thenDragTo: dragTo, withVelocity: .slow, thenHoldForDuration: 0.3)
         }
-        XCTAssertTrue(mushrooms.isHittable, "Food preferences should offer common dislikes.")
+        if !mushrooms.isHittable {
+            let firstRow = app.debugDescription.split(separator: "\n")
+                .filter { $0.contains("ushroom") || $0.contains("oriander") || $0.contains("rather skip") }
+            XCTFail("Food preferences should offer common dislikes. Tree lines: \(firstRow.joined(separator: " | "))")
+        }
         checkpoint(app, "tap a common dislike")
         mushrooms.tap()
         XCTAssertTrue(mushrooms.isSelected, "A tapped dislike chip should show as chosen.")
