@@ -118,6 +118,9 @@ import Testing
         ("Prep ½ to ¾ hour plus chilling\nCook ¼ to ½ hour until golden", 45, 30),
         // A fraction with no time unit after it is not the range's end.
         ("Prep 5-10 1/2 cup\nCook 20 min", 10, 20),
+        // Owner #39: two bare fractions read 1, and a next label after the range read 45.
+        ("Prep 1/2 - 3/4 hour\nCook 20 min", 45, 20),
+        ("Prep time: 45 minutes to 1 hour Cook time: 30 minutes", 60, 30),
     ])
     func rangesAndClockTimes(text suffix: String, expectedPrep: Int, expectedCook: Int) {
         let full = """

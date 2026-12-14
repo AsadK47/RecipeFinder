@@ -155,4 +155,14 @@ struct PerformanceBudgetTests {
         }
         #expect(best < .milliseconds(400))
     }
+
+    /// A page cut off inside a `<script>` (owner #39): a lazy script regex rescanned to the end from every later
+    /// opening tag, so the import stalled on the page text.
+    @Test("cleanHTML stays within budget on a page with unclosed scripts")
+    func cleanHTMLUnclosedScriptBudget() {
+        let html = "<p>Flour</p>" + String(repeating: "<script>var a = 1;", count: 4_000)
+        let clock = ContinuousClock()
+        let elapsed = clock.measure { _ = RecipeParser.cleanHTML(html) }
+        #expect(elapsed < .milliseconds(250), "\(elapsed)")
+    }
 }

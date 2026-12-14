@@ -259,13 +259,35 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 1 hr 30 - 45 minutes resting", 60),
             ("Cook time: 1 hr 30 - 2 hourglass", 60),
             ("Cook time: 45 MINUTES TO 1 HOURSoak", 45),
-            // An hour range ending in a step or unknown glued word keeps the hour alone, not "1 hr 30" (challenger).
-            ("Cook time: 1 hr 30 - 2 hrsRest time: 10 min", 60),
+            // An hour range ending in an unknown glued word keeps the hour alone, not "1 hr 30" (challenger).
             ("Cook time: 1 hr 30 - 2 hrsIngredients", 60),
         ]
     )
     func gluedLeftSide(text: String, expected: Int) {
         #expect(RecipeParser.extractTime(from: text, type: .cook) == expected)
+    }
+
+    // Owner #39 (F10): these read short — 45, nil, 60 and 60.
+    @Test(
+        "A range reads its upper bound before a next label, as two fractions, or glued to a digit",
+        arguments: [
+            ("Prep time: 45 minutes to 1 hour Cook time: 30 minutes", RecipeParser.TimeType.prep, 60),
+            ("Prep time: 45 minutes to 1 hour Cook time: 30 minutes", .cook, 30),
+            ("Prep time: 1/2 - 3/4 hour", .prep, 45),
+            ("Cook time: 1 hr 30 - 2 hrsRest time: 10 min", .cook, 120),
+            ("Cook time: 1 hr 30 - 2 hrs Rest time: 10 min", .cook, 120),
+            ("Cook time: 1 hr 30-45 min4 servings", .cook, 105),
+            ("Cook time: 3/4 hour", .cook, 45),
+            // A step word stays a step: "Rest"/"Active" without "time", or a word with no colon.
+            ("Cook time: 25 min - 15 minRest 10 min", .cook, 25),
+            ("Cook time: 1 hr 30-45 minActive", .cook, 60),
+            ("Cook time: 15 minutes - 2 hours chilling", .cook, 15),
+            // Any other "a/b" is a slash for "or", not a time fraction.
+            ("Cook time: 1/2 cup stock", .cook, nil),
+        ] as [(String, RecipeParser.TimeType, Int?)]
+    )
+    func ownerRangesReadWhole(text: String, type: RecipeParser.TimeType, expected: Int?) {
+        #expect(RecipeParser.extractTime(from: text, type: type) == expected)
     }
 
     @Test("An ingredient word starting like a unit is no duration",

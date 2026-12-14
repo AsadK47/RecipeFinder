@@ -86,6 +86,16 @@ import Foundation
         #expect(RecipeParser.cleanHTML(html) == expected)
     }
 
+    @Test("Script and style blocks go; an unclosed one stays as text, as before", arguments: [
+        ("<script>a()</script>Flour<script>b()</script>Sugar", "FlourSugar"),
+        ("Flour<script>a()</script><style>p {}</style>Sugar<script>b()", "FlourSugarb()"),
+        ("<script>a()<script>b()</script>Salt", "Salt"),
+        ("<scripts>Salt</scripts>", "Salt"),
+    ])
+    func scriptAndStyleBlocks(html: String, expected: String) {
+        #expect(RecipeParser.cleanHTML(html) == expected)
+    }
+
     @Test("A yield cell with omitted closes keeps its number apart")
     func omittedCloseYieldStaysApart() {
         let html = "<table><tr><td>Serves<td>4<td>20 mins</table>"
