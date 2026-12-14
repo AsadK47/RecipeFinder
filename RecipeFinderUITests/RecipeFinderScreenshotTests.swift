@@ -531,7 +531,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         checkpoint(app, "before Appearance & theme (AX size)")
         appearance.tap()
         XCTAssertTrue(app.staticTexts["Colour theme"].waitForExistence(timeout: 5), "Appearance should open at AX sizes.")
-        // The swatches sit in a LazyVGrid: rows below the fold aren't built until scrolled to.
+        // One column at AX sizes: swatches below the fold need scrolling to clear the tab bar.
         for theme in themes {
             let swatch = app.buttons["theme.\(theme)"]
             for _ in 0..<8 where !clearOfTabBar(swatch) { app.swipeUp() }

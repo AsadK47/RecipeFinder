@@ -267,6 +267,47 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Clear past plans"].exists, "Plan should not offer Clear past plans.")
     }
 
+    /// Filters' chips and the theme swatches used `LazyVGrid`s, which left their first rows drawn but out of the
+    /// accessibility tree on Food preferences (run 49272649002): VoiceOver and UI tests couldn't reach them. Both now
+    /// use `ColumnsLayout`; each grid's first chip must be in the tree and hittable once scrolled to.
+    @MainActor
+    func testFilterChipsAndThemeSwatchesReachVoiceOver() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-ui-testing"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        app.tabBars.buttons["Recipes"].tap()
+        tapWhenReady(element(app, id: "recipes.filter"), "Recipes should offer Filter beside search.")
+        XCTAssertTrue(element(app, id: "filters.collections").waitForExistence(timeout: 5), "Filters should open.")
+        for chip in ["Vegetarian", "Vegan", "Basic", "≤ 15 min"] {
+            assertReachable(app, app.buttons[chip].firstMatch, "Filters' \(chip) chip")
+        }
+        tapWhenReady(app.buttons["sheet.close"].firstMatch, "Filters should close with ✕.")
+
+        openSettingsTab(app)
+        let appearance = app.staticTexts["Appearance & theme"].firstMatch
+        for _ in 0..<8 where !(appearance.exists && appearance.isHittable) { app.swipeUp() }
+        appearance.tap()
+        XCTAssertTrue(app.staticTexts["Colour theme"].waitForExistence(timeout: 5), "Appearance should open.")
+        for theme in ["Tomato", "Saffron"] {
+            assertReachable(app, app.buttons["theme.\(theme)"], "The \(theme) swatch")
+        }
+    }
+
+    /// Scrolls in short held drags (a fling overshoots) until `target` is in the tree and hittable; on failure the
+    /// message carries the tree, so a drawn-but-missing chip shows what VoiceOver sees instead.
+    @MainActor
+    private func assertReachable(_ app: XCUIApplication, _ target: XCUIElement, _ name: String) {
+        let window = app.windows.firstMatch
+        for _ in 0..<10 where !(target.exists && target.isHittable) {
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+                .press(forDuration: 0.1, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        }
+        XCTAssertTrue(target.exists && target.isHittable,
+                      "\(name) should be in the accessibility tree and hittable.\n\(app.debugDescription)")
+    }
+
     /// Every button in a snapshot of the tree.
     private func buttons(in element: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
         (element.elementType == .button ? [element] : []) + element.children.flatMap { buttons(in: $0) }

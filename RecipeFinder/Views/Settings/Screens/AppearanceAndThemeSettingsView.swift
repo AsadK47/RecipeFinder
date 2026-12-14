@@ -6,9 +6,10 @@ struct AppearanceAndThemeSettingsView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .subheadline) private var swatchSize: CGFloat = AppTheme.iconSize32
 
-    /// Two columns squeeze names like "Raspberry" at accessibility text sizes, so they get one.
-    private var swatchColumns: [GridItem] {
-        Array(repeating: GridItem(.flexible()), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
+    /// Two columns squeeze names like "Raspberry" at accessibility text sizes, so they get one. Built up front, not a
+    /// `LazyVGrid`: the lazy grid kept its first rows out of VoiceOver (`ColumnsLayout`).
+    private var swatchGrid: ColumnsLayout {
+        ColumnsLayout(count: dynamicTypeSize.isAccessibilitySize ? 1 : 2, spacing: AppTheme.spacing12)
     }
 
     private let appearanceModes = ["System", "Light", "Dark"]
@@ -48,7 +49,7 @@ struct AppearanceAndThemeSettingsView: View {
                             .adaptiveSecondaryForeground()
                             .fixedSize(horizontal: false, vertical: true)
 
-                        LazyVGrid(columns: swatchColumns, spacing: AppTheme.spacing12) {
+                        swatchGrid {
                             ForEach(AppTheme.ThemeType.allCases) { theme in
                                 themeSwatch(theme)
                             }

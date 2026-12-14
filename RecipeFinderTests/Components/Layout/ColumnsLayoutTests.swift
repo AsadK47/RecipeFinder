@@ -66,4 +66,26 @@ struct ColumnsLayoutTests {
         #expect(cells.columns == 1)
         #expect(cells.columnWidth == 120)
     }
+
+    @Test("a fixed count splits the width evenly, whatever it is")
+    func fixedCount() {
+        let cells = ColumnsLayout.Cells(width: 330, count: 2, spacing: 12)
+        #expect(cells.columns == 2)
+        #expect(cells.columnWidth == 159)
+        #expect(cells.leading == 0)
+        #expect(cells.arrange(heights: [44, 44, 44]).origins[2] == CGPoint(x: 0, y: 56))
+    }
+
+    @Test("one fixed column takes the full width")
+    func oneFixedColumn() {
+        let cells = ColumnsLayout.Cells(width: 330, count: 1, spacing: 12)
+        #expect(cells.columns == 1)
+        #expect(cells.columnWidth == 330)
+        #expect(cells.arrange(heights: [44, 44]).origins[1] == CGPoint(x: 0, y: 56))
+    }
+
+    @Test("a count below one still gives one column")
+    func zeroCount() {
+        #expect(ColumnsLayout.Cells(width: 330, count: 0, spacing: 12).columns == 1)
+    }
 }

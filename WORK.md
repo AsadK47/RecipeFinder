@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-14 Inbox 🐞 other `LazyVGrid`s vs VoiceOver — `agent/filter-grids-voiceover`: FilterSheet (7 grids) + Appearance swatches → `ColumnsLayout` (new `init(count:spacing:)`); UI test `testFilterChipsAndThemeSwatchesReachVoiceOver`.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -16,6 +17,12 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 ✅ Inbox 🐞 `testGroceriesReachesAtHomeInOneTap` landed (93b7786b, Return timed alone; CI typing backlog). Next: Inbox 🐞 other `LazyVGrid`s vs VoiceOver (`FilterSheet.swift`, `AppearanceAndThemeSettingsView.swift:51`), then "feels off" slice F6 tap counts; then Launch lane (a) *Recipes in our own words*. UI-test branches need a dispatched Build & Test (`gh api -X POST repos/AsadK47/RecipeFinder/actions/workflows/build.yml/dispatches -f ref=<branch>`).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Filter/theme grids eager** (`agent/filter-grids-voiceover`): reuse `ColumnsLayout` (same 100–120 pt adaptive maths
+  as the old `GridItem`), add a fixed-count mode for Appearance's 2/1 flexible columns rather than a second layout type.
+  Tags/cuisines may be dozens of chips — eager build is fine at that size. The other 12 `LazyVGrid`s (recipe grids,
+  Discover, etc.) are long or image lists where laziness pays: out of scope. **Pre-mortem:** (1) chip widths/centring
+  change → Screenshots of Filters + Appearance; (2) first chip still unreachable → new UI test asserts tree + hittable;
+  (3) AX one-column swatches break → `testCaptureThemePickerAX` + unit test for count 1.
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build
