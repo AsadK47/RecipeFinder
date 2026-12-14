@@ -18,7 +18,7 @@ jobs:
   capture:
     name: Capture screenshots
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
-    timeout-minutes: 60   # boot (10) + capture (45) caps + ~5 setup/publish, so publish always gets its turn
+    timeout-minutes: 65   # boot (10) + capture (45) caps + ~4 setup/publish (measured 49312104148) + margin, so publish always gets its turn
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
