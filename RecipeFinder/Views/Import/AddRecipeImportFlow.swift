@@ -27,7 +27,7 @@ struct AddRecipeImportFlow: View {
     let onImport: (RecipeModel) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var importer = RecipeImporter()
+    @StateObject private var importer = RecipeImporter.forAddFlow()
     @State private var phase: Phase = .reading
     @State private var duplicateReview: RecipeWizardView.PrefilledRecipeData?
     @State private var fallbackText = ""
