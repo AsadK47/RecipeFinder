@@ -8,9 +8,9 @@ survives after the handoff is cleared. Read the entry for an area before "fixing
 - taken last in `testZZZZZZShowcaseFrames` so the running
   timer can't show on frames 2/3/4/6; reached by Discover's tonight Cook (the loop's own path), not Recipes. Step 5 of 8
   (the 10–15 min simmer), pinned by `ShowcaseSeed.cookingFrameStep` + a unit test. Pre-mortem: (1) recipe text changes
-  → step 5 has no timer → `cookingFrameStepIsATimedMidRecipeStep`; (2) a prompt or "Notifications are off" card covers the timer (both reviewers) → `-timerNotifications NO` + assert no `notificationsOff.note`; (3) wrong step
+  → step 5 has no timer → `cookingFrameStepIsATimedMidRecipeStep`; (2) a prompt or "Notifications are off" card covers the timer (both reviewers) → `-timerNotifications <false/>` + assert no `notificationsOff.note`; (3) wrong step
   → asserts the position; look at `appstore-5-cooking`.
-  Timer alerts off via `<false/>` (lesson 63), not by changing `CookingTimers`.
+  Timer alerts off via `<false/>` ("NO" arrives as a String, lesson 63), not by changing `CookingTimers`.
 
 ## 2026-12-14 · Stores sheet swipe-delete (owner #45, 0ce6df15..8d03cf22)
 - Section stays mounted with a "No stores yet" row (owner's option 1) and delete runs `withAnimation`. Rejected: deferring the delete until the swipe ends (timing hack). The row is an owner exception to DesignSystem rule 6 (the add field above is the invitation).
