@@ -4,6 +4,12 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-14 · Stores sheet swipe-delete (owner #45, 0ce6df15..8d03cf22)
+- Section stays mounted with a "No stores yet" row (owner's option 1) and delete runs `withAnimation`. Rejected: deferring the delete until the swipe ends (timing hack). The row is an owner exception to DesignSystem rule 6 (the add field above is the invitation).
+- `deleteStore` skips the list write when no item carries the store. Not a #45 cause: @Observable changes made in one call are one SwiftUI transaction and the sheet reads `stores` only — it saves a write and a sync.
+- The blank cell didn't reproduce in UI tests (animations off under `-ui-testing`); the test checks every cell has a label after each delete and the empty row after the last, so #45 stays open until a device check.
+- **Pre-mortem:** (1) blank cell after the last delete → UI test cell check; (2) items keep a deleted store → `deleteUntagsItems`; (3) empty sheet looks dead → "No stores yet" under the add field, shots looked at.
+
 ## 2026-12-14 · Filters + Appearance — eager `ColumnsLayout` (2c5840a5..f65841dd)
 - **Preventative, said so:** no red run proved FilterSheet's lazy grids hid a row, and Appearance's passed nightly 49059398830; landed anyway so every short chip set uses one eager layout (cost ~2N measurements per pass, fine for hundreds of tags). Rejected SwiftUI `Grid` (can't pick its own column count) and a second layout type (DRY: `count` on `ColumnsLayout`).
 - **Swatch spacing kept:** old `GridItem(.flexible())` columns were ~8 pt apart, rows 12 → `rowSpacing` added rather than accept a 12 pt column gap (both reviewers).

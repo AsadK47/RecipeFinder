@@ -107,6 +107,7 @@ struct GroceryStoresSheet: View {
                     TextField("Add a store, e.g. Lidl", text: $newStoreName)
                         .submitLabel(.done)
                         .onSubmit(addStore)
+                        .accessibilityIdentifier("stores.add")
                     Button("Add", action: addStore)
                         .disabled(newStoreName.isBlank)
                 }
@@ -114,25 +115,33 @@ struct GroceryStoresSheet: View {
                 Text("Items without a store show under every store.")
             }
 
-            if !shopping.stores.isEmpty {
-                Section {
-                    ForEach(shopping.stores, id: \.self) { store in
-                        Button {
-                            renameText = store
-                            renaming = store
-                        } label: {
-                            Text(store).adaptiveForegroundColor()
-                        }
-                        .swipeActions {
-                            Button(role: .destructive) { shopping.deleteStore(store) } label: {
-                                Label("Delete", systemImage: "trash")
-                            }
-                        }
-                        .accessibilityHint("Double tap to rename; swipe to delete")
+            // Always mounted: removing the Section while a swiped row animates out left a blank cell (owner #45).
+            Section {
+                if shopping.stores.isEmpty {
+                    Text("No stores yet")
+                        .adaptiveSecondaryForeground()
+                }
+                ForEach(shopping.stores, id: \.self) { store in
+                    Button {
+                        renameText = store
+                        renaming = store
+                    } label: {
+                        Text(store).adaptiveForegroundColor()
                     }
-                } header: {
-                    Text("Your Stores")
-                } footer: {
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            withAnimation { shopping.deleteStore(store) }
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
+                    .accessibilityHint("Double tap to rename; swipe to delete")
+                    .accessibilityIdentifier("stores.row")
+                }
+            } header: {
+                Text("Your Stores")
+            } footer: {
+                if !shopping.stores.isEmpty {
                     Text("Tap to rename. Swipe to delete — its items stay on your list.")
                 }
             }
