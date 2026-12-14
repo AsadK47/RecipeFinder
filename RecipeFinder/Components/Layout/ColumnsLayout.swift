@@ -8,15 +8,22 @@ struct ColumnsLayout: Layout {
     let minimum: CGFloat
     let maximum: CGFloat
     let spacing: CGFloat
+    /// A fixed column count (like `GridItem(.flexible())` × n) instead of as many as fit at `minimum`.
+    var count: Int?
+
+    /// `count` equal columns sharing the width, like a `LazyVGrid` of flexible items.
+    static func fixed(_ count: Int, spacing: CGFloat) -> ColumnsLayout {
+        ColumnsLayout(minimum: 0, maximum: .infinity, spacing: spacing, count: count)
+    }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let cells = Cells(width: proposal.replacingUnspecifiedDimensions().width,
-                          minimum: minimum, maximum: maximum, spacing: spacing)
+                          minimum: minimum, maximum: maximum, spacing: spacing, count: count)
         return cells.arrange(heights: heights(of: subviews, in: cells)).size
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let cells = Cells(width: bounds.width, minimum: minimum, maximum: maximum, spacing: spacing)
+        let cells = Cells(width: bounds.width, minimum: minimum, maximum: maximum, spacing: spacing, count: count)
         let heights = heights(of: subviews, in: cells)
         let origins = cells.arrange(heights: heights).origins
         for (index, subview) in subviews.enumerated() {
@@ -40,15 +47,15 @@ struct ColumnsLayout: Layout {
         let leading: CGFloat
         let spacing: CGFloat
 
-        init(width: CGFloat, minimum: CGFloat, maximum: CGFloat, spacing: CGFloat) {
+        init(width: CGFloat, minimum: CGFloat, maximum: CGFloat, spacing: CGFloat, count: Int? = nil) {
             self.spacing = spacing
             guard width.isFinite, width > 0 else {
-                columns = 1
+                columns = max(1, count ?? 1)
                 columnWidth = minimum
                 leading = 0
                 return
             }
-            columns = max(1, Int(((width + spacing) / (minimum + spacing)).rounded(.down)))
+            columns = max(1, count ?? Int(((width + spacing) / (minimum + spacing)).rounded(.down)))
             let gaps = spacing * CGFloat(columns - 1)
             columnWidth = max(0, min(maximum, (width - gaps) / CGFloat(columns)))
             leading = max(0, (width - columnWidth * CGFloat(columns) - gaps) / 2)

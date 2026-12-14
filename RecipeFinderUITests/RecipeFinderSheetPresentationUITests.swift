@@ -252,6 +252,9 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         tapWhenReady(element(app, id: "recipes.filter"), "Recipes should offer Filter beside search.")
         XCTAssertTrue(element(app, id: "filters.collections").waitForExistence(timeout: 5),
                       "Filters should lead to all collections.")
+        // A lazy grid's first row once never reached accessibility (drawn but unfindable, Build & Test 49272649002).
+        let vegetarian = app.buttons.matching(NSPredicate(format: "label == %@", "Vegetarian")).firstMatch
+        XCTAssertTrue(vegetarian.waitForExistence(timeout: 5), "The first diet chip in Filters should be reachable by VoiceOver.")
         tapWhenReady(app.buttons["sheet.close"].firstMatch, "Filters should close with ✕.")
 
         app.tabBars.buttons["Plan"].tap()
@@ -311,6 +314,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         checkpoint(app, "before Appearance & theme")
         appearance.tap()
         XCTAssertTrue(app.buttons["theme.Teal"].waitForExistence(timeout: 5), "A settings row should open its screen.")
+        XCTAssertTrue(app.buttons["theme.Tomato"].exists, "The first colour swatch should be reachable by VoiceOver.")
     }
 
     /// A badge earned at launch (seeding a plan can unlock one) would cover the tabs; drag it away if it shows.
