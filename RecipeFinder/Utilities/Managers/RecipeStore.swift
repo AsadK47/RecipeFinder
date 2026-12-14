@@ -86,6 +86,8 @@ final class RecipeStore: RecipeStoring {
     /// Bumped on each load so a slow earlier fetch can't overwrite a newer one's result.
     @ObservationIgnored private var loadGeneration = 0
     @ObservationIgnored private var didSeedStillGot = false
+    /// The new-bundled-recipes pass (`seedBundledAdditions`) is running or done this launch; internal for that file.
+    @ObservationIgnored var bundledAdditionsChecked = false
 
     init(
         persistence: PersistenceController = .shared,
@@ -377,7 +379,8 @@ final class RecipeStore: RecipeStoring {
     #endif
 
     /// One-time seeding: starters for an empty library, plus the bundled collection (once, even for existing
-    /// libraries — ids already present are skipped). Returns the refetched library, or nil if nothing was seeded.
+    /// libraries — ids already present are skipped); after that, bundled recipes added since (`seedBundledAdditions`).
+    /// Returns the refetched library, or nil if nothing was seeded.
     /// Flags are set before awaiting so a concurrent load doesn't seed twice, and reset if the save fails so the
     /// next launch retries instead of stranding the user with an empty library.
     /// Internal so tests can run it with an isolated `storage`, a stand-in sync state and stand-in bundled recipes.
@@ -386,6 +389,7 @@ final class RecipeStore: RecipeStoring {
         storage: LocalStore = .shared,
         isSyncing: Bool? = nil,
         hasICloudAccount: @escaping @Sendable () async -> Bool? = { await CloudSyncStore.hasICloudAccount() },
+        libraryIsWhole: Bool? = nil,
         bundled: @escaping @Sendable () -> [RecipeModel] = { BundledRecipeCatalog.load() }
     ) async -> [RecipeModel]? {
         let startersKey = "seedRecipesLoaded"
@@ -417,28 +421,40 @@ final class RecipeStore: RecipeStoring {
             if reseed {
                 storage.set(false, forKey: startersKey)
                 storage.set(false, forKey: bundledKey)
+                storage.removeObject(forKey: Self.offeredBundledIDsKey)
             }
             if adopt { storage.set(file, forKey: fileKey) }
         }
         let seedStarters = existing.isEmpty && !storage.bool(forKey: startersKey)
         let seedBundled = !storage.bool(forKey: bundledKey)
-        guard seedStarters || seedBundled else { return nil }
+        guard seedStarters || seedBundled else {
+            return await seedBundledAdditions(
+                existing: existing, storage: storage, isSyncing: isSyncing ?? persistence.isSyncing,
+                libraryIsWhole: libraryIsWhole ?? holdsWholeLibrary, hasICloudAccount: hasICloudAccount, bundled: bundled
+            )
+        }
         if seedStarters { storage.set(true, forKey: startersKey) }
         if seedBundled { storage.set(true, forKey: bundledKey) }
 
         var toSeed = seedStarters ? SeedRecipeProvider.recipes : []
+        var catalogIDs: Set<UUID> = []
         if seedBundled {
             // Decode the bundled JSON off the main actor — it's a few hundred recipes.
             let catalog = await Task.detached(priority: .userInitiated) { bundled() }.value
             let existingIDs = Set(existing.map(\.id))
             toSeed += catalog.filter { !existingIDs.contains($0.id) }
+            catalogIDs = Set(catalog.map(\.id))
         }
-        guard !toSeed.isEmpty else { return nil }
+        guard !toSeed.isEmpty else {
+            if !catalogIDs.isEmpty { Self.recordOfferedBundledIDs(catalogIDs, in: storage) }
+            return nil
+        }
         guard await persistence.seedRecipes(toSeed) else {
             if seedStarters { storage.set(false, forKey: startersKey) }
             if seedBundled { storage.set(false, forKey: bundledKey) }
             return nil
         }
+        if !catalogIDs.isEmpty { Self.recordOfferedBundledIDs(catalogIDs, in: storage) }
         return await persistence.fetchRecipesAsync()
     }
 

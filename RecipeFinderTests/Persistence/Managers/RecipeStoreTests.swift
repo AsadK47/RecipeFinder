@@ -294,6 +294,7 @@ struct RecipeStoreTests {
                     "duplicateSampleCopiesRemoved_v1"] {
             storage.set(true, forKey: key)
         }
+        RecipeStore.recordOfferedBundledIDs(Set(BundledRecipeCatalog.load().map(\.id)), in: storage)
         let store = RecipeStore(persistence: persistence, storage: storage)
 
         store.load()
