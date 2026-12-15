@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · Import times still short (Inbox 🟡, 65151cd8)
+- **Import times still short** (`agent/import-times-short`): `nextLabel` also takes a label word + its number with no
+  colon ("Serves 4", OCR "Cook 30"); "Rest"/"Active" need "time" (alone they are a step, as glued); `lineEnd` takes
+  `|•·`; `rangeEndLabels` takes section headings (Ingredients, Method…), so "2 hrsIngredients" → 120 and an unknown
+  glued word ("2 hrsChilling") still keeps the hour; `trailingMinutes` refuses a digit glued to a minute word.
+  Rejected: any lowercase→capital glue as an end (turns "2 hrsChilling" into a range). Not changed: "1 hour - 10
+  minutes Active time: 5" → 70 — `unitRangeMinutes` adds a high-to-low pair everywhere ("25 min - 15 min" → 40); the
+  text names no reading that is clearly right. **Pre-mortem:** (1) a step "Cook 2 trays"/"Serves 4 with rice" after a
+  range now ends it → capitalised whole words only after review (reviewer: "cooking 2 batches" ended a range), rows "serving suggestion", "cooking 2 batches"; (2) lookbehind not
+  ICU-bounded → whole suite fails at regex build (CI); (3) "1hr30min" loses its glued minutes → row 90.
+
 ## 2026-12-15 · Siri What's for Dinner reads the live title (builder)
 - Read-only lookup by id in the intent, not `followRecipeNames` from a background launch: that would rewrite/sync plan rows and could relink by title before iCloud finished (2026-12-09 reviewers). Falls back to the plan's title when the recipe is gone, blank or the store isn't open. Accepted: plan list itself may be stale while suspended (pre-existing); both titles blank → "Nothing is planned". When Recently deleted lands, skip binned recipes here.
 

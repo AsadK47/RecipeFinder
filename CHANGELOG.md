@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Import times read whole · 65151cd8
+- For you: Imported and pasted recipes now read time ranges in full when "Serves 4", a "|" or the Ingredients heading follows on the same line, so "45 minutes to 1 hour Serves 4" saves as 1 hour.
+- Behind the build: new test cases failed first on the old reader; a reviewer and a challenger then found three more misreads, fixed with tests before landing.
+
 ## 2026-12-15 · Siri What's for Dinner says the current name · f26c641c
 - For you: Ask Siri what's for dinner and it answers with the recipe's latest name, even when you renamed it on another device and haven't opened the app since.
 - Behind the build: a reviewer and a challenger both checked it; they asked for a test of the lookup itself, added before landing.
