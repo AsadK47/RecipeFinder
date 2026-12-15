@@ -36,6 +36,13 @@ enum FractionFormatter {
         return value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(amountLocale))
     }
 
+    /// "250.5", "0.004": up to 6 decimals, Latin digits, a point, no grouping — the editor's fallback when `format`'s
+    /// text wouldn't read back as the same amount.
+    static func decimal(_ value: Double) -> String {
+        guard value.isFinite else { return "0" }
+        return value.formatted(.number.precision(.fractionLength(0...6)).grouping(.never).locale(amountLocale))
+    }
+
     /// "1250.5": Latin digits, a point, no grouping on every device (SHIP_BAR F10). The editor parses this text back
     /// on save, and a grouping comma ("1,250.3") read as a decimal comma lost the amount. en_DE's "1250,3" would parse
     /// back, but the English line around it shouldn't change with the region.

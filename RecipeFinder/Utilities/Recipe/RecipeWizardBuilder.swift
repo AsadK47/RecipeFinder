@@ -100,7 +100,7 @@ enum RecipeWizardBuilder {
     /// an amount-less "2 eggs" its number in the name.
     static func item(for ingredient: Ingredient) -> RecipeWizardView.IngredientItem {
         RecipeWizardView.IngredientItem(
-            quantity: ingredient.baseQuantity > 0 ? FractionFormatter.format(ingredient.baseQuantity) : "",
+            quantity: ingredient.baseQuantity > 0 ? IngredientLineText.editorAmount(ingredient.baseQuantity) : "",
             unit: ingredient.unit.trimmed, name: ingredient.writtenName, section: ingredient.section ?? "")
     }
 

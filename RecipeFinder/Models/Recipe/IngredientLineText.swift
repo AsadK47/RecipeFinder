@@ -53,12 +53,21 @@ enum IngredientLineText {
     /// ingredient for every line left untouched (`RecipeWizardBuilder.makeIngredients(from:keeping:)`).
     static func editorLine(for ingredient: Ingredient) -> String {
         let unit = ingredient.unit.trimmingCharacters(in: .whitespaces)
-        let quantity = ingredient.baseQuantity > 0 ? FractionFormatter.format(ingredient.baseQuantity) : nil
+        let quantity = ingredient.baseQuantity > 0 ? editorAmount(ingredient.baseQuantity) : nil
         let written = line((quantity, unit.isEmpty ? nil : unit), name: ingredient.writtenName)
         guard quantity == nil else { return written }
         // No amount is left out ("salt, to taste") unless the parser would then lift a number from later in the name
         // ("rice, about 200g" → 200 g); there the leading "0" stays, as before.
         return IngredientLineParser.parse(written).quantityText.isEmpty ? written : "0 \(written)"
+    }
+
+    /// The amount as the editor shows it: "2½" when both editor readers (amount field, text-box line) read it back
+    /// as `value`, else a plain decimal — "250½" read back as "250 1/2" (½ g) and "0.004" formatted as "0".
+    static func editorAmount(_ value: Double) -> String {
+        let pretty = FractionFormatter.format(value)
+        let readsBack = abs(RecipeWizardBuilder.parseAmount(pretty) - value) < 1e-9
+            && abs(IngredientLineParser.parse("\(pretty) g x").quantity - value) < 1e-9
+        return readsBack ? pretty : FractionFormatter.decimal(value)
     }
 
     // Snaps converted quantities to cooking-sensible precision so conversions don't surface ugly values like "14.79 ml".
