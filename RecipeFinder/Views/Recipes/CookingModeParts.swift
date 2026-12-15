@@ -2,6 +2,24 @@ import SwiftUI
 
 // Pieces of `CookingModeView`, split out so the screen reads as layout + state only.
 
+/// How cooking mode uses the screen. A phone keeps its edge-to-edge layout; a regular-width screen (iPad) gets a
+/// readable 760 pt column, larger step text and the step centred, so a tablet on the counter reads from a step away
+/// instead of leaving most of the screen empty under one line of text.
+struct CookingModeLayout: Equatable {
+    let maxContentWidth: CGFloat?
+    let stepTextStyle: Font.TextStyle
+    let stepIngredientStyle: Font.TextStyle
+    /// Centre the step when it fits; it still scrolls when it doesn't.
+    let centersStep: Bool
+
+    init(regularWidth: Bool) {
+        maxContentWidth = regularWidth ? 760 : nil
+        stepTextStyle = regularWidth ? .largeTitle : .title2
+        stepIngredientStyle = regularWidth ? .title3 : .body
+        centersStep = regularWidth
+    }
+}
+
 /// Thin bar across the top: how far through the cook you are. It's the one place that says so (no "Step 3 of 8"
 /// header), so VoiceOver reads the position from it.
 struct CookingProgressBar: View {
@@ -149,6 +167,7 @@ struct CookingStepIngredients: View {
     let uses: [StepIngredientMatcher.Use]
     let ingredients: [Ingredient]
     let scaleFactor: Double
+    var lineStyle: Font.TextStyle = .body
     @AppStorage("measurementSystem") private var measurementSystem: MeasurementSystem = .metric
 
     /// One line per use: "200 g butter", or just "Oil" when the step gives its own amount.
@@ -176,7 +195,7 @@ struct CookingStepIngredients: View {
                         .frame(width: 6, height: 6)
                         .accessibilityHidden(true)
                     Text(lines[i])
-                        .font(.body)
+                        .font(.system(lineStyle))
                         .adaptiveForegroundColor()
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)

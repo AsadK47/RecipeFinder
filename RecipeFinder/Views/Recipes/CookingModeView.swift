@@ -21,6 +21,7 @@ struct CookingModeView: View {
     @Environment(\.cookingResume) private var resumeMemory
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     /// Restores what the screen was on the way out, so Settings' Keep Screen Awake survives a cook.
     @State private var awake = ScreenAwakeHold(
         read: { UIApplication.shared.isIdleTimerDisabled },
@@ -32,6 +33,8 @@ struct CookingModeView: View {
     // Pure, unit-tested model owns the ordering, index math and timer parsing; the view just renders it.
     private typealias CookingItem = CookingPlan.Item
     private var plan: CookingPlan { CookingPlan(prePrep: recipe.prePrepInstructions, steps: recipe.instructions) }
+
+    private var layout: CookingModeLayout { CookingModeLayout(regularWidth: horizontalSizeClass == .regular) }
 
     private var current: CookingItem { plan.items[currentIndex] }
     private var isFirst: Bool { plan.isFirst(currentIndex) }
@@ -127,6 +130,8 @@ struct CookingModeView: View {
                 CookingNavigationRow(isFirst: isFirst, isLast: isLast, onBack: goBack, onNext: goNext)
             }
         }
+        .frame(maxWidth: layout.maxContentWidth)
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, AppTheme.spacing20)
         .padding(.bottom, AppTheme.spacing32)
         .toolbar {
@@ -188,23 +193,14 @@ struct CookingModeView: View {
     private var stepCard: some View {
         // Spacing lives on the timer button, so a hidden one (its timer is on) leaves no gap.
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(spacing: AppTheme.spacing16) {
-                    Text(current.displayText)
-                        .font(.title2)
-                        .fontWeight(.medium)
-                        .adaptiveForegroundColor()
-                        .lineSpacing(6)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(AppTheme.spacing24)
-                        .appCard()
-
-                    let used = currentStepIngredients
-                    if !used.isEmpty {
-                        CookingStepIngredients(uses: used, ingredients: recipe.ingredients, scaleFactor: recipe.scaleFactor)
-                    }
+            if layout.centersStep {
+                // Unscrolled when it fits, so the Spacers around the card centre it; long steps still scroll.
+                ViewThatFits(in: .vertical) {
+                    stepContent
+                    ScrollView { stepContent }
                 }
+            } else {
+                ScrollView { stepContent }
             }
 
             // The button comes back once the step's pill is cleared, not the moment its timer hits zero.
@@ -212,6 +208,26 @@ struct CookingModeView: View {
                let title = Self.stepTimerOffer(minutes: minutes, pill: CookingTimerBoard.pill(cookingTimers.timers, forKey: stepTimerKey)) {
                 stepTimerButton(title: title, minutes: minutes)
                     .padding(.top, AppTheme.spacing20)
+            }
+        }
+    }
+
+    private var stepContent: some View {
+        VStack(spacing: AppTheme.spacing16) {
+            Text(current.displayText)
+                .font(.system(layout.stepTextStyle))
+                .fontWeight(.medium)
+                .adaptiveForegroundColor()
+                .lineSpacing(6)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(AppTheme.spacing24)
+                .appCard()
+
+            let used = currentStepIngredients
+            if !used.isEmpty {
+                CookingStepIngredients(uses: used, ingredients: recipe.ingredients, scaleFactor: recipe.scaleFactor,
+                                       lineStyle: layout.stepIngredientStyle)
             }
         }
     }

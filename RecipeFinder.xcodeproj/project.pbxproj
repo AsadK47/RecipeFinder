@@ -346,6 +346,7 @@
 		A7E2C1D0B9F84E6A5C3D2B11 /* StepIngredientMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E2C1D0B9F84E6A5C3D2B12 /* StepIngredientMatcher.swift */; };
 		B0B1CAFE3079000000000002 /* CookingTimerBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0B1CAFE3079000000000001 /* CookingTimerBoard.swift */; };
 		F3B7D91D30793B9100991908 /* CookingPlanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D91C30793B9100991908 /* CookingPlanTests.swift */; };
+		C7A1D2E3F4051627384950A1 /* CookingModeLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A1D2E3F4051627384950A2 /* CookingModeLayoutTests.swift */; };
 		A1C0FFEE3079000000000004 /* CookingResumeMemoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE3079000000000003 /* CookingResumeMemoryTests.swift */; };
 		A7E2C1D0B9F84E6A5C3D2B13 /* StepIngredientMatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E2C1D0B9F84E6A5C3D2B14 /* StepIngredientMatcherTests.swift */; };
 		B0B1CAFE3079000000000008 /* CookingTimerBoardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0B1CAFE3079000000000007 /* CookingTimerBoardTests.swift */; };
@@ -1035,6 +1036,7 @@
 		A7E2C1D0B9F84E6A5C3D2B12 /* StepIngredientMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepIngredientMatcher.swift; sourceTree = "<group>"; };
 		B0B1CAFE3079000000000001 /* CookingTimerBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingTimerBoard.swift; sourceTree = "<group>"; };
 		F3B7D91C30793B9100991908 /* CookingPlanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingPlanTests.swift; sourceTree = "<group>"; };
+		C7A1D2E3F4051627384950A2 /* CookingModeLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingModeLayoutTests.swift; sourceTree = "<group>"; };
 		A1C0FFEE3079000000000003 /* CookingResumeMemoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingResumeMemoryTests.swift; sourceTree = "<group>"; };
 		A7E2C1D0B9F84E6A5C3D2B14 /* StepIngredientMatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepIngredientMatcherTests.swift; sourceTree = "<group>"; };
 		B0B1CAFE3079000000000007 /* CookingTimerBoardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingTimerBoardTests.swift; sourceTree = "<group>"; };
@@ -1606,6 +1608,7 @@
 				BE7C6E37079684994C0003F9 /* ClipboardRecipeLinkTests.swift */,
 				95B36F5A3DFAF61C5036CD2B /* TonightDinnerTests.swift */,
 				F3B7D91C30793B9100991908 /* CookingPlanTests.swift */,
+				C7A1D2E3F4051627384950A2 /* CookingModeLayoutTests.swift */,
 				A1C0FFEE3079000000000003 /* CookingResumeMemoryTests.swift */,
 				A7E2C1D0B9F84E6A5C3D2B14 /* StepIngredientMatcherTests.swift */,
 				B0B1CAFE3079000000000007 /* CookingTimerBoardTests.swift */,
@@ -3464,6 +3467,7 @@
 				A1C0FFEE5E1F0A0B0C0D0E02 /* PlanDayViewTests.swift in Sources */,
 				F3B7D909307005DF00991908 /* CookingStreakManagerTests.swift in Sources */,
 				F3B7D91D30793B9100991908 /* CookingPlanTests.swift in Sources */,
+				C7A1D2E3F4051627384950A1 /* CookingModeLayoutTests.swift in Sources */,
 				A1C0FFEE3079000000000004 /* CookingResumeMemoryTests.swift in Sources */,
 				A7E2C1D0B9F84E6A5C3D2B13 /* StepIngredientMatcherTests.swift in Sources */,
 				B0B1CAFE3079000000000008 /* CookingTimerBoardTests.swift in Sources */,
