@@ -269,6 +269,25 @@ import Testing
         #expect(OpenRecipeIntent.recipe(named: "Lasagne", in: recipes) == nil)
     }
 
+    /// Siri answers with the recipe's current title: a rename synced while the app was closed reaches the plan only
+    /// once ContentView mounts (`followRecipeNames`), so the intent reads the live recipe by id itself.
+    @Test func whatsForDinnerSpeaksTheLiveRecipeName() {
+        #expect(WhatsForDinnerIntent.dinnerName(planned: "Fish pie", live: "Smoked fish pie\n") == "Smoked fish pie")
+    }
+
+    @Test func whatsForDinnerKeepsThePlannedNameWhenTheRecipeIsGoneOrBlank() {
+        #expect(WhatsForDinnerIntent.dinnerName(planned: "Fish pie\n", live: nil) == "Fish pie")
+        #expect(WhatsForDinnerIntent.dinnerName(planned: "Fish pie", live: "  \n") == "Fish pie")
+    }
+
+    @Test func whatsForDinnerReplies() {
+        #expect(WhatsForDinnerIntent.reply(dinner: "Dal") == "Tonight's dinner is Dal.")
+        #expect(WhatsForDinnerIntent.reply(dinner: nil)
+            == "Nothing is planned for dinner tonight. Open RecipeFinder to add something.")
+        #expect(WhatsForDinnerIntent.reply(dinner: " \n")
+            == "Nothing is planned for dinner tonight. Open RecipeFinder to add something.")
+    }
+
     @Test func openRecipeIntentOnlyOpensThePage() {
         #expect(OpenRecipeIntent.request(for: id) == RecipeOpenRequest(recipeId: id, startsCooking: false))
     }

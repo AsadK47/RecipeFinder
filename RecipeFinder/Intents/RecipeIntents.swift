@@ -37,21 +37,28 @@ struct WhatsForDinnerIntent: AppIntent {
         categoryName: "Meal Planning"
     )
 
+    /// The title to speak: the live recipe's (found by id) when it has one, else the title the plan was saved under.
+    /// With the app closed nothing has run `followRecipeNames`, so a rename synced in the background would otherwise
+    /// still read the old title (challenger 2026-12-09). Read-only: the plan row isn't rewritten from here.
+    static func dinnerName(planned: String, live: String?) -> String {
+        if let live, !live.trimmed.isEmpty { return live.trimmed }
+        return planned.trimmed
+    }
+
+    static func reply(dinner: String?) -> String {
+        guard let dinner, !dinner.trimmed.isEmpty else {
+            return "Nothing is planned for dinner tonight. Open RecipeFinder to add something."
+        }
+        return "Tonight's dinner is \(dinner.trimmed)."
+    }
+
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        let plan = await MainActor.run {
-            MealPlanningManager.shared.mealPlan(for: Date(), mealTime: .dinner)
+        let dinner: String? = await MainActor.run {
+            guard let plan = MealPlanningManager.shared.mealPlan(for: Date(), mealTime: .dinner) else { return nil }
+            let live = PersistenceController.shared.fetchRecipe(withId: plan.recipeId)?.name
+            return Self.dinnerName(planned: plan.recipeName, live: live)
         }
-        if let plan {
-            return .result(
-                value: plan.recipeName,
-                dialog: IntentDialog(stringLiteral: "Tonight's dinner is \(plan.recipeName).")
-            )
-        } else {
-            return .result(
-                value: "",
-                dialog: IntentDialog(stringLiteral: "Nothing is planned for dinner tonight. Open RecipeFinder to add something.")
-            )
-        }
+        return .result(value: dinner ?? "", dialog: IntentDialog(stringLiteral: Self.reply(dinner: dinner)))
     }
 }
 

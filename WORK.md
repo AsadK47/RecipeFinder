@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-15 Inbox 🟡 Siri `WhatsForDinnerIntent` live name — `agent/siri-dinner-live-name`: intent reads the live recipe title by id (`dinnerName(planned:live:)`), tests in AppNavigationTests `RecipeOpenRequestTests`. Pre-mortem: (1) recipe deleted → falls back to plan title (test); (2) blank live title → plan title (test); (3) store not ready in background launch → `fetchRecipe` nil → plan title (same fallback).
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
