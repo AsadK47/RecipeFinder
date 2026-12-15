@@ -421,7 +421,6 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         removeRow(app, named: itemName)
     }
 
-    /// A screenshot kept on success too, for the owner's look at the screen (#45).
     /// F11: an empty To buy list offers a button that fills it — Add items opens Quick add, and what's picked there
     /// shows on the list (F2). Clears the list first and again at the end, so the shared simulator ends empty.
     @MainActor
@@ -456,17 +455,20 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     /// message shows.
     @MainActor
     private func emptyToBuy(_ app: XCUIApplication) {
-        if !app.staticTexts["Your groceries list is empty"].waitForExistence(timeout: 2)
-            && !app.buttons["groceries.fromPlan.notNow"].exists {
+        let empty = app.staticTexts["Your groceries list is empty"]
+        let notNow = app.buttons["groceries.fromPlan.notNow"]
+        // The plan's card sits above a full list too, and takes the empty message's place on an empty one.
+        if notNow.waitForExistence(timeout: 2) { notNow.tap() }
+        if !empty.waitForExistence(timeout: 2) {
             tapWhenReady(app.buttons["groceries.more"], "To buy should have its More options button.")
             tapWhenReady(app.buttons["Clear groceries"], "To buy's menu should offer Clear groceries.")
             tapWhenReady(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clear all items'")).firstMatch,
                          "Clearing should ask to confirm.")
+            if notNow.waitForExistence(timeout: 2) { notNow.tap() }
         }
-        let notNow = app.buttons["groceries.fromPlan.notNow"]
-        if notNow.waitForExistence(timeout: 2) { notNow.tap() }
     }
 
+    /// A screenshot kept on success too, for the owner's look at the screen (#45).
     @MainActor
     private func keepShot(_ app: XCUIApplication, _ name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
