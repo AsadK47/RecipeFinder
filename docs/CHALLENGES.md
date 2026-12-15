@@ -1566,6 +1566,12 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Tests] `GroceryStoreViews.rename(_:)` wiring (result → `nameError`) has no test; the pure `StoreRenameResult.failureMessage` and `renameStore` outcomes are tested. View glue, same gap as earlier view-glue cases.
 - ⚔️ [DRY] "You already have a store called X." is built in `addStore` (GroceryStoreViews.swift:166) and in `StoreRenameResult.failureMessage` — a wording change must touch both.
 
+## 2026-12-15 (item pass: thousands comma + count before pack; fixed: scaled artifact "800.0 400g can", "1 400ml can", non-English l/kg words)
+- ⚔️ [Parse] A decimal count before a pack size ("2.4 400g tins", an edited row) still hops to 400 g: it reads the same as a scaled artifact ("800.0 400g can"); no seed row has this shape.
+- ⚔️ [Parse] Name-first and range lines skip both comma rules: "Mehl 1,5 kg" → 5 kg, "Flour 1,250 g" → 250 g, "750-1,000 ml stock" → 0 ml; "2,500 1,250 g" leaves "1,250 g" in the name. German dot thousands "1.000 g" → 1 g. Timers "1,5 hours" → 5 h (CookingPlan.swift:111).
+- ⚔️ [Parse] Per-item weights without a pack word still hop: "4 150g salmon fillets" → 150 g, "2 375g sheets puff pastry" → 375 g.
+- ⚔️ [Tests] Mutations not caught: multi-group before kg ("1,250,000 kg"), pack words can/jar/pot untested individually.
+
 ## 2026-12-15 (F10 relative date + day digits — accepted, not fixed)
 - ⚔️ [Tests] `britishRelativeIsEnglish`/`britishDayNumberUsesLatinDigits` pass a French/Arabic *calendar* locale but run on an English simulator, so a regression back to `Locale.current` would still pass; needs a locale seam or a non-English test plan (same gap as the weekday tests).
 - ⚔️ [Perf] `BritishDate.relative` builds a `RelativeDateTimeFormatter` per body render; one card, and `Date.RelativeFormatStyle` takes no `relativeTo` on iOS 17.5, so kept.

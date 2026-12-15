@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Thousands and tin counts in typed ingredients · 9a0a4345
+- For you: Typing "1,250 g flour" now saves 1250 g, and "2 400g tins chopped tomatoes" saves 800 g, the same as "2 x 400g tins"; European amounts like "1,5 dl" and "1,500 kg" still read as decimals.
+- Behind the build: new tests failed on the old code first; a challenger caught two cases the first fix got wrong, fixed with tests before landing.
+
 ## 2026-12-15 · Amounts like 250.5 g keep their value when you edit · cbd00941
 - For you: Editing an ingredient now keeps amounts like 250.5 g, 0.004 kg and ⅙ tsp exactly as saved, and sixths show as ⅙ and ⅚ across the app.
 - Behind the build: new tests failed on the old code first; a reviewer and a challenger both caught sixths rounding to six decimals, fixed before landing.

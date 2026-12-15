@@ -4,6 +4,18 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · Thousands comma and count before a pack (Inbox 🐞, 1d4f0def..9a0a4345)
+- `IngredientLineParser.joiningThousands`: 1–3 digits (not 0) + 3-digit comma groups = thousands ("1,250 g" → 1250);
+  one group before a kg/l/lb spelling in `UnitConversion.unitSynonyms` stays a decimal comma ("1,500 kg", "1,500
+  litros" = 1.5), "0,250" stays 0.25. Used by the line parser and `RecipeWizardBuilder.parseAmount(_:unit:)`.
+  Rejected: device-locale decimal separator (a pasted UK recipe on a German phone must read the same).
+- A whole count 1–99 before "<size><unit> <pack word>" is the multipack rule without the "x": "2 400g tins" → 800 g
+  "tins …", "1 400ml can" → 400 ml. Rejected (first fix, challenger): stopping the artifact hop for any number before
+  a pack — "800.0 400g can" became 800 cans and "1 400ml can" lost its 400 ml (nutrition, conversion). Accepted gap:
+  a decimal count ("2.4 400g tins") still hops, indistinguishable from a scaled artifact.
+- **Pre-mortem:** (1) European "1,500 kg" → `thousandsComma`; (2) scrape artifacts "5 900g", "800.0 400g can" still
+  hop → `countBeforePackSize`; (3) amount field ignores its unit → `typedThousandsComma` row cases.
+
 ## 2026-12-15 · Quantities without grouping on every device (Inbox 🐞 F10, b4f8bdc0..0a288018)
 - `FractionFormatter.format` uses a fixed en_GB locale + `.grouping(.never)`, not a device-locale seam — the editor
   parses this text back (`IngredientLineText.editorLine`, `RecipeWizardBuilder.item(for:)`), so a grouping comma
