@@ -242,6 +242,24 @@ import Foundation
         #expect(sections.map(\.title) == ["All recipes"])
     }
 
+    // F11: an empty picker always has a button that can fill it.
+    @Test func emptyPickerWithNoSearchOffersAddARecipe() {
+        #expect(RecipePicker.EmptyAction(search: "") == .addRecipe)
+        // Whitespace searches nothing (`sections` trims it), so clearing it wouldn't fill the picker.
+        #expect(RecipePicker.EmptyAction(search: "   ") == .addRecipe)
+    }
+
+    @Test func emptyPickerWithASearchOffersClearSearch() {
+        #expect(RecipePicker.EmptyAction(search: "zzz") == .clearSearch)
+        #expect(RecipePicker.EmptyAction(search: " pie ") == .clearSearch)
+    }
+
+    @Test func emptyActionsHaveDistinctCopy() {
+        #expect(RecipePicker.EmptyAction.addRecipe.title == "Add a recipe")
+        #expect(RecipePicker.EmptyAction.clearSearch.title == "Clear search")
+        #expect(RecipePicker.EmptyAction.addRecipe.message != RecipePicker.EmptyAction.clearSearch.message)
+    }
+
     @Test func searchShowsOneListOfMatches() {
         let sections = RecipePicker.sections(
             recipes: [recipe("Chicken curry", favourite: true), recipe("Soup"), recipe("Curry rice")], search: " curry ")

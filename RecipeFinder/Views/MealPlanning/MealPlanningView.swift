@@ -178,12 +178,15 @@ struct MealPlanningView: View {
                 RecipeSelectionSheet(mealTime: mealTime, day: selectedDate, onSelect: { recipe, chosen in
                     saveMealPlan(recipe: recipe, for: selectedDate, mealTime: chosen)
                     mealPlanSheet = nil
-                }, onQuickSnack: { mealPlanSheet = .quickSnack(.snack) })
+                }, onQuickSnack: { mealPlanSheet = .quickSnack(.snack) },
+                   onAddRecipe: { mealPlanSheet = .addRecipe })
             case .quickSnack(let mealTime):
                 QuickSnackSheet { snackRecipe in
                     saveMealPlan(recipe: snackRecipe, for: selectedDate, mealTime: mealTime)
                     mealPlanSheet = nil
                 }
+            case .addRecipe:
+                ImportView()
             }
         }
         .sheet(item: $addSource) { recipe in

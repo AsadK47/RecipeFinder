@@ -4,6 +4,8 @@ import SwiftUI
 struct SmartCollectionDetailView: View {
     let smartCollection: SmartCollection
     @Environment(\.recipeStore) private var recipeStore
+    /// The empty state's way to fill it (F11): the same add-recipe flow as Recipes' +.
+    @State private var showAddRecipe = false
     /// Rule-matched, so built-ins without a picture stay out like the rest of the tab (`PicturelessRecipes`).
     private var recipes: [RecipeModel] { recipeStore.browsableRecipes }
 
@@ -23,6 +25,9 @@ struct SmartCollectionDetailView: View {
             }
         }
         .appNavigationTitle(smartCollection.name)
+        .sheet(isPresented: $showAddRecipe) {
+            ImportView()
+        }
     }
 
     private var recipeList: some View {
@@ -45,7 +50,10 @@ struct SmartCollectionDetailView: View {
             icon: smartCollection.systemImage,
             iconTint: smartCollection.color,
             title: "No Recipes Yet",
-            message: "Recipes matching \u{201c}\(smartCollection.name)\u{201d} will appear here as you add them."
+            message: "Recipes matching \u{201c}\(smartCollection.name)\u{201d} will appear here as you add them.",
+            actionTitle: "Add a recipe",
+            actionIcon: "plus",
+            onAction: { showAddRecipe = true }
         )
     }
 }

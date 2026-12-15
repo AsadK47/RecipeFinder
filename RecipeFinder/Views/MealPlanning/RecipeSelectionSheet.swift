@@ -11,6 +11,8 @@ struct RecipeSelectionSheet: View {
     /// A snack needn't be a recipe ("an apple"): offered while Snack is the meal. Was reached from the title row's
     /// Add meal, dropped with it (owner 2026-12-03).
     var onQuickSnack: (() -> Void)?
+    /// An empty library's way out (F11): Plan swaps this sheet for the add-recipe flow.
+    var onAddRecipe: (() -> Void)?
 
     @State private var mealTime: MealTime
     @State private var searchText = ""
@@ -20,11 +22,12 @@ struct RecipeSelectionSheet: View {
     @State private var loaded = false
 
     init(mealTime: MealTime = .dinner, day: Date, onSelect: @escaping (RecipeModel, MealTime) -> Void,
-         onQuickSnack: (() -> Void)? = nil) {
+         onQuickSnack: (() -> Void)? = nil, onAddRecipe: (() -> Void)? = nil) {
         _mealTime = State(initialValue: mealTime)
         self.day = day
         self.onSelect = onSelect
         self.onQuickSnack = onQuickSnack
+        self.onAddRecipe = onAddRecipe
     }
 
     var body: some View {
@@ -45,12 +48,14 @@ struct RecipeSelectionSheet: View {
                 Spacer()
             } else if sections.isEmpty {
                 Spacer()
+                let action = RecipePicker.EmptyAction(search: searchText)
                 EmptyStateView(
                     icon: "book.closed",
                     title: "No recipes found",
-                    message: "Try a different search, or add a recipe to your library.",
-                    actionTitle: searchText.isEmpty ? nil : "Clear search",
-                    onAction: searchText.isEmpty ? nil : { searchText = "" }
+                    message: action.message,
+                    actionTitle: action.title,
+                    actionIcon: action.icon,
+                    onAction: emptyAction(action)
                 )
                 Spacer()
             } else {
@@ -97,6 +102,14 @@ struct RecipeSelectionSheet: View {
         }
         .pickerStyle(.segmented)
         .accessibilityIdentifier("mealPicker.mealTime")
+    }
+
+    /// nil hides the button: an add the caller can't open would be a button that does nothing.
+    private func emptyAction(_ action: RecipePicker.EmptyAction) -> (() -> Void)? {
+        switch action {
+        case .clearSearch: return { searchText = "" }
+        case .addRecipe: return onAddRecipe
+        }
     }
 
     private func rebuild() {

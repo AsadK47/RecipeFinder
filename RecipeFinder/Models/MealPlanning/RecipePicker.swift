@@ -28,4 +28,36 @@ enum RecipePicker {
             Section(title: "All recipes", recipes: recipes),
         ].filter { !$0.recipes.isEmpty }
     }
+
+    /// What an empty picker offers (SHIP_BAR F11): a search that found nothing is cleared; an empty library gets a
+    /// recipe added — clearing a blank search would change nothing.
+    enum EmptyAction: Equatable {
+        case clearSearch
+        case addRecipe
+
+        init(search: String) {
+            self = search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .addRecipe : .clearSearch
+        }
+
+        var title: String {
+            switch self {
+            case .clearSearch: "Clear search"
+            case .addRecipe: "Add a recipe"
+            }
+        }
+
+        var icon: String {
+            switch self {
+            case .clearSearch: "xmark.circle.fill"
+            case .addRecipe: "plus"
+            }
+        }
+
+        var message: String {
+            switch self {
+            case .clearSearch: "Try a different search."
+            case .addRecipe: "Add a recipe to your library to plan it here."
+            }
+        }
+    }
 }
