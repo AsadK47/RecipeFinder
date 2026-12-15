@@ -232,7 +232,10 @@ struct KitchenShoppingView: View {
         EmptyStateView(
             icon: "cart.circle.fill",
             title: "Your groceries list is empty",
-            message: "Search above to add items to your list."
+            message: "Search above, or pick from everyday items.",
+            // F11: an empty list always offers a button that fills it.
+            actionTitle: "Add items",
+            onAction: { showShoppingQuickAdd = true }
         )
     }
 
