@@ -62,7 +62,7 @@ struct CookingProgressBar: View {
 struct CookingIngredientChecklist: View {
     let recipe: RecipeModel
     @Binding var completed: Set<Int>
-    var layout = CookingModeLayout(horizontal: .compact, vertical: .regular)
+    let layout: CookingModeLayout
     @AppStorage("measurementSystem") private var measurementSystem: MeasurementSystem = .metric
 
     var body: some View {
@@ -93,7 +93,8 @@ struct CookingIngredientChecklist: View {
                 Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
                     .font(.system(layout.checklistIconStyle))
                     .foregroundStyle(isChecked ? AppTheme.accentColor : .white.opacity(0.6))
-                    .frame(width: AppTheme.iconSize28)
+                    // A floor, not a fixed width: the icon grows with Dynamic Type instead of spilling into the text.
+                    .frame(minWidth: AppTheme.iconSize28)
 
                 Text(IngredientLineText.line(for: recipe.ingredients[i], scaleFactor: recipe.scaleFactor, system: measurementSystem))
                     .font(.system(layout.checklistRowStyle))
