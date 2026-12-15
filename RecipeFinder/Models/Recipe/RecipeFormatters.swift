@@ -33,12 +33,13 @@ enum FractionFormatter {
         if let fraction = toFraction(value) {
             return fraction
         }
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 2
-        formatter.minimumFractionDigits = 0
-        return formatter.string(from: NSNumber(value: value)) ?? String(format: "%.2g", value)
+        return value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(amountLocale))
     }
+
+    /// "1250.5": Latin digits, a point, no grouping on every device (SHIP_BAR F10). The editor parses this text back
+    /// on save, and a grouping comma ("1,250.5") read as a decimal comma turned the amount into 1.25.
+    /// `BritishDate.locale`'s value; spelled here because the share extension builds this file without BritishDate.
+    private static let amountLocale = Locale(identifier: "en_GB")
 }
 
 /// Web and JSON-LD text writes "1⁄2" with U+2044 and dashes as U+2010/U+2011/U+2012/U+2212 (or their small and
