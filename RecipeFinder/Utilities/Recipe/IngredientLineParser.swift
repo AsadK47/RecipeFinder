@@ -41,6 +41,10 @@ enum IngredientLineParser {
         if let m = firstMatch(#"^(\d{1,3})\s*[x×]\s+(?=\d)"#, in: working) {
             packCount = Int(m.group(1)) ?? 1
             working = m.remainder
+        } else if let m = firstMatch(#"^(\d{1,2})\s+(?=\#(packSizePattern))"#, in: working, caseInsensitive: true) {
+            // "2 400g tins", "1 400ml can": a whole count before a pack size is the same multipack without the "x".
+            packCount = Int(m.group(1)) ?? 1
+            working = m.remainder
         }
 
         // 4. A thousands comma ("1,250 g" → "1250 g"), else a European decimal comma (after any pack count):
@@ -83,8 +87,7 @@ enum IngredientLineParser {
             // Re-split a glued "<number><letter>" ("900g") the line-start pass in step 5 couldn't reach.
             let rest = afterQuantity.trimmingCharacters(in: .whitespaces)
                 .replacingOccurrences(of: #"^([0-9][0-9/.]*)([a-zA-Z])"#, with: "$1 $2", options: .regularExpression)
-            guard let first = rest.unicodeScalars.first, CharacterSet.decimalDigits.contains(first),
-                  rest.range(of: packSizePattern, options: [.regularExpression, .caseInsensitive]) == nil else { break }
+            guard let first = rest.unicodeScalars.first, CharacterSet.decimalDigits.contains(first) else { break }
             let (q2, rem2) = extractQuantity(from: rest)
             guard !q2.isEmpty else { break }
             quantityText = q2
@@ -142,13 +145,13 @@ enum IngredientLineParser {
         )
     }
 
-    /// "400 g tins", "250g packs": a pack size after a count ("2 400g tins") is the name, not a scrape artifact.
+    /// "400g tins", "8 oz packages": a measured pack, for the count-before-pack rule in step 4b.
     private static let packSizePattern =
-        #"^\d+(?:\.\d+)?\s*(?:g|kg|ml|l|oz)\s+(?:tins?|cans?|jars?|packs?|packets?|pots?|tubs?|cartons?|bottles?|bags?|box(?:es)?|sachets?|blocks?|bars?)(?!\p{L})"#
+        #"\d+(?:\.\d+)?\s*(?:g|grams?|kg|ml|l|oz|lbs?)\.?\s+(?:tins?|cans?|jars?|packs?|packets?|packages?|pots?|tubs?|cartons?|bottles?|bags?|box(?:es)?|sachets?|blocks?|bars?)(?!\p{L})"#
 
     /// "1,250 g" → "1250 g", "12,500" → "12500", "1,250.5" → "1250.5": 1–3 digits (not 0) then 3-digit comma groups
-    /// are thousands. Left for the decimal-comma rule: "1,5", "1,25", "0,250", and one group before kg / l / lb
-    /// ("1,500 kg" is a European 1.5 kg, never 1500 kg in a recipe). `unit` is the amount field's unit; a line's
+    /// are thousands. Left for the decimal-comma rule: "1,5", "1,25", "0,250", and one group before a kg / l / lb
+    /// spelling in `UnitConversion.unitSynonyms` ("1,500 kg", "1,500 litros" are a European 1.5, never 1500 at home). `unit` is the amount field's unit; a line's
     /// unit is read from the text after the number.
     static func joiningThousands(_ text: String, unit: String? = nil) -> String {
         guard let range = text.range(of: #"^[1-9]\d{0,2}(?:,\d{3})+(?![\d,])"#, options: .regularExpression) else {
@@ -156,9 +159,8 @@ enum IngredientLineParser {
         }
         let number = text[range]
         let after = unit ?? String(text[range.upperBound...])
-        let largeUnit = after.range(
-            of: #"^\s*(?:kg|kgs|kilos?|kilogram(?:me)?s?|l|litres?|liters?|lbs?|pounds?)(?!\p{L})"#,
-            options: [.regularExpression, .caseInsensitive]) != nil
+        let word = after.trimmingCharacters(in: .whitespaces).prefix { $0.isLetter }.lowercased()
+        let largeUnit = ["kg", "l", "lbs"].contains(UnitConversion.unitSynonyms[word] ?? word)
         if largeUnit && number.filter({ $0 == "," }).count == 1 { return text }
         return text.replacingCharacters(in: range, with: number.replacingOccurrences(of: ",", with: ""))
     }

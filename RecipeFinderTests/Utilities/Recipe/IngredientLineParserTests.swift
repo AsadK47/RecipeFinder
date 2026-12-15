@@ -200,7 +200,12 @@ import Foundation
         ("1,5 dl milk", 1.5, "1.5", "dl", "milk"),
         ("1,25 l stock", 1.25, "1.25", "l", "stock"),
         ("0,250 l milk", 0.25, "0.250", "l", "milk"),
-        ("1,500 kg Kartoffeln", 1.5, "1.500", "kg", "Kartoffeln")
+        ("1,500 kg Kartoffeln", 1.5, "1.500", "kg", "Kartoffeln"),
+        ("1,500 l milk", 1.5, "1.500", "l", "milk"),
+        ("1,500 litros agua", 1.5, "1.500", "l", "agua"),
+        ("1,500kg potatoes", 1.5, "1.500", "kg", "potatoes"),
+        ("1,250,000 g flour", 1_250_000.0, "1250000", "g", "flour"),
+        ("1,2345 g saffron", 1.2345, "1.2345", "g", "saffron")
     ])
     func thousandsComma(input: String, quantity: Double, quantityText: String, unit: String, name: String) {
         let p = IngredientLineParser.parse(input)
@@ -211,12 +216,15 @@ import Foundation
     }
 
     // Bug 2026-12-15: a count before a pack size ("2 400g tins") was dropped as a scrape artifact, saving 400 g.
-    @Test("A count before a pack size keeps the count and the pack in the name", arguments: [
-        ("2 400g tins chopped tomatoes", 2.0, "", "400g tins chopped tomatoes"),
-        ("2.4 400g tins", 2.4, "", "400g tins"),
-        ("1 400 g tin chickpeas, drained", 1.0, "", "400 g tin chickpeas, drained"),
-        ("3 250g packs spinach", 3.0, "", "250g packs spinach"),
-        // Still an artifact: no pack word after the second amount.
+    @Test("A whole count before a pack size multiplies it, like \"2 x 400g\"", arguments: [
+        ("2 400g tins chopped tomatoes", 800.0, "g", "tins chopped tomatoes"),
+        ("1 400 g tin chickpeas, drained", 400.0, "g", "tin chickpeas, drained"),
+        ("1 400ml can coconut milk", 400.0, "ml", "can coconut milk"),
+        ("3 250g packs spinach", 750.0, "g", "packs spinach"),
+        ("2 8 oz packages cream cheese", 16.0, "oz", "packages cream cheese"),
+        ("2 400 grams jars passata", 800.0, "g", "jars passata"),
+        // Still scrape artifacts: a scaled total before the pack, and no pack word after the second amount.
+        ("800.0 400g can chopped tomatoes", 400.0, "g", "can chopped tomatoes"),
         ("5 900g boneless lamb leg", 900.0, "g", "boneless lamb leg")
     ])
     func countBeforePackSize(input: String, quantity: Double, unit: String, name: String) {
