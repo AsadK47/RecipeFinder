@@ -12,11 +12,14 @@ struct CookingModeLayout: Equatable {
     /// Centre the step when it fits; it still scrolls when it doesn't.
     let centersStep: Bool
 
-    init(regularWidth: Bool) {
-        maxContentWidth = regularWidth ? 760 : nil
-        stepTextStyle = regularWidth ? .largeTitle : .title2
-        stepIngredientStyle = regularWidth ? .title3 : .body
-        centersStep = regularWidth
+    /// iPad layout only when both size classes are regular: a Plus/Max iPhone held sideways is regular *width* but
+    /// compact height, and needs the phone's smaller type to fit a step in ~400 pt.
+    init(horizontal: UserInterfaceSizeClass?, vertical: UserInterfaceSizeClass?) {
+        let isPad = horizontal == .regular && vertical == .regular
+        maxContentWidth = isPad ? 760 : nil
+        stepTextStyle = isPad ? .largeTitle : .title2
+        stepIngredientStyle = isPad ? .title3 : .body
+        centersStep = isPad
     }
 }
 

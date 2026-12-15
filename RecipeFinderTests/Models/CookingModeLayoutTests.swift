@@ -5,29 +5,37 @@ import Testing
 @Suite("CookingModeLayout")
 struct CookingModeLayoutTests {
 
+    /// (horizontal, vertical, gets the iPad layout). Plus/Max iPhones in landscape are regular width + compact height.
+    static let cases: [(UserInterfaceSizeClass?, UserInterfaceSizeClass?, Bool)] = [
+        (.regular, .regular, true),    // full-screen or half-split iPad
+        (.compact, .regular, false),   // iPhone portrait, iPad Slide Over / ⅓ split
+        (.regular, .compact, false),   // Plus/Max iPhone landscape
+        (.compact, .compact, false),   // smaller iPhone landscape
+        (nil, nil, false),             // size class not known yet
+        (.regular, nil, false),
+    ]
+
+    @Test("Only a screen regular in both directions gets the iPad layout", arguments: cases.indices)
+    func iPadLayoutNeedsBothSizeClassesRegular(_ i: Int) {
+        let (horizontal, vertical, isPad) = Self.cases[i]
+        let layout = CookingModeLayout(horizontal: horizontal, vertical: vertical)
+        #expect(layout.centersStep == isPad)
+        #expect((layout.maxContentWidth != nil) == isPad)
+    }
+
     @Test("A phone keeps the edge-to-edge cooking layout it has always had")
-    func compactWidthIsUnchanged() {
-        let layout = CookingModeLayout(regularWidth: false)
+    func phoneLayoutIsUnchanged() {
+        let layout = CookingModeLayout(horizontal: .compact, vertical: .regular)
         #expect(layout.maxContentWidth == nil)
         #expect(layout.stepTextStyle == .title2)
         #expect(layout.stepIngredientStyle == .body)
-        #expect(!layout.centersStep)
     }
 
-    @Test("An iPad gets a readable column, larger step text and the step centred")
-    func regularWidthUsesTheScreen() {
-        let layout = CookingModeLayout(regularWidth: true)
+    @Test("An iPad gets a readable column and larger step text")
+    func iPadUsesTheScreen() {
+        let layout = CookingModeLayout(horizontal: .regular, vertical: .regular)
         #expect(layout.maxContentWidth == 760)
         #expect(layout.stepTextStyle == .largeTitle)
         #expect(layout.stepIngredientStyle == .title3)
-        #expect(layout.centersStep)
-    }
-
-    @Test("The iPad column caps width on a 13-inch iPad and fills an iPad mini")
-    func columnFitsTheSmallestIPad() throws {
-        // The column caps width on big iPads; on iPad mini (744 pt portrait) it is wider than the space, so it just fills.
-        let width = try #require(CookingModeLayout(regularWidth: true).maxContentWidth)
-        #expect(width <= 1032 - 2 * AppTheme.spacing20)  // 13" iPad Pro portrait
-        #expect(width > 744 - 2 * AppTheme.spacing20)     // wider than mini → mini just fills its width
     }
 }

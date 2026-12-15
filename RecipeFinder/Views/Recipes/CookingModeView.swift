@@ -22,6 +22,7 @@ struct CookingModeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     /// Restores what the screen was on the way out, so Settings' Keep Screen Awake survives a cook.
     @State private var awake = ScreenAwakeHold(
         read: { UIApplication.shared.isIdleTimerDisabled },
@@ -34,7 +35,7 @@ struct CookingModeView: View {
     private typealias CookingItem = CookingPlan.Item
     private var plan: CookingPlan { CookingPlan(prePrep: recipe.prePrepInstructions, steps: recipe.instructions) }
 
-    private var layout: CookingModeLayout { CookingModeLayout(regularWidth: horizontalSizeClass == .regular) }
+    private var layout: CookingModeLayout { CookingModeLayout(horizontal: horizontalSizeClass, vertical: verticalSizeClass) }
 
     private var current: CookingItem { plan.items[currentIndex] }
     private var isFirst: Bool { plan.isFirst(currentIndex) }
