@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-15 Inbox 🐞 Import drops a "2 x" multiplier — `agent/import-multipack`: fixture `uk-tins-multiplier` + `IngredientLineParserTests.corpus` cases (red), then `IngredientLineParser` step 4b multiplies the pack size by the count.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -17,6 +18,12 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 ✅ iPad cooking layout landed (f9f444f9). Main iPad Screenshots run 49434746923 dispatched — confirm `ipad-appstore-5-cooking` on the `screenshots` release shows the column. Owner issues #45/#43/#37/#36/#35 wait on the owner's device check — don't rework. Next item: Inbox 🐞 Import drops a "2 x" multiplier (fixture first), then Inbox 🟡 iPad cooking checklist type.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **"2 x 400g" multiplier**: multiply into one amount (800 g, name "tins chopped tomatoes") rather than keep "2 × 400 g"
+  — an ingredient is one quantity + unit, so 800 g scales with servings, sums on the shopping list and converts.
+  Only a plain-number pack size is multiplied; "1 x" unchanged. **Pre-mortem:** (1) a dimension line "7.5 x 20 cm"
+  read as 150 cm → 4b only fires at line start before a digit, unit test; (2) a count >1 multiplied twice by the
+  6b artifact loop → corpus case; (3) quantityText disagrees with quantity → corpus checks quantity, fixture checks
+  the import path.
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build

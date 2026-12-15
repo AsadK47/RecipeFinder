@@ -229,6 +229,9 @@ import Foundation
             ("1/3 cup sugar", 1.0 / 3.0, "cup", "sugar"),
             ("100 grams dark chocolate", 100.0, "g", "dark chocolate"),
             ("1 x 400g tin coconut milk", 400.0, "g", "tin coconut milk"),      // UK multipack
+            ("2 x 400g tins chopped tomatoes", 800.0, "g", "tins chopped tomatoes"), // multipack keeps its count
+            ("2 × 1.5 kg bags potatoes", 3.0, "kg", "bags potatoes"),
+            ("3x 250g bags spinach", 750.0, "g", "bags spinach"),
             ("2 to 3 cups broth", 3.0, "cup", "broth")                          // "to" range
         ]
     )

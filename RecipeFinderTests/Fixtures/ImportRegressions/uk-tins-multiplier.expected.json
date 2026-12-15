@@ -1,0 +1,13 @@
+{
+  "name": "chickpea curry",
+  "minIngredients": 7,
+  "maxIngredients": 7,
+  "minSteps": 4,
+  "maxSteps": 4,
+  "amountsPresent": true,
+  "amounts": [
+    {"name": "chopped tomatoes", "quantity": 800, "unit": "g"},
+    {"name": "chickpeas", "quantity": 400, "unit": "g"},
+    {"name": "spinach", "quantity": 750, "unit": "g"}
+  ]
+}
