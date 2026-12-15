@@ -9,6 +9,8 @@ extension Notification.Name {
     static let openRecipe   = Notification.Name("OpenRecipe")
     static let openGroceries = Notification.Name("OpenGroceries")
     static let openMealPlan = Notification.Name("OpenMealPlan")
+    /// Opens the add-recipe sheet ContentView owns (an empty picker's F11 button), so its badge hold applies.
+    static let openAddRecipe = Notification.Name("OpenAddRecipe")
 
     // Voice intents → cooking mode.
     static let cookingModeNextStep     = Notification.Name("CookingMode.nextStep")

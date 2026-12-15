@@ -76,6 +76,7 @@ struct ContentView: View {
             GroceriesMode.rememberSide(openedBy: $0.userInfo?["type"] as? String)
             select(AppTab.destination(for: $0.name))
         }
+        .onReceive(NotificationCenter.default.publisher(for: .openAddRecipe)) { _ in openAddRecipe() }
         .onReceive(NotificationCenter.default.publisher(for: .openMealPlan)) {
             planWeekRequest = SundayPlanNudge.weekStart(from: $0.userInfo)
             select(AppTab.destination(for: $0.name))

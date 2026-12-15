@@ -22,6 +22,9 @@ struct MealPlanningView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State var selectedMealTimes: Set<MealTime> = []
     @State var mealPlanSheet: MealPlanSheet?
+    /// The picker's empty library asked for the add-recipe flow (F11): opened once the picker has fully closed, since
+    /// a sheet presented mid-dismissal of another is silently dropped.
+    @State private var addRecipeAfterPicker = false
     @State var weekShoppingFeedback: String?
     /// Display order for the selected day's meal cards: by time of day, or as dragged (kept until the day changes).
     @State var orderedMealTimes: [MealTime] = []
@@ -172,21 +175,27 @@ struct MealPlanningView: View {
         .onChange(of: foodPreferences.preferences) { _, _ in
             updateUseSoonLines()
         }
-        .sheet(item: $mealPlanSheet) { sheet in
+        .sheet(item: $mealPlanSheet, onDismiss: {
+            guard addRecipeAfterPicker else { return }
+            addRecipeAfterPicker = false
+            // ContentView owns the add sheet, so a badge the import earns waits for it (`BadgeReveal.isHeld`).
+            NotificationCenter.default.post(name: .openAddRecipe, object: nil)
+        }) { sheet in
             switch sheet {
             case .recipeSelection(let mealTime):
                 RecipeSelectionSheet(mealTime: mealTime, day: selectedDate, onSelect: { recipe, chosen in
                     saveMealPlan(recipe: recipe, for: selectedDate, mealTime: chosen)
                     mealPlanSheet = nil
                 }, onQuickSnack: { mealPlanSheet = .quickSnack(.snack) },
-                   onAddRecipe: { mealPlanSheet = .addRecipe })
+                   onAddRecipe: {
+                    addRecipeAfterPicker = true
+                    mealPlanSheet = nil
+                })
             case .quickSnack(let mealTime):
                 QuickSnackSheet { snackRecipe in
                     saveMealPlan(recipe: snackRecipe, for: selectedDate, mealTime: mealTime)
                     mealPlanSheet = nil
                 }
-            case .addRecipe:
-                ImportView()
             }
         }
         .sheet(item: $addSource) { recipe in

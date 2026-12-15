@@ -31,7 +31,8 @@ import Testing
         #expect(AppTab.destination(for: name) == tab)
     }
 
-    @Test(arguments: [Notification.Name.cookingModeNextStep, Notification.Name("Unrelated")])
+    /// `.openAddRecipe` opens the add sheet over the tab the cook is on (Plan's empty picker), not Recipes.
+    @Test(arguments: [Notification.Name.cookingModeNextStep, .openAddRecipe, Notification.Name("Unrelated")])
     func otherNotificationsLeaveTheTabAlone(name: Notification.Name) {
         #expect(AppTab.destination(for: name) == nil)
     }

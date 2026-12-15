@@ -11,8 +11,9 @@ struct RecipeSelectionSheet: View {
     /// A snack needn't be a recipe ("an apple"): offered while Snack is the meal. Was reached from the title row's
     /// Add meal, dropped with it (owner 2026-12-03).
     var onQuickSnack: (() -> Void)?
-    /// An empty library's way out (F11): Plan swaps this sheet for the add-recipe flow.
-    var onAddRecipe: (() -> Void)?
+    /// An empty library's way out (F11): Plan closes this sheet and opens the add-recipe flow. Required, so the empty
+    /// state's button can't silently go missing.
+    let onAddRecipe: () -> Void
 
     @State private var mealTime: MealTime
     @State private var searchText = ""
@@ -22,7 +23,7 @@ struct RecipeSelectionSheet: View {
     @State private var loaded = false
 
     init(mealTime: MealTime = .dinner, day: Date, onSelect: @escaping (RecipeModel, MealTime) -> Void,
-         onQuickSnack: (() -> Void)? = nil, onAddRecipe: (() -> Void)? = nil) {
+         onQuickSnack: (() -> Void)? = nil, onAddRecipe: @escaping () -> Void) {
         _mealTime = State(initialValue: mealTime)
         self.day = day
         self.onSelect = onSelect
@@ -104,8 +105,7 @@ struct RecipeSelectionSheet: View {
         .accessibilityIdentifier("mealPicker.mealTime")
     }
 
-    /// nil hides the button: an add the caller can't open would be a button that does nothing.
-    private func emptyAction(_ action: RecipePicker.EmptyAction) -> (() -> Void)? {
+    private func emptyAction(_ action: RecipePicker.EmptyAction) -> () -> Void {
         switch action {
         case .clearSearch: return { searchText = "" }
         case .addRecipe: return onAddRecipe

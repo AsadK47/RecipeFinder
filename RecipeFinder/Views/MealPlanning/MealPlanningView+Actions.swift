@@ -9,14 +9,11 @@ extension MealPlanningView {
     enum MealPlanSheet: Identifiable {
         case recipeSelection(MealTime)
         case quickSnack(MealTime)
-        /// The picker's empty library (F11): the add-recipe flow, swapped in like Quick snack.
-        case addRecipe
 
         var id: String {
             switch self {
             case .recipeSelection(let mealTime): "recipe-\(mealTime)"
             case .quickSnack(let mealTime): "snack-\(mealTime)"
-            case .addRecipe: "add-recipe"
             }
         }
     }
