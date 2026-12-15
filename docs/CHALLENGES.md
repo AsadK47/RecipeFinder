@@ -1561,3 +1561,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Tests] The `taps <= 3` asserts can't fail on their own (each counted tap adds 1); an added step fails the wait for the next screen instead.
 - ⚔️ [State] `testAddToGroceriesTakesAtMostThreeTaps` leaves the first recipe's ingredients on To buy; tests needing an empty list clear it first (`RecipeFinderScreenshotTests.swift` GroceriesFromPlan), as `testCaptureScreenshots` already does.
 - ⚔️ [Spec] F6 is measured from Recipes for all four; Plan's own day + → recipe is 2 taps in `testZZZPlanCalendarAndAddToPlan`; Groceries' typed add is one field.
+
+## 2026-12-15 (Stores rename of a changed store — accepted, not fixed)
+- ⚔️ [Tests] `GroceryStoreViews.rename(_:)` wiring (result → `nameError`) has no test; the pure `StoreRenameResult.failureMessage` and `renameStore` outcomes are tested. View glue, same gap as earlier view-glue cases.
+- ⚔️ [DRY] "You already have a store called X." is built in `addStore` (GroceryStoreViews.swift:166) and in `StoreRenameResult.failureMessage` — a wording change must touch both.

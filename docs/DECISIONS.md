@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · Stores rename says a store changed elsewhere (Inbox 🟡, 410694ae..71b5b8f3)
+- `renameStore` returns `StoreRenameResult` (renamed/blankName/
+  nameTaken/storeGone) instead of Bool, message from `failureMessage` (pure, tested) — the view had to guess the reason
+  from the text. Rejected: re-check `stores.contains` in the view (logic in Presentation). **Pre-mortem:** (1) gone
+  store still says "already have" → `renameGoneStoreSaysGone`; (2) blank/taken swapped → `renameBlankOrTakenSaysWhy`;
+  (3) rename succeeds but an alert shows → `renamedHasNoMessage`.
+  Copy covers delete *and* rename on another device (both make the old name vanish; challenger).
+
 ## 2026-12-15 · Import keeps a "2 x" multipack count (Inbox 🐞, 82e9bace..26c5ce9b)
 - multiply into one amount (800 g, name "tins chopped tomatoes") rather than keep "2 × 400 g"
   — an ingredient is one quantity + unit, so 800 g scales with servings, sums on the shopping list and converts.

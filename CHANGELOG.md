@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Store rename when a store changed elsewhere · 71b5b8f3
+- For you: In Groceries › Manage Stores, renaming a store that was just deleted or renamed on another of your devices now tells you it changed there, so you know the list is up to date.
+- Behind the build: new tests cover every rename outcome — saved, blank name, name in use and store changed elsewhere; a challenger caught the first wording missing the rename case, fixed before landing.
+
 ## 2026-12-15 · iPad ingredient checklist in cooking mode · 0f9b6830
 - For you: On iPad, the "Gather your ingredients" screen at the start of cooking mode now uses the same large text as the steps, so you can tick off ingredients from across the counter.
 - Behind the build: new layout tests pin the iPad and iPhone text sizes; a reviewer and a challenger both caught the tick icon outgrowing its space at large text sizes, fixed before landing.
