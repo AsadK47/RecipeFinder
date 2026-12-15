@@ -190,6 +190,24 @@ import Foundation
         #expect(BritishDate.mondayFirstLetters == ["M", "T", "W", "T", "F", "S", "S"])
     }
 
+    /// Plan's day digits are Latin on an Arabic phone (was "٢١"), in the caller's calendar like the grid.
+    @Test func britishDayNumberUsesLatinDigits() {
+        var arabic = cal
+        arabic.locale = Locale(identifier: "ar_EG")
+        #expect(BritishDate.dayNumber(day(5), calendar: arabic) == "21")
+        #expect(BritishDate.dayNumber(day(-15), calendar: arabic) == "1")
+    }
+
+    /// A recipe's "last cooked" reads in English on a French phone (was "hier", "il y a 2 minutes").
+    @Test func britishRelativeIsEnglish() {
+        var french = cal
+        french.locale = Locale(identifier: "fr_FR")
+        let now = day(5, hour: 18)
+        #expect(BritishDate.relative(now.addingTimeInterval(-120), now: now, calendar: french) == "2 minutes ago")
+        #expect(BritishDate.relative(day(4, hour: 18), now: now, calendar: french) == "yesterday")
+        #expect(BritishDate.relative(day(2, hour: 18), now: now, calendar: french) == "3 days ago")
+    }
+
     // MARK: - Long-press actions and their hint
 
     /// The hint names what the long-press menu (`PlanDay.actions`) offers; a past meal only opens.
