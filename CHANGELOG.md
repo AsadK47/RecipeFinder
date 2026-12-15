@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Plan left open across midnight · cd804bdb
+- For you: Plan left open past midnight now moves on to the new today by itself, so the day you see is always the right one.
+- Behind the build: a reviewer and a challenger both checked the change and agreed one extra refresh was redundant, removed before landing.
+
 ## 2026-12-15 · Plan my week across midnight · 28454de4
 - For you: Plan my week left open past midnight now moves on to tonight, so a dinner is never planned on a night that's already over.
 - Behind the build: a reviewer and a challenger both caught the first version showing a planned card while nothing was saved, fixed with tests before landing.

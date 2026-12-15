@@ -14,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ Plan deck past midnight landed (9444b453..28454de4); F10 `Text("\(Int)")` closed with no change. Next user-visible 🟡: Inbox "Plan tab left open across midnight keeps yesterday" (`MealPlanningView.swift:134` → also on `NSCalendarDayChanged`), else Inbox 🟡 Food preferences in screenshots (+ Privacy 4.2 wording, two reviewers). BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
+✅ Plan left open across midnight landed (160da71c..cd804bdb). Next user-visible 🟡: Inbox "Food preferences in screenshots" (+ Privacy 4.2 wording, two reviewers). Still open from Today refresh: Discover doesn't watch `mealPlanning` (iCloud plan arriving on screen). BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
