@@ -124,7 +124,7 @@ extension RecipeParser {
         let phraseEnd = #"(?=[ \t]*(?:$|[\r\n,.;:()|•·])|"# + nextLabel + ")"
         let gluedEnd = wordBreak ? "" : #"|(?<=[a-z\d])(?=\d|"# + rangeEndLabels + ")"
         return #"(?<rangeTail>[ \t]*(?:[-–—]|to\b)[ \t]*(?<rangeEnd>"# + timeAmountPattern + #"[ \t]*"# + unit
-            + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: wordBreak) + ")?)(?:" + phraseEnd + gluedEnd + "))?"
+            + trailingMinutes(wordBreak: wordBreak) + ")(?:" + phraseEnd + gluedEnd + "))?"
     }
 
     /// A next label after a space: it ends a duration as a line end does. With its colon ("… Cook time: 30 minutes",
@@ -176,7 +176,7 @@ extension RecipeParser {
     /// An hour's minutes after its unit: " 30 minutes", or glued to an hour word ("1hr30min"). A digit glued to a minute
     /// word is the next value ("1 hr 30-45 min10 mins"), so the time ends there.
     static func trailingMinutes(wordBreak: Bool) -> String {
-        #"(?:(?:(?=[ \t])|(?<!minutes|minute|mins|min|minutos|minuto|minuti|minuten|m))[ \t]*\d+[ \t]*"#
+        "(?:(?:(?=[ \\t])|(?<!" + minutesUnitPattern + #"|m))[ \t]*\d+[ \t]*"#
             + minuteUnit(wordBreak: wordBreak) + ")?"
     }
 

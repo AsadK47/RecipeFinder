@@ -264,6 +264,11 @@ struct RecipeParserExtractTimeTests {
             // A section heading glued on ends the range as a label does (reviewer + challenger 2026-12-14).
             ("Cook time: 1 hr 30 - 2 hrsIngredients", 120),
             ("Cook time: 45 minutes to 1 hourMethod", 60),
+            ("Cook time: 1 hr 30 - 2 hrsInstructions", 120),
+            ("Cook time: 1 hr 30 - 2 hrsDirections", 120),
+            ("Cook time: 1 hr 30 - 2 hrsNutrition", 120),
+            ("Cook time: 1 hr 30 - 2 hrsNotes", 120),
+            ("Cook time: 1 hr 30 - 2 hrsEquipment", 120),
             // An hour range ending in an unknown glued word keeps the hour alone, not "1 hr 30" (challenger).
             ("Cook time: 1 hr 30 - 2 hrsChilling", 60),
         ]
@@ -303,6 +308,11 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 15 minutes - 2 hours cooking 2 batches", .cook, 15),
             ("Cook time: 1 hr 30 - 45 minutes baking 2 trays", .cook, 60),
             ("Prep time: 1 hr 30 prepared 2 ways", .prep, 60),
+            // Challenger 2026-12-15: "Active time" with its number ends the hour's minutes; "·" ends a line; a digit
+            // glued to a range end's minute word is the next value too.
+            ("Cook time: 1 hr 30 Active time 5", .cook, 90),
+            ("Cook time: 1 hr 30 · Serves 4", .cook, 90),
+            ("Cook time: 20 min - 30 min10 mins", .cook, 30),
             // A bare fraction after a mixed number is no range's end: 2½–¾ h is not 45 minutes.
             ("Cook time: 2 1/2 - 3/4 hours", .cook, nil),
             // A step word stays a step: "Rest"/"Active" without "time", or a word with no colon.
