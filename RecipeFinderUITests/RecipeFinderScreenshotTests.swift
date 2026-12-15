@@ -866,8 +866,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         }
     }
 
-    /// Food preferences on the Recipes tab (Diet B): with milk avoided, "Fits you" is on and no card shows a clash;
-    /// removing the chip brings the clashing recipes back, marked "Has milk".
+    /// Food preferences on the Recipes tab (Diet B): with milk avoided, "Fits you" is on; searching a milk recipe
+    /// (American Pancakes) finds it hidden, and the empty state's Show all brings it back marked "Has milk".
     @MainActor
     func testCaptureRecipesFitsYou() {
         let app = XCUIApplication()
@@ -876,29 +876,29 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         tab(app, "Recipes", shot: nil)
         checkpoint(app, "Recipes with milk avoided")
-        let chip = app.descendants(matching: .any)["recipes.fitsYou.chip"].firstMatch
-        XCTAssertTrue(chip.waitForExistence(timeout: 10), "Avoiding milk should turn on the Fits you chip.")
-        let hasMilk = app.descendants(matching: .any).matching(NSPredicate(
-            format: "label CONTAINS[c] 'has milk'"
-        )).firstMatch
+        XCTAssertTrue(app.descendants(matching: .any)["recipes.fitsYou.chip"].firstMatch.waitForExistence(timeout: 10),
+                      "Avoiding milk should turn on the Fits you chip.")
         settle()
-        XCTAssertFalse(hasMilk.exists, "With Fits you on, no recipe that has milk should be listed.")
         snap(app, "76-recipes-fits-you")
 
-        // The chip's ✕ is its only button; the chip may report as that button or as its container.
-        let chipButton = app.buttons["recipes.fitsYou.chip"]
-        assertVisibleChange(app, "Removing Fits you clears its chip", .disappears(chip)) {
-            if chipButton.exists {
-                chipButton.tap()
-            } else {
-                chip.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-            }
-        }
-        checkpoint(app, "Recipes with Fits you off")
-        for _ in 0..<8 where !(hasMilk.exists && hasMilk.isHittable) { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(hasMilk.exists, "With Fits you off, a recipe that has milk should be marked on its card.")
+        let search = app.textFields.matching(NSPredicate(format: "placeholderValue == 'What would you like to eat?'"))
+            .firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5), "Recipes should have its search field.")
+        search.tap()
+        search.typeText("American Pancakes")
+        checkpoint(app, "milk recipe searched with Fits you on")
+        let showAll = app.buttons["Show all"]
+        XCTAssertTrue(showAll.waitForExistence(timeout: 10),
+                      "Fits you should hide American Pancakes (it has milk) and offer Show all.")
+        let hasMilk = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] 'has milk'")).firstMatch
+        XCTAssertFalse(hasMilk.exists, "No recipe with milk should be listed while Fits you is on.")
         settle()
-        snap(app, "77-recipes-has-milk")
+        snap(app, "77-recipes-fits-you-hidden")
+
+        assertVisibleChange(app, "Show all lists the hidden recipe", .appears(hasMilk)) { showAll.tap() }
+        settle()
+        snap(app, "78-recipes-has-milk")
     }
 
     /// Made-it moment: cooking mode's last-step Finish closes straight into the sheet — dish picture, "First time
