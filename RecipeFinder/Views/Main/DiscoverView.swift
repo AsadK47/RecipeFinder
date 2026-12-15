@@ -20,7 +20,7 @@ struct DiscoverView: View {
     /// Endless chapters, rebuilt on library/kitchen change and paged as you scroll.
     @State private var feed = DiscoveryFeedModel()
     @State private var recentlyCooked: [RecipeModel] = []
-    /// Tonight's planned dinner while it's still to cook; refreshed on data change and day change, not in `body`.
+    /// Tonight's planned dinner while it's still to cook; refreshed on data change and day change, not computed in `body`.
     @State private var tonight: RecipeModel?
     /// The chip's ✕: show everything for this visit; preferences stay saved.
     @State private var showsEverything = false
@@ -70,8 +70,11 @@ struct DiscoverView: View {
             refreshTonight()
             updateFeed()
         }
-        // A plan arriving from iCloud (or a weekly copy) while Discover is on screen: tonight's line follows it.
-        .onChange(of: todaysPlans) { _, _ in refreshTonight() }
+        // A plan arriving from iCloud while Discover is on screen: tonight's line follows it. No `propagateRecurring`
+        // here — mid-import it could rebuild a weekly copy the cook took off on another device.
+        .onChange(of: todaysPlans) { _, plans in
+            tonight = TonightDinner.toCook(plans: plans, recipes: recipeStore.recipes)
+        }
         .onChange(of: kitchen.items) { _, _ in updateFeed() }
         .onChange(of: foodPreferences.preferences) { _, _ in
             showsEverything = false
