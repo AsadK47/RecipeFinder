@@ -48,7 +48,7 @@ struct RecipeSearchHeader: View {
     }
 
     private var addTip: some View {
-        HStack(alignment: .top, spacing: AppTheme.spacing12) {
+        HStack(alignment: .center, spacing: AppTheme.spacing12) {
             Image(systemName: "plus.circle.fill")
                 .font(.title3)
                 .foregroundStyle(AppTheme.accentColor)

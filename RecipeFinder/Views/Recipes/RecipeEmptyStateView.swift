@@ -7,6 +7,8 @@ struct RecipeEmptyStateView: View {
     let clearActionTitle: String?
     /// From `RecipeFilterCriteria.emptyStateMessage`.
     let message: String
+    /// ✕ clears a search; "Show all" reveals hidden recipes, so it passes an eye instead (✕ there read as dismiss).
+    var clearActionIcon = "xmark.circle.fill"
     let onClearFilters: () -> Void
 
     var body: some View {
@@ -26,7 +28,7 @@ struct RecipeEmptyStateView: View {
                     .adaptiveForegroundColor(opacity: AppTheme.subduedEmphasisOpacity)
                 
                 if let clearActionTitle {
-                    PrimaryButton(clearActionTitle, systemImage: "xmark.circle.fill", variant: .secondary, action: onClearFilters)
+                    PrimaryButton(clearActionTitle, systemImage: clearActionIcon, variant: .secondary, action: onClearFilters)
                 }
             }
             .padding(.top, AppTheme.spacing40)

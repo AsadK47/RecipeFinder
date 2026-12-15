@@ -157,6 +157,7 @@ struct RecipeSearchView: View {
                 RecipeEmptyStateView(
                     clearActionTitle: "Show all",
                     message: RecipeFilterCriteria.fitsYouEmptyMessage(hidden: hiddenByFitsYou),
+                    clearActionIcon: "eye",
                     onClearFilters: { filters.fitsYouOnly = false }
                 )
             } else if current.isEmpty {
