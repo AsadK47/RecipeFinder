@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Recipes empty state Show all icon · 15c31eef
+- For you: When Fits you sets recipes aside, the Show all button now carries an eye, so it clearly brings them back; the "Add recipes with +" tip sits neatly centred in its card.
+- Behind the build: a reviewer and a challenger both checked the change, and the screenshots of both screens were looked at before landing.
+
 ## 2026-12-15 · Food preferences in screenshots · 63041034
 - For you: The Privacy Policy now explains that your food preferences also tidy your recipe list while Fits you is on, and show on each recipe whether it fits you.
 - Behind the build: a new screenshot test seeds a milk-free profile and checks a milk recipe is set aside, then shown marked "Has milk"; two reviewers checked the wording against the code.

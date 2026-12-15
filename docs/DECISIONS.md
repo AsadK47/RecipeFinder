@@ -4,6 +4,12 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · Recipes empty state Show all icon (Inbox 🟡, 15c31eef)
+- **Show all icon** (`agent/empty-state-show-all`): icon is a `RecipeEmptyStateView.clearActionIcon` parameter (default
+  ✕ for Clear Search, which does clear); Fits you's Show all passes `eye` (reveals). Tip: `HStack(alignment: .center)`
+  so the one-line text sits mid-card beside the 44 pt dismiss. Pre-mortem: (1) init order breaks a caller → CI build;
+  (2) eye reads wrong → shot 77 look; (3) multi-line tip at XXXL loses top alignment → acceptable, icon centres too.
+
 ## 2026-12-15 · Food preferences in screenshots (Inbox 🟡, eaa8dd0f..63041034)
 - **Food preferences in screenshots** (`agent/food-prefs-screenshots`): seed via a DEBUG launch arg folded into the
 existing UI-test reset (one tested function `prepareForUITesting`, not a second write in App.init). Only milk avoided:
