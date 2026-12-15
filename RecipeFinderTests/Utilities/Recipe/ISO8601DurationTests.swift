@@ -299,6 +299,10 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 1 hour 30 minutes", .cook, 90),
             // "Rest" with a number and no colon or "time" is a step, as glued: the left side stays.
             ("Cook time: 25 min - 15 min Rest 10 min", .cook, 25),
+            // A lowercase or longer word starting like a label is a step too (reviewer 2026-12-15).
+            ("Cook time: 15 minutes - 2 hours cooking 2 batches", .cook, 15),
+            ("Cook time: 1 hr 30 - 45 minutes baking 2 trays", .cook, 60),
+            ("Prep time: 1 hr 30 prepared 2 ways", .prep, 60),
             // A bare fraction after a mixed number is no range's end: 2½–¾ h is not 45 minutes.
             ("Cook time: 2 1/2 - 3/4 hours", .cook, nil),
             // A step word stays a step: "Rest"/"Active" without "time", or a word with no colon.

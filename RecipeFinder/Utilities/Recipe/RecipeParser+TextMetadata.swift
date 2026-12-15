@@ -128,11 +128,14 @@ extension RecipeParser {
     }
 
     /// A next label after a space: it ends a duration as a line end does. With its colon ("… Cook time: 30 minutes",
-    /// "… Serves: 4"), or with its number and no colon ("… Serves 4", OCR "… Cook 30 minutes"); "Rest" / "Active" with
-    /// no colon need "time" ("… Active time 5"). Any other word may be a step ("15 minutes - 2 hours chilling"), so it
-    /// ends nothing.
-    static let nextLabel = #"[ \t]+(?:(?:"# + gluedLabelWords + #")\p{L}*(?:[ \t]+time)?[ \t]*:|(?:(?:"#
-        + labelWordsNotSteps + #")\p{L}*(?:[ \t]+time)?|(?:REST|ACTIVE)[ \t]+time)[ \t]*\d)"#
+    /// "… Serves: 4"), or capitalised with its number and no colon ("… Serves 4", OCR "… Cook 30 minutes"); "Rest" /
+    /// "Active" with no colon need "time" ("… Active time 5"). Any other word may be a step ("15 minutes - 2 hours
+    /// chilling", "… cooking 2 batches", "… prepared 2 ways"), so it ends nothing.
+    static let nextLabel = #"[ \t]+(?:(?:"# + gluedLabelWords + #")\p{L}*(?:[ \t]+time)?[ \t]*:|(?-i:(?=[A-Z]))(?:"#
+        + bareLabelWords + #"(?:[ \t]+time)?|(?:REST|ACTIVE)[ \t]+time)[ \t]*\d)"#
+
+    /// Whole label words that end a duration with no colon when a number follows ("Serves 4", "Cook 30 min").
+    static let bareLabelWords = #"(?:PREP(?:ARATION)?|COOK(?:ING)?|TOTAL|BAKE|SERVES|SERVINGS?|YIELDS?|MAKES)\b"#
 
     /// `gluedLabelWords` less "REST" / "ACTIVE", which alone are a step ("15 minRest 10 min").
     static let labelWordsNotSteps = gluedLabelWords.split(separator: "|")
