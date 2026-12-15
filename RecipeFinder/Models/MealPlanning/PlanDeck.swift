@@ -41,6 +41,8 @@ struct PlanDeck {
     /// Dishes passed on in this deck with Not this one / swipe left, in order — Busy night and Leave open aren't
     /// passes. What the cook's 30-day memory (`PlanDeckMemory`) records.
     private(set) var passes: [RecipeModel] = []
+    /// The deck was left open across midnight and moved past nights that were over (`dropPastNights`).
+    private(set) var nightsEnded = false
     private let candidates: [Candidate]
     /// The cook's food preferences left at least one dish out of the deck.
     private let preferencesLeftSomeOut: Bool
@@ -140,6 +142,9 @@ struct PlanDeck {
             let dinners = picks.count == 1 ? "1 dinner" : "\(picks.count) dinners"
             return ("\(dinners) planned", "They're on your week. Tap one there to cook it.")
         }
+        if nightsEnded {
+            return ("It's a new day", "Open Plan my week again to plan from tonight.")
+        }
         if days.isEmpty {
             return ("Your week is planned", "Every dinner from today has a dish.")
         }
@@ -190,12 +195,27 @@ struct PlanDeck {
     /// over. Picks already made stay. Returns whether the card on screen changed.
     @discardableResult
     mutating func dropPastNights(today: Date) -> Bool {
+        guard isNightOver(today: today) else { return false }
         let start = calendar.startOfDay(for: today)
-        guard current != nil, dayIndex < days.count, days[dayIndex] < start else { return false }
         while dayIndex < days.count, days[dayIndex] < start { dayIndex += 1 }
+        nightsEnded = true
         shownTonight = []
         current = deal()
         return true
+    }
+
+    /// The night on screen ended before `today` (the deck was left open across midnight).
+    func isNightOver(today: Date) -> Bool {
+        guard let card = current else { return false }
+        return card.day < calendar.startOfDay(for: today)
+    }
+
+    /// Plan it, unless the night on screen is over: then the deck moves to tonight and nothing is planned (nil), so
+    /// a dish is never saved on a past night.
+    mutating func planCurrent(today: Date) -> Pick? {
+        guard !dropPastNights(today: today), let card = current else { return nil }
+        plan()
+        return Pick(day: card.day, recipe: card.recipe)
     }
 
     private mutating func nextNight() {

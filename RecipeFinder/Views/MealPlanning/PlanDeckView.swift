@@ -60,9 +60,8 @@ struct PlanDeckView: View {
     }
 
     private func dropPastNights() {
-        withAnimation(.appGentle) {
-            if deck.dropPastNights(today: Date()) { drag = .zero }
-        }
+        guard deck.isNightOver(today: Date()) else { return }
+        send(nil) { $0.dropPastNights(today: Date()) }
     }
 
     // MARK: - Parts
@@ -235,10 +234,7 @@ struct PlanDeckView: View {
 
     private func plan() {
         send(.trailing) { deck in
-            // The day changed with no notice yet (e.g. just woken): show tonight's card rather than plan a past night.
-            guard !deck.dropPastNights(today: Date()), let card = deck.current else { return }
-            onPlan(PlanDeck.Pick(day: card.day, recipe: card.recipe))
-            deck.plan()
+            if let pick = deck.planCurrent(today: Date()) { onPlan(pick) }
         }
     }
 
@@ -254,17 +250,28 @@ struct PlanDeckView: View {
     /// Sets which way the card leaves, then changes the deck on the next main-actor turn: the leaving card takes its
     /// transition from its last render, so the edge must land first. The change is dropped if the card moved on
     /// meanwhile, so a quick double tap can't plan the next night with a dish the cook never saw.
+    /// A night that ended while the deck was open (woken after midnight before the day-change notice) isn't acted
+    /// on: its card fades to tonight's, so it never looks planned or passed on, and VoiceOver hears the new night.
     private func send(_ edge: Edge?, _ change: @escaping (inout PlanDeck) -> Void) {
         guard let cardID = deck.current?.id else { return }
-        exitEdge = edge
+        let nightOver = deck.isNightOver(today: Date())
+        exitEdge = nightOver ? nil : edge
         Task { @MainActor in
             guard deck.current?.id == cardID else { return }
             let passedBefore = deck.passes.count
-            withAnimation(.appGentle) { change(&deck) }
+            withAnimation(.appGentle) {
+                if nightOver { deck.dropPastNights(today: Date()) } else { change(&deck) }
+            }
+            if nightOver { announceNight() }
             // The deck decides what counts as a pass; each new one is remembered as it happens.
             for recipe in deck.passes.dropFirst(passedBefore) { onPass(recipe) }
             drag = .zero
         }
+    }
+
+    private func announceNight() {
+        let text = deck.current.map { "\(BritishDate.weekday($0.day)) dinner" } ?? deck.finishedCopy.title
+        AccessibilityNotification.Announcement(text).post()
     }
 }
 

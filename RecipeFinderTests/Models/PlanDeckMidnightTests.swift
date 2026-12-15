@@ -75,8 +75,40 @@ import Foundation
         var deck = makeDeck(days: [day(2), day(3), day(4)], recipes: [recipe("Pasta"), recipe("Curry"), recipe("Stew")])
         deck.plan()
         #expect(deck.current?.day == day(3))
-        #expect(!deck.dropPastNights(today: justAfterMidnight(3)))
+        #expect(deck.dropPastNights(today: justAfterMidnight(4)))
+        #expect(deck.current?.day == day(4))
         #expect(deck.picks.map(\.day) == [day(2)])
+    }
+
+    @Test func counterKeepsTheWeeksNightCount() {
+        var deck = makeDeck(days: [day(1), day(2), day(3), day(4)], recipes: [recipe("Pasta")])
+        deck.dropPastNights(today: justAfterMidnight(2))
+        #expect(deck.position.night == 2)
+        #expect(deck.position.of == 4)
+    }
+
+    // MARK: - Plan it after midnight
+
+    @Test func planItOnANightThatIsOverPlansNothingAndShowsTonight() {
+        var deck = makeDeck(days: [day(2), day(3)], recipes: [recipe("Pasta"), recipe("Curry")])
+        #expect(deck.planCurrent(today: justAfterMidnight(3)) == nil)
+        #expect(deck.picks.isEmpty)
+        #expect(deck.current?.day == day(3))
+    }
+
+    @Test func planItTheSameDayPlansTheCard() throws {
+        var deck = makeDeck(days: [day(2), day(3)], recipes: [recipe("Pasta"), recipe("Curry")])
+        let card = try #require(deck.current)
+        let pick = deck.planCurrent(today: day(2).addingTimeInterval(22 * 3600))
+        #expect(pick == PlanDeck.Pick(day: card.day, recipe: card.recipe))
+        #expect(deck.picks == [PlanDeck.Pick(day: card.day, recipe: card.recipe)])
+        #expect(deck.current?.day == day(3))
+    }
+
+    @Test func nightIsOverOnlyAfterItsMidnight() {
+        let deck = makeDeck(days: [day(2)], recipes: [recipe("Pasta")])
+        #expect(!deck.isNightOver(today: day(2).addingTimeInterval(23 * 3600 + 59 * 60)))
+        #expect(deck.isNightOver(today: justAfterMidnight(3)))
     }
 
     @Test func everyNightOverFinishesTheDeck() {
@@ -84,6 +116,8 @@ import Foundation
         #expect(deck.dropPastNights(today: justAfterMidnight(5)))
         #expect(deck.isFinished)
         #expect(deck.current == nil)
+        #expect(deck.finishedCopy.title == "It's a new day")
+        #expect(deck.finishedCopy.message == "Open Plan my week again to plan from tonight.")
     }
 
     @Test func finishedDeckIsLeftAlone() {
