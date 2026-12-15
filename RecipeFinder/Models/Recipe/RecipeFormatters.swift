@@ -37,7 +37,8 @@ enum FractionFormatter {
     }
 
     /// "1250.5": Latin digits, a point, no grouping on every device (SHIP_BAR F10). The editor parses this text back
-    /// on save, and a grouping comma ("1,250.5") read as a decimal comma turned the amount into 1.25.
+    /// on save, and a grouping comma ("1,250.3") read as a decimal comma lost the amount. en_DE's "1250,3" would parse
+    /// back, but the English line around it shouldn't change with the region.
     /// `BritishDate.locale`'s value; spelled here because the share extension builds this file without BritishDate.
     private static let amountLocale = Locale(identifier: "en_GB")
 }

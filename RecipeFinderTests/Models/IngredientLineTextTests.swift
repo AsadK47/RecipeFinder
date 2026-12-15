@@ -51,7 +51,7 @@ struct IngredientLineTextTests {
         #expect(saved.writtenName == original.writtenName)
     }
 
-    @Test("A decimal amount reads with a point and no grouping, whatever the device's region (F10)", arguments: [
+    @Test("A decimal amount reads with a point and no grouping (F10)", arguments: [
         (1250.3, "1250.3"), (1.2, "1.2"), (0.1, "0.1"), (12345.67, "12345.67")
     ])
     func decimalAmountDigits(value: Double, expected: String) {
