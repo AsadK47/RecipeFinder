@@ -61,13 +61,16 @@ enum IngredientLineText {
         return IngredientLineParser.parse(written).quantityText.isEmpty ? written : "0 \(written)"
     }
 
-    /// The amount as the editor shows it: "2½" when both editor readers (amount field, text-box line) read it back
-    /// as `value`, else a plain decimal — "250½" read back as "250 1/2" (½ g) and "0.004" formatted as "0".
+    /// The amount as the editor shows it: the first of "2½", a 6-decimal "250.5" or a 15-decimal number that both
+    /// editor readers (amount field, text-box line) read back as `value` — "250½" read back as "250 1/2" (½ g) and
+    /// "0.004" formatted as "0".
     static func editorAmount(_ value: Double) -> String {
-        let pretty = FractionFormatter.format(value)
-        let readsBack = abs(RecipeWizardBuilder.parseAmount(pretty) - value) < 1e-9
-            && abs(IngredientLineParser.parse("\(pretty) g x").quantity - value) < 1e-9
-        return readsBack ? pretty : FractionFormatter.decimal(value)
+        let candidates = [FractionFormatter.format(value), FractionFormatter.decimal(value)]
+        let readsBack = { (text: String) in
+            abs(RecipeWizardBuilder.parseAmount(text) - value) < 1e-9
+                && abs(IngredientLineParser.parse("\(text) g x").quantity - value) < 1e-9
+        }
+        return candidates.first(where: readsBack) ?? FractionFormatter.decimal(value, digits: 15)
     }
 
     // Snaps converted quantities to cooking-sensible precision so conversions don't surface ugly values like "14.79 ml".

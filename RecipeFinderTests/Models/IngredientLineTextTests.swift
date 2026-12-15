@@ -135,8 +135,15 @@ struct IngredientLineTextTests {
         }
     }
 
+    @Test("The editor shows a fraction when it reads back, else a decimal", arguments: [
+        (2.5, "2½"), (1.0 / 6.0, "⅙"), (250.5, "250.5"), (0.004, "0.004"), (1250.3, "1250.3")
+    ])
+    func editorAmountText(value: Double, expected: String) {
+        #expect(IngredientLineText.editorAmount(value) == expected)
+    }
+
     @Test("An edited row keeps its amount, in the row or in the text box (bug 2026-12-15)", arguments: [
-        250.5, 1250.75, 0.004, 1.0 / 3.0, 2.5, 1250.3
+        250.5, 1250.75, 0.004, 1.0 / 3.0, 2.5, 1250.3, 1.0 / 6.0, 5.0 / 6.0, 1e-7
     ])
     func editedRowKeepsAmount(value: Double) throws {
         let original = Ingredient(baseQuantity: value, unit: "g", name: "plain flour")

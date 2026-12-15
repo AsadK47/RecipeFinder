@@ -8,8 +8,8 @@ enum FractionFormatter {
         let decimal = value - Double(whole)
         
         let fractions: [(Double, String)] = [
-            (0.125, "⅛"), (0.25, "¼"), (0.333, "⅓"), (0.375, "⅜"),
-            (0.5, "½"), (0.625, "⅝"), (0.666, "⅔"), (0.75, "¾"), (0.875, "⅞")
+            (0.125, "⅛"), (1.0 / 6.0, "⅙"), (0.25, "¼"), (0.333, "⅓"), (0.375, "⅜"),
+            (0.5, "½"), (0.625, "⅝"), (0.666, "⅔"), (0.75, "¾"), (5.0 / 6.0, "⅚"), (0.875, "⅞")
         ]
         
         for (decimalValue, fractionSymbol) in fractions {
@@ -36,11 +36,11 @@ enum FractionFormatter {
         return value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(amountLocale))
     }
 
-    /// "250.5", "0.004": up to 6 decimals, Latin digits, a point, no grouping — the editor's fallback when `format`'s
-    /// text wouldn't read back as the same amount.
-    static func decimal(_ value: Double) -> String {
+    /// "250.5", "0.004": up to `digits` decimals, Latin digits, a point, no grouping, never "1e-07" — the editor's
+    /// fallback when `format`'s text wouldn't read back as the same amount.
+    static func decimal(_ value: Double, digits: Int = 6) -> String {
         guard value.isFinite else { return "0" }
-        return value.formatted(.number.precision(.fractionLength(0...6)).grouping(.never).locale(amountLocale))
+        return value.formatted(.number.precision(.fractionLength(0...digits)).grouping(.never).locale(amountLocale))
     }
 
     /// "1250.5": Latin digits, a point, no grouping on every device (SHIP_BAR F10). The editor parses this text back
