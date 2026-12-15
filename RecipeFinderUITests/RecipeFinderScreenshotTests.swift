@@ -866,6 +866,41 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         }
     }
 
+    /// Food preferences on the Recipes tab (Diet B): with milk avoided, "Fits you" is on and no card shows a clash;
+    /// removing the chip brings the clashing recipes back, marked "Has milk".
+    @MainActor
+    func testCaptureRecipesFitsYou() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-ui-testing", "-ui-avoid-milk"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        tab(app, "Recipes", shot: nil)
+        checkpoint(app, "Recipes with milk avoided")
+        let chip = app.descendants(matching: .any)["recipes.fitsYou.chip"].firstMatch
+        XCTAssertTrue(chip.waitForExistence(timeout: 10), "Avoiding milk should turn on the Fits you chip.")
+        let hasMilk = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label CONTAINS[c] 'has milk'"
+        )).firstMatch
+        settle()
+        XCTAssertFalse(hasMilk.exists, "With Fits you on, no recipe that has milk should be listed.")
+        snap(app, "76-recipes-fits-you")
+
+        // The chip's ✕ is its only button; the chip may report as that button or as its container.
+        let chipButton = app.buttons["recipes.fitsYou.chip"]
+        assertVisibleChange(app, "Removing Fits you clears its chip", .disappears(chip)) {
+            if chipButton.exists {
+                chipButton.tap()
+            } else {
+                chip.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            }
+        }
+        checkpoint(app, "Recipes with Fits you off")
+        for _ in 0..<8 where !(hasMilk.exists && hasMilk.isHittable) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(hasMilk.exists, "With Fits you off, a recipe that has milk should be marked on its card.")
+        settle()
+        snap(app, "77-recipes-has-milk")
+    }
+
     /// Made-it moment: cooking mode's last-step Finish closes straight into the sheet — dish picture, "First time
     /// making …", week count, photo nudge. Finishing again the same day shows the done screen (one cook a day).
     /// Skipped (not failed) when an earlier run already cooked this recipe today, which disables the button.

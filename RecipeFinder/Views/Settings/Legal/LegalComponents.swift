@@ -61,7 +61,7 @@ enum LegalDocument {
 
     var lastUpdated: String {
         switch self {
-        case .privacyPolicy: "4 December 2026"
+        case .privacyPolicy: "15 December 2026"
         case .termsOfService: "15 November 2026"
         }
     }

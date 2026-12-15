@@ -90,3 +90,20 @@ final class FoodPreferencesManager: FoodPreferencesManaging {
         cardSeenBeforeThisLaunch = storage.bool(forKey: Self.cardSeenKey)
     }
 }
+
+#if DEBUG
+extension FoodPreferencesManager {
+    /// Screenshots start with milk avoided, so the Recipes "Fits you" chip and the cards' "Has milk" mark are looked at.
+    static let avoidMilkArgument = "-ui-avoid-milk"
+
+    /// UI-test launch: every run starts with no food preferences (a shot taps a dislike), or with milk avoided when
+    /// `avoidMilkArgument` is passed. Runs before `shared` is first read, so it loads what this leaves.
+    static func prepareForUITesting(arguments: [String], storage: LocalStore) {
+        if arguments.contains(avoidMilkArgument) {
+            storage.setEncodable(FoodPreferences(avoid: [.milk]), forKey: preferencesKey)
+        } else {
+            storage.removeObject(forKey: preferencesKey)
+        }
+    }
+}
+#endif

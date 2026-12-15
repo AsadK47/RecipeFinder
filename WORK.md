@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-15 Inbox 🟡 Food preferences in screenshots — `agent/food-prefs-screenshots`: `-ui-avoid-milk` (`FoodPreferencesManager.prepareForUITesting`), `testCaptureRecipesFitsYou` → 76-recipes-fits-you / 77-recipes-has-milk, Privacy 4.2 reworded (date 15 Dec). Waiting on Build & Test + Screenshots.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -17,6 +18,14 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 ✅ Plan left open across midnight landed (160da71c..cd804bdb). Next user-visible 🟡: Inbox "Food preferences in screenshots" (+ Privacy 4.2 wording, two reviewers). Still open from Today refresh: Discover doesn't watch `mealPlanning` (iCloud plan arriving on screen). BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Food preferences in screenshots** (`agent/food-prefs-screenshots`): seed via a DEBUG launch arg folded into the
+  existing UI-test reset (one tested function `prepareForUITesting`, not a second write in App.init). Only milk avoided:
+  the commonest clash in the bundle, gives both shots. Discover's chip is already shot (49c) — not repeated; empty
+  state's Show all not shot (needs a search hiding every hit) → left noted. Privacy 4.2: "used to choose suggestions"
+  was untrue since Diet B (Recipes list filter + card/page marks) → reworded, open-ended. **Pre-mortem:** (1) seed
+  leaks into later UI tests → every other launch clears it (unit test `…WithoutTheArgumentStartsWithNone`); (2) chip's
+  ✕ not tappable by id → coordinate fallback + `assertVisibleChange` fails visibly; (3) wording still untrue → two
+  reviewers grep every `foodPreferences` reader.
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build

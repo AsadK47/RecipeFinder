@@ -79,4 +79,23 @@ struct FoodPreferencesManagerTests {
         #expect(fresh.preferences == .empty)
         #expect(fresh.offersSuggestionCard)
     }
+
+    /// `-ui-avoid-milk` (Screenshots): the run starts with milk avoided, so Recipes shows "Fits you" and "Has milk".
+    @Test func uiTestLaunchWithAvoidMilkStartsAvoidingMilk() throws {
+        let storage = try makeStorage()
+        FoodPreferencesManager.prepareForUITesting(
+            arguments: ["-ui-testing", FoodPreferencesManager.avoidMilkArgument], storage: storage
+        )
+        let sut = FoodPreferencesManager(storage: storage)
+        #expect(sut.preferences == FoodPreferences(avoid: [.milk]))
+        #expect(sut.preferences.narrowsSuggestions)
+    }
+
+    /// Any other UI-test run starts with none, whatever an earlier run left (a shot taps a dislike).
+    @Test func uiTestLaunchWithoutTheArgumentStartsWithNone() throws {
+        let storage = try makeStorage()
+        FoodPreferencesManager(storage: storage).save(FoodPreferences(dislikes: ["mushrooms"]))
+        FoodPreferencesManager.prepareForUITesting(arguments: ["-ui-testing"], storage: storage)
+        #expect(FoodPreferencesManager(storage: storage).preferences == .empty)
+    }
 }
