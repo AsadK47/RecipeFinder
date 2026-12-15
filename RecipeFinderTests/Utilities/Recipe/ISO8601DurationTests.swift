@@ -230,7 +230,9 @@ struct RecipeParserExtractTimeTests {
             // An ingredient word glued on is still no unit, and words after a break still end no range.
             ("Cook time: 45 minutes to 1 hourglass", 45),
             ("Cook time: 20 minutes - 5 mint leaves", 20),
-            ("Cook time: 45 minutes to 1 hour Serves 4", 45),
+            // A label with its number ends the range after a break; a label word with neither is no label.
+            ("Cook time: 45 minutes to 1 hour Serves 4 people", 60),
+            ("Cook time: 45 minutes to 1 hour serving suggestion", 45),
             // Glued bare minutes are the hour's, as on the left side; a glued step word is no next label, so the step
             // still keeps the left side (reviewer + challenger 2026-12-09).
             ("Cook time: 45 mins - 1hr30", 90),
@@ -259,8 +261,11 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 1 hr 30 - 45 minutes resting", 60),
             ("Cook time: 1 hr 30 - 2 hourglass", 60),
             ("Cook time: 45 MINUTES TO 1 HOURSoak", 45),
+            // A section heading glued on ends the range as a label does (reviewer + challenger 2026-12-14).
+            ("Cook time: 1 hr 30 - 2 hrsIngredients", 120),
+            ("Cook time: 45 minutes to 1 hourMethod", 60),
             // An hour range ending in an unknown glued word keeps the hour alone, not "1 hr 30" (challenger).
-            ("Cook time: 1 hr 30 - 2 hrsIngredients", 60),
+            ("Cook time: 1 hr 30 - 2 hrsChilling", 60),
         ]
     )
     func gluedLeftSide(text: String, expected: Int) {
@@ -281,6 +286,19 @@ struct RecipeParserExtractTimeTests {
             // A next label after a space ends an hour's bare minutes too (challenger 2026-12-14).
             ("Cook time: 1 hr 30-45 min Serves: 4", .cook, 105),
             ("Prep time: 1 hr 30 Cook time: 20 min", .prep, 90),
+            // Still short after #39 (reviewer + challenger 2026-12-14): a label with its number and no colon, a "|"
+            // separator, and a digit glued to a minute word (the next value, not the hour's minutes).
+            ("Cook time: 45 minutes to 1 hour Serves 4", .cook, 60),
+            ("Prep time: 1 hr 30 Cook 20 min", .prep, 90),
+            ("Cook time: 1 hr 30-45 min | Serves 4", .cook, 105),
+            ("Cook time: 1 hr 30 • Serves 4", .cook, 90),
+            ("Cook time: 1 hr 30-45 min10 mins", .cook, 105),
+            ("Cook time: 20 min10 mins", .cook, 20),
+            // Glued to an hour word or after a space, the number is still the hour's minutes.
+            ("Cook time: 1hr30min", .cook, 90),
+            ("Cook time: 1 hour 30 minutes", .cook, 90),
+            // "Rest" with a number and no colon or "time" is a step, as glued: the left side stays.
+            ("Cook time: 25 min - 15 min Rest 10 min", .cook, 25),
             // A bare fraction after a mixed number is no range's end: 2½–¾ h is not 45 minutes.
             ("Cook time: 2 1/2 - 3/4 hours", .cook, nil),
             // A step word stays a step: "Rest"/"Active" without "time", or a word with no colon.

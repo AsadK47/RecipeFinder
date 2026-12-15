@@ -121,6 +121,9 @@ import Testing
         // Owner #39: two bare fractions read 1, and a next label after the range read 45.
         ("Prep 1/2 - 3/4 hour\nCook 20 min", 45, 20),
         ("Prep time: 45 minutes to 1 hour Cook time: 30 minutes", 60, 30),
+        // A next label with no colon ended nothing, so the range read 45 (reviewer + challenger 2026-12-14).
+        ("Prep 45 minutes to 1 hour Cook 30 minutes", 60, 30),
+        ("Prep 1 hr 30-45 min | Cook 20 min", 105, 20),
     ])
     func rangesAndClockTimes(text suffix: String, expectedPrep: Int, expectedCook: Int) {
         let full = """
