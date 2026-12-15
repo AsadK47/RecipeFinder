@@ -37,27 +37,31 @@ import Foundation
     @Test func pastNightOnScreenMovesToTodaysNight() {
         var deck = makeDeck(days: [day(2), day(3), day(4)], recipes: [recipe("Pasta"), recipe("Curry")])
         #expect(deck.current?.day == day(2))
-        #expect(deck.dropPastNights(today: justAfterMidnight(3)))
+        let changed = deck.dropPastNights(today: justAfterMidnight(3))
+        #expect(changed)
         #expect(deck.current?.day == day(3))
     }
 
     @Test func sameDayKeepsTheCardOnScreen() {
         var deck = makeDeck(days: [day(2), day(3)], recipes: [recipe("Pasta"), recipe("Curry")])
         let before = deck.current
-        #expect(!deck.dropPastNights(today: day(2).addingTimeInterval(23 * 3600)))
+        let changed = deck.dropPastNights(today: day(2).addingTimeInterval(23 * 3600))
+        #expect(!changed)
         #expect(deck.current == before)
     }
 
     @Test func laterNightOnScreenIsKept() {
         var deck = makeDeck(days: [day(4), day(5)], recipes: [recipe("Pasta"), recipe("Curry")])
         let before = deck.current
-        #expect(!deck.dropPastNights(today: justAfterMidnight(3)))
+        let changed = deck.dropPastNights(today: justAfterMidnight(3))
+        #expect(!changed)
         #expect(deck.current == before)
     }
 
     @Test func skipsEveryNightThatIsOver() {
         var deck = makeDeck(days: [day(1), day(2), day(3), day(4)], recipes: [recipe("Pasta")])
-        #expect(deck.dropPastNights(today: justAfterMidnight(3)))
+        let changed = deck.dropPastNights(today: justAfterMidnight(3))
+        #expect(changed)
         #expect(deck.current?.day == day(3))
         #expect(deck.position.night == 3)
     }
@@ -75,7 +79,8 @@ import Foundation
         var deck = makeDeck(days: [day(2), day(3), day(4)], recipes: [recipe("Pasta"), recipe("Curry"), recipe("Stew")])
         deck.plan()
         #expect(deck.current?.day == day(3))
-        #expect(deck.dropPastNights(today: justAfterMidnight(4)))
+        let changed = deck.dropPastNights(today: justAfterMidnight(4))
+        #expect(changed)
         #expect(deck.current?.day == day(4))
         #expect(deck.picks.map(\.day) == [day(2)])
     }
@@ -91,7 +96,8 @@ import Foundation
 
     @Test func planItOnANightThatIsOverPlansNothingAndShowsTonight() {
         var deck = makeDeck(days: [day(2), day(3)], recipes: [recipe("Pasta"), recipe("Curry")])
-        #expect(deck.planCurrent(today: justAfterMidnight(3)) == nil)
+        let pick = deck.planCurrent(today: justAfterMidnight(3))
+        #expect(pick == nil)
         #expect(deck.picks.isEmpty)
         #expect(deck.current?.day == day(3))
     }
@@ -113,7 +119,8 @@ import Foundation
 
     @Test func everyNightOverFinishesTheDeck() {
         var deck = makeDeck(days: [day(2), day(3)], recipes: [recipe("Pasta")])
-        #expect(deck.dropPastNights(today: justAfterMidnight(5)))
+        let changed = deck.dropPastNights(today: justAfterMidnight(5))
+        #expect(changed)
         #expect(deck.isFinished)
         #expect(deck.current == nil)
         #expect(deck.finishedCopy.title == "It's a new day")
@@ -133,7 +140,8 @@ import Foundation
         var deck = makeDeck(days: [day(2)], recipes: [recipe("Pasta")])
         deck.plan()
         #expect(deck.isFinished)
-        #expect(!deck.dropPastNights(today: justAfterMidnight(5)))
+        let changed = deck.dropPastNights(today: justAfterMidnight(5))
+        #expect(!changed)
         #expect(deck.picks.count == 1)
     }
 }
