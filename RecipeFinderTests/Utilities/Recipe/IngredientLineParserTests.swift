@@ -190,6 +190,42 @@ import Foundation
         #expect(p.name == name, "name for \(input)")
     }
 
+    // Bug 2026-12-15: "1,250 g" read as the decimal comma 1.25 g (corpus: "1,000 grams udon", "1,050 g chicken").
+    @Test("A 3-digit comma group is thousands; a short tail, a leading 0 or kg/l/lb after it is a decimal", arguments: [
+        ("1,250 g plain flour", 1250.0, "1250", "g", "plain flour"),
+        ("1,000 grams udon noodles", 1000.0, "1000", "g", "udon noodles"),
+        ("12,500 ml water", 12500.0, "12500", "ml", "water"),
+        ("1,250g plain flour", 1250.0, "1250", "g", "plain flour"),
+        ("1,250.5 g plain flour", 1250.5, "1250.5", "g", "plain flour"),
+        ("1,5 dl milk", 1.5, "1.5", "dl", "milk"),
+        ("1,25 l stock", 1.25, "1.25", "l", "stock"),
+        ("0,250 l milk", 0.25, "0.250", "l", "milk"),
+        ("1,500 kg Kartoffeln", 1.5, "1.500", "kg", "Kartoffeln")
+    ])
+    func thousandsComma(input: String, quantity: Double, quantityText: String, unit: String, name: String) {
+        let p = IngredientLineParser.parse(input)
+        #expect(abs(p.quantity - quantity) < 1e-9, "quantity for \(input)")
+        #expect(p.quantityText == quantityText, "text for \(input)")
+        #expect(p.unit == unit, "unit for \(input)")
+        #expect(p.name == name, "name for \(input)")
+    }
+
+    // Bug 2026-12-15: a count before a pack size ("2 400g tins") was dropped as a scrape artifact, saving 400 g.
+    @Test("A count before a pack size keeps the count and the pack in the name", arguments: [
+        ("2 400g tins chopped tomatoes", 2.0, "", "400g tins chopped tomatoes"),
+        ("2.4 400g tins", 2.4, "", "400g tins"),
+        ("1 400 g tin chickpeas, drained", 1.0, "", "400 g tin chickpeas, drained"),
+        ("3 250g packs spinach", 3.0, "", "250g packs spinach"),
+        // Still an artifact: no pack word after the second amount.
+        ("5 900g boneless lamb leg", 900.0, "g", "boneless lamb leg")
+    ])
+    func countBeforePackSize(input: String, quantity: Double, unit: String, name: String) {
+        let p = IngredientLineParser.parse(input)
+        #expect(abs(p.quantity - quantity) < 1e-9, "quantity for \(input)")
+        #expect(p.unit == unit, "unit for \(input)")
+        #expect(p.name == name, "name for \(input)")
+    }
+
     @Test(
         "Unit synonyms collapse to a canonical token",
         arguments: [

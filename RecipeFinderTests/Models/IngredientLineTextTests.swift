@@ -159,6 +159,33 @@ struct IngredientLineTextTests {
         }
     }
 
+    // Bug 2026-12-15: a typed "1,250 g" saved 1.25 g; an edited "2.4 400g tins" saved 400 g.
+    @Test("A typed thousands comma saves the whole amount, in the row or in the text box", arguments: [
+        ("1,250", "g", 1250.0), ("12,500", "ml", 12500.0), ("1,250.5", "g", 1250.5),
+        ("1,5", "dl", 1.5), ("0,250", "l", 0.25), ("1,500", "kg", 1.5)
+    ])
+    func typedThousandsComma(amount: String, unit: String, expected: Double) throws {
+        let row = RecipeWizardView.IngredientItem(quantity: amount, unit: unit, name: "flour")
+        let typed = IngredientTextBlock.items(from: "\(amount) \(unit) flour")
+        for items in [[row], typed] {
+            let saved = try #require(RecipeWizardBuilder.makeIngredients(from: items).first)
+            #expect(abs(saved.baseQuantity - expected) < 1e-9, "\(amount) \(unit) saved as \(saved.baseQuantity)")
+            #expect(saved.writtenName == "flour")
+        }
+    }
+
+    @Test("An edited count before a pack size keeps the count", arguments: [2.4, 2.0])
+    func editedPackCountKeepsAmount(value: Double) throws {
+        let original = Ingredient(baseQuantity: value, unit: "", name: "400g tins")
+        let saved = saveUnchanged(recipe([original]), editText: {
+            $0.replacingOccurrences(of: "400g tins", with: "400g tins tomatoes")
+        })
+        let first = try #require(saved.first)
+        #expect(abs(first.baseQuantity - value) < 1e-9, "\(value) saved as \(first.baseQuantity)")
+        #expect(first.unit == "")
+        #expect(first.writtenName == "400g tins tomatoes")
+    }
+
     @Test("Every bundled recipe saves back unchanged when the editor is opened and saved")
     func everyBundledIngredientSavesBack() {
         let recipes = BundledRecipeCatalog.load()
