@@ -14,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ Import times still short landed (ecea93cd..65151cd8). Next user-visible 🟡: Full `RecipeFinderScreenshotTests` fails on iPad (Inbox top, run 49448298398) is tooling — so next is the first user-visible 🟡 left in Inbox; check Inbox before picking. BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
+✅ SECURITY.md untrue claims landed (docs, 2026-12-15); owner can turn on private vulnerability reporting (OPERATIONS.md). Next user-visible 🟡: Full `RecipeFinderScreenshotTests` fails on iPad (Inbox top, run 49448298398) is tooling — so next is the first user-visible 🟡 left in Inbox; check Inbox before picking. BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first

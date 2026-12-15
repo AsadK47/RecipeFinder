@@ -7,7 +7,7 @@ way that could expose a cook's data or weaken the app, please tell us privately 
 
 Email **recipefinderuk@gmail.com** with "Security" in the subject.
 
-Please include the app version (Settings → About), what you did, and what happened. We aim to reply within
+Please include the app version (Settings → About RecipeFinder), what you did, and what happened. We aim to reply within
 7 days and keep you updated until the fix ships. If you'd like credit, it goes in the notes of the build
 that ships the fix.
 
