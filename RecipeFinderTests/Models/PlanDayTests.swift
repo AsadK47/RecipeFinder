@@ -166,6 +166,19 @@ import Foundation
         #expect(PlanDay.dinnerTitle(for: day(5), today: day(2, hour: 12), calendar: cal) == "Saturday's dinner")
     }
 
+    /// SHIP_BAR F10: a phone set to French still reads Plan's English copy with English day and month names, not
+    /// "samedi's dinner" (`calendar.weekdaySymbols` follow the device language).
+    @Test func dayNamesStayEnglishOnAFrenchPhone() {
+        var french = cal
+        french.locale = Locale(identifier: "fr_FR")
+        let today = day(2, hour: 12)
+        #expect(PlanDay.dinnerTitle(for: day(5), today: today, calendar: french) == "Saturday's dinner")
+        let cells = PlanDay.cells(week: week, plans: [], today: today, calendar: french)
+        #expect(PlanDay.cellLabel(cells[4], meals: [], calendar: french) == "Friday 20, nothing planned")
+        #expect(PlanDay.monthCellLabel(day(4), plans: [], today: today, calendar: french)
+                == "Friday 20 November, nothing planned")
+    }
+
     // MARK: - Long-press actions and their hint
 
     /// The hint names what the long-press menu (`PlanDay.actions`) offers; a past meal only opens.
