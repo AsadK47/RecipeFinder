@@ -31,7 +31,7 @@ struct RecipeCookHistoryCard: View {
                 if let lastCookedAt {
                     Spacer()
                     // Named relative ("2 minutes ago"); `style: .relative` read like a duration ("44 secs").
-                    Text(lastCookedAt.formatted(.relative(presentation: .named)))
+                    Text(BritishDate.relative(lastCookedAt))
                         .font(.caption)
                         .adaptiveSecondaryForeground()
                 }

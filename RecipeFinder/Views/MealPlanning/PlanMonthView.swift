@@ -66,7 +66,7 @@ struct PlanMonthView: View {
 
     private func cellContent(_ day: Date, night: WeekDinners.Night?, isSelected: Bool) -> some View {
         VStack(spacing: 2) {
-            Text(day.formatted(.dateTime.day()))
+            Text(BritishDate.dayNumber(day))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(night?.isToday == true ? AppTheme.onAccent : AppTheme.textColor())
                 .frame(minWidth: AppTheme.height24, minHeight: AppTheme.height24)

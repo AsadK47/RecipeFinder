@@ -55,6 +55,20 @@ enum BritishDate {
         date.formatted(style(calendar).month(.wide))
     }
 
+    /// "21": Plan's day-strip and month-grid digits, Latin on every device (SHIP_BAR F10), in the caller's calendar.
+    static func dayNumber(_ date: Date, calendar: Calendar = .current) -> String {
+        date.formatted(style(calendar).day())
+    }
+
+    /// "2 minutes ago", "yesterday", "3 days ago": a recipe's last cook, in English whatever the device language.
+    static func relative(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.dateTimeStyle = .named
+        formatter.locale = locale
+        formatter.calendar = calendar
+        return formatter.localizedString(for: date, relativeTo: now)
+    }
+
     /// "November 2026": Plan's month header and Me's "Cooking since".
     static func month(_ date: Date, calendar: Calendar = .current) -> String {
         date.formatted(style(calendar).month(.wide).year())

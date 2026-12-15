@@ -48,7 +48,7 @@ struct PlanDayStrip: View {
                 Text(BritishDate.weekday(cell.date, .narrow))
                     .font(.caption.weight(.semibold))
                     .adaptiveSecondaryForeground()
-                Text(cell.date.formatted(.dateTime.day()))
+                Text(BritishDate.dayNumber(cell.date))
                     .font(.headline)
                     .foregroundStyle(cell.isToday ? AppTheme.onAccent : AppTheme.textColor())
                     .frame(minWidth: AppTheme.height34, minHeight: AppTheme.height34)
