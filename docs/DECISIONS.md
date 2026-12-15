@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · Siri What's for Dinner reads the live title (builder)
+- Read-only lookup by id in the intent, not `followRecipeNames` from a background launch: that would rewrite/sync plan rows and could relink by title before iCloud finished (2026-12-09 reviewers). Falls back to the plan's title when the recipe is gone, blank or the store isn't open. Accepted: plan list itself may be stale while suspended (pre-existing); both titles blank → "Nothing is planned". When Recently deleted lands, skip binned recipes here.
+
 ## 2026-12-15 · Discover follows today's plans (Inbox 🟡 Today refresh, e4ae5975)
 - **Discover watches today's plans** (`agent/discover-watches-plan`): watch `mealPlanning.mealPlans(for: today)` (Hashable
   `[MealPlanModel]`, read via Observation through the protocol existential), not `plannedRecipeIDs` — ids miss a

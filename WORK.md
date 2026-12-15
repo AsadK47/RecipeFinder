@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-15 Inbox 🟡 Siri `WhatsForDinnerIntent` live name — `agent/siri-dinner-live-name`: intent reads the live recipe title by id (`dinnerName(planned:live:)`), tests in AppNavigationTests `RecipeOpenRequestTests`. Pre-mortem: (1) recipe deleted → falls back to plan title (test); (2) blank live title → plan title (test); (3) store not ready in background launch → `fetchRecipe` nil → plan title (same fallback).
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing; then make `WhatsForDinnerIntent.dinner` skip a binned recipe (`fetchRecipe(withId:)` filters by id only — challenger 2026-12-15). If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -15,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ Discover watches today's plans landed (e4ae5975, unconfirmed on device). Next user-visible 🟡: Siri `WhatsForDinnerIntent` reads stale plan names until the app opens (Inbox, RecipeIntents.swift:46). BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
+✅ Siri dinner live name landed (f26c641c, unconfirmed on device). Next user-visible 🟡: Import times still short after owner #39 (Inbox, `_Review 2026-11-26_` block) — cases table + tests first. BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first

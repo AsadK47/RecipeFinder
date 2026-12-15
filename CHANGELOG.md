@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Siri What's for Dinner says the current name · f26c641c
+- For you: Ask Siri what's for dinner and it answers with the recipe's latest name, even when you renamed it on another device and haven't opened the app since.
+- Behind the build: a reviewer and a challenger both checked it; they asked for a test of the lookup itself, added before landing.
+
 ## 2026-12-15 · Tonight's dinner on Discover follows iCloud · e4ae5975
 - For you: A dinner planned for tonight on another device now appears on Discover's Tonight line as soon as it syncs, while Discover is open.
 - Behind the build: a reviewer and a challenger checked it and caught a case where a weekly meal you took off could come back, fixed before landing.
