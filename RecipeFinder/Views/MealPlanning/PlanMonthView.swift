@@ -122,9 +122,11 @@ struct PlanMonthView: View {
         plans[Calendar.current.startOfDay(for: day)] ?? []
     }
 
-    /// "M T W T F S S", Monday first like the grid (`PlanWeek.mondayFirst`).
+    /// "M T W T F S S", Monday first like the grid (`PlanWeek.mondayFirst`), English on every device (SHIP_BAR F10).
     private static var weekdaySymbols: [String] {
-        let symbols = Calendar.current.veryShortStandaloneWeekdaySymbols
+        var calendar = Calendar.current
+        calendar.locale = BritishDate.locale
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
         guard symbols.count == 7 else { return symbols }
         return Array(symbols[1...] + symbols[..<1])
     }

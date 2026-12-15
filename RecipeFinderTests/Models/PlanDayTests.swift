@@ -179,6 +179,16 @@ import Foundation
                 == "Friday 20 November, nothing planned")
     }
 
+    /// The strip's letters, the deck's "Skip Sat" and the add toast's weekday share one English source.
+    @Test func britishWeekdayNamesEveryWidth() {
+        var french = cal
+        french.locale = Locale(identifier: "fr_FR")
+        #expect(BritishDate.weekday(day(5), calendar: french) == "Saturday")
+        #expect(BritishDate.weekday(day(5), .abbreviated, calendar: french) == "Sat")
+        #expect(BritishDate.weekday(day(5), .narrow, calendar: french) == "S")
+        #expect(BritishDate.monthName(day(5), calendar: french) == "November")
+    }
+
     // MARK: - Long-press actions and their hint
 
     /// The hint names what the long-press menu (`PlanDay.actions`) offers; a past meal only opens.

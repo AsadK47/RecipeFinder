@@ -85,8 +85,7 @@ enum PlanDay {
     /// VoiceOver for a month day, every meal by name: "Today, Wednesday 18 November, breakfast: Porridge and dinner:
     /// Curry". A past day's meals were cooked (Plan shows only those, `MealPlanModel.isShown`).
     static func monthCellLabel(_ date: Date, plans: [MealPlanModel], today: Date, calendar: Calendar = .current) -> String {
-        let monthIndex = calendar.component(.month, from: date) - 1
-        let month = calendar.monthSymbols.indices.contains(monthIndex) ? calendar.monthSymbols[monthIndex] : ""
+        let month = BritishDate.monthName(date, calendar: calendar)
         let day = "\(weekday(date, calendar: calendar)) \(calendar.component(.day, from: date)) \(month)"
         let lead = calendar.isDate(date, inSameDayAs: today) ? "Today, \(day)" : day
         let meals = MealTime.allCases.sorted { $0.sortOrder < $1.sortOrder }.compactMap { mealTime in
@@ -140,9 +139,8 @@ enum PlanDay {
         items.count > 1 ? items.dropLast().joined(separator: ", ") + " \(word) " + (items.last ?? "") : items.joined()
     }
 
+    /// English whatever the device language (SHIP_BAR F10); `calendar.weekdaySymbols` follow the device's.
     private static func weekday(_ date: Date, calendar: Calendar) -> String {
-        let symbols = calendar.weekdaySymbols
-        let index = calendar.component(.weekday, from: date) - 1
-        return symbols.indices.contains(index) ? symbols[index] : ""
+        BritishDate.weekday(date, calendar: calendar)
     }
 }

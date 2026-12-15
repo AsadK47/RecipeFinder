@@ -45,7 +45,7 @@ struct PlanDayStrip: View {
             onSelect(cell.date)
         } label: {
             VStack(spacing: AppTheme.spacing4) {
-                Text(cell.date.formatted(.dateTime.weekday(.narrow)))
+                Text(BritishDate.weekday(cell.date, .narrow))
                     .font(.caption.weight(.semibold))
                     .adaptiveSecondaryForeground()
                 Text(cell.date.formatted(.dateTime.day()))

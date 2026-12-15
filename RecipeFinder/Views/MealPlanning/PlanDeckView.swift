@@ -60,7 +60,7 @@ struct PlanDeckView: View {
                     .accessibilityAddTraits(.isHeader)
                 if let card = deck.current {
                     let position = deck.position
-                    Text("\(card.day.formatted(.dateTime.weekday(.wide))) dinner · \(position.night) of \(position.of)")
+                    Text("\(BritishDate.weekday(card.day)) dinner · \(position.night) of \(position.of)")
                         .font(.subheadline)
                         .adaptiveSecondaryForeground()
                         .accessibilityIdentifier("planDeck.night")
@@ -163,12 +163,12 @@ struct PlanDeckView: View {
             HapticManager.shared.light()
             send(.leading) { $0.skipNight() }
         } label: {
-            Text("Skip \(card.day.formatted(.dateTime.weekday(.abbreviated)))")
+            Text("Skip \(BritishDate.weekday(card.day, .abbreviated))")
                 .font(.subheadline.weight(.semibold))
                 .adaptiveSecondaryForeground()
                 .frame(minHeight: 44)
         }
-        .accessibilityLabel("Leave \(card.day.formatted(.dateTime.weekday(.wide))) open")
+        .accessibilityLabel("Leave \(BritishDate.weekday(card.day)) open")
         .accessibilityIdentifier("planDeck.skipNight")
     }
 

@@ -99,7 +99,7 @@ struct PlanAddition: Equatable, Identifiable {
         let when = switch days {
         case 0: mealTime == .dinner ? "tonight" : "today"
         case 1: "tomorrow"
-        case 2...6: date.formatted(.dateTime.weekday(.wide))
+        case 2...6: BritishDate.weekday(date, calendar: calendar)
         default: BritishDate.weekdayDay(date, calendar: calendar)
         }
         return mealTime == .dinner ? when : "\(mealTime.rawValue.lowercased()) \(when)"

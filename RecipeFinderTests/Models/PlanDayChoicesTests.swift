@@ -155,6 +155,14 @@ import Foundation
         #expect(addition.message == "Planned for Monday 7 Dec")
     }
 
+    /// SHIP_BAR F10: a weekday within the week is named in English, in the plan's own time zone.
+    @Test func addingLaterThisWeekNamesTheWeekdayInEnglish() {
+        var french = cal
+        french.locale = Locale(identifier: "fr_FR")
+        let addition = PlanAddition.make(recipe: recipe("Pasta"), on: day(4), plans: [], today: now, calendar: french)
+        #expect(addition.message == "Planned for Wednesday")
+    }
+
     @Test func addingTonightSaysTonight() {
         let addition = PlanAddition.make(recipe: recipe("Pasta"), on: day(0), plans: [], today: now, calendar: cal)
         #expect(addition.message == "Planned for tonight")

@@ -35,7 +35,18 @@ enum BritishDate {
         date.formatted(style(calendar).weekday(.wide).day().month(.abbreviated))
     }
 
-    /// "November 2026": Plan's month header.
+    /// "Saturday", "Sat" or "S": Plan's weekday-only labels, in English whatever the device language (SHIP_BAR F10).
+    static func weekday(_ date: Date, _ width: Date.FormatStyle.Symbol.Weekday = .wide,
+                        calendar: Calendar = .current) -> String {
+        date.formatted(style(calendar).weekday(width))
+    }
+
+    /// "November": a month name on its own (VoiceOver's month-day labels).
+    static func monthName(_ date: Date, calendar: Calendar = .current) -> String {
+        date.formatted(style(calendar).month(.wide))
+    }
+
+    /// "November 2026": Plan's month header and Me's "Cooking since".
     static func month(_ date: Date, calendar: Calendar = .current) -> String {
         date.formatted(style(calendar).month(.wide).year())
     }
