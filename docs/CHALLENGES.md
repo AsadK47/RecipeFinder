@@ -1575,3 +1575,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-12-15 (F10 relative date + day digits — accepted, not fixed)
 - ⚔️ [Tests] `britishRelativeIsEnglish`/`britishDayNumberUsesLatinDigits` pass a French/Arabic *calendar* locale but run on an English simulator, so a regression back to `Locale.current` would still pass; needs a locale seam or a non-English test plan (same gap as the weekday tests).
 - ⚔️ [Perf] `BritishDate.relative` builds a `RelativeDateTimeFormatter` per body render; one card, and `Date.RelativeFormatStyle` takes no `relativeTo` on iOS 17.5, so kept.
+
+## 2026-12-15 (Food preferences in screenshots, second review pass after landing 3998d6db — accepted, not fixed)
+- ⚔️ [Copy] Food preferences screen is narrower than Privacy 4.2 now is: `FoodPreferencesView.swift:18` ("Discover and Plan my week suggest…"), `:34` ("left out of suggestions"), `:50` ("tailors your suggestions"), `FoodPreferencesCard.swift:18` ("…and Discover follows") never mention the Recipes Fits you filter or the card/page fit marks. Not untrue, so not fixed here; website `privacy.html` gap widens too (Inbox 🔴).
+- ⚔️ [Tests] `RecipeFinderScreenshotTests.swift:892-894` `XCTAssertFalse(hasMilk.exists)` can't fail: "Show all" only renders when the list is empty (`RecipeSearchView.swift:155`). The `.appears(hasMilk)` pre-check in `assertVisibleChange` already covers it; kept (removing an assertion = weakening).
+- ⚔️ [Break] `testCaptureRecipesFitsYou` doesn't call `dismissBadgeSheet(app)` after launch (20 other tests do); a badge sheet left by an earlier run could cover the chip. Green in Screenshots 49546687786 and UI tests 49550010460.
+- ⚔️ [Tests] Deleting the `prepareForUITesting` call from `RecipeFinderApp.init` fails no unit test (they call the function directly); only Screenshots/UI tests catch it.
