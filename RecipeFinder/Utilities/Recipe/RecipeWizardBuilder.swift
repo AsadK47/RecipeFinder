@@ -87,7 +87,7 @@ enum RecipeWizardBuilder {
         let text = item.quantity.trimmed
         var quantity = 0.0
         if startsWithNumber(text) {
-            quantity = parseAmount(text)
+            quantity = parseAmount(text, unit: item.unit.trimmed)
         } else if !text.isEmpty {
             name = "\(text) \(name)"
         }
@@ -129,9 +129,10 @@ enum RecipeWizardBuilder {
         }
     }
 
-    /// The amount field's number: unicode fractions, "1 1/2", and a European decimal comma ("1,5" → 1.5).
-    static func parseAmount(_ text: String) -> Double {
-        let decimalPoint = text.replacingOccurrences(of: #"^(\d*),(\d+)"#, with: "$1.$2", options: .regularExpression)
+    /// The amount field's number: unicode fractions, "1 1/2", a thousands comma ("1,250" → 1250; `unit` tells
+    /// "1,500 kg" apart, see `IngredientLineParser.joiningThousands`) and a European decimal comma ("1,5" → 1.5).
+    static func parseAmount(_ text: String, unit: String = "") -> Double {
+        let decimalPoint = IngredientLineParser.joiningThousands(text, unit: unit).replacingOccurrences(of: #"^(\d*),(\d+)"#, with: "$1.$2", options: .regularExpression)
         let normalised = IngredientLineParser.normaliseUnicodeFractions(decimalPoint)
         let leadingZero = normalised.hasPrefix(".") ? "0" + normalised : normalised
         return IngredientLineParser.parseQuantity(leadingZero)
