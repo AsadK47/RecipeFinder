@@ -437,6 +437,14 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(addItems.waitForExistence(timeout: 2), "The empty list should offer Add items (F11).")
         keepShot(app, "Groceries empty with Add items")
 
+        // F5: while Add items shows, the menu leaves out Quick add (the same sheet).
+        tapWhenReady(app.buttons["groceries.more"], "To buy should have its More options button.")
+        let stores = app.buttons["Stores"]
+        XCTAssertTrue(stores.waitForExistence(timeout: 5), "The menu should open.")
+        XCTAssertFalse(app.buttons["Quick add"].exists, "An empty list's menu shouldn't repeat Add items.")
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+        XCTAssertTrue(stores.waitForNonExistence(timeout: 5), "The menu should close.")
+
         let quickAdd = app.staticTexts["Quick add"]
         assertVisibleChange(app, "Add items opens Quick add", .appears(quickAdd)) { addItems.tap() }
         tapWhenReady(app.buttons.matching(NSPredicate(format: "label ENDSWITH 'Apples'")).firstMatch,

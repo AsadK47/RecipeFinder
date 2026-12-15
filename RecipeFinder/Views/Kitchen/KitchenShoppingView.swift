@@ -303,8 +303,9 @@ struct KitchenShoppingView: View {
 
     @ViewBuilder
     private var shoppingMenu: some View {
-        // An empty list shows Add items, which opens the same sheet: one way in at a time (F5).
-        if !shopping.items.isEmpty {
+        // While the empty message shows Add items (same sheet), the menu leaves Quick add out: one way in (F5).
+        // The plan's card takes that message's place, so Quick add stays here then.
+        if !(shopping.items.isEmpty && contextCard != .fromPlan) {
             Button { showShoppingQuickAdd = true } label: { Label("Quick add", systemImage: "plus.circle") }
         }
         Button { showManageStores = true } label: { Label("Stores", systemImage: "storefront") }
