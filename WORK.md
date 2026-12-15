@@ -20,7 +20,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **"2 x 400g" multiplier**: multiply into one amount (800 g, name "tins chopped tomatoes") rather than keep "2 × 400 g"
   — an ingredient is one quantity + unit, so 800 g scales with servings, sums on the shopping list and converts.
-  Only a plain-number pack size is multiplied; "1 x" unchanged. **Pre-mortem:** (1) a dimension line "7.5 x 20 cm"
+  Multiplied only when a real unit other than inch follows ("2 x 20cm tins", "4 x 6 inch tortillas" are sizes);
+  fractions count ("2 x 1/2 cup" → 1 cup); the decimal comma rule runs after the count ("2 x 1,5 kg" → 3 kg).
+  Accepted: "4 x 150g salmon fillets" → 600 g loses the fillet count (owner taste if it matters). **Pre-mortem:** (1) a dimension line "7.5 x 20 cm"
   read as 150 cm → 4b only fires at line start before a digit, unit test; (2) a count >1 multiplied twice by the
   6b artifact loop → corpus case; (3) quantityText disagrees with quantity → corpus checks quantity, fixture checks
   the import path.

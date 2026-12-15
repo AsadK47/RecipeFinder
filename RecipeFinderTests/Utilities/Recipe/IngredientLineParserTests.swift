@@ -36,7 +36,10 @@ import Foundation
             ("2 tbsp / 30 ml olive oil", 2.0, "2", "tbsp", "olive oil"),
             ("0.8421052632 2 cups plain yogurt", 2.0, "2", "cup", "plain yogurt"), // decimal scale artifact
             ("1.5 1 teaspoon ginger paste", 1.0, "1", "tsp", "ginger paste"),
-            ("1.75 tbsp ghee", 1.75, "1.75", "tbsp", "ghee")                       // a real decimal stays
+            ("1.75 tbsp ghee", 1.75, "1.75", "tbsp", "ghee"),                      // a real decimal stays
+            ("2 x 400g tins chopped tomatoes", 800.0, "800", "g", "tins chopped tomatoes"), // multipack total
+            ("3 x 0.1 l shots espresso", 0.3, "0.3", "l", "shots espresso"),       // no float noise
+            ("4 x 6 inch tortillas", 6.0, "6", "inch", "tortillas")                // a size isn't multiplied
         ]
     )
     func parses(input: String, quantity: Double, quantityText: String, unit: String, name: String) {
@@ -233,6 +236,9 @@ import Foundation
             ("2 × 1.5 kg bags potatoes", 3.0, "kg", "bags potatoes"),
             ("3x 250g bags spinach", 750.0, "g", "bags spinach"),
             ("3 x 0.1 l shots espresso", 0.3, "l", "shots espresso"),
+            ("2 x 1/2 cup stock", 1.0, "cup", "stock"),
+            ("2 x 1,5 kg Kartoffeln", 3.0, "kg", "Kartoffeln"),
+            ("2 x 20cm round sandwich tins", 20.0, "", "cm round sandwich tins"), // a dimension isn't multiplied
             ("2 to 3 cups broth", 3.0, "cup", "broth")                          // "to" range
         ]
     )

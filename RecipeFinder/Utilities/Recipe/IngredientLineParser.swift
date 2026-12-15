@@ -35,16 +35,16 @@ enum IngredientLineParser {
         // 3. OCR fix: Vision reads a leading "1" as "I" ("I tablespoon ...").
         working = working.replacingOccurrences(of: #"^I(?=\s)"#, with: "1", options: .regularExpression)
 
-        // 4. European decimal comma at the start: "1,5 dl" → "1.5 dl".
-        working = working.replacingOccurrences(of: #"^(\d+),(\d+)"#, with: "$1.$2", options: .regularExpression)
-
         // 4b. UK multipack "2 x 400g tins ..." — lift the leading "N x" off so the pack size parses; the count
-        // multiplies it after step 6 (800 g), so "2 x" isn't lost.
+        // multiplies it in step 7b (800 g), so "2 x" isn't lost.
         var packCount = 1
         if let m = firstMatch(#"^(\d{1,3})\s*[x×]\s+(?=\d)"#, in: working) {
             packCount = Int(m.group(1)) ?? 1
             working = m.remainder
         }
+
+        // 4. European decimal comma at the start (after any pack count): "1,5 dl" → "1.5 dl".
+        working = working.replacingOccurrences(of: #"^(\d+),(\d+)"#, with: "$1.$2", options: .regularExpression)
 
         // 4c. US hyphenated mixed number "1-1/2 teaspoons" is 1½, not the range 1 to ½.
         working = working.replacingOccurrences(of: #"^(\d{1,2})-(\d+/\d+)(?=\s|$)"#, with: "$1 $2", options: .regularExpression)
@@ -89,17 +89,18 @@ enum IngredientLineParser {
             hops += 1
         }
 
-        // 6c. Apply the multipack count to a plain pack size: "2 x 400g" is 800 g.
-        if packCount > 1, quantityText.range(of: #"^\d+(\.\d+)?$"#, options: .regularExpression) != nil,
-           let size = Double(quantityText), size < 100_000 {
-            quantityText = formatted(size * Double(packCount))
-        }
-
         // 7. Canonical unit, then drop a slash-separated second measure ("225g/8oz butter", "2 tbsp / 30 ml oil").
         let (parsedUnit, writtenUnit, unitRemainder) = extractUnit(from: afterQuantity)
         var unit = parsedUnit
         let afterUnit = unit.isEmpty ? unitRemainder : unitRemainder.replacingOccurrences(
             of: alternateMeasurePattern, with: "", options: [.regularExpression, .caseInsensitive])
+
+        // 7b. The multipack count times a measured pack size: "2 x 400g" is 800 g. A size with no unit or in
+        // inches is a dimension ("2 x 20cm tins", "4 x 6 inch tortillas"), left as written.
+        let packSize = parseQuantity(quantityText)
+        if packCount > 1, !unit.isEmpty, unit != "inch", packSize > 0, packSize < 100_000 {
+            quantityText = formatted(packSize * Double(packCount))
+        }
 
         // 8. Name = remainder (keep commas/prep notes); drop a leading "of" ("de", "di", "d'" in FR/ES/IT/PT).
         var name = afterUnit.trimmingCharacters(in: .whitespaces)
