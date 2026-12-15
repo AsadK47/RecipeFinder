@@ -137,6 +137,13 @@ struct MealPlanningView: View {
                 updateUseSoonLines()
             }
         }
+        // Left open in the foreground across midnight: today moves on as it does on return (Inbox 🟡 2026-12-15).
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in () }) {
+                rollOverToToday()
+                updateUseSoonLines()
+            }
+        }
         .onChange(of: mode) { _, newMode in switchMode(to: newMode) }
         .onChange(of: weekRequest.wrappedValue, initial: true) { _, date in
             guard let date else { return }
@@ -197,7 +204,7 @@ struct MealPlanningView: View {
         }
     }
 
-    private func rollOverToToday() {
+    func rollOverToToday() {
         let now = Date()
         switch mealCalendar.rollover(selected: selectedDate, lastToday: lastToday, now: now) {
         case .moveTo(let today):

@@ -104,6 +104,13 @@ struct MealPlanRolloverTests {
         #expect(sut.rollover(selected: at(24, 0), lastToday: at(20, 22), now: at(21, 7)) == .refreshWeeks)
     }
 
+    /// Left open in the foreground: `NSCalendarDayChanged` fires at 00:00, a second after the last look at 23:59:59.
+    @Test func dayChangedAtMidnightMovesTodayOn() {
+        let lastLook = at(20, 23).addingTimeInterval(59 * 60 + 59)
+        #expect(sut.rollover(selected: at(20, 9), lastToday: lastLook, now: at(21, 0)) == .moveTo(at(21, 0)))
+        #expect(sut.rollover(selected: at(24, 0), lastToday: lastLook, now: at(21, 0)) == .refreshWeeks)
+    }
+
     @Test func sameDayChangesNothing() {
         #expect(sut.rollover(selected: at(20, 9), lastToday: at(20, 8), now: at(20, 23)) == .stay)
         #expect(sut.rollover(selected: at(24, 0), lastToday: at(20, 8), now: at(20, 23)) == .stay)

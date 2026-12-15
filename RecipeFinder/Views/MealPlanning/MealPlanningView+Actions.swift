@@ -155,6 +155,8 @@ extension MealPlanningView {
 
     func closePlanDeck() {
         planDeck = nil
+        // The deck may close after midnight: the planner underneath moves to the new today first.
+        rollOverToToday()
         updateSelectedMealTimes(for: selectedDate)
     }
 
