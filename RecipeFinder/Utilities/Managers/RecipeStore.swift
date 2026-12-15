@@ -273,8 +273,9 @@ final class RecipeStore: RecipeStoring {
     static let logger = AppLogger.logger(category: "RecipeStore")
 
     #if DEBUG
-    /// `-ui-empty-library`: the library reads as empty on screen while the store keeps every recipe, so a UI test
-    /// reaches the empty pickers' Add a recipe (F11) without deleting what later tests on the same simulator use.
+    /// `-ui-empty-library`: the in-memory list (`recipes`, so `browsableRecipes`) reads as empty after every load and
+    /// refresh while the store keeps every recipe, so a UI test reaches the empty pickers' Add a recipe (F11) without
+    /// deleting what later tests on the same simulator use. A save still shows its recipe; Siri reads the store.
     nonisolated static let emptyLibraryArgument = "-ui-empty-library"
 
     /// What a load shows: nothing under `emptyLibraryArgument`, else the library as read.
@@ -520,7 +521,12 @@ final class RecipeStore: RecipeStoring {
 
     /// Awaitable reload from the store (used by pull-to-refresh and post-write syncs).
     func refresh() async {
-        recipes = await persistence.fetchRecipesAsync()
+        let fetched = await persistence.fetchRecipesAsync()
+        #if DEBUG
+        recipes = Self.libraryForUITesting(fetched, arguments: ProcessInfo.processInfo.arguments)
+        #else
+        recipes = fetched
+        #endif
     }
 
     /// Persists an edit and upserts it into the in-memory library so observers update; returns false (state untouched) on failure.
