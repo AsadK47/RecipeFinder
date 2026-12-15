@@ -254,6 +254,16 @@ import Foundation
         #expect(RecipePicker.EmptyAction(search: " pie ") == .clearSearch)
     }
 
+    // F11: a collection's picker is fed the whole library, so it's empty either because the library is (add one,
+    // whatever is typed) or because the search matched nothing (clear it).
+    @Test func emptyCollectionPickerOffersAddARecipeWhenTheLibraryIsEmpty() {
+        #expect(RecipePicker.EmptyAction(libraryIsEmpty: true) == .addRecipe)
+    }
+
+    @Test func emptyCollectionPickerOffersClearSearchWhenTheSearchEmptiedIt() {
+        #expect(RecipePicker.EmptyAction(libraryIsEmpty: false) == .clearSearch)
+    }
+
     @Test func emptyActionsHaveDistinctCopy() {
         #expect(RecipePicker.EmptyAction.addRecipe.title == "Add a recipe")
         #expect(RecipePicker.EmptyAction.clearSearch.title == "Clear search")

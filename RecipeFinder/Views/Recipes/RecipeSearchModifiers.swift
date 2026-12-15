@@ -6,17 +6,52 @@ struct SheetPresentationModifier: ViewModifier {
     @Binding var showFilters: Bool
 
     let filterSheet: AnyView
+    /// ContentView's add-recipe flow; a sheet can't present while Filters is up, so it runs once Filters has closed.
+    let onAddRecipe: () -> Void
+    /// A collection's empty picker (pushed inside Filters) asked to add a recipe (F11).
+    @State private var addRecipeAfterFilters = false
 
-    init(showFilters: Binding<Bool>, filterSheet: some View) {
+    init(showFilters: Binding<Bool>, filterSheet: some View, onAddRecipe: @escaping () -> Void) {
         self._showFilters = showFilters
         self.filterSheet = AnyView(filterSheet)
+        self.onAddRecipe = onAddRecipe
     }
 
     func body(content: Content) -> some View {
         content
-            .sheet(isPresented: $showFilters) {
+            .sheet(isPresented: $showFilters, onDismiss: {
+                guard addRecipeAfterFilters else { return }
+                addRecipeAfterFilters = false
+                onAddRecipe()
+            }) {
                 filterSheet
+                    .environment(\.openAddRecipe, OpenAddRecipeAction {
+                        addRecipeAfterFilters = true
+                        showFilters = false
+                    })
             }
+    }
+}
+
+/// Opens the add-recipe flow from a screen that may sit inside a sheet (F11). The default posts `.openAddRecipe` for
+/// ContentView, which works with no sheet up; Recipes' Filters replaces it to close itself first, since a sheet
+/// presented over another is silently dropped.
+struct OpenAddRecipeAction {
+    let run: @MainActor () -> Void
+
+    @MainActor func callAsFunction() { run() }
+}
+
+private struct OpenAddRecipeKey: EnvironmentKey {
+    static var defaultValue: OpenAddRecipeAction {
+        OpenAddRecipeAction { NotificationCenter.default.post(name: .openAddRecipe, object: nil) }
+    }
+}
+
+extension EnvironmentValues {
+    var openAddRecipe: OpenAddRecipeAction {
+        get { self[OpenAddRecipeKey.self] }
+        set { self[OpenAddRecipeKey.self] = newValue }
     }
 }
 

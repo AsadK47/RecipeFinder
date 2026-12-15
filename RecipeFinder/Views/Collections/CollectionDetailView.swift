@@ -7,6 +7,10 @@ struct CollectionDetailView: View {
     private var recipes: [RecipeModel] { recipeStore.recipes }
     @Environment(\.collections) private var manager
     @State private var showAddRecipes = false
+    /// The picker's empty library asked for the add-recipe flow (F11): run once the picker has fully closed, since a
+    /// sheet presented mid-dismissal of another is silently dropped.
+    @State private var addRecipeAfterPicker = false
+    @Environment(\.openAddRecipe) private var openAddRecipe
     @State private var shoppingListFeedback: String?
 
     private var collectionRecipes: [RecipeModel] {
@@ -52,8 +56,15 @@ struct CollectionDetailView: View {
                 }
             }
         }
-        .sheet(isPresented: $showAddRecipes) {
-            RecipePickerForCollectionSheet(collection: currentCollection, recipes: recipeStore.browsableRecipes)
+        .sheet(isPresented: $showAddRecipes, onDismiss: {
+            guard addRecipeAfterPicker else { return }
+            addRecipeAfterPicker = false
+            openAddRecipe()
+        }) {
+            RecipePickerForCollectionSheet(collection: currentCollection, recipes: recipeStore.browsableRecipes) {
+                addRecipeAfterPicker = true
+                showAddRecipes = false
+            }
         }
         .toast($shoppingListFeedback)
     }

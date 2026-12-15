@@ -4,6 +4,9 @@ import SwiftUI
 struct RecipePickerForCollectionSheet: View {
     let collection: RecipeCollection
     let recipes: [RecipeModel]
+    /// An empty library's way out (F11): the collection closes this sheet and opens the add-recipe flow. Required, so
+    /// the empty state's button can't silently go missing.
+    let onAddRecipe: () -> Void
     @Environment(\.collections) private var manager
     @State private var searchText = ""
 
@@ -23,12 +26,16 @@ struct RecipePickerForCollectionSheet: View {
 
             if filteredRecipes.isEmpty {
                 Spacer()
+                let action = RecipePicker.EmptyAction(libraryIsEmpty: recipes.isEmpty)
                 EmptyStateView(
                     icon: "book.closed",
                     title: recipes.isEmpty ? "No recipes yet" : "No results",
                     message: recipes.isEmpty
                         ? "Add recipes to your library to put them in this collection."
-                        : "Try a different search."
+                        : "Try a different search.",
+                    actionTitle: action.title,
+                    actionIcon: action.icon,
+                    onAction: emptyAction(action)
                 )
                 Spacer()
             } else {
@@ -70,5 +77,12 @@ struct RecipePickerForCollectionSheet: View {
         .padding(.top, AppTheme.spacing8)
         .sheetCloseButton()
         .sheetScaffold("Add Recipes")
+    }
+
+    private func emptyAction(_ action: RecipePicker.EmptyAction) -> () -> Void {
+        switch action {
+        case .clearSearch: return { searchText = "" }
+        case .addRecipe: return onAddRecipe
+        }
     }
 }

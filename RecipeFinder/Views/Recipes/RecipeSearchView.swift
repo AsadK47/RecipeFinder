@@ -79,7 +79,8 @@ struct RecipeSearchView: View {
                 .toolbar { keyboardToolbar }
                 .modifier(SheetPresentationModifier(
                     showFilters: $showFilters,
-                    filterSheet: filterSheet
+                    filterSheet: filterSheet,
+                    onAddRecipe: onAddRecipe
                 ))
                 .recipeDeleteFlow(pending: $recipeToDelete)
                 .sheet(item: $sharedImportURL) { shared in

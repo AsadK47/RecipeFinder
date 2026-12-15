@@ -39,6 +39,12 @@ enum RecipePicker {
             self = search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .addRecipe : .clearSearch
         }
 
+        /// A collection's picker lists the whole library, so an empty library is what a recipe fills — clearing a
+        /// search there would still show nothing.
+        init(libraryIsEmpty: Bool) {
+            self = libraryIsEmpty ? .addRecipe : .clearSearch
+        }
+
         var title: String {
             switch self {
             case .clearSearch: "Clear search"

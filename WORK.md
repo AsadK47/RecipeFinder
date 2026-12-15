@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-15 F11 slice 3 — `agent/collection-picker-add-recipe`: collection picker's empty library → Add a recipe (picker closes → Filters closes via `\.openAddRecipe` env → ContentView add sheet); No results → Clear search.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing; then make `WhatsForDinnerIntent.dinner` skip a binned recipe (`fetchRecipe(withId:)` filters by id only — challenger 2026-12-15). If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -17,6 +18,14 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 ✅ F11 slice 2 (empty recipe pickers) landed 6ee0289c..8cc629f0. Next: F11 slice 3 — `RecipePickerForCollectionSheet` "No recipes yet" (empty library) gets a button (same `.openAddRecipe` route, posted after the sheet closes). BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **F11 slice 3** (`agent/collection-picker-add-recipe`): `CollectionDetailView` is pushed inside Recipes' Filters sheet
+  (FilterSheet.swift:75), so posting `.openAddRecipe` straight away would be dropped by SwiftUI and leave ContentView's
+  `addRecipeBusy` stuck true (badges held). Chosen: picker onDismiss → `\.openAddRecipe` env action, which Filters
+  overrides to close itself and call `onAddRecipe` in its onDismiss. Rejected: own `ImportView` from the collection
+  (slice 2 reviewer: loses the badge hold). Accepted: the new recipe isn't auto-added to the collection; the cook lands
+  on Recipes. **Pre-mortem:** (1) button missing → `onAddRecipe` required, `EmptyAction(libraryIsEmpty:)` tests;
+  (2) add sheet never opens (dropped mid-dismissal) → both hops run in onDismiss; no UI test reaches an empty library
+  (accepted, same as slice 2); (3) "No results" offers add when library has recipes → `…ClearSearchWhenTheSearchEmptiedIt`.
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build
