@@ -6,8 +6,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
-- 🚧 builder agent 2026-12-14 Launch kit slice 5: 13" iPad set on `agent/ipad-showcase` (Screenshots `device=ipad` input, shots prefixed `ipad-`).
-- Launch kit (owner #31): slices 1–4 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1). Next slice: 13" iPad set; run Screenshots on main to publish `appstore-*`.
+- Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). Left: iPad cooking-mode layout (Inbox 🟡), owner's look.
 - CI lane (owner TOP): f343fa5 + d775cf6 landed (cached booted simulator, UI shards, coverage.yml); jobs 7:40–10. Next: sample the test host during the ~60s XCTest stall (`xcrun simctl spawn $SIM spindump`) on `agent/ci-10min`, then 3 consecutive pushes ≤10 min → tick. Build & Test cap 30 min (86bbeb8); Screenshots Capture cap now 45 min, job 65 (c11be8bb).
 - Docs refresh: only (5b) left — website session adds `behind-the-build.html` with markers and runs `tools/website-behind-the-build.py` weekly; then tick.
 - Website session: `privacy.html` mirrors app Privacy 4.2/4.3 food preferences + Settings paths (Inbox 🔴).
@@ -15,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ F6 badge cover landed (464bfb58). ✅ Inbox 🐞 CI stale build after a merge landed (e72af99f). Next: owner tickets first — open `owner` issues #45 (swipe-delete store blank cell — check whether 88c1e5fd covers it), #43, #37, #36, #35, #31 (verify author/label per BACKLOG line 3); then #31 13" iPad set. UI-test branches need a dispatched Build & Test (`gh api -X POST repos/AsadK47/RecipeFinder/actions/workflows/build.yml/dispatches -f ref=<branch>`).
+✅ #31 slice 5 13" iPad set landed (4a926473; main ipad Screenshots run dispatched 2026-12-15 — confirm `ipad-appstore-*` on the `screenshots` release). Owner issues #45/#43/#37/#36/#35 all landed and wait on the owner's device check — don't rework. Next: Inbox 🟡 iPad cooking-mode layout (frame 5) on `agent/ipad-cooking-layout`, then re-run Screenshots `device=ipad`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
