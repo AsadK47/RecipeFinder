@@ -459,6 +459,42 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         emptyToBuy(app)
     }
 
+    /// F11: with an empty library, Plan's recipe picker offers Add a recipe, which opens the add-recipe sheet once the
+    /// picker has closed (a sheet presented mid-dismissal is dropped). `-ui-empty-library` empties what the app shows,
+    /// never the store, so later tests on this simulator keep their recipes.
+    @MainActor
+    func testEmptyLibraryPlanPickerOffersAddARecipe() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-ui-testing", "-ui-empty-library"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        app.tabBars.buttons["Plan"].tap()
+
+        // A free dinner's card: step through the days (a week on every 7) until one offers Pick dinner.
+        let add = app.buttons["plan.add.Dinner"]
+        let next = app.buttons["plan.next"]
+        for attempt in 0..<28 where !add.waitForExistence(timeout: 1) {
+            if attempt > 0, attempt % 7 == 0, next.exists { next.tap() }
+            let cell = app.buttons["plan.day.\(attempt % 7)"]
+            if cell.exists { cell.tap() }
+        }
+        tapWhenReady(add, "A free day ahead should offer Pick dinner.")
+
+        let addRecipe = app.buttons["Add a recipe"]
+        XCTAssertTrue(addRecipe.waitForExistence(timeout: 5), "An empty library's picker should offer Add a recipe (F11).")
+        XCTAssertFalse(app.buttons.matching(identifier: "mealPicker.recipe").firstMatch.exists,
+                       "An empty library's picker should list no recipes.")
+        XCTAssertFalse(app.buttons["Clear search"].exists, "A blank search has nothing to clear.")
+        keepShot(app, "Plan picker with an empty library")
+
+        assertVisibleChange(app, "Add a recipe opens the add-recipe sheet", .appears(element(app, id: "add.input"))) {
+            addRecipe.tap()
+        }
+        XCTAssertFalse(addRecipe.exists, "The picker should have closed under the add-recipe sheet.")
+        keepShot(app, "Add a recipe from Plan's empty picker")
+    }
+
     /// Clears To buy through More options › Clear groceries, and sets aside the plan's card ("Not now") so the empty
     /// message shows.
     @MainActor

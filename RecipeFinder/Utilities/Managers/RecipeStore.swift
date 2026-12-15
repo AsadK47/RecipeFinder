@@ -160,7 +160,11 @@ final class RecipeStore: RecipeStoring {
             _ = await Task.detached(priority: .utility) { PicturelessRecipes.shippedWithoutArt.count }.value
             // The repair and refresh await too; a newer load's library wins.
             guard generation == loadGeneration else { return }
+            #if DEBUG
+            recipes = Self.libraryForUITesting(refreshed, arguments: ProcessInfo.processInfo.arguments)
+            #else
             recipes = refreshed
+            #endif
             isLoading = false
             if let catchUp, generation >= catchUp.generation {
                 isImportingFromICloud = false
@@ -269,6 +273,15 @@ final class RecipeStore: RecipeStoring {
     static let logger = AppLogger.logger(category: "RecipeStore")
 
     #if DEBUG
+    /// `-ui-empty-library`: the library reads as empty on screen while the store keeps every recipe, so a UI test
+    /// reaches the empty pickers' Add a recipe (F11) without deleting what later tests on the same simulator use.
+    nonisolated static let emptyLibraryArgument = "-ui-empty-library"
+
+    /// What a load shows: nothing under `emptyLibraryArgument`, else the library as read.
+    nonisolated static func libraryForUITesting(_ library: [RecipeModel], arguments: [String]) -> [RecipeModel] {
+        arguments.contains(emptyLibraryArgument) ? [] : library
+    }
+
     /// UI-test hook (`-seed-reimport-recipe`): one recipe that kept its original text, named to sort first, so the
     /// Screenshots workflow can capture the "Re-import from original" menu. Idempotent via a fixed id.
     private func seedUITestReimportRecipeIfRequested(into library: [RecipeModel]) -> [RecipeModel] {
