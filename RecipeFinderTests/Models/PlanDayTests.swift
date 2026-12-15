@@ -187,6 +187,7 @@ import Foundation
         #expect(BritishDate.weekday(day(5), .abbreviated, calendar: french) == "Sat")
         #expect(BritishDate.weekday(day(5), .narrow, calendar: french) == "S")
         #expect(BritishDate.monthName(day(5), calendar: french) == "November")
+        #expect(BritishDate.mondayFirstLetters == ["M", "T", "W", "T", "F", "S", "S"])
     }
 
     // MARK: - Long-press actions and their hint

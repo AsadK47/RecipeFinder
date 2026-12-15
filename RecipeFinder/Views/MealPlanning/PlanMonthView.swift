@@ -19,7 +19,7 @@ struct PlanMonthView: View {
     var body: some View {
         LazyVGrid(columns: columns, spacing: AppTheme.spacing4) {
             // By position: "T" and "S" come twice.
-            ForEach(Array(Self.weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
+            ForEach(Array(BritishDate.mondayFirstLetters.enumerated()), id: \.offset) { _, symbol in
                 Text(symbol)
                     .font(.caption2.weight(.semibold))
                     .adaptiveSecondaryForeground()
@@ -120,14 +120,5 @@ struct PlanMonthView: View {
 
     private func plansOn(_ day: Date) -> [MealPlanModel] {
         plans[Calendar.current.startOfDay(for: day)] ?? []
-    }
-
-    /// "M T W T F S S", Monday first like the grid (`PlanWeek.mondayFirst`), English on every device (SHIP_BAR F10).
-    private static var weekdaySymbols: [String] {
-        var calendar = Calendar.current
-        calendar.locale = BritishDate.locale
-        let symbols = calendar.veryShortStandaloneWeekdaySymbols
-        guard symbols.count == 7 else { return symbols }
-        return Array(symbols[1...] + symbols[..<1])
     }
 }

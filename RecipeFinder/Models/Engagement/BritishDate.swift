@@ -41,6 +41,15 @@ enum BritishDate {
         date.formatted(style(calendar).weekday(width))
     }
 
+    /// "M T W T F S S": the month grid's header, Monday first like the grid (`PlanWeek.mondayFirst`).
+    static let mondayFirstLetters: [String] = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        guard symbols.count == 7 else { return symbols }
+        return Array(symbols[1...] + symbols[..<1])
+    }()
+
     /// "November": a month name on its own (VoiceOver's month-day labels).
     static func monthName(_ date: Date, calendar: Calendar = .current) -> String {
         date.formatted(style(calendar).month(.wide))

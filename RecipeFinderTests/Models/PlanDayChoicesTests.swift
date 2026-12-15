@@ -155,11 +155,15 @@ import Foundation
         #expect(addition.message == "Planned for Monday 7 Dec")
     }
 
-    /// SHIP_BAR F10: a weekday within the week is named in English, in the plan's own time zone.
-    @Test func addingLaterThisWeekNamesTheWeekdayInEnglish() {
-        var french = cal
-        french.locale = Locale(identifier: "fr_FR")
-        let addition = PlanAddition.make(recipe: recipe("Pasta"), on: day(4), plans: [], today: now, calendar: french)
+    /// SHIP_BAR F10: a weekday within the week is named in English and in the plan's own time zone. 09:00 Wed 2 Dec
+    /// at UTC+14 is still Tuesday in London or the US, so reading the device's zone (or language) would fail.
+    @Test func addingLaterThisWeekNamesTheWeekdayInEnglish() throws {
+        var far = Calendar(identifier: .gregorian)
+        far.locale = Locale(identifier: "fr_FR")
+        far.timeZone = try #require(TimeZone(identifier: "Pacific/Kiritimati"))
+        let today = try #require(far.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: 15)))
+        let wednesday = try #require(far.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 9)))
+        let addition = PlanAddition.make(recipe: recipe("Pasta"), on: wednesday, plans: [], today: today, calendar: far)
         #expect(addition.message == "Planned for Wednesday")
     }
 

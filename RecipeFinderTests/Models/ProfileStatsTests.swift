@@ -109,6 +109,14 @@ struct ProfileStatsTests {
                 == "Cooking since October 2026")
     }
 
+    @Test("Cooking since gives the Gregorian year on a Buddhist-calendar phone")
+    func cookingSinceGregorianYear() throws {
+        var buddhist = Calendar(identifier: .buddhist)
+        buddhist.timeZone = calendar.timeZone
+        #expect(ProfileStats.cookingSince(cookDates: [try day(2026, 10, 26)], now: try day(2026, 12, 11),
+                                          calendar: buddhist) == "Cooking since October 2026")
+    }
+
     @Test("no cook yet (or only a future-dated one) → no line")
     func cookingSinceEmpty() throws {
         #expect(ProfileStats.cookingSince(cookDates: [], calendar: calendar) == nil)

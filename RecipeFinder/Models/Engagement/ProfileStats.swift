@@ -40,6 +40,8 @@ enum ProfileStats {
     /// clock doesn't count). British English month names whatever the device language, like the rest of the copy.
     static func cookingSince(cookDates: [Date], now: Date = Date(), calendar: Calendar = .current) -> String? {
         guard let first = cookDates.filter({ $0 <= now }).min() else { return nil }
-        return "Cooking since " + BritishDate.month(first, calendar: calendar)
+        var gregorian = Calendar(identifier: .gregorian)  // "2026", not a Buddhist or Japanese era year
+        gregorian.timeZone = calendar.timeZone
+        return "Cooking since " + BritishDate.month(first, calendar: gregorian)
     }
 }
