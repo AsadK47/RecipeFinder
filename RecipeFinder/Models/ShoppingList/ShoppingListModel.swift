@@ -101,7 +101,7 @@ enum StoreRenameResult: Equatable, Sendable {
     case renamed
     case blankName
     case nameTaken
-    /// The store left the list (deleted on another device via iCloud) while the rename alert was open.
+    /// The store left the list (deleted or renamed on another device via iCloud) while the rename alert was open.
     case storeGone
 
     /// The alert text for a rename that didn't save; nil when it did.
@@ -110,7 +110,7 @@ enum StoreRenameResult: Equatable, Sendable {
         case .renamed: nil
         case .blankName: "A store needs a name."
         case .nameTaken: "You already have a store called \(newName.trimmingCharacters(in: .whitespacesAndNewlines))."
-        case .storeGone: "\(store) isn't in your stores any more — it may have been deleted on another device."
+        case .storeGone: "\(store) was changed on another device. Your Stores shows the latest list."
         }
     }
 }

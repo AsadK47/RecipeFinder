@@ -147,7 +147,7 @@ struct GroceryStoresTests {
     }
 
     /// Owner #45 follow-up: the Stores sheet said "You already have a store called X" when the store had gone.
-    @Test("Renaming a store another device deleted says it's gone and saves nothing")
+    @Test("Renaming a store another device changed says so and saves nothing")
     func renameGoneStoreSaysGone() throws {
         let sut = ShoppingListManager(storage: try makeStorage(), shoppingListStore: InMemoryShoppingListStore())
         sut.addStore("Lidl")
@@ -170,7 +170,7 @@ struct GroceryStoresTests {
     @Test("Each rename failure has its own message", arguments: [
         (StoreRenameResult.blankName, "A store needs a name."),
         (.nameTaken, "You already have a store called Tesco."),
-        (.storeGone, "Lidl isn't in your stores any more — it may have been deleted on another device."),
+        (.storeGone, "Lidl was changed on another device. Your Stores shows the latest list."),
     ])
     func renameFailureMessages(result: StoreRenameResult, expected: String) {
         #expect(result.failureMessage(store: "Lidl", newName: " Tesco ") == expected)
