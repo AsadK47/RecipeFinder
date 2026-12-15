@@ -218,6 +218,7 @@
 		0C0EA7D8FD4FEDF95DD7B6A1 /* PlanDeckPreferencesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD714E01F387D28B1DF96C1 /* PlanDeckPreferencesTests.swift */; };
 		0D34428E1A9BA274B2086BC6 /* PlanDeckWeeklyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33462448AAB6794E800C9237 /* PlanDeckWeeklyTests.swift */; };
 		7DC34FAD135E41199256751E /* PlanDeckMemoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78E7ED5464364E9BBFB2E29F /* PlanDeckMemoryTests.swift */; };
+		F2FEB261548578F153807E0E /* PlanDeckMidnightTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3416AB81096740993D3C428A /* PlanDeckMidnightTests.swift */; };
 		84042A9626ADFEDEEA2F48E6 /* WeekDinnersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AD2E38E056C45A712145FE0 /* WeekDinnersTests.swift */; };
 		E75BC52EC57ED724A6299E74 /* SundayPlanNudgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D22511695D60AB7605C3E09 /* SundayPlanNudgeTests.swift */; };
 		B05380AF12499D9BF681C736 /* WeekGroceryPlanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D56B9B410B5B753F50CA04 /* WeekGroceryPlanTests.swift */; };
@@ -901,6 +902,7 @@
 		4BD714E01F387D28B1DF96C1 /* PlanDeckPreferencesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanDeckPreferencesTests.swift; sourceTree = "<group>"; };
 		33462448AAB6794E800C9237 /* PlanDeckWeeklyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanDeckWeeklyTests.swift; sourceTree = "<group>"; };
 		78E7ED5464364E9BBFB2E29F /* PlanDeckMemoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanDeckMemoryTests.swift; sourceTree = "<group>"; };
+		3416AB81096740993D3C428A /* PlanDeckMidnightTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanDeckMidnightTests.swift; sourceTree = "<group>"; };
 		2AD2E38E056C45A712145FE0 /* WeekDinnersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekDinnersTests.swift; sourceTree = "<group>"; };
 		3D22511695D60AB7605C3E09 /* SundayPlanNudgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SundayPlanNudgeTests.swift; sourceTree = "<group>"; };
 		90D56B9B410B5B753F50CA04 /* WeekGroceryPlanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekGroceryPlanTests.swift; sourceTree = "<group>"; };
@@ -1569,6 +1571,7 @@
 				4BD714E01F387D28B1DF96C1 /* PlanDeckPreferencesTests.swift */,
 				33462448AAB6794E800C9237 /* PlanDeckWeeklyTests.swift */,
 				78E7ED5464364E9BBFB2E29F /* PlanDeckMemoryTests.swift */,
+				3416AB81096740993D3C428A /* PlanDeckMidnightTests.swift */,
 				2AD2E38E056C45A712145FE0 /* WeekDinnersTests.swift */,
 				3D22511695D60AB7605C3E09 /* SundayPlanNudgeTests.swift */,
 				90D56B9B410B5B753F50CA04 /* WeekGroceryPlanTests.swift */,
@@ -3406,6 +3409,7 @@
 				0C0EA7D8FD4FEDF95DD7B6A1 /* PlanDeckPreferencesTests.swift in Sources */,
 				0D34428E1A9BA274B2086BC6 /* PlanDeckWeeklyTests.swift in Sources */,
 				7DC34FAD135E41199256751E /* PlanDeckMemoryTests.swift in Sources */,
+				F2FEB261548578F153807E0E /* PlanDeckMidnightTests.swift in Sources */,
 				84042A9626ADFEDEEA2F48E6 /* WeekDinnersTests.swift in Sources */,
 				E75BC52EC57ED724A6299E74 /* SundayPlanNudgeTests.swift in Sources */,
 				B05380AF12499D9BF681C736 /* WeekGroceryPlanTests.swift in Sources */,
