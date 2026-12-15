@@ -65,6 +65,12 @@ struct HiddenSuggestionsTests {
         #expect(HiddenSuggestions.spokenCountLabel(0) == nil)
     }
 
+    @Test("counts use Latin digits and a British thousands comma on every device (SHIP_BAR F10)")
+    func countLabelDigits() {
+        #expect(HiddenSuggestions.countLabel(1_234) == "1,234 hidden")
+        #expect(HiddenSuggestions.spokenCountLabel(1_234) == "1,234 recipes hidden")
+    }
+
     @Test("no preferences hide nothing")
     func noPreferencesHideNothing() {
         #expect(HiddenSuggestions(recipes: Self.library, preferences: .empty).entries.isEmpty)

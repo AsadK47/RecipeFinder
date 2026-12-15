@@ -31,11 +31,17 @@ struct HiddenSuggestions: Equatable {
     /// The chip's words: "12 hidden"; nil when nothing is hidden. The chip takes its count from the feed's own pass
     /// (`DiscoveryFeedModel.leftOutCount`), so the reasons are only worked out when the sheet opens.
     static func countLabel(_ count: Int) -> String? {
-        count > 0 ? "\(count.formatted()) hidden" : nil
+        count > 0 ? "\(digits(count)) hidden" : nil
     }
 
     /// What VoiceOver says for it: "12 recipes hidden".
     static func spokenCountLabel(_ count: Int) -> String? {
-        count > 0 ? "\(count.formatted()) \(count == 1 ? "recipe" : "recipes") hidden" : nil
+        count > 0 ? "\(digits(count)) \(count == 1 ? "recipe" : "recipes") hidden" : nil
+    }
+
+    /// "1,234": Latin digits and a British separator whatever the device language, so the English words around the
+    /// count never carry "٣" (SHIP_BAR F10, like `BritishDate.dayNumber`).
+    private static func digits(_ count: Int) -> String {
+        count.formatted(.number.locale(BritishDate.locale))
     }
 }
