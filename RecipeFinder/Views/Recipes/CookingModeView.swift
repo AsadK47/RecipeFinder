@@ -188,7 +188,7 @@ struct CookingModeView: View {
     @ViewBuilder
     private var contentCard: some View {
         if current.isIngredientList {
-            CookingIngredientChecklist(recipe: recipe, completed: $completedItems)
+            CookingIngredientChecklist(recipe: recipe, completed: $completedItems, layout: layout)
         } else {
             stepCard
         }

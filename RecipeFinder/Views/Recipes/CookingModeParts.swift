@@ -11,6 +11,10 @@ struct CookingModeLayout: Equatable {
     let stepIngredientStyle: Font.TextStyle
     /// Centre the step when it fits; it still scrolls when it doesn't.
     let centersStep: Bool
+    /// Step 0, "Gather your ingredients": the same scale as the steps, so the first screen isn't the smallest.
+    let checklistTitleStyle: Font.TextStyle
+    let checklistRowStyle: Font.TextStyle
+    let checklistIconStyle: Font.TextStyle
 
     /// iPad layout only when both size classes are regular: a Plus/Max iPhone held sideways is regular *width* but
     /// compact height, and needs the phone's smaller type to fit a step in ~400 pt.
@@ -20,6 +24,9 @@ struct CookingModeLayout: Equatable {
         stepTextStyle = isPad ? .largeTitle : .title2
         stepIngredientStyle = isPad ? .title3 : .body
         centersStep = isPad
+        checklistTitleStyle = isPad ? .largeTitle : .title2
+        checklistRowStyle = stepIngredientStyle
+        checklistIconStyle = isPad ? .title2 : .title3
     }
 }
 
@@ -55,13 +62,14 @@ struct CookingProgressBar: View {
 struct CookingIngredientChecklist: View {
     let recipe: RecipeModel
     @Binding var completed: Set<Int>
+    var layout = CookingModeLayout(horizontal: .compact, vertical: .regular)
     @AppStorage("measurementSystem") private var measurementSystem: MeasurementSystem = .metric
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppTheme.spacing8) {
                 Text("Gather your ingredients")
-                    .font(.title2.weight(.bold))
+                    .font(.system(layout.checklistTitleStyle, weight: .bold))
                     .adaptiveForegroundColor()
                     .padding(.bottom, AppTheme.spacing8)
 
@@ -83,12 +91,12 @@ struct CookingIngredientChecklist: View {
         } label: {
             HStack(spacing: AppTheme.spacing16) {
                 Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
+                    .font(.system(layout.checklistIconStyle))
                     .foregroundStyle(isChecked ? AppTheme.accentColor : .white.opacity(0.6))
                     .frame(width: AppTheme.iconSize28)
 
                 Text(IngredientLineText.line(for: recipe.ingredients[i], scaleFactor: recipe.scaleFactor, system: measurementSystem))
-                    .font(.body)
+                    .font(.system(layout.checklistRowStyle))
                     .adaptiveForegroundColor()
                     .strikethrough(isChecked, color: .secondary)
                     .opacity(isChecked ? 0.5 : 1)

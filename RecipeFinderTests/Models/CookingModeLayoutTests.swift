@@ -29,6 +29,9 @@ struct CookingModeLayoutTests {
         #expect(layout.maxContentWidth == nil)
         #expect(layout.stepTextStyle == .title2)
         #expect(layout.stepIngredientStyle == .body)
+        #expect(layout.checklistTitleStyle == .title2)
+        #expect(layout.checklistRowStyle == .body)
+        #expect(layout.checklistIconStyle == .title3)
     }
 
     @Test("An iPad gets a readable column and larger step text")
@@ -37,5 +40,13 @@ struct CookingModeLayoutTests {
         #expect(layout.maxContentWidth == 760)
         #expect(layout.stepTextStyle == .largeTitle)
         #expect(layout.stepIngredientStyle == .title3)
+    }
+
+    @Test("An iPad's gather-your-ingredients list matches the step screens' larger type")
+    func iPadChecklistMatchesSteps() {
+        let layout = CookingModeLayout(horizontal: .regular, vertical: .regular)
+        #expect(layout.checklistTitleStyle == .largeTitle)
+        #expect(layout.checklistRowStyle == layout.stepIngredientStyle)
+        #expect(layout.checklistIconStyle == .title2)
     }
 }
