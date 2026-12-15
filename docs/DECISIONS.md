@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · Food preferences in screenshots (Inbox 🟡, eaa8dd0f..63041034)
+- **Food preferences in screenshots** (`agent/food-prefs-screenshots`): seed via a DEBUG launch arg folded into the
+existing UI-test reset (one tested function `prepareForUITesting`, not a second write in App.init). Only milk avoided:
+the commonest clash in the bundle, gives both shots. Discover's chip is already shot (49c) — not repeated; empty
+state's Show all not shot (needs a search hiding every hit) → left noted. Privacy 4.2: "used to choose suggestions"
+was untrue since Diet B (Recipes list filter + card/page marks) → reworded, open-ended. **Pre-mortem:** (1) seed
+leaks into later UI tests → every other launch clears it (unit test `…WithoutTheArgumentStartsWithNone`); (2) chip's
+✕ not tappable by id → coordinate fallback + `assertVisibleChange` fails visibly; (3) wording still untrue → two
+reviewers grep every `foodPreferences` reader.
+- Test rewrite (both reviewers): cards carry no mark while Fits you is on, so "no Has milk" couldn't fail; a named milk recipe hidden → Show all → marked proves the filter.
+
 ## 2026-12-15 · Plan deck past midnight (Inbox 🟡, 9444b453..28454de4)
 - drop past nights inside the deck (pure, tested) rather than reopen the deck — picks and
   passes made before midnight stay; the counter keeps the original night count ("3 of 4"), so it reads honestly that

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Food preferences in screenshots · 63041034
+- For you: The Privacy Policy now explains that your food preferences also tidy your recipe list while Fits you is on, and show on each recipe whether it fits you.
+- Behind the build: a new screenshot test seeds a milk-free profile and checks a milk recipe is set aside, then shown marked "Has milk"; two reviewers checked the wording against the code.
+
 ## 2026-12-15 · Plan left open across midnight · cd804bdb
 - For you: Plan left open past midnight now moves on to the new today by itself, so the day you see is always the right one.
 - Behind the build: a reviewer and a challenger both checked the change and agreed one extra refresh was redundant, removed before landing.
