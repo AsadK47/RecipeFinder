@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Add a recipe from an empty collection picker · 0b6003a2
+- For you: Adding recipes to a collection when your library is empty now offers Add a recipe, and a search that finds nothing offers Clear search.
+- Behind the build: a reviewer and a challenger traced the hand-off from the collection to the add flow sheet by sheet so the add screen always opens.
+
 ## 2026-12-15 · Add a recipe from an empty Plan picker · 8cc629f0
 - For you: When your library is empty, Plan's recipe picker now offers Add a recipe, and a Smart collection whose last recipe has moved on takes you back to your collections in one tap.
 - Behind the build: a reviewer and a challenger checked it; they caught a first-recipe badge that could have gone missing and a button that couldn't fill two collections, both fixed before landing.

@@ -1592,3 +1592,12 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Flow] After Add a recipe from Plan's picker, the import closes back to Plan; the picker doesn't reopen with the new recipe (F2/F6) — one more tap on +.
 - ⚔️ [Time] New device with iCloud sync on: the picker can show its empty state (now with Add a recipe) before the iCloud import lands — pre-existing; gate on `recipeStore.holdsWholeLibrary` if revisited.
 - ⚔️ [Tests] No UI test reaches either empty state (no launch argument empties the library; a smart collection empties only while open) — enum + navigation unit tests only.
+
+
+## 2026-12-15 (F11 slice 3, empty collection picker — accepted, not fixed)
+- ⚔️ [Flow] Add a recipe from a collection's picker lands on Recipes; the new recipe isn't put in that collection (F2/F6) — 5 taps to add it. Owner question: auto-add to the collection?
+- ⚔️ [Break] `OpenAddRecipeKey.defaultValue` posts `.openAddRecipe` at once (RecipeSearchModifiers.swift); if `CollectionDetailView` ever sits in a sheet without the Filters override, ContentView's add sheet is dropped and `addRecipeBusy` sticks true (badges + shared files held). Later: ContentView waits for `!isAnySheetUp()` like `openHeldFile`.
+- ⚔️ [Break] A collection deleted by sync while its picker is open can pop the screen before the picker's `onDismiss` runs — the tap does nothing (F3). Rare.
+- ⚔️ [Simplify] Flag + `onDismiss` hop now in 3 places (MealPlanningView, CollectionDetailView, SheetPresentationModifier) — refactor candidate.
+- ⚔️ [Tests] No UI test: `-ui-testing` seeds no manual collection and no launch arg empties the library; only `EmptyAction` unit tests. Queued with slice 2's.
+- ⚔️ [Docs] `\.openAddRecipe` env seam not in ARCHITECTURE.md; "No recipes yet" vs Smart collection's "No Recipes Yet" casing (pre-existing).

@@ -4,6 +4,16 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · Empty collection picker (F11 slice 3, 0b6003a2)
+- **F11 slice 3** (`agent/collection-picker-add-recipe`): `CollectionDetailView` is pushed inside Recipes' Filters sheet
+  (FilterSheet.swift:75), so posting `.openAddRecipe` straight away would be dropped by SwiftUI and leave ContentView's
+  `addRecipeBusy` stuck true (badges held). Chosen: picker onDismiss → `\.openAddRecipe` env action, which Filters
+  overrides to close itself and call `onAddRecipe` in its onDismiss. Rejected: own `ImportView` from the collection
+  (slice 2 reviewer: loses the badge hold). Accepted: the new recipe isn't auto-added to the collection; the cook lands
+  on Recipes. **Pre-mortem:** (1) button missing → `onAddRecipe` required, `EmptyAction(libraryIsEmpty:)` tests;
+  (2) add sheet never opens (dropped mid-dismissal) → both hops run in onDismiss; no UI test reaches an empty library
+  (accepted, same as slice 2); (3) "No results" offers add when library has recipes → `…ClearSearchWhenTheSearchEmptiedIt`.
+
 ## 2026-12-15 · Empty recipe pickers (F11 slice 2, 8cc629f0)
 - **F11 slice 2 (empty recipe pickers):** Plan's picker routes Add a recipe through ContentView's `openAddRecipe` (`.openAddRecipe` posted from the picker sheet's `onDismiss`) instead of presenting its own `ImportView`: ContentView's `addRecipeBusy` holds a first-import badge until the add sheet has closed (reviewer; ContentView.swift:27-29, 189-196). Smart collection empty state → "Back to collections" (dismiss), not Add a recipe: the grid hides empty smart collections, so the state is reached only when the last match leaves while open, and a new recipe can never fill Highly Rated / Recently Cooked (challenger). `onAddRecipe` required so the button can't silently vanish. **Pre-mortem:** (1) wrong action → `RecipePicker.EmptyAction` tests; (2) add sheet switches tab → `.openAddRecipe` maps to no tab (AppNavigationTests); (3) add sheet dropped mid-dismissal → posted from `onDismiss`; no automated catch (no launch arg empties the library).
 
