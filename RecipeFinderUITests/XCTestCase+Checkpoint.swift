@@ -15,14 +15,20 @@ extension XCTestCase {
 }
 
 extension XCTestCase {
-    /// A main tab's button: the tab bar's on iPhone; on iPad the tabs sit in a sidebar (a cell or button with the
-    /// tab's name) and `app.tabBars` finds nothing (Screenshots `device=ipad` run 49421040591).
+    /// A main tab's button: the tab bar's on iPhone. On iPad the tabs sit in a sidebar down the left edge, which is
+    /// neither a tab bar nor button/cell rows (Screenshots `device=ipad` runs 49421040591, 49423870275), so take the
+    /// first element named like the tab in the left third of the window (the screen's own title sits to its right).
     @MainActor
     func mainTab(_ app: XCUIApplication, _ name: String) -> XCUIElement {
         guard UIDevice.current.userInterfaceIdiom == .pad else { return app.tabBars.buttons[name] }
-        let types = [XCUIElement.ElementType.button, .cell].map { NSNumber(value: $0.rawValue) }
-        return app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label == %@ AND elementType IN %@", name, types)).firstMatch
+        let named = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name))
+        let edge = app.windows.firstMatch.frame.width / 3
+        for index in 0..<min(named.count, 12) {
+            let element = named.element(boundBy: index)
+            if element.frame.midX < edge, element.isHittable { return element }
+        }
+        if named.count > 0 { print("mainTab \(name): no sidebar match\n\(app.debugDescription)") }
+        return named.firstMatch
     }
 
     /// Opens the Settings tab at its first screen (Profile row, then the settings): a screen left pushed there earlier
