@@ -14,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ iPad cooking checklist type landed (cc4ebb31..10be72a2, looked at `ipad-66-cooking-checklist`). ✅ Stores rename of a store changed elsewhere landed (410694ae..71b5b8f3). ✅ F10 weekday names landed (882d61f9..9f36eb21). Owner issues #45/#43/#37/#36/#35 wait on the owner's device check — don't rework. Next: per Queue launch order (owner tickets → 🔴 → 🐞 → must-ship → user-visible 🟡); new Inbox 🟡 full screenshot class fails on iPad.
+✅ F10 relative date + day digits landed (f9a38979..dce3c4a7). Owner issues #45/#43/#37/#36/#35 wait on the owner's device check — don't rework. Next: per Queue launch order (owner tickets → 🔴 → 🐞 → must-ship → user-visible 🟡); 🔴 lines are the website session's; 🐞 Shuffle breakfasts needs the owner's Mac art; next 🐞-class: F10 `HiddenSuggestions` digits, else Inbox 🟡 full screenshot class fails on iPad.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first

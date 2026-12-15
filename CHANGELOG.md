@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Dates and day numbers in English on every phone · dce3c4a7
+- For you: A recipe's "last cooked" line and Plan's day numbers now read in the app's English with everyday digits, whatever language your phone is set to.
+- Behind the build: new tests run both on French and Arabic calendars; a reviewer and a challenger each found no defects.
+
 ## 2026-12-15 · Day names in English on every phone · 9f36eb21
 - For you: Plan's day letters, "Saturday dinner" and "Planned for Wednesday", plus Me's "Cooking since" line, now read in the app's English whatever language your phone is set to.
 - Behind the build: new tests run the Plan labels on a French-language calendar and a Buddhist calendar; a reviewer spotted a test that couldn't fail, rebuilt on a UTC+14 clock before landing.

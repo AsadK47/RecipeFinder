@@ -1565,3 +1565,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-12-15 (Stores rename of a changed store — accepted, not fixed)
 - ⚔️ [Tests] `GroceryStoreViews.rename(_:)` wiring (result → `nameError`) has no test; the pure `StoreRenameResult.failureMessage` and `renameStore` outcomes are tested. View glue, same gap as earlier view-glue cases.
 - ⚔️ [DRY] "You already have a store called X." is built in `addStore` (GroceryStoreViews.swift:166) and in `StoreRenameResult.failureMessage` — a wording change must touch both.
+
+## 2026-12-15 (F10 relative date + day digits — accepted, not fixed)
+- ⚔️ [Tests] `britishRelativeIsEnglish`/`britishDayNumberUsesLatinDigits` pass a French/Arabic *calendar* locale but run on an English simulator, so a regression back to `Locale.current` would still pass; needs a locale seam or a non-English test plan (same gap as the weekday tests).
+- ⚔️ [Perf] `BritishDate.relative` builds a `RelativeDateTimeFormatter` per body render; one card, and `Date.RelativeFormatStyle` takes no `relativeTo` on iOS 17.5, so kept.
