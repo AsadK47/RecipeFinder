@@ -881,8 +881,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         settle()
         snap(app, "76-recipes-fits-you")
 
-        let search = app.textFields.matching(NSPredicate(format: "placeholderValue == 'What would you like to eat?'"))
-            .firstMatch
+        let search = app.textFields["recipes.search"]
         XCTAssertTrue(search.waitForExistence(timeout: 5), "Recipes should have its search field.")
         search.tap()
         search.typeText("American Pancakes")

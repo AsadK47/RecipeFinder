@@ -29,7 +29,8 @@ struct RecipeSearchHeader: View {
                 AppSearchField(
                     text: $searchText,
                     placeholder: "What would you like to eat?",
-                    isFocused: isSearchFocused
+                    isFocused: isSearchFocused,
+                    accessibilityID: "recipes.search"
                 )
                 CircleButton(icon: "line.3.horizontal.decrease", action: onToggleFilters)
                     .accessibilityLabel("Filter recipes")
