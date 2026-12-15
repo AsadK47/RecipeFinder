@@ -224,7 +224,7 @@ struct ScreenRulesTests {
     /// ✕ closes a viewer through `SheetCloseButton` / `.sheetCloseButton()`; these are other jobs for the glyph.
     static let xmarkCircleUses: Set<String> = [
         "AppSearchField.swift", "FilterChip.swift", "RecipeEmptyStateView.swift", "RecipePhotoManagerSheet.swift",
-        "QuickSnackSheet.swift"
+        "QuickSnackSheet.swift", "RecipePicker.swift"
     ]
 
     @Test("Every close button is the shared ✕")
