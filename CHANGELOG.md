@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Amounts like 250.5 g keep their value when you edit · cbd00941
+- For you: Editing an ingredient now keeps amounts like 250.5 g, 0.004 kg and ⅙ tsp exactly as saved, and sixths show as ⅙ and ⅚ across the app.
+- Behind the build: new tests failed on the old code first; a reviewer and a challenger both caught sixths rounding to six decimals, fixed before landing.
+
 ## 2026-12-15 · Decimal amounts keep their value when you edit · 0a288018
 - For you: Decimal amounts like 1250.3 g now read with a full stop and no thousands comma on every phone, so editing that ingredient keeps the amount you had.
 - Behind the build: two new tests failed on the old code before the fix; a reviewer caught a test value that showed as a fraction, swapped before landing.

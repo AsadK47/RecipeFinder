@@ -14,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ F10 quantity digits landed (b4f8bdc0..0a288018). Next: new Inbox 🐞 *Editor amounts ≥100 with a fraction lose the whole number* (data loss on edit; test first in `IngredientLineTextTests.editPrefillRoundTrips` with 250.5 g), then F10 `Text("\(Int)")` sites (unconfirmed — check iOS locale resolution first), else Inbox 🟡 full screenshot class fails on iPad. BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
+✅ Editor amounts landed (f47c2e5e..cbd00941). Next: new Inbox 🐞 *Typed "1,250 g" saves 1.25 g; "2.4 400g tins" saves 400 g* (test first in `IngredientLineTextTests`), then F10 `Text("\(Int)")` sites (unconfirmed — check iOS locale resolution first), else Inbox 🟡 full screenshot class fails on iPad. BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
