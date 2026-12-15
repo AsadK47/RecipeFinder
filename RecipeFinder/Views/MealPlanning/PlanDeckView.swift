@@ -16,6 +16,7 @@ struct PlanDeckView: View {
     @State private var exitEdge: Edge? = .trailing
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
 
     private static let swipeThreshold: CGFloat = 110
 
@@ -47,6 +48,21 @@ struct PlanDeckView: View {
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityIdentifier("planDeck")
+        // Left open across midnight: the night on screen is over, so move to tonight (Inbox 🟡 2026-12-13).
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { dropPastNights() }
+        }
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in () }) {
+                dropPastNights()
+            }
+        }
+    }
+
+    private func dropPastNights() {
+        withAnimation(.appGentle) {
+            if deck.dropPastNights(today: Date()) { drag = .zero }
+        }
     }
 
     // MARK: - Parts
@@ -219,7 +235,8 @@ struct PlanDeckView: View {
 
     private func plan() {
         send(.trailing) { deck in
-            guard let card = deck.current else { return }
+            // The day changed with no notice yet (e.g. just woken): show tonight's card rather than plan a past night.
+            guard !deck.dropPastNights(today: Date()), let card = deck.current else { return }
             onPlan(PlanDeck.Pick(day: card.day, recipe: card.recipe))
             deck.plan()
         }

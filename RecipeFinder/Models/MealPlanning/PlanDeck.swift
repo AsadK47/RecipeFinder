@@ -186,6 +186,18 @@ struct PlanDeck {
         nextNight()
     }
 
+    /// Left open across midnight: moves past every night before `today`, so a dish is never planned on a night that's
+    /// over. Picks already made stay. Returns whether the card on screen changed.
+    @discardableResult
+    mutating func dropPastNights(today: Date) -> Bool {
+        let start = calendar.startOfDay(for: today)
+        guard current != nil, dayIndex < days.count, days[dayIndex] < start else { return false }
+        while dayIndex < days.count, days[dayIndex] < start { dayIndex += 1 }
+        shownTonight = []
+        current = deal()
+        return true
+    }
+
     private mutating func nextNight() {
         dayIndex += 1
         shownTonight = []
