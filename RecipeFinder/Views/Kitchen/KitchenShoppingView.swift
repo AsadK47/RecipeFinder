@@ -303,7 +303,10 @@ struct KitchenShoppingView: View {
 
     @ViewBuilder
     private var shoppingMenu: some View {
-        Button { showShoppingQuickAdd = true } label: { Label("Quick add", systemImage: "plus.circle") }
+        // An empty list shows Add items, which opens the same sheet: one way in at a time (F5).
+        if !shopping.items.isEmpty {
+            Button { showShoppingQuickAdd = true } label: { Label("Quick add", systemImage: "plus.circle") }
+        }
         Button { showManageStores = true } label: { Label("Stores", systemImage: "storefront") }
         Button(action: shareShoppingList) { Label("Share Groceries", systemImage: "square.and.arrow.up") }
         Button(action: toggleCollapseAll) {
