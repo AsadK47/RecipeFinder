@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · Groceries empty → Add items (F11 slice 1, 25020232)
+- **Groceries empty → Add items** (F11): button opens the existing Quick add sheet (same as More › Quick add, like At home's empty "Add ingredient" mirrors its menu) rather than focusing the header field — a focus-only button would duplicate the visible field. **Pre-mortem:** (1) button shows but sheet doesn't open → UI test `assertVisibleChange` on "Quick add"; (2) picked item not on the list (F2) → test asserts "Apples" row; (3) plan card replaces the empty message so no button → test taps Not now first; plan card has its own Add button anyway; Quick add stays in the menu while the plan card shows (2 reviewers 2026-12-15).
+
 ## 2026-12-15 · Import times still short (Inbox 🟡, 65151cd8)
 - **Import times still short** (`agent/import-times-short`): `nextLabel` also takes a label word + its number with no
   colon ("Serves 4", OCR "Cook 30"); "Rest"/"Active" need "time" (alone they are a step, as glued); `lineEnd` takes

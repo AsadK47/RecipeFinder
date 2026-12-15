@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Add items on an empty Groceries list · 25020232
+- For you: An empty Groceries list now has an Add items button that opens Quick add, so you can fill it with everyday items in a couple of taps.
+- Behind the build: a new UI test failed first without the button; a reviewer and a challenger then tightened the test and kept Quick add one way in at a time.
+
 ## 2026-12-15 · Import times read whole · 65151cd8
 - For you: Imported and pasted recipes now read time ranges in full when "Serves 4", a "|" or the Ingredients heading follows on the same line, so "45 minutes to 1 hour Serves 4" saves as 1 hour.
 - Behind the build: new test cases failed first on the old reader; a reviewer and a challenger then found three more misreads, fixed with tests before landing.

@@ -1581,3 +1581,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Tests] `RecipeFinderScreenshotTests.swift:892-894` `XCTAssertFalse(hasMilk.exists)` can't fail: "Show all" only renders when the list is empty (`RecipeSearchView.swift:155`). The `.appears(hasMilk)` pre-check in `assertVisibleChange` already covers it; kept (removing an assertion = weakening).
 - ⚔️ [Break] `testCaptureRecipesFitsYou` doesn't call `dismissBadgeSheet(app)` after launch (20 other tests do); a badge sheet left by an earlier run could cover the chip. Green in Screenshots 49546687786 and UI tests 49550010460.
 - ⚔️ [Tests] Deleting the `prepareForUITesting` call from `RecipeFinderApp.init` fails no unit test (they call the function directly); only Screenshots/UI tests catch it.
+
+## 2026-12-15 (F11 slice 1, Groceries empty → Add items — accepted, not fixed)
+- ⚔️ [Tests] No UI test for the plan-card case of the To buy menu (empty list + plan card → Quick add stays in More); the test taps Not now first, so it only checks the menu without the card.
+- ⚔️ [Break] `emptyToBuy` (RecipeFinderSheetPresentationUITests) clears through More › Clear groceries; a list the clear leaves non-empty would fail the empty-state assert rather than skip.
+- ⚔️ [Break] `dismissBadgeSheet` swipes down from 25% height; called while Quick add is open it could close the sheet instead of a badge sheet. Green in 49629947927.
+
