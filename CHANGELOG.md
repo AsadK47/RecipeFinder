@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Day names in English on every phone · 9f36eb21
+- For you: Plan's day letters, "Saturday dinner" and "Planned for Wednesday", plus Me's "Cooking since" line, now read in the app's English whatever language your phone is set to.
+- Behind the build: new tests run the Plan labels on a French-language calendar and a Buddhist calendar; a reviewer spotted a test that couldn't fail, rebuilt on a UTC+14 clock before landing.
+
 ## 2026-12-15 · Store rename when a store changed elsewhere · 71b5b8f3
 - For you: In Groceries › Manage Stores, renaming a store that was just deleted or renamed on another of your devices now tells you it changed there, so you know the list is up to date.
 - Behind the build: new tests cover every rename outcome — saved, blank name, name in use and store changed elsewhere; a challenger caught the first wording missing the rename case, fixed before landing.
