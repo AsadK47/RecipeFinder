@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-15 Inbox 🐞 F10 `HiddenSuggestions` digits — `agent/f10-hidden-digits`: `digits(_:)` pins en_GB number format; test `countLabelDigits`; waiting on Build & Test.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing. If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -15,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ F10 relative date + day digits landed (f9a38979..dce3c4a7). Owner issues #45/#43/#37/#36/#35 wait on the owner's device check — don't rework. Next: per Queue launch order (owner tickets → 🔴 → 🐞 → must-ship → user-visible 🟡); 🔴 lines are the website session's; 🐞 Shuffle breakfasts needs the owner's Mac art; next 🐞-class: F10 `HiddenSuggestions` digits, else Inbox 🟡 full screenshot class fails on iPad.
+✅ F10 HiddenSuggestions digits landed (24d0b54a..32dc4084). Owner issues #45/#43/#37/#36/#35 wait on the owner's device check — don't rework. Next: per Queue launch order (owner tickets → 🔴 → 🐞 → must-ship → user-visible 🟡); 🔴 lines are the website session's; 🐞 Shuffle breakfasts needs the owner's Mac art; next 🐞-class: F10 leftovers (RecipeFormatters `NumberFormatter()` quantities first — confirm device-locale digits with an ar_EG test), else Inbox 🟡 full screenshot class fails on iPad. BACKLOG.md is 162 KB (cap 160): 16 Dec rotation moves the 13 Dec Log lines.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Hidden-recipe count in everyday digits · 32dc4084
+- For you: Discover's "12 hidden" count, and what VoiceOver reads for it, now use everyday digits whatever language your phone is set to.
+- Behind the build: a reviewer and a challenger both caught that the first test couldn't fail on an English simulator, so it now runs on Arabic and French settings and was seen failing on the old code.
+
 ## 2026-12-15 · Dates and day numbers in English on every phone · dce3c4a7
 - For you: A recipe's "last cooked" line and Plan's day numbers now read in the app's English with everyday digits, whatever language your phone is set to.
 - Behind the build: new tests run both on French and Arabic calendars; a reviewer and a challenger each found no defects.
