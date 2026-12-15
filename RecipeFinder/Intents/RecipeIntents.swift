@@ -52,11 +52,17 @@ struct WhatsForDinnerIntent: AppIntent {
         return "Tonight's dinner is \(dinner.trimmed)."
     }
 
+    /// Tonight's dinner title for `plan`, its recipe's current title read by id through `liveName`; nil with no plan.
+    static func dinner(_ plan: MealPlanModel?, liveName: (UUID) -> String?) -> String? {
+        guard let plan else { return nil }
+        return dinnerName(planned: plan.recipeName, live: liveName(plan.recipeId))
+    }
+
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let dinner: String? = await MainActor.run {
-            guard let plan = MealPlanningManager.shared.mealPlan(for: Date(), mealTime: .dinner) else { return nil }
-            let live = PersistenceController.shared.fetchRecipe(withId: plan.recipeId)?.name
-            return Self.dinnerName(planned: plan.recipeName, live: live)
+            Self.dinner(MealPlanningManager.shared.mealPlan(for: Date(), mealTime: .dinner)) {
+                PersistenceController.shared.fetchRecipe(withId: $0)?.name
+            }
         }
         return .result(value: dinner ?? "", dialog: IntentDialog(stringLiteral: Self.reply(dinner: dinner)))
     }

@@ -275,6 +275,16 @@ import Testing
         #expect(WhatsForDinnerIntent.dinnerName(planned: "Fish pie", live: "Smoked fish pie\n") == "Smoked fish pie")
     }
 
+    /// The intent's wiring: the plan's recipe id is what's looked up, and its live title is what's spoken.
+    @Test func whatsForDinnerLooksUpThePlannedRecipeById() {
+        let plan = MealPlanModel(recipeId: id, recipeName: "Fish pie", date: Date(), mealTime: .dinner)
+        let other = UUID()
+        let titles = [id: "Smoked fish pie", other: "Dal"]
+        #expect(WhatsForDinnerIntent.dinner(plan) { titles[$0] } == "Smoked fish pie")
+        #expect(WhatsForDinnerIntent.dinner(plan) { _ in nil } == "Fish pie")
+        #expect(WhatsForDinnerIntent.dinner(nil) { titles[$0] } == nil)
+    }
+
     @Test func whatsForDinnerKeepsThePlannedNameWhenTheRecipeIsGoneOrBlank() {
         #expect(WhatsForDinnerIntent.dinnerName(planned: "Fish pie\n", live: nil) == "Fish pie")
         #expect(WhatsForDinnerIntent.dinnerName(planned: "Fish pie", live: "  \n") == "Fish pie")
