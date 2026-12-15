@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · Plan deck past midnight (Inbox 🟡, 9444b453..28454de4)
+- drop past nights inside the deck (pure, tested) rather than reopen the deck — picks and
+  passes made before midnight stay; the counter keeps the original night count ("3 of 4"), so it reads honestly that
+  nights were skipped. Also guarded inside Plan it, since a suspended app may not have had the day-change notice yet.
+  **F10 `Text("\(Int)")` sites closed with no change** (deductive): the app target ships no `.lproj`/`.xcstrings`
+  (`knownRegions` en, Base), so `Locale.current` resolves to `en_<region>` — Latin digits; the six values are counts
+  < 1000, so no grouping separator appears. **Pre-mortem:** (1) notice not delivered while suspended → guard in
+  Plan it + scene active; (2) every night over leaves an empty finished card → `everyNightOverFinishesTheDeck`;
+  (3) dropping loses a pick → `picksMadeBeforeMidnightAreKept`. View wiring has no test (unconfirmed on device).
+- Review round 1 (reviewer + challenger agreed): the old card flew off as if planned while nothing saved → `send` fades a night that ended and acts on nothing; closing copy "It's a new day" only when every night ended (round 2: not when nights remain).
+
 ## 2026-12-15 · Thousands comma and count before a pack (Inbox 🐞, 1d4f0def..9a0a4345)
 - `IngredientLineParser.joiningThousands`: 1–3 digits (not 0) + 3-digit comma groups = thousands ("1,250 g" → 1250);
   one group before a kg/l/lb spelling in `UnitConversion.unitSynonyms` stays a decimal comma ("1,500 kg", "1,500

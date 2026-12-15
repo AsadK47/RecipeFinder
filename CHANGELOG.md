@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Plan my week across midnight · 28454de4
+- For you: Plan my week left open past midnight now moves on to tonight, so a dinner is never planned on a night that's already over.
+- Behind the build: a reviewer and a challenger both caught the first version showing a planned card while nothing was saved, fixed with tests before landing.
+
 ## 2026-12-15 · Thousands and tin counts in typed ingredients · 9a0a4345
 - For you: Typing "1,250 g flour" now saves 1250 g, and "2 400g tins chopped tomatoes" saves 800 g, the same as "2 x 400g tins"; European amounts like "1,5 dl" and "1,500 kg" still read as decimals.
 - Behind the build: new tests failed on the old code first; a challenger caught two cases the first fix got wrong, fixed with tests before landing.
