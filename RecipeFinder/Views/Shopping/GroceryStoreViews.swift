@@ -168,10 +168,7 @@ struct GroceryStoresSheet: View {
     }
 
     private func rename(_ store: String) {
-        guard !shopping.renameStore(store, to: renameText) else { return }
-        nameError = renameText.isBlank
-            ? "A store needs a name."
-            : "You already have a store called \(renameText.trimmed)."
+        nameError = shopping.renameStore(store, to: renameText).failureMessage(store: store, newName: renameText)
     }
 }
 

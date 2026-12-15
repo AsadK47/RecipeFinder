@@ -15,7 +15,7 @@ protocol ShoppingListManaging: AnyObject, Observable {
     func addItem(name: String, quantity: Int, unit: String, category: String?)
     func updateCategory(at index: Int, category: String)
     @discardableResult func addStore(_ name: String) -> Bool
-    @discardableResult func renameStore(_ store: String, to newName: String) -> Bool
+    @discardableResult func renameStore(_ store: String, to newName: String) -> StoreRenameResult
     func deleteStore(_ store: String)
     func setStore(_ store: String, assigned: Bool, forItemIDs ids: Set<UUID>)
     func updateQuantity(at index: Int, quantity: Int)
@@ -249,11 +249,13 @@ final class ShoppingListManager: ShoppingListManaging {
         return true
     }
 
-    /// Renames a store and every item tagged with it; false (nothing saved) when the new name is blank or taken.
+    /// Renames a store and every item tagged with it; anything but `.renamed` saved nothing.
     @discardableResult
-    func renameStore(_ store: String, to newName: String) -> Bool {
-        guard let index = stores.firstIndex(of: store),
-              let valid = GroceryStoreNames.validated(newName, existing: stores.filter { $0 != store }) else { return false }
+    func renameStore(_ store: String, to newName: String) -> StoreRenameResult {
+        guard let index = stores.firstIndex(of: store) else { return .storeGone }
+        guard let valid = GroceryStoreNames.validated(newName, existing: stores.filter { $0 != store }) else {
+            return newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .blankName : .nameTaken
+        }
         var renamed = stores
         renamed[index] = valid
         saveStores(renamed)
@@ -263,7 +265,7 @@ final class ShoppingListManager: ShoppingListManaging {
             updated.stores = item.stores.map { $0 == store ? valid : $0 }
             return updated
         })
-        return true
+        return .renamed
     }
 
     /// Removes a store; its items stay on the list, untagged from it. The list is written (and synced) only when an item

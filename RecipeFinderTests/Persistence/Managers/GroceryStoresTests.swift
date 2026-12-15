@@ -141,9 +141,44 @@ struct GroceryStoresTests {
         let id = try #require(sut.items.first?.id)
         sut.setStore("Sainsburys", assigned: true, forItemIDs: [id])
 
-        #expect(sut.renameStore("Sainsburys", to: "Sainsbury's"))
+        #expect(sut.renameStore("Sainsburys", to: "Sainsbury's") == .renamed)
         #expect(sut.stores == ["Sainsbury's"])
         #expect(sut.items.first?.stores == ["Sainsbury's"])
+    }
+
+    /// Owner #45 follow-up: the Stores sheet said "You already have a store called X" when the store had gone.
+    @Test("Renaming a store another device deleted says it's gone and saves nothing")
+    func renameGoneStoreSaysGone() throws {
+        let sut = ShoppingListManager(storage: try makeStorage(), shoppingListStore: InMemoryShoppingListStore())
+        sut.addStore("Lidl")
+
+        #expect(sut.renameStore("Aldi", to: "Aldi Express") == .storeGone)
+        #expect(sut.stores == ["Lidl"])
+    }
+
+    @Test("Renaming to a blank or taken name says why and saves nothing")
+    func renameBlankOrTakenSaysWhy() throws {
+        let sut = ShoppingListManager(storage: try makeStorage(), shoppingListStore: InMemoryShoppingListStore())
+        sut.addStore("Lidl")
+        sut.addStore("Tesco")
+
+        #expect(sut.renameStore("Lidl", to: "   ") == .blankName)
+        #expect(sut.renameStore("Lidl", to: "tesco") == .nameTaken)
+        #expect(sut.stores == ["Lidl", "Tesco"])
+    }
+
+    @Test("Each rename failure has its own message", arguments: [
+        (StoreRenameResult.blankName, "A store needs a name."),
+        (.nameTaken, "You already have a store called Tesco."),
+        (.storeGone, "Lidl isn't in your stores any more — it may have been deleted on another device."),
+    ])
+    func renameFailureMessages(result: StoreRenameResult, expected: String) {
+        #expect(result.failureMessage(store: "Lidl", newName: " Tesco ") == expected)
+    }
+
+    @Test("A successful rename has no message")
+    func renamedHasNoMessage() {
+        #expect(StoreRenameResult.renamed.failureMessage(store: "Lidl", newName: "Lidl Plus") == nil)
     }
 
     @Test("Deleting a store untags its items but keeps them")

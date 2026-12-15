@@ -95,3 +95,22 @@ enum GroceryStoreNames {
         return taken ? nil : name
     }
 }
+
+/// What happened when the cook renamed a store, so the Stores sheet can say why a rename didn't save.
+enum StoreRenameResult: Equatable, Sendable {
+    case renamed
+    case blankName
+    case nameTaken
+    /// The store left the list (deleted on another device via iCloud) while the rename alert was open.
+    case storeGone
+
+    /// The alert text for a rename that didn't save; nil when it did.
+    func failureMessage(store: String, newName: String) -> String? {
+        switch self {
+        case .renamed: nil
+        case .blankName: "A store needs a name."
+        case .nameTaken: "You already have a store called \(newName.trimmingCharacters(in: .whitespacesAndNewlines))."
+        case .storeGone: "\(store) isn't in your stores any more — it may have been deleted on another device."
+        }
+    }
+}
