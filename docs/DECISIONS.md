@@ -4,6 +4,16 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · Import keeps a "2 x" multipack count (Inbox 🐞, 82e9bace..26c5ce9b)
+- multiply into one amount (800 g, name "tins chopped tomatoes") rather than keep "2 × 400 g"
+  — an ingredient is one quantity + unit, so 800 g scales with servings, sums on the shopping list and converts.
+  Multiplied only when a real unit other than inch follows ("2 x 20cm tins", "4 x 6 inch tortillas" are sizes);
+  fractions count ("2 x 1/2 cup" → 1 cup); the decimal comma rule runs after the count ("2 x 1,5 kg" → 3 kg).
+  Accepted: "4 x 150g salmon fillets" → 600 g loses the fillet count (owner taste if it matters). **Pre-mortem:** (1) a dimension line "7.5 x 20 cm"
+  read as 150 cm → 4b only fires at line start before a digit, unit test; (2) a count >1 multiplied twice by the
+  6b artifact loop → corpus case; (3) quantityText disagrees with quantity → corpus checks quantity, fixture checks
+  the import path.
+
 ## 2026-12-15 · iPad cooking layout (owner #31, f78fb37e..f9f444f9)
 - readable column (760 pt, ~40 chars/line at 34 pt) + larger type, not ingredients beside the
   step — one column keeps the iPhone order and code path; iPhone values pinned by a test so frame 5 on iPhone can't

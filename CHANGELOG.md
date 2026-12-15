@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Imports keep "2 x 400g" counts · 26c5ce9b
+- For you: When an imported recipe lists "2 x 400g tins chopped tomatoes", the ingredient now reads 800 g, so servings, Groceries and conversions use the full amount; tin and cake-tin sizes like "2 x 20cm tins" stay as written.
+- Behind the build: a new import sample and nine parser tests failed on the old code before the fix; a reviewer and a challenger both caught sizes being multiplied, fixed before landing.
+
 ## 2026-12-15 · Cooking mode on iPad · f9f444f9
 - For you: On iPad, cooking mode now shows each step in large, easy-to-read text in a centred column, with the step's ingredients beneath it, so you can follow along from across the counter.
 - Behind the build: a new tested layout picks the iPad look only on a full iPad screen, so iPhones look the same as before; a reviewer and a challenger each caught one layout case, both fixed before landing.
