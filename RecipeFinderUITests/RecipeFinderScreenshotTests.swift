@@ -1478,6 +1478,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let frameStep = "Step 5 of 8"
         let position = app.descendants(matching: .any).matching(identifier: "cooking.progress").firstMatch
         XCTAssertTrue(position.waitForExistence(timeout: 5), "Cooking mode should show its position.")
+        // Step 0, the ingredient checklist: on iPad it should share the steps' large type (CookingModeLayout).
+        settle(1)
+        snap(app, "66-cooking-checklist")
         for _ in 0..<8 where position.value as? String != frameStep {
             checkpoint(app, "showcase step \(position.value as? String ?? "")")
             app.buttons["cooking.next"].tap()
