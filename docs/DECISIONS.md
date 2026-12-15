@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · iPad cooking layout (owner #31, f78fb37e..f9f444f9)
+- readable column (760 pt, ~40 chars/line at 34 pt) + larger type, not ingredients beside the
+  step — one column keeps the iPhone order and code path; iPhone values pinned by a test so frame 5 on iPhone can't
+  drift. Rejected: a side-by-side split (two scroll regions, more code). **Pre-mortem:** (1) long step can't scroll on
+  iPad → `ViewThatFits` falls back to ScrollView; (2) iPhone layout changes → `compactWidthIsUnchanged`; (3) iPad still
+  looks empty → look at `ipad-appstore-5-cooking` from Screenshots `device=ipad`. Challenger: Max iPhone landscape is
+  regular width → gate on both size classes (table test). Accepted: checklist keeps `.body` on iPad (next 🟡).
+
 ## 2026-12-14 · Launch kit frame 1, import (owner #31, af0a0afa..37413d32)
 - a DEBUG `-import-fixture` fetcher answers any link with a local
   JSON-LD page read by the real parser — the frame can't depend on (or show) someone else's blog; link on

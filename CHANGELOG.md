@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Cooking mode on iPad · f9f444f9
+- For you: On iPad, cooking mode now shows each step in large, easy-to-read text in a centred column, with the step's ingredients beneath it, so you can follow along from across the counter.
+- Behind the build: a new tested layout picks the iPad look only on a full iPad screen, so iPhones look the same as before; a reviewer and a challenger each caught one layout case, both fixed before landing.
+
 ## 2026-12-14 · Stores swipe away cleanly · 8d03cf22
 - For you: In Groceries › Manage Stores, swiping a store away now closes the gap neatly, and once the last one goes the list shows "No stores yet" under the box where you add one.
 - Behind the build: new tests add two stores, swipe each away and check every row still shows something; a reviewer and a challenger found 6 gaps in the test, all fixed before landing.
