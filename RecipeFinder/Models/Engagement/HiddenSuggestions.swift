@@ -32,12 +32,12 @@ struct HiddenSuggestions: Equatable {
     /// (`DiscoveryFeedModel.leftOutCount`), so the reasons are only worked out when the sheet opens.
     /// `deviceLocale` is the phone's own (a seam for tests): the count ignores it, like `BritishDate.dayNumber`.
     static func countLabel(_ count: Int, deviceLocale: Locale = .current) -> String? {
-        count > 0 ? "\(digits(count)) hidden" : nil
+        count > 0 ? "\(count.formatted(.number.locale(deviceLocale))) hidden" : nil
     }
 
     /// What VoiceOver says for it: "12 recipes hidden".
     static func spokenCountLabel(_ count: Int, deviceLocale: Locale = .current) -> String? {
-        count > 0 ? "\(digits(count)) \(count == 1 ? "recipe" : "recipes") hidden" : nil
+        count > 0 ? "\(count.formatted(.number.locale(deviceLocale))) \(count == 1 ? "recipe" : "recipes") hidden" : nil
     }
 
     /// "1,234": Latin digits and a British separator whatever the device language, so the English words around the
