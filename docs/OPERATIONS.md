@@ -40,8 +40,9 @@ All push a short notification to the owner. Their full prompts live in the owner
 - [ ] Two-factor sign-in (passkeys where offered): GitHub, Apple ID (developer account), both Gmail accounts, Cloudflare.
 - [ ] App Store Connect API key used by CI has the **App Manager** role (not Admin). Rotate yearly — next: Nov 2027.
 - [ ] Mac: FileVault on; the SSH key that signs commits has a passphrase.
-- [x] GitHub → repo Settings → Advanced Security: secret scanning + push protection, private vulnerability reporting,
-  Dependabot alerts (2026-11-21).
+- [x] GitHub → repo Settings → Advanced Security: secret scanning + push protection, Dependabot alerts (2026-11-21).
+- [ ] Private vulnerability reporting: off (`private-vulnerability-reporting` → `enabled:false`, checked 2026-12-15).
+  Turn it on in Settings → Code security, then add the Security-tab button back to `SECURITY.md`.
 - [x] Domain transfer lock + DNSSEC (Cloudflare, checked 2026-11-21).
 - [ ] Sept 2027: renew the CI signing certificate (expires 2027-11-10) and update the GitHub secrets.
 - [ ] Before Mar 2027: CI builds with Xcode 27 / iOS 27 SDK (Apple ITMS-90725; agents — see BACKLOG).
