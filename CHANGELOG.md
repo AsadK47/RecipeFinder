@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Tonight's dinner on Discover follows iCloud · e4ae5975
+- For you: A dinner planned for tonight on another device now appears on Discover's Tonight line as soon as it syncs, while Discover is open.
+- Behind the build: a reviewer and a challenger checked it and caught a case where a weekly meal you took off could come back, fixed before landing.
+
 ## 2026-12-15 · Recipes empty state Show all icon · 15c31eef
 - For you: When Fits you sets recipes aside, the Show all button now carries an eye, so it clearly brings them back; the "Add recipes with +" tip sits neatly centred in its card.
 - Behind the build: a reviewer and a challenger both checked the change, and the screenshots of both screens were looked at before landing.

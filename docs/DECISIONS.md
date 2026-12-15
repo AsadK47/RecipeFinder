@@ -4,6 +4,16 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · Discover follows today's plans (Inbox 🟡 Today refresh, e4ae5975)
+- **Discover watches today's plans** (`agent/discover-watches-plan`): watch `mealPlanning.mealPlans(for: today)` (Hashable
+  `[MealPlanModel]`, read via Observation through the protocol existential), not `plannedRecipeIDs` — ids miss a
+  cooked tick or a swap to a recipe already planned elsewhere. The hook recomputes `TonightDinner.toCook` only, no
+  `propagateRecurring` (reviewer: mid-import it could rebuild a weekly copy taken off elsewhere; Series.swift:60). Rejected: a manager callback/notification (new API for
+  one view). *Unconfirmed*: no test can deliver an iCloud import into a live Discover (same class as #36/#37).
+  **Pre-mortem:** (1) loop → hook doesn't write plans; (2) Observation not tracked
+  through `any MealPlanningManaging` → same pattern as ContentView:347 `plannedRecipeIDs`; (3) tonight line flickers
+  on unrelated plan edits → value only changes when today's plans change.
+
 ## 2026-12-15 · Recipes empty state Show all icon (Inbox 🟡, 15c31eef)
 - **Show all icon** (`agent/empty-state-show-all`): icon is a `RecipeEmptyStateView.clearActionIcon` parameter (default
   ✕ for Clear Search, which does clear); Fits you's Show all passes `eye` (reveals). Tip: `HStack(alignment: .center)`
