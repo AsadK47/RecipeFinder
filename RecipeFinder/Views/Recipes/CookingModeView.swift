@@ -126,6 +126,9 @@ struct CookingModeView: View {
                 CookingTimerStrip()
                 Spacer(minLength: 0)
                 contentCard
+                    // iPad: the step is offered all the free height before the Spacers (a stack otherwise splits it
+                    // three ways), so ViewThatFits only scrolls a step that really doesn't fit.
+                    .layoutPriority(layout.centersStep ? 1 : 0)
                 Spacer(minLength: 0)
                 CookingNavigationRow(isFirst: isFirst, isLast: isLast, onBack: goBack, onNext: goNext)
             }
