@@ -65,10 +65,14 @@ struct HiddenSuggestionsTests {
         #expect(HiddenSuggestions.spokenCountLabel(0) == nil)
     }
 
-    @Test("counts use Latin digits and a British thousands comma on every device (SHIP_BAR F10)")
-    func countLabelDigits() {
-        #expect(HiddenSuggestions.countLabel(1_234) == "1,234 hidden")
-        #expect(HiddenSuggestions.spokenCountLabel(1_234) == "1,234 recipes hidden")
+    /// On an Arabic phone the chip read "٣ hidden" (device digits inside English words).
+    @Test("counts use Latin digits and a British thousands comma on every device (SHIP_BAR F10)",
+          arguments: ["ar_EG", "fr_FR", "en_US"])
+    func countLabelDigits(device: String) {
+        let deviceLocale = Locale(identifier: device)
+        #expect(HiddenSuggestions.countLabel(1_234, deviceLocale: deviceLocale) == "1,234 hidden")
+        #expect(HiddenSuggestions.spokenCountLabel(1_234, deviceLocale: deviceLocale) == "1,234 recipes hidden")
+        #expect(HiddenSuggestions.countLabel(3, deviceLocale: deviceLocale) == "3 hidden")
     }
 
     @Test("no preferences hide nothing")

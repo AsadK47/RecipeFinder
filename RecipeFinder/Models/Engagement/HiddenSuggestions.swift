@@ -30,12 +30,13 @@ struct HiddenSuggestions: Equatable {
 
     /// The chip's words: "12 hidden"; nil when nothing is hidden. The chip takes its count from the feed's own pass
     /// (`DiscoveryFeedModel.leftOutCount`), so the reasons are only worked out when the sheet opens.
-    static func countLabel(_ count: Int) -> String? {
+    /// `deviceLocale` is the phone's own (a seam for tests): the count ignores it, like `BritishDate.dayNumber`.
+    static func countLabel(_ count: Int, deviceLocale: Locale = .current) -> String? {
         count > 0 ? "\(digits(count)) hidden" : nil
     }
 
     /// What VoiceOver says for it: "12 recipes hidden".
-    static func spokenCountLabel(_ count: Int) -> String? {
+    static func spokenCountLabel(_ count: Int, deviceLocale: Locale = .current) -> String? {
         count > 0 ? "\(digits(count)) \(count == 1 ? "recipe" : "recipes") hidden" : nil
     }
 
