@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-15 F11 slice 2 (empty recipe pickers) on `agent/empty-picker-add-recipe` (c5543ff8): Plan picker empty library → "Add a recipe" (closes picker, posts `.openAddRecipe`, ContentView opens its add sheet); empty Smart collection → "Back to collections". Waiting on Build & Test.
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing; then make `WhatsForDinnerIntent.dinner` skip a binned recipe (`fetchRecipe(withId:)` filters by id only — challenger 2026-12-15). If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -15,10 +14,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ F11 slice 1 (Groceries empty → Add items) landed d4476424..25020232. Next: F11 slice 2 — `SmartCollectionDetailView` empty state gets a button (then `RecipeSelectionSheet` "No recipes found" with an empty search); UI test dispatched per AGENT_LESSONS 65. BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
+✅ F11 slice 2 (empty recipe pickers) landed 6ee0289c..8cc629f0. Next: F11 slice 3 — `RecipePickerForCollectionSheet` "No recipes yet" (empty library) gets a button (same `.openAddRecipe` route, posted after the sheet closes). BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **F11 slice 2 (empty recipe pickers):** Plan's picker routes Add a recipe through ContentView's `openAddRecipe` (`.openAddRecipe` posted from the picker sheet's `onDismiss`) instead of presenting its own `ImportView`: ContentView's `addRecipeBusy` holds a first-import badge until the add sheet has closed (reviewer: own ImportView would drop the celebration; verified ContentView.swift:27-29, 189-196). Smart collection empty state → "Back to collections" (dismiss), not Add a recipe: the grid hides empty smart collections, so the state is only reached when the last match leaves while open, and a new recipe can never fill Highly Rated / Recently Cooked (challenger). `onAddRecipe` required so the button can't silently vanish. **Pre-mortem:** (1) button shows the wrong action → `RecipePicker.EmptyAction` tests (blank/whitespace → add, query → clear); (2) add sheet opens over Recipes tab instead of Plan → `.openAddRecipe` maps to no tab (AppNavigationTests); (3) add sheet dropped mid-dismissal → posted from `onDismiss`, no automated catch (empty library unreachable in UI tests: no launch arg empties it) — accepted. Accepted, not done: picker doesn't reopen after the import (challenger F2/F6); new iCloud device shows the empty state before the import lands (pre-existing).
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
   boot does ~70s data migration then widgets/Health/News/Siri/push peg all 3 CPUs ~5 min (sim+host diagnosticd ~50–90%).
   Booting it in the background starved everything else (cache download 0.3–5 MB/s vs 120, actool 11s→71s, build

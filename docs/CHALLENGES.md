@@ -1587,3 +1587,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Break] `emptyToBuy` (RecipeFinderSheetPresentationUITests) clears through More › Clear groceries; a list the clear leaves non-empty would fail the empty-state assert rather than skip.
 - ⚔️ [Break] `dismissBadgeSheet` swipes down from 25% height; called while Quick add is open it could close the sheet instead of a badge sheet. Green in 49629947927.
 
+
+## 2026-12-15 (F11 slice 2, empty recipe pickers — accepted, not fixed)
+- ⚔️ [Flow] After Add a recipe from Plan's picker, the import closes back to Plan; the picker doesn't reopen with the new recipe (F2/F6) — one more tap on +.
+- ⚔️ [Time] New device with iCloud sync on: the picker can show its empty state (now with Add a recipe) before the iCloud import lands — pre-existing; gate on `recipeStore.holdsWholeLibrary` if revisited.
+- ⚔️ [Tests] No UI test reaches either empty state (no launch argument empties the library; a smart collection empties only while open) — enum + navigation unit tests only.

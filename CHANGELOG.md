@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Add a recipe from an empty Plan picker · 8cc629f0
+- For you: When your library is empty, Plan's recipe picker now offers Add a recipe, and a Smart collection whose last recipe has moved on takes you back to your collections in one tap.
+- Behind the build: a reviewer and a challenger checked it; they caught a first-recipe badge that could have gone missing and a button that couldn't fill two collections, both fixed before landing.
+
 ## 2026-12-15 · Add items on an empty Groceries list · 25020232
 - For you: An empty Groceries list now has an Add items button that opens Quick add, so you can fill it with everyday items in a couple of taps.
 - Behind the build: a new UI test failed first without the button; a reviewer and a challenger then tightened the test and kept Quick add one way in at a time.
