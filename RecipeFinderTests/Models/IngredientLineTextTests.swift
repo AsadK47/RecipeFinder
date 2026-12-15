@@ -39,7 +39,11 @@ struct IngredientLineTextTests {
         // The spice, as bundled Kothu Roti / Pho Ga write it: the name is a unit word.
         Ingredient(baseQuantity: 8, unit: "", name: "cloves"),
         // A decimal amount (F10): a grouping comma ("1,250.3") read back as "1.250.3" and lost the amount.
-        Ingredient(baseQuantity: 1250.3, unit: "g", name: "plain flour")
+        Ingredient(baseQuantity: 1250.3, unit: "g", name: "plain flour"),
+        // A fraction on a 3+ digit amount: "250½" read back as "250 1/2" and saved ½ g (bug 2026-12-15).
+        Ingredient(baseQuantity: 250.5, unit: "g", name: "plain flour"),
+        // Below the formatter's 2 decimals: "0" saved 0.
+        Ingredient(baseQuantity: 0.004, unit: "kg", name: "saffron")
     ])
     func editPrefillRoundTrips(original: Ingredient) throws {
         let lines = RecipeWizardView.PrefilledRecipeData(recipe: recipe([original])).ingredients ?? []
@@ -128,6 +132,23 @@ struct IngredientLineTextTests {
             let first = try #require(saved.first)
             #expect(saved.count == 1)
             #expect(same(first, original), "\(first.baseQuantity) \(first.unit) \(first.writtenName) (box: \(viaBox))")
+        }
+    }
+
+    @Test("An edited row keeps its amount, in the row or in the text box (bug 2026-12-15)", arguments: [
+        250.5, 1250.75, 0.004, 1.0 / 3.0, 2.5, 1250.3
+    ])
+    func editedRowKeepsAmount(value: Double) throws {
+        let original = Ingredient(baseQuantity: value, unit: "g", name: "plain flour")
+        let inRow = saveUnchanged(recipe([original]), edit: { $0[0].name = "bread flour" })
+        let inBox = saveUnchanged(recipe([original]), editText: {
+            $0.replacingOccurrences(of: "plain flour", with: "bread flour")
+        })
+        for saved in [inRow, inBox] {
+            let first = try #require(saved.first)
+            #expect(abs(first.baseQuantity - value) < 1e-9, "\(value) saved as \(first.baseQuantity)")
+            #expect(first.unit == "g")
+            #expect(first.writtenName == "bread flour")
         }
     }
 
