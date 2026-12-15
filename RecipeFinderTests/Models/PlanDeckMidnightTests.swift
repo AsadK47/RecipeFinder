@@ -120,7 +120,16 @@ import Foundation
         #expect(deck.finishedCopy.message == "Open Plan my week again to plan from tonight.")
     }
 
-    @Test func finishedDeckIsLeftAlone() {
+    @Test func droppedToTonightThenLeftOpenEndsOnTheUsualCopy() {
+        var deck = makeDeck(days: [day(1), day(2), day(3)], recipes: [recipe("Pasta")])
+        deck.dropPastNights(today: justAfterMidnight(2))
+        deck.skipNight()
+        deck.skipNight()
+        #expect(deck.isFinished)
+        #expect(deck.finishedCopy.title == "That's every dish for now")
+    }
+
+        @Test func finishedDeckIsLeftAlone() {
         var deck = makeDeck(days: [day(2)], recipes: [recipe("Pasta")])
         deck.plan()
         #expect(deck.isFinished)

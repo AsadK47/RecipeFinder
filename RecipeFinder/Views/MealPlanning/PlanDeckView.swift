@@ -260,7 +260,7 @@ struct PlanDeckView: View {
             guard deck.current?.id == cardID else { return }
             let passedBefore = deck.passes.count
             withAnimation(.appGentle) {
-                if nightOver { deck.dropPastNights(today: Date()) } else { change(&deck) }
+                if nightOver { _ = deck.dropPastNights(today: Date()) } else { change(&deck) }
             }
             if nightOver { announceNight() }
             // The deck decides what counts as a pass; each new one is remembered as it happens.
@@ -270,7 +270,7 @@ struct PlanDeckView: View {
     }
 
     private func announceNight() {
-        let text = deck.current.map { "\(BritishDate.weekday($0.day)) dinner" } ?? deck.finishedCopy.title
+        let text = deck.current.map { "It's a new day. \(BritishDate.weekday($0.day)) dinner" } ?? deck.finishedCopy.title
         AccessibilityNotification.Announcement(text).post()
     }
 }

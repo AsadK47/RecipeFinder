@@ -41,7 +41,7 @@ struct PlanDeck {
     /// Dishes passed on in this deck with Not this one / swipe left, in order — Busy night and Leave open aren't
     /// passes. What the cook's 30-day memory (`PlanDeckMemory`) records.
     private(set) var passes: [RecipeModel] = []
-    /// The deck was left open across midnight and moved past nights that were over (`dropPastNights`).
+    /// Left open across midnight until every night was over (`dropPastNights`): the closing card says so.
     private(set) var nightsEnded = false
     private let candidates: [Candidate]
     /// The cook's food preferences left at least one dish out of the deck.
@@ -198,9 +198,10 @@ struct PlanDeck {
         guard isNightOver(today: today) else { return false }
         let start = calendar.startOfDay(for: today)
         while dayIndex < days.count, days[dayIndex] < start { dayIndex += 1 }
-        nightsEnded = true
         shownTonight = []
         current = deal()
+        // Only when no night is left: one dropped on the way to tonight still ends on the usual copy.
+        nightsEnded = current == nil
         return true
     }
 
