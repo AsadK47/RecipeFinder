@@ -422,6 +422,51 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     }
 
     /// A screenshot kept on success too, for the owner's look at the screen (#45).
+    /// F11: an empty To buy list offers a button that fills it — Add items opens Quick add, and what's picked there
+    /// shows on the list (F2). Clears the list first and again at the end, so the shared simulator ends empty.
+    @MainActor
+    func testEmptyGroceriesOffersAddItems() {
+        let app = launchApp()
+        app.tabBars.buttons["Groceries"].tap()
+        dismissBadgeSheet(app)
+        tapWhenReady(app.buttons["To buy"], "Groceries should offer the To buy side.")
+        emptyToBuy(app)
+
+        let empty = app.staticTexts["Your groceries list is empty"]
+        XCTAssertTrue(empty.waitForExistence(timeout: 5), "A cleared To buy list should show its empty state.")
+        let addItems = app.buttons["Add items"]
+        XCTAssertTrue(addItems.waitForExistence(timeout: 2), "The empty list should offer Add items (F11).")
+        keepShot(app, "Groceries empty with Add items")
+
+        let quickAdd = app.staticTexts["Quick add"]
+        assertVisibleChange(app, "Add items opens Quick add", .appears(quickAdd)) { addItems.tap() }
+        tapWhenReady(app.buttons.matching(NSPredicate(format: "label ENDSWITH 'Apples'")).firstMatch,
+                     "Quick add should list Apples.")
+        dismissBadgeSheet(app)
+        tapWhenReady(app.buttons["sheet.close"].firstMatch, "Quick add should close with ✕.")
+        XCTAssertTrue(quickAdd.waitForNonExistence(timeout: 5), "Quick add should close.")
+        dismissBadgeSheet(app)
+
+        XCTAssertTrue(app.staticTexts["Apples"].waitForExistence(timeout: 5), "Apples should be on the list (F2).")
+        XCTAssertFalse(empty.exists, "The empty state should give way to the list.")
+        emptyToBuy(app)
+    }
+
+    /// Clears To buy through More options › Clear groceries, and sets aside the plan's card ("Not now") so the empty
+    /// message shows.
+    @MainActor
+    private func emptyToBuy(_ app: XCUIApplication) {
+        if !app.staticTexts["Your groceries list is empty"].waitForExistence(timeout: 2)
+            && !app.buttons["groceries.fromPlan.notNow"].exists {
+            tapWhenReady(app.buttons["groceries.more"], "To buy should have its More options button.")
+            tapWhenReady(app.buttons["Clear groceries"], "To buy's menu should offer Clear groceries.")
+            tapWhenReady(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clear all items'")).firstMatch,
+                         "Clearing should ask to confirm.")
+        }
+        let notNow = app.buttons["groceries.fromPlan.notNow"]
+        if notNow.waitForExistence(timeout: 2) { notNow.tap() }
+    }
+
     @MainActor
     private func keepShot(_ app: XCUIApplication, _ name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
