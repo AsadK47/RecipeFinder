@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · Decimal amounts keep their value when you edit · 0a288018
+- For you: Decimal amounts like 1250.3 g now read with a full stop and no thousands comma on every phone, so editing that ingredient keeps the amount you had.
+- Behind the build: two new tests failed on the old code before the fix; a reviewer caught a test value that showed as a fraction, swapped before landing.
+
 ## 2026-12-15 · Hidden-recipe count in everyday digits · 32dc4084
 - For you: Discover's "12 hidden" count, and what VoiceOver reads for it, now use everyday digits whatever language your phone is set to.
 - Behind the build: a reviewer and a challenger both caught that the first test couldn't fail on an English simulator, so it now runs on Arabic and French settings and was seen failing on the old code.

@@ -14,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ F10 HiddenSuggestions digits landed (24d0b54a..32dc4084). Owner issues #45/#43/#37/#36/#35 wait on the owner's device check — don't rework. Next: per Queue launch order (owner tickets → 🔴 → 🐞 → must-ship → user-visible 🟡); 🔴 lines are the website session's; 🐞 Shuffle breakfasts needs the owner's Mac art; next 🐞-class: F10 leftovers (RecipeFormatters `NumberFormatter()` quantities first — confirm device-locale digits with an ar_EG test), else Inbox 🟡 full screenshot class fails on iPad. BACKLOG.md is 162 KB (cap 160): 16 Dec rotation moves the 13 Dec Log lines.
+✅ F10 quantity digits landed (b4f8bdc0..0a288018). Next: new Inbox 🐞 *Editor amounts ≥100 with a fraction lose the whole number* (data loss on edit; test first in `IngredientLineTextTests.editPrefillRoundTrips` with 250.5 g), then F10 `Text("\(Int)")` sites (unconfirmed — check iOS locale resolution first), else Inbox 🟡 full screenshot class fails on iPad. BACKLOG.md is over its 160 KB cap: 16 Dec rotation moves the 13 Dec Log lines.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first

@@ -4,6 +4,15 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-15 · Quantities without grouping on every device (Inbox 🐞 F10, b4f8bdc0..0a288018)
+- `FractionFormatter.format` uses a fixed en_GB locale + `.grouping(.never)`, not a device-locale seam — the editor
+  parses this text back (`IngredientLineText.editorLine`, `RecipeWizardBuilder.item(for:)`), so a grouping comma
+  ("1,250.3" → parser's decimal-comma rule) lost the amount on an edited row. Locale spelled inline: the share
+  extension builds RecipeFormatters.swift without BritishDate.swift. Known gap: on the en_US CI simulator a deleted
+  `.locale(...)` isn't caught (en_DE's "1250,3" still parses back). **Pre-mortem:** (1) 1250.3 g re-saved wrong →
+  `editPrefillRoundTrips`; (2) grouping/locale digits → `decimalAmountDigits`; (3) fraction glyphs regress →
+  `thirdsStayThirds`.
+
 ## 2026-12-15 · Stores rename says a store changed elsewhere (Inbox 🟡, 410694ae..71b5b8f3)
 - `renameStore` returns `StoreRenameResult` (renamed/blankName/
   nameTaken/storeGone) instead of Bool, message from `failureMessage` (pure, tested) — the view had to guess the reason
