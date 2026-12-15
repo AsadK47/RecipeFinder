@@ -138,6 +138,8 @@ struct MealPlanningView: View {
             }
         }
         // Left open in the foreground across midnight: today moves on as it does on return (Inbox 🟡 2026-12-15).
+        // The planner stays mounted under the Plan deck, so this covers a deck open at midnight too. Keep
+        // `updateUseSoonLines()`: its new day keys redraw the `Date()`-derived highlight when the cook's day stays.
         .task {
             for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in () }) {
                 rollOverToToday()
@@ -204,7 +206,7 @@ struct MealPlanningView: View {
         }
     }
 
-    func rollOverToToday() {
+    private func rollOverToToday() {
         let now = Date()
         switch mealCalendar.rollover(selected: selectedDate, lastToday: lastToday, now: now) {
         case .moveTo(let today):
