@@ -70,6 +70,8 @@ struct DiscoverView: View {
             refreshTonight()
             updateFeed()
         }
+        // A plan arriving from iCloud (or a weekly copy) while Discover is on screen: tonight's line follows it.
+        .onChange(of: todaysPlans) { _, _ in refreshTonight() }
         .onChange(of: kitchen.items) { _, _ in updateFeed() }
         .onChange(of: foodPreferences.preferences) { _, _ in
             showsEverything = false
@@ -149,6 +151,11 @@ struct DiscoverView: View {
         }
         .padding(.horizontal, AppTheme.spacing20)
         .frame(maxWidth: .infinity)
+    }
+
+    /// Today's plans as the planner holds them now; read in `body` only to be watched (a small filter, no I/O).
+    private var todaysPlans: [MealPlanModel] {
+        mealPlanning.mealPlans(for: Calendar.current.startOfDay(for: Date()))
     }
 
     private func refreshTonight() {
