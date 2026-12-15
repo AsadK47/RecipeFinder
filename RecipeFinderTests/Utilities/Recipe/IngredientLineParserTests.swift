@@ -232,6 +232,7 @@ import Foundation
             ("2 x 400g tins chopped tomatoes", 800.0, "g", "tins chopped tomatoes"), // multipack keeps its count
             ("2 × 1.5 kg bags potatoes", 3.0, "kg", "bags potatoes"),
             ("3x 250g bags spinach", 750.0, "g", "bags spinach"),
+            ("3 x 0.1 l shots espresso", 0.3, "l", "shots espresso"),
             ("2 to 3 cups broth", 3.0, "cup", "broth")                          // "to" range
         ]
     )

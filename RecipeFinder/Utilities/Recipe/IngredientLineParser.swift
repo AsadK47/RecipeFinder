@@ -38,8 +38,13 @@ enum IngredientLineParser {
         // 4. European decimal comma at the start: "1,5 dl" → "1.5 dl".
         working = working.replacingOccurrences(of: #"^(\d+),(\d+)"#, with: "$1.$2", options: .regularExpression)
 
-        // 4b. UK multipack "1 x 400g tin ..." — drop leading "N x" so the pack size parses, not the count.
-        working = working.replacingOccurrences(of: #"^\d+\s*[x×]\s+(?=\d)"#, with: "", options: .regularExpression)
+        // 4b. UK multipack "2 x 400g tins ..." — lift the leading "N x" off so the pack size parses; the count
+        // multiplies it after step 6 (800 g), so "2 x" isn't lost.
+        var packCount = 1
+        if let m = firstMatch(#"^(\d{1,3})\s*[x×]\s+(?=\d)"#, in: working) {
+            packCount = Int(m.group(1)) ?? 1
+            working = m.remainder
+        }
 
         // 4c. US hyphenated mixed number "1-1/2 teaspoons" is 1½, not the range 1 to ½.
         working = working.replacingOccurrences(of: #"^(\d{1,2})-(\d+/\d+)(?=\s|$)"#, with: "$1 $2", options: .regularExpression)
@@ -82,6 +87,12 @@ enum IngredientLineParser {
             quantityText = q2
             afterQuantity = rem2
             hops += 1
+        }
+
+        // 6c. Apply the multipack count to a plain pack size: "2 x 400g" is 800 g.
+        if packCount > 1, quantityText.range(of: #"^\d+(\.\d+)?$"#, options: .regularExpression) != nil,
+           let size = Double(quantityText), size < 100_000 {
+            quantityText = formatted(size * Double(packCount))
         }
 
         // 7. Canonical unit, then drop a slash-separated second measure ("225g/8oz butter", "2 tbsp / 30 ml oil").
@@ -181,6 +192,13 @@ enum IngredientLineParser {
             return (m.group(1), m.remainder)
         }
         return ("", text)
+    }
+
+    /// "800", "3", "2.5" — whole numbers without a trailing ".0"; 3 decimals so 3 × 0.1 isn't "0.30000000000000004".
+    /// Callers keep `value` under 10^8 (pack size < 100 000, count ≤ 999), so `Int(_:)` can't trap.
+    private static func formatted(_ value: Double) -> String {
+        let rounded = (value * 1000).rounded() / 1000
+        return rounded == rounded.rounded() ? String(Int(rounded)) : String(rounded)
     }
 
     /// Converts quantity text to Double; returns 0 for missing/unparseable (no stated amount), never a fabricated 1.
