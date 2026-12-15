@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-15 · iPad ingredient checklist in cooking mode · 0f9b6830
+- For you: On iPad, the "Gather your ingredients" screen at the start of cooking mode now uses the same large text as the steps, so you can tick off ingredients from across the counter.
+- Behind the build: new layout tests pin the iPad and iPhone text sizes; a reviewer and a challenger both caught the tick icon outgrowing its space at large text sizes, fixed before landing.
+
 ## 2026-12-15 · Imports keep "2 x 400g" counts · 26c5ce9b
 - For you: When an imported recipe lists "2 x 400g tins chopped tomatoes", the ingredient now reads 800 g, so servings, Groceries and conversions use the full amount; tin and cake-tin sizes like "2 x 20cm tins" stay as written.
 - Behind the build: a new import sample and nine parser tests failed on the old code before the fix; a reviewer and a challenger both caught sizes being multiplied, fixed before landing.
