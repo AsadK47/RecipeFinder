@@ -4,6 +4,8 @@ import SwiftUI
 @MainActor
 protocol RecipeStoring: AnyObject, Observable {
     var recipes: [RecipeModel] { get set }
+    /// Deleted recipes kept for `RecentlyDeleted.keptFor`, newest first.
+    var recentlyDeleted: [DeletedRecipe] { get }
     var isLoading: Bool { get }
     /// `recipes` is the whole library: loaded, and no iCloud import can still add recipes to it.
     var holdsWholeLibrary: Bool { get }
@@ -19,7 +21,12 @@ protocol RecipeStoring: AnyObject, Observable {
     func refresh() async
     @discardableResult func save(_ recipe: RecipeModel) -> Bool
     @discardableResult func add(_ recipe: RecipeModel) -> Bool
-    func delete(id: UUID)
+    /// Moves the recipe to Recently Deleted (photos kept). Returns false if it couldn't be saved.
+    @discardableResult func delete(id: UUID) -> Bool
+    /// Puts a recently deleted recipe back in the library.
+    @discardableResult func restore(id: UUID) -> Bool
+    /// Removes a recently deleted recipe and its photos for good.
+    @discardableResult func deleteForever(id: UUID) -> Bool
     func sync(_ recipe: RecipeModel)
 }
 
@@ -52,6 +59,8 @@ final class RecipeStore: RecipeStoring {
     var plannedRecipeIDs: Set<UUID> = [] {
         didSet { if plannedRecipeIDs != oldValue { splitPictureless() } }
     }
+    /// Written only here and in `RecipeStore+RecentlyDeleted.swift` (internal setter so that file can).
+    var recentlyDeleted: [DeletedRecipe] = []
     private(set) var isLoading = true
     var holdsWholeLibrary: Bool {
         Self.holdsWholeLibrary(
@@ -72,11 +81,13 @@ final class RecipeStore: RecipeStoring {
 
     // Internal so RecipeStore+RemoteImages.swift can sync photos through it.
     @ObservationIgnored let persistence: PersistenceController
-    @ObservationIgnored private let imageStore: RecipeImageStore
+    // Internal so RecipeStore+RecentlyDeleted.swift can remove photos of recipes deleted for good.
+    @ObservationIgnored let imageStore: RecipeImageStore
     // Internal so RecipeStore+RemoteImages.swift can use them.
     @ObservationIgnored let imageLocalizer: RecipeImageLocalizer
-    /// The launch passes' one-time flags and versions (seeding, legacy repair, dedupe, sample refresh, erased photos).
-    @ObservationIgnored private let storage: LocalStore
+    /// The launch passes' one-time flags and versions (seeding, legacy repair, dedupe, sample refresh, erased photos),
+    /// and the sync state (ever synced, last export) the Recently Deleted purge reads; internal for that file.
+    @ObservationIgnored let storage: LocalStore
     /// Latest queued picture download; each waits for the one before.
     @ObservationIgnored var imageLocalization: Task<Void, Never>?
     /// Web pictures already tried this launch.
@@ -162,9 +173,11 @@ final class RecipeStore: RecipeStoring {
             guard generation == loadGeneration else { return }
             #if DEBUG
             recipes = Self.libraryForUITesting(refreshed, arguments: ProcessInfo.processInfo.arguments)
+            seedUITestRecentlyDeletedIfRequested()
             #else
             recipes = refreshed
             #endif
+            let purged = await purgeExpired()
             isLoading = false
             if let catchUp, generation >= catchUp.generation {
                 isImportingFromICloud = false
@@ -173,7 +186,7 @@ final class RecipeStore: RecipeStoring {
             }
             keepWebPictures(of: recipes)
             clearPhotosErasedElsewhere(storage: storage)
-            syncPhotosWithICloud()
+            syncPhotosWithICloud(removing: purged)
         }
     }
 
@@ -468,9 +481,16 @@ final class RecipeStore: RecipeStoring {
         if seedBundled {
             // Decode the bundled JSON off the main actor — it's a few hundred recipes.
             let catalog = await Task.detached(priority: .userInitiated) { bundled() }.value
-            let existingIDs = Set(existing.map(\.id))
-            toSeed += catalog.filter { !existingIDs.contains($0.id) }
-            catalogIDs = Set(catalog.map(\.id))
+            let trash = await persistence.loadRecentlyDeleted(purgingWith: nil)
+            if trash.wasRead {
+                // A built-in recipe the cook deleted stays in Recently Deleted, not seeded back.
+                toSeed += RecentlyDeleted.recipesToSeed(bundled: catalog, existing: existing, trashed: trash.trash.map(\.id))
+                catalogIDs = Set(catalog.map(\.id))
+            } else {
+                // Unknown Recently Deleted could seed a deleted built-in back: try again next launch.
+                storage.set(false, forKey: bundledKey)
+                bundledAdditionsChecked = false
+            }
         }
         guard !toSeed.isEmpty else {
             if !catalogIDs.isEmpty { Self.recordOfferedBundledIDs(catalogIDs, in: storage) }
@@ -513,6 +533,9 @@ final class RecipeStore: RecipeStoring {
             isImportingFromICloud = true
             catchUp = nil
         case .ended(let succeeded):
+            // Other devices' changes (a restore among them) are in: the Recently deleted purge may run from now on
+            // (`RecentlyDeleted.mayPurge`); the load below runs it.
+            if succeeded { persistence.finishedICloudImportThisLaunch = true }
             guard persistence.isStoreLoaded else { return }
             load()
             catchUp = (loadGeneration, succeeded)
@@ -527,6 +550,7 @@ final class RecipeStore: RecipeStoring {
         #else
         recipes = fetched
         #endif
+        recentlyDeleted = await persistence.loadRecentlyDeleted(purgingWith: nil).trash
     }
 
     /// Persists an edit and upserts it into the in-memory library so observers update; returns false (state untouched) on failure.
@@ -540,8 +564,12 @@ final class RecipeStore: RecipeStoring {
         } else {
             recipes.append(recipe)
         }
+        // A save brings a recently deleted copy back (`updateRecipe`), so it's in the library now.
+        recentlyDeleted.removeAll { $0.id == recipe.id }
         keepWebPictures(of: [recipe])
-        syncPhotosWithICloud(removing: RecipePhotoSync.removedPaths(before: before, after: recipe, library: recipes))
+        syncPhotosWithICloud(
+            removing: RecipePhotoSync.removedPaths(before: before, after: recipe, library: libraryWithRecentlyDeleted)
+        )
         return true
     }
 
@@ -556,19 +584,6 @@ final class RecipeStore: RecipeStoring {
     @discardableResult
     func add(_ recipe: RecipeModel) -> Bool {
         save(recipe)
-    }
-
-    func delete(id: UUID) {
-        // Clean up owned image files so deleting a recipe doesn't leak orphaned hero/gallery photos on disk.
-        let deleted = recipes.first { $0.id == id }
-        if let recipe = deleted {
-            if let hero = recipe.imageName { imageStore.deleteIfLocal(hero) }
-            recipe.photoNames.forEach { imageStore.deleteIfLocal($0) }
-            removeKeptPicture(of: recipe)
-        }
-        recipes.removeAll { $0.id == id }
-        persistence.deleteRecipe(withId: id)
-        syncPhotosWithICloud(removing: RecipePhotoSync.removedPaths(before: deleted, after: nil, library: recipes))
     }
 
     func addToMyRecipes(_ recipe: RecipeModel) -> Bool {

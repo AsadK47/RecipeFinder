@@ -427,6 +427,26 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "37-data-management-sync")
     }
 
+    /// Data safety 4/4: Recently deleted with two recipes in it (DEBUG `-seed-recently-deleted` moves the first two by
+    /// name there, one just now and one 26 days ago).
+    @MainActor
+    func testCaptureRecentlyDeleted() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-ui-testing", "-seed-recently-deleted"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        openSettings(app)
+        let row = app.buttons["settings.recentlyDeleted"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Settings › iCloud & data should list Recently deleted.")
+        for _ in 0..<6 where !row.isHittable { app.swipeUp() }
+        checkpoint(app, "before Recently deleted")
+        row.tap()
+        XCTAssertTrue(app.buttons["recentlyDeleted.restore"].firstMatch.waitForExistence(timeout: 10),
+                      "Recently deleted should show the seeded recipes with a Restore button.")
+        settle()
+        snap(app, "41a-recently-deleted")
+    }
+
     /// Plan slice 5: Settings › Notifications shows the opt-in "Sunday Planning" switch (off on a fresh install).
     @MainActor
     func testCaptureNotificationSettings() {

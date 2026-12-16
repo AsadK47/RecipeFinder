@@ -216,7 +216,10 @@ extension PersistenceController {
     ) -> Bool {
         context.mergePolicy = NSMergePolicy.error
         let request = NSFetchRequest<NSManagedObject>(entityName: Entity.recipe)
-        request.predicate = NSPredicate(format: "%K IN %@", RecipeKey.id, Array(ids) as NSArray)
+        // Library rows only: a copy in Recently Deleted is never folded into (or chosen over) one the cook still has.
+        request.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            NSPredicate(format: "%K IN %@", RecipeKey.id, Array(ids) as NSArray), Self.inLibraryPredicate,
+        ])
         do {
             let objects = try context.fetch(request)
             let names = recordNames(objects.map { $0.objectID })

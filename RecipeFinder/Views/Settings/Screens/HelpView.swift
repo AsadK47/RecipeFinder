@@ -173,6 +173,11 @@ struct HelpView: View {
                         )
 
                         FAQItem(
+                            question: "Can I get a deleted recipe back?",
+                            answer: "Yes. Deleted recipes and their photos wait in Settings > iCloud & data > Recently deleted for at least 30 days, where you can restore them or delete them straight away. With iCloud sync on, this works across your devices."
+                        )
+
+                        FAQItem(
                             question: "Can I share recipes with friends?",
                             answer: "Yes! Open a recipe's ⋯ menu and tap Share to send it as text or a recipe file through any app."
                         )

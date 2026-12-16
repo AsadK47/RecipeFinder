@@ -60,6 +60,22 @@ struct RecipeStoreBundledAdditionsTests {
         #expect(await persistence.fetchRecipesAsync().isEmpty)
     }
 
+    @Test("an added recipe waiting in Recently deleted isn't seeded back by the first additions pass")
+    func recentlyDeletedAdditionIsNotSeededBack() async throws {
+        let storage = try seededBeforeTheRecord()
+        let persistence = PersistenceController(inMemory: true)
+        let added = makeRecipe(id: Self.shakshuka, name: "Shakshuka")
+        #expect(persistence.saveRecipeModel(added))
+        #expect(persistence.moveRecipeToRecentlyDeleted(withId: added.id))
+
+        let seeded = await RecipeStore(persistence: persistence)
+            .seedIfNeeded(existing: [], storage: storage, isSyncing: false, bundled: { [added] })
+
+        #expect(seeded == nil)
+        #expect(await persistence.fetchRecipesAsync().isEmpty)
+        #expect(persistence.fetchRecentlyDeletedRecipes().map(\.id) == [added.id])
+    }
+
     @Test("a recipe bundled after the record exists is seeded; one offered before is not")
     func laterBundledRecipeIsSeeded() async throws {
         let storage = try seededBeforeTheRecord()

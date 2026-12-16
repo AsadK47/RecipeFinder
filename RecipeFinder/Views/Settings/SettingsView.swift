@@ -231,6 +231,13 @@ struct SettingsTabView: View {
                 .accessibilityIdentifier("settings.picturelessRecipes")
             }
             SettingsRowDivider()
+            // Deleted recipes wait here 30 days (Data safety 4/4); the count shows only when some wait.
+            link(SettingsRow(icon: "clock.arrow.circlepath", title: "Recently deleted",
+                             value: recipeStore.recentlyDeleted.isEmpty ? nil : "\(recipeStore.recentlyDeleted.count)")) {
+                RecentlyDeletedView()
+            }
+            .accessibilityIdentifier("settings.recentlyDeleted")
+            SettingsRowDivider()
             SettingsToggleRow(
                 icon: "trash.fill",
                 title: "Ask before deleting recipes",

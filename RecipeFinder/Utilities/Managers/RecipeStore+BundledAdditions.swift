@@ -35,7 +35,13 @@ extension RecipeStore {
         // An unreadable bundle can't say what's new; try again next launch.
         guard !catalog.isEmpty else { return nil }
         let catalogIDs = Set(catalog.map(\.id))
-        let existingIDs = Set(existing.map(\.id))
+        // A built-in in Recently deleted is held too: seeding it again would bring back a recipe the cook deleted.
+        let trash = await persistence.loadRecentlyDeleted(purgingWith: nil)
+        guard trash.wasRead else {
+            bundledAdditionsChecked = false
+            return nil
+        }
+        let existingIDs = Set(existing.map(\.id)).union(trash.trash.map(\.id))
         let offered = Self.offeredBundledIDs(in: storage)
             ?? BundledRecipeCatalog.offeredBeforeRecord(catalogIDs: catalogIDs, existingIDs: existingIDs)
         let toSeed = BundledRecipeCatalog.unoffered(catalog: catalog, offered: offered, existingIDs: existingIDs)

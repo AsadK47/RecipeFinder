@@ -126,7 +126,8 @@ struct RecipeFinderApp: App {
     @MainActor private static var exportObserver: NSObjectProtocol?
 
     /// Records each export CloudKit finishes, so the launch purge keeps what it hasn't sent (`HistoryPurgeRule`), and
-    /// tells the recipe store where each import stands, so Plan relinks plans by title only after one (owner #36).
+    /// tells the recipe store where each import stands, so Plan relinks plans by title only after one (owner #36) and
+    /// Recently deleted purges only once other devices' restores are in.
     @MainActor private static func recordICloudExports() {
         guard exportObserver == nil else { return }
         exportObserver = NotificationCenter.default.addObserver(

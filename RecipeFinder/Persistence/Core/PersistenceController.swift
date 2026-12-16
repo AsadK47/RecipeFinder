@@ -19,6 +19,9 @@ final class PersistenceController {
     private(set) var isStoreLoaded = false
     /// Where `takeOutsideChanges()` last stopped reading the store's history (`PersistenceController+RemoteChanges`).
     var lastHistoryToken: NSPersistentHistoryToken?
+    /// A CloudKit import finished successfully this launch (set from `eventChangedNotification`); until then the
+    /// Recently Deleted purge waits, since another device's restore may not have arrived (`RecentlyDeleted.mayPurge`).
+    var finishedICloudImportThisLaunch = false
     /// The latest `takeOutsideChanges()` read; each waits for the one before so the checkpoint only moves forward.
     var outsideChangeCheck: Task<Bool, Never>?
     /// The latest `mergeSyncedRecipeCopies` pass; each waits for the one before so two never delete the same copies.
@@ -74,6 +77,8 @@ final class PersistenceController {
         static let cuisine = "cuisine"
         static let sourceText = "sourceText"
         static let photoNames = "photoNames"
+        /// Set while the recipe sits in Recently Deleted (RecipeModel 18); nil = in the library.
+        static let deletedAt = "deletedAt"
     }
 
     /// `inMemory`: back store with `/dev/null` for tests (still SQLite so batch ops work).
