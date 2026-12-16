@@ -1641,3 +1641,10 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - (reviewer) expect-keypath misses a call in the receiver chain (`store.all().allSatisfy(\.x)`), `try` prefix, optional-chained key paths and a call split over lines — none in the repo; unknown which of these fail to compile; Later if one costs a CI cycle.
 - (challenger) Ways past the traps: `print (x)`, `NSLog(`, `dump(`; `@Published` arrives through SwiftUI without `import Combine` (NetworkMonitor, RecipeImporter already use it); `UserDefaults(` split across lines; a regex literal `/"/` hides the rest of its line — accepted (a lint, not a parser).
 - (challenger) No test for the missing-target and `scanned < 300` guards — both fire only on a broken checkout; accepted.
+
+## 2026-12-16 (F4 visible remove, `agent/f4-visible-remove` — fixed: store trash asks first, Use soon tap targets 44 pt, Use soon swipe tested; accepted below)
+- (challenger) Use soon summary is two `lineLimit(1)` texts in one HStack plus the ⋯ (PantryAlertsSectionContent.swift `summary`): at AX sizes name and status both truncate, and the ⋯ `.caption` glyph in an 18 pt frame can overflow — At home isn't in the F8 audit; same as KitchenItemRow. Later: stack status under name above `.accessibility1`, add At home to the F8 audit.
+- (reviewer, challenger) KitchenItemRow's ⋯ (KitchenItemRow.swift:129-133) is still 18×36 to hit and has no `accessibilityLabel` (VoiceOver "More"); Use soon's now has 44 pt and "More for X". Accepted — next F4/F8 slice.
+- (challenger) No test catches Low stock's ⋯ › Remove doing nothing, or ⋯ › Use-by date calling remove — `-seed-use-soon` seeds no low-stock item. Accepted.
+- (challenger) The Use soon test waits up to 5 s for the springboard notification prompt on every run (same as `testCaptureAtHomeUseSoon`). Accepted — shard time.
+

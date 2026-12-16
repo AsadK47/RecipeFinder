@@ -17,6 +17,10 @@ anything else between entries):
 - For you: Built-in recipes still waiting for their picture now stay in Settings › Recipes without pictures on every phone, including ones that have had the app for years, and recipes you edit in the editor keep showing everywhere. Moroccan Jackfruit 'Lamb' and Jackfruit Bulgogi Bao Buns are now tagged Vegan.
 - Behind the build: tests seen failing first on the old rule, and a reviewer and a challenger found four more cases (amount estimates, "non-vegan", "vegetarian parmesan", quoted meat titles) that were fixed before it landed.
 
+## 2026-12-16 · Remove without a swipe · f461b0f7
+- For you: In Groceries › At home, every Use soon item now has a ⋯ menu to change its date or remove it, and each store in Manage Stores has its own delete button, which checks with you before it goes.
+- Behind the build: two new UI tests, each seen failing first, remove an item and a store by their new buttons and still by swiping, and a reviewer and a challenger checked it, adding the confirm step and larger tap areas.
+
 ## 2026-12-16 · Calmer cooking steps · f29374b5
 - For you: Cooking mode moves between steps more calmly: each step glides in gently from the side you're heading to, without the bounce, and with Reduce Motion on it simply fades.
 - Behind the build: a new slower, no-bounce page spring is now a design token with tests for its timing, direction and Reduce Motion, and a reviewer and a challenger checked the change, catching a timer button that could start under the wrong step.

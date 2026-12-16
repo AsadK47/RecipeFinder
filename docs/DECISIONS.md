@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-16 · F4 visible remove (38460aed..f461b0f7)
+- Stores delete and Use soon's tracked/low-stock remove were swipe-only (GroceryStoreViews.swift:131, PantryAlertsSectionContent.swift:28-37). Twins: a trash button per store row that asks first (challenger B1, verified ShoppingListManager.swift:273: delete also forgets item picks + learned aisle order, and a tap is easier to make by mistake than a swipe; the swipe stays direct as before); a ⋯ menu (Use-by date, Remove) on Use soon rows, KitchenItemRow's ⋯ look. Past rows keep their Used it / Still good / Bin it answers (already visible). Swipes kept. **Pre-mortem:** (1) the row's two buttons in a Form row both fire on one tap → plain styles + UI test taps rename (existing) and delete separately; (2) the ⋯ steals the row's use-by tap → screenshot 65 still opens via `useBy.row`; (3) layout overflows at AX sizes → At home isn't in the F8 audit; look at 47-kitchen-at-home.
+
 ## 2026-12-16 · Kaizen (a) trap grep + pbxproj gate (6de16707..a6de0070)
 - One Python script on ubuntu (Script tests, ~10 s), not a SwiftLint dependency (guardrail: no new third-party
 dependency) and not a Swift test (needs macOS minutes). Traps live only in `tools/source-traps.json`, each with a
