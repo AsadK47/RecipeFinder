@@ -163,6 +163,28 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         checkpoint(app, "after removing the groceries test item")
     }
 
+    /// F4: a Use soon row's Remove is a visible ⋯ › Remove, not swipe-only. `-seed-use-soon` re-adds the lemons
+    /// (a tracked item three days out, so a plain row, not a "still good?" one) on every launch.
+    @MainActor
+    func testUseSoonRowRemovesWithoutASwipe() {
+        let app = launchApp(["-seed-use-soon"])
+        // Seeding kitchen items schedules expiry reminders, which asks for notification permission.
+        let allowPrompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Don’t Allow"]
+        if allowPrompt.waitForExistence(timeout: 5) { allowPrompt.tap() }
+        dismissBadgeSheet(app)
+        app.tabBars.buttons["Groceries"].tap()
+        tapWhenReady(app.buttons["At home"], "Groceries should offer At home.")
+        let lemons = app.buttons.matching(NSPredicate(format: "identifier == 'useBy.row' AND label CONTAINS 'Lemons'"))
+            .firstMatch
+        XCTAssertTrue(lemons.waitForExistence(timeout: 5), "Use soon should list the seeded lemons.")
+        checkpoint(app, "Use soon with lemons")
+        tapWhenReady(app.buttons["More for Lemons"], "A Use soon row should show its ⋯ menu (F4).")
+        let remove = app.buttons["Remove"]
+        tapWhenReady(remove, "The row's menu should offer Remove.")
+        assertVisibleChange(app, "Remove takes the lemons off Use soon", .disappears(lemons)) { remove.tap() }
+        keepShot(app, "Use soon after removing the lemons")
+    }
+
     /// Swipes a list row away by its visible name; a full swipe may delete before the button shows.
     @MainActor
     private func removeRow(_ app: XCUIApplication, named name: String, timeout: TimeInterval = 5) {
@@ -394,15 +416,25 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         }
         checkpoint(app, "stores sheet with stores")
 
-        // Delete this test's stores (earlier runs' too), checking the sheet after each swipe.
+        // Delete this test's stores (earlier runs' too), checking the sheet after each one. F4: the first goes by its
+        // visible delete button (no swipe needed), the rest by the swipe twin.
+        var usedButton = false
         while rows.count > 0 {
             let before = rows.count
             let row = rows.firstMatch
             let name = row.label
             assertVisibleChange(app, "Delete removes store \(name)", .disappears(sheetList.buttons[name])) {
-                row.swipeLeft()
-                let delete = app.buttons["Delete"]
-                if delete.waitForExistence(timeout: 2) { delete.tap() }
+                if !usedButton {
+                    usedButton = true
+                    let visibleDelete = sheetList.buttons["Delete \(name)"]
+                    XCTAssertTrue(visibleDelete.exists && visibleDelete.isHittable,
+                                  "Each store should show a delete button without a swipe (F4).")
+                    visibleDelete.tap()
+                } else {
+                    row.swipeLeft()
+                    let delete = app.buttons["Delete"]
+                    if delete.waitForExistence(timeout: 2) { delete.tap() }
+                }
             }
             checkpoint(app, "after deleting \(name)")
             XCTAssertEqual(rows.count, before - 1, "The sheet should list one store fewer after deleting \(name).")
