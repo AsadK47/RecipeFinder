@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-16 · F8 tab audit at AX XXXL (661fe565..fc727429)
+- Apple's own `performAccessibilityAudit` (`.hitRegion`, `.textClipped`, `.dynamicType`) instead of a hand-written
+  frame walk: same checks as Accessibility Inspector, no thresholds of ours to get wrong. XXXL only (clipping is worst
+  there; hit regions don't shrink with text). Contrast skipped as in the existing audits (frosted cards).
+- `AppSearchField` at AX sizes uses `TextField(prompt:, axis: .vertical)`, not an overlay placeholder `Text`: the
+  overlay read as clipped (staticText, 269×181 pt) at every size, line limit and width tried (7 attempts, dispatches
+  49772118801..49798121941). Default size keeps the one-line overlay (owner 2026-11-23: cursor beside a wrapped
+  placeholder). A vertical field types a newline on Return: `takingReturn` strips a trailing one and submits; an inner
+  one (paste) becomes a space and does not submit (reviewer: Groceries added "eggsmilk"). Rejected: filtering the
+  element out of the audit (kept as last resort, not needed).
+
 ## 2026-12-16 · Workflow `.p8` cleanup on failure (5546a92b..52ea8c8f)
 - `trap 'rm -f "$KEY_PATH"' EXIT` set before the key is written, not an `rm` at the end of the step (skipped when an
   earlier command fails) and not a separate `if: always()` step (the key path lives only in that step's shell).

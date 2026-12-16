@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-16 Inbox 🐞 Codify "feels off" F8: `agent/f8-tab-audit` (1d5b5c12) **green** — dispatch 49821992169 (4 UI shards, 62 tests, 0 failures; all 5 tab audits + `testSearchFieldIsNamedByItsPlaceholder` passed) + push 49821980508. main gained app code since (9c977c76, 25986b30 diet copy, no file overlap) → rebased as `agent/f8-tab-audit-2` (cfebab60, WORK.md-only conflicts, same 7-file diff); push 49834822878 + dispatch 49834813179 running. Old `agent/f8-tab-audit` = leftover.
+- ✅ F8 tab audit **landed** on main at fc727429 (16:2x, green 49831460779 at 1e5fae8d, same code as `agent/f8-tab-audit-2` cfebab60). Parallel run on `agent/f8-tab-audit-2`: nothing left to do — don't fast-forward it (would diverge); leftover branch.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -15,15 +15,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-Read push 49834822878 + dispatch 49834813179 (`agent/f8-tab-audit-2` cfebab60): both green → fast-forward main to cfebab60, tick F8, Log, DECISIONS (move F8 entry). Red → compare with green 49821992169; fix only what the rebase changed. Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
+Take the next BACKLOG item per "How an agent works this file". Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **F8 tab audit** (2026-12-16): Apple's own `performAccessibilityAudit` (`.hitRegion`, `.textClipped`, `.dynamicType`)
-  instead of a hand-written frame walk — same checks as Accessibility Inspector, no thresholds of ours to get wrong.
-  XXXL only (clipping is worst there; hit regions don't shrink with text). Contrast skipped as in the existing audits
-  (frosted cards). Pre-mortem: (1) audit flags a system control we can't change → fix or a documented filter, red
-  first; (2) mid-animation frames read as clipped → 1.5 s settle after the tab tap; (3) only the first screenful is
-  audited → later slices scroll / open sheets.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

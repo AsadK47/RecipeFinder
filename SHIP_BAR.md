@@ -29,7 +29,7 @@ Each is a 🐞: worked before launch items, never left as 🟡. A ticket or revi
 | F5 | **Two ways in** — the same screen or action reachable from two places in one tab or in Settings | review; navigation map in `docs/ARCHITECTURE.md` |
 | F6 | **Too many steps** — a core task (plan a meal, add to groceries, start cooking, import a link) takes more than 3 taps from its tab | `RecipeFinderHabitLoopUITests` `test*TakesAtMostThreeTaps` (from Recipes: cook 2, plan 3, groceries 3, typed link to reading 3; each test waits for the next screen after every counted tap, so an added step fails it) |
 | F7 | **Clutter before content** — more than 2 rows of controls above a tab's first piece of food or list | screenshot review (owner 2026-12-04, Plan) |
-| F8 | **Broken layout** — clipped or truncated text, overlap, tap target under 44 pt, or horizontal scroll at default or largest Dynamic Type | UI test at XXXL; `minTapTarget` tests |
+| F8 | **Broken layout** — clipped or truncated text, overlap, tap target under 44 pt, or horizontal scroll at default or largest Dynamic Type | `RecipeFinderAccessibilityAuditTests.test<Tab>TabPassesLayoutAuditAtLargestTextSize` (AX XXXL); `minTapTarget` tests |
 | F9 | **Slow** — tap not acknowledged within 100 ms, or a screen takes over 400 ms to show useful content | `PerformanceBudgetTests` |
 | F10 | **Wrong or unclear words** — jargon, US dates/spellings, placeholders ("Recipe Chef"), or copy that says something the app doesn't do | copy review (2 reviewers for legal); `en_GB` date test |
 | F11 | **Empty dead end** — an empty screen with no button to fill it | empty-state UI test per screen |

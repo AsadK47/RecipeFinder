@@ -1621,3 +1621,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Tests] Plan and Groceries audits see whatever earlier tests in the shard left (no seeded plan or grocery item), so a green may be an empty state — seed one long-named item and one planned meal under a launch flag for those two tests. → Owner: Later
 - ⚔️ [Tests] The audit sees only the first screenful (lower Settings rows, cards below the fold unchecked) and only AX XXXL (xxxLarge, where rows stay side by side, untested). → Owner: Later
 - ⚔️ [Tests] The iPad path skips the tab-selected check (`|| idiom == .pad`), so a wrong sidebar match audits the wrong screen; a fixed 1.5 s settle instead of a per-tab anchor (reviewer + challenger). → Owner: Later
+- (reviewer, AX search field 1d5b5c12) Crossing the AX text-size boundary while the search field is focused swaps the
+  `TextField` → focus and keyboard drop. Rare (Control Centre slider mid-typing); accepted.
+- (reviewer, AX search field 1d5b5c12) A lone Return in an empty AX-size field calls `onSubmit` with "" — callers already
+  ignore empty text; no test pins that.

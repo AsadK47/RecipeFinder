@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-16 · Largest text sizes · fc727429
+- For you: With the largest text sizes, every tab reads in full: the Recipes search hint wraps onto as many lines as it needs, Filter and + sit below it, recipe cards and Settings rows keep their whole words.
+- Behind the build: five new UI tests run Apple's own accessibility audit on every tab at the largest text size, checking for clipped text, text that ignores your size setting and tap targets too small to hit.
+
 ## 2026-12-16 · Food preferences words · 9c977c76
 - For you: Food preferences and Discover's Tailor your suggestions card now say everywhere your choices count: Discover, Plan my week, the Fits you filter in Recipes, and the mark on each recipe.
 - Behind the build: a test checks each sentence names those places, and a reviewer and a challenger traced every claim to the code before it landed.
