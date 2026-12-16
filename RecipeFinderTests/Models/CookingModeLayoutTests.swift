@@ -64,7 +64,7 @@ struct CookingStepMotionTests {
 
     @Test("A page move is slower than the default UI spring it replaces")
     func pageSpringIsSlowerThanAppSpring() {
-        #expect(AppTheme.pageSpringResponse > 0.3)
+        #expect(AppTheme.pageSpringResponse > AppTheme.springResponse)
         #expect(AppTheme.fadeDuration < AppTheme.pageSpringResponse)
     }
 

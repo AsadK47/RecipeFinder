@@ -25,7 +25,7 @@ Take the next BACKLOG item per "How an agent works this file". Still waiting: `a
   so tests don't rely on `Animation ==`. Kept out: the "Get ready" step 0 (own item). **Pre-mortem:** (1) both steps'
   ids exist mid-fade and a UI query hits the old one → UI dispatch of the cooking UI tests; (2) iPad centred step jumps
   because layoutPriority moved to the ZStack → Screenshots `appstore-5-cooking` + iPad cooking shot looked at;
-  (3) Reduce Motion still slides → `reduceMotionCrossFades` test.
+  (3) Reduce Motion still slides → `reduceMotionCrossFades` test. Review (reviewer + challenger): fixed a fading step's timer button keying the new step (key/name now passed in); `appSpring` reads `AppTheme.springResponse` so the slower-than test can fail. Accepted: unit tests can't see the view wiring (`.id`/transition) — screenshots + UI run are the check; VoiceOver focus on the step text resets on a Siri next-step.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

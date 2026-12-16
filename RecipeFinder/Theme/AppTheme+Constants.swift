@@ -66,6 +66,8 @@ extension AppTheme {
     /// Full-screen page moves (cooking steps, the Done card): Material puts these at ≥375 ms, and Apple's fluid
     /// interfaces favour a critically damped spring (no overshoot).
     static let pageSpringResponse: Double = 0.45
+    /// `.appSpring`'s response: the default UI spring, too quick for a full-screen move.
+    static let springResponse: Double = 0.3
     static let pageSpringDamping: Double = 1.0
     /// Points a new page slides in from — a nudge that says which way you went, not a full-screen slide.
     static let pageSlideDistance: CGFloat = 24
@@ -76,7 +78,7 @@ extension AppTheme {
 /// The app's four spring feels — use these instead of hand-tuned `.spring(response:dampingFraction:)` literals.
 extension Animation {
     /// Default UI spring (toggles, selection, expand/collapse).
-    static let appSpring = Animation.spring(response: 0.3, dampingFraction: 0.8)
+    static let appSpring = Animation.spring(response: AppTheme.springResponse, dampingFraction: 0.8)
     /// Quicker, tighter spring for small controls.
     static let appSnappy = Animation.spring(response: 0.25, dampingFraction: 0.85)
     /// Slower spring for larger layout moves.

@@ -222,7 +222,8 @@ struct CookingModeView: View {
             // The button comes back once the step's pill is cleared, not the moment its timer hits zero.
             if let minutes = stepTimerMinutes,
                let title = Self.stepTimerOffer(minutes: minutes, pill: CookingTimerBoard.pill(cookingTimers.timers, forKey: stepTimerKey)) {
-                stepTimerButton(title: title, minutes: minutes)
+                // Key and name taken now: a step fading out after Next must still start its own timer, not the new step's.
+                stepTimerButton(title: title, minutes: minutes, key: stepTimerKey, name: stepTimerName)
                     .padding(.top, AppTheme.spacing20)
             }
         }
@@ -248,10 +249,10 @@ struct CookingModeView: View {
         }
     }
 
-    private func stepTimerButton(title: String, minutes: Int) -> some View {
+    private func stepTimerButton(title: String, minutes: Int, key: String, name: String) -> some View {
         Button {
             withAnimation(.appSnappy) {
-                _ = cookingTimers.start(name: stepTimerName, minutes: minutes, key: stepTimerKey)
+                _ = cookingTimers.start(name: name, minutes: minutes, key: key)
             }
             HapticManager.shared.success()
         } label: {
