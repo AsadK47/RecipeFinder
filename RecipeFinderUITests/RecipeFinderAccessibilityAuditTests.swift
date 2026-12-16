@@ -23,7 +23,7 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
 
         // Skip contrast: import tiles use frosted `.appCard()` material, which the audit always flags over translucency.
         checkpoint(app, "screen before audit")
-        try app.performAccessibilityAudit(for: .all.subtracting(.contrast), auditHandler)
+        try audit(app, for: .all.subtracting(.contrast))
     }
 
     // MARK: - Search field name
@@ -85,7 +85,7 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
 
         // Skip contrast: rows sit on frosted `.appCard()` material, which the audit always flags.
         checkpoint(app, "screen before audit")
-        try app.performAccessibilityAudit(for: .all.subtracting(.contrast), auditHandler)
+        try audit(app, for: .all.subtracting(.contrast))
     }
 
     // MARK: - Every tab at the largest text size (SHIP_BAR F8)
@@ -100,7 +100,13 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
 
     @MainActor
     func testRecipesTabPassesLayoutAuditAtLargestTextSize() throws {
-        try auditTabAtLargestTextSize("Recipes")
+        let app = try auditTabAtLargestTextSize("Recipes")
+        // Proof the size took effect (else all five audits would pass at the default size): Filter and + sit under
+        // the search field only at accessibility sizes (RecipeSearchHeader).
+        let search = app.textFields["recipes.search"]
+        let filter = app.buttons["recipes.filter"]
+        XCTAssertTrue(search.exists && filter.exists, "Recipes search and Filter should be on screen.")
+        XCTAssertGreaterThanOrEqual(filter.frame.minY, search.frame.maxY, "At AX XXXL Filter should sit under the search field.")
     }
 
     @MainActor
@@ -119,7 +125,8 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
     }
 
     @MainActor
-    private func auditTabAtLargestTextSize(_ tab: String) throws {
+    @discardableResult
+    private func auditTabAtLargestTextSize(_ tab: String) throws -> XCUIApplication {
         let app = launchApp(extraArguments: ["-UIPreferredContentSizeCategoryName",
                                              "UICTContentSizeCategoryAccessibilityXXXL"])
         let tabButton = mainTab(app, tab)
@@ -130,7 +137,8 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
         // ("Invalid frame dimension", see the groceries audit above).
         Thread.sleep(forTimeInterval: 1.5)
         checkpoint(app, "\(tab) at AX XXXL before audit")
-        try app.performAccessibilityAudit(for: [.hitRegion, .textClipped, .dynamicType], auditHandler)
+        try audit(app, for: [.hitRegion, .textClipped, .dynamicType])
+        return app
     }
 
     // MARK: - Helpers
@@ -160,7 +168,21 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
         return app
     }
 
-    /// Attaches a detail string per issue for CI and fails the test with the element's label — suppress nothing without a documented reason.
+    /// Issues found by the running audit; reported together once it ends.
+    private var auditIssues: [String] = []
+
+    /// Runs the audit and fails once with every issue's label and frame — suppress nothing without a documented reason.
+    /// Failing inside the handler stopped at the first issue (`continueAfterFailure = false`), so each CI run showed one
+    /// defect (F8 took three dispatches for the search placeholder alone).
+    @MainActor
+    private func audit(_ app: XCUIApplication, for types: XCUIAccessibilityAuditType) throws {
+        auditIssues = []
+        try app.performAccessibilityAudit(for: types, auditHandler)
+        // In the log, not only the xcresult: a shard cut at the 30-min cap uploads none (F8 dispatch 49763170052).
+        XCTAssertTrue(auditIssues.isEmpty, "Accessibility audit, \(auditIssues.count) issue(s):\n" + auditIssues.joined(separator: "\n"))
+    }
+
+    /// Attaches a detail string per issue and records it for `audit(_:for:)`'s single failure.
     private var auditHandler: (XCUIAccessibilityAuditIssue) throws -> Bool {
         { [self] issue in
             let elem = issue.element
@@ -180,9 +202,7 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
             attachment.name = "A11y issue — \(issue.compactDescription)"
             attachment.lifetime = .keepAlways
             add(attachment)
-            // Fail with the detail, not just the issue name: a shard cut at the 30-min cap uploads no xcresult, so
-            // the log line is the only record of which element failed (F8 dispatch 49763170052).
-            XCTFail("Accessibility audit: \(issue.compactDescription) — \(label) at \(frame)")
+            auditIssues.append("\(issue.compactDescription) — \(label) at \(frame)")
             return true
         }
     }
