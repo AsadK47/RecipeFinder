@@ -123,7 +123,7 @@ search (16+) or limit search to recipe sites (later item → 13+, because of the
 Order follows the loop (PRODUCT.md: Find → Plan → Get → Cook). Captions sit above the device frame, ≤ 32 characters.
 Frames 2–6 come from the DEBUG `-seed-showcase` state (`ShowcaseSeed.swift`) via
 `testZZZZZZShowcaseFrames` as `appstore-<#>-<screen>.png` (dispatch Screenshots with
-`tests=RecipeFinderScreenshotTests/testZZZZZZShowcaseFrames`; on `main` they publish to the `screenshots` release). The 13" iPad set is the same test with `device=ipad` (the default whole-class run narrows to it there) (iPad Pro 13-inch, 2064 × 2752), published as `ipad-appstore-<#>-<screen>.png` beside the iPhone set.
+`tests=RecipeFinderScreenshotTests/testZZZZZZShowcaseFrames`; on `main` they publish to the `screenshots` release). The 13" iPad set is the same test with `device=ipad` (iPad Pro 13-inch, 2064 × 2752; a whole-class iPad run narrows to it), published as `ipad-appstore-<#>-<screen>.png` beside the iPhone set.
 Frame 1 pastes a link answered by a local blog page (DEBUG `-import-fixture`, `ShowcaseImportFixture.swift`: JSON-LD read by the real parser, Meat Lasagne's illustration as its picture) and shows the recipe ready to save; it isn't saved, so later frames and runs never see it. Frame 5 is tonight's "Step 5 of 8" (`ShowcaseSeed.cookingFrameStep`) with its timer running. Frame 4's two ticked lines sit at the end of their aisle (ticked lines sink), so
 the "2/100 completed" bar shows them.
 
