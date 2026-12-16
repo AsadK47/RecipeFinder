@@ -23,7 +23,8 @@ struct AppSearchFieldTests {
     @Test("Every pasted newline is stripped", arguments: ["egg\nfried rice", "egg\r\nfried rice\n", "\n"])
     func pastedNewlines(input: String) {
         let result = AppSearchField.takingReturn(from: input)
-        #expect(!result.text.contains(where: \.isNewline))
+        let hasNewline = result.text.contains { $0.isNewline }
+        #expect(!hasNewline)
         #expect(result.submitted)
     }
 
