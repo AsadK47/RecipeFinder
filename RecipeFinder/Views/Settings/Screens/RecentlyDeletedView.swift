@@ -41,7 +41,7 @@ struct RecentlyDeletedView: View {
         } message: { item in
             Text("\(item.recipe.name) and its photos will be removed for good.")
         }
-        .errorAlert("Something Went Wrong", message: $failure)
+        .errorAlert("Something went wrong", message: $failure)
     }
 
     private var emptyState: some View {

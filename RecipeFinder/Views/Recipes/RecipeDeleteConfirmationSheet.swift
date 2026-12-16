@@ -152,7 +152,7 @@ private struct RecipeDeleteFlowModifier: ViewModifier {
                     onCancel: { confirming = nil }
                 )
             }
-            .errorAlert("Couldn't Remove Recipe", message: $failure)
+            .errorAlert("Couldn't remove recipe", message: $failure)
     }
 
     private func finishConfirmedDelete() {
