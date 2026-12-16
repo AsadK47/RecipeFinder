@@ -202,7 +202,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     func testGroceriesRowPinsWithoutASwipe() {
         let app = launchApp()
         app.tabBars.buttons["Groceries"].tap()
-        let name = "Star anise"
+        // Not in the food catalog, so typing offers "Add …" (a catalog name such as Star Anise never does).
+        let name = "Pin test crumble"
         // A run that failed midway leaves its item on the shared simulator; clear it so this run starts clean.
         removeRow(app, named: name, timeout: 1)
         let field = app.textFields["groceries.search"]
@@ -215,9 +216,11 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
                       "Return on To buy should add the item and close the suggestions.")
 
         let more = app.buttons["More for \(name)"]
-        for _ in 0..<6 where !(more.exists && more.isHittable) { app.swipeUp() }
-        tapWhenReady(more, "A To buy row should show its ⋯ menu.")
+        scrollClearOfTabBar(more, in: app)
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "A To buy row should show its ⋯ menu.")
         assertHitTarget(more, "To buy row ⋯")
+        // Near the corner, outside the 18 × 36 glyph: the whole 44 pt square takes the tap, not only the dots.
+        more.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.1)).tap()
         let pin = app.buttons["Pin"]
         XCTAssertTrue(pin.waitForExistence(timeout: 5), "The row's menu should offer Pin (F4).")
         pin.tap()
@@ -238,7 +241,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         field.typeText("\n")
         XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
                       "Return on At home should add the item and close the suggestions.")
-        for _ in 0..<6 where !(more.exists && more.isHittable) { app.swipeUp() }
+        scrollClearOfTabBar(more, in: app)
         tapWhenReady(more, "An At home row should show a ⋯ named for its item.")
         assertHitTarget(more, "At home row ⋯")
         let row = app.staticTexts[name]
@@ -246,6 +249,18 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(remove.waitForExistence(timeout: 5), "The At home row's menu should offer Remove.")
         assertVisibleChange(app, "Remove takes \(name) off At home", .disappears(row)) { remove.tap() }
         tapWhenReady(app.buttons["To buy"], "The switch should lead back to the shopping list.")
+    }
+
+    /// Drags in short, held steps until `element` is hittable: a flick can throw a row past the top, and a lazy list
+    /// keeps a row under the tab bar that `exists` (see testDeletingStoresLeavesNoBlankCell).
+    @MainActor
+    private func scrollClearOfTabBar(_ element: XCUIElement, in app: XCUIApplication) {
+        let window = app.windows.firstMatch
+        for _ in 0..<10 where !(element.exists && element.isHittable) {
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
+                       withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
     }
 
     /// Screen rule 2: every tap target is at least 44 × 44 pt.

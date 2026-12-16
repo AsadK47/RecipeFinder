@@ -48,7 +48,8 @@ struct ShoppingListItemRow: View {
     private var amount: String { ShopTrip.amount(item) }
 
     private var spokenValue: String {
-        let state = item.isChecked ? "Ticked" : "Not ticked"
+        let ticked = item.isChecked ? "Ticked" : "Not ticked"
+        let state = item.isRecurring ? "\(ticked), Pinned" : ticked
         return amount.isEmpty ? state : "\(state), \(amount)"
     }
 
@@ -106,6 +107,8 @@ struct ShoppingListItemRow: View {
                                 .font(.system(size: 9, weight: .semibold))
                                 .foregroundStyle(.secondary)
                                 .rotationEffect(.degrees(45))
+                                // Read as "Pinned" on the tick; alone it read "Pin", like the action.
+                                .accessibilityHidden(true)
                         }
 
                         if isInKitchen {
@@ -121,7 +124,7 @@ struct ShoppingListItemRow: View {
                                     .background(Color.primary.opacity(0.08), in: Capsule())
                                     .fixedSize()
                                     // The capsule is ~18pt tall; pad the hit area without growing the row. 8pt, not 12:
-                                    // the stack spacing is 12, so 12 reached the minus button beside a long name.
+                                    // the stack spacing is 12 and the ⋯ (`RowMenuButton`) takes 4 of it.
                                     .contentShape(Rectangle().inset(by: -AppTheme.spacing8))
                             }
                             .buttonStyle(PlainButtonStyle())
