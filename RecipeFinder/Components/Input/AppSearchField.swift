@@ -39,7 +39,8 @@ struct AppSearchField: View {
                 if dynamicTypeSize.isAccessibilitySize {
                     // At accessibility sizes the field's own prompt wraps with it: a separate placeholder `Text`
                     // still read as clipped to Apple's audit at every size we gave it (F8 dispatch 49798121941,
-                    // elementType 48). A vertical field types a newline on Return, so `onChange` turns it into a submit.
+                    // elementType 48). A vertical field types a newline on Return, so `onChange` turns it into a submit
+                    // (and a pasted line break into a space).
                     styled(
                         TextField(
                             "",
@@ -52,8 +53,8 @@ struct AppSearchField: View {
                     .lineLimit(1...)
                     .onChange(of: text) { _, newValue in
                         let result = Self.takingReturn(from: newValue)
+                        if result.text != newValue { text = result.text }
                         guard result.submitted else { return }
-                        text = result.text
                         isFocused.wrappedValue = false
                         onSubmit?()
                     }
@@ -121,10 +122,13 @@ struct AppSearchField: View {
             .accessibilityIdentifier(accessibilityID ?? "")
     }
 
-    /// Return in the wrapping field types a newline rather than submitting: strips every newline (a pasted one too)
-    /// and says whether there was one, so the caller submits instead.
+    /// Return in the wrapping field types a newline rather than submitting. A newline at the end is that Return: it is
+    /// stripped and reported as a submit. A line break inside the text (a pasted list) becomes one space, so
+    /// "eggs\nmilk" stays two words and is not submitted (reviewer, F8: Groceries added "eggsmilk").
     nonisolated static func takingReturn(from text: String) -> (text: String, submitted: Bool) {
         guard text.contains(where: \.isNewline) else { return (text, false) }
-        return (text.filter { !$0.isNewline }, true)
+        let submitted = text.last?.isNewline == true
+        let joined = text.split(whereSeparator: \.isNewline).joined(separator: " ")
+        return (joined, submitted)
     }
 }
