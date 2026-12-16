@@ -196,6 +196,66 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         keepShot(app, "Use soon after removing the lemons")
     }
 
+    /// F4 slice 2: a Groceries row's Pin (swipe-only until now) is in its ⋯ menu, and the ⋯ on a To buy row and an
+    /// At home row is 44 × 44 pt to hit (Screen rule 2), named "More for <item>" so VoiceOver and this test find it.
+    @MainActor
+    func testGroceriesRowPinsWithoutASwipe() {
+        let app = launchApp()
+        app.tabBars.buttons["Groceries"].tap()
+        let name = "Star anise"
+        // A run that failed midway leaves its item on the shared simulator; clear it so this run starts clean.
+        removeRow(app, named: name, timeout: 1)
+        let field = app.textFields["groceries.search"]
+        tapWhenReady(field, "The header field should be there on To buy.")
+        field.typeText(name)
+        XCTAssertTrue(app.staticTexts["Add \"\(name)\""].waitForExistence(timeout: 5),
+                      "Typing should offer to add the name as typed.")
+        field.typeText("\n")
+        XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+                      "Return on To buy should add the item and close the suggestions.")
+
+        let more = app.buttons["More for \(name)"]
+        for _ in 0..<6 where !(more.exists && more.isHittable) { app.swipeUp() }
+        tapWhenReady(more, "A To buy row should show its ⋯ menu.")
+        assertHitTarget(more, "To buy row ⋯")
+        let pin = app.buttons["Pin"]
+        XCTAssertTrue(pin.waitForExistence(timeout: 5), "The row's menu should offer Pin (F4).")
+        pin.tap()
+        checkpoint(app, "after pinning from the menu")
+        tapWhenReady(more, "The ⋯ menu should still be there after pinning.")
+        let unpin = app.buttons["Unpin"]
+        XCTAssertTrue(unpin.waitForExistence(timeout: 5), "A pinned row's menu should offer Unpin.")
+        unpin.tap()
+        removeRow(app, named: name)
+
+        // At home's rows (KitchenItemRow): the same ⋯, named and 44 pt.
+        tapWhenReady(app.buttons["At home"], "Groceries should offer At home.")
+        removeRow(app, named: name, timeout: 1)
+        tapWhenReady(field, "The header field should be there on At home.")
+        field.typeText(name)
+        XCTAssertTrue(app.staticTexts["Add \"\(name)\""].waitForExistence(timeout: 5),
+                      "Typing should offer to add the name as typed.")
+        field.typeText("\n")
+        XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+                      "Return on At home should add the item and close the suggestions.")
+        for _ in 0..<6 where !(more.exists && more.isHittable) { app.swipeUp() }
+        tapWhenReady(more, "An At home row should show a ⋯ named for its item.")
+        assertHitTarget(more, "At home row ⋯")
+        let row = app.staticTexts[name]
+        let remove = app.buttons.matching(NSPredicate(format: "label == 'Remove' AND identifier != 'minus'")).firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "The At home row's menu should offer Remove.")
+        assertVisibleChange(app, "Remove takes \(name) off At home", .disappears(row)) { remove.tap() }
+        tapWhenReady(app.buttons["To buy"], "The switch should lead back to the shopping list.")
+    }
+
+    /// Screen rule 2: every tap target is at least 44 × 44 pt.
+    @MainActor
+    private func assertHitTarget(_ element: XCUIElement, _ what: String) {
+        let size = element.frame.size
+        XCTAssertGreaterThanOrEqual(size.width, 44, "\(what) should be 44 pt wide to hit, was \(size.width).")
+        XCTAssertGreaterThanOrEqual(size.height, 44, "\(what) should be 44 pt tall to hit, was \(size.height).")
+    }
+
     /// Swipes a list row away by its visible name; a full swipe may delete before the button shows.
     @MainActor
     private func removeRow(_ app: XCUIApplication, named name: String, timeout: TimeInterval = 5) {
