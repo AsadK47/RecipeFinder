@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing; then make `WhatsForDinnerIntent.dinner` skip a binned recipe (`fetchRecipe(withId:)` filters by id only — challenger 2026-12-15). If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
+- 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: ported onto main as `agent/recently-deleted-v2` (e999ef70; old `agent/recently-deleted` 6dcdf77 superseded). Merged with main's `storage`, `iCloudImport` (success end sets `finishedICloudImportThisLaunch`; `iCloudImportFinished` dropped), `seedBundledAdditions` (trash ids held); Settings › iCloud & data › Recently deleted row; Privacy 7.2/9.1 dated 16 Dec. Landing also needs website `privacy.html` 7.2/9.1 (website session, Inbox 🔴).
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -14,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ F11 Discover empty-library UI test landed c4b79181..4c70a782 (dispatch 49719672737). Next: Inbox's first user-visible 🟡.
+Inbox has no user-visible 🟡 left (2026-12-16 check), so: finish `agent/recently-deleted-v2` — Build & Test 49728318732, two reviewers + challenger, Screenshots `41a-recently-deleted`, then land.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
