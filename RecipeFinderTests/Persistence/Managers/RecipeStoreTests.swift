@@ -562,4 +562,18 @@ struct RecipeStoreTests {
         #expect(seeded == nil)
         #expect(await recovered.fetchRecipesAsync().isEmpty)
     }
+
+    /// `-ui-empty-library` (F11 UI tests): nothing on screen, so the pickers' Add a recipe can be reached.
+    @Test func uiTestEmptyLibraryArgumentShowsNoRecipes() {
+        let library = [makeRecipe(name: "Soup"), makeRecipe(name: "Stew")]
+        let shown = RecipeStore.libraryForUITesting(library, arguments: ["-ui-testing", RecipeStore.emptyLibraryArgument])
+        #expect(shown.isEmpty)
+    }
+
+    /// Any other launch keeps the whole library.
+    @Test func uiTestLaunchWithoutTheArgumentKeepsTheLibrary() {
+        let library = [makeRecipe(name: "Soup"), makeRecipe(name: "Stew")]
+        let shown = RecipeStore.libraryForUITesting(library, arguments: ["-ui-testing"])
+        #expect(shown.map { $0.name } == ["Soup", "Stew"])
+    }
 }

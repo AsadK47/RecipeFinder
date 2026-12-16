@@ -12,9 +12,9 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
 
     /// Launches the app and waits for the main tab bar.
     @MainActor
-    private func launchApp() -> XCUIApplication {
+    private func launchApp(_ extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += ["-ui-testing"] + extraArguments
         app.launch()
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 10)
         // The app opens on Discover; these flows start from the Recipes home.
@@ -457,6 +457,69 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Apples"].waitForExistence(timeout: 5), "Apples should be on the list (F2).")
         XCTAssertFalse(empty.exists, "The empty state should give way to the list.")
         emptyToBuy(app)
+    }
+
+    /// F11: Plan's recipe picker with nothing in the library offers Add a recipe, which opens the add-recipe sheet.
+    @MainActor
+    func testEmptyLibraryPlanPickerOffersAddARecipe() {
+        let app = launchApp(["-ui-empty-library"])
+        app.tabBars.buttons["Plan"].tap()
+        dismissBadgeSheet(app)
+        // A free dinner's card: step through the days (and a week on) until one is free.
+        let add = app.buttons["plan.add.Dinner"]
+        for attempt in 0..<28 where !add.waitForExistence(timeout: 1) {
+            if attempt > 0, attempt % 7 == 0, app.buttons["plan.next"].exists { app.buttons["plan.next"].tap() }
+            let cell = app.buttons["plan.day.\(attempt % 7)"]
+            if cell.exists { cell.tap() }
+        }
+        tapWhenReady(add, "A free day should offer Pick dinner.")
+        XCTAssertTrue(app.staticTexts["No recipes found"].waitForExistence(timeout: 5),
+                      "An empty library's picker should say it has no recipes.")
+        let addRecipe = emptyStateAddRecipe(app)
+        XCTAssertTrue(addRecipe.waitForExistence(timeout: 2), "The empty picker should offer Add a recipe (F11).")
+        XCTAssertFalse(app.buttons["Clear search"].exists, "A blank search has nothing to clear.")
+        keepShot(app, "Plan picker, empty library")
+        addRecipe.tap()
+        XCTAssertTrue(element(app, id: "add.input").waitForExistence(timeout: 5),
+                      "Add a recipe should close the picker and open the add-recipe sheet.")
+    }
+
+    /// F11: a collection's Add Recipes picker with nothing in the library offers Add a recipe, which opens the
+    /// add-recipe sheet.
+    @MainActor
+    func testEmptyLibraryCollectionPickerOffersAddARecipe() {
+        let app = launchApp(["-ui-empty-library"])
+        dismissBadgeSheet(app)
+        tapWhenReady(element(app, id: "recipes.filter"), "Recipes should offer Filter beside search.")
+        tapWhenReady(element(app, id: "filters.collections"), "Filters should lead to all collections.")
+        // One collection to open; an earlier run on this device may have made it already.
+        let name = "F11 Empty"
+        let card = app.staticTexts[name]
+        if !card.waitForExistence(timeout: 2) {
+            let create = app.buttons.matching(NSPredicate(format: "label == 'Create Collection' OR label == 'New collection'"))
+            tapWhenReady(create.firstMatch, "Collections should offer a new collection.")
+            let field = app.textFields["Collection name"]
+            tapWhenReady(field, "New collection should ask for a name.")
+            field.typeText(name)
+            tapWhenReady(app.buttons["Create"], "New collection should offer Create.")
+        }
+        tapWhenReady(card, "The new collection should be listed.")
+        tapWhenReady(app.buttons.matching(NSPredicate(format: "label == 'Add Recipes'")).firstMatch,
+                     "An empty collection should offer Add Recipes.")
+        XCTAssertTrue(app.staticTexts["No recipes yet"].waitForExistence(timeout: 5),
+                      "An empty library's picker should say there are no recipes yet.")
+        let addRecipe = emptyStateAddRecipe(app)
+        XCTAssertTrue(addRecipe.waitForExistence(timeout: 2), "The empty picker should offer Add a recipe (F11).")
+        keepShot(app, "Collection picker, empty library")
+        addRecipe.tap()
+        XCTAssertTrue(element(app, id: "add.input").waitForExistence(timeout: 5),
+                      "Add a recipe should close the picker and Filters, then open the add-recipe sheet.")
+    }
+
+    /// The empty state's Add a recipe, not the Recipes header's + (labelled the same, maybe under the sheet).
+    @MainActor
+    private func emptyStateAddRecipe(_ app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label == 'Add a recipe' AND identifier != 'recipes.add'")).firstMatch
     }
 
     /// Clears To buy through More options › Clear groceries, and sets aside the plan's card ("Not now") so the empty
