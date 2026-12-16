@@ -1616,3 +1616,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-12-16 (F11 Discover empty-library UI test — accepted, not fixed)
 - `dismissBadgeSheet` (RecipeFinderSheetPresentationUITests.swift:322-330) looks once for up to 3 s; a second or late badge could cover `discover.addRecipe` — same exposure as the Plan and Collection siblings; loop it like RecipeFinderScreenshotTests.swift:841 if any of the three flakes.
 - Two `keepShot` attachments per test vs RecipeFinderTests/CLAUDE.md:24 "no per-step screenshots" — kept to match the Plan sibling; drop all together if the rule is meant to cover them.
+
+## 2026-12-16 (F8 tab audit at AX XXXL, `agent/f8-tab-audit` — accepted, not fixed)
+- ⚔️ [Tests] Plan and Groceries audits see whatever earlier tests in the shard left (no seeded plan or grocery item), so a green may be an empty state — seed one long-named item and one planned meal under a launch flag for those two tests. → Owner: Later
+- ⚔️ [Tests] The audit sees only the first screenful (lower Settings rows, cards below the fold unchecked) and only AX XXXL (xxxLarge, where rows stay side by side, untested). → Owner: Later
+- ⚔️ [Tests] The iPad path skips the tab-selected check (`|| idiom == .pad`), so a wrong sidebar match audits the wrong screen; a fixed 1.5 s settle instead of a per-tab anchor (reviewer + challenger). → Owner: Later

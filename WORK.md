@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-16 Inbox 🐞 Codify "feels off" F8: `agent/f8-tab-audit` (54a1e774) **unmerged — 4 fix attempts used**. 5 `test*TabPassesLayoutAuditAtLargestTextSize` (audit .hitRegion/.textClipped/.dynamicType at AX XXXL): Discover, Plan, Groceries, Settings green (49772118801). Recipes red: "Text clipped — What would you like to eat? at (69.7, 152, 269.3×181)" (49772118801 shard 2, `AppSearchField.swift` placeholder: 3 lines × 269 pt, `lineLimit(3)` + `minimumScaleFactor(0.8)`). Fixed so far: Settings rows stack (icon+chevron top line), Recipes search bar buttons on their own row, RecipeCard text styles. Reviewer + challenger done on 9d83cd23 (0 blocking); later commits not yet reviewed.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -14,9 +15,15 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-Land `agent/recently-deleted-v2` as soon as website `privacy.html` 7.2/9.1 match the app (check the website repo's privacy.html or an owner note); until then take the next must-ship/🐞 item.
+On `agent/f8-tab-audit`: in `AppSearchField` placeholder use `.lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)` and drop `minimumScaleFactor` at AX sizes, push, dispatch Build & Test, read shard 2's `Accessibility audit:` line. Green on all 5 → one reviewer + challenger on 9d83cd23..HEAD, Screenshots look at Recipes/Settings (default size must look unchanged), land. Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **F8 tab audit** (2026-12-16): Apple's own `performAccessibilityAudit` (`.hitRegion`, `.textClipped`, `.dynamicType`)
+  instead of a hand-written frame walk — same checks as Accessibility Inspector, no thresholds of ours to get wrong.
+  XXXL only (clipping is worst there; hit regions don't shrink with text). Contrast skipped as in the existing audits
+  (frosted cards). Pre-mortem: (1) audit flags a system control we can't change → fix or a documented filter, red
+  first; (2) mid-animation frames read as clipped → 1.5 s settle after the tab tap; (3) only the first screenful is
+  audited → later slices scroll / open sheets.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
