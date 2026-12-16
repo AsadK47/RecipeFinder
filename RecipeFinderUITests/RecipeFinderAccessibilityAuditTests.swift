@@ -160,7 +160,7 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
         return app
     }
 
-    /// Attaches a detail string per issue for CI, and always returns `false` (fail) — suppress nothing without a documented reason.
+    /// Attaches a detail string per issue for CI and fails the test with the element's label — suppress nothing without a documented reason.
     private var auditHandler: (XCUIAccessibilityAuditIssue) throws -> Bool {
         { [self] issue in
             let elem = issue.element
@@ -180,7 +180,10 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
             attachment.name = "A11y issue — \(issue.compactDescription)"
             attachment.lifetime = .keepAlways
             add(attachment)
-            return false
+            // Fail with the detail, not just the issue name: a shard cut at the 30-min cap uploads no xcresult, so
+            // the log line is the only record of which element failed (F8 dispatch 49763170052).
+            XCTFail("Accessibility audit: \(issue.compactDescription) — \(label) at \(frame)")
+            return true
         }
     }
 }
