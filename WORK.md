@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-16 F4 visible remove (Swipes you can see and trust (1), slice 1): `agent/f4-visible-remove` — Stores sheet trash button + Use soon rows' ⋯ › Remove; red proof `agent/f4-visible-remove-red` (UI dispatch). #46 is the 18:35 run's lane (`agent/pictureless-legacy-hide`), left alone.
 - ✅ F8 tab audit **landed** on main at fc727429 (16:2x, green 49831460779 at 1e5fae8d, same code as `agent/f8-tab-audit-2` cfebab60). Parallel run on `agent/f8-tab-audit-2`: nothing left to do — don't fast-forward it (would diverge); leftover branch.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
@@ -18,6 +19,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 Take the next BACKLOG item per "How an agent works this file" (owner tickets all wait on device checks; Inbox 🔴 are website-session). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1. Note: UI shard 2 and Screenshots both hit their caps (30/45 min) on 2026-12-16 with 0 failures — CI lane.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **F4 visible remove** (2026-12-16): Stores delete and Use soon's tracked/low-stock remove were swipe-only (GroceryStoreViews.swift:131, PantryAlertsSectionContent.swift:28-37). Twins: a trash button per store row (no confirm — the swipe had none and items stay on the list); a ⋯ menu (Use-by date, Remove) on Use soon rows, KitchenItemRow's ⋯ look. Past rows keep their Used it / Still good / Bin it answers (already visible). Swipes kept. **Pre-mortem:** (1) the row's two buttons in a Form row both fire on one tap → plain styles + UI test taps rename (existing) and delete separately; (2) the ⋯ steals the row's use-by tap → screenshot 65 still opens via `useBy.row`; (3) layout overflows at AX sizes → At home isn't in the F8 audit; look at 47-kitchen-at-home.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

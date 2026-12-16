@@ -92,7 +92,7 @@ struct GroceryStoreHint: View {
     }
 }
 
-/// Add, rename (tap) and delete (swipe) the user's grocery stores.
+/// Add, rename (tap) and delete (trash button or swipe) the user's grocery stores.
 struct GroceryStoresSheet: View {
     @Environment(\.shopping) private var shopping
     @State private var newStoreName = ""
@@ -122,27 +122,43 @@ struct GroceryStoresSheet: View {
                         .adaptiveSecondaryForeground()
                 }
                 ForEach(shopping.stores, id: \.self) { store in
-                    Button {
-                        renameText = store
-                        renaming = store
-                    } label: {
-                        Text(store).adaptiveForegroundColor()
+                    // Plain styles so the row's two buttons take their own taps in a Form row.
+                    HStack(spacing: AppTheme.spacing12) {
+                        Button {
+                            renameText = store
+                            renaming = store
+                        } label: {
+                            Text(store)
+                                .adaptiveForegroundColor()
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Double tap to rename")
+                        .accessibilityIdentifier("stores.row")
+
+                        // F4: the swipe's visible twin.
+                        Button(role: .destructive) { delete(store) } label: {
+                            Image(systemName: "trash")
+                                .adaptiveSecondaryForeground()
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Delete \(store)")
+                        .accessibilityIdentifier("stores.delete")
                     }
                     .swipeActions {
-                        Button(role: .destructive) {
-                            withAnimation { shopping.deleteStore(store) }
-                        } label: {
+                        Button(role: .destructive) { delete(store) } label: {
                             Label("Delete", systemImage: "trash")
                         }
                     }
-                    .accessibilityHint("Double tap to rename; swipe to delete")
-                    .accessibilityIdentifier("stores.row")
                 }
             } header: {
                 Text("Your Stores")
             } footer: {
                 if !shopping.stores.isEmpty {
-                    Text("Tap to rename. Swipe to delete — its items stay on your list.")
+                    Text("Tap a store to rename it. Deleting a store keeps its items on your list.")
                 }
             }
         }
@@ -165,6 +181,10 @@ struct GroceryStoresSheet: View {
         } else {
             nameError = "You already have a store called \(newStoreName.trimmed)."
         }
+    }
+
+    private func delete(_ store: String) {
+        withAnimation { shopping.deleteStore(store) }
     }
 
     private func rename(_ store: String) {

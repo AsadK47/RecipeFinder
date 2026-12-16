@@ -3,7 +3,7 @@ import SwiftUI
 /// At home's "Use soon" group: what's due within a few days or past its use-by (estimated or set, `UseByDate.rows`),
 /// soonest first, then low-stock items, as a calm first group with the same header and rows as the aisles below
 /// (design pass 2026-11-28). Past the date a row asks "still good?" instead of a standing "Expired". Tap a row to change
-/// its date. Hidden when nothing needs using. Each item appears once.
+/// its date. Hidden when nothing needs using. Each item appears once. Remove is on each row's ⋯ as well as the swipe (F4).
 struct PantryAlertsSectionContent: View {
     let manager: any KitchenInventoryManaging
     @Binding var collapsed: Set<String>
@@ -30,7 +30,7 @@ struct PantryAlertsSectionContent: View {
                             }
                     }
                     ForEach(lowStockOnly) { item in
-                        card(name: item.name, status: "Low stock")
+                        card(name: item.name, status: "Low stock", onRemove: { manager.removeInventoryItem(item) })
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 deleteButton { manager.removeInventoryItem(item) }
                             }
@@ -75,12 +75,7 @@ struct PantryAlertsSectionContent: View {
             .padding(.vertical, AppTheme.spacing10)
             .appCard(elevated: true)
         } else {
-            Button { onEdit(UseByRequest(row: row)) } label: {
-                card(name: row.name, status: row.label)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("useBy.row")
-            .accessibilityHint("Changes the use-by date")
+            card(name: row.name, status: row.label, onEdit: { onEdit(UseByRequest(row: row)) }, onRemove: { remove(row) })
         }
     }
 
@@ -92,8 +87,46 @@ struct PantryAlertsSectionContent: View {
             .lineLimit(1)
     }
 
-    /// `KitchenItemRow`'s look: name on the left, the value on the right, one elevated card.
-    private func card(name text: String, status: String) -> some View {
+    /// `KitchenItemRow`'s look: name on the left, the value on the right, then a ⋯ menu (Use-by date, Remove) so
+    /// removing isn't swipe-only (SHIP_BAR F4), one elevated card. `onEdit` nil = the row has no use-by to change.
+    private func card(name text: String, status: String, onEdit: (() -> Void)? = nil,
+                      onRemove: @escaping () -> Void) -> some View {
+        HStack(spacing: AppTheme.spacing12) {
+            if let onEdit {
+                Button(action: onEdit) { summary(name: text, status: status) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("useBy.row")
+                    .accessibilityHint("Changes the use-by date")
+            } else {
+                summary(name: text, status: status)
+            }
+            Menu {
+                if let onEdit {
+                    Button(action: onEdit) { Label("Use-by date", systemImage: "calendar") }
+                    Divider()
+                }
+                Button(role: .destructive) {
+                    withAnimation(.appSnappy) { onRemove() }
+                } label: {
+                    Label("Remove", systemImage: "trash")
+                }
+            } label: {
+                // KitchenItemRow's ⋯: 18 × 36 to see; the row's height and the gap make the target.
+                Image(systemName: "ellipsis")
+                    .font(.caption)
+                    .adaptiveSecondaryForeground()
+                    .frame(width: 18, height: 36)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("More for \(text)")
+        }
+        .padding(.horizontal, AppTheme.spacing12)
+        .padding(.vertical, AppTheme.spacing10)
+        .appCard(elevated: true)
+    }
+
+    private func summary(name text: String, status: String) -> some View {
         HStack(spacing: AppTheme.spacing12) {
             name(text)
             Spacer(minLength: 0)
@@ -104,9 +137,6 @@ struct PantryAlertsSectionContent: View {
         }
         // KitchenItemRow's ⋯ is 36 pt tall, so its rows are; match it.
         .frame(minHeight: 36)
-        .padding(.horizontal, AppTheme.spacing12)
-        .padding(.vertical, AppTheme.spacing10)
-        .appCard(elevated: true)
         .contentShape(Rectangle())
     }
 
