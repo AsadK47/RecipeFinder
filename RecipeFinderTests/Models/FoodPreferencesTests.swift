@@ -65,4 +65,19 @@ struct FoodPreferencesTests {
         #expect(try JSONDecoder().decode(FoodPreferences.self, from: newer)
             == FoodPreferences(diets: [.vegan], avoid: [.sesame]))
     }
+
+    /// Privacy 4.2 says preferences choose suggestions, filter Recipes while Fits you is on and mark each recipe;
+    /// the screen that collects them says the same (CHALLENGES 2026-12-15 [Copy]).
+    @Test("the preferences screen and Discover card name every place preferences change")
+    func copyNamesEveryUse() {
+        #expect(FoodPreferencesCopy.dietWhy.contains("Discover"))
+        #expect(FoodPreferencesCopy.dietWhy.contains("Plan my week"))
+        #expect(FoodPreferencesCopy.dietWhy.contains("Fits you"))
+        #expect(FoodPreferencesCopy.dietWhy.hasSuffix(RecipeFilterCriteria.dietaryFootnote))
+        #expect(FoodPreferencesCopy.avoidWhy.contains("on the recipe"))
+        #expect(FoodPreferencesCopy.avoidWhy.hasSuffix("Always check labels."))
+        #expect(FoodPreferencesCopy.cardBody.contains("Recipes"))
+        #expect(FoodPreferencesCopy.cardBody.contains("Stays on your device"))
+        #expect(FoodPreferencesCopy.footer.contains("Stays on your device"))
+    }
 }

@@ -15,8 +15,7 @@ struct FoodPreferencesView: View {
         SettingsScreen("Food preferences") {
             question(
                 "How do you eat?",
-                why: "Discover and Plan my week suggest recipes that look like a fit for how you eat. "
-                    + RecipeFilterCriteria.dietaryFootnote
+                why: FoodPreferencesCopy.dietWhy
             ) {
                 chipGrid {
                     ForEach(FoodPreferences.Diet.allCases) { diet in
@@ -31,7 +30,7 @@ struct FoodPreferencesView: View {
 
             question(
                 "Anything to avoid?",
-                why: "Recipes that list these are left out of suggestions. Always check labels."
+                why: FoodPreferencesCopy.avoidWhy
             ) {
                 VStack(alignment: .leading, spacing: AppTheme.spacing16) {
                     chipGrid {
@@ -47,7 +46,7 @@ struct FoodPreferencesView: View {
                 }
             }
 
-            Label("Stays on your device and tailors your suggestions", systemImage: "lock.fill")
+            Label(FoodPreferencesCopy.footer, systemImage: "lock.fill")
                 .font(.footnote)
                 .adaptiveSecondaryForeground()
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -148,4 +147,16 @@ struct FoodPreferencesView: View {
     NavigationStack {
         FoodPreferencesView()
     }
+}
+
+/// The words on Food preferences and Discover's "Tailor your suggestions" card, kept in step with Privacy 4.2:
+/// preferences choose suggestions, leave recipes out of Recipes while Fits you is on, and mark each recipe.
+enum FoodPreferencesCopy {
+    static let dietWhy = "Discover, Plan my week and the Fits you filter in Recipes look for recipes that fit how "
+        + "you eat. " + RecipeFilterCriteria.dietaryFootnote
+    static let avoidWhy = "Recipes that list these are left out of suggestions and flagged on the recipe. "
+        + "Always check labels."
+    static let footer = "Stays on your device and tailors what you see"
+    static let cardBody = "Choose how you eat and what to skip, and Discover, Plan and Recipes follow. "
+        + "Stays on your device."
 }

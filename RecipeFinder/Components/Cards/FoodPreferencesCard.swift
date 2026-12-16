@@ -15,7 +15,7 @@ struct FoodPreferencesCard: View {
                 Text("Tailor your suggestions")
                     .font(.headline)
                     .adaptiveForegroundColor()
-                Text("Choose how you eat and what to skip, and Discover follows. Stays on your device.")
+                Text(FoodPreferencesCopy.cardBody)
                     .font(.subheadline)
                     .adaptiveSecondaryForeground()
                     .fixedSize(horizontal: false, vertical: true)
