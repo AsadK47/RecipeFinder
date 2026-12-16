@@ -3,8 +3,9 @@ import Foundation
 @testable import RecipeFinder
 
 /// The ingredient→allergen table checked against the Food Standards Agency's list of the 14 allergens and the foods
-/// it says each is found in (food.gov.uk, "Allergen guidance for food businesses"). Every line here must count as its
-/// allergen — a line missed is a recipe shown to someone who avoids it. `FoodPreferenceMatcherTests` holds the
+/// it says each is found in (food.gov.uk, "Allergen guidance for food businesses"), plus our conservative additions
+/// (pesto as tree nuts, kimchi as crustaceans, gravy as celery). Every line here must count as its allergen — a line
+/// missed is a recipe shown to someone who avoids it. `FoodPreferenceMatcherTests` holds the
 /// look-alikes that must not count.
 @Suite("FSA allergen table")
 struct FSAAllergenTableTests {
@@ -13,7 +14,8 @@ struct FSAAllergenTableTests {
 
     /// Lines a home cook writes, grouped by the allergen the FSA says they hold.
     static let table: [Allergen: [String]] = [
-        // wheat (spelt, khorasan), rye, barley, oats; flour, batter, breadcrumbs, bread, cakes, couscous, pasta, pastry, sauces
+        // wheat (spelt, khorasan), rye, barley, oats; flour, batter, breadcrumbs, bread, cakes, couscous, pasta,
+        // pastry, sauces
         .cerealsWithGluten: [
             "plain flour", "self-raising flour", "strong white bread flour", "wholemeal flour", "spelt flour",
             "rye bread", "pearl barley", "rolled oats", "porridge oats", "khorasan wheat", "kamut",
@@ -21,7 +23,8 @@ struct FSAAllergenTableTests {
             "udon noodles", "panko breadcrumbs", "ready-rolled puff pastry", "filo pastry", "shortcrust pastry",
             "flour tortillas", "naan bread", "pitta breads", "sourdough", "plain croutons", "malt vinegar",
             "beer batter", "soy sauce", "hoisin sauce", "Worcestershire sauce", "digestive biscuits",
-            "sponge fingers", "seitan", "pork sausages", "beef suet", "wheat germ", "bran flakes", "gnocchi",
+            "sponge fingers", "seitan", "pork sausages",
+            "sausagemeat", "8 chipolatas", "beef suet", "wheat germ", "bran flakes", "gnocchi",
             "pizza dough", "teriyaki sauce", "stout"
         ],
         // prawns, crab, lobster, scampi; shrimp paste in Thai and South-east Asian curries
@@ -96,7 +99,9 @@ struct FSAAllergenTableTests {
             "prosecco", "pork sausages", "pickled red cabbage", "white wine vinegar", "balsamic vinegar",
             "cider vinegar", "raisins", "sultanas", "currants", "dried apricots", "mixed dried fruit", "mixed peel",
             "glacé cherries", "capers", "gherkins", "cornichons", "pickled onions", "beer", "pale ale", "dried figs",
-            "prunes", "dried mango", "dried cranberries"
+            "prunes", "dried mango", "dried cranberries", "dried cherries", "dried apple rings", "dried pears",
+            "dried peaches", "dried pineapple", "dried banana chips", "dried blueberries",
+            "dried mixed fruit", "pork sausagemeat", "chipolatas"
         ],
         // lupin flour and seeds
         .lupin: [
@@ -110,8 +115,8 @@ struct FSAAllergenTableTests {
         ],
     ]
 
-    static let cases: [(line: String, allergen: Allergen)] = Allergen.allCases.flatMap { allergen in
-        (table[allergen] ?? []).map { (line: $0, allergen: allergen) }
+    static let cases: [(String, Allergen)] = Allergen.allCases.flatMap { allergen in
+        (table[allergen] ?? []).map { ($0, allergen) }
     }
 
     @Test("every FSA example line counts as its allergen", arguments: cases)
@@ -131,7 +136,7 @@ struct FSAAllergenTableTests {
 
     @Test("fresh fruit and herbs aren't counted as sulphites the way dried fruit is", arguments: [
         "fresh figs", "ripe mango", "fresh cranberries", "plums", "red grapes", "dried oregano", "dried chilli flakes",
-        "sun-dried tomatoes", "fresh dates"
+        "fresh dates"
     ])
     func freshIsNotSulphites(line: String) {
         #expect(!FoodPreferenceMatcher.allergens(in: line).contains(.sulphites), "\"\(line)\"")

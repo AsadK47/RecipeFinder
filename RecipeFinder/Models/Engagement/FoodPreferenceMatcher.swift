@@ -265,7 +265,7 @@ enum FoodAllergenWords {
                 "yorkshire", "bechamel", "béchamel", "soy sauce", "soya sauce", "shoyu", "teriyaki", "hoisin",
                 "worcestershire", "gochujang", "cous cous", "doughnut", "donut", "wholewheat", "wholemeal",
                 "wheatgerm", "tart", "brownie", "sponge", "wrap", "granola", "muesli", "flapjack", "samosa", "sausage",
-                "suet", "rusk"
+                "suet", "rusk", "sausagemeat", "chipolata"
             ],
             notAfter: [
                 "flour": [
@@ -356,8 +356,9 @@ enum FoodAllergenWords {
             "glacé cherry", "sulphite", "sulfite", "sulphur dioxide", "beer", "ale", "lager", "pickle", "gherkin",
             "cornichon", "caper", "pickled", "prune", "dried fig", "dried mango", "dried cranberry", "dried cherry",
             "dried apple", "dried pear", "dried peach", "dried pineapple", "dried banana", "dried blueberry",
+            "dried mixed fruit",
             // FSA: "meat products such as sausages" are often preserved with sulphites.
-            "sausage"
+            "sausage", "sausagemeat", "chipolata"
         ])
     ]
 }
