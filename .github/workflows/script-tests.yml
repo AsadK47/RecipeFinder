@@ -11,7 +11,7 @@ on:
       - '.github/scripts/*.sh'
       - 'CHANGELOG.md'
       - 'docs/APP-STORE.md'
-      - '.github/workflows/script-tests.yml'
+      - '.github/workflows/*.yml'
       - 'tools/screen-surfaces-allowlist.txt'
       - 'RecipeFinder/Views/**'
       - 'RecipeFinder/Components/**'
@@ -21,7 +21,7 @@ on:
       - '.github/scripts/*.sh'
       - 'CHANGELOG.md'
       - 'docs/APP-STORE.md'
-      - '.github/workflows/script-tests.yml'
+      - '.github/workflows/*.yml'
       - 'tools/screen-surfaces-allowlist.txt'
       - 'RecipeFinder/Views/**'
       - 'RecipeFinder/Components/**'
@@ -54,6 +54,8 @@ jobs:
           done
       - name: Screens use AppBackground and appCard (SHIP_BAR F1)
         run: python3 tools/screen-surfaces-check.py
+      - name: Workflows remove the App Store Connect key on failure
+        run: python3 tools/workflow-key-cleanup-check.py
       - name: App Store listing meets limits and copy rules
         run: python3 tools/app-store-check.py
       - name: CHANGELOG parses for the website
