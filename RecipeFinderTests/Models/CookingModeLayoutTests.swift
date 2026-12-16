@@ -50,3 +50,46 @@ struct CookingModeLayoutTests {
         #expect(layout.checklistIconStyle == .title2)
     }
 }
+
+/// Owner 2026-11-22: step changes felt "slightly aggressive in its speed". Full-screen moves get a slower,
+/// critically damped page spring (Material: ≥375 ms for full-screen transitions; Apple: no bounce).
+@Suite("CookingStepMotion")
+struct CookingStepMotionTests {
+
+    @Test("The page spring is at least 375 ms and never bounces")
+    func pageSpringIsCalm() {
+        #expect(AppTheme.pageSpringResponse >= 0.375)
+        #expect(AppTheme.pageSpringDamping == 1)
+    }
+
+    @Test("A page move is slower than the default UI spring it replaces")
+    func pageSpringIsSlowerThanAppSpring() {
+        #expect(AppTheme.pageSpringResponse > 0.3)
+        #expect(AppTheme.fadeDuration < AppTheme.pageSpringResponse)
+    }
+
+    @Test("Steps move on the page spring with a small slide, not a full-screen one")
+    func stepsSlideALittle() {
+        let motion = CookingStepMotion(reduceMotion: false)
+        #expect(motion.curve == .pageSpring)
+        #expect(motion.slideDistance == AppTheme.pageSlideDistance)
+        #expect(motion.slideDistance > 0)
+        #expect(motion.slideDistance <= 32)
+    }
+
+    @Test("Next brings the new step in from the trailing side, Back from the leading side")
+    func slideFollowsDirection() {
+        let motion = CookingStepMotion(reduceMotion: false)
+        #expect(motion.insertionOffset(forward: true) == motion.slideDistance)
+        #expect(motion.insertionOffset(forward: false) == -motion.slideDistance)
+    }
+
+    @Test("Reduce Motion cross-fades only: no slide and no spring")
+    func reduceMotionCrossFades() {
+        let motion = CookingStepMotion(reduceMotion: true)
+        #expect(motion.slideDistance == 0)
+        #expect(motion.insertionOffset(forward: true) == 0)
+        #expect(motion.insertionOffset(forward: false) == 0)
+        #expect(motion.curve == .crossFade)
+    }
+}

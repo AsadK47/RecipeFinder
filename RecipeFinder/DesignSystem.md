@@ -25,6 +25,7 @@ inputs **blend** into the glass via translucent fills, not solid fills.
 | `.importHighlight(_:)` / `ImportQualityBanner` | flag wizard sections an import couldn't read (fixed orange 2pt outline; reads on every gradient) | `Views/Recipes/Wizard/ImportQualityBanner.swift` |
 | `ChefType.heroColor` | Me hero avatar backdrop (initials / person symbol in white) | `AppTheme.chef*` in `Theme/AppTheme+Palette.swift` — deep tones, white ≥4.6:1 |
 | `AppTheme.subtleFill` / `.subtleStroke` | chip / secondary-button fills, and dividers / outlines / grabbers — instead of `Color.white.opacity(...)`, which vanishes in Light | `Theme/AppTheme+Colors.swift` — dark = white 0.15 / 0.3, light = black 0.06 / 0.12 |
+| `.appSpring` / `.appSnappy` / `.appGentle` / `.appPage` | motion: default UI spring 0.3 s / small controls 0.25 s / larger layout moves 0.4 s / full-screen page changes (cooking steps, the Done card) — 0.45 s, critically damped, no bounce (Material ≥375 ms for full-screen moves). A cooking step cross-fades in with a 24 pt slide from the side you're heading to; Reduce Motion cross-fades only (0.25 s ease) — `CookingStepMotion` (`CookingStepMotionTests`). Never hand-tune a `.spring(response:dampingFraction:)` | `Theme/AppTheme+Constants.swift` |
 
 ## Hard rules (violations are the bugs we keep re-fixing)
 - **Never** keep a per-view theme copy (`@AppStorage("appTheme")`, a `selectedTheme`

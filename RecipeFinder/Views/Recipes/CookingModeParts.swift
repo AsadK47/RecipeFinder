@@ -30,6 +30,46 @@ struct CookingModeLayout: Equatable {
     }
 }
 
+/// How cooking mode moves between steps (owner 2026-11-22: the old 0.3 s spring felt "slightly aggressive"). A
+/// step cross-fades in on the calm page spring with a small slide from the side you're heading to; Reduce Motion
+/// keeps the cross-fade and drops the slide and the spring.
+struct CookingStepMotion: Equatable {
+    enum Curve: Equatable {
+        /// `.appPage`: critically damped, ≥375 ms.
+        case pageSpring
+        /// A plain ease in and out over `AppTheme.fadeDuration`.
+        case crossFade
+    }
+
+    /// Points an arriving step starts from (0 = cross-fade only).
+    let slideDistance: CGFloat
+    let curve: Curve
+
+    init(reduceMotion: Bool) {
+        slideDistance = reduceMotion ? 0 : AppTheme.pageSlideDistance
+        curve = reduceMotion ? .crossFade : .pageSpring
+    }
+
+    var animation: Animation {
+        switch curve {
+        case .pageSpring: .appPage
+        case .crossFade: .easeInOut(duration: AppTheme.fadeDuration)
+        }
+    }
+
+    /// Signed x offset an arriving step starts at: Next brings it from the trailing side, Back from the leading.
+    func insertionOffset(forward: Bool) -> CGFloat {
+        forward ? slideDistance : -slideDistance
+    }
+
+    /// The leaving step only fades: SwiftUI removes a view with the transition it last rendered, so a slide on
+    /// removal would go the wrong way after a change of direction.
+    func transition(forward: Bool) -> AnyTransition {
+        .asymmetric(insertion: .opacity.combined(with: .offset(x: insertionOffset(forward: forward))),
+                    removal: .opacity)
+    }
+}
+
 /// Thin bar across the top: how far through the cook you are. It's the one place that says so (no "Step 3 of 8"
 /// header), so VoiceOver reads the position from it.
 struct CookingProgressBar: View {

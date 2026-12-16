@@ -62,9 +62,18 @@ extension AppTheme {
     static let hapticIntervalBase: UInt64 = 200_000_000
     static let hapticIntervalLong: UInt64 = 300_000_000
     static let hapticIntervalXLong: UInt64 = 500_000_000
+
+    /// Full-screen page moves (cooking steps, the Done card): Material puts these at ≥375 ms, and Apple's fluid
+    /// interfaces favour a critically damped spring (no overshoot).
+    static let pageSpringResponse: Double = 0.45
+    static let pageSpringDamping: Double = 1.0
+    /// Points a new page slides in from — a nudge that says which way you went, not a full-screen slide.
+    static let pageSlideDistance: CGFloat = 24
+    /// Reduce Motion's cross-fade in place of a spring.
+    static let fadeDuration: Double = 0.25
 }
 
-/// The app's three spring feels — use these instead of hand-tuned `.spring(response:dampingFraction:)` literals.
+/// The app's four spring feels — use these instead of hand-tuned `.spring(response:dampingFraction:)` literals.
 extension Animation {
     /// Default UI spring (toggles, selection, expand/collapse).
     static let appSpring = Animation.spring(response: 0.3, dampingFraction: 0.8)
@@ -72,4 +81,7 @@ extension Animation {
     static let appSnappy = Animation.spring(response: 0.25, dampingFraction: 0.85)
     /// Slower spring for larger layout moves.
     static let appGentle = Animation.spring(response: 0.4, dampingFraction: 0.8)
+    /// Calm, no-bounce spring for full-screen page changes (cooking steps, the Done card).
+    static let appPage = Animation.spring(response: AppTheme.pageSpringResponse,
+                                          dampingFraction: AppTheme.pageSpringDamping)
 }

@@ -23,6 +23,9 @@ struct CookingModeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Which way the last step change went, so the new step slides in from that side.
+    @State private var movingForward = true
     /// Restores what the screen was on the way out, so Settings' Keep Screen Awake survives a cook.
     @State private var awake = ScreenAwakeHold(
         read: { UIApplication.shared.isIdleTimerDisabled },
@@ -34,6 +37,8 @@ struct CookingModeView: View {
     // Pure, unit-tested model owns the ordering, index math and timer parsing; the view just renders it.
     private typealias CookingItem = CookingPlan.Item
     private var plan: CookingPlan { CookingPlan(prePrep: recipe.prePrepInstructions, steps: recipe.instructions) }
+
+    private var motion: CookingStepMotion { CookingStepMotion(reduceMotion: reduceMotion) }
 
     private var layout: CookingModeLayout { CookingModeLayout(horizontal: horizontalSizeClass, vertical: verticalSizeClass) }
 
@@ -72,12 +77,13 @@ struct CookingModeView: View {
         if onFinish?() ?? true {
             dismiss()
         } else {
-            withAnimation(.appSpring) { showDoneCard = true }
+            withAnimation(motion.animation) { showDoneCard = true }
         }
     }
 
     private func goBack() {
-        withAnimation(.appSpring) { currentIndex -= 1 }
+        movingForward = false
+        withAnimation(motion.animation) { currentIndex -= 1 }
         HapticManager.shared.selection()
     }
 
@@ -85,7 +91,8 @@ struct CookingModeView: View {
         if isLast {
             finishCooking()
         } else {
-            withAnimation(.appSpring) { currentIndex += 1 }
+            movingForward = true
+            withAnimation(motion.animation) { currentIndex += 1 }
             HapticManager.shared.selection()
         }
     }
@@ -126,10 +133,15 @@ struct CookingModeView: View {
                                    position: plan.positionDescription(at: currentIndex))
                 CookingTimerStrip()
                 Spacer(minLength: 0)
-                contentCard
-                    // iPad: the step is offered all the free height before the Spacers (a stack otherwise splits it
-                    // three ways), so ViewThatFits only scrolls a step that really doesn't fit.
-                    .layoutPriority(layout.centersStep ? 1 : 0)
+                // A ZStack so the leaving and arriving steps overlap while they cross-fade, instead of stacking.
+                ZStack {
+                    contentCard
+                        .id(currentIndex)
+                        .transition(motion.transition(forward: movingForward))
+                }
+                // iPad: the step is offered all the free height before the Spacers (a stack otherwise splits it
+                // three ways), so ViewThatFits only scrolls a step that really doesn't fit.
+                .layoutPriority(layout.centersStep ? 1 : 0)
                 Spacer(minLength: 0)
                 CookingNavigationRow(isFirst: isFirst, isLast: isLast, onBack: goBack, onNext: goNext)
             }
