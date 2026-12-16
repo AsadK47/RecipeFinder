@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-16 · Food preferences words · 9c977c76
+- For you: Food preferences and Discover's Tailor your suggestions card now say everywhere your choices count: Discover, Plan my week, the Fits you filter in Recipes, and the mark on each recipe.
+- Behind the build: a test checks each sentence names those places, and a reviewer and a challenger traced every claim to the code before it landed.
+
 ## 2026-12-16 · Empty Discover test · 4c70a782
 - For you: Everything works as before; this build adds a check that Discover's Add a recipe keeps working when your library is empty.
 - Behind the build: a new UI test starts the app with an empty library, seen failing when the button was unhooked, then checks Add a recipe opens the add screen within a second.
