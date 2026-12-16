@@ -91,7 +91,8 @@ struct PantryAlertsSectionContent: View {
     /// removing isn't swipe-only (SHIP_BAR F4), one elevated card. `onEdit` nil = the row has no use-by to change.
     private func card(name text: String, status: String, onEdit: (() -> Void)? = nil,
                       onRemove: @escaping () -> Void) -> some View {
-        HStack(spacing: AppTheme.spacing12) {
+        // Padding inside the row's button and a 44 pt ⋯, so the whole card takes the tap (Screen rule 2).
+        HStack(spacing: 0) {
             if let onEdit {
                 Button(action: onEdit) { summary(name: text, status: status) }
                     .buttonStyle(.plain)
@@ -111,18 +112,17 @@ struct PantryAlertsSectionContent: View {
                     Label("Remove", systemImage: "trash")
                 }
             } label: {
-                // KitchenItemRow's ⋯: 18 × 36 to see; the row's height and the gap make the target.
+                // KitchenItemRow's ⋯: 18 × 36 to see, 44 × 44 to hit.
                 Image(systemName: "ellipsis")
                     .font(.caption)
                     .adaptiveSecondaryForeground()
                     .frame(width: 18, height: 36)
+                    .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("More for \(text)")
         }
-        .padding(.horizontal, AppTheme.spacing12)
-        .padding(.vertical, AppTheme.spacing10)
         .appCard(elevated: true)
     }
 
@@ -137,6 +137,9 @@ struct PantryAlertsSectionContent: View {
         }
         // KitchenItemRow's ⋯ is 36 pt tall, so its rows are; match it.
         .frame(minHeight: 36)
+        .padding(.leading, AppTheme.spacing12)
+        .padding(.trailing, AppTheme.spacing4)
+        .padding(.vertical, AppTheme.spacing10)
         .contentShape(Rectangle())
     }
 

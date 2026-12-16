@@ -182,6 +182,15 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         let remove = app.buttons["Remove"]
         tapWhenReady(remove, "The row's menu should offer Remove.")
         assertVisibleChange(app, "Remove takes the lemons off Use soon", .disappears(lemons)) { remove.tap() }
+
+        // The swipe twin still works: the spinach (due today) goes with a swipe.
+        let spinach = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Spinach'")).firstMatch
+        XCTAssertTrue(spinach.waitForExistence(timeout: 5), "Use soon should list the seeded spinach.")
+        assertVisibleChange(app, "A swipe takes the spinach off Use soon", .disappears(spinach)) {
+            spinach.swipeLeft()
+            let removeAction = app.buttons["Remove"]
+            if removeAction.waitForExistence(timeout: 2) { removeAction.tap() }
+        }
         keepShot(app, "Use soon after removing the lemons")
     }
 
@@ -430,6 +439,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
                     XCTAssertTrue(visibleDelete.exists && visibleDelete.isHittable,
                                   "Each store should show a delete button without a swipe (F4).")
                     visibleDelete.tap()
+                    // A tap is easier to make by mistake than a swipe, so the button asks first.
+                    tapWhenReady(app.buttons["Delete"].firstMatch, "The delete button should ask to confirm.")
                 } else {
                     row.swipeLeft()
                     let delete = app.buttons["Delete"]

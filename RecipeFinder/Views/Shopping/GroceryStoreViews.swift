@@ -97,6 +97,9 @@ struct GroceryStoresSheet: View {
     @Environment(\.shopping) private var shopping
     @State private var newStoreName = ""
     @State private var renaming: String?
+    /// The store the trash button asks about: a tap is easier to make by mistake than a swipe, and deleting forgets
+    /// the store's item picks and learned aisle order.
+    @State private var confirmingDelete: String?
     @State private var renameText = ""
     @State private var nameError: String?
 
@@ -137,8 +140,8 @@ struct GroceryStoresSheet: View {
                         .accessibilityHint("Double tap to rename")
                         .accessibilityIdentifier("stores.row")
 
-                        // F4: the swipe's visible twin.
-                        Button(role: .destructive) { delete(store) } label: {
+                        // F4: the swipe's visible twin; asks first.
+                        Button(role: .destructive) { confirmingDelete = store } label: {
                             Image(systemName: "trash")
                                 .adaptiveSecondaryForeground()
                                 .frame(width: 44, height: 44)
@@ -167,6 +170,15 @@ struct GroceryStoresSheet: View {
             TextField("Store name", text: $renameText)
             Button("Save") { rename(store) }
             Button("Cancel", role: .cancel) {}
+        }
+        .confirmationDialog(
+            "Delete \(confirmingDelete ?? "store")?", isPresented: .isPresent($confirmingDelete),
+            titleVisibility: .visible, presenting: confirmingDelete
+        ) { store in
+            Button("Delete", role: .destructive) { delete(store) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("Its items stay on your list without this store, and its aisle order is forgotten.")
         }
         .errorAlert("Couldn't Save Store", message: $nameError)
         .sheetCloseButton()
