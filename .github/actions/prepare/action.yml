@@ -36,8 +36,12 @@ runs:
         python3 .github/scripts/restore_file_dates.py
         defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
 
+    # A stalled cache download waits 10 min per segment by default before it gives up as a miss; 4 min still fits
+    # 0.7 GB at 3 MB/s, the slowest restore measured.
     - name: Restore build cache
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: '4'
       with:
         path: DerivedData
         key: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ github.sha }}
@@ -64,6 +68,8 @@ runs:
       if: inputs.boot == 'true'
       id: simcache
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: '4'
       with:
         path: ${{ env.SIM_DIR }}
         key: ${{ env.SIM_KEY }}
@@ -79,9 +85,10 @@ runs:
         HIT: ${{ steps.simcache.outputs.cache-hit }}
       run: |
         echo "SIM_CACHE_HIT=${HIT:-false}" >> "$GITHUB_ENV"
+        W=.github/scripts/within.sh
         S=$(date +%s)
-        xcrun simctl boot "$SIM"
-        until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done
+        $W 180 "simctl boot" -- xcrun simctl boot "$SIM"
+        $W 300 "Simulator launchd" -- bash -c 'until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done'
         for L in chronod apsd healthd healthappd fitnessintelligenced fitcore fitnesscoachingd newsd suggestd \
                  mediaanalysisd photoanalysisd siriactionsd siriinferenced siriknowledged assistantd triald \
                  mobileassetd weatherd itunescloudd spotlightknowledged corespotlightservice searchd \
@@ -90,7 +97,7 @@ runs:
             xcrun simctl spawn "$SIM" launchctl bootout "user/foreground/com.apple.$L" ) >/dev/null 2>&1 &
         done
         wait
-        xcrun simctl bootstatus "$SIM" -b >/dev/null
+        $W 480 "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
         echo "Simulator ready $(( $(date +%s) - S ))s after boot (cached device: ${HIT:-false})"
 
     # Build once, then test that exact build, so compile and test time show separately. No index store, no
@@ -100,7 +107,8 @@ runs:
       env:
         COVERAGE: ${{ inputs.coverage }}
       run: |
-        set -o pipefail
-        xcodebuild build-for-testing -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData \
-          -enableCodeCoverage "$COVERAGE" -skipPackagePluginValidation -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile \
-          COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log
+        # Cold build 8m41s; 20 min means it hung (within.sh: a job timeout loses the log).
+        .github/scripts/within.sh 1200 "Build" -- bash -c 'set -o pipefail
+          xcodebuild build-for-testing -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData \
+            -enableCodeCoverage "$COVERAGE" -skipPackagePluginValidation -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile \
+            COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log'
