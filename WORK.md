@@ -19,6 +19,13 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 Your diet ✅ (LAUNCH 5). Next must-ship: Launch kit (owner's look). CI lane: Build & Test `prepare` hung to the 30-min cap 3× on 2026-12-16 21:38–22:45 (49911250300, 49911258351) — investigate. Take the next BACKLOG item per "How an agent works this file". Candidate: Swipes you can see and trust (1) slice 2 / F4 — KitchenItemRow ⋯ to 44 pt + `accessibilityLabel("More for X")`, then the remaining `.swipeActions`/`contextMenu` (BACKLOG item lists them). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1. UI shard 2 and Screenshots hit their caps (30/45 min) on 2026-12-16 with 0 failures — CI lane.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **F4 slice 2 — row ⋯ menus** (2026-12-16): one `RowMenuButton` for the three row ⋯ (DRY; Pantry alerts' copy was
+  already 44 pt, Kitchen/Groceries were 18 × 36). Hit area grows by negative padding (−4 vertical, −8 sides), not by
+  growing the row, so list density is unchanged; Pantry alerts opts out (`bleedsIntoPadding: false`) — its ⋯ sits at the
+  card edge with no padding to bleed into. Menu Pin uses outline `pin`/`pin.slash` (menus use outline glyphs; the swipe
+  keeps its filled ones). **Pre-mortem:** (1) Pin missing from menu → UI test taps "Pin" then expects "Unpin"; (2) hit
+  area still < 44 or label missing → `assertHitTarget` on To buy and At home ⋯; (3) ⋯ hit area steals taps from the
+  + stepper → 8 pt bleed into a 12 pt gap leaves 4 pt; F8 audit (`.hitRegion`) on Groceries.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
