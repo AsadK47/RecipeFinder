@@ -553,7 +553,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Add a recipe and Discover fills with ideas"].exists,
                       "Discover's empty state should say what Add a recipe brings.")
         keepShot(app, "Discover with an empty library")
-
+        checkpoint(app, "Discover Add a recipe")
         assertVisibleChange(app, "Add a recipe opens the add-recipe sheet", .appears(element(app, id: "add.input"))) {
             addRecipe.tap()
         }
