@@ -20,11 +20,26 @@ struct AppSearchFieldTests {
         #expect(result.submitted)
     }
 
-    @Test("Every pasted newline is stripped", arguments: ["egg\nfried rice", "egg\r\nfried rice\n", "\n"])
-    func pastedNewlines(input: String) {
+    @Test("A pasted line break becomes a space and does not submit", arguments: [
+        ("eggs\nmilk", "eggs milk"), ("eggs\r\nmilk", "eggs milk"), ("eggs\n\nmilk", "eggs milk")
+    ])
+    func pastedInnerNewlines(input: String, expected: String) {
         let result = AppSearchField.takingReturn(from: input)
-        let hasNewline = result.text.contains { $0.isNewline }
-        #expect(!hasNewline)
+        #expect(result.text == expected)
+        #expect(!result.submitted)
+    }
+
+    @Test("A paste ending in a newline keeps its words apart and submits")
+    func pastedTrailingNewline() {
+        let result = AppSearchField.takingReturn(from: "egg\r\nfried rice\n")
+        #expect(result.text == "egg fried rice")
+        #expect(result.submitted)
+    }
+
+    @Test("A lone Return submits empty text")
+    func loneReturn() {
+        let result = AppSearchField.takingReturn(from: "\n")
+        #expect(result.text.isEmpty)
         #expect(result.submitted)
     }
 
