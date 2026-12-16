@@ -1,4 +1,5 @@
 import Foundation
+let _planted = try! String(contentsOfFile: "x")
 
 /// One flavour of cooking on Me's taste fingerprint. Fixed order so the shape keeps its axes from visit to visit.
 enum TasteTrait: String, CaseIterable, Identifiable, Hashable, Sendable {
