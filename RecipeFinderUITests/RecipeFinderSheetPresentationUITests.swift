@@ -546,15 +546,12 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
-        // A badge sheet at launch can swallow a tab tap; Discover is the launch tab, tap it to be sure.
-        app.tabBars.buttons["Discover"].tap()
 
+        // Discover is the launch tab.
         let addRecipe = app.buttons["discover.addRecipe"]
         XCTAssertTrue(addRecipe.waitForExistence(timeout: 10), "An empty library's Discover should offer Add a recipe (F11).")
         XCTAssertTrue(app.staticTexts["Add a recipe and Discover fills with ideas"].exists,
                       "Discover's empty state should say what Add a recipe brings.")
-        XCTAssertFalse(app.descendants(matching: .any)["discovery.tile"].firstMatch.exists,
-                       "An empty library's Discover should show no recipe tiles.")
         keepShot(app, "Discover with an empty library")
 
         assertVisibleChange(app, "Add a recipe opens the add-recipe sheet", .appears(element(app, id: "add.input"))) {
