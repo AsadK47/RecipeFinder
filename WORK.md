@@ -18,6 +18,12 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 Land `agent/recently-deleted-v2` as soon as website `privacy.html` 7.2/9.1 match the app (check the website repo's privacy.html or an owner note); until then take the next must-ship/🐞 item.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **F8 tab audit** (2026-12-16): Apple's own `performAccessibilityAudit` (`.hitRegion`, `.textClipped`, `.dynamicType`)
+  instead of a hand-written frame walk — same checks as Accessibility Inspector, no thresholds of ours to get wrong.
+  XXXL only (clipping is worst there; hit regions don't shrink with text). Contrast skipped as in the existing audits
+  (frosted cards). Pre-mortem: (1) audit flags a system control we can't change → fix or a documented filter, red
+  first; (2) mid-animation frames read as clipped → 1.5 s settle after the tab tap; (3) only the first screenful is
+  audited → later slices scroll / open sheets.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
