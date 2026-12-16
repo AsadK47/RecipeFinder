@@ -39,8 +39,12 @@ struct SettingsRow: View {
     var subtitle: String?
     var value: String?
     var accessory: Accessory = .chevron
-    
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
+        // At accessibility text sizes a trailing value squeezes the title until it breaks mid-word ("Appearance &
+        // theme" was clipped, SHIP_BAR F8 audit), so the value moves under the title.
+        let valueBelow = dynamicTypeSize.isAccessibilitySize
         HStack(spacing: AppTheme.spacing12) {
             SettingsIconTile(systemName: icon)
             
@@ -54,14 +58,16 @@ struct SettingsRow: View {
                         .font(.caption)
                         .adaptiveSecondaryForeground()
                 }
+
+                if valueBelow, let value {
+                    valueText(value)
+                }
             }
             
             Spacer(minLength: AppTheme.spacing8)
             
-            if let value {
-                Text(value)
-                    .font(.subheadline)
-                    .adaptiveSecondaryForeground()
+            if !valueBelow, let value {
+                valueText(value)
                     .lineLimit(1)
             }
             
@@ -81,6 +87,12 @@ struct SettingsRow: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityValue(value ?? "")
+    }
+
+    private func valueText(_ value: String) -> some View {
+        Text(value)
+            .font(.subheadline)
+            .adaptiveSecondaryForeground()
     }
 }
 

@@ -9,7 +9,10 @@ struct RecipeCard: View {
     private enum Layout {
         static let nameLineLimit: Int = 2
         static let nameMinScaleFactor: CGFloat = 0.9
+        static let accessibilityNameLineLimit: Int = 4
     }
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(recipe: RecipeModel, viewMode: RecipeViewMode = .list, dietNotice: RecipeDietNotice? = nil) {
         self.recipe = recipe
@@ -41,15 +44,21 @@ struct RecipeCard: View {
             }
 
             VStack(alignment: .leading, spacing: AppTheme.spacing8) {
+                // Text styles at the old point sizes (callout 16, footnote 13, caption 12), so the card grows with
+                // Dynamic Type (SHIP_BAR F8 audit flagged the fixed-size "55 minutes").
                 Text(recipe.name)
-                    .font(.system(size: AppTheme.fontSize16, weight: .semibold))
+                    .font(.callout.weight(.semibold))
                     .foregroundStyle(AppTheme.adaptiveEmphasis())
-                    .lineLimit(Layout.nameLineLimit)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? Layout.accessibilityNameLineLimit : Layout.nameLineLimit)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .minimumScaleFactor(Layout.nameMinScaleFactor)
 
                 if facts.time != nil || facts.difficulty != nil {
-                    HStack(spacing: AppTheme.spacing10) {
+                    // Stacked at accessibility sizes, where time and difficulty won't share a line.
+                    let factsLayout = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppTheme.spacing4))
+                        : AnyLayout(HStackLayout(spacing: AppTheme.spacing10))
+                    factsLayout {
                         if let time = facts.time {
                             fact(time, icon: "clock")
                         }
@@ -62,13 +71,13 @@ struct RecipeCard: View {
                 if let dietMark = dietNotice?.cardMark {
                     HStack(spacing: AppTheme.spacing5) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.system(size: AppTheme.fontSize12, weight: .medium))
+                            .font(.caption.weight(.medium))
                             .foregroundStyle(AppTheme.warning)
                             .accessibilityHidden(true)
                         Text(dietMark)
-                            .font(.system(size: AppTheme.fontSize13, weight: .medium))
+                            .font(.footnote.weight(.medium))
                             .foregroundStyle(AppTheme.adaptiveCardTextEmphasis)
-                            .lineLimit(1)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                     }
                     .accessibilityIdentifier("recipe.card.dietMark")
                 }
@@ -92,11 +101,11 @@ struct RecipeCard: View {
     private func fact(_ value: String, icon: String) -> some View {
         HStack(spacing: AppTheme.spacing5) {
             Image(systemName: icon)
-                .font(.system(size: AppTheme.fontSize12, weight: .medium))
+                .font(.caption.weight(.medium))
                 .foregroundStyle(AppTheme.adaptiveSubtitle)
                 .accessibilityHidden(true)
             Text(value)
-                .font(.system(size: AppTheme.fontSize13, weight: .medium))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.adaptiveCardTextEmphasis)
         }
     }
