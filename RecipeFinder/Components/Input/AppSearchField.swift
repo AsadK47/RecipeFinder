@@ -46,10 +46,14 @@ struct AppSearchField: View {
                             // No cap at AX sizes: 3 lines still clipped "What would you like to eat?" at AX XXXL
                             // (269×181 pt, F8 audit dispatch 49772118801).
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                            .minimumScaleFactor(0.8)
+                            // Full size at AX sizes: it wraps instead, and shrunk text still read as clipped to the
+                            // audit at the same 269×181 pt with no line cap (F8 dispatch 49778991873).
+                            .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.8)
                             // Its own height for the width: the field's one-line height otherwise capped it at one
                             // truncated line at AX sizes ("What would yo…", F8 audit dispatch 49756387457).
                             .fixedSize(horizontal: false, vertical: true)
+                            // The field's full width, so the frame isn't drawn tight to the longest wrapped line.
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .foregroundStyle(AppTheme.textColor(opacity: AppTheme.disabledEmphasisOpacity))
                             .allowsHitTesting(false)
                             // The field below carries it as its name; read once, not as separate text.
