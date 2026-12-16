@@ -1,0 +1,42 @@
+# Files excused from a trap in tools/source-traps.json (tools/source-traps-check.py, Kaizen (a)).
+# One per line: <path> <trap> — <reason>. A line that no longer excuses anything fails the check, so the list only shrinks.
+# Baseline 2026-12-16: sites that predate the check; burned down by the BACKLOG Inbox 🟡 lines named in each reason.
+RecipeFinderTests/Persistence/Backup/BackupServiceTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Backup/ManagerMergeTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Core/CollectionMigrationTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Core/CookDateMigrationTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Core/CookDateSyncTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Core/EarnedBadgeMigrationTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Core/KitchenMigrationTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Core/MealPlanMigrationTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Core/ProfileMigrationTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Core/RemoteChangeReloaderTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Core/ShoppingListMigrationTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Core/SyncMergeTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Core/SyncPreferenceTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Managers/BadgeManagerTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Managers/BadgeTriggerIntegrationTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Managers/CollectionManagerTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Managers/CookingStreakManagerTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Managers/KitchenInventoryManagerTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Managers/KitchenItemToggleTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Managers/MealPlanningManagerTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Managers/MealReminderSchedulingTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/Managers/ShoppingListManagerTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Persistence/ShoppingListFromRecipeTests.swift defaults-force-unwrap — baseline 2026-12-16; Inbox 🟡 UserDefaults(suiteName:)! sites → try #require
+RecipeFinderTests/Models/CookingStreakTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Models/DiscoveryFeedTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Models/KitchenInventoryModelTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Models/KitchenUseByTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Models/MealPlanModelTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Models/PantryAlertsCategorisationTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Models/PlanDayChoicesTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Models/PlanDeckMemoryTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Models/RecipeRediscoveryTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Models/SmartCollectionTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Models/SundayPlanNudgeTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Models/TonightDinnerTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Persistence/Managers/KitchenInventoryManagerTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Persistence/Managers/MealPlanningManagerTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Persistence/Managers/MealReminderSchedulingTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit
+RecipeFinderTests/Utilities/Notes/NotificationManagerTests.swift date-with-calendar — baseline 2026-12-16; Inbox 🟡 Date() with Calendar.current audit

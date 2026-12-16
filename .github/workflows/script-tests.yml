@@ -1,7 +1,8 @@
 name: Script tests
 
 # The Python helpers (.github/scripts, tools/) are skipped by Build & Test, so this cheap ubuntu job checks them:
-# every tracked .py compiles, every test_*.py passes, and CHANGELOG.md still parses for the website.
+# every tracked .py compiles, every test_*.py passes, and CHANGELOG.md still parses for the website. It also runs the
+# Swift trap grep + pbxproj gate (tools/source-traps-check.py), so it triggers on Swift and project.pbxproj changes.
 # Python 3.12 is the floor (tools/website-whats-new.py uses 3.12 f-string quoting); ubuntu-24.04 ships 3.12.
 on:
   push:
@@ -15,6 +16,9 @@ on:
       - 'tools/screen-surfaces-allowlist.txt'
       - 'RecipeFinder/Views/**'
       - 'RecipeFinder/Components/**'
+      - '**.swift'
+      - 'RecipeFinder.xcodeproj/project.pbxproj'
+      - 'tools/source-traps*'
   pull_request:
     paths:
       - '**.py'
@@ -25,6 +29,9 @@ on:
       - 'tools/screen-surfaces-allowlist.txt'
       - 'RecipeFinder/Views/**'
       - 'RecipeFinder/Components/**'
+      - '**.swift'
+      - 'RecipeFinder.xcodeproj/project.pbxproj'
+      - 'tools/source-traps*'
   workflow_dispatch:
 
 permissions:
@@ -54,6 +61,8 @@ jobs:
           done
       - name: Screens use AppBackground and appCard (SHIP_BAR F1)
         run: python3 tools/screen-surfaces-check.py
+      - name: Swift traps and every Swift file in its target (Kaizen a)
+        run: python3 tools/source-traps-check.py
       - name: Workflows remove the App Store Connect key on failure
         run: python3 tools/workflow-key-cleanup-check.py
       - name: App Store listing meets limits and copy rules

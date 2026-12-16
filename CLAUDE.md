@@ -45,7 +45,7 @@ Run verification fastest-first; stop and fix at the first failure before proceed
 
 **Per slice/iteration:** `BuildProject` + `RunSomeTests <affected suite>` is enough. Reserve `RunAllTests` for the pre-commit gate. CI catches anything missed on push.
 
-**Cloud sessions (claude.ai/code, scheduled agents):** no Xcode, so the Xcode tools above don't exist and GitHub CI is the compiler — push a branch, read its "Build & Test" run with the GitHub MCP tools, fix, repeat. Create Swift files with `Write` and register them in `project.pbxproj` by mirroring a sibling's four entries (PBXBuildFile, PBXFileReference, group child, Sources phase).
+**Cloud sessions (claude.ai/code, scheduled agents):** no Xcode, so the Xcode tools above don't exist and GitHub CI is the compiler — push a branch, read its "Build & Test" run with the GitHub MCP tools, fix, repeat. Create Swift files with `Write` and register them in `project.pbxproj` by mirroring a sibling's four entries (PBXBuildFile, PBXFileReference, group child, Sources phase); Script tests' `tools/source-traps-check.py` fails if one is missing.
 
 **When the AI agent produces a wrong result, don't conclude "the LLM isn't capable enough" — attribute the failure to a layer first.** Work through these five in order: (1) task not clearly defined, (2) insufficient context, (3) misconfigured environment, (4) missing verification, (5) loss of state between sessions.
 

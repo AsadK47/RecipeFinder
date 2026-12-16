@@ -24,10 +24,10 @@ changing them asks the owner). Built 2026-11-28 from web research and the projec
 | Repeated fixes in one area mean the spec is wrong | AGENT_LESSONS 43 | — | churn alarm · Queued (c) |
 | Every lesson ends in a check | CLAUDE.md Harness decay | [Toyota kaizen / jidoka](https://global.toyota/en/company/vision-and-philosophy/production-system/) | docs lint · Queued (f) |
 | Hard constraints are gates: model version, history tracking key | CLAUDE.md hard constraints | poka-yoke | `CoreDataMigrationTests.currentModelContainsAllRecipeKeys`, `CloudSyncStoreTests.historyAndRemoteChangesAreAlwaysTracked` · Enforced |
-| New Swift files compile in the right target (an unregistered test file never runs) | CLAUDE.md Build & CI | — | pbxproj gate · Queued (a) |
-| Known Swift 6 / Swift Testing traps, Combine | RecipeFinder/CLAUDE.md · RecipeFinderTests/CLAUDE.md | — | trap grep · Queued (a); Combine hook warns in sessions only |
+| New Swift files compile in the right target (an unregistered test file never runs) | CLAUDE.md Build & CI | — | `tools/source-traps-check.py` pbxproj gate (Script tests) · Enforced |
+| Known Swift 6 / Swift Testing traps, Combine | RecipeFinder/CLAUDE.md · RecipeFinderTests/CLAUDE.md | — | `tools/source-traps-check.py` traps from `tools/source-traps.json` (Script tests) · Enforced; Combine hook also warns in sessions |
 | Data contracts: backup round trip, old-store migration, recovery never leaves an empty library | SHIP_BAR 🔴2 | [Hyrum's law](https://www.hyrumslaw.com/) | data-contract tests · Queued (d) |
-| Tests don't depend on clock, weekday or order | AGENT_LESSONS 15, 27, 32 | — | trap grep (narrow) · Queued (a) |
+| Tests don't depend on clock, weekday or order | AGENT_LESSONS 15, 27, 32 | — | `tools/source-traps-check.py` date-with-calendar (Date() is the narrow proxy; weekday/order still Prose) · Enforced |
 | Always-read files are a map, not a manual | CLAUDE.md budgets | [OpenAI harness engineering](https://openai.com/index/harness-engineering/), [Claude Code memory](https://code.claude.com/docs/en/memory) (< ~200 lines) | CLAUDE.md budgets · Queued (f); BACKLOG ~1,170 lines and WORK.md ~170 are over — Parking lot |
 | Decisions keep context and rejected options; superseded, not deleted | CLAUDE.md Session handoff · docs/DECISIONS.md | [ADRs](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) | Prose |
 | Screens follow the design rules (one job, one filled button, rank by style, past quiet, no empty zeros) | RecipeFinder/DesignSystem.md Screen rules | [Apple HIG buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [NN/g heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) | screenshot review per branch · Prose |

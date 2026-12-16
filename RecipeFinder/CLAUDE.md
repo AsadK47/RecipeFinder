@@ -3,7 +3,7 @@
 Applies to everything under `RecipeFinder/` (Views, Components, Models, Persistence, Services, Utilities).
 
 ## Hard constraints
-These are non-negotiable. Violations are bugs, not style choices.
+These are non-negotiable. Violations are bugs, not style choices. Combine, `try!`, `print()` and `NavigationView` fail Script tests (`tools/source-traps.json`).
 
 - **MUST NOT** use Combine — use `async`/`await` only.
 - **MUST NOT** force-unwrap (`!`) or force-try (`try!`).

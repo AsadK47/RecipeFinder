@@ -1,0 +1,55 @@
+{
+  "_about": "Kaizen (a): the only home of the Swift trap list. tools/source-traps-check.py fails CI (Script tests) on a match in code (comments and string literals are skipped). `scope`: path prefixes the trap applies to. `also`: the file must match this too (file-level trap). `example`: a planted violation the unit test proves is caught. Excuse a file in tools/source-traps-allowlist.txt, with a reason.",
+  "traps": [
+    {
+      "id": "try-bang",
+      "scope": ["RecipeFinder/", "RecipeFinderTests/", "RecipeFinderUITests/", "RecipeShareExtension/"],
+      "pattern": "\\btry!",
+      "message": "force-try — use try with a throwing func, or try #require in tests (RecipeFinder/CLAUDE.md)",
+      "example": "let x = try! JSONDecoder().decode(T.self, from: d)"
+    },
+    {
+      "id": "print",
+      "scope": ["RecipeFinder/", "RecipeShareExtension/"],
+      "pattern": "(?<![\\w.])(?:debugPrint|print)\\(",
+      "message": "print() in shipping code — use AppLogger.logger(category:) (RecipeFinder/CLAUDE.md)",
+      "example": "print(\"saved\")"
+    },
+    {
+      "id": "navigation-view",
+      "scope": ["RecipeFinder/", "RecipeFinderTests/", "RecipeFinderUITests/", "RecipeShareExtension/"],
+      "pattern": "\\bNavigationView\\b",
+      "message": "NavigationView is banned — use NavigationStack (RecipeFinder/CLAUDE.md)",
+      "example": "NavigationView { List {} }"
+    },
+    {
+      "id": "combine",
+      "scope": ["RecipeFinder/", "RecipeFinderTests/", "RecipeFinderUITests/", "RecipeShareExtension/"],
+      "pattern": "^\\s*(?:@preconcurrency\\s+)?import\\s+Combine\\s*$",
+      "message": "Combine — use async/await (RecipeFinder/CLAUDE.md)",
+      "example": "import Combine"
+    },
+    {
+      "id": "defaults-force-unwrap",
+      "scope": ["RecipeFinder/", "RecipeFinderTests/", "RecipeFinderUITests/", "RecipeShareExtension/"],
+      "pattern": "UserDefaults\\(suiteName:[^!\\n]*\\)!",
+      "message": "UserDefaults(suiteName:)! — use try #require in a throwing init (RecipeFinderTests/CLAUDE.md)",
+      "example": "let d = UserDefaults(suiteName: UUID().uuidString)!"
+    },
+    {
+      "id": "expect-keypath",
+      "scope": ["RecipeFinderTests/"],
+      "pattern": "#(?:expect|require)\\(\\s*!?[\\w.?!\\[\\]]*?\\.\\w+\\(\\\\\\.[A-Za-z_][\\w.]*\\)\\s*(?:\\)|,)",
+      "message": "key path as the call inside #expect/#require doesn't compile (\"call can throw\") — use a closure (AGENT_LESSONS 12, 30)",
+      "example": "#expect(rows.allSatisfy(\\.isSampleRecipe))"
+    },
+    {
+      "id": "date-with-calendar",
+      "scope": ["RecipeFinderTests/"],
+      "pattern": "\\bDate\\(\\)",
+      "also": "\\bCalendar\\.current\\b",
+      "message": "Date() in a test that uses Calendar.current — pin the date, so it holds on every weekday and first weekday (AGENT_LESSONS 15, 32)",
+      "example": "let now = Date()\nlet start = Calendar.current.startOfDay(for: now)"
+    }
+  ]
+}
