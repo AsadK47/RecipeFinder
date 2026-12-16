@@ -161,7 +161,7 @@ final class RecipeStore: RecipeStoring {
             // The repair and refresh await too; a newer load's library wins.
             guard generation == loadGeneration else { return }
             #if DEBUG
-            recipes = Self.libraryForUITesting(refreshed, arguments: ProcessInfo.processInfo.arguments)
+            recipes = refreshed
             #else
             recipes = refreshed
             #endif
