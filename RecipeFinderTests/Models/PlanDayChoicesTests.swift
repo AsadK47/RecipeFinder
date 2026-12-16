@@ -249,6 +249,12 @@ import Foundation
         #expect(RecipePicker.EmptyAction(search: "   ") == .addRecipe)
     }
 
+    // UI tests find the picker's button by these, not by "Add a recipe" (Discover's empty button shares the title).
+    @Test func emptyPickerActionsHaveTheirOwnIdentifiers() {
+        #expect(RecipePicker.EmptyAction.addRecipe.identifier == "picker.addRecipe")
+        #expect(RecipePicker.EmptyAction.clearSearch.identifier == "picker.clearSearch")
+    }
+
     @Test func emptyPickerWithASearchOffersClearSearch() {
         #expect(RecipePicker.EmptyAction(search: "zzz") == .clearSearch)
         #expect(RecipePicker.EmptyAction(search: " pie ") == .clearSearch)

@@ -52,6 +52,14 @@ enum RecipePicker {
             }
         }
 
+        /// Tells the picker's button from Discover's own "Add a recipe" in UI tests.
+        var identifier: String {
+            switch self {
+            case .clearSearch: "picker.clearSearch"
+            case .addRecipe: "picker.addRecipe"
+            }
+        }
+
         var icon: String {
             switch self {
             case .clearSearch: "xmark.circle.fill"

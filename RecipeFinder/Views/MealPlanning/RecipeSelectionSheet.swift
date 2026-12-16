@@ -56,7 +56,8 @@ struct RecipeSelectionSheet: View {
                     message: action.message,
                     actionTitle: action.title,
                     actionIcon: action.icon,
-                    onAction: emptyAction(action)
+                    onAction: emptyAction(action),
+                    actionIdentifier: action.identifier
                 )
                 Spacer()
             } else {
