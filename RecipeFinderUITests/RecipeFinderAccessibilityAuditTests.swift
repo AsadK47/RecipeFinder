@@ -202,7 +202,8 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
             attachment.name = "A11y issue — \(issue.compactDescription)"
             attachment.lifetime = .keepAlways
             add(attachment)
-            auditIssues.append("\(issue.compactDescription) — \(label) at \(frame)")
+            // Type and detail in the log too: label + frame alone could not tell the search field from its placeholder (F8).
+            auditIssues.append("\(issue.compactDescription) — \(label) at \(frame), elementType \(elemType): \(issue.detailedDescription)")
             return true
         }
     }
