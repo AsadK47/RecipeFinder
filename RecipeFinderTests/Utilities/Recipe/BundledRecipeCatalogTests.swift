@@ -410,6 +410,15 @@ struct BundledRecipeCatalogTests {
         #expect(!recipes.contains { $0.dietaryInfo.isGlutenFree || $0.dietaryInfo.isNutFree || $0.dietaryInfo.isDairyFree })
     }
 
+    @Test("the plant-only jackfruit dishes are tagged Vegan", arguments: [
+        "FE860029-E310-5DE8-A92C-0A513B166441", "6E9CF688-1DA0-51C8-8677-E2E1E95267C3"
+    ])
+    func jackfruitDishesAreVegan(id: String) throws {
+        let recipe = try #require(BundledRecipeCatalog.load().first { $0.id.uuidString == id })
+        #expect(recipe.dietaryInfo.isVegan)
+        #expect(recipe.dietaryInfo.isVegetarian)
+    }
+
     @Test("no bundled title claims a diet its tags never carry (gluten-free, dairy-free, lactose-free, nut-free, keto, low-carb)")
     func titlesClaimNoUntaggedDiet() {
         // Bundled recipes are tagged Vegetarian / Vegan only, so a title promising any other diet is a claim the

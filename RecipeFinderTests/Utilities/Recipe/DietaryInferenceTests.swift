@@ -118,6 +118,36 @@ struct DietaryInferenceTests {
         #expect(!Self.infer(["onion", "korma paste"], name: "Chicken korma").isVegetarian)
     }
 
+    @Test("a quoted meat word in the name is a plant stand-in; the list decides (owner #46)", arguments: [
+        "Moroccan Jackfruit 'Lamb' with Lemon Couscous", "“Pulled Pork” Jackfruit Buns", "Jackfruit \"Chicken\" Curry"
+    ])
+    func quotedStandInInTheNameStaysVegan(name: String) {
+        let info = Self.infer(["young green jackfruit", "chickpeas", "couscous"], name: name)
+        #expect(info.isVegetarian)
+        #expect(info.isVegan)
+    }
+
+    @Test("an apostrophe or an unclosed quote isn't a stand-in", arguments: [
+        "Shepherd's Pie with Lamb", "'Nduja Pasta", "Lamb's 'Best' Stew"
+    ])
+    func apostropheKeepsTheMeatWord(name: String) {
+        #expect(!Self.infer(["onion", "potatoes"], name: name).isVegetarian)
+    }
+
+    @Test("a quoted stand-in doesn't hide real meat in the list")
+    func quotedStandInWithRealMeatIsNotVegetarian() {
+        #expect(!Self.infer(["lamb shoulder", "couscous"], name: "Slow-Roast 'Lamb' Couscous").isVegetarian)
+    }
+
+    @Test("vegan or vegetarian before a meat word makes it a plant one (owner #46)", arguments: [
+        "vegan kimchi, optional", "vegetarian sausages", "vegan worcestershire sauce"
+    ])
+    func meatFreeQualifierStaysVegan(ingredient: String) {
+        let info = Self.infer(["onion", ingredient])
+        #expect(info.isVegetarian)
+        #expect(info.isVegan)
+    }
+
     @Test("a recipe with no real ingredient list isn't tagged", arguments: [[String](), ["See recipe"]])
     func unknownIngredientsAreNotTagged(ingredients: [String]) {
         let info = Self.infer(ingredients)

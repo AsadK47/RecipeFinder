@@ -124,4 +124,19 @@ import Testing
         #expect(store.browsableRecipes.map(\.id) == [bare.id])
         #expect(store.picturelessRecipes.isEmpty)
     }
+
+    @Test func legacyCopyWithUnshippedTextIsHiddenInStore() throws {
+        let storage = LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
+        let store = RecipeStore(persistence: PersistenceController(inMemory: true), storage: storage)
+        let shipped = try shippedPictureless()
+        let legacy = RecipeModel(
+            id: shipped.id, name: shipped.name + " (old seed)", category: shipped.category,
+            difficulty: shipped.difficulty, prepTime: shipped.prepTime, cookingTime: shipped.cookingTime,
+            baseServings: shipped.baseServings, ingredients: shipped.ingredients,
+            prePrepInstructions: shipped.prePrepInstructions, instructions: shipped.instructions,
+            notes: shipped.notes, isSampleRecipe: true)
+        store.recipes = [legacy]
+        #expect(store.browsableRecipes.isEmpty)
+        #expect(store.picturelessRecipes.map(\.id) == [shipped.id])
+    }
 }
