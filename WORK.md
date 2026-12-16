@@ -14,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ F11 collection-picker UI test landed a2ba96e8..2acf9c28 (dispatch 49703202367, 4/4 UI shards). Next: Inbox 🐞 F11 Discover empty-library UI test (`discover.addRecipe` under `-ui-empty-library`, no setup) → user-visible 🟡.
+✅ F11 Discover empty-library UI test landed c4b79181..4c70a782 (dispatch 49719672737). Next: Inbox's first user-visible 🟡.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-16 · Empty Discover test · 4c70a782
+- For you: Everything works as before; this build adds a check that Discover's Add a recipe keeps working when your library is empty.
+- Behind the build: a new UI test starts the app with an empty library, seen failing when the button was unhooked, then checks Add a recipe opens the add screen within a second.
+
 ## 2026-12-16 · Empty collection picker test · 2acf9c28
 - For you: Everything works as before; this build adds a check that a collection's Add a recipe keeps working when your library is empty.
 - Behind the build: a new UI test makes a collection with an empty library on screen and checks Add a recipe closes the picker and Filters and opens the add screen within a second; two reviewers' fixes went in before it landed.

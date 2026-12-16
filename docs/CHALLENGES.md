@@ -1612,3 +1612,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Tests] `emptyPickerActionsHaveTheirOwnIdentifiers` only restates the literals; dropping `actionIdentifier:` at a call site stays unit-green — the dispatched/nightly UI run is the catch.
 - ⚔️ [Simplify] `EmptyStateView` writes `PrimaryButton` twice (with/without `.accessibilityIdentifier`); fold into one when next touched.
 - ⚔️ [Tests] `label == 'Add Recipes'` `.firstMatch` may hit the toolbar + or the empty-state button; both set `showAddRecipes`, so either proves the picker path.
+
+## 2026-12-16 (F11 Discover empty-library UI test — accepted, not fixed)
+- `dismissBadgeSheet` (RecipeFinderSheetPresentationUITests.swift:322-330) looks once for up to 3 s; a second or late badge could cover `discover.addRecipe` — same exposure as the Plan and Collection siblings; loop it like RecipeFinderScreenshotTests.swift:841 if any of the three flakes.
+- Two `keepShot` attachments per test vs RecipeFinderTests/CLAUDE.md:24 "no per-step screenshots" — kept to match the Plan sibling; drop all together if the rule is meant to cover them.
