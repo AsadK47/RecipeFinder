@@ -354,7 +354,10 @@ enum FoodAllergenWords {
             "wine", "sherry", "vermouth", "cider", "prosecco", "champagne", "cava", "marsala", "madeira", "vinegar",
             "balsamic", "raisin", "sultana", "currant", "dried fruit", "dried apricot", "mixed peel", "glace cherry",
             "glacé cherry", "sulphite", "sulfite", "sulphur dioxide", "beer", "ale", "lager", "pickle", "gherkin",
-            "cornichon", "caper"
+            "cornichon", "caper", "pickled", "prune", "dried fig", "dried mango", "dried cranberry", "dried cherry",
+            "dried apple", "dried pear", "dried peach", "dried pineapple", "dried banana", "dried blueberry",
+            // FSA: "meat products such as sausages" are often preserved with sulphites.
+            "sausage"
         ])
     ]
 }
