@@ -4,6 +4,15 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-16 · Calmer cooking motion (19787efe..f29374b5)
+- steps keyed by `.id(currentIndex)` in a ZStack so old/new overlap while they
+fade (a VStack would stack both for 0.45 s). Removal fades only — SwiftUI removes a view with the transition it last
+rendered, so a direction-aware removal slides the wrong way after Back. Curve is an enum, not a stored `Animation`,
+so tests don't rely on `Animation ==`. Kept out: the "Get ready" step 0 (own item). **Pre-mortem:** (1) both steps'
+ids exist mid-fade and a UI query hits the old one → UI dispatch of the cooking UI tests; (2) iPad centred step jumps
+because layoutPriority moved to the ZStack → Screenshots `appstore-5-cooking` + iPad cooking shot looked at;
+(3) Reduce Motion still slides → `reduceMotionCrossFades` test. Review (reviewer + challenger): fixed a fading step's timer button keying the new step (key/name now passed in); `appSpring` reads `AppTheme.springResponse` so the slower-than test can fail. Accepted: unit tests can't see the view wiring (`.id`/transition) — screenshots + UI run are the check; VoiceOver focus on the step text resets on a Siri next-step.
+
 ## 2026-12-16 · F8 tab audit at AX XXXL (661fe565..fc727429)
 - Apple's own `performAccessibilityAudit` (`.hitRegion`, `.textClipped`, `.dynamicType`) instead of a hand-written
   frame walk: same checks as Accessibility Inspector, no thresholds of ours to get wrong. XXXL only (clipping is worst

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-16 · Calmer cooking steps · f29374b5
+- For you: Cooking mode moves between steps more calmly: each step glides in gently from the side you're heading to, without the bounce, and with Reduce Motion on it simply fades.
+- Behind the build: a new slower, no-bounce page spring is now a design token with tests for its timing, direction and Reduce Motion, and a reviewer and a challenger checked the change, catching a timer button that could start under the wrong step.
+
 ## 2026-12-16 · Largest text sizes · fc727429
 - For you: With the largest text sizes, every tab reads in full: the Recipes search hint wraps onto as many lines as it needs, Filter and + sit below it, recipe cards and Settings rows keep their whole words.
 - Behind the build: five new UI tests run Apple's own accessibility audit on every tab at the largest text size, checking for clipped text, text that ignores your size setting and tap targets too small to hit.
