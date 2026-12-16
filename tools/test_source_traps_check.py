@@ -76,16 +76,58 @@ class SourceTrapsCheckTests(unittest.TestCase):
         self.assertEqual(rules(APP, 'let s = """\nprint(x)\nNavigationView\n"""\nlet b = 2'), [])
         self.assertEqual(rules(APP, 'let s = "a" /* c */ ; print(s)'), ["print"])
 
-    def test_allowlist_excuses_file_and_rule(self):
-        allowed = {(TEST, "defaults-force-unwrap")}
-        text = "let d = UserDefaults(suiteName: \"x\")!\nlet e = try! f()"
-        self.assertEqual(rules(TEST, text, allowed), ["try-bang"])
+    def test_interpolation_is_code(self):
+        self.assertEqual(rules(APP, 'let s = "\\(try! f())"'), ["try-bang"])
+        self.assertEqual(rules(APP, 'let s = "a \\(x.map { "\\($0)" }) print(b)"'), [])
 
-    def test_allowlist_needs_known_rule_and_reason(self):
+    def test_raw_strings(self):
+        self.assertEqual(rules(APP, 'let r = #"say "NavigationView" ok"#'), [])
+        self.assertEqual(rules(APP, 'let sep = #"\\"#; let x = try! f()'), ["try-bang"])
+        self.assertEqual(rules(APP, 'let r = #"""\nprint(x) "\n"""#\nlet y = 1'), [])
+
+    def test_nested_block_comments_and_escaped_quotes(self):
+        self.assertEqual(rules(APP, "/* a /* b */ print(x) */"), [])
+        self.assertEqual(rules(APP, 'let s = """\n a \\""" print(x)\n"""'), [])
+
+    def test_trap_edges(self):
+        self.assertEqual(rules(APP, 'Swift.print("x")'), ["print"])
+        self.assertEqual(rules(APP, "@_exported import Combine"), ["combine"])
+        self.assertEqual(rules(APP, "import struct Combine.AnyPublisher"), ["combine"])
+        self.assertEqual(rules(TEST, "let d = UserDefaults(suiteName: n) ?? .standard; let y = z()!"), [])
+        self.assertEqual(rules(TEST, "let n = Date.now\nlet c = Calendar.current"), ["date-with-calendar"])
+
+    def test_quoted_target_names(self):
+        pbx = ('isa = PBXNativeTarget;\nbuildPhases = (\nAAAAAAAAAAAAAAAAAAAAAAAA /* Sources */,\n);\nname = "Share Ext";\n'
+               'isa = PBXNativeTarget;\nbuildPhases = (\nBBBBBBBBBBBBBBBBBBBBBBBB /* Sources */,\n);\nname = App;\n')
+        self.assertEqual(check.target_phases(pbx), {"Share Ext": "AAAAAAAAAAAAAAAAAAAAAAAA",
+                                                    "App": "BBBBBBBBBBBBBBBBBBBBBBBB"})
+
+    def test_escaped_quote_stays_in_string(self):
+        self.assertEqual(rules(APP, 'let s = "a\\"b"; print(s)'), ["print"])
+
+    def test_allowlist_excuses_up_to_its_count(self):
+        one = "let d = UserDefaults(suiteName: \"x\")!\n"
+        allowed = {(TEST, "defaults-force-unwrap"): 1}
+        self.assertEqual(rules(TEST, one + "let e = try! f()", allowed), ["try-bang"])
+        self.assertEqual(rules(TEST, one + one, allowed), ["defaults-force-unwrap"])
+
+    def test_allowlist_count_must_match(self):
+        allowed = {(TEST, "print"): 2, (APP, "print"): 1, (APP, "combine"): 1}
+        counts = {(TEST, "print"): 1, (APP, "print"): 1}
+        problems = check.allowlist_problems(allowed, counts)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertTrue(any("×1" in p and TEST in p for p in problems), problems)
+        self.assertTrue(any("combine" in p and "drop the line" in p for p in problems), problems)
+
+    def test_allowlist_needs_known_rule_count_and_reason(self):
         ids = {t["id"] for t in TRAPS}
-        allowed, errors = check.load_allowlist(f"# c\n{TEST} print — diagnostics\n{TEST} nope — x\n{TEST} print\n", ids)
-        self.assertEqual(allowed, {(TEST, "print")})
-        self.assertEqual(len(errors), 2)
+        allowed, errors = check.load_allowlist(
+            f"# c\n{TEST} print ×3 — diagnostics\n{TEST} nope ×1 — x\n{TEST} print ×1\n{TEST} print — no count\n", ids)
+        self.assertEqual(allowed, {(TEST, "print"): 3})
+        self.assertEqual(len(errors), 3)
+
+    def test_untracked_swift_files_are_checked(self):
+        self.assertIn("--others", " ".join(check.LIST_COMMANDS[-1]))
 
     def test_pbxproj_gate_flags_unregistered_and_stale_files(self):
         on_disk = ["RecipeFinder/App.swift", "RecipeFinder/New.swift", "RecipeFinderTests/AppTests.swift"]

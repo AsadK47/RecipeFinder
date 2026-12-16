@@ -1635,3 +1635,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-12-16 (flaky plan Undo cleanup, `agent/plan-undo-race` — accepted, not fixed)
 - (challenger) If the toast leaves between `snapshot()` and the coordinate tap, the tap lands on recipe-page content under it; the test ends there and the next launch discards it — accepted.
 - (challenger) Sturdier: a DEBUG launch flag that keeps the badge cover from showing, so the Undo toast is always reachable — app code, out of scope for a test fix; Later.
+
+## 2026-12-16 (Kaizen (a) trap grep + pbxproj gate, `agent/kaizen-trap-grep` — fixed: per-file counts, untracked files, interpolation, raw strings, nested comments, `Swift.print`, Combine forms, `Date.now`, quoted target names; accepted below)
+- (reviewer, challenger) pbxproj gate matches by file name only: a file moved to another folder with its old path left registered, or a same-named second file in one target, passes — Build & Test catches the moved app file; Swift rejects duplicate names in one target; accepted.
+- (reviewer) expect-keypath misses a call in the receiver chain (`store.all().allSatisfy(\.x)`), `try` prefix, optional-chained key paths and a call split over lines — none in the repo; unknown which of these fail to compile; Later if one costs a CI cycle.
+- (challenger) Ways past the traps: `print (x)`, `NSLog(`, `dump(`; `@Published` arrives through SwiftUI without `import Combine` (NetworkMonitor, RecipeImporter already use it); `UserDefaults(` split across lines; a regex literal `/"/` hides the rest of its line — accepted (a lint, not a parser).
+- (challenger) No test for the missing-target and `scanned < 300` guards — both fire only on a broken checkout; accepted.

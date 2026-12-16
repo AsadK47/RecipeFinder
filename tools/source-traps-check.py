@@ -6,7 +6,8 @@
    and no Sources entry names a Swift file that isn't in the repo (a deleted file left registered can't build).
    RecipeShareExtension/ is a synchronised folder, so Xcode registers its files itself.
 2. Traps — the patterns in tools/source-traps.json (the trap list's only home), matched in code with comments and
-   string literals skipped. Excuse a file in tools/source-traps-allowlist.txt as `<path> <trap> — <reason>`.
+   string literals skipped. Excuse a file in tools/source-traps-allowlist.txt as `<path> <trap> ×<count> — <reason>`;
+   the count is the file's matching lines today and may only go down.
 
 Run from the repo root: python3 tools/source-traps-check.py   (exit 1 and one line per problem)
 """
@@ -29,55 +30,79 @@ def load_traps():
 
 
 def code_lines(text):
-    """(line number, code) per line, with comments and string-literal contents removed."""
-    in_block = in_multi = False
-    for number, line in enumerate(text.splitlines(), 1):
-        out, i, in_string = [], 0, False
-        while i < len(line):
-            if in_block:
-                end = line.find("*/", i)
-                if end < 0:
-                    i = len(line)
-                else:
-                    in_block, i = False, end + 2
-                continue
-            if in_multi:
-                end = line.find('"""', i)
-                if end < 0:
-                    i = len(line)
-                else:
-                    in_multi, i = False, end + 3
-                continue
-            c = line[i]
-            if in_string:
-                if c == "\\":
-                    i += 2
-                    continue
-                if c == '"':
-                    in_string = False
-                    out.append('"')
-                i += 1
-                continue
-            if line.startswith('"""', i):
-                in_multi, i = True, i + 3
-                out.append('""')
-                continue
-            if c == '"':
-                in_string = True
-                out.append('"')
-            elif line.startswith("//", i):
-                break
-            elif line.startswith("/*", i):
-                in_block, i = True, i + 2
-                continue
+    """(line number, code) per line, with comments and string-literal contents removed. Handles nested block
+    comments, raw strings (#"…"#), multi-line strings and string interpolation (its code is kept)."""
+    out, i, n = [], 0, len(text)
+    stack = [["code", None]]  # frames: ["code", paren depth or None], ["block", depth], ["str", hashes, multi]
+    opener = re.compile(r'(#*)("""|")')
+    while i < n:
+        frame, c = stack[-1], text[i]
+        if frame[0] == "block":
+            if text.startswith("/*", i):
+                frame[1] += 1
+                i += 2
+            elif text.startswith("*/", i):
+                frame[1] -= 1
+                i += 2
+                if frame[1] == 0:
+                    stack.pop()
             else:
+                if c == "\n":
+                    out.append(c)
+                i += 1
+        elif frame[0] == "str":
+            hashes, multi = frame[1], frame[2]
+            escape = "\\" + "#" * hashes
+            closer = ('"""' if multi else '"') + "#" * hashes
+            if text.startswith(escape, i):
+                i += len(escape)
+                if i < n and text[i] == "(":
+                    stack.append(["code", 0])
+                    i += 1
+                elif i < n:
+                    if text[i] == "\n":
+                        out.append("\n")
+                    i += 1
+            elif text.startswith(closer, i):
+                stack.pop()
+                out.append('"')
+                i += len(closer)
+            else:
+                if c == "\n":
+                    out.append(c)
+                    if not multi:
+                        stack.pop()  # an unterminated one-line string ends with its line
+                i += 1
+        else:
+            m = opener.match(text, i) if c in '#"' else None
+            if text.startswith("//", i):
+                end = text.find("\n", i)
+                i = n if end < 0 else end
+            elif text.startswith("/*", i):
+                stack.append(["block", 1])
+                i += 2
+            elif m:
+                stack.append(["str", len(m.group(1)), m.group(2) == '"""'])
+                out.append('"')
+                i = m.end()
+            else:
+                if frame[1] is not None and c == "(":
+                    frame[1] += 1
+                elif frame[1] is not None and c == ")":
+                    if frame[1] == 0:
+                        stack.pop()  # end of an interpolation: back inside the string
+                        i += 1
+                        continue
+                    frame[1] -= 1
                 out.append(c)
-            i += 1
-        yield number, "".join(out)
+                i += 1
+    for number, line in enumerate("".join(out).split("\n"), 1):
+        yield number, line
 
 
-def trap_problems(path, text, traps, allowed=frozenset(), used=None):
-    """`path:line trap — message` for each trap matched in one Swift file's code."""
+def trap_problems(path, text, traps, allowed=frozenset(), counts=None):
+    """`path:line trap — message` for each trap matched in one Swift file's code. An allowlisted (path, trap) may
+    have up to its count of matching lines; `counts` collects the count found for each allowlisted pair."""
     found = []
     lines = list(code_lines(text))
     code = "\n".join(c for _, c in lines)
@@ -86,29 +111,45 @@ def trap_problems(path, text, traps, allowed=frozenset(), used=None):
             continue
         if trap["also_regex"] and not trap["also_regex"].search(code):
             continue
-        for number, line in lines:
-            if not trap["regex"].search(line):
-                continue
-            if (path, trap["id"]) in allowed:
-                if used is not None:
-                    used.add((path, trap["id"]))
-                break
-            found.append(f"{path}:{number} {trap['id']} — {trap['message']}")
+        hits = [number for number, line in lines if trap["regex"].search(line)]
+        key = (path, trap["id"])
+        if key in allowed:
+            if counts is not None:
+                counts[key] = len(hits)
+            if len(hits) > allowed[key]:
+                found.append(f"{path}:{hits[0]} {trap['id']} — {len(hits)} sites, the allowlist excuses ×{allowed[key]}: "
+                             f"{trap['message']}")
+            continue
+        found.extend(f"{path}:{number} {trap['id']} — {trap['message']}" for number in hits)
     return found
 
 
+def allowlist_problems(allowed, counts):
+    """Allowlist lines whose count is now too high (the baseline only shrinks) or that excuse nothing."""
+    problems = []
+    for (path, trap), limit in sorted(allowed.items()):
+        found = counts.get((path, trap), 0)
+        if found == 0:
+            problems.append(f"source-traps-allowlist excuses {path} ({trap}), which no longer has one — drop the line")
+        elif found < limit:
+            problems.append(f"source-traps-allowlist excuses ×{limit} in {path} ({trap}), which now has ×{found} — "
+                            f"lower the count to ×{found}")
+    return problems
+
+
 def load_allowlist(text, ids):
-    """{(path, trap)} from `<path> <trap> — <reason>` lines; a line without a known trap or a reason is an error."""
-    allowed, errors = set(), []
+    """{(path, trap): count} from `<path> <trap> ×<count> — <reason>` lines; anything else is an error."""
+    allowed, errors = {}, []
     for number, line in enumerate(text.splitlines(), 1):
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        parts = line.split(None, 2)
-        if len(parts) < 3 or parts[1] not in ids or not parts[2].lstrip("—- ").strip():
-            errors.append(f"source-traps-allowlist:{number} needs `<path> <{'|'.join(sorted(ids))}> — <reason>`")
+        parts = line.split(None, 3)
+        count = re.fullmatch(r"×([1-9]\d*)", parts[2]) if len(parts) > 2 else None
+        if len(parts) < 4 or parts[1] not in ids or not count or not parts[3].lstrip("—- ").strip():
+            errors.append(f"source-traps-allowlist:{number} needs `<path> <{'|'.join(sorted(ids))}> ×<count> — <reason>`")
             continue
-        allowed.add((parts[0], parts[1]))
+        allowed[(parts[0], parts[1])] = int(count.group(1))
     return allowed, errors
 
 
@@ -124,7 +165,7 @@ def sources_phases(pbxproj):
 def target_phases(pbxproj):
     """{target name: Sources phase id} for each PBXNativeTarget."""
     found = {}
-    for m in re.finditer(r"isa = PBXNativeTarget;.*?buildPhases = \((.*?)\);.*?\bname = (\w+);", pbxproj, re.S):
+    for m in re.finditer(r'isa = PBXNativeTarget;.*?buildPhases = \((.*?)\);.*?\bname = "?([^";\n]+)"?;', pbxproj, re.S):
         phase = re.search(r"(\w{24}) /\* Sources \*/", m.group(1))
         if phase:
             found[m.group(2)] = phase.group(1)
@@ -150,9 +191,17 @@ def pbxproj_problems(pbxproj, swift_paths, targets):
     return problems
 
 
+# Tracked files, plus new ones not yet added (so a local run before `git add` sees an unregistered file).
+LIST_COMMANDS = (["git", "ls-files", "-z", "*.swift"],
+                 ["git", "ls-files", "-z", "--others", "--exclude-standard", "*.swift"])
+
+
 def tracked_swift_files():
-    out = subprocess.run(["git", "ls-files", "-z", "*.swift"], cwd=ROOT, capture_output=True, check=True).stdout
-    return sorted(p for p in out.decode("utf-8").split("\0") if p)
+    paths = set()
+    for command in LIST_COMMANDS:
+        out = subprocess.run(command, cwd=ROOT, capture_output=True, check=True).stdout
+        paths.update(p for p in out.decode("utf-8").split("\0") if p)
+    return sorted(paths)
 
 
 def main():
@@ -171,12 +220,11 @@ def main():
                                                  "RecipeShareExtension/"))]
     if len(scanned) < 300:
         errors.append(f"scanned {len(scanned)} Swift files — expected the app and its tests")
-    used = set()
+    counts = {}
     for rel in scanned:
         with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
-            errors.extend(trap_problems(rel, f.read(), traps, allowed, used))
-    for path, trap in sorted(allowed - used):
-        errors.append(f"source-traps-allowlist excuses {path} ({trap}), which no longer has one — drop the line")
+            errors.extend(trap_problems(rel, f.read(), traps, allowed, counts))
+    errors.extend(allowlist_problems(allowed, counts))
     for e in errors:
         print(f"::error::{e}" if os.environ.get("GITHUB_ACTIONS") else e)
     print(f"source traps: {len(scanned)} files scanned, {len(traps)} traps, {len(errors)} problem(s)")
