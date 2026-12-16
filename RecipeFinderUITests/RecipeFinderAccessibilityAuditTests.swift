@@ -103,10 +103,16 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
         let app = try auditTabAtLargestTextSize("Recipes")
         // Proof the size took effect (else all five audits would pass at the default size): Filter and + sit under
         // the search field only at accessibility sizes (RecipeSearchHeader).
-        let search = app.textFields["recipes.search"]
+        // A text view, not a text field, at AX sizes: the search field wraps there (`axis: .vertical`, AppSearchField).
+        let search = app.textViews["recipes.search"]
         let filter = app.buttons["recipes.filter"]
         XCTAssertTrue(search.exists && filter.exists, "Recipes search and Filter should be on screen.")
         XCTAssertGreaterThanOrEqual(filter.frame.minY, search.frame.maxY, "At AX XXXL Filter should sit under the search field.")
+        // Return in the wrapping field submits and closes the keyboard; it types no newline.
+        search.tap()
+        search.typeText("rice\n")
+        XCTAssertEqual(search.value as? String, "rice", "Return should submit the search, not add a line.")
+        XCTAssertTrue(app.keyboards.element.waitForNonExistence(timeout: 3), "Return should close the keyboard.")
     }
 
     @MainActor
