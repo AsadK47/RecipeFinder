@@ -135,18 +135,30 @@ struct DietaryInferenceTests {
         #expect(!Self.infer(["onion", "potatoes"], name: name).isVegetarian)
     }
 
+    @Test("a quoted meat word with no stand-in named keeps its meat", arguments: ["\"Beef Wellington\"", "“Beef” Wellington"])
+    func quotedMeatWithoutStandInIsNotVegetarian(name: String) {
+        #expect(!Self.infer(["fillet", "puff pastry"], name: name).isVegetarian)
+    }
+
     @Test("a quoted stand-in doesn't hide real meat in the list")
     func quotedStandInWithRealMeatIsNotVegetarian() {
         #expect(!Self.infer(["lamb shoulder", "couscous"], name: "Slow-Roast 'Lamb' Couscous").isVegetarian)
     }
 
-    @Test("vegan or vegetarian before a meat word makes it a plant one (owner #46)", arguments: [
-        "vegan kimchi, optional", "vegetarian sausages", "vegan worcestershire sauce"
+    @Test("vegan before a meat word makes it a plant one (owner #46)", arguments: [
+        "vegan kimchi, optional", "vegan sausages", "vegan worcestershire sauce"
     ])
     func meatFreeQualifierStaysVegan(ingredient: String) {
         let info = Self.infer(["onion", ingredient])
         #expect(info.isVegetarian)
         #expect(info.isVegan)
+    }
+
+    @Test("vegetarian before a meat word isn't vegan: it can still hold egg or milk", arguments: [
+        "vegetarian parmesan, grated", "vegetarian sausages"
+    ])
+    func vegetarianQualifierIsNotVegan(ingredient: String) {
+        #expect(!Self.infer(["onion", ingredient]).isVegan)
     }
 
     @Test("a recipe with no real ingredient list isn't tagged", arguments: [[String](), ["See recipe"]])

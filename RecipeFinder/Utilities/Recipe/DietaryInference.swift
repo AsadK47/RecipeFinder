@@ -92,18 +92,23 @@ enum DietaryInference {
         }
     }
 
-    /// A quoted title word names a plant stand-in ("Jackfruit 'Lamb'", “Pulled Pork” from jackfruit); the ingredient
-    /// list still decides. Only a pair of quotes that opens after a space (or at the start) and closes before one
-    /// counts, so "Shepherd's Pie" and "'Nduja Pasta" keep every word.
+    /// A quoted title word names a plant stand-in ("Jackfruit 'Lamb'", “Pulled Pork” Jackfruit Buns) when the title
+    /// also names what stands in; the ingredient list still decides. Only a pair of quotes that opens after a space (or
+    /// at the start) and closes before one counts, so "Shepherd's Pie" and "'Nduja Pasta" keep every word, and
+    /// "“Beef” Wellington" (no stand-in named) keeps its beef.
     static func withoutQuotedStandIns(_ title: String) -> String {
         // Most titles have no quote: skip the regex (it ran per recipe per feed rebuild).
-        guard title.contains(where: { "'‘\"“".contains($0) }) else { return title }
+        guard title.contains(where: { "'‘\"“".contains($0) }),
+              words(in: title).contains(where: standInWords.contains) else { return title }
         return title.replacingOccurrences(
             of: #"(^|\s)['‘"“][^'‘’"“”]+['’"”](?=$|[\s,.;:!?)])"#, with: "$1", options: .regularExpression)
     }
 
-    /// A word before a meat word that makes it a plant one ("vegan kimchi", "vegetarian sausages").
-    private static let meatFreeQualifiers: Set<String> = ["vegan", "vegetarian"]
+    /// Plant foods a title names when a quoted meat word is their stand-in.
+    private static let standInWords: Set<String> = [
+        "aubergine", "cauliflower", "jackfruit", "mushroom", "mushrooms", "plant", "quorn", "seitan", "tempeh", "tofu",
+        "vegan"
+    ]
 
     static func containsMeat(_ words: [String]) -> Bool {
         if words.contains(where: { listed($0, in: stockWords, folded: stockSingulars) }),
@@ -112,8 +117,9 @@ enum DietaryInference {
         }
         return words.indices.contains { index in
             guard listed(words[index], in: meatWords, folded: meatSingulars) else { return false }
-            // "vegan kimchi" is a plant; "non-vegan sausages" isn't.
-            if index > 0, meatFreeQualifiers.contains(words[index - 1]),
+            // "vegan kimchi" is a plant; "non-vegan sausages" isn't. Only "vegan": "vegetarian parmesan" or "vegetarian
+            // sausages" can still hold egg or milk the meat word stands for here (challenger 2026-12-16).
+            if index > 0, words[index - 1] == "vegan",
                index < 2 || !["non", "not"].contains(words[index - 2]) { return false }
             let next = words.indices.contains(index + 1) ? words[index + 1] : ""
             // "oyster mushrooms", "seafood mushrooms"
