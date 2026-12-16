@@ -14,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ F11 empty-library UI test landed 6ff24cc0 (13 Dec Log rotated, BACKLOG 156 KB). Next: owner tickets → Inbox 🐞 (Workflow (e) `testflight-promote.yml` .p8 `trap 'rm -f "$KEY_PATH"' EXIT`; F11 collection-picker UI test under `-ui-empty-library`) → user-visible 🟡.
+✅ Workflow (e) `.p8` cleanup landed 5546a92b..52ea8c8f (Script tests 49694594281). Next: Inbox 🐞 F11 collection-picker UI test under `-ui-empty-library` (mirror `testEmptyLibraryPlanPickerOffersAddARecipe`) → user-visible 🟡.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first

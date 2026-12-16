@@ -4,6 +4,15 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-16 · Workflow `.p8` cleanup on failure (5546a92b..52ea8c8f)
+- `trap 'rm -f "$KEY_PATH"' EXIT` set before the key is written, not an `rm` at the end of the step (skipped when an
+  earlier command fails) and not a separate `if: always()` step (the key path lives only in that step's shell).
+- Mistake-proofed with `tools/workflow-key-cleanup-check.py` in Script tests rather than a lesson. It counts every
+  `AuthKey_*.p8` line under `jobs:` and fails if its line-based parser saw fewer (challenger: a parser that finds
+  nothing must not pass). Kept despite low threat on ephemeral hosted runners (challenger note): it's 10 s of CI and
+  covers a future self-hosted runner. `if: ${{ always() }}` / `success() || failure()` cleanup steps are rejected —
+  fails safe; widen the regex if a workflow needs them.
+
 ## 2026-12-16 · Empty-library UI test (F11, 38558790..6ff24cc0)
 - **`-ui-empty-library`** hides the library in `RecipeStore.loadRecipes`/`refresh()` (DEBUG) instead of deleting it — UI
   tests share one simulator per shard and later tests/screenshots need the bundled recipes (shard 4 ran 1 more test
