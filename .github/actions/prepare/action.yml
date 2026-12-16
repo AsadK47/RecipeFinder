@@ -36,8 +36,8 @@ runs:
         python3 .github/scripts/restore_file_dates.py
         defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
 
-    # A stalled cache download waits 10 min per segment by default before it gives up as a miss; 4 min still fits
-    # 0.7 GB at 3 MB/s, the slowest restore measured.
+    # A stalled cache download waits 10 min per 128 MB segment by default before it gives up as a miss; 4 min per
+    # segment still fits the slowest restore measured (3 MB/s = ~43 s a segment).
     - name: Restore build cache
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       env:
@@ -97,7 +97,7 @@ runs:
             xcrun simctl spawn "$SIM" launchctl bootout "user/foreground/com.apple.$L" ) >/dev/null 2>&1 &
         done
         wait
-        $W 480 "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
+        $W 600 "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
         echo "Simulator ready $(( $(date +%s) - S ))s after boot (cached device: ${HIT:-false})"
 
     # Build once, then test that exact build, so compile and test time show separately. No index store, no
@@ -107,8 +107,9 @@ runs:
       env:
         COVERAGE: ${{ inputs.coverage }}
       run: |
-        # Cold build 8m41s; 20 min means it hung (within.sh: a job timeout loses the log).
-        .github/scripts/within.sh 1200 "Build" -- bash -c 'set -o pipefail
+        # Cold build 8m41s; 15 min means it hung. The callers' step timeout-minutes is the backstop; within.sh names
+        # the stage.
+        .github/scripts/within.sh 900 "Build" -- bash -c 'set -o pipefail
           xcodebuild build-for-testing -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData \
             -enableCodeCoverage "$COVERAGE" -skipPackagePluginValidation -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile \
             COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log'

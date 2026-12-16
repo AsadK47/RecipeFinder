@@ -83,6 +83,9 @@ jobs:
           fetch-depth: 0   # full history, so file dates can be restored
 
       - uses: ./.github/actions/prepare
+        # Under the job's 30 so a stalled prepare fails as a step and its log and artifacts are kept (a job timeout
+        # loses them: 49911258351, 49911250300).
+        timeout-minutes: 22
         with:
           boot: ${{ needs.gate.outputs.run }}
 
@@ -152,6 +155,9 @@ jobs:
           fetch-depth: 0
 
       - uses: ./.github/actions/prepare
+        # Under the job's 30 so a stalled prepare fails as a step and its log and artifacts are kept (a job timeout
+        # loses them: 49911258351, 49911250300).
+        timeout-minutes: 22
 
       - name: UI tests
         env:

@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-16 CI lane — prepare hangs: `agent/ci-prepare-bounds` — `.github/scripts/within.sh` (time limit + named ::error::, 5 tests in `test_within.py`) around simctl boot 180 s / launchd 300 s / bootstatus 480 s / build 1200 s; cache restores `SEGMENT_DOWNLOAD_TIMEOUT_MINS=4`. Left: Screenshots' own prepare (screenshots.yml) gets the same once this lands. F4 slice 2 (`agent/f4-visible-pin`) is another session's — leave it.
+- 🚧 builder agent 2026-12-16 CI lane — prepare hangs: `agent/ci-prepare-bounds` — `.github/scripts/within.sh` (time limit + named ::error::, 5 tests in `test_within.py`) around simctl boot 180 s / launchd 300 s / bootstatus 600 s / build 900 s; `timeout-minutes` 22 on each `uses: ./.github/actions/prepare` in build.yml (35 in coverage.yml) as the backstop; cache restores `SEGMENT_DOWNLOAD_TIMEOUT_MINS=4` per segment. Review: reviewer + challenger — 3 fixed (stage limits summed 36 min > 30 cap (both); bootstatus 480 s vs measured 403–419 s cached boot (challenger, build.yml:76); cache comment per segment not per archive (both)). Left: Screenshots' own prepare (screenshots.yml) gets the same once this lands. F4 slice 2 (`agent/f4-visible-pin`) is another session's — leave it.
 - ✅ F8 tab audit **landed** on main at fc727429 (16:2x, green 49831460779 at 1e5fae8d, same code as `agent/f8-tab-audit-2` cfebab60). Parallel run on `agent/f8-tab-audit-2`: nothing left to do — don't fast-forward it (would diverge); leftover branch.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
@@ -21,8 +21,9 @@ Swipes (1) slice 2 ✅ 5e8ebf38. Next: slice 3 — check each long-press `contex
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Prepare time limits** (2026-12-16): evidence — Build & Test 49911258351 prepare 21:38:52→22:10:48 (32 min) and
   49911250300 prepare 22:15:10→22:43:36 (28 min), both killed at the 30-min job cap with logs lost (jobs API 404
-  BlobNotFound), so the stalled stage is unknown. Fix makes the next hang fail inside the job, named, with its log and
-  `Keep logs if it fails` artifact. Limits sit ≥2× the slowest measured stage (boot settled ~260 s, cold build 8m41s).
+  BlobNotFound), so the stalled stage is unknown. Fix: step `timeout-minutes` on the prepare call (composite inner steps
+  can't take one; screenshots.yml:59 precedent) fails the step, so the log and `Keep logs if it fails` survive;
+  within.sh names the stage. Stage limits ≥1.4× the slowest measured (cached boot 403–419 s, cold build 8m41s).
   Rejected: guessing the cause and changing boot/cache logic blind; raising the job cap. **Pre-mortem:** (1) a limit
   cuts a slow-but-healthy stage → limits ≥2× measured, the stage name and seconds print every run so a near-miss shows;
   (2) within.sh leaves a hung child alive → `test_hung_pipeline_child_is_stopped_too`; (3) the bash -c loses `$SIM`/

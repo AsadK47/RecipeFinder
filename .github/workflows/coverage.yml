@@ -27,6 +27,7 @@ jobs:
           fetch-depth: 0
 
       - uses: ./.github/actions/prepare
+        timeout-minutes: 35   # under the job's 45 so a stall keeps its log
         with:
           coverage: 'YES'
 
