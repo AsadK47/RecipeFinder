@@ -1625,3 +1625,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
   `TextField` → focus and keyboard drop. Rare (Control Centre slider mid-typing); accepted.
 - (reviewer, AX search field 1d5b5c12) A lone Return in an empty AX-size field calls `onSubmit` with "" — callers already
   ignore empty text; no test pins that.
+
+## 2026-12-16 (flaky plan Undo cleanup, `agent/plan-undo-race` — accepted, not fixed)
+- (challenger) If the toast leaves between `snapshot()` and the coordinate tap, the tap lands on recipe-page content under it; the test ends there and the next launch discards it — accepted.
+- (challenger) Sturdier: a DEBUG launch flag that keeps the badge cover from showing, so the Undo toast is always reachable — app code, out of scope for a test fix; Later.
