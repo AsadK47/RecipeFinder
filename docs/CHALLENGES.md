@@ -1616,3 +1616,12 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-12-16 (F11 Discover empty-library UI test — accepted, not fixed)
 - `dismissBadgeSheet` (RecipeFinderSheetPresentationUITests.swift:322-330) looks once for up to 3 s; a second or late badge could cover `discover.addRecipe` — same exposure as the Plan and Collection siblings; loop it like RecipeFinderScreenshotTests.swift:841 if any of the three flakes.
 - Two `keepShot` attachments per test vs RecipeFinderTests/CLAUDE.md:24 "no per-step screenshots" — kept to match the Plan sibling; drop all together if the rule is meant to cover them.
+
+## 2026-12-16 (Data safety 4/4 Recently deleted port — accepted, not fixed)
+- A restore made on device B while device A is open, of an item already past 30 days, can be purged by A before B's restore is imported (`importSeenThisLaunch` stays true all launch; RecentlyDeleted.swift `mayPurge`) — needs "an import that started after the stamp's last change"; window is one item past 30 days restored during A's open session (reviewer).
+- Sync on but no import ever succeeds (signed out, iCloud full, store opened late before `recordICloudExports`): the purge waits indefinitely — Privacy 7.2/9.1 now say "once your Device has caught up with iCloud" (reviewer + challenger).
+- Plans of a deleted recipe can relink by title to a same-named library recipe (`MealPlanningManager.followingRecipe`) and don't link back on restore — same as before when deletes were permanent (reviewer).
+- A built-in sample sitting in Recently deleted during the launch that runs `refreshStaleSamples` keeps its old content after restore (reviewer).
+- `mergeSyncedRecipeCopies` library-only filter has no unit test (needs a CloudKit container; `isSyncing` false in-memory) (challenger).
+- Delete/restore on a list another device already changed shows "still in your collection" / "couldn't be restored" instead of refreshing (challenger).
+- A device on a model-17 build ignores `deletedAt` and keeps showing recipes deleted elsewhere until it updates (challenger).

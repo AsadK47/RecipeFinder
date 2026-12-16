@@ -109,6 +109,29 @@ extension PersistenceController {
         }
     }
 
+    func deleteRecipe(withId id: UUID) {
+        guard ensureStoreIsReady() else { return }
+        
+        let context = container.viewContext
+        let fetchRequest = NSFetchRequest<NSManagedObject>(entityName: Entity.recipe)
+        fetchRequest.predicate = Self.recipeIdPredicate(id)
+
+        do {
+            // Every row with the id: with iCloud sync on, another device's copy may not be merged yet.
+            let rows = try context.fetch(fetchRequest)
+            guard !rows.isEmpty else {
+                persistenceLogger.debug("⚠️ Recipe with id \(id) not found")
+                return
+            }
+
+            for row in rows { context.delete(row) }
+            try context.save()
+            persistenceLogger.debug("✅ Recipe deleted successfully")
+        } catch {
+            persistenceLogger.error("❌ Failed to delete recipe: \(error.localizedDescription)")
+        }
+    }
+    
     @discardableResult
     /// `bringingBackRecentlyDeleted`: also rewrite (and restore) copies in Recently deleted — only a restored backup
     /// (`saveRecipeModel(_:bringingBackRecentlyDeleted:)`) does; edits and background touch-ups leave them alone.
