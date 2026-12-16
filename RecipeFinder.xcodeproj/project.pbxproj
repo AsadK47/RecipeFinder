@@ -141,6 +141,7 @@
 		B16A96697B2A3E5E9ED49B0F /* ICloudSyncSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 934085D7DB9D6FF5667BE652 /* ICloudSyncSettingsView.swift */; };
 		9E97EEA83007962900D35FAB /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEA73007962900D35FAB /* HelpView.swift */; };
 		9E97EEAA3007963C00D35FAB /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEA93007963C00D35FAB /* AboutView.swift */; };
+		F3A5E1D0000000000000F803 /* AppSearchFieldTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3A5E1D0000000000000F802 /* AppSearchFieldTests.swift */; };
 		9E97EEAF30084C6800D35FAB /* SettingsComponentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEAE30084C6800D35FAB /* SettingsComponentsTests.swift */; };
 		9E97EEC130093B4100D35FAB /* RecipeShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9E97EEB730093B4000D35FAB /* RecipeShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		9E97EEC93009401100D35FAB /* SharedImportInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E97EEC83009401100D35FAB /* SharedImportInbox.swift */; };
@@ -828,6 +829,7 @@
 		934085D7DB9D6FF5667BE652 /* ICloudSyncSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudSyncSettingsView.swift; sourceTree = "<group>"; };
 		9E97EEA73007962900D35FAB /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
 		9E97EEA93007963C00D35FAB /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+		F3A5E1D0000000000000F802 /* AppSearchFieldTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSearchFieldTests.swift; sourceTree = "<group>"; };
 		9E97EEAE30084C6800D35FAB /* SettingsComponentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsComponentsTests.swift; sourceTree = "<group>"; };
 		9E97EEB730093B4000D35FAB /* RecipeShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RecipeShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		9E97EEC83009401100D35FAB /* SharedImportInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedImportInbox.swift; sourceTree = "<group>"; };
@@ -2246,6 +2248,7 @@
 				9E90AB002FA9247B00096D9D /* Buttons */,
 				9E97EEAD30084C6800D35FAB /* Settings */,
 				F3E0A5700000000000000003 /* Feedback */,
+				F3A5E1D0000000000000F801 /* Input */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -2266,6 +2269,14 @@
 				9E97EEA93007963C00D35FAB /* AboutView.swift */,
 			);
 			path = Screens;
+			sourceTree = "<group>";
+		};
+		F3A5E1D0000000000000F801 /* Input */ = {
+			isa = PBXGroup;
+			children = (
+				F3A5E1D0000000000000F802 /* AppSearchFieldTests.swift */,
+			);
+			path = Input;
 			sourceTree = "<group>";
 		};
 		9E97EEAD30084C6800D35FAB /* Settings */ = {
@@ -3451,6 +3462,7 @@
 				F3D04F2E305F3A72005A930D /* RecipeTipsTests.swift in Sources */,
 				9E6C2C752FB4C8450083A08B /* MealPlanningManagerTests.swift in Sources */,
 				9E97EEAF30084C6800D35FAB /* SettingsComponentsTests.swift in Sources */,
+				F3A5E1D0000000000000F803 /* AppSearchFieldTests.swift in Sources */,
 				9E6C2C632FB4A4BE0083A08B /* AdaptiveSpacingTests.swift in Sources */,
 				F3AD2EEF3065739600274E33 /* RecipeWizardSectionTests.swift in Sources */,
 				F3B7D9273079DCB900991908 /* RecipeImportStoreTests.swift in Sources */,

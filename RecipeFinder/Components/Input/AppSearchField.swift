@@ -36,44 +36,45 @@ struct AppSearchField: View {
                     .foregroundStyle(AppTheme.adaptiveHighEmphasis)
                     .font(.system(size: AppTheme.fontSize18, weight: .medium))
 
-                // One line, like the text field it stands in for: when Cancel narrows the field a wrapped
-                // placeholder left the cursor beside its first line (owner 2026-11-23). At accessibility sizes one
-                // line truncates to a word or two, so it wraps there with the cursor on its first line.
-                ZStack(alignment: dynamicTypeSize.isAccessibilitySize ? .topLeading : .leading) {
-                    if text.isEmpty {
-                        Text(placeholder)
-                            .font(.callout)
-                            // No cap at AX sizes: 3 lines still clipped "What would you like to eat?" at AX XXXL
-                            // (269×181 pt, F8 audit dispatch 49772118801).
-                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                            // Full size at AX sizes: it wraps instead, and shrunk text still read as clipped to the
-                            // audit at the same 269×181 pt with no line cap (F8 dispatch 49778991873).
-                            .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.8)
-                            // Its own height for the width: the field's one-line height otherwise capped it at one
-                            // truncated line at AX sizes ("What would yo…", F8 audit dispatch 49756387457).
-                            .fixedSize(horizontal: false, vertical: true)
-                            // The field's full width, so the frame isn't drawn tight to the longest wrapped line.
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .foregroundStyle(AppTheme.textColor(opacity: AppTheme.disabledEmphasisOpacity))
-                            .allowsHitTesting(false)
-                            // The field below carries it as its name; read once, not as separate text.
-                            .accessibilityHidden(true)
+                if dynamicTypeSize.isAccessibilitySize {
+                    // At accessibility sizes the field's own prompt wraps with it: a separate placeholder `Text`
+                    // still read as clipped to Apple's audit at every size we gave it (F8 dispatch 49798121941,
+                    // elementType 48). A vertical field types a newline on Return, so `onChange` turns it into a submit.
+                    styled(
+                        TextField(
+                            "",
+                            text: $text,
+                            prompt: Text(placeholder)
+                                .foregroundStyle(AppTheme.textColor(opacity: AppTheme.disabledEmphasisOpacity)),
+                            axis: .vertical
+                        )
+                    )
+                    .lineLimit(1...)
+                    .onChange(of: text) { _, newValue in
+                        let result = Self.takingReturn(from: newValue)
+                        guard result.submitted else { return }
+                        text = result.text
+                        isFocused.wrappedValue = false
+                        onSubmit?()
                     }
-                    TextField("", text: $text)
-                        .focused(isFocused)
-                        .autocorrectionDisabled()
-                        .submitLabel(.done)
-                        .onSubmit { onSubmit?() }
-                        .font(.callout)
-                        .adaptiveForegroundColor()
-                        .tint(AppTheme.textColor())
-                        .accessibilityLabel(placeholder)
-                        .accessibilityIdentifier(accessibilityID ?? "")
+                } else {
+                    // One line, like the text field it stands in for: when Cancel narrows the field a wrapped
+                    // placeholder left the cursor beside its first line (owner 2026-11-23).
+                    ZStack(alignment: .leading) {
+                        if text.isEmpty {
+                            Text(placeholder)
+                                .font(.callout)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .foregroundStyle(AppTheme.textColor(opacity: AppTheme.disabledEmphasisOpacity))
+                                .allowsHitTesting(false)
+                                // The field below carries it as its name; read once, not as separate text.
+                                .accessibilityHidden(true)
+                        }
+                        styled(TextField("", text: $text))
+                            .onSubmit { onSubmit?() }
+                    }
                 }
-                // At AX sizes the wrapped placeholder is taller than the one-line field; a tap on its lower lines
-                // focuses the field too, rather than landing on nothing (challenger, F8).
-                .contentShape(Rectangle())
-                .onTapGesture { isFocused.wrappedValue = true }
 
                 if !text.isEmpty {
                     Button(action: { text = "" }) {
@@ -105,5 +106,25 @@ struct AppSearchField: View {
             }
         }
         .animation(.appSpring, value: isFocused.wrappedValue)
+    }
+
+    /// The field's shared look and identity, for both the one-line and the wrapping (accessibility size) field.
+    private func styled(_ field: TextField<Text>) -> some View {
+        field
+            .focused(isFocused)
+            .autocorrectionDisabled()
+            .submitLabel(.done)
+            .font(.callout)
+            .adaptiveForegroundColor()
+            .tint(AppTheme.textColor())
+            .accessibilityLabel(placeholder)
+            .accessibilityIdentifier(accessibilityID ?? "")
+    }
+
+    /// Return in the wrapping field types a newline rather than submitting: strips every newline (a pasted one too)
+    /// and says whether there was one, so the caller submits instead.
+    nonisolated static func takingReturn(from text: String) -> (text: String, submitted: Bool) {
+        guard text.contains(where: \.isNewline) else { return (text, false) }
+        return (text.filter { !$0.isNewline }, true)
     }
 }
