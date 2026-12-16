@@ -179,8 +179,10 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(lemons.waitForExistence(timeout: 5), "Use soon should list the seeded lemons.")
         checkpoint(app, "Use soon with lemons")
         tapWhenReady(app.buttons["More for Lemons"], "A Use soon row should show its ⋯ menu (F4).")
-        let remove = app.buttons["Remove"]
-        tapWhenReady(remove, "The row's menu should offer Remove.")
+        // At home's − quantity buttons are also read as "Remove" (identifier 'minus'), so leave them out.
+        let removeAction = NSPredicate(format: "label == 'Remove' AND identifier != 'minus'")
+        let remove = app.buttons.matching(removeAction).firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "The row's menu should offer Remove.")
         assertVisibleChange(app, "Remove takes the lemons off Use soon", .disappears(lemons)) { remove.tap() }
 
         // The swipe twin still works: the spinach (due today) goes with a swipe.
@@ -188,8 +190,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(spinach.waitForExistence(timeout: 5), "Use soon should list the seeded spinach.")
         assertVisibleChange(app, "A swipe takes the spinach off Use soon", .disappears(spinach)) {
             spinach.swipeLeft()
-            let removeAction = app.buttons["Remove"]
-            if removeAction.waitForExistence(timeout: 2) { removeAction.tap() }
+            let swipeRemove = app.buttons.matching(removeAction).firstMatch
+            if swipeRemove.waitForExistence(timeout: 2) { swipeRemove.tap() }
         }
         keepShot(app, "Use soon after removing the lemons")
     }
