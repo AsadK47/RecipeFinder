@@ -271,6 +271,7 @@
 		F3AEF8F7309C8BE500A9C5E0 /* Notification+Names.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AEF8F6309C8BE500A9C5E0 /* Notification+Names.swift */; };
 		F3AEF8F9309C93AD00A9C5E0 /* View+ErrorAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AEF8F8309C93AD00A9C5E0 /* View+ErrorAlert.swift */; };
 		F3AEF8FB309C93F400A9C5E0 /* CircleMenuButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AEF8FA309C93F400A9C5E0 /* CircleMenuButton.swift */; };
+		F3AEF8FD309C93F400A9C5E0 /* RowMenuButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AEF8FC309C93F400A9C5E0 /* RowMenuButton.swift */; };
 		F3AEF8FD309C977800A9C5E0 /* IconBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AEF8FC309C977800A9C5E0 /* IconBadge.swift */; };
 		F3B7D8DC30684E5900991908 /* RecipeImageViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D8DB30684E5900991908 /* RecipeImageViewTests.swift */; };
 		A1C0FFEE0000000000000A04 /* RecipePlaceholderArtTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE0000000000000A03 /* RecipePlaceholderArtTests.swift */; };
@@ -964,6 +965,7 @@
 		F3AEF8F6309C8BE500A9C5E0 /* Notification+Names.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Notification+Names.swift"; sourceTree = "<group>"; };
 		F3AEF8F8309C93AD00A9C5E0 /* View+ErrorAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+ErrorAlert.swift"; sourceTree = "<group>"; };
 		F3AEF8FA309C93F400A9C5E0 /* CircleMenuButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircleMenuButton.swift; sourceTree = "<group>"; };
+		F3AEF8FC309C93F400A9C5E0 /* RowMenuButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowMenuButton.swift; sourceTree = "<group>"; };
 		F3AEF8FC309C977800A9C5E0 /* IconBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconBadge.swift; sourceTree = "<group>"; };
 		F3B7D8DB30684E5900991908 /* RecipeImageViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeImageViewTests.swift; sourceTree = "<group>"; };
 		A1C0FFEE0000000000000A03 /* RecipePlaceholderArtTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipePlaceholderArtTests.swift; sourceTree = "<group>"; };
@@ -1721,6 +1723,7 @@
 				9E6DEA432EF5EF47001E7B24 /* AnimatedHeartButton.swift */,
 				F3AD2EE1306414B500274E33 /* PrimaryButton.swift */,
 				F3AEF8FA309C93F400A9C5E0 /* CircleMenuButton.swift */,
+				F3AEF8FC309C93F400A9C5E0 /* RowMenuButton.swift */,
 			);
 			path = Buttons;
 			sourceTree = "<group>";
@@ -3235,6 +3238,7 @@
 				0FB1C38F65D3447EA7CF779D /* FoodPreferencesFilterChip.swift in Sources */,
 				04E0196245224E2FA12ED138 /* FoodPreferencesCard.swift in Sources */,
 				F3AEF8FB309C93F400A9C5E0 /* CircleMenuButton.swift in Sources */,
+				F3AEF8FD309C93F400A9C5E0 /* RowMenuButton.swift in Sources */,
 				9E87BC922EF54E17003F9157 /* DietaryInfo.swift in Sources */,
 				F3D04F2A305EC6D5005A930D /* CookingSession.swift in Sources */,
 				A1C0FFEE3079000000000002 /* CookingResumeMemory.swift in Sources */,

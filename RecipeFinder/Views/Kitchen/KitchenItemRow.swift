@@ -95,7 +95,7 @@ struct KitchenItemRow: View {
                 .disabled(item.quantity >= 99)
             }
 
-            Menu {
+            RowMenuButton(accessibilityLabel: "More for \(item.name)") {
                 Menu("Change Category") {
                     ForEach(allCategoryChoices, id: \.self) { category in
                         Button(action: {
@@ -125,14 +125,7 @@ struct KitchenItemRow: View {
                 }) {
                     Label("Remove", systemImage: "trash")
                 }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.caption)
-                    .adaptiveSecondaryForeground()
-                    .frame(width: 18, height: 36)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
         }
         .padding(.horizontal, AppTheme.spacing12)
         .padding(.vertical, AppTheme.spacing10)

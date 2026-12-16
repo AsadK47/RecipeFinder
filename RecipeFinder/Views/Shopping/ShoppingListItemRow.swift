@@ -156,7 +156,7 @@ struct ShoppingListItemRow: View {
                         .accessibilityHidden(true)
                 }
                 
-                Menu {
+                RowMenuButton(accessibilityLabel: "More for \(item.name)") {
                     Button(action: onEditAmount) {
                         Label("Change Amount…", systemImage: "plusminus")
                     }
@@ -198,19 +198,18 @@ struct ShoppingListItemRow: View {
                             }
                         }
                     }
+                    // The leading swipe's twin, so pinning isn't swipe-only (SHIP_BAR F4).
+                    Button(action: onToggleRecurring) {
+                        Label(
+                            item.isRecurring ? "Unpin" : "Pin",
+                            systemImage: item.isRecurring ? "pin.slash" : "pin"
+                        )
+                    }
                     Divider()
                     Button(role: .destructive, action: onDelete) {
                         Label("Delete", systemImage: "trash")
                     }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.caption)
-                        .adaptiveSecondaryForeground()
-                        .frame(width: 18, height: 36)
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("More for \(item.name)")
             }
             .padding(.horizontal, AppTheme.spacing12)
             .padding(.vertical, AppTheme.spacing10)

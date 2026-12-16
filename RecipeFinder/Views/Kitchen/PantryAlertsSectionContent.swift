@@ -101,7 +101,7 @@ struct PantryAlertsSectionContent: View {
             } else {
                 summary(name: text, status: status)
             }
-            Menu {
+            RowMenuButton(accessibilityLabel: "More for \(text)", bleedsIntoPadding: false) {
                 if let onEdit {
                     Button(action: onEdit) { Label("Use-by date", systemImage: "calendar") }
                     Divider()
@@ -111,17 +111,7 @@ struct PantryAlertsSectionContent: View {
                 } label: {
                     Label("Remove", systemImage: "trash")
                 }
-            } label: {
-                // KitchenItemRow's ⋯: 18 × 36 to see, 44 × 44 to hit.
-                Image(systemName: "ellipsis")
-                    .font(.caption)
-                    .adaptiveSecondaryForeground()
-                    .frame(width: 18, height: 36)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("More for \(text)")
         }
         .appCard(elevated: true)
     }
