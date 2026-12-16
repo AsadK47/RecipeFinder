@@ -23,7 +23,8 @@ Land `agent/pictureless-legacy-hide` (green 49879849768 before rebase; red proof
   inferred from text — a pre-9 Nov seed matches no shipped version. Recorded in LocalStore, not Core Data (model change
   needs the owner). Cost: an edit made on another device (iCloud) or restored from a backup isn't in this device's set,
   so that copy hides here until opened from Settings › Recipes without pictures and edited/added — reachable, never
-  deleted. Not dairy-free: the bundle is tagged Vegetarian/Vegan only (`shippedCollectionIsDietTagged`, allergen rule);
+  deleted. Same for a picture-less built-in edited before this build (no record exists to migrate; owner's #46 spec
+  accepts it). Amount estimates/source refresh (`applyRefresh`) also go through `saveEdit` (reviewer). Not dairy-free: the bundle is tagged Vegetarian/Vegan only (`shippedCollectionIsDietTagged`, allergen rule);
   vegan already rules dairy out. Jackfruit fixed in `DietaryInference` + curated name, not by hand-editing the seed
   (the generator drift test would revert it). History regenerated on a full clone: +2 jackfruit versions, +12
   never-shipped breakfast versions (harmless: more versions to match). Privacy: the id list is app bookkeeping like

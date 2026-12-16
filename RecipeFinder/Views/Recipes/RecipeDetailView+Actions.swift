@@ -164,7 +164,8 @@ extension RecipeDetailView {
     func applyRefresh(_ updated: RecipeModel) {
         let previous = recipe
         recipe = updated
-        guard recipeStore.save(updated) else {
+        // Amount estimates and source refreshes change the text, so a built-in counts as the cook's own.
+        guard recipeStore.saveEdit(updated) else {
             recipe = previous
             saveError = Self.saveErrorMessage
             return

@@ -30,7 +30,8 @@ struct DietaryInferenceTests {
         "worcestershire sauce", "halal gelatin powder", "dried kelp and anchovy stock pack", "yeo's laksa paste",
         "kimchi, packed", "nuoc mam cham, optional", "lard", "bacon", "dripping", "smoked lardons", "guanciale, diced",
         "speck", "'nduja paste", "calf liver", "chicken livers", "trout fillets", "monkfish tail", "clams, scrubbed",
-        "pickled herring", "a clam", "mini marshmallows", "parmigiano reggiano, grated", "grana padano"
+        "pickled herring", "a clam", "mini marshmallows", "parmigiano reggiano, grated", "grana padano",
+        "non-vegan sausages", "not vegetarian sausages"
     ])
     func meatIsNotVegetarian(ingredient: String) {
         let info = Self.infer(["onion", ingredient])

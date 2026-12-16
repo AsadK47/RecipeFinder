@@ -112,7 +112,9 @@ enum DietaryInference {
         }
         return words.indices.contains { index in
             guard listed(words[index], in: meatWords, folded: meatSingulars) else { return false }
-            if index > 0, meatFreeQualifiers.contains(words[index - 1]) { return false }
+            // "vegan kimchi" is a plant; "non-vegan sausages" isn't.
+            if index > 0, meatFreeQualifiers.contains(words[index - 1]),
+               index < 2 || !["non", "not"].contains(words[index - 2]) { return false }
             let next = words.indices.contains(index + 1) ? words[index + 1] : ""
             // "oyster mushrooms", "seafood mushrooms"
             if ["mushroom", "mushrooms"].contains(next) { return false }

@@ -9,8 +9,6 @@ import Foundation
 /// refresh existed (Sept–Nov 2026) matches no shipped version, so a text test kept it showing (owner #46).
 enum PicturelessRecipes {
 
-enum PicturelessRecipes {
-
     /// The ids of the bundled recipes with no bundled picture.
     static func withoutArt(bundled: [RecipeModel], available: Set<String>) -> Set<UUID> {
         Set(bundled.lazy.filter { !available.contains($0.id.uuidString) }.map(\.id))
