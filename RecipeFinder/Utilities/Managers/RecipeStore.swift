@@ -276,7 +276,8 @@ final class RecipeStore: RecipeStoring {
     /// UI tests for empty states (SHIP_BAR F11) launch with this to see a library with nothing in it.
     static let emptyLibraryArgument = "-ui-empty-library"
 
-    /// `-ui-empty-library` shows no recipes on screen; the store keeps them, so the next launch has them back.
+    /// `-ui-empty-library` shows no recipes on screen; the store keeps them, so the next launch has them back. A test
+    /// must not save a recipe under it: Plan would then relink plans by title against a one-recipe "whole" library.
     static func libraryForUITesting(_ library: [RecipeModel], arguments: [String]) -> [RecipeModel] {
         arguments.contains(emptyLibraryArgument) ? [] : library
     }
@@ -519,7 +520,11 @@ final class RecipeStore: RecipeStoring {
 
     /// Awaitable reload from the store (used by pull-to-refresh and post-write syncs).
     func refresh() async {
+        #if DEBUG
+        recipes = Self.libraryForUITesting(await persistence.fetchRecipesAsync(), arguments: ProcessInfo.processInfo.arguments)
+        #else
         recipes = await persistence.fetchRecipesAsync()
+        #endif
     }
 
     /// Persists an edit and upserts it into the in-memory library so observers update; returns false (state untouched) on failure.

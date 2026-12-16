@@ -35,7 +35,8 @@ struct RecipePickerForCollectionSheet: View {
                         : "Try a different search.",
                     actionTitle: action.title,
                     actionIcon: action.icon,
-                    onAction: emptyAction(action)
+                    onAction: emptyAction(action),
+                    actionIdentifier: action.identifier
                 )
                 Spacer()
             } else {

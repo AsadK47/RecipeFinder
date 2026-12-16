@@ -9,7 +9,8 @@ struct EmptyStateView: View {
     var actionTitle: String?
     var actionIcon: String?
     var onAction: (() -> Void)?
-
+    /// The action button's accessibility identifier, so UI tests can tell it from a same-titled button elsewhere.
+    var actionIdentifier: String?
 
     init(
         icon: String,
@@ -18,7 +19,8 @@ struct EmptyStateView: View {
         message: String,
         actionTitle: String? = nil,
         actionIcon: String? = nil,
-        onAction: (() -> Void)? = nil
+        onAction: (() -> Void)? = nil,
+        actionIdentifier: String? = nil
     ) {
         self.icon = icon
         self.iconTint = iconTint
@@ -27,6 +29,7 @@ struct EmptyStateView: View {
         self.actionTitle = actionTitle
         self.actionIcon = actionIcon
         self.onAction = onAction
+        self.actionIdentifier = actionIdentifier
     }
 
     var body: some View {
@@ -46,7 +49,12 @@ struct EmptyStateView: View {
                 .padding(.horizontal, AppTheme.spacing32)
 
             if let actionTitle, let onAction {
-                PrimaryButton(actionTitle, systemImage: actionIcon ?? "plus.circle.fill", action: onAction)
+                if let actionIdentifier {
+                    PrimaryButton(actionTitle, systemImage: actionIcon ?? "plus.circle.fill", action: onAction)
+                        .accessibilityIdentifier(actionIdentifier)
+                } else {
+                    PrimaryButton(actionTitle, systemImage: actionIcon ?? "plus.circle.fill", action: onAction)
+                }
             }
         }
         .padding(.top, AppTheme.spacing40)

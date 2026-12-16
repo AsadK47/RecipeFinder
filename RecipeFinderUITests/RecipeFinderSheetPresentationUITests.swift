@@ -472,13 +472,15 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
             let cell = app.buttons["plan.day.\(attempt % 7)"]
             if cell.exists { cell.tap() }
         }
+        checkpoint(app, "free dinner")
         tapWhenReady(add, "A free day should offer Pick dinner.")
         XCTAssertTrue(app.staticTexts["No recipes found"].waitForExistence(timeout: 5),
                       "An empty library's picker should say it has no recipes.")
         let addRecipe = emptyStateAddRecipe(app)
         XCTAssertTrue(addRecipe.waitForExistence(timeout: 2), "The empty picker should offer Add a recipe (F11).")
-        XCTAssertFalse(app.buttons["Clear search"].exists, "A blank search has nothing to clear.")
+        XCTAssertFalse(app.buttons["picker.clearSearch"].exists, "A blank search has nothing to clear.")
         keepShot(app, "Plan picker, empty library")
+        checkpoint(app, "Plan picker Add a recipe")
         addRecipe.tap()
         XCTAssertTrue(element(app, id: "add.input").waitForExistence(timeout: 5),
                       "Add a recipe should close the picker and open the add-recipe sheet.")
@@ -494,16 +496,21 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         tapWhenReady(element(app, id: "filters.collections"), "Filters should lead to all collections.")
         // One collection to open; an earlier run on this device may have made it already.
         let name = "F11 Empty"
-        let card = app.staticTexts[name]
-        if !card.waitForExistence(timeout: 2) {
-            let create = app.buttons.matching(NSPredicate(format: "label == 'Create Collection' OR label == 'New collection'"))
-            tapWhenReady(create.firstMatch, "Collections should offer a new collection.")
+        // Card or chip, whichever is in front; the first hittable one, so a duplicate from a slow run can't fail it.
+        let cards = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name))
+        if firstHittable(cards, timeout: 5) == nil {
+            let newCollection = app.buttons.matching(NSPredicate(format: "label == 'Create Collection' OR label == 'New collection'"))
+            tapWhenReady(newCollection.firstMatch, "Collections should offer a new collection.")
             let field = app.textFields["Collection name"]
             tapWhenReady(field, "New collection should ask for a name.")
             field.typeText(name)
-            tapWhenReady(app.buttons["Create"], "New collection should offer Create.")
+            let create = app.buttons["Create"]
+            XCTAssertTrue(create.waitForExistence(timeout: 5), "New collection should offer Create.")
+            assertVisibleChange(app, "Create closes the new-collection sheet", .disappears(create)) { create.tap() }
         }
-        tapWhenReady(card, "The new collection should be listed.")
+        guard let card = firstHittable(cards) else { return XCTFail("The new collection should be listed.") }
+        card.tap()
+        checkpoint(app, "empty collection")
         tapWhenReady(app.buttons.matching(NSPredicate(format: "label == 'Add Recipes'")).firstMatch,
                      "An empty collection should offer Add Recipes.")
         XCTAssertTrue(app.staticTexts["No recipes yet"].waitForExistence(timeout: 5),
@@ -511,15 +518,16 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         let addRecipe = emptyStateAddRecipe(app)
         XCTAssertTrue(addRecipe.waitForExistence(timeout: 2), "The empty picker should offer Add a recipe (F11).")
         keepShot(app, "Collection picker, empty library")
+        checkpoint(app, "collection picker Add a recipe")
         addRecipe.tap()
         XCTAssertTrue(element(app, id: "add.input").waitForExistence(timeout: 5),
                       "Add a recipe should close the picker and Filters, then open the add-recipe sheet.")
     }
 
-    /// The empty state's Add a recipe, not the Recipes header's + (labelled the same, maybe under the sheet).
+    /// The picker's Add a recipe, not Discover's or the Recipes header's (labelled the same, still in the tree).
     @MainActor
     private func emptyStateAddRecipe(_ app: XCUIApplication) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label == 'Add a recipe' AND identifier != 'recipes.add'")).firstMatch
+        app.buttons["picker.addRecipe"]
     }
 
     /// Clears To buy through More options › Clear groceries, and sets aside the plan's card ("Not now") so the empty
