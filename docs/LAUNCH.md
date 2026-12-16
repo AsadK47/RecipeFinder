@@ -16,7 +16,7 @@ in `SHIP_BAR.md`.
 2. ✅ **Settings tab + Settings audit**.
 3. ✅ **Profile redesign** (black background fix queued).
 4. ✅ **Plan week — day strip** + Month dots.
-5. **Your diet, everywhere** — slices A–D.
+5. ✅ **Your diet, everywhere** — slices A–D + FSA allergen table (2026-12-16, 3c19ecdb).
 6. **Launch kit** — App Store screenshots, description, keywords, privacy label, press kit page. Text, keywords,
    privacy label and age rating drafted in [`APP-STORE.md`](APP-STORE.md) (2026-12-13); screenshots wait on the
    Showcase seed; press page is the website session's.

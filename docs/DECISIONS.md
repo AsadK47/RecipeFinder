@@ -4,6 +4,18 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-16 · Your diet: FSA allergen table (7bf0eb31..3c19ecdb)
+- Your diet's last "done when" gap was "allergen table tested against FSA's list
+  with ≥200 ingredient cases" (had ~85). New `FSAAllergenTableTests` (306 lines, all 14 allergens, FSA "found in"
+  examples + our conservative additions). Cases pre-checked with a Python port of `allergens(in:)` (verified against
+  every existing case): misses were all sulphites → added pickled, prune, dried fig/mango/cranberry/cherry/apple/pear/
+  peach/pineapple/banana/blueberry, "dried mixed fruit", sausage/sausagemeat/chipolata (FSA "meat products such as
+  sausages"); sausagemeat + chipolata also gluten (rusk). Over-flagging (amchur "dried mango powder", vegan sausages,
+  sun-dried cherry tomatoes) accepted — safe direction per the matcher's policy. Rejected: chorizo/salami/burger
+  (cured meats use nitrites; "burger buns" would flag). Pre-mortem: (1) a line that should match doesn't → per-line
+  test; (2) a new term hides fresh fruit → `freshIsNotSulphites`; (3) a new term breaks an exact allergen-list test →
+  grep found only `RecipeDietNoticeTests:31,47`, unaffected.
+
 ## 2026-12-16 · F4 visible remove (38460aed..f461b0f7)
 - Stores delete and Use soon's tracked/low-stock remove were swipe-only (GroceryStoreViews.swift:131, PantryAlertsSectionContent.swift:28-37). Twins: a trash button per store row that asks first (challenger B1, verified ShoppingListManager.swift:273: delete also forgets item picks + learned aisle order, and a tap is easier to make by mistake than a swipe; the swipe stays direct as before); a ⋯ menu (Use-by date, Remove) on Use soon rows, KitchenItemRow's ⋯ look. Past rows keep their Used it / Still good / Bin it answers (already visible). Swipes kept. **Pre-mortem:** (1) the row's two buttons in a Form row both fire on one tap → plain styles + UI test taps rename (existing) and delete separately; (2) the ⋯ steals the row's use-by tap → screenshot 65 still opens via `useBy.row`; (3) layout overflows at AX sizes → At home isn't in the F8 audit; look at 47-kitchen-at-home.
 

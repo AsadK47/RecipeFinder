@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-16 · Allergens checked against the FSA list · 3c19ecdb
+- For you: Food preferences now spot sulphites in more ingredients — prunes, dried figs, mango and cranberries, dried mixed fruit, pickled vegetables and sausages — so a recipe with them shows "Contains: sulphites" and leaves your suggestions when you avoid them.
+- Behind the build: a new test checks 306 everyday ingredient lines against the Food Standards Agency's list of the 14 allergens, and a reviewer and a challenger found four more gaps that were fixed before it landed.
+
 ## 2026-12-16 · Owner #46 recipes without pictures · cdb7c59f
 - For you: Built-in recipes still waiting for their picture now stay in Settings › Recipes without pictures on every phone, including ones that have had the app for years, and recipes you edit in the editor keep showing everywhere. Moroccan Jackfruit 'Lamb' and Jackfruit Bulgogi Bao Buns are now tagged Vegan.
 - Behind the build: tests seen failing first on the old rule, and a reviewer and a challenger found four more cases (amount estimates, "non-vegan", "vegetarian parmesan", quoted meat titles) that were fixed before it landed.
