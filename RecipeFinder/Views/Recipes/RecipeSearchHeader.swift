@@ -11,6 +11,7 @@ struct RecipeSearchHeader: View {
     var onAdd: () -> Void = {}
     var showsAddTip = false
     var onDismissAddTip: () -> Void = {}
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: AppTheme.spacing12) {
@@ -25,19 +26,26 @@ struct RecipeSearchHeader: View {
 
     private var searchBarSection: some View {
         VStack(spacing: AppTheme.spacing12) {
-            HStack(spacing: AppTheme.spacing12) {
+            // At accessibility sizes the two scaled circle buttons left the field ~63 pt and clipped its placeholder
+            // (SHIP_BAR F8 audit), so the buttons move to their own row under it.
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .trailing, spacing: AppTheme.spacing12))
+                : AnyLayout(HStackLayout(spacing: AppTheme.spacing12))
+            layout {
                 AppSearchField(
                     text: $searchText,
                     placeholder: "What would you like to eat?",
                     isFocused: isSearchFocused,
                     accessibilityID: "recipes.search"
                 )
-                CircleButton(icon: "line.3.horizontal.decrease", action: onToggleFilters)
-                    .accessibilityLabel("Filter recipes")
-                    .accessibilityIdentifier("recipes.filter")
-                CircleButton(icon: "plus", action: onAdd)
-                    .accessibilityLabel("Add a recipe")
-                    .accessibilityIdentifier("recipes.add")
+                HStack(spacing: AppTheme.spacing12) {
+                    CircleButton(icon: "line.3.horizontal.decrease", action: onToggleFilters)
+                        .accessibilityLabel("Filter recipes")
+                        .accessibilityIdentifier("recipes.filter")
+                    CircleButton(icon: "plus", action: onAdd)
+                        .accessibilityLabel("Add a recipe")
+                        .accessibilityIdentifier("recipes.add")
+                }
             }
             if showsAddTip {
                 addTip

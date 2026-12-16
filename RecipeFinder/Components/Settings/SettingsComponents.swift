@@ -42,51 +42,69 @@ struct SettingsRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        // At accessibility text sizes a trailing value squeezes the title until it breaks mid-word ("Appearance &
-        // theme" was clipped, SHIP_BAR F8 audit), so the value moves under the title.
-        let valueBelow = dynamicTypeSize.isAccessibilitySize
-        HStack(spacing: AppTheme.spacing12) {
-            SettingsIconTile(systemName: icon)
-            
-            VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-                Text(title)
-                    .font(.body)
-                    .adaptiveForegroundColor()
-                
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.caption)
-                        .adaptiveSecondaryForeground()
+        Group {
+            // At accessibility text sizes the icon and a trailing value squeezed the title until it broke mid-word
+            // ("Appearance & theme" was clipped, SHIP_BAR F8 audit): there the icon and chevron share the top line
+            // and the title, subtitle and value get the row's full width below them.
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: AppTheme.spacing8) {
+                    HStack(spacing: AppTheme.spacing12) {
+                        SettingsIconTile(systemName: icon)
+                        Spacer(minLength: AppTheme.spacing8)
+                        accessoryImage
+                    }
+                    texts(showsValue: true)
                 }
-
-                if valueBelow, let value {
-                    valueText(value)
+            } else {
+                HStack(spacing: AppTheme.spacing12) {
+                    SettingsIconTile(systemName: icon)
+                    texts(showsValue: false)
+                    Spacer(minLength: AppTheme.spacing8)
+                    if let value {
+                        valueText(value)
+                            .lineLimit(1)
+                    }
+                    accessoryImage
                 }
-            }
-            
-            Spacer(minLength: AppTheme.spacing8)
-            
-            if !valueBelow, let value {
-                valueText(value)
-                    .lineLimit(1)
-            }
-            
-            switch accessory {
-            case .chevron:
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .adaptiveSecondaryForeground()
-            case .externalLink:
-                Image(systemName: "arrow.up.right")
-                    .font(.caption)
-                    .adaptiveSecondaryForeground()
-            case .none:
-                EmptyView()
             }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityValue(value ?? "")
+    }
+
+    private func texts(showsValue: Bool) -> some View {
+        VStack(alignment: .leading, spacing: AppTheme.spacing2) {
+            Text(title)
+                .font(.body)
+                .adaptiveForegroundColor()
+
+            if let subtitle {
+                Text(subtitle)
+                    .font(.caption)
+                    .adaptiveSecondaryForeground()
+            }
+
+            if showsValue, let value {
+                valueText(value)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var accessoryImage: some View {
+        switch accessory {
+        case .chevron:
+            Image(systemName: "chevron.right")
+                .font(.caption)
+                .adaptiveSecondaryForeground()
+        case .externalLink:
+            Image(systemName: "arrow.up.right")
+                .font(.caption)
+                .adaptiveSecondaryForeground()
+        case .none:
+            EmptyView()
+        }
     }
 
     private func valueText(_ value: String) -> some View {
