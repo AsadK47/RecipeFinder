@@ -69,7 +69,7 @@ import Testing
     }
 
     @Test func unreadableBundleHidesNothing() {
-        #expect(PicturelessRecipes.split([pictured, bare], withoutArt: [:]).shown.count == 2)
+        #expect(PicturelessRecipes.split([pictured, bare], withoutArt: []).shown.count == 2)
     }
 
     @Test func plannedBuiltInStaysVisible() {
