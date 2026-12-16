@@ -11,7 +11,7 @@ on:
         description: "Tests to run under RecipeFinderUITests (a class, or Class/testName for one screen)"
         default: RecipeFinderScreenshotTests
       device:
-        description: "iphone (6.9\" Pro Max) or ipad (13\" iPad Pro, App Store set; files get an ipad- prefix)"
+        description: "iphone (6.9\" Pro Max) or ipad (13\" iPad Pro, App Store set: the whole class narrows to testZZZZZZShowcaseFrames; files get an ipad- prefix)"
         type: choice
         options: [iphone, ipad]
         default: iphone
@@ -92,8 +92,15 @@ jobs:
         timeout-minutes: 45
         env:
           TESTS: ${{ inputs.tests || 'RecipeFinderScreenshotTests' }}
+          DEVICE: ${{ inputs.device || 'iphone' }}
         run: |
           case "$TESTS" in RecipeFinderScreenshotTests*) ;; *) echo "::error::tests must be in RecipeFinderScreenshotTests"; exit 1;; esac
+          # The iPad run is the App Store set: the iPhone-flow captures fail there on their first element (run
+          # 49448298398), so the whole class narrows to the showcase test. A named test still runs as asked.
+          if [ "$DEVICE" = ipad ] && [ "$TESTS" = RecipeFinderScreenshotTests ]; then
+            TESTS=RecipeFinderScreenshotTests/testZZZZZZShowcaseFrames
+            echo "::notice::iPad run scoped to $TESTS (App Store set)"
+          fi
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/shots"
           TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots" xcodebuild test \
