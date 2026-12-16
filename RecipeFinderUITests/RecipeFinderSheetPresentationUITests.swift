@@ -537,6 +537,32 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertFalse(addRecipe.exists, "The picker should have closed under the add-recipe sheet.")
     }
 
+    /// F11: Discover with nothing in the library shows one invitation, Add a recipe, which opens the add-recipe sheet
+    /// (F3: within the 1 s budget) — never a blank feed.
+    @MainActor
+    func testEmptyLibraryDiscoverOffersAddARecipe() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-ui-testing", "-ui-empty-library"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        // A badge sheet at launch can swallow a tab tap; Discover is the launch tab, tap it to be sure.
+        app.tabBars.buttons["Discover"].tap()
+
+        let addRecipe = app.buttons["discover.addRecipe"]
+        XCTAssertTrue(addRecipe.waitForExistence(timeout: 10), "An empty library's Discover should offer Add a recipe (F11).")
+        XCTAssertTrue(app.staticTexts["Add a recipe and Discover fills with ideas"].exists,
+                      "Discover's empty state should say what Add a recipe brings.")
+        XCTAssertFalse(app.descendants(matching: .any)["discovery.tile"].firstMatch.exists,
+                       "An empty library's Discover should show no recipe tiles.")
+        keepShot(app, "Discover with an empty library")
+
+        assertVisibleChange(app, "Add a recipe opens the add-recipe sheet", .appears(element(app, id: "add.input"))) {
+            addRecipe.tap()
+        }
+        keepShot(app, "Add a recipe from Discover's empty state")
+    }
+
     /// The picker's Add a recipe, not Discover's or the Recipes header's (labelled the same, still in the tree).
     @MainActor
     private func emptyStateAddRecipe(_ app: XCUIApplication) -> XCUIElement {
