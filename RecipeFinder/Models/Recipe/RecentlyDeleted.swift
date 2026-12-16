@@ -17,14 +17,16 @@ enum RecentlyDeleted {
 
     /// What the purge needs to know about iCloud on this device (`HistoryPurgeRule`, `PersistenceController`).
     struct SyncState: Equatable, Sendable {
-        /// Sync has been on here at some point, so other devices may hold this library.
-        var everSynced: Bool
+        /// The store syncs now, so other devices hold this library and a purge here reaches them. With sync off the
+        /// 30 days alone decide (a delete made while off is sent when sync comes back, like any change — Privacy 7.2);
+        /// waiting for an import that can't come would keep the recipe for good (challenger 2026-12-16).
+        var syncing: Bool
         /// Start of the last finished, successful CloudKit export.
         var lastExportStart: Date?
         /// A CloudKit import finished this launch, so other devices' restores made while this one was closed are in.
         var importSeenThisLaunch: Bool
 
-        static let neverSynced = SyncState(everSynced: false, lastExportStart: nil, importSeenThisLaunch: false)
+        static let notSyncing = SyncState(syncing: false, lastExportStart: nil, importSeenThisLaunch: false)
     }
 
     /// Rows deleted before this are old enough to go.
@@ -38,13 +40,14 @@ enum RecentlyDeleted {
     }
 
     /// Whether this device may remove a recipe deleted at `deletedAt` (its latest stamp) for good. Kept 30 days
-    /// everywhere; once sync has been on, also only after this device has (1) sent the stamp — an export that started
-    /// after it finished — so other devices had their 30 days to see and restore it, and (2) received this launch's
-    /// iCloud changes, so a restore made elsewhere while this device was closed isn't purged from a stale stamp.
+    /// on this device; while sync is on, also only after this device has (1) sent the stamp — an export that started
+    /// after it — so other devices have seen it (counted from `deletedAt`, so a delete exported late gives them fewer
+    /// than 30 days), and (2) received this launch's iCloud changes, so a restore made elsewhere while this device was
+    /// closed isn't purged from a stale stamp.
     static func mayPurge(deletedAt: Date, now: Date, sync: SyncState) -> Bool {
         let stamp = effectiveStamp(deletedAt, now: now)
         guard stamp < purgeCutoff(now: now) else { return false }
-        guard sync.everSynced else { return true }
+        guard sync.syncing else { return true }
         guard sync.importSeenThisLaunch, let lastExportStart = sync.lastExportStart else { return false }
         return stamp < lastExportStart
     }

@@ -76,6 +76,23 @@ struct RecipeStoreBundledAdditionsTests {
         #expect(persistence.fetchRecentlyDeletedRecipes().map(\.id) == [added.id])
     }
 
+    @Test("a first seed leaves out a built-in waiting in Recently deleted")
+    func firstSeedLeavesOutARecentlyDeletedBuiltIn() async throws {
+        let storage = LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
+        let persistence = PersistenceController(inMemory: true)
+        let trashed = makeRecipe(id: Self.shakshuka, name: "Shakshuka")
+        let other = makeRecipe(name: "Bundled Kedgeree")
+        #expect(persistence.saveRecipeModel(trashed))
+        #expect(persistence.moveRecipeToRecentlyDeleted(withId: trashed.id))
+
+        let seeded = await RecipeStore(persistence: persistence)
+            .seedIfNeeded(existing: [], storage: storage, isSyncing: false, bundled: { [trashed, other] })
+
+        #expect(seeded?.contains { $0.id == other.id } == true)
+        #expect(seeded?.contains { $0.id == trashed.id } == false)
+        #expect(persistence.fetchRecentlyDeletedRecipes().map(\.id) == [trashed.id])
+    }
+
     @Test("a recipe bundled after the record exists is seeded; one offered before is not")
     func laterBundledRecipeIsSeeded() async throws {
         let storage = try seededBeforeTheRecord()

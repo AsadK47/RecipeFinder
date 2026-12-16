@@ -29,7 +29,7 @@ import Foundation
     func aRecipeIsKeptForThirtyDays(daysAgo: Double, expired: Bool) {
         let now = Self.monday.addingTimeInterval(daysAgo * Self.day)
 
-        #expect(RecentlyDeleted.mayPurge(deletedAt: Self.monday, now: now, sync: .neverSynced) == expired)
+        #expect(RecentlyDeleted.mayPurge(deletedAt: Self.monday, now: now, sync: .notSyncing) == expired)
     }
 
     @Test(arguments: [(-2.0, 30, "30 days left"), (0.0, 30, "30 days left"), (0.5, 30, "30 days left"), (29.5, 1, "1 day left"),
@@ -59,13 +59,13 @@ import Foundation
 
     // MARK: - When a device may remove it for good
 
-    /// (ever synced, last export start in days after the stamp or nil, import seen this launch, days since the stamp,
+    /// (syncing now, last export start in days after the stamp or nil, import seen this launch, days since the stamp,
     /// may purge). Plain numbers: arguments are built outside the suite's main actor.
     @Test(arguments: [
-        // Never synced: 30 days is enough.
+        // Sync off: 30 days is enough.
         (false, nil, false, 31.0, true),
         (false, nil, false, 29.0, false),
-        // Synced: also needs the stamp sent and this launch's import in.
+        // Sync on: also needs the stamp sent and this launch's import in.
         (true, 1.0, true, 31.0, true),
         (true, 1.0, false, 31.0, false),
         (true, -1.0, true, 31.0, false),
@@ -73,10 +73,10 @@ import Foundation
         (true, 1.0, true, 29.0, false),
     ] as [(Bool, Double?, Bool, Double, Bool)])
     func aRecipeGoesOnlyOnceEveryDeviceHasHadItsThirtyDays(
-        everSynced: Bool, exportDays: Double?, importSeen: Bool, daysSince: Double, purged: Bool
+        syncing: Bool, exportDays: Double?, importSeen: Bool, daysSince: Double, purged: Bool
     ) {
         let sync = RecentlyDeleted.SyncState(
-            everSynced: everSynced,
+            syncing: syncing,
             lastExportStart: exportDays.map { Self.monday.addingTimeInterval($0 * Self.day) },
             importSeenThisLaunch: importSeen
         )
@@ -91,7 +91,7 @@ import Foundation
 
         #expect(RecentlyDeleted.effectiveStamp(future, now: now) == now)
         #expect(RecentlyDeleted.effectiveStamp(now.addingTimeInterval(3600), now: now) == now.addingTimeInterval(3600))
-        #expect(!RecentlyDeleted.mayPurge(deletedAt: future, now: now, sync: .neverSynced))
+        #expect(!RecentlyDeleted.mayPurge(deletedAt: future, now: now, sync: .notSyncing))
     }
 
     @Test func aBuiltInRecipeInRecentlyDeletedIsNotSeededBack() {
@@ -233,6 +233,19 @@ import Foundation
         #expect(trashed.cookCount == 0)
         #expect(trashed.rating == 0)
         #expect(!trashed.isFavorite)
+    }
+
+    @Test func anEditFromAScreenOpenedBeforeTheDeleteLeavesItInRecentlyDeleted() {
+        let pie = Self.recipe("Pie")
+        let store = makeStore()
+        #expect(store.add(pie))
+        #expect(store.delete(id: pie.id))
+
+        #expect(!store.save(pie))
+
+        #expect(controller.fetchRecipes().isEmpty)
+        #expect(controller.fetchRecentlyDeletedRecipes().map(\.id) == [pie.id])
+        #expect(!store.recipes.contains { $0.id == pie.id })
     }
 
     @Test func restoringABackupBringsARecentlyDeletedRecipeBack() {
@@ -415,10 +428,10 @@ import Foundation
         #expect(!fileExists("RecipeImages/pie.jpg"))
     }
 
-    @Test func aDeviceThatHasSyncedWaitsForThisLaunchsICloudChangesBeforePurging() async {
-        syncStorage.set(true, forKey: SyncPreference.everSyncedKey)
+    @Test func aSyncingDeviceWaitsForThisLaunchsICloudChangesBeforePurging() async {
         HistoryPurgeRule.recordExport(startedAt: Date(), in: syncStorage)
         let store = makeStore()
+        store.syncingForPurge = true
         let pie = Self.recipe("Pie")
         #expect(store.add(pie))
         #expect(controller.moveRecipeToRecentlyDeleted(withId: pie.id, at: Date().addingTimeInterval(-31 * Self.day)))
@@ -433,16 +446,30 @@ import Foundation
     }
 
     @Test func aDeleteThisDeviceHasNotSentYetIsKept() async {
-        syncStorage.set(true, forKey: SyncPreference.everSyncedKey)
         controller.finishedICloudImportThisLaunch = true
         HistoryPurgeRule.recordExport(startedAt: Date().addingTimeInterval(-40 * Self.day), in: syncStorage)
         let store = makeStore()
+        store.syncingForPurge = true
         let pie = Self.recipe("Pie")
         #expect(store.add(pie))
         #expect(controller.moveRecipeToRecentlyDeleted(withId: pie.id, at: Date().addingTimeInterval(-31 * Self.day)))
 
         #expect(await store.purgeExpired(now: Date()).isEmpty)
         #expect(store.recentlyDeleted.map(\.id) == [pie.id])
+    }
+
+    @Test func aDeviceThatSyncedBeforeButHasSyncOffNowPurgesAfterThirtyDays() async {
+        // Sync was on once and is off now: no import will come this launch, so waiting for one would keep it for good.
+        syncStorage.set(true, forKey: SyncPreference.everSyncedKey)
+        let store = makeStore()
+        let pie = Self.recipe("Pie")
+        #expect(store.add(pie))
+        #expect(controller.moveRecipeToRecentlyDeleted(withId: pie.id, at: Date().addingTimeInterval(-31 * Self.day)))
+
+        _ = await store.purgeExpired(now: Date())
+
+        #expect(store.recentlyDeleted.isEmpty)
+        #expect(controller.recipeRowCount(withId: pie.id) == 0)
     }
 
     @Test func onlyASuccessfulICloudImportEndLetsThePurgeRun() {

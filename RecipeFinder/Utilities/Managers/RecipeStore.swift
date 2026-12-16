@@ -101,6 +101,10 @@ final class RecipeStore: RecipeStoring {
     /// `-seed-showcase` runs once per launch (`seedShowcaseIfRequested`, `ShowcaseSeed.swift`).
     @ObservationIgnored var didSeedShowcase = false
     #endif
+    /// Bumped by each delete, restore and delete-for-good, so a purge read that started before one doesn't overwrite it.
+    @ObservationIgnored var recentlyDeletedEdits = 0
+    /// Tests only: stands in for `persistence.isSyncing` in the Recently deleted purge (an in-memory store never syncs).
+    @ObservationIgnored var syncingForPurge: Bool?
     /// The new-bundled-recipes pass (`seedBundledAdditions`) is running or done this launch; internal for that file.
     @ObservationIgnored var bundledAdditionsChecked = false
 
@@ -564,8 +568,6 @@ final class RecipeStore: RecipeStoring {
         } else {
             recipes.append(recipe)
         }
-        // A save brings a recently deleted copy back (`updateRecipe`), so it's in the library now.
-        recentlyDeleted.removeAll { $0.id == recipe.id }
         keepWebPictures(of: [recipe])
         syncPhotosWithICloud(
             removing: RecipePhotoSync.removedPaths(before: before, after: recipe, library: libraryWithRecentlyDeleted)

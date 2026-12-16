@@ -81,53 +81,37 @@ extension PersistenceController {
         }
     }
 
+    /// `bringingBackRecentlyDeleted`: a restored backup puts the recipe back in the library even from Recently deleted.
+    /// Any other save leaves a recipe that is only in Recently deleted there and returns false: an edit from a screen
+    /// opened before the delete (here or on another device) must not quietly undo it everywhere (challenger 2026-12-16).
     @discardableResult
-    func saveRecipeModel(_ recipe: RecipeModel) -> Bool {
+    func saveRecipeModel(_ recipe: RecipeModel, bringingBackRecentlyDeleted: Bool = false) -> Bool {
         let context = container.viewContext
         let fetchRequest = NSFetchRequest<NSManagedObject>(entityName: Entity.recipe)
         fetchRequest.predicate = Self.recipeIdPredicate(recipe.id)
-        fetchRequest.fetchLimit = 1
 
         do {
             let existingRecipes = try context.fetch(fetchRequest)
-            if !existingRecipes.isEmpty {
-                // Saving puts the recipe in the library, so a recently deleted copy comes back (a restored backup).
-                return updateRecipe(recipe, bringingBackRecentlyDeleted: true)
-            } else {
+            if existingRecipes.isEmpty {
                 return saveRecipe(parameters: RecipeSaveParameters(from: recipe))
             }
+            if bringingBackRecentlyDeleted {
+                return updateRecipe(recipe, bringingBackRecentlyDeleted: true)
+            }
+            guard existingRecipes.contains(where: { $0.value(forKey: RecipeKey.deletedAt) == nil }) else {
+                persistenceLogger.info("Recipe \(recipe.id) is in Recently deleted; save skipped")
+                return false
+            }
+            return updateRecipe(recipe)
         } catch {
             persistenceLogger.error("❌ Failed to check if recipe exists, creating new: \(error.localizedDescription)")
             return saveRecipe(parameters: RecipeSaveParameters(from: recipe))
         }
     }
-    
-    func deleteRecipe(withId id: UUID) {
-        guard ensureStoreIsReady() else { return }
-        
-        let context = container.viewContext
-        let fetchRequest = NSFetchRequest<NSManagedObject>(entityName: Entity.recipe)
-        fetchRequest.predicate = Self.recipeIdPredicate(id)
 
-        do {
-            // Every row with the id: with iCloud sync on, another device's copy may not be merged yet.
-            let rows = try context.fetch(fetchRequest)
-            guard !rows.isEmpty else {
-                persistenceLogger.debug("⚠️ Recipe with id \(id) not found")
-                return
-            }
-
-            for row in rows { context.delete(row) }
-            try context.save()
-            persistenceLogger.debug("✅ Recipe deleted successfully")
-        } catch {
-            persistenceLogger.error("❌ Failed to delete recipe: \(error.localizedDescription)")
-        }
-    }
-    
     @discardableResult
-    /// `bringingBackRecentlyDeleted`: also rewrite (and restore) copies in Recently Deleted — only a save of the recipe
-    /// itself (`saveRecipeModel`) does; background touch-ups leave Recently Deleted alone.
+    /// `bringingBackRecentlyDeleted`: also rewrite (and restore) copies in Recently deleted — only a restored backup
+    /// (`saveRecipeModel(_:bringingBackRecentlyDeleted:)`) does; edits and background touch-ups leave them alone.
     func updateRecipe(
         _ recipe: RecipeModel, includingCookHistory: Bool = false, bringingBackRecentlyDeleted: Bool = false
     ) -> Bool {

@@ -54,7 +54,8 @@ extension PersistenceController {
         BadgeManager.shared.isBulkImporting = true
         defer { BadgeManager.shared.isBulkImporting = false }
         for recipe in added {
-            saveRecipeModel(recipe)
+            // A restored backup brings a recipe back from Recently deleted.
+            saveRecipeModel(recipe, bringingBackRecentlyDeleted: true)
         }
         for recipe in restored {
             updateRecipe(recipe, includingCookHistory: true)

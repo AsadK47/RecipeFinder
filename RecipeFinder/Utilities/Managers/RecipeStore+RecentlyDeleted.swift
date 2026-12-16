@@ -16,6 +16,7 @@ extension RecipeStore {
             recipes.removeAll { $0.id == id }
             return true
         }
+        recentlyDeletedEdits += 1
         if let recipe = recipes.first(where: { $0.id == id }) {
             recentlyDeleted.removeAll { $0.id == id }
             recentlyDeleted.insert(DeletedRecipe(recipe: recipe, deletedAt: deletedAt), at: 0)
@@ -32,6 +33,7 @@ extension RecipeStore {
     func restore(id: UUID) -> Bool {
         guard let item = recentlyDeleted.first(where: { $0.id == id }),
               persistence.restoreRecentlyDeletedRecipe(withId: id) else { return false }
+        recentlyDeletedEdits += 1
         recentlyDeleted.removeAll { $0.id == id }
         let restored = persistence.fetchRecipe(withId: id) ?? item.recipe
         recipes.removeAll { $0.id == id }
@@ -46,6 +48,7 @@ extension RecipeStore {
     func deleteForever(id: UUID) -> Bool {
         guard let item = recentlyDeleted.first(where: { $0.id == id }),
               persistence.deleteRecentlyDeletedRecipe(withId: id) else { return false }
+        recentlyDeletedEdits += 1
         recentlyDeleted.removeAll { $0.id == id }
         // A copy of the same recipe still in the library keeps the photos.
         if persistence.recipeRowCount(withId: id) == 0 {
@@ -57,8 +60,15 @@ extension RecipeStore {
     /// Re-reads Recently Deleted (off the main thread), first removing for good what `RecentlyDeleted.mayPurge`
     /// allows, with its photos. Returns the photo paths whose iCloud copies should go (for the next photo pass).
     func purgeExpired(now: Date = Date()) async -> Set<String> {
+        let edits = recentlyDeletedEdits
         let load = await persistence.loadRecentlyDeleted(now: now, purgingWith: purgeSyncState)
-        recentlyDeleted = load.trash
+        if edits == recentlyDeletedEdits {
+            recentlyDeleted = load.trash
+        } else {
+            // A delete or restore landed during the read: its list is older than the store (reviewer 2026-12-16).
+            let gone = Set(load.purged.map(\.id))
+            recentlyDeleted = persistence.fetchRecentlyDeletedRecipes().filter { !gone.contains($0.id) }
+        }
         guard !load.purged.isEmpty else { return [] }
         return removePhotos(of: load.purged)
     }
@@ -66,7 +76,7 @@ extension RecipeStore {
     /// This device's iCloud state for the purge.
     var purgeSyncState: RecentlyDeleted.SyncState {
         RecentlyDeleted.SyncState(
-            everSynced: SyncPreference.hasEverSynced(in: storage),
+            syncing: syncingForPurge ?? persistence.isSyncing,
             lastExportStart: HistoryPurgeRule.lastExportStart(in: storage),
             importSeenThisLaunch: persistence.finishedICloudImportThisLaunch
         )

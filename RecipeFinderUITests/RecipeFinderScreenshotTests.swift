@@ -445,6 +445,14 @@ final class RecipeFinderScreenshotTests: XCTestCase {
                       "Recently deleted should show the seeded recipes with a Restore button.")
         settle()
         snap(app, "41a-recently-deleted")
+
+        // Put both back so later tests on this simulator see the whole library.
+        let restores = app.buttons.matching(identifier: "recentlyDeleted.restore")
+        for _ in 0..<2 where restores.count > 0 {
+            checkpoint(app, "before Restore")
+            let last = restores.element(boundBy: restores.count - 1)
+            assertVisibleChange(app, "Restore", .disappears(last)) { restores.firstMatch.tap() }
+        }
     }
 
     /// Plan slice 5: Settings › Notifications shows the opt-in "Sunday Planning" switch (off on a fresh install).

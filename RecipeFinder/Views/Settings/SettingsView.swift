@@ -241,7 +241,7 @@ struct SettingsTabView: View {
             SettingsToggleRow(
                 icon: "trash.fill",
                 title: "Ask before deleting recipes",
-                subtitle: skipDeleteConfirmation ? "Recipes delete straight away" : "You'll be asked to confirm first",
+                subtitle: skipDeleteConfirmation ? "Recipes go straight to Recently deleted" : "You'll be asked to confirm first",
                 isOn: Binding(
                     get: { !skipDeleteConfirmation },
                     set: { skipDeleteConfirmation = !$0 }
