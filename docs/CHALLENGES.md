@@ -1608,3 +1608,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Simplify] The 28-step free-dinner loop now exists twice (RecipeFinderScreenshotTests ~1178, RecipeFinderSheetPresentationUITests); extract a shared helper when a third copy lands.
 - ⚔️ [Assumption] `-ui-empty-library` empties the in-memory list only: a save still shows its recipe, Siri/App Intents read the store (doc comment says so).
 - ⚔️ [Scope] Collection picker + Discover empty state (`discover.addRecipe`) have no UI test yet; both reachable under the same arg (Discover with no setup).
+- ⚔️ [Data] `testEmptyLibraryCollectionPickerOffersAddARecipe` leaves a real "F11 Empty" collection on the simulator (`-ui-empty-library` empties recipes only); reused on re-run, no current test asserts on collections. If the grid ever pushes it off-screen the test would create a duplicate and fail — delete it in-test then.
+- ⚔️ [Tests] `emptyPickerActionsHaveTheirOwnIdentifiers` only restates the literals; dropping `actionIdentifier:` at a call site stays unit-green — the dispatched/nightly UI run is the catch.
+- ⚔️ [Simplify] `EmptyStateView` writes `PrimaryButton` twice (with/without `.accessibilityIdentifier`); fold into one when next touched.
+- ⚔️ [Tests] `label == 'Add Recipes'` `.firstMatch` may hit the toolbar + or the empty-state button; both set `showAddRecipes`, so either proves the picker path.

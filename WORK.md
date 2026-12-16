@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-16 Inbox 🐞 F11 collection-picker UI test + picker button ids (`picker.addRecipe`/`picker.clearSearch`; Discover's "Add a recipe" shares the label) on `agent/f11-collection-picker-ui`: bb005ce6 Build & Test green (dispatch 49700238019, UI shards cancelled by the next push); a parallel session pushed 6e86e935 (badge re-tap, F3 on Add a recipe) and dispatched 49703202367 — the 00:35 run yielded the lane to it. Whoever sees 49703202367 green lands it (red proof: 49686021500 on `agent/f11-empty-library-ui-red`, collection test failed at :516 without the hook; `agent/f11-empty-library-ui` + `-red` superseded, delete). Log needs: reviewer + challenger 2026-12-16 — 4 fixed (Discover's "Add a recipe" matched a label query, verified DiscoverView.swift:152; card `staticTexts` vs merged button label; duplicate collection; `refresh()` flag — already on main via 6ff24cc0), persisted "F11 Empty" collection accepted. Lesson 67 to add: list `agent/*` pushed in the last 24 h before claiming (two runs did F11 at once).
 - Data: `agent/recently-deleted` (6dcdf77) green + 3 review rounds — CloudKit Production has model 17 + model 18 `CD_Recipe.CD_deletedAt` (owner 2026-11-25), unblocked; branch is from 15 Nov, rebase on main before landing; then make `WhatsForDinnerIntent.dinner` skip a binned recipe (`fetchRecipe(withId:)` filters by id only — challenger 2026-12-15). If model 18's field differs from `deletedAt` Date on `Recipe`, deploy again.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -15,7 +14,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-✅ Workflow (e) `.p8` cleanup landed 5546a92b..52ea8c8f (Script tests 49694594281). Next: Inbox 🐞 F11 collection-picker UI test under `-ui-empty-library` (mirror `testEmptyLibraryPlanPickerOffersAddARecipe`) → user-visible 🟡.
+✅ F11 collection-picker UI test landed a2ba96e8..2acf9c28 (dispatch 49703202367, 4/4 UI shards). Next: Inbox 🐞 F11 Discover empty-library UI test (`discover.addRecipe` under `-ui-empty-library`, no setup) → user-visible 🟡.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **CI under 10 min** (`agent/ci-10min`): measured, not guessed. (1) The simulator was the cost, not Xcode: a first
