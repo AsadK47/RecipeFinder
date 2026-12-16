@@ -296,3 +296,10 @@ Ticked Queue items moved unchanged from `BACKLOG.md` (2026-12-13) so agents read
 - [x] **Site 6/6 — What's new page + playful polish.** `whats-new.html` built from the app repo's `CHANGELOG.md` +
   BACKLOG Log (script, user-facing lines only, newest week first). Confetti on notify sign-up (vanilla JS), a few food
   doodles, card hover motion. Proper 1200×630 share image, sitemap updated, Lighthouse ≥ 95 on all four scores.
+- [x] ✅ 2026-12-16 19787efe..f29374b5 (owner feel check on device left) **Calmer cooking-mode motion** (owner 2026-11-22: animation "slightly aggressive in its speed"; no toggle —
+  fix the defaults). Step changes use `.appSpring` (0.3 s) for full-screen moves; Material puts full-screen transitions
+  at ≥375 ms and Apple's fluid-interface guidance favours critically damped springs. Use a new `.appPage` spring
+  (~0.45 s, damping 1.0, no bounce) for step changes and the Done card, cross-fade + small slide instead of a full
+  slide, and honour Reduce Motion (cross-fade only, already partly done). Entry: the planned "Get ready" step 0 (tester
+  feedback) gives a calm start screen before step 1 instead of a new toggle. *Done when:* animation tokens documented
+  in DesignSystem.md, UI test still steps through, owner says it feels right on device.

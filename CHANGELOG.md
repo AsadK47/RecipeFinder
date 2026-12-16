@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-16 · Owner #46 recipes without pictures · cdb7c59f
+- For you: Built-in recipes still waiting for their picture now stay in Settings › Recipes without pictures on every phone, including ones that have had the app for years, and recipes you edit in the editor keep showing everywhere. Moroccan Jackfruit 'Lamb' and Jackfruit Bulgogi Bao Buns are now tagged Vegan.
+- Behind the build: tests seen failing first on the old rule, and a reviewer and a challenger found four more cases (amount estimates, "non-vegan", "vegetarian parmesan", quoted meat titles) that were fixed before it landed.
+
 ## 2026-12-16 · Calmer cooking steps · f29374b5
 - For you: Cooking mode moves between steps more calmly: each step glides in gently from the side you're heading to, without the bounce, and with Reduce Motion on it simply fades.
 - Behind the build: a new slower, no-bounce page spring is now a design token with tests for its timing, direction and Reduce Motion, and a reviewer and a challenger checked the change, catching a timer button that could start under the wrong step.

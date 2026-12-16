@@ -13,6 +13,23 @@ ids exist mid-fade and a UI query hits the old one → UI dispatch of the cookin
 because layoutPriority moved to the ZStack → Screenshots `appstore-5-cooking` + iPad cooking shot looked at;
 (3) Reduce Motion still slides → `reduceMotionCrossFades` test. Review (reviewer + challenger): fixed a fading step's timer button keying the new step (key/name now passed in); `appSpring` reads `AppTheme.springResponse` so the slower-than test can fail. Accepted: unit tests can't see the view wiring (`.id`/transition) — screenshots + UI run are the check; VoiceOver focus on the step text resets on a Siri next-step.
 
+## 2026-12-16 · Owner #46 picture-less built-ins on old installs (b0dc03dd..cdb7c59f)
+- edits recorded explicitly on the editor's save (`saveEdit`), not
+inferred from text — a pre-9 Nov seed matches no shipped version. Recorded in LocalStore, not Core Data (model change
+needs the owner). Cost: an edit made on another device (iCloud) or restored from a backup isn't in this device's set,
+so that copy hides here until opened from Settings › Recipes without pictures and edited/added — reachable, never
+deleted. Same for a picture-less built-in edited before this build (no record exists to migrate; owner's #46 spec
+accepts it). Amount estimates/source refresh (`applyRefresh`) also go through `saveEdit` (reviewer). Not dairy-free: the bundle is tagged Vegetarian/Vegan only (`shippedCollectionIsDietTagged`, allergen rule);
+vegan already rules dairy out. Jackfruit fixed in `DietaryInference` + curated name, not by hand-editing the seed
+(the generator drift test would revert it). History regenerated on a full clone: +2 jackfruit versions, +12
+never-shipped breakfast versions (harmless: more versions to match). Privacy: the id list is app bookkeeping like
+the seed/refresh flags (no new user data; the edits themselves are 4.1 recipes); Reset clears it (`rf.` key).
+**Pre-mortem:** (1) a cook's edited built-in vanishes → `copySavedFromTheEditorStaysVisible`,
+`savingABuiltInFromTheEditorShowsItAndSurvivesARelaunch`; (2) a meat dish turns Vegan from a quote → 
+`apostropheKeepsTheMeatWord`, `quotedStandInWithRealMeatIsNotVegetarian`, catalog meat-word scan; (3) Settings list
+wrong after Reset → `resetForgetsEditedBuiltIns`, `freshLibraryListsEveryPicturelessBuiltInInSettings`.
+- Reviewers: `DietaryInference` qualifier is "vegan" only ("vegetarian parmesan" can hold rennet/milk); quoted title words count as stand-ins only when the title names one (jackfruit, tofu…), so “Beef” Wellington keeps its beef. Privacy: both reviewers found no PrivacyPolicyView sentence made untrue (bookkeeping ids, on device, not in backups, Reset clears).
+
 ## 2026-12-16 · F8 tab audit at AX XXXL (661fe565..fc727429)
 - Apple's own `performAccessibilityAudit` (`.hitRegion`, `.textClipped`, `.dynamicType`) instead of a hand-written
   frame walk: same checks as Accessibility Inspector, no thresholds of ours to get wrong. XXXL only (clipping is worst

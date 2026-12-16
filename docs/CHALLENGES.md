@@ -1602,6 +1602,12 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Tests] No UI test: `-ui-testing` seeds no manual collection and no launch arg empties the library; only `EmptyAction` unit tests. Queued with slice 2's.
 - ⚔️ [Docs] `\.openAddRecipe` env seam not in ARCHITECTURE.md; "No recipes yet" vs Smart collection's "No Recipes Yet" casing (pre-existing).
 
+## 2026-12-16 (item pass: owner #46 picture-less legacy copies — fixed: amount estimates via `saveEdit`, non-vegan, vegetarian qualifier, quoted meat titles; accepted below)
+- ⚔️ [Data] `editedSampleIDs` is device-local: an edited picture-less built-in that arrives by iCloud, by backup restore (`BackupMerge` takeText), or was edited before this build hides on this device; reachable in Settings › Recipes without pictures, never deleted (owner's #46 spec accepts). Cheap follow-up: add the id when `BackupMerge` takes a backup's text.
+- ⚔️ [Tests] No test pins that the editor and `applyRefresh` call `saveEdit` (view glue); a revert to `save` stays green.
+- ⚔️ [Spec] `isDairyFree` not set on the jackfruit pair: `shippedCollectionIsDietTagged` forbids allergen flags on bundled recipes; Vegan already excludes dairy.
+- ⚔️ [Pre-existing] A picture-less sample only in a collection still hides; `BackupMerge` keeps the stored `isSampleRecipe`, so *Add to my recipes* is lost on restore to a fresh device.
+
 ## 2026-12-16 (F11 empty-library UI test, `-ui-empty-library` — accepted, not fixed)
 - ⚔️ [Break] `assertVisibleChange` budget (1 s) spans the picker's dismissal + the add sheet's presentation (MealPlanningView `onDismiss` → `.openAddRecipe`); passed at 53 s total in shard 4 (49676185081) — watch the next 3 nightlies for an F3 "slow" overrun before trusting it.
 - ⚔️ [Tests] The unit tests pin `libraryForUITesting` only; removing its call in `loadRecipes` stays unit-green — the UI test (nightly/dispatch) is the catch. DEBUG fixture, accepted.
