@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-16 Inbox 🐞 Codify "feels off" F8: `agent/f8-tab-audit` — 5 `test*TabPassesLayoutAuditAtLargestTextSize` (audit .hitRegion/.textClipped/.dynamicType at AX XXXL). Red 49745349806 (Settings "Appearance & theme" clipped; Recipes "55 minutes" fixed font) → 9d83cd23 fixed card fonts; 49751103427 still red (Settings title; Recipes search placeholder 63 pt wide) → 1df10742 stacks SettingsRow + search bar at AX sizes; dispatch 49756387457 pending. Reviewer + challenger done on 9d83cd23 (0 blocking code findings). Unrelated flake: `testPlanAMealTakesAtMostThreeTaps` :212 toast gone between wait and tap (49751103427 shard 4).
+- 🚧 builder agent 2026-12-16 Inbox 🐞 Codify "feels off" F8: `agent/f8-tab-audit` — 5 `test*TabPassesLayoutAuditAtLargestTextSize` (audit .hitRegion/.textClipped/.dynamicType at AX XXXL). Discover, Plan, Groceries, Settings green (49763170052). Recipes still red "Text clipped", element unknown (shard cut at 30-min cap, no xcresult) — earlier fixed: card fonts (9d83cd23), search bar stacked (1df10742), placeholder fixedSize (99fcbc50). 54a1e774 makes the audit fail with the element label in the log; dispatch 49772118801. Reviewer + challenger done on 9d83cd23 (0 blocking). Unrelated flake: `testPlanAMealTakesAtMostThreeTaps` :212 toast gone between wait and tap (49751103427 shard 4).
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Design: slices (5) Expiry `agent/design-expiry` and (7) Recipes `agent/design-recipes` belong to their own sessions.
@@ -15,6 +15,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+Read dispatch 49772118801 shard running `testRecipesTabPassesLayoutAuditAtLargestTextSize`: its log names the clipped element → fix it on `agent/f8-tab-audit`, dispatch, land when all 5 audits are green. Then:
 Land `agent/recently-deleted-v2` as soon as website `privacy.html` 7.2/9.1 match the app (check the website repo's privacy.html or an owner note); until then take the next must-ship/🐞 item.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
