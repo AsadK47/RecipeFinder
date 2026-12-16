@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 /// Automated accessibility audits via `performAccessibilityAudit` (iOS 17+, same checks as Accessibility Inspector); a failure is a real regression — fix it, don't suppress it.
 final class RecipeFinderAccessibilityAuditTests: XCTestCase {
@@ -87,12 +88,57 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
         try app.performAccessibilityAudit(for: .all.subtracting(.contrast), auditHandler)
     }
 
+    // MARK: - Every tab at the largest text size (SHIP_BAR F8)
+
+    /// F8 "broken layout": each tab's first screen at the largest accessibility text size has no clipped text, no
+    /// text that ignores Dynamic Type and no tap target the audit finds too small. Contrast is skipped as above
+    /// (frosted `.appCard()` material); one test per tab so a red run names the tab.
+    @MainActor
+    func testDiscoverTabPassesLayoutAuditAtLargestTextSize() throws {
+        try auditTabAtLargestTextSize("Discover")
+    }
+
+    @MainActor
+    func testRecipesTabPassesLayoutAuditAtLargestTextSize() throws {
+        try auditTabAtLargestTextSize("Recipes")
+    }
+
+    @MainActor
+    func testPlanTabPassesLayoutAuditAtLargestTextSize() throws {
+        try auditTabAtLargestTextSize("Plan")
+    }
+
+    @MainActor
+    func testGroceriesTabPassesLayoutAuditAtLargestTextSize() throws {
+        try auditTabAtLargestTextSize("Groceries")
+    }
+
+    @MainActor
+    func testSettingsTabPassesLayoutAuditAtLargestTextSize() throws {
+        try auditTabAtLargestTextSize("Settings")
+    }
+
+    @MainActor
+    private func auditTabAtLargestTextSize(_ tab: String) throws {
+        let app = launchApp(extraArguments: ["-UIPreferredContentSizeCategoryName",
+                                             "UICTContentSizeCategoryAccessibilityXXXL"])
+        let tabButton = mainTab(app, tab)
+        XCTAssertTrue(tabButton.waitForExistence(timeout: 5), "The \(tab) tab should be in the tab bar.")
+        tabButton.tap()
+        XCTAssertTrue(tabButton.isSelected || UIDevice.current.userInterfaceIdiom == .pad, "\(tab) should open.")
+        // Let the tab's first screen finish loading and animating in: mid-transition frames read as clipped
+        // ("Invalid frame dimension", see the groceries audit above).
+        Thread.sleep(forTimeInterval: 1.5)
+        checkpoint(app, "\(tab) at AX XXXL before audit")
+        try app.performAccessibilityAudit(for: [.hitRegion, .textClipped, .dynamicType], auditHandler)
+    }
+
     // MARK: - Helpers
 
     @MainActor
-    private func launchApp() -> XCUIApplication {
+    private func launchApp(extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += ["-ui-testing"] + extraArguments
         app.launch()
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 10)
         // State left by earlier suites can unlock a badge on launch; its full-screen reveal covers the tab bar and a
