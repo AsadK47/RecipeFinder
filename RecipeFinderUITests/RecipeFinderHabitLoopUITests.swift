@@ -177,6 +177,16 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         XCTAssertTrue(badge.waitForNonExistence(timeout: 5), "The badge cover should close.")
     }
 
+    /// Taps `element` at its current place, or does nothing when it has already gone: XCUITest's `tap()` looks the
+    /// element up again first and fails the test if a timed toast left in between. Cleanup only, never an assertion.
+    @MainActor
+    private func tapIfStillShown(_ app: XCUIApplication, _ element: XCUIElement) {
+        let frame: CGRect
+        do { frame = try element.snapshot().frame } catch { return }   // gone: nothing to tap
+        guard !frame.isEmpty else { return }
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+    }
+
     /// F6: Recipes → a recipe → Cook opens cooking mode in 2 taps.
     @MainActor
     func testStartCookingTakesAtMostThreeTaps() {
@@ -209,7 +219,9 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
                             .appears(toastOrBadge(app, NSPredicate(format: "identifier == 'toast.action'")))) { night.tap() }
         XCTAssertLessThanOrEqual(taps, 3, "F6: planning a meal took \(taps) taps.")
         dismissBadgeIfShown(app)
-        if undo.waitForExistence(timeout: 2) { undo.tap() }   // leave the plan as it was for later tests
+        // Leave the plan as it was for later tests. The Undo toast lasts 6 s (`Toast.swift`), and a badge cover can
+        // spend most of that, so the toast may leave between this look and the tap (run 49751103427 shard 4).
+        if undo.waitForExistence(timeout: 2) { tapIfStillShown(app, undo) }
     }
 
     /// F6: Recipes → a recipe → Shop → Add puts its ingredients on Groceries in 3 taps.
