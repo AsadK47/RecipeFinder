@@ -4,6 +4,19 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-16 · Kaizen (a) trap grep + pbxproj gate (6de16707..a6de0070)
+- One Python script on ubuntu (Script tests, ~10 s), not a SwiftLint dependency (guardrail: no new third-party
+dependency) and not a Swift test (needs macOS minutes). Traps live only in `tools/source-traps.json`, each with a
+planted `example` the unit test proves is caught. Baseline is counted per file (`×N`) — a whole-file excuse let new
+violations in (challenger); a lower count or empty line fails so it only shrinks. Untracked files are listed too, so a
+local run before `git add` catches an unregistered file. A small Swift lexer (nested comments, raw/multi-line strings,
+interpolation as code) instead of plain grep — a regex in `RecipeTextCleanup` contains `print(`. `print` is banned in
+app code only (tests print diagnostics). `expect-keypath` flags only a key-path call that *is* the whole expectation
+(`#expect(xs.allSatisfy(\.y))`); `xs.map(\.y) == …` compiles and is common. Rejected: matching pbxproj by full path
+(group-relative path resolution; file names are unique per target today). **Pre-mortem:** (1) false positive on valid
+code blocks every push → whole repo passes + escaped/raw/interpolated string tests; (2) a regex silently stops matching
+→ every trap's `example` test; (3) workflow doesn't run on Swift pushes → trigger paths + red run 49899775419.
+
 ## 2026-12-16 · Calmer cooking motion (19787efe..f29374b5)
 - steps keyed by `.id(currentIndex)` in a ZStack so old/new overlap while they
 fade (a VStack would stack both for 0.45 s). Removal fades only — SwiftUI removes a view with the transition it last
