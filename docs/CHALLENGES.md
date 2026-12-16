@@ -1602,6 +1602,12 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Tests] No UI test: `-ui-testing` seeds no manual collection and no launch arg empties the library; only `EmptyAction` unit tests. Queued with slice 2's.
 - ⚔️ [Docs] `\.openAddRecipe` env seam not in ARCHITECTURE.md; "No recipes yet" vs Smart collection's "No Recipes Yet" casing (pre-existing).
 
+## 2026-12-16 (item pass: F4 slice 2 row ⋯ + Pin — fixed: VoiceOver "Pinned", ⋯ vs In kitchen tag overlap, 44 pt corner tap, catalog test name, slow drags; accepted below)
+- ⚔️ [Tests] `bleedsIntoPadding: false` (PantryAlertsSectionContent) has no test; flipping it shrinks Pantry's ⋯ and hangs its hit area past the card edge, all green.
+- ⚔️ [Break] KitchenItemRow −/+ are 30×30 with no extra hit area (KitchenItemRow.swift:67, :90); the F8 audit opens To buy only, never At home. Pre-existing.
+- ⚔️ [Break] The ⋯ glyph is `.caption` in a fixed 18×36 frame and the pin glyph a fixed 9 pt: at AX XXXL the dots draw past their frame; neither scales. Pre-existing.
+- ⚔️ [Data] A failure between Pin and Unpin leaves "Pin test crumble" pinned on the shared simulator; Clear groceries keeps pinned items, so later To buy screenshots show it until this test's start-of-run removeRow. Accepted — no Sendable-safe teardown for `XCUIApplication` here.
+
 ## 2026-12-16 (item pass: owner #46 picture-less legacy copies — fixed: amount estimates via `saveEdit`, non-vegan, vegetarian qualifier, quoted meat titles; accepted below)
 - ⚔️ [Data] `editedSampleIDs` is device-local: an edited picture-less built-in that arrives by iCloud, by backup restore (`BackupMerge` takeText), or was edited before this build hides on this device; reachable in Settings › Recipes without pictures, never deleted (owner's #46 spec accepts). Cheap follow-up: add the id when `BackupMerge` takes a backup's text.
 - ⚔️ [Tests] No test pins that the editor and `applyRefresh` call `saveEdit` (view glue); a revert to `save` stays green.
