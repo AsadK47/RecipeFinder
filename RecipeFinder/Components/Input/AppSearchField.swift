@@ -45,6 +45,9 @@ struct AppSearchField: View {
                             .font(.callout)
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                             .minimumScaleFactor(0.8)
+                            // Its own height for the width: the field's one-line height otherwise capped it at one
+                            // truncated line at AX sizes ("What would yo…", F8 audit dispatch 49756387457).
+                            .fixedSize(horizontal: false, vertical: true)
                             .foregroundStyle(AppTheme.textColor(opacity: AppTheme.disabledEmphasisOpacity))
                             .allowsHitTesting(false)
                             // The field below carries it as its name; read once, not as separate text.
