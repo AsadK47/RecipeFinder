@@ -9,8 +9,8 @@ Run from the repo root: python3 tools/workflow-key-cleanup-check.py   (exit 1 an
 import glob, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WRITES_KEY = re.compile(r'KEY_PATH="[^"]*AuthKey_[^"]*\.p8"')
-TRAP = re.compile(r"""trap\s+'rm -f "\$KEY_PATH"'\s+EXIT""")
+KEY_FILE = re.compile(r"AuthKey_\S*\.p8")
+TRAP = re.compile(r"""^\s*trap\s+'rm -f "\$KEY_PATH"'\s+EXIT""", re.M)
 ALWAYS = re.compile(r"^\s*if:\s*always\(\)\s*$", re.M)
 RM_ENV_KEY = re.compile(r'rm -f "\$ASC_KEY_PATH"')
 
@@ -19,12 +19,12 @@ def jobs_and_steps(text):
     """[[step text, …] per job] — jobs at 2-space indent under `jobs:`, steps start with `- ` at 6 spaces."""
     jobs, in_jobs = [], False
     for line in text.splitlines():
-        if re.match(r"^jobs:\s*$", line):
+        if re.match(r"^jobs:\s*(#.*)?$", line):
             in_jobs = True
             continue
         if not in_jobs:
             continue
-        if re.match(r"^  [A-Za-z0-9_-]+:\s*$", line):
+        if re.match(r"^  [A-Za-z0-9_-]+:\s*(#.*)?$", line):
             jobs.append([])
         elif jobs and re.match(r"^      - ", line):
             jobs[-1].append(line + "\n")
@@ -33,11 +33,27 @@ def jobs_and_steps(text):
     return jobs
 
 
+def key_lines(text):
+    """Lines that name an AuthKey_*.p8 file, outside YAML/shell comments."""
+    return [l for l in text.splitlines() if KEY_FILE.search(l) and not l.lstrip().startswith("#")]
+
+
+def under_jobs(text):
+    parts = re.split(r"^jobs:.*$", text, maxsplit=1, flags=re.M)
+    return parts[1] if len(parts) == 2 else ""
+
+
 def problems_in(path, text):
     problems = []
-    for steps in jobs_and_steps(text):
+    jobs = jobs_and_steps(text)
+    seen = sum(len(key_lines(step)) for steps in jobs for step in steps)
+    total = len(key_lines(under_jobs(text)))
+    if seen != total:
+        problems.append(f"{path}: {total} AuthKey_*.p8 lines under jobs: but {seen} inside parsed "
+                        "steps — the step parser missed one; fix tools/workflow-key-cleanup-check.py")
+    for steps in jobs:
         for i, step in enumerate(steps):
-            if not WRITES_KEY.search(step) or TRAP.search(step):
+            if not key_lines(step) or TRAP.search(step):
                 continue
             if any(ALWAYS.search(s) and RM_ENV_KEY.search(s) for s in steps[i + 1:]):
                 continue

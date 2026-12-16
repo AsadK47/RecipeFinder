@@ -50,6 +50,27 @@ class WorkflowKeyCleanupCheckTests(unittest.TestCase):
                 "      - name: Remove API key\n        run: rm -f \"$ASC_KEY_PATH\"\n")
         self.assertEqual(len(check.problems_in("w.yml", text)), 1)
 
+    def test_key_under_another_name_fails(self):
+        text = HEAD + '      - name: Write key\n        run: |\n          P8=$RUNNER_TEMP/AuthKey_x.p8\n          python3 x.py\n'
+        self.assertEqual(len(check.problems_in("w.yml", text)), 1)
+
+    def test_commented_trap_fails(self):
+        text = HEAD + WRITE + "          # trap 'rm -f \"$KEY_PATH\"' EXIT\n          python3 x.py\n"
+        self.assertEqual(len(check.problems_in("w.yml", text)), 1)
+
+    def test_steps_the_parser_misses_fail(self):
+        # Steps at 4 spaces aren't parsed; the key line must still be reported, never passed silently.
+        text = ("jobs: # all\n  a:\n    steps:\n    - name: Write key\n      run: |\n"
+                '        KEY_PATH="$RUNNER_TEMP/AuthKey_x.p8"\n        trap \'rm -f "$KEY_PATH"\' EXIT\n')
+        self.assertEqual(len(check.problems_in("w.yml", text)), 1)
+
+    def test_committed_workflows_have_key_steps(self):
+        found = 0
+        for path in check.glob.glob(os.path.join(check.ROOT, ".github", "workflows", "*.yml")):
+            with open(path, encoding="utf-8") as f:
+                found += sum(1 for steps in check.jobs_and_steps(f.read()) for s in steps if check.key_lines(s))
+        self.assertGreater(found, 0, "parser found no key-writing steps in .github/workflows")
+
 
 if __name__ == "__main__":
     unittest.main()
