@@ -148,7 +148,7 @@ struct DiscoverView: View {
                 .adaptiveForegroundColor()
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            PrimaryButton("Add a recipe", systemImage: "plus", size: .large, action: onAddRecipe)
+            PrimaryButton("Add a recipe", systemImage: "plus", size: .large, action: {})
                 .accessibilityIdentifier("discover.addRecipe")
             Spacer(minLength: 0)
         }
