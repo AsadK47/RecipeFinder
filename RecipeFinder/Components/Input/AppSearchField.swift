@@ -66,6 +66,10 @@ struct AppSearchField: View {
                         .accessibilityLabel(placeholder)
                         .accessibilityIdentifier(accessibilityID ?? "")
                 }
+                // At AX sizes the wrapped placeholder is taller than the one-line field; a tap on its lower lines
+                // focuses the field too, rather than landing on nothing (challenger, F8).
+                .contentShape(Rectangle())
+                .onTapGesture { isFocused.wrappedValue = true }
 
                 if !text.isEmpty {
                     Button(action: { text = "" }) {
