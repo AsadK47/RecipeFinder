@@ -221,7 +221,8 @@ import Foundation
             instructions: ["Cook"], notes: ""
         )
 
-        #expect(await controller.updateRecipesInBackground([renamed]))
+        let update = try #require(await controller.updateRecipesInBackground([renamed]))
+        #expect(update.written.isEmpty)
         #expect(!controller.updateRecipe(renamed))
         await controller.recordCook(withId: pie.id)
         await controller.updateRating(withId: pie.id, rating: 4)
