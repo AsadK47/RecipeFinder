@@ -501,6 +501,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     func testEmptyLibraryCollectionPickerOffersAddARecipe() {
         let app = launchApp(["-ui-empty-library"])
         dismissBadgeSheet(app)
+        // A badge sheet at launch swallows launchApp's Recipes tap; tap it again once the sheet is gone.
+        app.tabBars.buttons["Recipes"].tap()
         tapWhenReady(element(app, id: "recipes.filter"), "Recipes should offer Filter beside search.")
         tapWhenReady(element(app, id: "filters.collections"), "Filters should lead to all collections.")
         // One collection to open; an earlier run on this device may have made it already.
@@ -528,9 +530,11 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(addRecipe.waitForExistence(timeout: 2), "The empty picker should offer Add a recipe (F11).")
         keepShot(app, "Collection picker, empty library")
         checkpoint(app, "collection picker Add a recipe")
-        addRecipe.tap()
-        XCTAssertTrue(element(app, id: "add.input").waitForExistence(timeout: 5),
-                      "Add a recipe should close the picker and Filters, then open the add-recipe sheet.")
+        assertVisibleChange(app, "Add a recipe closes the picker and Filters, then opens the add-recipe sheet",
+                            .appears(element(app, id: "add.input"))) {
+            addRecipe.tap()
+        }
+        XCTAssertFalse(addRecipe.exists, "The picker should have closed under the add-recipe sheet.")
     }
 
     /// The picker's Add a recipe, not Discover's or the Recipes header's (labelled the same, still in the tree).
