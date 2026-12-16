@@ -4,6 +4,12 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-16 · Empty-library UI test (F11, 38558790..6ff24cc0)
+- **`-ui-empty-library`** hides the library in `RecipeStore.loadRecipes`/`refresh()` (DEBUG) instead of deleting it — UI
+  tests share one simulator per shard and later tests/screenshots need the bundled recipes (shard 4 ran 1 more test
+  after it, green). Checked side effects of an empty `recipes`: `followRecipeNames` returns early on an empty name map;
+  `tidyPastPlans` removes only plans whose recipe is found. Red proof = test-only branch (no hook) fails at :485.
+
 ## 2026-12-15 · Empty collection picker (F11 slice 3, 0b6003a2)
 - **F11 slice 3** (`agent/collection-picker-add-recipe`): `CollectionDetailView` is pushed inside Recipes' Filters sheet
   (FilterSheet.swift:75), so posting `.openAddRecipe` straight away would be dropped by SwiftUI and leave ContentView's

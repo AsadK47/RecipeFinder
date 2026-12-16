@@ -1601,3 +1601,10 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Simplify] Flag + `onDismiss` hop now in 3 places (MealPlanningView, CollectionDetailView, SheetPresentationModifier) — refactor candidate.
 - ⚔️ [Tests] No UI test: `-ui-testing` seeds no manual collection and no launch arg empties the library; only `EmptyAction` unit tests. Queued with slice 2's.
 - ⚔️ [Docs] `\.openAddRecipe` env seam not in ARCHITECTURE.md; "No recipes yet" vs Smart collection's "No Recipes Yet" casing (pre-existing).
+
+## 2026-12-16 (F11 empty-library UI test, `-ui-empty-library` — accepted, not fixed)
+- ⚔️ [Break] `assertVisibleChange` budget (1 s) spans the picker's dismissal + the add sheet's presentation (MealPlanningView `onDismiss` → `.openAddRecipe`); passed at 53 s total in shard 4 (49676185081) — watch the next 3 nightlies for an F3 "slow" overrun before trusting it.
+- ⚔️ [Tests] The unit tests pin `libraryForUITesting` only; removing its call in `loadRecipes` stays unit-green — the UI test (nightly/dispatch) is the catch. DEBUG fixture, accepted.
+- ⚔️ [Simplify] The 28-step free-dinner loop now exists twice (RecipeFinderScreenshotTests ~1178, RecipeFinderSheetPresentationUITests); extract a shared helper when a third copy lands.
+- ⚔️ [Assumption] `-ui-empty-library` empties the in-memory list only: a save still shows its recipe, Siri/App Intents read the store (doc comment says so).
+- ⚔️ [Scope] Collection picker + Discover empty state (`discover.addRecipe`) have no UI test yet; both reachable under the same arg (Discover with no setup).

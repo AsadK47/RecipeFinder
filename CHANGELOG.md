@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-16 · Empty Plan picker test · 6ff24cc0
+- For you: Everything works as before; this build adds a check that Plan's Add a recipe keeps working when your library is empty.
+- Behind the build: a new UI test opens Plan with an empty library on screen and checks Add a recipe opens the add screen within a second; it failed first without the test switch.
+
 ## 2026-12-15 · Add a recipe from an empty collection picker · 0b6003a2
 - For you: Adding recipes to a collection when your library is empty now offers Add a recipe, and a search that finds nothing offers Clear search.
 - Behind the build: a reviewer and a challenger traced the hand-off from the collection to the add flow sheet by sheet so the add screen always opens.
