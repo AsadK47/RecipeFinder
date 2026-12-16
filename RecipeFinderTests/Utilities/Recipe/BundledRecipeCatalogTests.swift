@@ -410,6 +410,16 @@ struct BundledRecipeCatalogTests {
         #expect(!recipes.contains { $0.dietaryInfo.isGlutenFree || $0.dietaryInfo.isNutFree || $0.dietaryInfo.isDairyFree })
     }
 
+    /// Owner #46: both jackfruit dishes list only plants (the bao's kimchi is a vegan one) but weren't tagged.
+    @Test("the plant-only jackfruit dishes are tagged Vegan", arguments: [
+        "FE860029-E310-5DE8-A92C-0A513B166441", "6E9CF688-1DA0-51C8-8677-E2E1E95267C3"
+    ])
+    func jackfruitDishesAreVegan(id: String) throws {
+        let recipe = try #require(BundledRecipeCatalog.load().first { $0.id.uuidString == id })
+        #expect(recipe.dietaryInfo.isVegan)
+        #expect(recipe.dietaryInfo.isVegetarian)
+    }
+
     @Test("no bundled title claims a diet its tags never carry (gluten-free, dairy-free, lactose-free, nut-free, keto, low-carb)")
     func titlesClaimNoUntaggedDiet() {
         // Bundled recipes are tagged Vegetarian / Vegan only, so a title promising any other diet is a claim the
@@ -737,12 +747,12 @@ struct BundledRecipeCatalogTests {
     /// no older copy of them to refresh, so the history is unchanged.
     @Test("the shipped seed and history files never change without a sampleRefreshVersion bump")
     func historyChangeBumpsRefreshVersion() throws {
-        #expect(BundledRecipeCatalog.sampleRefreshVersion == 31)
+        #expect(BundledRecipeCatalog.sampleRefreshVersion == 32)
         #expect(try Self.bundledDigest("recipes_seed_history")
-                == "26a22c39f60c62c3c3d7511395d0c702a6b213765e8bfb61b38fdb8eb49a5b38",
+                == "64ff4bd05386c160b701abf9f58a58ee31d632b64fa2bc5efbe88c658ccf2446",
                 "recipes_seed_history.json changed: bump sampleRefreshVersion and update the pins")
         #expect(try Self.bundledDigest("recipes_seed")
-                == "5d3b66206ba42e5e815ad717a24deab7b1b50da25428010ab4863d82799112ae",
+                == "a30afb356d8ddab9279e71938c270f8947b2237bb9e89665b0cd0a159be9aa16",
                 "recipes_seed.json changed: regenerate the history, bump sampleRefreshVersion and update the pins")
     }
 

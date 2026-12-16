@@ -19046,8 +19046,8 @@
       "isKeto" : false,
       "isLowCarb" : false,
       "isNutFree" : false,
-      "isVegan" : false,
-      "isVegetarian" : false
+      "isVegan" : true,
+      "isVegetarian" : true
     },
     "difficulty" : "Expert",
     "id" : "6E9CF688-1DA0-51C8-8677-E2E1E95267C3",
@@ -19169,7 +19169,7 @@
       {
         "baseQuantity" : 0,
         "id" : "4FF39057-609B-5D1F-80AE-EE542315CFC2",
-        "name" : "kimchi, optional",
+        "name" : "vegan kimchi, optional",
         "unit" : ""
       },
       {
@@ -27360,8 +27360,8 @@
       "isKeto" : false,
       "isLowCarb" : false,
       "isNutFree" : false,
-      "isVegan" : false,
-      "isVegetarian" : false
+      "isVegan" : true,
+      "isVegetarian" : true
     },
     "difficulty" : "Intermediate",
     "id" : "FE860029-E310-5DE8-A92C-0A513B166441",

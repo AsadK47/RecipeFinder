@@ -18,6 +18,8 @@ protocol RecipeStoring: AnyObject, Observable {
     func load()
     func refresh() async
     @discardableResult func save(_ recipe: RecipeModel) -> Bool
+    /// A save from the recipe editor: a built-in saved here counts as the cook's own (`PicturelessRecipes`).
+    @discardableResult func saveEdit(_ recipe: RecipeModel) -> Bool
     @discardableResult func add(_ recipe: RecipeModel) -> Bool
     func delete(id: UUID)
     func sync(_ recipe: RecipeModel)
@@ -52,6 +54,9 @@ final class RecipeStore: RecipeStoring {
     var plannedRecipeIDs: Set<UUID> = [] {
         didSet { if plannedRecipeIDs != oldValue { splitPictureless() } }
     }
+    /// Built-ins the cook has saved from the recipe editor on this device (`saveEdit`); Reset clears them.
+    @ObservationIgnored private var editedSampleIDs: Set<UUID> = []
+    static let editedSampleIDsKey = "editedSampleIDs"
     private(set) var isLoading = true
     var holdsWholeLibrary: Bool {
         Self.holdsWholeLibrary(
@@ -103,12 +108,15 @@ final class RecipeStore: RecipeStoring {
         self.storage = storage
         self.imageStore = imageStore
         self.imageLocalizer = imageLocalizer
+        self.editedSampleIDs = Self.storedEditedSampleIDs(in: storage)
         // The launch load gives up after a few retries; a store opened after unlock would leave the list empty.
         persistence.whenStoreOpensLate { [weak self] in self?.load() }
     }
 
     /// Loads the library, seeding starter + bundled recipes on first run.
     func load() {
+        // Re-read so a Reset (which clears the stored ids, then loads) starts from none.
+        editedSampleIDs = Self.storedEditedSampleIDs(in: storage)
         loadRecipes(retryAttempt: 0)
     }
 
@@ -571,13 +579,25 @@ final class RecipeStore: RecipeStoring {
         syncPhotosWithICloud(removing: RecipePhotoSync.removedPaths(before: deleted, after: nil, library: recipes))
     }
 
+    func saveEdit(_ recipe: RecipeModel) -> Bool {
+        guard save(recipe) else { return false }
+        guard recipe.isSampleRecipe, editedSampleIDs.insert(recipe.id).inserted else { return true }
+        storage.setEncodable(editedSampleIDs.sorted { $0.uuidString < $1.uuidString }, forKey: Self.editedSampleIDsKey)
+        splitPictureless()
+        return true
+    }
+
+    private static func storedEditedSampleIDs(in storage: LocalStore) -> Set<UUID> {
+        Set(storage.decodable([UUID].self, forKey: editedSampleIDsKey) ?? [])
+    }
+
     func addToMyRecipes(_ recipe: RecipeModel) -> Bool {
         save(PicturelessRecipes.addedToMyRecipes(recipe))
     }
 
     private func splitPictureless() {
         let split = PicturelessRecipes.split(
-            recipes, withoutArt: PicturelessRecipes.shippedWithoutArt, planned: plannedRecipeIDs)
+            recipes, withoutArt: PicturelessRecipes.shippedWithoutArt, planned: plannedRecipeIDs, edited: editedSampleIDs)
         browsableRecipes = split.shown
         picturelessRecipes = split.hidden.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }

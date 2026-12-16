@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-16 owner #46 picture-less built-ins on old installs: `agent/pictureless-legacy-hide`. Hide rule drops the text test, edits recorded by `RecipeStore.saveEdit` (LocalStore `editedSampleIDs`); jackfruit pair tagged Vegan via `DietaryInference` (quoted title stand-ins, "vegan kimchi"); seed refresh 31→32. Red proof branch `agent/pictureless-legacy-hide-red`.
 - ✅ F8 tab audit **landed** on main at fc727429 (16:2x, green 49831460779 at 1e5fae8d, same code as `agent/f8-tab-audit-2` cfebab60). Parallel run on `agent/f8-tab-audit-2`: nothing left to do — don't fast-forward it (would diverge); leftover branch.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
@@ -15,9 +16,22 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-Take the next BACKLOG item per "How an agent works this file" (owner tickets all wait on device checks; Inbox 🔴 are website-session). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1. Note: UI shard 2 and Screenshots both hit their caps (30/45 min) on 2026-12-16 with 0 failures — CI lane.
+Land `agent/pictureless-legacy-hide` (green 49879849768 before rebase; red proof 49874839730). Then: Take the next BACKLOG item per "How an agent works this file" (owner tickets all wait on device checks; Inbox 🔴 are website-session). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1. Note: UI shard 2 and Screenshots both hit their caps (30/45 min) on 2026-12-16 with 0 failures — CI lane.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Picture-less legacy copies (#46)** (2026-12-16): edits recorded explicitly on the editor's save (`saveEdit`), not
+  inferred from text — a pre-9 Nov seed matches no shipped version. Recorded in LocalStore, not Core Data (model change
+  needs the owner). Cost: an edit made on another device (iCloud) or restored from a backup isn't in this device's set,
+  so that copy hides here until opened from Settings › Recipes without pictures and edited/added — reachable, never
+  deleted. Not dairy-free: the bundle is tagged Vegetarian/Vegan only (`shippedCollectionIsDietTagged`, allergen rule);
+  vegan already rules dairy out. Jackfruit fixed in `DietaryInference` + curated name, not by hand-editing the seed
+  (the generator drift test would revert it). History regenerated on a full clone: +2 jackfruit versions, +12
+  never-shipped breakfast versions (harmless: more versions to match). Privacy: the id list is app bookkeeping like
+  the seed/refresh flags (no new user data; the edits themselves are 4.1 recipes); Reset clears it (`rf.` key).
+  **Pre-mortem:** (1) a cook's edited built-in vanishes → `copySavedFromTheEditorStaysVisible`,
+  `savingABuiltInFromTheEditorShowsItAndSurvivesARelaunch`; (2) a meat dish turns Vegan from a quote → 
+  `apostropheKeepsTheMeatWord`, `quotedStandInWithRealMeatIsNotVegetarian`, catalog meat-word scan; (3) Settings list
+  wrong after Reset → `resetForgetsEditedBuiltIns`, `freshLibraryListsEveryPicturelessBuiltInInSettings`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

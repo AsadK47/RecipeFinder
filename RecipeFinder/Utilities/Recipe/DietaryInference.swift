@@ -50,7 +50,8 @@ enum DietaryInference {
         let lines = recipe.ingredients.map { words(in: $0.name) }
         guard !lines.isEmpty, lines != [["see", "recipe"]] else { return DietaryInfo() }
         let meatLines = recipe.ingredients.map { words(in: withoutAnimalsNamingProducts($0.name)) }
-        let vegetarian = !containsMeat(words(in: withoutAnimalsNamingProducts(recipe.name)))
+        let title = withoutQuotedStandIns(withoutAnimalsNamingProducts(recipe.name))
+        let vegetarian = !containsMeat(words(in: title))
             && !meatLines.contains(where: containsMeat)
         // A title that says "Vegan" is the author's own claim ("vegan butter", "dark chocolate" in their list).
         let titledVegan = words(in: recipe.name).contains("vegan")
@@ -91,6 +92,19 @@ enum DietaryInference {
         }
     }
 
+    /// A quoted title word names a plant stand-in ("Jackfruit 'Lamb'", “Pulled Pork” from jackfruit); the ingredient
+    /// list still decides. Only a pair of quotes that opens after a space (or at the start) and closes before one
+    /// counts, so "Shepherd's Pie" and "'Nduja Pasta" keep every word.
+    static func withoutQuotedStandIns(_ title: String) -> String {
+        // Most titles have no quote: skip the regex (it ran per recipe per feed rebuild).
+        guard title.contains(where: { "'‘\"“".contains($0) }) else { return title }
+        return title.replacingOccurrences(
+            of: #"(^|\s)['‘"“][^'‘’"“”]+['’"”](?=$|[\s,.;:!?)])"#, with: "$1", options: .regularExpression)
+    }
+
+    /// A word before a meat word that makes it a plant one ("vegan kimchi", "vegetarian sausages").
+    private static let meatFreeQualifiers: Set<String> = ["vegan", "vegetarian"]
+
     static func containsMeat(_ words: [String]) -> Bool {
         if words.contains(where: { listed($0, in: stockWords, folded: stockSingulars) }),
            !words.contains(where: { listed($0, in: vegetableStockWords, folded: vegetableStockSingulars) }) {
@@ -98,6 +112,7 @@ enum DietaryInference {
         }
         return words.indices.contains { index in
             guard listed(words[index], in: meatWords, folded: meatSingulars) else { return false }
+            if index > 0, meatFreeQualifiers.contains(words[index - 1]) { return false }
             let next = words.indices.contains(index + 1) ? words[index + 1] : ""
             // "oyster mushrooms", "seafood mushrooms"
             if ["mushroom", "mushrooms"].contains(next) { return false }

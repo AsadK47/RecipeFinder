@@ -244,7 +244,7 @@ extension RecipeDetailView {
                 let previous = recipe
                 let updatedRecipe = RecipeWizardBuilder.mergeEdit(edited, onto: previous)
                 recipe = updatedRecipe
-                guard recipeStore.save(updatedRecipe) else {
+                guard recipeStore.saveEdit(updatedRecipe) else {
                     recipe = previous
                     saveError = Self.saveErrorMessage
                     return

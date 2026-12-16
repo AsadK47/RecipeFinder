@@ -14,12 +14,12 @@ import Testing
     private let pictured = Self.recipe(name: "Pictured")
     private let bare = Self.recipe(name: "Bare")
     private var bundled: [RecipeModel] { [pictured, bare] }
-    private var withoutArt: [UUID: RecipeModel] {
+    private var withoutArt: Set<UUID> {
         PicturelessRecipes.withoutArt(bundled: bundled, available: [pictured.id.uuidString])
     }
 
     @Test func onlyRecipesWithoutBundledArtAreCandidates() {
-        #expect(Set(withoutArt.keys) == [bare.id])
+        #expect(withoutArt == [bare.id])
     }
 
     @Test func untouchedBuiltInWithoutPictureIsHidden() {
@@ -34,7 +34,7 @@ import Testing
         #expect(!PicturelessRecipes.isHidden(own, withoutArt: withoutArt))
     }
 
-    @Test(arguments: ["favourite", "cooked", "rated", "tagged", "photo", "hero", "edited"])
+    @Test(arguments: ["favourite", "cooked", "rated", "tagged", "photo", "hero"])
     func copyTheCookTouchedStaysVisible(change: String) {
         var copy = bare
         switch change {
@@ -43,11 +43,22 @@ import Testing
         case "rated": copy.rating = 4
         case "tagged": copy.tags = ["Weekend"]
         case "photo": copy.photoNames = ["RecipeImages/cooked.jpg"]
-        case "hero": copy.imageName = "RecipeImages/mine.jpg"
-        default:
-            copy = Self.recipe(id: bare.id, name: "Bare, my way")
+        default: copy.imageName = "RecipeImages/mine.jpg"
         }
         #expect(!PicturelessRecipes.isHidden(copy, withoutArt: withoutArt))
+    }
+
+    @Test func copySavedFromTheEditorStaysVisible() {
+        let edited = Self.recipe(id: bare.id, name: "Bare, my way")
+        #expect(!PicturelessRecipes.isHidden(edited, withoutArt: withoutArt, edited: [bare.id]))
+        #expect(PicturelessRecipes.split([pictured, bare], withoutArt: withoutArt, edited: [bare.id]).hidden.isEmpty)
+    }
+
+    /// Owner #46: a copy seeded before the sample refresh (Sept–Nov 2026) matches no shipped text, so a text test
+    /// read it as edited and it kept showing. Only a save from the editor counts as an edit now.
+    @Test func untouchedCopyWhoseTextMatchesNoShippedVersionIsHidden() {
+        let legacy = Self.recipe(id: bare.id, name: "Bare (2026 seed)")
+        #expect(PicturelessRecipes.isHidden(legacy, withoutArt: withoutArt))
     }
 
     @Test func addToMyRecipesShowsItForGood() {
@@ -88,12 +99,20 @@ import Testing
 /// Through `RecipeStore`: what the tabs read and what Settings lists, and *Add to my recipes* surviving a reload.
 @MainActor @Suite struct PicturelessRecipeStoreTests {
     private func shippedPictureless() throws -> RecipeModel {
-        let id = try #require(PicturelessRecipes.shippedWithoutArt.keys.sorted { $0.uuidString < $1.uuidString }.first)
-        return try #require(PicturelessRecipes.shippedWithoutArt[id])
+        try #require(BundledRecipeCatalog.load().first { PicturelessRecipes.shippedWithoutArt.contains($0.id) })
+    }
+
+    private static func isolatedStorage() throws -> LocalStore {
+        LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
+    }
+
+    private func makeStore(persistence: PersistenceController = PersistenceController(inMemory: true),
+                           storage: LocalStore) -> RecipeStore {
+        RecipeStore(persistence: persistence, storage: storage)
     }
 
     @Test func storeHidesPicturelessBuiltInFromBrowsing() throws {
-        let store = RecipeStore(persistence: PersistenceController(inMemory: true))
+        let store = makeStore(storage: try Self.isolatedStorage())
         let bare = try shippedPictureless()
         let pictured = try #require(BundledRecipeCatalog.load().first { $0.heroImageName != nil })
         store.recipes = [pictured, bare]
@@ -103,7 +122,7 @@ import Testing
 
     @Test func addToMyRecipesMovesItIntoRecipesAndPersists() async throws {
         let persistence = PersistenceController(inMemory: true)
-        let store = RecipeStore(persistence: persistence)
+        let store = makeStore(persistence: persistence, storage: try Self.isolatedStorage())
         let bare = try shippedPictureless()
         #expect(store.save(bare))
         #expect(store.picturelessRecipes.map(\.id) == [bare.id])
@@ -117,11 +136,73 @@ import Testing
     }
 
     @Test func plannedRecipeShowsInStore() throws {
-        let store = RecipeStore(persistence: PersistenceController(inMemory: true))
+        let store = makeStore(storage: try Self.isolatedStorage())
         let bare = try shippedPictureless()
         store.recipes = [bare]
         store.plannedRecipeIDs = [bare.id]
         #expect(store.browsableRecipes.map(\.id) == [bare.id])
         #expect(store.picturelessRecipes.isEmpty)
+    }
+
+    /// Owner #46 on the owner's 2-year-old install: Moroccan Jackfruit 'Lamb' seeded as text no shipped version has.
+    @Test func legacyCopyWithUnshippedTextIsHiddenInStore() throws {
+        let store = makeStore(storage: try Self.isolatedStorage())
+        let shipped = try shippedPictureless()
+        let legacy = RecipeModel(
+            id: shipped.id, name: shipped.name + " (old seed)", category: shipped.category,
+            difficulty: shipped.difficulty, prepTime: shipped.prepTime, cookingTime: shipped.cookingTime,
+            baseServings: shipped.baseServings, ingredients: shipped.ingredients,
+            prePrepInstructions: shipped.prePrepInstructions, instructions: shipped.instructions,
+            notes: shipped.notes, isSampleRecipe: true)
+        store.recipes = [legacy]
+        #expect(store.browsableRecipes.isEmpty)
+        #expect(store.picturelessRecipes.map(\.id) == [shipped.id])
+    }
+
+    @Test func savingABuiltInFromTheEditorShowsItAndSurvivesARelaunch() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let storage = try Self.isolatedStorage()
+        let store = makeStore(persistence: persistence, storage: storage)
+        let bare = try shippedPictureless()
+        #expect(store.save(bare))
+        #expect(store.picturelessRecipes.map(\.id) == [bare.id])
+
+        #expect(store.saveEdit(bare))
+
+        #expect(store.picturelessRecipes.isEmpty)
+        #expect(store.browsableRecipes.map(\.id) == [bare.id])
+        let relaunched = makeStore(persistence: persistence, storage: storage)
+        relaunched.recipes = [bare]
+        #expect(relaunched.browsableRecipes.map(\.id) == [bare.id])
+    }
+
+    @Test func aPlainSaveDoesNotCountAsAnEdit() throws {
+        let store = makeStore(storage: try Self.isolatedStorage())
+        let bare = try shippedPictureless()
+        #expect(store.save(bare))
+        #expect(store.picturelessRecipes.map(\.id) == [bare.id])
+    }
+
+    @Test func resetForgetsEditedBuiltIns() throws {
+        let storage = try Self.isolatedStorage()
+        let store = makeStore(storage: storage)
+        let bare = try shippedPictureless()
+        #expect(store.saveEdit(bare))
+        #expect(store.picturelessRecipes.isEmpty)
+
+        storage.clearAll()
+        store.load()
+        store.recipes = [bare]
+
+        #expect(store.picturelessRecipes.map(\.id) == [bare.id])
+    }
+
+    /// Owner #46: a fresh library lists every built-in without a picture in Settings (50 of 352 on 2026-12-16: the 30 in
+    /// tools/RecipeArt/rejected.txt + 20 breakfasts awaiting art). Lower this when art ships.
+    @Test func freshLibraryListsEveryPicturelessBuiltInInSettings() throws {
+        let store = makeStore(storage: try Self.isolatedStorage())
+        store.recipes = BundledRecipeCatalog.load()
+        #expect(store.picturelessRecipes.count == 50)
+        #expect(Set(store.picturelessRecipes.map(\.id)) == PicturelessRecipes.shippedWithoutArt)
     }
 }
