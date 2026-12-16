@@ -75,8 +75,10 @@ struct FoodPreferencesTests {
         #expect(FoodPreferencesCopy.dietWhy.contains("Fits you"))
         #expect(FoodPreferencesCopy.dietWhy.hasSuffix(RecipeFilterCriteria.dietaryFootnote))
         #expect(FoodPreferencesCopy.avoidWhy.contains("on the recipe"))
+        #expect(FoodPreferencesCopy.avoidWhy.contains("Fits you"))
         #expect(FoodPreferencesCopy.avoidWhy.hasSuffix("Always check labels."))
         #expect(FoodPreferencesCopy.cardBody.contains("Recipes"))
+        #expect(FoodPreferencesCopy.cardBody.contains("Plan"))
         #expect(FoodPreferencesCopy.cardBody.contains("Stays on your device"))
         #expect(FoodPreferencesCopy.footer.contains("Stays on your device"))
     }

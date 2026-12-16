@@ -154,8 +154,8 @@ struct FoodPreferencesView: View {
 enum FoodPreferencesCopy {
     static let dietWhy = "Discover, Plan my week and the Fits you filter in Recipes look for recipes that fit how "
         + "you eat. " + RecipeFilterCriteria.dietaryFootnote
-    static let avoidWhy = "Recipes that list these are left out of suggestions and flagged on the recipe. "
-        + "Always check labels."
+    static let avoidWhy = "Recipes that list these are left out of suggestions and the Fits you filter, and flagged "
+        + "on the recipe. Always check labels."
     static let footer = "Stays on your device and tailors what you see"
     static let cardBody = "Choose how you eat and what to skip, and Discover, Plan and Recipes follow. "
         + "Stays on your device."
