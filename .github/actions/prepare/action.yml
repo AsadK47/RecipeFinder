@@ -75,15 +75,6 @@ runs:
         path: ${{ env.SIM_DIR }}
         key: ${{ env.SIM_KEY }}
 
-    # Booting services out as soon as launchd answers leaves the simulator idle. Nothing else runs meanwhile: alongside
-    # it the cache restore went 0:12 -> 2-3.5 min and a build 0:43 -> 6+ min.
-    - name: Boot simulator
-      if: inputs.boot == 'true' && steps.simcache.outputs.cache-hit == 'true' && steps.ddcache.outputs.cache-matched-key != ''
-      shell: bash
-      env:
-        HIT: 'true'
-      run: .github/scripts/boot-simulator.sh
-
     # Build once, then test that exact build, so compile and test time show separately. No index store, no
     # macro/plugin validation prompts.
     - name: Build
@@ -98,11 +89,12 @@ runs:
             -enableCodeCoverage "$COVERAGE" -skipPackagePluginValidation -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile \
             COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log'
 
-    # An uncached device boots after the build: beside a first boot the same 27C47 build took 865 s (job of run
-    # 49990264451) against 119 s with no simulator running (main 49987003102). build-for-testing needs no booted device.
-    # A cold build (no DerivedData restored) also waits: beside a cached booted device it passed 900 s (50077727494).
+    # The simulator always boots after the build: build-for-testing needs no booted device. Beside a booting device
+    # the build crawls: 27C47 first boot 865 s (49990264451) vs 119 s alone (49987003102); image 20261216 with the
+    # cached device and warm DerivedData cut at 900 s twice (50140367523, 50154896321; load 188-307 on 3 CPUs) vs
+    # 61 s alone (50128039373).
     - name: Boot simulator (after build)
-      if: inputs.boot == 'true' && (steps.simcache.outputs.cache-hit != 'true' || steps.ddcache.outputs.cache-matched-key == '')
+      if: inputs.boot == 'true'
       shell: bash
       env:
         HIT: ${{ steps.simcache.outputs.cache-hit == 'true' }}

@@ -34,5 +34,17 @@ else
   $W "${BOOTSTATUS_LIMIT:-600}" "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
   quiet
 fi
+# Tests start once the host settles: after a boot the load stayed 188-307 on 3 CPUs (50154896321) and xcodebuild took
+# 3 min to start (50128039373). Waits up to SETTLE_LIMIT s for the 1-min load to drop under SETTLE_LOAD; never fails.
+settle=$(date +%s)
+while :; do
+  load=$(sysctl -n vm.loadavg 2>/dev/null | awk '{print int($2)}')
+  waited=$(( $(date +%s) - settle ))
+  if [ -z "$load" ] || [ "$load" -lt "${SETTLE_LOAD:-8}" ] || [ "$waited" -ge "${SETTLE_LIMIT:-300}" ]; then
+    echo "Host settle: ${waited}s, 1-min load ${load:-unknown}"
+    break
+  fi
+  sleep 10
+done
 echo "SIM_READY=true" >> "$GITHUB_ENV"
 echo "Simulator ready $(( $(date +%s) - S ))s after boot (cached device: ${HIT:-false})"
