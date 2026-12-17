@@ -38,6 +38,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - builder agent 2026-12-17 22:35 (parallel to the `agent/ci-save-cap` session): pushed `agent/ci-keep-logs-first` 149690ac (base bda3d96c) — moves "Keep logs if it fails" to right after Test (worst case prepare 22 + Test 12 + upload 3 = 37 min < main's 40 cap; with effca95b's caps alone 22+12+6+6 = 46 > 40, log still losable), skips Save build cache when Test failed, and adds `.github/scripts/test_workflow_step_caps.py` (every upload/cache save capped; failure upload before any cache save — red on bda3d96c, green after). After effca95b lands: rebase this onto main, keep the move + test + skip, drop the duplicate caps, push, green → land.
 
+- ✅ builder agent 2026-12-17 23:45: Inbox capabilities pipefail landed b609670e (CI lane left to the `agent/ci-quiet-labels` session, pushed 23:30).
+
 ## Next action
 **First:** read main 1b733342's Build & Test run: "Host settle:" load and whether unit Test finishes in 12 min (run 50172938986 at load 330 was still passing tests at 660 s, `RecipeFinder` 198 % CPU). If Test is cut again under load, raise the within.sh/step cap (e.g. 900/960) rather than chase services. Then `agent/ci-ui-step-cap` d963971a, then Swipes (2) `agent/f4-swipe-ui-tests-2` ba72af83 dispatch. Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
