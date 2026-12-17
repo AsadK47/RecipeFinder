@@ -1667,3 +1667,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - A collection deleted on another device while its screen is open: `currentCollection` falls back to the stale copy, Rename silently does nothing (pre-existing window).
 - Delete alert message can flash "“” will be deleted" as it fades (binding cleared mid-dismiss; pre-existing, `errorAlert` uses `presenting:`).
 
+
+## 2026-12-17 (F4 collection row ⋯, `agent/f4-collection-remove` — fixed: stale line-3 summary; accepted below)
+- Name column loses 44 pt (12 spacing + 32 reserve): ~237 → ~193 pt on a 375 pt phone, names still 2 lines. Kept — the ⋯ needs its 44 pt.
+- A recipe named like its collection gives two "More for X" buttons (row and toolbar) with different menus. Rare; kept.
+- Tests don't notice `trailingReserve: 0` (heart under the ⋯), a dropped `.contextMenu` or a dropped VoiceOver action; only `keepShot` shows the first. Each UI run leaves one "F4 Remove …" collection on a reused simulator.

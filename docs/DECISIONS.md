@@ -4,6 +4,15 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-17 · F4 collection row ⋯ (f2707990..69e6f6da)
+- **F4 collection row ⋯** (2026-12-17, landed 69e6f6da): ⋯ laid over the `RecipeLink` (`.overlay(alignment: .trailing)`), not inside
+  `RecipeRow`'s label — a Menu inside a NavigationLink label can lose its tap to the link. `RecipeRow.trailingReserve`
+  (32 pt = 44 − card padding 12) keeps the heart/text clear of it; other RecipeRow users unchanged (default 0). Long-press
+  + VoiceOver action kept. Picker cells get `collectionPicker.recipe` (test hook). Red by construction
+  (`collection.recipe.more` absent on main) — no `-red` dispatch while CI is congested (5+ macOS jobs queued 04:3x).
+  Pre-mortem: (1) ⋯ under 44 pt → `assertHitTarget`; (2) tap opens the recipe instead of the menu → test waits for
+  Remove from Collection; (3) remove leaves a blank row → `.disappears(more)` + `.appears("No Recipes Yet")`.
+
 ## 2026-12-17 · F4 collections ⋯ (c8737bb4..98126fdc)
 - the ⋯ goes in the collection screen's toolbar (Recipe page's
   `ellipsis.circle` pattern), not on each grid card — a ⋯ on a 2-column card competes with the name and the card is

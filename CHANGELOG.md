@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-17 · Remove from a collection without a long-press · 69e6f6da
+- For you: Every recipe in a collection now has its own ⋯ button with Remove from Collection, so tidying a collection takes two taps, and VoiceOver names each button after its recipe.
+- Behind the build: a new UI test adds a recipe to a fresh collection and removes it from the ⋯, checking the row is gone within a second, and a reviewer and a challenger checked it before it landed.
+
 ## 2026-12-17 · Collection menu · 98126fdc
 - For you: Each collection now has a ⋯ button at the top of its page to rename it, change its colour or delete it, so you can tidy your collections without a long-press. Deleting still checks with you first.
 - Behind the build: a new UI test creates a collection, renames it and deletes it from the menu, and a reviewer and a challenger found three fixes that went in before it landed.
