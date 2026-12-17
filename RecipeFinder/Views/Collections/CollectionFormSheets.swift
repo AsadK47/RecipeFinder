@@ -146,7 +146,6 @@ extension View {
             Button("Delete", role: .destructive) {
                 if let c = collection.wrappedValue {
                     manager.delete(c)
-                    HapticManager.shared.delete()
                     onDeleted()
                 }
                 collection.wrappedValue = nil

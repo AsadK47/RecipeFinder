@@ -39,13 +39,16 @@ struct CollectionDetailView: View {
         .appNavigationTitle(currentCollection.name)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                HStack(spacing: AppTheme.spacing4) {
+                // Three equal 44 pt targets, no gap: the frames already space the glyphs evenly (Screen rule 2).
+                HStack(spacing: 0) {
                     if !collectionRecipes.isEmpty {
                         Button {
                             addAllToShoppingList()
                         } label: {
                             Image(systemName: "cart.badge.plus")
                                 .adaptiveForegroundColor()
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
                         }
                         .accessibilityLabel("Add all ingredients to groceries")
                     }
@@ -55,6 +58,8 @@ struct CollectionDetailView: View {
                     } label: {
                         Image(systemName: "plus")
                             .adaptiveForegroundColor()
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Add Recipes")
                     Menu {

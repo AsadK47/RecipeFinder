@@ -724,7 +724,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         tapWhenReady(element(app, id: "recipes.filter"), "Recipes should offer Filter beside search.")
         tapWhenReady(element(app, id: "filters.collections"), "Filters should lead to all collections.")
         // A fresh name each run, so a collection left by an earlier run on this simulator can't be the one tested.
-        let name = "F4 Menu \(Int.random(in: 100...999))"
+        let name = "F4 Menu \(UUID().uuidString.prefix(8))"
         let newCollection = app.buttons.matching(NSPredicate(format: "label == 'Create Collection' OR label == 'New collection'"))
         tapWhenReady(newCollection.firstMatch, "Collections should offer a new collection.")
         let field = app.textFields["Collection name"]
@@ -735,6 +735,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         assertVisibleChange(app, "Create closes the new-collection sheet", .disappears(create)) { create.tap() }
         let cards = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name))
         guard let card = firstHittable(cards) else { return XCTFail("The new collection should be listed.") }
+        checkpoint(app, "new collection in the grid")
         card.tap()
 
         let more = app.buttons["collection.more"]
@@ -742,6 +743,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         assertHitTarget(more, "Collection ⋯")
         XCTAssertEqual(more.label, "More for \(name)", "VoiceOver should name the collection.")
 
+        checkpoint(app, "collection screen with its menu")
         more.tap()
         tapWhenReady(app.buttons["Rename / Recolour"], "The collection's menu should offer Rename / Recolour.")
         let editField = app.textFields["Collection name"]
@@ -752,6 +754,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         editField.typeText(" Renamed")
         let save = app.buttons["Save"]
         XCTAssertTrue(save.waitForExistence(timeout: 5), "Rename should offer Save.")
+        checkpoint(app, "renaming the collection")
         assertVisibleChange(app, "Save shows the new name", .appears(app.staticTexts[renamed])) { save.tap() }
         XCTAssertEqual(more.label, "More for \(renamed)", "The ⋯ should follow the new name.")
 
@@ -759,6 +762,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         tapWhenReady(app.buttons["Delete Collection"], "The collection's menu should offer Delete Collection.")
         let confirm = app.alerts.buttons["Delete"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Delete should ask first.")
+        checkpoint(app, "delete collection confirmation")
         assertVisibleChange(app, "Delete closes the collection's screen", .disappears(more)) { confirm.tap() }
         let left = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", renamed))
         XCTAssertFalse(left.firstMatch.waitForExistence(timeout: 2), "The deleted collection should be gone from the grid.")
