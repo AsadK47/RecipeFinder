@@ -2,8 +2,9 @@ import SwiftUI
 
 /// The day picked in Plan's strip (owner 2026-12-07, option A): dinner as a photo card with Cook ("Tonight's dinner"),
 /// or a Pick dinner card while free; under it breakfast and lunch as slim rows ("Add" while free) and a snack once
-/// planned — every meal named with no tap. Tap a meal to open its recipe; swipe it left to take it off; long-press for
-/// the rest (`PlanDay.actions`: Cook, Move to…, Repeat weekly, reminders, Take off). A past day is read-only.
+/// planned — every meal named with no tap. Tap a meal to open its recipe; swipe it left to take it off; its ⋯ (or a
+/// long-press) holds the rest (`PlanDay.actions`: Cook, Move to…, Repeat weekly, reminders, Take off; SHIP_BAR F4).
+/// A past day is read-only.
 struct PlanDayView: View {
     /// "Tonight's dinner", "Saturday's dinner".
     let dinnerTitle: String
@@ -111,6 +112,7 @@ struct PlanDayView: View {
                     }
                     .accessibilityIdentifier("plan.cook")
                 }
+                moreMenu(meal, plan: plan)
             }
             .padding(AppTheme.spacing12)
         }
@@ -160,35 +162,16 @@ struct PlanDayView: View {
     @ViewBuilder
     private func row(_ meal: PlanDay.Meal) -> some View {
         if let plan = meal.plan {
-            Button {
-                open(meal)
-            } label: {
-                rowContent(meal) {
-                    Group {
-                        if let recipe = meal.recipe {
-                            RecipeImageView(recipe: recipe, imageName: recipe.heroImageName, height: thumbSize)
-                        } else {
-                            RecipeImageView(imageName: nil, height: thumbSize, recipeName: plan.recipeName)
-                        }
-                    }
-                    .frame(width: thumbSize, height: thumbSize)
-                    .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius8))
-                } name: {
-                    Text(plan.recipeName)
-                        .font(.subheadline.weight(.semibold))
-                        .adaptiveForegroundColor()
-                }
+            // The ⋯ sits beside the row's Button, never inside its label, so its tap can't also open the recipe.
+            HStack(spacing: 0) {
+                plannedRow(meal, plan: plan)
+                moreMenu(meal, plan: plan)
             }
-            .buttonStyle(.plain)
+            // Room for the ⋯'s 8 pt bleed (`RowMenuButton`), so its 44 pt hit area stays on the card.
+            .padding(.trailing, isPast ? 0 : AppTheme.spacing8)
             .appCard()
             .contextMenu { menuItems(meal, plan: plan) }
             .modifier(SwipeToRemove(isEnabled: !isPast) { onTakeOff(plan) })
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(meal.label + (isPast ? ", cooked" : ""))
-            .accessibilityHint(PlanDay.hint(for: meal, isPast: isPast))
-            .accessibilityAddTraits(meal.recipe == nil ? [] : .isButton)
-            .accessibilityActions { menuItems(meal, plan: plan) }
-            .accessibilityIdentifier("plan.meal.\(meal.mealTime.rawValue)")
         } else {
             Button {
                 HapticManager.shared.light()
@@ -212,6 +195,44 @@ struct PlanDayView: View {
             .accessibilityHint("Opens your recipes to plan \(meal.mealTime.rawValue.lowercased())")
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("plan.add.\(meal.mealTime.rawValue)")
+        }
+    }
+
+    private func plannedRow(_ meal: PlanDay.Meal, plan: MealPlanModel) -> some View {
+        Button {
+            open(meal)
+        } label: {
+            rowContent(meal) {
+                Group {
+                    if let recipe = meal.recipe {
+                        RecipeImageView(recipe: recipe, imageName: recipe.heroImageName, height: thumbSize)
+                    } else {
+                        RecipeImageView(imageName: nil, height: thumbSize, recipeName: plan.recipeName)
+                    }
+                }
+                .frame(width: thumbSize, height: thumbSize)
+                .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius8))
+            } name: {
+                Text(plan.recipeName)
+                    .font(.subheadline.weight(.semibold))
+                    .adaptiveForegroundColor()
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(meal.label + (isPast ? ", cooked" : ""))
+        .accessibilityHint(PlanDay.hint(for: meal, isPast: isPast))
+        .accessibilityAddTraits(meal.recipe == nil ? [] : .isButton)
+        .accessibilityActions { menuItems(meal, plan: plan) }
+        .accessibilityIdentifier("plan.meal.\(meal.mealTime.rawValue)")
+    }
+
+    /// The long-press menu as a visible 44 pt ⋯ (SHIP_BAR F4); none on a past day, which has no actions.
+    @ViewBuilder
+    private func moreMenu(_ meal: PlanDay.Meal, plan: MealPlanModel) -> some View {
+        if !PlanDay.actions(for: meal, isPast: isPast).isEmpty {
+            RowMenuButton(accessibilityLabel: "More for \(plan.recipeName)") { menuItems(meal, plan: plan) }
+                .accessibilityIdentifier("plan.meal.\(meal.mealTime.rawValue).more")
         }
     }
 

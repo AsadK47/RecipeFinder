@@ -40,6 +40,30 @@ struct PlannedMealsSection: View {
         }
     }
 
+    /// Repeat and reminders for a planned meal: its ⋯ and its long-press show the same menu.
+    @ViewBuilder
+    private func menuItems(for mealTime: MealTime) -> some View {
+        // Every planned meal, even one whose recipe is gone, can stop repeating and have its reminder changed.
+        if mealPlanFor(mealTime) != nil {
+            let recurring = mealPlanFor(mealTime)?.isRecurring ?? false
+            Button(
+                recurring ? "Stop Repeating" : "Repeat Weekly",
+                systemImage: recurring ? "repeat.1" : "repeat"
+            ) {
+                onToggleRecurring(mealTime)
+            }
+
+            if hasReminder(mealTime) {
+                Button("Edit Reminder", systemImage: "bell") { onEditReminder(mealTime) }
+                Button("Remove Reminder", systemImage: "bell.slash", role: .destructive) {
+                    onRemoveReminder(mealTime)
+                }
+            } else {
+                Button("Remind Me…", systemImage: "bell") { onEditReminder(mealTime) }
+            }
+        }
+    }
+
     private func hasReminder(_ mealTime: MealTime) -> Bool {
         mealPlanFor(mealTime)?.reminderTime != nil
     }
@@ -58,27 +82,7 @@ struct PlannedMealsSection: View {
             .buttonStyle(.plain)
             // On the card only: the ≡ handle beside it keeps its drag for reordering.
             .modifier(SwipeToRemove(isEnabled: mealPlanFor(mealTime) != nil) { onRemove(mealTime) })
-            .contextMenu {
-                // Every planned meal, even one whose recipe is gone, can stop repeating and have its reminder changed.
-                if mealPlanFor(mealTime) != nil {
-                    let recurring = mealPlanFor(mealTime)?.isRecurring ?? false
-                    Button(
-                        recurring ? "Stop Repeating" : "Repeat Weekly",
-                        systemImage: recurring ? "repeat.1" : "repeat"
-                    ) {
-                        onToggleRecurring(mealTime)
-                    }
-
-                    if hasReminder(mealTime) {
-                        Button("Edit Reminder", systemImage: "bell") { onEditReminder(mealTime) }
-                        Button("Remove Reminder", systemImage: "bell.slash", role: .destructive) {
-                            onRemoveReminder(mealTime)
-                        }
-                    } else {
-                        Button("Remind Me…", systemImage: "bell") { onEditReminder(mealTime) }
-                    }
-                }
-            }
+            .contextMenu { menuItems(for: mealTime) }
 
             // Beside the card, not inside its button: a tap on the bin must never also open the recipe picker.
             if mealPlanFor(mealTime) != nil {
@@ -92,6 +96,13 @@ struct PlannedMealsSection: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Take \(mealTime.rawValue.lowercased()) off the plan")
                 .accessibilityIdentifier("plan.meal.\(mealTime.rawValue).remove")
+
+                // The long-press menu, visible (SHIP_BAR F4).
+                RowMenuButton(accessibilityLabel: "More for \(mealPlanFor(mealTime)?.recipeName ?? mealTime.rawValue)",
+                              bleedsIntoPadding: false) {
+                    menuItems(for: mealTime)
+                }
+                .accessibilityIdentifier("plan.meal.\(mealTime.rawValue).more")
             }
 
             if hasReminder(mealTime) {
