@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-16 Swipes you can see and trust (1) slice 2: `agent/f4-visible-pin` — Groceries row ⋯ › Pin/Unpin, shared `RowMenuButton` (44 pt, "More for X") in KitchenItemRow / ShoppingListItemRow / Pantry alerts; test `testGroceriesRowPinsWithoutASwipe` (red branch `agent/f4-visible-pin-red`, dispatched). Left after: contextMenus (collections, My Cookbook, Plan, IngredientRowView, RecipeResultsList).
 - ✅ F8 tab audit **landed** on main at fc727429 (16:2x, green 49831460779 at 1e5fae8d, same code as `agent/f8-tab-audit-2` cfebab60). Parallel run on `agent/f8-tab-audit-2`: nothing left to do — don't fast-forward it (would diverge); leftover branch.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
@@ -16,17 +15,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-Your diet ✅ (LAUNCH 5). Next must-ship: Launch kit (owner's look). CI lane: Build & Test `prepare` hung to the 30-min cap 3× on 2026-12-16 21:38–22:45 (49911250300, 49911258351) — investigate. Take the next BACKLOG item per "How an agent works this file". Candidate: Swipes you can see and trust (1) slice 2 / F4 — KitchenItemRow ⋯ to 44 pt + `accessibilityLabel("More for X")`, then the remaining `.swipeActions`/`contextMenu` (BACKLOG item lists them). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1. UI shard 2 and Screenshots hit their caps (30/45 min) on 2026-12-16 with 0 failures — CI lane.
+Swipes (1) slice 2 ✅ 5e8ebf38. Next: slice 3 — check each long-press `contextMenu` (collections ×2, My Cookbook, Plan ×3, IngredientRowView, RecipeResultsList) has a visible twin. Your diet ✅ (LAUNCH 5). Next must-ship: Launch kit (owner's look). CI lane: Build & Test `prepare` hung to the 30-min cap 3× on 2026-12-16 21:38–22:45 (49911250300, 49911258351) and twice more on UI shard 4 of 49923822580 (jobs 153869284051, 153903452479, 23:00–00:21) — investigate. Take the next BACKLOG item per "How an agent works this file". Candidate: Swipes you can see and trust (1) slice 2 / F4 — KitchenItemRow ⋯ to 44 pt + `accessibilityLabel("More for X")`, then the remaining `.swipeActions`/`contextMenu` (BACKLOG item lists them). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1. UI shard 2 and Screenshots hit their caps (30/45 min) on 2026-12-16 with 0 failures — CI lane.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **F4 slice 2 — row ⋯ menus** (2026-12-16): one `RowMenuButton` for the three row ⋯ (DRY; Pantry alerts' copy was
-  already 44 pt, Kitchen/Groceries were 18 × 36). Hit area grows by negative padding (−4 vertical and leading, −8 trailing):
-  row height unchanged, names give up 14 pt (18 → 32 layout); only 4 pt leading because In kitchen's tag already takes 8 of
-  the 12 pt gap (challenger); Pantry alerts opts out (`bleedsIntoPadding: false`) — its ⋯ sits at the
-  card edge with no padding to bleed into. Menu Pin uses outline `pin`/`pin.slash` (menus use outline glyphs; the swipe
-  keeps its filled ones). **Pre-mortem:** (1) Pin missing from menu → UI test taps "Pin" then expects "Unpin"; (2) hit
-  area still < 44 or label missing → `assertHitTarget` on To buy and At home ⋯; (3) ⋯ hit area steals taps from the
-  + stepper → 8 pt bleed into a 12 pt gap leaves 4 pt; F8 audit (`.hitRegion`) on Groceries.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

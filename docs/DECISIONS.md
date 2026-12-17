@@ -4,6 +4,16 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-16 · Swipes slice 2: row ⋯ menus (5978444f..5e8ebf38)
+- one `RowMenuButton` for the three row ⋯ (DRY; Pantry alerts' copy was
+  already 44 pt, Kitchen/Groceries were 18 × 36). Hit area grows by negative padding (−4 vertical and leading, −8 trailing):
+  row height unchanged, names give up 14 pt (18 → 32 layout); only 4 pt leading because In kitchen's tag already takes 8 of
+  the 12 pt gap (challenger); Pantry alerts opts out (`bleedsIntoPadding: false`) — its ⋯ sits at the
+  card edge with no padding to bleed into. Menu Pin uses outline `pin`/`pin.slash` (menus use outline glyphs; the swipe
+  keeps its filled ones). **Pre-mortem:** (1) Pin missing from menu → UI test taps "Pin" then expects "Unpin"; (2) hit
+  area still < 44 or label missing → `assertHitTarget` on To buy and At home ⋯; (3) ⋯ hit area steals taps from the
+  + stepper → 4 pt bleed into a 12 pt gap leaves 8 pt; F8 audit (`.hitRegion`) on Groceries.
+
 ## 2026-12-16 · Your diet: FSA allergen table (7bf0eb31..3c19ecdb)
 - Your diet's last "done when" gap was "allergen table tested against FSA's list
   with ≥200 ingredient cases" (had ~85). New `FSAAllergenTableTests` (306 lines, all 14 allergens, FSA "found in"

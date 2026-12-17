@@ -2,6 +2,28 @@
 
 Ticked Queue items moved unchanged from `BACKLOG.md` (2026-12-13) so agents read less each run.
 
+- [x] **Your diet, everywhere** (owner 2026-11-22: "have we met the users' nutritional/dietary needs?"). Today: recipes
+  carry 7 manual yes/no diet flags (default *no*, so imports are rarely tagged) and search has a diet filter; nothing
+  else knows your diet. (1) **Profile:** Me → "How you eat": diets (vegetarian, vegan, pescatarian), avoid lists
+  (pork, alcohol, beef; halal/kosher-friendly presets), allergies (the UK's 14 major allergens), dislikes. Stored on
+  device + your iCloud like other preferences (Privacy text: add it, two reviewers). (2) **Inferred from ingredients:**
+  a tested ingredient→allergen/diet table (dairy, gluten cereals, eggs, fish, crustaceans, molluscs, nuts, peanuts,
+  sesame, soy, celery, mustard, lupin, sulphites + meat/pork/alcohol) marks what a recipe *contains*; never claims
+  "free from" — the UI says "no X listed — check labels". (3) **Applied everywhere:** Today's pick, Discover, Plan
+  deck, search hide or flag recipes that clash; recipe page shows a clear "Contains: milk, egg" line and a warning
+  chip when it clashes with your profile; swaps suggest alternatives. *Measure:* clashing picks shown = 0. *Done
+  when:* allergen table tested against FSA's list with ≥200 ingredient cases, profile + filtering tested, legal/
+  wording reviewed by two reviewers, screenshots, CI green.
+  **Left (audit 2026-12-04, owner: "food preferences doesn't seem fleshed out"):** built so far = You › Food
+  preferences (5 diets, 14 allergens, typed dislikes) silently hiding recipes in Discover, Plan my week and the expiry
+  strip (`FoodPreferenceMatcher`). Missing, in this order — ~~(A) **recipe page**~~ ✅ 2026-12-13 09025d24 (`RecipeDietNotice` + `RecipeDietCard`): "Contains: milk, egg" line from
+  `FoodPreferenceMatcher.allergens(in:)` + a warning chip when it clashes with your preferences ("Has milk – you avoid
+  this"), never "free from"; ~~(B) **Recipes tab search**~~ ✅ 2026-12-13 ba68460b: a "Fits you" filter chip (on when you have preferences) and the
+  same clash mark on cards; ~~(C) **dislikes**~~ ✅ 2026-12-13 37ba1724: one-tap common chips (mushrooms, coriander, olives, blue cheese, anchovies,
+  aubergine, spicy) above the text field; ~~(D) **why it's hidden**~~ ✅ 2026-12-13 54cc8375..0465afa1: Discover's chip shows "12 hidden" and opens them;
+  (E) **swaps** on a clashing ingredient line (milk → oat milk, butter → olive oil) from a small tested table;
+  (F) **household size** → default servings on Plan and Groceries (now used, so OK to collect). Pork / alcohol / beef
+  avoid → Needs owner (2026-12-04). *Done when:* A–D landed with tests + screenshots before launch; E–F after launch. ✅ 2026-12-16 must-ship done: A–D + FSA table (`FSAAllergenTableTests`, 306 lines, 3c19ecdb); E–F after launch (LAUNCH.md).
 - [x] **Large Class: `TodayView` (379 lines)** — 379→292: pure `TodaySnapshot` + `TodayFeed.shelves(excluding:)`, intro cards to `TodayIntroCards.swift` (46d38d1, d81af16).
 - [x] **Batch A — Large Class: `RecipeDetailView+Content.swift` (745) + `RecipeDetailView` (398)** — Content 794→295,
   Detail 474→286 over 4 slices (e3ba711..2ce0a78): nutrition label, star rating, shop sheet, timer, cook history, facts
