@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-17 CI lane — new runner image: `agent/ci-sim-seed` (prepare seeds the booted simulator on main when its key misses, even when the gate skips tests; uncached boot runs bootstatus before the service bootout). Proof run `agent/ci-sim-seed-coldtest` (key `-coldtest`, seed-only path, not for main).
 - CI lane — prepare hangs: ✅ landed 99a87f5c..849b4c22 (green 49941361030). Left: Screenshots' own boot/build steps (screenshots.yml) get within.sh too; read the stage times (`simctl boot:` / `Simulator launchd:` / `bootstatus:` / `Build:`) on the next hung run — launchd wait was 138–183 s on 2 green runs.
 - ✅ F8 tab audit **landed** on main at fc727429 (16:2x, green 49831460779 at 1e5fae8d, same code as `agent/f8-tab-audit-2` cfebab60). Parallel run on `agent/f8-tab-audit-2`: nothing left to do — don't fast-forward it (would diverge); leftover branch.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
@@ -19,6 +20,14 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 Swipes (1) slice 3c ✅ 2026-12-17 (My Cookbook, ingredient row, Recipes list already twinned). Plan ×3 ✅ 2026-12-17 194d07c5. Left in slice 3: collections + Remove from Collection on `agent/f4-collection-menu` — their lanes land them; then Swipes (2) UI tests for row swipes. Your diet ✅ (LAUNCH 5). Next must-ship: Launch kit (owner's look). CI lane: Build & Test `prepare` hung to the 30-min cap 3× on 2026-12-16 21:38–22:45 (49911250300, 49911258351) and twice more on UI shard 4 of 49923822580 (jobs 153869284051, 153903452479, 23:00–00:21) — investigate. Take the next BACKLOG item per "How an agent works this file". Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1. UI shard 2 and Screenshots hit their caps (30/45 min) on 2026-12-16 with 0 failures — CI lane.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **CI sim seed** (2026-12-17): xcode-27 runners are moving to Xcode 27.3 (27C47, new device UDID 60A4A74A…); 49 of 50
+  jobs since 12-16 18:00 ran 27B52 and restored `simulator-27B52-24A434-D8FA6D74…-v1`, the one 27C47 job (154023602523)
+  missed and hung in bootstatus >600 s. main saves the simulator only when its gate runs tests, which it skips for
+  already-tested commits, so no 27C47 key would ever be saved. Fix: main looks the key up (lookup-only) and boots+saves on
+  a miss; failure there only warns (main stays green). Rejected: pinning 27B52 in select-xcode (UDID differs per image,
+  so the key misses anyway; and it fights the image roll). Pre-mortem: (1) seeded sim is half-booted → saved only when
+  SIM_READY (bootstatus passed); (2) main job grows ~5 min per new image → once per key; (3) the reorder makes cold boots
+  slower → coldtest run measures it.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
