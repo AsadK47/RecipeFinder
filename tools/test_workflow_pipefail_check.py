@@ -33,6 +33,15 @@ class WorkflowPipefailCheckTests(unittest.TestCase):
         text = HEAD + "      - name: Read\n        shell: bash -eo pipefail {0}\n        run: python3 x.py | tee out\n"
         self.assertEqual(check.problems_in("w.yml", text), [])
 
+    def test_plain_shell_bash_passes(self):
+        # An explicit `shell: bash` runs as `bash --noprofile --norc -eo pipefail {0}`.
+        text = HEAD + "      - name: Read\n        shell: bash\n        run: python3 x.py | tee out\n"
+        self.assertEqual(check.problems_in("w.yml", text), [])
+
+    def test_stderr_pipe_into_tee_fails(self):
+        text = HEAD + "      - name: Read\n        run: python3 x.py |& tee out\n"
+        self.assertEqual(len(check.problems_in("w.yml", text)), 1)
+
     def test_pipe_inside_comment_ignored(self):
         text = HEAD + "      - name: Read\n        run: |\n          # python3 x.py | tee out\n          python3 x.py\n"
         self.assertEqual(check.problems_in("w.yml", text), [])

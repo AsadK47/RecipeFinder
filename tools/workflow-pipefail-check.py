@@ -3,14 +3,14 @@
 
 GitHub's default `bash -e {0}` shell has no pipefail: `python3 x.py | tee log` exits with tee's status, so a failed
 command ends green (testflight-capabilities-check.yml, challenger 2026-12-16). A step passes when its script contains
-`set -o pipefail` (also inside a `bash -c '…'`) or its `shell:` names pipefail.
+`set -o pipefail` (also inside a `bash -c '…'`) or its `shell:` names pipefail or is plain `bash` (GitHub runs that as `bash -eo pipefail`).
 Run from the repo root: python3 tools/workflow-pipefail-check.py   (exit 1 and one line per problem)
 """
 import glob, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEE_PIPE = re.compile(r"(?<!\|)\|\s*tee\b")
-PIPEFAIL = re.compile(r"set -o pipefail|^\s*shell:.*pipefail", re.M)
+TEE_PIPE = re.compile(r"(?<!\|)\|&?\s*tee\b")
+PIPEFAIL = re.compile(r"set -o pipefail|^\s*shell:.*pipefail|^\s*shell:\s*bash\s*$", re.M)
 
 
 def steps(text):
