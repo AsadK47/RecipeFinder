@@ -15,6 +15,16 @@ survives after the handoff is cleared. Read the entry for an area before "fixing
   (2) within.sh leaves a hung child alive → `test_hung_pipeline_child_is_stopped_too`; (3) the bash -c loses `$SIM`/
   `$COVERAGE` → both are exported env (GITHUB_ENV / step env); the branch's own Build & Test run proves it.
 
+## 2026-12-17 · Swipes slice 3: Plan ⋯ menus (097bb242..194d07c5)
+- Week's dinner card and meal rows and Month's planned-meal rows get the same
+  `RowMenuButton` ⋯ as Groceries, holding the long-press menu (`PlanDay.actions` / Repeat + reminders); long-press
+  and swipe kept. Month's trash became the ⋯ with Take off as its last item (challenger: card + bin + ⋯ + bell + handle left 75 pt of text on a 375 pt phone, Screen rule 3). Pre-mortem: (1) ⋯ inside the row's open Button
+  would open the recipe instead → ⋯ sits beside the Button, `testPlannedDinnerMenuWithoutALongPress` taps it and
+  expects the menu; (2) ⋯ under 44 pt or unnamed → `assertHitTarget` + "More for" label check; (3) a past (cooked)
+  day shows an empty ⋯ → hidden when `PlanDay.actions` is empty; screenshot 70-plan-week looked at.
+  Supersedes 2026-12-07 "⋯ gone" on Plan's week (PlanDayView): SHIP_BAR F4 (owner 2026-12-13) needs a visible twin for
+  every long-press action.
+
 ## 2026-12-16 · Swipes slice 2: row ⋯ menus (5978444f..5e8ebf38)
 - one `RowMenuButton` for the three row ⋯ (DRY; Pantry alerts' copy was
   already 44 pt, Kitchen/Groceries were 18 × 36). Hit area grows by negative padding (−4 vertical and leading, −8 trailing):

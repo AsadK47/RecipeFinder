@@ -1654,3 +1654,10 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - (challenger) No test catches Low stock's ⋯ › Remove doing nothing, or ⋯ › Use-by date calling remove — `-seed-use-soon` seeds no low-stock item. Accepted.
 - (challenger) The Use soon test waits up to 5 s for the springboard notification prompt on every run (same as `testCaptureAtHomeUseSoon`). Accepted — shard time.
 
+## 2026-12-17 (F4 Plan ⋯ menus, `agent/f4-plan-menu` — fixed: Month bin → ⋯, row container ids, Week row tested, Month wording; accepted below)
+- Week dinner card at AX5: name + Cook + ⋯ leave the 2-line name narrow (Cook pill grows) — F8 audit (`testPlanTabPassesLayoutAuditAtLargestTextSize`) runs; look at an AX5 Plan shot when one exists.
+- `RowMenuButton`'s glyph is `.caption` in a fixed 18 × 36 frame: at AX sizes the symbol may draw past it — cap with `.dynamicTypeSize(...xxxLarge)` in a later Groceries/Plan pass.
+- Week rows: a planned row's thumbnail now sits 40 pt left of a free row's + on the same day — not visible in 70-plan-week (no planned breakfast in the shot); align if a shot shows it.
+- The 8 pt strip right of a Week row's ⋯ (and above/below its 44 pt target) no longer opens the recipe.
+- VoiceOver: a planned meal offers its menu twice (row actions rotor + "More for X"); kept — the rotor is faster, the ⋯ is findable. Month ⋯ untested by UI (Month day selection has no stable test hook).
+

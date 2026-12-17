@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-17 · Plan menus you can see · 194d07c5
+- For you: Every planned meal in Plan now has a ⋯ menu beside it, so moving dinner, repeating it weekly, setting a reminder or taking a meal off is one tap away in both Week and Month, and VoiceOver names each menu after its dish.
+- Behind the build: a new UI test, seen failing first, opens a planned dinner's and breakfast's menu and takes them off, and a reviewer and a challenger found four fixes, including a less crowded Month row, that went in before it landed.
+
 ## 2026-12-16 · Pin from the menu · 5e8ebf38
 - For you: Each Groceries item's ⋯ menu now has Pin, so you can keep a staple on your list without swiping, and VoiceOver tells you which items are pinned. The ⋯ on every Groceries and At home row is easier to tap too.
 - Behind the build: a new UI test, seen failing first, pins and unpins an item from its menu and checks every row menu is 44 points square, and a reviewer and a challenger found five fixes that went in before it landed.
