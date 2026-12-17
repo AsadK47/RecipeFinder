@@ -119,6 +119,9 @@ jobs:
 
       # Only main writes the cache (Home Assistant, Element X): per-branch saves filled the 10 GB limit and evicted it.
       - name: Save build cache
+        # A save on a wedged host ran 19 min into the job cap and the log was lost (main 50164383480).
+        timeout-minutes: 6
+        continue-on-error: true
         if: always() && github.ref == 'refs/heads/main' && env.BUILD_OUTPUT == 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
@@ -157,6 +160,8 @@ jobs:
           xcrun simctl shutdown "$SIM" || true
 
       - name: Save booted simulator
+        timeout-minutes: 6
+        continue-on-error: true
         if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
