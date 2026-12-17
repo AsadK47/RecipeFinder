@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-16 CI lane — prepare hangs: `agent/ci-prepare-bounds` — `.github/scripts/within.sh` (time limit + named ::error::, 5 tests in `test_within.py`) around simctl boot 180 s / launchd 420 s (first green run measured 183 s, 49933999458) / bootstatus 600 s / build 900 s; `timeout-minutes` 22 on each `uses: ./.github/actions/prepare` in build.yml (35 in coverage.yml) as the backstop; cache restores `SEGMENT_DOWNLOAD_TIMEOUT_MINS=4` per segment. Review: reviewer + challenger — 3 fixed (stage limits summed 36 min > 30 cap (both); bootstatus 480 s vs measured 403–419 s cached boot (challenger, build.yml:76); cache comment per segment not per archive (both)). Left: Screenshots' own prepare (screenshots.yml) gets the same once this lands. F4 slice 2 (`agent/f4-visible-pin`) is another session's — leave it.
+- CI lane — prepare hangs: ✅ landed 99a87f5c..849b4c22 (green 49941361030). Left: Screenshots' own boot/build steps (screenshots.yml) get within.sh too; read the stage times (`simctl boot:` / `Simulator launchd:` / `bootstatus:` / `Build:`) on the next hung run — launchd wait was 138–183 s on 2 green runs.
 - ✅ F8 tab audit **landed** on main at fc727429 (16:2x, green 49831460779 at 1e5fae8d, same code as `agent/f8-tab-audit-2` cfebab60). Parallel run on `agent/f8-tab-audit-2`: nothing left to do — don't fast-forward it (would diverge); leftover branch.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
@@ -19,15 +19,6 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 Swipes (1) slice 2 ✅ 5e8ebf38. Next: slice 3 — check each long-press `contextMenu` (collections ×2, My Cookbook, Plan ×3, IngredientRowView, RecipeResultsList) has a visible twin. Your diet ✅ (LAUNCH 5). Next must-ship: Launch kit (owner's look). CI lane: Build & Test `prepare` hung to the 30-min cap 3× on 2026-12-16 21:38–22:45 (49911250300, 49911258351) and twice more on UI shard 4 of 49923822580 (jobs 153869284051, 153903452479, 23:00–00:21) — investigate. Take the next BACKLOG item per "How an agent works this file". Candidate: Swipes you can see and trust (1) slice 2 / F4 — KitchenItemRow ⋯ to 44 pt + `accessibilityLabel("More for X")`, then the remaining `.swipeActions`/`contextMenu` (BACKLOG item lists them). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1. UI shard 2 and Screenshots hit their caps (30/45 min) on 2026-12-16 with 0 failures — CI lane.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Prepare time limits** (2026-12-16): evidence — Build & Test 49911258351 prepare 21:38:52→22:10:48 (32 min) and
-  49911250300 prepare 22:15:10→22:43:36 (28 min), both killed at the 30-min job cap with logs lost (jobs API 404
-  BlobNotFound), so the stalled stage is unknown. Fix: step `timeout-minutes` on the prepare call (composite inner steps
-  can't take one; screenshots.yml:59 precedent) fails the step, so the log and `Keep logs if it fails` survive;
-  within.sh names the stage. Stage limits ≥1.4× the slowest measured (cached boot 403–419 s, cold build 8m41s).
-  Rejected: guessing the cause and changing boot/cache logic blind; raising the job cap. **Pre-mortem:** (1) a limit
-  cuts a slow-but-healthy stage → limits ≥2× measured, the stage name and seconds print every run so a near-miss shows;
-  (2) within.sh leaves a hung child alive → `test_hung_pipeline_child_is_stopped_too`; (3) the bash -c loses `$SIM`/
-  `$COVERAGE` → both are exported env (GITHUB_ENV / step env); the branch's own Build & Test run proves it.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

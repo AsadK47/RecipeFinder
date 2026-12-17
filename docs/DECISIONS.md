@@ -4,6 +4,17 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-16 · CI prepare time limits (99a87f5c..849b4c22)
+- evidence — Build & Test 49911258351 prepare 21:38:52→22:10:48 (32 min) and
+  49911250300 prepare 22:15:10→22:43:36 (28 min), both killed at the 30-min job cap with logs lost (jobs API 404
+  BlobNotFound), so the stalled stage is unknown. Fix: step `timeout-minutes` on the prepare call (composite inner steps
+  can't take one; screenshots.yml:59 precedent) fails the step, so the log and `Keep logs if it fails` survive;
+  within.sh names the stage. Stage limits ≥1.4× the slowest measured (cached boot 403–419 s, cold build 8m41s).
+  Rejected: guessing the cause and changing boot/cache logic blind; raising the job cap. **Pre-mortem:** (1) a limit
+  cuts a slow-but-healthy stage → limits ≥1.4× measured, the stage name and seconds print every run so a near-miss shows;
+  (2) within.sh leaves a hung child alive → `test_hung_pipeline_child_is_stopped_too`; (3) the bash -c loses `$SIM`/
+  `$COVERAGE` → both are exported env (GITHUB_ENV / step env); the branch's own Build & Test run proves it.
+
 ## 2026-12-16 · Swipes slice 2: row ⋯ menus (5978444f..5e8ebf38)
 - one `RowMenuButton` for the three row ⋯ (DRY; Pantry alerts' copy was
   already 44 pt, Kitchen/Groceries were 18 × 36). Hit area grows by negative padding (−4 vertical and leading, −8 trailing):
