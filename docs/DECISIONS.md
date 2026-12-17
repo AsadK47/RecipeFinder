@@ -4,6 +4,19 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-17 · CI sim seed for a new runner image (d4f15ed7..a49e0bb8)
+- xcode-27 runners are moving to Xcode 27.3 (27C47, new device UDID 60A4A74A…); 49 of 50 jobs since 12-16 18:00 ran
+  27B52 and restored `simulator-27B52-24A434-D8FA6D74…-v1`, the one 27C47 job (154023602523) missed and hung in
+  bootstatus >600 s. main saved the simulator only when its gate ran tests, which it skips for already-tested commits,
+  so no 27C47 key would ever be saved. Seeding runs after `Save build cache` in its own `continue-on-error` step (both
+  reviewers: inside prepare's 22-min step a hung seed plus a cold build turned main red and lost the build cache);
+  main's job cap is 40 min. Uncached boots run bootstatus before booting services out — a hypothesis
+  (challenger); with it a forced miss (49985581234) was ready in 381 s and a real 27C47 miss (49990264451) in 427 s
+  (bootstatus 64 s, was >600). An uncached device boots after Build: beside a first boot the 27C47 build took 865 s vs
+  119 s with none (main 49987003102). Rejected: pinning 27B52 in select-xcode (the
+  UDID differs per image, so the key misses anyway, and it breaks when the image drops 27B52). Open: seeding needs
+  main's own job to land on a 27C47 runner; until then 27C47 shards cold-boot (now expected to finish).
+
 ## 2026-12-17 · F4 collection row ⋯ (f2707990..69e6f6da)
 - **F4 collection row ⋯** (2026-12-17, landed 69e6f6da): ⋯ laid over the `RecipeLink` (`.overlay(alignment: .trailing)`), not inside
   `RecipeRow`'s label — a Menu inside a NavigationLink label can lose its tap to the link. `RecipeRow.trailingReserve`

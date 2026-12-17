@@ -229,7 +229,9 @@ All in `.github/` (`ls .github/workflows` for the current set; each YAML's heade
 | `script-tests.yml` "Script tests" | push to `main` / `agent/**` or PR touching any `*.py`, `CHANGELOG.md`, manual | ubuntu, ~10 s: compiles every tracked `.py`, runs every tracked `test_*.py`, `website-behind-the-build.py --check` (Python 3.12+) |
 
 - `.github/actions/prepare` — composite action shared by unit, UI and coverage jobs: quiets the runner, restores
-  file dates and the DerivedData cache, boots a (cached) simulator and builds for testing. Only `main` writes caches. Each slow stage runs under
+  file dates and the DerivedData cache, boots a cached simulator then builds (an uncached one boots after the build; boot logic in
+  `.github/scripts/boot-simulator.sh`). Only `main` writes caches; it seeds a booted simulator for each new Xcode/runtime/device
+  key even when its gate skips the tests. Each slow stage runs under
   `.github/scripts/within.sh` (named time limit) and callers cap the step with `timeout-minutes` below the job's, so a
   hang fails with its log kept.
 - `.github/actions/select-xcode` — every app job (Build & Test, Coverage, Screenshots, TestFlight) runs on the
