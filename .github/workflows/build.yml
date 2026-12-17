@@ -118,7 +118,7 @@ jobs:
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: DerivedData
-          key: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ github.sha }}
+          key: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ env.RUNNER_IMAGE }}-${{ github.sha }}
 
       # main saves a booted, emptied simulator for every later run, once per Xcode, runtime and device (branches can't
       # save caches other branches read). Most main runs skip the tests (commit already tested), so a new runner image

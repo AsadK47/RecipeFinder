@@ -39,13 +39,14 @@ runs:
     # A stalled cache download waits 10 min per 128 MB segment by default before it gives up as a miss; 4 min per
     # segment still fits the slowest restore measured (3 MB/s = ~43 s a segment).
     - name: Restore build cache
+      id: ddcache
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       env:
         SEGMENT_DOWNLOAD_TIMEOUT_MINS: '4'
       with:
         path: DerivedData
-        key: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ github.sha }}
-        restore-keys: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-
+        key: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ env.RUNNER_IMAGE }}-${{ github.sha }}
+        restore-keys: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ env.RUNNER_IMAGE }}-
 
     - name: Pick simulator
       shell: bash
@@ -77,7 +78,7 @@ runs:
     # Booting services out as soon as launchd answers leaves the simulator idle. Nothing else runs meanwhile: alongside
     # it the cache restore went 0:12 -> 2-3.5 min and a build 0:43 -> 6+ min.
     - name: Boot simulator
-      if: inputs.boot == 'true' && steps.simcache.outputs.cache-hit == 'true'
+      if: inputs.boot == 'true' && steps.simcache.outputs.cache-hit == 'true' && steps.ddcache.outputs.cache-matched-key != ''
       shell: bash
       env:
         HIT: 'true'
@@ -99,9 +100,10 @@ runs:
 
     # An uncached device boots after the build: beside a first boot the same 27C47 build took 865 s (job of run
     # 49990264451) against 119 s with no simulator running (main 49987003102). build-for-testing needs no booted device.
-    - name: Boot simulator (uncached)
-      if: inputs.boot == 'true' && steps.simcache.outputs.cache-hit != 'true'
+    # A cold build (no DerivedData restored) also waits: beside a cached booted device it passed 900 s (50077727494).
+    - name: Boot simulator (after build)
+      if: inputs.boot == 'true' && (steps.simcache.outputs.cache-hit != 'true' || steps.ddcache.outputs.cache-matched-key == '')
       shell: bash
       env:
-        HIT: 'false'
+        HIT: ${{ steps.simcache.outputs.cache-hit == 'true' }}
       run: .github/scripts/boot-simulator.sh

@@ -1,7 +1,8 @@
 name: Select Xcode
 description: Switch the runner to the newest installed Xcode of the required major version and fail early if it's missing.
 # App Store Connect rejects uploads not built with the current iOS SDK (ITMS-90725: iOS 27 SDK from April 2027).
-# Leaves XCODE_BUILD (e.g. 27A123) in the env so caches tied to a compiler version can key on it.
+# Leaves XCODE_BUILD (e.g. 27A123) and RUNNER_IMAGE (e.g. 20261216) in the env so caches tied to a compiler version
+# can key on them: images 20261123 and 20261216 both ship 27B52, yet one's DerivedData rebuilt 243 files on the other.
 
 inputs:
   major:
@@ -28,4 +29,5 @@ runs:
         sudo xcode-select -s "$APP/Contents/Developer"
         BUILD=$(/usr/libexec/PlistBuddy -c 'Print :ProductBuildVersion' "$APP/Contents/version.plist")
         echo "XCODE_BUILD=$BUILD" >> "$GITHUB_ENV"
-        echo "Using $APP ($BUILD)"
+        echo "RUNNER_IMAGE=${ImageVersion:-unknown}" >> "$GITHUB_ENV"
+        echo "Using $APP ($BUILD) on image ${ImageVersion:-unknown}"
