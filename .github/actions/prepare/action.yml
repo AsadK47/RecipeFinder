@@ -88,7 +88,7 @@ runs:
         W=.github/scripts/within.sh
         S=$(date +%s)
         $W 180 "simctl boot" -- xcrun simctl boot "$SIM"
-        $W 300 "Simulator launchd" -- bash -c 'until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done'
+        $W 420 "Simulator launchd" -- bash -c 'until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done'
         for L in chronod apsd healthd healthappd fitnessintelligenced fitcore fitnesscoachingd newsd suggestd \
                  mediaanalysisd photoanalysisd siriactionsd siriinferenced siriknowledged assistantd triald \
                  mobileassetd weatherd itunescloudd spotlightknowledged corespotlightservice searchd \
