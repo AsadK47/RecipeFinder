@@ -68,6 +68,7 @@ struct RecipePickerForCollectionSheet: View {
                                     }
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("collectionPicker.recipe")
                         }
                     }
                     .padding(.horizontal)

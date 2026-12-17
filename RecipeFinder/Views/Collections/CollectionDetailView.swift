@@ -107,22 +107,34 @@ struct CollectionDetailView: View {
             LazyVStack(spacing: AppTheme.cardVerticalSpacing) {
                 ForEach(collectionRecipes) { recipe in
                     RecipeLink(recipe: recipe) {
-                        RecipeRow(recipe: recipe)
+                        RecipeRow(recipe: recipe, trailingReserve: RecipeRow.menuReserve)
                     }
                     // `.swipeActions` only works inside a List; in this LazyVStack it never fired.
                     .contextMenu {
-                        Button(role: .destructive) {
-                            remove(recipe)
-                        } label: {
-                            Label("Remove from Collection", systemImage: "minus.circle")
-                        }
+                        removeButton(recipe)
                     }
                     .accessibilityAction(named: "Remove from Collection") { remove(recipe) }
+                    // The long-press's visible twin (SHIP_BAR F4): over the link, not inside it, so a tap opens the
+                    // menu rather than the recipe; the row keeps its last 32 pt clear for it.
+                    .overlay(alignment: .trailing) {
+                        RowMenuButton(accessibilityLabel: "More for \(recipe.name)", bleedsIntoPadding: false) {
+                            removeButton(recipe)
+                        }
+                        .accessibilityIdentifier("collection.recipe.more")
+                    }
                 }
             }
             .padding(.horizontal, AppTheme.spacing16)
             .padding(.vertical, AppTheme.spacing12)
             .padding(.bottom, AppTheme.spacing100)
+        }
+    }
+
+    private func removeButton(_ recipe: RecipeModel) -> some View {
+        Button(role: .destructive) {
+            remove(recipe)
+        } label: {
+            Label("Remove from Collection", systemImage: "minus.circle")
         }
     }
 

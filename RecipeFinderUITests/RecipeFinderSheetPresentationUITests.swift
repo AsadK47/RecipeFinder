@@ -634,6 +634,52 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         emptyToBuy(app)
     }
 
+    /// F4: a recipe in a collection comes out through a visible 44 pt ⋯ named "More for <recipe>" (long-press only
+    /// until now); Remove from Collection takes its row off the screen within 1 s (F3).
+    @MainActor
+    func testCollectionRecipeRemovesWithoutALongPress() {
+        let app = launchApp()
+        dismissBadgeSheet(app)
+        // A badge sheet at launch swallows launchApp's Recipes tap; tap it again once the sheet is gone.
+        app.tabBars.buttons["Recipes"].tap()
+        tapWhenReady(element(app, id: "recipes.filter"), "Recipes should offer Filter beside search.")
+        tapWhenReady(element(app, id: "filters.collections"), "Filters should lead to all collections.")
+        // A fresh name each run, so a collection left by an earlier run on this simulator can't be the one tested.
+        let name = "F4 Remove \(UUID().uuidString.prefix(8))"
+        let newCollection = app.buttons.matching(NSPredicate(format: "label == 'Create Collection' OR label == 'New collection'"))
+        tapWhenReady(newCollection.firstMatch, "Collections should offer a new collection.")
+        let field = app.textFields["Collection name"]
+        tapWhenReady(field, "New collection should ask for a name.")
+        field.typeText(name)
+        let create = app.buttons["Create"]
+        XCTAssertTrue(create.waitForExistence(timeout: 5), "New collection should offer Create.")
+        assertVisibleChange(app, "Create closes the new-collection sheet", .disappears(create)) { create.tap() }
+        let cards = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name))
+        guard let card = firstHittable(cards) else { return XCTFail("The new collection should be listed.") }
+        card.tap()
+
+        tapWhenReady(app.buttons.matching(NSPredicate(format: "label == 'Add Recipes'")).firstMatch,
+                     "An empty collection should offer Add Recipes.")
+        tapWhenReady(app.buttons.matching(identifier: "collectionPicker.recipe").firstMatch,
+                     "Add Recipes should list the library.")
+        dismissBadgeSheet(app)
+        tapWhenReady(app.buttons["sheet.close"].firstMatch, "Add Recipes should close with ✕.")
+        dismissBadgeSheet(app)
+
+        let more = app.buttons["collection.recipe.more"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "A recipe in the collection should show its ⋯ (F4).")
+        assertHitTarget(more, "Collection recipe ⋯")
+        XCTAssertTrue(more.label.hasPrefix("More for "), "VoiceOver should name the recipe: \(more.label)")
+        keepShot(app, "Collection recipe with its menu")
+        // The ⋯ sits over the row's link: a tap opens the menu, not the recipe.
+        more.tap()
+        let remove = app.buttons["Remove from Collection"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "The recipe's menu should offer Remove from Collection.")
+        checkpoint(app, "collection recipe menu")
+        assertVisibleChange(app, "Remove from Collection takes the row off", .disappears(more),
+                            .appears(app.staticTexts["No Recipes Yet"])) { remove.tap() }
+    }
+
     /// F11: with an empty library, Plan's recipe picker offers Add a recipe, which opens the add-recipe sheet once the
     /// picker has closed (a sheet presented mid-dismissal is dropped). `-ui-empty-library` empties what the app shows,
     /// never the store, so later tests on this simulator keep their recipes.

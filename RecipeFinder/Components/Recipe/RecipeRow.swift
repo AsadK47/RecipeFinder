@@ -3,6 +3,12 @@ import SwiftUI
 /// Compact recipe row (image, name, category · difficulty, tags, favourite heart); one shared row so collection screens don't drift apart.
 struct RecipeRow: View {
     let recipe: RecipeModel
+    /// Clear space kept at the row's trailing end for a control laid over it (a `RowMenuButton`), so the heart and
+    /// text never sit under it.
+    var trailingReserve: CGFloat = 0
+
+    /// A 44 pt ⋯ over the card's edge, less the card's own 12 pt padding.
+    static let menuReserve: CGFloat = AppTheme.height44 - AppTheme.spacing12
 
     var body: some View {
         HStack(spacing: AppTheme.spacing12) {
@@ -46,6 +52,12 @@ struct RecipeRow: View {
                 Image(systemName: "heart.fill")
                     .font(.caption)
                     .foregroundStyle(.red)
+            }
+
+            if trailingReserve > 0 {
+                Color.clear
+                    .frame(width: trailingReserve)
+                    .accessibilityHidden(true)
             }
         }
         .padding(AppTheme.spacing12)
