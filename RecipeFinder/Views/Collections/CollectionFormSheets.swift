@@ -133,3 +133,27 @@ struct EditCollectionSheet: View {
         .listRowInsets(EdgeInsets())
     }
 }
+
+extension View {
+    /// The one Delete Collection confirmation, shared by the collections grid's long-press and the collection's own
+    /// ⋯ menu so both say the same thing. `onDeleted` runs after the delete (the collection's screen closes itself).
+    func deleteCollectionAlert(
+        _ collection: Binding<RecipeCollection?>,
+        manager: any CollectionManaging,
+        onDeleted: @escaping () -> Void = {}
+    ) -> some View {
+        alert("Delete Collection", isPresented: .isPresent(collection)) {
+            Button("Delete", role: .destructive) {
+                if let c = collection.wrappedValue {
+                    manager.delete(c)
+                    HapticManager.shared.delete()
+                    onDeleted()
+                }
+                collection.wrappedValue = nil
+            }
+            Button("Cancel", role: .cancel) { collection.wrappedValue = nil }
+        } message: {
+            Text("\u{201c}\(collection.wrappedValue?.name ?? "")\u{201d} will be deleted. Your recipes won't be affected.")
+        }
+    }
+}

@@ -34,15 +34,7 @@ struct CollectionsInlineView: View {
         .sheet(item: $collectionToEdit) { collection in
             EditCollectionSheet(collection: collection, manager: manager)
         }
-        .alert("Delete Collection", isPresented: .isPresent($collectionToDelete)) {
-            Button("Delete", role: .destructive) {
-                if let c = collectionToDelete { manager.delete(c) }
-                collectionToDelete = nil
-            }
-            Button("Cancel", role: .cancel) { collectionToDelete = nil }
-        } message: {
-            Text("\u{201c}\(collectionToDelete?.name ?? "")\u{201d} will be deleted. Your recipes won't be affected.")
-        }
+        .deleteCollectionAlert($collectionToDelete, manager: manager)
     }
 
     private var collectionGrid: some View {

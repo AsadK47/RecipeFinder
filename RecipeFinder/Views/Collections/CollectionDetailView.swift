@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Shows all recipes in a collection; swipe-to-delete removes from the collection.
+/// Shows all recipes in a collection; long-press removes one, and the ⋯ menu renames or deletes the collection (the
+/// grid's long-press menu, made visible — SHIP_BAR F4).
 struct CollectionDetailView: View {
     let collection: RecipeCollection
     @Environment(\.recipeStore) private var recipeStore
@@ -12,6 +13,9 @@ struct CollectionDetailView: View {
     @State private var addRecipeAfterPicker = false
     @Environment(\.openAddRecipe) private var openAddRecipe
     @State private var shoppingListFeedback: String?
+    @State private var collectionToEdit: RecipeCollection?
+    @State private var collectionToDelete: RecipeCollection?
+    @Environment(\.dismiss) private var dismiss
 
     private var collectionRecipes: [RecipeModel] {
         let ids = Set(currentCollection.recipeIDs)
@@ -53,9 +57,33 @@ struct CollectionDetailView: View {
                             .adaptiveForegroundColor()
                     }
                     .accessibilityLabel("Add Recipes")
+                    Menu {
+                        Button {
+                            collectionToEdit = currentCollection
+                        } label: {
+                            Label("Rename / Recolour", systemImage: "pencil")
+                        }
+                        Button(role: .destructive) {
+                            collectionToDelete = currentCollection
+                        } label: {
+                            Label("Delete Collection", systemImage: "trash")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .adaptiveForegroundColor()
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("More for \(currentCollection.name)")
+                    .accessibilityIdentifier("collection.more")
                 }
             }
         }
+        .sheet(item: $collectionToEdit) { collection in
+            EditCollectionSheet(collection: collection, manager: manager)
+        }
+        // The collection is gone, so its screen closes rather than show a stale copy.
+        .deleteCollectionAlert($collectionToDelete, manager: manager) { dismiss() }
         .sheet(isPresented: $showAddRecipes, onDismiss: {
             guard addRecipeAfterPicker else { return }
             addRecipeAfterPicker = false
