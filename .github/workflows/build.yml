@@ -88,6 +88,7 @@ jobs:
         timeout-minutes: 22
         with:
           boot: ${{ needs.gate.outputs.run }}
+          seed-simulator: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Test
         if: needs.gate.outputs.run == 'true'
@@ -100,10 +101,10 @@ jobs:
             -resultBundlePath TestResults.xcresult -collect-test-diagnostics never \
             -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log
 
-      # main saves a booted, emptied simulator for every later run (once per Xcode version; branches can't save
-      # caches other branches read).
+      # main saves a booted, emptied simulator for every later run (once per Xcode, runtime and device; branches
+      # can't save caches other branches read). It boots one for this even when the gate skips the tests.
       - name: Empty the simulator
-        if: always() && github.ref == 'refs/heads/main' && needs.gate.outputs.run == 'true' && env.SIM_CACHE_HIT != 'true'
+        if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true'
         run: |
           for APP in com.asadkhan.recipefinder com.asadkhan.recipefinderuitests.xctrunner; do
             xcrun simctl uninstall "$SIM" "$APP" || true
@@ -111,7 +112,7 @@ jobs:
           xcrun simctl shutdown "$SIM" || true
 
       - name: Save booted simulator
-        if: always() && github.ref == 'refs/heads/main' && needs.gate.outputs.run == 'true' && env.SIM_CACHE_HIT != 'true'
+        if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ env.SIM_DIR }}

@@ -1,7 +1,7 @@
 name: Prepare and build
 description: Quiet the runner, restore the caches, boot a quiet simulator and build for testing.
 # Shared by Build & Test (unit and UI shard jobs) and Coverage. Expects a full-history checkout.
-# Leaves SIM, SIM_DIR, SIM_KEY and SIM_CACHE_HIT in the env (save-simulator in build.yml uses them).
+# Leaves SIM, SIM_DIR, SIM_KEY, SIM_CACHE_HIT and (once booted) SIM_READY in the env (save-simulator in build.yml uses them).
 # Timings behind each step: BACKLOG "CI under 10 minutes".
 
 inputs:
@@ -11,6 +11,11 @@ inputs:
   boot:
     description: 'false to skip the simulator (main pushes only compile, to save the build cache).'
     default: 'true'
+  seed-simulator:
+    description: >-
+      true on main: when no booted simulator is cached for this runner's Xcode, runtime and device, boot one even if
+      boot is false, so the caller can save it (a new runner image otherwise never gets one: 27C47, 2026-12-17).
+    default: 'false'
 
 runs:
   using: composite
@@ -65,7 +70,7 @@ runs:
     # A simulator's first boot spends ~70s migrating data, and its services then keep all 3 CPUs busy for minutes.
     # A device that already booted once (saved by main, 0.7 GB) is settled in ~130s instead of ~260s.
     - name: Restore booted simulator
-      if: inputs.boot == 'true'
+      if: inputs.boot == 'true' || inputs.seed-simulator == 'true'
       id: simcache
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       env:
@@ -73,32 +78,57 @@ runs:
       with:
         path: ${{ env.SIM_DIR }}
         key: ${{ env.SIM_KEY }}
+        lookup-only: ${{ inputs.boot != 'true' }}   # seeding only needs to know whether one is cached
 
     # Widgets, Health, News, Siri and push start at every boot and their logs keep diagnosticd busy; booting them out
     # (the app uses none) as soon as launchd answers leaves the simulator idle. bootout, not kill: killed services
     # respawn on demand. Nothing else runs meanwhile: alongside it the cache restore went 0:12 -> 2-3.5 min and a
     # build 0:43 -> 6+ min.
     - name: Boot simulator
-      if: inputs.boot == 'true'
+      if: inputs.boot == 'true' || (inputs.seed-simulator == 'true' && steps.simcache.outputs.cache-hit != 'true')
       shell: bash
       env:
         HIT: ${{ steps.simcache.outputs.cache-hit }}
+        SEED_ONLY: ${{ inputs.boot != 'true' }}
       run: |
         echo "SIM_CACHE_HIT=${HIT:-false}" >> "$GITHUB_ENV"
         W=.github/scripts/within.sh
         S=$(date +%s)
-        $W 180 "simctl boot" -- xcrun simctl boot "$SIM"
-        $W 420 "Simulator launchd" -- bash -c 'until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done'
-        for L in chronod apsd healthd healthappd fitnessintelligenced fitcore fitnesscoachingd newsd suggestd \
-                 mediaanalysisd photoanalysisd siriactionsd siriinferenced siriknowledged assistantd triald \
-                 mobileassetd weatherd itunescloudd spotlightknowledged corespotlightservice searchd \
-                 intelligenceplatformd knowledgeconstructiond biomed duetexpertd amsengagementd; do
-          ( xcrun simctl spawn "$SIM" launchctl disable "user/foreground/com.apple.$L"
-            xcrun simctl spawn "$SIM" launchctl bootout "user/foreground/com.apple.$L" ) >/dev/null 2>&1 &
-        done
-        wait
-        $W 600 "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
-        echo "Simulator ready $(( $(date +%s) - S ))s after boot (cached device: ${HIT:-false})"
+        quiet() {
+          for L in chronod apsd healthd healthappd fitnessintelligenced fitcore fitnesscoachingd newsd suggestd \
+                   mediaanalysisd photoanalysisd siriactionsd siriinferenced siriknowledged assistantd triald \
+                   mobileassetd weatherd itunescloudd spotlightknowledged corespotlightservice searchd \
+                   intelligenceplatformd knowledgeconstructiond biomed duetexpertd amsengagementd; do
+            ( xcrun simctl spawn "$SIM" launchctl disable "user/foreground/com.apple.$L"
+              xcrun simctl spawn "$SIM" launchctl bootout "user/foreground/com.apple.$L" ) >/dev/null 2>&1 &
+          done
+          wait
+        }
+        # Inside `if`, bash ignores -e, so each stage returns on failure itself.
+        boot_sim() {
+          $W 180 "simctl boot" -- xcrun simctl boot "$SIM" || return 1
+          $W 420 "Simulator launchd" -- bash -c 'until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done' || return 1
+          if [ "${HIT:-false}" = "true" ]; then
+            quiet
+            $W 600 "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null' || return 1
+          else
+            # A first boot migrates data before it reports booted; booting services out mid-migration left
+            # bootstatus waiting past 600 s on the only uncached boot in 50 jobs (job 154023602523, 27C47), so a
+            # fresh device finishes booting first.
+            $W 600 "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null' || return 1
+            quiet
+          fi
+        }
+        if boot_sim; then
+          echo "SIM_READY=true" >> "$GITHUB_ENV"
+          echo "Simulator ready $(( $(date +%s) - S ))s after boot (cached device: ${HIT:-false})"
+        elif [ "$SEED_ONLY" = "true" ]; then
+          # Seeding is a bonus on a compile-only main run: never fail the build cache save over it.
+          echo "::warning::Simulator did not boot, so none is cached this run"
+          $W 60 "simctl shutdown" -- xcrun simctl shutdown "$SIM" || true
+        else
+          exit 1
+        fi
 
     # Build once, then test that exact build, so compile and test time show separately. No index store, no
     # macro/plugin validation prompts.
