@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Shows all recipes in a collection; long-press removes one, and the ⋯ menu renames or deletes the collection (the
-/// grid's long-press menu, made visible — SHIP_BAR F4).
+/// Shows all recipes in a collection; a row's ⋯ or a long-press removes one, and the toolbar ⋯ renames or deletes the
+/// collection (the grid's long-press menu, made visible — SHIP_BAR F4).
 struct CollectionDetailView: View {
     let collection: RecipeCollection
     @Environment(\.recipeStore) private var recipeStore
