@@ -32,8 +32,10 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - ✅ builder agent 2026-12-17 21:45: `agent/ci-test-no-resolve` **landed** 13c9f695 (green 50160797002 at 364980a7, same tree): Build 57 s, unit tests green, job 17m32s. "Host settle" hit its 300 s cap at load 42 — the wait costs 5 min; check main's run (Seed/Save steps unchanged path: SIM_READY now set after build) and whether tests stay green with SETTLE_LIMIT lower.
 
+- 🚧 builder agent 2026-12-17 22:30: main bda3d96c Build & Test 50164383480 ❌: prepare ✅ 11m41s, unit Test hit its 12-min step cap (21:53→22:06), then "Save build cache" hung 19 min to the 40-min job cap → cancelled, log 404. Branch run of the same tree (50160797002) was green → host variance, cause unknown. Pushed `agent/ci-save-cap` effca95b: both main cache saves get timeout-minutes 6 + continue-on-error so the log survives (main-only steps; branch CI only proves the YAML runs).
+
 ## Next action
-**First:** check main 13c9f695's Build & Test (main pushes seed/save the simulator; "Host settle:" load). If green, try SETTLE_LIMIT 120 on a branch to win back ~3 min. Then `agent/ci-ui-step-cap` d963971a (rebase on main), then Swipes (2) `agent/f4-swipe-ui-tests-2` ba72af83 dispatch. Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
+**First:** `agent/ci-save-cap` effca95b — Build & Test green → fast-forward main; main's run then keeps its log either way: read "Host settle:" load and where Test spends its 12 min. If Test stalls under load again, raise SETTLE_LOAD wait or quiet diagnosticd/ScreenTimeAgent/geod. Then `agent/ci-ui-step-cap` d963971a, then Swipes (2) `agent/f4-swipe-ui-tests-2` ba72af83 dispatch. Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
