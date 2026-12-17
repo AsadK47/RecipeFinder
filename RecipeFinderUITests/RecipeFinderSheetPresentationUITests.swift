@@ -251,6 +251,44 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         tapWhenReady(app.buttons["To buy"], "The switch should lead back to the shopping list.")
     }
 
+    /// F4 slice 3: a planned dinner's Repeat weekly, reminders and Take off (long-press only until now) are in a
+    /// visible 44 pt ⋯ named "More for <dish>", and Take off from it frees the night again.
+    @MainActor
+    func testPlannedDinnerMenuWithoutALongPress() {
+        let app = launchApp()
+        app.tabBars.buttons["Plan"].tap()
+
+        // A free dinner ahead: step through the days (a week on every 7) until one offers Pick dinner.
+        let add = app.buttons["plan.add.Dinner"]
+        let next = app.buttons["plan.next"]
+        for attempt in 0..<28 where !add.waitForExistence(timeout: 1) {
+            if attempt > 0, attempt % 7 == 0, next.exists { next.tap() }
+            let cell = app.buttons["plan.day.\(attempt % 7)"]
+            if cell.exists { cell.tap() }
+        }
+        tapWhenReady(add, "A free day ahead should offer Pick dinner.")
+        let pick = app.buttons.matching(identifier: "mealPicker.recipe").firstMatch
+        tapWhenReady(pick, "Pick dinner should open the recipe picker.")
+        dismissBadgeSheet(app)
+
+        let more = app.buttons["plan.meal.Dinner.more"]
+        scrollClearOfTabBar(more, in: app)
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "A planned dinner should show its ⋯ menu (F4).")
+        assertHitTarget(more, "Planned dinner ⋯")
+        XCTAssertTrue(more.label.hasPrefix("More for "), "VoiceOver should name the dish: \(more.label)")
+
+        more.tap()
+        let repeatWeekly = app.buttons["Repeat weekly"]
+        XCTAssertTrue(repeatWeekly.waitForExistence(timeout: 5), "The dinner's menu should offer Repeat weekly.")
+        XCTAssertTrue(app.buttons["Remind me…"].exists, "The dinner's menu should offer a reminder.")
+        repeatWeekly.tap()
+        dismissBadgeSheet(app)
+        tapWhenReady(more, "The ⋯ should still be there after Repeat weekly.")
+        let stop = app.buttons["Take off and stop repeating"]
+        XCTAssertTrue(stop.waitForExistence(timeout: 5), "A repeating dinner's menu should offer to take it off and stop.")
+        assertVisibleChange(app, "Take off from the ⋯ frees the night", .appears(add)) { stop.tap() }
+    }
+
     /// Drags in short, held steps until `element` is hittable: a flick can throw a row past the top, and a lazy list
     /// keeps a row under the tab bar that `exists` (see testDeletingStoresLeavesNoBlankCell).
     @MainActor

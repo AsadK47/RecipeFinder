@@ -4,6 +4,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 ## In progress (open threads only)
 - CI lane — prepare hangs: ✅ landed 99a87f5c..849b4c22 (green 49941361030). Left: Screenshots' own boot/build steps (screenshots.yml) get within.sh too; read the stage times (`simctl boot:` / `Simulator launchd:` / `bootstatus:` / `Build:`) on the next hung run — launchd wait was 138–183 s on 2 green runs.
+- 🚧 builder agent 2026-12-17 Swipes (1) slice 3 / F4 — Plan ×3 contextMenus get a visible ⋯ (`RowMenuButton`) on `agent/f4-plan-menu`; red twin `agent/f4-plan-menu-red`. Left after: collections ×2, My Cookbook, IngredientRowView, RecipeResultsList.
 - ✅ F8 tab audit **landed** on main at fc727429 (16:2x, green 49831460779 at 1e5fae8d, same code as `agent/f8-tab-audit-2` cfebab60). Parallel run on `agent/f8-tab-audit-2`: nothing left to do — don't fast-forward it (would diverge); leftover branch.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
@@ -19,6 +20,12 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 Swipes (1) slice 3c ✅ 2026-12-17 (My Cookbook, ingredient row, Recipes list already twinned). Left in slice 3: Plan ×3 on `agent/f4-plan-menu` and collections + Remove from Collection on `agent/f4-collection-menu` — their lanes land them; then Swipes (2) UI tests for row swipes. Your diet ✅ (LAUNCH 5). Next must-ship: Launch kit (owner's look). CI lane: Build & Test `prepare` hung to the 30-min cap 3× on 2026-12-16 21:38–22:45 (49911250300, 49911258351) and twice more on UI shard 4 of 49923822580 (jobs 153869284051, 153903452479, 23:00–00:21) — investigate. Take the next BACKLOG item per "How an agent works this file". Candidate: Swipes you can see and trust (1) slice 2 / F4 — KitchenItemRow ⋯ to 44 pt + `accessibilityLabel("More for X")`, then the remaining `.swipeActions`/`contextMenu` (BACKLOG item lists them). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1. UI shard 2 and Screenshots hit their caps (30/45 min) on 2026-12-16 with 0 failures — CI lane.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **F4 slice 3 Plan ⋯** (2026-12-17): Week's dinner card and meal rows and Month's planned-meal rows get the same
+  `RowMenuButton` ⋯ as Groceries, holding the long-press menu (`PlanDay.actions` / Repeat + reminders); long-press
+  and swipe kept. Month's trash became the ⋯ with Take off as its last item (challenger: card + bin + ⋯ + bell + handle left 75 pt of text on a 375 pt phone, Screen rule 3). Pre-mortem: (1) ⋯ inside the row's open Button
+  would open the recipe instead → ⋯ sits beside the Button, `testPlannedDinnerMenuWithoutALongPress` taps it and
+  expects the menu; (2) ⋯ under 44 pt or unnamed → `assertHitTarget` + "More for" label check; (3) a past (cooked)
+  day shows an empty ⋯ → hidden when `PlanDay.actions` is empty; screenshot 70-plan-week looked at.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
