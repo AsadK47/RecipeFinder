@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Usage: boot-simulator.sh  (needs SIM; HIT=true when the device came from the booted-simulator cache)
+# Usage: boot-simulator.sh  (needs SIM; HIT=true when the device came from the booted-simulator cache;
+#   BOOT_LIMIT / LAUNCHD_LIMIT / BOOTSTATUS_LIMIT seconds override the 180 / 420 / 600 stage caps)
 # Boots $SIM, boots out services the app never uses, and waits until it reports booted. Each stage is capped by
 # within.sh so a stall fails as a named step. On success appends SIM_READY=true and SIM_CACHE_HIT to $GITHUB_ENV.
 # Used by the prepare action (every test job) and build.yml's "Seed booted simulator" (main only).
@@ -21,16 +22,16 @@ quiet() {
   wait
 }
 
-$W 180 "simctl boot" -- xcrun simctl boot "$SIM"
-$W 420 "Simulator launchd" -- bash -c 'until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done'
+$W "${BOOT_LIMIT:-180}" "simctl boot" -- xcrun simctl boot "$SIM"
+$W "${LAUNCHD_LIMIT:-420}" "Simulator launchd" -- bash -c 'until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done'
 if [ "${HIT:-false}" = "true" ]; then
   quiet
-  $W 600 "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
+  $W "${BOOTSTATUS_LIMIT:-600}" "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
 else
   # Hypothesis (one sample so far): a first boot migrates data before it reports booted, and booting services out
   # mid-migration left bootstatus waiting past 600 s (job 154023602523, Xcode 27C47, the only uncached boot in 50
   # jobs). So a fresh device finishes booting first, then is quieted.
-  $W 600 "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
+  $W "${BOOTSTATUS_LIMIT:-600}" "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
   quiet
 fi
 echo "SIM_READY=true" >> "$GITHUB_ENV"
