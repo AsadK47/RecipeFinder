@@ -324,13 +324,16 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
                       "Return on To buy should add the item and close the suggestions.")
 
-        // The tick is the row's one VoiceOver stop (the name Text is hidden from accessibility); its value says
-        // "Pinned" once the row is pinned.
-        let row = app.buttons.matching(NSPredicate(format: "label == %@", name)).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "The new item should be on To buy.")
-        scrollClearOfTabBar(row, in: app)
-        let pinnedTick = app.buttons.matching(NSPredicate(format: "label == %@ AND value CONTAINS 'Pinned'", name))
-            .firstMatch
+        // A new item can land below the fold of a lazy list: scroll its ⋯ (known by name) into reach first.
+        let more = app.buttons["More for \(name)"]
+        scrollClearOfTabBar(more, in: app)
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "The new item should be on To buy.")
+        // The tick is the row's one VoiceOver stop, labelled with the name; its value says "Pinned" once pinned.
+        let named = NSPredicate(format: "label == %@", name)
+        let row = app.descendants(matching: .any).matching(named).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "The row should carry the item's name.")
+        let pinnedTick = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ AND value CONTAINS 'Pinned'", name)).firstMatch
         XCTAssertFalse(pinnedTick.exists, "A new item should start unpinned.")
         checkpoint(app, "before the pin swipe")
         assertVisibleChange(app, "A swipe right pins \(name)", .appears(pinnedTick)) {
@@ -364,7 +367,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     }
 
     /// F4 / Swipes (2): Profile › My Cookbook's strip of pages scrolls sideways with a swipe — the first page slides
-    /// off to the left and the last of the five seeded cooks comes into reach.
+    /// off to the left and a page that was off screen comes into view; two swipes right bring the first page back.
     @MainActor
     func testCookbookPagesSwipeSideways() {
         // Not `launchApp`: its Recipes tap can land under the Badge Earned cover the seeded cooks raise.
@@ -386,28 +389,33 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         checkpoint(app, "before the cookbook swipe")
         strip.swipeLeft()
         strip.swipeLeft()
-        waitUntilScrollSettles(pages.firstMatch)  // the first page still in the lazy stack
-        let after = fullyOnScreen(pages, in: app)
+        let after = settledPages(pages, in: app)
         XCTAssertFalse(after.contains(firstName), "Swiping left should slide the newest page off: \(after)")
         XCTAssertFalse(after.subtracting(before).isEmpty,
                        "Swiping left should bring a page into view that wasn't before: \(before) → \(after)")
         strip.swipeRight()
         strip.swipeRight()
-        waitUntilScrollSettles(pages.matching(NSPredicate(format: "label == %@", firstName)).firstMatch)
-        XCTAssertTrue(fullyOnScreen(pages, in: app).contains(firstName), "Swiping right should bring the newest page back.")
+        let back = settledPages(pages, in: app)
+        XCTAssertTrue(back.contains(firstName), "Swiping right should bring the newest page back: \(back)")
     }
 
-    /// A fling keeps decelerating (and bounces at the ends) after the swipe returns: wait until `element` holds still,
-    /// or is gone from a lazy stack, before reading frames.
+    /// A fling keeps decelerating (and bounces at the ends) after the swipe returns, and a lazy stack swaps pages in and
+    /// out as it goes: wait until every loaded page holds the same position on two reads 0.3 s apart (≤ 6 s), then
+    /// return the pages wholly on screen.
     @MainActor
-    private func waitUntilScrollSettles(_ element: XCUIElement) {
-        var last = element.exists ? element.frame.minX : .nan
+    private func settledPages(_ pages: XCUIElementQuery, in app: XCUIApplication) -> Set<String> {
+        func positions() -> [String: CGFloat] {
+            Dictionary(pages.allElementsBoundByIndex.filter(\.exists).map { ($0.label, $0.frame.minX) },
+                       uniquingKeysWith: { first, _ in first })
+        }
+        var last = positions()
         for _ in 0..<20 {
-            Thread.sleep(forTimeInterval: 0.25)
-            let now = element.exists ? element.frame.minX : .nan
-            if now == last || (now.isNaN && last.isNaN) { return }
+            Thread.sleep(forTimeInterval: 0.3)
+            let now = positions()
+            if now == last { break }
             last = now
         }
+        return fullyOnScreen(pages, in: app)
     }
 
     /// Labels of the pages wholly inside the window's width (a page half off either side doesn't count).
