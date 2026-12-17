@@ -10,14 +10,23 @@ S=$(date +%s)
 echo "SIM_CACHE_HIT=${HIT:-false}" >> "$GITHUB_ENV"
 
 # Widgets, Health, News, Siri and push start at every boot and their logs keep diagnosticd busy; booting them out
-# (the app uses none) leaves the simulator idle. bootout, not kill: killed services respawn on demand.
+# (the app uses none) leaves the simulator idle. bootout, not kill: killed services respawn on demand. Labels come from
+# the simulator's own list (sim-labels.sh): main 50177552765 sat at load 390-460 for 11 min with jetpackassetd,
+# promotedcontentd, maild and spotlightknowledged.updater at 20-81 % CPU each, none of them on the old guessed list.
 quiet() {
-  for L in chronod apsd healthd healthappd fitnessintelligenced fitcore fitnesscoachingd newsd suggestd \
+  local labels
+  labels=$(xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | .github/scripts/sim-labels.sh \
+           chronod apsd healthd healthappd fitnessintelligenced fitcore fitnesscoachingd newsd suggestd \
            mediaanalysisd photoanalysisd siriactionsd siriinferenced siriknowledged assistantd triald \
-           mobileassetd weatherd itunescloudd spotlightknowledged corespotlightservice searchd \
-           intelligenceplatformd knowledgeconstructiond biomed duetexpertd amsengagementd; do
-    ( xcrun simctl spawn "$SIM" launchctl disable "user/foreground/com.apple.$L"
-      xcrun simctl spawn "$SIM" launchctl bootout "user/foreground/com.apple.$L" ) >/dev/null 2>&1 &
+           mobileassetd weatherd itunescloudd spotlightknowledged spotlightknowledged.updater corespotlightservice \
+           searchd intelligenceplatformd knowledgeconstructiond biomed duetexpertd amsengagementd \
+           jetpackassetd promotedcontentd maild rapportd) || true
+  echo "Quieting: $(echo $labels)"
+  for L in $labels; do
+    ( for D in user/foreground system; do
+        xcrun simctl spawn "$SIM" launchctl disable "$D/$L"
+        xcrun simctl spawn "$SIM" launchctl bootout "$D/$L"
+      done ) >/dev/null 2>&1 &
   done
   wait
 }
