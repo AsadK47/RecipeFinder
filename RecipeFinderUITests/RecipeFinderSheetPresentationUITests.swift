@@ -712,6 +712,58 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertFalse(addRecipe.exists, "The picker should have closed under the add-recipe sheet.")
     }
 
+    /// F4: a collection's Rename / Recolour and Delete (long-press only on the collections grid until now) are in a
+    /// visible 44 pt ⋯ on the collection's own screen, named "More for <collection>"; Delete asks first, then closes
+    /// the screen and the card is gone from the grid.
+    @MainActor
+    func testCollectionMenuRenamesAndDeletesWithoutALongPress() {
+        let app = launchApp()
+        dismissBadgeSheet(app)
+        // A badge sheet at launch swallows launchApp's Recipes tap; tap it again once the sheet is gone.
+        app.tabBars.buttons["Recipes"].tap()
+        tapWhenReady(element(app, id: "recipes.filter"), "Recipes should offer Filter beside search.")
+        tapWhenReady(element(app, id: "filters.collections"), "Filters should lead to all collections.")
+        // A fresh name each run, so a collection left by an earlier run on this simulator can't be the one tested.
+        let name = "F4 Menu \(Int.random(in: 100...999))"
+        let newCollection = app.buttons.matching(NSPredicate(format: "label == 'Create Collection' OR label == 'New collection'"))
+        tapWhenReady(newCollection.firstMatch, "Collections should offer a new collection.")
+        let field = app.textFields["Collection name"]
+        tapWhenReady(field, "New collection should ask for a name.")
+        field.typeText(name)
+        let create = app.buttons["Create"]
+        XCTAssertTrue(create.waitForExistence(timeout: 5), "New collection should offer Create.")
+        assertVisibleChange(app, "Create closes the new-collection sheet", .disappears(create)) { create.tap() }
+        let cards = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name))
+        guard let card = firstHittable(cards) else { return XCTFail("The new collection should be listed.") }
+        card.tap()
+
+        let more = app.buttons["collection.more"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "A collection should show its ⋯ menu (F4).")
+        assertHitTarget(more, "Collection ⋯")
+        XCTAssertEqual(more.label, "More for \(name)", "VoiceOver should name the collection.")
+
+        more.tap()
+        tapWhenReady(app.buttons["Rename / Recolour"], "The collection's menu should offer Rename / Recolour.")
+        let editField = app.textFields["Collection name"]
+        XCTAssertTrue(editField.waitForExistence(timeout: 5), "Rename should show the collection's name.")
+        // Tap the field's far end so the cursor lands after the name, not inside it.
+        editField.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        let renamed = name + " Renamed"
+        editField.typeText(" Renamed")
+        let save = app.buttons["Save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "Rename should offer Save.")
+        assertVisibleChange(app, "Save shows the new name", .appears(app.staticTexts[renamed])) { save.tap() }
+        XCTAssertEqual(more.label, "More for \(renamed)", "The ⋯ should follow the new name.")
+
+        tapWhenReady(more, "The ⋯ should still be there after a rename.")
+        tapWhenReady(app.buttons["Delete Collection"], "The collection's menu should offer Delete Collection.")
+        let confirm = app.alerts.buttons["Delete"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Delete should ask first.")
+        assertVisibleChange(app, "Delete closes the collection's screen", .disappears(more)) { confirm.tap() }
+        let left = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", renamed))
+        XCTAssertFalse(left.firstMatch.waitForExistence(timeout: 2), "The deleted collection should be gone from the grid.")
+    }
+
     /// F11: Discover with nothing in the library shows one invitation, Add a recipe, which opens the add-recipe sheet
     /// (F3: within the 1 s budget) — never a blank feed.
     @MainActor
