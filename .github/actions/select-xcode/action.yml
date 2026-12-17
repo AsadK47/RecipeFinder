@@ -17,7 +17,8 @@ runs:
         MAJOR: ${{ inputs.major }}
       run: |
         echo "Installed: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"
-        ALL=$(ls -d /Applications/Xcode_"$MAJOR"*.app 2>/dev/null | sort -V || true)
+        # Resolve symlinks first: image 20261216 ships Xcode_27.3.0.app -> Xcode_27.3_Release_Candidate.app.
+        ALL=$(for a in /Applications/Xcode_"$MAJOR"*.app; do [ -d "$a" ] && (cd -P "$a" && pwd); done | sort -uV || true)
         # Release builds only: an upload built with a beta or RC Xcode is rejected late by App Store Connect.
         APP=$(grep -viE 'beta|release_candidate|_rc' <<<"$ALL" | tail -1 || true)
         if [ -z "$APP" ]; then
