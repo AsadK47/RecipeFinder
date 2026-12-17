@@ -3,7 +3,9 @@
 # Runs COMMAND and prints how long it took. If it is still running after SECONDS, stops it (and everything it
 # started) and fails with exit 124 and a named ::error::. A job that hits its own timeout-minutes is killed with its
 # log unsaved (Build & Test 49911258351: prepare ran 32 min, log 404), so each slow prepare stage gets a limit
-# well inside the job's. Plain bash 3.2 (macOS /bin/bash).
+# well inside the job's. Every WITHIN_LOAD_EVERY seconds (default 60) it prints the busiest host processes, so a
+# stall names what held the CPU: on image 20261216 git config took 20 s and xcodebuild 3 min to start (50128039373).
+# Plain bash 3.2 (macOS /bin/bash).
 set -u
 if [ $# -lt 4 ] || [ "$3" != "--" ]; then
   echo "usage: within.sh SECONDS LABEL -- COMMAND [ARGS...]" >&2
@@ -15,6 +17,8 @@ shift 3
 
 set -m   # the command gets its own process group, so a pipeline's children stop with it
 start=$(date +%s)
+every=${WITHIN_LOAD_EVERY:-60}
+next=$every
 "$@" &
 pid=$!
 while kill -0 "$pid" 2>/dev/null; do
@@ -24,6 +28,12 @@ while kill -0 "$pid" 2>/dev/null; do
     sleep 3
     kill -KILL -- "-$pid" 2>/dev/null || true
     exit 124
+  fi
+  elapsed=$(( $(date +%s) - start ))
+  if [ "$elapsed" -ge "$next" ]; then
+    echo "$label busiest processes at ${elapsed}s (load $(sysctl -n vm.loadavg 2>/dev/null || cat /proc/loadavg 2>/dev/null)):"
+    if [ "$(uname)" = Darwin ]; then ps -Ao pcpu,rss,comm -r | head -8; else ps -Ao pcpu,rss,comm --sort=-pcpu | head -8; fi
+    next=$(( elapsed + every ))
   fi
   sleep 1
 done

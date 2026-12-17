@@ -105,9 +105,11 @@ jobs:
           set -o pipefail
           # -collect-test-diagnostics never: no `simctl diagnose` dump after the run (Nuke measured 610s -> 6s).
           # -destination-timeout 300 (default 30 s): image 20261216 runs failed "Unable to find a device" for the booted SIM (50116435281, 50128039373).
-          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
-            -resultBundlePath TestResults.xcresult -collect-test-diagnostics never \
-            -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log
+          # within.sh 660 (step cap 720): logs the busiest host processes each minute and stops before the cap.
+          .github/scripts/within.sh 660 "Test" -- bash -c 'set -o pipefail
+            xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
+              -resultBundlePath TestResults.xcresult -collect-test-diagnostics never \
+              -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log'
 
       # hashFiles('DerivedData/**') timed out at 120 s on a full DerivedData (main 50068348573, 2026-12-17), so the new
       # runner image never got a cache and every run restored the old image's: 243 compiles vs 27, Build cut at 900 s.

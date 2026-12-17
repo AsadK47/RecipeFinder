@@ -8,8 +8,9 @@ import unittest
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "within.sh")
 
 
-def run(*args):
-    return subprocess.run(["bash", SCRIPT, *args], capture_output=True, text=True, timeout=60)
+def run(*args, env=None):
+    return subprocess.run(["bash", SCRIPT, *args], capture_output=True, text=True, timeout=60,
+                          env={**os.environ, **(env or {})})
 
 
 class WithinTests(unittest.TestCase):
@@ -34,6 +35,16 @@ class WithinTests(unittest.TestCase):
         result = run("1", "Build", "--", "bash", "-c", "sleep 30 | cat")
         self.assertEqual(result.returncode, 124)
         self.assertLess(time.monotonic() - start, 15)
+
+    def test_slow_command_logs_the_busiest_host_processes(self):
+        result = run("10", "Test", "--", "sleep", "3", env={"WITHIN_LOAD_EVERY": "1"})
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Test busiest processes at ", result.stdout)
+        self.assertRegex(result.stdout, r"%CPU")
+
+    def test_quick_command_logs_no_processes(self):
+        result = run("10", "Quick step", "--", "true", env={"WITHIN_LOAD_EVERY": "5"})
+        self.assertNotIn("busiest processes", result.stdout)
 
     def test_missing_separator_is_a_usage_error(self):
         result = run("5", "No separator", "true")
