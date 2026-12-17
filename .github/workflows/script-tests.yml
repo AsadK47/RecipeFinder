@@ -65,6 +65,8 @@ jobs:
         run: python3 tools/source-traps-check.py
       - name: Workflows remove the App Store Connect key on failure
         run: python3 tools/workflow-key-cleanup-check.py
+      - name: Workflow steps piped into tee keep the command's failure
+        run: python3 tools/workflow-pipefail-check.py
       - name: App Store listing meets limits and copy rules
         run: python3 tools/app-store-check.py
       - name: CHANGELOG parses for the website

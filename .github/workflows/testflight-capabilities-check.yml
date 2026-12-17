@@ -21,6 +21,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
+          set -o pipefail
           KEY_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
           trap 'rm -f "$KEY_PATH"' EXIT
           printf '%s\n' "$ASC_KEY_P8" > "$KEY_PATH"
