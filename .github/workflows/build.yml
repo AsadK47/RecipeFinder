@@ -99,10 +99,12 @@ jobs:
         timeout-minutes: 12
         env:
           NSUnbufferedIO: 'YES'   # log lines arrive as they happen, so the timestamps show where time goes
+          # The build already resolved packages; main 50108926745 sat 12 min after "Resolve Package Graph" with no output.
+          NO_RESOLVE: -disableAutomaticPackageResolution -skipPackageUpdates -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation -skipMacroValidation
         run: |
           set -o pipefail
           # -collect-test-diagnostics never: no `simctl diagnose` dump after the run (Nuke measured 610s -> 6s).
-          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData \
+          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData $NO_RESOLVE \
             -resultBundlePath TestResults.xcresult -collect-test-diagnostics never \
             -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log
 
@@ -197,14 +199,15 @@ jobs:
           SHARD: ${{ matrix.shard }}
           SHARDS: 4
           NSUnbufferedIO: 'YES'
+          NO_RESOLVE: -disableAutomaticPackageResolution -skipPackageUpdates -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation -skipMacroValidation
         run: |
           set -o pipefail
-          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData \
+          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData $NO_RESOLVE \
             -only-testing:RecipeFinderUITests -enumerate-tests -test-enumeration-style flat \
             -test-enumeration-format json -test-enumeration-output-path tests.json >/dev/null
           ONLY=$(python3 .github/scripts/shard-ui-tests.py tests.json "$SHARD" "$SHARDS")
           echo "$ONLY" | tr ' ' '\n'
-          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData \
+          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData $NO_RESOLVE \
             -resultBundlePath TestResults.xcresult -collect-test-diagnostics never $ONLY | tee -a xcodebuild.log
 
       - name: Keep logs if it fails
