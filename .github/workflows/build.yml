@@ -94,6 +94,9 @@ jobs:
 
       - name: Test
         if: needs.gate.outputs.run == 'true'
+        # Green runs take ~5 min (50054379815); a hang hit the job cap and lost its log 4x on 2026-12-17
+        # (50033276592, 50035151097, 50058230835). Under the job's 30 so it fails as a step and keeps xcodebuild.log.
+        timeout-minutes: 12
         env:
           NSUnbufferedIO: 'YES'   # log lines arrive as they happen, so the timestamps show where time goes
         run: |
