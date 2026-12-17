@@ -34,6 +34,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - 🚧 builder agent 2026-12-17 22:30: main bda3d96c Build & Test 50164383480 ❌: prepare ✅ 11m41s, unit Test hit its 12-min step cap (21:53→22:06), then "Save build cache" hung 19 min to the 40-min job cap → cancelled, log 404. Branch run of the same tree (50160797002) was green → host variance, cause unknown. Pushed `agent/ci-save-cap` effca95b: both main cache saves get timeout-minutes 6 + continue-on-error so the log survives (main-only steps; branch CI only proves the YAML runs).
 
+- builder agent 2026-12-17 22:35 (parallel to the `agent/ci-save-cap` session): pushed `agent/ci-keep-logs-first` 149690ac (base bda3d96c) — moves "Keep logs if it fails" to right after Test (worst case prepare 22 + Test 12 + upload 3 = 37 min < main's 40 cap; with effca95b's caps alone 22+12+6+6 = 46 > 40, log still losable), skips Save build cache when Test failed, and adds `.github/scripts/test_workflow_step_caps.py` (every upload/cache save capped; failure upload before any cache save — red on bda3d96c, green after). After effca95b lands: rebase this onto main, keep the move + test + skip, drop the duplicate caps, push, green → land.
+
 ## Next action
 **First:** `agent/ci-save-cap` effca95b — Build & Test green → fast-forward main; main's run then keeps its log either way: read "Host settle:" load and where Test spends its 12 min. If Test stalls under load again, raise SETTLE_LOAD wait or quiet diagnosticd/ScreenTimeAgent/geod. Then `agent/ci-ui-step-cap` d963971a, then Swipes (2) `agent/f4-swipe-ui-tests-2` ba72af83 dispatch. Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
