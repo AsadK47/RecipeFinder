@@ -77,7 +77,8 @@ jobs:
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
     # 30, not 20: the cached simulator took 403–419 s to boot on 2026-12-10 and a run touching many files was cut off
     # mid-test with no failures (48509119512, twice); a sibling branch's green run took 18 min the same hour.
-    timeout-minutes: 30
+    # main gets 40: a new runner image misses the build cache (cold build 8m41s) in the same run that seeds the simulator (12).
+    timeout-minutes: ${{ github.ref == 'refs/heads/main' && 40 || 30 }}
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -127,6 +128,10 @@ jobs:
         if: github.ref == 'refs/heads/main' && env.SIM_READY != 'true' && steps.simseed.outputs.cache-hit != 'true'
         continue-on-error: true
         timeout-minutes: 12
+        env:   # stage caps sum to 11 min, inside the step's 12, so a hang is named
+          BOOT_LIMIT: '60'
+          LAUNCHD_LIMIT: '240'
+          BOOTSTATUS_LIMIT: '360'
         run: .github/scripts/boot-simulator.sh
 
       - name: Empty the simulator
