@@ -32,7 +32,11 @@ while kill -0 "$pid" 2>/dev/null; do
   elapsed=$(( $(date +%s) - start ))
   if [ "$elapsed" -ge "$next" ]; then
     echo "$label busiest processes at ${elapsed}s (load $(sysctl -n vm.loadavg 2>/dev/null || cat /proc/loadavg 2>/dev/null)):"
-    if [ "$(uname)" = Darwin ]; then ps -Ao pcpu,rss,comm -r | head -8; else ps -Ao pcpu,rss,comm --sort=-pcpu | head -8; fi
+    # Basenames only: simulator paths are ~190 chars and the log cut them before the name (50140367523).
+    { if [ "$(uname)" = Darwin ]; then ps -Ao pcpu,rss,comm -r; else ps -Ao pcpu,rss,comm --sort=-pcpu; fi; } 2>/dev/null \
+      | head -9 | sed 's#^\( *[0-9.%A-Z]* *[0-9A-Z]*\) .*/#\1 #'
+    # ReportCrashService and aslmanager were busy too: name what keeps crashing.
+    ls -t "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | head -5 | sed 's/^/  crash report: /'
     next=$(( elapsed + every ))
   fi
   sleep 1
