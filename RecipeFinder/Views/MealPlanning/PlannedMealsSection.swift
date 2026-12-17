@@ -40,26 +40,31 @@ struct PlannedMealsSection: View {
         }
     }
 
-    /// Repeat and reminders for a planned meal: its ⋯ and its long-press show the same menu.
+    /// Repeat, reminders and Take off for a planned meal, worded as Week's (`PlanDayView`): its ⋯ and its long-press
+    /// show the same menu.
     @ViewBuilder
     private func menuItems(for mealTime: MealTime) -> some View {
         // Every planned meal, even one whose recipe is gone, can stop repeating and have its reminder changed.
         if mealPlanFor(mealTime) != nil {
             let recurring = mealPlanFor(mealTime)?.isRecurring ?? false
             Button(
-                recurring ? "Stop Repeating" : "Repeat Weekly",
+                recurring ? "Stop repeating" : "Repeat weekly",
                 systemImage: recurring ? "repeat.1" : "repeat"
             ) {
                 onToggleRecurring(mealTime)
             }
 
             if hasReminder(mealTime) {
-                Button("Edit Reminder", systemImage: "bell") { onEditReminder(mealTime) }
-                Button("Remove Reminder", systemImage: "bell.slash", role: .destructive) {
+                Button("Edit reminder", systemImage: "bell") { onEditReminder(mealTime) }
+                Button("Remove reminder", systemImage: "bell.slash", role: .destructive) {
                     onRemoveReminder(mealTime)
                 }
             } else {
-                Button("Remind Me…", systemImage: "bell") { onEditReminder(mealTime) }
+                Button("Remind me…", systemImage: "bell") { onEditReminder(mealTime) }
+            }
+            Button(recurring ? "Take off and stop repeating" : "Take off the plan", systemImage: "trash",
+                   role: .destructive) {
+                onRemove(mealTime)
             }
         }
     }
@@ -84,22 +89,10 @@ struct PlannedMealsSection: View {
             .modifier(SwipeToRemove(isEnabled: mealPlanFor(mealTime) != nil) { onRemove(mealTime) })
             .contextMenu { menuItems(for: mealTime) }
 
-            // Beside the card, not inside its button: a tap on the bin must never also open the recipe picker.
-            if mealPlanFor(mealTime) != nil {
-                Button { onRemove(mealTime) } label: {
-                    Image(systemName: "trash")
-                        .font(.system(size: AppTheme.fontSize14, weight: .semibold))
-                        .foregroundStyle(AppTheme.error.opacity(0.7))
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Take \(mealTime.rawValue.lowercased()) off the plan")
-                .accessibilityIdentifier("plan.meal.\(mealTime.rawValue).remove")
-
-                // The long-press menu, visible (SHIP_BAR F4).
-                RowMenuButton(accessibilityLabel: "More for \(mealPlanFor(mealTime)?.recipeName ?? mealTime.rawValue)",
-                              bleedsIntoPadding: false) {
+            // Beside the card, not inside its button: a tap on the ⋯ must never also open the recipe picker. It replaced
+            // the bin (SHIP_BAR F4, 2026-12-17): Take off is its last item, so the row stays as wide as before.
+            if let plan = mealPlanFor(mealTime) {
+                RowMenuButton(accessibilityLabel: "More for \(plan.recipeName)", bleedsIntoPadding: false) {
                     menuItems(for: mealTime)
                 }
                 .accessibilityIdentifier("plan.meal.\(mealTime.rawValue).more")
@@ -134,6 +127,8 @@ struct PlannedMealsSection: View {
                     .stroke(AppTheme.accentColor, lineWidth: 2)
             }
         }
+        // A container, so this id names the row and never overwrites the bin's and ⋯'s own ids.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("plan.meal.\(mealTime.rawValue)")
         .animation(.easeInOut(duration: 0.2), value: dropTarget)
         // .draggable/.dropDestination manage drag+cancel state, so there's no manual flag to get stuck (the old greyed-out bug).
@@ -186,7 +181,7 @@ enum MealTimeReorder {
 
 /// Swipe a planned meal left to take it off (owner 2026-11-20). The day list isn't a `List` (drag-to-reorder handle,
 /// frosted cards), so `swipeActions` isn't available: a horizontal drag slides the row, past `threshold` it's removed.
-/// Simultaneous, and only horizontal drags move the row, so the page still scrolls. The trash button stays for VoiceOver.
+/// Simultaneous, and only horizontal drags move the row, so the page still scrolls. The row's ⋯ › Take off stays for VoiceOver.
 /// Shared with Plan's week day (`PlanDayView`).
 struct SwipeToRemove: ViewModifier {
     let isEnabled: Bool

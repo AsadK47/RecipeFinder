@@ -287,6 +287,23 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         let stop = app.buttons["Take off and stop repeating"]
         XCTAssertTrue(stop.waitForExistence(timeout: 5), "A repeating dinner's menu should offer to take it off and stop.")
         assertVisibleChange(app, "Take off from the ⋯ frees the night", .appears(add)) { stop.tap() }
+
+        // The slim rows under dinner: their ⋯ sits beside the row, so it opens the menu, not the recipe.
+        let addBreakfast = app.buttons["plan.add.Breakfast"]
+        if addBreakfast.exists {  // else an earlier test on this simulator already planned one
+            addBreakfast.tap()
+            tapWhenReady(app.buttons.matching(identifier: "mealPicker.recipe").firstMatch,
+                         "Add breakfast should open the recipe picker.")
+            dismissBadgeSheet(app)
+        }
+        let rowMore = app.buttons["plan.meal.Breakfast.more"]
+        scrollClearOfTabBar(rowMore, in: app)
+        tapWhenReady(rowMore, "A planned breakfast should show its ⋯ menu (F4).")
+        assertHitTarget(rowMore, "Planned breakfast ⋯")
+        XCTAssertTrue(app.buttons["Remind me…"].waitForExistence(timeout: 5), "The breakfast's menu should offer a reminder.")
+        let takeOff = app.buttons["Take off the plan"]
+        XCTAssertTrue(takeOff.exists, "The breakfast's menu should offer Take off.")
+        assertVisibleChange(app, "Take off from the row ⋯ frees breakfast", .appears(addBreakfast)) { takeOff.tap() }
     }
 
     /// Drags in short, held steps until `element` is hittable: a flick can throw a row past the top, and a lazy list
