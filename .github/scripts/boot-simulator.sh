@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Usage: boot-simulator.sh  (needs SIM; HIT=true when the device came from the booted-simulator cache)
+# Boots $SIM, boots out services the app never uses, and waits until it reports booted. Each stage is capped by
+# within.sh so a stall fails as a named step. On success appends SIM_READY=true and SIM_CACHE_HIT to $GITHUB_ENV.
+# Used by the prepare action (every test job) and build.yml's "Seed booted simulator" (main only).
+set -eo pipefail
+W=.github/scripts/within.sh
+S=$(date +%s)
+echo "SIM_CACHE_HIT=${HIT:-false}" >> "$GITHUB_ENV"
+
+# Widgets, Health, News, Siri and push start at every boot and their logs keep diagnosticd busy; booting them out
+# (the app uses none) leaves the simulator idle. bootout, not kill: killed services respawn on demand.
+quiet() {
+  for L in chronod apsd healthd healthappd fitnessintelligenced fitcore fitnesscoachingd newsd suggestd \
+           mediaanalysisd photoanalysisd siriactionsd siriinferenced siriknowledged assistantd triald \
+           mobileassetd weatherd itunescloudd spotlightknowledged corespotlightservice searchd \
+           intelligenceplatformd knowledgeconstructiond biomed duetexpertd amsengagementd; do
+    ( xcrun simctl spawn "$SIM" launchctl disable "user/foreground/com.apple.$L"
+      xcrun simctl spawn "$SIM" launchctl bootout "user/foreground/com.apple.$L" ) >/dev/null 2>&1 &
+  done
+  wait
+}
+
+$W 180 "simctl boot" -- xcrun simctl boot "$SIM"
+$W 420 "Simulator launchd" -- bash -c 'until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done'
+if [ "${HIT:-false}" = "true" ]; then
+  quiet
+  $W 600 "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
+else
+  # Hypothesis (one sample so far): a first boot migrates data before it reports booted, and booting services out
+  # mid-migration left bootstatus waiting past 600 s (job 154023602523, Xcode 27C47, the only uncached boot in 50
+  # jobs). So a fresh device finishes booting first, then is quieted.
+  $W 600 "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
+  quiet
+fi
+echo "SIM_READY=true" >> "$GITHUB_ENV"
+echo "Simulator ready $(( $(date +%s) - S ))s after boot (cached device: ${HIT:-false})"
