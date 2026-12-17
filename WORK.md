@@ -15,6 +15,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - Small open notes: Tester feedback 1 slice 5 is the Cook lane's; top Smell (times → Int minutes) waits on Needs owner.
 - Leftover `agent/*` branches (87 on 2026-12-13, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
+- 🚧 builder agent 2026-12-17 Swipes (2) slice 1: `agent/f4-swipe-ui-tests` — UI test `testGroceriesRowSwipesPinAndDelete` (To buy swipe right Pin → "Pinned", swipe left Delete; At home swipe left Delete). Left: My Cookbook pager swipe test.
+
 ## Next action
 Swipes (1) slice 3c ✅ 2026-12-17 (My Cookbook, ingredient row, Recipes list already twinned). Left in slice 3: Plan ×3 on `agent/f4-plan-menu` and collections + Remove from Collection on `agent/f4-collection-menu` — their lanes land them; then Swipes (2) UI tests for row swipes. Your diet ✅ (LAUNCH 5). Next must-ship: Launch kit (owner's look). CI lane: Build & Test `prepare` hung to the 30-min cap 3× on 2026-12-16 21:38–22:45 (49911250300, 49911258351) and twice more on UI shard 4 of 49923822580 (jobs 153869284051, 153903452479, 23:00–00:21) — investigate. Take the next BACKLOG item per "How an agent works this file". Candidate: Swipes you can see and trust (1) slice 2 / F4 — KitchenItemRow ⋯ to 44 pt + `accessibilityLabel("More for X")`, then the remaining `.swipeActions`/`contextMenu` (BACKLOG item lists them). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1. UI shard 2 and Screenshots hit their caps (30/45 min) on 2026-12-16 with 0 failures — CI lane.
 
