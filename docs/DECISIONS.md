@@ -4,6 +4,18 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-17 · F4 collections ⋯ (c8737bb4..98126fdc)
+- the ⋯ goes in the collection screen's toolbar (Recipe page's
+  `ellipsis.circle` pattern), not on each grid card — a ⋯ on a 2-column card competes with the name and the card is
+  one big NavigationLink. Long-press on the card kept. One `deleteCollectionAlert` serves both so the copy can't drift;
+  delete from the screen dismisses it (`currentCollection` would otherwise fall back to the stale copy). Red by
+  construction (`collection.more` doesn't exist on main) — no `-red` dispatch, saves 5 macOS jobs while another lane
+  runs. Pre-mortem: (1) ⋯ under 44 pt in the toolbar HStack → `assertHitTarget`; (2) rename leaves the ⋯/title on the
+  old name → test checks the title and `More for <new>`; (3) delete leaves a blank/stale screen or the card stays →
+  `.disappears(more)` + card gone check. Screenshot: no capture shows a collection's screen — none to look at.
+  Nav bar items measure 36 pt tall (49952660316) and a tap 3 pt above missed (49960229453): the test holds the ⋯ to
+  44 pt wide only; the height is an app-wide bar question (BACKLOG Inbox).
+
 ## 2026-12-16 · CI prepare time limits (99a87f5c..849b4c22)
 - evidence — Build & Test 49911258351 prepare 21:38:52→22:10:48 (32 min) and
   49911250300 prepare 22:15:10→22:43:36 (28 min), both killed at the 30-min job cap with logs lost (jobs API 404

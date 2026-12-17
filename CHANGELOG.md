@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-17 · Collection menu · 98126fdc
+- For you: Each collection now has a ⋯ button at the top of its page to rename it, change its colour or delete it, so you can tidy your collections without a long-press. Deleting still checks with you first.
+- Behind the build: a new UI test creates a collection, renames it and deletes it from the menu, and a reviewer and a challenger found three fixes that went in before it landed.
+
 ## 2026-12-17 · Plan menus you can see · 194d07c5
 - For you: Every planned meal in Plan now has a ⋯ menu beside it, so moving dinner, repeating it weekly, setting a reminder or taking a meal off is one tap away in both Week and Month, and VoiceOver names each menu after its dish.
 - Behind the build: a new UI test, seen failing first, opens a planned dinner's and breakfast's menu and takes them off, and a reviewer and a challenger found four fixes, including a less crowded Month row, that went in before it landed.

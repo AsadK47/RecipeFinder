@@ -1661,3 +1661,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - The 8 pt strip right of a Week row's ⋯ (and above/below its 44 pt target) no longer opens the recipe.
 - VoiceOver: a planned meal offers its menu twice (row actions rotor + "More for X"); kept — the rotor is faster, the ⋯ is findable. Month ⋯ untested by UI (Month day selection has no stable test hook).
 
+## 2026-12-17 (F4 collections ⋯, `agent/f4-collection-menu` — fixed: one delete haptic, equal 44 pt toolbar frames, checkpoints; accepted below)
+- Title room: cart + + + ⋯ at 44 pt each is 132 pt; with a bare-chevron back button a ~25-character collection name truncates on a 375 pt phone (challenger estimate, not measured — no Screenshots capture of this screen). Later: add a capture with a long name; if it truncates, move Add all to groceries into the ⋯.
+- Labels differ: grid long-press says "Delete", the ⋯ says "Delete Collection"; same alert. Minor F10.
+- A collection deleted on another device while its screen is open: `currentCollection` falls back to the stale copy, Rename silently does nothing (pre-existing window).
+- Delete alert message can flash "“” will be deleted" as it fades (binding cleared mid-dismiss; pre-existing, `errorAlert` uses `presenting:`).
+
