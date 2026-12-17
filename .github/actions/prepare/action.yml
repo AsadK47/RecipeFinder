@@ -77,10 +77,10 @@ runs:
     # Booting services out as soon as launchd answers leaves the simulator idle. Nothing else runs meanwhile: alongside
     # it the cache restore went 0:12 -> 2-3.5 min and a build 0:43 -> 6+ min.
     - name: Boot simulator
-      if: inputs.boot == 'true'
+      if: inputs.boot == 'true' && steps.simcache.outputs.cache-hit == 'true'
       shell: bash
       env:
-        HIT: ${{ steps.simcache.outputs.cache-hit }}
+        HIT: 'true'
       run: .github/scripts/boot-simulator.sh
 
     # Build once, then test that exact build, so compile and test time show separately. No index store, no
@@ -96,3 +96,12 @@ runs:
           xcodebuild build-for-testing -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData \
             -enableCodeCoverage "$COVERAGE" -skipPackagePluginValidation -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile \
             COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log'
+
+    # An uncached device boots after the build: beside a first boot the same 27C47 build took 865 s (job of run
+    # 49990264451) against 119 s with no simulator running (main 49987003102). build-for-testing needs no booted device.
+    - name: Boot simulator (uncached)
+      if: inputs.boot == 'true' && steps.simcache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        HIT: 'false'
+      run: .github/scripts/boot-simulator.sh
