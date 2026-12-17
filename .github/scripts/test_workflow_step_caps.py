@@ -1,0 +1,58 @@
+"""Build & Test keeps its failure log: uploads and cache saves are capped, and the log upload runs first.
+
+main 50164383480 (2026-12-17): Test failed at its 12-min cap, then the uncapped "Save build cache" ran until the
+job's 40-min cap cancelled the job — the job log and the "Keep logs if it fails" artifact were both lost.
+"""
+import pathlib
+import re
+import unittest
+
+WORKFLOW = pathlib.Path(__file__).resolve().parents[2] / ".github" / "workflows" / "build.yml"
+SLOW_ACTIONS = ("actions/cache/save@", "actions/upload-artifact@")
+
+
+def jobs_steps(text):
+    """{job id: [step text, ...]} from the workflow's `jobs:` block, split on 6-space `- ` step starts."""
+    body = text.split("\njobs:\n", 1)[1]
+    jobs = {}
+    for chunk in re.split(r"\n(?=  [A-Za-z0-9_-]+:\n)", "\n" + body):
+        match = re.match(r"\n?  ([A-Za-z0-9_-]+):\n", chunk)
+        if not match:
+            continue
+        steps = re.split(r"\n(?=      - )", chunk)[1:]
+        jobs[match.group(1)] = steps
+    return jobs
+
+
+def name_of(step):
+    match = re.search(r"name: (.+)", step)
+    return match.group(1).strip() if match else step.splitlines()[0].strip()
+
+
+class WorkflowStepCapsTests(unittest.TestCase):
+    def setUp(self):
+        self.jobs = jobs_steps(WORKFLOW.read_text())
+
+    def test_finds_the_jobs(self):
+        self.assertIn("test", self.jobs)
+        self.assertIn("ui", self.jobs)
+
+    def test_every_upload_and_cache_save_has_a_step_cap(self):
+        for job, steps in self.jobs.items():
+            for step in steps:
+                if any(action in step for action in SLOW_ACTIONS):
+                    self.assertIn("timeout-minutes:", step, f"{job}: '{name_of(step)}' has no timeout-minutes")
+
+    def test_failure_log_upload_runs_before_any_cache_save(self):
+        for job, steps in self.jobs.items():
+            names = [name_of(step) for step in steps]
+            if "Keep logs if it fails" not in names:
+                continue
+            keep = names.index("Keep logs if it fails")
+            for index, step in enumerate(steps):
+                if "actions/cache/save@" in step:
+                    self.assertLess(keep, index, f"{job}: '{name_of(step)}' runs before the failure log upload")
+
+
+if __name__ == "__main__":
+    unittest.main()

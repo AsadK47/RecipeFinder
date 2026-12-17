@@ -93,6 +93,7 @@ jobs:
           boot: ${{ needs.gate.outputs.run }}
 
       - name: Test
+        id: test
         if: needs.gate.outputs.run == 'true'
         # Green runs take ~5 min (50054379815); a hang hit the job cap and lost its log 4x on 2026-12-17
         # (50033276592, 50035151097, 50058230835). Under the job's 30 so it fails as a step and keeps xcodebuild.log.
@@ -111,6 +112,18 @@ jobs:
               -resultBundlePath TestResults.xcresult -collect-test-diagnostics never \
               -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log'
 
+      - name: Keep logs if it fails
+        if: failure()
+        # On a wedged host the upload hung 8 min into the job cap and the whole log was lost (50147579054). Runs before
+        # the cache saves: main 50164383480's uncapped save ran into the 40-min job cap and lost the log (2026-12-17).
+        timeout-minutes: 3
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: test-results
+          path: |
+            xcodebuild.log
+            TestResults.xcresult
+
       # hashFiles('DerivedData/**') timed out at 120 s on a full DerivedData (main 50068348573, 2026-12-17), so the new
       # runner image never got a cache and every run restored the old image's: 243 compiles vs 27, Build cut at 900 s.
       - name: Check build output
@@ -118,8 +131,11 @@ jobs:
         run: if [ -d DerivedData/Build/Products ]; then echo "BUILD_OUTPUT=true" >> "$GITHUB_ENV"; fi
 
       # Only main writes the cache (Home Assistant, Element X): per-branch saves filled the 10 GB limit and evicted it.
+      # Skipped when Test failed (a wedged host); capped so a hung save fails as a step, never main's job.
       - name: Save build cache
-        if: always() && github.ref == 'refs/heads/main' && env.BUILD_OUTPUT == 'true'
+        if: always() && github.ref == 'refs/heads/main' && env.BUILD_OUTPUT == 'true' && steps.test.outcome != 'failure'
+        continue-on-error: true
+        timeout-minutes: 8
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: DerivedData
@@ -158,21 +174,12 @@ jobs:
 
       - name: Save booted simulator
         if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true'
+        continue-on-error: true
+        timeout-minutes: 5   # 43 s on 50068348573
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ env.SIM_DIR }}
           key: ${{ env.SIM_KEY }}
-
-      - name: Keep logs if it fails
-        if: failure()
-        # On a wedged host the upload hung 8 min into the job cap and the whole log was lost (50147579054).
-        timeout-minutes: 3
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: test-results
-          path: |
-            xcodebuild.log
-            TestResults.xcresult
 
   # Each shard builds for itself (~1 min from the cache) rather than downloading one build: same wall time, no
   # artifact hand-off. shard-ui-tests.py deals Xcode's own test list by measured duration, so every UI test runs
