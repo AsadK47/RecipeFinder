@@ -104,7 +104,8 @@ jobs:
         run: |
           set -o pipefail
           # -collect-test-diagnostics never: no `simctl diagnose` dump after the run (Nuke measured 610s -> 6s).
-          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData $NO_RESOLVE \
+          # -destination-timeout 300 (default 30 s): image 20261216 runs failed "Unable to find a device" for the booted SIM (50116435281, 50128039373).
+          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
             -resultBundlePath TestResults.xcresult -collect-test-diagnostics never \
             -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log
 
@@ -202,12 +203,12 @@ jobs:
           NO_RESOLVE: -disableAutomaticPackageResolution -skipPackageUpdates -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation -skipMacroValidation
         run: |
           set -o pipefail
-          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData $NO_RESOLVE \
+          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
             -only-testing:RecipeFinderUITests -enumerate-tests -test-enumeration-style flat \
             -test-enumeration-format json -test-enumeration-output-path tests.json >/dev/null
           ONLY=$(python3 .github/scripts/shard-ui-tests.py tests.json "$SHARD" "$SHARDS")
           echo "$ONLY" | tr ' ' '\n'
-          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData $NO_RESOLVE \
+          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
             -resultBundlePath TestResults.xcresult -collect-test-diagnostics never $ONLY | tee -a xcodebuild.log
 
       - name: Keep logs if it fails

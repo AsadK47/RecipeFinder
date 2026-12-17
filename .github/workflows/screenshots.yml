@@ -105,7 +105,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/shots"
           TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots" xcodebuild test \
             -scheme RecipeFinder \
-            -destination "id=$SIM" \
+            -destination "id=$SIM" -destination-timeout 300 \
             -only-testing:"RecipeFinderUITests/$TESTS" \
             -derivedDataPath DerivedData \
             -resultBundlePath Screenshots.xcresult \

@@ -36,7 +36,7 @@ jobs:
           NSUnbufferedIO: 'YES'
         run: |
           set -o pipefail
-          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData \
+          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData \
             -resultBundlePath TestResults.xcresult -collect-test-diagnostics never -enableCodeCoverage YES \
             -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log
 

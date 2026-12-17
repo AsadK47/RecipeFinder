@@ -94,7 +94,7 @@ runs:
         # Cold build 8m41s; 15 min means it hung. The callers' step timeout-minutes is the backstop; within.sh names
         # the stage.
         .github/scripts/within.sh 900 "Build" -- bash -c 'set -o pipefail
-          xcodebuild build-for-testing -scheme RecipeFinder -destination "id=$SIM" -derivedDataPath DerivedData \
+          xcodebuild build-for-testing -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData \
             -enableCodeCoverage "$COVERAGE" -skipPackagePluginValidation -skipMacroValidation -onlyUsePackageVersionsFromResolvedFile \
             COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log'
 
