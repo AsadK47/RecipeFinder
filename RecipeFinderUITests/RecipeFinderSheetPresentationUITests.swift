@@ -306,6 +306,62 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         assertVisibleChange(app, "Take off from the row ⋯ frees breakfast", .appears(addBreakfast)) { takeOff.tap() }
     }
 
+    /// F4 / Swipes (2): the swipe twins of the ⋯ menus still work — a To buy row pins with a swipe right (VoiceOver
+    /// then reads "Pinned") and goes with a swipe left; an At home aisle row goes with a swipe left.
+    @MainActor
+    func testGroceriesRowSwipesPinAndDelete() {
+        let app = launchApp()
+        app.tabBars.buttons["Groceries"].tap()
+        // Not in the food catalog, so typing offers "Add …".
+        let name = "Swipe test crumble"
+        removeRow(app, named: name, timeout: 1)
+        let field = app.textFields["groceries.search"]
+        tapWhenReady(field, "The header field should be there on To buy.")
+        field.typeText(name)
+        XCTAssertTrue(app.staticTexts["Add \"\(name)\""].waitForExistence(timeout: 5),
+                      "Typing should offer to add the name as typed.")
+        field.typeText("\n")
+        XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+                      "Return on To buy should add the item and close the suggestions.")
+
+        // The tick is the row's one VoiceOver stop (the name Text is hidden from accessibility); its value says
+        // "Pinned" once the row is pinned.
+        let row = app.buttons.matching(NSPredicate(format: "label == %@", name)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "The new item should be on To buy.")
+        scrollClearOfTabBar(row, in: app)
+        let pinnedTick = app.buttons.matching(NSPredicate(format: "label == %@ AND value CONTAINS 'Pinned'", name))
+            .firstMatch
+        XCTAssertFalse(pinnedTick.exists, "A new item should start unpinned.")
+        checkpoint(app, "before the pin swipe")
+        assertVisibleChange(app, "A swipe right pins \(name)", .appears(pinnedTick)) {
+            row.swipeRight()
+            // A full swipe may pin before the button shows.
+            let pin = app.buttons["Pin"]
+            if pin.waitForExistence(timeout: 2) { pin.tap() }
+        }
+        assertVisibleChange(app, "A swipe left deletes \(name) from To buy", .disappears(row)) {
+            row.swipeLeft()
+            let delete = app.buttons["Delete"]
+            if delete.waitForExistence(timeout: 2) { delete.tap() }
+        }
+
+        tapWhenReady(app.buttons["At home"], "Groceries should offer At home.")
+        removeRow(app, named: name, timeout: 1)
+        tapWhenReady(field, "The header field should be there on At home.")
+        field.typeText(name)
+        XCTAssertTrue(app.staticTexts["Add \"\(name)\""].waitForExistence(timeout: 5),
+                      "Typing should offer to add the name as typed.")
+        field.typeText("\n")
+        XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+                      "Return on At home should add the item and close the suggestions.")
+        let homeRow = app.staticTexts[name]
+        XCTAssertTrue(homeRow.waitForExistence(timeout: 10), "The new item should be on At home.")
+        scrollClearOfTabBar(homeRow, in: app)
+        checkpoint(app, "before the At home delete swipe")
+        removeRow(app, named: name)
+        tapWhenReady(app.buttons["To buy"], "The switch should lead back to the shopping list.")
+    }
+
     /// Drags in short, held steps until `element` is hittable: a flick can throw a row past the top, and a lazy list
     /// keeps a row under the tab bar that `exists` (see testDeletingStoresLeavesNoBlankCell).
     @MainActor
