@@ -362,6 +362,44 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         tapWhenReady(app.buttons["To buy"], "The switch should lead back to the shopping list.")
     }
 
+    /// F4 / Swipes (2): Profile › My Cookbook's strip of pages scrolls sideways with a swipe — the first page slides
+    /// off to the left and the last of the five seeded cooks comes into reach.
+    @MainActor
+    func testCookbookPagesSwipeSideways() {
+        let app = launchApp(["-seed-cookbook"])
+        // The seeded cooks can unlock a badge once the library loads; clear it before leaving the tab bar.
+        dismissBadgeSheet(app)
+        openProfile(app)
+        dismissBadgeSheet(app)
+        let strip = element(app, id: "cookbook.pages")
+        scrollClearOfTabBar(strip, in: app)
+        XCTAssertTrue(strip.waitForExistence(timeout: 10), "Seeded cooks should fill My Cookbook.")
+        let pages = app.buttons.matching(identifier: "cookbook.page")
+        XCTAssertTrue(pages.firstMatch.waitForExistence(timeout: 5), "My Cookbook should show its pages.")
+        let firstName = pages.firstMatch.label
+        let before = fullyOnScreen(pages, in: app)
+        XCTAssertTrue(before.contains(firstName), "The newest page should start fully on screen: \(before)")
+        checkpoint(app, "before the cookbook swipe")
+        strip.swipeLeft()
+        strip.swipeLeft()
+        let after = fullyOnScreen(pages, in: app)
+        XCTAssertFalse(after.contains(firstName), "Swiping left should slide the newest page off: \(after)")
+        XCTAssertFalse(after.subtracting(before).isEmpty,
+                       "Swiping left should bring a page into view that wasn't before: \(before) → \(after)")
+        strip.swipeRight()
+        strip.swipeRight()
+        XCTAssertTrue(fullyOnScreen(pages, in: app).contains(firstName), "Swiping right should bring the newest page back.")
+    }
+
+    /// Labels of the pages wholly inside the window's width (a page half off either side doesn't count).
+    @MainActor
+    private func fullyOnScreen(_ pages: XCUIElementQuery, in app: XCUIApplication) -> Set<String> {
+        let window = app.windows.firstMatch.frame
+        return Set(pages.allElementsBoundByIndex
+            .filter { $0.exists && $0.frame.minX >= window.minX && $0.frame.maxX <= window.maxX }
+            .map(\.label))
+    }
+
     /// Drags in short, held steps until `element` is hittable: a flick can throw a row past the top, and a lazy list
     /// keeps a row under the tab bar that `exists` (see testDeletingStoresLeavesNoBlankCell).
     @MainActor
