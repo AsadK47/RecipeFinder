@@ -337,14 +337,15 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertFalse(pinnedTick.exists, "A new item should start unpinned.")
         checkpoint(app, "before the pin swipe")
         assertVisibleChange(app, "A swipe right pins \(name)", .appears(pinnedTick)) {
-            row.swipeRight()
+            // From mid-row, not the element: the tick (first `label == name` match) sits at the left edge, and a swipe
+            // from there never revealed Pin on CI (dispatch 50014592403 shard 3).
+            dragRow(of: more, in: app, from: 0.3, to: 0.9)
             // A full swipe may pin before the button shows.
             let pin = app.buttons["Pin"]
             if pin.waitForExistence(timeout: 2) { pin.tap() }
         }
-        // From the name, mid-row: the tick sits ~42 pt from the left edge, too little travel to reveal Delete.
         assertVisibleChange(app, "A swipe left deletes \(name) from To buy", .disappears(row)) {
-            app.staticTexts[name].swipeLeft()
+            dragRow(of: more, in: app, from: 0.7, to: 0.1)
             let delete = app.buttons["Delete"]
             if delete.waitForExistence(timeout: 2) { delete.tap() }
         }
@@ -416,6 +417,18 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
             last = now
         }
         return fullyOnScreen(pages, in: app)
+    }
+
+    /// A quick horizontal drag across the row holding `anchor` (its ⋯), between fractions of the window's width, so the
+    /// swipe starts mid-row whatever element sits there.
+    @MainActor
+    private func dragRow(of anchor: XCUIElement, in app: XCUIApplication, from start: CGFloat, to end: CGFloat) {
+        let window = app.windows.firstMatch.frame
+        let y = anchor.frame.midY
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: window.width * start, dy: y))
+            .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: window.width * end, dy: y)),
+                   withVelocity: .fast, thenHoldForDuration: 0)
     }
 
     /// Labels of the pages wholly inside the window's width (a page half off either side doesn't count).
