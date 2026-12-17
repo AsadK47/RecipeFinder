@@ -64,7 +64,7 @@ runs:
         {
           echo "SIM=$SIM"
           echo "SIM_DIR=$HOME/Library/Developer/CoreSimulator/Devices/$SIM"
-          echo "SIM_KEY=simulator-$XCODE-$RUNTIME_BUILD-$SIM-v1"
+          echo "SIM_KEY=simulator-$XCODE-$RUNTIME_BUILD-$SIM-coldtest"
         } >> "$GITHUB_ENV"
 
     # A simulator's first boot spends ~70s migrating data, and its services then keep all 3 CPUs busy for minutes.

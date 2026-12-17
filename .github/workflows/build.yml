@@ -87,8 +87,8 @@ jobs:
         # loses them: 49911258351, 49911250300).
         timeout-minutes: 22
         with:
-          boot: ${{ needs.gate.outputs.run }}
-          seed-simulator: ${{ github.ref == 'refs/heads/main' }}
+          boot: 'false'
+          seed-simulator: 'true'
 
       - name: Test
         if: needs.gate.outputs.run == 'true'
