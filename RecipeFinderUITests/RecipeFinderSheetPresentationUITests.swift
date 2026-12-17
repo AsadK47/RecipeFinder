@@ -339,8 +339,9 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
             let pin = app.buttons["Pin"]
             if pin.waitForExistence(timeout: 2) { pin.tap() }
         }
+        // From the name, mid-row: the tick sits ~42 pt from the left edge, too little travel to reveal Delete.
         assertVisibleChange(app, "A swipe left deletes \(name) from To buy", .disappears(row)) {
-            row.swipeLeft()
+            app.staticTexts[name].swipeLeft()
             let delete = app.buttons["Delete"]
             if delete.waitForExistence(timeout: 2) { delete.tap() }
         }
@@ -366,14 +367,17 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     /// off to the left and the last of the five seeded cooks comes into reach.
     @MainActor
     func testCookbookPagesSwipeSideways() {
-        let app = launchApp(["-seed-cookbook"])
-        // The seeded cooks can unlock a badge once the library loads; clear it before leaving the tab bar.
+        // Not `launchApp`: its Recipes tap can land under the Badge Earned cover the seeded cooks raise.
+        let app = XCUIApplication()
+        app.launchArguments += ["-ui-testing", "-seed-cookbook"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
         openProfile(app)
         dismissBadgeSheet(app)
         let strip = element(app, id: "cookbook.pages")
-        scrollClearOfTabBar(strip, in: app)
         XCTAssertTrue(strip.waitForExistence(timeout: 10), "Seeded cooks should fill My Cookbook.")
+        scrollClearOfTabBar(strip, in: app)
         let pages = app.buttons.matching(identifier: "cookbook.page")
         XCTAssertTrue(pages.firstMatch.waitForExistence(timeout: 5), "My Cookbook should show its pages.")
         let firstName = pages.firstMatch.label
@@ -382,13 +386,28 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         checkpoint(app, "before the cookbook swipe")
         strip.swipeLeft()
         strip.swipeLeft()
+        waitUntilScrollSettles(pages.firstMatch)  // the first page still in the lazy stack
         let after = fullyOnScreen(pages, in: app)
         XCTAssertFalse(after.contains(firstName), "Swiping left should slide the newest page off: \(after)")
         XCTAssertFalse(after.subtracting(before).isEmpty,
                        "Swiping left should bring a page into view that wasn't before: \(before) → \(after)")
         strip.swipeRight()
         strip.swipeRight()
+        waitUntilScrollSettles(pages.matching(NSPredicate(format: "label == %@", firstName)).firstMatch)
         XCTAssertTrue(fullyOnScreen(pages, in: app).contains(firstName), "Swiping right should bring the newest page back.")
+    }
+
+    /// A fling keeps decelerating (and bounces at the ends) after the swipe returns: wait until `element` holds still,
+    /// or is gone from a lazy stack, before reading frames.
+    @MainActor
+    private func waitUntilScrollSettles(_ element: XCUIElement) {
+        var last = element.exists ? element.frame.minX : .nan
+        for _ in 0..<20 {
+            Thread.sleep(forTimeInterval: 0.25)
+            let now = element.exists ? element.frame.minX : .nan
+            if now == last || (now.isNaN && last.isNaN) { return }
+            last = now
+        }
     }
 
     /// Labels of the pages wholly inside the window's width (a page half off either side doesn't count).
