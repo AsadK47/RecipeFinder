@@ -19,6 +19,7 @@ on:
       - '!.github/scripts/shard-ui-tests.py'   # used by the UI shards
       - '!.github/scripts/restore_file_dates.py'   # used by the prepare action
       - '!.github/scripts/within.sh'   # used by the prepare action
+      - '!.github/scripts/boot-simulator.sh'   # used by the prepare action
       - '.github/workflows/testflight*.yml'
       - '.github/workflows/screenshots.yml'
       - '.github/workflows/cleanup-agent-branches.yml'
@@ -32,6 +33,7 @@ on:
       - '!.github/scripts/shard-ui-tests.py'   # used by the UI shards
       - '!.github/scripts/restore_file_dates.py'   # used by the prepare action
       - '!.github/scripts/within.sh'   # used by the prepare action
+      - '!.github/scripts/boot-simulator.sh'   # used by the prepare action
       - '.github/workflows/testflight*.yml'
       - '.github/workflows/screenshots.yml'
       - '.github/workflows/cleanup-agent-branches.yml'
@@ -88,7 +90,6 @@ jobs:
         timeout-minutes: 22
         with:
           boot: ${{ needs.gate.outputs.run }}
-          seed-simulator: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Test
         if: needs.gate.outputs.run == 'true'
@@ -101,8 +102,33 @@ jobs:
             -resultBundlePath TestResults.xcresult -collect-test-diagnostics never \
             -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log
 
-      # main saves a booted, emptied simulator for every later run (once per Xcode, runtime and device; branches
-      # can't save caches other branches read). It boots one for this even when the gate skips the tests.
+      # Only main writes the cache (Home Assistant, Element X): per-branch saves filled the 10 GB limit and evicted it.
+      - name: Save build cache
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('DerivedData/**') != ''
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: DerivedData
+          key: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ github.sha }}
+
+      # main saves a booted, emptied simulator for every later run, once per Xcode, runtime and device (branches can't
+      # save caches other branches read). Most main runs skip the tests (commit already tested), so a new runner image
+      # (Xcode 27C47, 2026-12-17) would never get one: on a miss, main boots one here, after its build cache is safe.
+      # A seed that fails or runs long never turns main red.
+      - name: Look up booted simulator
+        if: github.ref == 'refs/heads/main' && env.SIM_READY != 'true'
+        id: simseed
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ env.SIM_DIR }}
+          key: ${{ env.SIM_KEY }}
+          lookup-only: true
+
+      - name: Seed booted simulator
+        if: github.ref == 'refs/heads/main' && env.SIM_READY != 'true' && steps.simseed.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 12
+        run: .github/scripts/boot-simulator.sh
+
       - name: Empty the simulator
         if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true'
         run: |
@@ -117,14 +143,6 @@ jobs:
         with:
           path: ${{ env.SIM_DIR }}
           key: ${{ env.SIM_KEY }}
-
-      # Only main writes the cache (Home Assistant, Element X): per-branch saves filled the 10 GB limit and evicted it.
-      - name: Save build cache
-        if: always() && github.ref == 'refs/heads/main' && hashFiles('DerivedData/**') != ''
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: DerivedData
-          key: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ github.sha }}
 
       - name: Keep logs if it fails
         if: failure()
