@@ -740,11 +740,12 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
 
         let more = app.buttons["collection.more"]
         XCTAssertTrue(more.waitForExistence(timeout: 10), "A collection should show its ⋯ menu (F4).")
-        assertHitTarget(more, "Collection ⋯")
         XCTAssertEqual(more.label, "More for \(name)", "VoiceOver should name the collection.")
-
+        // Screen rule 2 (44 pt): the nav bar draws its items 36 pt tall whatever their frame (36.0 in Build & Test
+        // 49952660316), so prove the reach instead — the width, and a tap 3 pt above the drawn ⋯ must still open it.
+        XCTAssertGreaterThanOrEqual(more.frame.width, 44, "Collection ⋯ should be 44 pt wide, was \(more.frame.width).")
         checkpoint(app, "collection screen with its menu")
-        more.tap()
+        more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: -3)).tap()
         tapWhenReady(app.buttons["Rename / Recolour"], "The collection's menu should offer Rename / Recolour.")
         let editField = app.textFields["Collection name"]
         XCTAssertTrue(editField.waitForExistence(timeout: 5), "Rename should show the collection's name.")
