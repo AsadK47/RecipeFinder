@@ -106,9 +106,15 @@ jobs:
             -resultBundlePath TestResults.xcresult -collect-test-diagnostics never \
             -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log
 
+      # hashFiles('DerivedData/**') timed out at 120 s on a full DerivedData (main 50068348573, 2026-12-17), so the new
+      # runner image never got a cache and every run restored the old image's: 243 compiles vs 27, Build cut at 900 s.
+      - name: Check build output
+        if: always() && github.ref == 'refs/heads/main'
+        run: if [ -d DerivedData/Build/Products ]; then echo "BUILD_OUTPUT=true" >> "$GITHUB_ENV"; fi
+
       # Only main writes the cache (Home Assistant, Element X): per-branch saves filled the 10 GB limit and evicted it.
       - name: Save build cache
-        if: always() && github.ref == 'refs/heads/main' && hashFiles('DerivedData/**') != ''
+        if: always() && github.ref == 'refs/heads/main' && env.BUILD_OUTPUT == 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: DerivedData
