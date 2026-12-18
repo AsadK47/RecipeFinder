@@ -46,6 +46,18 @@ class WithinTests(unittest.TestCase):
         result = run("10", "Quick step", "--", "true", env={"WITHIN_LOAD_EVERY": "5"})
         self.assertNotIn("busiest processes", result.stdout)
 
+    def test_slow_command_leaves_one_annotation_at_half_its_limit(self):
+        # A wedged host lost the whole log twice on 2026-12-18 (50192088242, 50204036148); annotations survived.
+        result = run("4", "Build", "--", "sleep", "3", env={"WITHIN_LOAD_EVERY": "60"})
+        self.assertEqual(result.returncode, 0)
+        warnings = [line for line in result.stdout.splitlines() if line.startswith("::warning title=Build slow::")]
+        self.assertEqual(len(warnings), 1, result.stdout)
+        self.assertRegex(warnings[0], r"Build at \d+s of 4s, load .*; busiest: \S")
+
+    def test_quick_command_leaves_no_annotation(self):
+        result = run("10", "Quick step", "--", "true")
+        self.assertNotIn("::warning", result.stdout)
+
     def test_missing_separator_is_a_usage_error(self):
         result = run("5", "No separator", "true")
         self.assertEqual(result.returncode, 2)

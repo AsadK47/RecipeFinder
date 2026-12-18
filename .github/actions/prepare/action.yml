@@ -3,6 +3,8 @@ description: Quiet the runner, restore the caches, boot a quiet simulator and bu
 # Shared by Build & Test (unit and UI shard jobs) and Coverage. Expects a full-history checkout.
 # Leaves SIM, SIM_DIR, SIM_KEY, SIM_CACHE_HIT and (once booted) SIM_READY in the env (save-simulator in build.yml uses them).
 # Timings behind each step: BACKLOG "CI under 10 minutes".
+# Each run stage starts with a ::notice:: (test_prepare_stage_marks.py): a wedged job loses its log, not its annotations
+# (50192088242, 50204036148 ran 45 min past the 22-min step cap); the last notice names the stage, or the cache restore after it.
 
 inputs:
   coverage:
@@ -21,6 +23,7 @@ runs:
     - name: Quiet the runner
       shell: bash
       run: |
+        echo "::notice title=prepare::Quiet the runner started $(date -u +%T)Z, load $(sysctl -n vm.loadavg)"
         sudo mdutil -a -i off >/dev/null || true
         for s in com.apple.metadata.mds com.apple.metadata.mds.index com.apple.metadata.mds.scan com.apple.ReportCrash \
                  com.apple.softwareupdated; do
@@ -33,6 +36,7 @@ runs:
     - name: Restore file dates
       shell: bash
       run: |
+        echo "::notice title=prepare::Restore file dates started $(date -u +%T)Z, load $(sysctl -n vm.loadavg)"
         python3 .github/scripts/restore_file_dates.py
         defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
 
@@ -51,6 +55,7 @@ runs:
     - name: Pick simulator
       shell: bash
       run: |
+        echo "::notice title=prepare::Pick simulator started $(date -u +%T)Z, load $(sysctl -n vm.loadavg)"
         SIM=$(xcrun simctl list devices available -j \
           | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
         XCODE=$(/usr/libexec/PlistBuddy -c 'Print :ProductBuildVersion' "$(xcode-select -p)/../version.plist")   # instant; xcodebuild -version took ~20s
@@ -82,6 +87,7 @@ runs:
       env:
         COVERAGE: ${{ inputs.coverage }}
       run: |
+        echo "::notice title=prepare::Build started $(date -u +%T)Z, load $(sysctl -n vm.loadavg)"
         # Cold build 8m41s; 15 min means it hung. The callers' step timeout-minutes is the backstop; within.sh names
         # the stage.
         .github/scripts/within.sh 900 "Build" -- bash -c 'set -o pipefail
@@ -98,4 +104,6 @@ runs:
       shell: bash
       env:
         HIT: ${{ steps.simcache.outputs.cache-hit == 'true' }}
-      run: .github/scripts/boot-simulator.sh
+      run: |
+        echo "::notice title=prepare::Boot simulator started $(date -u +%T)Z, load $(sysctl -n vm.loadavg)"
+        .github/scripts/boot-simulator.sh
