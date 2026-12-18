@@ -345,6 +345,7 @@
 		F3B7D91330765C9600991908 /* RecipeFinderHabitLoopUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D91230765C9600991908 /* RecipeFinderHabitLoopUITests.swift */; };
 		F3B7D91530766CA400991908 /* StreakReminderScheduling.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D91430766CA400991908 /* StreakReminderScheduling.swift */; };
 		F3B7D9173079017B00991908 /* SeedCorpusParseQualityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D9163079017B00991908 /* SeedCorpusParseQualityTests.swift */; };
+		F31C48DDA436BCFDFD931369 /* BundledAisleSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F359E8F4DFE5B0403544E8BE /* BundledAisleSnapshotTests.swift */; };
 		F3B7D91B30793B6300991908 /* CookingPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D91A30793B6300991908 /* CookingPlan.swift */; };
 		D1FF1C0130A0000100D1FF01 /* Difficulty.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1FF1C0230A0000100D1FF02 /* Difficulty.swift */; };
 		A7E2C1D0B9F84E6A5C3D2B11 /* StepIngredientMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E2C1D0B9F84E6A5C3D2B12 /* StepIngredientMatcher.swift */; };
@@ -1039,6 +1040,7 @@
 		F3B7D91230765C9600991908 /* RecipeFinderHabitLoopUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeFinderHabitLoopUITests.swift; sourceTree = "<group>"; };
 		F3B7D91430766CA400991908 /* StreakReminderScheduling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreakReminderScheduling.swift; sourceTree = "<group>"; };
 		F3B7D9163079017B00991908 /* SeedCorpusParseQualityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedCorpusParseQualityTests.swift; sourceTree = "<group>"; };
+		F359E8F4DFE5B0403544E8BE /* BundledAisleSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledAisleSnapshotTests.swift; sourceTree = "<group>"; };
 		D1FF1C0230A0000100D1FF02 /* Difficulty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Difficulty.swift; sourceTree = "<group>"; };
 		F3B7D91A30793B6300991908 /* CookingPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingPlan.swift; sourceTree = "<group>"; };
 		A7E2C1D0B9F84E6A5C3D2B12 /* StepIngredientMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepIngredientMatcher.swift; sourceTree = "<group>"; };
@@ -2234,6 +2236,7 @@
 				F3B7D8E7306D0F3000991908 /* SocialCaptionImportTests.swift */,
 				F3B7D8FD3070009200991908 /* RecipeShoppingListTests.swift */,
 				F3B7D9163079017B00991908 /* SeedCorpusParseQualityTests.swift */,
+				F359E8F4DFE5B0403544E8BE /* BundledAisleSnapshotTests.swift */,
 				F3B7D9263079DCB900991908 /* RecipeImportStoreTests.swift */,
 				F3B7D92C308267E800991908 /* RecipeImportHardeningTests.swift */,
 				F3AEF8A6309A3B0000A9C5E0 /* BundledRecipeCatalogTests.swift */,
@@ -3327,6 +3330,7 @@
 				C84C6FB875A8F80A599E953A /* EarnedBadgeMigrationTests.swift in Sources */,
 				4DAD78276EDC1D2B121E2ECC /* ProfileMigrationTests.swift in Sources */,
 				F3B7D9173079017B00991908 /* SeedCorpusParseQualityTests.swift in Sources */,
+				F31C48DDA436BCFDFD931369 /* BundledAisleSnapshotTests.swift in Sources */,
 				F3B7D8DC30684E5900991908 /* RecipeImageViewTests.swift in Sources */,
 				A1C0FFEE0000000000000A04 /* RecipePlaceholderArtTests.swift in Sources */,
 				F3B7D8E8306D0F3000991908 /* SocialCaptionImportTests.swift in Sources */,

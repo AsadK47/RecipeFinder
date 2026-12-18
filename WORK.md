@@ -47,6 +47,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - 🚧 builder agent 2026-12-18 08:35 CI: `agent/ci-select-xcode-mark` 4e2e5001 — evidence: UI 4/4 of dispatch 50249498351 (job 154981224784) sat in `prepare` 07:36:53 → 49-min job cap with **zero** annotations, so it hung before "Quiet the runner" (= in select-xcode, the first sub-step, or before any shell ran). Branch adds "Select Xcode started/done" notices (boot time + load). UI 1/4 of the same run (154981224783) was not a hang: tests ran 12–121 s each at load 127–342 (RecipeFinder 146 %, MTLCompilerService 78 %) and the 20-min UI step cap cut it mid-shard. Swipes (2) landed 41b91ccb (09:10).
 
+- 🚧 builder agent 2026-12-18 09:40 Kaizen (b) corpus snapshot: `agent/kaizen-aisle-snapshot` — `BundledAisleSnapshotTests` (recipes_seed.json distinct ingredient → `CategoryClassifier.categorize`) vs `RecipeFinderTests/Fixtures/AisleCorpus/bundled-aisles.tsv`; first push has no TSV on purpose → red run's log carries the full list between AISLE-SNAPSHOT-BEGIN/END, commit it, then planted violation on `-red`.
+
 ## Next action
 **Done 2026-12-18 09:10:** Swipes (2) landed 41b91ccb (test-only; BACKLOG Log) — Swipes item ticked and archived. Dispatch 50257267545 unit Test hit its 12-min cap again and shard 2 its UI cap (0 failures) → evidence for the CI lane.
 
