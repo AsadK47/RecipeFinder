@@ -87,6 +87,8 @@
         <attribute name="prePrepInstructions" optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromDataTransformerName"/>
         <attribute name="prepTime" optional="YES" attributeType="String"/>
         <attribute name="rating" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="sourceText" optional="YES" attributeType="String"/>
+        <attribute name="plantedNote" optional="YES" attributeType="String"/>
         <attribute name="tags" optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromDataTransformerName"/>
     </entity>
     <entity name="RecipePhotoEntity" representedClassName="RecipePhotoEntity" syncable="YES" codeGenerationType="class">
