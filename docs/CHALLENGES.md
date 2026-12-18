@@ -22,6 +22,11 @@ the challenger must not raise it again unless the evidence changes) or **Later**
 Format, newest first:
 
 ```
+## 2026-12-18 (item pass: Kaizen (d) slice 2 committed v17 store; fixed: regenerate hole, recovery check, read path, save, renames, types)
+- Accepted: fixture is DELETE-journal (devices run WAL); no CloudKit mirror tables (sync off); 1 history transaction; every
+  Boolean is true; sparse scalar defaults unchecked; protects only once RecipeModel 18 exists (today v17 opens v17).
+- Open: external binary storage not exercised → Inbox 🟡 photos in external storage.
+
 ## 2026-12-14 (item pass: Filters + Appearance eager grids; fixed: swatch column gap, chip id, layout-level `count` test)
 - Not fixed: `ColumnsLayout.fixed` with an unbounded width measures 0 pt columns (`ColumnsLayout.swift` Cells init fallback) — no caller sits in a horizontal ScrollView; Later, if one ever does.
 

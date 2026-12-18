@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "CollectionEntity": {
+      "colorName": "String",
+      "createdAt": "Date",
+      "id": "UUID",
+      "name": "String",
+      "recipeIDs": "Binary",
+      "sortOrder": "Integer 32"
+    },
+    "CookDateEntity": {
+      "date": "Date",
+      "id": "UUID"
+    },
+    "EarnedBadgeEntity": {
+      "badgeId": "String",
+      "celebrationShown": "Boolean",
+      "dateEarned": "Date",
+      "id": "UUID",
+      "isUnlocked": "Boolean"
+    },
+    "InventoryItemEntity": {
+      "category": "String",
+      "expiryDate": "Date",
+      "id": "UUID",
+      "isLowStock": "Boolean",
+      "minimumQuantity": "Double",
+      "name": "String",
+      "notes": "String",
+      "purchaseDate": "Date",
+      "quantity": "Double",
+      "sortOrder": "Integer 32",
+      "storageLocation": "String",
+      "unit": "String"
+    },
+    "KitchenItemEntity": {
+      "category": "String",
+      "dateAdded": "Date",
+      "id": "UUID",
+      "name": "String",
+      "quantity": "Double",
+      "sortOrder": "Integer 32",
+      "unit": "String"
+    },
+    "MealPlanEntity": {
+      "createdDate": "Date",
+      "date": "Date",
+      "id": "UUID",
+      "isCompleted": "Boolean",
+      "isRecurring": "Boolean",
+      "mealTime": "String",
+      "notes": "String",
+      "recipeId": "UUID",
+      "recipeName": "String",
+      "reminderTime": "Date",
+      "servings": "Integer 64",
+      "sortOrder": "Integer 32"
+    },
+    "ProfileEntity": {
+      "chefType": "String",
+      "createdDate": "Date",
+      "firstName": "String",
+      "id": "UUID",
+      "imageData": "Binary",
+      "lastName": "String",
+      "uuid": "String"
+    },
+    "Recipe": {
+      "baseServings": "Integer 32",
+      "category": "String",
+      "cookCount": "Integer 32",
+      "cookingTime": "String",
+      "cuisine": "String",
+      "currentServings": "Integer 32",
+      "dietaryInfo": "Binary",
+      "difficulty": "String",
+      "id": "UUID",
+      "imageName": "String",
+      "ingredients": "Binary",
+      "instructions": "Transformable",
+      "isFavorite": "Boolean",
+      "isSampleRecipe": "Boolean",
+      "lastCookedAt": "Date",
+      "name": "String",
+      "notes": "String",
+      "photoNames": "Transformable",
+      "prePrepInstructions": "Transformable",
+      "prepTime": "String",
+      "rating": "Integer 16",
+      "sourceText": "String",
+      "tags": "Transformable"
+    },
+    "RecipePhotoEntity": {
+      "data": "Binary",
+      "id": "UUID",
+      "path": "String",
+      "updatedAt": "Date"
+    },
+    "ShoppingItemEntity": {
+      "category": "String",
+      "dateAdded": "Date",
+      "id": "UUID",
+      "isChecked": "Boolean",
+      "isCompleted": "Boolean",
+      "isRecurring": "Boolean",
+      "name": "String",
+      "quantity": "Integer 64",
+      "sortOrder": "Integer 32",
+      "stores": "Binary",
+      "unit": "String"
+    },
+    "ShoppingStoreEntity": {
+      "id": "UUID",
+      "name": "String",
+      "sortOrder": "Integer 32"
+    }
+  },
+  "model": "RecipeModel 17"
+}
