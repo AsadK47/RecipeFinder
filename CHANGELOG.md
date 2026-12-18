@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-18 · Badge waits for open sheets · b4424c4d
+- For you: A new badge now waits until you close what's open, so Quick add and every other sheet stay put while you're using them, and the badge shows as soon as you're done.
+- Behind the build: a nightly UI test caught a badge covering Quick add; five new unit tests pin the wait, all four UI test shards passed, and a reviewer and a challenger checked it before it landed.
+
 ## 2026-12-17 · Remove from a collection without a long-press · 69e6f6da
 - For you: Every recipe in a collection now has its own ⋯ button with Remove from Collection, so tidying a collection takes two taps, and VoiceOver names each button after its recipe.
 - Behind the build: a new UI test adds a recipe to a fresh collection and removes it from the ⋯, checking the row is gone within a second, and a reviewer and a challenger checked it before it landed.

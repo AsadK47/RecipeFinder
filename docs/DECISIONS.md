@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-18 · Badge reveal waits for every open sheet (b4424c4d)
+- reuse `isAnySheetUp()` (UIKit presented-controller walk) + `waitUntilClear` rather than adding Quick add to `isHeld` — every tab has its own sheets, naming them one by one keeps missing some. Gate is per run of celebrations (`task(id: pending != nil)`) so a queued badge still swaps in under the open cover (.id(badge) fix kept). Cost: reveal shows ≥600 ms after it's due (2 looks × 300 ms). **Pre-mortem:** (1) reveal never shows (cleared stuck false) → `revealWaitsUntilNothingElseIsPresented` + UI tests that dismiss a badge after cooking; (2) badge still drops Quick add → shard 2 `testEmptyGroceriesOffersAddItems` on a dispatch; (3) queued second badge lost → unchanged swap path, `BadgeShelf` queue tests.
+
 ## 2026-12-18 · CI: stop the simulator after a failed test step (e9cee780)
 - Kill by pid from one `ps` listing, not `pkill -f` ×3 (hung past the 1-min cap at load 335, 50226344715 attempt 2)
   nor `simctl shutdown` (polite shutdown can take minutes on a wedged host). Ancestors are spared because any shell
