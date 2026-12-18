@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-18T12:00:00Z",
+  "recipes": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "name": "Lemon Chicken Traybake",
+      "category": "Main",
+      "difficulty": "Intermediate",
+      "prepTime": "15 min",
+      "cookingTime": "45 min",
+      "baseServings": 4,
+      "currentServings": 6,
+      "ingredients": [
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "baseQuantity": 0.5,
+          "unit": "kg",
+          "name": "chicken thighs, skin on",
+          "section": "For the traybake"
+        }
+      ],
+      "prePrepInstructions": ["Marinate the chicken overnight."],
+      "instructions": ["Heat the oven to 200C.", "Roast for 45 minutes."],
+      "notes": "Squeeze over the roasted lemon.",
+      "imageName": "lemon-chicken",
+      "isFavorite": true,
+      "tags": ["Weeknight", "Family"],
+      "dietaryInfo": {
+        "isVegetarian": false,
+        "isVegan": false,
+        "isGlutenFree": true,
+        "isDairyFree": true,
+        "isNutFree": true,
+        "isLowCarb": false,
+        "isKeto": false
+      },
+      "isSampleRecipe": false,
+      "cookCount": 3,
+      "lastCookedAt": "2026-12-01T18:30:00Z",
+      "rating": 4,
+      "cuisine": "Mediterranean",
+      "photoNames": ["11111111-1111-4111-8111-111111111111-cook-1.jpg"],
+      "sourceText": "Lemon chicken traybake. Serves 4."
+    }
+  ],
+  "shoppingList": [
+    {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "name": "Lemons",
+      "quantity": 3,
+      "unit": "pcs",
+      "isChecked": true,
+      "isCompleted": true,
+      "category": "Produce",
+      "dateAdded": "2026-12-02T09:15:00Z",
+      "stores": ["Lidl"],
+      "isRecurring": true
+    }
+  ],
+  "kitchenItems": [
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "name": "Olive oil",
+      "category": "Condiments & Sauces",
+      "quantity": 2.5,
+      "unit": "bottle",
+      "dateAdded": "2026-11-20T10:00:00Z"
+    }
+  ],
+  "kitchenInventory": [
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "name": "Basmati rice",
+      "category": "Grains & Pasta",
+      "quantity": 1.5,
+      "unit": "kg",
+      "storageLocation": "Cabinet",
+      "purchaseDate": "2026-11-10T08:00:00Z",
+      "expiryDate": "2027-06-01T00:00:00Z",
+      "notes": "Top shelf",
+      "isLowStock": true,
+      "minimumQuantity": 0.5
+    }
+  ],
+  "mealPlans": [
+    {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "recipeId": "11111111-1111-4111-8111-111111111111",
+      "recipeName": "Lemon Chicken Traybake",
+      "date": "2026-12-01T00:00:00Z",
+      "mealTime": "Dinner",
+      "servings": 4,
+      "notes": "Double the lemon",
+      "isCompleted": true,
+      "isRecurring": false,
+      "createdDate": "2026-11-28T20:00:00Z",
+      "reminderTime": "2026-11-28T17:00:00Z"
+    }
+  ],
+  "badges": {
+    "first_recipe": {
+      "id": "first_recipe",
+      "title": "First Recipe",
+      "description": "Saved your first recipe",
+      "icon": "book.fill",
+      "color": "green",
+      "dateEarned": "2026-11-01T12:00:00Z",
+      "isUnlocked": true,
+      "howToEarn": "Save a recipe"
+    }
+  },
+  "collections": [
+    {
+      "id": "77777777-7777-4777-8777-777777777777",
+      "name": "Weeknight Dinners",
+      "colorName": "teal",
+      "recipeIDs": ["11111111-1111-4111-8111-111111111111"],
+      "createdAt": "2026-11-15T19:00:00Z"
+    }
+  ],
+  "cookDates": ["2026-11-24T19:00:00Z", "2026-12-01T19:00:00Z"]
+}
