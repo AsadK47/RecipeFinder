@@ -63,11 +63,6 @@ enum StoreBackup {
                 guard fileManager.fileExists(atPath: source.path) else { continue }
                 try fileManager.copyItem(at: source, to: folder.appendingPathComponent(storeURL.lastPathComponent + sidecar))
             }
-            // Same name inside the copy's folder, so the copy opens as a whole store, large photos included.
-            let support = supportFolder(for: storeURL)
-            if fileManager.fileExists(atPath: support.path) {
-                try fileManager.copyItem(at: support, to: folder.appendingPathComponent(support.lastPathComponent))
-            }
         } catch {
             do {
                 try fileManager.removeItem(at: folder)
@@ -76,7 +71,20 @@ enum StoreBackup {
             }
             throw error
         }
+        copySupportFolder(of: storeURL, into: folder, fileManager: fileManager)
         return folder
+    }
+
+    /// Same name inside the copy's folder, so the copy opens as a whole store, large photos included. A failed copy
+    /// (a nearly full disk) is logged and the database copy kept: recipes without their large photos beat no copy.
+    private static func copySupportFolder(of storeURL: URL, into folder: URL, fileManager: FileManager) {
+        let support = supportFolder(for: storeURL)
+        guard fileManager.fileExists(atPath: support.path) else { return }
+        do {
+            try fileManager.copyItem(at: support, to: folder.appendingPathComponent(support.lastPathComponent))
+        } catch {
+            persistenceLogger.error("❌ Store copy kept without its photo folder: \(error.localizedDescription)")
+        }
     }
 
     /// Recovery moved the store aside as `<store><suffix>`; its large-photo folder goes with it as

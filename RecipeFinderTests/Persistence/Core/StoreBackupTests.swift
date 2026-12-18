@@ -63,6 +63,36 @@ import Foundation
         #expect(try Data(contentsOf: storeURL) == Data("store".utf8))
     }
 
+    @Test func backupCopiesTheLargePhotoFolder() throws {
+        defer { cleanUp() }
+        try writeStoreFiles()
+        let external = StoreBackup.supportFolder(for: storeURL).appendingPathComponent("_EXTERNAL_DATA", isDirectory: true)
+        try FileManager.default.createDirectory(at: external, withIntermediateDirectories: true)
+        try Data("photo".utf8).write(to: external.appendingPathComponent("ABC"))
+
+        let folder = try #require(try StoreBackup.backUp(storeURL: storeURL, into: backups))
+
+        let copy = folder.appendingPathComponent(".RecipeModel_SUPPORT/_EXTERNAL_DATA/ABC")
+        #expect(try Data(contentsOf: copy) == Data("photo".utf8))
+    }
+
+    /// A photo folder that can't be copied (a nearly full disk) still leaves the database copy: recipes without
+    /// their large photos beat no rollback point.
+    @Test func unreadablePhotoFolderKeepsTheDatabaseCopy() throws {
+        defer { cleanUp() }
+        try writeStoreFiles()
+        let support = StoreBackup.supportFolder(for: storeURL)
+        try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        let locked = support.appendingPathComponent("locked")
+        try Data("x".utf8).write(to: locked)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: locked.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: locked.path) }
+
+        let folder = try #require(try StoreBackup.backUp(storeURL: storeURL, into: backups))
+
+        #expect(try Data(contentsOf: folder.appendingPathComponent("RecipeModel.sqlite")) == Data("store".utf8))
+    }
+
     // MARK: - Keeping the last three
 
     @Test func onlyTheNewestThreeBackupsAreKept() throws {

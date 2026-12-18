@@ -85,11 +85,12 @@ doc links to them rather than repeating them:
 - `CloudSyncStore.problems(in:)` lists anything CloudKit would reject (unique constraints, required attributes
   without defaults, non-optional / ordered / inverse-less / Deny relationships); `CloudSyncStoreTests.theShippedModelIsOneCloudKitAccepts`
   asserts it is empty for the shipped model.
-- **Before a migration**, `StoreBackup` copies the SQLite file and sidecars to
-  `Application Support/StoreBackups/store-*` (newest 3 kept, excluded from device backup).
+- **Before a migration**, `StoreBackup` copies the SQLite file, sidecars and the large-photo folder
+  `.RecipeModel_SUPPORT` (`_EXTERNAL_DATA`) to `Application Support/StoreBackups/store-*` (newest 3 kept, excluded from
+  device backup; a failed photo-folder copy keeps the database copy).
 - **On load failure**, `PersistenceController` first checks the device is unlocked (locked → leave the store and reopen
   it on `protectedDataDidBecomeAvailable` or the next `didBecomeActive` while unlocked, re-applies the sync switch, then runs `whenStoreOpensLate` actions — `RecipeStore` and every list manager reload, the iCloud reloader starts), then retries without the CloudKit mirror (`retryWithoutSync`), then
-  moves the unreadable store aside as `<store>.corrupt-<timestamp>` and opens a fresh one — it never deletes it.
+  moves the unreadable store aside as `<store>.corrupt-<timestamp>` (its photo folder as `.RecipeModel_SUPPORT.corrupt-<timestamp>`) and opens a fresh one — it never deletes it.
 - **Guardrail:** root [`CLAUDE.md`](../CLAUDE.md) forbids pointing `.xccurrentversion` below `RecipeModel 17` and
   removing `NSPersistentHistoryTrackingKey`. Adding a model version: add a new `.xcdatamodel`, bump
   `.xccurrentversion`, add a `CoreDataMigrationTests` case, update that CLAUDE.md line and this
