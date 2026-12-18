@@ -85,7 +85,7 @@ import UIKit
 
     /// The sync dimension: a failed open waits for the unlock whenever the device is locked (sync on or off), opens
     /// without the mirror when only the mirror was attached, and moves the store aside only when it fails unlocked
-    /// and unsynced. `syncOnUnreadableStoreRetriesLocallyBeforeMovingItAside` checks `loadStore()` takes these steps.
+    /// and unsynced. `syncOnUnreadableStoreRetriesLocallyThenStartsFreshWithSync` checks `loadStore()` takes these steps.
     @Test(arguments: [
         (deviceLocked: true, syncAttached: true, next: StoreOpenFallback.waitForUnlock),
         (deviceLocked: true, syncAttached: false, next: StoreOpenFallback.waitForUnlock),
@@ -100,19 +100,22 @@ import UIKit
 
     /// Sync on, store unreadable: a locked failure keeps the mirror attached (it isn't the mirror's fault); unlocked,
     /// the open is retried without the mirror first, and only when that fails too is the store moved aside — the
-    /// `.openWithoutSync` arm of `loadStore()` really runs.
-    @Test(arguments: Unlock.allCases)
-    func syncOnUnreadableStoreRetriesLocallyBeforeMovingItAside(unlock: Unlock) throws {
+    /// `.openWithoutSync` arm of `loadStore()` really runs. The fresh store then opens with the mirror again, so it
+    /// pulls the cook's recipes back from iCloud instead of staying empty until relaunch; if the mirror refuses, the
+    /// fresh store still opens on this device.
+    @Test(arguments: Unlock.allCases, [FakeMirror.Outcome.works, .refuses])
+    func syncOnUnreadableStoreRetriesLocallyThenStartsFreshWithSync(unlock: Unlock, mirror outcome: FakeMirror.Outcome) throws {
         let directory = try Self.makeDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
         let storeURL = directory.appendingPathComponent("RecipeModel.sqlite")
         let center = NotificationCenter()
         let device = DeviceLock(isUnlocked: unlock == .atLaunch)
+        let mirror = FakeMirror(outcome)
         try Self.place(.unreadable, at: storeURL, healthyURL: storeURL)
 
         let controller = PersistenceController(
             storeURL: storeURL, syncOn: true, isProtectedDataAvailable: { device.isUnlocked },
-            notificationCenter: center, syncOnWhenOpenedLate: { true }
+            notificationCenter: center, syncOnWhenOpenedLate: { true }, loadStores: mirror.load
         )
         if unlock != .atLaunch {
             #expect(!controller.isStoreLoaded)
@@ -126,11 +129,56 @@ import UIKit
         }
 
         #expect(controller.isStoreLoaded)
-        #expect(!controller.isSyncing)
         #expect(try Self.preservedCopies(in: directory).count == 1)
+        // Unreadable with the mirror, unreadable without it, then the fresh store with the mirror (and, if the
+        // mirror refuses, without it). A locked launch adds one failed open with the mirror before the unlock.
+        let lockedOpen = unlock == .atLaunch ? [] : [true]
+        switch outcome {
+        case .works:
+            #expect(mirror.opensWithMirror == lockedOpen + [true, false, true])
+            #expect(controller.isSyncing)
+        case .refuses:
+            #expect(mirror.opensWithMirror == lockedOpen + [true, false, true, false])
+            #expect(!controller.isSyncing)
+        }
     }
 
     // MARK: - Helpers
+
+    /// Stands in for CloudKit, which the unsigned test host can't reach: an open with the mirror attached either
+    /// opens the file as it is and keeps the mirror on (`works`), or is refused (`refuses`). Opens without the mirror
+    /// are real. Records whether each open had the mirror attached.
+    @MainActor final class FakeMirror {
+        enum Outcome: String, CustomTestStringConvertible {
+            case works, refuses
+            var testDescription: String { rawValue }
+        }
+
+        private let outcome: Outcome
+        private(set) var opensWithMirror: [Bool] = []
+        init(_ outcome: Outcome) { self.outcome = outcome }
+
+        func load(
+            _ container: NSPersistentContainer, _ done: @escaping (NSPersistentStoreDescription, (any Error)?) -> Void
+        ) {
+            guard let description = container.persistentStoreDescriptions.first else { return }
+            let options = description.cloudKitContainerOptions
+            opensWithMirror.append(options != nil)
+            guard options != nil else {
+                container.loadPersistentStores(completionHandler: done)
+                return
+            }
+            if outcome == .refuses {
+                done(description, NSError(domain: "FakeCloudKit", code: 1))
+                return
+            }
+            description.cloudKitContainerOptions = nil
+            var openError: (any Error)?
+            container.loadPersistentStores { _, error in openError = error }
+            description.cloudKitContainerOptions = options
+            done(description, openError)
+        }
+    }
 
     @MainActor private final class DeviceLock {
         var isUnlocked: Bool

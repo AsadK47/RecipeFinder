@@ -35,6 +35,11 @@ final class PersistenceController {
     private var unlockObservers: [any NSObjectProtocol] = []
     /// Run once the store opens after unlock: whoever read it at launch saw nothing and gave up.
     private var lateOpenActions: [@MainActor () -> Void] = []
+    /// Opens the container's stores; tests stand in for CloudKit, which an unsigned test host can't reach.
+    private let loadStores: StoreLoader
+    typealias StoreLoader = @MainActor (
+        NSPersistentContainer, @escaping (NSPersistentStoreDescription, (any Error)?) -> Void
+    ) -> Void
 
     /// The open store file's identifier; a fresh file (recovery, reinstall) gets a new one.
     var storeFileID: String? {
@@ -83,6 +88,7 @@ final class PersistenceController {
     /// `isProtectedDataAvailable` / `notificationCenter`: whether the device is unlocked, and where its
     /// `protectedDataDidBecomeAvailable` arrives — injected so tests can lock and unlock.
     /// `syncOnWhenOpenedLate`: the sync switch, applied again before a late open (`openLateIfUnlocked`).
+    /// `loadStores`: opens the stores; tests pass a stand-in for CloudKit.
     init(
         inMemory: Bool = false,
         storeURL: URL? = nil,
@@ -90,8 +96,10 @@ final class PersistenceController {
         syncOn: Bool = false,
         isProtectedDataAvailable: @escaping @MainActor () -> Bool = { true },
         notificationCenter: NotificationCenter = .default,
-        syncOnWhenOpenedLate: (@MainActor () -> Bool)? = nil
+        syncOnWhenOpenedLate: (@MainActor () -> Bool)? = nil,
+        loadStores: @escaping StoreLoader = { $0.loadPersistentStores(completionHandler: $1) }
     ) {
+        self.loadStores = loadStores
         self.isProtectedDataAvailable = isProtectedDataAvailable
         self.syncOnWhenOpenedLate = inMemory ? nil : syncOnWhenOpenedLate
         self.notificationCenter = notificationCenter
@@ -137,7 +145,7 @@ final class PersistenceController {
 
     private func loadStore() {
         // Store loads synchronously, so set isStoreLoaded here (not a deferred Task): deferring left the flag false for one runloop turn, so launch-time fetchRecipes() returned [] and the list stayed empty for the session.
-        container.loadPersistentStores { [weak self] storeDescription, error in
+        loadStores(container) { [weak self] storeDescription, error in
             MainActor.assumeIsolated {
                 guard let self else { return }
                 let storeURL = storeDescription.url?.absoluteString ?? "unknown location"
@@ -247,7 +255,7 @@ final class PersistenceController {
 
         persistenceLogger.error("⚠️ Unreadable store preserved as \(storeURL.lastPathComponent)\(backupSuffix); starting a fresh store")
 
-        container.loadPersistentStores { [weak self] _, error in
+        loadStores(container) { [weak self] _, error in
             MainActor.assumeIsolated {
                 guard let self else { return }
 
