@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-18 · Photos kept with safety copies · e0ac3ceb
+- For you: The safety copies RecipeFinder keeps of your recipe library now hold your recipe photos and profile picture as well, so every copy is complete if your library ever needs rescuing.
+- Behind the build: new tests save a large photo, copy and set aside the library, and open the copy with the original gone; they failed first, then passed, and a reviewer and a challenger checked it before it landed.
+
 ## 2026-12-18 · Recovery keeps iCloud sync · 49701b1f
 - For you: If your recipe library ever has to start afresh because its file can't be read, iCloud sync now stays on and brings your recipes back straight away, and the old file is still kept safe on your device.
 - Behind the build: a new test, seen failing first, walks recovery with sync on, off and switched on after unlock, and two reviewers and a challenger checked it before it landed.

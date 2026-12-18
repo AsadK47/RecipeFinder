@@ -22,6 +22,12 @@ the challenger must not raise it again unless the evidence changes) or **Later**
 Format, newest first:
 
 ```
+## 2026-12-18 (item pass: photos in external storage; fixed: failed photo-folder copy no longer drops the database copy)
+- Accepted: the support folder holds nothing the fresh store or CloudKit needs (mirror metadata lives in the SQLite file) —
+  from Apple's documented layout, no mirrored-store test. A failed folder move on recovery is logged, folder stays (old
+  behaviour; new external files get new UUID names). 3 copies can hold 3× photo bytes once photos change (APFS clones
+  cost ~0 at copy time; `prune` runs first). `.corrupt-<seconds>` collision within 1 s (pre-existing).
+
 ## 2026-12-18 (item pass: recovery keeps sync; fixed: sync-off case, late-unlock switch case, stale "can't run here" doc, silent no-op in FakeMirror)
 - Accepted: a fresh empty mirrored store sends no deletes (no history to send) — rests on CloudKit's history export, not a test;
   same file was mirrored at the next launch before. `FakeMirror.refuses` never touches disk (a real failed CloudKit load may

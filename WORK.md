@@ -51,12 +51,15 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - builder agent 2026-12-18 20:35: Inbox 🟡 photos in external storage is live in the 19:35 session (`agent/external-photo-storage` 75be7057, Build & Test 50373842611 attempt 2 re-run 20:24; `-red` 86f946c5 red 50375484669) — left to it. main 5e1d2d87 Build & Test 50376144527 ❌ = host stall only (code tree = green `agent/kaizen-aisle-snapshot-v2` 5a847247 run 50372968192, WORK.md differs): Test cut at 660 s, load 418–443 for 10 min, top every minute SpringBoard 72–87 % + WidgetRenderer_Default 48–90 % + cloudd 37–59 % + runningboardd + assetsd; launchd stage topped by home-screen widget extensions (PhotosReliveWidget, GeneralMapsWidget, CalendarWidgetExtension, AccessibilityControlsExtension 96.8 %); intelligencetasksd crash-looped 3× (job 155415575342). CI lane next experiment: stop SpringBoard rendering home-screen widgets on the cached device (empty the home-screen widget layout before caching) rather than adding more launchd labels — widget renderers have no launchd label. TestFlight 50376145426 uploaded the build but "Set What to Test" failed on a github.com checkout network error → rerun-failed-jobs 20:4x.
 
+- ✅ builder agent 2026-12-18 21:55: photos in external storage **landed** e0ac3ceb (BACKLOG Log).
 - ✅ builder agent 2026-12-18 19:15: recovery keeps sync **landed** 49701b1f (BACKLOG Log).
 - ✅ builder agent 2026-12-18 18:00: Kaizen (d) slice 3 recovery matrix landed dc3401a8 (BACKLOG Log); Kaizen (d) done.
 
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-18 21:55:** photos in external storage landed e0ac3ceb (BACKLOG Log). Next: (smell, reviewer 2) PersistenceController.swift is 318 lines > ~300 — extract recovery (`attemptStoreRecovery`/`openFreshStore`) + `StoreOpenFallback` into `PersistenceController+Recovery.swift`. CI: 2 of 3 attempts at 50373842611 wedged in prepare (41-min cap, no annotations = no shell ran) → CI lane.
+
 **Done 2026-12-18 19:55:** Kaizen (b) corpus snapshot landed 5e1d2d87 — Kaizen (a)–(d) before-launch set complete. Next unchanged (below).
 **Done 2026-12-18 19:15:** recovery keeps sync landed 49701b1f. Next: Inbox 🟡 photos in external storage. Then (smell, reviewer 2) PersistenceController.swift is 317 lines > ~300 — extract recovery (`attemptStoreRecovery`/`openFreshStore`) + `StoreOpenFallback` into `PersistenceController+Recovery.swift`.
 

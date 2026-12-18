@@ -4,6 +4,15 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-18 · Photos in external storage (c028b22c..e0ac3ceb)
+- **Photos in external storage** (2026-12-18): recovery *moves* the support folder (same suffix as the main copy), not
+  copies it — the fresh store must not share a photo folder with the set-aside one, and renaming both back is the
+  rescue path the test runs. Upgrade path not tested separately: current model is v17, so nothing migrates until v18.
+  Pre-mortem: (1) folder name wrong → `largePhotoIsKeptOutsideTheDatabase` pins `.RecipeModel_SUPPORT/_EXTERNAL_DATA`;
+  (2) copy opens without photos → backup test opens the copy with the live store deleted; (3) fresh store loses or
+  shares photos → recovery test checks the fresh store has no rows and the rescued copy has the bytes.
+- Review fix: a failed photo-folder copy is logged and the database copy kept (it used to delete the whole copy).
+
 ## 2026-12-18 · Kaizen (b) corpus snapshot (agent/kaizen-aisle-snapshot-v2)
 - **Kaizen (b) aisle snapshot** (2026-12-18; 13:55 rework 82e168cd after reviewer + challenger both found the raw
   name isn't what "Add to Groceries" files): each line = seed name, `RecipeShoppingList.item` buy name, its aisle, and
