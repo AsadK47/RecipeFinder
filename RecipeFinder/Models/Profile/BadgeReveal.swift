@@ -10,6 +10,24 @@ enum BadgeReveal {
         isAnotherSheetUp || !cleared ? nil : pending
     }
 
+    /// The `cleared` gate for `showing`: false while nothing is due; otherwise true once `isSheetUp` has looked clear
+    /// `SharedFileOpen.clearLooksNeeded` times in a row (every sheet, cover and alert, a tab's own included). False when
+    /// cancelled — a newer due state or tab replaced this wait.
+    @MainActor
+    static func clearedAfterWaiting(
+        due: Bool,
+        isSheetUp: @MainActor () -> Bool,
+        sleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    ) async -> Bool {
+        guard due else { return false }
+        do {
+            try await SharedFileOpen.waitUntilClear(isSheetUp: isSheetUp, sleep: sleep)
+        } catch {
+            return false
+        }
+        return !Task.isCancelled
+    }
+
     /// Whether the reveal waits: the Made it, "+" or shared-file import sheet is up (until fully dismissed), or
     /// Settings is showing. Settings' screens raise their own sheets and alerts (an import summary, a photo
     /// picker), and a cover presented with one drops one of them; the badge shows once the cook moves to another

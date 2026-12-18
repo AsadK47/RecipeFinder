@@ -1672,3 +1672,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - Name column loses 44 pt (12 spacing + 32 reserve): ~237 → ~193 pt on a 375 pt phone, names still 2 lines. Kept — the ⋯ needs its 44 pt.
 - A recipe named like its collection gives two "More for X" buttons (row and toolbar) with different menus. Rare; kept.
 - Tests don't notice `trailingReserve: 0` (heart under the ⋯), a dropped `.contextMenu` or a dropped VoiceOver action; only `keepShot` shows the first. Each UI run leaves one "F4 Remove …" collection on a reused simulator.
+
+## 2026-12-18 · Badge waits for every sheet (`agent/badge-waits-for-sheets`)
+- Not fixed (reviewer, low confidence): if a celebration is dismissed and an unrelated badge unlocks in the same runloop turn, `task(id:)` never sees `pending` go nil, `badgeRevealCleared` stays true and the new badge skips the wait. Needs a dismiss + unlock in one turn; accepted.
+- Not fixed (challenger, speculative): SwiftUI `Menu`/context menus may not set `presentedViewController`, so a badge can still open over a menu. A dropped menu costs one tap, not a lost sheet; check the nightly Repeat weekly menu test.
+- Cost accepted: a due badge polls `isAnySheetUp()` every 300 ms while a long modal (cooking mode) is up.

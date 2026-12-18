@@ -484,7 +484,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     @MainActor
     private func dismissBadgeSheet(_ app: XCUIApplication) {
         let badgeSheet = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Badge Earned!'")).firstMatch
-        if badgeSheet.waitForExistence(timeout: 3) {
+        // 5 s: the reveal now waits for the sheet under it to finish closing, then 2 clear looks 300 ms apart.
+        if badgeSheet.waitForExistence(timeout: 5) {
             let window = app.windows.firstMatch
             window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
                 .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
