@@ -21,7 +21,7 @@ changing them asks the owner). Built 2026-11-28 from web research and the projec
 | WIP = 1; one worktree per lane; confirm a lane acted on a message | CLAUDE.md WIP=1 · AGENT_LESSONS 36 | — | Prose |
 | Parallel lanes land via `agent/batch`; rerun skipped only for `.md`-only drift | BACKLOG step 7 | — | Prose |
 | Refactor and behaviour change are separate commits | BACKLOG Smells rule | "Make the change easy, then make the easy change" (Kent Beck) | Prose |
-| Repeated fixes in one area mean the spec is wrong | AGENT_LESSONS 43 | — | churn alarm · Queued (c) |
+| Repeated fixes in one area mean the spec is wrong | AGENT_LESSONS 43 | — | `tools/churn-alarm.py --branch` (Script tests): a branch whose `fix(<scope>)` makes 3+ in 7 days with main and changes no test fails; hot scopes on main print as a warning · Enforced |
 | Every lesson ends in a check | CLAUDE.md Harness decay | [Toyota kaizen / jidoka](https://global.toyota/en/company/vision-and-philosophy/production-system/) | docs lint · Queued (f) |
 | Hard constraints are gates: model version, history tracking key | CLAUDE.md hard constraints | poka-yoke | `CoreDataMigrationTests.currentModelContainsAllRecipeKeys`, `CloudSyncStoreTests.historyAndRemoteChangesAreAlwaysTracked` · Enforced |
 | New Swift files compile in the right target (an unregistered test file never runs) | CLAUDE.md Build & CI | — | `tools/source-traps-check.py` pbxproj gate (Script tests) · Enforced |

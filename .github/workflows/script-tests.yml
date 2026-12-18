@@ -2,7 +2,8 @@ name: Script tests
 
 # The Python helpers (.github/scripts, tools/) are skipped by Build & Test, so this cheap ubuntu job checks them:
 # every tracked .py compiles, every test_*.py passes, and CHANGELOG.md still parses for the website. It also runs the
-# Swift trap grep + pbxproj gate (tools/source-traps-check.py), so it triggers on Swift and project.pbxproj changes.
+# Swift trap grep + pbxproj gate (tools/source-traps-check.py), so it triggers on Swift and project.pbxproj changes,
+# and the churn alarm (tools/churn-alarm.py), which needs the Swift trigger to see fix commits in app code.
 # Python 3.12 is the floor (tools/website-whats-new.py uses 3.12 f-string quoting); ubuntu-24.04 ships 3.12.
 on:
   push:
@@ -65,6 +66,11 @@ jobs:
         run: python3 tools/screen-surfaces-check.py
       - name: Swift traps and every Swift file in its target (Kaizen a)
         run: python3 tools/source-traps-check.py
+      - name: Churn alarm — a 3rd fix in one scope in 7 days comes with tests (Kaizen c)
+        run: |
+          # Shallow checkout: fetch main and this commit back to 9 days so the 7-day window and the fork point are here.
+          git fetch --no-tags --quiet --shallow-since="9 days ago" origin "+refs/heads/main:refs/remotes/origin/main" "$GITHUB_SHA"
+          python3 tools/churn-alarm.py --branch
       - name: Workflows remove the App Store Connect key on failure
         run: python3 tools/workflow-key-cleanup-check.py
       - name: Workflow steps piped into tee keep the command's failure
