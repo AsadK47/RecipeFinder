@@ -92,6 +92,25 @@ class WorkflowStepCapsTests(unittest.TestCase):
             for job_cap in self.caps[job]:
                 self.assertLessEqual(total, job_cap, f"{job}: step caps up to the log upload sum to {total} > job cap {job_cap}")
 
+    def test_simulator_stops_right_before_the_failure_log_upload(self):
+        # Nightly 50213838324: after UI shard 1 failed, the still-running simulator kept the host busy — post-checkout
+        # 2m46s and Complete job 12m41s (green shard 4: 2 s and 11 s); shard 3's post-checkout took 10 min.
+        for job, steps in self.jobs.items():
+            names = [name_of(step) for step in steps]
+            if "Keep logs if it fails" not in names:
+                continue
+            keep = names.index("Keep logs if it fails")
+            stop = steps[keep - 1]
+            self.assertEqual(name_of(stop), "Stop the simulator", f"{job}: no 'Stop the simulator' before the log upload")
+            self.assertIn("if: failure() || cancelled()", stop, f"{job}: simulator stop must run on failure and cancel")
+            self.assertIn(".github/scripts/stop-simulator.sh", stop)
+
+    def test_a_stopped_simulator_is_never_cached(self):
+        for job, steps in self.jobs.items():
+            for step in steps:
+                if name_of(step) in ("Empty the simulator", "Save booted simulator"):
+                    self.assertIn("env.SIM_STOPPED != 'true'", step, f"{job}: '{name_of(step)}' would save a killed simulator")
+
 
 if __name__ == "__main__":
     unittest.main()

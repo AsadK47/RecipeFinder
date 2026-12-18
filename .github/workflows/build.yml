@@ -114,6 +114,13 @@ jobs:
               -resultBundlePath TestResults.xcresult -collect-test-diagnostics never \
               -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log'
 
+      - name: Stop the simulator
+        if: failure() || cancelled()
+        # A failed run left the simulator busy: post-job steps took 15 min (50213838324 shard 1). Capped at 1 so the
+        # sum up to the log upload still fits the job cap (test_workflow_step_caps.py).
+        timeout-minutes: 1
+        run: .github/scripts/stop-simulator.sh
+
       - name: Keep logs if it fails
         if: failure()
         # On a wedged host the upload hung 8 min into the job cap and the whole log was lost (50147579054). Runs before
@@ -167,7 +174,7 @@ jobs:
         run: .github/scripts/boot-simulator.sh
 
       - name: Empty the simulator
-        if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true'
+        if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true' && env.SIM_STOPPED != 'true'
         run: |
           for APP in com.asadkhan.recipefinder com.asadkhan.recipefinderuitests.xctrunner; do
             xcrun simctl uninstall "$SIM" "$APP" || true
@@ -175,7 +182,7 @@ jobs:
           xcrun simctl shutdown "$SIM" || true
 
       - name: Save booted simulator
-        if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true'
+        if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true' && env.SIM_STOPPED != 'true'
         continue-on-error: true
         timeout-minutes: 5   # 43 s on 50068348573
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -229,6 +236,13 @@ jobs:
             echo "$ONLY" | tr " " "\n"
             xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
               -resultBundlePath TestResults.xcresult -collect-test-diagnostics never $ONLY | tee -a xcodebuild.log'
+
+      - name: Stop the simulator
+        if: failure() || cancelled()
+        # A failed run left the simulator busy: post-job steps took 15 min (50213838324 shard 1). Capped at 1 so the
+        # sum up to the log upload still fits the job cap (test_workflow_step_caps.py).
+        timeout-minutes: 1
+        run: .github/scripts/stop-simulator.sh
 
       - name: Keep logs if it fails
         if: failure()

@@ -46,6 +46,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - ✅ builder agent 2026-12-18 04:35: `agent/ci-stage-marks` **landed** 29343abd (BACKLOG Log): prepare stage notices + within.sh half-limit warning survive a lost log; 11 more sim services quieted. One green sample (50222187797); Host settle still capped at 300 s (load 162).
 
+- 🚧 builder agent 2026-12-18 04:45 CI: `agent/ci-stop-sim-on-fail` — "Stop the simulator" (`stop-simulator.sh`: SIGKILL xcodebuild + sim runtime, sets SIM_STOPPED) runs `if: failure() || cancelled()` right before "Keep logs" in both jobs; main never caches a killed sim. Evidence: nightly 50213838324 shard 1 (job 154864692118) post-checkout 2m46s + Complete job 12m41s vs green shard 4 (154864692146) 2 s + 11 s; shard 3 (154864692202) post-checkout 10 min. Tests: 2 new in test_workflow_step_caps.py (red before, green after).
+
 ## Next action
 **Also (builder 2026-12-18 01:55, evidence):** UI shard 2/4 is red/cancelled in 6 of 6 UI runs since 2026-12-17 11:38 (50035151097, 50049835144, 50058751300, 50077576274, 50183730999, 50193994082) while 1/3/4 each pass — suspect a hanging test in shard 2, not only the host. Shard 2 (16 tests, reconstructed from source via shard-ui-tests.py) holds `testSharedFileSurvivesClosingTheAppDuringOnboarding` (terminate/relaunch ×3) and `testCaptureNotificationSettings` (springboard alert) — run each alone via a dispatch input passed as `-only-testing:`.
 
