@@ -45,6 +45,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 01:50: `agent/ci-ui-keep-logs` **landed** 38109ff2 (BACKLOG Log): UI step cap 20, UI job 48, unit job 40 on branches; `agent/ci-ui-step-cap` superseded (leftover).
 
 ## Next action
+**Also (builder 2026-12-18 01:55, evidence):** UI shard 2/4 is red/cancelled in 6 of 6 UI runs since 2026-12-17 11:38 (50035151097, 50049835144, 50058751300, 50077576274, 50183730999, 50193994082) while 1/3/4 each pass — suspect a hanging test in shard 2, not only the host. Shard 2 (16 tests, reconstructed from source via shard-ui-tests.py) holds `testSharedFileSurvivesClosingTheAppDuringOnboarding` (terminate/relaunch ×3) and `testCaptureNotificationSettings` (springboard alert) — run each alone via a dispatch input passed as `-only-testing:`.
+
 **First:** the wedged host. Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Then Swipes (2) `agent/f4-swipe-ui-tests-2` ba72af83. Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
