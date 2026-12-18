@@ -20,6 +20,7 @@ on:
       - '!.github/scripts/restore_file_dates.py'   # used by the prepare action
       - '!.github/scripts/within.sh'   # used by the prepare action
       - '!.github/scripts/boot-simulator.sh'   # used by the prepare action
+      - '!.github/scripts/strip_sim_widgets.py'   # used by boot-simulator.sh
       - '!.github/scripts/stop-simulator.sh'   # used after a failed test step
       - '.github/workflows/testflight*.yml'
       - '.github/workflows/screenshots.yml'
@@ -35,6 +36,7 @@ on:
       - '!.github/scripts/restore_file_dates.py'   # used by the prepare action
       - '!.github/scripts/within.sh'   # used by the prepare action
       - '!.github/scripts/boot-simulator.sh'   # used by the prepare action
+      - '!.github/scripts/strip_sim_widgets.py'   # used by boot-simulator.sh
       - '!.github/scripts/stop-simulator.sh'   # used after a failed test step
       - '.github/workflows/testflight*.yml'
       - '.github/workflows/screenshots.yml'

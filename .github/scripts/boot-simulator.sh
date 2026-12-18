@@ -37,6 +37,8 @@ quiet() {
   wait
 }
 
+# The cached device's home screen and Today View carry widgets whose renderers peg the host (strip_sim_widgets.py).
+python3 .github/scripts/strip_sim_widgets.py "${SIM_DIR:-$HOME/Library/Developer/CoreSimulator/Devices/$SIM}" || true
 $W "${BOOT_LIMIT:-180}" "simctl boot" -- xcrun simctl boot "$SIM"
 $W "${LAUNCHD_LIMIT:-420}" "Simulator launchd" -- bash -c 'until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done'
 if [ "${HIT:-false}" = "true" ]; then
