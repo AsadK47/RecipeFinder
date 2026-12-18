@@ -19,6 +19,7 @@ These are non-negotiable. Violations are bugs, not style choices.
 - `RecipeFinderTests/CLAUDE.md` — Testing framework, conventions, coverage. Read when editing tests.
 - `docs/ENGINEERING.md` — index of practices: where each rule lives, its evidence and its check. Read before changing process or adding a rule.
 - `docs/ARCHITECTURE.md` — map of layers, DI seams, Core Data/migrations, iCloud sync, import, share extension, CI. Read before touching an unfamiliar area.
+- **Agent skills** (`.claude/skills/`, from mattpocock/skills, MIT): config in `docs/agents/` — issue tracker (GitHub via `gh api`), triage labels (`owner` = ready for agent), domain docs; `GLOSSARY.md` holds the project's words — use them in names, tests and issues.
 
 ## Apple Developer
 - Paid individual Apple Developer account (Asad Khan); TestFlight is live — `testflight.yml` uploads a build on every app-code push to `main`.

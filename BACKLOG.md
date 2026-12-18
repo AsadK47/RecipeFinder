@@ -31,7 +31,9 @@ fix is behaviour-preserving: characterisation tests first, refactor in its own c
 3. **Claim it first** in WORK.md (lane line `🚧 <who> <YYYY-MM-DD> <item>`) before writing code, no backlog commit
    per claim (owner 2026-11-25; "who" = builder agent / interactive session). Skip items claimed by someone else (claims can live only on a lane branch: check `agent/*` pushed in the last 24 h); a claim older than
    1 day with no open `agent/*` branch is stale and may be taken over (say so in the Log). Remove the 🚧 when ticking.
-4. Branch `agent/<short-slug>` from latest `main`. Write tests first (Swift Testing) for any logic. Before a
+4. Branch `agent/<short-slug>` from latest `main`. Write tests first (Swift Testing) for any logic, with the `tdd` skill (red → green → refactor, one vertical slice
+   at a time); a 🐞 starts with `diagnosing-bugs` (a loop that goes red on this bug before any fix). Name things with
+   `GLOSSARY.md` terms. Before a
    `fix(<scope>)` commit, `python3 tools/churn-alarm.py` — a scope it names gets a cases table + tests first (AGENT_LESSONS 43; Script tests fails a 3rd untested fix).
    A 🐞 that is a bad import: add `RecipeFinderTests/Fixtures/ImportRegressions/<slug>.txt` + `.expected.json` first
    (red in `ImportRegressionFixtureTests`), then fix the parser (green).
@@ -52,7 +54,7 @@ fix is behaviour-preserving: characterisation tests first, refactor in its own c
       rather than trust one"; scaled by risk per `docs/PRODUCT.md` → *Review effort scales with risk* — data, legal,
       money, security and user-facing claims always get two; ordinary UI/tests/docs get one + the challenger): on the
       item's last slice run **at least two independent reviewers** (separate agents
-      that didn't write the code, different prompts — e.g. `deep-review` at `high` + a challenge pass; a different
+      that didn't write the code, different prompts — e.g. `deep-review` at `high` + `code-review` (Standards + Spec axes; Spec = the owner issue or BACKLOG line) + a challenge pass; a different
       model where available) on `origin/main..HEAD`. Act only on findings **two reviewers agree on, or that you've
       verified yourself against the code/source**; a finding only one reviewer raises is checked before it's fixed;
       disagreements on anything risky go to **Needs owner**. Log: reviewers used, findings confirmed / dismissed.
@@ -79,6 +81,8 @@ fix is behaviour-preserving: characterisation tests first, refactor in its own c
    In that same commit, fix docs the change made stale: grep every `*.md` (outside `docs/archive/`, `CHANGELOG.md` and
    Log lines) for the names **and the behaviour** you changed.
    A mistake that cost a CI cycle goes in `AGENT_LESSONS.md` (one line). **So does every owner complaint** ("ugly", "doesn't work", "why can't I…", an `owner` ticket that fixes our own earlier work): name the layer it slipped through (spec, review, verification, missing context) and the check that now catches it, under `## From owner feedback` (owner 2026-12-13: "we should iterate and learn at each step").
+   Then run the `retro` skill on the session: its most severe finding becomes that lesson or a queued check (no
+   finding → nothing). A new domain word the item introduced goes into `GLOSSARY.md` via `domain-modeling`.
 
 ### Numbered series (e.g. "Import 2/5")
 Owner-approved series are worked strictly in order, one item at a time: start item N only after item N-1 is merged,
