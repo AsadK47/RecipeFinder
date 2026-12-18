@@ -49,6 +49,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - 🚧 builder agent 2026-12-18 09:40 Kaizen (b) aisle snapshot: `agent/kaizen-aisle-snapshot` (9dc0cba4 test + pbxproj; pre-mortem in that branch's WORK.md). `BundledAisleSnapshotTests` compiles (Build & Test 50267969703 attempt 3), but no test has run yet: attempt 1 Test step cut at 660 s (load 370), attempt 2 prepare hit its cap (job cancelled 41 min), attempt 3 Test failed with 0 tests started. The first green-host run is red on purpose (no TSV yet): copy the lines between AISLE-SNAPSHOT-BEGIN/END in the `test-results` artifact xcodebuild.log, strip "+ ", commit as `RecipeFinderTests/Fixtures/AisleCorpus/bundled-aisles.tsv`, push → green; plant one wrong line on `agent/kaizen-aisle-snapshot-red` → must go red; then 1 reviewer + challenger, land.
 
+- 🚧 builder agent 2026-12-18 11:40 Kaizen (d) data contracts slice 1 (backup golden round trip): `agent/kaizen-backup-golden` — `BackupGoldenContractTests` + `RecipeFinderTests/Fixtures/Backup/golden-v1.recipefinderbackup` (every field of every store filled). Left after it: committed RecipeModel 17 store opens with the current model; recovery matrix.
+
 ## Next action
 **Done 2026-12-18 10:55:** Kaizen (c) churn alarm landed 8d8afe06 (BACKLOG Log). Next unblocked launch-lane item: Kaizen (d) data contracts (backup → restore golden round trip first); (b) is the `agent/kaizen-aisle-snapshot` session's.
 
@@ -63,6 +65,12 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Backup golden contract** (2026-12-18): golden is hand-written JSON compared as a JSON object (minus `exportedAt`), not
+  bytes — byte-equality would need a red bootstrap run to capture encoder output (CI hosts are flaky) and would fail on
+  formatting-only changes. The golden is never regenerated: old backups are frozen, so a new field needs a new golden.
+  One item per store so merge order can't matter; the meal plan is past + completed so restore schedules no real
+  reminder. **Pre-mortem:** (1) a field renamed/dropped → key-path test; (2) a `try?` decode silently defaulting →
+  golden holds non-default values, equality test; (3) a manager's merge drops/rewrites a field → restore→export test.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

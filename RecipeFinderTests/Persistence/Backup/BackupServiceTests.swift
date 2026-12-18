@@ -27,7 +27,7 @@ import Foundation
         let streak: CookingStreakManager
     }
 
-    private static func makeHarness(recipes: [RecipeModel] = []) -> Harness {
+    static func makeHarness(recipes: [RecipeModel] = []) -> Harness {
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
         let storage = LocalStore(userDefaults: defaults)
 
