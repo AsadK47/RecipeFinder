@@ -8,6 +8,12 @@ enum StoreBackup {
     static let keepCount = 3
     private static let sidecars = ["", "-wal", "-shm"]
 
+    /// Red plant: the folder name only — nothing copies or moves it.
+    static func supportFolder(for storeURL: URL) -> URL {
+        storeURL.deletingLastPathComponent()
+            .appendingPathComponent("." + storeURL.deletingPathExtension().lastPathComponent + "_SUPPORT", isDirectory: true)
+    }
+
     /// Application Support/StoreBackups — kept out of Caches so iOS never purges it.
     static func defaultDirectory(fileManager: FileManager = .default) -> URL? {
         fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
