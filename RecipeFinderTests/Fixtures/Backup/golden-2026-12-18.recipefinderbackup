@@ -35,7 +35,7 @@
         "isLowCarb": false,
         "isKeto": false
       },
-      "isSampleRecipe": false,
+      "isSampleRecipe": true,
       "cookCount": 3,
       "lastCookedAt": "2026-12-01T18:30:00Z",
       "rating": 4,
@@ -51,7 +51,7 @@
       "quantity": 3,
       "unit": "pcs",
       "isChecked": true,
-      "isCompleted": true,
+      "isCompleted": false,
       "category": "Produce",
       "dateAdded": "2026-12-02T09:15:00Z",
       "stores": ["Lidl"],
@@ -93,7 +93,7 @@
       "servings": 4,
       "notes": "Double the lemon",
       "isCompleted": true,
-      "isRecurring": false,
+      "isRecurring": true,
       "createdDate": "2026-11-28T20:00:00Z",
       "reminderTime": "2026-11-28T17:00:00Z"
     }
@@ -101,13 +101,13 @@
   "badges": {
     "first_recipe": {
       "id": "first_recipe",
-      "title": "First Recipe",
-      "description": "Saved your first recipe",
-      "icon": "book.fill",
+      "title": "First Bite",
+      "description": "Added your first recipe",
+      "icon": "fork.knife.circle.fill",
       "color": "green",
       "dateEarned": "2026-11-01T12:00:00Z",
       "isUnlocked": true,
-      "howToEarn": "Save a recipe"
+      "howToEarn": "Add or import your first recipe to unlock this achievement."
     }
   },
   "collections": [

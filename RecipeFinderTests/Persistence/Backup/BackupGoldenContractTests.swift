@@ -2,84 +2,173 @@ import Testing
 import Foundation
 @testable import RecipeFinder
 
-/// Data contract (Kaizen (d)): a committed v1 backup with every field of every store filled must restore into an
-/// empty library and export again unchanged. A renamed or dropped key, a field that silently falls back to its default
-/// on decode, or a store that loses a field on restore all fail here. The golden file is never rewritten to match the
-/// app: a backup a cook saved last year is fixed too. A new field gets a new golden (or a schemaVersion bump), and this
-/// file keeps restoring.
+/// Data contract (Kaizen (d)): committed backups in `Fixtures/Backup` (`golden-<YYYY-MM-DD>.recipefinderbackup`) are
+/// restored into an empty Core Data library, the app is "relaunched" from the store alone (fresh `LocalStore`, so no
+/// kept-copy blob stands in), and the export must still hold every key and value of each golden. The newest golden
+/// fills every field of every store with a non-default value, so it must also come back exactly and name every
+/// stored property. Goldens are never rewritten: a cook's old backup is fixed too. A new field gets a new dated golden.
 @MainActor
 @Suite struct BackupGoldenContractTests {
 
-    private static var goldenURL: URL {
+    // MARK: - Goldens
+
+    nonisolated private static var fixtureDirectory: URL {
         URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Fixtures/Backup/golden-v1.recipefinderbackup")
+            .appendingPathComponent("Fixtures/Backup")
     }
 
-    private static func goldenData() throws -> Data {
-        try Data(contentsOf: goldenURL)
+    /// File names sort by date, so the last is the newest.
+    nonisolated static let goldenNames: [String] = {
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: fixtureDirectory.path)) ?? []
+        return files.filter { $0.hasPrefix("golden-") && $0.hasSuffix(".\(BackupCodec.fileExtension)") }.sorted()
+    }()
+
+    private static func golden(_ name: String) throws -> Data {
+        try Data(contentsOf: fixtureDirectory.appendingPathComponent(name))
     }
+
+    private static func newestGolden() throws -> Data {
+        try golden(try #require(goldenNames.last, "No golden backup in \(fixtureDirectory.path)"))
+    }
+
+    // MARK: - Library on Core Data
+
+    /// Every store on one in-memory Core Data controller; schedulers are fakes so restore never reaches the real
+    /// notification centre.
+    @MainActor
+    struct Library {
+        let service: BackupService
+
+        init(persistence: PersistenceController) throws {
+            let storage = LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
+            let badges = BadgeManager(storage: storage, badgeStore: CoreDataEarnedBadgeStore(persistence: persistence))
+            service = BackupService(
+                recipeStore: persistence,
+                shopping: ShoppingListManager(
+                    storage: storage, shoppingListStore: CoreDataShoppingListStore(persistence: persistence),
+                    badgeManager: badges),
+                kitchen: KitchenInventoryManager(
+                    storage: storage, kitchenStore: CoreDataKitchenStore(persistence: persistence)),
+                mealPlans: MealPlanningManager(
+                    storage: storage, mealPlanStore: CoreDataMealPlanStore(persistence: persistence),
+                    badgeManager: badges, reminders: FakeMealReminderScheduler(),
+                    planNudges: FakePlanNudgeScheduler()),
+                badges: badges,
+                collections: CollectionManager(
+                    storage: storage, collectionStore: CoreDataCollectionStore(persistence: persistence)),
+                streak: CookingStreakManager(
+                    storage: storage, cookDateStore: CoreDataCookDateStore(persistence: persistence),
+                    reminders: CookingStreakManagerTests.FakeStreakReminderScheduler())
+            )
+        }
+    }
+
+    /// Restore into an empty library, then export from a second set of managers that reads only the store.
+    private static func restoreAndRelaunch(_ data: Data) throws -> Data {
+        let persistence = PersistenceController(inMemory: true)
+        try Library(persistence: persistence).service.importData(data)
+        return try Library(persistence: persistence).service.exportData()
+    }
+
+    // MARK: - JSON helpers
 
     /// The JSON object without `exportedAt`, which a fresh export stamps with now.
-    private static func comparable(_ data: Data) throws -> NSDictionary {
+    private static func comparable(_ data: Data) throws -> [String: Any] {
         var object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         object.removeValue(forKey: "exportedAt")
-        return object as NSDictionary
+        return object
     }
 
-    /// Every key path in a JSON value ("recipes[].ingredients[].section"); keys under `badges` are badge ids, not schema.
-    static func keyPaths(_ value: Any, prefix: String = "") -> Set<String> {
-        if let array = value as? [Any] {
-            return array.reduce(into: Set<String>()) { $0.formUnion(keyPaths($1, prefix: prefix + "[]")) }
+    /// Paths where `expected` holds a key or value `actual` lacks; arrays compare position by position.
+    static func missing(_ expected: Any, in actual: Any, path: String = "") -> [String] {
+        switch (expected, actual) {
+        case let (e as [String: Any], a as [String: Any]):
+            return e.keys.sorted().flatMap { key -> [String] in
+                let child = path.isEmpty ? key : "\(path).\(key)"
+                guard let value = a[key] else { return [child] }
+                return missing(e[key] as Any, in: value, path: child)
+            }
+        case let (e as [Any], a as [Any]):
+            guard e.count == a.count else { return ["\(path) (\(e.count) items, got \(a.count))"] }
+            return zip(e, a).enumerated().flatMap { missing($1.0, in: $1.1, path: "\(path)[\($0)]") }
+        default:
+            return (expected as AnyObject).isEqual(actual) ? [] : ["\(path) (\(expected) → \(actual))"]
         }
-        guard let object = value as? [String: Any] else { return [] }
-        var paths = Set<String>()
-        for (key, child) in object {
-            let name = prefix == "badges" ? "*" : key
-            let path = prefix.isEmpty ? name : "\(prefix).\(name)"
-            paths.insert(path)
-            paths.formUnion(keyPaths(child, prefix: path))
+    }
+
+    /// A value's stored property names, as its JSON keys spell them (`Ingredient._name` is written as "name").
+    static func fieldNames(_ value: Any) -> Set<String> {
+        Set(Mirror(reflecting: value).children.compactMap(\.label).map { $0.hasPrefix("_") ? String($0.dropFirst()) : $0 })
+    }
+
+    // MARK: - Contracts
+
+    @Test(arguments: goldenNames)
+    func goldenRestoresWithEveryKeyAndValue(name: String) throws {
+        let golden = try Self.golden(name)
+        let exported = try Self.restoreAndRelaunch(golden)
+        #expect(Self.missing(try Self.comparable(golden), in: try Self.comparable(exported)) == [],
+                "\(name): restored library lost these")
+    }
+
+    @Test func newestGoldenComesBackExactly() throws {
+        let golden = try Self.newestGolden()
+        let exported = try Self.restoreAndRelaunch(golden)
+        #expect(Self.missing(try Self.comparable(exported), in: try Self.comparable(golden)) == [],
+                "Export holds keys or values the newest golden lacks — add a new dated golden")
+    }
+
+    @Test func newestGoldenCodecRoundTripIsExact() throws {
+        let golden = try Self.newestGolden()
+        let written = try BackupCodec.encode(BackupCodec.decode(golden))
+        #expect(Self.missing(try Self.comparable(golden), in: try Self.comparable(written)) == [])
+        #expect(Self.missing(try Self.comparable(written), in: try Self.comparable(golden)) == [])
+    }
+
+    /// Catches a new optional field too: nil is never encoded, so only the stored properties can show it's missing.
+    @Test func newestGoldenNamesEveryStoredField() throws {
+        let data = try Self.newestGolden()
+        let archive = try BackupCodec.decode(data)
+        let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        func object(_ key: String) throws -> [String: Any] {
+            try #require((json[key] as? [[String: Any]])?.first, "golden has no \(key)")
         }
-        return paths
-    }
+        let recipeJSON = try object("recipes")
+        let ingredientJSON = try #require((recipeJSON["ingredients"] as? [[String: Any]])?.first)
+        let dietJSON = try #require(recipeJSON["dietaryInfo"] as? [String: Any])
+        let badgeJSON = try #require((json["badges"] as? [String: [String: Any]])?.values.first)
 
-    @Test func goldenFillsEveryKeyTheAppWrites() throws {
-        let golden = try Self.goldenData()
-        let written = try BackupCodec.encode(BackupCodec.decode(golden))
-
-        let goldenPaths = Self.keyPaths(try JSONSerialization.jsonObject(with: golden))
-        let writtenPaths = Self.keyPaths(try JSONSerialization.jsonObject(with: written))
-
-        #expect(writtenPaths.subtracting(goldenPaths).sorted() == [],
-                "The app writes keys the golden backup lacks — add them to a new golden and keep this one restoring")
-        #expect(goldenPaths.subtracting(writtenPaths).sorted() == [],
-                "Keys in the golden backup the app no longer writes — an old backup would lose them on restore")
-    }
-
-    @Test func goldenDecodesAndEncodesUnchanged() throws {
-        let golden = try Self.goldenData()
-        let written = try BackupCodec.encode(BackupCodec.decode(golden))
-        #expect(try Self.comparable(written) == Self.comparable(golden))
-    }
-
-    @Test func goldenRestoresIntoEmptyLibraryAndExportsUnchanged() throws {
-        let golden = try Self.goldenData()
-        let h = BackupServiceTests.makeHarness()
-
-        try h.service.importData(golden)
-        let exported = try h.service.exportData()
-
-        #expect(try Self.comparable(exported) == Self.comparable(golden))
-    }
-
-    @Test func keyPathsNameNestedFieldsAndTreatBadgeIdsAsData() {
-        let json: [String: Any] = [
-            "recipes": [["ingredients": [["section": "Sauce"]]]],
-            "badges": ["first_recipe": ["title": "First"]],
+        let recipe = try #require(archive.recipes.first)
+        let pairs: [(String, Any, [String: Any])] = [
+            ("archive", archive, json),
+            ("recipe", recipe, recipeJSON),
+            ("ingredient", try #require(recipe.ingredients.first), ingredientJSON),
+            ("dietaryInfo", recipe.dietaryInfo, dietJSON),
+            ("shopping item", try #require(archive.shoppingList.first), try object("shoppingList")),
+            ("kitchen item", try #require(archive.kitchenItems.first), try object("kitchenItems")),
+            ("inventory item", try #require(archive.kitchenInventory.first), try object("kitchenInventory")),
+            ("meal plan", try #require(archive.mealPlans.first), try object("mealPlans")),
+            ("badge", try #require(archive.badges.values.first), badgeJSON),
+            ("collection", try #require(archive.collections.first), try object("collections")),
         ]
-        #expect(Self.keyPaths(json) == [
-            "recipes", "recipes[].ingredients", "recipes[].ingredients[].section",
-            "badges", "badges.*", "badges.*.title",
-        ])
+        for (label, value, jsonObject) in pairs {
+            let unnamed = Self.fieldNames(value).subtracting(jsonObject.keys).sorted()
+            #expect(unnamed == [], "\(label): the newest golden lacks \(unnamed) — add a new dated golden")
+        }
+    }
+
+    // MARK: - Helpers' own behaviour
+
+    @Test func missingNamesLostKeysChangedValuesAndShortArrays() {
+        let expected: [String: Any] = ["a": 1, "b": ["c": "x"], "d": [1, 2]]
+        let actual: [String: Any] = ["b": ["c": "y"], "d": [1]]
+        #expect(Self.missing(expected, in: actual) == ["a", "b.c (x → y)", "d (2 items, got 1)"])
+        #expect(Self.missing(expected, in: expected) == [])
+    }
+
+    @Test func fieldNamesSpellIngredientNameAsWritten() {
+        let names = Self.fieldNames(Ingredient(baseQuantity: 1, unit: "g", name: "salt"))
+        #expect(names == ["id", "baseQuantity", "unit", "name", "section"])
     }
 }
