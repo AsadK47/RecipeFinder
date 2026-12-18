@@ -3,7 +3,6 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-18 Kaizen (c) churn alarm: `agent/kaizen-churn-alarm` — `tools/churn-alarm.py` + 22 tests, Script tests step; reviewer + challenger fixes in. Waits on its Script tests run.
 - CI lane — new runner image ✅ landed d4f15ed7..a49e0bb8 (green 50001850498): main seeds the booted simulator per Xcode/runtime/device; uncached devices boot after Build. Watch: next main run on an Xcode 27C47 runner should log "Seed booted simulator" + "Cache saved with key: simulator-27C47-…"; then 27C47 jobs restore it. Prepare hangs ✅ landed 99a87f5c..849b4c22 (green 49941361030). Left: Screenshots' own boot/build steps (screenshots.yml) get within.sh too; read the stage times (`simctl boot:` / `Simulator launchd:` / `bootstatus:` / `Build:`) on the next hung run — launchd wait was 138–183 s on 2 green runs.
 - ✅ F8 tab audit **landed** on main at fc727429 (16:2x, green 49831460779 at 1e5fae8d, same code as `agent/f8-tab-audit-2` cfebab60). Parallel run on `agent/f8-tab-audit-2`: nothing left to do — don't fast-forward it (would diverge); leftover branch.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
@@ -49,6 +48,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 09:40: `agent/ci-select-xcode-mark` **landed** 6aaf2949 (BACKLOG Log). On the next prepare hang read the annotations: no "Select Xcode started" = no shell ran in prepare (runner wedged → nothing in-workflow fixes it; consider lower job caps/auto re-run); "started" without "done" = select-xcode hung. UI 1/4 of 50249498351 was a budget cut, not a hang (tests 12–121 s at load 127–342, 20-min UI step cap).
 
 ## Next action
+**Done 2026-12-18 10:55:** Kaizen (c) churn alarm landed 8d8afe06 (BACKLOG Log). Next unblocked launch-lane item: Kaizen (d) data contracts (backup → restore golden round trip first); (b) is the `agent/kaizen-aisle-snapshot` session's.
+
 **Done 2026-12-18 09:10:** Swipes (2) landed 41b91ccb (test-only; BACKLOG Log) — Swipes item ticked and archived. Dispatch 50257267545 unit Test hit its 12-min cap again and shard 2 its UI cap (0 failures) → evidence for the CI lane.
 
 **Done 2026-12-18 07:30:** badge-waits-for-sheets landed b4424c4d (UI 4/4 green incl. shard 2, dispatch 50243664366) — shard-2 "hanging test" theory answered: it was `testEmptyGroceriesOffersAddItems` failing.
@@ -60,20 +61,6 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Kaizen (c) churn alarm** (2026-12-18): push-time gate in Script tests instead of the spec's nightly → Inbox line —
-  an Inbox line lands after the 3rd fix and waits for a reader; the gate stops the untested 3rd fix on its branch. Gate
-  fires only when the branch's own `fix(<scope>)` brings main+branch to ≥3 in 7 days **and** the branch touches no test
-  file (RecipeFinderTests/, RecipeFinderUITests/, `test_*.py`): main had 15 hot scopes on 2026-12-18 (import 17, cook 16,
-  plan 16 …; review-fix commits inside items), so "hot" alone would block nearly every branch. Hot scopes on main print as
-  one warning (annotation cap 10/step). Shallow fetch 9 days (full history is large), 60 if the fork is older; still no
-  merge base → warning, pass. Review fixes (reviewer + challenger, verified): main counted at `origin/main` not the fork
-  and with merged lanes (`--no-merges`, not `--first-parent`); branch = its first-parent line (so `agent/batch` isn't
-  double-gated); an app fix needs a Swift test, not any `test_*.py`; `ci` warns only (workflow fixes are proven by run
-  ids; 11 `fix(ci)` this week); `git diff -z`; `main()` tested on a temp repo. Not fixed → CHALLENGES: fixes touching
-  only files outside Script tests' paths filter (plist, xcdatamodeld) skip the gate; rebased commits get new dates.
-  **Pre-mortem:** (1) false fail on a fix branch that does have tests → `test_third_fix_with_a_test_passes`; (2) gate
-  never fires because CI history is shallow → first CI run prints the main warning (proves 7 days of history arrived);
-  (3) `$GITHUB_SHA` fetch refused → step fails red on the first run, visible.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

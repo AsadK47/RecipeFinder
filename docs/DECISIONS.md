@@ -4,7 +4,23 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-18 · Kaizen (c) churn alarm (0b9410cb..8d8afe06)
+- **Kaizen (c) churn alarm** (2026-12-18): push-time gate in Script tests instead of the spec's nightly → Inbox line —
+  an Inbox line lands after the 3rd fix and waits for a reader; the gate stops the untested 3rd fix on its branch. Gate
+  fires only when the branch's own `fix(<scope>)` brings main+branch to ≥3 in 7 days **and** the branch touches no test
+  file (RecipeFinderTests/, RecipeFinderUITests/, `test_*.py`): main had 15 hot scopes on 2026-12-18 (import 17, cook 16,
+  plan 16 …; review-fix commits inside items), so "hot" alone would block nearly every branch. Hot scopes on main print as
+  one warning (annotation cap 10/step). Shallow fetch 9 days (full history is large), 60 if the fork is older; still no
+  merge base → warning, pass. Review fixes (reviewer + challenger, verified): main counted at `origin/main` not the fork
+  and with merged lanes (`--no-merges`, not `--first-parent`); branch = its first-parent line (so `agent/batch` isn't
+  double-gated); an app fix needs a Swift test, not any `test_*.py`; `ci` warns only (workflow fixes are proven by run
+  ids; 11 `fix(ci)` this week); `git diff -z`; `main()` tested on a temp repo. Not fixed → CHALLENGES: fixes touching
+  only files outside Script tests' paths filter (plist, xcdatamodeld) skip the gate; rebased commits get new dates.
+
 ## 2026-12-18 · Badge reveal waits for every open sheet (b4424c4d)
+  **Pre-mortem:** (1) false fail on a fix branch that does have tests → `test_third_fix_with_a_test_passes`; (2) gate
+  never fires because CI history is shallow → first CI run prints the main warning (proves 7 days of history arrived);
+  (3) `$GITHUB_SHA` fetch refused → step fails red on the first run, visible.
 - reuse `isAnySheetUp()` (UIKit presented-controller walk) + `waitUntilClear` rather than adding Quick add to `isHeld` — every tab has its own sheets, naming them one by one keeps missing some. Gate is per run of celebrations (`task(id: pending != nil)`) so a queued badge still swaps in under the open cover (.id(badge) fix kept). Cost: reveal shows ≥600 ms after it's due (2 looks × 300 ms). **Pre-mortem:** (1) reveal never shows (cleared stuck false) → `revealWaitsUntilNothingElseIsPresented` + UI tests that dismiss a badge after cooking; (2) badge still drops Quick add → shard 2 `testEmptyGroceriesOffersAddItems` on a dispatch; (3) queued second badge lost → unchanged swap path, `BadgeShelf` queue tests.
 
 ## 2026-12-18 · CI: stop the simulator after a failed test step (e9cee780)
