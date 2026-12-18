@@ -4,6 +4,21 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-18 · Kaizen (d) slice 1 backup golden contract (4ef580cb..1a584807)
+- **Backup golden contract** (2026-12-18): goldens are hand-written dated JSON (`Fixtures/Backup/golden-<date>`),
+  compared as JSON objects (minus `exportedAt`), not bytes — bytes would need a red bootstrap run on flaky CI hosts and
+  fail on formatting. Restore runs on an in-memory `PersistenceController` with every Core Data store, then a second set
+  of managers on a fresh `LocalStore` exports (store alone, no blob fallback) — reviewer + challenger both found the
+  first draft only exercised in-memory fakes. Every golden must survive restore (subset); only the newest must match
+  exactly and name every stored property (Mirror — catches new optional fields, which encode as nothing). Values differ
+  from decode fallbacks (`isSampleRecipe` true, `isCompleted` ≠ `isChecked`, recurring plan). Badge display fields are
+  the `BadgeType` catalog's (the store keeps only id + date). Accepted: one item per store (order not in the contract);
+  NSNumber equates true/1; `mergeRecipes` touches `BadgeManager.shared` (production code). **Pre-mortem:** (1) a field
+  renamed/dropped → exact + Mirror tests; (2) a `try?` decode silently defaulting → non-default golden values; (3) a
+  Core Data mapping drops a field → restore → relaunch → export test.
+  Found on the first green host: kitchen items' legacy aisle "Condiments & Sauces" is renamed "Sauces & Condiments"
+  on load (`CategoryClassifier` alias, intended) — the golden holds the current name.
+
 ## 2026-12-18 · Kaizen (c) churn alarm (0b9410cb..8d8afe06)
 - **Kaizen (c) churn alarm** (2026-12-18): push-time gate in Script tests instead of the spec's nightly → Inbox line —
   an Inbox line lands after the 3rd fix and waits for a reader; the gate stops the untested 3rd fix on its branch. Gate

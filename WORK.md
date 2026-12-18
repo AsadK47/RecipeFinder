@@ -49,9 +49,10 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - 🚧 builder agent 2026-12-18 09:40 Kaizen (b) aisle snapshot: `agent/kaizen-aisle-snapshot` (9dc0cba4 test + pbxproj; pre-mortem in that branch's WORK.md). `BundledAisleSnapshotTests` compiles (Build & Test 50267969703 attempt 3), but no test has run yet: attempt 1 Test step cut at 660 s (load 370), attempt 2 prepare hit its cap (job cancelled 41 min), attempt 3 Test failed with 0 tests started. The first green-host run is red on purpose (no TSV yet): copy the lines between AISLE-SNAPSHOT-BEGIN/END in the `test-results` artifact xcodebuild.log, strip "+ ", commit as `RecipeFinderTests/Fixtures/AisleCorpus/bundled-aisles.tsv`, push → green; plant one wrong line on `agent/kaizen-aisle-snapshot-red` → must go red; then 1 reviewer + challenger, land.
 
-- 🚧 builder agent 2026-12-18 11:40 Kaizen (d) data contracts slice 1 (backup golden round trip): `agent/kaizen-backup-golden` e61b124f (`BackupGoldenContractTests` + `Fixtures/Backup/golden-2026-12-18.recipefinderbackup`; restore → relaunch through in-memory Core Data stores; reviewer + challenger done, their 5 shared findings fixed in e61b124f; Decisions on the branch's WORK.md). Red twin `agent/kaizen-backup-golden-red` 0073e8c2 (cuisine decoded from `category`, `sourceText` key renamed). No test result yet: Build & Test 50288203598 attempt 1 prepare hung in Boot simulator (Build itself finished ~80 s → compiles), attempt 2 Test step cut at 12 min with no xcodebuild output, load 405–423, top: WidgetRenderer_Default 57–91 %, cloudd ~50 %, PosterBoard ~40 %, financed ~30 %, securityd ~30 %, ind ~30 % + intelligencetasksd crash reports (CI lane: quiet these). Attempt 3 of both runs dispatched 13:22. Then: green + red seen → land (test-only, no CHANGELOG For you), tick (d) slice 1 in BACKLOG, Log, DECISIONS.
 
 ## Next action
+**Done 2026-12-18 14:30:** Kaizen (d) slice 1 backup golden landed (BACKLOG Log). Next: Kaizen (d) slice 2 — a committed RecipeModel 17 SQLite store (Fixtures) opens with the current model and keeps every row; then slice 3 the recovery matrix. CI hosts still stall (load 405–423: WidgetRenderer_Default, cloudd, PosterBoard, financed, securityd, ind + intelligencetasksd crashes, job 155139049018) — quiet those in the CI lane.
+
 **Done 2026-12-18 10:55:** Kaizen (c) churn alarm landed 8d8afe06 (BACKLOG Log). Next unblocked launch-lane item: Kaizen (d) data contracts (backup → restore golden round trip first); (b) is the `agent/kaizen-aisle-snapshot` session's.
 
 **Done 2026-12-18 09:10:** Swipes (2) landed 41b91ccb (test-only; BACKLOG Log) — Swipes item ticked and archived. Dispatch 50257267545 unit Test hit its 12-min cap again and shard 2 its UI cap (0 failures) → evidence for the CI lane.
@@ -65,17 +66,6 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Backup golden contract** (2026-12-18): goldens are hand-written dated JSON (`Fixtures/Backup/golden-<date>`),
-  compared as JSON objects (minus `exportedAt`), not bytes — bytes would need a red bootstrap run on flaky CI hosts and
-  fail on formatting. Restore runs on an in-memory `PersistenceController` with every Core Data store, then a second set
-  of managers on a fresh `LocalStore` exports (store alone, no blob fallback) — reviewer + challenger both found the
-  first draft only exercised in-memory fakes. Every golden must survive restore (subset); only the newest must match
-  exactly and name every stored property (Mirror — catches new optional fields, which encode as nothing). Values differ
-  from decode fallbacks (`isSampleRecipe` true, `isCompleted` ≠ `isChecked`, recurring plan). Badge display fields are
-  the `BadgeType` catalog's (the store keeps only id + date). Accepted: one item per store (order not in the contract);
-  NSNumber equates true/1; `mergeRecipes` touches `BadgeManager.shared` (production code). **Pre-mortem:** (1) a field
-  renamed/dropped → exact + Mirror tests; (2) a `try?` decode silently defaulting → non-default golden values; (3) a
-  Core Data mapping drops a field → restore → relaunch → export test.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
