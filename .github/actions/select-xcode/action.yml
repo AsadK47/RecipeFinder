@@ -18,7 +18,7 @@ runs:
       env:
         MAJOR: ${{ inputs.major }}
       run: |
-        echo "::notice title=prepare::Select Xcode started $(date -u +%T)Z, up $(sysctl -n kern.boottime | sed 's/.*} //'), load $(sysctl -n vm.loadavg)"
+        echo "::notice title=prepare::Select Xcode started $(date -u +%T)Z, booted $(sysctl -n kern.boottime | sed 's/.*} //'), load $(sysctl -n vm.loadavg)"
         echo "Installed: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"
         # Resolve symlinks first: image 20261216 ships Xcode_27.3.0.app -> Xcode_27.3_Release_Candidate.app.
         ALL=$(for a in /Applications/Xcode_"$MAJOR"*.app; do [ -d "$a" ] && (cd -P "$a" && pwd); done | sort -uV || true)
