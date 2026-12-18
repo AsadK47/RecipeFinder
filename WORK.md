@@ -62,7 +62,12 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Kaizen (b) aisle snapshot** (2026-12-18): snapshot = distinct lower-cased ingredient *names* of recipes_seed.json
+- **Kaizen (b) aisle snapshot** (2026-12-18; 13:55 rework 82e168cd after reviewer + challenger both found the raw
+  name isn't what "Add to Groceries" files): each line = seed name, `RecipeShoppingList.item` buy name, its aisle, and
+  the raw `Ingredient.name` aisle (`addIngredients(from:)` path), both via `normalizedCategory(nil, for:)` like
+  `addItem`. Accepted: a parser-driven `recipes_seed.json` rewrite also changes the TSV (challenger #3) — the diff is
+  reviewable and seed edits are rare. `.gitattributes` `*.tsv text eol=lf` (CRLF would read as one line). Rejected:
+  a Python generator (drifts from Swift). Earlier text: snapshot = distinct lower-cased ingredient *names* of recipes_seed.json
   (what the shopping list classifies), not the full lines; TSV, not JSON, so a move is a one-line git diff. On a diff the
   test rewrites the TSV (local convenience, like `committedCatalogMatchesGenerator`) and prints only the changed lines
   between markers, so CI logs stay short. Rejected: Python re-implementation of the classifier (would drift).
