@@ -46,6 +46,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - ✅ builder agent 2026-12-18 04:35: `agent/ci-stage-marks` **landed** 29343abd (BACKLOG Log): prepare stage notices + within.sh half-limit warning survive a lost log; 11 more sim services quieted. One green sample (50222187797); Host settle still capped at 300 s (load 162).
 
+- 🚧 builder agent 2026-12-18 08:35 CI: `agent/ci-select-xcode-mark` 4e2e5001 — evidence: UI 4/4 of dispatch 50249498351 (job 154981224784) sat in `prepare` 07:36:53 → 49-min job cap with **zero** annotations, so it hung before "Quiet the runner" (= in select-xcode, the first sub-step, or before any shell ran). Branch adds "Select Xcode started/done" notices (boot time + load). UI 1/4 of the same run (154981224783) was not a hang: tests ran 12–121 s each at load 127–342 (RecipeFinder 146 %, MTLCompilerService 78 %) and the 20-min UI step cap cut it mid-shard. Swipes (2) is live in another session (`agent/f4-swipe-ui-tests-3`, dispatch 50257267545 at 08:29) — left to it.
+
 ## Next action
 **Done 2026-12-18 07:30:** badge-waits-for-sheets landed b4424c4d (UI 4/4 green incl. shard 2, dispatch 50243664366) — shard-2 "hanging test" theory answered: it was `testEmptyGroceriesOffersAddItems` failing.
 
