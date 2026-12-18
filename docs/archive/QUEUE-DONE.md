@@ -2,6 +2,10 @@
 
 Ticked Queue items moved unchanged from `BACKLOG.md` (2026-12-13) so agents read less each run.
 
+- [x] **Swipes you can see and trust** (owner 2026-11-15, between phases; SHIP_BAR F4). (1) Every swipe-only action gets a visible
+  control (principle 2) — ~~Kitchen and Pantry-alert delete, Stores delete~~ ✅ 2026-12-16 38460aed..f461b0f7 (Use soon ⋯ › Remove, Stores trash + confirm; At home aisle rows already had ⋯ › Remove); ~~Groceries row Pin~~ ✅ 2026-12-16 5978444f..5e8ebf38 (⋯ › Pin/Unpin; shared `RowMenuButton` 44 pt "More for X" on Groceries, At home and Use soon rows); long-press `contextMenu`s: ~~My Cookbook Share, IngredientRowView Edit amount, RecipeResultsList Delete~~ ✅ 2026-12-17 already twinned, no change (Share: MyCookbookView.swift:44–59 visible Share on each page; Edit amount: section pencil RecipeIngredientsSection.swift:76 opens the same editor — both call `beginEdit(section: .ingredients)`, RecipeDetailView+Content.swift:145/147; Delete: recipe page ⋯ › Delete Recipe, RecipeDetailToolbar.swift:50); ~~Plan ×3~~ ✅ 2026-12-17 097bb242..194d07c5 (Week dinner card + meal rows ⋯; Month rows ⋯ replaces the bin, Take off its last item, wording matches Week's); ~~collections ×2~~ ✅ 2026-12-17 c8737bb4..98126fdc (collection screen toolbar ⋯ › Rename / Recolour, Delete Collection; grid long-press kept, one shared delete alert); ~~the collection row's Remove from Collection~~ ✅ 2026-12-17 f2707990..69e6f6da (row ⋯ › Remove from Collection) — (1) done; left: (2).
+  (2) UI tests for row swipe actions (Groceries, Kitchen, Pantry alerts) and the My Cookbook pager — today only the
+  badge pager's swipe is tested. *Done when:* no action is swipe-only, those UI tests green, CI green.
 - [x] **Your diet, everywhere** (owner 2026-11-22: "have we met the users' nutritional/dietary needs?"). Today: recipes
   carry 7 manual yes/no diet flags (default *no*, so imports are rarely tagged) and search has a diet filter; nothing
   else knows your diet. (1) **Profile:** Me → "How you eat": diets (vegetarian, vegan, pescatarian), avoid lists
