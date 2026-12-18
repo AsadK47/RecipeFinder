@@ -61,6 +61,13 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Kaizen (b) aisle snapshot** (2026-12-18): snapshot = distinct lower-cased ingredient *names* of recipes_seed.json
+  (what the shopping list classifies), not the full lines; TSV, not JSON, so a move is a one-line git diff. On a diff the
+  test rewrites the TSV (local convenience, like `committedCatalogMatchesGenerator`) and prints only the changed lines
+  between markers, so CI logs stay short. Rejected: Python re-implementation of the classifier (would drift).
+  **Pre-mortem:** (1) the file path doesn't resolve on the simulator → `#require` seed + count > 1,000 fails loudly;
+  (2) a diff isn't caught → planted wrong line on `agent/kaizen-aisle-snapshot-red` must go red; (3) the test is
+  order-sensitive (Set) → lines sorted, helper tests pin sort + pairing.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
