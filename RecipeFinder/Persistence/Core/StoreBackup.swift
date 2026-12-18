@@ -1,12 +1,21 @@
 import CoreData
 import Foundation
 
-/// Copies the recipe database (+ its -wal/-shm files) aside before Core Data upgrades it to a new model version, so
-/// an upgrade that goes wrong can't take the cook's recipes with it. Keeps the newest three copies.
+/// Copies the recipe database (+ its -wal/-shm files and the folder of large photos Core Data keeps beside it) aside
+/// before Core Data upgrades it to a new model version, so an upgrade that goes wrong can't take the cook's recipes
+/// with it. Keeps the newest three copies.
 enum StoreBackup {
     static let folderPrefix = "store-"
     static let keepCount = 3
     private static let sidecars = ["", "-wal", "-shm"]
+
+    /// Where Core Data keeps values of attributes that allow external storage (recipe photos, the profile picture)
+    /// once they are too large for the database: `.<store name>_SUPPORT` beside the store, holding `_EXTERNAL_DATA`.
+    /// The database only holds a reference, so a copy without this folder has lost those photos.
+    static func supportFolder(for storeURL: URL) -> URL {
+        storeURL.deletingLastPathComponent()
+            .appendingPathComponent("." + storeURL.deletingPathExtension().lastPathComponent + "_SUPPORT", isDirectory: true)
+    }
 
     /// Application Support/StoreBackups — kept out of Caches so iOS never purges it.
     static func defaultDirectory(fileManager: FileManager = .default) -> URL? {
@@ -54,6 +63,11 @@ enum StoreBackup {
                 guard fileManager.fileExists(atPath: source.path) else { continue }
                 try fileManager.copyItem(at: source, to: folder.appendingPathComponent(storeURL.lastPathComponent + sidecar))
             }
+            // Same name inside the copy's folder, so the copy opens as a whole store, large photos included.
+            let support = supportFolder(for: storeURL)
+            if fileManager.fileExists(atPath: support.path) {
+                try fileManager.copyItem(at: support, to: folder.appendingPathComponent(support.lastPathComponent))
+            }
         } catch {
             do {
                 try fileManager.removeItem(at: folder)
@@ -63,6 +77,20 @@ enum StoreBackup {
             throw error
         }
         return folder
+    }
+
+    /// Recovery moved the store aside as `<store><suffix>`; its large-photo folder goes with it as
+    /// `.<name>_SUPPORT<suffix>`, so the fresh store starts with none of its files and renaming both back restores
+    /// every photo. A failed move is logged, not thrown: the fresh store must still open, and the folder stays put.
+    static func setAsideSupportFolder(of storeURL: URL, suffix: String, fileManager: FileManager = .default) {
+        let support = supportFolder(for: storeURL)
+        guard fileManager.fileExists(atPath: support.path) else { return }
+        let destination = URL(fileURLWithPath: support.path + suffix, isDirectory: true)
+        do {
+            try fileManager.moveItem(at: support, to: destination)
+        } catch {
+            persistenceLogger.error("❌ Failed to set aside the store's photo folder: \(error.localizedDescription)")
+        }
     }
 
     /// The live store is already in the iCloud/device backup; three more copies of it would only fill the cook's

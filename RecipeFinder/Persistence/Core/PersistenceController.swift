@@ -235,7 +235,7 @@ final class PersistenceController {
             return
         }
 
-        // Never destroy data: move the unreadable store (+ -wal/-shm sidecars) aside rather than delete, so a failed migration is recoverable. Only replace once originals are preserved.
+        // Never destroy data: move the unreadable store (+ -wal/-shm sidecars, + its large photos) aside rather than delete, so a failed migration is recoverable. Only replace once originals are preserved.
         let backupSuffix = ".corrupt-\(Int(Date().timeIntervalSince1970))"
         var preservedMainStore = false
         for sidecar in ["", "-wal", "-shm"] {
@@ -257,6 +257,7 @@ final class PersistenceController {
             return
         }
 
+        StoreBackup.setAsideSupportFolder(of: storeURL, suffix: backupSuffix)
         persistenceLogger.error("⚠️ Unreadable store preserved as \(storeURL.lastPathComponent)\(backupSuffix); starting a fresh store")
         openFreshStore(withSync: syncRequested)
     }
