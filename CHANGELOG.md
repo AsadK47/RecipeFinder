@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-18 · Tidier recovery code · f25df0ab
+- For you: The code that keeps your recipe library safe if its file can't be read now lives in its own place, so future safety improvements are quicker to make and check.
+- Behind the build: a behaviour-preserving move checked by the existing recovery tests (3,160 passed), a reviewer and a challenger, whose one suggestion went in before it landed.
+
 ## 2026-12-18 · Photos kept with safety copies · e0ac3ceb
 - For you: The safety copies RecipeFinder keeps of your recipe library now hold your recipe photos and profile picture as well, so every copy is complete if your library ever needs rescuing.
 - Behind the build: new tests save a large photo, copy and set aside the library, and open the copy with the original gone; they failed first, then passed, and a reviewer and a challenger checked it before it landed.
