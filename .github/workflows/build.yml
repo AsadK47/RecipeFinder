@@ -20,6 +20,7 @@ on:
       - '!.github/scripts/restore_file_dates.py'   # used by the prepare action
       - '!.github/scripts/within.sh'   # used by the prepare action
       - '!.github/scripts/boot-simulator.sh'   # used by the prepare action
+      - '!.github/scripts/stop-simulator.sh'   # used after a failed test step
       - '.github/workflows/testflight*.yml'
       - '.github/workflows/screenshots.yml'
       - '.github/workflows/cleanup-agent-branches.yml'
@@ -34,6 +35,7 @@ on:
       - '!.github/scripts/restore_file_dates.py'   # used by the prepare action
       - '!.github/scripts/within.sh'   # used by the prepare action
       - '!.github/scripts/boot-simulator.sh'   # used by the prepare action
+      - '!.github/scripts/stop-simulator.sh'   # used after a failed test step
       - '.github/workflows/testflight*.yml'
       - '.github/workflows/screenshots.yml'
       - '.github/workflows/cleanup-agent-branches.yml'
@@ -80,7 +82,8 @@ jobs:
     # main gets 40: a new runner image misses the build cache (cold build 8m41s) in the same run that seeds the simulator (12).
     # Branches too: prepare 22 + Test 12 + log upload 3 + setup 2 = 39 > 30, so a branch hang lost its log
     # (test_workflow_step_caps.py checks the sum).
-    timeout-minutes: 40
+    # +1 (41) for "Stop the simulator" (1 min) so the log upload keeps a minute of slack.
+    timeout-minutes: 41
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -116,8 +119,8 @@ jobs:
 
       - name: Stop the simulator
         if: failure() || cancelled()
-        # A failed run left the simulator busy: post-job steps took 15 min (50213838324 shard 1). Capped at 1 so the
-        # sum up to the log upload still fits the job cap (test_workflow_step_caps.py).
+        # Shard 1 of 50213838324 was cut mid-test and its post-job steps crawled into the job cap; shard 2 (failed, not
+        # cut) took 17 s. Kills the simulator and annotates the busiest processes before/after (stop-simulator.sh).
         timeout-minutes: 1
         run: .github/scripts/stop-simulator.sh
 
@@ -201,7 +204,8 @@ jobs:
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
     # prepare 22 + UI tests 20 + log upload 3 + setup 2 = 47: shards 1/2 hit the old 30 with no step cap on
     # "UI tests" and lost their logs (50183730999).
-    timeout-minutes: 48
+    # +1 (49) for "Stop the simulator".
+    timeout-minutes: 49
     strategy:
       fail-fast: false
       matrix:
@@ -239,8 +243,8 @@ jobs:
 
       - name: Stop the simulator
         if: failure() || cancelled()
-        # A failed run left the simulator busy: post-job steps took 15 min (50213838324 shard 1). Capped at 1 so the
-        # sum up to the log upload still fits the job cap (test_workflow_step_caps.py).
+        # Shard 1 of 50213838324 was cut mid-test and its post-job steps crawled into the job cap; shard 2 (failed, not
+        # cut) took 17 s. Kills the simulator and annotates the busiest processes before/after (stop-simulator.sh).
         timeout-minutes: 1
         run: .github/scripts/stop-simulator.sh
 
