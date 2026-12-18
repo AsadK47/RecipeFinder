@@ -40,8 +40,10 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - ✅ builder agent 2026-12-17 23:45: Inbox capabilities pipefail landed b609670e (CI lane left to the `agent/ci-quiet-labels` session, pushed 23:30).
 
+- ✅ builder agent 2026-12-18 00:30: `agent/ci-quiet-labels` landed 5ce1aaf1 (BACKLOG Log): sim services booted out by real label; main 50177552765 had sat at load 390–460 with jetpackassetd/promotedcontentd/maild/spotlightknowledged.updater busy.
+
 ## Next action
-**First:** read main 1b733342's Build & Test run: "Host settle:" load and whether unit Test finishes in 12 min (run 50172938986 at load 330 was still passing tests at 660 s, `RecipeFinder` 198 % CPU). If Test is cut again under load, raise the within.sh/step cap (e.g. 900/960) rather than chase services. Then `agent/ci-ui-step-cap` d963971a, then Swipes (2) `agent/f4-swipe-ui-tests-2` ba72af83 dispatch. Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
+**First:** read main 5ce1aaf1's Build & Test: "Quieting:" line, "Host settle:" load, and whether unit Test finishes inside 660 s. If it does on 2 main runs, try SETTLE_LIMIT 120 (settle costs 300 s every run). If load still >300 with the new list quiet, read that run's "busiest processes" names and add them to boot-simulator.sh's list. UI shards 1/2 died at the 35-min cap with logs lost (50183730999) — make the UI job keep its log like the unit job (Keep logs right after the UI test step, step cap under job cap). Then `agent/ci-ui-step-cap` d963971a, Swipes (2) `agent/f4-swipe-ui-tests-2` ba72af83. Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
