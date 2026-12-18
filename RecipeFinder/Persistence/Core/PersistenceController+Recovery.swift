@@ -30,7 +30,7 @@ extension PersistenceController {
         // Couldn't move the main store aside: don't recreate over it — leave data intact for a later attempt.
         guard preservedMainStore else {
             persistenceLogger.error("❌ Could not preserve the unreadable store; leaving it in place to avoid data loss")
-            self.isStoreLoaded = false
+            recordStoreOpen(false, error: loadError)
             return
         }
 
@@ -57,12 +57,10 @@ extension PersistenceController {
                         return
                     }
                     persistenceLogger.error("❌ Recovery failed: \(error.localizedDescription)")
-                    self.loadError = error
-                    self.isStoreLoaded = false
+                    self.recordStoreOpen(false, error: error)
                 } else {
                     persistenceLogger.debug("✅ Store recovered successfully")
-                    self.isStoreLoaded = true
-                    self.loadError = nil
+                    self.recordStoreOpen(true, error: nil)
                 }
             }
         }

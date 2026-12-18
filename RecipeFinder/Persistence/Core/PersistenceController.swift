@@ -15,9 +15,9 @@ final class PersistenceController {
     )
 
     let container: NSPersistentContainer
-    /// Set only by the open paths here and recovery (`PersistenceController+Recovery`).
-    var loadError: Error?
-    var isStoreLoaded = false
+    /// Written only through `recordStoreOpen` (open paths here and in `PersistenceController+Recovery`).
+    private(set) var loadError: Error?
+    private(set) var isStoreLoaded = false
     /// Where `takeOutsideChanges()` last stopped reading the store's history (`PersistenceController+RemoteChanges`).
     var lastHistoryToken: NSPersistentHistoryToken?
     /// The latest `takeOutsideChanges()` read; each waits for the one before so the checkpoint only moves forward.
@@ -159,8 +159,7 @@ final class PersistenceController {
                     persistenceLogger.error("❌ Failed to load persistent store: \(error.localizedDescription)")
                     persistenceLogger.error("❌ Error details: \(error.userInfo)")
 
-                    self.loadError = error
-                    self.isStoreLoaded = false
+                    self.recordStoreOpen(false, error: error)
                     switch StoreOpenFallback.after(
                         deviceLocked: !self.isProtectedDataAvailable(),
                         syncAttached: self.syncWasAttached(to: storeDescription)
@@ -171,8 +170,7 @@ final class PersistenceController {
                     }
                 } else {
                     persistenceLogger.debug("✅ Core Data store loaded successfully at: \(storeURL)")
-                    self.isStoreLoaded = true
-                    self.loadError = nil
+                    self.recordStoreOpen(true, error: nil)
                 }
             }
         }
@@ -226,6 +224,12 @@ final class PersistenceController {
     /// read it again instead of showing an empty library until relaunch.
     func whenStoreOpensLate(_ action: @escaping @MainActor () -> Void) {
         lateOpenActions.append(action)
+    }
+
+    /// Records the outcome of an open; the one writer of `isStoreLoaded` / `loadError`.
+    func recordStoreOpen(_ loaded: Bool, error: Error?) {
+        isStoreLoaded = loaded
+        loadError = error
     }
 
     @discardableResult
