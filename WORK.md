@@ -54,8 +54,6 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
-- 🚧 builder agent 2026-12-18 09:40 Kaizen (b) corpus snapshot: `agent/kaizen-aisle-snapshot` — `BundledAisleSnapshotTests` (recipes_seed.json distinct ingredient → `CategoryClassifier.categorize`) vs `RecipeFinderTests/Fixtures/AisleCorpus/bundled-aisles.tsv`; first push has no TSV on purpose → red run's log carries the full list between AISLE-SNAPSHOT-BEGIN/END, commit it, then planted violation on `-red`.
-
 ## Next action
 **Done 2026-12-18 19:15:** recovery keeps sync landed 49701b1f. Next: Inbox 🟡 photos in external storage. Then (smell, reviewer 2) PersistenceController.swift is 317 lines > ~300 — extract recovery (`attemptStoreRecovery`/`openFreshStore`) + `StoreOpenFallback` into `PersistenceController+Recovery.swift`.
 
