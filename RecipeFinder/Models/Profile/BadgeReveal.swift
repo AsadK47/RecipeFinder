@@ -3,9 +3,11 @@ import CoreGraphics
 /// Rules for the full-screen badge reveal, kept pure so tests can pin them.
 enum BadgeReveal {
     /// The reveal waits while the Made it or "+" sheet is up: the same cook or import often earns the badge, and two
-    /// modals at once left neither on screen.
-    static func showing(_ pending: BadgeType?, isAnotherSheetUp: Bool) -> BadgeType? {
-        isAnotherSheetUp ? nil : pending
+    /// modals at once left neither on screen. `cleared`: nothing else was presented when this run of celebrations
+    /// began — `ContentView` waits for every sheet, cover and alert, not only the ones `isHeld` names (a tab's own
+    /// Quick add was dropped under the cover, nightly 50213838324). Queued badges then swap in under the open cover.
+    static func showing(_ pending: BadgeType?, isAnotherSheetUp: Bool, cleared: Bool) -> BadgeType? {
+        isAnotherSheetUp || !cleared ? nil : pending
     }
 
     /// Whether the reveal waits: the Made it, "+" or shared-file import sheet is up (until fully dismissed), or

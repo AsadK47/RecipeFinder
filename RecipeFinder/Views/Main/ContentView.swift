@@ -41,6 +41,9 @@ struct ContentView: View {
     /// Held until the import sheet finishes dismissing — an alert raised while it's still up never appears.
     @State private var pendingFileSaveError: String?
     @State private var fileSaveError: String?
+    /// True once nothing else was presented after a celebration became due (`BadgeReveal.showing`); false again when
+    /// none is pending, so the next one waits for whatever sheet is up then.
+    @State private var badgeRevealCleared = false
 
     init(openedFile: Binding<SharedFileOpen.HeldFile?> = .constant(nil), fileKeeper: SharedFileKeeper = .shared) {
         _openedFile = openedFile
@@ -110,6 +113,7 @@ struct ContentView: View {
             // froze on screen with no medallion and no way to close.
             .id(badge)
         }
+        .task(id: badgeManager.pendingCelebration != nil) { await clearBadgeReveal() }
         .errorAlert("Couldn't Save Recipe", message: $fileSaveError)
         .sheet(isPresented: $showAddRecipe, onDismiss: { addRecipeBusy = false }) {
             ImportView()
@@ -195,8 +199,24 @@ struct ContentView: View {
                 addingRecipe: addRecipeBusy,
                 importingFile: fileImportBusy,
                 onSettings: shownTab == .settings
-            )
+            ),
+            cleared: badgeRevealCleared
         )
+    }
+
+    /// Lets a due celebration show once no sheet, cover or alert is up anywhere — a tab's own (Groceries' Quick add)
+    /// as well as the ones `BadgeReveal.isHeld` names; a cover presented over one dropped it.
+    private func clearBadgeReveal() async {
+        guard badgeManager.pendingCelebration != nil else {
+            badgeRevealCleared = false
+            return
+        }
+        do {
+            try await SharedFileOpen.waitUntilClear(isSheetUp: { isAnySheetUp() })
+        } catch {
+            return
+        }
+        badgeRevealCleared = true
     }
 
     /// The tab on screen: the sidebar's on iPad, the tab bar's on iPhone.
