@@ -8,11 +8,11 @@ struct BadgeRevealTests {
     // MARK: - Waiting for other sheets
 
     @Test func revealWaitsWhileAnotherSheetIsUp() {
-        #expect(BadgeReveal.showing(.headChef, isAnotherSheetUp: true) == nil)
+        #expect(BadgeReveal.showing(.headChef, isAnotherSheetUp: true, cleared: true) == nil)
     }
 
     @Test func revealShowsOnceTheOtherSheetHasClosed() {
-        #expect(BadgeReveal.showing(.headChef, isAnotherSheetUp: false) == .headChef)
+        #expect(BadgeReveal.showing(.headChef, isAnotherSheetUp: false, cleared: true) == .headChef)
     }
 
     @Test(arguments: [
@@ -31,7 +31,17 @@ struct BadgeRevealTests {
         #expect(BadgeReveal.isHeld(madeItBusy: false, addingRecipe: false, importingFile: true, onSettings: false))
         #expect(BadgeReveal.showing(.headChef, isAnotherSheetUp: BadgeReveal.isHeld(
             madeItBusy: false, addingRecipe: false, importingFile: true, onSettings: false
-        )) == nil)
+        ), cleared: true) == nil)
+    }
+
+    /// Nightly 50213838324: a badge earned while Groceries' Quick add was up covered it, and Quick add was gone once
+    /// the badge closed. Until ContentView has seen nothing else presented, the reveal waits.
+    @Test func revealWaitsUntilNothingElseIsPresented() {
+        #expect(BadgeReveal.showing(.headChef, isAnotherSheetUp: false, cleared: false) == nil)
+    }
+
+    @Test func revealWaitsForTheNamedSheetsEvenOnceCleared() {
+        #expect(BadgeReveal.showing(.headChef, isAnotherSheetUp: true, cleared: true) == nil)
     }
 
     @Test func revealIsNotHeldOnAnotherTabWithNothingUp() {
@@ -39,7 +49,7 @@ struct BadgeRevealTests {
     }
 
     @Test func nothingPendingShowsNothing() {
-        #expect(BadgeReveal.showing(nil, isAnotherSheetUp: false) == nil)
+        #expect(BadgeReveal.showing(nil, isAnotherSheetUp: false, cleared: true) == nil)
     }
 
     // MARK: - Closing by itself
