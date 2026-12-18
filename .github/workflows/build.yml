@@ -20,6 +20,7 @@ on:
       - '!.github/scripts/restore_file_dates.py'   # used by the prepare action
       - '!.github/scripts/within.sh'   # used by the prepare action
       - '!.github/scripts/boot-simulator.sh'   # used by the prepare action
+      - '!.github/scripts/stop-simulator.sh'   # used after a failed test step
       - '.github/workflows/testflight*.yml'
       - '.github/workflows/screenshots.yml'
       - '.github/workflows/cleanup-agent-branches.yml'
@@ -34,6 +35,7 @@ on:
       - '!.github/scripts/restore_file_dates.py'   # used by the prepare action
       - '!.github/scripts/within.sh'   # used by the prepare action
       - '!.github/scripts/boot-simulator.sh'   # used by the prepare action
+      - '!.github/scripts/stop-simulator.sh'   # used after a failed test step
       - '.github/workflows/testflight*.yml'
       - '.github/workflows/screenshots.yml'
       - '.github/workflows/cleanup-agent-branches.yml'
@@ -80,7 +82,8 @@ jobs:
     # main gets 40: a new runner image misses the build cache (cold build 8m41s) in the same run that seeds the simulator (12).
     # Branches too: prepare 22 + Test 12 + log upload 3 + setup 2 = 39 > 30, so a branch hang lost its log
     # (test_workflow_step_caps.py checks the sum).
-    timeout-minutes: 40
+    # +1 (41) for "Stop the simulator" (1 min) so the log upload keeps a minute of slack.
+    timeout-minutes: 41
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -113,6 +116,14 @@ jobs:
             xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
               -resultBundlePath TestResults.xcresult -collect-test-diagnostics never \
               -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log'
+
+      - name: Stop the simulator
+        if: failure() || cancelled()
+        # Shard 1 of 50213838324 was cut mid-test and its post-job steps crawled into the job cap; shard 2 (failed, not
+        # cut) took 17 s. Kills the simulator and annotates the busiest processes before/after (stop-simulator.sh).
+        timeout-minutes: 1
+        continue-on-error: true   # a probe: its own failure must not change the job's result
+        run: .github/scripts/stop-simulator.sh
 
       - name: Keep logs if it fails
         if: failure()
@@ -167,7 +178,7 @@ jobs:
         run: .github/scripts/boot-simulator.sh
 
       - name: Empty the simulator
-        if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true'
+        if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true' && env.SIM_STOPPED != 'true'
         run: |
           for APP in com.asadkhan.recipefinder com.asadkhan.recipefinderuitests.xctrunner; do
             xcrun simctl uninstall "$SIM" "$APP" || true
@@ -175,7 +186,7 @@ jobs:
           xcrun simctl shutdown "$SIM" || true
 
       - name: Save booted simulator
-        if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true'
+        if: always() && github.ref == 'refs/heads/main' && env.SIM_READY == 'true' && env.SIM_CACHE_HIT != 'true' && env.SIM_STOPPED != 'true'
         continue-on-error: true
         timeout-minutes: 5   # 43 s on 50068348573
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -194,7 +205,8 @@ jobs:
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
     # prepare 22 + UI tests 20 + log upload 3 + setup 2 = 47: shards 1/2 hit the old 30 with no step cap on
     # "UI tests" and lost their logs (50183730999).
-    timeout-minutes: 48
+    # +1 (49) for "Stop the simulator".
+    timeout-minutes: 49
     strategy:
       fail-fast: false
       matrix:
@@ -229,6 +241,14 @@ jobs:
             echo "$ONLY" | tr " " "\n"
             xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
               -resultBundlePath TestResults.xcresult -collect-test-diagnostics never $ONLY | tee -a xcodebuild.log'
+
+      - name: Stop the simulator
+        if: failure() || cancelled()
+        # Shard 1 of 50213838324 was cut mid-test and its post-job steps crawled into the job cap; shard 2 (failed, not
+        # cut) took 17 s. Kills the simulator and annotates the busiest processes before/after (stop-simulator.sh).
+        timeout-minutes: 1
+        continue-on-error: true   # a probe: its own failure must not change the job's result
+        run: .github/scripts/stop-simulator.sh
 
       - name: Keep logs if it fails
         if: failure()
