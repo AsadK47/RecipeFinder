@@ -24,6 +24,26 @@ def jobs_steps(text):
     return jobs
 
 
+def job_caps(text):
+    """{job id: [minutes, ...]}: every value the job's timeout-minutes can take (`a && 40 || 30` gives both)."""
+    body = text.split("\njobs:\n", 1)[1]
+    caps = {}
+    for chunk in re.split(r"\n(?=  [A-Za-z0-9_-]+:\n)", "\n" + body):
+        match = re.match(r"\n?  ([A-Za-z0-9_-]+):\n", chunk)
+        cap = re.search(r"\n    timeout-minutes: (.+)", chunk)
+        if match and cap:
+            caps[match.group(1)] = [int(n) for n in re.findall(r"\b\d+\b", cap.group(1).split("#")[0])]
+    return caps
+
+
+def step_cap(step):
+    match = re.search(r"\n\s+timeout-minutes: (\d+)", step)
+    return int(match.group(1)) if match else None
+
+
+SETUP_SLACK = 2  # job set-up + checkout: 1-11 s on 50192088242
+
+
 def name_of(step):
     match = re.search(r"name: (.+)", step)
     return match.group(1).strip() if match else step.splitlines()[0].strip()
@@ -31,7 +51,9 @@ def name_of(step):
 
 class WorkflowStepCapsTests(unittest.TestCase):
     def setUp(self):
-        self.jobs = jobs_steps(WORKFLOW.read_text())
+        text = WORKFLOW.read_text()
+        self.jobs = jobs_steps(text)
+        self.caps = job_caps(text)
 
     def test_finds_the_jobs(self):
         self.assertIn("test", self.jobs)
@@ -52,6 +74,23 @@ class WorkflowStepCapsTests(unittest.TestCase):
             for index, step in enumerate(steps):
                 if "actions/cache/save@" in step:
                     self.assertLess(keep, index, f"{job}: '{name_of(step)}' runs before the failure log upload")
+
+    def test_failure_log_upload_finishes_inside_the_job_cap(self):
+        # UI shards 1/2 hit the 30-min job cap with no step cap on "UI tests" and lost their logs (50183730999).
+        for job, steps in self.jobs.items():
+            names = [name_of(step) for step in steps]
+            if "Keep logs if it fails" not in names:
+                continue
+            total = SETUP_SLACK
+            for step in steps[: names.index("Keep logs if it fails") + 1]:
+                if "actions/checkout@" in step:
+                    continue
+                cap = step_cap(step)
+                self.assertIsNotNone(cap, f"{job}: '{name_of(step)}' runs before the log upload with no timeout-minutes")
+                total += cap
+            self.assertIn(job, self.caps, f"{job}: no job timeout-minutes")
+            for job_cap in self.caps[job]:
+                self.assertLessEqual(total, job_cap, f"{job}: step caps up to the log upload sum to {total} > job cap {job_cap}")
 
 
 if __name__ == "__main__":

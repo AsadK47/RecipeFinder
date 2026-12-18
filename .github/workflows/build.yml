@@ -78,7 +78,9 @@ jobs:
     # 30, not 20: the cached simulator took 403–419 s to boot on 2026-12-10 and a run touching many files was cut off
     # mid-test with no failures (48509119512, twice); a sibling branch's green run took 18 min the same hour.
     # main gets 40: a new runner image misses the build cache (cold build 8m41s) in the same run that seeds the simulator (12).
-    timeout-minutes: ${{ github.ref == 'refs/heads/main' && 40 || 30 }}
+    # Branches too: prepare 22 + Test 12 + log upload 3 + setup 2 = 39 > 30, so a branch hang lost its log
+    # (test_workflow_step_caps.py checks the sum).
+    timeout-minutes: 40
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -190,7 +192,9 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
-    timeout-minutes: 30
+    # prepare 22 + UI tests 20 + log upload 3 + setup 2 = 47: shards 1/2 hit the old 30 with no step cap on
+    # "UI tests" and lost their logs (50183730999).
+    timeout-minutes: 48
     strategy:
       fail-fast: false
       matrix:
@@ -207,6 +211,9 @@ jobs:
         timeout-minutes: 22
 
       - name: UI tests
+        # Slowest green shard 16:38 (50049835144 4/4); 2 shards sat 20 min inside -enumerate-tests (50035151097).
+        # within.sh 1140 (step cap 1200) logs the busiest host processes each minute and stops before the cap.
+        timeout-minutes: 20
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: 4
@@ -214,13 +221,14 @@ jobs:
           NO_RESOLVE: -disableAutomaticPackageResolution -skipPackageUpdates -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation -skipMacroValidation
         run: |
           set -o pipefail
-          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
-            -only-testing:RecipeFinderUITests -enumerate-tests -test-enumeration-style flat \
-            -test-enumeration-format json -test-enumeration-output-path tests.json >/dev/null
-          ONLY=$(python3 .github/scripts/shard-ui-tests.py tests.json "$SHARD" "$SHARDS")
-          echo "$ONLY" | tr ' ' '\n'
-          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
-            -resultBundlePath TestResults.xcresult -collect-test-diagnostics never $ONLY | tee -a xcodebuild.log
+          .github/scripts/within.sh 1140 "UI tests" -- bash -c 'set -o pipefail
+            xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
+              -only-testing:RecipeFinderUITests -enumerate-tests -test-enumeration-style flat \
+              -test-enumeration-format json -test-enumeration-output-path tests.json >/dev/null
+            ONLY=$(python3 .github/scripts/shard-ui-tests.py tests.json "$SHARD" "$SHARDS")
+            echo "$ONLY" | tr " " "\n"
+            xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
+              -resultBundlePath TestResults.xcresult -collect-test-diagnostics never $ONLY | tee -a xcodebuild.log'
 
       - name: Keep logs if it fails
         if: failure()
