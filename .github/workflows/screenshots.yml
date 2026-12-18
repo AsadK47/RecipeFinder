@@ -23,7 +23,10 @@ jobs:
   capture:
     name: Capture screenshots
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
-    timeout-minutes: 65   # boot (10) + capture (45) caps + ~4 setup/publish (measured 49312104148) + margin, so publish always gets its turn
+    # Step caps up to the failure log (2+2+2+5+13+45+1+4) + 2 set-up = 76, then publish (1+2+4+5) = 88: every capped
+    # step gets its turn. At 65, 49950860364's Capture cut at 45 min left the uncapped uploads 12 min; the preview
+    # publish was cancelled and the log lost (test_workflow_step_caps.py).
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -31,9 +34,11 @@ jobs:
           fetch-depth: 0   # file dates restored below so the reused build cache stays valid
 
       - uses: ./.github/actions/select-xcode
+        timeout-minutes: 2
 
       # Same as the prepare action: Spotlight, crash reporting and software update compete for the runner's 3 CPUs.
       - name: Quiet the runner
+        timeout-minutes: 2
         run: |
           sudo mdutil -a -i off >/dev/null || true
           for s in com.apple.metadata.mds com.apple.metadata.mds.index com.apple.metadata.mds.scan com.apple.ReportCrash \
@@ -44,21 +49,30 @@ jobs:
 
       # Reuse Build & Test's compiled output (read-only) instead of building from scratch every time.
       - name: Restore file dates
+        timeout-minutes: 2
         run: |
           python3 .github/scripts/restore_file_dates.py
           defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
 
       - name: Restore build cache
+        timeout-minutes: 5
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: DerivedData
           key: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ env.RUNNER_IMAGE }}-${{ github.sha }}
           restore-keys: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ env.RUNNER_IMAGE }}-
 
+      # The prepare action's boot (boot-simulator.sh): each stage capped and named by within.sh, the full quiet list.
+      # 49950860364 and 49868659054 spent 7m06s / 7m39s of a 10-min cap here with no stage named. Stage limits
+      # 120 + 240 + 300 + settle 60 = 720 s, inside the 13-min cap.
       - name: Boot simulator with a clean status bar
-        timeout-minutes: 10
+        timeout-minutes: 13
         env:
           DEVICE: ${{ inputs.device || 'iphone' }}
+          BOOT_LIMIT: 120
+          LAUNCHD_LIMIT: 240
+          BOOTSTATUS_LIMIT: 300
+          SETTLE_LIMIT: 60
         run: |
           DEVICES=$(xcrun simctl list devices available -j)
           if [ "$DEVICE" = ipad ]; then
@@ -71,18 +85,9 @@ jobs:
           fi
           echo "Simulator: $(echo "$DEVICES" | jq -r --arg u "$SIM" '.devices[][] | select(.udid == $u) | .name')"
           echo "SIM=$SIM" >> "$GITHUB_ENV"
-          xcrun simctl boot "$SIM"
-          # Same list as the prepare action: services the app never uses that peg the CPUs for minutes after a boot.
-          until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done
-          for L in chronod apsd healthd healthappd fitnessintelligenced fitcore fitnesscoachingd newsd suggestd \
-                   mediaanalysisd photoanalysisd siriactionsd siriinferenced siriknowledged assistantd triald \
-                   mobileassetd weatherd itunescloudd spotlightknowledged corespotlightservice searchd \
-                   intelligenceplatformd knowledgeconstructiond biomed duetexpertd amsengagementd; do
-            ( xcrun simctl spawn "$SIM" launchctl disable "user/foreground/com.apple.$L"
-              xcrun simctl spawn "$SIM" launchctl bootout "user/foreground/com.apple.$L" ) >/dev/null 2>&1 &
-          done
-          wait
-          xcrun simctl bootstatus "$SIM" -b >/dev/null
+          export SIM
+          # A fresh device every run (no booted-simulator cache here): boots, finishes booting, then is quieted.
+          HIT=false .github/scripts/boot-simulator.sh
           xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100 \
             --cellularMode active --cellularBars 4 --wifiBars 3
 
@@ -103,22 +108,46 @@ jobs:
           fi
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/shots"
-          TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots" xcodebuild test \
-            -scheme RecipeFinder \
-            -destination "id=$SIM" -destination-timeout 300 \
-            -only-testing:"RecipeFinderUITests/$TESTS" \
-            -derivedDataPath DerivedData \
-            -resultBundlePath Screenshots.xcresult \
-            -parallel-testing-enabled NO \
-            -enableCodeCoverage NO \
-            -onlyUsePackageVersionsFromResolvedFile \
-            CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log
+          export TESTS TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots"
+          # within.sh 2640 (step cap 2700): logs the busiest host processes each minute and stops before the cap, so
+          # the steps below still run as failure() (cut at the cap twice: 49950860364, 49868659054).
+          .github/scripts/within.sh 2640 "Capture" -- bash -c 'set -o pipefail
+            xcodebuild test \
+              -scheme RecipeFinder \
+              -destination "id=$SIM" -destination-timeout 300 \
+              -only-testing:"RecipeFinderUITests/$TESTS" \
+              -derivedDataPath DerivedData \
+              -resultBundlePath Screenshots.xcresult \
+              -parallel-testing-enabled NO \
+              -enableCodeCoverage NO \
+              -onlyUsePackageVersionsFromResolvedFile \
+              CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log'
           ls -la "$RUNNER_TEMP/shots"
+
+      - name: Stop the simulator
+        if: failure() || cancelled()
+        # As in build.yml: a cut run's later steps crawl on a busy host. Kills the simulator and annotates the busiest
+        # processes before/after (stop-simulator.sh). The shots are already on disk.
+        timeout-minutes: 1
+        continue-on-error: true   # a probe: its own failure must not change the job's result
+        run: .github/scripts/stop-simulator.sh
+
+      # Before the publishing steps: 49950860364 lost its log when the uploads after a cut Capture ran into the job cap.
+      - name: Keep logs if it fails
+        if: failure()
+        timeout-minutes: 4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: screenshot-logs
+          path: |
+            xcodebuild.log
+            Screenshots.xcresult
 
       # iPad shots share the release with the iPhone ones, so they carry an ipad- prefix (appstore-1-import →
       # ipad-appstore-1-import) and never overwrite them.
       - name: Name iPad shots
         if: (success() || failure()) && inputs.device == 'ipad'
+        timeout-minutes: 1
         run: |
           for f in "$RUNNER_TEMP"/shots/*.png; do
             [ -e "$f" ] && mv "$f" "$RUNNER_TEMP/shots/ipad-$(basename "$f")"
@@ -127,6 +156,7 @@ jobs:
 
       - name: Make web-sized copies
         if: success() || failure()
+        timeout-minutes: 2
         run: |
           # Full-size PNGs are ~3 MB each; the website uses 660px-wide JPEGs (~100 KB).
           for f in "$RUNNER_TEMP"/shots/*.png; do
@@ -137,6 +167,7 @@ jobs:
       # Only main updates the shared release; branch runs keep their screenshots as a run artifact.
       - name: Keep branch screenshots
         if: (success() || failure()) && github.ref != 'refs/heads/main'
+        timeout-minutes: 4   # 2m59s in 49950860364
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: screenshots
@@ -147,6 +178,7 @@ jobs:
       # so branch runs also publish the small JPEGs here for a visual check before merging.
       - name: Publish branch preview to the "screenshots-preview" release
         if: (success() || failure()) && github.ref != 'refs/heads/main'
+        timeout-minutes: 5   # 29 s in 49868659054; 9 min to the job cap in 49950860364
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -162,6 +194,7 @@ jobs:
 
       - name: Publish to the "screenshots" release
         if: (success() || failure()) && github.ref == 'refs/heads/main'
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -169,12 +202,3 @@ jobs:
             gh release create screenshots --title "App screenshots" \
               --notes "Generated by the Screenshots workflow. Re-run it to refresh." --latest=false
           gh release upload screenshots "$RUNNER_TEMP"/shots/*.png "$RUNNER_TEMP"/shots/*.jpg --clobber
-
-      - name: Keep logs if it fails
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: screenshot-logs
-          path: |
-            xcodebuild.log
-            Screenshots.xcresult

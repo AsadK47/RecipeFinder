@@ -1,14 +1,18 @@
-"""Build & Test keeps its failure log: uploads and cache saves are capped, and the log upload runs first.
+"""Build & Test and Screenshots keep their failure log: uploads and cache saves are capped, and the log upload runs first.
 
 main 50164383480 (2026-12-17): Test failed at its 12-min cap, then the uncapped "Save build cache" ran until the
 job's 40-min cap cancelled the job — the job log and the "Keep logs if it fails" artifact were both lost.
+Screenshots 49950860364 (2026-12-17): Capture hit its 45-min cap, the uncapped artifact upload took 2m59s and the
+preview publish ran 9 min into the 65-min job cap — cancelled, "Keep logs if it fails" skipped, no xcodebuild.log.
 """
 import pathlib
 import re
 import unittest
 
-WORKFLOW = pathlib.Path(__file__).resolve().parents[2] / ".github" / "workflows" / "build.yml"
-SLOW_ACTIONS = ("actions/cache/save@", "actions/upload-artifact@")
+WORKFLOWS = pathlib.Path(__file__).resolve().parents[2] / ".github" / "workflows"
+WORKFLOW = WORKFLOWS / "build.yml"
+SCREENSHOTS = WORKFLOWS / "screenshots.yml"
+SLOW_ACTIONS = ("actions/cache/save@", "actions/upload-artifact@", "gh release upload")
 
 
 def jobs_steps(text):
@@ -49,15 +53,21 @@ def name_of(step):
     return match.group(1).strip() if match else step.splitlines()[0].strip()
 
 
-class WorkflowStepCapsTests(unittest.TestCase):
+class LogKeepingRules:
+    """Rules every log-keeping workflow follows; mixed into one TestCase per workflow."""
+
+    WORKFLOW = WORKFLOW
+    JOBS = ("test", "ui")
+
     def setUp(self):
-        text = WORKFLOW.read_text()
+        text = self.WORKFLOW.read_text()
         self.jobs = jobs_steps(text)
         self.caps = job_caps(text)
 
     def test_finds_the_jobs(self):
-        self.assertIn("test", self.jobs)
-        self.assertIn("ui", self.jobs)
+        for job in self.JOBS:
+            self.assertIn(job, self.jobs)
+            self.assertIn("Keep logs if it fails", [name_of(step) for step in self.jobs[job]], f"{job}: no failure log upload")
 
     def test_every_upload_and_cache_save_has_a_step_cap(self):
         for job, steps in self.jobs.items():
@@ -65,14 +75,14 @@ class WorkflowStepCapsTests(unittest.TestCase):
                 if any(action in step for action in SLOW_ACTIONS):
                     self.assertIn("timeout-minutes:", step, f"{job}: '{name_of(step)}' has no timeout-minutes")
 
-    def test_failure_log_upload_runs_before_any_cache_save(self):
+    def test_failure_log_upload_runs_before_any_cache_save_or_publish(self):
         for job, steps in self.jobs.items():
             names = [name_of(step) for step in steps]
             if "Keep logs if it fails" not in names:
                 continue
             keep = names.index("Keep logs if it fails")
             for index, step in enumerate(steps):
-                if "actions/cache/save@" in step:
+                if index != keep and any(action in step for action in SLOW_ACTIONS):
                     self.assertLess(keep, index, f"{job}: '{name_of(step)}' runs before the failure log upload")
 
     def test_failure_log_upload_finishes_inside_the_job_cap(self):
@@ -105,6 +115,8 @@ class WorkflowStepCapsTests(unittest.TestCase):
             self.assertIn("if: failure() || cancelled()", stop, f"{job}: simulator stop must run on failure and cancel")
             self.assertIn(".github/scripts/stop-simulator.sh", stop)
 
+
+class BuildWorkflowTests(LogKeepingRules, unittest.TestCase):
     def test_a_stopped_simulator_is_never_cached(self):
         names = [name_of(step) for steps in self.jobs.values() for step in steps]
         self.assertIn("Empty the simulator", names)
@@ -113,6 +125,29 @@ class WorkflowStepCapsTests(unittest.TestCase):
             for step in steps:
                 if name_of(step) in ("Empty the simulator", "Save booted simulator"):
                     self.assertIn("env.SIM_STOPPED != 'true'", step, f"{job}: '{name_of(step)}' would save a killed simulator")
+
+
+class ScreenshotsWorkflowTests(LogKeepingRules, unittest.TestCase):
+    WORKFLOW = SCREENSHOTS
+    JOBS = ("capture",)
+
+    def step(self, name):
+        for step in self.jobs["capture"]:
+            if name_of(step) == name:
+                return step
+        self.fail(f"no '{name}' step")
+
+    def test_boot_uses_the_shared_capped_boot(self):
+        # Boot took 7m06s and 7m39s of its 10-min cap (49950860364, 49868659054) with no stage named.
+        boot = self.step("Boot simulator with a clean status bar")
+        self.assertIn(".github/scripts/boot-simulator.sh", boot)
+
+    def test_capture_stops_itself_before_its_step_cap(self):
+        # Capture was cut by its 45-min step cap twice (49950860364, 49868659054) with no busiest-process lines.
+        capture = self.step("Capture")
+        match = re.search(r"within\.sh (\d+) ", capture)
+        self.assertIsNotNone(match, "Capture must run through within.sh")
+        self.assertLess(int(match.group(1)), step_cap(capture) * 60)
 
 
 if __name__ == "__main__":
