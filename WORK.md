@@ -44,6 +44,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - ✅ builder agent 2026-12-18 01:50: `agent/ci-ui-keep-logs` **landed** 38109ff2 (BACKLOG Log): UI step cap 20, UI job 48, unit job 40 on branches; `agent/ci-ui-step-cap` superseded (leftover).
 
+- 🚧 builder agent 2026-12-18 02:40 CI wedged host: `agent/ci-stage-marks` — 4bd72436 adds a `::notice::` at each prepare stage start + one `::warning::` from within.sh at half its limit. **Proven** on 50210946803 (job 154855099840): job cancelled at the 40-min cap, annotations kept (stage times + loads; load 143 at job start). Same run: Test cut at 12 min, load 200–375, top CPU = sim `locationd` 110–200 %, geod, sharingd, identityservicesd, proactiveeventtrackerd, facetimemessagestored, corespeechd, sirittsd, findmylocated; Host settle 379 s at load 320. 8e0dd1b2 quiets those 9 too. Green → land both.
+
 ## Next action
 **Also (builder 2026-12-18 01:55, evidence):** UI shard 2/4 is red/cancelled in 6 of 6 UI runs since 2026-12-17 11:38 (50035151097, 50049835144, 50058751300, 50077576274, 50183730999, 50193994082) while 1/3/4 each pass — suspect a hanging test in shard 2, not only the host. Shard 2 (16 tests, reconstructed from source via shard-ui-tests.py) holds `testSharedFileSurvivesClosingTheAppDuringOnboarding` (terminate/relaunch ×3) and `testCaptureNotificationSettings` (springboard alert) — run each alone via a dispatch input passed as `-only-testing:`.
 
