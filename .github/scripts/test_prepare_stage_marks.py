@@ -7,7 +7,9 @@ import pathlib
 import re
 import unittest
 
-ACTION = pathlib.Path(__file__).resolve().parents[2] / ".github" / "actions" / "prepare" / "action.yml"
+ACTIONS = pathlib.Path(__file__).resolve().parents[2] / ".github" / "actions"
+ACTION = ACTIONS / "prepare" / "action.yml"
+SELECT_XCODE = ACTIONS / "select-xcode" / "action.yml"
 
 
 def steps(text):
@@ -24,9 +26,20 @@ class PrepareStageMarkTests(unittest.TestCase):
             self.assertRegex(step, r'echo "::notice title=prepare::' + re.escape(name.split(" (")[0]) + " started",
                              f"'{name}' leaves no start annotation")
 
+    def test_select_xcode_marks_its_start_and_end(self):
+        # UI 4/4 of 50249498351 (job 154981224784) sat in prepare 07:36:53 -> 49-min job cap with no annotation at
+        # all: the hang came before "Quiet the runner", i.e. in select-xcode, which runs first and left no mark.
+        run = SELECT_XCODE.read_text().split("\n      run: |\n", 1)[1]
+        first = run.strip().splitlines()[0]
+        self.assertIn('echo "::notice title=prepare::Select Xcode started', first)
+        self.assertIn("vm.loadavg", first)
+        self.assertIn('::notice title=prepare::Select Xcode done', run)
+
     def test_annotations_stay_under_the_per_step_limit(self):
-        # GitHub keeps at most 10 notices per step; the whole composite counts as one step of the job.
-        self.assertLessEqual(ACTION.read_text().count("::notice title=prepare::"), 10)
+        # GitHub keeps at most 10 notices per step; the whole composite (select-xcode included) is one job step.
+        count = ACTION.read_text().count("::notice title=prepare::")
+        count += SELECT_XCODE.read_text().count("::notice title=prepare::")
+        self.assertLessEqual(count, 10)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ description: Switch the runner to the newest installed Xcode of the required maj
 # App Store Connect rejects uploads not built with the current iOS SDK (ITMS-90725: iOS 27 SDK from April 2027).
 # Leaves XCODE_BUILD (e.g. 27A123) and RUNNER_IMAGE (e.g. 20261216) in the env so caches tied to a compiler version
 # can key on them: images 20261123 and 20261216 both ship 27B52, yet one's DerivedData rebuilt 243 files on the other.
+# Start/done notices: a job wedged here (50249498351 UI 4/4) otherwise leaves no annotation (test_prepare_stage_marks.py).
 
 inputs:
   major:
@@ -17,6 +18,7 @@ runs:
       env:
         MAJOR: ${{ inputs.major }}
       run: |
+        echo "::notice title=prepare::Select Xcode started $(date -u +%T)Z, up $(sysctl -n kern.boottime | sed 's/.*} //'), load $(sysctl -n vm.loadavg)"
         echo "Installed: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"
         # Resolve symlinks first: image 20261216 ships Xcode_27.3.0.app -> Xcode_27.3_Release_Candidate.app.
         ALL=$(for a in /Applications/Xcode_"$MAJOR"*.app; do [ -d "$a" ] && (cd -P "$a" && pwd); done | sort -uV || true)
@@ -31,3 +33,4 @@ runs:
         echo "XCODE_BUILD=$BUILD" >> "$GITHUB_ENV"
         echo "RUNNER_IMAGE=${ImageVersion:-unknown}" >> "$GITHUB_ENV"
         echo "Using $APP ($BUILD) on image ${ImageVersion:-unknown}"
+        echo "::notice title=prepare::Select Xcode done $(date -u +%T)Z, $BUILD on image ${ImageVersion:-unknown}"
