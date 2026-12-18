@@ -605,6 +605,7 @@
 		F3E9D294304FF7D7008BF231 /* TextRecipeFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D293304FF7D7008BF231 /* TextRecipeFixtures.swift */; };
 		F3E9D296304FF803008BF231 /* TextRecipeFixtureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D295304FF803008BF231 /* TextRecipeFixtureTests.swift */; };
 		F3E9D298304FFED6008BF231 /* CoreDataMigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D297304FFED6008BF231 /* CoreDataMigrationTests.swift */; };
+		5F0C0DE1A17F17000000A001 /* StoreFixtureContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F0C0DE1A17F17000000A002 /* StoreFixtureContractTests.swift */; };
 		00298F784892F37D9CB72121 /* StoreBackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2854C60CFF3BEE74D14349B /* StoreBackupTests.swift */; };
 		A5FAC7557551592D18618F08 /* CloudSyncStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E091D0920BF64D58EED04B1 /* CloudSyncStoreTests.swift */; };
 		3D14005DBE2D0095F37B715E /* RemoteChangeReloaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05009CA7E39EE0457470F7A5 /* RemoteChangeReloaderTests.swift */; };
@@ -1291,6 +1292,7 @@
 		F3E9D293304FF7D7008BF231 /* TextRecipeFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecipeFixtures.swift; sourceTree = "<group>"; };
 		F3E9D295304FF803008BF231 /* TextRecipeFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecipeFixtureTests.swift; sourceTree = "<group>"; };
 		F3E9D297304FFED6008BF231 /* CoreDataMigrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataMigrationTests.swift; sourceTree = "<group>"; };
+		5F0C0DE1A17F17000000A002 /* StoreFixtureContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreFixtureContractTests.swift; sourceTree = "<group>"; };
 		E2854C60CFF3BEE74D14349B /* StoreBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreBackupTests.swift; sourceTree = "<group>"; };
 		4E091D0920BF64D58EED04B1 /* CloudSyncStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncStoreTests.swift; sourceTree = "<group>"; };
 		05009CA7E39EE0457470F7A5 /* RemoteChangeReloaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteChangeReloaderTests.swift; sourceTree = "<group>"; };
@@ -2303,6 +2305,7 @@
 				9E97EED3300D894700D35FAB /* PersistenceControllerTests.swift */,
 				F3E9D288304E056A008BF231 /* CoreDataStorePersistenceTests.swift */,
 				F3E9D297304FFED6008BF231 /* CoreDataMigrationTests.swift */,
+				5F0C0DE1A17F17000000A002 /* StoreFixtureContractTests.swift */,
 				E2854C60CFF3BEE74D14349B /* StoreBackupTests.swift */,
 				4E091D0920BF64D58EED04B1 /* CloudSyncStoreTests.swift */,
 				05009CA7E39EE0457470F7A5 /* RemoteChangeReloaderTests.swift */,
@@ -3317,6 +3320,7 @@
 				F3E9D285304E049C008BF231 /* RecipeImportPersistenceTests.swift in Sources */,
 				F3E9D2A230515C08008BF231 /* TimeExtractorTests.swift in Sources */,
 				F3E9D298304FFED6008BF231 /* CoreDataMigrationTests.swift in Sources */,
+				5F0C0DE1A17F17000000A001 /* StoreFixtureContractTests.swift in Sources */,
 				00298F784892F37D9CB72121 /* StoreBackupTests.swift in Sources */,
 				A5FAC7557551592D18618F08 /* CloudSyncStoreTests.swift in Sources */,
 				3D14005DBE2D0095F37B715E /* RemoteChangeReloaderTests.swift in Sources */,

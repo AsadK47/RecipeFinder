@@ -51,7 +51,11 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - 🚧 builder agent 2026-12-18 16:35 Kaizen (d) slice 3 recovery matrix: `agent/kaizen-recovery-matrix` — `StoreRecoveryMatrixTests` (store on disk {healthy+recipe, unreadable, none} × unlock {at launch, unlock notice, becoming active} through real SQLite files; sync dimension via pure `StoreOpenFallback.after(deviceLocked:syncAttached:)`, which `loadStore()` now switches on — behaviour-preserving). Red plant `agent/kaizen-recovery-matrix-red` (retry-without-sync before the lock check). When green + red seen: 2 reviewers (data path), land, tick (d).
 
+- ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
+
 ## Next action
+**Done 2026-12-18 17:00:** Kaizen (d) slice 2 landed. Next: Kaizen (d) slice 3 — recovery matrix (sync on/off × account yes/no × locked × corrupt) never leaves the library empty; then Inbox 🟡 photos in external storage.
+
 **Done 2026-12-18 14:30:** Kaizen (d) slice 1 backup golden landed (BACKLOG Log). Next: Kaizen (d) slice 2 — a committed RecipeModel 17 SQLite store (Fixtures) opens with the current model and keeps every row; then slice 3 the recovery matrix. CI hosts still stall (load 405–423: WidgetRenderer_Default, cloudd, PosterBoard, financed, securityd, ind + intelligencetasksd crashes, job 155139049018) — quiet those in the CI lane.
 
 **Done 2026-12-18 10:55:** Kaizen (c) churn alarm landed 8d8afe06 (BACKLOG Log). Next unblocked launch-lane item: Kaizen (d) data contracts (backup → restore golden round trip first); (b) is the `agent/kaizen-aisle-snapshot` session's.

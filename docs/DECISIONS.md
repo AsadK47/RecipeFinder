@@ -4,6 +4,19 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-18 · Kaizen (d) slice 2 committed v17 store (agent/kaizen-store-fixture)
+- **v17 store fixture** (2026-12-18): the store was written by the test itself on CI (no Mac here), then the write branch was
+  deleted and the files pinned by SHA-256 — challenger: a write-if-missing branch lets an agent delete + regenerate after an
+  in-place model edit, and the bundled v17 `.mom` would agree. Failure messages say "never rewrite Fixtures/CoreData".
+  Fixed from review: recovery copy (`.corrupt-*`) check, app read path (`fetchRecipes`), a save after upgrade (read-only
+  store), renames via `renamingIdentifier`, attribute types, sparse row's object values nil, manifest ↔ v17 check, metadata
+  read on a temp copy, store closed before cleanup. Accepted (→ CHALLENGES on landing): fixture is DELETE-journal, not WAL;
+  no CloudKit mirror tables; 1 history transaction; external binary storage not exercised (`_EXTERNAL_DATA` folder is also
+  not copied by StoreBackup/recovery — Inbox candidate); every Boolean is true; sparse scalars unchecked; protects only once
+  model 18 exists (today v17 opens v17).
+  Red plant: adding an attribute to v17 in place kept every row (Core Data migrates via the store's Z_MODELCACHE), so
+  only the metadata/manifest check goes red — that check is the in-place-edit alarm; the row checks guard real loss.
+
 ## 2026-12-18 · Kaizen (d) slice 1 backup golden contract (4ef580cb..1a584807)
 - **Backup golden contract** (2026-12-18): goldens are hand-written dated JSON (`Fixtures/Backup/golden-<date>`),
   compared as JSON objects (minus `exportedAt`), not bytes — bytes would need a red bootstrap run on flaky CI hosts and
