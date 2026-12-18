@@ -93,6 +93,7 @@ class StripSimWidgetsTests(unittest.TestCase):
             write_state(d, STATE, plistlib.FMT_BINARY)
             result = run(d)
             self.assertIn("IconState.plist", result.stdout)
+            self.assertIn("IconState keys: buttonBar, iconLists, todayViewWidgets", result.stdout)
 
 
 if __name__ == "__main__":

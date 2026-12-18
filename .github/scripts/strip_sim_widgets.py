@@ -79,6 +79,8 @@ def main(sim_dir):
                     raw = f.read()
                 fmt = plistlib.FMT_BINARY if raw.startswith(b"bplist") else plistlib.FMT_XML
                 state = plistlib.loads(raw)
+                if isinstance(state, dict):
+                    print(f"IconState keys: {', '.join(sorted(state))}")
                 stripped = strip(state, removed)
                 if removed:
                     with open(path, "wb") as f:
