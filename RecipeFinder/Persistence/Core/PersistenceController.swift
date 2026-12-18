@@ -148,12 +148,13 @@ final class PersistenceController {
 
                     self.loadError = error
                     self.isStoreLoaded = false
-                    // Lock first: a locked device also fails the iCloud open, and retrying without sync would
-                    // turn sync off for the session.
-                    if !self.isProtectedDataAvailable() {
-                        self.openAfterUnlock()
-                    } else if !self.retryWithoutSync(storeDescription) {
-                        self.attemptStoreRecovery()
+                    switch StoreOpenFallback.after(
+                        deviceLocked: !self.isProtectedDataAvailable(),
+                        syncAttached: self.syncWasAttached(to: storeDescription)
+                    ) {
+                    case .waitForUnlock: self.openAfterUnlock()
+                    case .openWithoutSync: self.retryWithoutSync()
+                    case .moveAsideAndStartFresh: self.attemptStoreRecovery()
                     }
                 } else {
                     persistenceLogger.debug("✅ Core Data store loaded successfully at: \(storeURL)")
@@ -164,17 +165,19 @@ final class PersistenceController {
         }
     }
 
+    /// True when both the failed open and the store's description had the iCloud mirror attached.
+    private func syncWasAttached(to failed: NSPersistentStoreDescription) -> Bool {
+        container.persistentStoreDescriptions.first?.cloudKitContainerOptions != nil
+            && failed.cloudKitContainerOptions != nil
+    }
+
     /// A store that won't open with the iCloud mirror attached (no iCloud account set-up issue, CloudKit refusing
     /// the model) is opened on this device alone instead of being moved aside: the store itself is fine, and
-    /// recovery would hide every recipe. Returns false when sync wasn't on, so the failure is the store's own.
-    private func retryWithoutSync(_ failed: NSPersistentStoreDescription) -> Bool {
-        guard let description = container.persistentStoreDescriptions.first,
-              description.cloudKitContainerOptions != nil, failed.cloudKitContainerOptions != nil
-        else { return false }
+    /// recovery would hide every recipe.
+    private func retryWithoutSync() {
         persistenceLogger.error("⚠️ Store wouldn't open with iCloud sync; opening it on this device only")
-        description.cloudKitContainerOptions = nil
+        container.persistentStoreDescriptions.first?.cloudKitContainerOptions = nil
         loadStore()
-        return true
     }
 
     /// The device is locked, so the store's file is unreadable, not broken (a background launch before first
@@ -268,5 +271,21 @@ final class PersistenceController {
             return false
         }
         return true
+    }
+}
+
+/// What a failed store open does next (Kaizen (d) recovery matrix). Order matters: a locked device also fails the
+/// iCloud open, and retrying without sync then would turn sync off for the session; a store that fails only with
+/// the mirror attached is fine on its own; only a store that fails unlocked and unsynced is moved aside
+/// (`.corrupt-<time>`, never deleted) for a fresh one.
+enum StoreOpenFallback: Equatable, CaseIterable {
+    case waitForUnlock
+    case openWithoutSync
+    case moveAsideAndStartFresh
+
+    static func after(deviceLocked: Bool, syncAttached: Bool) -> StoreOpenFallback {
+        if deviceLocked { return .waitForUnlock }
+        if syncAttached { return .openWithoutSync }
+        return .moveAsideAndStartFresh
     }
 }
