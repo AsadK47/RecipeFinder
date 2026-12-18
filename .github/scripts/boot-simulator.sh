@@ -15,7 +15,8 @@ echo "SIM_CACHE_HIT=${HIT:-false}" >> "$GITHUB_ENV"
 # promotedcontentd, maild and spotlightknowledged.updater at 20-81 % CPU each, none of them on the old guessed list.
 # 50210946803 (2026-12-18, after that list): Test sat at load 200-375 for 10 min with locationd at 110-200 % (the app
 # uses no location), geod, sharingd, identityservicesd, proactiveeventtrackerd, facetimemessagestored, corespeechd,
-# sirittsd and findmylocated at 10-35 % each.
+# sirittsd and findmylocated at 10-35 % each. With those out (50216784961): axassetsd 175-179 %, ScreenTimeSettingsAgent
+# 45-54 %, xcodebuild never reached "Testing started" in 12 min.
 quiet() {
   local labels
   labels=$(xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | .github/scripts/sim-labels.sh \
@@ -25,7 +26,7 @@ quiet() {
            searchd intelligenceplatformd knowledgeconstructiond biomed duetexpertd amsengagementd \
            jetpackassetd promotedcontentd maild rapportd \
            locationd geod sharingd identityservicesd proactiveeventtrackerd facetimemessagestored corespeechd \
-           sirittsd findmylocated) || true
+           sirittsd findmylocated axassetsd ScreenTimeSettingsAgent) || true
   echo "Quieting: $(echo $labels)"
   for L in $labels; do
     ( for D in user/foreground system; do
