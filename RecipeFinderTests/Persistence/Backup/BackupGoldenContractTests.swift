@@ -84,10 +84,10 @@ import Foundation
     static func missing(_ expected: Any, in actual: Any, path: String = "") -> [String] {
         switch (expected, actual) {
         case let (e as [String: Any], a as [String: Any]):
-            return e.keys.sorted().flatMap { key -> [String] in
+            return e.sorted { $0.key < $1.key }.flatMap { key, value -> [String] in
                 let child = path.isEmpty ? key : "\(path).\(key)"
-                guard let value = a[key] else { return [child] }
-                return missing(e[key] as Any, in: value, path: child)
+                guard let other = a[key] else { return [child] }
+                return missing(value, in: other, path: child)
             }
         case let (e as [Any], a as [Any]):
             guard e.count == a.count else { return ["\(path) (\(e.count) items, got \(a.count))"] }
@@ -108,22 +108,24 @@ import Foundation
     func goldenRestoresWithEveryKeyAndValue(name: String) throws {
         let golden = try Self.golden(name)
         let exported = try Self.restoreAndRelaunch(golden)
-        #expect(Self.missing(try Self.comparable(golden), in: try Self.comparable(exported)) == [],
-                "\(name): restored library lost these")
+        let lost = Self.missing(try Self.comparable(golden), in: try Self.comparable(exported))
+        #expect(lost == [], "\(name): restored library lost \(lost)")
     }
 
     @Test func newestGoldenComesBackExactly() throws {
         let golden = try Self.newestGolden()
         let exported = try Self.restoreAndRelaunch(golden)
-        #expect(Self.missing(try Self.comparable(exported), in: try Self.comparable(golden)) == [],
-                "Export holds keys or values the newest golden lacks — add a new dated golden")
+        let extra = Self.missing(try Self.comparable(exported), in: try Self.comparable(golden))
+        #expect(extra == [], "Export holds \(extra) the newest golden lacks — add a new dated golden")
     }
 
     @Test func newestGoldenCodecRoundTripIsExact() throws {
         let golden = try Self.newestGolden()
         let written = try BackupCodec.encode(BackupCodec.decode(golden))
-        #expect(Self.missing(try Self.comparable(golden), in: try Self.comparable(written)) == [])
-        #expect(Self.missing(try Self.comparable(written), in: try Self.comparable(golden)) == [])
+        let lost = Self.missing(try Self.comparable(golden), in: try Self.comparable(written))
+        let extra = Self.missing(try Self.comparable(written), in: try Self.comparable(golden))
+        #expect(lost == [], "Decoding lost \(lost)")
+        #expect(extra == [], "Encoding added \(extra)")
     }
 
     /// Catches a new optional field too: nil is never encoded, so only the stored properties can show it's missing.
