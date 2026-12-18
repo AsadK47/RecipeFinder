@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-18 · Recovery keeps iCloud sync · 49701b1f
+- For you: If your recipe library ever has to start afresh because its file can't be read, iCloud sync now stays on and brings your recipes back straight away, and the old file is still kept safe on your device.
+- Behind the build: a new test, seen failing first, walks recovery with sync on, off and switched on after unlock, and two reviewers and a challenger checked it before it landed.
+
 ## 2026-12-18 · Badge waits for open sheets · b4424c4d
 - For you: A new badge now waits until you close what's open, so Quick add and every other sheet stay put while you're using them, and the badge shows as soon as you're done.
 - Behind the build: a nightly UI test caught a badge covering Quick add; five new unit tests pin the wait, all four UI test shards passed, and a reviewer and a challenger checked it before it landed.

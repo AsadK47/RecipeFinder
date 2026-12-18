@@ -4,6 +4,18 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-18 · Recovery keeps sync (agent/recovery-keeps-sync)
+- **Recovery keeps sync** (2026-12-18): evidence (deductive) — `loadStore()` → `.openWithoutSync` → `retryWithoutSync`
+  sets `cloudKitContainerOptions = nil`, then the local open fails → `attemptStoreRecovery` reused that description, so
+  the fresh store opened unmirrored and `isSyncing` stayed false until relaunch. Fix re-applies the launch switch
+  (`syncRequested`, set in `configureStore`) to the fresh open only; the healthy-store `retryWithoutSync` path is
+  unchanged. CloudKit can't run in the unsigned test host, so a `loadStores` seam lets a `FakeMirror` open the file
+  as-is (works) or refuse (refuses). Rejected: a pure-function-only test (wouldn't prove `attemptStoreRecovery` uses it).
+  **Pre-mortem:** (1) fresh open with mirror fails in production → library stuck closed: caught by `.refuses` case
+  (falls back to local). (2) fix re-attaches the mirror for a healthy store the mirror refused → `retryWithoutSync`
+  path untouched, `failedOpenTakesTheSafestNextStep` + sync-on matrix. (3) sync off still recovers locally →
+  `syncOffUnreadableStoreStartsFreshWithoutTheMirror` (`opensWithMirror == [false, false]`, `!isSyncing`; reviewer 1).
+
 ## 2026-12-18 · Kaizen (d) slice 3 recovery matrix (agent/kaizen-recovery-matrix)
 - **Recovery matrix** (2026-12-18): the sync/account dimension is tested through the pure `StoreOpenFallback` decision
   (locked → wait for unlock; sync attached → open without sync; else move aside `.corrupt-<time>` and start fresh) because

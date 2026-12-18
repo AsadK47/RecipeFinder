@@ -22,6 +22,12 @@ the challenger must not raise it again unless the evidence changes) or **Later**
 Format, newest first:
 
 ```
+## 2026-12-18 (item pass: recovery keeps sync; fixed: sync-off case, late-unlock switch case, stale "can't run here" doc, silent no-op in FakeMirror)
+- Accepted: a fresh empty mirrored store sends no deletes (no history to send) — rests on CloudKit's history export, not a test;
+  same file was mirrored at the next launch before. `FakeMirror.refuses` never touches disk (a real failed CloudKit load may
+  leave a half-made sqlite for the local retry — unverifiable without a signed host). Mirror-refused fallback still reseeds
+  fixed-id starters (old behaviour, now rarer). Edits only in the `.corrupt-*` copy are never merged back (unchanged).
+
 ## 2026-12-18 (item pass: Kaizen (d) slice 2 committed v17 store; fixed: regenerate hole, recovery check, read path, save, renames, types)
 - Accepted: fixture is DELETE-journal (devices run WAL); no CloudKit mirror tables (sync off); 1 history transaction; every
   Boolean is true; sparse scalar defaults unchecked; protects only once RecipeModel 18 exists (today v17 opens v17).
