@@ -2,9 +2,11 @@ import Testing
 import Foundation
 @testable import RecipeFinder
 
-/// Kaizen (b) corpus snapshot: every distinct ingredient name in the bundled recipes (`recipes_seed.json`) and the
-/// aisle `CategoryClassifier.categorize` gives it, committed as `Fixtures/AisleCorpus/bundled-aisles.tsv`. Any
-/// classifier edit that moves a bundled ingredient to another aisle fails here with the moved lines, so a keyword
+/// Kaizen (b) corpus snapshot: every distinct ingredient name in the bundled recipes (`recipes_seed.json`), filed the
+/// way groceries file it, committed as `Fixtures/AisleCorpus/bundled-aisles.tsv`. Columns: seed name, the buy name
+/// "Add to Groceries" files (`RecipeShoppingList.item`), that line's aisle, and the aisle of the raw name
+/// (`ShoppingListManager.addIngredients`) — both through `CategoryClassifier.normalizedCategory`, as `addItem` does.
+/// Any classifier or normaliser edit that moves a bundled ingredient fails here with the moved lines, so a keyword
 /// fix for one food can't quietly re-file 30 others (Baking Soda → Beverages, plurals folded four ways).
 /// Accept a move by updating the TSV in the same commit — the diff is the review. Loaded via `#filePath`.
 @Suite("Bundled ingredient → aisle snapshot")
@@ -15,11 +17,20 @@ struct BundledAisleSnapshotTests {
         let ingredients: [Ingredient]
     }
 
-    /// One `name<TAB>aisle` line per distinct lower-cased, trimmed ingredient name, sorted by name.
-    static func snapshotLines(names: [String], categorize: (String) -> String) -> [String] {
+    /// One tab-separated `name<TAB>columns…` line per distinct lower-cased, trimmed ingredient name, sorted by name.
+    static func snapshotLines(names: [String], columns: (String) -> [String]) -> [String] {
         let distinct = Set(names.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() })
             .filter { !$0.isEmpty }
-        return distinct.sorted().map { "\($0)\t\(categorize($0))" }
+        return distinct.sorted().map { ([$0] + columns($0)).joined(separator: "\t") }
+    }
+
+    /// How groceries file one seed name: buy name, its aisle, and the raw name's aisle ("-" when there's no buy line).
+    static func groceryColumns(_ seedName: String) -> [String] {
+        let ingredient = Ingredient(baseQuantity: 1, unit: "", name: seedName)
+        let buyName = RecipeShoppingList.item(from: ingredient)?.name.trimmed
+        let buyAisle = buyName.map { CategoryClassifier.normalizedCategory(nil, for: $0) } ?? "-"
+        let rawAisle = CategoryClassifier.normalizedCategory(nil, for: ingredient.name.trimmed)
+        return [buyName ?? "-", buyAisle, rawAisle]
     }
 
     /// Lines only in `committed` ("- ") or only in `fresh` ("+ "), keyed by name so a move reads as one pair.
@@ -55,8 +66,10 @@ struct BundledAisleSnapshotTests {
 
     @Test("names are trimmed, lower-cased, de-duplicated and sorted, one tab-separated line each")
     func linesAreNormalised() {
-        let lines = Self.snapshotLines(names: ["Salt ", "salt", " Basil", "", "  "]) { $0 == "salt" ? "Dried" : "Herbs" }
-        #expect(lines == ["basil\tHerbs", "salt\tDried"])
+        let lines = Self.snapshotLines(names: ["Salt ", "salt", " Basil", "", "  "]) {
+            $0 == "salt" ? ["salt", "Dried"] : ["basil", "Herbs"]
+        }
+        #expect(lines == ["basil\tbasil\tHerbs", "salt\tsalt\tDried"])
     }
 
     @Test("a moved ingredient shows as its old and new line, next to each other")
@@ -80,7 +93,7 @@ struct BundledAisleSnapshotTests {
         let seed = try #require(Self.seedURL(), "recipes_seed.json not found from \(#filePath)")
         let recipes = try JSONDecoder().decode([SeedRecipe].self, from: Data(contentsOf: seed))
         let fresh = Self.snapshotLines(names: recipes.flatMap { $0.ingredients.map(\.name) },
-                                       categorize: CategoryClassifier.categorize)
+                                       columns: Self.groceryColumns)
         #expect(fresh.count > 1_000, "the seed should hold well over 1,000 distinct ingredient names")
 
         let committedText = (try? String(contentsOf: Self.snapshotURL, encoding: .utf8)) ?? ""
@@ -89,11 +102,17 @@ struct BundledAisleSnapshotTests {
         guard !changes.isEmpty else { return }
 
         // Locally this rewrites the TSV so `git diff` shows the moves; on CI the message carries them.
-        try? FileManager.default.createDirectory(at: Self.snapshotURL.deletingLastPathComponent(),
-                                                 withIntermediateDirectories: true)
-        try? (fresh.joined(separator: "\n") + "\n").write(to: Self.snapshotURL, atomically: true, encoding: .utf8)
+        var rewritten = true
+        do {
+            try FileManager.default.createDirectory(at: Self.snapshotURL.deletingLastPathComponent(),
+                                                    withIntermediateDirectories: true)
+            try (fresh.joined(separator: "\n") + "\n").write(to: Self.snapshotURL, atomically: true, encoding: .utf8)
+        } catch {
+            rewritten = false
+        }
         Issue.record("""
-            \(changes.count) bundled ingredient line(s) changed aisle — if intended, commit the rewritten \
+            \(changes.count) bundled ingredient line(s) changed aisle — if intended, \
+            \(rewritten ? "commit the rewritten" : "apply these lines to") \
             RecipeFinderTests/Fixtures/AisleCorpus/bundled-aisles.tsv:
             AISLE-SNAPSHOT-BEGIN
             \(changes.joined(separator: "\n"))
