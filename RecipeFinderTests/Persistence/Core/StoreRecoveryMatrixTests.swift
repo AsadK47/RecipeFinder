@@ -5,10 +5,11 @@ import UIKit
 @testable import RecipeFinder
 
 /// Kaizen (d) recovery matrix: every way the recipe store can be found at launch × every way the device lets it be
-/// read ends with an open store, and never with the cook's recipes gone — a healthy store opens in place with every
-/// row, an unreadable one is moved aside byte for byte before a fresh store starts. The sync-on cells (account or
-/// not) can't open CloudKit in a unit-test host, so their part — what a failed open does next — is the
-/// `StoreOpenFallback` table below; `loadStore()` follows that table and nothing else.
+/// read ends with an open store and never deletes the cook's recipes — a healthy store opens in place with every row,
+/// an unreadable one (with its -wal) is moved aside byte for byte before a fresh store starts. Sync on runs through
+/// `loadStore()` on unreadable stores, whose open fails before CloudKit is reached; a sync-on store that opens needs
+/// a signed host with CloudKit, so it can't run here. The iCloud account isn't an axis: with no account the store
+/// still opens and the mirror waits, so no recovery path depends on it (`CloudSyncStore.hasICloudAccount`).
 @MainActor
 @Suite struct StoreRecoveryMatrixTests {
 
@@ -28,6 +29,7 @@ import UIKit
     /// What a locked device shows Core Data: a file it can't read. The real store replaces it at unlock.
     private static let lockedBytes = Data("locked: protected data unavailable".utf8)
     private static let unreadableBytes = Data("this is not a valid sqlite store".utf8)
+    private static let unreadableWALBytes = Data("unreadable write-ahead log".utf8)
 
     @Test(arguments: StoreOnDisk.allCases, Unlock.allCases)
     func libraryOpensAndKeepsItsRecipes(store: StoreOnDisk, unlock: Unlock) throws {
@@ -74,6 +76,7 @@ import UIKit
             #expect(preserved.count == 1)
             let copy = try #require(preserved.first)
             #expect(try Data(contentsOf: directory.appendingPathComponent(copy)) == Self.unreadableBytes)
+            #expect(try Data(contentsOf: directory.appendingPathComponent(copy + "-wal")) == Self.unreadableWALBytes)
         case .none:
             #expect(names.isEmpty)
             #expect(preserved.isEmpty)
@@ -82,7 +85,7 @@ import UIKit
 
     /// The sync dimension: a failed open waits for the unlock whenever the device is locked (sync on or off), opens
     /// without the mirror when only the mirror was attached, and moves the store aside only when it fails unlocked
-    /// and unsynced. Every row is listed, so a new branch in `loadStore()` has to come through here.
+    /// and unsynced. `syncOnUnreadableStoreRetriesLocallyBeforeMovingItAside` checks `loadStore()` takes these steps.
     @Test(arguments: [
         (deviceLocked: true, syncAttached: true, next: StoreOpenFallback.waitForUnlock),
         (deviceLocked: true, syncAttached: false, next: StoreOpenFallback.waitForUnlock),
@@ -95,13 +98,36 @@ import UIKit
         #expect(StoreOpenFallback.after(deviceLocked: row.deviceLocked, syncAttached: row.syncAttached) == row.next)
     }
 
-    /// Moving the store aside is the only step that can hide recipes, so exactly one row of the table takes it.
-    @Test func onlyAnUnlockedUnsyncedFailureMovesTheStoreAside() {
-        let rows = [true, false].flatMap { locked in [true, false].map { (locked, $0) } }
-        let movers = rows.filter { StoreOpenFallback.after(deviceLocked: $0.0, syncAttached: $0.1) == .moveAsideAndStartFresh }
-        #expect(movers.count == 1)
-        #expect(movers.first?.0 == false)
-        #expect(movers.first?.1 == false)
+    /// Sync on, store unreadable: a locked failure keeps the mirror attached (it isn't the mirror's fault); unlocked,
+    /// the open is retried without the mirror first, and only when that fails too is the store moved aside — the
+    /// `.openWithoutSync` arm of `loadStore()` really runs.
+    @Test(arguments: Unlock.allCases)
+    func syncOnUnreadableStoreRetriesLocallyBeforeMovingItAside(unlock: Unlock) throws {
+        let directory = try Self.makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storeURL = directory.appendingPathComponent("RecipeModel.sqlite")
+        let center = NotificationCenter()
+        let device = DeviceLock(isUnlocked: unlock == .atLaunch)
+        try Self.place(.unreadable, at: storeURL, healthyURL: storeURL)
+
+        let controller = PersistenceController(
+            storeURL: storeURL, syncOn: true, isProtectedDataAvailable: { device.isUnlocked },
+            notificationCenter: center, syncOnWhenOpenedLate: { true }
+        )
+        if unlock != .atLaunch {
+            #expect(!controller.isStoreLoaded)
+            #expect(controller.container.persistentStoreDescriptions.first?.cloudKitContainerOptions != nil)
+            #expect(try Self.preservedCopies(in: directory).isEmpty)
+            device.isUnlocked = true
+            let notice = unlock == .byUnlockNotice
+                ? UIApplication.protectedDataDidBecomeAvailableNotification
+                : UIApplication.didBecomeActiveNotification
+            center.post(name: notice, object: nil)
+        }
+
+        #expect(controller.isStoreLoaded)
+        #expect(!controller.isSyncing)
+        #expect(try Self.preservedCopies(in: directory).count == 1)
     }
 
     // MARK: - Helpers
@@ -141,6 +167,7 @@ import UIKit
             }
         case .unreadable:
             try unreadableBytes.write(to: storeURL)
+            try unreadableWALBytes.write(to: URL(fileURLWithPath: storeURL.path + "-wal"))
         case .none:
             break
         }

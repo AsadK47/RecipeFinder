@@ -278,7 +278,7 @@ final class PersistenceController {
 /// iCloud open, and retrying without sync then would turn sync off for the session; a store that fails only with
 /// the mirror attached is fine on its own; only a store that fails unlocked and unsynced is moved aside
 /// (`.corrupt-<time>`, never deleted) for a fresh one.
-enum StoreOpenFallback: Equatable, CaseIterable {
+enum StoreOpenFallback: Equatable {
     case waitForUnlock
     case openWithoutSync
     case moveAsideAndStartFresh
