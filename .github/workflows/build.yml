@@ -122,6 +122,7 @@ jobs:
         # Shard 1 of 50213838324 was cut mid-test and its post-job steps crawled into the job cap; shard 2 (failed, not
         # cut) took 17 s. Kills the simulator and annotates the busiest processes before/after (stop-simulator.sh).
         timeout-minutes: 1
+        continue-on-error: true   # a probe: its own failure must not change the job's result
         run: .github/scripts/stop-simulator.sh
 
       - name: Keep logs if it fails
@@ -246,6 +247,7 @@ jobs:
         # Shard 1 of 50213838324 was cut mid-test and its post-job steps crawled into the job cap; shard 2 (failed, not
         # cut) took 17 s. Kills the simulator and annotates the busiest processes before/after (stop-simulator.sh).
         timeout-minutes: 1
+        continue-on-error: true   # a probe: its own failure must not change the job's result
         run: .github/scripts/stop-simulator.sh
 
       - name: Keep logs if it fails
