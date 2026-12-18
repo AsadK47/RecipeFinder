@@ -13,6 +13,9 @@ echo "SIM_CACHE_HIT=${HIT:-false}" >> "$GITHUB_ENV"
 # (the app uses none) leaves the simulator idle. bootout, not kill: killed services respawn on demand. Labels come from
 # the simulator's own list (sim-labels.sh): main 50177552765 sat at load 390-460 for 11 min with jetpackassetd,
 # promotedcontentd, maild and spotlightknowledged.updater at 20-81 % CPU each, none of them on the old guessed list.
+# 50210946803 (2026-12-18, after that list): Test sat at load 200-375 for 10 min with locationd at 110-200 % (the app
+# uses no location), geod, sharingd, identityservicesd, proactiveeventtrackerd, facetimemessagestored, corespeechd,
+# sirittsd and findmylocated at 10-35 % each.
 quiet() {
   local labels
   labels=$(xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | .github/scripts/sim-labels.sh \
@@ -20,7 +23,9 @@ quiet() {
            mediaanalysisd photoanalysisd siriactionsd siriinferenced siriknowledged assistantd triald \
            mobileassetd weatherd itunescloudd spotlightknowledged spotlightknowledged.updater corespotlightservice \
            searchd intelligenceplatformd knowledgeconstructiond biomed duetexpertd amsengagementd \
-           jetpackassetd promotedcontentd maild rapportd) || true
+           jetpackassetd promotedcontentd maild rapportd \
+           locationd geod sharingd identityservicesd proactiveeventtrackerd facetimemessagestored corespeechd \
+           sirittsd findmylocated) || true
   echo "Quieting: $(echo $labels)"
   for L in $labels; do
     ( for D in user/foreground system; do
