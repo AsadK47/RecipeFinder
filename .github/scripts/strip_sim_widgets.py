@@ -83,8 +83,10 @@ def main(sim_dir):
                     print(f"IconState keys: {', '.join(sorted(state))}")
                 stripped = strip(state, removed)
                 if removed:
-                    with open(path, "wb") as f:
-                        plistlib.dump(stripped, f, fmt=fmt)
+                    data = plistlib.dumps(stripped, fmt=fmt)   # build first: a failed dump leaves the file whole
+                    with open(path + ".tmp", "wb") as f:
+                        f.write(data)
+                    os.replace(path + ".tmp", path)
             except Exception as error:  # evidence only: never fail the job
                 print(f"::warning title=widgets::IconState.plist not stripped: {error}")
                 removed = []

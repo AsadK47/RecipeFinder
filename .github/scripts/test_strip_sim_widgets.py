@@ -1,11 +1,14 @@
 """Tests for strip_sim_widgets.py (empties the cached simulator's home-screen widgets before boot). Run from the repo
 root: python3 -m unittest discover -s .github/scripts -p 'test_strip_sim_widgets.py'"""
+import contextlib
+import io
 import os
 import plistlib
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "strip_sim_widgets.py")
 
@@ -87,6 +90,20 @@ class StripSimWidgetsTests(unittest.TestCase):
             result = run(d)
             self.assertEqual(result.returncode, 0)
             self.assertIn("::warning", result.stdout)
+
+    def test_a_failed_write_leaves_the_file_whole(self):
+        sys.path.insert(0, os.path.dirname(SCRIPT))
+        import strip_sim_widgets
+        with tempfile.TemporaryDirectory() as d:
+            path = write_state(d, STATE, plistlib.FMT_BINARY)
+            with open(path, "rb") as f:
+                before = f.read()
+            with mock.patch.object(strip_sim_widgets.plistlib, "dumps", side_effect=ValueError("boom")), \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(strip_sim_widgets.main(d), 0)
+            with open(path, "rb") as f:
+                self.assertEqual(f.read(), before)
+            self.assertIn("::warning", out.getvalue())
 
     def test_lists_the_springboard_files_as_evidence(self):
         with tempfile.TemporaryDirectory() as d:
