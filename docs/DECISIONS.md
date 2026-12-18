@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-18 · CI widget strip (91bdca61..835bfa8a)
+- **CI widget strip** (2026-12-18, 835bfa8a): widget renderers have no launchd label, so instead of booting more services out, the widgets are removed from the cached device's IconState.plist before each boot. Rejected: killing SpringBoard (app launch needs it), pluginkit-disabling extensions (unverified in the sim runtime). Stripping per job, not in the cached image, so a bad edit never gets saved; write is atomic so a failed dump can't leave an empty layout. Tests use a hand-made plist, so the run's "Widgets stripped: N" notice is the real check of the format (iOS 27: keys buttonBar, iconLists, today, ignored…).
+
 ## 2026-12-18 · Photos in external storage (c028b22c..e0ac3ceb)
 - **Photos in external storage** (2026-12-18): recovery *moves* the support folder (same suffix as the main copy), not
   copies it — the fresh store must not share a photo folder with the set-aside one, and renaming both back is the
