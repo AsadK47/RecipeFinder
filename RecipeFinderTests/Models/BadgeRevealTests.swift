@@ -44,6 +44,31 @@ struct BadgeRevealTests {
         #expect(BadgeReveal.showing(.headChef, isAnotherSheetUp: true, cleared: true) == nil)
     }
 
+    @MainActor @Test func gateStaysShutWithNothingDue() async {
+        var looks = 0
+        let cleared = await BadgeReveal.clearedAfterWaiting(due: false, isSheetUp: { looks += 1; return false },
+                                                            sleep: { _ in })
+        #expect(!cleared)
+        #expect(looks == 0)
+    }
+
+    /// Quick add up for the first 3 looks: the gate opens only after 2 clear looks in a row once it has closed.
+    @MainActor @Test func gateOpensOnceEverySheetHasClosed() async {
+        var looks = 0
+        let cleared = await BadgeReveal.clearedAfterWaiting(due: true, isSheetUp: { looks += 1; return looks <= 3 },
+                                                            sleep: { _ in })
+        #expect(cleared)
+        #expect(looks == 3 + SharedFileOpen.clearLooksNeeded)
+    }
+
+    @MainActor @Test func cancelledWaitLeavesTheGateShut() async {
+        let wait = Task { @MainActor in
+            await BadgeReveal.clearedAfterWaiting(due: true, isSheetUp: { true }, sleep: { _ in await Task.yield() })
+        }
+        wait.cancel()
+        #expect(await wait.value == false)
+    }
+
     @Test func revealIsNotHeldOnAnotherTabWithNothingUp() {
         #expect(!BadgeReveal.isHeld(madeItBusy: false, addingRecipe: false, importingFile: false, onSettings: false))
     }
