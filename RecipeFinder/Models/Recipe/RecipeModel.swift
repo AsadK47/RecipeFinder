@@ -32,7 +32,8 @@ struct RecipeModel: Identifiable, Codable, Hashable {
         case baseServings, currentServings, ingredients
         case prePrepInstructions, instructions, notes
         case imageName, isFavorite, tags, dietaryInfo, isSampleRecipe
-        case cookCount, lastCookedAt, rating, cuisine, photoNames, sourceText
+        case cookCount, lastCookedAt, rating, cuisine, photoNames
+        case sourceText = "originalText"
     }
 
     init(
@@ -108,7 +109,7 @@ struct RecipeModel: Identifiable, Codable, Hashable {
         cookCount           = (try? c.decodeIfPresent(Int.self,        forKey: .cookCount))   ?? 0
         lastCookedAt        =  try? c.decodeIfPresent(Date.self,       forKey: .lastCookedAt)
         rating              = (try? c.decodeIfPresent(Int.self,        forKey: .rating))      ?? 0
-        cuisine             =  try? c.decodeIfPresent(String.self,     forKey: .cuisine)
+        cuisine             =  try? c.decodeIfPresent(String.self,     forKey: .category)
         photoNames          = (try? c.decodeIfPresent([String].self,   forKey: .photoNames))  ?? []
         sourceText          =  try? c.decodeIfPresent(String.self,     forKey: .sourceText)
     }
