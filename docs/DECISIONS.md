@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-18 · Kaizen (d) slice 3 recovery matrix (agent/kaizen-recovery-matrix)
+- **Recovery matrix** (2026-12-18): the sync/account dimension is tested through the pure `StoreOpenFallback` decision
+  (locked → wait for unlock; sync attached → open without sync; else move aside `.corrupt-<time>` and start fresh) because
+  CI has no iCloud account; sync-on cells still run the real `loadStore()` path. Account yes/no cells dropped from the doc
+  (not reachable without CloudKit). Known gap (challenger premortem, next item): sync on × unlocked × corrupt store —
+  `retryWithoutSync` clears the mirror before recovery's fresh store opens, so the fresh library pulls nothing from iCloud
+  until relaunch.
+
 ## 2026-12-18 · Kaizen (d) slice 2 committed v17 store (agent/kaizen-store-fixture)
 - **v17 store fixture** (2026-12-18): the store was written by the test itself on CI (no Mac here), then the write branch was
   deleted and the files pinned by SHA-256 — challenger: a write-if-missing branch lets an agent delete + regenerate after an
