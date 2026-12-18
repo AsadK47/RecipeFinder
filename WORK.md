@@ -47,6 +47,8 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - ✅ builder agent 2026-12-18 09:40: `agent/ci-select-xcode-mark` **landed** 6aaf2949 (BACKLOG Log). On the next prepare hang read the annotations: no "Select Xcode started" = no shell ran in prepare (runner wedged → nothing in-workflow fixes it; consider lower job caps/auto re-run); "started" without "done" = select-xcode hung. UI 1/4 of 50249498351 was a budget cut, not a hang (tests 12–121 s at load 127–342, 20-min UI step cap).
 
+- 🚧 builder agent 2026-12-18 09:40 Kaizen (b) aisle snapshot: `agent/kaizen-aisle-snapshot` (9dc0cba4 test + pbxproj; pre-mortem in that branch's WORK.md). `BundledAisleSnapshotTests` compiles (Build & Test 50267969703 attempt 3), but no test has run yet: attempt 1 Test step cut at 660 s (load 370), attempt 2 prepare hit its cap (job cancelled 41 min), attempt 3 Test failed with 0 tests started. The first green-host run is red on purpose (no TSV yet): copy the lines between AISLE-SNAPSHOT-BEGIN/END in the `test-results` artifact xcodebuild.log, strip "+ ", commit as `RecipeFinderTests/Fixtures/AisleCorpus/bundled-aisles.tsv`, push → green; plant one wrong line on `agent/kaizen-aisle-snapshot-red` → must go red; then 1 reviewer + challenger, land.
+
 ## Next action
 **Done 2026-12-18 10:55:** Kaizen (c) churn alarm landed 8d8afe06 (BACKLOG Log). Next unblocked launch-lane item: Kaizen (d) data contracts (backup → restore golden round trip first); (b) is the `agent/kaizen-aisle-snapshot` session's.
 
