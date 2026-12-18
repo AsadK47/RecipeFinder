@@ -70,6 +70,9 @@ jobs:
         run: |
           # Shallow checkout: fetch main and this commit back to 9 days so the 7-day window and the fork point are here.
           git fetch --no-tags --quiet --shallow-since="9 days ago" origin "+refs/heads/main:refs/remotes/origin/main" "$GITHUB_SHA"
+          # A branch forked earlier than that: reach back further so the gate still runs (else it warns and passes).
+          git merge-base origin/main HEAD >/dev/null || \
+            git fetch --no-tags --quiet --shallow-since="60 days ago" origin "+refs/heads/main:refs/remotes/origin/main" "$GITHUB_SHA"
           python3 tools/churn-alarm.py --branch
       - name: Workflows remove the App Store Connect key on failure
         run: python3 tools/workflow-key-cleanup-check.py

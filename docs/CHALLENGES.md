@@ -1677,3 +1677,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - Not fixed (reviewer, low confidence): if a celebration is dismissed and an unrelated badge unlocks in the same runloop turn, `task(id:)` never sees `pending` go nil, `badgeRevealCleared` stays true and the new badge skips the wait. Needs a dismiss + unlock in one turn; accepted.
 - Not fixed (challenger, speculative): SwiftUI `Menu`/context menus may not set `presentedViewController`, so a badge can still open over a menu. A dropped menu costs one tap, not a lost sheet; check the nightly Repeat weekly menu test.
 - Cost accepted: a due badge polls `isAnySheetUp()` every 300 ms while a long modal (cooking mode) is up.
+
+## 2026-12-18 · Kaizen (c) churn alarm (`agent/kaizen-churn-alarm`)
+- Not fixed (reviewer): a fix touching only files outside Script tests' `paths` filter (Info.plist, `.xcdatamodeld`, `.entitlements`, `.strings`) doesn't trigger the job, so the gate never runs. Those changes are guardrailed (model, entitlements) or rare; widening the filter runs Script tests on every push. Accepted.
+- Not fixed (reviewer, low): `%cI` is the committer date, so a rebased or cherry-picked old fix counts as new — errs towards asking for tests, never towards skipping them. Accepted.
+- Not fixed (challenger): a branch whose fork point is older than 60 days still has no merge base after the deeper fetch → warning and pass. Such a branch must rebase before landing (BACKLOG step 7), which re-runs the gate. Accepted.
