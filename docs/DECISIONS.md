@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-18 · CI: stop the simulator after a failed test step (e9cee780)
+- Kill by pid from one `ps` listing, not `pkill -f` ×3 (hung past the 1-min cap at load 335, 50226344715 attempt 2)
+  nor `simctl shutdown` (polite shutdown can take minutes on a wedged host). Ancestors are spared because any shell
+  whose command line holds `RuntimeRoot/` or the UDID would match. The step is a probe as well as a fix (challenger:
+  one sample, and shard 2 failed with a live sim yet finished fast — so it targets *cut* runs); its before/after
+  notices are the evidence. Job caps +1 (41/49) so the log upload keeps its minute of slack. Rejected: putting the
+  step after Keep logs (the upload itself took 2m44s on the busy host).
+
 ## 2026-12-17 · CI sim seed for a new runner image (d4f15ed7..a49e0bb8)
 - xcode-27 runners are moving to Xcode 27.3 (27C47, new device UDID 60A4A74A…); 49 of 50 jobs since 12-16 18:00 ran
   27B52 and restored `simulator-27B52-24A434-D8FA6D74…-v1`, the one 27C47 job (154023602523) missed and hung in
