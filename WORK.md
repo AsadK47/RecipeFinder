@@ -85,7 +85,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
   **Pre-mortem:** (1) fresh open with mirror fails in production → library stuck closed: caught by `.refuses` case
   (falls back to local). (2) fix re-attaches the mirror for a healthy store the mirror refused → `retryWithoutSync`
   path untouched, `failedOpenTakesTheSafestNextStep` + sync-on matrix. (3) sync off still recovers locally →
-  `libraryOpensAndKeepsItsRecipes` (syncOn false) + `opensWithMirror` sequence asserts no mirror when off.
+  `syncOffUnreadableStoreStartsFreshWithoutTheMirror` (`opensWithMirror == [false, false]`, `!isSyncing`; reviewer 1).
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

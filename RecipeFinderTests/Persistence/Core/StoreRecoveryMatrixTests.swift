@@ -7,8 +7,8 @@ import UIKit
 /// Kaizen (d) recovery matrix: every way the recipe store can be found at launch × every way the device lets it be
 /// read ends with an open store and never deletes the cook's recipes — a healthy store opens in place with every row,
 /// an unreadable one (with its -wal) is moved aside byte for byte before a fresh store starts. Sync on runs through
-/// `loadStore()` on unreadable stores, whose open fails before CloudKit is reached; a sync-on store that opens needs
-/// a signed host with CloudKit, so it can't run here. The iCloud account isn't an axis: with no account the store
+/// `loadStore()` on unreadable stores; CloudKit needs a signed host, so `FakeMirror` stands in for it wherever a
+/// sync-on open would reach it. The iCloud account isn't an axis: with no account the store
 /// still opens and the mirror waits, so no recovery path depends on it (`CloudSyncStore.hasICloudAccount`).
 @MainActor
 @Suite struct StoreRecoveryMatrixTests {
@@ -143,6 +143,48 @@ import UIKit
         }
     }
 
+    /// Sync off, store unreadable: recovery never attaches the mirror the cook turned off — not to the failed
+    /// open, not to the fresh store.
+    @Test func syncOffUnreadableStoreStartsFreshWithoutTheMirror() throws {
+        let directory = try Self.makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storeURL = directory.appendingPathComponent("RecipeModel.sqlite")
+        let mirror = FakeMirror(.works)
+        try Self.place(.unreadable, at: storeURL, healthyURL: storeURL)
+
+        let controller = PersistenceController(storeURL: storeURL, syncOn: false, loadStores: mirror.load)
+
+        #expect(controller.isStoreLoaded)
+        #expect(!controller.isSyncing)
+        #expect(mirror.opensWithMirror == [false, false])
+        #expect(try Self.preservedCopies(in: directory).count == 1)
+    }
+
+    /// Locked at launch the settings file is locked too, so sync reads off; read again after unlock it is on. The
+    /// recovered fresh store follows the switch as read after unlock.
+    @Test func freshStoreAfterALockedLaunchFollowsTheSwitchReadAtUnlock() throws {
+        let directory = try Self.makeDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storeURL = directory.appendingPathComponent("RecipeModel.sqlite")
+        let center = NotificationCenter()
+        let device = DeviceLock(isUnlocked: false)
+        let mirror = FakeMirror(.works)
+        try Self.place(.unreadable, at: storeURL, healthyURL: storeURL)
+
+        let controller = PersistenceController(
+            storeURL: storeURL, syncOn: false, isProtectedDataAvailable: { device.isUnlocked },
+            notificationCenter: center, syncOnWhenOpenedLate: { true }, loadStores: mirror.load
+        )
+        #expect(!controller.isStoreLoaded)
+        device.isUnlocked = true
+        center.post(name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
+
+        #expect(controller.isStoreLoaded)
+        #expect(controller.isSyncing)
+        #expect(mirror.opensWithMirror == [false, true, false, true])
+        #expect(try Self.preservedCopies(in: directory).count == 1)
+    }
+
     // MARK: - Helpers
 
     /// Stands in for CloudKit, which the unsigned test host can't reach: an open with the mirror attached either
@@ -161,7 +203,10 @@ import UIKit
         func load(
             _ container: NSPersistentContainer, _ done: @escaping (NSPersistentStoreDescription, (any Error)?) -> Void
         ) {
-            guard let description = container.persistentStoreDescriptions.first else { return }
+            guard let description = container.persistentStoreDescriptions.first else {
+                Issue.record("The container has no store description to open")
+                return
+            }
             let options = description.cloudKitContainerOptions
             opensWithMirror.append(options != nil)
             guard options != nil else {
