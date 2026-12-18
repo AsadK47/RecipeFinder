@@ -18,7 +18,7 @@ doc links to them rather than repeating them:
 | `RecipeFinder/RecipeFinderApp.swift` | `@main` app: launch order, iCloud reload wiring, history purge; `AppRootView` (onboarding vs. main UI) |
 | `RecipeFinder/Views/Main/ContentView.swift` | Root `TabView` (iPhone) / `NavigationSplitView` (iPad), "+" sheet, `.recipefinderrecipe` file opening |
 | `RecipeFinder/Views/Main/AppTab.swift` | The five tabs (Discover, Recipes, Plan, Groceries, Settings) and notification → tab routing |
-| `RecipeFinder/Persistence/Core/PersistenceController.swift` | Core Data stack, store options, load/recovery |
+| `RecipeFinder/Persistence/Core/PersistenceController.swift` | Core Data stack, store options, load (recovery in `+Recovery`) |
 | `RecipeFinder/Utilities/Managers/RecipeStore.swift` | The recipe library: load, seed, save, delete |
 | `RecipeFinder/Persistence/Core/MirroredSnapshot.swift` | How every non-recipe list (plans, groceries, kitchen…) is stored and synced |
 | `RecipeFinder/Utilities/Recipe/RecipeImportPipeline.swift` | Web import core shared with the share extension |

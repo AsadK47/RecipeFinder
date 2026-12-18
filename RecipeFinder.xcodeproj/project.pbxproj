@@ -518,6 +518,7 @@
 		0941BE84B024D313914B4BB7 /* StoreBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E52FE5FD03F62A0470F865 /* StoreBackup.swift */; };
 		192C09692D9ACC566FEAED3E /* CloudSyncStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DB3693EBFC412C294B0298B /* CloudSyncStore.swift */; };
 		E4A636D6D7600E6CA1B7AE89 /* PersistenceController+RemoteChanges.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4216A36D080A3BFBBCB578B /* PersistenceController+RemoteChanges.swift */; };
+		5674DDED939152CBA8F9D521 /* PersistenceController+Recovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98CA980122FE9F07E65CC1D2 /* PersistenceController+Recovery.swift */; };
 		3ABC74C912BE5A4C0A0B9FD6 /* RecipePhotoSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0117B504DA4C1B99F30032F2 /* RecipePhotoSync.swift */; };
 		F6D23DE7585AEE84E69E78FC /* ErasedPhotoCleanup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 558F6132BBBD1BACD4C197AD /* ErasedPhotoCleanup.swift */; };
 		A78C5027B3B731086DDA03D7 /* RemoteChangeReloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5031E4C538629DEED5B87E66 /* RemoteChangeReloader.swift */; };
@@ -1209,6 +1210,7 @@
 		06E52FE5FD03F62A0470F865 /* StoreBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreBackup.swift; sourceTree = "<group>"; };
 		3DB3693EBFC412C294B0298B /* CloudSyncStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncStore.swift; sourceTree = "<group>"; };
 		E4216A36D080A3BFBBCB578B /* PersistenceController+RemoteChanges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PersistenceController+RemoteChanges.swift"; sourceTree = "<group>"; };
+		98CA980122FE9F07E65CC1D2 /* PersistenceController+Recovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PersistenceController+Recovery.swift"; sourceTree = "<group>"; };
 		0117B504DA4C1B99F30032F2 /* RecipePhotoSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipePhotoSync.swift; sourceTree = "<group>"; };
 		558F6132BBBD1BACD4C197AD /* ErasedPhotoCleanup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErasedPhotoCleanup.swift; sourceTree = "<group>"; };
 		5031E4C538629DEED5B87E66 /* RemoteChangeReloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteChangeReloader.swift; sourceTree = "<group>"; };
@@ -1941,6 +1943,7 @@
 				06E52FE5FD03F62A0470F865 /* StoreBackup.swift */,
 				3DB3693EBFC412C294B0298B /* CloudSyncStore.swift */,
 				E4216A36D080A3BFBBCB578B /* PersistenceController+RemoteChanges.swift */,
+				98CA980122FE9F07E65CC1D2 /* PersistenceController+Recovery.swift */,
 				0117B504DA4C1B99F30032F2 /* RecipePhotoSync.swift */,
 				558F6132BBBD1BACD4C197AD /* ErasedPhotoCleanup.swift */,
 				5031E4C538629DEED5B87E66 /* RemoteChangeReloader.swift */,
@@ -2929,6 +2932,7 @@
 				0941BE84B024D313914B4BB7 /* StoreBackup.swift in Sources */,
 				192C09692D9ACC566FEAED3E /* CloudSyncStore.swift in Sources */,
 				E4A636D6D7600E6CA1B7AE89 /* PersistenceController+RemoteChanges.swift in Sources */,
+				5674DDED939152CBA8F9D521 /* PersistenceController+Recovery.swift in Sources */,
 				3ABC74C912BE5A4C0A0B9FD6 /* RecipePhotoSync.swift in Sources */,
 				F6D23DE7585AEE84E69E78FC /* ErasedPhotoCleanup.swift in Sources */,
 				A78C5027B3B731086DDA03D7 /* RemoteChangeReloader.swift in Sources */,

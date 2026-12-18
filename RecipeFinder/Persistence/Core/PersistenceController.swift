@@ -4,7 +4,7 @@ import UIKit
 
 let persistenceLogger = AppLogger.logger(category: "PersistenceController")
 
-/// Core Data stack owner; store lifecycle here, reads/writes/maintenance in focused extensions.
+/// Core Data stack owner; store lifecycle here, recovery/reads/writes/maintenance in focused extensions.
 @MainActor
 final class PersistenceController {
     static let shared = PersistenceController(
@@ -15,8 +15,9 @@ final class PersistenceController {
     )
 
     let container: NSPersistentContainer
-    private(set) var loadError: Error?
-    private(set) var isStoreLoaded = false
+    /// Set only by the open paths here and recovery (`PersistenceController+Recovery`).
+    var loadError: Error?
+    var isStoreLoaded = false
     /// Where `takeOutsideChanges()` last stopped reading the store's history (`PersistenceController+RemoteChanges`).
     var lastHistoryToken: NSPersistentHistoryToken?
     /// The latest `takeOutsideChanges()` read; each waits for the one before so the checkpoint only moves forward.
@@ -37,9 +38,9 @@ final class PersistenceController {
     private var lateOpenActions: [@MainActor () -> Void] = []
     /// The sync switch the store was last configured with; `retryWithoutSync` drops the mirror for this open only,
     /// so a fresh store after recovery attaches it again.
-    private var syncRequested = false
+    private(set) var syncRequested = false
     /// Opens the container's stores; tests stand in for CloudKit, which an unsigned test host can't reach.
-    private let loadStores: StoreLoader
+    let loadStores: StoreLoader
     typealias StoreLoader = @MainActor (
         NSPersistentContainer, @escaping (NSPersistentStoreDescription, (any Error)?) -> Void
     ) -> Void
@@ -227,70 +228,6 @@ final class PersistenceController {
         lateOpenActions.append(action)
     }
 
-    private func attemptStoreRecovery() {
-        persistenceLogger.debug("🔄 Attempting to recover from Core Data store failure...")
-
-        guard let storeURL = container.persistentStoreDescriptions.first?.url else {
-            persistenceLogger.error("❌ Cannot recover: store URL not found")
-            return
-        }
-
-        // Never destroy data: move the unreadable store (+ -wal/-shm sidecars, + its large photos) aside rather than delete, so a failed migration is recoverable. Only replace once originals are preserved.
-        let backupSuffix = ".corrupt-\(Int(Date().timeIntervalSince1970))"
-        var preservedMainStore = false
-        for sidecar in ["", "-wal", "-shm"] {
-            let source = URL(fileURLWithPath: storeURL.path + sidecar)
-            guard FileManager.default.fileExists(atPath: source.path) else { continue }
-            let destination = URL(fileURLWithPath: storeURL.path + backupSuffix + sidecar)
-            do {
-                try FileManager.default.moveItem(at: source, to: destination)
-                if sidecar.isEmpty { preservedMainStore = true }
-            } catch {
-                persistenceLogger.error("❌ Failed to preserve store file \(source.lastPathComponent): \(error.localizedDescription)")
-            }
-        }
-
-        // Couldn't move the main store aside: don't recreate over it — leave data intact for a later attempt.
-        guard preservedMainStore else {
-            persistenceLogger.error("❌ Could not preserve the unreadable store; leaving it in place to avoid data loss")
-            self.isStoreLoaded = false
-            return
-        }
-
-        StoreBackup.setAsideSupportFolder(of: storeURL, suffix: backupSuffix)
-        persistenceLogger.error("⚠️ Unreadable store preserved as \(storeURL.lastPathComponent)\(backupSuffix); starting a fresh store")
-        openFreshStore(withSync: syncRequested)
-    }
-
-    /// With sync on, the fresh store opens with the iCloud mirror again (the failed opens dropped it), so it pulls
-    /// the cook's recipes back now instead of staying empty until relaunch; if the mirror won't attach, the fresh
-    /// store opens on this device only.
-    private func openFreshStore(withSync: Bool) {
-        if let description = container.persistentStoreDescriptions.first {
-            CloudSyncStore.configure(description, syncOn: withSync)
-        }
-        loadStores(container) { [weak self] _, error in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-
-                if let error {
-                    if withSync {
-                        persistenceLogger.error("⚠️ Fresh store wouldn't open with iCloud sync; opening it on this device only")
-                        self.openFreshStore(withSync: false)
-                        return
-                    }
-                    persistenceLogger.error("❌ Recovery failed: \(error.localizedDescription)")
-                    self.loadError = error
-                    self.isStoreLoaded = false
-                } else {
-                    persistenceLogger.debug("✅ Store recovered successfully")
-                    self.isStoreLoaded = true
-                    self.loadError = nil
-                }
-            }
-        }
-    }
-
     @discardableResult
     func ensureStoreIsReady() -> Bool {
         guard isStoreLoaded else {
@@ -298,21 +235,5 @@ final class PersistenceController {
             return false
         }
         return true
-    }
-}
-
-/// What a failed store open does next (Kaizen (d) recovery matrix). Order matters: a locked device also fails the
-/// iCloud open, and retrying without sync then would turn sync off for the session; a store that fails only with
-/// the mirror attached is fine on its own; only a store that fails unlocked and unsynced is moved aside
-/// (`.corrupt-<time>`, never deleted) for a fresh one.
-enum StoreOpenFallback: Equatable {
-    case waitForUnlock
-    case openWithoutSync
-    case moveAsideAndStartFresh
-
-    static func after(deviceLocked: Bool, syncAttached: Bool) -> StoreOpenFallback {
-        if deviceLocked { return .waitForUnlock }
-        if syncAttached { return .openWithoutSync }
-        return .moveAsideAndStartFresh
     }
 }
