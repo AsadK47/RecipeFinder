@@ -35,6 +35,9 @@ final class PersistenceController {
     private var unlockObservers: [any NSObjectProtocol] = []
     /// Run once the store opens after unlock: whoever read it at launch saw nothing and gave up.
     private var lateOpenActions: [@MainActor () -> Void] = []
+    /// The sync switch the store was last configured with; `retryWithoutSync` drops the mirror for this open only,
+    /// so a fresh store after recovery attaches it again.
+    private var syncRequested = false
     /// Opens the container's stores; tests stand in for CloudKit, which an unsigned test host can't reach.
     private let loadStores: StoreLoader
     typealias StoreLoader = @MainActor (
@@ -132,6 +135,7 @@ final class PersistenceController {
     }
 
     private func configureStore(syncOn: Bool) {
+        syncRequested = syncOn
         guard let description = container.persistentStoreDescriptions.first else { return }
         CloudSyncStore.configure(description, syncOn: syncOn)
 
@@ -254,12 +258,26 @@ final class PersistenceController {
         }
 
         persistenceLogger.error("⚠️ Unreadable store preserved as \(storeURL.lastPathComponent)\(backupSuffix); starting a fresh store")
+        openFreshStore(withSync: syncRequested)
+    }
 
+    /// With sync on, the fresh store opens with the iCloud mirror again (the failed opens dropped it), so it pulls
+    /// the cook's recipes back now instead of staying empty until relaunch; if the mirror won't attach, the fresh
+    /// store opens on this device only.
+    private func openFreshStore(withSync: Bool) {
+        if let description = container.persistentStoreDescriptions.first {
+            CloudSyncStore.configure(description, syncOn: withSync)
+        }
         loadStores(container) { [weak self] _, error in
             MainActor.assumeIsolated {
                 guard let self else { return }
 
                 if let error {
+                    if withSync {
+                        persistenceLogger.error("⚠️ Fresh store wouldn't open with iCloud sync; opening it on this device only")
+                        self.openFreshStore(withSync: false)
+                        return
+                    }
                     persistenceLogger.error("❌ Recovery failed: \(error.localizedDescription)")
                     self.loadError = error
                     self.isStoreLoaded = false

@@ -49,11 +49,14 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - 🚧 builder agent 2026-12-18 13:35 Kaizen (b) aisle snapshot: `agent/kaizen-aisle-snapshot` now e29137a1 (test 82e168cd). Reviewer + challenger both done: the old test classified the raw seed name, but "Add to Groceries" files `RecipeShoppingList.item(from:).name` (RecipeShoppingList.swift:23) → fixed: TSV columns = seed name, buy name, buy aisle, raw-name aisle (both via `normalizedCategory(nil, for:)` like `addItem`); `.gitattributes` `*.tsv text eol=lf`; Decisions on the branch's WORK.md. Still no test run: Build & Test 50308585649 a1 Test cut at 660 s (load 309, WidgetRenderer_Default 99 %, SpringBoard 89 %, MercuryPosterExtension 68 %); a2 (job 155199808045) Test failed, "Keep logs" failed, then wedged in post-checkout, log empty. Next: rerun-failed on a calm host → copy lines between AISLE-SNAPSHOT-BEGIN/END from the `test-results` xcodebuild.log, strip "+ ", commit as `RecipeFinderTests/Fixtures/AisleCorpus/bundled-aisles.tsv` (4 tab columns) → green; plant one wrong line on `agent/kaizen-aisle-snapshot-red` → red; land (test-only). CI lane: quiet WidgetRenderer_Default/MercuryPosterExtension/SpringBoard poster rendering — they topped 3 of today's cut runs.
 
+- 🚧 builder agent 2026-12-18 18:40 recovery keeps sync: `agent/recovery-keeps-sync` — `attemptStoreRecovery` now opens the fresh store through `openFreshStore(withSync: syncRequested)` (mirror re-attached; refused → local fresh). Test seam `loadStores:` (init, default = real `loadPersistentStores`); `StoreRecoveryMatrixTests.syncOnUnreadableStoreRetriesLocallyThenStartsFreshWithSync` × {works, refuses} with `FakeMirror`. Red: `agent/recovery-keeps-sync-red` (test + seam only, ed0f2128).
 - ✅ builder agent 2026-12-18 18:00: Kaizen (d) slice 3 recovery matrix landed dc3401a8 (BACKLOG Log); Kaizen (d) done.
 
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Now (builder 2026-12-18 18:40):** `agent/recovery-keeps-sync` pushed — read Build & Test for it and for `-red` (red must fail `syncOnUnreadableStoreRetriesLocallyThenStartsFreshWithSync` works cases); then 2 reviewers + challenger, land. Then Inbox 🟡 photos in external storage.
+
 **Done 2026-12-18 18:00:** Kaizen (d) slice 3 landed. Next: recovery-after-sync fix (challenger premortem) — sync on × unlocked × corrupt store: `retryWithoutSync` clears the mirror before `attemptStoreRecovery`'s fresh store opens, so the fresh library pulls nothing from iCloud until relaunch; put the iCloud options back before the fresh open (PersistenceController.swift `retryWithoutSync` / `attemptStoreRecovery`, own branch, 2 reviewers, test in `StoreRecoveryMatrixTests`). Then Inbox 🟡 photos in external storage.
 
 **Done 2026-12-18 17:00:** Kaizen (d) slice 2 landed. Next: Kaizen (d) slice 3 — recovery matrix (sync on/off × account yes/no × locked × corrupt) never leaves the library empty; then Inbox 🟡 photos in external storage.
@@ -73,6 +76,16 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Recovery keeps sync** (2026-12-18): evidence (deductive) — `loadStore()` → `.openWithoutSync` → `retryWithoutSync`
+  sets `cloudKitContainerOptions = nil`, then the local open fails → `attemptStoreRecovery` reused that description, so
+  the fresh store opened unmirrored and `isSyncing` stayed false until relaunch. Fix re-applies the launch switch
+  (`syncRequested`, set in `configureStore`) to the fresh open only; the healthy-store `retryWithoutSync` path is
+  unchanged. CloudKit can't run in the unsigned test host, so a `loadStores` seam lets a `FakeMirror` open the file
+  as-is (works) or refuse (refuses). Rejected: a pure-function-only test (wouldn't prove `attemptStoreRecovery` uses it).
+  **Pre-mortem:** (1) fresh open with mirror fails in production → library stuck closed: caught by `.refuses` case
+  (falls back to local). (2) fix re-attaches the mirror for a healthy store the mirror refused → `retryWithoutSync`
+  path untouched, `failedOpenTakesTheSafestNextStep` + sync-on matrix. (3) sync off still recovers locally →
+  `libraryOpensAndKeepsItsRecipes` (syncOn false) + `opensWithMirror` sequence asserts no mirror when off.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
