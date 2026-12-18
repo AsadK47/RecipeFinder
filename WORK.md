@@ -42,8 +42,10 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - ✅ builder agent 2026-12-18 00:30: `agent/ci-quiet-labels` landed 5ce1aaf1 (BACKLOG Log): sim services booted out by real label; main 50177552765 had sat at load 390–460 with jetpackassetd/promotedcontentd/maild/spotlightknowledged.updater busy.
 
+- ✅ builder agent 2026-12-18 01:50: `agent/ci-ui-keep-logs` **landed** 38109ff2 (BACKLOG Log): UI step cap 20, UI job 48, unit job 40 on branches; `agent/ci-ui-step-cap` superseded (leftover).
+
 ## Next action
-**First:** read main 5ce1aaf1's Build & Test: "Quieting:" line, "Host settle:" load, and whether unit Test finishes inside 660 s. If it does on 2 main runs, try SETTLE_LIMIT 120 (settle costs 300 s every run). If load still >300 with the new list quiet, read that run's "busiest processes" names and add them to boot-simulator.sh's list. UI shards 1/2 died at the 35-min cap with logs lost (50183730999) — make the UI job keep its log like the unit job (Keep logs right after the UI test step, step cap under job cap). Then `agent/ci-ui-step-cap` d963971a, Swipes (2) `agent/f4-swipe-ui-tests-2` ba72af83. Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
+**First:** the wedged host. Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Then Swipes (2) `agent/f4-swipe-ui-tests-2` ba72af83. Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
