@@ -284,8 +284,8 @@ enum StoreOpenFallback: Equatable, CaseIterable {
     case moveAsideAndStartFresh
 
     static func after(deviceLocked: Bool, syncAttached: Bool) -> StoreOpenFallback {
-        if deviceLocked { return .waitForUnlock }
         if syncAttached { return .openWithoutSync }
+        if deviceLocked { return .waitForUnlock }
         return .moveAsideAndStartFresh
     }
 }
