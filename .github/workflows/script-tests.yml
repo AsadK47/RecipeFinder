@@ -10,6 +10,7 @@ on:
     paths:
       - '**.py'
       - '.github/scripts/*.sh'
+      - '.github/actions/**'   # test_prepare_stage_marks.py reads the prepare action
       - 'CHANGELOG.md'
       - 'docs/APP-STORE.md'
       - '.github/workflows/*.yml'
@@ -23,6 +24,7 @@ on:
     paths:
       - '**.py'
       - '.github/scripts/*.sh'
+      - '.github/actions/**'   # test_prepare_stage_marks.py reads the prepare action
       - 'CHANGELOG.md'
       - 'docs/APP-STORE.md'
       - '.github/workflows/*.yml'
