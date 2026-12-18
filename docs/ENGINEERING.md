@@ -14,7 +14,7 @@ changing them asks the owner). Built 2026-11-28 from web research and the projec
 | Fix-without-asking needs evidence (deductive or inductive) | CLAUDE.md hard constraints | — | Log line names the proof · Prose |
 | A finding is acted on when two reviewers agree or it's verified in code; reviewers read-only, correctness not style; count scales with risk | BACKLOG step 6c · docs/PRODUCT.md | [Google review standard](https://google.github.io/eng-practices/review/reviewer/standard.html), [Claude Code best practices](https://code.claude.com/docs/en/best-practices) | Prose |
 | A bug fix's test is seen failing on the old code; later cases are *unconfirmed (added with fix)* | RecipeFinderTests/CLAUDE.md | — | Log needs `seen red: Build & Test <id>` · Queued (f) |
-| Heuristic changes are diffed over the real corpus | AGENT_LESSONS 41 | — | corpus snapshot · Queued (b) |
+| Heuristic changes are diffed over the real corpus | AGENT_LESSONS 41 | — | `BundledAisleSnapshotTests` · Enforced |
 | Tests aren't weakened quietly | AGENT_LESSONS 42 | [METR: reward hacking](https://metr.org/blog/2025-06-05-recent-reward-hacking/) | deleted/disabled test gate · Queued (g) |
 | Look at screens built from this commit | BACKLOG step 6b | — | Prose |
 | Small batches; main only moves to a CI-green SHA | CLAUDE.md branch policy | [DORA small batches](https://dora.dev/capabilities/working-in-small-batches/), [CD](https://dora.dev/capabilities/continuous-delivery/) | Prose (no branch protection) |

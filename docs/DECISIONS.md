@@ -4,6 +4,20 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-18 · Kaizen (b) corpus snapshot (agent/kaizen-aisle-snapshot-v2)
+- **Kaizen (b) aisle snapshot** (2026-12-18; 13:55 rework 82e168cd after reviewer + challenger both found the raw
+  name isn't what "Add to Groceries" files): each line = seed name, `RecipeShoppingList.item` buy name, its aisle, and
+  the raw `Ingredient.name` aisle (`addIngredients(from:)` path), both via `normalizedCategory(nil, for:)` like
+  `addItem`. Accepted: a parser-driven `recipes_seed.json` rewrite also changes the TSV (challenger #3) — the diff is
+  reviewable and seed edits are rare. `.gitattributes` `*.tsv text eol=lf` (CRLF would read as one line). Rejected:
+  a Python generator (drifts from Swift). Earlier text: snapshot = distinct lower-cased ingredient *names* of recipes_seed.json
+  (what the shopping list classifies), not the full lines; TSV, not JSON, so a move is a one-line git diff. On a diff the
+  test rewrites the TSV (local convenience, like `committedCatalogMatchesGenerator`) and prints only the changed lines
+  between markers, so CI logs stay short. Rejected: Python re-implementation of the classifier (would drift).
+  **Pre-mortem:** (1) the file path doesn't resolve on the simulator → `#require` seed + count > 1,000 fails loudly;
+  (2) a diff isn't caught → planted wrong line on `agent/kaizen-aisle-snapshot-red` must go red; (3) the test is
+  order-sensitive (Set) → lines sorted, helper tests pin sort + pairing.
+
 ## 2026-12-18 · Recovery keeps sync (agent/recovery-keeps-sync)
 - **Recovery keeps sync** (2026-12-18): evidence (deductive) — `loadStore()` → `.openWithoutSync` → `retryWithoutSync`
   sets `cloudKitContainerOptions = nil`, then the local open fails → `attemptStoreRecovery` reused that description, so

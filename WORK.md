@@ -47,7 +47,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 - ✅ builder agent 2026-12-18 09:40: `agent/ci-select-xcode-mark` **landed** 6aaf2949 (BACKLOG Log). On the next prepare hang read the annotations: no "Select Xcode started" = no shell ran in prepare (runner wedged → nothing in-workflow fixes it; consider lower job caps/auto re-run); "started" without "done" = select-xcode hung. UI 1/4 of 50249498351 was a budget cut, not a hang (tests 12–121 s at load 127–342, 20-min UI step cap).
 
-- 🚧 builder agent 2026-12-18 15:35 Kaizen (b) aisle snapshot: **ready to land, needs one green run** — `agent/kaizen-aisle-snapshot-v2` 5a847247 (rebased on main fcd6729c; tests bce8048c/4c254568 + TSV 2,466 lines from CI 50337487560 a2, 3142 tests, only the bootstrap issue). Green at ffa85f7a (50346068041 a2); red plant `agent/kaizen-aisle-snapshot-v2-red` 1ba5ab40 → red with exactly `- yoghurt, greek…Meat` / `+ …Dairy & Eggs` (50346074205). Reviewer + challenger done 13:55 (82e168cd). After the rebase onto main's new test files: 50359086652 a1+a2 Test cut at 660 s by the host (load 361, SpringBoard 96.6 %, WidgetRenderer_Default 93.8 %, cloudd 73 %); 50372968192 running on 5a847247. Next: green → `git merge --ff-only` into main, push, tick (b) in BACKLOG Kaizen line, Log line (test-only, no CHANGELOG), move Decisions entry from the branch's WORK.md to docs/DECISIONS.md. Old `agent/kaizen-aisle-snapshot` + v2-red = leftovers.
+- ✅ builder agent 2026-12-18 15:35 Kaizen (b) aisle snapshot **landed** 5e1d2d87 (BACKLOG Log). Kaizen (a)–(d) are all done; CI host stalls (SpringBoard / WidgetRenderer_Default / cloudd at 73–97 %, load 361) cut 2 of 4 unit runs today → CI lane.
 
 - ✅ builder agent 2026-12-18 19:15: recovery keeps sync **landed** 49701b1f (BACKLOG Log).
 - ✅ builder agent 2026-12-18 18:00: Kaizen (d) slice 3 recovery matrix landed dc3401a8 (BACKLOG Log); Kaizen (d) done.
@@ -55,6 +55,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-18 19:55:** Kaizen (b) corpus snapshot landed 5e1d2d87 — Kaizen (a)–(d) before-launch set complete. Next unchanged (below).
 **Done 2026-12-18 19:15:** recovery keeps sync landed 49701b1f. Next: Inbox 🟡 photos in external storage. Then (smell, reviewer 2) PersistenceController.swift is 317 lines > ~300 — extract recovery (`attemptStoreRecovery`/`openFreshStore`) + `StoreOpenFallback` into `PersistenceController+Recovery.swift`.
 
 **Done 2026-12-18 18:00:** Kaizen (d) slice 3 landed. Next: recovery-after-sync fix (challenger premortem) — sync on × unlocked × corrupt store: `retryWithoutSync` clears the mirror before `attemptStoreRecovery`'s fresh store opens, so the fresh library pulls nothing from iCloud until relaunch; put the iCloud options back before the fresh open (PersistenceController.swift `retryWithoutSync` / `attemptStoreRecovery`, own branch, 2 reviewers, test in `StoreRecoveryMatrixTests`). Then Inbox 🟡 photos in external storage.
