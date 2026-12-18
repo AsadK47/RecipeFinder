@@ -23,10 +23,11 @@ jobs:
   capture:
     name: Capture screenshots
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
-    # Step caps up to the failure log (2+2+2+5+13+45+1+4) + 2 set-up = 76, then publish (1+2+4+5) = 88: every capped
-    # step gets its turn. At 65, 49950860364's Capture cut at 45 min left the uncapped uploads 12 min; the preview
-    # publish was cancelled and the log lost (test_workflow_step_caps.py).
-    timeout-minutes: 90
+    # Every step cap (2+2+2+5+15+50+1+4, then publish 1+2+4+5+5) + 2 set-up = 100, +10 for caps that fire late on a
+    # busy host (50296935490: boot cut 3m40s past its cap): every capped step gets its turn.
+    # At 65, 49950860364's Capture cut at 45 min left the uncapped uploads 12 min; the preview publish was cancelled
+    # and the log lost (test_workflow_step_caps.py).
+    timeout-minutes: 110
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -56,24 +57,25 @@ jobs:
 
       - name: Restore build cache
         timeout-minutes: 5
+        continue-on-error: true   # a miss only means Capture builds from scratch
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '4'   # as the prepare action: a slow segment gives up before the step cap
         with:
           path: DerivedData
           key: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ env.RUNNER_IMAGE }}-${{ github.sha }}
           restore-keys: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ env.RUNNER_IMAGE }}-
 
-      # The prepare action's boot (boot-simulator.sh): each stage capped and named by within.sh, the full quiet list.
-      # 49950860364 and 49868659054 spent 7m06s / 7m39s of a 10-min cap here with no stage named. Stage limits
-      # 120 + 240 + 300 + settle 60 = 720 s, inside the 13-min cap.
+      # The old inline boot (quiet before bootstatus, user/foreground only: 11 of 11 boots green, 205–466 s) with each
+      # stage capped and named by within.sh. 49950860364 and 49868659054 spent 7m06s / 7m39s of a 10-min cap here with
+      # no stage named. boot-simulator.sh (quiet after bootstatus, 45 labels incl. system) wedged 16m40s on its first
+      # try here (50296935490). Stage limits 120 + 240 + 90 + 360 + 30 = 840 s, inside the 15-min cap.
       - name: Boot simulator with a clean status bar
-        timeout-minutes: 13
+        timeout-minutes: 15
         env:
           DEVICE: ${{ inputs.device || 'iphone' }}
-          BOOT_LIMIT: 120
-          LAUNCHD_LIMIT: 240
-          BOOTSTATUS_LIMIT: 300
-          SETTLE_LIMIT: 60
         run: |
+          W=.github/scripts/within.sh
           DEVICES=$(xcrun simctl list devices available -j)
           if [ "$DEVICE" = ipad ]; then
             # App Store's 13" iPad set is 2064 x 2752: the iPad Pro 13-inch. No other iPad stands in for it.
@@ -86,15 +88,25 @@ jobs:
           echo "Simulator: $(echo "$DEVICES" | jq -r --arg u "$SIM" '.devices[][] | select(.udid == $u) | .name')"
           echo "SIM=$SIM" >> "$GITHUB_ENV"
           export SIM
-          # A fresh device every run (no booted-simulator cache here): boots, finishes booting, then is quieted.
-          HIT=false .github/scripts/boot-simulator.sh
-          xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100 \
+          $W 120 "simctl boot" -- xcrun simctl boot "$SIM"
+          $W 240 "Simulator launchd" -- bash -c 'until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done'
+          # Services the app never uses that peg the CPUs for minutes after a boot.
+          $W 90 "Quiet" -- bash -c 'for L in chronod apsd healthd healthappd fitnessintelligenced fitcore fitnesscoachingd newsd suggestd \
+                   mediaanalysisd photoanalysisd siriactionsd siriinferenced siriknowledged assistantd triald \
+                   mobileassetd weatherd itunescloudd spotlightknowledged corespotlightservice searchd \
+                   intelligenceplatformd knowledgeconstructiond biomed duetexpertd amsengagementd; do
+            ( xcrun simctl spawn "$SIM" launchctl disable "user/foreground/com.apple.$L"
+              xcrun simctl spawn "$SIM" launchctl bootout "user/foreground/com.apple.$L" ) >/dev/null 2>&1 &
+          done
+          wait'
+          $W 360 "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
+          $W 30 "Status bar" -- xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100 \
             --cellularMode active --cellularBars 4 --wifiBars 3
 
       # Capped so a slow run still publishes the shots it took (step timeout counts as failure(), cancel doesn't).
-      # 45, not 36: the whole class took over 36 min in 48513069516, 48521308047 and 49312104148 (cut at the Plan tests).
+      # 50, not 45: the whole class took 2683 s green in 49899966538 (and over 36 min in 48513069516, 48521308047, 49312104148).
       - name: Capture
-        timeout-minutes: 45
+        timeout-minutes: 50
         env:
           TESTS: ${{ inputs.tests || 'RecipeFinderScreenshotTests' }}
           DEVICE: ${{ inputs.device || 'iphone' }}
@@ -109,9 +121,9 @@ jobs:
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/shots"
           export TESTS TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots"
-          # within.sh 2640 (step cap 2700): logs the busiest host processes each minute and stops before the cap, so
+          # within.sh 2940 (step cap 3000): logs the busiest host processes each minute and stops before the cap, so
           # the steps below still run as failure() (cut at the cap twice: 49950860364, 49868659054).
-          .github/scripts/within.sh 2640 "Capture" -- bash -c 'set -o pipefail
+          .github/scripts/within.sh 2940 "Capture" -- bash -c 'set -o pipefail
             xcodebuild test \
               -scheme RecipeFinder \
               -destination "id=$SIM" -destination-timeout 300 \

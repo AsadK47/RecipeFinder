@@ -137,10 +137,16 @@ class ScreenshotsWorkflowTests(LogKeepingRules, unittest.TestCase):
                 return step
         self.fail(f"no '{name}' step")
 
-    def test_boot_uses_the_shared_capped_boot(self):
+    def test_boot_stages_are_capped_inside_the_step_cap(self):
         # Boot took 7m06s and 7m39s of its 10-min cap (49950860364, 49868659054) with no stage named.
         boot = self.step("Boot simulator with a clean status bar")
-        self.assertIn(".github/scripts/boot-simulator.sh", boot)
+        commands = [line.strip() for line in boot.splitlines() if "xcrun simctl" in line and "simctl list" not in line
+                    and not line.strip().startswith(("SIM=", "[", "(", "xcrun simctl spawn"))]
+        for command in commands:
+            self.assertTrue(command.startswith("$W "), f"boot stage not under within.sh: {command}")
+        limits = [int(n) for n in re.findall(r"\$W (\d+) ", boot)]
+        self.assertGreaterEqual(len(limits), 5)
+        self.assertLessEqual(sum(limits) + 60, step_cap(boot) * 60, f"stage limits {limits} + 60 s slack exceed the step cap")
 
     def test_capture_stops_itself_before_its_step_cap(self):
         # Capture was cut by its 45-min step cap twice (49950860364, 49868659054) with no busiest-process lines.
@@ -148,6 +154,33 @@ class ScreenshotsWorkflowTests(LogKeepingRules, unittest.TestCase):
         match = re.search(r"within\.sh (\d+) ", capture)
         self.assertIsNotNone(match, "Capture must run through within.sh")
         self.assertLess(int(match.group(1)), step_cap(capture) * 60)
+        # The whole class passed in 2683 s (49899966538): a green run must fit, with a minute to spare.
+        self.assertGreaterEqual(int(match.group(1)), 2683 + 60)
+
+    def test_boot_and_capture_pass_their_variables_on(self):
+        # boot-simulator.sh and within.sh's `bash -c` read these from the environment.
+        self.assertIn("export SIM", self.step("Boot simulator with a clean status bar"))
+        self.assertIn("export TESTS TEST_RUNNER_SCREENSHOT_DIR", self.step("Capture"))
+
+    def test_capped_cache_restore_gives_up_on_its_own_first(self):
+        # actions/cache waits 10 min on a slow segment by default; a step cut at its cap skips Boot and Capture.
+        restore = self.step("Restore build cache")
+        match = re.search(r"SEGMENT_DOWNLOAD_TIMEOUT_MINS: '(\d+)'", restore)
+        self.assertIsNotNone(match, "Restore build cache needs SEGMENT_DOWNLOAD_TIMEOUT_MINS")
+        self.assertLess(int(match.group(1)), step_cap(restore))
+        self.assertIn("continue-on-error: true", restore)
+
+    def test_every_step_cap_fits_the_job_cap(self):
+        # The publish steps run after a cut Capture too (49950860364 lost its preview to the job cap).
+        total = SETUP_SLACK
+        for step in self.jobs["capture"]:
+            if "actions/checkout@" in step:
+                continue
+            cap = step_cap(step)
+            self.assertIsNotNone(cap, f"'{name_of(step)}' has no timeout-minutes")
+            total += cap
+        for job_cap in self.caps["capture"]:
+            self.assertLessEqual(total, job_cap, f"step caps sum to {total} > job cap {job_cap}")
 
 
 if __name__ == "__main__":
