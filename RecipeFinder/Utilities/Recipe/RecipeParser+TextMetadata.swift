@@ -92,21 +92,25 @@ extension RecipeParser {
         // A bare fraction ends a range only after an amount that isn't a mixed number: "2 1/2 - 3/4 hours" is no 45.
         let bareUpperBound = #"(?<!\d[ \t-]\d/\d)"# + rangeJoiner + bareTimeFraction + unit + "|"
         return "(?:" + bareUpperBound + rangeJoiner + #"(?:\d+(?:\.\d+)?(?:"# + fractionPart + unit
-            + #"|(?![\d/⁄]|\.\d))|[¼½¾⅓⅔]"# + unit + ")" + #"|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
+            + #"|(?![\d/⁄]|\.\d))|"# + fractionGlyphClass + unit + ")" + #"|:[0-5]\d(?::[0-5]\d)?(?!\d))?"#
     }
 
     /// The dash or " to " between a range's two amounts in `rangeOrClockTail`.
     static let rangeJoiner = #"(?:[ \t]*[-–—][ \t]*| +to +)"#
 
     /// A whole number's fraction: " 1/2", "-1/2", "½", " ½" (`TimeExtractor` joins each to the whole number).
-    static let fractionPart = #"(?:[ \t-]+\d/\d(?!\d)|[ \t-]*[¼½¾⅓⅔])"#
+    static let fractionPart = #"(?:[ \t-]+\d/\d(?!\d)|[ \t-]*"# + fractionGlyphClass + ")"
+
+    /// Any unicode fraction glyph `NumberText.fractions` reads ("½", "⅕", "⅚"), as a regex character class.
+    static let fractionGlyphClass = "[" + NumberText.fractionGlyphString + "]"
 
     /// A fraction standing alone as a time amount ("3/4 hour"): only halves, thirds and quarters, as `TimeExtractor`
     /// reads them — any other "a/b" ("6/8 hours") is a slash for "or".
     static let bareTimeFraction = #"(?:1/[234]|2/3|3/4)(?!\d)"#
 
     /// A time amount: "20", "1.5", "1 1/2", "1-1/2", "1½", "½", "3/4" (tried first, or "3/4" stops at "3").
-    static let timeAmountPattern = "(?:" + bareTimeFraction + #"|\d+(?:\.\d+)?"# + fractionPart + "?|[¼½¾⅓⅔])"
+    static let timeAmountPattern = "(?:" + bareTimeFraction + #"|\d+(?:\.\d+)?"# + fractionPart + "?|"
+        + fractionGlyphClass + ")"
 
     /// A second duration after a dash or "to" when the first carries its own unit ("45 minutes to 1 hour", "1 hr - 1 hr
     /// 15 min"): `rangeMinutes` reads the range's upper bound. It needs a time unit ending in a word break, so "25 minutes

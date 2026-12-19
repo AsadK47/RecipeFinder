@@ -369,8 +369,9 @@ enum TextRecipeParser {
         let range = "(?:" + RecipeParser.rangeJoiner + RecipeParser.timeAmountPattern + ")?"
         let unit = "(?=" + range + #"\s*(?:"# + RecipeParser.hoursUnitPattern + "|" + RecipeParser.minutesUnitPattern
             + #"|h|m)\b)"#
-        let fraction = #"(?:\d[/⁄]\d(?!\d)|[¼½¾⅓⅔])"# + unit
-        return #"(\d[/⁄]\d(?!\d)"# + unit + #"|\d+(?:\.\d+)?(?:[ \t-]*"# + fraction + ")?|[¼½¾⅓⅔]" + unit + ")"
+        let glyph = RecipeParser.fractionGlyphClass
+        let fraction = #"(?:\d[/⁄]\d(?!\d)|"# + glyph + ")" + unit
+        return #"(\d[/⁄]\d(?!\d)"# + unit + #"|\d+(?:\.\d+)?(?:[ \t-]*"# + fraction + ")?|" + glyph + unit + ")"
     }()
 
     /// Time in minutes after a label (pattern must capture the number in group 1): the regex only finds the duration's span
