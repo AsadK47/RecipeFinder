@@ -22,6 +22,10 @@ the challenger must not raise it again unless the evidence changes) or **Later**
 Format, newest first:
 
 ```
+## 2026-12-19 (item pass: plan match whole names; fixed: plural kitchen names "Salmon fillets" lost the match)
+- Accept: kitchen "Sea salt flakes", "Maldon sea salt", "Mature grated cheddar cheese", "Cold-pressed extra virgin olive oil" now key apart from plan Salt / Cheddar Cheese / Olive Oil → shown as to buy (visible, skippable) instead of a silent false "at home".
+- Later: plan side still `normalize`s recipe lines (RecipeShoppingList.swift:23), so a recipe line "Sea salt and vinegar crisps" becomes plan "Salt" and kitchen Salt marks it at home; `sameFoodCache` (200) clears on every refresh above 200 distinct names — speed only.
+
 ## 2026-12-19 (item pass: CI sim-labels.sh paths-ignore; fixed: none needed)
 - Later: `test_build_paths_ignore.py` finds scripts only by full `.github/scripts/<name>` path — a future `$(dirname "$0")/x.sh` reference would pass unchecked (none today); stale negations for deleted scripts aren't flagged (harmless: they only add runs).
 

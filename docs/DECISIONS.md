@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-19 · Plan match whole names (6f12db12..92655498)
+- **Plan match whole names** (2026-12-19, 92655498): `sameFoodKey` folds only an exact `normalizationMap` hit on the cleaned name (or with its last word singular — reviewer + challenger: kitchen "Salmon fillets" vs plan Salmon), never `normalize`'s word fallback (kitchen "Sea salt and vinegar crisps" counted as Salt at home). Accepted: kitchen "Sea salt flakes", "Maldon sea salt", "Mature grated cheddar cheese" now show as to buy against plan Salt / Cheddar Cheese — a visible extra line beats a silently missing one. Left: plan side still runs `normalize` (recipe line "salt and vinegar crisps" → plan Salt) → CHALLENGES.
+
 ## 2026-12-19 · Strict food key (48166254..f7670b50)
 - **Groceries add check** (2026-12-19, f7670b50): `strictFoodKey` = `sameFoodKey` minus `normalize` — its whole-word fallback folded Dark/Light soy sauce, sea salt crisps→Salt, 00 flour→Flour (parked attempt 954aea8e). Plurals fold only for catalogue names (Carrots ≠ carrot, as the merge always kept them). Synonyms that are their own product (caster/castor sugar, streaky bacon, ground chuck/sirloin) stay apart for adding only; `sameFoodKey` (plan↔kitchen) unchanged. iCloud fold `ShoppingListModel.sameItemKey` stays `nameKey`: the fold keeps the larger quantity, so a food key would silently collapse saved Zucchini + Courgette lines (challenger). Kitchen Quick add left on `nameKey` because its tap toggles by name — a synonym ✓ would add, not remove.
 

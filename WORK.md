@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-19 07:35 Smell (11) 🟡 plan-match looseness: `agent/plan-match-whole-word` **landed** 92655498 (BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 05:35 Smell (11) leftover kitchen↔recipe UK/US: `agent/kitchen-match-uk-us` **landed** 8ac966fb (BACKLOG Log). Leftovers `-red`, `-red2`.
 - ✅ builder agent 2026-12-19 04:35 Smell (11) Groceries add check: `agent/strict-food-key` **landed** f7670b50 (BACKLOG Log). Leftover branches: `agent/strict-food-key-red`, `agent/kitchen-add-same-food(-red)`, `agent/same-food-key(-red)`, `agent/same-food-key-add(-red)`.
 - ✅ builder agent 2026-12-19 01:00 CI: `agent/ci-paths-ignore-sim-labels` **landed** b0047560 (BACKLOG Log).
@@ -64,6 +65,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-19 08:20:** plan match whole names landed 92655498. Next: (11) last leftover — Kitchen Quick add + `KitchenInventoryManager.addItem` on `strictFoodKey` (toggle must remove by the same key; KitchenQuickAddSheet.swift:9), then ShelfLife.swift:174 third UK/US map → `FoodsList.synonyms`; own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 06:30:** kitchen↔recipe UK/US fold landed 8ac966fb. Next: (11) last leftovers — ShelfLife.swift:174 third UK/US map → `FoodsList.synonyms`, and the 🟡 plan-match looseness (kitchen "Sea salt and vinegar crisps" → salt at home: `sameFoodKey` whole-word fallback), own branch, test first; launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 05:50:** strict food key landed f7670b50. Next: (11) leftover — Kitchen Quick add + `KitchenInventoryManager.addItem` match by `nameKey` while Groceries' At home guard uses `strictFoodKey` (KitchenQuickAddSheet.swift:9; toggle must remove by the same key), own branch, test first; else 🟡 drop `sameFoodKey`'s whole-word fallback (sea salt crisps at home → salt counted at home), per BACKLOG Smells (11).
 **Done 2026-12-19 03:55:** Smell (11) add check parked (design wrong, see BACKLOG Smells (11)). Next: strict same-food key (nameKey → synonyms + catalogue plurals, no `normalize`) for `GroceriesMode.contains`, `GrocerySuggestions` and `ShoppingListManager.addItem` merge, on a fresh `agent/strict-food-key` from main, tests first incl. Dark/Light soy sauce, Salt/crisps, Salmon/smoked salmon fillet, Flour/00 flour apart.

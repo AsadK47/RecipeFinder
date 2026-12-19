@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-19 · Plan knows crisps aren't salt · 92655498
+- For you: Groceries now keeps asking for salt when the only salty thing in your kitchen is a bag of sea salt and vinegar crisps, while salmon fillets and sea salt you have still count as the salmon and salt your plan needs.
+- Behind the build: new tests keep foods that contain another food's name apart and still match plurals like salmon fillets; a reviewer and a challenger both caught the plural case, fixed before it landed.
+
 ## 2026-12-19 · Groceries spots the same food · f7670b50
 - For you: Groceries now recognises courgette and zucchini, aubergine and eggplant as one food when you add, so it shows them as added and tops up the line you already have, while different foods like dark and light soy sauce each get their own line.
 - Behind the build: new tests, seen failing first, check each UK and US pair and keep look-alikes apart; a reviewer and a challenger found three gaps that were fixed before it landed.
