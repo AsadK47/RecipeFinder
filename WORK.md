@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-19 01:40 Smell dup sweep (11) UK/US names plan↔kitchen: `agent/same-food-key` — `IngredientNormalizer.sameFoodKey` (normalise → FoodsList.synonyms → last word singular) used by `WeekGroceryPlan` (at-home filter + line key) and `StillGotCheck`; display names unchanged.
 - ✅ builder agent 2026-12-19 01:00 CI: `agent/ci-paths-ignore-sim-labels` **landed** b0047560 (BACKLOG Log).
 - ✅ builder agent 2026-12-19 00:25 CI: `agent/ci-quiet-calaccessd` **landed** fc87477d (BACKLOG Log): calaccessd, syncdefaultsd, homed, routined booted out; green 50415041187. Host settle still hits its 300 s cap (load 27) — next CI read: main's next Build & Test `slow` annotations for the next hot daemon; intelligencetasksd crash loop still unchecked.
 - ✅ builder agent 2026-12-18 23:40: recovery extract **landed** f25df0ab (BACKLOG Log). CI lane evidence: att 1 (job 155510717533) Test cut with `calaccessd` 287–291 % at load 244–324, widgets already stripped — quiet calaccessd next (calendar daemon; may need its launchd label booted out).

@@ -57,18 +57,18 @@ struct StillGotCheck: Equatable {
     /// asked about — "No" couldn't take it off.
     init(summary: WeekShoppingSummary, kitchenItems: [KitchenItem], inventoryNames: [String] = [], now: Date,
          calendar: Calendar = .current, shelfLife: ShelfLife = .shared) {
-        let tracked = Set(inventoryNames.map { IngredientNormalizer.normalize($0) })
+        let tracked = Set(inventoryNames.map { IngredientNormalizer.sameFoodKey($0) })
         var needsByName: [String: [WeekShoppingSummary.Item]] = [:]
         for need in summary.items {
-            needsByName[IngredientNormalizer.normalize(need.name), default: []].append(need)
+            needsByName[IngredientNormalizer.sameFoodKey(need.name), default: []].append(need)
         }
         let today = calendar.startOfDay(for: now)
         let asked: [(question: Question, overdue: Int)] = kitchenItems.compactMap { item in
             // Undated (stored before put-away dates were kept): unknown isn't old, so it isn't asked.
             guard item.dateAdded > Self.undated,
                   let keeps = shelfLife.days(name: item.name, category: item.category),
-                  !tracked.contains(IngredientNormalizer.normalize(item.name)),
-                  let needs = needsByName[IngredientNormalizer.normalize(item.name)] else { return nil }
+                  !tracked.contains(IngredientNormalizer.sameFoodKey(item.name)),
+                  let needs = needsByName[IngredientNormalizer.sameFoodKey(item.name)] else { return nil }
             let added = calendar.startOfDay(for: item.dateAdded)
             let days = calendar.dateComponents([.day], from: added, to: today).day ?? 0
             guard days > keeps else { return nil }

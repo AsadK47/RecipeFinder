@@ -203,6 +203,11 @@ struct IngredientNormalizer {
         return normalized.capitalized
     }
     
+    /// Old behaviour stub (red run): the normalised name's identity key only.
+    static func sameFoodKey(_ name: String) -> String {
+        normalize(name).nameKey
+    }
+
     static func normalize(_ ingredients: [String]) -> [String] {
         return ingredients.map { normalize($0) }
     }

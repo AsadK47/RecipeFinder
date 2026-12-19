@@ -19,8 +19,8 @@ struct WeekGroceryPlan: Equatable {
     /// canonical unit, so "200 g" and "100 grams" are one line; a line asks for at most `maxQuantity`, what
     /// `ShoppingListManager.addItem` can hold, so a big week can't leave a line the list can never cover.
     init(summary: WeekShoppingSummary, kitchenNames: [String], listItems: [ShoppingListModel] = []) {
-        let inKitchen = Set(kitchenNames.map { IngredientNormalizer.normalize($0) })
-        let toBuy = summary.items.filter { !inKitchen.contains(IngredientNormalizer.normalize($0.name)) }
+        let inKitchen = Set(kitchenNames.map { IngredientNormalizer.sameFoodKey($0) })
+        let toBuy = summary.items.filter { !inKitchen.contains(IngredientNormalizer.sameFoodKey($0.name)) }
         var needed: [String: WeekShoppingSummary.Item] = [:]
         var order: [String] = []
         for item in toBuy {
@@ -55,7 +55,7 @@ struct WeekGroceryPlan: Equatable {
     private let candidateKeys: Set<String>
 
     private static func key(name: String, unit: String) -> String {
-        "\(IngredientNormalizer.normalize(name).nameKey)|\(UnitConversion.canonicalUnit(unit))"
+        "\(IngredientNormalizer.sameFoodKey(name))|\(UnitConversion.canonicalUnit(unit))"
     }
 
     /// Whether the card should show again after the cook said "Not now" to `dismissed`: only when the plan needs
