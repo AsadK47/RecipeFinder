@@ -148,7 +148,7 @@ struct KitchenRecipeMatcherTests {
 
     @Test("A UK name in the recipe matches its US name in the kitchen, and back", arguments: [
         ("courgette", "zucchini"), ("aubergines", "eggplant"), ("eggplant", "aubergine"), ("rocket", "arugula"),
-        ("beetroot", "beets"), ("swede", "rutabaga"), ("sweetcorn", "corn"), ("garbanzo beans", "chickpeas"),
+        ("beetroot", "beets"), ("swede", "rutabaga"), ("garbanzo beans", "chickpeas"),
     ])
     func ukAndUSNamesMatch(recipeTerm: String, kitchenTerm: String) {
         #expect(KitchenRecipeMatcher.ingredientMatches(recipeTerm, kitchenTerm))
@@ -159,9 +159,13 @@ struct KitchenRecipeMatcherTests {
 
     @Test("Folding names keeps different foods apart", arguments: [
         ("courgette", "cucumber"), ("aubergine", "egg"), ("rocket", "lettuce"), ("swede", "turnip"),
+        ("corn starch", "sweetcorn"), ("corn oil", "sweetcorn"), ("small corn tortillas", "sweetcorn"),
     ])
     func differentFoodsStayApart(recipeTerm: String, kitchenTerm: String) {
         #expect(!KitchenRecipeMatcher.ingredientMatches(recipeTerm, kitchenTerm))
+        #expect(!KitchenRecipeMatcher.ingredientMatches(kitchenTerm, recipeTerm))
+        #expect(!KitchenRecipeMatcher.ingredientMatches(
+            KitchenRecipeMatcher.MatchTerm(recipeTerm), KitchenRecipeMatcher.MatchTerm(kitchenTerm)))
     }
 
     @Test("A kitchen \"Zucchini\" finds the courgette recipe")

@@ -63,10 +63,10 @@ enum KitchenRecipeMatcher {
     /// One-word UK/US names folded to the catalogue's word ("aubergine" → "eggplant", "garbanzo" → "chickpea"), so the
     /// catalogue's US names in the kitchen meet the UK names in recipes. Only one word to one word: a multi-word name
     /// ("double cream" / "heavy cream") already shares its food word, and folding "mince" into "ground beef" would make
-    /// every beef match it.
+    /// every beef match it. "Sweetcorn" stays itself: as "corn" it would meet corn starch, corn oil and corn tortillas.
     private static let foldedWords: [String: String] = {
         var map: [String: String] = [:]
-        for (name, food) in FoodsList.synonyms {
+        for (name, food) in FoodsList.synonyms where name.lowercased() != "sweetcorn" {
             let from = name.lowercased().split(separator: " "), to = food.lowercased().split(separator: " ")
             guard from.count == 1, to.count == 1, let word = from.first, let target = to.first else { continue }
             map[EnglishPlural.singular(String(word))] = EnglishPlural.singular(String(target))
