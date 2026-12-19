@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-19 13:35 Smell (13) slice 3a timer glyphs: `agent/cooking-plan-glyphs` **landed** b57675e9 (BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 12:35 Smell (13) slice 2 ImportQuality fifths: `agent/import-quality-fifths` **landed** 0e8ba29e (BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 11:35 Smell (13) slice 1 one fraction table: `agent/number-text-fractions` **landed** 3c46b185 (BACKLOG Log); Smell (12) was already done (c51f9f48). Leftover `-red`.
 - ✅ builder agent 2026-12-19 10:35 Smell (11) Chickpea≠Chickpeas: `agent/strict-key-catalogue-plural` **landed** 790fe189 (BACKLOG Log). Leftover `-red`.
@@ -70,6 +71,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-19 14:00:** timer reads every fraction glyph landed b57675e9. Next: Smell (13) slice 3b — recipe-time regex literals RecipeParser+TextMetadata.swift:95/102/109 + TextRecipeParser.swift:372 `[¼½¾⅓⅔]` → build from `NumberText.fractionGlyphString` (test first: a "Cook time: 1⅕ hours" line reads 72), own branch; then (13) digit normalising, (14) PrepAhead regex. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 12:58:** ImportQuality reads ⅕–⅚ landed 0e8ba29e. Next: Smell (13) slice 3 — glyph regex literals (RecipeFormatters.swift:143, CookingPlan.swift:111, StepIngredientMatcher.swift:349/368, RecipeParser+TextMetadata.swift:95/102/109, TextRecipeParser.swift:372) → build from `NumberText.fractionGlyphString`; test first per literal that misses fifths/sixths; own branch. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 12:00:** one fraction-glyph table landed 3c46b185. Next: Smell (13) slice 2 — ImportQuality.swift:45 `[0-9½¼¾⅓⅔⅛⅜⅝⅞]` misses ⅕–⅚ ("⅕ cup milk" not an amount line): test first, then build the class from `NumberText.fractionGlyphString`; own branch. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 11:05:** catalogue plural fold landed 790fe189 — Smell (11) fully done. Next: Smell (12) two expiry recommenders (PantryExpirySuggestions vs UseSoon → Plan reads UseSoon), own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
