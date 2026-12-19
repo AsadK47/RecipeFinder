@@ -43,7 +43,7 @@ enum ImportQuality {
     /// An ingredient line that starts with a number or any glyph in `NumberText.fractions` ("2 eggs", "⅕ cup", "1/2 tsp",
     /// "200g").
     private static func hasAmount(_ line: String) -> Bool {
-        guard let first = line.trimmed.first else { return false }
-        return first.isASCII && first.isNumber || NumberText.fractionGlyphs.contains(first)
+        guard let first = line.trimmed.first, let scalar = first.unicodeScalars.first else { return false }
+        return (("0" as Unicode.Scalar)..."9").contains(scalar) || NumberText.fractionGlyphs.contains(first)
     }
 }

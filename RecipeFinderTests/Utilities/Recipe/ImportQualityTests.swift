@@ -39,7 +39,7 @@ import Foundation
         #expect(result.isLow)
     }
 
-    @Test(arguments: ["2 tomatoes", "½ cup stock", "1/2 tsp salt", "200g flour"])
+    @Test(arguments: ["2 tomatoes", "½ cup stock", "1/2 tsp salt", "200g flour", "1\u{FE0F}\u{20E3} cup flour"])
     func ingredientWithAnAmountCounts(line: String) {
         #expect(!ImportQuality.assess(prefill(ingredients: [line])).missing.contains(.amounts))
     }
