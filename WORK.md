@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-19 21:35 Smell (9) one duration label: `agent/duration-label-style` — `DurationFormatter.label(minutes:style:)` `.short` replaces `RecipeDetailCopy.shortTime` string rewrite.
 - ✅ builder agent 2026-12-19 20:35 Smell (8) one countdown clock: `agent/duration-clock` **landed** c9261c9b (green 50536828164; BACKLOG Log). Smell (7) found already done. Leftover `-red`.
 - ✅ builder agent 2026-12-19 19:35 Smell (6) slice 1 dead inventory API: `agent/kitchen-dead-category-api` **landed** 132f44ed (green 50530711152; BACKLOG Log). Rest of (6) waits for owner OK (persisted fields).
 - ✅ builder agent 2026-12-19 18:35 Smell (18) PreferenceKey: `agent/preference-key` **landed** 0e9a467e (green 50524850515; BACKLOG Log).
