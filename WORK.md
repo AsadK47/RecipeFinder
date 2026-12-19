@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-19 16:35 Smell (13) last part digits: `agent/number-text-digits` **landed** 4f875927 (BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 14:35 Smell (13) slice 3b recipe-time glyphs: `agent/recipe-time-glyphs` **landed** d86de808 (BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 13:35 Smell (13) slice 3a timer glyphs: `agent/cooking-plan-glyphs` **landed** b57675e9 (BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 12:35 Smell (13) slice 2 ImportQuality fifths: `agent/import-quality-fifths` **landed** 0e8ba29e (BACKLOG Log). Leftover `-red`.
@@ -72,6 +73,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-19 17:00:** non-Latin digits in timers/recipe times landed 4f875927 — Smell (13) done. Next: Smell (14) PrepAhead.swift:26 own duration regex misses "four hours"/"1½ hours" → `CookingPlan.timerMinutes`, own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 16:20:** recipe times read every fraction glyph landed d86de808. Next: Smell (13) last part — digit normalising outside ingredients (grep for prior art in `IngredientLineParser`, move to `NumberText`), test first, own branch; then (14) PrepAhead.swift:26 regex → `timerMinutes`. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 14:00:** timer reads every fraction glyph landed b57675e9. Next: Smell (13) slice 3b — recipe-time regex literals RecipeParser+TextMetadata.swift:95/102/109 + TextRecipeParser.swift:372 `[¼½¾⅓⅔]` → build from `NumberText.fractionGlyphString` (test first: a "Cook time: 1⅕ hours" line reads 72), own branch; then (13) digit normalising, (14) PrepAhead regex. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 12:58:** ImportQuality reads ⅕–⅚ landed 0e8ba29e. Next: Smell (13) slice 3 — glyph regex literals (RecipeFormatters.swift:143, CookingPlan.swift:111, StepIngredientMatcher.swift:349/368, RecipeParser+TextMetadata.swift:95/102/109, TextRecipeParser.swift:372) → build from `NumberText.fractionGlyphString`; test first per literal that misses fifths/sixths; own branch. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
