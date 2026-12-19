@@ -375,7 +375,8 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		for name in names {
 			let trimmed = name.trimmed
 			guard !trimmed.isEmpty else { continue }
-			if let index = updated.firstIndex(where: { $0.name.nameKey == trimmed.nameKey }) {
+			let key = IngredientNormalizer.strictFoodKey(trimmed)
+			if let index = updated.firstIndex(where: { IngredientNormalizer.strictFoodKey($0.name) == key }) {
 				updated[index].dateAdded = now
 			} else {
 				updated.append(KitchenItem(name: trimmed, category: CategoryClassifier.normalizedCategory(nil, for: trimmed),
@@ -397,10 +398,12 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 	}
 
 	/// Matches by `IngredientNormalizer.strictFoodKey`, as `hasItem` and `addItem` do: a ✓ on "Courgette" with
-	/// "Zucchini" At home means a tap takes the Zucchini line out, with its set date.
+	/// "Zucchini" At home means a tap takes the Zucchini line out, with its set date. A line named exactly so goes
+	/// first, so an older "Zucchini" + "Courgette" pair loses the line that was tapped.
 	func toggleItem(_ name: String, category: String? = nil) {
 		let key = IngredientNormalizer.strictFoodKey(name)
-		if let index = items.firstIndex(where: { IngredientNormalizer.strictFoodKey($0.name) == key }) {
+		if let index = items.firstIndex(where: { $0.name.nameKey == name.nameKey })
+			?? items.firstIndex(where: { IngredientNormalizer.strictFoodKey($0.name) == key }) {
 			let removed = items[index]
 			var updatedItems = items
 			updatedItems.remove(at: index)

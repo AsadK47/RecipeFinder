@@ -154,4 +154,22 @@ import os
         sut.addItem(name: second)
         #expect(sut.items.count == 2)
     }
+
+    @Test func toggleItem_takesOutTheLineNamedExactly_whenBothNamesAreAtHome() {
+        let sut = makeSUT()
+        sut.merge(items: [KitchenItem(name: "Zucchini", category: "Vegetables"),
+                          KitchenItem(name: "Courgette", category: "Vegetables")], inventory: [])
+        sut.toggleItem("Courgette")
+        #expect(sut.items.map(\.name) == ["Zucchini"])
+    }
+
+    @Test func putAway_refreshesTheSameFoodUnderItsOtherName() throws {
+        let sut = makeSUT()
+        let lastWeek = Date(timeIntervalSinceNow: -7 * 86_400)
+        sut.merge(items: [KitchenItem(name: "Zucchini", category: "Vegetables", dateAdded: lastWeek)], inventory: [])
+        sut.putAway(["Courgette"])
+        let item = try #require(sut.items.first)
+        #expect(sut.items.count == 1)
+        #expect(item.dateAdded > lastWeek)
+    }
 }
