@@ -170,10 +170,20 @@ struct ShelfLife: Sendable {
         ("full fat", ""), ("low fat", ""), ("reduced fat", ""), ("half fat", ""), ("fat free", ""),
     ]
 
-    private static let wordAliases: [String: String] = [
-        "aubergine": "eggplant", "aubergines": "eggplant", "courgette": "zucchini", "courgettes": "zucchini",
-        "rocket": "arugula", "prawn": "shrimp", "prawns": "shrimp", "mince": "ground", "minced": "ground",
-        "yoghurt": "yogurt", "yoghurts": "yogurt", "beetroot": "beets", "swede": "rutabagas", "chilli": "hot pepper",
+    /// FoodKeeper's own words for UK names; one-word UK names the catalogue already folds (`FoodsList.synonyms`:
+    /// aubergine, courgette, rocket, beetroot, swede…) come from there. Sweetcorn stays out: a plain "Sweetcorn" is
+    /// often the tin, and "corn" is corn on the cob's single day. Mince stays FoodKeeper's "ground", any animal.
+    private static let wordAliases: [String: String] = {
+        var map = ownWordAliases
+        for (uk, food) in FoodsList.synonyms where !uk.contains(" ") && uk != "sweetcorn" && map[uk] == nil {
+            map[uk] = food.lowercased()
+        }
+        return map
+    }()
+
+    private static let ownWordAliases: [String: String] = [
+        "prawn": "shrimp", "prawns": "shrimp", "mince": "ground", "minced": "ground",
+        "yoghurt": "yogurt", "yoghurts": "yogurt", "chilli": "hot pepper",
         "chillies": "hot pepper", "chili": "hot pepper", "chilies": "hot pepper",
         "spaghetti": "pasta", "penne": "pasta", "fusilli": "pasta", "linguine": "pasta", "tagliatelle": "pasta",
         "macaroni": "pasta", "rigatoni": "pasta", "fettuccine": "pasta", "farfalle": "pasta", "lasagne": "pasta",
@@ -190,7 +200,7 @@ struct ShelfLife: Sendable {
         let isSpice = words.contains(where: spiceWords.contains)
         return words.flatMap { word -> [String] in
             if word == "coriander" { return isSpice ? [word] : ["cilantro"] }
-            guard let alias = wordAliases[word] else { return [word] }
+            guard let alias = wordAliases[word] ?? wordAliases[EnglishPlural.singular(word)] else { return [word] }
             return alias.split(separator: " ").map(String.init)
         }
     }
