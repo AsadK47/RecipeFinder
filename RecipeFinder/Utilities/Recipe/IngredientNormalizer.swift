@@ -165,6 +165,23 @@ struct IngredientNormalizer {
     }
 
     private static func computeNormalized(_ ingredient: String) -> String {
+        let normalized = cleaned(ingredient)
+        if let standardName = normalizationMap[normalized] {
+            return standardName
+        }
+
+        // Whole-word fallback: match a key only as a run of whole words, so "hot saucepan" isn't conflated with "hot sauce".
+        let normalizedWords = IngredientWordMatcher.words(in: normalized)
+        for entry in sortedNormalizationEntries
+        where IngredientWordMatcher.matches(textWords: normalizedWords, keyword: entry.key) {
+            return entry.value
+        }
+
+        return normalized.capitalized
+    }
+
+    /// Lowercased, measurement words, leading amounts and (notes) dropped, spacing collapsed.
+    private static func cleaned(_ ingredient: String) -> String {
         let cleaned = ingredient
             .trimmed
             .lowercased()
@@ -186,30 +203,25 @@ struct IngredientNormalizer {
         
         normalized = normalized.replacingOccurrences(of: "\\([^)]*\\)", with: "", options: .regularExpression)
         
-        normalized = normalized.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+        return normalized.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
             .trimmed
-        
-        if let standardName = normalizationMap[normalized] {
-            return standardName
-        }
-
-        // Whole-word fallback: match a key only as a run of whole words, so "hot saucepan" isn't conflated with "hot sauce".
-        let normalizedWords = IngredientWordMatcher.words(in: normalized)
-        for entry in sortedNormalizationEntries
-        where IngredientWordMatcher.matches(textWords: normalizedWords, keyword: entry.key) {
-            return entry.value
-        }
-
-        return normalized.capitalized
     }
     
     /// One key for "is this the same food?" between the plan and what's at home: the normalised name with a UK/US
     /// name folded to the catalogue's (`FoodsList.synonyms`, singular or plural), so "Courgettes" in a recipe and
     /// "Zucchini" in the kitchen are one food. A key only — names shown to the cook stay as written. Other plurals
     /// aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
+    /// Only a whole mapped name folds ("Sea salt" → Salt), never `normalize`'s word fallback: "Sea salt and vinegar
+    /// crisps" at home would otherwise count as the salt the plan needs, and nobody would buy it.
     static func sameFoodKey(_ name: String) -> String {
-        foodKey(normalize(name).nameKey, unfolded: unfoldedForMatching)
+        sameFoodCache.value(for: name) { name in
+            let name = cleaned(name)
+            return foodKey((normalizationMap[name] ?? name).nameKey, unfolded: unfoldedForMatching)
+        }
     }
+
+    /// `cleaned` costs ~140 replacements; the plan and Still got? key every kitchen and plan line on each refresh.
+    private static let sameFoodCache = MemoCache<String, String>(maxSize: 200)
 
     /// `sameFoodKey` without `normalize`: the name as typed, with only a UK/US name (singular or plural) or a catalogue
     /// plural folded. For adding to Groceries, where a ✓ on a different food blocks adding it — `normalize`'s
