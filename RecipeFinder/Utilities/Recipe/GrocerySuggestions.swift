@@ -35,12 +35,12 @@ struct GrocerySuggestions: Equatable {
         return GrocerySuggestions(rows: rows)
     }
 
-    /// Name keys of what the side already holds, built once per render instead of once per row.
+    /// Same-food keys (`IngredientNormalizer.sameFoodKey`) of what the side already holds, built once per render.
     static func addedKeys(_ names: [String]) -> Set<String> {
-        Set(names.map(\.nameKey))
+        Set(names.map { IngredientNormalizer.sameFoodKey($0) })
     }
 
     static func isAdded(_ name: String, in keys: Set<String>) -> Bool {
-        keys.contains(name.nameKey)
+        keys.contains(IngredientNormalizer.sameFoodKey(name))
     }
 }
