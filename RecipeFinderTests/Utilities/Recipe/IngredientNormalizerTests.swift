@@ -65,6 +65,19 @@ struct IngredientNormalizerTests {
         #expect(IngredientNormalizer.normalize(testCase.input) == testCase.expected)
     }
 
+    /// "stick", "tin", "bunch" and "fetta" are units after an amount but words inside a food name: cinnamon sticks
+    /// aren't ground cinnamon, and the shopping line keeps the cook's words.
+    @Test("Keeps unit words that are part of a food name", arguments: [
+        (input: "cinnamon stick (inch piece)",  expected: "Cinnamon Stick"),
+        (input: "small tin evaporated milk",    expected: "Small Tin Evaporated Milk"),
+        (input: "small bunch of fresh coriander", expected: "Small Bunch Of Fresh Coriander"),
+        (input: "Greek fetta cheese",           expected: "Greek Fetta Cheese"),
+        (input: "2 sticks butter",              expected: "Butter"),
+    ])
+    func keepsUnitWordsInsideFoodNames(_ testCase: (input: String, expected: String)) {
+        #expect(IngredientNormalizer.normalize(testCase.input) == testCase.expected)
+    }
+
     @Test("Strips leading numbers and units")
     func stripsLeadingNumbers() {
         let result = IngredientNormalizer.normalize("1/2 tsp salt")

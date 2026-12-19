@@ -180,10 +180,15 @@ struct IngredientNormalizer {
         return normalized.capitalized
     }
 
+    /// Unit spellings that are also words inside food names ("cinnamon stick", "small tin evaporated milk", "Greek fetta
+    /// cheese"): dropped only straight after a leading amount ("2 tins chickpeas"), never from the middle of a name.
+    private static let foodNameUnitWords: Set<String> = ["stick", "sticks", "tin", "tins", "bunch", "bunches",
+                                                         "fetta", "fette"]
+
     /// Every unit spelling (`UnitConversion.unitSynonyms`, the one home) plus amount words that aren't units. Most
     /// words first, then longest: "fluid ounces" must go before "ounces" leaves "fluid" behind; sorted so the order is
     /// the same on every launch.
-    private static let measurementWords: [String] =
+    private static let allMeasurementWords: [String] =
         Set(UnitConversion.unitSynonyms.keys)
             .union(["bag", "bags", "box", "boxes", "about", "approximately", "roughly", "around",
                     "to taste", "as needed", "optional"])
@@ -193,6 +198,9 @@ struct IngredientNormalizer {
                 if lWords != rWords { return lWords > rWords }
                 return lhs.count != rhs.count ? lhs.count > rhs.count : lhs < rhs
             }
+
+    /// Stripped wherever they stand between words.
+    private static let measurementWords: [String] = allMeasurementWords.filter { !foodNameUnitWords.contains($0) }
 
     /// Lowercased, measurement words, leading amounts and (notes) dropped, spacing collapsed.
     private static func cleaned(_ ingredient: String) -> String {
@@ -206,7 +214,13 @@ struct IngredientNormalizer {
             normalized = normalized.replacingOccurrences(of: " \(word)s ", with: " ")
         }
         
-        normalized = normalized.replacingOccurrences(of: "^[0-9\\/\\-.,\\s]+", with: "", options: .regularExpression)
+        let afterAmount = normalized.replacingOccurrences(of: "^[0-9\\/\\-.,\\s]+", with: "", options: .regularExpression)
+        if afterAmount != normalized,
+           let unit = allMeasurementWords.first(where: { afterAmount.hasPrefix("\($0) ") }) {
+            normalized = String(afterAmount.dropFirst(unit.count + 1))
+        } else {
+            normalized = afterAmount
+        }
         
         normalized = normalized.replacingOccurrences(of: "\\([^)]*\\)", with: "", options: .regularExpression)
         
