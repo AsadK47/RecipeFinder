@@ -80,6 +80,33 @@ import Foundation
         #expect(NumberText.fractionGlyphs == Set(RecipeParser.unicodeFractionCharacters))
     }
 
+    // Smell (13): one fraction-glyph table. Each glyph's value is Unicode's own numeric value, so a typo can't hide.
+    @Test("Each fraction glyph is worth its Unicode value")
+    func fractionValuesMatchUnicode() throws {
+        #expect(NumberText.fractionValues.count == 15)
+        for (glyph, value) in NumberText.fractionValues {
+            let scalar = try #require(glyph.unicodeScalars.first)
+            let unicodeValue = try #require(scalar.properties.numericValue)
+            #expect(abs(value - unicodeValue) < 1e-9, "\(glyph): \(value) vs \(unicodeValue)")
+        }
+    }
+
+    @Test("Every table glyph reads to its value as an ingredient amount")
+    func everyGlyphParsesToItsValue() {
+        for (glyph, value) in NumberText.fractionValues {
+            let parsed = IngredientLineParser.parse("\(glyph) cup milk")
+            #expect(abs(parsed.quantity - value) < 1e-9, "\(glyph) cup milk → \(parsed.quantity)")
+            #expect(parsed.name == "milk")
+        }
+    }
+
+    @Test("The parsers' glyph string is the table's glyphs, each once")
+    func parserGlyphStringIsTheTable() {
+        let glyphs = RecipeParser.unicodeFractionCharacters
+        #expect(Set(glyphs) == Set(NumberText.fractionValues.keys))
+        #expect(glyphs.count == NumberText.fractionValues.count)
+    }
+
     // Challenger 2026-11-27: web/JSON-LD text writes "1⁄2" with U+2044 and "1‑1/2" with U+2011 — same normaliser as timers.
     @Test("Fraction slashes and non-ASCII hyphens read as plain amounts", arguments: [
         ("1\u{2044}2 cup milk", 0.5, "cup", "milk"),
