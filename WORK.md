@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-19 20:35 Smell (8) one countdown format: `agent/duration-clock` (red proof `agent/duration-clock-red`). Smell (7) found already done (0 hand-rolled Materials; `tools/screen-surfaces-check.py:19` guards Views/Components).
+- ✅ builder agent 2026-12-19 20:35 Smell (8) one countdown clock: `agent/duration-clock` **landed** c9261c9b (green 50536828164; BACKLOG Log). Smell (7) found already done. Leftover `-red`.
 - ✅ builder agent 2026-12-19 19:35 Smell (6) slice 1 dead inventory API: `agent/kitchen-dead-category-api` **landed** 132f44ed (green 50530711152; BACKLOG Log). Rest of (6) waits for owner OK (persisted fields).
 - ✅ builder agent 2026-12-19 18:35 Smell (18) PreferenceKey: `agent/preference-key` **landed** 0e9a467e (green 50524850515; BACKLOG Log).
 - ✅ builder agent 2026-12-19 17:35 Smell (17) test factories: `agent/test-managers-meal-planning` **landed** e2b954b1 (green 50518313223; BACKLOG Log). Smells (14) (15) (16) were already done (PrepAhead gone, `nameKey` used, recipeTimer keys retired).
@@ -77,6 +77,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-19 21:10:** Smell (8) landed c9261c9b; (7) was already done. Next: Smell (9) duration label ×3 ("45 minutes" vs "45 min", TonightTiming.swift:70, RecipeDetailCopy.swift:40) → `DurationFormatter.label(minutes:style:)`, own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 20:05:** Smell (6) slice 1 landed 132f44ed; rest of (6) needs an owner OK on a persisted-field change (left in Smells). Next: Smell (7) hand-rolled `.ultraThinMaterial` cards → `.appCard` (Reduce Transparency), one file per slice, own branch, screenshots before/after. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 19:05:** Smell (18) `PreferenceKey` landed 0e9a467e — Code dup sweep smells done except (6)–(10). Next: Smell (6) at-home models/category namings → one `GroceryCategory` (check prior art first; slice it), own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 18:05:** Smell (17) `TestManagers.mealPlanning` landed e2b954b1; (14)–(16) were already done. Next: Smell (18) preference key literals → `PreferenceKey` enum that Reset iterates (check `today.handledClipboardChange` still exists — grep found none in RecipeFinder/; `AppearanceMode` is still used by SettingsView.swift:17, so not dead), own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
@@ -121,12 +122,6 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Smell (8) one countdown format** (2026-12-19): `DurationFormatter.clock` ("00:12:00") had no app caller — only
-  `TimeExtractorTests`; the cooking timers show `CookingTimerBoard.clock` ("12:00"). Keep the shown format, move it into
-  `DurationFormatter.clock`, delete the board copy. Every board test case (720, 45, 3900, 0, −3) moves to the formatter
-  test, so nothing is weakened. Pre-mortem: (1) strip/control shows a different string → same body, same 5 cases;
-  (2) negative left shows "-1:59" → −3 case; (3) hours drop → 3900 "1:05:00" case. Rejected: a new trap for Smell (7) —
-  `screen-surfaces-check.py` already fails on a Material in Views/Components (replace-don't-append).
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-19 · One countdown clock (78659836..c9261c9b)
+- **Smell (8) one countdown format** (2026-12-19): `DurationFormatter.clock` ("00:12:00") had no app caller — only
+  `TimeExtractorTests`; the cooking timers show `CookingTimerBoard.clock` ("12:00"). Keep the shown format, move it into
+  `DurationFormatter.clock`, delete the board copy. Every board test case (720, 45, 3900, 0, −3) moves to the formatter
+  test, so nothing is weakened. Pre-mortem: (1) strip/control shows a different string → same body, same 5 cases;
+  (2) negative left shows "-1:59" → −3 case; (3) hours drop → 3900 "1:05:00" case. Rejected: a new trap for Smell (7) —
+  `screen-surfaces-check.py` already fails on a Material in Views/Components (replace-don't-append).
+
 ## 2026-12-19 · PreferenceKey (05defd4d..0e9a467e)
 - **PreferenceKey** (2026-12-19, 0e9a467e): enum lives in LocalStore.swift (no new file to register); raw values are the old on-disk keys, pinned literally. Retired `recipes.mode`/`today.eatAt`/`appearanceMode` moved from Reset's list to `retiredKeys` (cleared every launch — stronger than Reset-only). `GroceriesMode.modeKey` kept as an alias of `PreferenceKey.groceriesMode`. Rejected: a source trap for literal keys (the `LocalStoreTests` scan already does it).
 

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-19 · One timer clock · c9261c9b
+- For you: cooking timers count down exactly as before, now from one shared clock that every timer screen uses.
+- Behind the build: every timer display case moved into one test that was seen failing first, and a reviewer confirmed the shown text is unchanged.
+
 ## 2026-12-19 · Tidier kitchen code · 132f44ed
 - For you: the kitchen works as before, on leaner code that makes the next kitchen improvements quicker to build.
 - Behind the build: six unused pieces of kitchen code were removed after a reviewer searched every target and found no remaining user, and the full test suite passed.
