@@ -6,7 +6,8 @@ struct ShoppingQuickAddSheet: View {
     var body: some View {
         QuickAddSheetView(
             isItemAdded: { ingredient in
-                shoppingManager.items.contains { $0.name.nameKey == ingredient.nameKey }
+                // The add check's key, which `addItem` merges by, so a ✓ here means a tap tops up that line.
+                GroceriesMode.contains(ingredient, in: shoppingManager.items.map { $0.name })
             },
             onAdd: { ingredient in
                 shoppingManager.addItem(name: ingredient)

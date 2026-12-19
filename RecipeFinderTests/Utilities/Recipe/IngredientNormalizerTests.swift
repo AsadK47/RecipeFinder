@@ -152,6 +152,7 @@ struct IngredientNormalizerTests {
         ("Dark soy sauce", "Light soy sauce"), ("Sea salt and vinegar crisps", "Salt"),
         ("Smoked salmon fillet", "Salmon"), ("00 flour", "Flour"), ("Carrots", "carrot"),
         ("Peppers", "Pepper"), ("Mince", "Beef mince"), ("courgette", "cucumber"),
+        ("Caster sugar", "White sugar"), ("Streaky bacon", "Bacon"), ("Ground sirloin", "Ground chuck"),
     ])
     func strictFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.strictFoodKey(lhs) != IngredientNormalizer.strictFoodKey(rhs))

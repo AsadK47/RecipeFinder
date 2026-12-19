@@ -57,7 +57,9 @@ struct ShoppingListModel: Identifiable, Codable, Hashable {
 }
 
 extension ShoppingListModel {
-    /// Same name and unit is one item — the rule `addItem` merges by, so two devices adding "Eggs" agree with it.
+    /// Same name and unit is one item, so two devices adding "Eggs" fold to one line. Deliberately `nameKey`, not
+    /// `addItem`'s `strictFoodKey`: the fold keeps the larger quantity, so a food key would silently collapse a saved
+    /// "Zucchini" + "Courgette" pair into one line on the next sync.
     var sameItemKey: String {
         "\(name.nameKey)|\(UnitConversion.canonicalUnit(unit))"
     }

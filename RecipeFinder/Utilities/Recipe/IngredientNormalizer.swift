@@ -208,7 +208,7 @@ struct IngredientNormalizer {
     /// "Zucchini" in the kitchen are one food. A key only — names shown to the cook stay as written. Other plurals
     /// aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
     static func sameFoodKey(_ name: String) -> String {
-        strictFoodKey(normalize(name))
+        foodKey(normalize(name).nameKey, unfolded: unfoldedForMatching)
     }
 
     /// `sameFoodKey` without `normalize`: the name as typed, with only a UK/US name (singular or plural) or a catalogue
@@ -216,8 +216,11 @@ struct IngredientNormalizer {
     /// whole-word fallback would fold "Dark soy sauce" into "Light soy sauce" and "Sea salt and vinegar crisps" into
     /// "Salt". Other plurals stay apart ("Carrots" ≠ "carrot"), as the shopping list's merge always kept them.
     static func strictFoodKey(_ name: String) -> String {
-        let base = name.nameKey
-        guard !unfoldedForMatching.contains(base) else { return base }
+        foodKey(name.nameKey, unfolded: unfoldedForAdding)
+    }
+
+    private static func foodKey(_ base: String, unfolded: Set<String>) -> String {
+        guard !unfolded.contains(base) else { return base }
         let singular = lastWordSingular(base)
         if let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[singular] { return folded.nameKey }
         return catalogueNames.contains(singular) ? singular : base
@@ -228,6 +231,12 @@ struct IngredientNormalizer {
 
     /// Synonyms fine for autocomplete but too loose to decide something is already at home.
     private static let unfoldedForMatching: Set<String> = ["mince", "minces"]
+
+    /// Also bought as their own product, so adding one must not top up (or be blocked by) the catalogue name:
+    /// caster sugar isn't granulated, streaky isn't any bacon, chuck and sirloin differ in fat.
+    private static let unfoldedForAdding = unfoldedForMatching.union([
+        "caster sugar", "castor sugar", "streaky bacon", "ground chuck", "ground sirloin",
+    ])
 
     private static func lastWordSingular(_ key: String) -> String {
         var words = key.split(separator: " ").map(String.init)
