@@ -103,6 +103,39 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: "chicken thigh", category: "Poultry") == shelfLife.days(name: "Chicken thighs", category: "Poultry"))
     }
 
+    @Test("A UK one-word name keeps as long as the catalogue's name for it (FoodsList.synonyms)", arguments: [
+        ("Courgettes", "Zucchini", "Vegetables", 7),
+        ("Rocket", "Arugula", "Vegetables", 3),
+        ("Beetroot", "Beet", "Vegetables", 7),
+        ("Swedes", "Rutabaga", "Vegetables", 14),
+        ("Aubergines", "Eggplant", "Vegetables", 4),
+        ("Bicarb", "Baking Soda", "Baking Supplies", 730),
+    ])
+    func ukNamesFoldToCatalogue(uk: String, catalogue: String, category: String, days: Int) {
+        #expect(shelfLife.days(name: uk, category: category) == days)
+        #expect(shelfLife.days(name: uk, category: category) == shelfLife.days(name: catalogue, category: category))
+    }
+
+    @Test("Every one-word UK synonym but sweetcorn and mince agrees with its catalogue name")
+    func everyOneWordSynonymAgrees() {
+        for (uk, food) in FoodsList.synonyms where !uk.contains(" ") && !["sweetcorn", "mince"].contains(uk) {
+            #expect(
+                shelfLife.days(name: uk, category: "Vegetables") == shelfLife.days(name: food, category: "Vegetables"),
+                "\(uk) → \(food)"
+            )
+        }
+    }
+
+    @Test("Tinned sweetcorn named plainly never borrows corn on the cob's single day")
+    func sweetcornIsNotCornOnTheCob() {
+        #expect(shelfLife.days(name: "Sweetcorn", category: "Canned & Jarred") == 360)
+    }
+
+    @Test("UK mince stays FoodKeeper's ground meat, whatever the animal")
+    func lambMinceIsGround() {
+        #expect(shelfLife.days(name: "Lamb mince", category: "Meat") == 1)
+    }
+
     // MARK: Matching rules (own table)
 
     private func table(_ entries: [ShelfLife.Entry], fallback: [String: Int] = [:]) -> ShelfLife {
