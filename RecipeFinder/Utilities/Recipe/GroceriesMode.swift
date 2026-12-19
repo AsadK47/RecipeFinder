@@ -102,7 +102,9 @@ enum GroceriesMode: String, CaseIterable, Identifiable {
     func holds(_ name: String, in names: [String]) -> Bool {
         switch self {
         case .toBuy: return Self.contains(name, in: names)
-        case .atHome: return Self.contains(name, in: names)
+        case .atHome:
+            let key = IngredientNormalizer.sameFoodKey(name)
+            return names.contains { IngredientNormalizer.sameFoodKey($0) == key }
         }
     }
 
