@@ -61,4 +61,21 @@ import Foundation
         let item = try #require(RecipeShoppingList.item(from: ing("flour", qty: 200, unit: "g"), scaleFactor: 2))
         #expect(item.quantity == 400)
     }
+
+    // MARK: - Every spelling `UnitConversion.canonicalUnit` knows (Smell 10)
+
+    @Test(arguments: ["Tbs", "tbsp.", "Tablespoons", "cucharadita", "c. à soupe", "Pinches", "大さじ"])
+    func anySpellingOfACupboardMeasureBecomesOneUnitlessItem(unit: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("salt", qty: 0.5, unit: unit)))
+        #expect(item.quantity == 1)
+        #expect(item.unit == "")
+    }
+
+    @Test(arguments: [("kilo", "g", 500), ("Kilograms", "g", 500), ("litros", "ml", 500), ("Litre", "ml", 500),
+                      ("lb", "oz", 8), ("Pounds", "oz", 8)])
+    func anySpellingOfABulkUnitStepsDown(unit: String, smaller: String, quantity: Int) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("potatoes", qty: 0.5, unit: unit)))
+        #expect(item.quantity == quantity)
+        #expect(item.unit == smaller)
+    }
 }
