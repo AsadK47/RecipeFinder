@@ -240,6 +240,14 @@ struct WeekGroceryPlanTests {
         #expect(plan.skippedInKitchen == 1)
     }
 
+    @Test("Salmon fillets at home are the salmon the plan needs")
+    func pluralOfAMappedNameAtHome() {
+        let plan = WeekGroceryPlan(summary: summary(["Salmon", "Rice"]), kitchenNames: ["Salmon fillets"])
+
+        #expect(plan.candidates.map(\.name) == ["Rice"])
+        #expect(plan.skippedInKitchen == 1)
+    }
+
     @Test("A list line under the other name counts toward the same food")
     func listLineUnderTheOtherName() {
         let summary = WeekShoppingSummary(items: [line("Courgette", 2)], mealsCovered: 1, missingRecipeNames: [])

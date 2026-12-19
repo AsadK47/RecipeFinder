@@ -143,6 +143,7 @@ struct IngredientNormalizerTests {
     /// The plan already holds `normalize`d names, so a whole name in the map still folds; only a food containing one doesn't.
     @Test("Same-food key still folds a whole mapped name", arguments: [
         ("Sea salt", "Salt"), ("salmon fillet", "Salmon"), ("Minced garlic", "Garlic"), ("2 cups sea salt", "Salt"),
+        ("Salmon fillets", "Salmon"), ("4 salmon fillets", "salmon fillet"),
     ])
     func sameFoodKeyFoldsWholeMappedNames(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.sameFoodKey(lhs) == IngredientNormalizer.sameFoodKey(rhs))

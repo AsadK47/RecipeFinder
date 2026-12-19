@@ -212,11 +212,13 @@ struct IngredientNormalizer {
     /// "Zucchini" in the kitchen are one food. A key only — names shown to the cook stay as written. Other plurals
     /// aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
     /// Only a whole mapped name folds ("Sea salt" → Salt), never `normalize`'s word fallback: "Sea salt and vinegar
-    /// crisps" at home would otherwise count as the salt the plan needs, and nobody would buy it.
+    /// crisps" at home would otherwise count as the salt the plan needs, and nobody would buy it. A plural last word
+    /// still finds its entry ("Salmon fillets" → Salmon), as `normalize`'s fallback already does on the plan side.
     static func sameFoodKey(_ name: String) -> String {
         sameFoodCache.value(for: name) { name in
             let name = cleaned(name)
-            return foodKey((normalizationMap[name] ?? name).nameKey, unfolded: unfoldedForMatching)
+            let mapped = normalizationMap[name] ?? normalizationMap[lastWordSingular(name)]
+            return foodKey((mapped ?? name).nameKey, unfolded: unfoldedForMatching)
         }
     }
 
