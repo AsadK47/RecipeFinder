@@ -97,9 +97,10 @@ enum GroceriesMode: String, CaseIterable, Identifiable {
         checkedCount > 0
     }
 
-    /// Same-name check for the add buttons, so " Eggs" and "eggs" count as one item.
+    /// Same-food check for the add buttons: " Eggs"/"eggs" and "Courgettes"/"Zucchini" are one item
+    /// (`IngredientNormalizer.strictFoodKey`, the shopping list's merge key too).
     static func contains(_ name: String, in names: [String]) -> Bool {
-        let key = name.nameKey
-        return names.contains { $0.nameKey == key }
+        let key = IngredientNormalizer.strictFoodKey(name)
+        return names.contains { IngredientNormalizer.strictFoodKey($0) == key }
     }
 }

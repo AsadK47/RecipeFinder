@@ -206,9 +206,11 @@ final class ShoppingListManager: ShoppingListManaging {
             return
         }
         
-        // Merge only when name AND unit match — summing across units ("200 g" + "2 cups") would be meaningless, so differing units stay as separate lines.
+        // Merge only when food AND unit match — summing across units ("200 g" + "2 cups") would be meaningless, so differing units stay as separate lines.
+        // Same key as Groceries' ✓ (`strictFoodKey`), so "Courgette" tops up a listed "Zucchini" the ✓ calls added.
+        let foodKey = IngredientNormalizer.strictFoodKey(trimmedName)
         if let existingIndex = items.firstIndex(where: {
-            $0.name.nameKey == trimmedName.nameKey
+            IngredientNormalizer.strictFoodKey($0.name) == foodKey
                 && UnitConversion.canonicalUnit($0.unit) == UnitConversion.canonicalUnit(trimmedUnit)
         }) {
             logger.debug("✅ ShoppingListManager: Updating existing item '\(trimmedName)'")
