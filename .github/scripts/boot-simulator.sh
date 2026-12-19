@@ -17,7 +17,9 @@ echo "SIM_CACHE_HIT=${HIT:-false}" >> "$GITHUB_ENV"
 # uses no location), geod, sharingd, identityservicesd, proactiveeventtrackerd, facetimemessagestored, corespeechd,
 # sirittsd and findmylocated at 10-35 % each. With those out (50216784961): axassetsd 175-179 %, ScreenTimeSettingsAgent
 # 45-54 %, xcodebuild never reached "Testing started" in 12 min. Job 155510717533 (f25df0ab, widgets already stripped):
-# Test cut at 660 s with calaccessd (calendar access; the app uses no EventKit) at 287-291 %, load 244-324.
+# Test cut at 660 s with calaccessd (calendar access; the app uses no EventKit) at 287-291 %, load 244-324. Job
+# 155541682953: bootstatus cut at 600 s, load 330-386, syncdefaultsd 113-135 %, homed 96 %, routined 50 % (no KV store,
+# HomeKit or location in the app).
 quiet() {
   local labels
   labels=$(xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | .github/scripts/sim-labels.sh \
@@ -27,7 +29,8 @@ quiet() {
            searchd intelligenceplatformd knowledgeconstructiond biomed duetexpertd amsengagementd \
            jetpackassetd promotedcontentd maild rapportd \
            locationd geod sharingd identityservicesd proactiveeventtrackerd facetimemessagestored corespeechd \
-           sirittsd findmylocated axassetsd ScreenTimeSettingsAgent calaccessd) || true
+           sirittsd findmylocated axassetsd ScreenTimeSettingsAgent calaccessd \
+           syncdefaultsd homed routined) || true
   echo "Quieting: $(echo $labels)"
   for L in $labels; do
     ( for D in user/foreground system; do
