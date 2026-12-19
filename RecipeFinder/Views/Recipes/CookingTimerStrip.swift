@@ -36,7 +36,7 @@ struct CookingTimerStrip: View {
                     .foregroundStyle(left == 0 ? AnyShapeStyle(Color.green) : AnyShapeStyle(HierarchicalShapeStyle.primary))
                 Text(timer.name)
                     .lineLimit(1)
-                Text(left == 0 ? "Done" : CookingTimerBoard.clock(seconds: left))
+                Text(left == 0 ? "Done" : DurationFormatter.clock(seconds: left))
                     .monospacedDigit()
             }
             .font(.subheadline.weight(.semibold))

@@ -163,13 +163,6 @@ struct CookingTimerBoardTests {
 
     // MARK: - Display
 
-    @Test("Clock shows minutes:seconds, hours only when there are some", arguments: [
-        (720, "12:00"), (45, "0:45"), (3900, "1:05:00"), (0, "0:00"), (-3, "0:00")
-    ])
-    func clock(seconds: Int, expected: String) {
-        #expect(CookingTimerBoard.clock(seconds: seconds) == expected)
-    }
-
     @Test("VoiceOver reads the time in words", arguments: [
         (725, "12 minutes 5 seconds"), (60, "1 minute"), (3601, "1 hour 1 second"), (0, "0 seconds")
     ])

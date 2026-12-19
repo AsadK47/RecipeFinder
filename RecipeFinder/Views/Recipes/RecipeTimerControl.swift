@@ -26,7 +26,7 @@ struct RecipeTimerControl: View {
         CookingTimerMenu(timer: timer, now: now) { left in
             rowLabel(
                 icon: CookingTimerMenu<EmptyView>.icon(timer, left: left),
-                text: left == 0 ? "Done" : CookingTimerBoard.clock(seconds: left),
+                text: left == 0 ? "Done" : DurationFormatter.clock(seconds: left),
                 monospaced: left > 0
             )
         }

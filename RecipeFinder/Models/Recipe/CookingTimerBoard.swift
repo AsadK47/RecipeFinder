@@ -107,14 +107,6 @@ struct CookingTimerBoard: Equatable {
         timers.removeAll { $0.id == id }
     }
 
-    /// "12:00", "0:45", "1:05:00" — minutes and seconds, hours only when there are some.
-    static func clock(seconds: Int) -> String {
-        let s = max(0, seconds)
-        let hours = s / 3600, minutes = (s % 3600) / 60, secs = s % 60
-        let tail = String(format: "%02d", secs)
-        return hours > 0 ? "\(hours):\(String(format: "%02d", minutes)):\(tail)" : "\(minutes):\(tail)"
-    }
-
     /// What VoiceOver reads: "12 minutes 5 seconds".
     static func spoken(seconds: Int) -> String {
         let s = max(0, seconds)
