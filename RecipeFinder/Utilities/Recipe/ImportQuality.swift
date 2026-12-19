@@ -40,8 +40,10 @@ enum ImportQuality {
         }
     }
 
-    /// An ingredient line that starts with a number or vulgar fraction ("2 eggs", "½ cup", "1/2 tsp", "200g").
+    /// An ingredient line that starts with a number or any glyph in `NumberText.fractions` ("2 eggs", "⅕ cup", "1/2 tsp",
+    /// "200g").
     private static func hasAmount(_ line: String) -> Bool {
-        line.trimmed.range(of: #"^[0-9½¼¾⅓⅔⅛⅜⅝⅞]"#, options: .regularExpression) != nil
+        guard let first = line.trimmed.first else { return false }
+        return first.isASCII && first.isNumber || NumberText.fractionGlyphs.contains(first)
     }
 }
