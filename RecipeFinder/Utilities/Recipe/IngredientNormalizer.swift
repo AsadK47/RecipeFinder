@@ -226,7 +226,7 @@ struct IngredientNormalizer {
     private static let sameFoodCache = MemoCache<String, String>(maxSize: 200)
 
     /// `sameFoodKey` without `normalize`: the name as typed, with only a UK/US name (singular or plural) or a catalogue
-    /// plural folded. For adding to Groceries, where a ✓ on a different food blocks adding it — `normalize`'s
+    /// name in either number folded. For adding to Groceries, where a ✓ on a different food blocks adding it — `normalize`'s
     /// whole-word fallback would fold "Dark soy sauce" into "Light soy sauce" and "Sea salt and vinegar crisps" into
     /// "Salt". Other plurals stay apart ("Carrots" ≠ "carrot"), as the shopping list's merge always kept them.
     static func strictFoodKey(_ name: String) -> String {
@@ -237,11 +237,14 @@ struct IngredientNormalizer {
         guard !unfolded.contains(base) else { return base }
         let singular = lastWordSingular(base)
         if let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[singular] { return folded.nameKey }
-        return catalogueNames.contains(singular) ? singular : base
+        return catalogueNamesBySingular[singular] ?? base
     }
 
-    /// The names synonyms fold to, so the catalogue's own plural ("Eggplants", "Green Onions") lands on them too.
-    private static let catalogueNames = Set(FoodsList.synonyms.values.map(\.nameKey))
+    /// The names synonyms fold to, keyed by their singular, so either number of a catalogue name lands on it:
+    /// "Eggplants" → eggplant, and "Chickpea" → chickpeas (the catalogue's own name is plural there, as "Snow Peas").
+    private static let catalogueNamesBySingular: [String: String] = Dictionary(
+        FoodsList.synonyms.values.map { (lastWordSingular($0.nameKey), $0.nameKey) }, uniquingKeysWith: { min($0, $1) }
+    )
 
     /// Synonyms fine for autocomplete but too loose to decide something is already at home.
     private static let unfoldedForMatching: Set<String> = ["mince", "minces"]
