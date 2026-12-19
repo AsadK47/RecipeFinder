@@ -251,4 +251,9 @@ import Foundation
                             preferences: FoodPreferences(dislikes: ["peppers"]))
         #expect(line?.recipe == risotto)
     }
+
+    @Test func aCatalogueUSNamePairsWithAUKRecipe() {
+        let ratatouille = recipe("Ratatouille", ["courgettes", "aubergine"])
+        #expect(pairs([item("Zucchini", days: 1)], [ratatouille]).map(\.recipe) == [ratatouille])
+    }
 }
