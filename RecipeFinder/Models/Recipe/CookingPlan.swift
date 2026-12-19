@@ -108,8 +108,10 @@ struct CookingPlan: Equatable {
     private static let numberWordPattern = #"(?<!hundred )(?<!hundred and )\b(?:(?:"# + wordGroup(tensWords)
         + #")(?:(?:[-–—]| +)(?:"#
         + wordGroup(onesWords) + #"))?|"# + wordGroup(loneWords) + #")\b"#
-    private static let amount = #"(?:(?:\d+[-–]\d+/\d+|\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?(?:\s*[½¼¾⅓⅔])?|"#
-        + numberWordPattern + #")(?:\s+and\s+a\s+half\b)?|[½¼¾⅓⅔])"#
+    // Every glyph in `NumberText.fractions` ("1⅕ hours"), which `value(ofAmount:)` also reads.
+    private static let glyphClass = "[" + NumberText.fractionGlyphString + "]"
+    private static let amount = #"(?:(?:\d+[-–]\d+/\d+|\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?(?:\s*"# + glyphClass + ")?|"
+        + numberWordPattern + #")(?:\s+and\s+a\s+half\b)?|"# + glyphClass + ")"
     // A lone "a half" never follows "and" ("fifteen and a half hours" is not half an hour), and a trailing "and a
     // half" that starts the next amount ("20 minutes and a half cup of stock") isn't part of the time.
     private static let timerRegex = try? NSRegularExpression(

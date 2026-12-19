@@ -336,7 +336,8 @@ enum StepIngredientMatcher {
         return negations.contains(previous) || (phraseLength == 1 && nameEnds.contains(previous))
     }
 
-    /// Words that state an amount before a unit ("a cup of milk"), besides numerals.
+    /// Words that state an amount before a unit ("a cup of milk"), besides numerals (`isNumber` is also true for
+    /// every fraction glyph, "½" to "⅚").
     private static let amountWords: Set<String> = ["a", "an", "one", "two", "three", "four", "five", "six", "half"]
 
     /// A unit after an amount measures the food named next when that food is another row or something made
@@ -346,7 +347,7 @@ enum StepIngredientMatcher {
                                   keys: [[String]]) -> Bool {
         guard UnitConversion.unitSynonyms[String(text[range])] != nil,
               let amount = wordsBefore(range, in: text).last,
-              amountWords.contains(amount) || amount.contains(where: { $0.isNumber || "½¼¾⅓⅔".contains($0) })
+              amountWords.contains(amount) || amount.contains(where: \.isNumber)
         else { return false }
         let clause = text[range.upperBound...].prefix(while: { !",.;:()".contains($0) })
         let next = clause.split { !$0.isLetter }.map(String.init).drop(while: { ["of", "the"].contains($0) })
@@ -365,7 +366,7 @@ enum StepIngredientMatcher {
             let part = word.split(separator: "-").last.map(String.init) ?? word
             let beforeOf = i + 1 < clause.count && clause[i + 1] == "of"
             return partialAmountWords.contains(word) || (beforeOf && partialOfWords.contains(part))
-                || word.contains(where: { $0.isNumber || "½¼¾⅓⅔".contains($0) })
+                || word.contains(where: \.isNumber)
         }
     }
 
