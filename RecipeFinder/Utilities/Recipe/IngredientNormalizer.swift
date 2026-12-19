@@ -210,9 +210,13 @@ struct IngredientNormalizer {
     static func sameFoodKey(_ name: String) -> String {
         let base = normalize(name).nameKey
         guard !unfoldedForMatching.contains(base) else { return base }
-        let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[lastWordSingular(base)]
-        return folded?.nameKey ?? base
+        let singular = lastWordSingular(base)
+        if let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[singular] { return folded.nameKey }
+        return catalogueNames.contains(singular) ? singular : base
     }
+
+    /// The names synonyms fold to, so the catalogue's own plural ("Eggplants", "Green Onions") lands on them too.
+    private static let catalogueNames = Set(FoodsList.synonyms.values.map(\.nameKey))
 
     /// Synonyms fine for autocomplete but too loose to decide something is already at home.
     private static let unfoldedForMatching: Set<String> = ["mince", "minces"]

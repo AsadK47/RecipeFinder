@@ -79,7 +79,8 @@ struct WeekGroceryPlan: Equatable {
     }
 
     /// Adds every candidate; `addItem` merges each into a same name + unit line, topping it up to what's needed
-    /// (a ticked line is bought, so it becomes an unticked line for what's still missing).
+    /// (a ticked line is bought, so it becomes an unticked line for what's still missing). A line under the other
+    /// UK/US name ("Zucchini" for "Courgette") counts toward the amount, but the top-up gets its own line.
     @MainActor
     func add(to shopping: any ShoppingListManaging) {
         for item in candidates {

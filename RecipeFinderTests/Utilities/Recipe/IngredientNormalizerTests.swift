@@ -123,7 +123,8 @@ struct IngredientNormalizerTests {
     @Test("One key for the same food, whatever the UK/US name", arguments: [
         ("courgettes", "Zucchini"), ("Courgette", "zucchini"), ("aubergines", "Eggplant"),
         ("spring onions", "Green Onion"), ("mangetout", "Snow Peas"), ("double cream", "Heavy Cream"),
-        ("garbanzo beans", "Chickpeas"), ("  ROCKET ", "Arugula"),
+        ("garbanzo beans", "Chickpeas"), ("  ROCKET ", "Arugula"), ("aubergine", "Eggplants"),
+        ("spring onions", "Green Onions"),
     ])
     func sameFoodKeyFoldsNames(recipe: String, kitchen: String) {
         #expect(IngredientNormalizer.sameFoodKey(recipe) == IngredientNormalizer.sameFoodKey(kitchen))
