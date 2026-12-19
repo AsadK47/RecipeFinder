@@ -33,6 +33,27 @@ import Foundation
         )
     }
 
+    // MARK: - Same food, other name
+
+    /// The merge uses the add check's key, so a "Courgette" added while "Zucchini" is listed tops up that line (the
+    /// ✓ already called it added) rather than adding a second one.
+    @Test func addItem_UKNameOfAListedFood_mergesIntoIt() {
+        let manager = makeManager()
+        manager.addItem(name: "Zucchini", quantity: 1, unit: "", category: nil)
+        manager.addItem(name: "Courgette", quantity: 2, unit: "", category: nil)
+        #expect(manager.items.map { $0.name } == ["Zucchini"])
+        #expect(manager.items.first?.quantity == 3)
+    }
+
+    @Test func addItem_differentFoodSharingAWord_staysItsOwnLine() {
+        let manager = makeManager()
+        manager.addItem(name: "Dark soy sauce", quantity: 1, unit: "", category: nil)
+        manager.addItem(name: "Light soy sauce", quantity: 1, unit: "", category: nil)
+        manager.addItem(name: "Carrots", quantity: 1, unit: "", category: nil)
+        manager.addItem(name: "carrot", quantity: 1, unit: "", category: nil)
+        #expect(manager.items.count == 4)
+    }
+
     // MARK: - Core flow
 
     @Test func addIngredients_allNamesAppearInList() {

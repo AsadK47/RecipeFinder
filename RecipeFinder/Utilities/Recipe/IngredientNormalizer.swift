@@ -208,7 +208,15 @@ struct IngredientNormalizer {
     /// "Zucchini" in the kitchen are one food. A key only — names shown to the cook stay as written. Other plurals
     /// aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
     static func sameFoodKey(_ name: String) -> String {
-        let base = normalize(name).nameKey
+        strictFoodKey(normalize(name))
+    }
+
+    /// `sameFoodKey` without `normalize`: the name as typed, with only a UK/US name (singular or plural) or a catalogue
+    /// plural folded. For adding to Groceries, where a ✓ on a different food blocks adding it — `normalize`'s
+    /// whole-word fallback would fold "Dark soy sauce" into "Light soy sauce" and "Sea salt and vinegar crisps" into
+    /// "Salt". Other plurals stay apart ("Carrots" ≠ "carrot"), as the shopping list's merge always kept them.
+    static func strictFoodKey(_ name: String) -> String {
+        let base = name.nameKey
         guard !unfoldedForMatching.contains(base) else { return base }
         let singular = lastWordSingular(base)
         if let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[singular] { return folded.nameKey }

@@ -65,7 +65,18 @@ struct GrocerySuggestionsTests {
         ("Milk", ["milk"], true),
         ("  Eggs ", ["Eggs"], true),
         ("Butter", ["Milk", "Eggs"], false),
-        ("Milk", [], false)
+        ("Milk", [], false),
+        // One food under its UK/US name, singular or catalogue plural (`IngredientNormalizer.strictFoodKey`).
+        ("Zucchini", ["Courgettes"], true),
+        ("aubergine", ["Eggplants"], true),
+        // Different foods stay apart, so the ✓ never blocks adding one.
+        ("Carrots", ["carrot"], false),
+        ("Dark soy sauce", ["Light soy sauce"], false),
+        ("Salt", ["Sea salt and vinegar crisps"], false),
+        ("Salmon", ["Smoked salmon fillet"], false),
+        ("Flour", ["00 flour"], false),
+        ("Peppers", ["Pepper"], false),
+        ("Ground Beef", ["Mince"], false)
     ])
     func knowsWhatIsAlreadyAdded(name: String, names: [String], expected: Bool) {
         let keys = GrocerySuggestions.addedKeys(names)

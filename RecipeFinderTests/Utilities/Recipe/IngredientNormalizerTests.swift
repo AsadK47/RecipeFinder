@@ -138,6 +138,25 @@ struct IngredientNormalizerTests {
         #expect(IngredientNormalizer.sameFoodKey(lhs) != IngredientNormalizer.sameFoodKey(rhs))
     }
 
+    /// The add guard and the shopping list's merge: one food under its UK/US name, singular or catalogue plural.
+    @Test("Strict key folds UK/US names", arguments: [
+        ("courgette", "Zucchini"), ("Courgettes", "zucchini"), ("aubergine", "Eggplants"), ("  ROCKET ", "Arugula"),
+        ("spring onions", "Green Onion"), (" Eggs", "eggs"), ("Fish  pie", "fish pie"),
+    ])
+    func strictFoodKeyFoldsNames(lhs: String, rhs: String) {
+        #expect(IngredientNormalizer.strictFoodKey(lhs) == IngredientNormalizer.strictFoodKey(rhs))
+    }
+
+    /// No `normalize`: its word fallback folds these, and a ✓ on a different food would block adding it.
+    @Test("Strict key keeps different foods apart", arguments: [
+        ("Dark soy sauce", "Light soy sauce"), ("Sea salt and vinegar crisps", "Salt"),
+        ("Smoked salmon fillet", "Salmon"), ("00 flour", "Flour"), ("Carrots", "carrot"),
+        ("Peppers", "Pepper"), ("Mince", "Beef mince"), ("courgette", "cucumber"),
+    ])
+    func strictFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {
+        #expect(IngredientNormalizer.strictFoodKey(lhs) != IngredientNormalizer.strictFoodKey(rhs))
+    }
+
     @Test("Showing a name never changes: normalize keeps the cook's word")
     func normalizeKeepsTheUKName() {
         #expect(IngredientNormalizer.normalize("courgette") == "Courgette")
