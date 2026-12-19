@@ -44,6 +44,17 @@ import Foundation
         #expect(!ImportQuality.assess(prefill(ingredients: [line])).missing.contains(.amounts))
     }
 
+    /// Every glyph in the one fraction table starts an amount line: "⅕ cup milk" and "⅚ tsp salt" counted as no amount.
+    @Test(arguments: NumberText.fractionGlyphString.map { "\($0) cup milk" })
+    func lineStartingWithAnyFractionGlyphCounts(line: String) {
+        #expect(!ImportQuality.assess(prefill(ingredients: [line])).missing.contains(.amounts))
+    }
+
+    @Test(arguments: ["salt to taste", "a pinch of salt"])
+    func lineWithoutAnAmountDoesNotCount(line: String) {
+        #expect(ImportQuality.assess(prefill(ingredients: [line])).missing.contains(.amounts))
+    }
+
     @Test func parserConfidenceDecidesTheScoreButNotTheHighlights() {
         var low = prefill(instructions: [])
         low.sourceConfidence = 0.3
