@@ -17,6 +17,10 @@ anything else between entries):
 - For you: Groceries now recognises courgette and zucchini, aubergine and eggplant as one food when you add, so it shows them as added and tops up the line you already have, while different foods like dark and light soy sauce each get their own line.
 - Behind the build: new tests, seen failing first, check each UK and US pair and keep look-alikes apart; a reviewer and a challenger found three gaps that were fixed before it landed.
 
+## 2026-12-19 · Kitchen knows UK and US names · 8ac966fb
+- For you: Courgettes, aubergines and rocket in your kitchen now count for recipes that call them zucchini, eggplant or arugula, and the other way round, so "Use soon" and your recipe matches suggest the dishes that use them.
+- Behind the build: new tests, seen failing first, check each pair in both directions and keep sweetcorn apart from corn starch and corn oil — the one look-alike a reviewer and a challenger both caught.
+
 ## 2026-12-19 · UK and US food names match · 39af5fc3
 - For you: Your plan now knows that courgettes, aubergine, rocket and spring onions are the zucchini, eggplant, arugula and green onions in your kitchen, so Groceries skips what you already have and asks about it once.
 - Behind the build: new tests check each UK and US pair and keep look-alikes apart (peppers and black pepper, mince and beef mince); a reviewer and a challenger caught those two before it landed.

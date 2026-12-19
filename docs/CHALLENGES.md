@@ -1702,3 +1702,9 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - Not fixed (reviewer): a fix touching only files outside Script tests' `paths` filter (Info.plist, `.xcdatamodeld`, `.entitlements`, `.strings`) doesn't trigger the job, so the gate never runs. Those changes are guardrailed (model, entitlements) or rare; widening the filter runs Script tests on every push. Accepted.
 - Not fixed (reviewer, low): `%cI` is the committer date, so a rebased or cherry-picked old fix counts as new — errs towards asking for tests, never towards skipping them. Accepted.
 - Not fixed (challenger): a branch whose fork point is older than 60 days still has no merge base after the deeper fetch → warning and pass. Such a branch must rebase before landing (BACKLOG step 7), which re-runs the gate. Accepted.
+
+## 2026-12-19 · Kitchen match UK/US (`agent/kitchen-match-uk-us`)
+- Fixed (reviewer + challenger): "sweetcorn" → "corn" made a kitchen Sweetcorn meet corn starch, corn oil and corn tortillas (Matcha Snow Cake, Huevos Rancheros…); sweetcorn left out of the fold, tests keep them apart both ways.
+- Not fixed (challenger): the UK/US fold now lives twice — whole names in `IngredientNormalizer.sameFoodKey`, single words in `KitchenRecipeMatcher.foldedWords`; both read `FoodsList.synonyms`, so a new pair reaches both, but their rules (plurals, exclusions) can drift. Consolidate with ShelfLife.swift:174's third map.
+- Not fixed (challenger, pre-existing): `UseSoon.expiringItems` dedupes on the exact `normalizedTerm`, so "Zucchini" + "Courgette" (like "Courgette" + "Courgettes" before) stay two items and one recipe can count both as expiring used. Dedupe on a food key when that Smell is worked.
+
