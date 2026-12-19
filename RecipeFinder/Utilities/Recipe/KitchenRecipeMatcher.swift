@@ -54,10 +54,25 @@ enum KitchenRecipeMatcher {
                 .map(String.init)
                 .filter { $0.count >= 3 }
                 .map(EnglishPlural.singular)
+                .map { foldedWords[$0] ?? $0 }
         ).subtracting(formWords)
     }
 
     private static let formWords: Set<String> = ["leaf"]
+
+    /// One-word UK/US names folded to the catalogue's word ("aubergine" → "eggplant", "garbanzo" → "chickpea"), so the
+    /// catalogue's US names in the kitchen meet the UK names in recipes. Only one word to one word: a multi-word name
+    /// ("double cream" / "heavy cream") already shares its food word, and folding "mince" into "ground beef" would make
+    /// every beef match it.
+    private static let foldedWords: [String: String] = {
+        var map: [String: String] = [:]
+        for (name, food) in FoodsList.synonyms {
+            let from = name.lowercased().split(separator: " "), to = food.lowercased().split(separator: " ")
+            guard from.count == 1, to.count == 1, let word = from.first, let target = to.first else { continue }
+            map[EnglishPlural.singular(String(word))] = EnglishPlural.singular(String(target))
+        }
+        return map
+    }()
 
     /// How many of `recipe`'s ingredients match any of `kitchenIngredients` (used as-supplied; caller decides normalisation).
     static func matchCount(recipe: RecipeModel, kitchenIngredients: Set<String>) -> Int {
