@@ -194,8 +194,8 @@ struct TimeExtractorTests {
         #expect(DurationFormatter.label(minutes: minutes) == expected)
     }
 
-    @Test("Countdown clock is zero-padded HH:MM:SS", arguments: [
-        (0, "00:00:00"), (59, "00:00:59"), (3909, "01:05:09"),
+    @Test("Countdown clock shows minutes:seconds, hours only when there are some", arguments: [
+        (720, "12:00"), (45, "0:45"), (3900, "1:05:00"), (0, "0:00"), (-3, "0:00"), (59, "0:59"), (3909, "1:05:09"),
     ])
     func clock(seconds: Int, expected: String) {
         #expect(DurationFormatter.clock(seconds: seconds) == expected)
