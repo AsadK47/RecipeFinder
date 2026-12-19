@@ -22,6 +22,9 @@ the challenger must not raise it again unless the evidence changes) or **Later**
 Format, newest first:
 
 ```
+## 2026-12-19 (item pass: CI sim-labels.sh paths-ignore; fixed: none needed)
+- Later: `test_build_paths_ignore.py` finds scripts only by full `.github/scripts/<name>` path — a future `$(dirname "$0")/x.sh` reference would pass unchecked (none today); stale negations for deleted scripts aren't flagged (harmless: they only add runs).
+
 ## 2026-12-18 (item pass: photos in external storage; fixed: failed photo-folder copy no longer drops the database copy)
 - Accepted: the support folder holds nothing the fresh store or CloudKit needs (mirror metadata lives in the SQLite file) —
   from Apple's documented layout, no mirrored-store test. A failed folder move on recovery is logged, folder stays (old

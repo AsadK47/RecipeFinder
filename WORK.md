@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-19 01:00 CI: `agent/ci-paths-ignore-sim-labels` **landed** b0047560 (BACKLOG Log).
 - ✅ builder agent 2026-12-19 00:25 CI: `agent/ci-quiet-calaccessd` **landed** fc87477d (BACKLOG Log): calaccessd, syncdefaultsd, homed, routined booted out; green 50415041187. Host settle still hits its 300 s cap (load 27) — next CI read: main's next Build & Test `slow` annotations for the next hot daemon; intelligencetasksd crash loop still unchecked.
 - ✅ builder agent 2026-12-18 23:40: recovery extract **landed** f25df0ab (BACKLOG Log). CI lane evidence: att 1 (job 155510717533) Test cut with `calaccessd` 287–291 % at load 244–324, widgets already stripped — quiet calaccessd next (calendar daemon; may need its launchd label booted out).
 - ✅ builder agent 2026-12-18 22:20: `agent/ci-no-widgets` **landed** 835bfa8a (BACKLOG Log): widgets stripped before boot; Test step load 16–37 vs 418–443. Next CI check: main's next Build & Test should log "Widgets stripped: 7" and stay green; if host stalls return, read the top samples for the next culprit (cloudd/assetsd were absent too).
@@ -61,6 +62,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-19 01:00:** Inbox 🟡 sim-labels.sh paths-ignore landed b0047560 (green 50419431549). No red run since fc87477d to read intelligencetasksd from. Next: launch lane still blocked (website privacy.html, owner's look, owner Mac art) → on the next red/cancelled Build & Test read its annotations for intelligencetasksd / the next hot daemon; else the top Smell per BACKLOG.
 **Done 2026-12-19 00:25:** CI quiet list +4 landed fc87477d. Next: launch lane still blocked (Recently deleted → website privacy.html; Launch kit → owner's look; breakfasts → owner Mac art) → CI lane: check intelligencetasksd's crash loop on the next red run (`gh api …/check-runs/<job>/annotations`), else the next Smell / Queue item per BACKLOG.
 **Done 2026-12-18 23:40:** recovery extract landed f25df0ab. Next: CI lane — boot out `calaccessd` on the simulator (topped Test at 287–291 %, job 155510717533) and check intelligencetasksd's crash loop; else the next Smell / Queue item per BACKLOG.
 **Done 2026-12-18 22:20:** CI widget strip landed 835bfa8a. Next: (smell, reviewer 2) PersistenceController.swift 317 lines → extract recovery into `PersistenceController+Recovery.swift` (photo-storage lane has landed, so no conflict now).
