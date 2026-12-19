@@ -48,6 +48,23 @@ struct IngredientNormalizerTests {
         #expect(!result.contains("2"))
     }
 
+    /// Every spelling `UnitConversion.unitSynonyms` knows is a unit here too ("tins", "litres", "Tbs", "fluid ounces").
+    @Test("Strips every unit spelling the app knows", arguments: [
+        (input: "2 tins chickpeas",     expected: "Chickpeas"),
+        (input: "1 bunch coriander",    expected: "Coriander"),
+        (input: "8 fluid ounces milk",  expected: "Milk"),
+        (input: "1 inch ginger",        expected: "Ginger"),
+        (input: "2 litres stock",       expected: "Stock"),
+        (input: "3 sprigs thyme",       expected: "Thyme"),
+        (input: "2 Tbs sugar",          expected: "Sugar"),
+        (input: "500 gramos arroz",     expected: "Arroz"),
+        (input: "2 cups butter",        expected: "Butter"),
+        (input: "1 bag spinach",        expected: "Spinach"),
+    ])
+    func stripsEveryUnitSpelling(_ testCase: (input: String, expected: String)) {
+        #expect(IngredientNormalizer.normalize(testCase.input) == testCase.expected)
+    }
+
     @Test("Strips leading numbers and units")
     func stripsLeadingNumbers() {
         let result = IngredientNormalizer.normalize("1/2 tsp salt")
