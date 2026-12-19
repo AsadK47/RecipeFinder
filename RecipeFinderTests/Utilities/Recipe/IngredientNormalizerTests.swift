@@ -124,7 +124,8 @@ struct IngredientNormalizerTests {
         ("courgettes", "Zucchini"), ("Courgette", "zucchini"), ("aubergines", "Eggplant"),
         ("spring onions", "Green Onion"), ("mangetout", "Snow Peas"), ("double cream", "Heavy Cream"),
         ("garbanzo beans", "Chickpeas"), ("  ROCKET ", "Arugula"), ("aubergine", "Eggplants"),
-        ("spring onions", "Green Onions"),
+        ("spring onions", "Green Onions"), ("Chickpea", "Chickpeas"), ("garbanzo", "chickpea"),
+        ("snow pea", "Snow Peas"),
     ])
     func sameFoodKeyFoldsNames(recipe: String, kitchen: String) {
         #expect(IngredientNormalizer.sameFoodKey(recipe) == IngredientNormalizer.sameFoodKey(kitchen))
@@ -153,6 +154,8 @@ struct IngredientNormalizerTests {
     @Test("Strict key folds UK/US names", arguments: [
         ("courgette", "Zucchini"), ("Courgettes", "zucchini"), ("aubergine", "Eggplants"), ("  ROCKET ", "Arugula"),
         ("spring onions", "Green Onion"), (" Eggs", "eggs"), ("Fish  pie", "fish pie"),
+        // A plural catalogue name ("Chickpeas", "Snow Peas") takes its singular too.
+        ("Chickpea", "Chickpeas"), ("garbanzo", "chickpea"), ("snow pea", "Snow Peas"), ("mangetout", "Snow pea"),
     ])
     func strictFoodKeyFoldsNames(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.strictFoodKey(lhs) == IngredientNormalizer.strictFoodKey(rhs))

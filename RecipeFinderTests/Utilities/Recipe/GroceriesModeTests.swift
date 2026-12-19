@@ -53,6 +53,7 @@ struct GroceriesModeTests {
         // One food under its UK/US name, singular or catalogue plural (`IngredientNormalizer.strictFoodKey`).
         ("Zucchini", ["Courgettes"], true),
         ("aubergine", ["Eggplants"], true),
+        ("Chickpea", ["Chickpeas"], true),
         // Different foods stay apart, so the ✓ never blocks adding one.
         ("Carrots", ["carrot"], false),
         ("Dark soy sauce", ["Light soy sauce"], false),
