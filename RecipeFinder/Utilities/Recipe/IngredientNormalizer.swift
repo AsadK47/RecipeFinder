@@ -203,6 +203,21 @@ struct IngredientNormalizer {
         return normalized.capitalized
     }
     
+    /// One key for "is this the same food?" between the plan and what's at home: the normalised name with a UK/US
+    /// name folded to the catalogue's (`FoodsList.synonyms`) and its last word singular, so "Courgettes" in a recipe
+    /// and "Zucchini" in the kitchen are one food. A key only — names shown to the cook stay as written.
+    static func sameFoodKey(_ name: String) -> String {
+        let base = normalize(name).nameKey
+        let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[lastWordSingular(base)] ?? base
+        return lastWordSingular(folded.nameKey)
+    }
+
+    private static func lastWordSingular(_ key: String) -> String {
+        var words = key.split(separator: " ").map(String.init)
+        guard let last = words.popLast() else { return key }
+        return (words + [EnglishPlural.singular(last)]).joined(separator: " ")
+    }
+
     static func normalize(_ ingredients: [String]) -> [String] {
         return ingredients.map { normalize($0) }
     }

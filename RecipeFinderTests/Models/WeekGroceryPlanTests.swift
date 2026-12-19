@@ -214,4 +214,22 @@ struct WeekGroceryPlanTests {
     func emptyPlan() {
         #expect(WeekGroceryPlan.empty.candidates.isEmpty)
     }
+
+    @Test("A UK name in the recipe matches the US name at home, and plurals match")
+    func matchesUKAndUSNames() {
+        let plan = WeekGroceryPlan(summary: summary(["Courgettes", "Spring Onions", "Carrots", "Rice"]),
+                                   kitchenNames: ["Zucchini", "Green Onion", "carrot"])
+
+        #expect(plan.candidates.map(\.name) == ["Rice"])
+        #expect(plan.skippedInKitchen == 3)
+    }
+
+    @Test("A list line under the other name counts toward the same food")
+    func listLineUnderTheOtherName() {
+        let summary = WeekShoppingSummary(items: [line("Courgette", 2)], mealsCovered: 1, missingRecipeNames: [])
+        let plan = WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem("Zucchini", 2)])
+
+        #expect(plan.candidates.isEmpty)
+        #expect(plan.skippedOnList == 1)
+    }
 }

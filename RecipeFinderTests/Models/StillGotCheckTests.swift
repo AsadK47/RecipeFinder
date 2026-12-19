@@ -73,6 +73,14 @@ struct StillGotCheckTests {
         #expect(result.questions.count == 1)
     }
 
+    @Test("Asks about the US name at home when the plan says the UK name")
+    func matchesUKAndUSNames() {
+        let category = CategoryClassifier.normalizedCategory(nil, for: "Zucchini")
+        let result = check([need("courgettes")], [atHome("Zucchini", category, daysAgo: 30)])
+
+        #expect(result.questions.map(\.item.name) == ["Zucchini"], "Zucchini → \(category)")
+    }
+
     @Test("Asks the day after it's been At home longer than it keeps (ShelfLife)", arguments: [
         ("Spinach", "Vegetables"), ("Milk", "Dairy & Eggs"), ("Chicken", "Poultry"), ("Coriander", "Herbs & Fresh Spices"),
     ])

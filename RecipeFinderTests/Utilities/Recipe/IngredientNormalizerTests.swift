@@ -117,4 +117,27 @@ struct IngredientNormalizerTests {
         // (longest-first, then alphabetical) rather than Dictionary-order-dependent.
         #expect(IngredientNormalizer.normalize("hot sauce and fish sauce") == "Fish Sauce")
     }
+
+    // MARK: - Same food across UK/US names and plurals
+
+    @Test("One key for the same food, whatever the UK/US name or plural", arguments: [
+        ("courgettes", "Zucchini"), ("Courgette", "zucchini"), ("aubergine", "Eggplants"),
+        ("spring onions", "Green Onion"), ("mangetout", "Snow Peas"), ("double cream", "Heavy Cream"),
+        ("Carrots", "carrot"), ("garbanzo beans", "Chickpeas"),
+    ])
+    func sameFoodKeyFoldsNames(recipe: String, kitchen: String) {
+        #expect(IngredientNormalizer.sameFoodKey(recipe) == IngredientNormalizer.sameFoodKey(kitchen))
+    }
+
+    @Test("Different foods keep different keys", arguments: [
+        ("courgette", "cucumber"), ("lamb mince", "Ground Beef"), ("rocket", "lettuce"), ("peas", "pea shoots"),
+    ])
+    func sameFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {
+        #expect(IngredientNormalizer.sameFoodKey(lhs) != IngredientNormalizer.sameFoodKey(rhs))
+    }
+
+    @Test("Showing a name never changes: normalize keeps the cook's word")
+    func normalizeKeepsTheUKName() {
+        #expect(IngredientNormalizer.normalize("courgette") == "Courgette")
+    }
 }
