@@ -180,18 +180,25 @@ struct IngredientNormalizer {
         return normalized.capitalized
     }
 
+    /// Every unit spelling (`UnitConversion.unitSynonyms`, the one home) plus amount words that aren't units. Most
+    /// words first, then longest: "fluid ounces" must go before "ounces" leaves "fluid" behind; sorted so the order is
+    /// the same on every launch.
+    private static let measurementWords: [String] =
+        Set(UnitConversion.unitSynonyms.keys)
+            .union(["bag", "bags", "box", "boxes", "about", "approximately", "roughly", "around",
+                    "to taste", "as needed", "optional"])
+            .sorted { lhs, rhs in
+                let lWords = lhs.split(separator: " ").count
+                let rWords = rhs.split(separator: " ").count
+                if lWords != rWords { return lWords > rWords }
+                return lhs.count != rhs.count ? lhs.count > rhs.count : lhs < rhs
+            }
+
     /// Lowercased, measurement words, leading amounts and (notes) dropped, spacing collapsed.
     private static func cleaned(_ ingredient: String) -> String {
         let cleaned = ingredient
             .trimmed
             .lowercased()
-        
-        let measurementWords = ["cup", "cups", "tablespoon", "tablespoons", "tbsp", "teaspoon", "teaspoons", "tsp",
-                               "ounce", "ounces", "oz", "pound", "pounds", "lb", "lbs", "gram", "grams", "g",
-                               "kilogram", "kilograms", "kg", "milliliter", "milliliters", "ml", "liter", "liters", "l",
-                               "pinch", "dash", "handful", "clove", "cloves", "piece", "pieces", "slice", "slices",
-                               "can", "cans", "package", "packages", "bag", "bags", "box", "boxes",
-                               "about", "approximately", "roughly", "around", "to taste", "as needed", "optional"]
         
         var normalized = cleaned
         for word in measurementWords {
@@ -222,7 +229,7 @@ struct IngredientNormalizer {
         }
     }
 
-    /// `cleaned` costs ~140 replacements; the plan and Still got? key every kitchen and plan line on each refresh.
+    /// `cleaned` costs ~375 replacements; the plan and Still got? key every kitchen and plan line on each refresh.
     private static let sameFoodCache = MemoCache<String, String>(maxSize: 200)
 
     /// `sameFoodKey` without `normalize`: the name as typed, with only a UK/US name (singular or plural) or a
