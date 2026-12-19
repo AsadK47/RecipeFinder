@@ -319,6 +319,8 @@ struct StepIngredientMatcherTests {
         "Add the remaining oil.",
         "Add half the oil.",
         "Add ½ the oil.",
+        "Add ⅕ the oil.",
+        "Add ⅙ the oil.",
         "Add a quarter of the oil.",
         "Add a third of the oil.",
         "Add a second third of the oil.",
@@ -383,6 +385,7 @@ struct StepIngredientMatcherTests {
         "Spread over about 1 cup frosting.",
         "Pour in 2 cups of the milk.",
         "Stir in a cup flour.",
+        "Spread over about ⅕ cup frosting.",
     ])
     func unitBeforeAnotherFood(step: String) {
         #expect(!used(step, ["peanut butter cups, chopped", "milk", "flour"]).contains(0))

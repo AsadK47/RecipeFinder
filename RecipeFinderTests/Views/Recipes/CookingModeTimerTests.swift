@@ -72,6 +72,18 @@ struct CookingModeTimerTests {
         #expect(CookingPlan.timerMinutes(in: text) == minutes)
     }
 
+    // Smell (13): the timer read only ½ ¼ ¾ ⅓ ⅔; every glyph in `NumberText.fractions` is an amount.
+    @Test("every fraction glyph reads as part of a duration", arguments: [
+        ("Simmer for 1⅕ hours", 72),
+        ("Rest for ⅙ hour", 10),
+        ("Braise for 2⅚ hours", 170),
+        ("Simmer for ⅛ hour", 8),
+        ("Bake for 1⅗ hours", 96),
+    ])
+    func everyFractionGlyph(text: String, minutes: Int) {
+        #expect(CookingPlan.timerMinutes(in: text) == minutes)
+    }
+
     // Reviewer 2026-11-26: "and a half" was dropped or read alone ("1 and a half hours" → 30) — undercooking risk.
     // Half a minute rounds to the nearest whole minute, as every other timer does.
     @Test("'and a half' adds half of the amount's unit", arguments: [
