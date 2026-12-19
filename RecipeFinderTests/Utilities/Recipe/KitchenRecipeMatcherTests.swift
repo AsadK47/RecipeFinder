@@ -143,4 +143,32 @@ struct KitchenRecipeMatcherTests {
         #expect(!KitchenRecipeMatcher.ingredientMatches("fresh mint leaves", "bay leaf"))
         #expect(KitchenRecipeMatcher.ingredientMatches("bay leaves", "bay leaf"))
     }
+
+    // MARK: - UK/US names (the catalogue adds "Eggplant", bundled recipes say "aubergine")
+
+    @Test("A UK name in the recipe matches its US name in the kitchen, and back", arguments: [
+        ("courgette", "zucchini"), ("aubergines", "eggplant"), ("eggplant", "aubergine"), ("rocket", "arugula"),
+        ("beetroot", "beets"), ("swede", "rutabaga"), ("sweetcorn", "corn"), ("garbanzo beans", "chickpeas"),
+    ])
+    func ukAndUSNamesMatch(recipeTerm: String, kitchenTerm: String) {
+        #expect(KitchenRecipeMatcher.ingredientMatches(recipeTerm, kitchenTerm))
+        #expect(KitchenRecipeMatcher.ingredientMatches(kitchenTerm, recipeTerm))
+        #expect(KitchenRecipeMatcher.ingredientMatches(
+            KitchenRecipeMatcher.MatchTerm(recipeTerm), KitchenRecipeMatcher.MatchTerm(kitchenTerm)))
+    }
+
+    @Test("Folding names keeps different foods apart", arguments: [
+        ("courgette", "cucumber"), ("aubergine", "egg"), ("rocket", "lettuce"), ("swede", "turnip"),
+    ])
+    func differentFoodsStayApart(recipeTerm: String, kitchenTerm: String) {
+        #expect(!KitchenRecipeMatcher.ingredientMatches(recipeTerm, kitchenTerm))
+    }
+
+    @Test("A kitchen \"Zucchini\" finds the courgette recipe")
+    func catalogueNameFindsUKRecipe() {
+        let ratatouille = recipe(["2 courgettes, sliced", "1 aubergine"])
+        #expect(KitchenRecipeMatcher.quickMatches(recipes: [ratatouille], kitchenItemNames: ["Zucchini"]).map(\.id)
+            == [ratatouille.id])
+        #expect(ratatouille.missingIngredients(from: ["Zucchini", "Eggplant"]).isEmpty)
+    }
 }
