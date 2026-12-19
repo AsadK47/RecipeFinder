@@ -117,4 +117,41 @@ import os
         sut.toggleItem("Beef")
         #expect(!sut.hasItem("Pork"))
     }
+
+    // MARK: - same food, UK/US names (IngredientNormalizer.strictFoodKey)
+
+    @Test("A UK name finds the catalogue name already At home", arguments: ["Courgette", "courgettes", "Zucchinis"])
+    func hasItem_findsSameFoodByUKOrUSName(_ name: String) {
+        let sut = makeSUT()
+        sut.addItem(name: "Zucchini")
+        #expect(sut.hasItem(name))
+    }
+
+    @Test func addItem_doesNotAddASecondLineForTheSameFood() {
+        let sut = makeSUT()
+        sut.addItem(name: "Zucchini")
+        sut.addItem(name: "Courgette")
+        #expect(sut.items.map(\.name) == ["Zucchini"])
+    }
+
+    @Test func toggleItem_removesTheSameFoodUnderItsOtherName() {
+        let sut = makeSUT()
+        sut.addItem(name: "Aubergine")
+        sut.toggleItem("Eggplant")
+        #expect(sut.items.isEmpty)
+        #expect(!sut.hasItem("Aubergine"))
+    }
+
+    @Test("Different foods stay apart", arguments: [
+        ("Dark soy sauce", "Light soy sauce"),
+        ("Caster sugar", "White Sugar"),
+        ("Salt", "Sea salt and vinegar crisps"),
+        ("Flour", "00 flour"),
+    ])
+    func addItem_keepsDifferentFoodsApart(_ first: String, _ second: String) {
+        let sut = makeSUT()
+        sut.addItem(name: first)
+        sut.addItem(name: second)
+        #expect(sut.items.count == 2)
+    }
 }

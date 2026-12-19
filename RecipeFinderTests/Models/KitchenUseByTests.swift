@@ -127,6 +127,18 @@ struct KitchenUseByTests {
         #expect(kitchen.inventoryItems.isEmpty)
     }
 
+    @Test("Taking a food out under its other name drops its set date")
+    func toggleOtherNameDropsDate() throws {
+        let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Zucchini", category: "Vegetables")])
+        let item = try #require(kitchen.items.first)
+        kitchen.setUseBy(today, for: item)
+
+        kitchen.toggleItem("Courgette", category: nil)
+
+        #expect(kitchen.items.isEmpty)
+        #expect(kitchen.inventoryItems.isEmpty)
+    }
+
     @Test("Clear all drops the set dates of what was At home")
     func clearAllDropsDates() throws {
         let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Chicken", category: "Meat")])
