@@ -204,13 +204,18 @@ struct IngredientNormalizer {
     }
     
     /// One key for "is this the same food?" between the plan and what's at home: the normalised name with a UK/US
-    /// name folded to the catalogue's (`FoodsList.synonyms`) and its last word singular, so "Courgettes" in a recipe
-    /// and "Zucchini" in the kitchen are one food. A key only — names shown to the cook stay as written.
+    /// name folded to the catalogue's (`FoodsList.synonyms`, singular or plural), so "Courgettes" in a recipe and
+    /// "Zucchini" in the kitchen are one food. A key only — names shown to the cook stay as written. Other plurals
+    /// aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
     static func sameFoodKey(_ name: String) -> String {
         let base = normalize(name).nameKey
-        let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[lastWordSingular(base)] ?? base
-        return lastWordSingular(folded.nameKey)
+        guard !unfoldedForMatching.contains(base) else { return base }
+        let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[lastWordSingular(base)]
+        return folded?.nameKey ?? base
     }
+
+    /// Synonyms fine for autocomplete but too loose to decide something is already at home.
+    private static let unfoldedForMatching: Set<String> = ["mince", "minces"]
 
     private static func lastWordSingular(_ key: String) -> String {
         var words = key.split(separator: " ").map(String.init)

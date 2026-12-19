@@ -215,13 +215,20 @@ struct WeekGroceryPlanTests {
         #expect(WeekGroceryPlan.empty.candidates.isEmpty)
     }
 
-    @Test("A UK name in the recipe matches the US name at home, and plurals match")
+    @Test("A UK name in the recipe matches the US name at home")
     func matchesUKAndUSNames() {
-        let plan = WeekGroceryPlan(summary: summary(["Courgettes", "Spring Onions", "Carrots", "Rice"]),
-                                   kitchenNames: ["Zucchini", "Green Onion", "carrot"])
+        let plan = WeekGroceryPlan(summary: summary(["Courgettes", "Spring Onions", "Rice"]),
+                                   kitchenNames: ["Zucchini", "Green Onion"])
 
         #expect(plan.candidates.map(\.name) == ["Rice"])
-        #expect(plan.skippedInKitchen == 3)
+        #expect(plan.skippedInKitchen == 2)
+    }
+
+    @Test("Black pepper at home isn't the peppers the plan needs; mince at home isn't beef mince")
+    func differentFoodsStillToBuy() {
+        let plan = WeekGroceryPlan(summary: summary(["Peppers", "Ground Beef"]), kitchenNames: ["Pepper", "Mince"])
+
+        #expect(plan.candidates.map(\.name) == ["Peppers", "Ground Beef"])
     }
 
     @Test("A list line under the other name counts toward the same food")

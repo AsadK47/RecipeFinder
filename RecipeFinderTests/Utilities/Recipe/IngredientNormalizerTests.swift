@@ -120,10 +120,10 @@ struct IngredientNormalizerTests {
 
     // MARK: - Same food across UK/US names and plurals
 
-    @Test("One key for the same food, whatever the UK/US name or plural", arguments: [
-        ("courgettes", "Zucchini"), ("Courgette", "zucchini"), ("aubergine", "Eggplants"),
+    @Test("One key for the same food, whatever the UK/US name", arguments: [
+        ("courgettes", "Zucchini"), ("Courgette", "zucchini"), ("aubergines", "Eggplant"),
         ("spring onions", "Green Onion"), ("mangetout", "Snow Peas"), ("double cream", "Heavy Cream"),
-        ("Carrots", "carrot"), ("garbanzo beans", "Chickpeas"),
+        ("garbanzo beans", "Chickpeas"), ("  ROCKET ", "Arugula"),
     ])
     func sameFoodKeyFoldsNames(recipe: String, kitchen: String) {
         #expect(IngredientNormalizer.sameFoodKey(recipe) == IngredientNormalizer.sameFoodKey(kitchen))
@@ -131,6 +131,7 @@ struct IngredientNormalizerTests {
 
     @Test("Different foods keep different keys", arguments: [
         ("courgette", "cucumber"), ("lamb mince", "Ground Beef"), ("rocket", "lettuce"), ("peas", "pea shoots"),
+        ("Peppers", "Pepper"), ("mince", "beef mince"), ("Cloves", "Clove"),
     ])
     func sameFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.sameFoodKey(lhs) != IngredientNormalizer.sameFoodKey(rhs))
