@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-19 · Tidier kitchen code · 132f44ed
+- For you: the kitchen works as before, on leaner code that makes the next kitchen improvements quicker to build.
+- Behind the build: six unused pieces of kitchen code were removed after a reviewer searched every target and found no remaining user, and the full test suite passed.
+
 ## 2026-12-19 · One list of settings for Reset · 0e9a467e
 - For you: Reset now reads every setting from one shared list, so each new setting returns to its default with the rest when you start fresh.
 - Behind the build: a test refuses any setting stored outside that list, and two reviewers checked every stored key kept its old name so your choices carry over.
