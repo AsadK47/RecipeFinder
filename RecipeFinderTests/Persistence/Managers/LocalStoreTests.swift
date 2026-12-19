@@ -156,11 +156,14 @@ import Foundation
 
     // MARK: - clearRetiredKeys (launch)
 
-    /// Pinned literally: the old toolbar cook timer (retired 2026-12-06, one timer home) saved these.
+    /// Pinned literally: the old toolbar cook timer (retired 2026-12-06, one timer home) saved these, plus the
+    /// retired screen choices `recipes.mode` / `today.eatAt` (vision reset 2026-11-29) and the never-read
+    /// `appearanceMode` (superseded by `preferredColorScheme`).
     @Test func clearRetiredKeys_listsTheOldTimerKeys() {
         #expect(LocalStore.retiredKeys == [
             "recipeTimer.duration", "recipeTimer.remaining", "recipeTimer.isRunning",
-            "recipeTimer.isPaused", "recipeTimer.endDate"
+            "recipeTimer.isPaused", "recipeTimer.endDate",
+            "recipes.mode", "today.eatAt", "appearanceMode"
         ])
     }
 
@@ -182,15 +185,25 @@ import Foundation
 
     // MARK: - clearPreferences (Reset, Privacy §4.3)
 
-    /// Pinned literally so dropping a key from the list fails here. `recipes.mode` and `today.eatAt` are retired
-    /// (vision reset 2026-11-29) and stay listed so an older copy is still cleared.
+    /// Pinned literally so dropping or renaming a key (an existing cook's stored choice) fails here.
     @Test func clearPreferences_listsEverySetting() {
         #expect(LocalStore.unprefixedPreferenceKeys == [
-            "appearanceMode", "preferredColorScheme", "keepScreenAwake", "measurementSystem", "webSearchEngine",
+            "preferredColorScheme", "keepScreenAwake", "measurementSystem", "webSearchEngine",
             "timerNotifications", "shoppingListReminders", "reminderTime", "skipRecipeDeleteConfirmation",
-            "groceriesStoreFilter", "groceries.mode", "recipes.mode", "today.eatAt",
+            "groceriesStoreFilter", "groceries.mode",
             "hasTickedIngredient", "ingredientPulseCount", "hasSeenAddRecipeTip"
         ])
+    }
+
+    /// Reset iterates `PreferenceKey`, so declaring a preference there is all it takes to have Reset clear it.
+    @Test func clearPreferences_isEveryPreferenceKey() {
+        #expect(LocalStore.unprefixedPreferenceKeys == Set(PreferenceKey.allCases.map(\.rawValue)))
+        #expect(GroceriesMode.modeKey == PreferenceKey.groceriesMode.rawValue)
+    }
+
+    /// A retired key is cleared at launch, never re-declared as a live preference.
+    @Test func retiredKeys_areNotLivePreferences() {
+        #expect(LocalStore.retiredKeys.isDisjoint(with: LocalStore.unprefixedPreferenceKeys))
     }
 
     @MainActor @Test func clearPreferences_coversEveryListedKey_andLeavesTheRest() throws {
@@ -209,8 +222,9 @@ import Foundation
         #expect(store.bool(forKey: SyncPreference.key))
     }
 
-    /// Scans the app source so a new `@AppStorage` preference can't silently survive Reset: every literal key must be
-    /// in a Reset list or a named exemption, and every constant-keyed one must be a known expression.
+    /// Scans the app source so a new `@AppStorage` preference can't silently survive Reset: a literal key is refused
+    /// (declare it in `PreferenceKey`, which Reset iterates) unless named exempt, and every constant-keyed one must be
+    /// a `PreferenceKey` case or a known expression.
     @MainActor @Test func clearPreferences_coversEveryAppStorageKeyInTheApp() throws {
         let appDir = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -219,12 +233,12 @@ import Foundation
             ThemeStore.storageKey             // Reset sets the theme itself
         ]
         let knownConstantKeys: Set<String> = [
-            "GroceriesMode.modeKey",
+            "GroceriesMode.modeKey",  // == PreferenceKey.groceriesMode.rawValue (pinned above)
             "RecentWebSearches.storageKey", "LocalStore.keyPrefix + SundayPlanNudge.settingKey",
             // Read-only mirror of the iCloud switch; kept through Reset (`SyncPreference.keptThroughReset`).
             "LocalStore.keyPrefix + SyncPreference.wantedKey"
         ]
-        let covered = LocalStore.unprefixedPreferenceKeys.union(LocalStore.unprefixedUserDataKeys).union(exempt)
+        let preferenceExprs = Set(PreferenceKey.allCases.map { "PreferenceKey.\($0).rawValue" })
         let literal = try Regex(#"@AppStorage\("([^"]+)""#)
         let constant = try Regex(#"@AppStorage\(([^"\)][^\)]*)\)"#)
         let files = try #require(FileManager.default.enumerator(at: appDir, includingPropertiesForKeys: nil))
@@ -234,13 +248,13 @@ import Foundation
             for match in source.matches(of: literal) {
                 scanned += 1
                 let key = String(source[try #require(match.output[1].range)])
-                #expect(key.hasPrefix(LocalStore.keyPrefix) || covered.contains(key),
-                        "\(url.lastPathComponent): @AppStorage(\"\(key)\") isn't cleared by Reset")
+                #expect(exempt.contains(key),
+                        "\(url.lastPathComponent): @AppStorage(\"\(key)\") — declare it in PreferenceKey so Reset clears it")
             }
             for match in source.matches(of: constant) {
                 scanned += 1
                 let expr = String(source[try #require(match.output[1].range)])
-                #expect(knownConstantKeys.contains(expr),
+                #expect(knownConstantKeys.contains(expr) || preferenceExprs.contains(expr),
                         "\(url.lastPathComponent): @AppStorage(\(expr)) — add it to a Reset list or this test")
             }
         }
