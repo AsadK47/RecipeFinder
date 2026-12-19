@@ -113,6 +113,11 @@ struct RecipeParserExtractTimeTests {
             ("Cook time: 1 1/2 - 2 hours", 120),
             ("Cook time: ½ to 1 hour", 60),
             ("Cook time: ¼ to ½ hour until golden", 30),
+            // Fifths and sixths: the label's glyph class held five glyphs, so these read nothing or the left side.
+            ("Cook time: 1⅕ hours", 72),
+            ("Cook time: ⅙ hour", 10),
+            ("Cook time: 1 - 1⅕ hours", 72),
+            ("Cook time: ⅙ to ⅕ hour", 12),
         ]
     )
     func unitRange(text: String, expected: Int) {

@@ -124,6 +124,9 @@ import Testing
         // A next label with no colon ended nothing, so the range read 45 (reviewer + challenger 2026-12-14).
         ("Prep 45 minutes to 1 hour Cook 30 minutes", 60, 30),
         ("Prep 1 hr 30-45 min | Cook 20 min", 105, 20),
+        // Fifths and sixths: the label's glyph class held five glyphs (Smell 13).
+        ("Prep ⅙ hour\nCook 1⅕ hours", 10, 72),
+        ("Prep 1 - 1⅕ h\nCook ⅙ to ⅕ hour", 72, 12),
     ])
     func rangesAndClockTimes(text suffix: String, expectedPrep: Int, expectedCook: Int) {
         let full = """
