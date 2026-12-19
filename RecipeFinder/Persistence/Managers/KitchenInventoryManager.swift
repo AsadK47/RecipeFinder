@@ -135,14 +135,6 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
         inventoryNameSet = Set(loaded.map { $0.name.nameKey })
     }
 	
-	func getItems() -> [KitchenItem] {
-		return items
-	}
-	
-	func getInventoryItems() -> [KitchenInventoryModel] {
-		return inventoryItems
-	}
-	
 	func addInventoryItem(_ item: KitchenInventoryModel) {
 		guard !inventoryItems.contains(where: { $0.name.nameKey == item.name.nameKey }) else {
 			HapticManager.shared.warning()
@@ -285,22 +277,6 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 	
 	func lowStockItems() -> [KitchenInventoryModel] {
 		inventoryItems.filter { $0.needsRestock }
-	}
-	
-	func itemsByCategory() -> [(category: IngredientCategory, items: [KitchenInventoryModel])] {
-		let categories = IngredientCategory.allCases
-		return categories.compactMap { category in
-			let categoryItems = inventoryItems.filter { $0.category == category }
-			return categoryItems.isEmpty ? nil : (category, categoryItems)
-		}
-	}
-	
-	func itemsByStorageLocation() -> [(location: StorageLocation, items: [KitchenInventoryModel])] {
-		let locations = StorageLocation.allCases
-		return locations.compactMap { location in
-			let locationItems = inventoryItems.filter { $0.storageLocation == location }
-			return locationItems.isEmpty ? nil : (location, locationItems)
-		}
 	}
 	
 	private func migrateOldDataIfNeeded() {

@@ -99,23 +99,6 @@ enum IngredientCategory: String, Codable, CaseIterable {
         let raw = try decoder.singleValueContainer().decode(String.self)
         self = IngredientCategory(rawValue: raw) ?? .other
     }
-
-    var icon: String {
-        switch self {
-        case .produce: return "leaf.fill"
-        case .dairy: return "drop.fill"
-        case .meat: return "fork.knife"
-        case .grains: return "basket.fill"
-        case .spices: return "sparkles"
-        case .condiments: return "eyedropper.full"
-        case .beverages: return "cup.and.saucer.fill"
-        case .snacks: return "bag.fill"
-        case .frozen: return "snowflake"
-        case .canned: return "cylinder.fill"
-        case .baking: return "birthday.cake.fill"
-        case .other: return "shippingbox.fill"
-        }
-    }
 }
 
 enum StorageLocation: String, Codable, CaseIterable {
@@ -129,15 +112,5 @@ enum StorageLocation: String, Codable, CaseIterable {
     init(from decoder: Decoder) throws {
         let raw = try decoder.singleValueContainer().decode(String.self)
         self = StorageLocation(rawValue: raw) ?? .pantry
-    }
-
-    var icon: String {
-        switch self {
-        case .pantry: return "cabinet.fill"
-        case .fridge: return "refrigerator.fill"
-        case .freezer: return "snowflake"
-        case .cabinet: return "archivebox.fill"
-        case .counter: return "square.grid.3x3.fill"
-        }
     }
 }
