@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-19 · Strict food key (48166254..f7670b50)
+- **Groceries add check** (2026-12-19, f7670b50): `strictFoodKey` = `sameFoodKey` minus `normalize` — its whole-word fallback folded Dark/Light soy sauce, sea salt crisps→Salt, 00 flour→Flour (parked attempt 954aea8e). Plurals fold only for catalogue names (Carrots ≠ carrot, as the merge always kept them). Synonyms that are their own product (caster/castor sugar, streaky bacon, ground chuck/sirloin) stay apart for adding only; `sameFoodKey` (plan↔kitchen) unchanged. iCloud fold `ShoppingListModel.sameItemKey` stays `nameKey`: the fold keeps the larger quantity, so a food key would silently collapse saved Zucchini + Courgette lines (challenger). Kitchen Quick add left on `nameKey` because its tap toggles by name — a synonym ✓ would add, not remove.
+
 ## 2026-12-19 · Same food key (22c99930..39af5fc3)
 - **UK/US names plan↔kitchen** (2026-12-19, 39af5fc3): a match-only key (`IngredientNormalizer.sameFoodKey`) instead of folding names in `normalize`, which would have shown "Zucchini" on a British list (F10). Rejected: singularising every last word (challenger: "Peppers" at home matched black "Pepper", "Cloves" ≠ "Clove") — only synonym keys and the catalogue's own names fold plurals; bare "mince" stays itself (lamb/turkey mince in UK use) though autocomplete still maps it to Ground Beef. Accepted: caster sugar counts as white sugar at home. `ShoppingListManager.addItem` still merges by `nameKey`, so a top-up beside a "Zucchini" line gets its own "Courgette" line (amount right).
 
