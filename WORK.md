@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ⏸ builder agent 2026-12-19 03:40 Smell (11) Groceries add check: `agent/same-food-key-add` 954aea8e **not landing** — reviewer + challenger both showed `sameFoodKey` (via `normalize`) folds different foods for an add guard and the `addItem` merge disagrees; redesign written into BACKLOG Smells (11). Leftover branches: `agent/same-food-key-add`, `-red`. Red run 50426461583 of the landed item ✅ failed on its new tests (IngredientNormalizerTests.swift:129, StillGotCheckTests.swift:81).
 - ✅ builder agent 2026-12-19 01:40 Smell dup sweep (11): `agent/same-food-key` **landed** 39af5fc3 (BACKLOG Log). Red run 50426461583 (`agent/same-food-key-red`, stub) still running at landing — read it next run, add its result to the Log line.
 - ✅ builder agent 2026-12-19 01:00 CI: `agent/ci-paths-ignore-sim-labels` **landed** b0047560 (BACKLOG Log).
 - ✅ builder agent 2026-12-19 00:25 CI: `agent/ci-quiet-calaccessd` **landed** fc87477d (BACKLOG Log): calaccessd, syncdefaultsd, homed, routined booted out; green 50415041187. Host settle still hits its 300 s cap (load 27) — next CI read: main's next Build & Test `slow` annotations for the next hot daemon; intelligencetasksd crash loop still unchecked.
@@ -63,6 +64,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-19 03:55:** Smell (11) add check parked (design wrong, see BACKLOG Smells (11)). Next: strict same-food key (nameKey → synonyms + catalogue plurals, no `normalize`) for `GroceriesMode.contains`, `GrocerySuggestions` and `ShoppingListManager.addItem` merge, on a fresh `agent/strict-food-key` from main, tests first incl. Dark/Light soy sauce, Salt/crisps, Salmon/smoked salmon fillet, Flour/00 flour apart.
 **Done 2026-12-19 02:00:** Smell (11) landed 39af5fc3. Next: confirm red run 50426461583 failed on the new tests; then (11) leftovers — UseSoon.swift:47 + GroceriesMode.swift:65 use `sameFoodKey`, own branch, test first; launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 01:00:** Inbox 🟡 sim-labels.sh paths-ignore landed b0047560 (green 50419431549). No red run since fc87477d to read intelligencetasksd from. Next: launch lane still blocked (website privacy.html, owner's look, owner Mac art) → on the next red/cancelled Build & Test read its annotations for intelligencetasksd / the next hot daemon; else the top Smell per BACKLOG.
 **Done 2026-12-19 00:25:** CI quiet list +4 landed fc87477d. Next: launch lane still blocked (Recently deleted → website privacy.html; Launch kit → owner's look; breakfasts → owner Mac art) → CI lane: check intelligencetasksd's crash loop on the next red run (`gh api …/check-runs/<job>/annotations`), else the next Smell / Queue item per BACKLOG.
