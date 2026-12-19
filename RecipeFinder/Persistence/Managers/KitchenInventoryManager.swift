@@ -372,20 +372,24 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 	func putAway(_ names: [String]) {
 		let now = Date()
 		var updated = items
+		var putAwayNames: [String] = []
 		for name in names {
 			let trimmed = name.trimmed
 			guard !trimmed.isEmpty else { continue }
 			let key = IngredientNormalizer.strictFoodKey(trimmed)
 			if let index = updated.firstIndex(where: { IngredientNormalizer.strictFoodKey($0.name) == key }) {
 				updated[index].dateAdded = now
+				// The line's own name: a "Courgette" bought tops up "Zucchini", whose old date must go too.
+				putAwayNames.append(updated[index].name)
 			} else {
+				putAwayNames.append(trimmed)
 				updated.append(KitchenItem(name: trimmed, category: CategoryClassifier.normalizedCategory(nil, for: trimmed),
 				                           dateAdded: now))
 			}
 		}
 		guard updated != items else { return }
 		saveItems(updated)
-		dropUseBy(named: names)
+		dropUseBy(named: putAwayNames)
 	}
 
 	func stillHave(_ item: KitchenItem) {

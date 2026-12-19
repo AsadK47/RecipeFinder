@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-19 08:35 Smell (11) Kitchen Quick add + `KitchenInventoryManager` add/toggle/hasItem/putAway on `strictFoodKey`: `agent/kitchen-strict-food-key` (70166a86), red tests `agent/kitchen-strict-food-key-red` (7e5fc64c, run 50466123608). Reviewer 1 fixed: putAway kept `nameKey` → duplicate pair → toggle took the wrong line.
 - ✅ builder agent 2026-12-19 07:35 Smell (11) 🟡 plan-match looseness: `agent/plan-match-whole-word` **landed** 92655498 (BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 05:35 Smell (11) leftover kitchen↔recipe UK/US: `agent/kitchen-match-uk-us` **landed** 8ac966fb (BACKLOG Log). Leftovers `-red`, `-red2`.
 - ✅ builder agent 2026-12-19 04:35 Smell (11) Groceries add check: `agent/strict-food-key` **landed** f7670b50 (BACKLOG Log). Leftover branches: `agent/strict-food-key-red`, `agent/kitchen-add-same-food(-red)`, `agent/same-food-key(-red)`, `agent/same-food-key-add(-red)`.
