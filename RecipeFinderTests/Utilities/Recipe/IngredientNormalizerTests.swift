@@ -133,9 +133,19 @@ struct IngredientNormalizerTests {
     @Test("Different foods keep different keys", arguments: [
         ("courgette", "cucumber"), ("lamb mince", "Ground Beef"), ("rocket", "lettuce"), ("peas", "pea shoots"),
         ("Peppers", "Pepper"), ("mince", "beef mince"), ("Cloves", "Clove"),
+        ("Sea salt and vinegar crisps", "Salt"), ("Hot sauce and fish sauce", "Fish Sauce"),
+        ("Smoked salmon fillet", "Salmon"),
     ])
     func sameFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.sameFoodKey(lhs) != IngredientNormalizer.sameFoodKey(rhs))
+    }
+
+    /// The plan already holds `normalize`d names, so a whole name in the map still folds; only a food containing one doesn't.
+    @Test("Same-food key still folds a whole mapped name", arguments: [
+        ("Sea salt", "Salt"), ("salmon fillet", "Salmon"), ("Minced garlic", "Garlic"), ("2 cups sea salt", "Salt"),
+    ])
+    func sameFoodKeyFoldsWholeMappedNames(lhs: String, rhs: String) {
+        #expect(IngredientNormalizer.sameFoodKey(lhs) == IngredientNormalizer.sameFoodKey(rhs))
     }
 
     /// The add guard and the shopping list's merge: one food under its UK/US name, singular or catalogue plural.
