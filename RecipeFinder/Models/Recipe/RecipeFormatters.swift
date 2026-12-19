@@ -63,8 +63,18 @@ enum NumberText {
         "\u{2008}", "\u{2009}", "\u{200A}", "\u{202F}", "\u{205F}", "\u{3000}"
     ]
 
-    /// Every unicode fraction glyph the parsers map to ASCII (kept in step with `IngredientLineParser`'s map by a test).
-    static let fractionGlyphs: Set<Character> = ["¼", "½", "¾", "⅓", "⅔", "⅛", "⅜", "⅝", "⅞", "⅕", "⅖", "⅗", "⅘", "⅙", "⅚"]
+    /// The one table of unicode fraction glyphs: timers, recipe times and ingredient amounts all read a glyph from it.
+    static let fractions: [(glyph: Character, top: Int, bottom: Int)] = [
+        ("¼", 1, 4), ("½", 1, 2), ("¾", 3, 4), ("⅓", 1, 3), ("⅔", 2, 3), ("⅛", 1, 8), ("⅜", 3, 8), ("⅝", 5, 8),
+        ("⅞", 7, 8), ("⅕", 1, 5), ("⅖", 2, 5), ("⅗", 3, 5), ("⅘", 4, 5), ("⅙", 1, 6), ("⅚", 5, 6)
+    ]
+    /// Each glyph as a value: "½" → 0.5.
+    static let fractionValues: [Character: Double] = Dictionary(
+        uniqueKeysWithValues: fractions.map { ($0.glyph, Double($0.top) / Double($0.bottom)) }
+    )
+    /// Every glyph, for a regex character class or a `contains` check.
+    static let fractionGlyphString = String(fractions.map(\.glyph))
+    static let fractionGlyphs = Set(fractionGlyphString)
 
     /// A dash between a digit and a glyph joins a mixed number ("1-½" → "1½"): a glyph is below any whole number,
     /// so it is never a range. The one dash rule for timers, recipe times and ingredient amounts. `acrossSpaces` also
@@ -94,10 +104,7 @@ enum NumberText {
 
 enum TimeExtractor {
     /// Fraction glyphs as values. A glyph is always a fraction (it can't mean "or"), so it skips the slash rule below.
-    private static let vulgarFractions: [Character: Double] = [
-        "¼": 1 / 4, "½": 1 / 2, "¾": 3 / 4, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 1 / 8, "⅜": 3 / 8, "⅝": 5 / 8, "⅞": 7 / 8,
-        "⅕": 1 / 5, "⅖": 2 / 5, "⅗": 3 / 5, "⅘": 4 / 5, "⅙": 1 / 6, "⅚": 5 / 6
-    ]
+    private static let vulgarFractions = NumberText.fractionValues
 
     /// ½, ⅓, ⅔, ¼, ¾ — the fractions a recipe time is written in; nil for anything else.
     private static func timeFraction(top: Substring, bottom: Substring) -> Double? {

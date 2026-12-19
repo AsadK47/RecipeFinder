@@ -266,9 +266,8 @@ struct RecipeParser {
         value.flatMap { (1...100).contains($0) ? $0 : nil }
     }
 
-    /// Every vulgar-fraction glyph the parsers recognise — one list so no path silently misses "⅕" etc.
-    /// (IngredientLineParser.normaliseUnicodeFractions maps each of these; a test keeps the two in step.)
-    static let unicodeFractionCharacters = "¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚"
+    /// Every vulgar-fraction glyph the parsers recognise (`NumberText.fractions`), so no path silently misses "⅕".
+    static let unicodeFractionCharacters = NumberText.fractionGlyphString
 
     /// Every list/checkbox glyph sites and captions prepend to rows (bullets, dashes, arrows, WPRM "▢" boxes) — one set so every
     /// parser strips the same markers. Emoji bullets are TextRecipeParser-only (captions).

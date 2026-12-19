@@ -119,7 +119,7 @@ struct CookingPlan: Equatable {
         options: [.caseInsensitive]
     )
 
-    private static let fractions: [Character: Double] = ["½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 1.0 / 3, "⅔": 2.0 / 3]
+    private static let fractions = NumberText.fractionValues
 
     /// The number an amount stands for: "an" → 1, "half an"/"a half" → 0.5, "1½" / "1 1/2" → 1.5, "½" → 0.5,
     /// "two and a half" → 2.5.

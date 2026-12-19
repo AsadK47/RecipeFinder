@@ -281,18 +281,12 @@ enum IngredientLineParser {
     // MARK: - Unicode fractions
 
     static func normaliseUnicodeFractions(_ s: String) -> String {
-        let map: [(Character, String)] = [
-            ("¼", "1/4"), ("½", "1/2"), ("¾", "3/4"),
-            ("⅓", "1/3"), ("⅔", "2/3"),
-            ("⅛", "1/8"), ("⅜", "3/8"), ("⅝", "5/8"), ("⅞", "7/8"),
-            ("⅕", "1/5"), ("⅖", "2/5"), ("⅗", "3/5"), ("⅘", "4/5"),
-            ("⅙", "1/6"), ("⅚", "5/6")
-        ]
         // "1⁄2" (U+2044) and "1‑1/2" (U+2011) as ASCII first, the same reading as timers and recipe times.
         var result = NumberText.joiningDashedFractions(NumberText.plain(s))
-        for (char, replacement) in map {
+        guard result.contains(where: NumberText.fractionGlyphs.contains) else { return result }
+        for fraction in NumberText.fractions {
             // Surround with spaces so "1½" → "1 1/2 " rather than "11/2 ".
-            result = result.replacingOccurrences(of: String(char), with: " \(replacement) ")
+            result = result.replacingOccurrences(of: String(fraction.glyph), with: " \(fraction.top)/\(fraction.bottom) ")
         }
         return result
     }
