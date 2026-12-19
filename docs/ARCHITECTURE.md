@@ -135,7 +135,7 @@ runs on the kept copy. `CookingStreakManager` uses the older one-shot `LegacyBlo
 
 - Settings → Reset (`ResetSettingsView.resetToDefault`): `PersistenceController.deleteAllRecipes()` batch-
   deletes photo rows then recipes; `LocalStore.clearAll(keeping: SyncPreference.keptThroughReset)` + `clearPreferences()` (global `@AppStorage`
-  settings; `LocalStoreTests` scans the source so a new key must join a Reset list); photo files are
+  settings, every `PreferenceKey` case; `LocalStoreTests` refuses a literal `@AppStorage` key, so a new one must be a case); photo files are
   deleted only if the recipes really went; `RecipeStore.load()` re-seeds; then each manager's `removeAll…` runs.
 - `MirroredSnapshot.removeAll()` records `wipePending.<key>`, retried on each `load()` until the store is emptied, so a
   failed delete never brings data back.
