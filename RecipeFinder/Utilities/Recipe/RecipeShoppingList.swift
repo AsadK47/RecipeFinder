@@ -5,17 +5,24 @@ import Foundation
 enum RecipeShoppingList {
     /// Cupboard measures: you buy a jar or bottle, not "⅛ tsp". Grocery quantities are whole numbers, so these
     /// used to round up to "1 tsp" and then sum across recipes into nonsense like "Salt 2 tsp".
+    /// Canonical tokens (`UnitConversion.canonicalUnit`), so "Tbs", "cucharadita" and "大さじ" count too.
     private static let cupboardUnits: Set<String> = [
-        "tsp", "teaspoon", "teaspoons", "tbsp", "tablespoon", "tablespoons",
-        "pinch", "pinches", "dash", "dashes", "splash", "drizzle", "sprinkle", "to taste",
+        "tsp", "tbsp", "pinch", "dash", "splash", "drizzle", "sprinkle", "to taste",
     ]
 
     /// Bulk units whose fractional amounts are better expressed as a whole smaller unit (0.5 kg → 500 g).
+    /// Keyed by canonical token: "kilo", "litros" and "pounds" step down like "kg", "l" and "lbs".
     private static let smallerUnit: [String: (unit: String, factor: Double)] = [
-        "kg": ("g", 1000), "kilogram": ("g", 1000), "kilograms": ("g", 1000),
-        "l": ("ml", 1000), "litre": ("ml", 1000), "litres": ("ml", 1000), "liter": ("ml", 1000), "liters": ("ml", 1000),
-        "lb": ("oz", 16), "lbs": ("oz", 16), "pound": ("oz", 16), "pounds": ("oz", 16),
+        "kg": ("g", 1000), "l": ("ml", 1000), "lbs": ("oz", 16),
     ]
+
+    /// `UnitConversion.canonicalUnit`, retried without a trailing full stop ("tbsp." → "tbsp") when the unit as
+    /// written isn't a known spelling — a dot inside one ("c. à s.") is part of the spelling.
+    static func canonicalUnitKey(_ unit: String) -> String {
+        let canonical = UnitConversion.canonicalUnit(unit)
+        if UnitConversion.unitSynonyms[canonical] != nil { return canonical }
+        return UnitConversion.canonicalUnit(unit.trimmingCharacters(in: .whitespaces.union(.init(charactersIn: "."))))
+    }
 
     /// A grocery line: normalized buy-name, whole-number quantity (min 1) and unit, for the recipe scaled by
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
@@ -23,7 +30,7 @@ enum RecipeShoppingList {
         let name = IngredientNormalizer.normalize(ingredient.mainIngredientName)
         guard !name.isEmpty else { return nil }
 
-        let unitKey = ingredient.unit.trimmingCharacters(in: .whitespaces.union(.init(charactersIn: "."))).lowercased()
+        let unitKey = canonicalUnitKey(ingredient.unit)
         if cupboardUnits.contains(unitKey) {
             return (name: name, quantity: 1, unit: "")
         }
