@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-19 19:35 Smell (6) slice 1 dead inventory API: `agent/kitchen-dead-category-api` 132f44ed (deletes `itemsByCategory`, `itemsByStorageLocation`, kitchen `getItems`/`getInventoryItems`, `IngredientCategory.icon`, `StorageLocation.icon` — 0 callers in app/tests). Waiting on Build & Test. Rest of (6) = merging `KitchenInventoryModel` into `KitchenItem` + `IngredientCategory` → `CategoryClassifier` names: persisted fields (Core Data `category` string, backups) → needs owner OK on model change.
 - ✅ builder agent 2026-12-19 18:35 Smell (18) PreferenceKey: `agent/preference-key` **landed** 0e9a467e (green 50524850515; BACKLOG Log).
 - ✅ builder agent 2026-12-19 17:35 Smell (17) test factories: `agent/test-managers-meal-planning` **landed** e2b954b1 (green 50518313223; BACKLOG Log). Smells (14) (15) (16) were already done (PrepAhead gone, `nameKey` used, recipeTimer keys retired).
 - ✅ builder agent 2026-12-19 16:35 Smell (13) last part digits: `agent/number-text-digits` **landed** 4f875927 (BACKLOG Log). Leftover `-red`.
