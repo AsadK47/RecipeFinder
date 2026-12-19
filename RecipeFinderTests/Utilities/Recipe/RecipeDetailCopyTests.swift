@@ -39,15 +39,9 @@ import Testing
         #expect(RecipeDetailCopy.presetTitle(minutes: minutes) == expected)
     }
 
-    @Test(arguments: [("15 minutes", "15 min"), ("1 minute", "1 min"), ("2 hours", "2 hr"), ("1 hour", "1 hr"),
-                      ("1 hr 30 min", "1 hr 30 min"), ("Not set", "Not set")])
-    func factTimesAreShortened(display: String, expected: String) {
-        #expect(RecipeDetailCopy.shortTime(display) == expected)
-    }
-
     // Design pass (6): the facts card is one neutral line — "10 + 50 min · Serves 8".
     @Test(arguments: [(10, 50, "10 + 50 min"), (0, 50, "50 min"), (10, 0, "10 min"),
-                      (15, 90, "15 min + 1 hr 30 min"), (60, 120, "1 hr + 2 hr")])
+                      (15, 90, "15 min + 1 hr 30 min"), (60, 120, "1 hr + 2 hr"), (45, 60, "45 min + 1 hr")])
     func timesLineReadsPrepPlusCook(prep: Int, cook: Int, expected: String) {
         #expect(RecipeDetailCopy.timesLine(prepMinutes: prep, cookMinutes: cook) == expected)
     }

@@ -194,6 +194,13 @@ struct TimeExtractorTests {
         #expect(DurationFormatter.label(minutes: minutes) == expected)
     }
 
+    @Test("Short label: min under an hour, then hr/min", arguments: [
+        (0, "0 min"), (1, "1 min"), (45, "45 min"), (60, "1 hr"), (120, "2 hr"), (90, "1 hr 30 min"),
+    ])
+    func shortLabel(minutes: Int, expected: String) {
+        #expect(DurationFormatter.label(minutes: minutes, style: .short) == expected)
+    }
+
     @Test("Countdown clock shows minutes:seconds, hours only when there are some", arguments: [
         (720, "12:00"), (45, "0:45"), (3900, "1:05:00"), (0, "0:00"), (-3, "0:00"), (59, "0:59"), (3909, "1:05:09"),
     ])
