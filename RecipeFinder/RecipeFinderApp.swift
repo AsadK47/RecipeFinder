@@ -26,7 +26,7 @@ struct RecipeFinderApp: App {
         SyncPreference.applyAtLaunch(in: .shared)
         // Hang and crash reports from earlier runs arrive through this (issue #16).
         DiagnosticReporter.shared.start()
-        // State left by features that are gone (the old toolbar cook timer).
+        // State left by features that are gone (`LocalStore.retiredKeys`: old toolbar timer, retired screen choices).
         LocalStore.shared.clearRetiredKeys()
 
         #if DEBUG
