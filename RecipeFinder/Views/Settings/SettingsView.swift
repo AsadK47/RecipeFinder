@@ -14,11 +14,10 @@ struct SettingsTabView: View {
     /// Type-erased: Profile pushes recipes (UUID) and taste traits onto the same stack.
     @State private var path = NavigationPath()
     @State private var profileImage: UIImage?
-    @AppStorage("appearanceMode") private var appearanceMode: AppearanceMode = .system
-    @AppStorage("measurementSystem") private var measurementSystem: MeasurementSystem = .metric
-    @AppStorage("webSearchEngine") private var webSearchEngine = WebRecipeSearchEngine.default.rawValue
-    @AppStorage("keepScreenAwake") private var keepScreenAwake = false
-    @AppStorage("skipRecipeDeleteConfirmation") private var skipDeleteConfirmation = false
+    @AppStorage(PreferenceKey.measurementSystem.rawValue) private var measurementSystem: MeasurementSystem = .metric
+    @AppStorage(PreferenceKey.webSearchEngine.rawValue) private var webSearchEngine = WebRecipeSearchEngine.default.rawValue
+    @AppStorage(PreferenceKey.keepScreenAwake.rawValue) private var keepScreenAwake = false
+    @AppStorage(PreferenceKey.skipRecipeDeleteConfirmation.rawValue) private var skipDeleteConfirmation = false
     /// The iCloud switch as `SyncPreference.setWanted` stores it (LocalStore's prefix); nil until first touched, when
     /// `SyncPreference.isWanted` falls back to this launch's setting. Read here so the row updates on Back.
     @AppStorage(LocalStore.keyPrefix + SyncPreference.wantedKey) private var iCloudSyncWanted: Bool?

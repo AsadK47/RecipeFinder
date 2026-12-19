@@ -5,7 +5,7 @@ import SwiftUI
 struct CookingTimerStrip: View {
     @Environment(\.cookingTimers) private var cookingTimers
     /// Settings → Timer alerts; switched off there, no alert is expected, so the off note stays away.
-    @AppStorage("timerNotifications") private var timerAlerts = true
+    @AppStorage(PreferenceKey.timerNotifications.rawValue) private var timerAlerts = true
 
     var body: some View {
         if !cookingTimers.timers.isEmpty {

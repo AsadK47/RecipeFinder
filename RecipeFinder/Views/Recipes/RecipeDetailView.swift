@@ -44,10 +44,10 @@ struct RecipeDetailView: View {
     @Environment(\.foodPreferences) private var foodPreferences
     /// The food card's Contains line and clash warning; rebuilt when the recipe or preferences change.
     @State var dietNotice: RecipeDietNotice
-    @AppStorage("measurementSystem") var measurementSystem: MeasurementSystem = .metric
+    @AppStorage(PreferenceKey.measurementSystem.rawValue) var measurementSystem: MeasurementSystem = .metric
     // Once the cook has ticked an ingredient, the first circle stops pulsing (it replaces the old hint text).
-    @AppStorage("hasTickedIngredient") var hasTickedIngredient = false
-    @AppStorage("ingredientPulseCount") var ingredientPulseCount = 0
+    @AppStorage(PreferenceKey.hasTickedIngredient.rawValue) var hasTickedIngredient = false
+    @AppStorage(PreferenceKey.ingredientPulseCount.rawValue) var ingredientPulseCount = 0
     // Decided once per screen visit, so collapsing/expanding the section can't use up the pulse cap.
     @State var pulsesFirstIngredient = false
     @State private var didCountPulseVisit = false

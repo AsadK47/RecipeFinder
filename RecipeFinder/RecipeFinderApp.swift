@@ -46,7 +46,7 @@ struct RecipeFinderApp: App {
                 UserDefaults.standard.set(AppTheme.ThemeType.teal.rawValue, forKey: ThemeStore.storageKey)
                 let args = ProcessInfo.processInfo.arguments
                 UserDefaults.standard.set(args.contains("-ui-dark") ? 2 : args.contains("-ui-light") ? 1 : 0,
-                                          forKey: "preferredColorScheme")
+                                          forKey: PreferenceKey.preferredColorScheme.rawValue)
             }
             Self.prepareSharedFileForUITesting()
             if ProcessInfo.processInfo.arguments.contains("-show-badge-reveal") {
@@ -257,8 +257,8 @@ struct AppRootView: View {
     /// cold launch doesn't lose it, and kept on disk (`SharedFileKeeper`) so closing the app mid-onboarding doesn't
     /// either; `ContentView` shows it and clears it.
     @State private var openedFile: SharedFileOpen.HeldFile? = SharedFileKeeper.shared.restore()
-    @AppStorage("preferredColorScheme") private var colorSchemePreference: Int = 0
-    @AppStorage("keepScreenAwake") private var keepScreenAwake = false
+    @AppStorage(PreferenceKey.preferredColorScheme.rawValue) private var colorSchemePreference: Int = 0
+    @AppStorage(PreferenceKey.keepScreenAwake.rawValue) private var keepScreenAwake = false
     @Environment(\.scenePhase) private var scenePhase
     private let keepAwake = KeepAwakeSetting(write: { UIApplication.shared.isIdleTimerDisabled = $0 })
 

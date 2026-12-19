@@ -3,9 +3,9 @@ import UserNotifications
 
 /// Notification type toggles plus the reminder time.
 struct NotificationSettingsView: View {
-    @AppStorage("timerNotifications") private var timerNotifications = true
-    @AppStorage("shoppingListReminders") private var shoppingListReminders = false
-    @AppStorage("reminderTime") private var reminderTimeString = "10:00"
+    @AppStorage(PreferenceKey.timerNotifications.rawValue) private var timerNotifications = true
+    @AppStorage(PreferenceKey.shoppingListReminders.rawValue) private var shoppingListReminders = false
+    @AppStorage(PreferenceKey.reminderTime.rawValue) private var reminderTimeString = "10:00"
     /// Namespaced like LocalStore's keys, so `MealPlanningManager` reads it and Reset turns it off.
     @AppStorage(LocalStore.keyPrefix + SundayPlanNudge.settingKey) private var sundayPlanNudge = false
     @Environment(\.mealPlanning) private var mealPlanning

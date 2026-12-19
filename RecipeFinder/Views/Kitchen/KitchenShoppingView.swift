@@ -34,7 +34,7 @@ struct KitchenShoppingView: View {
     /// What the cook said "Not now" to, for as long as the app runs (nothing stored).
     @State private var dismissedPlanNeeds: WeekGroceryPlan?
     /// Last store filter, remembered between launches; "" means All.
-    @AppStorage("groceriesStoreFilter") private var storeFilter = ""
+    @AppStorage(PreferenceKey.groceriesStoreFilter.rawValue) private var storeFilter = ""
 
 
     private var showingSearchResults: Bool {

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Which engine Recipes + → "Search the web" opens. Same stored choice as the picker on the search screen.
 struct RecipeSearchSettingsView: View {
-    @AppStorage("webSearchEngine") private var engineRaw = WebRecipeSearchEngine.default.rawValue
+    @AppStorage(PreferenceKey.webSearchEngine.rawValue) private var engineRaw = WebRecipeSearchEngine.default.rawValue
 
     var body: some View {
         SettingsScreen("Recipe search") {

@@ -5,7 +5,7 @@ import WebKit
 /// on with the existing link importer. Pages load straight from the site; browsing data isn't kept (non-persistent store), recent search terms are.
 struct RecipeWebSearchView: View {
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("webSearchEngine") private var engineRaw = WebRecipeSearchEngine.default.rawValue
+    @AppStorage(PreferenceKey.webSearchEngine.rawValue) private var engineRaw = WebRecipeSearchEngine.default.rawValue
     @AppStorage(RecentWebSearches.storageKey) private var recentRaw = ""
 
     @State private var query = ""

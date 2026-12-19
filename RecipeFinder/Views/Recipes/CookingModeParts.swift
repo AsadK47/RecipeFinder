@@ -103,7 +103,7 @@ struct CookingIngredientChecklist: View {
     let recipe: RecipeModel
     @Binding var completed: Set<Int>
     let layout: CookingModeLayout
-    @AppStorage("measurementSystem") private var measurementSystem: MeasurementSystem = .metric
+    @AppStorage(PreferenceKey.measurementSystem.rawValue) private var measurementSystem: MeasurementSystem = .metric
 
     var body: some View {
         ScrollView {
@@ -220,7 +220,7 @@ struct CookingStepIngredients: View {
     let ingredients: [Ingredient]
     let scaleFactor: Double
     var lineStyle: Font.TextStyle = .body
-    @AppStorage("measurementSystem") private var measurementSystem: MeasurementSystem = .metric
+    @AppStorage(PreferenceKey.measurementSystem.rawValue) private var measurementSystem: MeasurementSystem = .metric
 
     /// One line per use: "200 g butter", or just "Oil" when the step gives its own amount.
     static func lines(for uses: [StepIngredientMatcher.Use], in ingredients: [Ingredient], scaleFactor: Double,

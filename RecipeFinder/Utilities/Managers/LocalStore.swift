@@ -130,22 +130,19 @@ final class LocalStore: @unchecked Sendable {
     /// clears these too so nothing is left behind.
     static let unprefixedUserDataKeys: Set<String> = [RecentWebSearches.storageKey]
 
-    /// Settings and screen choices kept under global `@AppStorage` keys outside the namespace. Privacy §4.3 says
-    /// Reset clears your preferences, so Reset removes these and each screen falls back to its default. The theme
-    /// (`ThemeStore`) and the iCloud sync choice (`SyncPreference`, namespaced) are handled by Reset itself.
-    static let unprefixedPreferenceKeys: Set<String> = [
-        "appearanceMode", "preferredColorScheme", "keepScreenAwake", "measurementSystem", "webSearchEngine",
-        "timerNotifications", "shoppingListReminders", "reminderTime", "skipRecipeDeleteConfirmation",
-        // "recipes.mode" and "today.eatAt" are retired (vision reset 2026-11-29) but an older copy may still hold them.
-        "groceriesStoreFilter", GroceriesMode.modeKey, "recipes.mode", "today.eatAt",
-        "hasTickedIngredient", "ingredientPulseCount", "hasSeenAddRecipeTip"
-    ]
+    /// Settings and screen choices kept under global `@AppStorage` keys outside the namespace (`PreferenceKey`).
+    /// Privacy §4.3 says Reset clears your preferences, so Reset removes these and each screen falls back to its
+    /// default. The theme (`ThemeStore`) and the iCloud sync choice (`SyncPreference`, namespaced) are handled by Reset
+    /// itself.
+    static let unprefixedPreferenceKeys: Set<String> = Set(PreferenceKey.allCases.map(\.rawValue))
 
     /// Keys written by features that are gone, removed at launch so no stale state lingers: the old toolbar cook
-    /// timer (retired 2026-12-06 when cooking got one timer home, `CookingTimers`).
+    /// timer (retired 2026-12-06 when cooking got one timer home, `CookingTimers`), the screen choices `recipes.mode`
+    /// and `today.eatAt` (vision reset 2026-11-29) and `appearanceMode` (never read; `preferredColorScheme` won).
     static let retiredKeys: Set<String> = [
         "recipeTimer.duration", "recipeTimer.remaining", "recipeTimer.isRunning",
-        "recipeTimer.isPaused", "recipeTimer.endDate"
+        "recipeTimer.isPaused", "recipeTimer.endDate",
+        "recipes.mode", "today.eatAt", "appearanceMode"
     ]
 
     /// Removes `retiredKeys`; run once per launch.
@@ -162,4 +159,23 @@ final class LocalStore: @unchecked Sendable {
             userDefaults.removeObject(forKey: key)
         }
     }
+}
+
+/// Every setting or screen choice the app keeps under a global `@AppStorage` key (outside `LocalStore`'s `rf.`
+/// namespace). Reset iterates `allCases` (`LocalStore.unprefixedPreferenceKeys`), so declaring a preference here is
+/// what makes Reset clear it. Raw values are on-disk keys: renaming one loses every cook's stored choice.
+enum PreferenceKey: String, CaseIterable, Sendable {
+    case preferredColorScheme
+    case keepScreenAwake
+    case measurementSystem
+    case webSearchEngine
+    case timerNotifications
+    case shoppingListReminders
+    case reminderTime
+    case skipRecipeDeleteConfirmation
+    case groceriesStoreFilter
+    case groceriesMode = "groceries.mode"
+    case hasTickedIngredient
+    case ingredientPulseCount
+    case hasSeenAddRecipeTip
 }

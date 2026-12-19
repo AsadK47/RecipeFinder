@@ -32,7 +32,7 @@ enum GroceriesMode: String, CaseIterable, Identifiable {
         }
     }
 
-    static let modeKey = "groceries.mode"
+    static let modeKey = PreferenceKey.groceriesMode.rawValue
     /// Groceries' job is the shopping list (PRODUCT.md); At home is one tap away and remembered once chosen.
     static let defaultMode = GroceriesMode.toBuy
 

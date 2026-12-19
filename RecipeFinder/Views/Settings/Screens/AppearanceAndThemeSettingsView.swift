@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Accent color picker, appearance mode override, and extras.
 struct AppearanceAndThemeSettingsView: View {
-    @AppStorage("preferredColorScheme") private var colorSchemePreference: Int = 0
+    @AppStorage(PreferenceKey.preferredColorScheme.rawValue) private var colorSchemePreference: Int = 0
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .subheadline) private var swatchSize: CGFloat = AppTheme.iconSize32
 

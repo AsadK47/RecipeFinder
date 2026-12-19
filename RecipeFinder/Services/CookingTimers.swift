@@ -10,7 +10,7 @@ protocol CookingTimerAlerting {
 /// Alerts as local notifications (shown as a banner in the foreground too), honouring Settings → timer alerts.
 struct NotificationCookingTimerAlerts: CookingTimerAlerting {
     func schedule(id: String, title: String, body: String, after seconds: TimeInterval) {
-        guard (UserDefaults.standard.object(forKey: "timerNotifications") as? Bool) ?? true, seconds > 0 else { return }
+        guard (UserDefaults.standard.object(forKey: PreferenceKey.timerNotifications.rawValue) as? Bool) ?? true, seconds > 0 else { return }
         NotificationManager.shared.requestPermission { _ in }
         NotificationManager.shared.scheduleTimerNotification(title: title, body: body, timeInterval: seconds, identifier: id)
     }

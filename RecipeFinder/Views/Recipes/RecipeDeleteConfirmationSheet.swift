@@ -122,7 +122,7 @@ private struct RecipeDeleteFlowModifier: ViewModifier {
     let onDeleted: (RecipeModel) -> Void
 
     @Environment(\.recipeStore) private var recipeStore
-    @AppStorage("skipRecipeDeleteConfirmation") private var skipConfirmation: Bool = false
+    @AppStorage(PreferenceKey.skipRecipeDeleteConfirmation.rawValue) private var skipConfirmation: Bool = false
     @State private var confirming: RecipeModel?
     @State private var confirmed: RecipeModel?
     @State private var dontAskAgain = false

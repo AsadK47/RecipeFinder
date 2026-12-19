@@ -10,7 +10,7 @@ struct RecipeSearchView: View {
     /// True while the library is still fetching on launch, so empty `recipes` shows a skeleton, not the empty state.
     var isLoading: Bool = false
     /// One-time tip for "+", which replaced the Import tab.
-    @AppStorage("hasSeenAddRecipeTip") var hasSeenAddRecipeTip = false
+    @AppStorage(PreferenceKey.hasSeenAddRecipeTip.rawValue) var hasSeenAddRecipeTip = false
     @State var showFilters = false
     /// What the cook typed, picked and sorted. Its kitchen and collection fields stay empty — read it through
     /// `filterCriteria`, which adds them, never directly (`activeCount`/`apply` would miss the collection chip).
