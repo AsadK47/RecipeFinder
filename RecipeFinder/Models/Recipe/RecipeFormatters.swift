@@ -236,9 +236,12 @@ enum TimeExtractor {
 
 /// The app's two duration formats, so every time label and countdown reads the same.
 enum DurationFormatter {
-    /// "45 minutes" under an hour, then "1 hr" / "9 hr 45 min" ("585 minutes" is unreadable).
-    static func label(minutes total: Int) -> String {
-        guard total >= 60 else { return "\(total) minutes" }
+    /// `.long` spells out minutes under an hour ("45 minutes"); `.short` fits compact lines ("45 min").
+    enum Style: Sendable { case long, short }
+
+    /// "45 minutes" (or "45 min" when `.short`) under an hour, then "1 hr" / "9 hr 45 min" ("585 minutes" is unreadable).
+    static func label(minutes total: Int, style: Style = .long) -> String {
+        guard total >= 60 else { return style == .short ? "\(total) min" : "\(total) minutes" }
         let hours = total / 60, minutes = total % 60
         return minutes == 0 ? "\(hours) hr" : "\(hours) hr \(minutes) min"
     }

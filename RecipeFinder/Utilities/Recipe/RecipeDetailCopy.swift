@@ -36,15 +36,6 @@ enum RecipeDetailCopy {
         cookCount > 0
     }
 
-    /// "1 hr 30 minutes" → "1 hr 30 min" for the compact facts line.
-    static func shortTime(_ display: String) -> String {
-        display
-            .replacingOccurrences(of: " minutes", with: " min")
-            .replacingOccurrences(of: " minute", with: " min")
-            .replacingOccurrences(of: " hours", with: " hr")
-            .replacingOccurrences(of: " hour", with: " hr")
-    }
-
     /// Prep + cook as one neutral line: "10 + 50 min", "15 min + 1 hr 30 min", or one time when only one is known;
     /// nil when neither is (Screen rule 6: no empty zeros).
     static func timesLine(prepMinutes: Int, cookMinutes: Int) -> String? {
@@ -53,7 +44,7 @@ enum RecipeDetailCopy {
         if times.allSatisfy({ $0 < 60 }) {
             return times.map(String.init).joined(separator: " + ") + " min"
         }
-        return times.map { shortTime(DurationFormatter.label(minutes: $0)) }.joined(separator: " + ")
+        return times.map { DurationFormatter.label(minutes: $0, style: .short) }.joined(separator: " + ")
     }
 
     /// What VoiceOver reads for the times line, which drops the "prep"/"cook" labels to stay one line.
