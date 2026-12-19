@@ -49,7 +49,14 @@ struct GroceriesModeTests {
         ("Milk", ["milk"], true),
         ("  Eggs ", ["Eggs"], true),
         ("Butter", ["Milk", "Eggs"], false),
-        ("Milk", [], false)
+        ("Milk", [], false),
+        // One food under its UK and US names, singular or plural (`IngredientNormalizer.sameFoodKey`).
+        ("Zucchini", ["Courgettes"], true),
+        ("aubergine", ["Eggplants"], true),
+        ("Carrots", ["carrot"], true),
+        // Not the same food: peppers aren't black pepper, bare mince isn't always beef.
+        ("Peppers", ["Pepper"], false),
+        ("Ground Beef", ["Mince"], false)
     ])
     func knowsWhatIsAlreadyOnTheList(name: String, names: [String], expected: Bool) {
         #expect(GroceriesMode.contains(name, in: names) == expected)
@@ -68,6 +75,11 @@ struct GroceriesModeTests {
     /// The kitchen add toggles: re-adding a name it already holds must keep that item, not remove it.
     @Test func atHomeKeepsAnItemAlreadyInTheKitchen() {
         #expect(GroceriesMode.atHome.add("eggs", kitchenNames: ["Eggs"]) == .alreadyInKitchen)
+    }
+
+    /// "Zucchini" typed while "Courgettes" is at home is the same food: keep the item, don't add a second one.
+    @Test func atHomeKeepsTheSameFoodUnderItsOtherName() {
+        #expect(GroceriesMode.atHome.add("zucchini", kitchenNames: ["Courgettes"]) == .alreadyInKitchen)
     }
 
     @Test(arguments: GroceriesMode.allCases)

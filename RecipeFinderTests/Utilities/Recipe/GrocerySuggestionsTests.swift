@@ -65,7 +65,14 @@ struct GrocerySuggestionsTests {
         ("Milk", ["milk"], true),
         ("  Eggs ", ["Eggs"], true),
         ("Butter", ["Milk", "Eggs"], false),
-        ("Milk", [], false)
+        ("Milk", [], false),
+        // One food under its UK and US names, singular or plural (`IngredientNormalizer.sameFoodKey`).
+        ("Zucchini", ["Courgettes"], true),
+        ("aubergine", ["Eggplants"], true),
+        ("Carrots", ["carrot"], true),
+        // Not the same food: peppers aren't black pepper, bare mince isn't always beef.
+        ("Peppers", ["Pepper"], false),
+        ("Ground Beef", ["Mince"], false)
     ])
     func knowsWhatIsAlreadyAdded(name: String, names: [String], expected: Bool) {
         let keys = GrocerySuggestions.addedKeys(names)
