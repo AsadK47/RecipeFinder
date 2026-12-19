@@ -18,7 +18,7 @@ enum IngredientLineParser {
     static func parse(_ line: String) -> Parsed {
         // 0. Strip a leading marker/checkbox glyph + whitespace so "▢100 g flour" parses as 100 g, not a bare name.
         // Arabic-Indic / full-width digits as ASCII first, so every rule below sees "2", not "٢" or "２".
-        var stripped = Substring(RecipeTextCleanup.normalizingDigits(line))
+        var stripped = Substring(NumberText.asciiDigits(line))
         while let first = stripped.unicodeScalars.first,
               CharacterSet.whitespaces.contains(first) || leadingMarkers.contains(first) {
             stripped = stripped.dropFirst()

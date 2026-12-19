@@ -4,7 +4,7 @@ import Foundation
 enum TextRecipeParser {
 
     static func parse(_ text: String) -> RecipeWizardView.PrefilledRecipeData? {
-        let source = RecipeTextCleanup.normalizingDigits(text)
+        let source = NumberText.asciiDigits(text)
         let cleaned = source
             .components(separatedBy: .newlines)
             .map { RecipeTextCleanup.normalizingKeycapNumber($0.trimmingCharacters(in: .whitespaces)) }

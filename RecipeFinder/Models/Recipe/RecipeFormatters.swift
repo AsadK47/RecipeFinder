@@ -55,6 +55,7 @@ enum FractionFormatter {
 /// whole number right against a one-digit numerator: split it ("1 1/2"), or "11/2" reads as 5½.
 /// `&nbsp;` decodes to U+00A0; typeset pages also use thin, narrow and other fixed-width spaces (U+2000–U+200A,
 /// U+202F, U+205F, U+3000): read them all as a space, or "1\u{00A0}½ hours" slips past the parsers' `[ \t]` gaps.
+/// Arabic-Indic, Persian and full-width digits read as ASCII ("٣٠ minutes" → "30 minutes").
 /// Shared by step timers, recipe times and ingredient amounts so all three read a number the same way.
 enum NumberText {
     private static let unusualScalars: Set<Unicode.Scalar> = [
@@ -89,7 +90,32 @@ enum NumberText {
                                          options: .regularExpression)
     }
 
+    /// Arabic-Indic, Persian and full-width digits (plus full-width ASCII such as "ｇ", "／", "（" and the ideographic
+    /// space) as plain ASCII, so amounts, step numbers and servings parse whatever script the recipe is written in.
+    static func asciiDigits(_ text: String) -> String {
+        guard text.unicodeScalars.contains(where: { asciiEquivalent(of: $0) != nil }) else { return text }
+        var scalars = String.UnicodeScalarView()
+        for scalar in text.unicodeScalars {
+            scalars.append(asciiEquivalent(of: scalar) ?? scalar)
+        }
+        return String(scalars)
+    }
+
+    private static func asciiEquivalent(of scalar: Unicode.Scalar) -> Unicode.Scalar? {
+        if scalar.isASCII { return nil }
+        switch scalar.value {
+        case 0xFF01...0xFF5E: return Unicode.Scalar(scalar.value - 0xFEE0)  // full-width ASCII forms
+        case 0x3000: return " "                                             // ideographic space
+        case 0x066B: return "."                                             // Arabic decimal separator "١٫٥"
+        default: break
+        }
+        guard scalar.properties.numericType == .decimal, let value = scalar.properties.numericValue,
+              (0...9).contains(value) else { return nil }
+        return Unicode.Scalar(UInt32(48 + Int(value)))
+    }
+
     static func plain(_ text: String) -> String {
+        let text = asciiDigits(text)
         // Most text has none of these; skip the regex work (cards parse times hundreds of times per rebuild).
         guard text.unicodeScalars.contains(where: { unusualScalars.contains($0) }) else { return text }
         return text
