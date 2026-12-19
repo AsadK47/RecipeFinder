@@ -14,7 +14,7 @@ final class MealPlanningManagerTests: XCTestCase {
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
         storage = LocalStore(userDefaults: defaults)
         mealPlanStore = InMemoryMealPlanStore()
-        sut = MealPlanningManager(storage: storage, mealPlanStore: mealPlanStore)
+        sut = TestManagers.mealPlanning(storage: storage, mealPlanStore: mealPlanStore)
     }
 
     override func tearDown() async throws {
@@ -154,7 +154,7 @@ final class MealPlanningManagerTests: XCTestCase {
 
     func testPersistence_acrossReload() {
         sut.addMealPlan(makePlan(recipeName: "Pancakes"))
-        let sut2 = MealPlanningManager(storage: storage, mealPlanStore: mealPlanStore)
+        let sut2 = TestManagers.mealPlanning(storage: storage, mealPlanStore: mealPlanStore)
         XCTAssertEqual(sut2.mealPlans.count, 1)
         XCTAssertEqual(sut2.mealPlans[0].recipeName, "Pancakes")
     }
@@ -390,7 +390,7 @@ struct SortedOrderedMealTimesTests {
 struct RecurringMealPlanTests {
 
     private func makeManager() -> MealPlanningManager {
-        MealPlanningManager(storage: LocalStore(
+        TestManagers.mealPlanning(storage: LocalStore(
             userDefaults: UserDefaults(suiteName: UUID().uuidString)!
         ), mealPlanStore: InMemoryMealPlanStore())
     }
@@ -556,13 +556,13 @@ struct MealPlanRemovalPersistenceTests {
         let storage = LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
         let date = Date()
         let mealPlanStore = InMemoryMealPlanStore()
-        let sut = MealPlanningManager(storage: storage, mealPlanStore: mealPlanStore)
+        let sut = TestManagers.mealPlanning(storage: storage, mealPlanStore: mealPlanStore)
         sut.addMealPlan(MealPlanModel(recipeId: UUID(), recipeName: "Porridge", date: date, mealTime: .breakfast))
         sut.addMealPlan(MealPlanModel(recipeId: UUID(), recipeName: "Soup", date: date, mealTime: .lunch))
 
         sut.removeMealPlan(for: date, mealTime: .breakfast)
 
-        let reloaded = MealPlanningManager(storage: storage, mealPlanStore: mealPlanStore)
+        let reloaded = TestManagers.mealPlanning(storage: storage, mealPlanStore: mealPlanStore)
         #expect(reloaded.mealPlans.map(\.recipeName) == ["Soup"])
     }
 }
@@ -582,7 +582,7 @@ struct WeekShoppingSummaryServingsTests {
     }
 
     private func summary(planned servings: Int, baseServings: Int) -> WeekShoppingSummary {
-        let sut = MealPlanningManager(storage: LocalStore(
+        let sut = TestManagers.mealPlanning(storage: LocalStore(
             userDefaults: UserDefaults(suiteName: UUID().uuidString)!
         ), mealPlanStore: InMemoryMealPlanStore())
         let recipe = makeRecipe(baseServings: baseServings)
@@ -619,7 +619,7 @@ struct ClearPastPlansTests {
     }
 
     private func makeManager(storage: LocalStore, store: InMemoryMealPlanStore) -> MealPlanningManager {
-        MealPlanningManager(storage: storage, mealPlanStore: store,
+        TestManagers.mealPlanning(storage: storage, mealPlanStore: store,
                             reminders: FakeMealReminderScheduler(), planNudges: FakePlanNudgeScheduler())
     }
 
@@ -693,7 +693,7 @@ struct TidyPastPlansTests {
     private let calendar = Calendar.current
 
     private func makeManager(_ plans: [MealPlanModel]) -> MealPlanningManager {
-        MealPlanningManager(storage: LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+        TestManagers.mealPlanning(storage: LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
                             mealPlanStore: InMemoryMealPlanStore(plans),
                             reminders: FakeMealReminderScheduler(), planNudges: FakePlanNudgeScheduler())
     }
@@ -784,7 +784,7 @@ struct PlanBugHuntTests {
     private let reminders = FakeMealReminderScheduler()
 
     private func makeManager(_ store: InMemoryMealPlanStore = InMemoryMealPlanStore()) -> MealPlanningManager {
-        MealPlanningManager(
+        TestManagers.mealPlanning(
             storage: storage, mealPlanStore: store,
             badgeManager: BadgeManager(storage: storage, badgeStore: InMemoryEarnedBadgeStore()),
             reminders: reminders, planNudges: FakePlanNudgeScheduler()
@@ -1094,7 +1094,7 @@ struct MealTimeOfDayTests {
     }
 
     @Test func mealPlansForADayComeInTimeOrder() throws {
-        let sut = MealPlanningManager(
+        let sut = TestManagers.mealPlanning(
             storage: LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString))),
             mealPlanStore: InMemoryMealPlanStore(), reminders: FakeMealReminderScheduler()
         )
@@ -1125,7 +1125,7 @@ struct UndoTakeOffTests {
     }
 
     private func makeManager() -> MealPlanningManager {
-        MealPlanningManager(storage: storage, mealPlanStore: InMemoryMealPlanStore(), reminders: reminders)
+        TestManagers.mealPlanning(storage: storage, mealPlanStore: InMemoryMealPlanStore(), reminders: reminders)
     }
 
     private func day(_ offset: Int) -> Date {
@@ -1353,7 +1353,7 @@ struct UndoTakeOffTests {
     @Test func aMealPutBackByUndoCanBeTakenOffViaItsFoldTwin() {
         let store = InMemoryMealPlanStore()
         storage.set(true, forKey: SyncPreference.key)
-        let sut = MealPlanningManager(storage: storage, mealPlanStore: store, reminders: reminders)
+        let sut = TestManagers.mealPlanning(storage: storage, mealPlanStore: store, reminders: reminders)
         let recipe = UUID()
         let dal = plan("Dal", on: day(2), recipe: recipe)
         sut.addMealPlan(dal)
@@ -1411,7 +1411,7 @@ struct PlanNamesFollowRecipeTests {
     private func makeManager(_ plans: [MealPlanModel], store: InMemoryMealPlanStore? = nil,
                              reminders: FakeMealReminderScheduler = FakeMealReminderScheduler(),
                              storage: LocalStore? = nil) -> MealPlanningManager {
-        MealPlanningManager(storage: storage ?? LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+        TestManagers.mealPlanning(storage: storage ?? LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
                             mealPlanStore: store ?? InMemoryMealPlanStore(plans),
                             reminders: reminders, planNudges: FakePlanNudgeScheduler())
     }

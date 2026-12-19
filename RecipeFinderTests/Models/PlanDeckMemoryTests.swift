@@ -118,7 +118,7 @@ import Foundation
     private let recipeID = UUID()
 
     private func makeManager() -> MealPlanningManager {
-        MealPlanningManager(
+        TestManagers.mealPlanning(
             storage: storage, mealPlanStore: InMemoryMealPlanStore(),
             reminders: FakeMealReminderScheduler(), planNudges: FakePlanNudgeScheduler()
         )

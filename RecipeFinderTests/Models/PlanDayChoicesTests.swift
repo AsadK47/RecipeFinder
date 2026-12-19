@@ -295,7 +295,7 @@ import Foundation
     private func makeManager() throws -> MealPlanningManager {
         let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
         let storage = LocalStore(userDefaults: defaults)
-        return MealPlanningManager(
+        return TestManagers.mealPlanning(
             storage: storage, mealPlanStore: InMemoryMealPlanStore(),
             badgeManager: BadgeManager(storage: storage, badgeStore: InMemoryEarnedBadgeStore()),
             reminders: FakeMealReminderScheduler(), planNudges: FakePlanNudgeScheduler()

@@ -178,7 +178,7 @@ final class FakePlanNudgeScheduler: PlanNudgeScheduling {
     private let nudges = FakePlanNudgeScheduler()
 
     private func makeManager() -> MealPlanningManager {
-        MealPlanningManager(
+        TestManagers.mealPlanning(
             storage: storage, mealPlanStore: InMemoryMealPlanStore(),
             reminders: FakeMealReminderScheduler(), planNudges: nudges
         )

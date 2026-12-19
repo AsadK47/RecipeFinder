@@ -77,6 +77,15 @@
       "also": "\\bCalendar\\.current\\b",
       "message": "Date() / Date.now in a test that uses Calendar.current — pin the date, so it holds on every weekday and first weekday (AGENT_LESSONS 15, 32)",
       "example": "let now = Date()\nlet start = Calendar.current.startOfDay(for: now)"
+    },
+    {
+      "id": "meal-planning-direct-init",
+      "scope": [
+        "RecipeFinderTests/"
+      ],
+      "pattern": "\\bMealPlanningManager\\(",
+      "message": "MealPlanningManager(...) in a test falls back to the real BadgeManager.shared / NotificationManager.shared — use TestManagers.mealPlanning(...) (RecipeFinderTests/CLAUDE.md)",
+      "example": "let sut = MealPlanningManager(storage: storage, mealPlanStore: store)"
     }
   ]
 }

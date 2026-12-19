@@ -24,7 +24,7 @@ struct BadgeTriggerIntegrationTests {
 
     private func makeMealManager(badgeManager: BadgeManager) -> MealPlanningManager {
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
-        return MealPlanningManager(
+        return TestManagers.mealPlanning(
             storage: LocalStore(userDefaults: defaults), mealPlanStore: InMemoryMealPlanStore(),
             badgeManager: badgeManager
         )

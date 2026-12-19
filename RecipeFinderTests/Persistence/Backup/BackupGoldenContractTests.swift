@@ -50,7 +50,7 @@ import Foundation
                     badgeManager: badges),
                 kitchen: KitchenInventoryManager(
                     storage: storage, kitchenStore: CoreDataKitchenStore(persistence: persistence)),
-                mealPlans: MealPlanningManager(
+                mealPlans: TestManagers.mealPlanning(
                     storage: storage, mealPlanStore: CoreDataMealPlanStore(persistence: persistence),
                     badgeManager: badges, reminders: FakeMealReminderScheduler(),
                     planNudges: FakePlanNudgeScheduler()),

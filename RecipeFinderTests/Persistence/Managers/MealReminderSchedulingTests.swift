@@ -35,7 +35,7 @@ final class FakeMealReminderScheduler: MealReminderScheduling {
 @Suite struct MealReminderSchedulingTests {
 
     private func makeManager(_ scheduler: FakeMealReminderScheduler) -> MealPlanningManager {
-        MealPlanningManager(
+        TestManagers.mealPlanning(
             storage: LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString)!), mealPlanStore: InMemoryMealPlanStore(),
             reminders: scheduler
         )
