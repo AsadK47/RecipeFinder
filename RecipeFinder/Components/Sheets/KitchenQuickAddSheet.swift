@@ -6,7 +6,8 @@ struct KitchenQuickAddSheet: View {
     var body: some View {
         QuickAddSheetView(
             isItemAdded: { ingredient in
-                kitchenManager.items.contains { $0.name.nameKey == ingredient.nameKey }
+                // `toggleItem`'s key, so a ✓ here means a tap takes that line out.
+                kitchenManager.hasItem(ingredient)
             },
             onAdd: { ingredient in
                 kitchenManager.toggleItem(ingredient, category: nil)

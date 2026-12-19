@@ -57,7 +57,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 
     private(set) var items: [KitchenItem] = []
     private(set) var inventoryItems: [KitchenInventoryModel] = []
-    // O(1) name lookups, kept in sync with items on every save/load. Observed (not @ObservationIgnored): views call
+    // O(1) same-food lookups (`IngredientNormalizer.strictFoodKey`), kept in sync with items on every save/load. Observed (not @ObservationIgnored): views call
     // hasItem() in body, and an ignored set meant a removal never redrew the row that showed the item as stocked.
     private var itemNameSet: Set<String> = []
     private var inventoryNameSet: Set<String> = []
@@ -114,7 +114,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
         // One-time migration: items saved under catalog/legacy category names were split into parallel groups.
         let changed = migrateCategories(&loaded)
         items = loaded
-        itemNameSet = Set(loaded.map { $0.name.nameKey })
+        itemNameSet = Set(loaded.map { IngredientNormalizer.strictFoodKey($0.name) })
         groupedItemsCache = computeGroupedItems()
         if changed { itemsMirror.save(loaded) }
     }
@@ -341,7 +341,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 			unit: unit
 		)
         
-		guard !items.contains(where: { $0.name.nameKey == trimmedName.nameKey }) else {
+		guard !hasItem(trimmedName) else {
 			HapticManager.shared.warning()
 			return
 		}
@@ -396,13 +396,17 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		dropUseBy(named: [item.name])
 	}
 
+	/// Matches by `IngredientNormalizer.strictFoodKey`, as `hasItem` and `addItem` do: a ✓ on "Courgette" with
+	/// "Zucchini" At home means a tap takes the Zucchini line out, with its set date.
 	func toggleItem(_ name: String, category: String? = nil) {
-		if let index = items.firstIndex(where: { $0.name.nameKey == name.nameKey }) {
+		let key = IngredientNormalizer.strictFoodKey(name)
+		if let index = items.firstIndex(where: { IngredientNormalizer.strictFoodKey($0.name) == key }) {
+			let removed = items[index]
 			var updatedItems = items
 			updatedItems.remove(at: index)
 			HapticManager.shared.light()
 			saveItems(updatedItems)
-			dropUseBy(named: [name])
+			dropUseBy(named: [removed.name])
 		} else {
 			addItem(name: name, category: category)
 		}
@@ -429,8 +433,10 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		saveItems(updatedItems)
 	}
     
+	/// Same food by `IngredientNormalizer.strictFoodKey`: a UK/US name ("Courgette" / "Zucchini") counts as At home,
+	/// different foods that share a word ("Dark" / "Light soy sauce") don't.
 	func hasItem(_ name: String) -> Bool {
-		itemNameSet.contains(name.nameKey)
+		itemNameSet.contains(IngredientNormalizer.strictFoodKey(name))
 	}
     
 	func clearAll() {
@@ -455,7 +461,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
     
     private func saveItems(_ newItems: [KitchenItem]) {
         items = newItems
-        itemNameSet = Set(newItems.map { $0.name.nameKey })
+        itemNameSet = Set(newItems.map { IngredientNormalizer.strictFoodKey($0.name) })
         groupedItemsCache = computeGroupedItems()
         itemsMirror.save(newItems)
     }
