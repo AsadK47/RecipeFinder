@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-19 22:35 Smell (10) slice 1 shopping-line units: `agent/shopping-unit-canonical` **landed** d5c681f2 (green 50548766978; BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 21:35 Smell (9) one duration label: `agent/duration-label-style` **landed** 5acefb7f (green 50542762109; BACKLOG Log).
 - ✅ builder agent 2026-12-19 20:35 Smell (8) one countdown clock: `agent/duration-clock` **landed** c9261c9b (green 50536828164; BACKLOG Log). Smell (7) found already done. Leftover `-red`.
 - ✅ builder agent 2026-12-19 19:35 Smell (6) slice 1 dead inventory API: `agent/kitchen-dead-category-api` **landed** 132f44ed (green 50530711152; BACKLOG Log). Rest of (6) waits for owner OK (persisted fields).
@@ -78,6 +79,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-19 23:35:** Smell (10) slice 1 landed d5c681f2. Next: Smell (10) slice 2 — IngredientNormalizer.swift:172 `measurementWords` → spellings from `UnitConversion.unitSynonyms` (check the cleaned-name cache + `BundledAisleSnapshotTests` for moved names), own branch, test first; then IngredientNameFormatter.swift:14 regex. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 22:05:** Smell (9) landed 5acefb7f. Next: Smell (10) unit word lists bypass `UnitConversion.canonicalUnit` (RecipeShoppingList.swift:8, IngredientNormalizer.swift:172, IngredientNameFormatter.swift:14), one file per slice, own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 21:10:** Smell (8) landed c9261c9b; (7) was already done. Next: Smell (9) duration label ×3 ("45 minutes" vs "45 min", TonightTiming.swift:70, RecipeDetailCopy.swift:40) → `DurationFormatter.label(minutes:style:)`, own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 20:05:** Smell (6) slice 1 landed 132f44ed; rest of (6) needs an owner OK on a persisted-field change (left in Smells). Next: Smell (7) hand-rolled `.ultraThinMaterial` cards → `.appCard` (Reduce Transparency), one file per slice, own branch, screenshots before/after. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).

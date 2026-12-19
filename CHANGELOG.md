@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-19 · Groceries reads every unit spelling · d5c681f2
+- For you: adding a recipe to Groceries now understands every way a recipe writes its units, so "2 Tbs" or "1 cucharadita" of salt becomes a plain Salt line and half a kilo of potatoes reads 500 g.
+- Behind the build: new tests, seen failing first, check each spelling against the app's one unit dictionary, and a reviewer checked every spelling handled before still behaves the same.
+
 ## 2026-12-19 · One timer clock · c9261c9b
 - For you: cooking timers count down exactly as before, now from one shared clock that every timer screen uses.
 - Behind the build: every timer display case moved into one test that was seen failing first, and a reviewer confirmed the shown text is unchanged.
