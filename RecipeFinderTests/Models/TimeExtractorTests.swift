@@ -27,6 +27,18 @@ struct TimeExtractorTests {
         #expect(TimeExtractor.extractMinutes(from: input) == expected)
     }
 
+    // Smell (13): recipe times read non-Latin digits the way ingredient amounts do.
+    @Test("Arabic-Indic, Persian and full-width digits read as the plain amount", arguments: [
+        ("٣٠ min", 30),
+        ("١ hour ٣٠ min", 90),
+        ("۲ hours", 120),
+        ("４５ minutes", 45),
+        ("١٫٥ hours", 90),
+    ])
+    func nonLatinDigits(input: String, expected: Int) {
+        #expect(TimeExtractor.extractMinutes(from: input) == expected)
+    }
+
     // Challenger 2026-11-27: imported times use U+2011/U+2212 dashes, U+2044 fraction slashes and mixed numbers;
     // "20‑30 min" summed to 50, "1 1/2 hours" to 122. One shared normaliser with CookingPlan's timers.
     @Test("Unicode dashes, fraction slashes and mixed numbers read as the plain amount", arguments: [

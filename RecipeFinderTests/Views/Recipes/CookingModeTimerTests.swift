@@ -84,6 +84,18 @@ struct CookingModeTimerTests {
         #expect(CookingPlan.timerMinutes(in: text) == minutes)
     }
 
+    // Smell (13): only ingredient lines folded Arabic-Indic, Persian and full-width digits; a step typed on an
+    // Arabic or Japanese keyboard got no timer.
+    @Test("non-Latin digits read as the plain amount", arguments: [
+        ("Simmer for ٣٠ minutes", 30),
+        ("Bake for ۴۵ minutes", 45),
+        ("Rest for ２０ minutes", 20),
+        ("Roast for ١٫٥ hours", 90),
+    ])
+    func nonLatinDigits(text: String, minutes: Int) {
+        #expect(CookingPlan.timerMinutes(in: text) == minutes)
+    }
+
     // Reviewer 2026-11-26: "and a half" was dropped or read alone ("1 and a half hours" → 30) — undercooking risk.
     // Half a minute rounds to the nearest whole minute, as every other timer does.
     @Test("'and a half' adds half of the amount's unit", arguments: [
