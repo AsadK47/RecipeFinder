@@ -326,7 +326,7 @@ struct KitchenShoppingView: View {
     }
 
     private func isAdded(_ name: String) -> Bool {
-        GroceriesMode.contains(name, in: sideNames)
+        mode.holds(name, in: sideNames)
     }
 
     /// Return in the header field: adds what was typed to the side that's showing.

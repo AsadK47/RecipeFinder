@@ -70,6 +70,25 @@ struct GroceriesModeTests {
         #expect(GroceriesMode.atHome.add("eggs", kitchenNames: ["Eggs"]) == .alreadyInKitchen)
     }
 
+    /// A UK/US name for a food already at home keeps it, rather than adding the same food twice.
+    @Test(arguments: [("Courgette", ["Zucchini"]), ("aubergines", ["Eggplant"]), ("Rocket", ["Arugula"])])
+    func atHomeKeepsAFoodAlreadyInTheKitchenUnderAnotherName(name: String, kitchen: [String]) {
+        #expect(GroceriesMode.atHome.add(name, kitchenNames: kitchen) == .alreadyInKitchen)
+        #expect(GroceriesMode.atHome.holds(name, in: kitchen))
+    }
+
+    /// Different foods stay apart: peppers aren't black pepper, bare mince isn't beef mince.
+    @Test(arguments: [("Peppers", ["Pepper"]), ("Mince", ["Beef mince"]), ("Saffron", ["Eggs"])])
+    func atHomeAddsADifferentFood(name: String, kitchen: [String]) {
+        #expect(GroceriesMode.atHome.add(name, kitchenNames: kitchen) == .kitchen(name))
+    }
+
+    /// The shopping list merges by name, so its "already added" check stays name-only.
+    @Test func toBuyMatchesNamesOnly() {
+        #expect(!GroceriesMode.toBuy.holds("Courgette", in: ["Zucchini"]))
+        #expect(GroceriesMode.toBuy.holds(" milk", in: ["Milk"]))
+    }
+
     @Test(arguments: GroceriesMode.allCases)
     func blankAddsNothing(mode: GroceriesMode) {
         #expect(mode.add("   ", kitchenNames: []) == .nothing)

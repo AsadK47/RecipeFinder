@@ -62,7 +62,7 @@ enum GroceriesMode: String, CaseIterable, Identifiable {
         switch self {
         case .toBuy: return .shopping(name)
         case .atHome:
-            return Self.contains(name, in: kitchenNames) ? .alreadyInKitchen : .kitchen(name)
+            return holds(name, in: kitchenNames) ? .alreadyInKitchen : .kitchen(name)
         }
     }
 
@@ -95,6 +95,15 @@ enum GroceriesMode: String, CaseIterable, Identifiable {
     /// "0/5 completed" is an empty zero (Screen rule 6), so the bar waits for the first tick.
     static func showsProgress(checkedCount: Int) -> Bool {
         checkedCount > 0
+    }
+
+    /// "Already added" on this side. The kitchen asks "is this food at home?", so a UK/US name counts too
+    /// ("Courgette" with Zucchini at home, `IngredientNormalizer.sameFoodKey`); the list matches names only.
+    func holds(_ name: String, in names: [String]) -> Bool {
+        switch self {
+        case .toBuy: return Self.contains(name, in: names)
+        case .atHome: return Self.contains(name, in: names)
+        }
     }
 
     /// Same-name check for the add buttons, so " Eggs" and "eggs" count as one item.
