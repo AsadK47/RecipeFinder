@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-19 19:35 Smell (6) slice 1 dead inventory API: `agent/kitchen-dead-category-api` 132f44ed (deletes `itemsByCategory`, `itemsByStorageLocation`, kitchen `getItems`/`getInventoryItems`, `IngredientCategory.icon`, `StorageLocation.icon` — 0 callers in app/tests). Waiting on Build & Test. Rest of (6) = merging `KitchenInventoryModel` into `KitchenItem` + `IngredientCategory` → `CategoryClassifier` names: persisted fields (Core Data `category` string, backups) → needs owner OK on model change.
+- ✅ builder agent 2026-12-19 19:35 Smell (6) slice 1 dead inventory API: `agent/kitchen-dead-category-api` **landed** 132f44ed (green 50530711152; BACKLOG Log). Rest of (6) waits for owner OK (persisted fields).
 - ✅ builder agent 2026-12-19 18:35 Smell (18) PreferenceKey: `agent/preference-key` **landed** 0e9a467e (green 50524850515; BACKLOG Log).
 - ✅ builder agent 2026-12-19 17:35 Smell (17) test factories: `agent/test-managers-meal-planning` **landed** e2b954b1 (green 50518313223; BACKLOG Log). Smells (14) (15) (16) were already done (PrepAhead gone, `nameKey` used, recipeTimer keys retired).
 - ✅ builder agent 2026-12-19 16:35 Smell (13) last part digits: `agent/number-text-digits` **landed** 4f875927 (BACKLOG Log). Leftover `-red`.
@@ -76,6 +76,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-19 20:05:** Smell (6) slice 1 landed 132f44ed; rest of (6) needs an owner OK on a persisted-field change (left in Smells). Next: Smell (7) hand-rolled `.ultraThinMaterial` cards → `.appCard` (Reduce Transparency), one file per slice, own branch, screenshots before/after. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 19:05:** Smell (18) `PreferenceKey` landed 0e9a467e — Code dup sweep smells done except (6)–(10). Next: Smell (6) at-home models/category namings → one `GroceryCategory` (check prior art first; slice it), own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 18:05:** Smell (17) `TestManagers.mealPlanning` landed e2b954b1; (14)–(16) were already done. Next: Smell (18) preference key literals → `PreferenceKey` enum that Reset iterates (check `today.handledClipboardChange` still exists — grep found none in RecipeFinder/; `AppearanceMode` is still used by SettingsView.swift:17, so not dead), own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 17:00:** non-Latin digits in timers/recipe times landed 4f875927 — Smell (13) done. Next: Smell (14) PrepAhead.swift:26 own duration regex misses "four hours"/"1½ hours" → `CookingPlan.timerMinutes`, own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
