@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-19 · Chickpea and chickpeas are one food · 790fe189
+- For you: Groceries and your kitchen now treat chickpea and chickpeas, snow pea and snow peas as the same food, so adding one shows it as added and tops up the line you already have.
+- Behind the build: new tests, seen failing first, check both numbers of every catalogue name; a reviewer checked all 22 catalogue names and found the other 20 unchanged.
+
 ## 2026-12-19 · Plan knows crisps aren't salt · 92655498
 - For you: Groceries now keeps asking for salt when the only salty thing in your kitchen is a bag of sea salt and vinegar crisps, while salmon fillets and sea salt you have still count as the salmon and salt your plan needs.
 - Behind the build: new tests keep foods that contain another food's name apart and still match plurals like salmon fillets; a reviewer and a challenger both caught the plural case, fixed before it landed.

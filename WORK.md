@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-19 10:35 Smell (11) Chickpea≠Chickpeas: `agent/strict-key-catalogue-plural` **landed** 790fe189 (BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 09:35 Smell (11) ShelfLife UK/US map: `agent/shelf-life-synonyms` **landed** e02364cf (BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 08:35 Smell (11) Kitchen Quick add on `strictFoodKey`: `agent/kitchen-strict-food-key` **landed** 0082b908 (BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 07:35 Smell (11) 🟡 plan-match looseness: `agent/plan-match-whole-word` **landed** 92655498 (BACKLOG Log). Leftover `-red`.
@@ -67,6 +68,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-19 11:05:** catalogue plural fold landed 790fe189 — Smell (11) fully done. Next: Smell (12) two expiry recommenders (PantryExpirySuggestions vs UseSoon → Plan reads UseSoon), own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 10:15:** ShelfLife third UK/US map landed e02364cf. Next: (11) last open note — "Chickpea"≠"Chickpeas" in `IngredientNormalizer.strictFoodKey` (folds only plurals of synonym targets), own branch, test first; else next Smell (12) two expiry recommenders. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 09:05:** kitchen same-food key landed 0082b908. Next: (11) last leftover — ShelfLife.swift:174 third UK/US map → `FoodsList.synonyms`, own branch, test first; then Chickpea≠Chickpeas (strictFoodKey folds only plurals of synonym targets). Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 08:20:** plan match whole names landed 92655498. Next: (11) last leftover — Kitchen Quick add + `KitchenInventoryManager.addItem` on `strictFoodKey` (toggle must remove by the same key; KitchenQuickAddSheet.swift:9), then ShelfLife.swift:174 third UK/US map → `FoodsList.synonyms`; own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
