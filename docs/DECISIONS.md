@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-19 · Same food key (22c99930..39af5fc3)
+- **UK/US names plan↔kitchen** (2026-12-19, 39af5fc3): a match-only key (`IngredientNormalizer.sameFoodKey`) instead of folding names in `normalize`, which would have shown "Zucchini" on a British list (F10). Rejected: singularising every last word (challenger: "Peppers" at home matched black "Pepper", "Cloves" ≠ "Clove") — only synonym keys and the catalogue's own names fold plurals; bare "mince" stays itself (lamb/turkey mince in UK use) though autocomplete still maps it to Ground Beef. Accepted: caster sugar counts as white sugar at home. `ShoppingListManager.addItem` still merges by `nameKey`, so a top-up beside a "Zucchini" line gets its own "Courgette" line (amount right).
+
 ## 2026-12-18 · Recovery extract (71b9cdfc..f25df0ab)
 - **Recovery extract** (2026-12-18, f25df0ab): moving recovery to another file meant Swift's file-scoped `private` no longer reached it. Rejected: plain internal setters on `isStoreLoaded`/`loadError` (any app file could mark the store open and skip `ensureStoreIsReady`; challenger). Chosen: keep `private(set)` and route every write through `recordStoreOpen(_:error:)`. `loadStores` became an internal `let` (read-only), `syncRequested` `private(set)`.
 

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-19 · UK and US food names match · 39af5fc3
+- For you: Your plan now knows that courgettes, aubergine, rocket and spring onions are the zucchini, eggplant, arugula and green onions in your kitchen, so Groceries skips what you already have and asks about it once.
+- Behind the build: new tests check each UK and US pair and keep look-alikes apart (peppers and black pepper, mince and beef mince); a reviewer and a challenger caught those two before it landed.
+
 ## 2026-12-18 · Tidier recovery code · f25df0ab
 - For you: The code that keeps your recipe library safe if its file can't be read now lives in its own place, so future safety improvements are quicker to make and check.
 - Behind the build: a behaviour-preserving move checked by the existing recovery tests (3,160 passed), a reviewer and a challenger, whose one suggestion went in before it landed.
