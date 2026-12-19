@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-19 · One list of settings for Reset · 0e9a467e
+- For you: Reset now reads every setting from one shared list, so each new setting returns to its default with the rest when you start fresh.
+- Behind the build: a test refuses any setting stored outside that list, and two reviewers checked every stored key kept its old name so your choices carry over.
+
 ## 2026-12-19 · Chickpea and chickpeas are one food · 790fe189
 - For you: Groceries and your kitchen now treat chickpea and chickpeas, snow pea and snow peas as the same food, so adding one shows it as added and tops up the line you already have.
 - Behind the build: new tests, seen failing first, check both numbers of every catalogue name; a reviewer checked all 22 catalogue names and found the other 20 unchanged.

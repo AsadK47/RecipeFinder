@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-19 · PreferenceKey (05defd4d..0e9a467e)
+- **PreferenceKey** (2026-12-19, 0e9a467e): enum lives in LocalStore.swift (no new file to register); raw values are the old on-disk keys, pinned literally. Retired `recipes.mode`/`today.eatAt`/`appearanceMode` moved from Reset's list to `retiredKeys` (cleared every launch — stronger than Reset-only). `GroceriesMode.modeKey` kept as an alias of `PreferenceKey.groceriesMode`. Rejected: a source trap for literal keys (the `LocalStoreTests` scan already does it).
+
 ## 2026-12-19 · Plan match whole names (6f12db12..92655498)
 - **Plan match whole names** (2026-12-19, 92655498): `sameFoodKey` folds only an exact `normalizationMap` hit on the cleaned name (or with its last word singular — reviewer + challenger: kitchen "Salmon fillets" vs plan Salmon), never `normalize`'s word fallback (kitchen "Sea salt and vinegar crisps" counted as Salt at home). Accepted: kitchen "Sea salt flakes", "Maldon sea salt", "Mature grated cheddar cheese" now show as to buy against plan Salt / Cheddar Cheese — a visible extra line beats a silently missing one. Left: plan side still runs `normalize` (recipe line "salt and vinegar crisps" → plan Salt) → CHALLENGES.
 
