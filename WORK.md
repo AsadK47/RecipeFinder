@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-19 17:35 Smell (17) test factories: `agent/test-managers-meal-planning` **landed** e2b954b1 (green 50518313223; BACKLOG Log). Smells (14) (15) (16) were already done (PrepAhead gone, `nameKey` used, recipeTimer keys retired).
 - ✅ builder agent 2026-12-19 16:35 Smell (13) last part digits: `agent/number-text-digits` **landed** 4f875927 (BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 14:35 Smell (13) slice 3b recipe-time glyphs: `agent/recipe-time-glyphs` **landed** d86de808 (BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 13:35 Smell (13) slice 3a timer glyphs: `agent/cooking-plan-glyphs` **landed** b57675e9 (BACKLOG Log). Leftover `-red`.
@@ -73,6 +74,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-19 18:05:** Smell (17) `TestManagers.mealPlanning` landed e2b954b1; (14)–(16) were already done. Next: Smell (18) preference key literals → `PreferenceKey` enum that Reset iterates (check `today.handledClipboardChange` still exists — grep found none in RecipeFinder/; `AppearanceMode` is still used by SettingsView.swift:17, so not dead), own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 17:00:** non-Latin digits in timers/recipe times landed 4f875927 — Smell (13) done. Next: Smell (14) PrepAhead.swift:26 own duration regex misses "four hours"/"1½ hours" → `CookingPlan.timerMinutes`, own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 16:20:** recipe times read every fraction glyph landed d86de808. Next: Smell (13) last part — digit normalising outside ingredients (grep for prior art in `IngredientLineParser`, move to `NumberText`), test first, own branch; then (14) PrepAhead.swift:26 regex → `timerMinutes`. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 14:00:** timer reads every fraction glyph landed b57675e9. Next: Smell (13) slice 3b — recipe-time regex literals RecipeParser+TextMetadata.swift:95/102/109 + TextRecipeParser.swift:372 `[¼½¾⅓⅔]` → build from `NumberText.fractionGlyphString` (test first: a "Cook time: 1⅕ hours" line reads 72), own branch; then (13) digit normalising, (14) PrepAhead regex. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
