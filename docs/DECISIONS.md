@@ -5,6 +5,7 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## 2026-12-20 · Milestones share the streak's week rules (069a58dd..88e61949)
+- **IngredientDescriptors (2026-12-20 19:35):** the four lists differ by purpose, so one merged list would change behaviour; instead two shared sets — `common` (7 words all four use) and `preparation` (+ shredded, frozen, canned; three use) — and each reader unions its own extras. Word sets checked identical to before by script (25/52/75/45). `NutritionDatabase.normalize` widened private → internal so its list is testable. **Pre-mortem:** (1) a word drops out of a reader → `IngredientDescriptorsTests` per-reader cases; (2) Discovery starts ignoring frozen/canned/shredded → `similarRecipeWords` expects them kept; (3) importer's substring test changes → `importerLine` + `importerSkipsMethodLine`.
 - One rule for "in a row": `CookingStreak.week(before:)` = start of the week holding the instant before `week`, not `date(byAdding: -1 week)` — in zones whose clocks skip midnight the week start is 01:00 and "minus a week" lands an hour late, so the streak reset (reviewer counterexample, America/Santiago 6 Sep 2026; confirmed with zoneinfo). Rejected: keep Milestones' own `+1 week` check (the same bug in reverse).
 
 ## 2026-12-20 · One empty-state view (2e9b329f)
