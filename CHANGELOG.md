@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-20 · One list of test switches · e6d48fa8
+- For you: the app works exactly as before; the switches its automated screen tests use now live in one shared list.
+- Behind the build: a new check fails the build if a switch is typed by hand, and all four UI test groups passed against the change.
+
 ## 2026-12-20 · Tidier layout code · 164b821c
 - For you: recipe rows look exactly as before, with their photo size now set in the same place as the recipe cards.
 - Behind the build: unused layout settings were removed, and a reviewer confirmed nothing on screen changed.
