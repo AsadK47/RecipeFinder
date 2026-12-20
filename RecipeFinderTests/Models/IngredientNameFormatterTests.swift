@@ -19,6 +19,33 @@ struct IngredientNameFormatterTests {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
     }
 
+    /// Every unit spelling in `UnitConversion.unitSynonyms` comes off after a leading amount, not just a short list.
+    @Test("Main name drops any unit spelling after a leading amount", arguments: [
+        ("2 tablespoons olive oil", "Olive Oil"),
+        ("3 cloves garlic, minced", "Garlic"),
+        ("500 grams beef mince", "Beef Mince"),
+        ("1 litre chicken stock", "Chicken Stock"),
+        ("2 tins chickpeas, drained", "Chickpeas"),
+        ("1 pinch sea salt", "Sea Salt"),
+        ("1 tbsp. honey", "Honey"),
+        ("2 fl oz double cream", "Double Cream"),
+        ("1 pound potatoes", "Potatoes"),
+    ])
+    func mainNameUnitSpellings(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
+    /// A unit word inside the name, or one that is only the start of a word ("l" in "lemons"), stays.
+    @Test("Main name keeps unit-like words that are part of the food", arguments: [
+        ("2 lemons", "Lemons"),
+        ("1 cinnamon stick", "Cinnamon Stick"),
+        ("1 green pepper", "Green Pepper"),
+        ("garlic cloves", "Garlic Cloves"),
+    ])
+    func mainNameKeepsFoodWords(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
     @Test("Prep notes de-duplicate and never repeat a phrase with its own keyword", arguments: [
         ("050 g chicken breast, cut into cubes, cut", "cut into cubes"),
         ("red pepper, cut into small cubes, cut", "cut into small cubes"),
