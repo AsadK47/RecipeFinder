@@ -114,11 +114,9 @@ struct BadgeModelTests {
 
     private func recipe(category: String = "Main", cuisine: String? = nil,
                         cookCount: Int = 0, rating: Int = 0, photos: [String] = []) -> RecipeModel {
-        RecipeModel(
-            name: "R", category: category, difficulty: "Basic",
-            prepTime: "5 minutes", cookingTime: "5 minutes", baseServings: 1,
-            ingredients: [], prePrepInstructions: [], instructions: ["Do"],
-            notes: "", cookCount: cookCount, rating: rating, cuisine: cuisine, photoNames: photos
+        TestFixtures.recipe(
+            name: "R", category: category, prepTime: "5 minutes", cookingTime: "5 minutes", baseServings: 1,
+            instructions: ["Do"], cookCount: cookCount, rating: rating, cuisine: cuisine, photoNames: photos
         )
     }
 

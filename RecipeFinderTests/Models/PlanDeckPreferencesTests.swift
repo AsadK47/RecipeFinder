@@ -20,11 +20,9 @@ import Foundation
 
     private func recipe(_ name: String, category: String = "Main", ingredients: [String],
                         isFavorite: Bool = false, rating: Int = 0) -> RecipeModel {
-        RecipeModel(
-            name: name, category: category, difficulty: "Basic", prepTime: "0 min",
-            cookingTime: "20 min", baseServings: 2,
-            ingredients: ingredients.map { Ingredient(baseQuantity: 1, unit: "", name: $0) },
-            prePrepInstructions: [], instructions: ["Cook"], notes: "",
+        TestFixtures.recipe(
+            name: name, category: category, prepTime: "0 min", cookingTime: "20 min",
+            ingredients: TestFixtures.ingredients(ingredients), instructions: ["Cook"],
             isFavorite: isFavorite, rating: rating
         )
     }

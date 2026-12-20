@@ -153,8 +153,7 @@ final class MealPlanModelTests: XCTestCase {
 @Suite("Plan → recipe lookup")
 struct MealPlanRecipeLookupTests {
     private func recipe(_ name: String) -> RecipeModel {
-        RecipeModel(name: name, category: "Main", difficulty: "Basic", prepTime: "5 min", cookingTime: "5 min",
-                    baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: [], notes: "")
+        TestFixtures.recipe(name: name, prepTime: "5 min", cookingTime: "5 min")
     }
 
     @Test func findsTheRecipeById() {
@@ -198,9 +197,7 @@ struct MealPlanShownTests {
     }
 
     private func recipe(cookedAt: Date?) -> RecipeModel {
-        RecipeModel(name: "Dal", category: "Main", difficulty: "Basic", prepTime: "5 min", cookingTime: "5 min",
-                    baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: [], notes: "",
-                    lastCookedAt: cookedAt)
+        TestFixtures.recipe(name: "Dal", prepTime: "5 min", cookingTime: "5 min", lastCookedAt: cookedAt)
     }
 
     private func plan(_ recipe: RecipeModel, on date: Date, completed: Bool = false) -> MealPlanModel {

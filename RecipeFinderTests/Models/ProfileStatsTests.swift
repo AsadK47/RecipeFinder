@@ -8,10 +8,9 @@ struct ProfileStatsTests {
 
     private func recipe(_ name: String, cookCount: Int = 0, category: String = "Main", sample: Bool = false,
                         favourite: Bool = false) -> RecipeModel {
-        RecipeModel(
+        TestFixtures.recipe(
             name: name, category: category, difficulty: "Easy", prepTime: "10 min", cookingTime: "20 min",
-            baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: ["Cook"], notes: "",
-            isFavorite: favourite, isSampleRecipe: sample, cookCount: cookCount
+            instructions: ["Cook"], isFavorite: favourite, isSampleRecipe: sample, cookCount: cookCount
         )
     }
 

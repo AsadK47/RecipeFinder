@@ -111,10 +111,9 @@ struct MadeItMomentTests {
 
     @Test("the summary reads the recipe's own cook count and whether it already has a cook photo")
     func summaryFromRecipe() {
-        var recipe = RecipeModel(
-            name: "Dal", category: "Main", difficulty: "Easy", prepTime: "10 min", cookingTime: "30 min",
-            baseServings: 4, ingredients: [], prePrepInstructions: [], instructions: ["Simmer"], notes: "",
-            cookCount: 1, rating: 4, cuisine: "Indian", photoNames: []
+        var recipe = TestFixtures.recipe(
+            name: "Dal", difficulty: "Easy", prepTime: "10 min", cookingTime: "30 min", baseServings: 4,
+            instructions: ["Simmer"], cookCount: 1, rating: 4, cuisine: "Indian"
         )
         let first = MadeItSummary(recipe: recipe, cookNumber: 9, streakWeeks: 2, cooksThisWeek: 3, milestone: nil)
         #expect(first.timesCooked == 1)

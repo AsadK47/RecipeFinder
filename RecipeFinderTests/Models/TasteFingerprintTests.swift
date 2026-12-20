@@ -9,11 +9,10 @@ struct TasteFingerprintTests {
     private func recipe(_ name: String, category: String = "Main", prep: String = "20 min", cook: String = "40 min",
                         ingredients: [String] = [], instructions: [String] = ["Cook"], tags: [String] = [],
                         cookCount: Int = 1) -> RecipeModel {
-        RecipeModel(
+        TestFixtures.recipe(
             name: name, category: category, difficulty: "Easy", prepTime: prep, cookingTime: cook,
-            baseServings: 2,
-            ingredients: ingredients.map { Ingredient(baseQuantity: 1, unit: "", name: $0) },
-            prePrepInstructions: [], instructions: instructions, notes: "", tags: tags, cookCount: cookCount
+            ingredients: TestFixtures.ingredients(ingredients),
+            instructions: instructions, tags: tags, cookCount: cookCount
         )
     }
 

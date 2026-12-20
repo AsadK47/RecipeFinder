@@ -7,8 +7,7 @@ import Testing
     private static let allNames = ShowcaseSeed.dinnerNames + ShowcaseSeed.cookbook.map(\.name)
 
     private func recipe(_ name: String) -> RecipeModel {
-        RecipeModel(name: name, category: "Main", difficulty: "Basic", prepTime: "", cookingTime: "", baseServings: 2,
-                    ingredients: [], prePrepInstructions: [], instructions: [], notes: "")
+        TestFixtures.recipe(name: name, prepTime: "", cookingTime: "")
     }
 
     /// A renamed or removed bundled recipe would drop out of the frames quietly; this names it.

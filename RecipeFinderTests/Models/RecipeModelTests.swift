@@ -270,17 +270,9 @@ final class RecipeModelTests: XCTestCase {
     }
 
     func testShareText_numbersInstructions() {
-        let recipe = RecipeModel(
-            name: "Numbered",
-            category: "Test",
-            difficulty: "Easy",
-            prepTime: "5 min",
-            cookingTime: "10 min",
-            baseServings: 2,
-            ingredients: [],
-            prePrepInstructions: ["Soak the rice"],
-            instructions: ["Boil water", "Add rice"],
-            notes: ""
+        let recipe = TestFixtures.recipe(
+            name: "Numbered", category: "Test", difficulty: "Easy", prepTime: "5 min", cookingTime: "10 min",
+            prePrepInstructions: ["Soak the rice"], instructions: ["Boil water", "Add rice"]
         )
         let text = recipe.shareText
         XCTAssertTrue(text.contains("Preparation:\n1. Soak the rice"))
@@ -295,16 +287,8 @@ final class RecipeModelTests: XCTestCase {
     }
 
     func testShareText_includesNotesWhenPresent() {
-        let recipe = RecipeModel(
-            name: "Noted",
-            category: "Test",
-            difficulty: "Easy",
-            prepTime: "5 min",
-            cookingTime: "10 min",
-            baseServings: 2,
-            ingredients: [],
-            prePrepInstructions: [],
-            instructions: [],
+        let recipe = TestFixtures.recipe(
+            name: "Noted", category: "Test", difficulty: "Easy", prepTime: "5 min", cookingTime: "10 min",
             notes: "Best served warm"
         )
         XCTAssertTrue(recipe.shareText.contains("Notes: Best served warm"))
@@ -404,18 +388,9 @@ final class RecipeModelTests: XCTestCase {
         ingredients: [Ingredient] = [],
         notes: String = ""
     ) -> RecipeModel {
-        RecipeModel(
-            name: "Test Recipe",
-            category: "Test",
-            difficulty: "Easy",
-            prepTime: prepTime,
-            cookingTime: cookingTime,
-            baseServings: baseServings,
-            currentServings: currentServings,
-            ingredients: ingredients,
-            prePrepInstructions: [],
-            instructions: [],
-            notes: notes
+        TestFixtures.recipe(
+            name: "Test Recipe", category: "Test", difficulty: "Easy", prepTime: prepTime, cookingTime: cookingTime,
+            baseServings: baseServings, currentServings: currentServings, ingredients: ingredients, notes: notes
         )
     }
 }
@@ -429,10 +404,9 @@ final class RecipeModelTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)   // fixed instant, UTC midday-ish
 
     private func recipe(lastCookedAt: Date?) -> RecipeModel {
-        var recipe = RecipeModel(
-            name: "Toast", category: "Breakfast", difficulty: "Basic",
-            prepTime: "5 minutes", cookingTime: "5 minutes", baseServings: 1,
-            ingredients: [], prePrepInstructions: [], instructions: ["Toast"], notes: ""
+        var recipe = TestFixtures.recipe(
+            name: "Toast", category: "Breakfast", prepTime: "5 minutes", cookingTime: "5 minutes", baseServings: 1,
+            instructions: ["Toast"]
         )
         recipe.lastCookedAt = lastCookedAt
         return recipe
@@ -477,8 +451,7 @@ final class RecipeModelTests: XCTestCase {
 @Suite("RecipeModel display & source rules")
 struct RecipeModelDisplayTests {
     private func recipe(prep: String = "10 min", cook: String = "20 min", notes: String = "") -> RecipeModel {
-        RecipeModel(name: "Test", category: "Main", difficulty: "Basic", prepTime: prep, cookingTime: cook,
-                    baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: [], notes: notes)
+        TestFixtures.recipe(name: "Test", prepTime: prep, cookingTime: cook, notes: notes)
     }
 
     @Test("Total time over an hour reads as hours and minutes (was \"585 minutes\")")

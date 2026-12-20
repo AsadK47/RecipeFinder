@@ -94,9 +94,10 @@ struct CookingResumeMemoryTests {
     @Test("The resume fingerprint changes when an ingredient or step changes")
     func fingerprint() {
         func make(_ ingredient: String, steps: [String]) -> RecipeModel {
-            RecipeModel(name: "Rice", category: "Main", difficulty: "Basic", prepTime: "5", cookingTime: "10",
-                        baseServings: 2, ingredients: [Ingredient(baseQuantity: 1, unit: "cup", name: ingredient)],
-                        prePrepInstructions: [], instructions: steps, notes: "")
+            TestFixtures.recipe(
+                name: "Rice", prepTime: "5", cookingTime: "10",
+                ingredients: [Ingredient(baseQuantity: 1, unit: "cup", name: ingredient)], instructions: steps
+            )
         }
         let a = make("rice", steps: ["Boil"])
         let b = make("basmati rice", steps: ["Boil"])
@@ -148,10 +149,9 @@ struct CookingModeResumeWiringTests {
         func cancel(id: String) {}
     }
 
-    private let recipe = RecipeModel(
-        name: "Rice", category: "Main", difficulty: "Basic", prepTime: "5", cookingTime: "10", baseServings: 2,
-        ingredients: [Ingredient(baseQuantity: 1, unit: "cup", name: "rice")],
-        prePrepInstructions: [], instructions: ["Rinse", "Boil", "Rest"], notes: ""
+    private let recipe = TestFixtures.recipe(
+        name: "Rice", prepTime: "5", cookingTime: "10",
+        ingredients: [Ingredient(baseQuantity: 1, unit: "cup", name: "rice")], instructions: ["Rinse", "Boil", "Rest"]
     )
 
     private func host(_ memory: FakeMemory) throws -> UIWindow {

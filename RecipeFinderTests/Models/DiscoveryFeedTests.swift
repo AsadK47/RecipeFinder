@@ -25,12 +25,11 @@ import Foundation
         cuisine: String? = nil,
         tags: [String] = []
     ) -> RecipeModel {
-        RecipeModel(
-            name: name, category: category, difficulty: "Basic", prepTime: prepTime,
-            cookingTime: cookingTime, baseServings: 2,
-            ingredients: ingredients.map { Ingredient(baseQuantity: 1, unit: "", name: $0) },
-            prePrepInstructions: [], instructions: ["Cook"], notes: "",
-            isFavorite: isFavorite, tags: tags, cookCount: cookCount, lastCookedAt: lastCookedAt, rating: rating, cuisine: cuisine
+        TestFixtures.recipe(
+            name: name, category: category, prepTime: prepTime, cookingTime: cookingTime,
+            ingredients: TestFixtures.ingredients(ingredients), instructions: ["Cook"],
+            isFavorite: isFavorite, tags: tags, cookCount: cookCount, lastCookedAt: lastCookedAt, rating: rating,
+            cuisine: cuisine
         )
     }
 
@@ -332,10 +331,9 @@ import Foundation
         var recipes = library(40)
         var pager = DiscoveryPager(pool: pool(recipes), seed: 6)
         let target = recipes[39]
-        recipes[39] = RecipeModel(
-            id: target.id, name: "Renamed", category: target.category, difficulty: "Basic", prepTime: "20 min",
-            cookingTime: "40 min", baseServings: 2, ingredients: target.ingredients, prePrepInstructions: [],
-            instructions: ["Cook"], notes: ""
+        recipes[39] = TestFixtures.recipe(
+            id: target.id, name: "Renamed", category: target.category, prepTime: "20 min", cookingTime: "40 min",
+            ingredients: target.ingredients, instructions: ["Cook"]
         )
         pager.replacePool(pool(recipes))
         let names = pager.next(60).flatMap(\.recipes).filter { $0.id == target.id }.map(\.name)

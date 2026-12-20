@@ -24,10 +24,7 @@ import Foundation
     }
 
     private func recipe(_ name: String) -> RecipeModel {
-        RecipeModel(
-            name: name, category: "Main", difficulty: "Basic", prepTime: "0 min", cookingTime: "25 min",
-            baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: ["Cook"], notes: ""
-        )
+        TestFixtures.recipe(name: name, prepTime: "0 min", cookingTime: "25 min", instructions: ["Cook"])
     }
 
     private func makeDeck(days: [Date], recipes: [RecipeModel]) -> PlanDeck {

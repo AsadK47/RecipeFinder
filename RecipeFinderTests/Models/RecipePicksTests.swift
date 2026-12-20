@@ -7,10 +7,9 @@ import Foundation
 
     private func recipe(_ name: String, ingredients: [String] = [], prepTime: String = "5 min",
                         cookingTime: String = "10 min") -> RecipeModel {
-        RecipeModel(
-            name: name, category: "Main", difficulty: "Basic", prepTime: prepTime, cookingTime: cookingTime,
-            baseServings: 2, ingredients: ingredients.map { Ingredient(baseQuantity: 1, unit: "", name: $0) },
-            prePrepInstructions: [], instructions: ["Cook"], notes: ""
+        TestFixtures.recipe(
+            name: name, prepTime: prepTime, cookingTime: cookingTime,
+            ingredients: TestFixtures.ingredients(ingredients), instructions: ["Cook"]
         )
     }
 

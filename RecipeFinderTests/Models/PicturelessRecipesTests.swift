@@ -5,10 +5,11 @@ import Testing
 /// Built-in recipes without a picture stay out of browsing until the cook makes one their own (owner 2026-12-13).
 @MainActor @Suite struct PicturelessRecipesTests {
     private static func recipe(id: UUID = UUID(), name: String = "Plain Bun", sample: Bool = true) -> RecipeModel {
-        RecipeModel(id: id, name: name, category: "Snack", difficulty: "Easy", prepTime: "5 minutes",
-                    cookingTime: "10 minutes", baseServings: 2,
-                    ingredients: [.init(baseQuantity: 1, unit: "", name: "bun")],
-                    prePrepInstructions: [], instructions: ["Warm the bun."], notes: "", isSampleRecipe: sample)
+        TestFixtures.recipe(
+            id: id, name: name, category: "Snack", difficulty: "Easy", prepTime: "5 minutes", cookingTime: "10 minutes",
+            ingredients: [.init(baseQuantity: 1, unit: "", name: "bun")], instructions: ["Warm the bun."],
+            isSampleRecipe: sample
+        )
     }
 
     private let pictured = Self.recipe(name: "Pictured")
@@ -148,12 +149,13 @@ import Testing
     @Test func legacyCopyWithUnshippedTextIsHiddenInStore() throws {
         let store = makeStore(storage: try Self.isolatedStorage())
         let shipped = try shippedPictureless()
-        let legacy = RecipeModel(
+        let legacy = TestFixtures.recipe(
             id: shipped.id, name: shipped.name + " (old seed)", category: shipped.category,
             difficulty: shipped.difficulty, prepTime: shipped.prepTime, cookingTime: shipped.cookingTime,
             baseServings: shipped.baseServings, ingredients: shipped.ingredients,
-            prePrepInstructions: shipped.prePrepInstructions, instructions: shipped.instructions,
-            notes: shipped.notes, isSampleRecipe: true)
+            prePrepInstructions: shipped.prePrepInstructions, instructions: shipped.instructions, notes: shipped.notes,
+            isSampleRecipe: true
+        )
         store.recipes = [legacy]
         #expect(store.browsableRecipes.isEmpty)
         #expect(store.picturelessRecipes.map(\.id) == [shipped.id])

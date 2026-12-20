@@ -25,9 +25,8 @@ struct MyCookbookTests {
         imageName: String? = nil,
         photoNames: [String] = []
     ) -> RecipeModel {
-        RecipeModel(
-            name: name, category: "Main", difficulty: "Easy", prepTime: "10 min", cookingTime: "20 min",
-            baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: ["Cook"], notes: "",
+        TestFixtures.recipe(
+            name: name, difficulty: "Easy", prepTime: "10 min", cookingTime: "20 min", instructions: ["Cook"],
             imageName: imageName, cookCount: cookCount, lastCookedAt: lastCookedAt, rating: rating,
             photoNames: photoNames
         )

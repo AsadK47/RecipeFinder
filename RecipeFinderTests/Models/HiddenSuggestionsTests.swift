@@ -8,11 +8,9 @@ import Foundation
 struct HiddenSuggestionsTests {
 
     private static func recipe(_ name: String, _ ingredients: [String]) -> RecipeModel {
-        RecipeModel(
-            name: name, category: "Main", difficulty: "Basic", prepTime: "10 minutes", cookingTime: "20 minutes",
-            baseServings: 2,
-            ingredients: ingredients.map { Ingredient(baseQuantity: 1, unit: "", name: $0) },
-            prePrepInstructions: [], instructions: ["Cook"], notes: ""
+        TestFixtures.recipe(
+            name: name, ingredients: TestFixtures.ingredients(ingredients),
+            instructions: ["Cook"]
         )
     }
 

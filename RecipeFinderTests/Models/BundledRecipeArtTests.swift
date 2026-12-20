@@ -49,9 +49,10 @@ import Testing
     // MARK: - Through the app's own paths (would fail if heroImageName / galleryNames lost the fallback)
 
     private func recipe(id: UUID, imageName: String? = nil, photoNames: [String] = []) -> RecipeModel {
-        RecipeModel(id: id, name: "Test", category: "Main", difficulty: "Basic", prepTime: "", cookingTime: "",
-                    baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: [], notes: "",
-                    imageName: imageName, isSampleRecipe: true, photoNames: photoNames)
+        TestFixtures.recipe(
+            id: id, name: "Test", prepTime: "", cookingTime: "", imageName: imageName, isSampleRecipe: true,
+            photoNames: photoNames
+        )
     }
 
     private func shippedID() throws -> UUID {

@@ -17,11 +17,9 @@ import Foundation
         isFavorite: Bool = false,
         rating: Int = 0
     ) -> RecipeModel {
-        RecipeModel(
-            name: name, category: "Main", difficulty: "Basic", prepTime: "5 min",
-            cookingTime: "10 min", baseServings: 2,
-            ingredients: [], prePrepInstructions: [], instructions: ["Cook"], notes: "",
-            isFavorite: isFavorite, cookCount: cookCount, lastCookedAt: lastCookedAt, rating: rating
+        TestFixtures.recipe(
+            name: name, prepTime: "5 min", cookingTime: "10 min", instructions: ["Cook"], isFavorite: isFavorite,
+            cookCount: cookCount, lastCookedAt: lastCookedAt, rating: rating
         )
     }
 
@@ -79,11 +77,9 @@ import Foundation
         let now = Date()
         func ago(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: -n, to: now) ?? now }
         func recipe(_ name: String, last: Date, favorite: Bool = false) -> RecipeModel {
-            RecipeModel(
-                name: name, category: "Main", difficulty: "Basic", prepTime: "5 min",
-                cookingTime: "10 min", baseServings: 2,
-                ingredients: [], prePrepInstructions: [], instructions: ["Cook"], notes: "",
-                isFavorite: favorite, cookCount: 1, lastCookedAt: last
+            TestFixtures.recipe(
+                name: name, prepTime: "5 min", cookingTime: "10 min", instructions: ["Cook"], isFavorite: favorite,
+                cookCount: 1, lastCookedAt: last
             )
         }
         let fresh = recipe("Fresh", last: ago(2))

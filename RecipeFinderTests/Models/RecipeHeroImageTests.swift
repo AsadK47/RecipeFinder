@@ -7,21 +7,8 @@ import Foundation
 struct RecipeHeroImageTests {
 
     private func recipe(imageName: String?, photoNames: [String]) -> RecipeModel {
-        RecipeModel(
-            name: "R",
-            category: "Main",
-            difficulty: "Basic",
-            prepTime: "10 min",
-            cookingTime: "20 min",
-            baseServings: 4,
-            ingredients: [],
-            prePrepInstructions: [],
-            instructions: [],
-            notes: "",
-            imageName: imageName,
-            isFavorite: false,
-            tags: [],
-            dietaryInfo: DietaryInfo(),
+        TestFixtures.recipe(
+            name: "R", prepTime: "10 min", cookingTime: "20 min", baseServings: 4, imageName: imageName,
             photoNames: photoNames
         )
     }

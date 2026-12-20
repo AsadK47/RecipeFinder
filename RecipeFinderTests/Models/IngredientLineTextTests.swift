@@ -8,9 +8,7 @@ import Foundation
 struct IngredientLineTextTests {
 
     private func recipe(_ ingredients: [Ingredient]) -> RecipeModel {
-        RecipeModel(name: "Soup", category: "Main", difficulty: "Basic", prepTime: "5 minutes",
-                    cookingTime: "20 minutes", baseServings: 2, ingredients: ingredients,
-                    prePrepInstructions: [], instructions: ["Simmer."], notes: "")
+        TestFixtures.recipe(name: "Soup", prepTime: "5 minutes", ingredients: ingredients, instructions: ["Simmer."])
     }
 
     private let toTaste = Ingredient(baseQuantity: 0, unit: "", name: "salt and pepper, to taste")

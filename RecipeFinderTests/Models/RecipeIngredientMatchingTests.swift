@@ -7,19 +7,9 @@ import Foundation
 struct RecipeIngredientMatchingTests {
 
     private func recipe(_ ingredientNames: [String]) -> RecipeModel {
-        RecipeModel(
-            name: "R",
-            category: "Main",
-            difficulty: "Basic",
-            prepTime: "10 min",
-            cookingTime: "20 min",
-            baseServings: 4,
+        TestFixtures.recipe(
+            name: "R", prepTime: "10 min", cookingTime: "20 min", baseServings: 4,
             ingredients: ingredientNames.map { Ingredient(baseQuantity: 1, unit: "cup", name: $0) },
-            prePrepInstructions: [],
-            instructions: [],
-            notes: "",
-            isFavorite: false,
-            tags: [],
             dietaryInfo: DietaryInfo()
         )
     }

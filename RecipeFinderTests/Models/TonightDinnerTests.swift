@@ -9,10 +9,8 @@ import Foundation
     private let now = Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: Date()) ?? Date()
 
     private func recipe(_ name: String, lastCookedAt: Date? = nil) -> RecipeModel {
-        RecipeModel(
-            name: name, category: "Main", difficulty: "Basic", prepTime: "10 min", cookingTime: "20 min",
-            baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: ["Cook"], notes: "",
-            lastCookedAt: lastCookedAt
+        TestFixtures.recipe(
+            name: name, prepTime: "10 min", cookingTime: "20 min", instructions: ["Cook"], lastCookedAt: lastCookedAt
         )
     }
 

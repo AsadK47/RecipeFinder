@@ -16,18 +16,9 @@ struct SmartCollectionTests {
         rating: Int = 0,
         lastCookedAt: Date? = nil
     ) -> RecipeModel {
-        var r = RecipeModel(
-            name: "Test",
-            category: "Test",
-            difficulty: difficulty,
-            prepTime: prepTime,
-            cookingTime: cookingTime,
-            baseServings: 2,
-            currentServings: 2,
-            ingredients: ingredientNames.map { Ingredient(baseQuantity: 1.0, unit: "", name: $0) },
-            prePrepInstructions: [],
-            instructions: [],
-            notes: ""
+        var r = TestFixtures.recipe(
+            name: "Test", category: "Test", difficulty: difficulty, prepTime: prepTime, cookingTime: cookingTime,
+            currentServings: 2, ingredients: ingredientNames.map { Ingredient(baseQuantity: 1.0, unit: "", name: $0) }
         )
         r.dietaryInfo = DietaryInfo(isVegetarian: isVegetarian)
         r.rating = rating

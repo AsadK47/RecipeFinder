@@ -28,10 +28,9 @@ import Foundation
     }
 
     private func recipe(_ name: String) -> RecipeModel {
-        RecipeModel(
-            name: name, category: "Main", difficulty: "Basic", prepTime: "5 min", cookingTime: "10 min",
-            baseServings: 2, ingredients: [Ingredient(baseQuantity: 1, unit: "", name: "egg")],
-            prePrepInstructions: [], instructions: ["Cook"], notes: ""
+        TestFixtures.recipe(
+            name: name, prepTime: "5 min", cookingTime: "10 min",
+            ingredients: [Ingredient(baseQuantity: 1, unit: "", name: "egg")], instructions: ["Cook"]
         )
     }
 

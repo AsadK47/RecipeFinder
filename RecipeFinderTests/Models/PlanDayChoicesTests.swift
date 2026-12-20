@@ -25,10 +25,9 @@ import Foundation
     }
 
     private func recipe(_ name: String, favourite: Bool = false, lastCooked: Date? = nil) -> RecipeModel {
-        RecipeModel(
-            name: name, category: "Main", difficulty: "Basic", prepTime: "5 min", cookingTime: "10 min",
-            baseServings: 2, currentServings: 3, ingredients: [], prePrepInstructions: [], instructions: ["Cook"],
-            notes: "", isFavorite: favourite, lastCookedAt: lastCooked
+        TestFixtures.recipe(
+            name: name, prepTime: "5 min", cookingTime: "10 min", currentServings: 3, instructions: ["Cook"],
+            isFavorite: favourite, lastCookedAt: lastCooked
         )
     }
 
@@ -107,10 +106,7 @@ import Foundation
     @Test(arguments: [("Breakfast", MealTime.breakfast), ("breakfast", .breakfast), ("Main", .dinner),
                       ("Dessert", .dinner), ("", .dinner)])
     func aRecipePlansAsItsOwnMeal(category: String, expected: MealTime) {
-        let dish = RecipeModel(
-            name: "Dish", category: category, difficulty: "Basic", prepTime: "", cookingTime: "", baseServings: 2,
-            ingredients: [], prePrepInstructions: [], instructions: [], notes: ""
-        )
+        let dish = TestFixtures.recipe(name: "Dish", category: category, prepTime: "", cookingTime: "")
         #expect(PlanDayChoices.mealTime(for: dish) == expected)
     }
 
@@ -303,8 +299,7 @@ import Foundation
     }
 
     private func recipe(_ name: String) -> RecipeModel {
-        RecipeModel(name: name, category: "Main", difficulty: "Basic", prepTime: "", cookingTime: "", baseServings: 2,
-                    ingredients: [], prePrepInstructions: [], instructions: [], notes: "")
+        TestFixtures.recipe(name: name, prepTime: "", cookingTime: "")
     }
 
     private let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
