@@ -144,6 +144,7 @@ class SourceTrapsCheckTests(unittest.TestCase):
         ui = "RecipeFinderUITests/SomeUITests.swift"
         self.assertEqual(len(check.launch_argument_problems(ui, 'app.launchArguments += ["-ui-testing"]')), 1)
         self.assertEqual(len(check.launch_argument_problems(APP, 'args.contains("-seed-cookbook")')), 1)
+        self.assertEqual(len(check.launch_argument_problems(ui, 'app.launchArguments.append("-ui-\\(mode)")')), 1)
         self.assertEqual(check.launch_argument_problems(ui, 'app.launchArguments += LaunchArgument.list(.uiTesting)'), [])
         self.assertEqual(check.launch_argument_problems(APP, 'for s in ["", "-wal", "-shm"] {}'), [])
         self.assertEqual(check.launch_argument_problems(ui, '["-UIPreferredContentSizeCategoryName", "x"]'), [])

@@ -130,7 +130,7 @@ def trap_problems(path, text, traps, allowed=frozenset(), counts=None):
 # Flagged: any of the enum's own raw values, and any string with a switch-like prefix (a new switch not yet in the enum).
 LAUNCH_ARGUMENT_HOME = ("RecipeFinder/Utilities/Helpers/LaunchArgument.swift",
                         "RecipeFinderTests/Utilities/Helpers/LaunchArgumentTests.swift")
-LAUNCH_ARGUMENT_PREFIX = re.compile(r'"-(?:ui|seed|show|force|fake|import)-[a-z]')
+LAUNCH_ARGUMENT_PREFIX = re.compile(r'"-(?:ui|seed|show|force|fake|import)-(?:[a-z]|\\\()')
 
 
 def launch_argument_values():
