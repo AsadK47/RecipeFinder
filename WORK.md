@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-20 00:35 Smell (10) last slice name-formatter units: `agent/name-formatter-units` **landed** bc35bc3a (green 50560417765; BACKLOG Log). Smell (10) done. Leftover `-red`.
 - ✅ builder agent 2026-12-19 23:35 Smell (10) slice 2 food-name unit words: `agent/normalizer-unit-words` **landed** 7a5ed1cc (green 50556608952; BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 22:35 Smell (10) slice 1 shopping-line units: `agent/shopping-unit-canonical` **landed** d5c681f2 (green 50548766978; BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 21:35 Smell (9) one duration label: `agent/duration-label-style` **landed** 5acefb7f (green 50542762109; BACKLOG Log).
@@ -80,6 +81,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-20 01:30:** Smell (10) landed bc35bc3a — Code dup sweep left: (6) rest (owner OK on persisted field) only. Next: first unticked non-🙋 Queue item per BACKLOG (launch lane still blocked: website privacy.html, owner's look, owner Mac art); confirm red run on `agent/name-formatter-units-red` (Build & Test for 56ec5ad5) failed on the new cases.
 **Done 2026-12-20 00:40:** Smell (10) slice 2 landed 7a5ed1cc. Next: Smell (10) last slice — IngredientNameFormatter.swift:14 unit regex → spellings from `UnitConversion.unitSynonyms` (beware food-name words stick/tin/bunch/fetta: `IngredientNormalizer.foodNameUnitWords`), own branch, test first, watch BundledAisleSnapshotTests. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 23:35:** Smell (10) slice 1 landed d5c681f2. Next: Smell (10) slice 2 — IngredientNormalizer.swift:172 `measurementWords` → spellings from `UnitConversion.unitSynonyms` (check the cleaned-name cache + `BundledAisleSnapshotTests` for moved names), own branch, test first; then IngredientNameFormatter.swift:14 regex. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 22:05:** Smell (9) landed 5acefb7f. Next: Smell (10) unit word lists bypass `UnitConversion.canonicalUnit` (RecipeShoppingList.swift:8, IngredientNormalizer.swift:172, IngredientNameFormatter.swift:14), one file per slice, own branch, test first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
