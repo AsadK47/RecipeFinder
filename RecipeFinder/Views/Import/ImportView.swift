@@ -73,7 +73,7 @@ struct ImportView: View {
             RecipeWizardView(prefilledData: prefill) { store($0, source: .paste) }
         }
         .onAppear {
-            guard !didShowDebugImport, ProcessInfo.processInfo.arguments.contains("-show-low-confidence-import") else { return }
+            guard !didShowDebugImport, LaunchArgument.showLowConfidenceImport.isPassed() else { return }
             didShowDebugImport = true
             debugLowConfidencePrefill = RecipeWizardView.PrefilledRecipeData(
                 name: "Mystery Stew", description: nil, ingredients: ["beans", "rice", "spices"], instructions: nil,

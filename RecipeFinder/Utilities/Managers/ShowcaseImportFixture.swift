@@ -5,7 +5,7 @@ extension RecipeImporter {
     /// `ShowcaseImportFixture`'s page (App Store frame 1), so the frame never depends on someone else's website.
     static func forAddFlow() -> RecipeImporter {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains(ShowcaseImportFixture.launchArgument) {
+        if LaunchArgument.importFixture.isPassed() {
             return RecipeImporter(fetcher: ShowcaseImportFixture.Fetcher(), isNetworkAvailable: { true })
         }
         #endif
@@ -18,7 +18,6 @@ extension RecipeImporter {
 /// like most recipe sites, read by the real parser. The picture is a bundled illustration (Meat Lasagne's), and the
 /// name differs from every bundled recipe so no "Recipe Already Saved" alert covers the frame (`ShowcaseSeedTests`).
 enum ShowcaseImportFixture {
-    static let launchArgument = "-import-fixture"
     /// What the UI test pastes; `example.com` is reserved, so the link can't belong to a real blog.
     static let pastedLink = "https://www.example.com/recipes/weeknight-lasagne"
     static let recipeName = "Weeknight Lasagne"

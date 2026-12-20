@@ -8,6 +8,7 @@
 2. Traps — the patterns in tools/source-traps.json (the trap list's only home), matched in code with comments and
    string literals skipped. Excuse a file in tools/source-traps-allowlist.txt as `<path> <trap> ×<count> — <reason>`;
    the count is the file's matching lines today and may only go down.
+3. Launch switches — a UI-test launch argument ("-ui-…", "-seed-…") typed as a string outside LaunchArgument*.swift.
 
 Run from the repo root: python3 tools/source-traps-check.py   (exit 1 and one line per problem)
 """
@@ -124,6 +125,19 @@ def trap_problems(path, text, traps, allowed=frozenset(), counts=None):
     return found
 
 
+# A UI-test launch switch spelled as a string: the app and the UI tests read and send them from `LaunchArgument`
+# (RecipeFinder/Utilities/Helpers/LaunchArgument.swift, in both targets), so a renamed switch can't leave one side behind.
+LAUNCH_ARGUMENT_LITERAL = re.compile(r'"-(?:ui|seed|show|force|fake|import)-[a-z]')
+
+
+def launch_argument_problems(path, text):
+    """One problem per line that types a launch switch as a string outside LaunchArgument*.swift."""
+    if os.path.basename(path).startswith("LaunchArgument"):
+        return []
+    return [f"{path}:{n}: launch switch typed as a string — use LaunchArgument (.list / .isPassed)"
+            for n, line in enumerate(text.splitlines(), 1) if LAUNCH_ARGUMENT_LITERAL.search(line)]
+
+
 def allowlist_problems(allowed, counts):
     """Allowlist lines whose count is now too high (the baseline only shrinks) or that excuse nothing."""
     problems = []
@@ -223,7 +237,9 @@ def main():
     counts = {}
     for rel in scanned:
         with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
-            errors.extend(trap_problems(rel, f.read(), traps, allowed, counts))
+            text = f.read()
+            errors.extend(trap_problems(rel, text, traps, allowed, counts))
+            errors.extend(launch_argument_problems(rel, text))
     errors.extend(allowlist_problems(allowed, counts))
     for e in errors:
         print(f"::error::{e}" if os.environ.get("GITHUB_ACTIONS") else e)

@@ -25,7 +25,7 @@ struct BadgeRevealView: View {
 
     private var heldForUITest: Bool {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-show-badge-reveal")
+        LaunchArgument.showBadgeReveal.isPassed()
         #else
         false
         #endif

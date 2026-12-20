@@ -11,7 +11,7 @@ final class RecipeFinderImportUITests: XCTestCase {
     @MainActor
     private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 10)
         // The app opens on Discover; these flows start from the Recipes home.
@@ -124,13 +124,13 @@ final class RecipeFinderImportUITests: XCTestCase {
     @MainActor
     func testSharedFileSurvivesClosingTheAppDuringOnboarding() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-ui-onboarding", "-ui-shared-file"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .onboarding, .sharedFile)
         app.launch()
         checkpoint(app, "first run before onboarding")
         XCTAssertTrue(app.buttons["Next"].firstMatch.waitForExistence(timeout: 10), "First run should open on onboarding.")
         app.terminate()
 
-        app.launchArguments = ["-ui-testing", "-ui-onboarding"]
+        app.launchArguments = LaunchArgument.list(.uiTesting, .onboarding)
         app.launch()
         checkpoint(app, "relaunch before onboarding")
         XCTAssertTrue(app.buttons["Next"].firstMatch.waitForExistence(timeout: 10), "Onboarding should show again.")

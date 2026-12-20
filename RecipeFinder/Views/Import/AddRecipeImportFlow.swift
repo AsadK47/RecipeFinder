@@ -234,7 +234,7 @@ struct AddRecipeImportFlow: View {
     /// nothing, since on-device AI can read a recipe out of almost anything.
     private static var forcesFailure: Bool {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-force-import-failure")
+        LaunchArgument.forceImportFailure.isPassed()
         #else
         false
         #endif

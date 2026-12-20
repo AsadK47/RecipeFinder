@@ -183,6 +183,9 @@
 		C721558A8AB2C6ADFFEDE856 /* RemoteImageFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 166BAB1E80647F73347B870A /* RemoteImageFetcher.swift */; };
 		F36AED553040A5F200935A3C /* RecipeImporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F36AED543040A5F200935A3C /* RecipeImporterTests.swift */; };
 		F36AED63304333DB00935A3C /* MemoCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F36AED62304333DB00935A3C /* MemoCache.swift */; };
+		1A0C4A2B0000000000000002 /* LaunchArgument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0C4A2B0000000000000001 /* LaunchArgument.swift */; };
+		1A0C4A2B0000000000000003 /* LaunchArgument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0C4A2B0000000000000001 /* LaunchArgument.swift */; };
+		1A0C4A2B0000000000000005 /* LaunchArgumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0C4A2B0000000000000004 /* LaunchArgumentTests.swift */; };
 		F36AED653043342300935A3C /* PerformanceBudgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F36AED643043342300935A3C /* PerformanceBudgetTests.swift */; };
 		F36AED673043343300935A3C /* MemoCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F36AED663043343300935A3C /* MemoCacheTests.swift */; };
 		58205E6B389216BB0765437D /* BindingIsPresentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BE1B609FDD03B4A9E59FB6D /* BindingIsPresentTests.swift */; };
@@ -876,6 +879,8 @@
 		166BAB1E80647F73347B870A /* RemoteImageFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImageFetcher.swift; sourceTree = "<group>"; };
 		F36AED543040A5F200935A3C /* RecipeImporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeImporterTests.swift; sourceTree = "<group>"; };
 		F36AED62304333DB00935A3C /* MemoCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoCache.swift; sourceTree = "<group>"; };
+		1A0C4A2B0000000000000001 /* LaunchArgument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchArgument.swift; sourceTree = "<group>"; };
+		1A0C4A2B0000000000000004 /* LaunchArgumentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchArgumentTests.swift; sourceTree = "<group>"; };
 		F36AED643043342300935A3C /* PerformanceBudgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceBudgetTests.swift; sourceTree = "<group>"; };
 		F36AED663043343300935A3C /* MemoCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoCacheTests.swift; sourceTree = "<group>"; };
 		0BE1B609FDD03B4A9E59FB6D /* BindingIsPresentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BindingIsPresentTests.swift; sourceTree = "<group>"; };
@@ -1681,6 +1686,7 @@
 				9E6C2C5D2FB4A4BE0083A08B /* AdaptiveSpacingTests.swift */,
 				9E6C2C5E2FB4A4BE0083A08B /* ExtensionsTests.swift */,
 				F36AED663043343300935A3C /* MemoCacheTests.swift */,
+				1A0C4A2B0000000000000004 /* LaunchArgumentTests.swift */,
 				0BE1B609FDD03B4A9E59FB6D /* BindingIsPresentTests.swift */,
 				F3AEF8D8309B80F800A9C5E0 /* ThemeStoreTests.swift */,
 				BAE43E903C1936A6AA8640C9 /* ThemePaletteTests.swift */,
@@ -1837,6 +1843,7 @@
 				9E6DEA782EF5EFE8001E7B24 /* AdaptiveSpacing.swift */,
 				9E6DEA792EF5EFE8001E7B24 /* Extensions.swift */,
 				F36AED62304333DB00935A3C /* MemoCache.swift */,
+				1A0C4A2B0000000000000001 /* LaunchArgument.swift */,
 				F3AEF8DC309B851C00A9C5E0 /* String+Trimming.swift */,
 			);
 			path = Helpers;
@@ -3181,6 +3188,7 @@
 				F3AD2EDA306409A800274E33 /* Toast.swift in Sources */,
 				F3AD2EDA306409A800274E40 /* NotificationsOffNote.swift in Sources */,
 				F36AED63304333DB00935A3C /* MemoCache.swift in Sources */,
+				1A0C4A2B0000000000000002 /* LaunchArgument.swift in Sources */,
 				9E5B39822FABC2C700C96DB3 /* CircleButton.swift in Sources */,
 				F3B837D53055F1170003AEF8 /* TagRowView.swift in Sources */,
 				F3E9D11E30435126008BF231 /* WizardIngredientParser.swift in Sources */,
@@ -3522,6 +3530,7 @@
 				F3F189ED306828CF0097A65F /* CookingModeTimerTests.swift in Sources */,
 				F3B7D92D308267E800991908 /* RecipeImportHardeningTests.swift in Sources */,
 				F36AED673043343300935A3C /* MemoCacheTests.swift in Sources */,
+				1A0C4A2B0000000000000005 /* LaunchArgumentTests.swift in Sources */,
 				58205E6B389216BB0765437D /* BindingIsPresentTests.swift in Sources */,
 				F3AEF8D3309B571D00A9C5E0 /* LocalStoreTests.swift in Sources */,
 				F3E9D27A304D7D16008BF231 /* RecipeTextImportRouterTests.swift in Sources */,
@@ -3546,6 +3555,7 @@
 				F3B7D92B3082474000991908 /* RecipeFinderSheetPresentationUITests.swift in Sources */,
 				F3B837CB3055E8600003AEF8 /* RecipeFinderLaunchUITests.swift in Sources */,
 				C0FFEE0100000000000000A1 /* XCTestCase+Checkpoint.swift in Sources */,
+				1A0C4A2B0000000000000003 /* LaunchArgument.swift in Sources */,
 				A1F00D000000000000000002 /* RecipeFinderScreenshotTests.swift in Sources */,
 				F3D40540305608DE0076834D /* RecipeFinderAccessibilityAuditTests.swift in Sources */,
 				F3B7D91330765C9600991908 /* RecipeFinderHabitLoopUITests.swift in Sources */,

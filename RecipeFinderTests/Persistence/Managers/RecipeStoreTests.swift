@@ -33,13 +33,13 @@ struct RecipeStoreTests {
     @Test("an empty-library launch shows no recipes")
     func emptyLibraryArgumentShowsNothing() {
         let library = [makeRecipe(name: "Soup"), makeRecipe(name: "Curry")]
-        #expect(RecipeStore.libraryForUITesting(library, arguments: ["-ui-testing", "-ui-empty-library"]).isEmpty)
+        #expect(RecipeStore.libraryForUITesting(library, arguments: LaunchArgument.list(.uiTesting, .emptyLibrary)).isEmpty)
     }
 
     @Test("any other launch shows the library as read")
     func otherLaunchesShowTheLibrary() {
         let library = [makeRecipe(name: "Soup"), makeRecipe(name: "Curry")]
-        let shown = RecipeStore.libraryForUITesting(library, arguments: ["-ui-testing"]).map { $0.name }
+        let shown = RecipeStore.libraryForUITesting(library, arguments: LaunchArgument.list(.uiTesting)).map { $0.name }
         #expect(shown == ["Soup", "Curry"])
     }
 

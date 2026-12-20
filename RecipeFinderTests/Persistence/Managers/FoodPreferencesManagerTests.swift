@@ -84,7 +84,7 @@ struct FoodPreferencesManagerTests {
     @Test func uiTestLaunchWithAvoidMilkStartsAvoidingMilk() throws {
         let storage = try makeStorage()
         FoodPreferencesManager.prepareForUITesting(
-            arguments: ["-ui-testing", FoodPreferencesManager.avoidMilkArgument], storage: storage
+            arguments: LaunchArgument.list(.uiTesting, .avoidMilk), storage: storage
         )
         let sut = FoodPreferencesManager(storage: storage)
         #expect(sut.preferences == FoodPreferences(avoid: [.milk]))
@@ -95,7 +95,7 @@ struct FoodPreferencesManagerTests {
     @Test func uiTestLaunchWithoutTheArgumentStartsWithNone() throws {
         let storage = try makeStorage()
         FoodPreferencesManager(storage: storage).save(FoodPreferences(dislikes: ["mushrooms"]))
-        FoodPreferencesManager.prepareForUITesting(arguments: ["-ui-testing"], storage: storage)
+        FoodPreferencesManager.prepareForUITesting(arguments: LaunchArgument.list(.uiTesting), storage: storage)
         #expect(FoodPreferencesManager(storage: storage).preferences == .empty)
     }
 }

@@ -138,7 +138,7 @@ struct FakeIngredientAmountEstimator: IngredientAmountEstimating {
 /// The estimator for this device: the on-device model where available, otherwise one that always declines.
 func makeIngredientAmountEstimator() -> IngredientAmountEstimating {
     #if DEBUG
-    if ProcessInfo.processInfo.arguments.contains("-fake-amount-estimates") { return FakeIngredientAmountEstimator() }
+    if LaunchArgument.fakeAmountEstimates.isPassed() { return FakeIngredientAmountEstimator() }
     #endif
     #if canImport(FoundationModels)
     if #available(iOS 26.0, *) {

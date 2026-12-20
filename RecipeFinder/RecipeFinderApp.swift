@@ -32,7 +32,7 @@ struct RecipeFinderApp: App {
         #if DEBUG
         // UI-test launch hook; DEBUG-gated, and App.init is main-thread so assumeIsolated is safe.
         MainActor.assumeIsolated {
-            if ProcessInfo.processInfo.arguments.contains("-ui-testing") {
+            if LaunchArgument.uiTesting.isPassed() {
                 // Deterministic, flicker-free UI so element queries don't race animations.
                 UIView.setAnimationsEnabled(false)
                 // Groceries' To buy | At home is remembered too; every run starts on the shopping list.
@@ -45,11 +45,11 @@ struct RecipeFinderApp: App {
                 // The theme shots change theme and appearance; every run starts on the defaults (or the asked-for mode).
                 UserDefaults.standard.set(AppTheme.ThemeType.teal.rawValue, forKey: ThemeStore.storageKey)
                 let args = ProcessInfo.processInfo.arguments
-                UserDefaults.standard.set(args.contains("-ui-dark") ? 2 : args.contains("-ui-light") ? 1 : 0,
-                                          forKey: PreferenceKey.preferredColorScheme.rawValue)
+                let scheme = LaunchArgument.dark.isPassed(in: args) ? 2 : LaunchArgument.light.isPassed(in: args) ? 1 : 0
+                UserDefaults.standard.set(scheme, forKey: PreferenceKey.preferredColorScheme.rawValue)
             }
             Self.prepareSharedFileForUITesting()
-            if ProcessInfo.processInfo.arguments.contains("-show-badge-reveal") {
+            if LaunchArgument.showBadgeReveal.isPassed() {
                 BadgeManager.shared.showRevealForUITesting(.headChef)
             }
         }
@@ -71,8 +71,8 @@ struct RecipeFinderApp: App {
     /// with `-ui-onboarding` alone to see it survive. Any other UI-test run starts with no kept file.
     @MainActor private static func prepareSharedFileForUITesting() {
         let args = ProcessInfo.processInfo.arguments
-        guard args.contains("-ui-testing") else { return }
-        if args.contains("-ui-shared-file") {
+        guard LaunchArgument.uiTesting.isPassed(in: args) else { return }
+        if LaunchArgument.sharedFile.isPassed(in: args) {
             let url = URL.cachesDirectory.appending(path: "UI Test Soup.recipefinderrecipe")
             let recipe = RecipeModel(
                 name: "UI Test Soup", category: "Main", difficulty: "Basic", prepTime: "5 minutes",
@@ -86,7 +86,7 @@ struct RecipeFinderApp: App {
             } catch {
                 logger.error("UI test shared file not written: \(error.localizedDescription)")
             }
-        } else if !args.contains("-ui-onboarding") {
+        } else if !LaunchArgument.onboarding.isPassed(in: args) {
             LocalStore.shared.removeObject(forKey: SharedFileKeeper.storageKey)
         }
     }
@@ -305,8 +305,8 @@ struct AppRootView: View {
     private static func needsOnboarding() -> Bool {
         #if DEBUG
         // The first-run shared-file UI test needs onboarding in front of the tabs.
-        if ProcessInfo.processInfo.arguments.contains("-ui-onboarding") { return true }
-        if ProcessInfo.processInfo.arguments.contains("-ui-testing") { return false }
+        if LaunchArgument.onboarding.isPassed() { return true }
+        if LaunchArgument.uiTesting.isPassed() { return false }
         #endif
         return !LocalStore.shared.bool(forKey: "hasCompletedOnboarding")
     }

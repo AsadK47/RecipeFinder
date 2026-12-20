@@ -284,17 +284,15 @@ final class RecipeStore: RecipeStoring {
     /// `-ui-empty-library`: the in-memory list (`recipes`, so `browsableRecipes`) reads as empty after every load and
     /// refresh while the store keeps every recipe, so a UI test reaches the empty pickers' Add a recipe (F11) without
     /// deleting what later tests on the same simulator use. A save still shows its recipe; Siri reads the store.
-    nonisolated static let emptyLibraryArgument = "-ui-empty-library"
-
-    /// What a load shows: nothing under `emptyLibraryArgument`, else the library as read.
+    /// What a load shows: nothing under `LaunchArgument.emptyLibrary`, else the library as read.
     nonisolated static func libraryForUITesting(_ library: [RecipeModel], arguments: [String]) -> [RecipeModel] {
-        arguments.contains(emptyLibraryArgument) ? [] : library
+        LaunchArgument.emptyLibrary.isPassed(in: arguments) ? [] : library
     }
 
     /// UI-test hook (`-seed-reimport-recipe`): one recipe that kept its original text, named to sort first, so the
     /// Screenshots workflow can capture the "Re-import from original" menu. Idempotent via a fixed id.
     private func seedUITestReimportRecipeIfRequested(into library: [RecipeModel]) -> [RecipeModel] {
-        guard ProcessInfo.processInfo.arguments.contains("-seed-reimport-recipe"),
+        guard LaunchArgument.seedReimportRecipe.isPassed(),
               let id = UUID(uuidString: "5EED0000-0000-4000-8000-00000000A001"),
               !library.contains(where: { $0.id == id }) else { return library }
         let original = "1-Pot Tomato Soup\nIngredients\n4 tomatoes\n1 onion\n500 ml stock\nMethod\nSoften the onion.\nAdd tomatoes and stock, simmer 20 minutes, blend."
@@ -312,7 +310,7 @@ final class RecipeStore: RecipeStoring {
     /// UI-test hook (`-seed-missing-amounts-recipe`): a recipe whose ingredients mostly lack amounts, named to sort
     /// first, so Screenshots can capture the "Estimate amounts" review sheet. Idempotent via a fixed id.
     private func seedUITestMissingAmountsRecipeIfRequested(into library: [RecipeModel]) -> [RecipeModel] {
-        guard ProcessInfo.processInfo.arguments.contains("-seed-missing-amounts-recipe"),
+        guard LaunchArgument.seedMissingAmountsRecipe.isPassed(),
               let id = UUID(uuidString: "5EED0000-0000-4000-8000-00000000A002"),
               !library.contains(where: { $0.id == id }) else { return library }
         let recipe = RecipeModel(
@@ -333,7 +331,7 @@ final class RecipeStore: RecipeStoring {
     /// recipes, so a seeded recipe another test added ("1-Bowl Banana Bread") never becomes tonight's dinner.
     private func seedUITestTonightPlanIfRequested(from library: [RecipeModel]) {
         let planner = MealPlanningManager.shared
-        guard ProcessInfo.processInfo.arguments.contains("-seed-tonight-plan") else { return }
+        guard LaunchArgument.seedTonightPlan.isPassed() else { return }
         let now = Date()
         let sorted = library.filter(\.isSampleRecipe).sorted { $0.name < $1.name }
         // Not one cooked today (an earlier UI test on the shard may have): that plan would count as cooked, and Today
@@ -348,7 +346,7 @@ final class RecipeStore: RecipeStoring {
     /// At home three weeks ago, so Groceries asks "Still got the …?". Replaced once per launch (not per reload, which would re-ask mid-test) so
     /// the answer from the last run doesn't stick.
     private func seedUITestStillGotIfRequested(from library: [RecipeModel]) {
-        guard ProcessInfo.processInfo.arguments.contains("-seed-still-got"), !didSeedStillGot else { return }
+        guard LaunchArgument.seedStillGot.isPassed(), !didSeedStillGot else { return }
         let kitchen = KitchenInventoryManager.shared
         let summary = MealPlanningManager.shared.weekShoppingSummary(forWeekStarting: Date(), recipes: library)
         guard let need = summary.items.first(where: { need in
@@ -367,7 +365,7 @@ final class RecipeStore: RecipeStoring {
     /// capture Today's "Use it up" nudge (going off today outranks a prep-ahead plan an earlier test left for tomorrow). The bundled recipes use both. Replaced each launch so a reused simulator
     /// never keeps yesterday's dates.
     private func seedUITestUseSoonIfRequested() {
-        guard ProcessInfo.processInfo.arguments.contains("-seed-use-soon") else { return }
+        guard LaunchArgument.seedUseSoon.isPassed() else { return }
         let kitchen = KitchenInventoryManager.shared
         for (name, days) in [("Spinach", 0), ("Lemons", 3)] {
             for stale in kitchen.inventoryItems where stale.name == name { kitchen.removeInventoryItem(stale) }
@@ -385,7 +383,7 @@ final class RecipeStore: RecipeStoring {
     /// UI-test hook (`-seed-cookbook`): marks the first five recipes by name cooked on different days with stars, so Screenshots can
     /// capture My Cookbook with many pages. Recipes already cooked keep their history.
     private func seedUITestCookbookIfRequested(into library: [RecipeModel]) -> [RecipeModel] {
-        guard ProcessInfo.processInfo.arguments.contains("-seed-cookbook") else { return library }
+        guard LaunchArgument.seedCookbook.isPassed() else { return library }
         // The same five (first by name) every launch, so repeated loads never add more pages.
         // Not yet merged: synced copies can share an id, so keep the first rather than trap.
         let picks = Dictionary(library.sorted { $0.name < $1.name }.prefix(5).enumerated().map { ($1.id, $0 + 1) },

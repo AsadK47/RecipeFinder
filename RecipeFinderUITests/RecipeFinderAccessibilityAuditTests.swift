@@ -153,7 +153,7 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
     @MainActor
     private func launchApp(extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"] + extraArguments
+        app.launchArguments += LaunchArgument.list(.uiTesting) + extraArguments
         app.launch()
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 10)
         // State left by earlier suites can unlock a badge on launch; its full-screen reveal covers the tab bar and a

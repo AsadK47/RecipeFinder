@@ -13,7 +13,7 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
     @MainActor
     private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 10)
         // The app opens on Discover; these flows start from the Recipes home.

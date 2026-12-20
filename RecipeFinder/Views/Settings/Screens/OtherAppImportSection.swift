@@ -113,7 +113,7 @@ struct OtherAppImportSection: View {
     /// Screenshots hook (`-show-other-app-import-summary`): the summary alert without driving the system file picker.
     private func showUITestSummaryIfRequested() async {
         #if DEBUG
-        guard ProcessInfo.processInfo.arguments.contains("-show-other-app-import-summary") else { return }
+        guard LaunchArgument.showOtherAppImportSummary.isPassed() else { return }
         show("Imported 182 recipes, skipped 3 duplicates.", isError: false)
         #endif
     }

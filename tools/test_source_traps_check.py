@@ -140,6 +140,16 @@ class SourceTrapsCheckTests(unittest.TestCase):
         problems = check.pbxproj_problems(PBX, [], {"RecipeFinderUITests": "CCCCCCCCCCCCCCCCCCCCCCCC"})
         self.assertTrue(problems and "Sources phase" in problems[0], problems)
 
+    def test_launch_argument_typed_as_a_string_fails(self):
+        ui = "RecipeFinderUITests/SomeUITests.swift"
+        self.assertEqual(len(check.launch_argument_problems(ui, 'app.launchArguments += ["-ui-testing"]')), 1)
+        self.assertEqual(len(check.launch_argument_problems(APP, 'args.contains("-seed-cookbook")')), 1)
+        self.assertEqual(check.launch_argument_problems(ui, 'app.launchArguments += LaunchArgument.list(.uiTesting)'), [])
+        self.assertEqual(check.launch_argument_problems(APP, 'for s in ["", "-wal", "-shm"] {}'), [])
+        self.assertEqual(check.launch_argument_problems(ui, '["-UIPreferredContentSizeCategoryName", "x"]'), [])
+        home = "RecipeFinder/Utilities/Helpers/LaunchArgument.swift"
+        self.assertEqual(check.launch_argument_problems(home, 'case uiTesting = "-ui-testing"'), [])
+
 
 if __name__ == "__main__":
     unittest.main()

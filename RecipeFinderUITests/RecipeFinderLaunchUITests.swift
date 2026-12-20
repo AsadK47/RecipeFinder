@@ -13,7 +13,7 @@ final class RecipeFinderLaunchUITests: XCTestCase {
     @MainActor
     func testLaunchLandsOnDiscover() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
 
         let discoverTab = app.tabBars.buttons["Discover"]

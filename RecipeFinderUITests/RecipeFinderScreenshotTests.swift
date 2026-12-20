@@ -16,7 +16,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureAFirstLaunchDiscover() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         XCTAssertTrue(app.tabBars.buttons["Discover"].isSelected, "The app should open on Discover.")
@@ -29,7 +29,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureScreenshots() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         let tabs = app.tabBars.firstMatch
         XCTAssertTrue(tabs.waitForExistence(timeout: 15), "App should reach the main tabs.")
@@ -117,7 +117,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureRecipeTicks() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         tab(app, "Recipes", shot: nil)
@@ -238,7 +238,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureReimportMenu() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-seed-reimport-recipe"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .seedReimportRecipe)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         app.tabBars.buttons["Recipes"].tap()
@@ -263,7 +263,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureLowConfidenceImport() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-show-low-confidence-import"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .showLowConfidenceImport)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         app.tabBars.buttons["Recipes"].tap()
@@ -281,7 +281,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureImportFailureFallbacks() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-force-import-failure"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .forceImportFailure)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         app.tabBars.buttons["Recipes"].tap()
@@ -333,7 +333,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureNewRecipeDraft() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         app.tabBars.buttons["Recipes"].tap()
@@ -354,7 +354,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureWebSearch() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         app.tabBars.buttons["Recipes"].tap()
@@ -371,7 +371,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureEstimateAmounts() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-seed-missing-amounts-recipe", "-fake-amount-estimates"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .seedMissingAmountsRecipe, .fakeAmountEstimates)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
@@ -397,7 +397,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureOtherAppImportSummary() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-show-other-app-import-summary"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .showOtherAppImportSummary)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         openSettings(app)
@@ -431,7 +431,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureNotificationSettings() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         openSettings(app)
@@ -480,9 +480,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     func testCaptureThemes() {
         let themes = ["Tomato", "Saffron", "Honey", "Herb", "Teal", "Blueberry", "Plum", "Raspberry"]
         let discoverThemes: Set<String> = ["Teal"]
-        for mode in ["light", "dark"] {
+        for (mode, appearance) in [("light", LaunchArgument.light), ("dark", LaunchArgument.dark)] {
             let app = XCUIApplication()
-            app.launchArguments += ["-ui-testing", "-ui-\(mode)"]
+            app.launchArguments += LaunchArgument.list(.uiTesting, appearance)
             app.launch()
             XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
             var pickerOpen = false
@@ -516,8 +516,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         // Theme slice 2: at the largest accessibility text size the picker goes to one column and VoiceOver reads
         // each swatch by its name (no "Checkmark"), with the chosen one marked selected.
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-UIPreferredContentSizeCategoryName",
-                                "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
+            + ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         openSettings(app)
@@ -551,7 +551,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureDiscoverTonight() throws {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-seed-tonight-plan"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .seedTonightPlan)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         // Planning a meal can unlock a badge whose sheet would cover the shot.
@@ -581,7 +581,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureAtHomeUseSoon() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-seed-use-soon"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .seedUseSoon)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         // Seeding kitchen items schedules expiry reminders, which asks for notification permission over the shot.
@@ -618,7 +618,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testBadgeCardClosesWithASwipeDown() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
@@ -651,7 +651,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureTrophyShelf() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
@@ -772,7 +772,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureBadgeReveal() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-show-badge-reveal"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .showBadgeReveal)
         app.launch()
         let title = app.staticTexts["badge.reveal.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 15), "The reveal should open full screen on launch.")
@@ -794,7 +794,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testBadgeRevealViewAllClosesAndOpensYou() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-show-badge-reveal"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .showBadgeReveal)
         app.launch()
         let viewAll = app.buttons["badge.reveal.viewAll"]
         XCTAssertTrue(viewAll.waitForExistence(timeout: 15), "The reveal should open full screen on launch.")
@@ -850,7 +850,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureDiscoverFeed() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         tab(app, "Discover", shot: "40-discover-0")
@@ -871,7 +871,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testCaptureRecipesFitsYou() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-ui-avoid-milk"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .avoidMilk)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         tab(app, "Recipes", shot: nil)
@@ -907,7 +907,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testZCaptureMadeIt() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
@@ -963,7 +963,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testZZZPlanMyWeek() throws {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
@@ -1086,7 +1086,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testZZZPlanMyWeekAgain() throws {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
@@ -1168,7 +1168,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testZZZPlanCalendarAndAddToPlan() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
@@ -1281,7 +1281,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testZZZPlanDayUseSoon() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-seed-use-soon"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .seedUseSoon)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         let allowPrompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Don’t Allow"]
@@ -1318,7 +1318,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testZZZZGroceriesFromPlan() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-seed-tonight-plan"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .seedTonightPlan)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
@@ -1410,7 +1410,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testZZZZZGroceriesStillGot() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing", "-seed-tonight-plan", "-seed-still-got"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .seedTonightPlan, .seedStillGot)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
@@ -1448,7 +1448,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         // Timer alerts off (argument domain, not saved): frame 5's timer would otherwise ask for notifications and,
         // once denied, show the "Notifications are off" card above it. A plist Bool: "NO" arrives as a String, which
         // `CookingTimers`' `as? Bool` reads as unset (on) — run 49375144183 still showed the prompt.
-        app.launchArguments += ["-ui-testing", "-seed-showcase", "-timerNotifications", "<false/>"]
+        app.launchArguments += LaunchArgument.list(.uiTesting, .seedShowcase) + ["-timerNotifications", "<false/>"]
         app.launch()
         XCTAssertTrue(mainTab(app, "Discover").waitForExistence(timeout: 15), "App should reach the main tabs.")
         // Five cooks and a planned week can unlock badges whose sheets would cover the shots.
@@ -1539,7 +1539,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         // `-import-fixture` answers any link with a local blog page (`ShowcaseImportFixture`); nothing is saved, so
         // the other frames and later runs never see it.
         app.terminate()
-        app.launchArguments += ["-import-fixture"]
+        app.launchArguments += LaunchArgument.list(.importFixture)
         app.launch()
         XCTAssertTrue(mainTab(app, "Discover").waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
@@ -1579,7 +1579,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     func testZZCaptureCookbook() {
         let app = XCUIApplication()
-        app.launchArguments += ["-ui-testing"]
+        app.launchArguments += LaunchArgument.list(.uiTesting)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         dismissBadgeSheet(app)
@@ -1591,7 +1591,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         }
         app.terminate()
 
-        app.launchArguments += ["-seed-cookbook"]
+        app.launchArguments += LaunchArgument.list(.seedCookbook)
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         // The seeded cooks can unlock a badge once the library loads; it waits while You is up, so clear it first.

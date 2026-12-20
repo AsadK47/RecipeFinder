@@ -57,7 +57,7 @@ extension RecipeStore {
     /// frames. Once per launch (a reload mid-test mustn't re-tick the list). Replaces the week's meals, the list and
     /// every other recipe's cooks, so what earlier tests left on the simulator doesn't show through.
     func seedShowcaseIfRequested(into library: [RecipeModel]) -> [RecipeModel] {
-        guard ProcessInfo.processInfo.arguments.contains("-seed-showcase"), !didSeedShowcase else { return library }
+        guard LaunchArgument.seedShowcase.isPassed(), !didSeedShowcase else { return library }
         didSeedShowcase = true
         let now = Date()
         let planner = MealPlanningManager.shared
