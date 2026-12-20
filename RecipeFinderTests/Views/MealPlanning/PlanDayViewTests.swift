@@ -14,10 +14,7 @@ import ViewInspector
     private let date = Date(timeIntervalSince1970: 1_795_000_000)
 
     private func recipe(_ name: String) -> RecipeModel {
-        RecipeModel(
-            name: name, category: "Main", difficulty: "Basic", prepTime: "0 min", cookingTime: "20 min",
-            baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: ["Cook"], notes: ""
-        )
+        TestFixtures.recipe(name: name, prepTime: "0 min", cookingTime: "20 min", instructions: ["Cook"])
     }
 
     private func view(_ plans: [MealPlanModel], recipes: [RecipeModel] = [], isPast: Bool = false,

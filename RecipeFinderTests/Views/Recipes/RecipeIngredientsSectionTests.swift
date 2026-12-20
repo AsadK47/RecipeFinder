@@ -11,9 +11,8 @@ import ViewInspector
     private func make(ingredients: [Ingredient], state: [Bool],
                       onStartCooking: (() -> Void)? = nil) -> RecipeIngredientsSection {
         RecipeIngredientsSection(
-            recipe: RecipeModel(name: "Scones", category: "Baking", difficulty: "Easy", prepTime: "10 minutes",
-                                cookingTime: "20 minutes", baseServings: 4, ingredients: ingredients,
-                                prePrepInstructions: [], instructions: ["Bake."], notes: ""),
+            recipe: TestFixtures.recipe(name: "Scones", category: "Baking", difficulty: "Easy", baseServings: 4,
+                                        ingredients: ingredients, instructions: ["Bake."]),
             ingredientsState: state,
             measurementSystem: .metric,
             isExpanded: true,
@@ -71,9 +70,8 @@ import ViewInspector
     func tappingRowTicks() throws {
         var toggled: [Int] = []
         let section = RecipeIngredientsSection(
-            recipe: RecipeModel(name: "Scones", category: "Baking", difficulty: "Easy", prepTime: "10 minutes",
-                                cookingTime: "20 minutes", baseServings: 4, ingredients: scones,
-                                prePrepInstructions: [], instructions: ["Bake."], notes: ""),
+            recipe: TestFixtures.recipe(name: "Scones", category: "Baking", difficulty: "Easy", baseServings: 4,
+                                        ingredients: scones, instructions: ["Bake."]),
             // Butter (index 1) is still to get, so it shows first; flour (index 0) sits in Got it below it.
             ingredientsState: [true, false], measurementSystem: .metric, isExpanded: true,
             onToggleSection: {}, onToggleMeasurement: {}, onToggleIngredient: { toggled.append($0) },

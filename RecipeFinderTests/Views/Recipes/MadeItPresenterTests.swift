@@ -14,9 +14,8 @@ struct MadeItPresenterTests {
         MadeItPresenter.Request(
             recipeId: recipeId,
             summary: MadeItSummary(
-                recipe: RecipeModel(
-                    name: "Dal", category: "Main", difficulty: "Easy", prepTime: "", cookingTime: "",
-                    baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: [], notes: "", cookCount: 1
+                recipe: TestFixtures.recipe(
+                    name: "Dal", difficulty: "Easy", prepTime: "", cookingTime: "", cookCount: 1
                 ),
                 cookNumber: 1, streakWeeks: 1, cooksThisWeek: 1, milestone: nil
             ),

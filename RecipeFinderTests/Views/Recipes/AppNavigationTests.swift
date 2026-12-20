@@ -147,9 +147,7 @@ import Testing
 @Suite struct RecipeBrowseRequestTests {
 
     private func recipe(_ name: String, cuisine: String?) -> RecipeModel {
-        RecipeModel(name: name, category: "Main", difficulty: "Basic", prepTime: "10 min", cookingTime: "20 min",
-                    baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: [], notes: "",
-                    cuisine: cuisine)
+        TestFixtures.recipe(name: name, prepTime: "10 min", cookingTime: "20 min", cuisine: cuisine)
     }
 
     @Test(arguments: [nil, "", "   ", "\n"] as [String?])
@@ -251,10 +249,9 @@ import Testing
     }
 
     private static func recipe(_ name: String) -> RecipeModel {
-        RecipeModel(
-            name: name, category: "Main", difficulty: "Basic", prepTime: "5 min", cookingTime: "10 min",
-            baseServings: 2, ingredients: [Ingredient(baseQuantity: 1, unit: "", name: "egg")],
-            prePrepInstructions: [], instructions: ["Whisk"], notes: ""
+        TestFixtures.recipe(
+            name: name, prepTime: "5 min", cookingTime: "10 min",
+            ingredients: TestFixtures.ingredients(["egg"]), instructions: ["Whisk"]
         )
     }
 
