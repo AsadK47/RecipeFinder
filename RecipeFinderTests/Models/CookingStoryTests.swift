@@ -120,4 +120,19 @@ struct CookingStoryTests {
     func previewsThree() {
         #expect(CookingStory.previewCount == 3)
     }
+
+    @Test("Milestones count weeks in a row as the streak does, across the clocks changing (London, 29 March 2026)")
+    func streakRungsAgreeWithStreakAcrossClockChange() throws {
+        var london = Calendar(identifier: .gregorian)
+        london.timeZone = try #require(TimeZone(identifier: "Europe/London"))
+        london.firstWeekday = 2
+        let cooks = try [(3, 18), (3, 25), (4, 1), (4, 8)].map {
+            try #require(london.date(from: DateComponents(year: 2026, month: $0.0, day: $0.1, hour: 19)))
+        }
+        let now = try #require(london.date(from: DateComponents(year: 2026, month: 4, day: 9, hour: 12)))
+        let story = CookingStory.moments(cookDates: cooks, now: now, calendar: london)
+        let streak = CookingStreak.compute(cookDates: cooks, now: now, calendar: london)
+        #expect(story.contains { $0.kind == .streak(weeks: streak.currentWeeks) })
+        #expect(story.first { $0.kind == .streak(weeks: 4) }?.date == cooks[3])
+    }
 }
