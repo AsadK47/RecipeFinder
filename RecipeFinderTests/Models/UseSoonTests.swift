@@ -150,6 +150,18 @@ import Foundation
         #expect(pairs([item("Spinach", days: days)], [recipe("Saag", ["spinach"])]).first?.message == expected)
     }
 
+    /// The weekday reads like Plan's (`BritishDate.weekday`): English on a French phone, and on an Islamic calendar.
+    @Test(arguments: [Calendar.Identifier.gregorian, .islamicUmmAlQura])
+    func whenLabelIsEnglishOnAnyDevice(identifier: Calendar.Identifier) throws {
+        var device = Calendar(identifier: identifier)
+        device.locale = Locale(identifier: "fr_FR")
+        device.timeZone = try #require(TimeZone(identifier: "Europe/London"))
+        let thursday = try #require(cal.date(byAdding: .day, value: 3, to: now))
+        #expect(UseSoon.whenLabel(daysLeft: 3, day: thursday, calendar: device) == "Thu")
+        #expect(UseSoon.whenLabel(daysLeft: 3, day: thursday, calendar: device)
+            == BritishDate.weekday(thursday, .abbreviated, calendar: device))
+    }
+
     // MARK: Plan's "Use soon" line (Plan redesign (4))
 
     private func day(_ offset: Int, hour: Int = 18) -> Date {
