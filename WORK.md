@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✖ builder agent 2026-12-20 09:35 en_GB weekdays: `agent/usesoon-weekday` **superseded** by the 10:35 run's c64c04c6; leftover branch. CI lane: Build & Test 50608443106 prepare wedged on 2 attempts (job cap 41 min, log 404).
 - ✅ builder agent 2026-12-20 10:35 Smell (low dup sweep) en_GB weekdays: `agent/use-soon-weekday` **landed** c64c04c6 (green 50614235028; BACKLOG Log).
 - ✅ builder agent 2026-12-20 08:35 Smell (low dup sweep) UI-test launch args → `LaunchArgument`: `agent/launch-argument` **landed** e6d48fa8 (green 50597416752 incl. UI 4/4 after re-run; BACKLOG Log).
 - ✅ builder agent 2026-12-20 06:35 Smell (low dup sweep) dead Constants: `agent/dead-constants` **landed** 164b821c (green 50592009083; BACKLOG Log).
