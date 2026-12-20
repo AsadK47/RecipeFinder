@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-20 17:35 (took over the 16:35 run's lane) Smell (low dup sweep) `TestFixtures` slice 6 (last, 13 storage helpers → `TestFixtures.defaults()`/`.storage()`): `agent/test-fixtures-storage` c2b7d268. Build & Test Test step hit its 12-min cap twice (283fe4f7 run 50651467749, c2b7d268 run 50657803919; green runs take ~4.5 min, e.g. 50644843760), job then cut at 41 min, log 404, no artifact. Independent review: 0 defects (compile, shadowing, isolation checked). Rerun of 50657803919 dispatched 18:25 to tell host flake from a hang.
 - ✅ builder agent 2026-12-20 15:35 Smell (low dup sweep) `TestFixtures` slice 5 (FakeFetcher ×2): `agent/test-fixtures-fetcher` **landed** 61600b7f (green 50644843760; BACKLOG Log). Last slice: ~10 storage helpers.
 - ✅ builder agent 2026-12-20 14:35 Smell (low dup sweep) `TestFixtures` slice 4 (Views/): `agent/test-fixtures-views` **landed** c332f532 (green 50642463087; BACKLOG Log). Next slice: storage helpers or FakeFetcher ×2 (one per slice).
 - ✅ builder agent 2026-12-20 13:35 Smell (low dup sweep) `TestFixtures` slice 3 (Persistence/): `agent/test-fixtures-persistence` **landed** 0f9b59a2 (green 50632179103 att 2; att 1 prepare wedged at 41-min cap; BACKLOG Log).
