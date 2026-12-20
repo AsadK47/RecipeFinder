@@ -19,7 +19,7 @@ struct IngredientNameFormatter {
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
             .map { NSRegularExpression.escapedPattern(for: $0) }
             .joined(separator: "|")
-        return try? NSRegularExpression(pattern: #"^[\d/\.\-]+\s+(?:"# + units + #")\.?\s+"#, options: [.caseInsensitive])
+        return try? NSRegularExpression(pattern: #"^[\d/\.\-]+\s+("# + units + #")\.?\s+"#, options: [.caseInsensitive])
     }()
 
     /// Sentence case as written ("Butter, melted, plus extra") — `.capitalized` Title-Cased every word.
@@ -40,9 +40,14 @@ struct IngredientNameFormatter {
         }
 
         // Strip leading quantity+unit (handles already-saved strings like "1/4 tsp kosher salt", "1 cup oil")
+        var countUnitWord: String?
         if let regex = qtyUnitRegex,
            let match = regex.firstMatch(in: result, options: [], range: NSRange(result.startIndex..., in: result)),
            let range = Range(match.range, in: result) {
+            if let unitRange = Range(match.range(at: 1), in: result) {
+                let word = String(result[unitRange])
+                if UnitConversion.countUnitPlurals[UnitConversion.canonicalUnit(word)] != nil { countUnitWord = word }
+            }
             result = String(result[range.upperBound...]).trimmingCharacters(in: .whitespaces)
         }
 
@@ -53,9 +58,17 @@ struct IngredientNameFormatter {
             options: .regularExpression
         ).trimmingCharacters(in: .whitespaces)
 
-        // Strip parenthetical content (handles nested and unclosed parens)
+        // Strip parenthetical content (handles nested and unclosed parens). A bracket straight after the amount
+        // ("1 can (400g) chopped tomatoes") leaves the name after it; a count unit with nothing else ("6 cloves (whole)")
+        // is the food itself.
         if let parenStart = result.firstIndex(of: "(") {
-            result = String(result[..<parenStart]).trimmingCharacters(in: .whitespaces)
+            let before = String(result[..<parenStart]).trimmingCharacters(in: .whitespaces)
+            if before.isEmpty, let close = result.lastIndex(of: ")") {
+                result = String(result[result.index(after: close)...]).trimmingCharacters(in: .whitespaces)
+            } else {
+                result = before
+            }
+            if result.isEmpty, let countUnitWord { result = countUnitWord }
         }
 
         // Strip trailing orphaned closing paren with no matching open paren

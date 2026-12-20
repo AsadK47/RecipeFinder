@@ -30,6 +30,10 @@ struct IngredientNameFormatterTests {
         ("1 tbsp. honey", "Honey"),
         ("2 fl oz double cream", "Double Cream"),
         ("1 pound potatoes", "Potatoes"),
+        ("1 can (400g) chopped tomatoes", "Tomatoes"),
+        ("2 tins (400g each) chickpeas, drained", "Chickpeas"),
+        ("6 cloves (whole)", "Cloves"),
+        ("400 g (14 oz) tomatoes", "Tomatoes"),
     ])
     func mainNameUnitSpellings(input: String, expected: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
