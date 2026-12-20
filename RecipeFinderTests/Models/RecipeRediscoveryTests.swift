@@ -29,6 +29,15 @@ import Foundation
         RecipeRediscovery.pick(from: recipes, now: now, calendar: cal, thresholdDays: 21)
     }
 
+    /// One love score ranks both rediscovery and Discover's loved anchors: favourite 100, each star 10, cooks capped at 9.
+    @Test(arguments: [
+        (false, 0, 0, 0), (true, 0, 0, 100), (false, 4, 0, 40), (false, 0, 3, 3), (false, 0, 12, 9), (true, 5, 20, 159),
+    ])
+    func loveScoreWeighsFavouriteThenStarsThenCooks(isFavorite: Bool, rating: Int, cookCount: Int, expected: Int) {
+        let r = recipe("Soup", cookCount: cookCount, lastCookedAt: nil, isFavorite: isFavorite, rating: rating)
+        #expect(RecipeRediscovery.loveScore(r) == expected)
+    }
+
     @Test func empty_returnsNil() {
         #expect(pick([]) == nil)
     }

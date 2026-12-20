@@ -184,7 +184,7 @@ struct DiscoveryPool: Equatable {
 
     /// Favourites, recipes rated 4+ and ones cooked more than once — most loved first.
     static func lovedAnchors(_ recipes: [RecipeModel]) -> [RecipeModel] {
-        let score = { (r: RecipeModel) in (r.isFavorite ? 100 : 0) + r.rating * 10 + min(r.cookCount, 9) }
+        let score = RecipeRediscovery.loveScore
         return Array(recipes
             .filter { $0.isFavorite || $0.rating >= 4 || $0.cookCount >= 2 }
             .sorted { score($0) != score($1) ? score($0) > score($1) : $0.name < $1.name }

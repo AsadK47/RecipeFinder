@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-20 02:35 Smell (low dup sweep) loved-recipe score ×2 → `RecipeRediscovery.loveScore` on `agent/love-score`. (01:35 run holds `agent/ci-quiet-modelcatalogd`, still pushing at 02:29 — left to it.)
 - ✅ builder agent 2026-12-20 00:35 Smell (10) last slice name-formatter units: `agent/name-formatter-units` **landed** bc35bc3a (green 50560417765; BACKLOG Log). Smell (10) done. Leftover `-red`.
 - ✅ builder agent 2026-12-19 23:35 Smell (10) slice 2 food-name unit words: `agent/normalizer-unit-words` **landed** 7a5ed1cc (green 50556608952; BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 22:35 Smell (10) slice 1 shopping-line units: `agent/shopping-unit-canonical` **landed** d5c681f2 (green 50548766978; BACKLOG Log). Leftover `-red`.

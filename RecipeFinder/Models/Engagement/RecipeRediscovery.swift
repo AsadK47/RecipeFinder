@@ -31,13 +31,15 @@ enum RecipeRediscovery {
 
         // Most desirable = highest engagement score; ties broken toward the recipe cooked longest ago.
         return stale.sorted { a, b in
-            let sa = score(a), sb = score(b)
+            let sa = loveScore(a), sb = loveScore(b)
             if sa != sb { return sa > sb }
             return (a.lastCookedAt ?? .distantPast) < (b.lastCookedAt ?? .distantPast)
         }
     }
 
-    private static func score(_ recipe: RecipeModel) -> Int {
+    /// How loved a recipe is — favourite first, then stars, then cooks (capped so a weekly staple can't outrank a
+    /// 5-star dish). Also ranks Discover's loved anchors (`DiscoveryPool.lovedAnchors`).
+    static func loveScore(_ recipe: RecipeModel) -> Int {
         (recipe.isFavorite ? 100 : 0) + recipe.rating * 10 + min(recipe.cookCount, 9)
     }
 }
