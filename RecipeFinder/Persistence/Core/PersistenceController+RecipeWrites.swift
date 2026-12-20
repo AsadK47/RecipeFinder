@@ -151,8 +151,6 @@ extension PersistenceController {
                     managedRecipe.setValue(cookCount, forKey: RecipeKey.cookCount)
                     managedRecipe.setValue(lastCookedAt, forKey: RecipeKey.lastCookedAt)
                 }
-                // A removed hero photo stays nil (populate stores a new recipe's missing photo as "").
-                managedRecipe.setValue(recipe.imageName, forKey: RecipeKey.imageName)
             }
 
             try context.save()
