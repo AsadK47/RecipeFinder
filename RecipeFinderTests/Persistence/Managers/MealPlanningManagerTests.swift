@@ -1023,6 +1023,15 @@ struct WeeklyCopiesTests {
         #expect(copy?.reminderTime == reminder)
     }
 
+    @Test func eachSlotGetsAtMostOneCopy() {
+        let plans = [plan("Old", on: day(-14)), plan("New", on: day(-7)), plan("Lunch", on: day(-7), .lunch),
+                     plan("Breakfast", on: day(-3), .breakfast)]
+        let copies = MealPlanningManager.weeklyCopies(of: plans, forWeekStarting: day(0), calendar: calendar)
+        let slots = copies.map { "\(calendar.startOfDay(for: $0.date))-\($0.mealTime)" }
+        #expect(copies.count == 3)
+        #expect(Set(slots).count == slots.count)
+    }
+
     @Test func aNightAlreadyPlannedIsLeftAlone() {
         let plans = [plan("Weekly", on: day(-7)), plan("Picked", on: day(0), weekly: false)]
         #expect(MealPlanningManager.weeklyCopies(of: plans, forWeekStarting: day(0), calendar: calendar).isEmpty)

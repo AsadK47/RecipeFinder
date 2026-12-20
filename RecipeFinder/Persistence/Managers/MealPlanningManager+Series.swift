@@ -82,7 +82,6 @@ extension MealPlanningManager {
         }
 
         var newEntries: [MealPlanModel] = []
-        var newOccupied: Set<SlotKey> = []
 
         for dayOffset in 0..<7 {
             guard let candidate = cal.date(byAdding: .day, value: dayOffset, to: start),
@@ -91,7 +90,7 @@ extension MealPlanningManager {
 
             for mealTime in MealTime.allCases {
                 let slot = SlotKey(day: candidate, mealTime: mealTime)
-                guard !occupiedSlots.contains(slot) && !newOccupied.contains(slot) else { continue }
+                guard !occupiedSlots.contains(slot) else { continue }
 
                 guard let template = templateBySeries[SeriesKey(weekday: targetWeekday, mealTime: mealTime)]
                 else { continue }
@@ -106,7 +105,6 @@ extension MealPlanningManager {
                     isRecurring: true,
                     reminderTime: template.reminderTime
                 ))
-                newOccupied.insert(slot)
             }
         }
         return newEntries
