@@ -12,10 +12,15 @@ struct IngredientNameFormatter {
 
     // NSRegularExpression is expensive to construct — cache once instead of allocating per ingredient row.
     private static let leadingRangeRegex = try? NSRegularExpression(pattern: #"^[-–]\s+"#, options: [])
-    private static let qtyUnitRegex = try? NSRegularExpression(
-        pattern: #"^[\d/\.\-]+\s+(tbsp|tsp|cups?|ml|l|g|kg|oz|lbs?|inch(?:es)?)\s+"#,
-        options: [.caseInsensitive]
-    )
+    /// Every unit spelling (`UnitConversion.unitSynonyms`, the one home), longest first so "tablespoons" beats "tbsp"
+    /// and "fl oz" beats "oz"; an abbreviation may end in a dot ("tbsp."). Needs whitespace after, so "l" never eats "lemons".
+    private static let qtyUnitRegex: NSRegularExpression? = {
+        let units = UnitConversion.unitSynonyms.keys
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
+            .map { NSRegularExpression.escapedPattern(for: $0) }
+            .joined(separator: "|")
+        return try? NSRegularExpression(pattern: #"^[\d/\.\-]+\s+(?:"# + units + #")\.?\s+"#, options: [.caseInsensitive])
+    }()
 
     /// Sentence case as written ("Butter, melted, plus extra") — `.capitalized` Title-Cased every word.
     static func formatForDisplay(_ name: String) -> String {
