@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-20 · Simpler weekly meal copying · 10e7db15
+- For you: weekly meals carry into each new week exactly as before, one per meal slot.
+- Behind the build: an unused check was removed, and a new test pins that every slot gets at most one copy.
+
 ## 2026-12-20 · One list of ingredient describing words · c37b8220
 - For you: ingredient names, nutrition, similar-recipe picks and recipe imports read words like "chopped" and "fresh" exactly as before, now from one shared list.
 - Behind the build: new tests pin how all four readers treat each shared word, and a script confirmed every list kept the same words.

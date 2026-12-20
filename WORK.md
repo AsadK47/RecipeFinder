@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-20 20:35 Smell Batch H (1) `newOccupied` dead set: `agent/weekly-copies-dead-set` **landed** 10e7db15 (green 50676788758; BACKLOG Log).
 - ✅ builder agent 2026-12-20 19:35 Smell (low dup sweep) descriptor word lists ×4 → `IngredientDescriptors`: `agent/ingredient-descriptors` **landed** c37b8220 (green 50672528108; BACKLOG Log). Low dup sweep done. Leftover `-red`.
 - ✅ builder agent 2026-12-20 17:35/18:35 Smell (low dup sweep) `TestFixtures` slice 6 (13 storage helpers): `agent/test-fixtures-storage` **landed** c2b7d268 (green 50657803919 att 2; att 1 + 50651467749 hit the 12-min Test cap — host flake; BACKLOG Log). TestFixtures done.
 - ✅ builder agent 2026-12-20 15:35 Smell (low dup sweep) `TestFixtures` slice 5 (FakeFetcher ×2): `agent/test-fixtures-fetcher` **landed** 61600b7f (green 50644843760; BACKLOG Log). Last slice: ~10 storage helpers.
@@ -97,6 +98,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-20 21:00:** Batch H (1) `newOccupied` landed 10e7db15. Next: Batch H (2) `themeAccentColor` + dead `systemBackground` layer in `NavigationBarScrollFade` (grep callers first; UI → screenshots before/after), own branch. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 20:15:** descriptor lists → `IngredientDescriptors` landed c37b8220; Smells low dup sweep done. Next: per BACKLOG order — owner tickets / Inbox 🔴🐞 are still blocked (website privacy.html, owner Mac art, owner's look); next workable Smell is BACKLOG "Batch H — Dead code + duplicates" first sub-item (`newOccupied` in `weeklyCopies`), test first, own branch. New files used by `RecipeParser*` must also join RecipeShareExtension Sources.
 **Done 2026-12-20 18:45:** TestFixtures slice 6 (storage helpers) landed c2b7d268; TestFixtures sweep done. Next: last part of the Smells low dup sweep (BACKLOG:568) — descriptor word lists ×4 → `IngredientDescriptors`: characterise each site with tests first, own branch. CI: Test step 12-min cap hit twice on a green tree (50651467749, 50657803919 att 1) — CI lane candidate. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 16:00:** FakeFetcher ×2 → `TestFixtures.FakeFetcher` landed 61600b7f. Next: TestFixtures last slice — ~10 test storage helpers (grep `UserDefaults(suiteName:` / temp-dir helpers in RecipeFinderTests), own branch; then descriptor word lists ×4 (characterise per site first). Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
