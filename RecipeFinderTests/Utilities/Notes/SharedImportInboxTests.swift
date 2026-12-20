@@ -104,10 +104,6 @@ import Foundation
 /// Queue behaviour against an isolated, throwaway `UserDefaults` suite (never the real App Group).
 @Suite struct SharedImportInboxQueueTests {
 
-    private static func freshDefaults() -> UserDefaults? {
-        UserDefaults(suiteName: "SharedImportInboxQueueTests.\(UUID().uuidString)")
-    }
-
     private static func extracted(_ name: String, ingredients: [String] = ["1 egg"], steps: [String] = ["mix"]) -> ExtractedRecipeData {
         ExtractedRecipeData(
             name: name, description: nil, matchedIngredients: [], rawIngredients: ingredients,
@@ -117,15 +113,15 @@ import Foundation
         )
     }
 
-    @Test func secondShareDoesNotOverwriteFirst() {
-        let defaults = Self.freshDefaults()
+    @Test func secondShareDoesNotOverwriteFirst() throws {
+        let defaults = try TestFixtures.defaults()
         SharedImportInbox.storeURL("https://a.test", in: defaults)
         SharedImportInbox.storeURL("https://b.test", in: defaults)
         #expect(SharedImportInbox.consumePayloads(from: defaults) == [.url("https://a.test"), .url("https://b.test")])
     }
 
-    @Test func keepsOrderAcrossKinds() {
-        let defaults = Self.freshDefaults()
+    @Test func keepsOrderAcrossKinds() throws {
+        let defaults = try TestFixtures.defaults()
         SharedImportInbox.storeExtractedRecipe(Self.extracted("Soup"), in: defaults)
         SharedImportInbox.storeText("2 eggs, whisk", in: defaults)
         SharedImportInbox.storeText("see https://c.test/recipe", in: defaults)
@@ -134,16 +130,16 @@ import Foundation
         ])
     }
 
-    @Test func consumingEmptiesTheInbox() {
-        let defaults = Self.freshDefaults()
+    @Test func consumingEmptiesTheInbox() throws {
+        let defaults = try TestFixtures.defaults()
         SharedImportInbox.storeURL("https://a.test", in: defaults)
         _ = SharedImportInbox.consumePayloads(from: defaults)
         #expect(SharedImportInbox.consumePayloads(from: defaults).isEmpty)
     }
 
-    @Test func drainsLegacySingleSlotBeforeQueue() {
-        let defaults = Self.freshDefaults()
-        defaults?.set("https://old.test", forKey: "pendingSharedImportURL")
+    @Test func drainsLegacySingleSlotBeforeQueue() throws {
+        let defaults = try TestFixtures.defaults()
+        defaults.set("https://old.test", forKey: "pendingSharedImportURL")
         SharedImportInbox.storeURL("https://new.test", in: defaults)
         #expect(SharedImportInbox.consumePayloads(from: defaults) == [.url("https://old.test"), .url("https://new.test")])
     }

@@ -1,4 +1,5 @@
 import Foundation
+import Testing
 @testable import RecipeFinder
 
 /// The one way tests build a plain `RecipeModel`: every field has a dull default, so a test names only the
@@ -38,6 +39,16 @@ enum TestFixtures {
             isSampleRecipe: isSampleRecipe, cookCount: cookCount, lastCookedAt: lastCookedAt, rating: rating,
             cuisine: cuisine, photoNames: photoNames, sourceText: sourceText
         )
+    }
+
+    /// A fresh, empty `UserDefaults` suite of its own — never `.standard`, so a test can't read or leak app state.
+    static func defaults() throws -> UserDefaults {
+        try #require(UserDefaults(suiteName: "RecipeFinderTests.\(UUID().uuidString)"))
+    }
+
+    /// A `LocalStore` over its own fresh `defaults()` suite.
+    static func storage() throws -> LocalStore {
+        LocalStore(userDefaults: try defaults())
     }
 
     /// One of each named food, no amount or unit ("1 × onion").

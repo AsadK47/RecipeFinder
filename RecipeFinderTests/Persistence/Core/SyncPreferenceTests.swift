@@ -4,27 +4,23 @@ import Foundation
 
 /// The Settings "iCloud sync" switch (Data safety 2/4): opt-in, applied only at launch, kept through Reset.
 @Suite struct SyncPreferenceTests {
-    private func makeStorage() -> LocalStore {
-        // A fresh, uniquely named suite: never the shared defaults.
-        LocalStore(userDefaults: UserDefaults(suiteName: "SyncPreferenceTests.\(UUID().uuidString)")!)
-    }
 
-    @Test func syncIsOffOnAFreshInstall() {
-        let storage = makeStorage()
+    @Test func syncIsOffOnAFreshInstall() throws {
+        let storage = try TestFixtures.storage()
         #expect(!SyncPreference.isWanted(in: storage))
         #expect(!SyncPreference.applyAtLaunch(in: storage))
         #expect(!SyncPreference.isOn(in: storage))
     }
 
-    @Test func flippingTheSwitchLeavesThisLaunchsRulesAlone() {
-        let storage = makeStorage()
+    @Test func flippingTheSwitchLeavesThisLaunchsRulesAlone() throws {
+        let storage = try TestFixtures.storage()
         SyncPreference.setWanted(true, in: storage)
         #expect(SyncPreference.isWanted(in: storage))
         #expect(!SyncPreference.isOn(in: storage))
     }
 
-    @Test func theSwitchTakesEffectAtTheNextLaunch() {
-        let storage = makeStorage()
+    @Test func theSwitchTakesEffectAtTheNextLaunch() throws {
+        let storage = try TestFixtures.storage()
         SyncPreference.setWanted(true, in: storage)
         #expect(SyncPreference.applyAtLaunch(in: storage))
         #expect(SyncPreference.isOn(in: storage))
@@ -35,16 +31,16 @@ import Foundation
         #expect(!SyncPreference.isOn(in: storage))
     }
 
-    @Test func aDeviceThatAlreadyHadSyncOnKeepsIt() {
-        let storage = makeStorage()
+    @Test func aDeviceThatAlreadyHadSyncOnKeepsIt() throws {
+        let storage = try TestFixtures.storage()
         storage.set(true, forKey: SyncPreference.key)
         #expect(SyncPreference.isWanted(in: storage))
         #expect(SyncPreference.applyAtLaunch(in: storage))
     }
 
     @Test(arguments: [true, false])
-    func resetKeepsTheSyncChoice(on: Bool) {
-        let storage = makeStorage()
+    func resetKeepsTheSyncChoice(on: Bool) throws {
+        let storage = try TestFixtures.storage()
         SyncPreference.setWanted(on, in: storage)
         SyncPreference.applyAtLaunch(in: storage)
         storage.set("x", forKey: "someList")
@@ -57,8 +53,8 @@ import Foundation
         #expect(SyncPreference.hasEverSynced(in: storage) == on)
     }
 
-    @Test func aDeviceThatSyncedOnceRemembersItAfterTurningSyncOff() {
-        let storage = makeStorage()
+    @Test func aDeviceThatSyncedOnceRemembersItAfterTurningSyncOff() throws {
+        let storage = try TestFixtures.storage()
         SyncPreference.setWanted(true, in: storage)
         SyncPreference.applyAtLaunch(in: storage)
         SyncPreference.setWanted(false, in: storage)
@@ -68,8 +64,8 @@ import Foundation
         #expect(SyncPreference.hasEverSynced(in: storage))
     }
 
-    @Test func aDeviceThatNeverSyncedSaysSo() {
-        let storage = makeStorage()
+    @Test func aDeviceThatNeverSyncedSaysSo() throws {
+        let storage = try TestFixtures.storage()
         SyncPreference.applyAtLaunch(in: storage)
         #expect(!SyncPreference.hasEverSynced(in: storage))
     }

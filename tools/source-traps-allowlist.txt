@@ -3,7 +3,6 @@
 # and a count above what's left (or a line that excuses nothing) fails too, so the baseline only shrinks.
 # Baseline 2026-12-16: sites that predate the check, burned down by the BACKLOG Inbox 🟡 lines named in each reason.
 RecipeFinderTests/Persistence/Backup/BackupServiceTests.swift defaults-force-unwrap ×1 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
-RecipeFinderTests/Persistence/Backup/ManagerMergeTests.swift defaults-force-unwrap ×1 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
 RecipeFinderTests/Persistence/Core/CollectionMigrationTests.swift defaults-force-unwrap ×1 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
 RecipeFinderTests/Persistence/Core/CookDateMigrationTests.swift defaults-force-unwrap ×1 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
 RecipeFinderTests/Persistence/Core/CookDateSyncTests.swift defaults-force-unwrap ×1 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
@@ -11,10 +10,8 @@ RecipeFinderTests/Persistence/Core/EarnedBadgeMigrationTests.swift defaults-forc
 RecipeFinderTests/Persistence/Core/KitchenMigrationTests.swift defaults-force-unwrap ×1 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
 RecipeFinderTests/Persistence/Core/MealPlanMigrationTests.swift defaults-force-unwrap ×1 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
 RecipeFinderTests/Persistence/Core/ProfileMigrationTests.swift defaults-force-unwrap ×1 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
-RecipeFinderTests/Persistence/Core/RemoteChangeReloaderTests.swift defaults-force-unwrap ×1 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
 RecipeFinderTests/Persistence/Core/ShoppingListMigrationTests.swift defaults-force-unwrap ×1 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
 RecipeFinderTests/Persistence/Core/SyncMergeTests.swift defaults-force-unwrap ×2 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
-RecipeFinderTests/Persistence/Core/SyncPreferenceTests.swift defaults-force-unwrap ×1 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
 RecipeFinderTests/Persistence/Managers/BadgeManagerTests.swift defaults-force-unwrap ×3 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
 RecipeFinderTests/Persistence/Managers/BadgeTriggerIntegrationTests.swift defaults-force-unwrap ×3 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require
 RecipeFinderTests/Persistence/Managers/CollectionManagerTests.swift defaults-force-unwrap ×2 — baseline 2026-12-16; Inbox 🟡 RecipeFinderTests UserDefaults(suiteName:)! sites → try #require

@@ -7,21 +7,17 @@ import Foundation
 /// Each test uses a throwaway `UserDefaults(suiteName:)` so parallel tests can't cross-talk.
 @Suite struct LocalStoreTests {
 
-    private func freshDefaults() throws -> UserDefaults {
-        try #require(UserDefaults(suiteName: UUID().uuidString))
-    }
-
     // MARK: - Typed accessors round-trip
 
     @Test func decodable_roundTripsWhatSetEncodableWrote() throws {
-        let store = LocalStore(userDefaults: try freshDefaults())
+        let store = LocalStore(userDefaults: try TestFixtures.defaults())
         store.setEncodable(["a", "b"], forKey: "list")
         #expect(store.decodable([String].self, forKey: "list") == ["a", "b"])
         #expect(store.decodable([String].self, forKey: "missing") == nil)
     }
 
     @Test func decodable_keepsCorruptBlobAside_soTheNextSaveCantDestroyIt() throws {
-        let store = LocalStore(userDefaults: try freshDefaults())
+        let store = LocalStore(userDefaults: try TestFixtures.defaults())
         let garbage = Data("not json".utf8)
         store.set(garbage, forKey: "list")
 
@@ -32,7 +28,7 @@ import Foundation
     }
 
     @Test func string_roundTrips_andNilRemoves() throws {
-        let store = LocalStore(userDefaults: try freshDefaults())
+        let store = LocalStore(userDefaults: try TestFixtures.defaults())
 
         store.set("hello", forKey: "k")
         #expect(store.string(forKey: "k") == "hello")
@@ -42,7 +38,7 @@ import Foundation
     }
 
     @Test func data_roundTrips_andNilRemoves() throws {
-        let store = LocalStore(userDefaults: try freshDefaults())
+        let store = LocalStore(userDefaults: try TestFixtures.defaults())
         let bytes = Data([0x01, 0x02, 0x03])
 
         store.set(bytes, forKey: "k")
@@ -54,7 +50,7 @@ import Foundation
 
     @Test func setEncodable_storesJSONUnderNamespacedKey() throws {
         struct Item: Codable, Equatable { let id: Int; let name: String }
-        let defaults = try freshDefaults()
+        let defaults = try TestFixtures.defaults()
         let store = LocalStore(userDefaults: defaults)
         let items = [Item(id: 1, name: "a"), Item(id: 2, name: "b")]
 
@@ -66,7 +62,7 @@ import Foundation
     }
 
     @Test func bool_defaultsFalse_andRoundTrips() throws {
-        let store = LocalStore(userDefaults: try freshDefaults())
+        let store = LocalStore(userDefaults: try TestFixtures.defaults())
 
         #expect(store.bool(forKey: "flag") == false)
         store.set(true, forKey: "flag")
@@ -74,7 +70,7 @@ import Foundation
     }
 
     @Test func integer_defaultsZero_andRoundTrips() throws {
-        let store = LocalStore(userDefaults: try freshDefaults())
+        let store = LocalStore(userDefaults: try TestFixtures.defaults())
 
         #expect(store.integer(forKey: "count") == 0)
         store.set(42, forKey: "count")
@@ -82,7 +78,7 @@ import Foundation
     }
 
     @Test func double_defaultsZero_andRoundTrips() throws {
-        let store = LocalStore(userDefaults: try freshDefaults())
+        let store = LocalStore(userDefaults: try TestFixtures.defaults())
 
         #expect(store.double(forKey: "ratio") == 0)
         store.set(3.5, forKey: "ratio")
@@ -90,7 +86,7 @@ import Foundation
     }
 
     @Test func object_roundTrips_andNilRemoves() throws {
-        let store = LocalStore(userDefaults: try freshDefaults())
+        let store = LocalStore(userDefaults: try TestFixtures.defaults())
         let date = Date(timeIntervalSince1970: 1_000_000)
 
         store.set(date, forKey: "createdAt")
@@ -101,14 +97,14 @@ import Foundation
     }
 
     @Test func array_roundTrips() throws {
-        let store = LocalStore(userDefaults: try freshDefaults())
+        let store = LocalStore(userDefaults: try TestFixtures.defaults())
 
         store.set(["a", "b"] as Any?, forKey: "list")
         #expect(store.array(forKey: "list") as? [String] == ["a", "b"])
     }
 
     @Test func removeObject_deletesTheValue() throws {
-        let store = LocalStore(userDefaults: try freshDefaults())
+        let store = LocalStore(userDefaults: try TestFixtures.defaults())
         store.set("hello", forKey: "k")
 
         store.removeObject(forKey: "k")
@@ -119,7 +115,7 @@ import Foundation
     // MARK: - Namespace
 
     @Test func keysAreStoredUnderTheAppNamespace() throws {
-        let defaults = try freshDefaults()
+        let defaults = try TestFixtures.defaults()
         let store = LocalStore(userDefaults: defaults)
 
         store.set("v", forKey: "note")
@@ -131,7 +127,7 @@ import Foundation
     // MARK: - clearAll
 
     @Test func clearAll_removesOwnedKeys_andLeavesUnrelatedDefaults() throws {
-        let defaults = try freshDefaults()
+        let defaults = try TestFixtures.defaults()
         let store = LocalStore(userDefaults: defaults)
         store.set("x", forKey: "a")
         store.set(true, forKey: "b")
@@ -145,7 +141,7 @@ import Foundation
     }
 
     @Test func clearAll_removesRecentWebSearches() throws {
-        let defaults = try freshDefaults()
+        let defaults = try TestFixtures.defaults()
         let store = LocalStore(userDefaults: defaults)
         defaults.set("pasta\ncurry", forKey: "recentWebSearches")   // the search screen's global @AppStorage key
 
@@ -168,7 +164,7 @@ import Foundation
     }
 
     @Test func clearRetiredKeys_removesTheOldTimerState_andLeavesTheRest() throws {
-        let defaults = try freshDefaults()
+        let defaults = try TestFixtures.defaults()
         let store = LocalStore(userDefaults: defaults)
         for key in LocalStore.retiredKeys { defaults.set(1, forKey: key) }
         defaults.set(true, forKey: "timerNotifications")
@@ -207,7 +203,7 @@ import Foundation
     }
 
     @MainActor @Test func clearPreferences_coversEveryListedKey_andLeavesTheRest() throws {
-        let defaults = try freshDefaults()
+        let defaults = try TestFixtures.defaults()
         let store = LocalStore(userDefaults: defaults)
         for key in LocalStore.unprefixedPreferenceKeys { defaults.set("x", forKey: key) }
         defaults.set("Teal", forKey: ThemeStore.storageKey)

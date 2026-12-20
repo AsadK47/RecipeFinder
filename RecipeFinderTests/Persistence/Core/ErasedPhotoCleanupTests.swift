@@ -103,7 +103,7 @@ import Foundation
     // MARK: - Following a check (remembered file + files)
 
     @Test func aStoreWithPhotosIsRememberedForTheNextCheck() throws {
-        let storage = try Self.storage()
+        let storage = try TestFixtures.storage()
 
         try follow(ErasedPhotoCleanup.StoreView(photoRows: 1, referencedPaths: ["RecipeImages/a.jpg"]), storage)
 
@@ -111,7 +111,7 @@ import Foundation
     }
 
     @Test func anErasedLibraryLosesItsSentPhotosOnceAndIsForgotten() throws {
-        let storage = try Self.storage()
+        let storage = try TestFixtures.storage()
         storage.set("file-A", forKey: ErasedPhotoCleanup.rememberedFileKey)
         HistoryPurgeRule.recordExport(startedAt: Self.tuesday, in: storage)
         try writeFile("RecipeImages/a.jpg", modified: Self.monday)
@@ -125,7 +125,7 @@ import Foundation
 
     @Test func anErasedLibraryOnADeviceThatNeverFinishedAnExportKeepsItsPhotos() throws {
         // A sign-out purge before anything was sent looks the same as a Reset elsewhere.
-        let storage = try Self.storage()
+        let storage = try TestFixtures.storage()
         storage.set("file-A", forKey: ErasedPhotoCleanup.rememberedFileKey)
         try writeFile("RecipeImages/a.jpg", modified: Self.monday)
 
@@ -136,7 +136,7 @@ import Foundation
     }
 
     @Test func aStoreThatStillShowsPhotosChangesNothing() throws {
-        let storage = try Self.storage()
+        let storage = try TestFixtures.storage()
         storage.set("file-A", forKey: ErasedPhotoCleanup.rememberedFileKey)
         HistoryPurgeRule.recordExport(startedAt: Self.tuesday, in: storage)
         try writeFile("RecipeImages/a.jpg", modified: Self.monday)
@@ -246,10 +246,6 @@ import Foundation
     }
 
     // MARK: - Helpers
-
-    private static func storage() throws -> LocalStore {
-        LocalStore(userDefaults: try #require(UserDefaults(suiteName: "ErasedPhotoCleanupTests.\(UUID().uuidString)")))
-    }
 
     @discardableResult
     private func follow(_ store: ErasedPhotoCleanup.StoreView, _ storage: LocalStore) throws -> Int {

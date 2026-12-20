@@ -7,17 +7,10 @@ import Foundation
 @MainActor
 @Suite struct ManagerMergeTests {
 
-    /// Fresh, isolated storage.
-    private static func makeStorage() -> LocalStore {
-        let defaults = UserDefaults(suiteName: UUID().uuidString)!
-        let storage = LocalStore(userDefaults: defaults)
-        return storage
-    }
-
     // MARK: - ShoppingListManager
 
-    @Test func shopping_mergeIsNonDestructiveAndPersists() {
-        let storage = Self.makeStorage()
+    @Test func shopping_mergeIsNonDestructiveAndPersists() throws {
+        let storage = try TestFixtures.storage()
         let shoppingListStore = InMemoryShoppingListStore()
         let sut = ShoppingListManager(storage: storage, shoppingListStore: shoppingListStore)
         sut.addItem(name: "Milk")
@@ -31,8 +24,8 @@ import Foundation
         #expect(reloaded.items.count == 2)
     }
 
-    @Test func shopping_mergeDedupesById() {
-        let sut = ShoppingListManager(storage: Self.makeStorage(), shoppingListStore: InMemoryShoppingListStore())
+    @Test func shopping_mergeDedupesById() throws {
+        let sut = ShoppingListManager(storage: try TestFixtures.storage(), shoppingListStore: InMemoryShoppingListStore())
         let id = UUID()
         sut.merge([ShoppingListModel(id: id, name: "Eggs")])
         sut.merge([ShoppingListModel(id: id, name: "Eggs-dupe")])
@@ -41,8 +34,8 @@ import Foundation
 
     // MARK: - KitchenInventoryManager (two stores)
 
-    @Test func kitchen_mergeUnionsBothStoresAndPersists() {
-        let storage = Self.makeStorage()
+    @Test func kitchen_mergeUnionsBothStoresAndPersists() throws {
+        let storage = try TestFixtures.storage()
         let kitchenStore = InMemoryKitchenStore()
         let sut = KitchenInventoryManager(storage: storage, kitchenStore: kitchenStore)
         sut.addItem(name: "Flour")
@@ -63,8 +56,8 @@ import Foundation
         #expect(reloaded.inventoryItems.count == 2)
     }
 
-    @Test func kitchen_mergeDedupesById() {
-        let sut = KitchenInventoryManager(storage: Self.makeStorage(), kitchenStore: InMemoryKitchenStore())
+    @Test func kitchen_mergeDedupesById() throws {
+        let sut = KitchenInventoryManager(storage: try TestFixtures.storage(), kitchenStore: InMemoryKitchenStore())
         let itemID = UUID()
         let invID = UUID()
         let item = KitchenItem(id: itemID, name: "Salt", category: "Baking")
@@ -77,8 +70,8 @@ import Foundation
 
     // MARK: - MealPlanningManager
 
-    @Test func mealPlans_mergeIsNonDestructiveAndPersists() {
-        let storage = Self.makeStorage()
+    @Test func mealPlans_mergeIsNonDestructiveAndPersists() throws {
+        let storage = try TestFixtures.storage()
         let mealPlanStore = InMemoryMealPlanStore()
         let sut = TestManagers.mealPlanning(storage: storage, mealPlanStore: mealPlanStore)
         let existing = MealPlanModel(recipeId: UUID(), recipeName: "Existing", date: Date(), mealTime: .breakfast)
@@ -94,8 +87,8 @@ import Foundation
         #expect(reloaded.mealPlans.count == 2)
     }
 
-    @Test func mealPlans_mergePreservesIncomingDate() {
-        let sut = TestManagers.mealPlanning(storage: Self.makeStorage(), mealPlanStore: InMemoryMealPlanStore())
+    @Test func mealPlans_mergePreservesIncomingDate() throws {
+        let sut = TestManagers.mealPlanning(storage: try TestFixtures.storage(), mealPlanStore: InMemoryMealPlanStore())
         let created = Date(timeIntervalSince1970: 5_000)
         let plan = MealPlanModel(recipeId: UUID(), recipeName: "Backup", date: Date(), mealTime: .lunch, createdDate: created)
 
@@ -106,8 +99,8 @@ import Foundation
 
     // MARK: - BadgeManager
 
-    @Test func badges_mergeUnionsAndExistingWins() {
-        let storage = Self.makeStorage()
+    @Test func badges_mergeUnionsAndExistingWins() throws {
+        let storage = try TestFixtures.storage()
         let sut = BadgeManager(storage: storage, badgeStore: InMemoryEarnedBadgeStore())
         let mine = Date(timeIntervalSince1970: 1_000)
         sut.merge(["first": Badge(id: "first", title: "First", description: "", icon: "", color: "green", dateEarned: mine, isUnlocked: true, howToEarn: "")])
@@ -126,8 +119,8 @@ import Foundation
 
     // MARK: - CollectionManager
 
-    @Test func collections_mergeIsNonDestructiveAndPersists() {
-        let storage = Self.makeStorage()
+    @Test func collections_mergeIsNonDestructiveAndPersists() throws {
+        let storage = try TestFixtures.storage()
         let store = InMemoryCollectionStore()
         let sut = CollectionManager(storage: storage, collectionStore: store)
         sut.createCollection(name: "Local")
@@ -141,16 +134,16 @@ import Foundation
         #expect(reloaded.collections.count == 2)
     }
 
-    @Test func collections_mergeDedupesById() {
-        let sut = CollectionManager(storage: Self.makeStorage(), collectionStore: InMemoryCollectionStore())
+    @Test func collections_mergeDedupesById() throws {
+        let sut = CollectionManager(storage: try TestFixtures.storage(), collectionStore: InMemoryCollectionStore())
         let existing = RecipeCollection(name: "Pasta Night")
         sut.merge([existing])
         sut.merge([existing])
         #expect(sut.collections.filter { $0.id == existing.id }.count == 1)
     }
 
-    @Test func collections_mergePreservesRecipeMembership() {
-        let storage = Self.makeStorage()
+    @Test func collections_mergePreservesRecipeMembership() throws {
+        let storage = try TestFixtures.storage()
         let store = InMemoryCollectionStore()
         let sut = CollectionManager(storage: storage, collectionStore: store)
         let recipeID = UUID()
@@ -161,8 +154,8 @@ import Foundation
         #expect(reloaded.collections.first?.contains(recipeID) == true)
     }
 
-    @Test func collections_purgeRemovesRecipeFromAllCollections() {
-        let sut = CollectionManager(storage: Self.makeStorage(), collectionStore: InMemoryCollectionStore())
+    @Test func collections_purgeRemovesRecipeFromAllCollections() throws {
+        let sut = CollectionManager(storage: try TestFixtures.storage(), collectionStore: InMemoryCollectionStore())
         sut.createCollection(name: "A")
         sut.createCollection(name: "B")
         let id = UUID()

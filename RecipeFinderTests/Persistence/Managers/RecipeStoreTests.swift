@@ -408,14 +408,10 @@ struct RecipeStoreTests {
     private static let bundledKey = "bundledRecipesSeeded_v1"
     private static let seededFileKey = "seededStoreFileID"
 
-    private func isolatedStorage() throws -> LocalStore {
-        LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
-    }
-
     @Test("a brand-new library seeds the starters and the bundled recipes")
     func firstLaunchSeeds() async throws {
         let persistence = PersistenceController(inMemory: true)
-        let storage = try isolatedStorage()
+        let storage = try TestFixtures.storage()
         let extra = makeRecipe(name: "Bundled Dal")
 
         let seeded = await RecipeStore(persistence: persistence)
@@ -429,7 +425,7 @@ struct RecipeStoreTests {
     @Test("the same store file isn't seeded twice")
     func sameFileSeedsOnce() async throws {
         let persistence = PersistenceController(inMemory: true)
-        let storage = try isolatedStorage()
+        let storage = try TestFixtures.storage()
         let store = RecipeStore(persistence: persistence)
         _ = await store.seedIfNeeded(existing: [], storage: storage, bundled: { [] })
 
@@ -441,7 +437,7 @@ struct RecipeStoreTests {
 
     @Test("after a store recovery opens a fresh file, the empty library is seeded again")
     func freshStoreFileSeedsAgain() async throws {
-        let storage = try isolatedStorage()
+        let storage = try TestFixtures.storage()
         let extra = makeRecipe(name: "Bundled Dal")
         _ = await RecipeStore(persistence: PersistenceController(inMemory: true))
             .seedIfNeeded(existing: [], storage: storage, bundled: { [extra] })
@@ -459,7 +455,7 @@ struct RecipeStoreTests {
     @Test("an install seeded before the file was recorded adopts its open file and doesn't seed again")
     func legacyFlagsAdoptTheOpenFile() async throws {
         let persistence = PersistenceController(inMemory: true)
-        let storage = try isolatedStorage()
+        let storage = try TestFixtures.storage()
         storage.set(true, forKey: Self.startersKey)
         storage.set(true, forKey: Self.bundledKey)
         let extra = makeRecipe(name: "Bundled Dal")
@@ -480,7 +476,7 @@ struct RecipeStoreTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let storeURL = directory.appendingPathComponent("RecipeModel.sqlite")
-        let storage = try isolatedStorage()
+        let storage = try TestFixtures.storage()
         let first = PersistenceController(storeURL: storeURL)
         _ = await RecipeStore(persistence: first).seedIfNeeded(existing: [], storage: storage, bundled: { [] })
         let firstFile = try #require(first.storeFileID)
@@ -496,7 +492,7 @@ struct RecipeStoreTests {
 
     @Test("with iCloud sync on, a fresh store file waits for iCloud instead of seeding deleted recipes back")
     func freshSyncingFileDoesNotSeed() async throws {
-        let storage = try isolatedStorage()
+        let storage = try TestFixtures.storage()
         let extra = makeRecipe(name: "Bundled Dal")
         _ = await RecipeStore(persistence: PersistenceController(inMemory: true))
             .seedIfNeeded(existing: [], storage: storage, bundled: { [extra] })
@@ -514,7 +510,7 @@ struct RecipeStoreTests {
 
     @Test("with sync on but no iCloud account, a fresh store file is seeded again")
     func freshSyncingFileWithoutAccountSeeds() async throws {
-        let storage = try isolatedStorage()
+        let storage = try TestFixtures.storage()
         let extra = makeRecipe(name: "Bundled Dal")
         _ = await RecipeStore(persistence: PersistenceController(inMemory: true))
             .seedIfNeeded(existing: [], storage: storage, bundled: { [extra] })
@@ -530,7 +526,7 @@ struct RecipeStoreTests {
 
     @Test("with sync on and the iCloud account unknown, a fresh file waits and is checked again next launch")
     func freshSyncingFileWithUnknownAccountWaits() async throws {
-        let storage = try isolatedStorage()
+        let storage = try TestFixtures.storage()
         let extra = makeRecipe(name: "Bundled Dal")
         let first = PersistenceController(inMemory: true)
         _ = await RecipeStore(persistence: first).seedIfNeeded(existing: [], storage: storage, bundled: { [extra] })
@@ -549,7 +545,7 @@ struct RecipeStoreTests {
 
     @Test("a load that adopts the fresh file while another waits on iCloud stops the waiting one from seeding twice")
     func concurrentLoadDuringAccountCheckSeedsOnce() async throws {
-        let storage = try isolatedStorage()
+        let storage = try TestFixtures.storage()
         let extra = makeRecipe(name: "Bundled Dal")
         _ = await RecipeStore(persistence: PersistenceController(inMemory: true))
             .seedIfNeeded(existing: [], storage: storage, bundled: { [extra] })

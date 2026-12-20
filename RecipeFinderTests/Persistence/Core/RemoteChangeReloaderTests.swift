@@ -383,7 +383,6 @@ import os
     private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
     private let week = PersistenceController.historyKeptFor
     private let day: TimeInterval = 24 * 60 * 60
-    private func storage() -> LocalStore { LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString)!) }
 
     @Test func aDeviceThatNeverSyncedPurgesAfterAWeek() {
         #expect(HistoryPurgeRule.cutoff(now: now, everSynced: false, lastExportStart: nil) == now.addingTimeInterval(-week))
@@ -420,24 +419,24 @@ import os
         #expect(ICloudImportPhase.of(isImport: false, succeeded: true, endDate: now) == nil)
     }
 
-    @Test func anOlderExportReportedLateDoesNotMoveTheMarkBack() {
-        let storage = storage()
+    @Test func anOlderExportReportedLateDoesNotMoveTheMarkBack() throws {
+        let storage = try TestFixtures.storage()
         HistoryPurgeRule.recordExport(startedAt: now, in: storage)
         HistoryPurgeRule.recordExport(startedAt: now.addingTimeInterval(-day), in: storage)
 
         #expect(HistoryPurgeRule.lastExportStart(in: storage) == now)
     }
 
-    @Test func aNewerExportMovesTheMarkOn() {
-        let storage = storage()
+    @Test func aNewerExportMovesTheMarkOn() throws {
+        let storage = try TestFixtures.storage()
         HistoryPurgeRule.recordExport(startedAt: now.addingTimeInterval(-day), in: storage)
         HistoryPurgeRule.recordExport(startedAt: now, in: storage)
 
         #expect(HistoryPurgeRule.lastExportStart(in: storage) == now)
     }
 
-    @Test func aDeviceWithSyncTurnedOffAfterAnExportPurgesOnlyWhatWasSent() {
-        let storage = storage()
+    @Test func aDeviceWithSyncTurnedOffAfterAnExportPurgesOnlyWhatWasSent() throws {
+        let storage = try TestFixtures.storage()
         storage.set(true, forKey: SyncPreference.everSyncedKey)
         let lastExport = now.addingTimeInterval(-20 * day)
         HistoryPurgeRule.recordExport(startedAt: lastExport, in: storage)
@@ -445,12 +444,13 @@ import os
         #expect(HistoryPurgeRule.cutoff(now: now, in: storage) == lastExport)
     }
 
-    @Test func aDeviceThatNeverSyncedPurgesFromStorage() {
-        #expect(HistoryPurgeRule.cutoff(now: now, in: storage()) == now.addingTimeInterval(-week))
+    @Test func aDeviceThatNeverSyncedPurgesFromStorage() throws {
+        let storage = try TestFixtures.storage()
+        #expect(HistoryPurgeRule.cutoff(now: now, in: storage) == now.addingTimeInterval(-week))
     }
 
-    @Test func syncOnWithNoExportYetKeepsAllHistory() {
-        let storage = storage()
+    @Test func syncOnWithNoExportYetKeepsAllHistory() throws {
+        let storage = try TestFixtures.storage()
         storage.set(true, forKey: SyncPreference.key)
 
         #expect(HistoryPurgeRule.cutoff(now: now, in: storage) == nil)
