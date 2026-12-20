@@ -116,7 +116,8 @@ import Foundation
     @Test("a cook's week starts on the calendar's first weekday at midnight")
     func weekStart_isMidnightOfFirstWeekday() throws {
         let wednesday = try londonDate(2026, 4, 1, hour: 12)
-        #expect(CookingStreak.weekStart(of: wednesday, calendar: Self.london) == (try londonDate(2026, 3, 30)))
+        let monday = try londonDate(2026, 3, 30)
+        #expect(CookingStreak.weekStart(of: wednesday, calendar: Self.london) == monday)
     }
 
     @Test("the week before, across the clocks going forward and across New Year",
@@ -130,8 +131,8 @@ import Foundation
     @Test("four weeks in a row across the clocks changing is a streak of four")
     func streakAcrossClockChange() throws {
         let cooks = try [(3, 18), (3, 25), (4, 1), (4, 8)].map { try londonDate(2026, $0.0, $0.1, hour: 19) }
-        let streak = CookingStreak.compute(cookDates: cooks, now: try londonDate(2026, 4, 9, hour: 12),
-                                           calendar: Self.london)
+        let now = try londonDate(2026, 4, 9, hour: 12)
+        let streak = CookingStreak.compute(cookDates: cooks, now: now, calendar: Self.london)
         #expect(streak.currentWeeks == 4)
     }
 }
