@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-20 · Tidier layout code · 164b821c
+- For you: recipe rows look exactly as before, with their photo size now set in the same place as the recipe cards.
+- Behind the build: unused layout settings were removed, and a reviewer confirmed nothing on screen changed.
+
 ## 2026-12-20 · Milestones and streak count weeks alike · 88e61949
 - For you: your weekly cooking streak and Profile's "weeks in a row" milestones now count weeks the same way, and keep counting where the clocks change at midnight.
 - Behind the build: a reviewer found the midnight clock-change case, and new tests for London and Santiago pin both counts.
