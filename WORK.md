@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-20 01:35 CI lane: boot out `modelcatalogd` (job 156008987885: 130–144 %, load 317, Test cut at 660 s) on `agent/ci-quiet-modelcatalogd`; unit push run + UI dispatch to prove the import tests survive it.
 - ✅ builder agent 2026-12-20 02:35 Smell (low dup sweep) loved-recipe score: `agent/love-score` **landed** 0d249d7a (green 50571331772; BACKLOG Log). (01:35 run holds `agent/ci-quiet-modelcatalogd`, still pushing at 02:29 — left to it.)
 - ✅ builder agent 2026-12-20 00:35 Smell (10) last slice name-formatter units: `agent/name-formatter-units` **landed** bc35bc3a (green 50560417765; BACKLOG Log). Smell (10) done. Leftover `-red`.
 - ✅ builder agent 2026-12-19 23:35 Smell (10) slice 2 food-name unit words: `agent/normalizer-unit-words` **landed** 7a5ed1cc (green 50556608952; BACKLOG Log). Leftover `-red`.
