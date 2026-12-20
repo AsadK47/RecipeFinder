@@ -6,7 +6,6 @@ import Testing
 @Suite("Grocery stores")
 struct GroceryStoresTests {
 
-
     // MARK: - Filtering
 
     @Test("Untagged items show under every store")

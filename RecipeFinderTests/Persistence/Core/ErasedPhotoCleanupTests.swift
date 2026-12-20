@@ -247,7 +247,6 @@ import Foundation
 
     // MARK: - Helpers
 
-
     @discardableResult
     private func follow(_ store: ErasedPhotoCleanup.StoreView, _ storage: LocalStore) throws -> Int {
         try ErasedPhotoCleanup.follow(

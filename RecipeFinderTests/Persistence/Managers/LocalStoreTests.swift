@@ -7,7 +7,6 @@ import Foundation
 /// Each test uses a throwaway `UserDefaults(suiteName:)` so parallel tests can't cross-talk.
 @Suite struct LocalStoreTests {
 
-
     // MARK: - Typed accessors round-trip
 
     @Test func decodable_roundTripsWhatSetEncodableWrote() throws {

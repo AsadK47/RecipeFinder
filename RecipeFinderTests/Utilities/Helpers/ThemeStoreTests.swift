@@ -6,7 +6,6 @@ import Foundation
 @Suite("ThemeStore")
 struct ThemeStoreTests {
 
-
     @Test("Defaults to teal when nothing is stored")
     func defaultsToTeal() throws {
         #expect(ThemeStore(defaults: try TestFixtures.defaults()).theme == .teal)

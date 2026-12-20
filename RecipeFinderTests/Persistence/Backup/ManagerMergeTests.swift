@@ -7,8 +7,6 @@ import Foundation
 @MainActor
 @Suite struct ManagerMergeTests {
 
-    /// Fresh, isolated storage.
-
     // MARK: - ShoppingListManager
 
     @Test func shopping_mergeIsNonDestructiveAndPersists() throws {

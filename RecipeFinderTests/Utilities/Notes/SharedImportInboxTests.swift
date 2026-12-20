@@ -104,7 +104,6 @@ import Foundation
 /// Queue behaviour against an isolated, throwaway `UserDefaults` suite (never the real App Group).
 @Suite struct SharedImportInboxQueueTests {
 
-
     private static func extracted(_ name: String, ingredients: [String] = ["1 egg"], steps: [String] = ["mix"]) -> ExtractedRecipeData {
         ExtractedRecipeData(
             name: name, description: nil, matchedIngredients: [], rawIngredients: ingredients,

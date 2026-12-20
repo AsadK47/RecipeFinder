@@ -103,7 +103,6 @@ import Testing
         try #require(BundledRecipeCatalog.load().first { PicturelessRecipes.shippedWithoutArt.contains($0.id) })
     }
 
-
     private func makeStore(persistence: PersistenceController = PersistenceController(inMemory: true),
                            storage: LocalStore) -> RecipeStore {
         RecipeStore(persistence: persistence, storage: storage)

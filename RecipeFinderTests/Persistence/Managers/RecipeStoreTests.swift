@@ -408,7 +408,6 @@ struct RecipeStoreTests {
     private static let bundledKey = "bundledRecipesSeeded_v1"
     private static let seededFileKey = "seededStoreFileID"
 
-
     @Test("a brand-new library seeds the starters and the bundled recipes")
     func firstLaunchSeeds() async throws {
         let persistence = PersistenceController(inMemory: true)

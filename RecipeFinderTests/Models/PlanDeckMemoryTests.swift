@@ -75,7 +75,6 @@ import Foundation
 
     // MARK: - Stored on the device
 
-
     @Test func savedMemoryLoadsBack() throws {
         let storage = try TestFixtures.storage()
         PlanDeckMemory(passedOn: [a: now]).save(to: storage)

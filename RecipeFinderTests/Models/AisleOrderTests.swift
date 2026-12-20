@@ -148,7 +148,6 @@ struct AisleOrderTests {
 
     // MARK: - Stored on the device
 
-
     @MainActor private func makeShopping(_ storage: LocalStore) -> ShoppingListManager {
         ShoppingListManager(storage: storage, shoppingListStore: InMemoryShoppingListStore())
     }

@@ -6,7 +6,6 @@ import Testing
 @Suite("FoodPreferencesManager")
 struct FoodPreferencesManagerTests {
 
-
     @Test func startsEmptyAndOffersTheCard() throws {
         let sut = FoodPreferencesManager(storage: try TestFixtures.storage())
         #expect(sut.preferences == .empty)
