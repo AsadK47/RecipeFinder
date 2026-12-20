@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-20 · One quantity cap per list · 39920648
+- For you: Groceries lines still go up to 999 and At home counts up to 99, now each set in one place so every screen agrees.
+- Behind the build: new tests pin the At home stepper's top and bottom, and a reviewer confirmed nothing else changed.
+
 ## 2026-12-20 · One empty-state look · 2e9b329f
 - For you: when a Recipes search finds nothing, the message now matches the app's other empty screens, centred with the same calm spacing.
 - Behind the build: a new check, seen failing first, keeps every empty screen on one shared design, and two reviewers confirmed the Plan day card looks the same.
