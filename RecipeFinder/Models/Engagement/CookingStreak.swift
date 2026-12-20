@@ -35,19 +35,27 @@ struct CookingStreak: Equatable {
         return fire > now ? fire : nil
     }
 
+    /// The start of the week holding `date` — the one week both the streak and Profile's Milestones count by.
+    static func weekStart(of date: Date, calendar: Calendar) -> Date {
+        calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? calendar.startOfDay(for: date)
+    }
+
+    /// The week straight before `week` (a `weekStart`): two cooked weeks are "in a row" when one is this of the other.
+    static func week(before week: Date, calendar: Calendar) -> Date? {
+        calendar.date(byAdding: .weekOfYear, value: -1, to: week)
+    }
+
     static func compute(cookDates: [Date], now: Date = Date(), calendar: Calendar = .current) -> CookingStreak {
         guard !cookDates.isEmpty else { return .empty }
 
-        func weekStart(_ date: Date) -> Date {
-            calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? calendar.startOfDay(for: date)
-        }
+        func weekStart(_ date: Date) -> Date { Self.weekStart(of: date, calendar: calendar) }
 
         let cookedWeeks = Set(cookDates.map(weekStart))
         let thisWeek = weekStart(now)
         let cooksThisWeek = cookDates.filter { weekStart($0) == thisWeek }.count
 
         // Anchor the count at this week if cooked, else last week (grace), else there's no live streak.
-        let lastWeek = calendar.date(byAdding: .weekOfYear, value: -1, to: thisWeek) ?? thisWeek
+        let lastWeek = week(before: thisWeek, calendar: calendar) ?? thisWeek
         var cursor: Date
         if cookedWeeks.contains(thisWeek) {
             cursor = thisWeek
@@ -60,7 +68,7 @@ struct CookingStreak: Equatable {
         var weeks = 0
         while cookedWeeks.contains(cursor) {
             weeks += 1
-            guard let previous = calendar.date(byAdding: .weekOfYear, value: -1, to: cursor) else { break }
+            guard let previous = week(before: cursor, calendar: calendar) else { break }
             cursor = previous
         }
         return CookingStreak(currentWeeks: weeks, cooksThisWeek: cooksThisWeek)

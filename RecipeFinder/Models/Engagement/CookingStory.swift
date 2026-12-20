@@ -48,7 +48,7 @@ enum CookingStory {
             .map(\.element)
     }
 
-    /// The cook that first made each streak rung: weeks in a row with at least one cook, counted the way the streak is.
+    /// The cook that first made each streak rung: weeks in a row with at least one cook, by the streak's own week rules.
     /// A rung is told once, the first time it's reached, even if a later run reaches it again.
     private static func streakMoments(cooks: [Date], calendar: Calendar) -> [StoryMoment] {
         var moments: [StoryMoment] = []
@@ -56,9 +56,9 @@ enum CookingStory {
         var run = 0
         var lastWeek: Date?
         for cook in cooks {
-            let week = calendar.dateInterval(of: .weekOfYear, for: cook)?.start ?? calendar.startOfDay(for: cook)
+            let week = CookingStreak.weekStart(of: cook, calendar: calendar)
             if week == lastWeek { continue }
-            if let lastWeek, calendar.date(byAdding: .weekOfYear, value: 1, to: lastWeek) == week {
+            if let lastWeek, CookingStreak.week(before: week, calendar: calendar) == lastWeek {
                 run += 1
             } else {
                 run = 1
