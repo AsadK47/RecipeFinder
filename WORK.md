@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-20 10:35 Smell (low dup sweep) en_GB weekdays: `agent/use-soon-weekday` **landed** c64c04c6 (green 50614235028; BACKLOG Log).
 - ✅ builder agent 2026-12-20 08:35 Smell (low dup sweep) UI-test launch args → `LaunchArgument`: `agent/launch-argument` **landed** e6d48fa8 (green 50597416752 incl. UI 4/4 after re-run; BACKLOG Log).
 - ✅ builder agent 2026-12-20 06:35 Smell (low dup sweep) dead Constants: `agent/dead-constants` **landed** 164b821c (green 50592009083; BACKLOG Log).
 - ✅ builder agent 2026-12-20 05:35 Smell (low dup sweep) CookingStory week-run: `agent/story-streak-week` **landed** 88e61949 (green 50586952472; BACKLOG Log). Leftovers `-red`, `-red2`.
@@ -88,6 +89,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-20 11:00:** en_GB weekdays → `BritishDate` landed c64c04c6 (TodayWeekCard gone; twin was `UseSoon.whenLabel`). Next: last part of the Smells low dup sweep (BACKLOG:568) — ~55 test recipe builders + ~10 storage helpers + FakeFetcher ×2 → TestFixtures (slice by folder, own branch); descriptor word lists ×4 need per-site characterisation first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 09:15:** `LaunchArgument` landed e6d48fa8. Next: next part of the Smells low dup sweep (BACKLOG:568) — TodayWeekCard.swift:82 hard-codes en_GB weekdays vs Plan's locale, own branch, test first (then ~55 test builders → TestFixtures). UI shards 2/4+4/4 hit the 49-min job cap on first try (50597416752) — CI lane candidate. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 07:00:** dead Constants landed 164b821c. Next: next part of the Smells low dup sweep (BACKLOG:568) — UI-test launch args typed twice → `LaunchArgument` (smaller than the ~55 test builders → TestFixtures), own branch. Screenshots workflow red 3 runs running — CI lane candidate. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 06:05:** Milestones share the streak week rules landed 88e61949. Next: next part of the Smells low dup sweep (BACKLOG:568) — dead `Constants.UILayout/Animation/Sizes` (grep for callers first), own branch. Screenshots workflow red 3 runs running — CI lane candidate. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
