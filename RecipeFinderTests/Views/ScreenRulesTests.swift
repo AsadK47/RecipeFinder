@@ -312,6 +312,20 @@ struct ScreenRulesTests {
         #expect(scanned > 50, "The scan should find the app's views")
     }
 
+    /// Code dup sweep 2026-11-28: empty states drifted (icon tint, spacing, message colour) when screens copied the
+    /// block, so every `*EmptyState*` view draws through the one `EmptyStateView`.
+    @Test("Every empty-state view draws through EmptyStateView")
+    func oneEmptyState() throws {
+        var checked = 0
+        for url in try Self.swiftFiles(in: ["Views", "Components"])
+        where url.lastPathComponent.contains("EmptyState") && url.lastPathComponent != "EmptyStateView.swift" {
+            checked += 1
+            let code = try Self.codeLines(of: url).map(\.1).joined(separator: "\n")
+            #expect(code.contains(" EmptyStateView("), "\(url.lastPathComponent) copies the empty-state block — use EmptyStateView")
+        }
+        #expect(checked >= 2, "The scan should find RecipeEmptyStateView and MealPlanEmptyStates")
+    }
+
     @Test("Profile and its pushed screens draw the app background", arguments: [
         "Views/Main/YouView.swift", "Views/Profile/MyCookbookView.swift", "Views/Profile/MilestonesSection.swift"
     ])
