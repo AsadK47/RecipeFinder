@@ -6,37 +6,6 @@ import Foundation
 @Suite("RecipeImporter")
 struct RecipeImporterTests {
 
-    // MARK: - Fake fetcher
-
-    /// A canned `HTMLFetching` keyed by absolute URL string, so tests can
-    /// script status codes, redirects, and response bodies with no network.
-    struct FakeFetcher: HTMLFetching {
-        struct Stub {
-            var status: Int = 200
-            var headers: [String: String] = [:]
-            var body: String = ""
-            /// Raw bytes to return verbatim; when set, overrides `body` so tests can
-            /// script non-UTF-8 payloads (e.g. ISO-8859-1 recipe blogs).
-            var bodyData: Data? = nil
-        }
-
-        let stubs: [String: Stub]
-
-        func fetch(_ request: URLRequest) async throws -> (data: Data, response: HTTPURLResponse) {
-            let key = request.url?.absoluteString ?? ""
-            guard let stub = stubs[key] else {
-                throw RecipeImporter.ImportError.invalidResponse
-            }
-            let response = HTTPURLResponse(
-                url: request.url!,
-                statusCode: stub.status,
-                httpVersion: nil,
-                headerFields: stub.headers
-            )!
-            return (stub.bodyData ?? Data(stub.body.utf8), response)
-        }
-    }
-
     // MARK: - Fixtures
 
     private static let validRecipeHTML = """
@@ -61,11 +30,11 @@ struct RecipeImporterTests {
     """
 
     private func makeImporter(
-        stubs: [String: FakeFetcher.Stub],
+        stubs: [String: TestFixtures.FakeFetcher.Stub],
         networkAvailable: Bool = true
     ) -> RecipeImporter {
         RecipeImporter(
-            fetcher: FakeFetcher(stubs: stubs),
+            fetcher: TestFixtures.FakeFetcher(stubs: stubs),
             isNetworkAvailable: { networkAvailable }
         )
     }

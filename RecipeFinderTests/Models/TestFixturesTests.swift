@@ -71,4 +71,40 @@ struct TestFixturesTests {
         #expect(ingredients.map { $0.name } == ["Onion", "Garlic"])
         #expect(ingredients.allSatisfy { $0.baseQuantity == 1 && $0.unit.isEmpty })
     }
+
+    @Test("The fake fetcher answers a scripted URL with its status, headers and body")
+    func fakeFetcherAnswersScriptedURL() async throws {
+        let url = try #require(URL(string: "https://example.com/a"))
+        let fetcher = TestFixtures.FakeFetcher(stubs: [
+            "https://example.com/a": .init(status: 301, headers: ["Location": "/b"], body: "moved")
+        ])
+        let (data, response) = try await fetcher.fetch(URLRequest(url: url))
+        #expect(response.statusCode == 301)
+        #expect(response.value(forHTTPHeaderField: "Location") == "/b")
+        #expect(String(decoding: data, as: UTF8.self) == "moved")
+    }
+
+    @Test("The one-page fake fetcher returns 200 with the body, and raw bytes win over the body")
+    func fakeFetcherOnePageAndRawBytes() async throws {
+        let url = try #require(URL(string: "https://example.com/page"))
+        let (data, response) = try await TestFixtures.FakeFetcher(url: "https://example.com/page", body: "<html>")
+            .fetch(URLRequest(url: url))
+        #expect(response.statusCode == 200)
+        #expect(String(decoding: data, as: UTF8.self) == "<html>")
+
+        let raw = Data([0xE9])
+        let (rawData, _) = try await TestFixtures.FakeFetcher(stubs: [
+            "https://example.com/page": .init(body: "ignored", bodyData: raw)
+        ]).fetch(URLRequest(url: url))
+        #expect(rawData == raw)
+    }
+
+    @Test("The fake fetcher throws invalidResponse for a URL it wasn't given")
+    func fakeFetcherRejectsUnscriptedURL() async throws {
+        let url = try #require(URL(string: "https://example.com/other"))
+        let fetcher = TestFixtures.FakeFetcher(url: "https://example.com/page", body: "")
+        await #expect(throws: RecipeImportError.self) {
+            _ = try await fetcher.fetch(URLRequest(url: url))
+        }
+    }
 }

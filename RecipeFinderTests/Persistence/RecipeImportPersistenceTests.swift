@@ -6,24 +6,10 @@ import Foundation
 @MainActor
 @Suite struct RecipeImportPersistenceTests {
 
-    /// Canned fetcher returning one page for one URL (no network).
-    private struct FakeFetcher: HTMLFetching {
-        let url: String
-        let body: String
-
-        func fetch(_ request: URLRequest) async throws -> (data: Data, response: HTTPURLResponse) {
-            guard request.url?.absoluteString == url else {
-                throw RecipeImportError.invalidResponse
-            }
-            let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: [:])!
-            return (Data(body.utf8), response)
-        }
-    }
-
     @Test func importedWebRecipeSavesAndReloadsIntact() async throws {
         let source = "https://example.com/garlic-butter-chicken"
         let url = try #require(URL(string: source))
-        let pipeline = RecipeImportPipeline(fetcher: FakeFetcher(url: source, body: RecipeHTMLFixtures.modernWordPressBlog))
+        let pipeline = RecipeImportPipeline(fetcher: TestFixtures.FakeFetcher(url: source, body: RecipeHTMLFixtures.modernWordPressBlog))
         let controller = PersistenceController(inMemory: true)
         #expect(controller.isStoreLoaded)
 

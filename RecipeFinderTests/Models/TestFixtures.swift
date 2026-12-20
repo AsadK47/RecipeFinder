@@ -44,4 +44,37 @@ enum TestFixtures {
     static func ingredients(_ names: [String]) -> [Ingredient] {
         names.map { Ingredient(baseQuantity: 1, unit: "", name: $0) }
     }
+
+    /// The one canned `HTMLFetching` for tests: answers by absolute URL string, so a test scripts status codes,
+    /// redirects and bodies with no network. An unscripted URL throws `RecipeImportError.invalidResponse`.
+    struct FakeFetcher: HTMLFetching {
+        struct Stub {
+            var status: Int = 200
+            var headers: [String: String] = [:]
+            var body: String = ""
+            /// Raw bytes returned verbatim; when set, overrides `body` (e.g. ISO-8859-1 recipe blogs).
+            var bodyData: Data? = nil
+        }
+
+        let stubs: [String: Stub]
+
+        init(stubs: [String: Stub]) {
+            self.stubs = stubs
+        }
+
+        /// One page, status 200, at one URL.
+        init(url: String, body: String) {
+            self.init(stubs: [url: Stub(body: body)])
+        }
+
+        func fetch(_ request: URLRequest) async throws -> (data: Data, response: HTTPURLResponse) {
+            guard let url = request.url, let stub = stubs[url.absoluteString],
+                  let response = HTTPURLResponse(
+                      url: url, statusCode: stub.status, httpVersion: nil, headerFields: stub.headers
+                  ) else {
+                throw RecipeImportError.invalidResponse
+            }
+            return (stub.bodyData ?? Data(stub.body.utf8), response)
+        }
+    }
 }

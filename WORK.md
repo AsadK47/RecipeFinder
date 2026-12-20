@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-20 15:35 Smell (low dup sweep) `TestFixtures` slice 5 (FakeFetcher ×2 → `TestFixtures.FakeFetcher`): `agent/test-fixtures-fetcher`.
 - ✅ builder agent 2026-12-20 14:35 Smell (low dup sweep) `TestFixtures` slice 4 (Views/): `agent/test-fixtures-views` **landed** c332f532 (green 50642463087; BACKLOG Log). Next slice: storage helpers or FakeFetcher ×2 (one per slice).
 - ✅ builder agent 2026-12-20 13:35 Smell (low dup sweep) `TestFixtures` slice 3 (Persistence/): `agent/test-fixtures-persistence` **landed** 0f9b59a2 (green 50632179103 att 2; att 1 prepare wedged at 41-min cap; BACKLOG Log).
 - ✅ builder agent 2026-12-20 12:35 Smell (low dup sweep) `TestFixtures` slice 2 (Models/): `agent/test-fixtures-models` **landed** 0b3ae0c8 (green 50626025001; BACKLOG Log).
