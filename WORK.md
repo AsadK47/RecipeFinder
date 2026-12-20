@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-20 08:35 Smell (low dup sweep) UI-test launch args → `LaunchArgument`: took over the 07:35 run's `agent/launch-argument` 7b2873ad (unit Build & Test green 50597416752; Script tests green 50597588956); UI shards 2/4 + 4/4 cut at the 49-min job cap → re-ran failed jobs of 50597416752.
+- ✅ builder agent 2026-12-20 08:35 Smell (low dup sweep) UI-test launch args → `LaunchArgument`: `agent/launch-argument` **landed** e6d48fa8 (green 50597416752 incl. UI 4/4 after re-run; BACKLOG Log).
 - ✅ builder agent 2026-12-20 06:35 Smell (low dup sweep) dead Constants: `agent/dead-constants` **landed** 164b821c (green 50592009083; BACKLOG Log).
 - ✅ builder agent 2026-12-20 05:35 Smell (low dup sweep) CookingStory week-run: `agent/story-streak-week` **landed** 88e61949 (green 50586952472; BACKLOG Log). Leftovers `-red`, `-red2`.
 - ✅ builder agent 2026-12-20 04:35 Smell (low dup sweep) 999/99 caps: `agent/quantity-caps` **landed** 39920648 (green 50582913255; BACKLOG Log).
@@ -88,6 +88,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-20 09:15:** `LaunchArgument` landed e6d48fa8. Next: next part of the Smells low dup sweep (BACKLOG:568) — TodayWeekCard.swift:82 hard-codes en_GB weekdays vs Plan's locale, own branch, test first (then ~55 test builders → TestFixtures). UI shards 2/4+4/4 hit the 49-min job cap on first try (50597416752) — CI lane candidate. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 07:00:** dead Constants landed 164b821c. Next: next part of the Smells low dup sweep (BACKLOG:568) — UI-test launch args typed twice → `LaunchArgument` (smaller than the ~55 test builders → TestFixtures), own branch. Screenshots workflow red 3 runs running — CI lane candidate. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 06:05:** Milestones share the streak week rules landed 88e61949. Next: next part of the Smells low dup sweep (BACKLOG:568) — dead `Constants.UILayout/Animation/Sizes` (grep for callers first), own branch. Screenshots workflow red 3 runs running — CI lane candidate. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 05:30:** quantity caps landed 39920648. Next: next part of the Smells low dup sweep (BACKLOG:568) — CookingStory week-run re-implements CookingStreak → reuse CookingStreak, own branch, test first (characterise both first). Screenshots workflow red 3 runs running — CI lane candidate. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
