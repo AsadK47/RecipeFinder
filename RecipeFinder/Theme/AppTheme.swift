@@ -52,10 +52,6 @@ enum AppTheme {
 }
 
 extension View {
-    var themeAccentColor: Color {
-        AppTheme.accentColor
-    }
-
     nonisolated func adaptiveForegroundColor(opacity: Double = 1.0) -> some View {
         modifier(AdaptiveForegroundColorModifier(opacity: opacity))
     }

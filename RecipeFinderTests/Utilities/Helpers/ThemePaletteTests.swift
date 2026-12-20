@@ -329,4 +329,15 @@ struct ThemePaletteTests {
     func unknownNameIsNil() {
         #expect(AppTheme.ThemeType(storedValue: "Chartreuse") == nil)
     }
+
+    /// `NavigationBarScrollFade` repaints only `AppBackground` over the bar, with no base layer under it: every
+    /// gradient stop must stay fully opaque or the bar would show content through it.
+    @Test("Every background gradient stop is opaque", arguments: themes)
+    func gradientStopsAreOpaque(theme: AppTheme.ThemeType) {
+        for (dark, highContrast) in [(false, false), (false, true), (true, false), (true, true)] {
+            for stop in theme.swatch.gradient(dark: dark, highContrast: highContrast) {
+                #expect(UIColor(Color(stop)).cgColor.alpha == 1, "\(theme) dark=\(dark) high=\(highContrast)")
+            }
+        }
+    }
 }

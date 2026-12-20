@@ -42,8 +42,7 @@ struct AppBackground: View {
 
 /// Repaints the backdrop over the transparent navigation bar, fading out at its bottom edge, so content scrolling up
 /// disappears behind the toolbar buttons instead of showing through them. Invisible at rest: it draws the same
-/// pixels as the `AppBackground` beneath it (the opaque base matches the window colour the translucent gradient
-/// sits on). Place it above the ScrollView in the screen's ZStack.
+/// pixels as the opaque `AppBackground` beneath it. Place it above the ScrollView in the screen's ZStack.
 struct NavigationBarScrollFade: View {
     var body: some View {
         GeometryReader { proxy in
@@ -52,23 +51,20 @@ struct NavigationBarScrollFade: View {
             let solidEnd = max(barHeight - AppTheme.spacing16, 0) / barHeight
             // ignoresSafeArea goes AFTER .mask: it wraps the masked layer so both are laid out from the top of the
             // screen. Before .mask, the mask stayed in safe-area coordinates and blanked a band below the bar.
-            ZStack {
-                Color(uiColor: .systemBackground)
-                AppBackground()
-            }
-            .mask(alignment: .top) {
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: solidEnd),
-                        .init(color: .clear, location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: barHeight)
-            }
-            .ignoresSafeArea()
+            AppBackground()
+                .mask(alignment: .top) {
+                    LinearGradient(
+                        stops: [
+                            .init(color: .black, location: 0),
+                            .init(color: .black, location: solidEnd),
+                            .init(color: .clear, location: 1)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .frame(height: barHeight)
+                }
+                .ignoresSafeArea()
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
