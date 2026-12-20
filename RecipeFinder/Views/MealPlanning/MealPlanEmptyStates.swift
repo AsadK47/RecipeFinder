@@ -21,21 +21,16 @@ struct SelectedDayEmptyStateView: View {
             }
             .padding(.horizontal, AppTheme.spacing4)
             
-            VStack(spacing: AppTheme.spacing16) {
-                Image(systemName: "calendar.badge.plus")
-                    .font(.system(size: AppTheme.fontSize60))
-                    .adaptiveForegroundColor(opacity: AppTheme.lowEmphasisOpacity)
-                
-                Text("Add a meal for \(shortDateString)")
-                    .font(.title2)
-                    .fontWeight(.bold)
-                    .adaptiveForegroundColor()
-                    .multilineTextAlignment(.center)
-
-                PrimaryButton("Add meal", systemImage: "plus.circle.fill", variant: .secondary, action: onAddMeal)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(AppTheme.spacing40)
+            // EmptyStateView pads its top; the card pads the other three sides to match.
+            EmptyStateView(
+                icon: "calendar.badge.plus",
+                title: "Add a meal for \(shortDateString)",
+                message: nil,
+                actionTitle: "Add meal",
+                onAction: onAddMeal,
+                actionVariant: .secondary
+            )
+            .padding([.horizontal, .bottom], AppTheme.spacing40)
             .appCard()
         }
     }

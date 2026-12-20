@@ -13,25 +13,15 @@ struct RecipeEmptyStateView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: AppTheme.spacing24) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: AppTheme.fontSize60))
-                    .adaptiveForegroundColor(opacity: AppTheme.lowEmphasisOpacity)
-                
-                Text("No Recipes Found")
-                    .font(.title2)
-                    .fontWeight(.bold)
-                    .adaptiveForegroundColor()
-                
-                Text(message)
-                    .font(.subheadline)
-                    .adaptiveForegroundColor(opacity: AppTheme.subduedEmphasisOpacity)
-                
-                if let clearActionTitle {
-                    PrimaryButton(clearActionTitle, systemImage: clearActionIcon, variant: .secondary, action: onClearFilters)
-                }
-            }
-            .padding(.top, AppTheme.spacing40)
+            EmptyStateView(
+                icon: "magnifyingglass",
+                title: "No Recipes Found",
+                message: message,
+                actionTitle: clearActionTitle,
+                actionIcon: clearActionIcon,
+                onAction: onClearFilters,
+                actionVariant: .secondary
+            )
         }
     }
 }

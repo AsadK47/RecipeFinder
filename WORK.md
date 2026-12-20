@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-20 03:35 Smell (low dup sweep) RecipeEmptyStateView + SelectedDayEmptyStateView → compose `EmptyStateView`: `agent/empty-state-one`.
 - ✅ builder agent 2026-12-20 01:35 CI lane: `agent/ci-quiet-modelcatalogd` **landed** 6fccb451 (green 50575561518; BACKLOG Log): modelcatalogd booted out, boot-out capped at 240 s. UI 3/4 of dispatch 50570620281 cut at the job cap, log lost — read the next nightly's shard annotations.
 - ✅ builder agent 2026-12-20 02:35 Smell (low dup sweep) loved-recipe score: `agent/love-score` **landed** 0d249d7a (green 50571331772; BACKLOG Log). (01:35 run holds `agent/ci-quiet-modelcatalogd`, still pushing at 02:29 — left to it.)
 - ✅ builder agent 2026-12-20 00:35 Smell (10) last slice name-formatter units: `agent/name-formatter-units` **landed** bc35bc3a (green 50560417765; BACKLOG Log). Smell (10) done. Leftover `-red`.

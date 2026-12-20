@@ -5,22 +5,25 @@ struct EmptyStateView: View {
     let icon: String
     var iconTint: Color?
     let title: String
-    let message: String
+    let message: String?
     var actionTitle: String?
     var actionIcon: String?
     var onAction: (() -> Void)?
     /// The action button's accessibility identifier, so UI tests can tell it from a same-titled button elsewhere.
     var actionIdentifier: String?
+    /// Secondary where the empty state sits under a screen's own primary action (search, a day card).
+    var actionVariant: PrimaryButton.Variant
 
     init(
         icon: String,
         iconTint: Color? = nil,
         title: String,
-        message: String,
+        message: String?,
         actionTitle: String? = nil,
         actionIcon: String? = nil,
         onAction: (() -> Void)? = nil,
-        actionIdentifier: String? = nil
+        actionIdentifier: String? = nil,
+        actionVariant: PrimaryButton.Variant = .primary
     ) {
         self.icon = icon
         self.iconTint = iconTint
@@ -30,6 +33,7 @@ struct EmptyStateView: View {
         self.actionIcon = actionIcon
         self.onAction = onAction
         self.actionIdentifier = actionIdentifier
+        self.actionVariant = actionVariant
     }
 
     var body: some View {
@@ -41,19 +45,24 @@ struct EmptyStateView: View {
             Text(title)
                 .font(.title2).fontWeight(.bold)
                 .adaptiveForegroundColor()
-
-            Text(message)
-                .font(.subheadline)
-                .adaptiveSecondaryForeground()
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, AppTheme.spacing32)
+
+            if let message {
+                Text(message)
+                    .font(.subheadline)
+                    .adaptiveSecondaryForeground()
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, AppTheme.spacing32)
+            }
 
             if let actionTitle, let onAction {
+                let button = PrimaryButton(
+                    actionTitle, systemImage: actionIcon ?? "plus.circle.fill", variant: actionVariant, action: onAction
+                )
                 if let actionIdentifier {
-                    PrimaryButton(actionTitle, systemImage: actionIcon ?? "plus.circle.fill", action: onAction)
-                        .accessibilityIdentifier(actionIdentifier)
+                    button.accessibilityIdentifier(actionIdentifier)
                 } else {
-                    PrimaryButton(actionTitle, systemImage: actionIcon ?? "plus.circle.fill", action: onAction)
+                    button
                 }
             }
         }
