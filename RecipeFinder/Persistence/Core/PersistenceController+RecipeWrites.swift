@@ -140,40 +140,19 @@ extension PersistenceController {
                 return false
             }
 
-            guard let ingredientData = try? JSONEncoder().encode(recipe.ingredients) else {
-                persistenceLogger.error("❌ Failed to encode ingredients for recipe: \(recipe.name)")
-                return false
-            }
-
+            let parameters = RecipeSaveParameters(from: recipe)
             for managedRecipe in rows {
-                managedRecipe.setValue(recipe.name, forKey: RecipeKey.name)
-                managedRecipe.setValue(recipe.category, forKey: RecipeKey.category)
-                managedRecipe.setValue(recipe.difficulty, forKey: RecipeKey.difficulty)
-                managedRecipe.setValue(recipe.prepTime, forKey: RecipeKey.prepTime)
-                managedRecipe.setValue(recipe.cookingTime, forKey: RecipeKey.cookingTime)
-                managedRecipe.setValue(recipe.baseServings, forKey: RecipeKey.baseServings)
-                managedRecipe.setValue(recipe.currentServings, forKey: RecipeKey.currentServings)
-                managedRecipe.setValue(ingredientData, forKey: RecipeKey.ingredients)
-                managedRecipe.setValue(recipe.prePrepInstructions, forKey: RecipeKey.prePrepInstructions)
-                managedRecipe.setValue(recipe.instructions, forKey: RecipeKey.instructions)
-                managedRecipe.setValue(recipe.notes, forKey: RecipeKey.notes)
-                managedRecipe.setValue(recipe.imageName, forKey: RecipeKey.imageName)
-                managedRecipe.setValue(recipe.isFavorite, forKey: RecipeKey.isFavorite)
-                managedRecipe.setValue(recipe.isSampleRecipe, forKey: RecipeKey.isSampleRecipe)
-                managedRecipe.setValue(RecipeTagList.shown(recipe.tags) as NSArray, forKey: RecipeKey.tags)
-                managedRecipe.setValue(recipe.rating, forKey: RecipeKey.rating)
-                managedRecipe.setValue(recipe.cuisine, forKey: RecipeKey.cuisine)
-                managedRecipe.setValue(recipe.photoNames as NSArray, forKey: RecipeKey.photoNames)
-                managedRecipe.setValue(recipe.sourceText, forKey: RecipeKey.sourceText)
-                if let dietaryData = try? JSONEncoder().encode(recipe.dietaryInfo) {
-                    managedRecipe.setValue(dietaryData, forKey: RecipeKey.dietaryInfo)
-                }
                 // cookCount/lastCookedAt normally untouched — recordCook(_:) owns them, preserving cook history across edits.
                 // Restore is the exception: it writes the merged history from a backup.
-                if includingCookHistory {
-                    managedRecipe.setValue(recipe.cookCount, forKey: RecipeKey.cookCount)
-                    managedRecipe.setValue(recipe.lastCookedAt, forKey: RecipeKey.lastCookedAt)
+                let cookCount = managedRecipe.value(forKey: RecipeKey.cookCount)
+                let lastCookedAt = managedRecipe.value(forKey: RecipeKey.lastCookedAt)
+                guard Self.populate(managedRecipe, from: parameters) else { return false }
+                if !includingCookHistory {
+                    managedRecipe.setValue(cookCount, forKey: RecipeKey.cookCount)
+                    managedRecipe.setValue(lastCookedAt, forKey: RecipeKey.lastCookedAt)
                 }
+                // A removed hero photo stays nil (populate stores a new recipe's missing photo as "").
+                managedRecipe.setValue(recipe.imageName, forKey: RecipeKey.imageName)
             }
 
             try context.save()
