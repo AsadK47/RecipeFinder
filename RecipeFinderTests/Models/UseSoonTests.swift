@@ -256,4 +256,14 @@ import Foundation
         let ratatouille = recipe("Ratatouille", ["courgettes", "aubergine"])
         #expect(pairs([item("Zucchini", days: 1)], [ratatouille]).map(\.recipe) == [ratatouille])
     }
+
+    /// The weekday is Plan's English short name (`BritishDate.weekday`) whatever the phone's language: "Thu", not "jeu.".
+    @Test func theWeekdayIsEnglishOnAFrenchPhone() {
+        var french = cal
+        french.locale = Locale(identifier: "fr_FR")
+        let thursday = french.date(byAdding: .day, value: 3, to: now) ?? now
+        #expect(UseSoon.whenLabel(daysLeft: 3, day: thursday, calendar: french) == "Thu")
+        #expect(UseSoon.whenLabel(daysLeft: 3, day: thursday, calendar: french)
+            == BritishDate.weekday(thursday, .abbreviated, calendar: french))
+    }
 }

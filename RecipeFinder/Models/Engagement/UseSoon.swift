@@ -114,17 +114,12 @@ enum UseSoon {
             .first
     }
 
-    /// "today", "tomorrow", else the short weekday name.
+    /// "today", "tomorrow", else Plan's short English weekday ("Thu", `BritishDate.weekday`).
     static func whenLabel(daysLeft: Int, day: Date, calendar: Calendar) -> String {
         switch daysLeft {
-        case ..<1: return "today"
-        case 1: return "tomorrow"
-        default:
-            var english = calendar
-            english.locale = Locale(identifier: "en_GB")
-            let symbols = english.shortWeekdaySymbols
-            let index = calendar.component(.weekday, from: day) - 1
-            return symbols.indices.contains(index) ? symbols[index] : "soon"
+        case ..<1: "today"
+        case 1: "tomorrow"
+        default: BritishDate.weekday(day, .abbreviated, calendar: calendar)
         }
     }
 
