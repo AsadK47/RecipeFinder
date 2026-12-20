@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-20 · RecipeSaveParameters has one init (91d5fe6e)
+- Kept `init(from: RecipeModel)` inside the struct body so Swift synthesizes no memberwise init in place of the deleted one. Found the 21:35 run already owned Batch H (2) on `agent/scroll-fade-dead-layer` (same slug, CI running) — left it to that run instead of a duplicate branch.
+
 ## 2026-12-20 · One list of ingredient descriptors (47bc9287..c37b8220)
 - **IngredientDescriptors (2026-12-20 19:35):** the four lists differ by purpose, so one merged list would change behaviour; instead two shared sets — `common` (7 words all four use) and `preparation` (+ shredded, frozen, canned; three use) — and each reader unions its own extras. Word sets checked identical to before by script (25/52/75/45). `NutritionDatabase.normalize` widened private → internal so its list is testable. **Pre-mortem:** (1) a word drops out of a reader → `IngredientDescriptorsTests` per-reader cases; (2) Discovery starts ignoring frozen/canned/shredded → `similarRecipeWords` expects them kept; (3) importer's substring test changes → `importerLine` + `importerSkipsMethodLine`.
 

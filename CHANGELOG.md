@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-20 · Tidier recipe saving code · 91d5fe6e
+- For you: recipes save, edit and sync exactly as before.
+- Behind the build: an unused setup path was removed; a reviewer confirmed every save already goes through the one remaining path.
+
 ## 2026-12-20 · Simpler weekly meal copying · 10e7db15
 - For you: weekly meals carry into each new week exactly as before, one per meal slot.
 - Behind the build: an unused check was removed, and a new test pins that every slot gets at most one copy.
