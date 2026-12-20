@@ -30,56 +30,6 @@ extension PersistenceController {
         let photoNames: [String]
         let sourceText: String?
 
-        init(
-            id: UUID? = nil,
-            name: String,
-            category: String,
-            difficulty: String,
-            prepTime: String,
-            cookingTime: String,
-            baseServings: Int,
-            currentServings: Int,
-            ingredients: [Ingredient],
-            prePrepInstructions: [String],
-            instructions: [String],
-            notes: String,
-            imageName: String,
-            isFavorite: Bool,
-            isSampleRecipe: Bool = false,
-            dietaryInfo: DietaryInfo = DietaryInfo(),
-            tags: [String] = [],
-            cookCount: Int = 0,
-            lastCookedAt: Date? = nil,
-            rating: Int = 0,
-            cuisine: String? = nil,
-            photoNames: [String] = [],
-            sourceText: String? = nil
-        ) {
-            self.id = id
-            self.name = name
-            self.category = category
-            self.difficulty = difficulty
-            self.prepTime = prepTime
-            self.cookingTime = cookingTime
-            self.baseServings = baseServings
-            self.currentServings = currentServings
-            self.ingredients = ingredients
-            self.prePrepInstructions = prePrepInstructions
-            self.instructions = instructions
-            self.notes = notes
-            self.imageName = imageName
-            self.isFavorite = isFavorite
-            self.isSampleRecipe = isSampleRecipe
-            self.dietaryInfo = dietaryInfo
-            self.tags = tags
-            self.cookCount = cookCount
-            self.lastCookedAt = lastCookedAt
-            self.rating = rating
-            self.cuisine = cuisine
-            self.photoNames = photoNames
-            self.sourceText = sourceText
-        }
-
         init(from recipe: RecipeModel) {
             self.id = recipe.id
             self.name = recipe.name

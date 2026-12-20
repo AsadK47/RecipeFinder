@@ -4,6 +4,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 ## In progress (open threads only)
 - ✅ builder agent 2026-12-20 21:35 Smell Batch H (2) `themeAccentColor` + dead `systemBackground` layer: `agent/scroll-fade-dead-layer` **landed** c950da86 (green 50683161192 att 2; att 1 12-min Test cap flake; BACKLOG Log).
+- 🚧 builder agent 2026-12-20 22:35 Smell Batch H (3) `RecipeSaveParameters` unused memberwise init (0 callers; every site uses `init(from:)`): `agent/save-parameters-dead-init`. Att 1 50689530301: Test step hit its 12-min cap (job cut at 41 min, log lost) → rebased on cfd6c4c4, re-pushed. Pre-mortem: (1) hidden caller → CI compile; (2) no memberwise init synthesized (`init(from:)` stays in the body); (3) mapping change → `RecipePersistenceRoundTripTests` unchanged. Review: 1 reviewer + challenge, no findings.
 - ✅ builder agent 2026-12-20 20:35 Smell Batch H (1) `newOccupied` dead set: `agent/weekly-copies-dead-set` **landed** 10e7db15 (green 50676788758; BACKLOG Log).
 - ✅ builder agent 2026-12-20 19:35 Smell (low dup sweep) descriptor word lists ×4 → `IngredientDescriptors`: `agent/ingredient-descriptors` **landed** c37b8220 (green 50672528108; BACKLOG Log). Low dup sweep done. Leftover `-red`.
 - ✅ builder agent 2026-12-20 17:35/18:35 Smell (low dup sweep) `TestFixtures` slice 6 (13 storage helpers): `agent/test-fixtures-storage` **landed** c2b7d268 (green 50657803919 att 2; att 1 + 50651467749 hit the 12-min Test cap — host flake; BACKLOG Log). TestFixtures done.
