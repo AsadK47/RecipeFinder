@@ -1,8 +1,8 @@
 import CoreData
 import Foundation
 
-/// `RecipeSaveParameters` and `populate`, the mapping onto a managed object used by saves, seeding, background
-/// updates and remote-change merging. (`updateRecipe` still keeps its own field list.)
+/// `RecipeSaveParameters` and `populate`, the mapping onto a managed object used by saves, seeding, edits,
+/// background updates and remote-change merging.
 extension PersistenceController {
 
     struct RecipeSaveParameters {
@@ -109,7 +109,7 @@ extension PersistenceController {
         }
     }
 
-    /// Maps `RecipeSaveParameters` onto a new or existing managed object (`saveRecipe`, `seedRecipes`,
+    /// Maps `RecipeSaveParameters` onto a new or existing managed object (`saveRecipe`, `seedRecipes`, `updateRecipe`,
     /// `updateRecipesInBackground`, remote-change merging). Returns false only if ingredients can't be encoded.
     nonisolated static func populate(
         _ recipe: NSManagedObject,

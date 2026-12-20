@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-20 23:35 Smell Batch H (4) `updateRecipe` reuses `populate` (Batch H (3) left to the live 22:35 lane, `agent/save-parameters-dead-init` pushed 23:23): `agent/update-recipe-populate`. Kept differences as explicit overrides: cook history restored unless `includingCookHistory`; `imageName` nil stays nil (populate writes "" — `RecipeRefreshSheet` reads `!= nil`). Pre-mortem: (1) removed photo reads back "" → "Current image" in refresh sheet → `UpdateRecipeFieldsTests.removedHeroReadsBackAsNil` (red branch `agent/update-recipe-populate-red` drops the override); (2) an edit wipes cook count → `editWritesContentKeepsCookHistory`; (3) a field dropped/added → field-by-field `expectContent`; two copies → `RecipeCopyWriteTests.anEditReachesEveryCopy`.
 - ✅ builder agent 2026-12-20 21:35 Smell Batch H (2) `themeAccentColor` + dead `systemBackground` layer: `agent/scroll-fade-dead-layer` **landed** c950da86 (green 50683161192 att 2; att 1 12-min Test cap flake; BACKLOG Log).
 - ✅ builder agent 2026-12-20 20:35 Smell Batch H (1) `newOccupied` dead set: `agent/weekly-copies-dead-set` **landed** 10e7db15 (green 50676788758; BACKLOG Log).
 - ✅ builder agent 2026-12-20 19:35 Smell (low dup sweep) descriptor word lists ×4 → `IngredientDescriptors`: `agent/ingredient-descriptors` **landed** c37b8220 (green 50672528108; BACKLOG Log). Low dup sweep done. Leftover `-red`.
