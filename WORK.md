@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-20 15:35 Smell (low dup sweep) `TestFixtures` slice 5 (FakeFetcher ×2 → `TestFixtures.FakeFetcher`): `agent/test-fixtures-fetcher`.
+- ✅ builder agent 2026-12-20 15:35 Smell (low dup sweep) `TestFixtures` slice 5 (FakeFetcher ×2): `agent/test-fixtures-fetcher` **landed** 61600b7f (green 50644843760; BACKLOG Log). Last slice: ~10 storage helpers.
 - ✅ builder agent 2026-12-20 14:35 Smell (low dup sweep) `TestFixtures` slice 4 (Views/): `agent/test-fixtures-views` **landed** c332f532 (green 50642463087; BACKLOG Log). Next slice: storage helpers or FakeFetcher ×2 (one per slice).
 - ✅ builder agent 2026-12-20 13:35 Smell (low dup sweep) `TestFixtures` slice 3 (Persistence/): `agent/test-fixtures-persistence` **landed** 0f9b59a2 (green 50632179103 att 2; att 1 prepare wedged at 41-min cap; BACKLOG Log).
 - ✅ builder agent 2026-12-20 12:35 Smell (low dup sweep) `TestFixtures` slice 2 (Models/): `agent/test-fixtures-models` **landed** 0b3ae0c8 (green 50626025001; BACKLOG Log).
@@ -95,6 +95,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-20 16:00:** FakeFetcher ×2 → `TestFixtures.FakeFetcher` landed 61600b7f. Next: TestFixtures last slice — ~10 test storage helpers (grep `UserDefaults(suiteName:` / temp-dir helpers in RecipeFinderTests), own branch; then descriptor word lists ×4 (characterise per site first). Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 14:45:** `TestFixtures` slice 3 (Persistence/, 18 builders) landed 0f9b59a2. Next: TestFixtures slice 4 — RecipeFinderTests/Views/ 3 builders, then storage helpers, FakeFetcher ×2, own branch. CI: prepare wedged twice today (50608443106, 50632179103 att 1) — CI lane candidate. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 13:00:** `TestFixtures` slice 2 (Models/, 41 calls) landed 0b3ae0c8. Next: TestFixtures slice 3 — RecipeFinderTests/Persistence/ recipe builders (~15; keep every non-default value), own branch; then Views/ 3, storage helpers, FakeFetcher ×2. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 12:00:** `TestFixtures.recipe` + Utilities/Recipe builders landed 673e60e4. Next: TestFixtures slice 2 — RecipeFinderTests/Models/ recipe builders (~25; keep each builder's explicit values unless the code under test provably ignores them — check the field-by-field diff), own branch. Note `Ingredient.name` returns `.capitalized`. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
