@@ -135,4 +135,17 @@ struct CookingStoryTests {
         #expect(story.contains { $0.kind == .streak(weeks: streak.currentWeeks) })
         #expect(story.first { $0.kind == .streak(weeks: 4) }?.date == cooks[3])
     }
+
+    @Test("four weeks in a row across a skipped midnight (Santiago, 6 Sep 2026) tells 4 weeks in a row")
+    func streakRungAcrossSkippedMidnight() throws {
+        var santiago = Calendar(identifier: .gregorian)
+        santiago.timeZone = try #require(TimeZone(identifier: "America/Santiago"))
+        santiago.firstWeekday = 1
+        let cooks = try [(8, 26), (9, 2), (9, 9), (9, 16)].map {
+            try #require(santiago.date(from: DateComponents(year: 2026, month: $0.0, day: $0.1, hour: 19)))
+        }
+        let now = try #require(santiago.date(from: DateComponents(year: 2026, month: 9, day: 17, hour: 12)))
+        let story = CookingStory.moments(cookDates: cooks, now: now, calendar: santiago)
+        #expect(story.first { $0.kind == .streak(weeks: 4) }?.date == cooks[3])
+    }
 }

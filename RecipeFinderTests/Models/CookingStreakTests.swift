@@ -135,4 +135,32 @@ import Foundation
         let streak = CookingStreak.compute(cookDates: cooks, now: now, calendar: Self.london)
         #expect(streak.currentWeeks == 4)
     }
+
+    /// Santiago, Sunday weeks: the clocks skip from 00:00 to 01:00 on Sunday 6 September 2026, so that week starts at 01:00.
+    private static let santiago: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "America/Santiago") ?? .current
+        c.firstWeekday = 1
+        return c
+    }()
+
+    private func santiagoDate(_ month: Int, _ day: Int, hour: Int) throws -> Date {
+        try #require(Self.santiago.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour)))
+    }
+
+    @Test("the week before a week whose midnight the clocks skip is the real start of the week before")
+    func weekBefore_whenMidnightIsSkipped() throws {
+        let wednesday = try santiagoDate(9, 9, hour: 12)
+        let wednesdayBefore = try santiagoDate(9, 2, hour: 12)
+        let skippedWeek = CookingStreak.weekStart(of: wednesday, calendar: Self.santiago)
+        let weekBefore = CookingStreak.weekStart(of: wednesdayBefore, calendar: Self.santiago)
+        #expect(CookingStreak.week(before: skippedWeek, calendar: Self.santiago) == weekBefore)
+    }
+
+    @Test("four weeks in a row across a skipped midnight (Santiago, 6 Sep 2026) is a streak of four")
+    func streakAcrossSkippedMidnight() throws {
+        let cooks = try [(8, 26), (9, 2), (9, 9), (9, 16)].map { try santiagoDate($0.0, $0.1, hour: 19) }
+        let now = try santiagoDate(9, 17, hour: 12)
+        #expect(CookingStreak.compute(cookDates: cooks, now: now, calendar: Self.santiago).currentWeeks == 4)
+    }
 }
