@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-20 · Milestones share the streak's week rules (069a58dd..88e61949)
+- One rule for "in a row": `CookingStreak.week(before:)` = start of the week holding the instant before `week`, not `date(byAdding: -1 week)` — in zones whose clocks skip midnight the week start is 01:00 and "minus a week" lands an hour late, so the streak reset (reviewer counterexample, America/Santiago 6 Sep 2026; confirmed with zoneinfo). Rejected: keep Milestones' own `+1 week` check (the same bug in reverse).
+
 ## 2026-12-20 · One empty-state view (2e9b329f)
 - Recipes no-results takes the shared `EmptyStateView` look (16 pt gaps not 24, message `adaptiveSecondary` centred with 32 pt sides) rather than a `spacing` parameter: the point of the Smell is one look; both reviewers flagged it, accepted as the unification.
 - Plan's day card keeps its header and `.appCard()` outside `EmptyStateView`; `.padding([.horizontal, .bottom], 40)` plus `EmptyStateView`'s own 40 pt top keeps the old all-round 40 pt.

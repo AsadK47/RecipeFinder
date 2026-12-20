@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-20 · Milestones and streak count weeks alike · 88e61949
+- For you: your weekly cooking streak and Profile's "weeks in a row" milestones now count weeks the same way, and keep counting where the clocks change at midnight.
+- Behind the build: a reviewer found the midnight clock-change case, and new tests for London and Santiago pin both counts.
+
 ## 2026-12-20 · One quantity cap per list · 39920648
 - For you: Groceries lines still go up to 999 and At home counts up to 99, now each set in one place so every screen agrees.
 - Behind the build: new tests pin the At home stepper's top and bottom, and a reviewer confirmed nothing else changed.
