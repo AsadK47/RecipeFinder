@@ -6,10 +6,6 @@ import Testing
 @Suite("Grocery stores")
 struct GroceryStoresTests {
 
-    private func makeStorage() throws -> LocalStore {
-        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
-        return LocalStore(userDefaults: defaults)
-    }
 
     // MARK: - Filtering
 
@@ -109,7 +105,7 @@ struct GroceryStoresTests {
 
     @Test("Existing tags seed the store list on first load")
     func storeListSeededFromExistingTags() throws {
-        let storage = try makeStorage()
+        let storage = try TestFixtures.storage()
         let tagged = [
             ShoppingListModel(name: "Milk", stores: ["Tesco"]),
             ShoppingListModel(name: "Bread", stores: ["Lidl", "Tesco"])
@@ -124,7 +120,7 @@ struct GroceryStoresTests {
 
     @Test("Added stores persist across relaunch")
     func addedStoresPersist() throws {
-        let storage = try makeStorage()
+        let storage = try TestFixtures.storage()
         let shoppingListStore = InMemoryShoppingListStore()
         let sut = ShoppingListManager(storage: storage, shoppingListStore: shoppingListStore)
         #expect(sut.addStore("Lidl"))
@@ -135,7 +131,7 @@ struct GroceryStoresTests {
 
     @Test("Renaming a store retags its items")
     func renameRetagsItems() throws {
-        let sut = ShoppingListManager(storage: try makeStorage(), shoppingListStore: InMemoryShoppingListStore())
+        let sut = ShoppingListManager(storage: try TestFixtures.storage(), shoppingListStore: InMemoryShoppingListStore())
         sut.addStore("Sainsburys")
         sut.addItem(name: "Eggs")
         let id = try #require(sut.items.first?.id)
@@ -149,7 +145,7 @@ struct GroceryStoresTests {
     /// Owner #45 follow-up: the Stores sheet said "You already have a store called X" when the store had gone.
     @Test("Renaming a store another device changed says so and saves nothing")
     func renameGoneStoreSaysGone() throws {
-        let sut = ShoppingListManager(storage: try makeStorage(), shoppingListStore: InMemoryShoppingListStore())
+        let sut = ShoppingListManager(storage: try TestFixtures.storage(), shoppingListStore: InMemoryShoppingListStore())
         sut.addStore("Lidl")
 
         #expect(sut.renameStore("Aldi", to: "Aldi Express") == .storeGone)
@@ -158,7 +154,7 @@ struct GroceryStoresTests {
 
     @Test("Renaming to a blank or taken name says why and saves nothing")
     func renameBlankOrTakenSaysWhy() throws {
-        let sut = ShoppingListManager(storage: try makeStorage(), shoppingListStore: InMemoryShoppingListStore())
+        let sut = ShoppingListManager(storage: try TestFixtures.storage(), shoppingListStore: InMemoryShoppingListStore())
         sut.addStore("Lidl")
         sut.addStore("Tesco")
 
@@ -183,7 +179,7 @@ struct GroceryStoresTests {
 
     @Test("Deleting a store untags its items but keeps them")
     func deleteUntagsItems() throws {
-        let sut = ShoppingListManager(storage: try makeStorage(), shoppingListStore: InMemoryShoppingListStore())
+        let sut = ShoppingListManager(storage: try TestFixtures.storage(), shoppingListStore: InMemoryShoppingListStore())
         sut.addStore("Aldi")
         sut.addItem(name: "Rice")
         let id = try #require(sut.items.first?.id)
@@ -199,7 +195,7 @@ struct GroceryStoresTests {
     @Test("Deleting a store no item carries writes the stores only")
     func deleteUntaggedStoreWritesStoresOnly() throws {
         let backing = InMemoryShoppingListStore()
-        let sut = ShoppingListManager(storage: try makeStorage(), shoppingListStore: backing)
+        let sut = ShoppingListManager(storage: try TestFixtures.storage(), shoppingListStore: backing)
         sut.addStore("Aldi")
         sut.addItem(name: "Rice")
         let writesBefore = backing.writeCount
@@ -212,7 +208,7 @@ struct GroceryStoresTests {
 
     @Test("Assigning tags only the chosen items, and unassigning removes the tag")
     func bulkAssignAndUnassign() throws {
-        let sut = ShoppingListManager(storage: try makeStorage(), shoppingListStore: InMemoryShoppingListStore())
+        let sut = ShoppingListManager(storage: try TestFixtures.storage(), shoppingListStore: InMemoryShoppingListStore())
         sut.addStore("Lidl")
         sut.addItem(name: "Apples")
         sut.addItem(name: "Pasta")

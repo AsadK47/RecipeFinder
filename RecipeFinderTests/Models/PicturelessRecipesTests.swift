@@ -103,9 +103,6 @@ import Testing
         try #require(BundledRecipeCatalog.load().first { PicturelessRecipes.shippedWithoutArt.contains($0.id) })
     }
 
-    private static func isolatedStorage() throws -> LocalStore {
-        LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
-    }
 
     private func makeStore(persistence: PersistenceController = PersistenceController(inMemory: true),
                            storage: LocalStore) -> RecipeStore {
@@ -113,7 +110,7 @@ import Testing
     }
 
     @Test func storeHidesPicturelessBuiltInFromBrowsing() throws {
-        let store = makeStore(storage: try Self.isolatedStorage())
+        let store = makeStore(storage: try TestFixtures.storage())
         let bare = try shippedPictureless()
         let pictured = try #require(BundledRecipeCatalog.load().first { $0.heroImageName != nil })
         store.recipes = [pictured, bare]
@@ -123,7 +120,7 @@ import Testing
 
     @Test func addToMyRecipesMovesItIntoRecipesAndPersists() async throws {
         let persistence = PersistenceController(inMemory: true)
-        let store = makeStore(persistence: persistence, storage: try Self.isolatedStorage())
+        let store = makeStore(persistence: persistence, storage: try TestFixtures.storage())
         let bare = try shippedPictureless()
         #expect(store.save(bare))
         #expect(store.picturelessRecipes.map(\.id) == [bare.id])
@@ -137,7 +134,7 @@ import Testing
     }
 
     @Test func plannedRecipeShowsInStore() throws {
-        let store = makeStore(storage: try Self.isolatedStorage())
+        let store = makeStore(storage: try TestFixtures.storage())
         let bare = try shippedPictureless()
         store.recipes = [bare]
         store.plannedRecipeIDs = [bare.id]
@@ -147,7 +144,7 @@ import Testing
 
     /// Owner #46 on the owner's 2-year-old install: Moroccan Jackfruit 'Lamb' seeded as text no shipped version has.
     @Test func legacyCopyWithUnshippedTextIsHiddenInStore() throws {
-        let store = makeStore(storage: try Self.isolatedStorage())
+        let store = makeStore(storage: try TestFixtures.storage())
         let shipped = try shippedPictureless()
         let legacy = TestFixtures.recipe(
             id: shipped.id, name: shipped.name + " (old seed)", category: shipped.category,
@@ -163,7 +160,7 @@ import Testing
 
     @Test func savingABuiltInFromTheEditorShowsItAndSurvivesARelaunch() throws {
         let persistence = PersistenceController(inMemory: true)
-        let storage = try Self.isolatedStorage()
+        let storage = try TestFixtures.storage()
         let store = makeStore(persistence: persistence, storage: storage)
         let bare = try shippedPictureless()
         #expect(store.save(bare))
@@ -179,14 +176,14 @@ import Testing
     }
 
     @Test func aPlainSaveDoesNotCountAsAnEdit() throws {
-        let store = makeStore(storage: try Self.isolatedStorage())
+        let store = makeStore(storage: try TestFixtures.storage())
         let bare = try shippedPictureless()
         #expect(store.save(bare))
         #expect(store.picturelessRecipes.map(\.id) == [bare.id])
     }
 
     @Test func resetForgetsEditedBuiltIns() throws {
-        let storage = try Self.isolatedStorage()
+        let storage = try TestFixtures.storage()
         let store = makeStore(storage: storage)
         let bare = try shippedPictureless()
         #expect(store.saveEdit(bare))
@@ -202,7 +199,7 @@ import Testing
     /// Owner #46: a fresh library lists every built-in without a picture in Settings (50 of 352 on 2026-12-16: the 30 in
     /// tools/RecipeArt/rejected.txt + 20 breakfasts awaiting art). Lower this when art ships.
     @Test func freshLibraryListsEveryPicturelessBuiltInInSettings() throws {
-        let store = makeStore(storage: try Self.isolatedStorage())
+        let store = makeStore(storage: try TestFixtures.storage())
         store.recipes = BundledRecipeCatalog.load()
         #expect(store.picturelessRecipes.count == 50)
         #expect(Set(store.picturelessRecipes.map(\.id)) == PicturelessRecipes.shippedWithoutArt)

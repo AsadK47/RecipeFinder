@@ -6,42 +6,39 @@ import Testing
 @Suite("FoodPreferencesManager")
 struct FoodPreferencesManagerTests {
 
-    private func makeStorage() throws -> LocalStore {
-        LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
-    }
 
     @Test func startsEmptyAndOffersTheCard() throws {
-        let sut = FoodPreferencesManager(storage: try makeStorage())
+        let sut = FoodPreferencesManager(storage: try TestFixtures.storage())
         #expect(sut.preferences == .empty)
         #expect(sut.offersSuggestionCard)
     }
 
     @Test func savedPreferencesSurviveARelaunch() throws {
-        let storage = try makeStorage()
+        let storage = try TestFixtures.storage()
         let prefs = FoodPreferences(diets: [.vegetarian], avoid: [.peanuts], dislikes: ["olives"])
         FoodPreferencesManager(storage: storage).save(prefs)
         #expect(FoodPreferencesManager(storage: storage).preferences == prefs)
     }
 
     @Test func choosingSomethingOrDismissingHidesTheCard() throws {
-        let storage = try makeStorage()
+        let storage = try TestFixtures.storage()
         let chose = FoodPreferencesManager(storage: storage)
         chose.save(FoodPreferences(avoid: [.sesame]))
         #expect(!chose.offersSuggestionCard)
 
-        let dismissed = FoodPreferencesManager(storage: try makeStorage())
+        let dismissed = FoodPreferencesManager(storage: try TestFixtures.storage())
         dismissed.dismissSuggestionCard()
         #expect(!dismissed.offersSuggestionCard)
     }
 
     @Test func dismissalSurvivesARelaunch() throws {
-        let storage = try makeStorage()
+        let storage = try TestFixtures.storage()
         FoodPreferencesManager(storage: storage).dismissSuggestionCard()
         #expect(!FoodPreferencesManager(storage: storage).offersSuggestionCard)
     }
 
     @Test func theCardIsOfferedOnTheFirstVisitOnly() throws {
-        let storage = try makeStorage()
+        let storage = try TestFixtures.storage()
         let firstLaunch = FoodPreferencesManager(storage: storage)
         firstLaunch.markSuggestionCardSeen()
         #expect(firstLaunch.offersSuggestionCard, "stays while the cook is still looking at it")
@@ -49,7 +46,7 @@ struct FoodPreferencesManagerTests {
     }
 
     @Test func savingNothingRemovesTheStoredCopy() throws {
-        let storage = try makeStorage()
+        let storage = try TestFixtures.storage()
         let sut = FoodPreferencesManager(storage: storage)
         sut.save(FoodPreferences(avoid: [.sesame]))
         sut.save(.empty)
@@ -57,7 +54,7 @@ struct FoodPreferencesManagerTests {
     }
 
     @Test func removeAllForgetsPreferencesAndDismissal() throws {
-        let storage = try makeStorage()
+        let storage = try TestFixtures.storage()
         let sut = FoodPreferencesManager(storage: storage)
         sut.save(FoodPreferences(diets: [.vegan]))
         sut.dismissSuggestionCard()
@@ -71,7 +68,7 @@ struct FoodPreferencesManagerTests {
 
     /// Reset clears the `rf.` namespace (`LocalStore.clearAll`), so the preferences go with the cook's other data.
     @Test func resetsClearAllRemovesThem() throws {
-        let storage = try makeStorage()
+        let storage = try TestFixtures.storage()
         FoodPreferencesManager(storage: storage).save(FoodPreferences(avoid: [.milk]))
         FoodPreferencesManager(storage: storage).dismissSuggestionCard()
         storage.clearAll()
@@ -82,7 +79,7 @@ struct FoodPreferencesManagerTests {
 
     /// `-ui-avoid-milk` (Screenshots): the run starts with milk avoided, so Recipes shows "Fits you" and "Has milk".
     @Test func uiTestLaunchWithAvoidMilkStartsAvoidingMilk() throws {
-        let storage = try makeStorage()
+        let storage = try TestFixtures.storage()
         FoodPreferencesManager.prepareForUITesting(
             arguments: LaunchArgument.list(.uiTesting, .avoidMilk), storage: storage
         )
@@ -93,7 +90,7 @@ struct FoodPreferencesManagerTests {
 
     /// Any other UI-test run starts with none, whatever an earlier run left (a shot taps a dislike).
     @Test func uiTestLaunchWithoutTheArgumentStartsWithNone() throws {
-        let storage = try makeStorage()
+        let storage = try TestFixtures.storage()
         FoodPreferencesManager(storage: storage).save(FoodPreferences(dislikes: ["mushrooms"]))
         FoodPreferencesManager.prepareForUITesting(arguments: LaunchArgument.list(.uiTesting), storage: storage)
         #expect(FoodPreferencesManager(storage: storage).preferences == .empty)

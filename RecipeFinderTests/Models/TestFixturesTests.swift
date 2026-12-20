@@ -107,4 +107,22 @@ struct TestFixturesTests {
             _ = try await fetcher.fetch(URLRequest(url: url))
         }
     }
+
+    @Test("Each fixture defaults suite starts empty and is isolated from the others")
+    func defaultsAreIsolated() throws {
+        let first = try TestFixtures.defaults()
+        first.set("written", forKey: "TestFixturesTests.key")
+        let second = try TestFixtures.defaults()
+        #expect(first.string(forKey: "TestFixturesTests.key") == "written")
+        #expect(second.string(forKey: "TestFixturesTests.key") == nil)
+        #expect(UserDefaults.standard.string(forKey: "TestFixturesTests.key") == nil)
+    }
+
+    @Test("Each fixture LocalStore is backed by its own empty suite")
+    func storageIsIsolated() throws {
+        let first = try TestFixtures.storage()
+        first.set(Data([1]), forKey: "TestFixturesTests.data")
+        #expect(first.data(forKey: "TestFixturesTests.data") == Data([1]))
+        #expect(try TestFixtures.storage().data(forKey: "TestFixturesTests.data") == nil)
+    }
 }

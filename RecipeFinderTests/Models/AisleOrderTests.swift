@@ -148,17 +148,14 @@ struct AisleOrderTests {
 
     // MARK: - Stored on the device
 
-    private func makeStorage() -> LocalStore {
-        LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
-    }
 
     @MainActor private func makeShopping(_ storage: LocalStore) -> ShoppingListManager {
         ShoppingListManager(storage: storage, shoppingListStore: InMemoryShoppingListStore())
     }
 
     @MainActor @Test("A learned order survives a relaunch and leads To buy")
-    func learnedOrderPersists() {
-        let storage = makeStorage()
+    func learnedOrderPersists() throws {
+        let storage = try TestFixtures.storage()
         makeShopping(storage).learnAisleOrder(from: ticks([grains, produce], every: 90), store: nil)
         let relaunched = makeShopping(storage)
         relaunched.addItem(name: "Onion", quantity: 1, unit: "", category: produce)
@@ -168,8 +165,8 @@ struct AisleOrderTests {
     }
 
     @MainActor @Test("Reset forgets the learned order")
-    func resetForgets() {
-        let storage = makeStorage()
+    func resetForgets() throws {
+        let storage = try TestFixtures.storage()
         let shopping = makeShopping(storage)
         shopping.learnAisleOrder(from: ticks([grains, produce], every: 90), store: nil)
         shopping.removeAllShoppingData()
@@ -178,8 +175,8 @@ struct AisleOrderTests {
     }
 
     @MainActor @Test("Renaming or deleting a store carries its learned order with it")
-    func storeEditsCarryTheOrder() {
-        let shopping = makeShopping(makeStorage())
+    func storeEditsCarryTheOrder() throws {
+        let shopping = makeShopping(try TestFixtures.storage())
         shopping.addStore("Market")
         shopping.learnAisleOrder(from: ticks([grains, produce], every: 90), store: "Market")
         shopping.renameStore("Market", to: "Farmers market")

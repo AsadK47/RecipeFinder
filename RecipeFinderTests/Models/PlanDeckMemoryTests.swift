@@ -75,36 +75,33 @@ import Foundation
 
     // MARK: - Stored on the device
 
-    private func makeStorage() -> LocalStore {
-        LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
-    }
 
-    @Test func savedMemoryLoadsBack() {
-        let storage = makeStorage()
+    @Test func savedMemoryLoadsBack() throws {
+        let storage = try TestFixtures.storage()
         PlanDeckMemory(passedOn: [a: now]).save(to: storage)
         #expect(PlanDeckMemory.load(from: storage).passedOn == [a: now])
     }
 
-    @Test func nothingSavedLoadsEmpty() {
-        #expect(PlanDeckMemory.load(from: makeStorage()).passedOn.isEmpty)
+    @Test func nothingSavedLoadsEmpty() throws {
+        #expect(PlanDeckMemory.load(from: try TestFixtures.storage()).passedOn.isEmpty)
     }
 
-    @Test func resetClearsTheMemory() {
-        let storage = makeStorage()
+    @Test func resetClearsTheMemory() throws {
+        let storage = try TestFixtures.storage()
         PlanDeckMemory(passedOn: [a: now]).save(to: storage)
         storage.clearAll()
         #expect(PlanDeckMemory.load(from: storage).passedOn.isEmpty)
     }
 
-    @Test func updateRemembersPassesAndForgetsPlans() {
-        let storage = makeStorage()
+    @Test func updateRemembersPassesAndForgetsPlans() throws {
+        let storage = try TestFixtures.storage()
         PlanDeckMemory(passedOn: [b: daysAgo(5)]).save(to: storage)
         PlanDeckMemory.update(in: storage, passed: [a], planned: [b], at: now, calendar: cal)
         #expect(PlanDeckMemory.load(from: storage).passedOn == [a: now])
     }
 
-    @Test func updateWithNothingToChangeWritesNothing() {
-        let storage = makeStorage()
+    @Test func updateWithNothingToChangeWritesNothing() throws {
+        let storage = try TestFixtures.storage()
         PlanDeckMemory.update(in: storage, passed: [], planned: [], at: now, calendar: cal)
         #expect(storage.data(forKey: PlanDeckMemory.storageKey) == nil)
     }
