@@ -41,8 +41,10 @@ struct CookingStreak: Equatable {
     }
 
     /// The week straight before `week` (a `weekStart`): two cooked weeks are "in a row" when one is this of the other.
+    /// Read off the instant before `week`, not "minus 7 days": where the clocks skip midnight (Santiago, 6 Sep 2026) a
+    /// week starts at 01:00 and "minus a week" lands on 01:00, an hour after the week before really starts.
     static func week(before week: Date, calendar: Calendar) -> Date? {
-        calendar.date(byAdding: .weekOfYear, value: -1, to: week)
+        calendar.dateInterval(of: .weekOfYear, for: week.addingTimeInterval(-1))?.start
     }
 
     static func compute(cookDates: [Date], now: Date = Date(), calendar: Calendar = .current) -> CookingStreak {
