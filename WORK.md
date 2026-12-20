@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-20 12:35 Smell (low dup sweep) `TestFixtures` slice 2 (Models/): `agent/test-fixtures-models` **landed** 0b3ae0c8 (green 50626025001; BACKLOG Log).
 - ✅ builder agent 2026-12-20 11:35 Smell (low dup sweep) test builders → `TestFixtures` slice 1 (Utilities/Recipe): `agent/test-fixtures-recipe` **landed** 673e60e4 (green 50620170700; BACKLOG Log).
 - ✖ builder agent 2026-12-20 09:35 en_GB weekdays: `agent/usesoon-weekday` **superseded** by the 10:35 run's c64c04c6; leftover branch. CI lane: Build & Test 50608443106 prepare wedged on 2 attempts (job cap 41 min, log 404).
 - ✅ builder agent 2026-12-20 10:35 Smell (low dup sweep) en_GB weekdays: `agent/use-soon-weekday` **landed** c64c04c6 (green 50614235028; BACKLOG Log).
@@ -91,6 +92,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-20 13:00:** `TestFixtures` slice 2 (Models/, 41 calls) landed 0b3ae0c8. Next: TestFixtures slice 3 — RecipeFinderTests/Persistence/ recipe builders (~15; keep every non-default value), own branch; then Views/ 3, storage helpers, FakeFetcher ×2. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 12:00:** `TestFixtures.recipe` + Utilities/Recipe builders landed 673e60e4. Next: TestFixtures slice 2 — RecipeFinderTests/Models/ recipe builders (~25; keep each builder's explicit values unless the code under test provably ignores them — check the field-by-field diff), own branch. Note `Ingredient.name` returns `.capitalized`. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 11:00:** en_GB weekdays → `BritishDate` landed c64c04c6 (TodayWeekCard gone; twin was `UseSoon.whenLabel`). Next: last part of the Smells low dup sweep (BACKLOG:568) — ~55 test recipe builders + ~10 storage helpers + FakeFetcher ×2 → TestFixtures (slice by folder, own branch); descriptor word lists ×4 need per-site characterisation first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 09:15:** `LaunchArgument` landed e6d48fa8. Next: next part of the Smells low dup sweep (BACKLOG:568) — TodayWeekCard.swift:82 hard-codes en_GB weekdays vs Plan's locale, own branch, test first (then ~55 test builders → TestFixtures). UI shards 2/4+4/4 hit the 49-min job cap on first try (50597416752) — CI lane candidate. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
