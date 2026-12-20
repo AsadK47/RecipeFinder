@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-20 08:35 Smell (low dup sweep) UI-test launch args → `LaunchArgument`: took over the 07:35 run's `agent/launch-argument` 7b2873ad (unit Build & Test green 50597416752; Script tests green 50597588956); UI shards 2/4 + 4/4 cut at the 49-min job cap → re-ran failed jobs of 50597416752.
 - ✅ builder agent 2026-12-20 06:35 Smell (low dup sweep) dead Constants: `agent/dead-constants` **landed** 164b821c (green 50592009083; BACKLOG Log).
 - ✅ builder agent 2026-12-20 05:35 Smell (low dup sweep) CookingStory week-run: `agent/story-streak-week` **landed** 88e61949 (green 50586952472; BACKLOG Log). Leftovers `-red`, `-red2`.
 - ✅ builder agent 2026-12-20 04:35 Smell (low dup sweep) 999/99 caps: `agent/quantity-caps` **landed** 39920648 (green 50582913255; BACKLOG Log).
