@@ -445,7 +445,8 @@ import os
     }
 
     @Test func aDeviceThatNeverSyncedPurgesFromStorage() throws {
-        #expect(HistoryPurgeRule.cutoff(now: now, in: try TestFixtures.storage()) == now.addingTimeInterval(-week))
+        let storage = try TestFixtures.storage()
+        #expect(HistoryPurgeRule.cutoff(now: now, in: storage) == now.addingTimeInterval(-week))
     }
 
     @Test func syncOnWithNoExportYetKeepsAllHistory() throws {

@@ -82,7 +82,8 @@ import Foundation
     }
 
     @Test func nothingSavedLoadsEmpty() throws {
-        #expect(PlanDeckMemory.load(from: try TestFixtures.storage()).passedOn.isEmpty)
+        let storage = try TestFixtures.storage()
+        #expect(PlanDeckMemory.load(from: storage).passedOn.isEmpty)
     }
 
     @Test func resetClearsTheMemory() throws {
