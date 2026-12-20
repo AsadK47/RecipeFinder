@@ -66,7 +66,7 @@ enum NutritionDatabase {
         return best.flatMap { entries[$0] }
     }
 
-    private static func normalize(_ name: String) -> String {
+    static func normalize(_ name: String) -> String {
         // Shared match key, then drop the descriptors only nutrition cares to ignore ("large", "extra virgin", "low fat").
         let base = IngredientNameFormatter.matchKey(name)
         let adjectives: Set<String> = [
