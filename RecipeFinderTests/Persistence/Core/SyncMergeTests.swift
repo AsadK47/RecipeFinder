@@ -361,10 +361,9 @@ private func recipe(
     _ id: UUID, cooks: Int = 0, lastCooked: Date? = nil, favourite: Bool = false, rating: Int = 0,
     photos: [String] = [], notes: String = "", hero: String? = nil
 ) -> RecipeModel {
-    RecipeModel(
-        id: id, name: "Fish Pie", category: "Main", difficulty: "Basic", prepTime: "10 minutes",
-        cookingTime: "30 minutes", baseServings: 4, ingredients: [], prePrepInstructions: [],
-        instructions: ["Bake."], notes: notes, imageName: hero, isFavorite: favourite, isSampleRecipe: true,
+    TestFixtures.recipe(
+        id: id, name: "Fish Pie", cookingTime: "30 minutes", baseServings: 4, instructions: ["Bake."],
+        notes: notes, imageName: hero, isFavorite: favourite, isSampleRecipe: true,
         cookCount: cooks, lastCookedAt: lastCooked, rating: rating, photoNames: photos
     )
 }

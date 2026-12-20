@@ -270,17 +270,9 @@ final class MealPlanningManagerTests: XCTestCase {
     }
 
     private func makeRecipe(name: String, ingredientNames: [String]) -> RecipeModel {
-        RecipeModel(
-            name: name,
-            category: "Test",
-            difficulty: "Easy",
-            prepTime: "10 min",
-            cookingTime: "20 min",
-            baseServings: 4,
-            ingredients: ingredientNames.map { Ingredient(baseQuantity: 1, unit: "unit", name: $0) },
-            prePrepInstructions: [],
-            instructions: [],
-            notes: ""
+        TestFixtures.recipe(
+            name: name, category: "Test", difficulty: "Easy", prepTime: "10 min", cookingTime: "20 min",
+            baseServings: 4, ingredients: ingredientNames.map { Ingredient(baseQuantity: 1, unit: "unit", name: $0) }
         )
     }
 
@@ -574,10 +566,9 @@ struct MealPlanRemovalPersistenceTests {
 struct WeekShoppingSummaryServingsTests {
 
     private func makeRecipe(baseServings: Int) -> RecipeModel {
-        RecipeModel(
-            name: "Stew", category: "Test", difficulty: "Basic", prepTime: "5 min", cookingTime: "5 min",
-            baseServings: baseServings, ingredients: [Ingredient(baseQuantity: 200, unit: "g", name: "beef")],
-            prePrepInstructions: [], instructions: [], notes: ""
+        TestFixtures.recipe(
+            name: "Stew", category: "Test", prepTime: "5 min", cookingTime: "5 min",
+            baseServings: baseServings, ingredients: [Ingredient(baseQuantity: 200, unit: "g", name: "beef")]
         )
     }
 
@@ -703,11 +694,10 @@ struct TidyPastPlansTests {
     }
 
     private func recipe(_ name: String, cookedOn: Date? = nil) -> RecipeModel {
-        var recipe = RecipeModel(name: name, category: "Main", difficulty: "Easy", prepTime: "10 min",
-                                 cookingTime: "20 min", baseServings: 2, currentServings: 2,
-                                 ingredients: [], prePrepInstructions: [], instructions: [], notes: "")
-        recipe.lastCookedAt = cookedOn
-        return recipe
+        TestFixtures.recipe(
+            name: name, difficulty: "Easy", prepTime: "10 min", cookingTime: "20 min", currentServings: 2,
+            lastCookedAt: cookedOn
+        )
     }
 
     private func plan(_ recipe: RecipeModel, on date: Date, _ mealTime: MealTime = .dinner,
@@ -1397,9 +1387,9 @@ struct PlanNamesFollowRecipeTests {
     }
 
     private func recipe(_ name: String, id: UUID = UUID()) -> RecipeModel {
-        RecipeModel(id: id, name: name, category: "Main", difficulty: "Easy", prepTime: "10 min",
-                    cookingTime: "20 min", baseServings: 2, currentServings: 2,
-                    ingredients: [], prePrepInstructions: [], instructions: [], notes: "")
+        TestFixtures.recipe(
+            id: id, name: name, difficulty: "Easy", prepTime: "10 min", cookingTime: "20 min", currentServings: 2
+        )
     }
 
     private func plan(_ recipeId: UUID, _ name: String, on date: Date, recurring: Bool = false,

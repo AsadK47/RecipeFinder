@@ -13,11 +13,9 @@ struct RecipeStoreBundledAdditionsTests {
     private static let turkishEggs = UUID(uuidString: "AC8C4DD6-9E0B-502F-9DCD-2277A0B04CF2") ?? UUID()
 
     private func makeRecipe(id: UUID = UUID(), name: String) -> RecipeModel {
-        RecipeModel(
-            id: id, name: name, category: "Breakfast", difficulty: "Basic",
-            prepTime: "10 minutes", cookingTime: "20 minutes", baseServings: 2,
-            ingredients: [Ingredient(baseQuantity: 2, unit: "", name: "eggs")],
-            prePrepInstructions: [], instructions: ["Cook it"], notes: ""
+        TestFixtures.recipe(
+            id: id, name: name, category: "Breakfast",
+            ingredients: [Ingredient(baseQuantity: 2, unit: "", name: "eggs")], instructions: ["Cook it"]
         )
     }
 

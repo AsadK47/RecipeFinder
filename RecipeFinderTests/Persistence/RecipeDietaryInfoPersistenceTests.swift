@@ -11,19 +11,10 @@ struct RecipeDietaryInfoPersistenceTests {
         dietary: DietaryInfo,
         isSample: Bool = false
     ) -> RecipeModel {
-        RecipeModel(
-            name: "Test Recipe",
-            category: "Main",
-            difficulty: "Easy",
-            prepTime: "5 min",
-            cookingTime: "10 min",
-            baseServings: 2,
-            ingredients: [.init(baseQuantity: 1, unit: "cup", name: "flour")],
-            prePrepInstructions: [],
-            instructions: ["Step one."],
-            notes: "",
-            dietaryInfo: dietary,
-            isSampleRecipe: isSample
+        TestFixtures.recipe(
+            name: "Test Recipe", difficulty: "Easy", prepTime: "5 min", cookingTime: "10 min",
+            ingredients: [.init(baseQuantity: 1, unit: "cup", name: "flour")], instructions: ["Step one."],
+            dietaryInfo: dietary, isSampleRecipe: isSample
         )
     }
 

@@ -53,9 +53,7 @@ import Foundation
     }
 
     private static func recipe(_ name: String) -> RecipeModel {
-        RecipeModel(name: name, category: "Main", difficulty: "Basic", prepTime: "5 min",
-                    cookingTime: "10 min", baseServings: 2, ingredients: [],
-                    prePrepInstructions: [], instructions: ["step"], notes: "")
+        TestFixtures.recipe(name: name, prepTime: "5 min", cookingTime: "10 min", instructions: ["step"])
     }
 
     private static func badge(_ id: String) -> Badge {

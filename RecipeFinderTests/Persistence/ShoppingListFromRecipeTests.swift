@@ -17,19 +17,9 @@ import Foundation
     }
 
     private func recipe(name: String = "Test Recipe", ingredients: [Ingredient]) -> RecipeModel {
-        RecipeModel(
-            id: UUID(),
-            name: name,
-            category: "Main",
-            difficulty: "Basic",
-            prepTime: "5 minutes",
-            cookingTime: "30 minutes",
-            baseServings: 2,
-            ingredients: ingredients,
-            prePrepInstructions: [],
-            instructions: ["Cook"],
-            notes: "",
-            isSampleRecipe: false
+        TestFixtures.recipe(
+            name: name, prepTime: "5 minutes", cookingTime: "30 minutes", ingredients: ingredients,
+            instructions: ["Cook"]
         )
     }
 

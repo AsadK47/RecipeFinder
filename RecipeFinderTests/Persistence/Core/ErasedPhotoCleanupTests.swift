@@ -260,10 +260,9 @@ import Foundation
     }
 
     private static func recipe(_ name: String, image: String? = nil, photos: [String] = []) -> RecipeModel {
-        RecipeModel(
+        TestFixtures.recipe(
             name: name, category: "Dinner", difficulty: "Easy", prepTime: "5 min", cookingTime: "10 min",
-            baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: ["Cook"], notes: "",
-            imageName: image, photoNames: photos
+            instructions: ["Cook"], imageName: image, photoNames: photos
         )
     }
 

@@ -5,18 +5,7 @@ import Foundation
 @Suite struct BackupArchiveTests {
 
     private static func sampleRecipe(name: String) -> RecipeModel {
-        RecipeModel(
-            name: name,
-            category: "Main",
-            difficulty: "Basic",
-            prepTime: "5 min",
-            cookingTime: "10 min",
-            baseServings: 2,
-            ingredients: [],
-            prePrepInstructions: [],
-            instructions: ["Do the thing."],
-            notes: ""
-        )
+        TestFixtures.recipe(name: name, prepTime: "5 min", cookingTime: "10 min", instructions: ["Do the thing."])
     }
 
     private static func makeArchive() -> BackupArchive {

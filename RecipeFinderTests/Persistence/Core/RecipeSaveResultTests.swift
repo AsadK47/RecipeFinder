@@ -8,21 +8,9 @@ import Foundation
 @Suite struct RecipeSaveResultTests {
 
     private func makeRecipe(name: String, id: UUID = UUID()) -> RecipeModel {
-        RecipeModel(
-            id: id,
-            name: name,
-            category: "Main",
-            difficulty: "Easy",
-            prepTime: "10 minutes",
-            cookingTime: "20 minutes",
-            baseServings: 4,
-            currentServings: 4,
-            ingredients: [Ingredient(baseQuantity: 1, unit: "cup", name: "rice")],
-            prePrepInstructions: [],
-            instructions: ["Boil"],
-            notes: "",
-            imageName: nil,
-            isFavorite: false
+        TestFixtures.recipe(
+            id: id, name: name, difficulty: "Easy", baseServings: 4, currentServings: 4,
+            ingredients: [Ingredient(baseQuantity: 1, unit: "cup", name: "rice")], instructions: ["Boil"]
         )
     }
 

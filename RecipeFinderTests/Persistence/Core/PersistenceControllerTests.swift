@@ -14,20 +14,10 @@ import Foundation
     }
 
     private func makeRecipe(name: String, id: UUID = UUID(), favorite: Bool = false) -> RecipeModel {
-        RecipeModel(
-            id: id,
-            name: name,
-            category: "Main",
-            difficulty: "Easy",
-            prepTime: "10 minutes",
-            cookingTime: "20 minutes",
-            baseServings: 4,
-            currentServings: 4,
+        TestFixtures.recipe(
+            id: id, name: name, difficulty: "Easy", baseServings: 4, currentServings: 4,
             ingredients: [Ingredient(baseQuantity: 1, unit: "cup", name: "rice")],
-            prePrepInstructions: ["Rinse rice"],
-            instructions: ["Boil", "Serve"],
-            notes: "Weeknight staple",
-            imageName: nil,
+            prePrepInstructions: ["Rinse rice"], instructions: ["Boil", "Serve"], notes: "Weeknight staple",
             isFavorite: favorite
         )
     }

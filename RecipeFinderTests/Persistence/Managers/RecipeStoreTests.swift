@@ -13,19 +13,9 @@ struct RecipeStoreTests {
     }
 
     private func makeRecipe(id: UUID = UUID(), name: String = "Test", rating: Int = 0) -> RecipeModel {
-        RecipeModel(
-            id: id,
-            name: name,
-            category: "Main",
-            difficulty: "Basic",
-            prepTime: "10 minutes",
-            cookingTime: "20 minutes",
-            baseServings: 2,
-            ingredients: [Ingredient(baseQuantity: 1, unit: "cup", name: "rice")],
-            prePrepInstructions: [],
-            instructions: ["Cook it"],
-            notes: "",
-            rating: rating
+        TestFixtures.recipe(
+            id: id, name: name, ingredients: [Ingredient(baseQuantity: 1, unit: "cup", name: "rice")],
+            instructions: ["Cook it"], rating: rating
         )
     }
 
