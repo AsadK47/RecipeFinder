@@ -4,6 +4,14 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-20 · Simulator boot-out: modelcatalogd + 240 s cap (4c9ec76a..6fccb451)
+- `modelcatalogd` (Apple Intelligence model catalogue) is booted out though the app imports with FoundationModels: the
+  import asks `SystemLanguageModel` availability and falls back to manual review; the one UI test on the real router
+  (`testPastedTextGoesStraightToReview`) accepts either path and passed with it out (dispatches 50567314245, 50570620281).
+- `quiet` runs under within.sh (240 s): one `launchctl bootout` hung 18 min in job 156031051308; normal is 78–161 s.
+  A cut warns and boots on, since a partly quieted device still tests. Rejected: per-label timeouts (no `timeout` on
+  macOS runners; within.sh already kills the whole process group).
+
 ## 2026-12-19 · Shopping-line units via canonicalUnit (94887d00..d5c681f2)
 - **Smell (10) slice 2** (2026-12-20): `IngredientNormalizer.cleaned` strips every `UnitConversion.unitSynonyms` spelling (most words, then longest first, so "fluid ounces" goes whole). Unit words that are also inside food names (stick, tin, bunch, fetta + plurals) go only straight after a leading amount — the reviewer found "cinnamon stick (inch piece)" folding into ground Cinnamon and "small tin evaporated milk" losing "tin". Rejected: amount-anchored stripping for every unit (bigger behaviour change to plan/kitchen keys). Cost: ~375 replacements per uncached name (was ~140), behind `MemoCache`.
 - **Smell (10) slice 1** (2026-12-19): `RecipeShoppingList` kept its own spelling lists for cupboard measures and
