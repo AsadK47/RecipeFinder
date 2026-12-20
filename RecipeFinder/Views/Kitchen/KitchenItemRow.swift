@@ -92,7 +92,7 @@ struct KitchenItemRow: View {
                     }
                 )
                 .buttonStyle(.plain)
-                .disabled(item.quantity >= 99)
+                .disabled(item.quantity >= KitchenItem.maxQuantity)
             }
 
             RowMenuButton(accessibilityLabel: "More for \(item.name)") {

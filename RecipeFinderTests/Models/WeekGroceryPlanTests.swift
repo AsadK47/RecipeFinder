@@ -114,7 +114,7 @@ struct WeekGroceryPlanTests {
         let summary = WeekShoppingSummary(items: [line("chicken", 1500, "g")], mealsCovered: 3, missingRecipeNames: [])
 
         let empty = WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [])
-        #expect(empty.candidates == [line("chicken", WeekGroceryPlan.maxQuantity, "g")])
+        #expect(empty.candidates == [line("chicken", ShoppingListModel.maxQuantity, "g")])
 
         let full = WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem("chicken", 999, "g")])
         #expect(full.candidates.isEmpty)

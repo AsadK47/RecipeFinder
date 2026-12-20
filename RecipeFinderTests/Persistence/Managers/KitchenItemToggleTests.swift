@@ -172,4 +172,23 @@ import os
         #expect(sut.items.count == 1)
         #expect(item.dateAdded > lastWeek)
     }
+
+    // MARK: - At home stepper bounds (one cap: `KitchenItem.maxQuantity`, also greys the row's +)
+
+    @Test func stepperStopsAtTheKitchenCap() throws {
+        let sut = makeSUT()
+        sut.addItem(name: "Eggs")
+        let eggs = try #require(sut.items.first)
+        sut.updateQuantity(for: eggs, delta: 500)
+        #expect(sut.items.first?.quantity == KitchenItem.maxQuantity)
+        #expect(KitchenItem.maxQuantity == 99)
+    }
+
+    @Test func stepperNeverGoesBelowOne() throws {
+        let sut = makeSUT()
+        sut.addItem(name: "Eggs", quantity: 3)
+        let eggs = try #require(sut.items.first)
+        sut.updateQuantity(for: eggs, delta: -10)
+        #expect(sut.items.first?.quantity == 1)
+    }
 }

@@ -397,7 +397,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 
 	func updateQuantity(for item: KitchenItem, delta: Double) {
 		guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
-		let newQuantity = max(1, min(99, items[index].quantity + delta))
+		let newQuantity = max(1, min(KitchenItem.maxQuantity, items[index].quantity + delta))
 		guard newQuantity != items[index].quantity else { return }
 
 		var updatedItems = items
@@ -463,6 +463,9 @@ struct KitchenItem: Identifiable, Codable, Equatable, Hashable {
 	var quantity: Double
 	var unit: String
 	var dateAdded: Date
+
+	/// The most the At home stepper counts to; `updateQuantity(for:delta:)` stops here and the row's + greys out.
+	static let maxQuantity: Double = 99
 
 	enum CodingKeys: String, CodingKey {
 		case id, name, category, quantity, unit, dateAdded

@@ -15,6 +15,9 @@ struct ShoppingListModel: Identifiable, Codable, Hashable {
     var stores: [String] = []
     var isRecurring: Bool = false
 
+    /// The most one shopping line holds: `ShoppingListManager` refuses or caps above it, the amount sheet stops at it.
+    static let maxQuantity = 999
+
     init(id: UUID = UUID(), name: String, isChecked: Bool = false, quantity: Int = 1, unit: String = "", category: String = "Other", dateAdded: Date = Date(), stores: [String] = [], isRecurring: Bool = false) {
         self.id = id
         self.name = name

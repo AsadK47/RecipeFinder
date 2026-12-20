@@ -3,9 +3,6 @@ import SwiftUI
 /// Single shopping-list row: tick, name/stores, the amount when it adds meaning, and an amount/stores/category/delete
 /// menu. Tapping the name changes the amount (design pass 2026-11-28: the always-on −/1/+ stepper crowded every row).
 struct ShoppingListItemRow: View {
-    /// Matches `ShoppingListManager`'s 999 cap; the row used 99, so + went dead at 200 g.
-    static let maxQuantity = 999
-
     let item: ShoppingListModel
     let isInKitchen: Bool
     let onToggle: () -> Void

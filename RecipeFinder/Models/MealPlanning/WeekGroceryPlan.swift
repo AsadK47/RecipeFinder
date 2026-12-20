@@ -16,7 +16,7 @@ struct WeekGroceryPlan: Equatable {
 
     /// `kitchenNames` are the names of everything at home (kitchen + inventory); matched after normalising.
     /// `listItems` is the shopping list, ticked or not (ticked means bought). Lines are matched by normalised name +
-    /// canonical unit, so "200 g" and "100 grams" are one line; a line asks for at most `maxQuantity`, what
+    /// canonical unit, so "200 g" and "100 grams" are one line; a line asks for at most `ShoppingListModel.maxQuantity`, what
     /// `ShoppingListManager.addItem` can hold, so a big week can't leave a line the list can never cover.
     init(summary: WeekShoppingSummary, kitchenNames: [String], listItems: [ShoppingListModel] = []) {
         let inKitchen = Set(kitchenNames.map { IngredientNormalizer.sameFoodKey($0) })
@@ -38,7 +38,7 @@ struct WeekGroceryPlan: Equatable {
         }
         candidates = order.compactMap { key in
             guard let item = needed[key] else { return nil }
-            let missing = min(item.quantity, Self.maxQuantity) - (onList[key] ?? 0)
+            let missing = min(item.quantity, ShoppingListModel.maxQuantity) - (onList[key] ?? 0)
             guard missing > 0 else { return nil }
             return WeekShoppingSummary.Item(name: item.name, quantity: missing, unit: item.unit)
         }
@@ -47,9 +47,6 @@ struct WeekGroceryPlan: Equatable {
         skippedOnList = order.count - candidates.count
         candidateKeys = Set(candidates.map { Self.key(name: $0.name, unit: $0.unit) })
     }
-
-    /// The most one shopping line holds (`ShoppingListManager.addItem` refuses or caps above it).
-    static let maxQuantity = 999
 
     /// One key per thing to buy, whatever the spelling or unit synonym.
     private let candidateKeys: Set<String>

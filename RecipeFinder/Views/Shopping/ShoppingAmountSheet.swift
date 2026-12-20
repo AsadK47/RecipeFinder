@@ -28,7 +28,7 @@ struct ShoppingAmountSheet: View {
                             }
                         }
                     ),
-                    in: 1...ShoppingListItemRow.maxQuantity
+                    in: 1...ShoppingListModel.maxQuantity
                 ) {
                     // A lone 1 hides on the row; here the number is the point, so show it.
                     Text(ShopTrip.amount(item).isEmpty ? "1" : ShopTrip.amount(item))
