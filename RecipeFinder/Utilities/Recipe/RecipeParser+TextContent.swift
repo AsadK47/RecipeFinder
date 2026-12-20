@@ -75,10 +75,9 @@ extension RecipeParser {
             "cup", "cups", "tbsp", "tsp", "teaspoon", "tablespoon", "oz", "ounce", "lb", "pound",
             "gram", "grams", "kg", "kilogram", "ml", "milliliter", "liter", "l",
             "clove", "cloves", "pinch", "dash", "sprig", "bunch", "piece", "pieces", "slice", "slices",
-            "diced", "chopped", "sliced", "minced", "crushed", "grated", "shredded",
-            "fresh", "dried", "frozen", "canned", "whole", "ground",
+            "crushed", "whole", "ground",
             "optional", "to taste", "as needed", "for serving"
-        ]
+        ] + IngredientDescriptors.preparation.sorted()
 
         let lowercased = trimmed.lowercased()
 

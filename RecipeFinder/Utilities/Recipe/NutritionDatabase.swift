@@ -69,9 +69,8 @@ enum NutritionDatabase {
     static func normalize(_ name: String) -> String {
         // Shared match key, then drop the descriptors only nutrition cares to ignore ("large", "extra virgin", "low fat").
         let base = IngredientNameFormatter.matchKey(name)
-        let adjectives: Set<String> = [
-            "fresh", "dried", "frozen", "canned", "tinned", "chopped", "diced",
-            "sliced", "minced", "crushed", "grated", "shredded", "cooked", "raw",
+        let adjectives: Set<String> = IngredientDescriptors.preparation.union([
+            "tinned", "crushed", "cooked", "raw",
             "whole", "extra", "virgin", "large", "small", "medium", "ripe", "peeled",
             "pitted", "boneless", "skinless", "lean", "ground", "unsalted", "salted",
             "uncooked", "organic", "baby", "mini", "thick", "thin", "halved",
@@ -81,7 +80,7 @@ enum NutritionDatabase {
             "rounded", "full", "low", "reduced", "skimmed", "semi", "double",
             "single", "heavy", "whipped", "plain", "self", "raising",
             "room", "temperature", "good", "quality", "firm", "soft",
-        ]
+        ])
         let words = base
             .components(separatedBy: .whitespaces)
             .filter { !$0.isEmpty && !adjectives.contains($0) }

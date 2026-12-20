@@ -2,13 +2,11 @@ import Foundation
 
 struct IngredientNameFormatter {
     
-    private static let preparationKeywords = [
-        "diced", "chopped", "sliced", "minced", "grated", "shredded",
+    private static let preparationKeywords = IngredientDescriptors.preparation.union([
         "cut", "bite-sized", "pieces", "cubed", "julienned",
         "boneless", "skinless", "trimmed", "peeled", "seeded",
-        "fresh", "dried", "frozen", "canned", "cooked",
-        "room temperature", "softened", "melted", "beaten"
-    ]
+        "cooked", "room temperature", "softened", "melted", "beaten"
+    ])
 
     // NSRegularExpression is expensive to construct — cache once instead of allocating per ingredient row.
     private static let leadingRangeRegex = try? NSRegularExpression(pattern: #"^[-–]\s+"#, options: [])

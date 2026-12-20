@@ -227,13 +227,13 @@ struct DiscoveryPool: Equatable {
     }
 
     /// Ingredients and descriptors nearly every recipe shares — matching on them would make everything "similar".
-    private static let staples: Set<String> = [
-        "salt", "pepper", "black", "ground", "water", "sugar", "butter", "olive", "vegetable", "fresh", "large",
-        "small", "medium", "chopped", "finely", "sliced", "diced", "minced", "plain", "flour", "taste", "optional",
+    private static let staples: Set<String> = IngredientDescriptors.common.union([
+        "salt", "pepper", "black", "ground", "water", "sugar", "butter", "olive", "vegetable", "large",
+        "small", "medium", "finely", "plain", "flour", "taste", "optional",
         "white", "extra", "virgin", "unsalted", "pinch", "handful", "cups", "tbsp", "tsp", "into", "plus",
-        "peeled", "powder", "dried", "leaves", "green", "garlic", "onion", "onions", "cloves", "sauce", "pieces",
-        "roughly", "thinly", "grated", "about", "cold", "warm", "room", "temperature"
-    ]
+        "peeled", "powder", "leaves", "green", "garlic", "onion", "onions", "cloves", "sauce", "pieces",
+        "roughly", "thinly", "about", "cold", "warm", "room", "temperature"
+    ])
 
     /// Cooked before: recent cooks newest first, then older ones most worth resurfacing (`RecipeRediscovery`).
     private static func cookAgain(_ recipes: [RecipeModel], now: Date, calendar: Calendar, days: Int) -> [RecipeModel] {
