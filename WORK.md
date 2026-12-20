@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-20 02:35 Smell (low dup sweep) loved-recipe score ×2 → `RecipeRediscovery.loveScore` on `agent/love-score`. (01:35 run holds `agent/ci-quiet-modelcatalogd`, still pushing at 02:29 — left to it.)
+- ✅ builder agent 2026-12-20 02:35 Smell (low dup sweep) loved-recipe score: `agent/love-score` **landed** 0d249d7a (green 50571331772; BACKLOG Log). (01:35 run holds `agent/ci-quiet-modelcatalogd`, still pushing at 02:29 — left to it.)
 - ✅ builder agent 2026-12-20 00:35 Smell (10) last slice name-formatter units: `agent/name-formatter-units` **landed** bc35bc3a (green 50560417765; BACKLOG Log). Smell (10) done. Leftover `-red`.
 - ✅ builder agent 2026-12-19 23:35 Smell (10) slice 2 food-name unit words: `agent/normalizer-unit-words` **landed** 7a5ed1cc (green 50556608952; BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-19 22:35 Smell (10) slice 1 shopping-line units: `agent/shopping-unit-canonical` **landed** d5c681f2 (green 50548766978; BACKLOG Log). Leftover `-red`.
@@ -82,6 +82,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-20 03:05:** loved-recipe score landed 0d249d7a. CI modelcatalogd boot-out is the 01:35 run's (`agent/ci-quiet-modelcatalogd`, ff177463) — let it land. Next: next part of the Smells low dup sweep (BACKLOG:568) — RecipeEmptyStateView + two MealPlanEmptyStates → `EmptyStateView` (one has no button: F11), own branch, screenshots before/after. Skipped: descriptor word lists ×4 — the four lists serve different jobs (substring indicators, similarity staples, nutrition key, name prep words); merging changes matches, so needs a per-site characterisation first. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 01:30:** Smell (10) landed bc35bc3a — Code dup sweep left: (6) rest (owner OK on persisted field) only. Next: first unticked non-🙋 Queue item per BACKLOG (launch lane still blocked: website privacy.html, owner's look, owner Mac art); red run 50560236082 (56ec5ad5) proved nothing: Test cut at 660 s by a host stall, load 317, busiest modelcatalogd 130 % + SpringBoard 93 % + cloudd 62 % (job 156008987885) — CI lane: quiet `modelcatalogd` (new hot daemon, not in the boot-out list).
 **Done 2026-12-20 00:40:** Smell (10) slice 2 landed 7a5ed1cc. Next: Smell (10) last slice — IngredientNameFormatter.swift:14 unit regex → spellings from `UnitConversion.unitSynonyms` (beware food-name words stick/tin/bunch/fetta: `IngredientNormalizer.foodNameUnitWords`), own branch, test first, watch BundledAisleSnapshotTests. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-19 23:35:** Smell (10) slice 1 landed d5c681f2. Next: Smell (10) slice 2 — IngredientNormalizer.swift:172 `measurementWords` → spellings from `UnitConversion.unitSynonyms` (check the cleaned-name cache + `BundledAisleSnapshotTests` for moved names), own branch, test first; then IngredientNameFormatter.swift:14 regex. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).

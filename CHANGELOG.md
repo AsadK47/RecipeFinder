@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-20 · One loved-recipe score · 0d249d7a
+- For you: Discover's favourites and the cook-it-again pick rank your recipes exactly as before, now from one shared score.
+- Behind the build: a new test pins how favourites, stars and cooks count, and a reviewer confirmed both orderings are unchanged.
+
 ## 2026-12-19 · Groceries reads every unit spelling · d5c681f2
 - For you: adding a recipe to Groceries now understands every way a recipe writes its units, so "2 Tbs" or "1 cucharadita" of salt becomes a plain Salt line and half a kilo of potatoes reads 500 g.
 - Behind the build: new tests, seen failing first, check each spelling against the app's one unit dictionary, and a reviewer checked every spelling handled before still behaves the same.
