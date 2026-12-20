@@ -15,9 +15,9 @@ struct RecipeRow: View {
             RecipeImageView(
                 recipe: recipe,
                 imageName: recipe.heroImageName,
-                height: Constants.Sizes.recipeImageSize
+                height: AppTheme.cardImageSize
             )
-            .frame(width: Constants.Sizes.recipeImageSize, height: Constants.Sizes.recipeImageSize)
+            .frame(width: AppTheme.cardImageSize, height: AppTheme.cardImageSize)
             .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius8))
 
             VStack(alignment: .leading, spacing: AppTheme.spacing4) {

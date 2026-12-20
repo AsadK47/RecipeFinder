@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-20 06:35 Smell (low dup sweep) dead Constants.UILayout/Animation/Sizes: `agent/dead-constants`.
 - ✅ builder agent 2026-12-20 05:35 Smell (low dup sweep) CookingStory week-run: `agent/story-streak-week` **landed** 88e61949 (green 50586952472; BACKLOG Log). Leftovers `-red`, `-red2`.
 - ✅ builder agent 2026-12-20 04:35 Smell (low dup sweep) 999/99 caps: `agent/quantity-caps` **landed** 39920648 (green 50582913255; BACKLOG Log).
 - ✅ builder agent 2026-12-20 03:35 Smell (low dup sweep) one empty-state view: `agent/empty-state-one` **landed** 2e9b329f (green 50577953130; BACKLOG Log). Screenshots 50576518243 cut at 65-min cap (3rd failed Screenshots run in a row: 50300869349, 50296935490). Leftover `-red`.
