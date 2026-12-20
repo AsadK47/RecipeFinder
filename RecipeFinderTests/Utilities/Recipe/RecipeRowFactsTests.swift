@@ -5,10 +5,7 @@ import Testing
 @Suite struct RecipeRowFactsTests {
 
     private func recipe(difficulty: String, prep: String = "10 min", cook: String = "20 min") -> RecipeModel {
-        RecipeModel(
-            name: "Dal", category: "Main", difficulty: difficulty, prepTime: prep, cookingTime: cook, baseServings: 2,
-            ingredients: [], prePrepInstructions: [], instructions: ["Cook"], notes: ""
-        )
+        TestFixtures.recipe(name: "Dal", difficulty: difficulty, prepTime: prep, cookingTime: cook, instructions: ["Cook"])
     }
 
     @Test("Basic (and its import words) shows no difficulty", arguments: ["Basic", "Easy", "easy", "Beginner"])

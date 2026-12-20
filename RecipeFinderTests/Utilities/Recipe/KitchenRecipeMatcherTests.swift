@@ -12,19 +12,7 @@ struct KitchenRecipeMatcherTests {
     }
 
     private func recipe(_ ingredientNames: [String]) -> RecipeModel {
-        RecipeModel(
-            name: "Test Recipe",
-            category: "Test",
-            difficulty: "Easy",
-            prepTime: "10 min",
-            cookingTime: "20 min",
-            baseServings: 4,
-            currentServings: 4,
-            ingredients: ingredientNames.map(ingredient),
-            prePrepInstructions: [],
-            instructions: [],
-            notes: ""
-        )
+        TestFixtures.recipe(name: "Test Recipe", category: "Test", ingredients: ingredientNames.map(ingredient))
     }
 
     // MARK: - normalizedTerm

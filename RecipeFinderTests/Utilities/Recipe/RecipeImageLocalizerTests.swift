@@ -29,11 +29,9 @@ private func makePictureTempDirectory() throws -> URL {
 }
 
 private func makePictureRecipe(imageName: String?, isSample: Bool = false) -> RecipeModel {
-    RecipeModel(
-        name: "Picture Test Plum Bake", category: "Dessert", difficulty: "Basic",
-        prepTime: "10 minutes", cookingTime: "40 minutes", baseServings: 8,
-        ingredients: [Ingredient(baseQuantity: 4, unit: "", name: "plums")],
-        prePrepInstructions: [], instructions: ["Bake it."], notes: "",
+    TestFixtures.recipe(
+        name: "Picture Test Plum Bake", category: "Dessert", cookingTime: "40 minutes", baseServings: 8,
+        ingredients: [Ingredient(baseQuantity: 4, unit: "", name: "plums")], instructions: ["Bake it."],
         imageName: imageName, isSampleRecipe: isSample
     )
 }

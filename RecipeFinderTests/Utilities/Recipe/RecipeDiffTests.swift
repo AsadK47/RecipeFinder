@@ -203,9 +203,7 @@ import Foundation
 
     @Test func reimportOffered_onlyForNonLinkImportsWithText() {
         func model(notes: String, source: String?) -> RecipeModel {
-            RecipeModel(name: "Soup", category: "Main", difficulty: "Easy", prepTime: "", cookingTime: "",
-                        baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: [], notes: notes,
-                        sourceText: source)
+            TestFixtures.recipe(name: "Soup", notes: notes, sourceText: source)
         }
         #expect(model(notes: "", source: "Soup\n1 onion").canReimportFromOriginal)
         #expect(!model(notes: "Imported\nhttps://example.com/soup", source: "page text").canReimportFromOriginal)

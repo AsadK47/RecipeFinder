@@ -6,11 +6,7 @@ import Foundation
 @Suite struct RecipeLibraryFacetsTests {
 
     private static func recipe(_ category: String, tags: [String] = [], cuisine: String? = nil) -> RecipeModel {
-        RecipeModel(
-            name: category, category: category, difficulty: "Basic", prepTime: "5 min", cookingTime: "10 min",
-            baseServings: 2, ingredients: [], prePrepInstructions: [], instructions: [], notes: "",
-            tags: tags, cuisine: cuisine
-        )
+        TestFixtures.recipe(name: category, category: category, tags: tags, cuisine: cuisine)
     }
 
     @Test func emptyLibraryHasNoChoices() {
