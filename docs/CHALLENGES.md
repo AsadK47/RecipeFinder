@@ -1650,7 +1650,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - ⚔️ [Scope] Collection picker + Discover empty state (`discover.addRecipe`) have no UI test yet; both reachable under the same arg (Discover with no setup).
 - ⚔️ [Data] `testEmptyLibraryCollectionPickerOffersAddARecipe` leaves a real "F11 Empty" collection on the simulator (`-ui-empty-library` empties recipes only); reused on re-run, no current test asserts on collections. If the grid ever pushes it off-screen the test would create a duplicate and fail — delete it in-test then.
 - ⚔️ [Tests] `emptyPickerActionsHaveTheirOwnIdentifiers` only restates the literals; dropping `actionIdentifier:` at a call site stays unit-green — the dispatched/nightly UI run is the catch.
-- ⚔️ [Simplify] `EmptyStateView` writes `PrimaryButton` twice (with/without `.accessibilityIdentifier`); fold into one when next touched.
+- ~~⚔️ [Simplify] `EmptyStateView` writes `PrimaryButton` twice (with/without `.accessibilityIdentifier`); fold into one when next touched.~~ ✅ 2026-12-20 2e9b329f one `PrimaryButton`.
 - ⚔️ [Tests] `label == 'Add Recipes'` `.firstMatch` may hit the toolbar + or the empty-state button; both set `showAddRecipes`, so either proves the picker path.
 
 ## 2026-12-16 (F11 Discover empty-library UI test — accepted, not fixed)
@@ -1715,4 +1715,4 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 - Fixed (reviewer + challenger): "sweetcorn" → "corn" made a kitchen Sweetcorn meet corn starch, corn oil and corn tortillas (Matcha Snow Cake, Huevos Rancheros…); sweetcorn left out of the fold, tests keep them apart both ways.
 - Not fixed (challenger): the UK/US fold now lives twice — whole names in `IngredientNormalizer.sameFoodKey`, single words in `KitchenRecipeMatcher.foldedWords`; both read `FoodsList.synonyms`, so a new pair reaches both, but their rules (plurals, exclusions) can drift. Consolidate with ShelfLife.swift:174's third map.
 - Not fixed (challenger, pre-existing): `UseSoon.expiringItems` dedupes on the exact `normalizedTerm`, so "Zucchini" + "Courgette" (like "Courgette" + "Courgettes" before) stay two items and one recipe can count both as expiring used. Dedupe on a food key when that Smell is worked.
-
+- Not fixed (challenger, 2026-12-20 2e9b329f): `ScreenRulesTests.oneEmptyState` passes a `*EmptyState*` file that calls `EmptyStateView(` once, so a second hand-built block beside it, or one in a file without "EmptyState" in its name, goes unseen. A per-struct check would close the first gap; low priority.

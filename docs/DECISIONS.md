@@ -4,6 +4,10 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-20 · One empty-state view (2e9b329f)
+- Recipes no-results takes the shared `EmptyStateView` look (16 pt gaps not 24, message `adaptiveSecondary` centred with 32 pt sides) rather than a `spacing` parameter: the point of the Smell is one look; both reviewers flagged it, accepted as the unification.
+- Plan's day card keeps its header and `.appCard()` outside `EmptyStateView`; `.padding([.horizontal, .bottom], 40)` plus `EmptyStateView`'s own 40 pt top keeps the old all-round 40 pt.
+
 ## 2026-12-20 · Simulator boot-out: modelcatalogd + 240 s cap (4c9ec76a..6fccb451)
 - `modelcatalogd` (Apple Intelligence model catalogue) is booted out though the app imports with FoundationModels: the
   import asks `SystemLanguageModel` availability and falls back to manual review; the one UI test on the real router

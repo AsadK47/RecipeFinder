@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-20 · One empty-state look · 2e9b329f
+- For you: when a Recipes search finds nothing, the message now matches the app's other empty screens, centred with the same calm spacing.
+- Behind the build: a new check, seen failing first, keeps every empty screen on one shared design, and two reviewers confirmed the Plan day card looks the same.
+
 ## 2026-12-20 · One loved-recipe score · 0d249d7a
 - For you: Discover's favourites and the cook-it-again pick rank your recipes exactly as before, now from one shared score.
 - Behind the build: a new test pins how favourites, stars and cooks count, and a reviewer confirmed both orderings are unchanged.
