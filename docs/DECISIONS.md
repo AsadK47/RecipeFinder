@@ -5,6 +5,7 @@ discovered. Newest first. Each entry moves here from `WORK.md` Decisions when it
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
 ## 2026-12-19 · Shopping-line units via canonicalUnit (94887d00..d5c681f2)
+- **Smell (10) slice 2** (2026-12-20): `IngredientNormalizer.cleaned` strips every `UnitConversion.unitSynonyms` spelling (most words, then longest first, so "fluid ounces" goes whole). Unit words that are also inside food names (stick, tin, bunch, fetta + plurals) go only straight after a leading amount — the reviewer found "cinnamon stick (inch piece)" folding into ground Cinnamon and "small tin evaporated milk" losing "tin". Rejected: amount-anchored stripping for every unit (bigger behaviour change to plan/kitchen keys). Cost: ~375 replacements per uncached name (was ~140), behind `MemoCache`.
 - **Smell (10) slice 1** (2026-12-19): `RecipeShoppingList` kept its own spelling lists for cupboard measures and
   kg/l/lb step-down; now keyed by `UnitConversion.canonicalUnit` tokens, so every synonym (incl. FR/ES/IT/DE/PT/JA/AR)
   counts. Trailing "." retried only when the raw unit isn't a known spelling, since "c. à s." carries dots. Non-unit
