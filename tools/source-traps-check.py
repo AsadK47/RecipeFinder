@@ -127,15 +127,26 @@ def trap_problems(path, text, traps, allowed=frozenset(), counts=None):
 
 # A UI-test launch switch spelled as a string: the app and the UI tests read and send them from `LaunchArgument`
 # (RecipeFinder/Utilities/Helpers/LaunchArgument.swift, in both targets), so a renamed switch can't leave one side behind.
-LAUNCH_ARGUMENT_LITERAL = re.compile(r'"-(?:ui|seed|show|force|fake|import)-[a-z]')
+# Flagged: any of the enum's own raw values, and any string with a switch-like prefix (a new switch not yet in the enum).
+LAUNCH_ARGUMENT_HOME = ("RecipeFinder/Utilities/Helpers/LaunchArgument.swift",
+                        "RecipeFinderTests/Utilities/Helpers/LaunchArgumentTests.swift")
+LAUNCH_ARGUMENT_PREFIX = re.compile(r'"-(?:ui|seed|show|force|fake|import)-[a-z]')
 
 
-def launch_argument_problems(path, text):
-    """One problem per line that types a launch switch as a string outside LaunchArgument*.swift."""
-    if os.path.basename(path).startswith("LaunchArgument"):
+def launch_argument_values():
+    """The `case x = "-…"` raw values in LaunchArgument.swift."""
+    with open(os.path.join(ROOT, LAUNCH_ARGUMENT_HOME[0]), encoding="utf-8") as f:
+        return set(re.findall(r'^\s*case \w+ = "(-[^"]+)"', f.read(), re.M))
+
+
+def launch_argument_problems(path, text, values=frozenset()):
+    """One problem per line that types a launch switch as a string outside LaunchArgument(Tests).swift."""
+    if path in LAUNCH_ARGUMENT_HOME:
         return []
+    exact = re.compile("|".join(re.escape(f'"{v}"') for v in sorted(values))) if values else None
     return [f"{path}:{n}: launch switch typed as a string — use LaunchArgument (.list / .isPassed)"
-            for n, line in enumerate(text.splitlines(), 1) if LAUNCH_ARGUMENT_LITERAL.search(line)]
+            for n, line in enumerate(text.splitlines(), 1)
+            if LAUNCH_ARGUMENT_PREFIX.search(line) or (exact and exact.search(line))]
 
 
 def allowlist_problems(allowed, counts):
@@ -235,11 +246,14 @@ def main():
     if len(scanned) < 300:
         errors.append(f"scanned {len(scanned)} Swift files — expected the app and its tests")
     counts = {}
+    switches = launch_argument_values()
+    if len(switches) < 10:
+        errors.append(f"read {len(switches)} switches from {LAUNCH_ARGUMENT_HOME[0]} — expected the enum's cases")
     for rel in scanned:
         with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
             text = f.read()
             errors.extend(trap_problems(rel, text, traps, allowed, counts))
-            errors.extend(launch_argument_problems(rel, text))
+            errors.extend(launch_argument_problems(rel, text, switches))
     errors.extend(allowlist_problems(allowed, counts))
     for e in errors:
         print(f"::error::{e}" if os.environ.get("GITHUB_ACTIONS") else e)

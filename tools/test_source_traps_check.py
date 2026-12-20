@@ -149,6 +149,14 @@ class SourceTrapsCheckTests(unittest.TestCase):
         self.assertEqual(check.launch_argument_problems(ui, '["-UIPreferredContentSizeCategoryName", "x"]'), [])
         home = "RecipeFinder/Utilities/Helpers/LaunchArgument.swift"
         self.assertEqual(check.launch_argument_problems(home, 'case uiTesting = "-ui-testing"'), [])
+        other = "RecipeFinder/Utilities/Helpers/LaunchArgumentHelper.swift"
+        self.assertEqual(len(check.launch_argument_problems(other, 'x = "-ui-testing"')), 1)
+
+    def test_launch_argument_from_the_enum_fails_whatever_its_prefix(self):
+        values = check.launch_argument_values()
+        self.assertIn("-ui-testing", values)
+        self.assertEqual(len(check.launch_argument_problems(APP, 'a.contains("-demo-x")', {"-demo-x"})), 1)
+        self.assertEqual(check.launch_argument_problems(APP, 'a.contains("-demo-xy")', {"-demo-x"}), [])
 
 
 if __name__ == "__main__":
