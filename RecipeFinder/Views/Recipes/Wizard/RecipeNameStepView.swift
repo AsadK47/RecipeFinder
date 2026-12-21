@@ -40,19 +40,7 @@ struct RecipeNameStepView: View {
                                         RecipeImageView(imageName: existingImageReference, height: 180)
                                             .clipShape(RoundedRectangle(cornerRadius: AppTheme.cornerRadius12))
                                     } else {
-                                        RoundedRectangle(cornerRadius: AppTheme.cornerRadius12)
-                                            .fill(Color.white.opacity(AppTheme.dividerOpacity))
-                                            .frame(height: 180)
-                                            .overlay {
-                                                VStack(spacing: AppTheme.spacing8) {
-                                                    Image(systemName: "photo.badge.plus")
-                                                        .font(.system(size: AppTheme.fontSize28))
-                                                        .adaptiveSecondaryForeground()
-                                                    Text("Add photo")
-                                                        .font(.subheadline)
-                                                        .adaptiveSecondaryForeground()
-                                                }
-                                            }
+                                        WizardPhotoPlaceholder(style: .main)
                                     }
                                 }
                                 .overlay(alignment: .bottomTrailing) {
@@ -123,19 +111,7 @@ struct RecipeNameStepView: View {
 
                                 if totalGalleryCount < 4 {
                                     Button(action: onAddGalleryPhoto) {
-                                        RoundedRectangle(cornerRadius: AppTheme.cornerRadius8)
-                                            .fill(Color.white.opacity(AppTheme.dividerOpacity))
-                                            .frame(width: 80, height: 80)
-                                            .overlay {
-                                                VStack(spacing: AppTheme.spacing4) {
-                                                    Image(systemName: "plus")
-                                                        .font(.system(size: AppTheme.fontSize20))
-                                                        .adaptiveSecondaryForeground()
-                                                    Text("Add")
-                                                        .font(.caption2)
-                                                        .adaptiveSecondaryForeground()
-                                                }
-                                            }
+                                        WizardPhotoPlaceholder(style: .gallery)
                                     }
                                     .buttonStyle(.plain)
                                 }
@@ -192,5 +168,30 @@ private struct PhotoRemoveButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+    }
+}
+
+/// Empty photo slot: a faint tile with an icon over a caption. `.main` fills the card width; `.gallery` is an 80 pt square.
+private struct WizardPhotoPlaceholder: View {
+    enum Style {
+        case main, gallery
+    }
+
+    let style: Style
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: style == .main ? AppTheme.cornerRadius12 : AppTheme.cornerRadius8)
+            .fill(Color.white.opacity(AppTheme.dividerOpacity))
+            .frame(width: style == .main ? nil : 80, height: style == .main ? 180 : 80)
+            .overlay {
+                VStack(spacing: style == .main ? AppTheme.spacing8 : AppTheme.spacing4) {
+                    Image(systemName: style == .main ? "photo.badge.plus" : "plus")
+                        .font(.system(size: style == .main ? AppTheme.fontSize28 : AppTheme.fontSize20))
+                        .adaptiveSecondaryForeground()
+                    Text(style == .main ? "Add photo" : "Add")
+                        .font(style == .main ? .subheadline : .caption2)
+                        .adaptiveSecondaryForeground()
+                }
+            }
     }
 }
