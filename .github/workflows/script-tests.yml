@@ -4,7 +4,7 @@ name: Script tests
 # every tracked .py compiles, every test_*.py passes, and CHANGELOG.md still parses for the website. It also runs the
 # Swift trap grep + pbxproj gate (tools/source-traps-check.py), so it triggers on Swift and project.pbxproj changes,
 # and the churn alarm (tools/churn-alarm.py), which needs the Swift trigger to see fix commits in app code.
-# Python 3.12 is the floor (tools/website-whats-new.py uses 3.12 f-string quoting); ubuntu-24.04 ships 3.12.
+# Python 3.12 is the floor (unittest exits 5 on a file with no tests from 3.12); ubuntu-24.04 ships 3.12.
 on:
   push:
     branches: [ main, 'agent/**' ]

@@ -7,7 +7,13 @@ Entries are grouped by week (Monday), newest week first, and written between the
 `<!-- whats-new:start -->` / `<!-- whats-new:end -->` markers.
 Usage (from the repo root): python3 tools/website-whats-new.py ../RecipeFinderWebsite/whats-new.html
 """
-import datetime, html, json, re, sys
+import datetime, importlib.util, json, os, re, sys
+
+_spec = importlib.util.spec_from_file_location(
+    "btb", os.path.join(os.path.dirname(os.path.abspath(__file__)), "website-behind-the-build.py"))
+_btb = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_btb)
+text_html = _btb.text_html  # one quote/escape rule for both website pages
 
 LINE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) · (.+?) · ")
 START, END = "<!-- whats-new:start -->", "<!-- whats-new:end -->"
@@ -44,7 +50,7 @@ def render(items):
     for monday in sorted(weeks, reverse=True):
         label = f"Week of {monday.day} {monday.strftime('%B %Y')}"
         lis = "\n".join(
-            f'                    <li><time datetime="{d.isoformat()}">{d.day} {d.strftime("%b")}</time> {html.escape(t, quote=False).replace("'", "’")}</li>'
+            f'                    <li><time datetime="{d.isoformat()}">{d.day} {d.strftime("%b")}</time> {text_html(t)}</li>'
             for d, t in sorted(weeks[monday], key=lambda x: x[0], reverse=True))
         parts.append(f'            <section class="wn-week">\n                <h2>{label}</h2>\n'
                      f'                <ul class="wn-list">\n{lis}\n                </ul>\n            </section>')

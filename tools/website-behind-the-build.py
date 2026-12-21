@@ -59,8 +59,13 @@ def parse(text):
     return out
 
 
+OPENING_QUOTE = re.compile(r'(^|[\s(\[—–-])"')
+
+
 def text_html(t):
-    return html.escape(t, quote=False).replace("'", "’")
+    """Escapes for HTML and curls quotes: ' → ’; a " at the start or after a space/bracket/dash → “, any other → ”."""
+    t = html.escape(t, quote=False).replace("'", "’")
+    return OPENING_QUOTE.sub(r"\1“", t).replace('"', "”")
 
 
 def render(entries):

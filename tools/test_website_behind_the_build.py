@@ -87,6 +87,23 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("Item A", out)  # item names and commits stay off the page
         self.assertNotIn("def5678", out)
 
+    def test_text_html_curls_double_quotes_in_pairs(self):
+        cases = {
+            'words like "chopped" and "fresh".': "words like “chopped” and “fresh”.",
+            '"Use soon" shows it': "“Use soon” shows it",
+            'the ("weeks") row': "the (“weeks”) row",
+            'it’s "done"—now': "it’s “done”—now",
+            "Tap <Made it> & it's done": "Tap &lt;Made it&gt; &amp; it’s done",
+        }
+        for raw, want in cases.items():
+            with self.subTest(raw):
+                self.assertEqual(btb.text_html(raw), want)
+
+    def test_render_curls_quotes_in_both_lines(self):
+        out = btb.render([(datetime.date(2026, 11, 16), 'reads "chopped" as before', 'it\'s "one" list')])
+        self.assertIn("reads “chopped” as before", out)
+        self.assertIn("it’s “one” list", out)
+
     def test_fill_replaces_between_markers_and_needs_them(self):
         page = f"<main>{btb.START}old{btb.END}</main>"
         filled = btb.fill(page, btb.parse(GOOD))
