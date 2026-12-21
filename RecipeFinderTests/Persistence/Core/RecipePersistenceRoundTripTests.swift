@@ -404,6 +404,50 @@ struct RecipePersistenceRoundTripTests {
         #expect(fetched?.cookCount == 3)
     }
 
+    @Test("saveRecipeModel on a stored recipe keeps its cook history by default")
+    func saveRecipeModel_existing_preservesCookHistory() {
+        let store = makeStore()
+        let id = UUID()
+        let cookedAt = Date(timeIntervalSinceNow: -86_400)
+        #expect(store.saveRecipeModel(makeRecipe(id: id, cookCount: 3, lastCookedAt: cookedAt)) == true)
+
+        #expect(store.saveRecipeModel(makeRecipe(id: id, cookCount: 0, lastCookedAt: nil)) == true)
+
+        let fetched = store.fetchRecipes().first { $0.id == id }
+        #expect(fetched?.cookCount == 3)
+        #expect(abs((fetched?.lastCookedAt ?? .distantPast).timeIntervalSince(cookedAt)) < 1.0)
+    }
+
+    @Test("saveRecipeModel including cook history writes it onto a stored recipe (seeds)")
+    func saveRecipeModel_existing_includingCookHistory_writesIt() {
+        let store = makeStore()
+        let id = UUID()
+        #expect(store.saveRecipeModel(makeRecipe(id: id)) == true)
+        let cookedAt = Date(timeIntervalSinceNow: -3 * 86_400)
+
+        #expect(store.saveRecipeModel(makeRecipe(id: id, cookCount: 4, lastCookedAt: cookedAt, rating: 5),
+                                      includingCookHistory: true) == true)
+
+        let fetched = store.fetchRecipes().first { $0.id == id }
+        #expect(fetched?.cookCount == 4)
+        #expect(abs((fetched?.lastCookedAt ?? .distantPast).timeIntervalSince(cookedAt)) < 1.0)
+        #expect(fetched?.rating == 5)
+    }
+
+    @Test("saveRecipeModel including cook history can clear it on a stored recipe (showcase uncook)")
+    func saveRecipeModel_existing_includingCookHistory_clearsIt() {
+        let store = makeStore()
+        let id = UUID()
+        #expect(store.saveRecipeModel(makeRecipe(id: id, cookCount: 2, lastCookedAt: Date())) == true)
+
+        #expect(store.saveRecipeModel(makeRecipe(id: id, cookCount: 0, lastCookedAt: nil),
+                                      includingCookHistory: true) == true)
+
+        let fetched = store.fetchRecipes().first { $0.id == id }
+        #expect(fetched?.cookCount == 0)
+        #expect(fetched?.lastCookedAt == nil)
+    }
+
     @Test("updateRecipe overwrites cuisine and rating")
     func updateRecipe_updatesCuisineAndRating() {
         let store = makeStore()

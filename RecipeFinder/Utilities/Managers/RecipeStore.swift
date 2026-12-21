@@ -396,7 +396,7 @@ final class RecipeStore: RecipeStoring {
             cooked.cookCount = rank
             cooked.lastCookedAt = cookedAt
             cooked.rating = 6 - rank
-            guard persistence.saveRecipeModel(cooked) else { return recipe }
+            guard persistence.saveRecipeModel(cooked, includingCookHistory: true) else { return recipe }
             // One log entry per cook (the latest on `lastCookedAt`, earlier ones a week apart).
             seededCooks += (0..<rank).compactMap { Calendar.current.date(byAdding: .day, value: -7 * $0, to: cookedAt) }
             return cooked

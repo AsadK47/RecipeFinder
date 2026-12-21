@@ -87,14 +87,14 @@ extension RecipeStore {
                 uncooked.cookCount = 0
                 uncooked.lastCookedAt = nil
                 uncooked.rating = 0
-                return persistence.saveRecipeModel(uncooked) ? uncooked : recipe
+                return persistence.saveRecipeModel(uncooked, includingCookHistory: true) ? uncooked : recipe
             }
             guard let cookedAt = Calendar.current.date(byAdding: .day, value: -cook.daysAgo, to: now) else { return recipe }
             var cooked = recipe
             cooked.cookCount = max(cooked.cookCount, 1)
             cooked.lastCookedAt = cookedAt
             cooked.rating = cook.rating
-            guard persistence.saveRecipeModel(cooked) else { return recipe }
+            guard persistence.saveRecipeModel(cooked, includingCookHistory: true) else { return recipe }
             cookDates.append(cookedAt)
             return cooked
         }

@@ -81,8 +81,10 @@ extension PersistenceController {
         }
     }
 
+    /// Inserts a new recipe or updates the stored one. `includingCookHistory` lets a debug seed write
+    /// `cookCount`/`lastCookedAt` onto a stored recipe; normal edits leave them to `recordCook(_:)`.
     @discardableResult
-    func saveRecipeModel(_ recipe: RecipeModel) -> Bool {
+    func saveRecipeModel(_ recipe: RecipeModel, includingCookHistory: Bool = false) -> Bool {
         let context = container.viewContext
         let fetchRequest = NSFetchRequest<NSManagedObject>(entityName: Entity.recipe)
         fetchRequest.predicate = Self.recipeIdPredicate(recipe.id)
@@ -91,7 +93,7 @@ extension PersistenceController {
         do {
             let existingRecipes = try context.fetch(fetchRequest)
             if !existingRecipes.isEmpty {
-                return updateRecipe(recipe)
+                return updateRecipe(recipe, includingCookHistory: includingCookHistory)
             } else {
                 return saveRecipe(parameters: RecipeSaveParameters(from: recipe))
             }
