@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · Shopping amounts from your plan have their own home · fd62c178
+- For you: Groceries adds up your week's planned meals exactly as before.
+- Behind the build: the sums moved out of the meal planner into one small piece; four new tests passed on the old code first, then on the new, covering order, servings, cooked meals and deleted recipes.
+
 ## 2026-12-21 · Recipe editor photo slots share one tile · a093af7b
 - For you: the recipe editor's photo slots look and work exactly as before.
 - Behind the build: the empty main-photo tile and the empty gallery square now draw through one shared piece, so they stay alike as the editor grows; a reviewer checked every size, spacing and label matches the old tiles.

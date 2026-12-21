@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · Week shopping sums leave MealPlanningManager, Batch G slice 1 (fd62c178)
+The sums read nothing but the week's plans and the library, so they are `WeekShoppingSummary(meals:recipes:)` in Models; the manager keeps the seven-day window. The init sits in an extension, so the memberwise init other code and tests use survives. Cooked meals are skipped inside the init, not by the caller, so no caller can shop for one. Pre-mortem: (1) amounts stop merging or change order, (2) a cooked meal is shopped for → `WeekShoppingSummaryTests`; (3) planned servings ignored → that suite and `WeekShoppingSummaryServingsTests`. Left as found: each meal's amount is rounded before adding (1.5 + 1.5 cups → 4).
+
 ## 2026-12-21 · Wizard empty photo tile, Large wizard slice (a093af7b)
 One private `WizardPhotoPlaceholder(style: .main/.gallery)` in RecipeNameStepView.swift (private: no other caller; no new file → no pbxproj). Pre-mortem: (1) tile size/spacing drifts — values copied 1:1, reviewer checked each token; (2) "Add photo" stops localising — ternary of literals still picks `Text(LocalizedStringKey)` (reviewer); (3) gallery tile loses 80 pt width — `.frame(width: 80…)` kept. No test: pure view glue, no logic (same as WizardField slice).
 

@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-21 19:45 Smell Batch G slice 1: `MealPlanningManager` (641 lines) — week shopping sums → pure `WeekShoppingSummary(meals:recipes:)`, 4 uncalled accessors out: `agent/week-shopping-summary`.
+- ✅ builder agent 2026-12-21 19:45 Smell Batch G slice 1: `agent/week-shopping-summary` **landed** fd62c178 (green 50882715426 att 2; att 1 = host stall; BACKLOG Log).
 - ✅ builder agent 2026-12-21 18:35 Smell Large wizard close-out: **closed without code** (WizardIntroSheet gone since 29850eb; BasicInfoStepView has no dup left; BACKLOG Log).
 - ✅ builder agent 2026-12-21 17:35 Smell Large wizard slice photo tile: `agent/wizard-photo-tile` **landed** a093af7b (green 50859729894; BACKLOG Log).
 - ✅ builder agent 2026-12-21 16:35 Smell Batch F slice 4c (JSON-LD skip log): `agent/jsonld-skip-log` **landed** 5d198c70 (green 50853478510; att 1 red: share extension has no `AppLogger`; BACKLOG Log). Batch F done.
@@ -118,6 +118,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-21 20:35:** Batch G slice 1 landed fd62c178 (`MealPlanningManager` 641 → 584). Next: Batch G slice 2 — move `sortedOrderedMealTimes` (3 callers in MealPlanningView/+Actions, 9 test calls) onto `MealTime` in Models/MealPlanning, own branch; same slice: delete `MealPlanModel.isUpcoming` (no app caller) with its 3 tests, named in the Log. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 18:45:** Large wizard closed (no code). Next: Launch scope order (BACKLOG Queue) — owner tickets → Inbox 🔴 → 🐞/F-codes → LAUNCH must-ship 6 Launch kit → user-visible 🟡; Smells A→F + Large wizard are done, so take Batch G (Large Class managers) only if none of those has an agent-doable item. Batch H (5) still waits for `agent/recently-deleted-v2` (privacy.html guardrail).
 **Done 2026-12-21 18:20:** wizard photo tile landed a093af7b. Next: Large wizard — `BasicInfoStepView` (137 lines) review, then `WizardIntroSheet`; characterise first. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 17:55:** Batch F done (5d198c70). Next: Large wizard — `RecipeNameStepView` photo tiles (two placeholder tiles share shape), then `BasicInfoStepView`, `WizardIntroSheet`; characterise first. Batch H (5) still waits for `agent/recently-deleted-v2`.
@@ -201,7 +202,6 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Batch G slice 1, week shopping sums** (2026-12-21): the sums read nothing but the week's plans and the library, so they move to Models as `WeekShoppingSummary(meals:recipes:)`; the manager keeps the week window. Pre-mortem: (1) amounts stop merging or change order → `WeekShoppingSummaryTests` (written against the manager first); (2) a cooked meal gets shopped for again → same suite; (3) planned servings ignored → `WeekShoppingSummaryServingsTests`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
