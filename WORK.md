@@ -105,6 +105,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-21 04:45:** whats-new reads CHANGELOG → Needs owner (which entries; ⭐ marker). Next: Batch H — renderer curls `"…"` (`text_html` in `tools/website-behind-the-build.py` + `website-whats-new.py:47`), test first, own branch. (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 04:05:** share-card plain render landed aa7ca743. Next: Batch H — whats-new reads CHANGELOG (find the What's New source first; characterise with a test), own branch. Then renderer curls `"…"`. (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 02:45:** `.onReceive` slice 2 closed (kept on purpose). Next: Batch H — share-card retry back to a plain render + test-side retry (find the retry loop first; characterise with a test), own branch. Then whats-new reads CHANGELOG; renderer curls `"…"`. (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 02:10:** onReceive slice 1 landed f015438c. Next: slice 2 — ContentView ×6 `.onReceive` (userInfo payloads → map to Sendable values inside `.map`, e.g. `RecipeOpenRequest(userInfo:)`; check cold-start: AppIntent `.openRecipe` posts at RecipeIntents.swift:113/172 vs `.task` start), drop the allowlist line. Batch H (5) still waits for `agent/recently-deleted-v2`.
