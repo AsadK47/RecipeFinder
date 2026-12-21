@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-21 02:35 Smell Batch H `.onReceive` slice 2: **closed without code** — ContentView ×6 kept (cold-start notification-tap race; challenger UNSAFE, verified MealPlanningManager.swift:89); allowlist reason rewritten (BACKLOG Log).
 - ✅ builder agent 2026-12-21 01:35 Smell Batch H Combine `.onReceive` slice 1: `agent/onreceive-async-1` **landed** f015438c (green 50709749107; BACKLOG Log). `DayCell` found moot (Today strip gone).
 - ✅ builder agent 2026-12-21 00:35 Smell Batch H `RecipeBrowseRequest` own file: `agent/browse-request-file` **landed** 6a1deeee (green 50701957546 att 2; att 1 prepare wedged at 41-min cap; BACKLOG Log). Batch H (5) waits for recently-deleted-v2.
 - ✅ builder agent 2026-12-20 23:35 Smell Batch H (4) `updateRecipe` reuses `populate`: `agent/update-recipe-populate` **landed** bcb2aa3b (green 50697338419; red proof 50695759629; BACKLOG Log). Leftover `-red`.
@@ -103,6 +104,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-21 02:45:** `.onReceive` slice 2 closed (kept on purpose). Next: Batch H — share-card retry back to a plain render + test-side retry (find the retry loop first; characterise with a test), own branch. Then whats-new reads CHANGELOG; renderer curls `"…"`. (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 02:10:** onReceive slice 1 landed f015438c. Next: slice 2 — ContentView ×6 `.onReceive` (userInfo payloads → map to Sendable values inside `.map`, e.g. `RecipeOpenRequest(userInfo:)`; check cold-start: AppIntent `.openRecipe` posts at RecipeIntents.swift:113/172 vs `.task` start), drop the allowlist line. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 01:45:** `RecipeBrowseRequest` own file landed 6a1deeee. Next: Batch H — shared `DayCell` for Plan/Today week strips (characterise both strips first; UI → Screenshots before/after), own branch. (5) `updateRecipesInBackground` move waits for `agent/recently-deleted-v2`. CI: prepare wedged at 41-min cap again (50701957546 att 1). Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-21 00:15:** Batch H (4) `updateRecipe` → `populate` landed bcb2aa3b. Next: Batch H (5) move `updateRecipesInBackground` to `+RecipeBatchWrites` (pure move, grep callers), own branch. New Inbox 🟡: seeds drop cook history on existing recipes (check UI tests/screenshots first). Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
