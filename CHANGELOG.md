@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · Recipe editor photo slots share one tile · a093af7b
+- For you: the recipe editor's photo slots look and work exactly as before.
+- Behind the build: the empty main-photo tile and the empty gallery square now draw through one shared piece, so they stay alike as the editor grows; a reviewer checked every size, spacing and label matches the old tiles.
+
 ## 2026-12-21 · Web recipe import notes skipped page data · 5d198c70
 - For you: importing a recipe from a web page works exactly as before.
 - Behind the build: the sweep for swallowed errors is finished; when a page carries a damaged block of recipe data, the app now notes it in its log and moves on to the next block, and a new test checks the recipe is still found.
