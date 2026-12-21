@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · A planned day's meal order has its own home · 2b2f1089
+- For you: Plan lists each day's meals in the same order as before, and keeps the order you drag them into.
+- Behind the build: the ordering rule moved out of the meal planner to sit with the meal times it sorts, its eight tests moved with it, and three unused date checks were removed.
+
 ## 2026-12-21 · Shopping amounts from your plan have their own home · fd62c178
 - For you: Groceries adds up your week's planned meals exactly as before.
 - Behind the build: the sums moved out of the meal planner into one small piece; four new tests passed on the old code first, then on the new, covering order, servings, cooked meals and deleted recipes.

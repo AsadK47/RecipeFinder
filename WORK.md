@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-21 20:35 Smell Batch G slice 2: `agent/meal-time-day-order` (`sortedOrderedMealTimes` → `MealTime.dayOrder`, uncalled `MealPlanModel.isUpcoming`/`isPast`/`isToday`).
+- ✅ builder agent 2026-12-21 20:35 Smell Batch G slice 2: `agent/meal-time-day-order` **landed** 2b2f1089 (green 50893533074; BACKLOG Log).
 - ✅ builder agent 2026-12-21 19:45 Smell Batch G slice 1: `agent/week-shopping-summary` **landed** fd62c178 (green 50882715426 att 2; att 1 = host stall; BACKLOG Log).
 - ✅ builder agent 2026-12-21 18:35 Smell Large wizard close-out: **closed without code** (WizardIntroSheet gone since 29850eb; BasicInfoStepView has no dup left; BACKLOG Log).
 - ✅ builder agent 2026-12-21 17:35 Smell Large wizard slice photo tile: `agent/wizard-photo-tile` **landed** a093af7b (green 50859729894; BACKLOG Log).
@@ -119,6 +119,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-21 21:00:** Batch G slice 2 landed 2b2f1089 (`MealPlanningManager` 584 → 565). Next: Batch G slice 3 — `KitchenInventoryManager` (422 lines): list its pure functions and uncalled members, characterise first, own branch. First re-check owner tickets, Inbox 🔴 and 🐞. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 20:35:** Batch G slice 1 landed fd62c178 (`MealPlanningManager` 641 → 584). Next: Batch G slice 2 — move `sortedOrderedMealTimes` (3 callers in MealPlanningView/+Actions, 9 test calls) onto `MealTime` in Models/MealPlanning, own branch; same slice: delete `MealPlanModel.isUpcoming` (no app caller) with its 3 tests, named in the Log. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 18:45:** Large wizard closed (no code). Next: Launch scope order (BACKLOG Queue) — owner tickets → Inbox 🔴 → 🐞/F-codes → LAUNCH must-ship 6 Launch kit → user-visible 🟡; Smells A→F + Large wizard are done, so take Batch G (Large Class managers) only if none of those has an agent-doable item. Batch H (5) still waits for `agent/recently-deleted-v2` (privacy.html guardrail).
 **Done 2026-12-21 18:20:** wizard photo tile landed a093af7b. Next: Large wizard — `BasicInfoStepView` (137 lines) review, then `WizardIntroSheet`; characterise first. Batch H (5) still waits for `agent/recently-deleted-v2`.

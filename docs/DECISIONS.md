@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · A day's meal order moves to MealTime, Batch G slice 2 (2b2f1089)
+The order depends on meal times alone, so it is `MealTime.dayOrder(existing:selected:minuteOfDay:)` beside the enum; views no longer name a Persistence type for it. `nonisolated` went because the enum has no actor. `isToday`/`isPast` went with `isUpcoming`, their only app caller; `PlanDay` cells and `WeekDinners` nights have their own. Rejected: folding it into `MealTimeReorder`, which lives in a SwiftUI file. Pre-mortem: (1) a dragged order is lost or (2) reminder times stop ordering the day → `MealTimeDayOrderTests`; (3) a hidden caller of a deleted property → the compile.
+
 ## 2026-12-21 · Week shopping sums leave MealPlanningManager, Batch G slice 1 (fd62c178)
 The sums read nothing but the week's plans and the library, so they are `WeekShoppingSummary(meals:recipes:)` in Models; the manager keeps the seven-day window. The init sits in an extension, so the memberwise init other code and tests use survives. Cooked meals are skipped inside the init, not by the caller, so no caller can shop for one. Pre-mortem: (1) amounts stop merging or change order, (2) a cooked meal is shopped for → `WeekShoppingSummaryTests`; (3) planned servings ignored → that suite and `WeekShoppingSummaryServingsTests`. Left as found: each meal's amount is rounded before adding (1.5 + 1.5 cups → 4).
 
