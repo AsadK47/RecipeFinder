@@ -17,6 +17,15 @@ survives after the handoff is cleared. Read the entry for an area before "fixing
 - Kept `init(from: RecipeModel)` inside the struct body so Swift synthesizes no memberwise init in place of the deleted one. Found the 21:35 run already owned Batch H (2) on `agent/scroll-fade-dead-layer` (same slug, CI running) — left it to that run instead of a duplicate branch.
 
 ## 2026-12-20 · One list of ingredient descriptors (47bc9287..c37b8220)
+- **Share card plain render** (2026-12-21, CHALLENGES 2026-11-24 [Simplify]): `CookbookShareCard.render` draws once and
+  returns `ImageRenderer.uiImage`; `isDrawn` + the 2-attempt loop go (only evidence was CI stalls 45101329693/45135500689,
+  no device report). The retry moves to the tests: a helper renders up to 3× with a 200 ms sleep between, accepting the
+  first card whose (2,2) corner is opaque. Kept: the sheet's "Try again" for a nil renderer. **Pre-mortem:** (1) a real
+  device draws a blank card → no app check now; accepted (no device evidence; CHALLENGES says the probe also passed a
+  card whose picture failed); (2) the tests stop catching a card that never draws → helper returns the last bitmap after 3 tries, so a
+  consistently blank render fails `placeholderCardIsOpaque` (corner alpha) and `cardShowsPhoto` (`cardPixelSize` alone
+  would pass a blank bitmap of the right size — challenger); (3) size/photo regressions hidden
+  by the retry → `cardPixelSize` and `cardShowsPhoto` assert on the returned card unchanged.
 - **IngredientDescriptors (2026-12-20 19:35):** the four lists differ by purpose, so one merged list would change behaviour; instead two shared sets — `common` (7 words all four use) and `preparation` (+ shredded, frozen, canned; three use) — and each reader unions its own extras. Word sets checked identical to before by script (25/52/75/45). `NutritionDatabase.normalize` widened private → internal so its list is testable. **Pre-mortem:** (1) a word drops out of a reader → `IngredientDescriptorsTests` per-reader cases; (2) Discovery starts ignoring frozen/canned/shredded → `similarRecipeWords` expects them kept; (3) importer's substring test changes → `importerLine` + `importerSkipsMethodLine`.
 
 ## 2026-12-20 · Milestones share the streak's week rules (069a58dd..88e61949)

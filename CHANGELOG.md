@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · Simpler cookbook share card · aa7ca743
+- For you: sharing a My Cookbook page still makes the same picture of your dish, its name, when you made it and your stars.
+- Behind the build: the card is now drawn in one pass; the extra redraw that only ever helped a busy test machine moved into the tests themselves.
+
 ## 2026-12-21 · Steadier cooking step and share listeners · f015438c
 - For you: Next and Back on the cooking Live Activity, and recipes shared into the app, work exactly as before.
 - Behind the build: three listeners moved to Swift's async notifications, and a new code check stops the old style coming back.

@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-21 03:35 Smell Batch H share-card retry → plain render + test-side retry: `agent/share-card-plain-render`.
+- ✅ builder agent 2026-12-21 03:35 Smell Batch H share-card plain render: `agent/share-card-plain-render` **landed** aa7ca743 (green 50722317997; BACKLOG Log).
 - ✅ builder agent 2026-12-21 02:35 Smell Batch H `.onReceive` slice 2: **closed without code** — ContentView ×6 kept (cold-start notification-tap race; challenger UNSAFE, verified MealPlanningManager.swift:89); allowlist reason rewritten (BACKLOG Log).
 - ✅ builder agent 2026-12-21 01:35 Smell Batch H Combine `.onReceive` slice 1: `agent/onreceive-async-1` **landed** f015438c (green 50709749107; BACKLOG Log). `DayCell` found moot (Today strip gone).
 - ✅ builder agent 2026-12-21 00:35 Smell Batch H `RecipeBrowseRequest` own file: `agent/browse-request-file` **landed** 6a1deeee (green 50701957546 att 2; att 1 prepare wedged at 41-min cap; BACKLOG Log). Batch H (5) waits for recently-deleted-v2.
@@ -105,6 +105,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-21 04:05:** share-card plain render landed aa7ca743. Next: Batch H — whats-new reads CHANGELOG (find the What's New source first; characterise with a test), own branch. Then renderer curls `"…"`. (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 02:45:** `.onReceive` slice 2 closed (kept on purpose). Next: Batch H — share-card retry back to a plain render + test-side retry (find the retry loop first; characterise with a test), own branch. Then whats-new reads CHANGELOG; renderer curls `"…"`. (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 02:10:** onReceive slice 1 landed f015438c. Next: slice 2 — ContentView ×6 `.onReceive` (userInfo payloads → map to Sendable values inside `.map`, e.g. `RecipeOpenRequest(userInfo:)`; check cold-start: AppIntent `.openRecipe` posts at RecipeIntents.swift:113/172 vs `.task` start), drop the allowlist line. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 01:45:** `RecipeBrowseRequest` own file landed 6a1deeee. Next: Batch H — shared `DayCell` for Plan/Today week strips (characterise both strips first; UI → Screenshots before/after), own branch. (5) `updateRecipesInBackground` move waits for `agent/recently-deleted-v2`. CI: prepare wedged at 41-min cap again (50701957546 att 1). Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
@@ -174,14 +175,6 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Share card plain render** (2026-12-21, CHALLENGES 2026-11-24 [Simplify]): `CookbookShareCard.render` draws once and
-  returns `ImageRenderer.uiImage`; `isDrawn` + the 2-attempt loop go (only evidence was CI stalls 45101329693/45135500689,
-  no device report). The retry moves to the tests: a helper renders up to 3× with a 200 ms sleep between, accepting the
-  first card whose (2,2) corner is opaque. Kept: the sheet's "Try again" for a nil renderer. **Pre-mortem:** (1) a real
-  device draws a blank card → no app check now; accepted (no device evidence; CHALLENGES says the probe also passed a
-  card whose picture failed); (2) the tests stop catching a card that never draws → helper still `#require`s an opaque
-  corner after 3 tries, so a consistently blank render fails `placeholderCardIsOpaque`; (3) size/photo regressions hidden
-  by the retry → `cardPixelSize` and `cardShowsPhoto` assert on the returned card unchanged.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
