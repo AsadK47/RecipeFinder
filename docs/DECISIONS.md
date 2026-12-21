@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · Website renderers curl `"…"` (e955d0b2)
+One `text_html` in `website-behind-the-build.py`; `website-whats-new.py` loads it with importlib (dash-named files can't be imported normally) rather than a new shared module — one fewer file. Opening-quote rule is "start or after space/bracket/dash", deliberately simple; edge cases accepted in CHALLENGES 2026-12-21. Single quotes still all → ’ (unchanged; out of scope).
+
 ## 2026-12-21 · Notification publishers → async sequences, slice 1 (f015438c)
 - Split by payload: the 3 payload-free sites first; ContentView's 6 carry `userInfo` (non-Sendable) and post from AppIntents near cold start, so they need their own check. Used the repo's `.map({ _ in () })` form (MealPlanningView.swift:147) for Swift 6. `continue`, not `return`, inside the loop. Trap `notification-publisher` matches `.publisher(for:` (KVO publishers too — also Combine); the ContentView ×6 allowlist only shrinks. `DayCell` dropped: Today's strip no longer exists.
 

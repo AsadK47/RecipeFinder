@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-21 05:35 Smell Batch H renderer curls `"…"`: `agent/curly-double-quotes` — `text_html` (website-behind-the-build.py) curls " pairs; whats-new imports it. Pre-mortem: (1) unbalanced quote flips → CHANGELOG scan, 0 unbalanced of 377 entries; (2) quote after a dash/bracket closes wrongly → `test_text_html_curls_double_quotes_in_pairs` 5 cases; (3) whats-new drifts → `test_website_whats_new.py`.
+- ✅ builder agent 2026-12-21 05:35 Smell Batch H renderer curls `"…"`: `agent/curly-double-quotes` **landed** e955d0b2 (green Script tests 50736600970; BACKLOG Log).
 - ✅ builder agent 2026-12-21 03:35 Smell Batch H share-card plain render: `agent/share-card-plain-render` **landed** aa7ca743 (green 50722317997; BACKLOG Log).
 - ✅ builder agent 2026-12-21 02:35 Smell Batch H `.onReceive` slice 2: **closed without code** — ContentView ×6 kept (cold-start notification-tap race; challenger UNSAFE, verified MealPlanningManager.swift:89); allowlist reason rewritten (BACKLOG Log).
 - ✅ builder agent 2026-12-21 01:35 Smell Batch H Combine `.onReceive` slice 1: `agent/onreceive-async-1` **landed** f015438c (green 50709749107; BACKLOG Log). `DayCell` found moot (Today strip gone).
@@ -106,6 +106,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-21 05:50:** renderer curls `"…"` landed e955d0b2. Batch H now only has (5) `updateRecipesInBackground` → `+RecipeBatchWrites`, which waits for `agent/recently-deleted-v2` (blocked on website privacy.html). Next: take the next Smell below Batch H in BACKLOG (or a must-ship/Inbox item if one unblocks).
 **Done 2026-12-21 04:45:** whats-new reads CHANGELOG → Needs owner (which entries; ⭐ marker). Next: Batch H — renderer curls `"…"` (`text_html` in `tools/website-behind-the-build.py` + `website-whats-new.py:47`), test first, own branch. (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 04:05:** share-card plain render landed aa7ca743. Next: Batch H — whats-new reads CHANGELOG (find the What's New source first; characterise with a test), own branch. Then renderer curls `"…"`. (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 02:45:** `.onReceive` slice 2 closed (kept on purpose). Next: Batch H — share-card retry back to a plain render + test-side retry (find the retry loop first; characterise with a test), own branch. Then whats-new reads CHANGELOG; renderer curls `"…"`. (5) still waits for `agent/recently-deleted-v2`.
