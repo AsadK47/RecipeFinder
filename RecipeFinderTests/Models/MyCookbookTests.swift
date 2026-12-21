@@ -260,6 +260,12 @@ struct CookbookShareCardTests {
         #expect(CookbookShareCard.drawnOrNil(nil) == nil)
     }
 
+    @Test("a renderer that hands back a blank bitmap makes render return nil, so the sheet offers Try again")
+    func blankRenderIsNil() {
+        let blank = Self.solid(.clear, size: CGSize(width: 64, height: 64))
+        #expect(CookbookShareCard.render(page: page, picture: nil, draw: { _ in blank }) == nil)
+    }
+
     @Test("a bitmap with a solid corner is passed through as the card")
     func solidBitmapIsACard() {
         let image = Self.solid(.black, size: CGSize(width: 64, height: 64))

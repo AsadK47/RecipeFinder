@@ -84,14 +84,16 @@ struct CookbookShareCard: View {
     /// "Made 3 times · 16 Nov", worked out once by the caller so the card and its caption agree.
     let line: String
 
-    /// Draws the card as a bitmap; nil if the renderer couldn't (the sheet then offers "Try again").
+    /// Draws the card as a bitmap; nil if the renderer couldn't (the sheet then offers "Try again"). `draw` is a test
+    /// seam: tests hand back a blank bitmap to prove it never reaches the share sheet.
     @MainActor
-    static func render(page: CookbookPage, picture: UIImage?, now: Date = Date()) -> UIImage? {
+    static func render(page: CookbookPage, picture: UIImage?, now: Date = Date(),
+                       draw: @MainActor (ImageRenderer<CookbookShareCard>) -> UIImage? = { $0.uiImage }) -> UIImage? {
         let card = CookbookShareCard(page: page, picture: picture, line: MyCookbook.shareLine(for: page, now: now))
         let renderer = ImageRenderer(content: card)
         renderer.scale = scale
         renderer.proposedSize = ProposedViewSize(size)
-        return drawnOrNil(renderer.uiImage)
+        return drawnOrNil(draw(renderer))
     }
 
     /// The image if something was drawn, else nil. A stalled renderer can hand back a non-nil bitmap with nothing in it
