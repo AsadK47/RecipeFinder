@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-21 17:35 Smell Large wizard slice: shared empty photo tile (`WizardPhotoPlaceholder`) in RecipeNameStepView — `agent/wizard-photo-tile` a093af7b pushed, waiting on Build & Test.
 - ✅ builder agent 2026-12-21 16:35 Smell Batch F slice 4c (JSON-LD skip log): `agent/jsonld-skip-log` **landed** 5d198c70 (green 50853478510; att 1 red: share extension has no `AppLogger`; BACKLOG Log). Batch F done.
 - ✅ builder agent 2026-12-21 15:35 Smell Batch F slice 4b (Utilities/ rest): `agent/other-app-try-logs` **landed** ee356d66 (green 50836184361 att 2; att 1 cut at 41-min job cap; BACKLOG Log).
 - ✅ builder agent 2026-12-21 14:35 Smell Large wizard slice `WizardField`: `agent/wizard-field` **landed** 01b6d2c4 (green 50828259814; BACKLOG Log). Screenshots 50824094460 wedged at sim boot.
@@ -196,6 +197,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- 2026-12-21 wizard photo tile: one private `WizardPhotoPlaceholder(style: .main/.gallery)` in RecipeNameStepView.swift (private: no other caller; no new file → no pbxproj). Pre-mortem: (1) tile size/spacing drifts — values copied 1:1, reviewer checked each token; (2) "Add photo" stops localising — ternary of literals still picks `Text(LocalizedStringKey)` (reviewer); (3) gallery tile loses 80 pt width — `.frame(width: 80…)` kept. No test: pure view glue, no logic (same as WizardField slice).
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
