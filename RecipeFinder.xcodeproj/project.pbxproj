@@ -21,6 +21,7 @@
 		9E2E34212E9D9F8500E2E49F /* KitchenSectionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E2E34202E9D9F8500E2E49F /* KitchenSectionsView.swift */; };
 		8C4ED3309F16CCBE317D2F61 /* KitchenAtHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F570BD54DC1E275A71C98D59 /* KitchenAtHomeView.swift */; };
 		9E40CAEF2EB9882700ED9594 /* KitchenInventoryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E40CAEE2EB9882700ED9594 /* KitchenInventoryModel.swift */; };
+		6A41C0D2E7B94F1583D20AA2 /* KitchenItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A41C0D2E7B94F1583D20AA1 /* KitchenItem.swift */; };
 		503E1B71A67792CCC8E328B0 /* UseByDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97346E86F091A6575E41419C /* UseByDate.swift */; };
 		D5E1F0A10B2C3D4E5F600001 /* ShelfLife.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1F0A10B2C3D4E5F600002 /* ShelfLife.swift */; };
 		D5E1F0A10B2C3D4E5F600003 /* shelf-life.json in Resources */ = {isa = PBXBuildFile; fileRef = D5E1F0A10B2C3D4E5F600004 /* shelf-life.json */; };
@@ -731,6 +732,7 @@
 		F570BD54DC1E275A71C98D59 /* KitchenAtHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenAtHomeView.swift; sourceTree = "<group>"; };
 		9E37D12A2D09082C005BC8FA /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		9E40CAEE2EB9882700ED9594 /* KitchenInventoryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenInventoryModel.swift; sourceTree = "<group>"; };
+		6A41C0D2E7B94F1583D20AA1 /* KitchenItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenItem.swift; sourceTree = "<group>"; };
 		97346E86F091A6575E41419C /* UseByDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UseByDate.swift; sourceTree = "<group>"; };
 		D5E1F0A10B2C3D4E5F600002 /* ShelfLife.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfLife.swift; sourceTree = "<group>"; };
 		D5E1F0A10B2C3D4E5F600004 /* shelf-life.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "shelf-life.json"; sourceTree = "<group>"; };
@@ -2380,6 +2382,7 @@
 			isa = PBXGroup;
 			children = (
 				9E40CAEE2EB9882700ED9594 /* KitchenInventoryModel.swift */,
+				6A41C0D2E7B94F1583D20AA1 /* KitchenItem.swift */,
 				97346E86F091A6575E41419C /* UseByDate.swift */,
 				D5E1F0A10B2C3D4E5F600002 /* ShelfLife.swift */,
 				D5E1F0A10B2C3D4E5F600004 /* shelf-life.json */,
@@ -3015,6 +3018,7 @@
 				F3E9D221304762BF008BF231 /* BackupService.swift in Sources */,
 				F3E9D1463043AA7F008BF231 /* LegalComponents.swift in Sources */,
 				9E40CAEF2EB9882700ED9594 /* KitchenInventoryModel.swift in Sources */,
+				6A41C0D2E7B94F1583D20AA2 /* KitchenItem.swift in Sources */,
 				503E1B71A67792CCC8E328B0 /* UseByDate.swift in Sources */,
 				D5E1F0A10B2C3D4E5F600001 /* ShelfLife.swift in Sources */,
 				F3D40547305615580076834D /* RecipePickerForCollectionSheet.swift in Sources */,

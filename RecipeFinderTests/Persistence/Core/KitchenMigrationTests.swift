@@ -198,16 +198,16 @@ final class InMemoryKitchenStore: KitchenStoring {
         sut.updateQuantity(for: butter, delta: 2)
         sut.updateCategory(for: butter, category: "Baking")
         sut.addInventoryItem(rice)
-        var moreRice = rice
-        moreRice.quantity = 8
-        sut.updateInventoryItem(moreRice)
+        var datedRice = rice
+        datedRice.expiryDate = Date(timeIntervalSinceReferenceDate: 815_500_000)
+        sut.setUseBy(datedRice.expiryDate, forTracked: rice)
         #expect(store.items == sut.items)
         #expect(keptItems() == sut.items)
-        #expect(store.inventory == [moreRice])
-        #expect(keptInventory() == [moreRice])
+        #expect(store.inventory == [datedRice])
+        #expect(keptInventory() == [datedRice])
 
         sut.toggleItem("Garlic")
-        sut.removeInventoryItem(moreRice)
+        sut.removeInventoryItem(datedRice)
         #expect(store.items.map(\.name) == ["Butter"])
         #expect(store.inventory.isEmpty)
     }

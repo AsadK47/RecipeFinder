@@ -110,23 +110,6 @@ final class KitchenInventoryManagerTests: XCTestCase {
         XCTAssertEqual(sut.inventoryItems.count, 1)
     }
 
-    // MARK: - hasInventoryItem
-
-    func testHasInventoryItem_returnsTrue_whenPresent() {
-        sut.addInventoryItem(makeItem(name: "Tomato"))
-        XCTAssertTrue(sut.hasInventoryItem("Tomato"))
-    }
-
-    func testHasInventoryItem_caseInsensitive() {
-        sut.addInventoryItem(makeItem(name: "Tomato"))
-        XCTAssertTrue(sut.hasInventoryItem("TOMATO"))
-        XCTAssertTrue(sut.hasInventoryItem("tomato"))
-    }
-
-    func testHasInventoryItem_returnsFalse_whenAbsent() {
-        XCTAssertFalse(sut.hasInventoryItem("Carrot"))
-    }
-
     // MARK: - expiredItems
 
     func testExpiredItems_returnsOnlyExpired() {

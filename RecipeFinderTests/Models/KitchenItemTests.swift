@@ -54,4 +54,12 @@ import Foundation
         #expect(kitchen.items.map(\.dateAdded) == [lastWeek])
         #expect(store.writeCount == writes)
     }
+
+    @Test func puttingAwayNamesEveryLineItTouched() {
+        let now = lastWeek.addingTimeInterval(7 * 86_400)
+        let zucchini = KitchenItem(name: "Zucchini", category: "Vegetables", dateAdded: lastWeek)
+        let result = KitchenItem.puttingAway(["Milk", "Courgette", " "], into: [zucchini], now: now)
+        #expect(result.names == ["Milk", "Zucchini"])
+        #expect(result.items.map(\.dateAdded) == [now, now])
+    }
 }

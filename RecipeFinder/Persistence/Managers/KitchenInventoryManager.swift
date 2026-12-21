@@ -60,7 +60,6 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
     // O(1) same-food lookups (`IngredientNormalizer.strictFoodKey`), kept in sync with items on every save/load. Observed (not @ObservationIgnored): views call
     // hasItem() in body, and an ignored set meant a removal never redrew the row that showed the item as stocked.
     private var itemNameSet: Set<String> = []
-    private var inventoryNameSet: Set<String> = []
     // Pre-grouped and sorted once per save/load; reading it in body is O(1).
     private(set) var groupedItemsCache: [(category: String, items: [KitchenItem])] = []
 
@@ -115,7 +114,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
         let changed = migrateCategories(&loaded)
         items = loaded
         itemNameSet = Set(loaded.map { IngredientNormalizer.strictFoodKey($0.name) })
-        groupedItemsCache = computeGroupedItems()
+        groupedItemsCache = KitchenItem.grouped(items)
         if changed { itemsMirror.save(loaded) }
     }
     
@@ -130,9 +129,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
     }
 
     private func loadInventoryItems() {
-        let loaded = inventoryMirror.load()
-        inventoryItems = loaded
-        inventoryNameSet = Set(loaded.map { $0.name.nameKey })
+        inventoryItems = inventoryMirror.load()
     }
 	
 	func addInventoryItem(_ item: KitchenInventoryModel) {
@@ -160,30 +157,6 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		saveInventoryItems(updatedItems)
 		NotificationManager.shared.scheduleExpiryNotification(for: item)
 		logger.debug("✅ Added inventory item: '\(item.name)'")
-	}
-	
-	func updateInventoryItem(_ item: KitchenInventoryModel) {
-		if item.isExpired {
-			logger.debug("⚠️ Cannot update item '\(item.name)' with past expiry date")
-			HapticManager.shared.error()
-			return
-		}
-		
-		guard item.quantity > 0 else {
-			logger.debug("⚠️ Cannot update item '\(item.name)' with zero or negative quantity")
-			HapticManager.shared.error()
-			return
-		}
-		
-		var updatedItems = inventoryItems
-		if let index = updatedItems.firstIndex(where: { $0.id == item.id }) {
-			updatedItems[index] = item
-			HapticManager.shared.light()
-			saveInventoryItems(updatedItems)
-			NotificationManager.shared.cancelExpiryNotification(for: item.id)
-			NotificationManager.shared.scheduleExpiryNotification(for: item)
-			logger.debug("✅ Updated inventory item: '\(item.name)'")
-		}
 	}
 	
 	func removeInventoryItem(_ item: KitchenInventoryModel) {
@@ -263,10 +236,6 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		for item in dropped { NotificationManager.shared.cancelExpiryNotification(for: item.id) }
 	}
 
-	func hasInventoryItem(_ name: String) -> Bool {
-		inventoryNameSet.contains(name.nameKey)
-	}
-	
 	func expiredItems() -> [KitchenInventoryModel] {
 		inventoryItems.filter { $0.isExpired }
 	}
@@ -329,14 +298,6 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		dropUseBy(named: [trimmedName])
 	}
     
-	func removeItem(at index: Int) {
-		guard index < items.count else { return }
-		var updatedItems = items
-		updatedItems.remove(at: index)
-		HapticManager.shared.light()
-		saveItems(updatedItems)
-	}
-    
 	func removeItem(_ item: KitchenItem) {
 		var updatedItems = items
 		updatedItems.removeAll { $0.id == item.id }
@@ -346,26 +307,10 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 	}
     
 	func putAway(_ names: [String]) {
-		let now = Date()
-		var updated = items
-		var putAwayNames: [String] = []
-		for name in names {
-			let trimmed = name.trimmed
-			guard !trimmed.isEmpty else { continue }
-			let key = IngredientNormalizer.strictFoodKey(trimmed)
-			if let index = updated.firstIndex(where: { IngredientNormalizer.strictFoodKey($0.name) == key }) {
-				updated[index].dateAdded = now
-				// The line's own name: a "Courgette" bought tops up "Zucchini", whose old date must go too.
-				putAwayNames.append(updated[index].name)
-			} else {
-				putAwayNames.append(trimmed)
-				updated.append(KitchenItem(name: trimmed, category: CategoryClassifier.normalizedCategory(nil, for: trimmed),
-				                           dateAdded: now))
-			}
-		}
-		guard updated != items else { return }
-		saveItems(updated)
-		dropUseBy(named: putAwayNames)
+		let result = KitchenItem.puttingAway(names, into: items, now: Date())
+		guard result.items != items else { return }
+		saveItems(result.items)
+		dropUseBy(named: result.names)
 	}
 
 	func stillHave(_ item: KitchenItem) {
@@ -434,64 +379,15 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
         groupedItemsCache
 	}
 
-    private func computeGroupedItems() -> [(category: String, items: [KitchenItem])] {
-		let grouped = Dictionary(grouping: items) { $0.category }
-		return grouped.keys.sorted().compactMap { category in
-			guard let categoryItems = grouped[category], !categoryItems.isEmpty else { return nil }
-			return (category, categoryItems.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending })
-		}
-	}
-    
     private func saveItems(_ newItems: [KitchenItem]) {
         items = newItems
         itemNameSet = Set(newItems.map { IngredientNormalizer.strictFoodKey($0.name) })
-        groupedItemsCache = computeGroupedItems()
+        groupedItemsCache = KitchenItem.grouped(items)
         itemsMirror.save(newItems)
     }
 
 	private func saveInventoryItems(_ newInventoryItems: [KitchenInventoryModel]) {
         inventoryItems = newInventoryItems
-        inventoryNameSet = Set(newInventoryItems.map { $0.name.nameKey })
         inventoryMirror.save(newInventoryItems)
-	}
-}
-
-struct KitchenItem: Identifiable, Codable, Equatable, Hashable {
-	let id: UUID
-	var name: String
-	var category: String
-	var quantity: Double
-	var unit: String
-	var dateAdded: Date
-
-	/// The most the At home stepper counts to; `updateQuantity(for:delta:)` stops here and the row's + greys out.
-	static let maxQuantity: Double = 99
-
-	enum CodingKeys: String, CodingKey {
-		case id, name, category, quantity, unit, dateAdded
-	}
-
-	/// Same name is one item — the rule `addItem` refuses duplicates by, so two devices adding "Eggs" agree with it.
-	var sameItemKey: String { name.nameKey }
-
-	init(id: UUID = UUID(), name: String, category: String, quantity: Double = 1, unit: String = "item", dateAdded: Date = Date()) {
-		self.id = id
-		self.name = name
-		self.category = category
-		self.quantity = quantity
-		self.unit = unit
-		self.dateAdded = dateAdded
-	}
-
-	init(from decoder: Decoder) throws {
-		let container = try decoder.container(keyedBy: CodingKeys.self)
-		id = try container.decode(UUID.self, forKey: .id)
-		name = try container.decode(String.self, forKey: .name)
-		category = try container.decode(String.self, forKey: .category)
-		quantity = try container.decodeIfPresent(Double.self, forKey: .quantity) ?? 1
-		unit = try container.decodeIfPresent(String.self, forKey: .unit) ?? "item"
-		// Fixed, not Date(): a blob from a build that didn't save it must decode the same every launch, or the kept
-		// copy would never match the Core Data rows and they'd be rewritten on each launch.
-		dateAdded = try container.decodeIfPresent(Date.self, forKey: .dateAdded) ?? Date(timeIntervalSinceReferenceDate: 0)
 	}
 }
