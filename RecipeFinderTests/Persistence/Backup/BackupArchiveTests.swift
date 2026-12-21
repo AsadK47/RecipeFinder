@@ -76,6 +76,25 @@ import Foundation
         #expect(restored.cookDates.isEmpty)
     }
 
+    /// A present-but-malformed optional field must not cost the cook their recipes: restore keeps the rest and
+    /// treats that field as empty (the failure is logged, not thrown).
+    @Test(arguments: [
+        ("collections", "\"not a list\"" as String),
+        ("cookDates", "[\"not a date\"]" as String)
+    ])
+    func decode_malformedOptionalField_stillRestoresRecipes(key: String, badJSON: String) throws {
+        let good = try BackupCodec.encode(Self.makeArchive())
+        var object = try #require(try JSONSerialization.jsonObject(with: good) as? [String: Any])
+        object[key] = try JSONSerialization.jsonObject(with: Data(badJSON.utf8), options: .fragmentsAllowed)
+        let data = try JSONSerialization.data(withJSONObject: object)
+
+        let restored = try BackupCodec.decode(data)
+
+        #expect(restored.recipes.map(\.name).sorted() == ["Soup", "Stew"])
+        #expect(restored.collections.isEmpty)
+        #expect(restored.cookDates.isEmpty)
+    }
+
     // MARK: - Schema guard
 
     @Test func decode_rejectsNewerSchemaVersion() throws {

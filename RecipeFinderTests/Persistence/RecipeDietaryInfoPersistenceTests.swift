@@ -1,4 +1,5 @@
 import Testing
+import CoreData
 import Foundation
 @testable import RecipeFinder
 
@@ -103,5 +104,23 @@ struct RecipeDietaryInfoPersistenceTests {
         #expect(loaded.dietaryInfo.isVegetarian == true)
         #expect(loaded.dietaryInfo.isGlutenFree == true)
         #expect(loaded.dietaryInfo.isVegan == false)
+    }
+
+    /// A recipe whose stored dietary data can't be decoded still loads (with no dietary flags) — the miss is logged.
+    @Test("unreadable dietary data loads the recipe with no dietary flags")
+    func corruptDietaryDataLoadsWithDefaults() throws {
+        let store = PersistenceController(inMemory: true)
+        let object = NSEntityDescription.insertNewObject(
+            forEntityName: PersistenceController.Entity.recipe, into: store.container.viewContext
+        )
+        object.setValue(UUID(), forKey: PersistenceController.RecipeKey.id)
+        object.setValue("Broken Dietary", forKey: PersistenceController.RecipeKey.name)
+        object.setValue(try JSONEncoder().encode([Ingredient]()), forKey: PersistenceController.RecipeKey.ingredients)
+        object.setValue(Data("not json".utf8), forKey: PersistenceController.RecipeKey.dietaryInfo)
+
+        let recipe = try #require(PersistenceController.mapToRecipeModel(object))
+
+        #expect(recipe.name == "Broken Dietary")
+        #expect(recipe.dietaryInfo == DietaryInfo())
     }
 }
