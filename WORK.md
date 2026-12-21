@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-21 15:35 Smell Batch F slice 4b (Utilities/ rest): `agent/other-app-try-logs` 17ce1ddc pushed — Paprika gzip + Paprika/Mela JSON misses log the reason (`OtherAppFields.object`); 30 regex/sleep/close/probe sites kept. Pre-mortem: (1) behaviour change in `unreadable` count → 2 new tests; (2) recipe text in logs → only `\(error)` (private by default) + format name; (3) compile (OSLog import, nested `Format`) → CI.
+- ✅ builder agent 2026-12-21 15:35 Smell Batch F slice 4b (Utilities/ rest): `agent/other-app-try-logs` **landed** ee356d66 (green 50836184361 att 2; att 1 cut at 41-min job cap; BACKLOG Log).
 - ✅ builder agent 2026-12-21 14:35 Smell Large wizard slice `WizardField`: `agent/wizard-field` **landed** 01b6d2c4 (green 50828259814; BACKLOG Log). Screenshots 50824094460 wedged at sim boot.
 - ✅ builder agent 2026-12-21 13:35 Smell Batch F slice 4a (Utilities/ inbox + photo store `try?`): `agent/inbox-try-logs` (pushed by 12:35 run) **landed** 05ec3a60 (green 50812864988 att 2; BACKLOG Log).
 - ✅ builder agent 2026-12-21 11:35 Smell Batch F slice 3 (Models/ `try?`): `agent/models-try-logs` (pushed by 10:35 run, green 50781932301) **landed** d367b778 (BACKLOG Log).
@@ -114,6 +114,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-21 16:50:** Batch F slice 4b landed ee356d66. Next: Batch F last bit — `.debug` log for a malformed JSON-LD block in RecipeParser+StructuredData.swift:28 (no page content), then Large wizard: RecipeNameStepView photo tiles, WizardIntroSheet. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 15:25:** Large wizard `WizardField` landed 01b6d2c4. Next: Batch F slice 4b — rest of Utilities/ `try?` (4a did SharedImportInbox + RecipeImageStore), then Large wizard: RecipeNameStepView photo tiles (two placeholder tiles share shape), WizardIntroSheet. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 14:50:** Batch F slice 4a landed 05ec3a60. Next: Batch F slice 4b — Utilities/Recipe/ parsers (28 `try?`: RecipeParser*, TextRecipeParser, OtherApp*, IngredientLineParser, …) then `HapticManager` (7), `LocalStore`, `NutritionDatabase`: audit each, characterisation tests first. CI note: `prepare` wedged twice this run (22-min cap) — re-run once before suspecting code. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 11:50:** Batch F slice 3 landed d367b778. Next: Batch F slice 4 — Utilities/ (42 `try?`): audit each, split by subfolder if >1 CI cycle, characterisation tests first. Batch H (5) still waits for `agent/recently-deleted-v2`.
