@@ -21,31 +21,19 @@ struct BasicInfoStepView: View {
         VStack(alignment: .leading, spacing: AppTheme.spacing24) {
             WizardCard {
                 VStack(alignment: .leading, spacing: AppTheme.spacing24) {
-                    VStack(alignment: .leading, spacing: AppTheme.spacing8) {
-                        Text("Prep Time")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-
+                    WizardField("Prep Time") {
                         DurationPicker(title: "Prep Time", minutes: $prepTime, maxHours: 5)
                     }
 
                     Divider()
 
-                    VStack(alignment: .leading, spacing: AppTheme.spacing8) {
-                        Text("Cook Time")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-
+                    WizardField("Cook Time") {
                         DurationPicker(title: "Cook Time", minutes: $cookTime, maxHours: 8)
                     }
 
                     Divider()
 
-                    VStack(alignment: .leading, spacing: AppTheme.spacing8) {
-                        Text("Difficulty")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-
+                    WizardField("Difficulty") {
                         Picker("Difficulty", selection: $difficulty) {
                             ForEach(difficulties, id: \.self) { diff in
                                 Text(diff).tag(diff)
@@ -56,11 +44,7 @@ struct BasicInfoStepView: View {
 
                     Divider()
 
-                    VStack(alignment: .leading, spacing: AppTheme.spacing8) {
-                        Text("Category")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-
+                    WizardField("Category") {
                         Picker("Category", selection: $category) {
                             ForEach(categories, id: \.self) { cat in
                                 Text(cat).tag(cat)
@@ -75,11 +59,7 @@ struct BasicInfoStepView: View {
 
                     Divider()
 
-                    VStack(alignment: .leading, spacing: AppTheme.spacing8) {
-                        Text("Servings")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-
+                    WizardField("Servings") {
                         HStack {
                             Stepper(
                                 value: $servings, in: Validator.servingsRange,
@@ -105,11 +85,7 @@ struct BasicInfoStepView: View {
     }
 
     private var cuisineSection: some View {
-        VStack(alignment: .leading, spacing: AppTheme.spacing8) {
-            Text("Cuisine")
-                .font(.headline)
-                .foregroundStyle(.primary)
-
+        WizardField("Cuisine") {
             Text("Shows on the recipe — tap it there to explore more from that cuisine. (Optional)")
                 .font(.caption)
                 .adaptiveSecondaryForeground()

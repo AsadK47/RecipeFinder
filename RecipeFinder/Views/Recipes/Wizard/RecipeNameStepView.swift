@@ -24,11 +24,7 @@ struct RecipeNameStepView: View {
                         .appInputField()
                         .accessibilityIdentifier("wizard.recipeName")
 
-                    VStack(alignment: .leading, spacing: AppTheme.spacing10) {
-                        Text("Recipe Photo")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-
+                    WizardField("Recipe Photo", spacing: AppTheme.spacing10) {
                         ZStack(alignment: .topTrailing) {
                             Button(action: onPickPhoto) {
                                 Group {

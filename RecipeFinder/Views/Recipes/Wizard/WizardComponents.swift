@@ -11,3 +11,24 @@ struct WizardCard<Content: View>: View {
     }
 }
 
+/// One labelled field inside a wizard card: a headline title over its control, so every section reads the same.
+struct WizardField<Content: View>: View {
+    let title: String
+    let spacing: CGFloat
+    let content: Content
+
+    init(_ title: String, spacing: CGFloat = AppTheme.spacing8, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.spacing = spacing
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.primary)
+            content
+        }
+    }
+}
