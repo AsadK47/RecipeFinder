@@ -92,7 +92,8 @@ struct RecipeImageStore {
         removeFile(atPath: path)
     }
 
-    /// A missing file is already the wanted state; any other failure is logged, since it leaves an orphaned photo on disk.
+    /// A file gone since the `isLocalReference` check (two deletes at once) is already the wanted state; any other
+    /// failure is logged, since it leaves an orphaned photo on disk.
     private func removeFile(atPath path: String) {
         do {
             try fileManager.removeItem(atPath: path)

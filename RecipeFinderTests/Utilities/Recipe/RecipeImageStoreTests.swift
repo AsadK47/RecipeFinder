@@ -75,7 +75,7 @@ struct RecipeImageStoreTests {
         #expect(!FileManager.default.fileExists(atPath: absolutePath))
     }
 
-    @Test("deleteIfLocal on an already-missing local file is a quiet no-op that keeps other photos")
+    @Test("deleteIfLocal on a missing local file leaves other photos alone")
     func deleteIfLocalMissingFileKeepsOthers() throws {
         let directory = makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
