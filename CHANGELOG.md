@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · Steadier cooking step and share listeners · f015438c
+- For you: Next and Back on the cooking Live Activity, and recipes shared into the app, work exactly as before.
+- Behind the build: three listeners moved to Swift's async notifications, and a new code check stops the old style coming back.
+
 ## 2026-12-21 · Tidier recipe browsing code · 6a1deeee
 - For you: tapping a recipe's cuisine still opens every recipe from that cuisine, exactly as before.
 - Behind the build: the cuisine browse request moved into its own file beside the recipe filters; its existing tests and a challenge review confirmed nothing changed.

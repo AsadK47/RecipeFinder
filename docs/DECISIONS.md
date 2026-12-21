@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · Notification publishers → async sequences, slice 1 (f015438c)
+- Split by payload: the 3 payload-free sites first; ContentView's 6 carry `userInfo` (non-Sendable) and post from AppIntents near cold start, so they need their own check. Used the repo's `.map({ _ in () })` form (MealPlanningView.swift:147) for Swift 6. `continue`, not `return`, inside the loop. Trap `notification-publisher` matches `.publisher(for:` (KVO publishers too — also Combine); the ContentView ×6 allowlist only shrinks. `DayCell` dropped: Today's strip no longer exists.
+
 ## 2026-12-21 · RecipeBrowseRequest in its own file (6a1deeee)
 - Put in `Utilities/Recipe/` beside `RecipeFilterCriteria` (what it builds), not `Views/Main/`: it is pure Foundation. Tests left in `AppNavigationTests.swift` (WIP=1). Took this sub-item ahead of Batch H (5): moving `updateRecipesInBackground` now would conflict with `agent/recently-deleted-v2`, a must-ship branch that edits it.
 
