@@ -4,6 +4,10 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · Persistence swallowed errors, Batch F slice 2 (fbc4c69a)
+6 sites → do/catch logging the error (dietary decode/encode, ingredients decode/encode with the cause, `BackupArchive` collections/cookDates via `tolerantDecode`); behaviour unchanged (corrupt dietary → `DietaryInfo()`, malformed backup field → empty, recipes restore). Kept 2: `RecipePhotoSync` `modified` (nil file = usual case) and `upload`'s read (skips unreadable/non-photo files, next sync retries). Rejected: throwing on a malformed backup field (would fail a whole restore for streak dates). Pre-mortem: (1) malformed `collections` now fails restore → `decode_malformedOptionalField_stillRestoresRecipes`; (2) corrupt dietary drops the recipe → `corruptDietaryDataLoadsWithDefaults`; (3) absent keys start logging/throwing → `decode_oldArchiveWithoutCollectionsKey_decodesAsEmpty`.
+Synthesized `CodingKeys` can't be named in a member's signature (CI 50771871156) — the helper is a local func inside `init(from:)`.
+
 ## 2026-12-21 · Website renderers curl `"…"` (e955d0b2)
 One `text_html` in `website-behind-the-build.py`; `website-whats-new.py` loads it with importlib (dash-named files can't be imported normally) rather than a new shared module — one fewer file. Opening-quote rule is "start or after space/bracket/dash", deliberately simple; edge cases accepted in CHALLENGES 2026-12-21. Single quotes still all → ’ (unchanged; out of scope).
 

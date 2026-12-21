@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · Clearer records when saved data can't be read · fbc4c69a
+- For you: recipes and backups load exactly as before, even when a stored detail is damaged.
+- Behind the build: part of a sweep for errors the app used to swallow; damaged dietary details and backup fields are now written to the app's log, and new tests check a damaged one still loads the recipe and restores the rest.
+
 ## 2026-12-21 · Photos that can't load now say so · bb4b2eb4
 - For you: when you add photos to a recipe and one can't be loaded, you're told how many didn't make it, and the rest are still added.
 - Behind the build: part of a sweep for errors the app used to swallow; tests cover the message for one, some and all photos failing.
