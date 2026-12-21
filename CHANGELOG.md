@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · Shared recipes and photo clean-up keep a record of problems · 05ec3a60
+- For you: sharing recipes into the app and removing photos work exactly as before.
+- Behind the build: the sweep for swallowed errors reached the share hand-off and photo storage; a damaged shared item or a photo file that can't be removed is now written to the app's log, and new tests check the other shared items and photos stay intact.
+
 ## 2026-12-21 · Damaged recipe and shopping details are logged · d367b778
 - For you: your recipes and shopping list load exactly as before, even when a stored detail is damaged.
 - Behind the build: the sweep for swallowed errors reached recipes and shopping items; a damaged optional detail is now written to the app's log, and new tests check it still loads with its default and keeps the details beside it.

@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · Share inbox + photo store swallowed errors, Batch F slice 4a (05ec3a60)
+`SharedImportInbox` (compiled into the share extension, where `AppLogger` isn't) builds its own `Logger`; encode/queue-decode/recipe-decode misses log and keep the old fallback (drop entry / link → text). `RecipeImageStore.removeFile` ignores `CocoaError.fileNoSuchFile` (a race after the `isLocalReference` existence check) and logs other failures (orphaned file). Rejected: a log-spy seam to test the log lines (cost > value for `.error` logs).
+
 ## 2026-12-21 · Models swallowed errors, Batch F slice 3 (d367b778)
 13 optional-field decodes in `RecipeModel`/`ShoppingListModel` → local `tolerant` func (logs a present-but-malformed field, same default; absent/null still silent). Kept: 6 `NSRegularExpression` `try?` (constant or escaped patterns can't fail on user data) and the migration-only `preferredStore` read. Rejected: a shared `KeyedDecodingContainer` helper (slice 2 hit synthesized `CodingKeys` visibility limits; two 8-line copies are cheaper than the risk); log de-duplication (a bad value stays until the record is re-saved — acceptable at `.error`).
 
