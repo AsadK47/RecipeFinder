@@ -61,7 +61,7 @@ enum OtherAppExportReader {
                 do {
                     json = try Gzip.decompress(file)
                 } catch {
-                    OtherAppFields.logger.error("Skipped a Paprika entry that isn't gzip: \(error)")
+                    OtherAppFields.logger.error("Skipped a Paprika entry with unreadable gzip: \(error)")
                     return nil
                 }
                 budget -= json.count

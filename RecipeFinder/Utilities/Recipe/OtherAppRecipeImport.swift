@@ -73,8 +73,11 @@ enum OtherAppFields {
 /// One Paprika recipe (the gzipped JSON inside a `.paprikarecipes` export).
 enum PaprikaRecipeParser {
     static func parse(json: Data) -> OtherAppRecipe? {
-        guard let object = OtherAppFields.object(json, app: .paprika),
-              let name = OtherAppFields.text(object["name"]) else { return nil }
+        guard let object = OtherAppFields.object(json, app: .paprika) else { return nil }
+        guard let name = OtherAppFields.text(object["name"]) else {
+            OtherAppFields.logger.error("Skipped a Paprika entry with no name")
+            return nil
+        }
         return OtherAppRecipe(
             name: name,
             ingredients: OtherAppFields.lines(object["ingredients"] as? String),
@@ -93,8 +96,11 @@ enum PaprikaRecipeParser {
 /// One Mela recipe (a `.melarecipe` file, or one entry of a `.melarecipes` export).
 enum MelaRecipeParser {
     static func parse(json: Data) -> OtherAppRecipe? {
-        guard let object = OtherAppFields.object(json, app: .mela),
-              let name = OtherAppFields.text(object["title"]) else { return nil }
+        guard let object = OtherAppFields.object(json, app: .mela) else { return nil }
+        guard let name = OtherAppFields.text(object["title"]) else {
+            OtherAppFields.logger.error("Skipped a Mela entry with no title")
+            return nil
+        }
         return OtherAppRecipe(
             name: name,
             ingredients: OtherAppFields.lines(object["ingredients"] as? String),
