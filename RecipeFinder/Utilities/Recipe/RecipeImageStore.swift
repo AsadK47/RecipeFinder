@@ -33,7 +33,7 @@ struct RecipeImageStore {
 
         if let previousReference, isLocalReference(previousReference),
            let path = absolutePath(for: previousReference) {
-            try? fileManager.removeItem(atPath: path)
+            removeFile(atPath: path)
         }
 
         return nil
@@ -89,7 +89,18 @@ struct RecipeImageStore {
     /// Deletes the owned on-disk file (no-op for remote/missing), so removed photos don't leak orphaned files.
     func deleteIfLocal(_ reference: String) {
         guard isLocalReference(reference), let path = absolutePath(for: reference) else { return }
-        try? fileManager.removeItem(atPath: path)
+        removeFile(atPath: path)
+    }
+
+    /// A missing file is already the wanted state; any other failure is logged, since it leaves an orphaned photo on disk.
+    private func removeFile(atPath path: String) {
+        do {
+            try fileManager.removeItem(atPath: path)
+        } catch CocoaError.fileNoSuchFile {
+            return
+        } catch {
+            logger.error("Couldn't delete a recipe photo file: \(error)")
+        }
     }
 
     /// Reset: removes the whole photo folder (the cook's photos and kept web-picture copies). A missing folder is
