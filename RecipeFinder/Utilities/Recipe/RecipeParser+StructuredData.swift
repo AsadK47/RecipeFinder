@@ -1,7 +1,10 @@
 import Foundation
 import OSLog
 
-private let logger = AppLogger.logger(category: "RecipeParser")
+/// `AppLogger` isn't compiled into the share extension, so this file builds its own logger.
+private let logger = Logger(
+    subsystem: Bundle.main.bundleIdentifier ?? "com.recipefinder.app", category: "RecipeParser"
+)
 
 /// Schema.org JSON-LD parsing for `RecipeParser` — the highest-confidence path (embedded `application/ld+json` Recipe data parsed directly).
 extension RecipeParser {
