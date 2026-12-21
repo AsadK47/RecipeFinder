@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-21 21:35 Smell Batch G slice 3: `agent/kitchen-item-file` (`KitchenItem` → own Models file with `grouped` + `puttingAway`; uncalled `hasInventoryItem`, `updateInventoryItem`, `removeItem(at:)` deleted). Characterised on `agent/kitchen-item-file-char`. Pre-mortem: (1) At home sections or names change order, (2) bought food adds a second line or keeps its old date → `KitchenItemTests`; (3) a saved kitchen stops decoding → `KitchenMigrationTests`.
 - ✅ builder agent 2026-12-21 20:35 Smell Batch G slice 2: `agent/meal-time-day-order` **landed** 2b2f1089 (green 50893533074; BACKLOG Log).
 - ✅ builder agent 2026-12-21 19:45 Smell Batch G slice 1: `agent/week-shopping-summary` **landed** fd62c178 (green 50882715426 att 2; att 1 = host stall; BACKLOG Log).
 - ✅ builder agent 2026-12-21 18:35 Smell Large wizard close-out: **closed without code** (WizardIntroSheet gone since 29850eb; BasicInfoStepView has no dup left; BACKLOG Log).
