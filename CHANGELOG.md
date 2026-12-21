@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · Steadier sample cooks for screenshots · 4978c091
+- For you: your recipes, cook counts and stars work exactly as before.
+- Behind the build: the sample cooks used for App Store pictures and tests now stay saved between loads; three new tests check a recipe's cook history is kept by default and written when asked.
+
 ## 2026-12-21 · Share card never sent blank · 6bacd9c4
 - For you: if your My Cookbook share card ever fails to draw, you see "Try again" instead of sharing an empty picture.
 - Behind the build: the card's corner is checked after drawing; a test feeds the app a blank image and expects "Try again", and a challenge review found the gap that test now closes.
