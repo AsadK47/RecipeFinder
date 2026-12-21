@@ -5,9 +5,6 @@ import Testing
 /// The sums behind Groceries' "From your plan": which meals count, how amounts add up, and in what order.
 @Suite("Week shopping summary")
 struct WeekShoppingSummaryTests {
-    /// Monday 16 June 2025, so no weekday, first weekday or clock change moves a meal out of the week.
-    private let monday = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_750_075_200))
-
     private func summary(_ meals: [MealPlanModel], _ recipes: [RecipeModel]) -> WeekShoppingSummary {
         WeekShoppingSummary(meals: meals, recipes: recipes)
     }
@@ -19,46 +16,45 @@ struct WeekShoppingSummaryTests {
         )
     }
 
-    /// `night` counts days from the first; one dinner a night, so no meal replaces another.
-    private func dinner(_ recipe: RecipeModel, night: Int, servings: Int = 2, cooked: Bool = false) throws -> MealPlanModel {
-        let date = try #require(Calendar.current.date(byAdding: .day, value: night, to: monday))
-        return MealPlanModel(
-            recipeId: recipe.id, recipeName: recipe.name, date: date, mealTime: .dinner,
+    /// The date is fixed: these sums never read it (the manager picks the week).
+    private func dinner(_ recipe: RecipeModel, servings: Int = 2, cooked: Bool = false) -> MealPlanModel {
+        MealPlanModel(
+            recipeId: recipe.id, recipeName: recipe.name, date: Date(timeIntervalSince1970: 0), mealTime: .dinner,
             servings: servings, isCompleted: cooked
         )
     }
 
-    @Test func amountsAddUpInTheOrderFirstNeeded() throws {
+    @Test func amountsAddUpInTheOrderFirstNeeded() {
         let cake = recipe("Cake", [("flour", 200), ("sugar", 50)])
         let icing = recipe("Icing", [("sugar", 25), ("butter", 100)])
-        let result = try summary([dinner(cake, night: 0), dinner(icing, night: 1)], [icing, cake])
+        let result = summary([dinner(cake), dinner(icing)], [icing, cake])
         #expect(result.items.map(\.quantity) == [200, 75, 100])
         #expect(result.items.map(\.unit) == ["g", "g", "g"])
         #expect(result.mealsCovered == 2)
     }
 
-    @Test func eachMealScalesToItsOwnServingsBeforeAdding() throws {
+    @Test func eachMealScalesToItsOwnServingsBeforeAdding() {
         let cake = recipe("Cake", baseServings: 2, [("flour", 200)])
-        let result = try summary([dinner(cake, night: 0, servings: 4), dinner(cake, night: 1, servings: 1)], [cake])
+        let result = summary([dinner(cake, servings: 4), dinner(cake, servings: 1)], [cake])
         #expect(result.items.map(\.quantity) == [500])
     }
 
-    @Test func aGoneRecipeIsNamedOnceAndTheRestStillCounts() throws {
+    @Test func aGoneRecipeIsNamedOnceAndTheRestStillCounts() {
         let cake = recipe("Cake", [("flour", 200)])
         let gone = recipe("Trifle", [("custard", 300)])
         let alsoGone = recipe("Crumble", [("apples", 300)])
-        let result = try summary(
-            [dinner(gone, night: 0), dinner(cake, night: 1), dinner(alsoGone, night: 2), dinner(gone, night: 3)], [cake]
+        let result = summary(
+            [dinner(gone), dinner(cake), dinner(alsoGone), dinner(gone)], [cake]
         )
         #expect(result.missingRecipeNames == ["Trifle", "Crumble"])
         #expect(result.items.map(\.quantity) == [200])
         #expect(result.mealsCovered == 1)
     }
 
-    @Test func aCookedMealIsNeitherShoppedForNorMissing() throws {
+    @Test func aCookedMealIsNeitherShoppedForNorMissing() {
         let cake = recipe("Cake", [("flour", 200)])
         let gone = recipe("Trifle", [("custard", 300)])
-        let result = try summary([dinner(cake, night: 0, cooked: true), dinner(gone, night: 1, cooked: true)], [cake])
+        let result = summary([dinner(cake, cooked: true), dinner(gone, cooked: true)], [cake])
         #expect(result == WeekShoppingSummary(items: [], mealsCovered: 0, missingRecipeNames: []))
     }
 }
