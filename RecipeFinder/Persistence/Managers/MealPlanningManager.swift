@@ -464,25 +464,6 @@ final class MealPlanningManager: MealPlanningManaging {
         WeekShoppingSummary(meals: mealPlansForWeek(starting: startDate).meals, recipes: recipes)
     }
 
-    /// Stable order for `selected`: keeps `existing` sequence (a dragged order), slots new meals in by time of day.
-    nonisolated static func sortedOrderedMealTimes(
-        existing: [MealTime],
-        selected: Set<MealTime>,
-        minuteOfDay: (MealTime) -> Int = { $0.defaultMinuteOfDay }
-    ) -> [MealTime] {
-        // Read once up front: `minuteOfDay` is non-escaping, so the comparator closure can't hold it.
-        let minutes = Dictionary(uniqueKeysWithValues: MealTime.allCases.map { ($0, minuteOfDay($0)) })
-        let key = { (time: MealTime) in (minutes[time] ?? time.defaultMinuteOfDay, time.sortOrder) }
-        var result = existing.filter { selected.contains($0) }
-        for mealTime in selected.sorted(by: { key($0) < key($1) }) where !result.contains(mealTime) {
-            // A newly added meal slots in by when it's eaten (lunch above dinner, a 3pm snack between them), ahead of
-            // the first later meal, so any dragged order is kept.
-            let index = result.firstIndex { key($0) > key(mealTime) } ?? result.endIndex
-            result.insert(mealTime, at: index)
-        }
-        return result
-    }
-
     var recurringMealPlans: [MealPlanModel] { mealPlans.filter(\.isRecurring) }
     var plannedRecipeIDs: Set<UUID> { Set(mealPlans.map(\.recipeId)) }
 

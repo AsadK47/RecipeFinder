@@ -68,7 +68,7 @@ extension MealPlanningView {
 
     /// Puts the selected day's meals in the order they're eaten (on opening a day, or when a reminder time moves).
     func reorderDayByTime() {
-        orderedMealTimes = MealPlanningManager.sortedOrderedMealTimes(
+        orderedMealTimes = MealTime.dayOrder(
             existing: [], selected: selectedMealTimes, minuteOfDay: minuteOfDay)
     }
 

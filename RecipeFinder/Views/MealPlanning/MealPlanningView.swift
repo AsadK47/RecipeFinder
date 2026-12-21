@@ -130,7 +130,7 @@ struct MealPlanningView: View {
             rollOverToToday()
             propagateShownWeeks()
             updateSelectedMealTimes(for: selectedDate)
-            orderedMealTimes = MealPlanningManager.sortedOrderedMealTimes(
+            orderedMealTimes = MealTime.dayOrder(
                 existing: [], selected: selectedMealTimes, minuteOfDay: minuteOfDay)
             updateUseSoonLines()
         }
@@ -156,7 +156,7 @@ struct MealPlanningView: View {
             weekRequest.wrappedValue = nil
         }
         .onChange(of: selectedMealTimes) { _, newMealTimes in
-            orderedMealTimes = MealPlanningManager.sortedOrderedMealTimes(
+            orderedMealTimes = MealTime.dayOrder(
                 existing: orderedMealTimes, selected: newMealTimes, minuteOfDay: minuteOfDay)
         }
         .onChange(of: kitchenManager.inventoryItems) { _, _ in
