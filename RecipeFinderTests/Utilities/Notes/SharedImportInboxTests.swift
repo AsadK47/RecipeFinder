@@ -144,6 +144,17 @@ import Foundation
         #expect(SharedImportInbox.consumePayloads(from: defaults) == [.url("https://old.test"), .url("https://new.test")])
     }
 
+    @Test func corruptQueueEntryIsDroppedAndNeighboursKept() throws {
+        let defaults = try TestFixtures.defaults()
+        SharedImportInbox.storeURL("https://a.test", in: defaults)
+        var queue = try #require(defaults.array(forKey: "pendingSharedImportQueue") as? [Data])
+        queue.append(Data("not a payload".utf8))
+        defaults.set(queue, forKey: "pendingSharedImportQueue")
+        SharedImportInbox.storeURL("https://b.test", in: defaults)
+        #expect(SharedImportInbox.consumePayloads(from: defaults) == [.url("https://a.test"), .url("https://b.test")])
+        #expect(SharedImportInbox.consumePayloads(from: defaults).isEmpty)
+    }
+
     @Test func missingAppGroupStoresNothing() {
         #expect(SharedImportInbox.storeExtractedRecipe(Self.extracted("Soup"), in: nil) == false)
         #expect(SharedImportInbox.consumePayloads(from: nil).isEmpty)
