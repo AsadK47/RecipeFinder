@@ -124,3 +124,40 @@ struct ShoppingListModelEqualityTests {
         #expect(item == item)
     }
 }
+
+@Suite("ShoppingListModel tolerant decode")
+struct ShoppingListModelTolerantDecodeTests {
+    private func json(_ extra: String) -> Data {
+        Data("""
+        {"id":"\(UUID())","name":"Milk","quantity":2,"unit":"pt","isChecked":true,"category":"Dairy","dateAdded":0\(extra)}
+        """.utf8)
+    }
+
+    @Test("Malformed optional fields read as their defaults and the line still decodes")
+    func malformedOptionalFieldsReadAsDefaults() throws {
+        let decoded = try JSONDecoder().decode(
+            ShoppingListModel.self, from: json(#","isCompleted":"no","stores":7,"isRecurring":"yes""#)
+        )
+        #expect(decoded.name == "Milk")
+        #expect(decoded.quantity == 2)
+        #expect(decoded.isCompleted == true) // falls back to isChecked
+        #expect(decoded.stores.isEmpty)
+        #expect(decoded.isRecurring == false)
+    }
+
+    @Test("Malformed stores falls back to the legacy single store")
+    func malformedStoresFallsBackToLegacyStore() throws {
+        let decoded = try JSONDecoder().decode(
+            ShoppingListModel.self, from: json(#","stores":7,"preferredStore":"Tesco""#)
+        )
+        #expect(decoded.stores == ["Tesco"])
+    }
+
+    @Test("Readable stores win over the legacy store")
+    func storesWinOverLegacyStore() throws {
+        let decoded = try JSONDecoder().decode(
+            ShoppingListModel.self, from: json(#","stores":["Lidl"],"preferredStore":"Tesco""#)
+        )
+        #expect(decoded.stores == ["Lidl"])
+    }
+}

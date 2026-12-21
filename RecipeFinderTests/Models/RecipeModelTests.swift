@@ -488,3 +488,46 @@ struct RecipeModelDisplayTests {
         #expect(!recipe(notes: "Just a personal note").shouldAutoRefreshFromSource)
     }
 }
+
+@Suite("RecipeModel tolerant decode")
+struct RecipeModelTolerantDecodeTests {
+    /// A recipe's JSON with `overrides` written over its keys, decoded back.
+    private func decode(_ recipe: RecipeModel, overriding overrides: [String: Any]) throws -> RecipeModel {
+        let data = try JSONEncoder().encode(recipe)
+        var object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        for (key, value) in overrides { object[key] = value }
+        let patched = try JSONSerialization.data(withJSONObject: object)
+        return try JSONDecoder().decode(RecipeModel.self, from: patched)
+    }
+
+    @Test("Malformed optional fields read as their defaults and the recipe still decodes")
+    func malformedOptionalFieldsReadAsDefaults() throws {
+        let recipe = TestFixtures.recipe(name: "Dal")
+        let decoded = try decode(recipe, overriding: [
+            "tags": 5, "dietaryInfo": "vegan", "isSampleRecipe": "yes", "cookCount": "three",
+            "lastCookedAt": "yesterday", "rating": [1], "cuisine": 7, "photoNames": "a.jpg", "sourceText": 9,
+        ])
+        #expect(decoded.name == "Dal")
+        #expect(decoded.id == recipe.id)
+        #expect(decoded.tags.isEmpty)
+        #expect(decoded.dietaryInfo == DietaryInfo())
+        #expect(decoded.isSampleRecipe == false)
+        #expect(decoded.cookCount == 0)
+        #expect(decoded.lastCookedAt == nil)
+        #expect(decoded.rating == 0)
+        #expect(decoded.cuisine == nil)
+        #expect(decoded.photoNames.isEmpty)
+        #expect(decoded.sourceText == nil)
+    }
+
+    @Test("One malformed field keeps the readable fields beside it")
+    func malformedFieldKeepsNeighbours() throws {
+        var recipe = TestFixtures.recipe(name: "Dal")
+        recipe.rating = 4
+        recipe.cuisine = "Indian"
+        let decoded = try decode(recipe, overriding: ["tags": 5])
+        #expect(decoded.tags.isEmpty)
+        #expect(decoded.rating == 4)
+        #expect(decoded.cuisine == "Indian")
+    }
+}
