@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-21 18:35 Smell Large wizard close-out: **closed without code** (WizardIntroSheet gone since 29850eb; BasicInfoStepView has no dup left; BACKLOG Log).
 - ✅ builder agent 2026-12-21 17:35 Smell Large wizard slice photo tile: `agent/wizard-photo-tile` **landed** a093af7b (green 50859729894; BACKLOG Log).
 - ✅ builder agent 2026-12-21 16:35 Smell Batch F slice 4c (JSON-LD skip log): `agent/jsonld-skip-log` **landed** 5d198c70 (green 50853478510; att 1 red: share extension has no `AppLogger`; BACKLOG Log). Batch F done.
 - ✅ builder agent 2026-12-21 15:35 Smell Batch F slice 4b (Utilities/ rest): `agent/other-app-try-logs` **landed** ee356d66 (green 50836184361 att 2; att 1 cut at 41-min job cap; BACKLOG Log).
@@ -116,6 +117,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-21 18:45:** Large wizard closed (no code). Next: Launch scope order (BACKLOG Queue) — owner tickets → Inbox 🔴 → 🐞/F-codes → LAUNCH must-ship 6 Launch kit → user-visible 🟡; Smells A→F + Large wizard are done, so take Batch G (Large Class managers) only if none of those has an agent-doable item. Batch H (5) still waits for `agent/recently-deleted-v2` (privacy.html guardrail).
 **Done 2026-12-21 18:20:** wizard photo tile landed a093af7b. Next: Large wizard — `BasicInfoStepView` (137 lines) review, then `WizardIntroSheet`; characterise first. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 17:55:** Batch F done (5d198c70). Next: Large wizard — `RecipeNameStepView` photo tiles (two placeholder tiles share shape), then `BasicInfoStepView`, `WizardIntroSheet`; characterise first. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 16:50:** Batch F slice 4b landed ee356d66. Next: Batch F last bit — `.debug` log for a malformed JSON-LD block in RecipeParser+StructuredData.swift:28 (no page content), then Large wizard: RecipeNameStepView photo tiles, WizardIntroSheet. Batch H (5) still waits for `agent/recently-deleted-v2`.
