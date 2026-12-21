@@ -113,8 +113,8 @@ enum GroceriesMode: String, CaseIterable, Identifiable {
         !listIsEmpty || card == .fromPlan
     }
 
-    /// Whether a tick just completed the list. The count must have gone up: deleting the last unticked item also
-    /// leaves everything ticked, and that isn't a finished shop.
+    /// Whether a tick just completed the list. The count must have gone up: deleting a ticked item from a
+    /// finished list also leaves everything ticked, and that isn't a finished shop.
     static func finishesList(checkedBefore: Int, checkedNow: Int, total: Int) -> Bool {
         checkedNow == total && checkedNow > checkedBefore
     }
