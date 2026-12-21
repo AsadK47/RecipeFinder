@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-21 06:35 Inbox 🐞 share card can ship blank: `agent/share-card-blank-guard` — `CookbookShareCard.drawnOrNil` corner guard back in `render` (single draw, no loop; test retry kept). Pre-mortem: (1) blank card shared → `undrawnBitmapIsNotACard` (clear 64×64 → nil); (2) guard rejects real cards → `solidBitmapIsACard` + every render test `#require`s a card; (3) "Try again" unreachable → render returns nil on blank, sheet sets `renderFailed`.
+- ✅ builder agent 2026-12-21 06:35 Inbox 🐞 share card can ship blank: `agent/share-card-blank-guard` **landed** 6bacd9c4 (green 50744469284; BACKLOG Log).
 - ✅ builder agent 2026-12-21 05:35 Smell Batch H renderer curls `"…"`: `agent/curly-double-quotes` **landed** e955d0b2 (green Script tests 50736600970; BACKLOG Log).
 - ✅ builder agent 2026-12-21 03:35 Smell Batch H share-card plain render: `agent/share-card-plain-render` **landed** aa7ca743 (green 50722317997; BACKLOG Log).
 - ✅ builder agent 2026-12-21 02:35 Smell Batch H `.onReceive` slice 2: **closed without code** — ContentView ×6 kept (cold-start notification-tap race; challenger UNSAFE, verified MealPlanningManager.swift:89); allowlist reason rewritten (BACKLOG Log).
@@ -107,6 +107,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-21 07:15:** share card blank guard landed 6bacd9c4. Next: Inbox 🟡 seeds drop cook history (`ShowcaseSeed.swift:93-97`; check UI tests/screenshots first) or the next Smell below Batch H. (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 05:50:** renderer curls `"…"` landed e955d0b2. Batch H now only has (5) `updateRecipesInBackground` → `+RecipeBatchWrites`, which waits for `agent/recently-deleted-v2` (blocked on website privacy.html). Next: take the next Smell below Batch H in BACKLOG (or a must-ship/Inbox item if one unblocks).
 **Done 2026-12-21 04:45:** whats-new reads CHANGELOG → Needs owner (which entries; ⭐ marker). Next: Batch H — renderer curls `"…"` (`text_html` in `tools/website-behind-the-build.py` + `website-whats-new.py:47`), test first, own branch. (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 04:05:** share-card plain render landed aa7ca743. Next: Batch H — whats-new reads CHANGELOG (find the What's New source first; characterise with a test), own branch. Then renderer curls `"…"`. (5) still waits for `agent/recently-deleted-v2`.

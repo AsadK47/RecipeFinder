@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · Share card never sent blank · 6bacd9c4
+- For you: if your My Cookbook share card ever fails to draw, you see "Try again" instead of sharing an empty picture.
+- Behind the build: the card's corner is checked after drawing; a test feeds the app a blank image and expects "Try again", and a challenge review found the gap that test now closes.
+
 ## 2026-12-21 · Simpler cookbook share card · aa7ca743
 - For you: sharing a My Cookbook page still makes the same picture of your dish, its name, when you made it and your stars.
 - Behind the build: the card is now drawn in one pass; the extra redraw that only ever helped a busy test machine moved into the tests themselves.

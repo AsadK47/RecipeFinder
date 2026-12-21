@@ -20,6 +20,7 @@ One `text_html` in `website-behind-the-build.py`; `website-whats-new.py` loads i
 - Kept `init(from: RecipeModel)` inside the struct body so Swift synthesizes no memberwise init in place of the deleted one. Found the 21:35 run already owned Batch H (2) on `agent/scroll-fade-dead-layer` (same slug, CI running) — left it to that run instead of a duplicate branch.
 
 ## 2026-12-20 · One list of ingredient descriptors (47bc9287..c37b8220)
+- **Share card blank guard** (2026-12-21, CHALLENGES 2026-12-21 [Break]): aa7ca743 dropped the retry loop *and* the corner guard; only the loop was the smell. `render` draws once and returns `drawnOrNil` (alpha 255 at (2,2), card background black) → nil → "Try again". Test-side retry kept for CI stalls. `render(draw:)` seam so a test proves a blank bitmap through `render` is nil (challenger F1). Pre-mortem: blank shared → `blankRenderIsNil`; real card rejected → `solidBitmapIsACard` + render tests `#require`; "Try again" unreachable → nil path sets `renderFailed`.
 - **Share card plain render** (2026-12-21, CHALLENGES 2026-11-24 [Simplify]): `CookbookShareCard.render` draws once and
   returns `ImageRenderer.uiImage`; `isDrawn` + the 2-attempt loop go (only evidence was CI stalls 45101329693/45135500689,
   no device report). The retry moves to the tests: a helper renders up to 3× with a 200 ms sleep between, accepting the
