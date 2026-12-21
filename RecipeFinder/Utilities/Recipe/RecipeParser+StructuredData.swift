@@ -1,4 +1,7 @@
 import Foundation
+import OSLog
+
+private let logger = AppLogger.logger(category: "RecipeParser")
 
 /// Schema.org JSON-LD parsing for `RecipeParser` — the highest-confidence path (embedded `application/ld+json` Recipe data parsed directly).
 extension RecipeParser {
@@ -18,14 +21,18 @@ extension RecipeParser {
         let nsString = html as NSString
         let matches = regex.matches(in: html, options: [], range: NSRange(location: 0, length: nsString.length))
 
-        for match in matches {
+        for (index, match) in matches.enumerated() {
             guard match.numberOfRanges > 1 else { continue }
 
             let jsonRange = match.range(at: 1)
             let jsonString = nsString.substring(with: jsonRange)
 
-            guard let jsonData = jsonString.data(using: .utf8),
-                  let json = try? JSONSerialization.jsonObject(with: jsonData) else {
+            let json: Any
+            do {
+                json = try JSONSerialization.jsonObject(with: Data(jsonString.utf8))
+            } catch {
+                // Pages often carry broken JSON-LD beside the good block; skip it and try the next one.
+                logger.debug("Skipped malformed JSON-LD block \(index, privacy: .public) of \(matches.count, privacy: .public): \(error)")
                 continue
             }
 
