@@ -75,6 +75,19 @@ struct RecipeImageStoreTests {
         #expect(!FileManager.default.fileExists(atPath: absolutePath))
     }
 
+    @Test("deleteIfLocal on an already-missing local file is a quiet no-op that keeps other photos")
+    func deleteIfLocalMissingFileKeepsOthers() throws {
+        let directory = makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = RecipeImageStore(documentsDirectory: directory)
+        let kept = try #require(store.persist(makeImage(), recipeId: UUID()))
+
+        store.deleteIfLocal("RecipeImages/\(UUID().uuidString).jpg")
+
+        let keptPath = try #require(store.absolutePath(for: kept))
+        #expect(FileManager.default.fileExists(atPath: keptPath))
+    }
+
     @Test("deleteIfLocal ignores remote URLs")
     func deleteIfLocalIgnoresRemote() {
         let directory = makeTempDirectory()
