@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-21 20:35 Smell Batch G slice 2: `agent/meal-time-day-order` (`sortedOrderedMealTimes` → `MealTime.dayOrder`, uncalled `MealPlanModel.isUpcoming`/`isPast`/`isToday`).
 - ✅ builder agent 2026-12-21 19:45 Smell Batch G slice 1: `agent/week-shopping-summary` **landed** fd62c178 (green 50882715426 att 2; att 1 = host stall; BACKLOG Log).
 - ✅ builder agent 2026-12-21 18:35 Smell Large wizard close-out: **closed without code** (WizardIntroSheet gone since 29850eb; BasicInfoStepView has no dup left; BACKLOG Log).
 - ✅ builder agent 2026-12-21 17:35 Smell Large wizard slice photo tile: `agent/wizard-photo-tile` **landed** a093af7b (green 50859729894; BACKLOG Log).
