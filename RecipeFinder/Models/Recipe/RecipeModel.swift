@@ -1,6 +1,8 @@
 import Foundation
 import SwiftUI
 
+private let recipeModelLogger = AppLogger.logger(category: "RecipeModel")
+
 struct RecipeModel: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
     let name: String
@@ -102,15 +104,25 @@ struct RecipeModel: Identifiable, Codable, Hashable {
         notes               = try c.decode(String.self,        forKey: .notes)
         imageName           = try c.decodeIfPresent(String.self,   forKey: .imageName)
         isFavorite          = try c.decode(Bool.self,              forKey: .isFavorite)
-        tags                = (try? c.decodeIfPresent([String].self,   forKey: .tags))       ?? []
-        dietaryInfo         = (try? c.decodeIfPresent(DietaryInfo.self, forKey: .dietaryInfo)) ?? DietaryInfo()
-        isSampleRecipe      = (try? c.decodeIfPresent(Bool.self,       forKey: .isSampleRecipe)) ?? false
-        cookCount           = (try? c.decodeIfPresent(Int.self,        forKey: .cookCount))   ?? 0
-        lastCookedAt        =  try? c.decodeIfPresent(Date.self,       forKey: .lastCookedAt)
-        rating              = (try? c.decodeIfPresent(Int.self,        forKey: .rating))      ?? 0
-        cuisine             =  try? c.decodeIfPresent(String.self,     forKey: .cuisine)
-        photoNames          = (try? c.decodeIfPresent([String].self,   forKey: .photoNames))  ?? []
-        sourceText          =  try? c.decodeIfPresent(String.self,     forKey: .sourceText)
+        // Added after v1: absent reads as the default; present-but-malformed also reads as the default so the recipe
+        // still loads, and is logged.
+        func tolerant<T: Decodable>(_ type: T.Type, _ key: CodingKeys) -> T? {
+            do {
+                return try c.decodeIfPresent(type, forKey: key)
+            } catch {
+                recipeModelLogger.error("⚠️ Recipe field '\(key.stringValue, privacy: .public)' unreadable, using its default: \(error.localizedDescription)")
+                return nil
+            }
+        }
+        tags                = tolerant([String].self,    .tags)          ?? []
+        dietaryInfo         = tolerant(DietaryInfo.self, .dietaryInfo)   ?? DietaryInfo()
+        isSampleRecipe      = tolerant(Bool.self,        .isSampleRecipe) ?? false
+        cookCount           = tolerant(Int.self,         .cookCount)     ?? 0
+        lastCookedAt        = tolerant(Date.self,        .lastCookedAt)
+        rating              = tolerant(Int.self,         .rating)        ?? 0
+        cuisine             = tolerant(String.self,      .cuisine)
+        photoNames          = tolerant([String].self,    .photoNames)    ?? []
+        sourceText          = tolerant(String.self,      .sourceText)
     }
     
     // Mirror the fields `==` compares, not just `id`, so content-keyed caches invalidate on rating/photo changes.

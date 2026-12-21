@@ -1,5 +1,7 @@
 import Foundation
 
+private let shoppingListModelLogger = AppLogger.logger(category: "ShoppingListModel")
+
 struct ShoppingListModel: Identifiable, Codable, Hashable {
     // Synthesized (all-field) Equatable/Hashable on purpose: id-only equality made SwiftUI treat a checked or re-quantified
     // item as unchanged, so its row never redrew. Look items up by `id` explicitly instead.
@@ -44,18 +46,28 @@ struct ShoppingListModel: Identifiable, Codable, Hashable {
         quantity       = try c.decode(Int.self,    forKey: .quantity)
         unit           = try c.decode(String.self, forKey: .unit)
         isChecked      = try c.decode(Bool.self,   forKey: .isChecked)
-        isCompleted    = (try? c.decodeIfPresent(Bool.self, forKey: .isCompleted)) ?? isChecked
+        // Added after v1: absent reads as the default; present-but-malformed also reads as the default so the line
+        // still loads, and is logged.
+        func tolerant<T: Decodable>(_ type: T.Type, _ key: CodingKeys) -> T? {
+            do {
+                return try c.decodeIfPresent(type, forKey: key)
+            } catch {
+                shoppingListModelLogger.error("⚠️ Shopping field '\(key.stringValue, privacy: .public)' unreadable, using its default: \(error.localizedDescription)")
+                return nil
+            }
+        }
+        isCompleted    = tolerant(Bool.self, .isCompleted) ?? isChecked
         category       = try c.decode(String.self, forKey: .category)
         dateAdded      = try c.decode(Date.self,   forKey: .dateAdded)
-        if let decodedStores = try? c.decodeIfPresent([String].self, forKey: .stores) {
+        if let decodedStores = tolerant([String].self, .stores) {
             stores = decodedStores
         } else if let legacy = try? decoder.container(keyedBy: LegacyKeys.self).decodeIfPresent(String.self, forKey: .preferredStore) {
-            // Older builds tagged at most one store per item.
+            // Older builds tagged at most one store per item. Migration-only key: unreadable means no legacy store.
             stores = [legacy]
         } else {
             stores = []
         }
-        isRecurring    = (try? c.decodeIfPresent(Bool.self, forKey: .isRecurring)) ?? false
+        isRecurring    = tolerant(Bool.self, .isRecurring) ?? false
     }
 }
 
