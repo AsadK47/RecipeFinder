@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-21 Smell Batch G slice 4: `agent/shopping-list-edits` (`ShoppingListManager` 408 lines → list rules on `ShoppingListModel`; characterised first on `-char`).
 - ✅ builder agent 2026-12-21 21:35 Smell Batch G slice 3: `agent/kitchen-item-file` **landed** c5fe7f2a (green 50905141946; BACKLOG Log).
 - ✅ builder agent 2026-12-21 20:35 Smell Batch G slice 2: `agent/meal-time-day-order` **landed** 2b2f1089 (green 50893533074; BACKLOG Log).
 - ✅ builder agent 2026-12-21 19:45 Smell Batch G slice 1: `agent/week-shopping-summary` **landed** fd62c178 (green 50882715426 att 2; att 1 = host stall; BACKLOG Log).
@@ -206,6 +207,10 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Groceries list rules leave the manager** (2026-12-21, `agent/shopping-list-edits`): pre-mortem — (1) a re-added ticked food
+  keeps its old amount or tick → `addingATickedFoodStartsAFreshAmountToBuy`; (2) clearing one shop's basket takes another's ticks
+  or a staple → `clearingNamedItemsRemovesTickedOneOffsUnticksStaplesAndLeavesTheRest`; (3) renaming or deleting a store drops an
+  item's other stores → `renamingAStoreKeepsEachItemsOtherStoresInPlace`, `deletingAStoreKeepsEachItemsOtherStores`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
