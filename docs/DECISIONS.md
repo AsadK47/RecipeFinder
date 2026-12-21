@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · Wizard field labels, Large wizard slice (01b6d2c4)
+`WizardField(title, spacing: = 8)` holds the headline-title stack; Recipe Photo passes 10 pt to keep its spacing. Title is `LocalizedStringKey`, not `String` (a `String` takes `Text`'s verbatim init and would drop the titles from a future String Catalog). Left out on purpose: Additional Photos (title shares an HStack with "Up to 4") and Tags (12 pt, no `.primary`) — different shapes. Rejected: splitting files (moves lines, doesn't cut them).
+
 ## 2026-12-21 · Share inbox + photo store swallowed errors, Batch F slice 4a (05ec3a60)
 `SharedImportInbox` (compiled into the share extension, where `AppLogger` isn't) builds its own `Logger`; encode/queue-decode/recipe-decode misses log and keep the old fallback (drop entry / link → text). `RecipeImageStore.removeFile` ignores `CocoaError.fileNoSuchFile` (a race after the `isLocalReference` existence check) and logs other failures (orphaned file). Rejected: a log-spy seam to test the log lines (cost > value for `.error` logs).
 

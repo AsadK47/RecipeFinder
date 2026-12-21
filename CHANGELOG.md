@@ -17,6 +17,10 @@ anything else between entries):
 - For you: sharing recipes into the app and removing photos work exactly as before.
 - Behind the build: the sweep for swallowed errors reached the share hand-off and photo storage; a damaged shared item or a photo file that can't be removed is now written to the app's log, and new tests check the other shared items and photos stay intact.
 
+## 2026-12-21 · Recipe editor fields share one layout · 01b6d2c4
+- For you: the recipe editor looks and works exactly as before.
+- Behind the build: the editor's seven labelled fields now draw through one shared piece, so they stay consistent as the editor grows; a reviewer and a challenger checked the layout matches line for line.
+
 ## 2026-12-21 · Damaged recipe and shopping details are logged · d367b778
 - For you: your recipes and shopping list load exactly as before, even when a stored detail is damaged.
 - Behind the build: the sweep for swallowed errors reached recipes and shopping items; a damaged optional detail is now written to the app's log, and new tests check it still loads with its default and keeps the details beside it.
