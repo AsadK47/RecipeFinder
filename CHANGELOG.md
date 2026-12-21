@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · One path for saving recipe edits · bcb2aa3b
+- For you: editing a recipe saves exactly as before — your cook count stays, and a removed photo stays removed.
+- Behind the build: edits now share the save code new recipes use; new tests check every field one by one, and a deliberately broken copy proved they catch a lost photo change.
+
 ## 2026-12-20 · Tidier recipe saving code · 91d5fe6e
 - For you: recipes save, edit and sync exactly as before.
 - Behind the build: an unused setup path was removed; a reviewer confirmed every save already goes through the one remaining path.

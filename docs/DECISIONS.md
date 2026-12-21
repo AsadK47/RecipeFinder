@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · updateRecipe goes through populate (bcb2aa3b)
+- Kept two differences as explicit overrides after `populate` rather than changing it: cook history is read before and restored unless `includingCookHistory` (same pattern as `updateRecipesInBackground`); `imageName` is re-written as the model's optional, because `populate` stores a new recipe's missing photo as "" and `RecipeRefreshSheet` reads `imageName != nil` (a removed photo would show "Current image"). Rejected: making `populate` write nil — changes what `saveRecipe` stores for new recipes. `populate` also re-writes `id` with the same value; `readHistory` checks only the entity, so harmless.
+
 ## 2026-12-20 · RecipeSaveParameters has one init (91d5fe6e)
 - Kept `init(from: RecipeModel)` inside the struct body so Swift synthesizes no memberwise init in place of the deleted one. Found the 21:35 run already owned Batch H (2) on `agent/scroll-fade-dead-layer` (same slug, CI running) — left it to that run instead of a duplicate branch.
 
