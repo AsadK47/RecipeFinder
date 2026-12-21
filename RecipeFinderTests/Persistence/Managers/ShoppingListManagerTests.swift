@@ -25,8 +25,6 @@ final class ShoppingListManagerTests: XCTestCase {
 
     func testInitialState_isEmpty() {
         XCTAssertTrue(sut.items.isEmpty)
-        XCTAssertEqual(sut.uncheckedCount(), 0)
-        XCTAssertEqual(sut.checkedCount(), 0)
     }
 
     // MARK: - addItem
@@ -162,13 +160,13 @@ final class ShoppingListManagerTests: XCTestCase {
         XCTAssertEqual(sut.items.count, 1)
     }
 
-    // MARK: - clearCheckedItems
+    // MARK: - clearChecked
 
-    func testClearCheckedItems_removesOnlyChecked() {
+    func testClearChecked_removesOnlyChecked() {
         sut.addItem(name: "Checked")
         sut.addItem(name: "Unchecked")
         sut.toggleItem(at: 0)
-        sut.clearCheckedItems()
+        sut.clearChecked(ids: Set(sut.items.map(\.id)))
         XCTAssertEqual(sut.items.count, 1)
         XCTAssertFalse(sut.items[0].isChecked)
     }
@@ -180,28 +178,6 @@ final class ShoppingListManagerTests: XCTestCase {
         sut.addItem(name: "B")
         sut.clearAllItems()
         XCTAssertTrue(sut.items.isEmpty)
-    }
-
-    // MARK: - groupedItems
-
-    func testGroupedItems_groupsByCategory() {
-        sut.addItem(name: "Apples", category: "Produce")
-        sut.addItem(name: "Bananas", category: "Produce")
-        sut.addItem(name: "Milk", category: "Dairy & Eggs")
-        let groups = sut.groupedItems()
-        XCTAssertEqual(groups.count, 2)
-        let dairyGroup = groups.first { $0.category == "Dairy & Eggs" }
-        XCTAssertEqual(dairyGroup?.items.count, 1)
-    }
-
-    // MARK: - uncheckedCount / checkedCount
-
-    func testUncheckedCount_countsUncheckItems() {
-        sut.addItem(name: "A")
-        sut.addItem(name: "B")
-        sut.toggleItem(at: 0)
-        XCTAssertEqual(sut.uncheckedCount(), 1)
-        XCTAssertEqual(sut.checkedCount(), 1)
     }
 
     // MARK: - Recurring / staple items
@@ -225,7 +201,7 @@ final class ShoppingListManagerTests: XCTestCase {
         sut.addItem(name: "Eggs")
         sut.toggleRecurring(at: 0)
         sut.toggleItem(at: 0)
-        sut.clearCheckedItems()
+        sut.clearChecked(ids: Set(sut.items.map(\.id)))
         XCTAssertEqual(sut.items.count, 1)
         XCTAssertFalse(sut.items[0].isChecked)
         XCTAssertTrue(sut.items[0].isRecurring)
@@ -234,7 +210,7 @@ final class ShoppingListManagerTests: XCTestCase {
     func testClearChecked_nonRecurringCheckedItem_isRemoved() {
         sut.addItem(name: "Butter")
         sut.toggleItem(at: 0)
-        sut.clearCheckedItems()
+        sut.clearChecked(ids: Set(sut.items.map(\.id)))
         XCTAssertTrue(sut.items.isEmpty)
     }
 

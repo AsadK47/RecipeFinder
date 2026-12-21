@@ -1,0 +1,85 @@
+import Foundation
+
+/// How Groceries' list changes: each rule takes the lines and returns the new ones; `ShoppingListManager` saves them.
+extension ShoppingListModel {
+    /// `items` with `quantity` more of a food; `isNew` is false when a line already there took it.
+    static func adding(
+        name: String, quantity: Int, unit: String, category: String?, to items: [ShoppingListModel]
+    ) -> (items: [ShoppingListModel], isNew: Bool) {
+        var updated = items
+        // Merge only when food AND unit match — summing across units ("200 g" + "2 cups") would be meaningless, so differing units stay as separate lines.
+        // Same key as Groceries' ✓ (`strictFoodKey`), so "Courgette" tops up a listed "Zucchini" the ✓ calls added.
+        let foodKey = IngredientNormalizer.strictFoodKey(name)
+        guard let index = updated.firstIndex(where: {
+            IngredientNormalizer.strictFoodKey($0.name) == foodKey
+                && UnitConversion.canonicalUnit($0.unit) == UnitConversion.canonicalUnit(unit)
+        }) else {
+            let aisle = CategoryClassifier.normalizedCategory(category, for: name)
+            updated.append(ShoppingListModel(name: name, quantity: quantity, unit: unit, category: aisle))
+            return (updated, true)
+        }
+        if updated[index].isChecked {
+            // A ticked line is already bought: what's added now is to buy, so it starts a fresh unticked amount.
+            updated[index].isChecked = false
+            updated[index].isCompleted = false
+            updated[index].quantity = quantity
+        } else {
+            updated[index].quantity = min(updated[index].quantity + quantity, maxQuantity)
+        }
+        return (updated, false)
+    }
+
+    /// What *Put away* moves At home: ticked one-off items (staples stay on the list for next time).
+    static func boughtToPutAway(_ items: [ShoppingListModel]) -> [String] {
+        items.filter { $0.isChecked && !$0.isRecurring }.map(\.name)
+    }
+
+    /// `items` without the ticked ones in `ids`: one-offs leave, staples stay unticked. Unticked ids are ignored.
+    static func clearingTicked(_ ids: Set<UUID>, from items: [ShoppingListModel]) -> [ShoppingListModel] {
+        items.compactMap { $0.isChecked && ids.contains($0.id) ? $0.keptForNextTime : $0 }
+    }
+
+    /// What a full clear leaves: the staples, unticked.
+    static func clearingAll(_ items: [ShoppingListModel]) -> [ShoppingListModel] {
+        items.compactMap(\.keptForNextTime)
+    }
+
+    /// A staple, unticked; nil for a one-off, which leaves the list when it's cleared.
+    private var keptForNextTime: ShoppingListModel? {
+        guard isRecurring else { return nil }
+        var staple = self
+        staple.isChecked = false
+        return staple
+    }
+
+    /// `items` with `store` set on (or taken off) every one in `ids`.
+    static func settingStore(
+        _ store: String, assigned: Bool, on ids: Set<UUID>, in items: [ShoppingListModel]
+    ) -> [ShoppingListModel] {
+        items.map { item in
+            guard ids.contains(item.id) else { return item }
+            var updated = item
+            updated.stores.removeAll { $0 == store }
+            if assigned { updated.stores.append(store) }
+            return updated
+        }
+    }
+
+    /// `items` with `store` called `newName` wherever it's set.
+    static func renamingStore(_ store: String, to newName: String, in items: [ShoppingListModel]) -> [ShoppingListModel] {
+        items.map { item in
+            var updated = item
+            updated.stores = item.stores.map { $0 == store ? newName : $0 }
+            return updated
+        }
+    }
+
+    /// `stores`, then any other store `items` carry, in the order they first appear.
+    static func stores(_ stores: [String], addingThoseOn items: [ShoppingListModel]) -> [String] {
+        var all = stores
+        for store in items.flatMap(\.stores) where !all.contains(store) {
+            all.append(store)
+        }
+        return all
+    }
+}

@@ -180,11 +180,11 @@ import Foundation
         #expect(manager.items.count == 1)
     }
 
-    @Test func clearCheckedItems_removesOnlyCheckedItems() {
+    @Test func clearChecked_removesOnlyCheckedItems() {
         let manager = makeManager()
         manager.addIngredients(from: recipe(ingredients: [ing("Salt"), ing("Pepper"), ing("Cumin")]))
         manager.toggleItem(at: 0)
-        manager.clearCheckedItems()
+        manager.clearChecked(ids: Set(manager.items.map(\.id)))
         #expect(manager.items.count == 2)
         #expect(manager.items.allSatisfy { !$0.isChecked })
     }

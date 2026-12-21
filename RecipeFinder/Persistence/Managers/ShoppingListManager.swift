@@ -22,7 +22,6 @@ protocol ShoppingListManaging: AnyObject, Observable {
     func toggleItem(at index: Int)
     func toggleRecurring(at index: Int)
     func deleteItem(at index: Int)
-    func clearCheckedItems()
     /// Clears these ticked items only (one-offs leave, staples untick) — a shop at one store leaves other stores' ticks.
     func clearChecked(ids: Set<UUID>)
     func clearAllItems()
@@ -36,7 +35,7 @@ extension ShoppingListManaging {
     /// so the plan's card doesn't ask for them again. Unticked ids are ignored.
     func putAway(_ ids: Set<UUID>, into kitchen: any KitchenInventoryManaging) {
         let bought = items.filter { ids.contains($0.id) && $0.isChecked }
-        kitchen.putAway(ShoppingListManager.boughtToPutAway(bought))
+        kitchen.putAway(ShoppingListModel.boughtToPutAway(bought))
         clearChecked(ids: Set(bought.map(\.id)))
     }
 }
@@ -138,22 +137,14 @@ final class ShoppingListManager: ShoppingListManaging {
             updateAisleOrder { $0.keepShops(saved) }
             return
         }
-        var seeded: [String] = []
-        for store in items.flatMap(\.stores) where !seeded.contains(store) {
-            seeded.append(store)
-        }
-        saveStores(seeded)
+        saveStores(ShoppingListModel.stores([], addingThoseOn: items))
     }
 
     private func saveStores(_ newStores: [String]) {
         stores = newStores
         storesMirror.save(newStores)
     }
-    
-    func getItems() -> [ShoppingListModel] {
-        return items
-    }
-    
+
     private func saveItems(_ newItems: [ShoppingListModel]) {
         items = newItems
         itemsMirror.save(newItems)
@@ -163,10 +154,7 @@ final class ShoppingListManager: ShoppingListManaging {
     func merge(_ incoming: [ShoppingListModel]) {
         saveItems(BackupMerge.merged(existing: items, incoming: incoming))
         // Restored tags must exist as stores, or their filter chips would be missing.
-        var merged = stores
-        for store in items.flatMap(\.stores) where !merged.contains(store) {
-            merged.append(store)
-        }
+        let merged = ShoppingListModel.stores(stores, addingThoseOn: items)
         if merged != stores { saveStores(merged) }
     }
 
@@ -186,9 +174,7 @@ final class ShoppingListManager: ShoppingListManaging {
     }
 
     func addItem(name: String, quantity: Int = 1, unit: String = "", category: String? = nil) {
-        var items = getItems()
         let trimmedName = name.trimmed
-        let trimmedUnit = unit.trimmed
         guard !trimmedName.isEmpty else {
             logger.error("❌ ShoppingListManager: Empty item name")
             return
@@ -206,38 +192,22 @@ final class ShoppingListManager: ShoppingListManaging {
             return
         }
         
-        // Merge only when food AND unit match — summing across units ("200 g" + "2 cups") would be meaningless, so differing units stay as separate lines.
-        // Same key as Groceries' ✓ (`strictFoodKey`), so "Courgette" tops up a listed "Zucchini" the ✓ calls added.
-        let foodKey = IngredientNormalizer.strictFoodKey(trimmedName)
-        if let existingIndex = items.firstIndex(where: {
-            IngredientNormalizer.strictFoodKey($0.name) == foodKey
-                && UnitConversion.canonicalUnit($0.unit) == UnitConversion.canonicalUnit(trimmedUnit)
-        }) {
-            logger.debug("✅ ShoppingListManager: Updating existing item '\(trimmedName)'")
-            if items[existingIndex].isChecked {
-                // A ticked line is already bought: what's added now is to buy, so it starts a fresh unticked amount.
-                items[existingIndex].isChecked = false
-                items[existingIndex].isCompleted = false
-                items[existingIndex].quantity = quantity
-            } else {
-                items[existingIndex].quantity = min(items[existingIndex].quantity + quantity, ShoppingListModel.maxQuantity)
-            }
-            saveItems(items)
+        let added = ShoppingListModel.adding(
+            name: trimmedName, quantity: quantity, unit: unit.trimmed, category: category, to: items
+        )
+        saveItems(added.items)
+        guard added.isNew else {
+            logger.debug("✅ ShoppingListManager: Updated existing item '\(trimmedName)'")
             HapticManager.shared.light()
             return
         }
-        
-        let detectedCategory = CategoryClassifier.normalizedCategory(category, for: trimmedName)
-        let newItem = ShoppingListModel(name: trimmedName, quantity: quantity, unit: trimmedUnit, category: detectedCategory)
-        items.append(newItem)
-        logger.debug("✅ ShoppingListManager: Added '\(trimmedName)' in category '\(detectedCategory)'. Total items: \(items.count)")
-        saveItems(items)
+        logger.debug("✅ ShoppingListManager: Added '\(trimmedName)'. Total items: \(added.items.count)")
         HapticManager.shared.medium()
         badgeManager.unlockBadge(.shoppingExpert)
     }
     
     func updateCategory(at index: Int, category: String) {
-        var items = getItems()
+        var items = self.items
         guard index < items.count else { return }
         items[index].category = category
         saveItems(items)
@@ -262,11 +232,7 @@ final class ShoppingListManager: ShoppingListManaging {
         renamed[index] = valid
         saveStores(renamed)
         updateAisleOrder { $0.renameShop(store, to: valid) }
-        saveItems(items.map { item in
-            var updated = item
-            updated.stores = item.stores.map { $0 == store ? valid : $0 }
-            return updated
-        })
+        saveItems(ShoppingListModel.renamingStore(store, to: valid, in: items))
         return .renamed
     }
 
@@ -276,11 +242,7 @@ final class ShoppingListManager: ShoppingListManaging {
         saveStores(stores.filter { $0 != store })
         updateAisleOrder { $0.forgetShop(store) }
         guard items.contains(where: { $0.stores.contains(store) }) else { return }
-        saveItems(items.map { item in
-            var updated = item
-            updated.stores.removeAll { $0 == store }
-            return updated
-        })
+        saveItems(ShoppingListModel.settingStore(store, assigned: false, on: Set(items.map(\.id)), in: items))
     }
 
     func learnAisleOrder(from ticks: [ShopTick], store: String?) {
@@ -298,28 +260,12 @@ final class ShoppingListManager: ShoppingListManaging {
 
     /// Tags (or untags) every item in `ids` with `store` in one save.
     func setStore(_ store: String, assigned: Bool, forItemIDs ids: Set<UUID>) {
-        saveItems(items.map { item in
-            guard ids.contains(item.id) else { return item }
-            var updated = item
-            updated.stores.removeAll { $0 == store }
-            if assigned { updated.stores.append(store) }
-            return updated
-        })
+        saveItems(ShoppingListModel.settingStore(store, assigned: assigned, on: ids, in: items))
         HapticManager.shared.selection()
     }
     
-    func updateName(at index: Int, name: String) {
-        var items = getItems()
-        guard index < items.count else { return }
-        let trimmedName = name.trimmed
-        guard !trimmedName.isEmpty else { return }
-        
-        items[index].name = trimmedName
-        saveItems(items)
-    }
-    
     func toggleItem(at index: Int) {
-        var items = getItems()
+        var items = self.items
         guard index < items.count else { return }
         items[index].isChecked.toggle()
         
@@ -333,7 +279,7 @@ final class ShoppingListManager: ShoppingListManaging {
     }
     
     func updateQuantity(at index: Int, quantity: Int) {
-        var items = getItems()
+        var items = self.items
         guard index < items.count else { return }
         guard quantity > 0, quantity <= ShoppingListModel.maxQuantity else { 
             HapticManager.shared.error()
@@ -345,64 +291,30 @@ final class ShoppingListManager: ShoppingListManaging {
     }
     
     func deleteItem(at index: Int) {
-        var items = getItems()
+        var items = self.items
         guard index < items.count else { return }
         items.remove(at: index)
         HapticManager.shared.delete()
         saveItems(items)
     }
     
-    /// What *Put away* moves At home: ticked one-off items (staples stay on the list for next time).
-    nonisolated static func boughtToPutAway(_ items: [ShoppingListModel]) -> [String] {
-        items.filter { $0.isChecked && !$0.isRecurring }.map(\.name)
-    }
-
-    func clearCheckedItems() {
-        clearChecked(ids: Set(getItems().filter(\.isChecked).map(\.id)))
-    }
-
     func clearChecked(ids: Set<UUID>) {
         guard !ids.isEmpty else { return }
-        let items = getItems().compactMap { item -> ShoppingListModel? in
-            guard item.isChecked, ids.contains(item.id) else { return item }
-            // Staples are unchecked and kept; one-time items are removed.
-            if item.isRecurring { var u = item; u.isChecked = false; return u }
-            return nil
-        }
         HapticManager.shared.celebrate()
-        saveItems(items)
+        saveItems(ShoppingListModel.clearingTicked(ids, from: items))
     }
 
     func clearAllItems() {
-        // Staples survive a full clear, reset to unchecked.
-        let items = getItems().compactMap { item -> ShoppingListModel? in
-            guard item.isRecurring else { return nil }
-            var u = item; u.isChecked = false; return u
-        }
         HapticManager.shared.rigid()
-        saveItems(items)
+        // Staples survive a full clear, reset to unchecked.
+        saveItems(ShoppingListModel.clearingAll(items))
     }
 
     func toggleRecurring(at index: Int) {
-        var items = getItems()
+        var items = self.items
         guard index < items.count else { return }
         items[index].isRecurring.toggle()
         HapticManager.shared.selection()
         saveItems(items)
-    }
-    
-    func groupedItems() -> [(category: String, items: [ShoppingListModel])] {
-        let items = getItems()
-        return Dictionary(grouping: items, by: { $0.category })
-            .map { (category: $0.key, items: $0.value) }
-            .sorted { $0.category < $1.category }
-    }
-    
-    func uncheckedCount() -> Int {
-        getItems().filter { !$0.isChecked }.count
-    }
-    
-    func checkedCount() -> Int {
-        getItems().filter { $0.isChecked }.count
     }
 }

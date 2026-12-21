@@ -158,7 +158,7 @@ struct WeekGroceryPlanTests {
             listItem("Rice", 1),
             ShoppingListModel(name: "Milk", isChecked: true, isRecurring: true),
         ]
-        #expect(ShoppingListManager.boughtToPutAway(items) == ["Onion"])
+        #expect(ShoppingListModel.boughtToPutAway(items) == ["Onion"])
     }
 
     @MainActor @Test("After a shop is put away, the plan doesn't ask for it again")
@@ -170,8 +170,8 @@ struct WeekGroceryPlanTests {
         WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping)
         shopping.toggleItem(at: 0)
 
-        kitchen.putAway(ShoppingListManager.boughtToPutAway(shopping.items))
-        shopping.clearCheckedItems()
+        kitchen.putAway(ShoppingListModel.boughtToPutAway(shopping.items))
+        shopping.clearChecked(ids: Set(shopping.items.map(\.id)))
         let after = WeekGroceryPlan(summary: summary, kitchenNames: kitchen.items.map(\.name), listItems: shopping.items)
 
         #expect(shopping.items.isEmpty)

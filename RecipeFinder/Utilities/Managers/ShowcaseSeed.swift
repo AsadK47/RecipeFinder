@@ -75,7 +75,7 @@ extension RecipeStore {
             kitchenNames: kitchen.items.map(\.name) + kitchen.inventoryItems.map(\.name),
             listItems: shopping.items
         ).add(to: shopping)
-        for index in 0..<min(ShowcaseSeed.tickedGroceries, shopping.getItems().count) {
+        for index in 0..<min(ShowcaseSeed.tickedGroceries, shopping.items.count) {
             shopping.toggleItem(at: index)
         }
         let cooks = Dictionary(ShowcaseSeed.cookbook.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
