@@ -121,8 +121,11 @@ struct RecipeSearchView: View {
             updateDerivedMetadata()
             openPendingRecipeIfAvailable()
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
-            checkSharedImportInbox()
+        .task {
+            let foreground = UIApplication.willEnterForegroundNotification
+            for await _ in NotificationCenter.default.notifications(named: foreground).map({ _ in () }) {
+                checkSharedImportInbox()
+            }
         }
     }
 

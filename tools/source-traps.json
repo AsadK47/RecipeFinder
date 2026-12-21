@@ -48,6 +48,16 @@
       "example": "import Combine"
     },
     {
+      "id": "notification-publisher",
+      "scope": [
+        "RecipeFinder/",
+        "RecipeShareExtension/"
+      ],
+      "pattern": "\\.publisher\\(for:",
+      "message": "Combine publisher — use `.task { for await _ in NotificationCenter.default.notifications(named:).map({ _ in () }) {…} }` (RecipeFinder/CLAUDE.md)",
+      "example": ".onReceive(NotificationCenter.default.publisher(for: .openRecipe)) { _ in }"
+    },
+    {
       "id": "defaults-force-unwrap",
       "scope": [
         "RecipeFinder/",

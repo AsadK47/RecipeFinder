@@ -39,3 +39,4 @@ RecipeFinderTests/Persistence/Managers/MealPlanningManagerTests.swift date-with-
 RecipeFinderTests/Persistence/Managers/MealReminderSchedulingTests.swift date-with-calendar ×4 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
 RecipeFinderTests/Utilities/Notes/NotificationManagerTests.swift date-with-calendar ×3 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
 RecipeFinderTests/Persistence/Managers/TestManagers.swift meal-planning-direct-init ×1 — the factory itself
+RecipeFinder/Views/Main/ContentView.swift notification-publisher ×6 — baseline 2026-12-21; BACKLOG Smells Batch H Combine `.onReceive` slice 2 (userInfo payloads)

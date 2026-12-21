@@ -52,6 +52,8 @@ class SourceTrapsCheckTests(unittest.TestCase):
         self.assertEqual(rules(APP, "debugPrint(x)"), ["print"])
         self.assertEqual(rules(APP, "NavigationView {"), ["navigation-view"])
         self.assertEqual(rules(APP, "import Combine"), ["combine"])
+        self.assertEqual(rules(APP, ".onReceive(NotificationCenter.default.publisher(for: .x)) { _ in }"),
+                         ["notification-publisher"])
         self.assertEqual(rules(TEST, "let d = UserDefaults(suiteName: UUID().uuidString)!"), ["defaults-force-unwrap"])
         self.assertEqual(rules(TEST, "#expect(updates.allSatisfy(\\.isSampleRecipe))"), ["expect-keypath"])
         self.assertEqual(rules(TEST, "#expect(!rows.contains(\\.flag), \"none flagged\")"), ["expect-keypath"])

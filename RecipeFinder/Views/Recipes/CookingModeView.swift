@@ -184,13 +184,18 @@ struct CookingModeView: View {
         .onChange(of: currentIndex) { _, new in
             CookingSession.shared.setIndex(new)
         }
-        .onReceive(NotificationCenter.default.publisher(for: .cookingModeNextStep)) { _ in
-            guard !isLast else { return }
-            goNext()
+        // Next/Back from the Live Activity or Siri (`CookingSession`).
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: .cookingModeNextStep).map({ _ in () }) {
+                guard !isLast else { continue }
+                goNext()
+            }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .cookingModePreviousStep)) { _ in
-            guard !isFirst else { return }
-            goBack()
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: .cookingModePreviousStep).map({ _ in () }) {
+                guard !isFirst else { continue }
+                goBack()
+            }
         }
         .sheetScaffold(recipe.name)
     }
