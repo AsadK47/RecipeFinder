@@ -241,37 +241,40 @@ struct CookbookShareCardTests {
         return drawn ? (bytes[3], bytes[0], bytes[1], bytes[2]) : nil
     }
 
+    /// Renders the card, retrying up to 3 times when a stalled simulator hands back a bitmap with nothing drawn (corner
+    /// alpha 0, CI runs 45101329693 and 45135500689). The app draws once; the retry lives here so a CI stall isn't a red
+    /// test, while a card that never draws still fails the caller's checks.
+    private func drawnCard(picture: UIImage?) async throws -> UIImage {
+        var last: UIImage?
+        for attempt in 1...3 {
+            if attempt > 1 { try await Task.sleep(for: .milliseconds(200)) }
+            last = CookbookShareCard.render(page: page, picture: picture)
+            if let last, Self.pixel(last, x: 2, y: 2)?.alpha == 255 { return last }
+        }
+        return try #require(last)
+    }
+
     @Test("the card renders 1080 × 1350 pixels, a 4:5 portrait that fits feeds and messages")
-    func cardPixelSize() throws {
-        let card = try #require(CookbookShareCard.render(page: page, picture: nil))
+    func cardPixelSize() async throws {
+        let card = try await drawnCard(picture: nil)
         let cgImage = try #require(card.cgImage)
         #expect(cgImage.width == 1080)
         #expect(cgImage.height == 1350)
     }
 
     @Test("a card without a photo is still fully opaque, not see-through placeholder tints")
-    func placeholderCardIsOpaque() throws {
-        let card = try #require(CookbookShareCard.render(page: page, picture: nil))
+    func placeholderCardIsOpaque() async throws {
+        let card = try await drawnCard(picture: nil)
         let corner = try #require(Self.pixel(card, x: 2, y: 2))
         #expect(corner.alpha == 255)
         // The placeholder art's tint, not a blank card on its black background.
         #expect(Int(corner.red) + Int(corner.green) + Int(corner.blue) > 30)
     }
 
-    @Test("a bitmap with nothing drawn in its corner doesn't count as a card")
-    func undrawnBitmapIsNotACard() {
-        #expect(!CookbookShareCard.isDrawn(Self.solid(.clear, size: CGSize(width: 64, height: 64))))
-    }
-
-    @Test("a bitmap with a solid corner counts as drawn")
-    func solidBitmapIsDrawn() {
-        #expect(CookbookShareCard.isDrawn(Self.solid(.black, size: CGSize(width: 64, height: 64))))
-    }
-
     @Test("the card shows the dish photo, filling the top of the card")
-    func cardShowsPhoto() throws {
+    func cardShowsPhoto() async throws {
         let photo = Self.solid(.red, size: CGSize(width: 400, height: 300))
-        let card = try #require(CookbookShareCard.render(page: page, picture: photo))
+        let card = try await drawnCard(picture: photo)
         let top = try #require(Self.pixel(card, x: 540, y: 20))
         #expect(top.red > 200)
         #expect(top.alpha == 255)

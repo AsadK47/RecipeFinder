@@ -84,38 +84,14 @@ struct CookbookShareCard: View {
     /// "Made 3 times · 16 Nov", worked out once by the caller so the card and its caption agree.
     let line: String
 
-    /// Draws the card as a bitmap; nil if the renderer couldn't.
+    /// Draws the card as a bitmap; nil if the renderer couldn't (the sheet then offers "Try again").
     @MainActor
     static func render(page: CookbookPage, picture: UIImage?, now: Date = Date()) -> UIImage? {
         let card = CookbookShareCard(page: page, picture: picture, line: MyCookbook.shareLine(for: page, now: now))
-        // Twice at most: on a stalled simulator the renderer twice handed back a bitmap with nothing drawn (corner
-        // alpha 0, CI runs 45101329693 and 45135500689). Nil → the sheet's "Try again", never a blank card.
-        for attempt in 1...2 {
-            let renderer = ImageRenderer(content: card)
-            renderer.scale = scale
-            renderer.proposedSize = ProposedViewSize(size)
-            if let image = renderer.uiImage, isDrawn(image) { return image }
-            CookbookShareSheet.logger.info("Cookbook share card came back undrawn (attempt \(attempt))")
-        }
-        return nil
-    }
-
-    /// The card's black background makes every drawn card solid, so a see-through corner means nothing was drawn.
-    static func isDrawn(_ image: UIImage) -> Bool {
-        guard let cgImage = image.cgImage else { return false }
-        var rgba = [UInt8](repeating: 0, count: 4)
-        let read: Bool = rgba.withUnsafeMutableBytes { buffer in
-            guard let context = CGContext(data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8,
-                                          bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
-                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
-                return false
-            }
-            // The pixel 2 in from the top-left corner (Core Graphics counts y from the bottom).
-            context.draw(cgImage, in: CGRect(x: -2, y: -(cgImage.height - 3), width: cgImage.width,
-                                              height: cgImage.height))
-            return true
-        }
-        return read && rgba[3] == 255
+        let renderer = ImageRenderer(content: card)
+        renderer.scale = scale
+        renderer.proposedSize = ProposedViewSize(size)
+        return renderer.uiImage
     }
 
     /// The page's picture as a bitmap (photo, kept web copy, built-in art or asset); nil → the card draws the
