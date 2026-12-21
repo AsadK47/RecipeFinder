@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 
 /// Share-extension↔app hand-off via App Group defaults: extension queues parsed `ExtractedRecipeData` (app saves silently) or, if it can't finish, raw URL/text for the interactive flow. Compiled into both targets, so Foundation-only (no app singletons/UI).
 enum SharedImportInbox {
@@ -9,6 +10,11 @@ enum SharedImportInbox {
 
     /// Every share appends here, so a second share before the app opens no longer overwrites the first.
     private static let queueKey = "pendingSharedImportQueue"
+
+    /// `AppLogger` isn't compiled into the share extension, so this file builds its own logger.
+    private static let logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "com.recipefinder.app", category: "SharedImportInbox"
+    )
 
     static var appGroupDefaults: UserDefaults? {
         UserDefaults(suiteName: appGroupID)
@@ -39,7 +45,14 @@ enum SharedImportInbox {
 
     @discardableResult
     private static func enqueue(_ payload: Payload, in defaults: UserDefaults?) -> Bool {
-        guard let defaults, let encoded = try? JSONEncoder().encode(payload) else { return false }
+        guard let defaults else { return false }
+        let encoded: Data
+        do {
+            encoded = try JSONEncoder().encode(payload)
+        } catch {
+            logger.error("Couldn't encode a shared import: \(error)")
+            return false
+        }
         var queue = defaults.array(forKey: queueKey) as? [Data] ?? []
         queue.append(encoded)
         defaults.set(queue, forKey: queueKey)
@@ -68,7 +81,13 @@ enum SharedImportInbox {
             text: defaults.string(forKey: textKey)
         )
         let queued = (defaults.array(forKey: queueKey) as? [Data] ?? []).compactMap { entry -> Payload? in
-            guard let payload = try? JSONDecoder().decode(Payload.self, from: entry) else { return nil }
+            let payload: Payload
+            do {
+                payload = try JSONDecoder().decode(Payload.self, from: entry)
+            } catch {
+                logger.error("Dropped an unreadable shared import: \(error)")
+                return nil
+            }
             if case let .text(text) = payload {
                 return resolvePayload(recipeData: nil, urlString: nil, text: text)
             }
@@ -84,9 +103,12 @@ enum SharedImportInbox {
 
     /// Pure precedence resolution (decodable recipe > link > text, with embedded links promoted to `.url`); kept off `UserDefaults` so it's unit-testable.
     static func resolvePayload(recipeData: Data?, urlString: String?, text: String?) -> Payload? {
-        if let recipeData,
-           let data = try? JSONDecoder().decode(ExtractedRecipeData.self, from: recipeData) {
-            return .extracted(data)
+        if let recipeData {
+            do {
+                return .extracted(try JSONDecoder().decode(ExtractedRecipeData.self, from: recipeData))
+            } catch {
+                logger.error("Shared recipe data unreadable, falling back to link or text: \(error)")
+            }
         }
 
         if let urlString, !urlString.isEmpty {
