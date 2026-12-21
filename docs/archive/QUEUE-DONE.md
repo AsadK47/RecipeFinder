@@ -329,3 +329,16 @@ Ticked Queue items moved unchanged from `BACKLOG.md` (2026-12-13) so agents read
   slide, and honour Reduce Motion (cross-fade only, already partly done). Entry: the planned "Get ready" step 0 (tester
   feedback) gives a calm start screen before step 1 instead of a new toggle. *Done when:* animation tokens documented
   in DesignSystem.md, UI test still steps through, owner says it feels right on device.
+- [x] **Batch F — Swallowed errors: 64 `try?`** (82 on 2026-12-21) — audit each; user-triggerable paths surface or log the error
+  (CLAUDE.md error rule). Data-only/optional reads may stay. Group by folder. Slice 1 ✅ 2026-12-21 bb4b2eb4 Views/Components/app
+  (24 sites): photo manager now alerts + logs failed picks (`PhotoLoadMessage`); rest kept — `Task.sleep` ×11 (cancel ends the wait),
+  file-attribute probes, `Tips.configure`, web-page HTML read (quiet try-anyway link by design). Slice 2 ✅ 2026-12-21 fbc4c69a
+  Persistence/ (8): dietary + ingredient decode/encode and `BackupArchive` collections/cookDates log the error; `RecipePhotoSync` ×2 kept
+  (missing file is the usual case; unreadable file retried next sync). Slice 3 ✅ 2026-12-21 d367b778 Models/ (19):
+  13 optional-field decodes in `RecipeModel`/`ShoppingListModel` log a malformed field (local `tolerant`); 6 regex `try?` kept
+  (constant or escaped patterns). Slice 4a ✅ 2026-12-21 05ec3a60 Utilities/ `SharedImportInbox` (3: encode, queue decode, recipe
+  decode log the error) + `RecipeImageStore` (2: photo-file delete logs non-missing failures). Slice 4b ✅ 2026-12-21 ee356d66 Utilities/ rest: Paprika gzip + Paprika/Mela
+  JSON/nameless entries log the reason (`OtherAppFields.object`); kept — 22 constant-pattern regexes, `HapticManager` `Task.sleep` ×7,
+  FileHandle close, NSDataDetector, zip EOCD probe, HTML-entity decode (falls back to visible raw text); `LocalStore`/`NutritionDatabase`
+  were grep false positives (comment, `Entry?`). Slice 4c ✅ 2026-12-21 5d198c70 malformed JSON-LD block
+  (RecipeParser+StructuredData.swift) logs `.debug` (block index, error `<private>`, no page text). Batch F done.

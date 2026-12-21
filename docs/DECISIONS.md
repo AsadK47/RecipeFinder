@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · Malformed JSON-LD block logs, Batch F slice 4c (5d198c70)
+Pages often carry broken JSON-LD beside the good Recipe block, so the parser still skips it and tries the next; the skip is a `.debug` line (block index + count `.public`, error `<private>`) — never page text, and `.debug` because the in-app browser runs this on every page for its "Recipe found" badge. `RecipeParser+StructuredData.swift` is also compiled into the share extension, which has no `AppLogger`, so the file builds its own `Logger` like `SharedImportInbox` (first push failed on exactly this). Rejected: adding `AppLogger.swift` to the extension target (target change for one log line).
+
 ## 2026-12-21 · Other-app import swallowed errors, Batch F slice 4b (ee356d66)
 Unreadable Paprika/Mela entries already reach the user as the `unreadable` count, so the change only logs the reason (format name `.public`, error `<private>`; never recipe JSON). One shared `OtherAppFields.logger` (category `OtherAppImport`) — the files are app-target only, so `AppLogger` is fine. Kept silent: constant-pattern regexes (can't fail), `Task.sleep` (throws only on cancel), read-only FileHandle close, `.link` NSDataDetector, EOCD bounds probe (caller throws `.damaged`), HTML-entity decode (raw text stays visible). Tests can't see log lines — accepted; they pin the count.
 
