@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · Wizard empty photo tile, Large wizard slice (a093af7b)
+One private `WizardPhotoPlaceholder(style: .main/.gallery)` in RecipeNameStepView.swift (private: no other caller; no new file → no pbxproj). Pre-mortem: (1) tile size/spacing drifts — values copied 1:1, reviewer checked each token; (2) "Add photo" stops localising — ternary of literals still picks `Text(LocalizedStringKey)` (reviewer); (3) gallery tile loses 80 pt width — `.frame(width: 80…)` kept. No test: pure view glue, no logic (same as WizardField slice).
+
 ## 2026-12-21 · Malformed JSON-LD block logs, Batch F slice 4c (5d198c70)
 Pages often carry broken JSON-LD beside the good Recipe block, so the parser still skips it and tries the next; the skip is a `.debug` line (block index + count `.public`, error `<private>`) — never page text, and `.debug` because the in-app browser runs this on every page for its "Recipe found" badge. `RecipeParser+StructuredData.swift` is also compiled into the share extension, which has no `AppLogger`, so the file builds its own `Logger` like `SharedImportInbox` (first push failed on exactly this). Rejected: adding `AppLogger.swift` to the extension target (target change for one log line).
 
@@ -27,7 +30,6 @@ Synthesized `CodingKeys` can't be named in a member's signature (CI 50771871156)
 One `text_html` in `website-behind-the-build.py`; `website-whats-new.py` loads it with importlib (dash-named files can't be imported normally) rather than a new shared module — one fewer file. Opening-quote rule is "start or after space/bracket/dash", deliberately simple; edge cases accepted in CHALLENGES 2026-12-21. Single quotes still all → ’ (unchanged; out of scope).
 
 ## 2026-12-21 · Notification publishers → async sequences, slice 1 (f015438c)
-- 2026-12-21 wizard photo tile: one private `WizardPhotoPlaceholder(style: .main/.gallery)` in RecipeNameStepView.swift (private: no other caller; no new file → no pbxproj). Pre-mortem: (1) tile size/spacing drifts — values copied 1:1, reviewer checked each token; (2) "Add photo" stops localising — ternary of literals still picks `Text(LocalizedStringKey)` (reviewer); (3) gallery tile loses 80 pt width — `.frame(width: 80…)` kept. No test: pure view glue, no logic (same as WizardField slice).
 - Split by payload: the 3 payload-free sites first; ContentView's 6 carry `userInfo` (non-Sendable) and post from AppIntents near cold start, so they need their own check. Used the repo's `.map({ _ in () })` form (MealPlanningView.swift:147) for Swift 6. `continue`, not `return`, inside the loop. Trap `notification-publisher` matches `.publisher(for:` (KVO publishers too — also Combine); the ContentView ×6 allowlist only shrinks. `DayCell` dropped: Today's strip no longer exists.
 
 ## 2026-12-21 · RecipeBrowseRequest in its own file (6a1deeee)
