@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · Photos that can't load now say so · bb4b2eb4
+- For you: when you add photos to a recipe and one can't be loaded, you're told how many didn't make it, and the rest are still added.
+- Behind the build: part of a sweep for errors the app used to swallow; tests cover the message for one, some and all photos failing.
+
 ## 2026-12-21 · Steadier sample cooks for screenshots · 4978c091
 - For you: your recipes, cook counts and stars work exactly as before.
 - Behind the build: the sample cooks used for App Store pictures and tests now stay saved between loads; three new tests check a recipe's cook history is kept by default and written when asked.

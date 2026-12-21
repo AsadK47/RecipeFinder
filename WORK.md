@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-21 08:35 Smell Batch F slice 1 (Views/Components/app `try?`): `agent/photo-load-failures` **landed** bb4b2eb4 (green 50762017912; BACKLOG Log).
 - ✅ builder agent 2026-12-21 07:35 Inbox 🟡 seeds drop cook history: `agent/seed-cook-history` **landed** 4978c091 (green 50752703934; BACKLOG Log).
 - ✅ builder agent 2026-12-21 06:35 Inbox 🐞 share card can ship blank: `agent/share-card-blank-guard` **landed** 6bacd9c4 (green 50744469284; BACKLOG Log).
 - ✅ builder agent 2026-12-21 05:35 Smell Batch H renderer curls `"…"`: `agent/curly-double-quotes` **landed** e955d0b2 (green Script tests 50736600970; BACKLOG Log).
@@ -108,6 +109,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-21 09:05:** Batch F slice 1 landed bb4b2eb4. Next: Batch F slice 2 — Persistence/ (8 `try?`): log dietary decode miss (PersistenceController+RecipeFetch.swift:135) and encode miss (+RecipeSaveParameters.swift:95) with the error; `BackupArchive.swift:56,58` keep tolerant decode but log a present-but-malformed field; characterisation tests first (corrupt dietaryInfo still maps with `DietaryInfo()`; malformed `collections` still restores recipes). Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 08:10:** seeds keep cook history landed 4978c091. Next: the next Smell below Batch H in BACKLOG (or a must-ship/Inbox item if one unblocks). Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 07:15:** share card blank guard landed 6bacd9c4. Next: Inbox 🟡 seeds drop cook history (`ShowcaseSeed.swift:93-97`; check UI tests/screenshots first) or the next Smell below Batch H. (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 05:50:** renderer curls `"…"` landed e955d0b2. Batch H now only has (5) `updateRecipesInBackground` → `+RecipeBatchWrites`, which waits for `agent/recently-deleted-v2` (blocked on website privacy.html). Next: take the next Smell below Batch H in BACKLOG (or a must-ship/Inbox item if one unblocks).
