@@ -3,16 +3,13 @@ import Testing
 @testable import RecipeFinder
 
 /// The sums behind Groceries' "From your plan": which meals count, how amounts add up, and in what order.
-@MainActor
 @Suite("Week shopping summary")
 struct WeekShoppingSummaryTests {
     /// Monday 16 June 2025, so no weekday, first weekday or clock change moves a meal out of the week.
     private let monday = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_750_075_200))
 
-    private func summary(_ meals: [MealPlanModel], _ recipes: [RecipeModel]) throws -> WeekShoppingSummary {
-        let planner = TestManagers.mealPlanning(storage: try TestFixtures.storage())
-        for meal in meals { planner.addMealPlan(meal) }
-        return planner.weekShoppingSummary(forWeekStarting: monday, recipes: recipes)
+    private func summary(_ meals: [MealPlanModel], _ recipes: [RecipeModel]) -> WeekShoppingSummary {
+        WeekShoppingSummary(meals: meals, recipes: recipes)
     }
 
     private func recipe(_ name: String, baseServings: Int = 2, _ grams: [(String, Double)]) -> RecipeModel {

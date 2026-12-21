@@ -459,44 +459,9 @@ final class MealPlanningManager: MealPlanningManaging {
         return WeeklyMealPlan(startDate: start, meals: weekMeals)
     }
     
-    /// Aggregates ingredients for the week's incomplete meals (merged by normalized name); recipes matched by id then name to survive re-imports.
+    /// What the uncooked meals in the seven days from `startDate` need from the shop.
     func weekShoppingSummary(forWeekStarting startDate: Date, recipes: [RecipeModel]) -> WeekShoppingSummary {
-        let plannedMeals = mealPlansForWeek(starting: startDate).meals.filter { !$0.isCompleted }
-
-        // Merge by (name, unit) so amounts in the same unit sum and different units stay separate — reusing the
-        // same per-ingredient mapping the single-recipe "add to groceries" path uses, so both carry real amounts.
-        struct Key: Hashable { let name: String; let unit: String }
-        var quantities: [Key: Int] = [:]
-        var itemOrder: [Key] = []
-        var mealsCovered = 0
-        var missingRecipeNames: [String] = []
-
-        for meal in plannedMeals {
-            let recipe = meal.recipe(in: recipes)
-
-            guard let recipe else {
-                if !missingRecipeNames.contains(meal.recipeName) {
-                    missingRecipeNames.append(meal.recipeName)
-                }
-                continue
-            }
-
-            mealsCovered += 1
-
-            // Buy for the servings planned for this meal, not the recipe's base servings.
-            let scaleFactor = recipe.baseServings > 0 ? Double(meal.servings) / Double(recipe.baseServings) : 1
-            for ingredient in recipe.ingredients {
-                guard let line = RecipeShoppingList.item(from: ingredient, scaleFactor: scaleFactor) else { continue }
-                let key = Key(name: line.name, unit: line.unit)
-                if quantities[key] == nil {
-                    itemOrder.append(key)
-                }
-                quantities[key, default: 0] += line.quantity
-            }
-        }
-
-        let items = itemOrder.map { WeekShoppingSummary.Item(name: $0.name, quantity: quantities[$0] ?? 0, unit: $0.unit) }
-        return WeekShoppingSummary(items: items, mealsCovered: mealsCovered, missingRecipeNames: missingRecipeNames)
+        WeekShoppingSummary(meals: mealPlansForWeek(starting: startDate).meals, recipes: recipes)
     }
 
     /// Stable order for `selected`: keeps `existing` sequence (a dragged order), slots new meals in by time of day.

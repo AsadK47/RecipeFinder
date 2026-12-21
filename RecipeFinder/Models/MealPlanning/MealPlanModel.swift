@@ -233,26 +233,6 @@ struct WeeklyMealPlan: Identifiable {
     }
 }
 
-/// Aggregated weekly shopping needs; ingredient lines are normalized and merged by name + unit, carrying the
-/// real summed quantity and unit (not a meal count) so Groceries' "From your plan" keeps amounts like the per-recipe path.
-struct WeekShoppingSummary: Equatable {
-    struct Item: Equatable {
-        let name: String
-        let quantity: Int
-        let unit: String
-    }
-
-    let items: [Item]
-    /// Planned meals whose recipe was found and contributed ingredients.
-    let mealsCovered: Int
-    /// Recipe names planned this week that no longer exist in the collection.
-    let missingRecipeNames: [String]
-
-    var isEmpty: Bool {
-        items.isEmpty && missingRecipeNames.isEmpty
-    }
-}
-
 extension MealPlanModel {
     static let samples: [MealPlanModel] = [
         MealPlanModel(
