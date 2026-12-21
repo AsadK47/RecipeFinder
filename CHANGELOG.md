@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · Tidier recipe browsing code · 6a1deeee
+- For you: tapping a recipe's cuisine still opens every recipe from that cuisine, exactly as before.
+- Behind the build: the cuisine browse request moved into its own file beside the recipe filters; its existing tests and a challenge review confirmed nothing changed.
+
 ## 2026-12-21 · One path for saving recipe edits · bcb2aa3b
 - For you: editing a recipe saves exactly as before — your cook count stays, and a removed photo stays removed.
 - Behind the build: edits now share the save code new recipes use; new tests check every field one by one, and a deliberately broken copy proved they catch a lost photo change.

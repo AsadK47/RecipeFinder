@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · RecipeBrowseRequest in its own file (6a1deeee)
+- Put in `Utilities/Recipe/` beside `RecipeFilterCriteria` (what it builds), not `Views/Main/`: it is pure Foundation. Tests left in `AppNavigationTests.swift` (WIP=1). Took this sub-item ahead of Batch H (5): moving `updateRecipesInBackground` now would conflict with `agent/recently-deleted-v2`, a must-ship branch that edits it.
+
 ## 2026-12-21 · updateRecipe goes through populate (bcb2aa3b)
 - Kept two differences as explicit overrides after `populate` rather than changing it: cook history is read before and restored unless `includingCookHistory` (same pattern as `updateRecipesInBackground`); `imageName` is re-written as the model's optional, because `populate` stores a new recipe's missing photo as "" and `RecipeRefreshSheet` reads `imageName != nil` (a removed photo would show "Current image"). Rejected: making `populate` write nil — changes what `saveRecipe` stores for new recipes. `populate` also re-writes `id` with the same value; `readHistory` checks only the entity, so harmless.
 

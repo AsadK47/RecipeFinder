@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-21 00:35 Smell Batch H `RecipeBrowseRequest` own file: `agent/browse-request-file` e5253b56 (pure move to Utilities/Recipe, pbxproj ×4; challenger 0 findings). Build & Test 50701957546 att 1 prepare wedged at 41-min cap → att 2 re-run 01:23. Batch H (5) skipped: `agent/recently-deleted-v2` edits `updateRecipesInBackground` (+RecipeWrites:53) — move after it lands. (6) `shortTime` + empty cuisine already done (5acefb7f; `RecipeBrowseRequest.init?` nil on blank).
+- ✅ builder agent 2026-12-21 00:35 Smell Batch H `RecipeBrowseRequest` own file: `agent/browse-request-file` **landed** 6a1deeee (green 50701957546 att 2; att 1 prepare wedged at 41-min cap; BACKLOG Log). Batch H (5) waits for recently-deleted-v2.
 - ✅ builder agent 2026-12-20 23:35 Smell Batch H (4) `updateRecipe` reuses `populate`: `agent/update-recipe-populate` **landed** bcb2aa3b (green 50697338419; red proof 50695759629; BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-20 21:35 Smell Batch H (2) `themeAccentColor` + dead `systemBackground` layer: `agent/scroll-fade-dead-layer` **landed** c950da86 (green 50683161192 att 2; att 1 12-min Test cap flake; BACKLOG Log).
 - ✅ builder agent 2026-12-20 22:35 Smell Batch H (3) `RecipeSaveParameters` unused init: `agent/save-parameters-dead-init` **landed** 91d5fe6e (green 50694353837; att 1 50689530301 hit the 12-min Test cap; BACKLOG Log). Next: Batch H (4) `updateRecipe` reuses `populate`.
@@ -102,6 +102,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-21 01:45:** `RecipeBrowseRequest` own file landed 6a1deeee. Next: Batch H — shared `DayCell` for Plan/Today week strips (characterise both strips first; UI → Screenshots before/after), own branch. (5) `updateRecipesInBackground` move waits for `agent/recently-deleted-v2`. CI: prepare wedged at 41-min cap again (50701957546 att 1). Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-21 00:15:** Batch H (4) `updateRecipe` → `populate` landed bcb2aa3b. Next: Batch H (5) move `updateRecipesInBackground` to `+RecipeBatchWrites` (pure move, grep callers), own branch. New Inbox 🟡: seeds drop cook history on existing recipes (check UI tests/screenshots first). Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 22:45:** Batch H (2) landed c950da86. Next: Batch H (3) `RecipeSaveParameters`' unused 49-line init (grep callers first), own branch. CI: 12-min Test cap flake hit again (50683161192 att 1) — 3rd time today, CI lane candidate. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
 **Done 2026-12-20 21:00:** Batch H (1) `newOccupied` landed 10e7db15. Next: Batch H (2) `themeAccentColor` + dead `systemBackground` layer in `NavigationBarScrollFade` (grep callers first; UI → screenshots before/after), own branch. Launch lane still blocked (website privacy.html, owner's look, owner Mac art).
