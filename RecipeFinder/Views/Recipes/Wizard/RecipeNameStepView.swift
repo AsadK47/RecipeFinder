@@ -180,16 +180,17 @@ private struct WizardPhotoPlaceholder: View {
     let style: Style
 
     var body: some View {
-        RoundedRectangle(cornerRadius: style == .main ? AppTheme.cornerRadius12 : AppTheme.cornerRadius8)
+        let isMain = style == .main
+        RoundedRectangle(cornerRadius: isMain ? AppTheme.cornerRadius12 : AppTheme.cornerRadius8)
             .fill(Color.white.opacity(AppTheme.dividerOpacity))
-            .frame(width: style == .main ? nil : 80, height: style == .main ? 180 : 80)
+            .frame(width: isMain ? nil : 80, height: isMain ? 180 : 80)
             .overlay {
-                VStack(spacing: style == .main ? AppTheme.spacing8 : AppTheme.spacing4) {
-                    Image(systemName: style == .main ? "photo.badge.plus" : "plus")
-                        .font(.system(size: style == .main ? AppTheme.fontSize28 : AppTheme.fontSize20))
+                VStack(spacing: isMain ? AppTheme.spacing8 : AppTheme.spacing4) {
+                    Image(systemName: isMain ? "photo.badge.plus" : "plus")
+                        .font(.system(size: isMain ? AppTheme.fontSize28 : AppTheme.fontSize20))
                         .adaptiveSecondaryForeground()
-                    Text(style == .main ? "Add photo" : "Add")
-                        .font(style == .main ? .subheadline : .caption2)
+                    Text(isMain ? "Add photo" : "Add")
+                        .font(isMain ? .subheadline : .caption2)
                         .adaptiveSecondaryForeground()
                 }
             }
