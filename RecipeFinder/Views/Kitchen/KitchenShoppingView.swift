@@ -36,7 +36,6 @@ struct KitchenShoppingView: View {
     /// Last store filter, remembered between launches; "" means All.
     @AppStorage(PreferenceKey.groceriesStoreFilter.rawValue) private var storeFilter = ""
 
-
     private var showingSearchResults: Bool {
         !searchText.trimmingCharacters(in: .whitespaces).isEmpty
     }
@@ -45,13 +44,8 @@ struct KitchenShoppingView: View {
     private var totalCount: Int { shopping.items.count }
 
     /// The filter's store, or nil (All) when none is picked or the picked one was renamed/deleted.
-    private var activeStore: String? {
-        shopping.stores.contains(storeFilter) ? storeFilter : nil
-    }
+    private var activeStore: String? { GroceriesMode.activeStore(storeFilter, in: shopping.stores) }
     private var visibleItems: [ShoppingListModel] { shopping.items.filter { $0.isAvailable(at: activeStore) } }
-    private var isAllCollapsed: Bool {
-        shoppingCollapsed.count == CategoryClassifier.categoryOrder.count
-    }
 
     var body: some View {
         NavigationStack {
@@ -67,7 +61,7 @@ struct KitchenShoppingView: View {
                     )
 
                     if GroceriesMode.showsModePicker(isSearching: showingSearchResults) {
-                        modePicker
+                        modeBar
                     }
 
                     if GroceriesMode.showsStoreFilter(
@@ -106,8 +100,7 @@ struct KitchenShoppingView: View {
         .onChange(of: recipeStore.recipes.count) { refreshPlanNeeds() }
         .confettiCannon(trigger: $confettiTrigger, num: AppTheme.confettiCount, radius: AppTheme.confettiRadius)
         .onChange(of: checkedCount) { oldValue, newValue in
-            // Only celebrate when a check completes the list — `newValue > oldValue` avoids firing when deleting a checked item drops the count onto totalCount.
-            if !shopping.items.isEmpty && newValue == totalCount && newValue > oldValue {
+            if GroceriesMode.finishesList(checkedBefore: oldValue, checkedNow: newValue, total: totalCount) {
                 HapticManager.shared.success()
                 confettiTrigger += 1
             }
@@ -163,27 +156,26 @@ struct KitchenShoppingView: View {
         )
     }
 
-    /// "Shop" opens shop mode while anything here is still to buy.
-    private var offersShopMode: Bool {
-        mode == .toBuy && !showingSearchResults && visibleItems.contains { !$0.isChecked }
+    @ViewBuilder
+    private var contextCardView: some View {
+        switch contextCard {
+        case .fromPlan?:
+            PlanGroceriesCard(plan: planNeeds, onAdd: addPlanNeeds, onNotNow: { dismissedPlanNeeds = planNeeds })
+        case .stillGot?:
+            stillGotCard
+        case nil:
+            EmptyView()
+        }
     }
 
     private var shoppingList: some View {
         let checkedHere = visibleItems.filter(\.isChecked).count
         return List {
-            switch contextCard {
-            case .fromPlan?:
-                PlanGroceriesCard(plan: planNeeds, onAdd: addPlanNeeds, onNotNow: { dismissedPlanNeeds = planNeeds })
+            if contextCard != nil {
+                contextCardView
                     .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 12, trailing: 16))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
-            case .stillGot?:
-                stillGotCard
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 12, trailing: 16))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-            case nil:
-                EmptyView()
             }
             if let activeStore, ShoppingListGrouping.offersChooseItems(visibleItems, at: activeStore) {
                 GroceryStoreHint(store: activeStore) { assigningStore = GroceryStoreSelection(name: activeStore) }
@@ -213,18 +205,13 @@ struct KitchenShoppingView: View {
 
     private var emptyState: some View {
         ScrollView {
-            switch contextCard {
-            case .fromPlan?:
-                PlanGroceriesCard(plan: planNeeds, onAdd: addPlanNeeds, onNotNow: { dismissedPlanNeeds = planNeeds })
+            if contextCard != nil {
+                contextCardView
                     .padding(.horizontal, AppTheme.cardHorizontalPadding)
-            case .stillGot?:
-                stillGotCard
-                    .padding(.horizontal, AppTheme.cardHorizontalPadding)
-                    .padding(.bottom, AppTheme.spacing12)
-                emptyMessage
-            case nil:
-                emptyMessage
+                    .padding(.bottom, contextCard == .stillGot ? AppTheme.spacing12 : 0)
             }
+            // The plan's card fills the list itself, so it stands alone.
+            if contextCard != .fromPlan { emptyMessage }
         }
     }
 
@@ -251,70 +238,38 @@ struct KitchenShoppingView: View {
         }
     }
 
-    private var modePicker: some View {
-        HStack(spacing: AppTheme.spacing8) {
-            Picker("Show", selection: $mode) {
-                ForEach(GroceriesMode.allCases) { mode in
-                    Text(mode.title).tag(mode)
-                }
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("groceries.mode")
-            if offersShopMode {
-                // The list's main job; secondary while the plan's card asks, so there's one filled button at a time.
-                PrimaryButton("Shop", systemImage: "cart", fillHeight: true, size: .compact,
-                              variant: contextCard == .fromPlan ? .secondary : .primary) {
-                    shopMode = ShopModeRequest(store: activeStore)
-                }
-                .fixedSize(horizontal: true, vertical: false)
-                .accessibilityHint("Big rows to tick, in the order you usually shop; the screen stays on")
-                .accessibilityIdentifier("groceries.shopMode")
-            }
-            // The side's actions end its own row, not the title row (owner 2026-12-03).
-            CircleMenuButton(accessibilityLabel: "More options", content: { overflowMenu })
-                .accessibilityIdentifier("groceries.more")
-        }
-        // Rows share the segmented control's height, so the pill matches it whatever the system draws.
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, AppTheme.cardHorizontalPadding)
-        .padding(.bottom, AppTheme.spacing8)
+    private var modeBar: some View {
+        GroceriesModeBar(
+            mode: $mode,
+            offersShopMode: GroceriesMode.offersShopMode(mode: mode, isSearching: showingSearchResults, items: visibleItems),
+            // The list's main job; secondary while the plan's card asks, so there's one filled button at a time.
+            shopVariant: contextCard == .fromPlan ? .secondary : .primary,
+            onShop: { shopMode = ShopModeRequest(store: activeStore) },
+            menu: { overflowMenu }
+        )
     }
 
     @ViewBuilder
     private var overflowMenu: some View {
         switch mode {
-        case .toBuy: shoppingMenu
-        case .atHome: kitchenMenu
+        case .toBuy:
+            ToBuyMenu(
+                offersQuickAdd: GroceriesMode.menuOffersQuickAdd(listIsEmpty: shopping.items.isEmpty, card: contextCard),
+                isAllCollapsed: ShoppingListGrouping.isAllCollapsed(shoppingCollapsed),
+                onQuickAdd: { showShoppingQuickAdd = true },
+                onStores: { showManageStores = true },
+                onShare: { GroceriesShareSheet.present(ShoppingListGrouping.shareText(for: ShoppingListGrouping.grouped(shopping.items))) },
+                onToggleCollapseAll: { shoppingCollapsed = ShoppingListGrouping.togglingAll(shoppingCollapsed) },
+                onClear: { showClearShopping = true }
+            )
+        case .atHome:
+            AtHomeMenu(
+                hasItems: !kitchen.items.isEmpty,
+                onAddIngredient: { showAddIngredient = true },
+                onQuickAdd: { showKitchenQuickAdd = true },
+                onClear: { showClearKitchen = true }
+            )
         }
-    }
-
-    @ViewBuilder
-    private var kitchenMenu: some View {
-        // Not a duplicate of the header field: the sheet browses foods by category.
-        Button { showAddIngredient = true } label: { Label("Add ingredient", systemImage: "plus.circle") }
-        Button { showKitchenQuickAdd = true } label: { Label("Quick add", systemImage: "bolt") }
-        if !kitchen.items.isEmpty {
-            Divider()
-            Button(role: .destructive) { showClearKitchen = true } label: {
-                Label("Clear kitchen", systemImage: "trash")
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var shoppingMenu: some View {
-        // While the empty message shows Add items (same sheet), the menu leaves Quick add out: one way in (F5).
-        // The plan's card takes that message's place, so Quick add stays here then.
-        if !(shopping.items.isEmpty && contextCard != .fromPlan) {
-            Button { showShoppingQuickAdd = true } label: { Label("Quick add", systemImage: "plus.circle") }
-        }
-        Button { showManageStores = true } label: { Label("Stores", systemImage: "storefront") }
-        Button(action: shareShoppingList) { Label("Share Groceries", systemImage: "square.and.arrow.up") }
-        Button(action: toggleCollapseAll) {
-            Label(isAllCollapsed ? "Expand All" : "Collapse All",
-                  systemImage: isAllCollapsed ? "chevron.down" : "chevron.up")
-        }
-        Button(role: .destructive) { showClearShopping = true } label: { Label("Clear groceries", systemImage: "trash") }
     }
 
     /// Names on the side that's showing, for "already added" checks.
@@ -356,37 +311,6 @@ struct KitchenShoppingView: View {
         }
         searchText = ""
         isSearchFocused = false
-    }
-
-    private func toggleCollapseAll() {
-        if isAllCollapsed {
-            shoppingCollapsed.removeAll()
-        } else {
-            shoppingCollapsed = Set(CategoryClassifier.categoryOrder)
-        }
-    }
-
-    private func shareShoppingList() {
-        let text = ShoppingListGrouping.shareText(for: ShoppingListGrouping.grouped(shopping.items))
-
-        guard let windowScene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene,
-              let rootViewController = windowScene.windows.first(where: { $0.isKeyWindow })?.rootViewController else {
-            return
-        }
-
-        var topController = rootViewController
-        while let presented = topController.presentedViewController {
-            topController = presented
-        }
-
-        let activityController = UIActivityViewController(activityItems: [text], applicationActivities: nil)
-        if let popover = activityController.popoverPresentationController {
-            let viewBounds = topController.view.bounds
-            popover.sourceView = topController.view
-            popover.sourceRect = CGRect(x: viewBounds.midX, y: viewBounds.midY, width: 0, height: 0)
-            popover.permittedArrowDirections = []
-        }
-        topController.present(activityController, animated: true)
     }
 }
 

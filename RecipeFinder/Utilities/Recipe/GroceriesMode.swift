@@ -97,6 +97,28 @@ enum GroceriesMode: String, CaseIterable, Identifiable {
         checkedCount > 0
     }
 
+    /// The filter's store, or nil (All) when none is picked or the picked one was renamed or deleted.
+    static func activeStore(_ filter: String, in stores: [String]) -> String? {
+        stores.contains(filter) ? filter : nil
+    }
+
+    /// "Shop" opens shop mode while anything showing is still to buy.
+    static func offersShopMode(mode: GroceriesMode, isSearching: Bool, items: [ShoppingListModel]) -> Bool {
+        mode == .toBuy && !isSearching && items.contains { !$0.isChecked }
+    }
+
+    /// While the empty message shows Add items (same sheet), the menu leaves Quick add out: one way in (F5).
+    /// The plan's card takes that message's place, so Quick add stays then.
+    static func menuOffersQuickAdd(listIsEmpty: Bool, card: ContextCard?) -> Bool {
+        !listIsEmpty || card == .fromPlan
+    }
+
+    /// Whether a tick just completed the list. The count must have gone up: deleting the last unticked item also
+    /// leaves everything ticked, and that isn't a finished shop.
+    static func finishesList(checkedBefore: Int, checkedNow: Int, total: Int) -> Bool {
+        checkedNow == total && checkedNow > checkedBefore
+    }
+
     /// Same-food check for the add buttons: " Eggs"/"eggs" and "Courgettes"/"Zucchini" are one item
     /// (`IngredientNormalizer.strictFoodKey`, the shopping list's merge key too).
     static func contains(_ name: String, in names: [String]) -> Bool {

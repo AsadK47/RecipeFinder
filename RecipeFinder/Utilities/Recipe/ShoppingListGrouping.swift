@@ -62,6 +62,16 @@ enum ShoppingListGrouping {
         return !items.contains { $0.stores.contains(store) }
     }
 
+    /// Whether every aisle is folded away, so ⋯ offers Expand All.
+    static func isAllCollapsed(_ collapsed: Set<String>) -> Bool {
+        collapsed.count == CategoryClassifier.categoryOrder.count
+    }
+
+    /// The folded aisles after ⋯ › Collapse All / Expand All.
+    static func togglingAll(_ collapsed: Set<String>) -> Set<String> {
+        isAllCollapsed(collapsed) ? [] : Set(CategoryClassifier.categoryOrder)
+    }
+
     /// A plain-text rendering of the grouped shopping list, suitable for sharing. Amounts read as the list row does
     /// (`ShopTrip.amount`: "200 g Flour", "2 cups Milk"); a lone "1" with no unit is left off ("Lemons", not "1 Lemons").
     static func shareText(for groups: [(key: String, value: [ShoppingListModel])]) -> String {

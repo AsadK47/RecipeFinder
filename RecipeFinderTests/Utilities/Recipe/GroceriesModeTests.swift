@@ -147,4 +147,53 @@ struct GroceriesModeTests {
     func progressShowsFromTheFirstTick(checkedCount: Int, shows: Bool) {
         #expect(GroceriesMode.showsProgress(checkedCount: checkedCount) == shows)
     }
+
+    // MARK: Screen rules moved out of `KitchenShoppingView` (2026-12-21)
+
+    /// A renamed or deleted store falls back to All, and so does "" (nothing picked).
+    @Test(arguments: [
+        ("Aldi", ["Aldi", "Tesco"], "Aldi"),
+        ("Lidl", ["Aldi", "Tesco"], nil),
+        ("", ["Aldi"], nil),
+        ("Aldi", [], nil)
+    ] as [(String, [String], String?)])
+    func storeFilterFallsBackToAll(filter: String, stores: [String], expected: String?) {
+        #expect(GroceriesMode.activeStore(filter, in: stores) == expected)
+    }
+
+    @Test(arguments: [
+        (GroceriesMode.toBuy, false, [true, false], true),
+        (.toBuy, false, [true, true], false),
+        (.toBuy, false, [], false),
+        (.toBuy, true, [false], false),
+        (.atHome, false, [false], false)
+    ] as [(GroceriesMode, Bool, [Bool], Bool)])
+    func shopShowsWhileSomethingIsStillToBuy(mode: GroceriesMode, isSearching: Bool, ticks: [Bool], shows: Bool) {
+        let items = ticks.map { ShoppingListModel(name: "Milk", isChecked: $0, category: "Dairy & Eggs") }
+        #expect(GroceriesMode.offersShopMode(mode: mode, isSearching: isSearching, items: items) == shows)
+    }
+
+    @Test(arguments: [
+        (true, nil, false),
+        (true, .stillGot, false),
+        (true, .fromPlan, true),
+        (false, nil, true),
+        (false, .stillGot, true)
+    ] as [(Bool, GroceriesMode.ContextCard?, Bool)])
+    func menuQuickAddHidesBesideTheEmptyMessage(listIsEmpty: Bool, card: GroceriesMode.ContextCard?, offers: Bool) {
+        #expect(GroceriesMode.menuOffersQuickAdd(listIsEmpty: listIsEmpty, card: card) == offers)
+    }
+
+    @Test(arguments: [
+        (2, 3, 3, true),
+        (0, 1, 1, true),
+        (1, 2, 3, false),
+        // Deleting the last unticked item, deleting a ticked one, and clearing the list.
+        (2, 2, 2, false),
+        (3, 2, 2, false),
+        (1, 0, 0, false)
+    ])
+    func celebratesOnlyTheTickThatFinishesTheList(before: Int, now: Int, total: Int, celebrates: Bool) {
+        #expect(GroceriesMode.finishesList(checkedBefore: before, checkedNow: now, total: total) == celebrates)
+    }
 }

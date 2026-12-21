@@ -12,7 +12,7 @@ import SwiftUI
 // Updated 2026-11-29 (two legal reviewers): 10.1 names explicit consent (UK GDPR Art 9(2)(a)) for screenshots that show food preferences.
 // 10.1–10.2 describe TestFlight beta feedback (fetch_testflight_feedback.py: public issues + 14-day public artifact).
 // Updated 2026-11-24 (BACKLOG Inbox, reviewer): 6.5 names crash reports as public; 7.3 describes share-sheet sharing
-// (RecipeDetailToolbar recipe file/text, KitchenShoppingView list text, CookbookShareSheet picture + caption).
+// (RecipeDetailToolbar recipe file/text, GroceriesShareSheet list text, CookbookShareSheet picture + caption).
 // Updated 2026-11-25 (owner OK in chat): 6.5–6.6 — feedback stays in App Store Connect; public issues are content-free
 // notices (fetch_testflight_feedback.py `issue_for`), no artifacts.
 // Updated 2026-11-27 (BACKLOG Inbox, reviewer 2026-11-25): 6.5 Apple can link its reference number too; 7.3 the

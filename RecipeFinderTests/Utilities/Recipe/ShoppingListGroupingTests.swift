@@ -95,4 +95,19 @@ struct ShoppingListGroupingTests {
         let text = ShoppingListGrouping.shareText(for: ShoppingListGrouping.grouped([lemons]))
         #expect(text.contains(expected))
     }
+
+    @Test("Collapse All folds every aisle, then Expand All opens them all")
+    func togglesEveryAisle() {
+        let all = Set(CategoryClassifier.categoryOrder)
+        #expect(!ShoppingListGrouping.isAllCollapsed([]))
+        #expect(ShoppingListGrouping.togglingAll([]) == all)
+        #expect(ShoppingListGrouping.isAllCollapsed(all))
+        #expect(ShoppingListGrouping.togglingAll(all).isEmpty)
+    }
+
+    @Test("Collapse All with one aisle already folded folds the rest")
+    func togglingAllFromOneFoldedAisleFoldsTheRest() {
+        #expect(!ShoppingListGrouping.isAllCollapsed(["Produce"]))
+        #expect(ShoppingListGrouping.togglingAll(["Produce"]) == Set(CategoryClassifier.categoryOrder))
+    }
 }

@@ -488,6 +488,9 @@
 		F3E9D16630444D9A008BF231 /* GrocerySearchResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D16530444D9A008BF231 /* GrocerySearchResultsView.swift */; };
 		F3E9D16830444DA5008BF231 /* GroceryCategoryHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D16730444DA5008BF231 /* GroceryCategoryHeader.swift */; };
 		F3E9D16A30444E1C008BF231 /* ShoppingProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D16930444E1C008BF231 /* ShoppingProgressBar.swift */; };
+		BD495697D8C71566403A5B56 /* GroceriesShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C59FAD77361C2159C561DBEB /* GroceriesShareSheet.swift */; };
+		AE2C4076DA5889714EC167A9 /* GroceriesMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C0DE7B263A2EB15631A173 /* GroceriesMenus.swift */; };
+		66CF447720BA728A161E9CB7 /* GroceriesModeBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = E67277CF7DA4D38550F8B336 /* GroceriesModeBar.swift */; };
 		A7C0F1A12F1B4E2000A1B002 /* PlanGroceriesCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0F1A12F1B4E2000A1B001 /* PlanGroceriesCard.swift */; };
 		2E3D9E2CEF2C5F8A40315567 /* StillGotCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6810DBCE46DDA56D1F7568A1 /* StillGotCard.swift */; };
 		A7C0F1A12F1B4E2000C3B002 /* ShopModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0F1A12F1B4E2000C3B001 /* ShopModeView.swift */; };
@@ -1197,6 +1200,9 @@
 		F3E9D16530444D9A008BF231 /* GrocerySearchResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrocerySearchResultsView.swift; sourceTree = "<group>"; };
 		F3E9D16730444DA5008BF231 /* GroceryCategoryHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroceryCategoryHeader.swift; sourceTree = "<group>"; };
 		F3E9D16930444E1C008BF231 /* ShoppingProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingProgressBar.swift; sourceTree = "<group>"; };
+		C59FAD77361C2159C561DBEB /* GroceriesShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroceriesShareSheet.swift; sourceTree = "<group>"; };
+		F6C0DE7B263A2EB15631A173 /* GroceriesMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroceriesMenus.swift; sourceTree = "<group>"; };
+		E67277CF7DA4D38550F8B336 /* GroceriesModeBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroceriesModeBar.swift; sourceTree = "<group>"; };
 		A7C0F1A12F1B4E2000A1B001 /* PlanGroceriesCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlanGroceriesCard.swift"; sourceTree = "<group>"; };
 		6810DBCE46DDA56D1F7568A1 /* StillGotCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StillGotCard.swift"; sourceTree = "<group>"; };
 		A7C0F1A12F1B4E2000C3B001 /* ShopModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ShopModeView.swift"; sourceTree = "<group>"; };
@@ -2160,6 +2166,9 @@
 				F3E9D16530444D9A008BF231 /* GrocerySearchResultsView.swift */,
 				F3E9D16730444DA5008BF231 /* GroceryCategoryHeader.swift */,
 				F3E9D16930444E1C008BF231 /* ShoppingProgressBar.swift */,
+				C59FAD77361C2159C561DBEB /* GroceriesShareSheet.swift */,
+				F6C0DE7B263A2EB15631A173 /* GroceriesMenus.swift */,
+				E67277CF7DA4D38550F8B336 /* GroceriesModeBar.swift */,
 				A7C0F1A12F1B4E2000A1B001 /* PlanGroceriesCard.swift */,
 				6810DBCE46DDA56D1F7568A1 /* StillGotCard.swift */,
 				A7C0F1A12F1B4E2000C3B001 /* ShopModeView.swift */,
@@ -3101,6 +3110,9 @@
 				F3D4056E305994EF0076834D /* IngredientSubstituteProvider.swift in Sources */,
 				F3AEF8C7309B569600A9C5E0 /* LocalStore.swift in Sources */,
 				F3E9D16A30444E1C008BF231 /* ShoppingProgressBar.swift in Sources */,
+				BD495697D8C71566403A5B56 /* GroceriesShareSheet.swift in Sources */,
+				AE2C4076DA5889714EC167A9 /* GroceriesMenus.swift in Sources */,
+				66CF447720BA728A161E9CB7 /* GroceriesModeBar.swift in Sources */,
 				A7C0F1A12F1B4E2000A1B002 /* PlanGroceriesCard.swift in Sources */,
 				2E3D9E2CEF2C5F8A40315567 /* StillGotCard.swift in Sources */,
 				A7C0F1A12F1B4E2000C3B002 /* ShopModeView.swift in Sources */,
