@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-21 16:35 Smell Batch F last bit (JSON-LD block skip log): `agent/jsonld-skip-log`. Pre-mortem: (1) a malformed block stops the search → test: bad block then good block still parses; (2) page text in logs → message logs only the block index + error `<private>`, `.debug`; (3) compile (OSLog in extension) → CI.
 - ✅ builder agent 2026-12-21 15:35 Smell Batch F slice 4b (Utilities/ rest): `agent/other-app-try-logs` **landed** ee356d66 (green 50836184361 att 2; att 1 cut at 41-min job cap; BACKLOG Log).
 - ✅ builder agent 2026-12-21 14:35 Smell Large wizard slice `WizardField`: `agent/wizard-field` **landed** 01b6d2c4 (green 50828259814; BACKLOG Log). Screenshots 50824094460 wedged at sim boot.
 - ✅ builder agent 2026-12-21 13:35 Smell Batch F slice 4a (Utilities/ inbox + photo store `try?`): `agent/inbox-try-logs` (pushed by 12:35 run) **landed** 05ec3a60 (green 50812864988 att 2; BACKLOG Log).

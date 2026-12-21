@@ -156,6 +156,16 @@ import Testing
         let page = #"<html><script type="application/ld+json">{"@type":"Recipe","name":"Soup","recipeIngredient":["1 onion"],"recipeInstructions":["Cook"]}</script></html>"#
         #expect(RecipeParser.hasRecipeData(html: page))
     }
+
+    @Test("A malformed JSON-LD block is skipped and the next block's recipe is still found")
+    func malformedJSONLDBlockSkipped() {
+        let page = #"""
+        <html><script type="application/ld+json">{"@type": "WebSite", "name": </script>
+        <script type="application/ld+json">{"@type":"Recipe","name":"Soup","recipeIngredient":["1 onion"],"recipeInstructions":["Cook"]}</script></html>
+        """#
+        #expect(RecipeParser.extractJSONLD(from: page)?.name == "Soup")
+        #expect(RecipeParser.hasRecipeData(html: page))
+    }
 }
 
 
