@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- ✅ builder agent 2026-12-21 11:35 Smell Batch F slice 3 (Models/ `try?`): `agent/models-try-logs` (pushed by 10:35 run, green 50781932301) **landed** d367b778 (BACKLOG Log).
 - ✅ builder agent 2026-12-21 09:35 Smell Batch F slice 2 (Persistence/ `try?`): `agent/persistence-try-logs` **landed** fbc4c69a (green 50772450353; BACKLOG Log).
 - ✅ builder agent 2026-12-21 08:35 Smell Batch F slice 1 (Views/Components/app `try?`): `agent/photo-load-failures` **landed** bb4b2eb4 (green 50762017912; BACKLOG Log).
 - ✅ builder agent 2026-12-21 07:35 Inbox 🟡 seeds drop cook history: `agent/seed-cook-history` **landed** 4978c091 (green 50752703934; BACKLOG Log).
@@ -110,6 +111,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-21 11:50:** Batch F slice 3 landed d367b778. Next: Batch F slice 4 — Utilities/ (42 `try?`): audit each, split by subfolder if >1 CI cycle, characterisation tests first. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 10:10:** Batch F slice 2 landed fbc4c69a. Next: Batch F slice 3 — Models/ (19 `try?`): audit each, log user-triggerable misses, characterisation tests first. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 09:05:** Batch F slice 1 landed bb4b2eb4. Next: Batch F slice 2 — Persistence/ (8 `try?`): log dietary decode miss (PersistenceController+RecipeFetch.swift:135) and encode miss (+RecipeSaveParameters.swift:95) with the error; `BackupArchive.swift:56,58` keep tolerant decode but log a present-but-malformed field; characterisation tests first (corrupt dietaryInfo still maps with `DietaryInfo()`; malformed `collections` still restores recipes). Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 08:10:** seeds keep cook history landed 4978c091. Next: the next Smell below Batch H in BACKLOG (or a must-ship/Inbox item if one unblocks). Batch H (5) still waits for `agent/recently-deleted-v2`.

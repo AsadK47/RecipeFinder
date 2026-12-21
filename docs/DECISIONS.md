@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · Models swallowed errors, Batch F slice 3 (d367b778)
+13 optional-field decodes in `RecipeModel`/`ShoppingListModel` → local `tolerant` func (logs a present-but-malformed field, same default; absent/null still silent). Kept: 6 `NSRegularExpression` `try?` (constant or escaped patterns can't fail on user data) and the migration-only `preferredStore` read. Rejected: a shared `KeyedDecodingContainer` helper (slice 2 hit synthesized `CodingKeys` visibility limits; two 8-line copies are cheaper than the risk); log de-duplication (a bad value stays until the record is re-saved — acceptable at `.error`).
+
 ## 2026-12-21 · Persistence swallowed errors, Batch F slice 2 (fbc4c69a)
 6 sites → do/catch logging the error (dietary decode/encode, ingredients decode/encode with the cause, `BackupArchive` collections/cookDates via `tolerantDecode`); behaviour unchanged (corrupt dietary → `DietaryInfo()`, malformed backup field → empty, recipes restore). Kept 2: `RecipePhotoSync` `modified` (nil file = usual case) and `upload`'s read (skips unreadable/non-photo files, next sync retries). Rejected: throwing on a malformed backup field (would fail a whole restore for streak dates). Pre-mortem: (1) malformed `collections` now fails restore → `decode_malformedOptionalField_stillRestoresRecipes`; (2) corrupt dietary drops the recipe → `corruptDietaryDataLoadsWithDefaults`; (3) absent keys start logging/throwing → `decode_oldArchiveWithoutCollectionsKey_decodesAsEmpty`.
 Synthesized `CodingKeys` can't be named in a member's signature (CI 50771871156) — the helper is a local func inside `init(from:)`.
