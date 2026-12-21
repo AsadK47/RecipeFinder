@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · KitchenItem leaves its manager, Batch G slice 3 (c5fe7f2a)
+`KitchenItem` was a Domain model declared in a Persistence file. It now sits in Models with the two rules that read only a list of items; `puttingAway` also returns the names it touched, because the manager must drop those lines' older use-by dates after saving. The manager keeps the "nothing changed, don't save" check. Uncalled members were deleted rather than moved; tracked rows are still edited through `setUseBy(_:forTracked:)`. Rejected: one shared grouping with `ShoppingListManager.groupedItems`, which leaves names unsorted. Pre-mortem: (1) sections or names change order, (2) bought food adds a second line or keeps its old date → `KitchenItemTests`, `KitchenUseByTests`; (3) a saved kitchen stops decoding → `KitchenMigrationTests`.
+
 ## 2026-12-21 · A day's meal order moves to MealTime, Batch G slice 2 (2b2f1089)
 The order depends on meal times alone, so it is `MealTime.dayOrder(existing:selected:minuteOfDay:)` beside the enum; views no longer name a Persistence type for it. `nonisolated` went because the enum has no actor. `isToday`/`isPast` went with `isUpcoming`, their only app caller; `PlanDay` cells and `WeekDinners` nights have their own. Rejected: folding it into `MealTimeReorder`, which lives in a SwiftUI file. Pre-mortem: (1) a dragged order is lost or (2) reminder times stop ordering the day → `MealTimeDayOrderTests`; (3) a hidden caller of a deleted property → the compile.
 
