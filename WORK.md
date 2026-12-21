@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-21 06:35 Inbox 🐞 share card can ship blank: `agent/share-card-blank-guard` — `CookbookShareCard.drawnOrNil` corner guard back in `render` (single draw, no loop; test retry kept). Pre-mortem: (1) blank card shared → `undrawnBitmapIsNotACard` (clear 64×64 → nil); (2) guard rejects real cards → `solidBitmapIsACard` + every render test `#require`s a card; (3) "Try again" unreachable → render returns nil on blank, sheet sets `renderFailed`.
 - ✅ builder agent 2026-12-21 05:35 Smell Batch H renderer curls `"…"`: `agent/curly-double-quotes` **landed** e955d0b2 (green Script tests 50736600970; BACKLOG Log).
 - ✅ builder agent 2026-12-21 03:35 Smell Batch H share-card plain render: `agent/share-card-plain-render` **landed** aa7ca743 (green 50722317997; BACKLOG Log).
 - ✅ builder agent 2026-12-21 02:35 Smell Batch H `.onReceive` slice 2: **closed without code** — ContentView ×6 kept (cold-start notification-tap race; challenger UNSAFE, verified MealPlanningManager.swift:89); allowlist reason rewritten (BACKLOG Log).

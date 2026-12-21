@@ -242,8 +242,8 @@ struct CookbookShareCardTests {
     }
 
     /// Renders the card, retrying up to 3 times when a stalled simulator hands back a bitmap with nothing drawn (corner
-    /// alpha 0, CI runs 45101329693 and 45135500689). The app draws once; the retry lives here so a CI stall isn't a red
-    /// test, while a card that never draws still fails the caller's checks.
+    /// alpha 0, CI runs 45101329693 and 45135500689; the app then returns nil → "Try again"). The app draws once; the retry
+    /// lives here so a CI stall isn't a red test, while a card that never draws still fails the caller's checks.
     private func drawnCard(picture: UIImage?) async throws -> UIImage {
         var last: UIImage?
         for attempt in 1...3 {
@@ -252,6 +252,18 @@ struct CookbookShareCardTests {
             if let last, Self.pixel(last, x: 2, y: 2)?.alpha == 255 { return last }
         }
         return try #require(last)
+    }
+
+    @Test("a bitmap with nothing drawn in its corner never reaches the share sheet")
+    func undrawnBitmapIsNotACard() {
+        #expect(CookbookShareCard.drawnOrNil(Self.solid(.clear, size: CGSize(width: 64, height: 64))) == nil)
+        #expect(CookbookShareCard.drawnOrNil(nil) == nil)
+    }
+
+    @Test("a bitmap with a solid corner is passed through as the card")
+    func solidBitmapIsACard() {
+        let image = Self.solid(.black, size: CGSize(width: 64, height: 64))
+        #expect(CookbookShareCard.drawnOrNil(image) === image)
     }
 
     @Test("the card renders 1080 × 1350 pixels, a 4:5 portrait that fits feeds and messages")
