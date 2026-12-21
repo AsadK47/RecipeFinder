@@ -57,19 +57,16 @@ struct BackupArchive: Codable {
         badges = try c.decode([String: Badge].self, forKey: .badges)
         // Added after v1 (older backups have neither): absent reads as empty; present-but-malformed also reads as
         // empty so the recipes still restore, and is logged.
-        collections = Self.tolerantDecode([RecipeCollection].self, from: c, forKey: .collections) ?? []
-        cookDates = Self.tolerantDecode([Date].self, from: c, forKey: .cookDates) ?? []
-    }
-
-    private static func tolerantDecode<T: Decodable>(
-        _ type: T.Type, from container: KeyedDecodingContainer<CodingKeys>, forKey key: CodingKeys
-    ) -> T? {
-        do {
-            return try container.decodeIfPresent(type, forKey: key)
-        } catch {
-            backupArchiveLogger.error("⚠️ Backup field '\(key.stringValue, privacy: .public)' unreadable, restoring without it: \(error.localizedDescription)")
-            return nil
+        func tolerantDecode<T: Decodable>(_ type: T.Type, forKey key: CodingKeys) -> T? {
+            do {
+                return try c.decodeIfPresent(type, forKey: key)
+            } catch {
+                backupArchiveLogger.error("⚠️ Backup field '\(key.stringValue, privacy: .public)' unreadable, restoring without it: \(error.localizedDescription)")
+                return nil
+            }
         }
+        collections = tolerantDecode([RecipeCollection].self, forKey: .collections) ?? []
+        cookDates = tolerantDecode([Date].self, forKey: .cookDates) ?? []
     }
 }
 
