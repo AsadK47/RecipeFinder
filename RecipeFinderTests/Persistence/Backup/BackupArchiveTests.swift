@@ -83,7 +83,10 @@ import Foundation
         ("cookDates", "[\"not a date\"]" as String)
     ])
     func decode_malformedOptionalField_stillRestoresRecipes(key: String, badJSON: String) throws {
-        let good = try BackupCodec.encode(Self.makeArchive())
+        var archive = Self.makeArchive()
+        archive.collections = [RecipeCollection(name: "Party Food", colorName: .pink, recipeIDs: [UUID()])]
+        archive.cookDates = [Date(timeIntervalSince1970: 1_700_000_000)]
+        let good = try BackupCodec.encode(archive)
         var object = try #require(try JSONSerialization.jsonObject(with: good) as? [String: Any])
         object[key] = try JSONSerialization.jsonObject(with: Data(badJSON.utf8), options: .fragmentsAllowed)
         let data = try JSONSerialization.data(withJSONObject: object)
@@ -91,8 +94,8 @@ import Foundation
         let restored = try BackupCodec.decode(data)
 
         #expect(restored.recipes.map(\.name).sorted() == ["Soup", "Stew"])
-        #expect(restored.collections.isEmpty)
-        #expect(restored.cookDates.isEmpty)
+        #expect(restored.collections.isEmpty == (key == "collections"))
+        #expect(restored.cookDates.isEmpty == (key == "cookDates"))
     }
 
     // MARK: - Schema guard

@@ -67,7 +67,7 @@ struct BackupArchive: Codable {
         do {
             return try container.decodeIfPresent(type, forKey: key)
         } catch {
-            backupArchiveLogger.error("⚠️ Backup field '\(key.stringValue)' unreadable, restoring without it: \(error.localizedDescription)")
+            backupArchiveLogger.error("⚠️ Backup field '\(key.stringValue, privacy: .public)' unreadable, restoring without it: \(error.localizedDescription)")
             return nil
         }
     }
