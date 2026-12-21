@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-21 09:35 Smell Batch F slice 2 (Persistence/ `try?`): `agent/persistence-try-logs`.
 - ✅ builder agent 2026-12-21 08:35 Smell Batch F slice 1 (Views/Components/app `try?`): `agent/photo-load-failures` **landed** bb4b2eb4 (green 50762017912; BACKLOG Log).
 - ✅ builder agent 2026-12-21 07:35 Inbox 🟡 seeds drop cook history: `agent/seed-cook-history` **landed** 4978c091 (green 50752703934; BACKLOG Log).
 - ✅ builder agent 2026-12-21 06:35 Inbox 🐞 share card can ship blank: `agent/share-card-blank-guard` **landed** 6bacd9c4 (green 50744469284; BACKLOG Log).
@@ -184,6 +185,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **2026-12-21 Batch F slice 2 (Persistence/ 8 `try?`):** 6 sites → do/catch logging the error (dietary decode/encode, ingredients decode/encode with the cause, `BackupArchive` collections/cookDates via `tolerantDecode`); behaviour unchanged (corrupt dietary → `DietaryInfo()`, malformed backup field → empty, recipes restore). Kept 2: `RecipePhotoSync` `modified` (nil file = usual case) and `upload`'s read (skips unreadable/non-photo files, next sync retries). Rejected: throwing on a malformed backup field (would fail a whole restore for streak dates). Pre-mortem: (1) malformed `collections` now fails restore → `decode_malformedOptionalField_stillRestoresRecipes`; (2) corrupt dietary drops the recipe → `corruptDietaryDataLoadsWithDefaults`; (3) absent keys start logging/throwing → `decode_oldArchiveWithoutCollectionsKey_decodesAsEmpty`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

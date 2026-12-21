@@ -1,5 +1,7 @@
 import Foundation
 
+private let backupArchiveLogger = AppLogger.logger(category: "BackupArchive")
+
 /// Versioned snapshot of a user's library (every store is `Codable`); includes each store explicitly + round-trip tested so restore can't drop recipes/notes.
 struct BackupArchive: Codable {
     /// Bump on incompatible on-disk shape changes; `BackupCodec` rejects newer archives rather than dropping data.
@@ -53,9 +55,21 @@ struct BackupArchive: Codable {
         kitchenInventory = try c.decode([KitchenInventoryModel].self, forKey: .kitchenInventory)
         mealPlans = try c.decode([MealPlanModel].self, forKey: .mealPlans)
         badges = try c.decode([String: Badge].self, forKey: .badges)
-        collections = (try? c.decodeIfPresent([RecipeCollection].self, forKey: .collections)) ?? []
-        // Added after v1; older backups have no streak history.
-        cookDates = (try? c.decodeIfPresent([Date].self, forKey: .cookDates)) ?? []
+        // Added after v1 (older backups have neither): absent reads as empty; present-but-malformed also reads as
+        // empty so the recipes still restore, and is logged.
+        collections = Self.tolerantDecode([RecipeCollection].self, from: c, forKey: .collections) ?? []
+        cookDates = Self.tolerantDecode([Date].self, from: c, forKey: .cookDates) ?? []
+    }
+
+    private static func tolerantDecode<T: Decodable>(
+        _ type: T.Type, from container: KeyedDecodingContainer<CodingKeys>, forKey key: CodingKeys
+    ) -> T? {
+        do {
+            return try container.decodeIfPresent(type, forKey: key)
+        } catch {
+            backupArchiveLogger.error("⚠️ Backup field '\(key.stringValue)' unreadable, restoring without it: \(error.localizedDescription)")
+            return nil
+        }
     }
 }
 

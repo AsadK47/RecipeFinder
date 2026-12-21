@@ -112,8 +112,11 @@ extension PersistenceController {
             return nil
         }
         
-        guard let ingredients = try? JSONDecoder().decode([Ingredient].self, from: ingredientsData) else {
-            persistenceLogger.error("❌ Failed to decode ingredients for '\(name)'")
+        let ingredients: [Ingredient]
+        do {
+            ingredients = try JSONDecoder().decode([Ingredient].self, from: ingredientsData)
+        } catch {
+            persistenceLogger.error("❌ Failed to decode ingredients for '\(name)': \(error.localizedDescription)")
             return nil
         }
         
@@ -130,11 +133,15 @@ extension PersistenceController {
         let isFavorite = object.value(forKey: RecipeKey.isFavorite) as? Bool ?? false
         let isSampleRecipe = object.value(forKey: RecipeKey.isSampleRecipe) as? Bool ?? false
         let tags = (object.value(forKey: RecipeKey.tags) as? [String]) ?? []
+        // Unreadable dietary data still loads the recipe (no flags) — a lost recipe is worse than lost tags.
         let dietaryInfo: DietaryInfo = {
-            guard let data = object.value(forKey: RecipeKey.dietaryInfo) as? Data,
-                  let decoded = try? JSONDecoder().decode(DietaryInfo.self, from: data)
-            else { return DietaryInfo() }
-            return decoded
+            guard let data = object.value(forKey: RecipeKey.dietaryInfo) as? Data else { return DietaryInfo() }
+            do {
+                return try JSONDecoder().decode(DietaryInfo.self, from: data)
+            } catch {
+                persistenceLogger.error("❌ Failed to decode dietary info for '\(name)': \(error.localizedDescription)")
+                return DietaryInfo()
+            }
         }()
         let cookCount    = object.value(forKey: RecipeKey.cookCount)    as? Int ?? 0
         let lastCookedAt = object.value(forKey: RecipeKey.lastCookedAt) as? Date

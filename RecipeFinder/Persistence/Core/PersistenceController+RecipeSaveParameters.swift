@@ -65,8 +65,11 @@ extension PersistenceController {
         _ recipe: NSManagedObject,
         from parameters: RecipeSaveParameters
     ) -> Bool {
-        guard let ingredientData = try? JSONEncoder().encode(parameters.ingredients) else {
-            persistenceLogger.error("❌ Failed to encode ingredients for recipe: \(parameters.name)")
+        let ingredientData: Data
+        do {
+            ingredientData = try JSONEncoder().encode(parameters.ingredients)
+        } catch {
+            persistenceLogger.error("❌ Failed to encode ingredients for recipe '\(parameters.name)': \(error.localizedDescription)")
             return false
         }
 
@@ -92,8 +95,10 @@ extension PersistenceController {
         recipe.setValue(parameters.cuisine, forKey: RecipeKey.cuisine)
         recipe.setValue(parameters.photoNames as NSArray, forKey: RecipeKey.photoNames)
         recipe.setValue(parameters.sourceText, forKey: RecipeKey.sourceText)
-        if let dietaryData = try? JSONEncoder().encode(parameters.dietaryInfo) {
-            recipe.setValue(dietaryData, forKey: RecipeKey.dietaryInfo)
+        do {
+            recipe.setValue(try JSONEncoder().encode(parameters.dietaryInfo), forKey: RecipeKey.dietaryInfo)
+        } catch {
+            persistenceLogger.error("❌ Failed to encode dietary info for recipe '\(parameters.name)': \(error.localizedDescription)")
         }
         return true
     }
