@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-21 01:35 Smell Batch H Combine `.onReceive` → `notifications(named:)` slice 1 (payload-free: CookingModeView ×2, RecipeSearchView ×1): `agent/onreceive-async-1`. Batch H `DayCell` moot: Today's week strip is gone, `PlanDayStrip` is the only strip (grep `PlanDay.Cell`: 1 caller). Slice 2 = ContentView ×6 (userInfo payloads; cold-start race: `.task` subscribes after first render — check AppIntent posts).
 - ✅ builder agent 2026-12-21 00:35 Smell Batch H `RecipeBrowseRequest` own file: `agent/browse-request-file` **landed** 6a1deeee (green 50701957546 att 2; att 1 prepare wedged at 41-min cap; BACKLOG Log). Batch H (5) waits for recently-deleted-v2.
 - ✅ builder agent 2026-12-20 23:35 Smell Batch H (4) `updateRecipe` reuses `populate`: `agent/update-recipe-populate` **landed** bcb2aa3b (green 50697338419; red proof 50695759629; BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-20 21:35 Smell Batch H (2) `themeAccentColor` + dead `systemBackground` layer: `agent/scroll-fade-dead-layer` **landed** c950da86 (green 50683161192 att 2; att 1 12-min Test cap flake; BACKLOG Log).
