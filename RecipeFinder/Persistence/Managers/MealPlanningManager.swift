@@ -486,28 +486,6 @@ final class MealPlanningManager: MealPlanningManaging {
     var recurringMealPlans: [MealPlanModel] { mealPlans.filter(\.isRecurring) }
     var plannedRecipeIDs: Set<UUID> { Set(mealPlans.map(\.recipeId)) }
 
-    var todaysMealPlans: [MealPlanModel] {
-        mealPlans(for: Date())
-    }
-    
-    var upcomingMealPlans: [MealPlanModel] {
-        mealPlans.filter { $0.isUpcoming }
-            .sorted { $0.date < $1.date }
-    }
-    
-    var incompleteMealPlans: [MealPlanModel] {
-        mealPlans.filter { !$0.isCompleted }
-    }
-    
-    var mealPlansByDate: [(date: Date, meals: [MealPlanModel])] {
-        let grouped = Dictionary(grouping: mealPlans) { meal in
-            Calendar.current.startOfDay(for: meal.date)
-        }
-        
-        return grouped.sorted { $0.key < $1.key }
-            .map { (date: $0.key, meals: $0.value.sorted { $0.mealTime.sortOrder < $1.mealTime.sortOrder }) }
-    }
-    
     // MARK: - Reminders
 
     /// Stable notification id for a plan, so re-scheduling replaces rather than duplicates.
