@@ -10,6 +10,7 @@ struct RecipePhotoManagerSheet: View {
     @State private var selectedItems: [PhotosPickerItem] = []
     @State private var showCamera = false
     @State private var saveError: String?
+    @State private var loadError: String?
     @State private var photoViewer: PhotoViewerSource?
     @Environment(\.recipeStore) private var recipeStore
 
@@ -42,6 +43,7 @@ struct RecipePhotoManagerSheet: View {
             Task { await addPickedItems(items) }
         }
         .errorAlert("Couldn't Save Photos", message: $saveError)
+        .errorAlert("Couldn't Load Photos", message: $loadError)
         .sheetScaffold("Photos")
     }
 
@@ -135,6 +137,7 @@ struct RecipePhotoManagerSheet: View {
             }
         }
         selectedItems = []
+        loadError = PhotoLoadMessage.text(failed: items.count - images.count, of: items.count)
         guard !images.isEmpty else { return }
         addPhotos(images)
     }

@@ -70,7 +70,7 @@ struct MadeItSheet: View {
                     addPhoto(image)
                 } else {
                     // Don't fail silently — tell the user the photo didn't load.
-                    loadError = "That photo couldn't be loaded. Please try another."
+                    loadError = PhotoLoadMessage.text(failed: 1, of: 1)
                 }
                 selectedItem = nil
             }
