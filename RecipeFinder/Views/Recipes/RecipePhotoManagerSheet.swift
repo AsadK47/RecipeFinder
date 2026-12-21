@@ -2,6 +2,8 @@ import PhotosUI
 import SwiftUI
 import UIKit
 
+private let photoLogger = AppLogger.logger(category: "RecipePhotos")
+
 /// Manage a recipe's photos (add/take/remove) outside the post-cook prompt and wizard; each change persists optimistically with rollback.
 struct RecipePhotoManagerSheet: View {
     @Binding var recipe: RecipeModel
@@ -131,15 +133,22 @@ struct RecipePhotoManagerSheet: View {
     private func addPickedItems(_ items: [PhotosPickerItem]) async {
         var images: [UIImage] = []
         for item in items {
-            if let data = try? await item.loadTransferable(type: Data.self),
-               let image = UIImage(data: data) {
-                images.append(image)
+            do {
+                if let data = try await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                    images.append(image)
+                } else {
+                    photoLogger.error("❌ Picked photo had no readable image data")
+                }
+            } catch {
+                photoLogger.error("❌ Picked photo failed to load: \(error.localizedDescription)")
             }
         }
         selectedItems = []
-        loadError = PhotoLoadMessage.text(failed: items.count - images.count, of: items.count)
-        guard !images.isEmpty else { return }
+        let failure = PhotoLoadMessage.text(failed: items.count - images.count, of: items.count)
+        guard !images.isEmpty else { loadError = failure; return }
         addPhotos(images)
+        // One alert at a time: a failed save already says the change didn't stick.
+        if saveError == nil { loadError = failure }
     }
 
     private func addPhotos(_ images: [UIImage]) {

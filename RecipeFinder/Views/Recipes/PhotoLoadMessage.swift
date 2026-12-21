@@ -1,7 +1,7 @@
 import Foundation
 
-/// Alert copy for picked photos that couldn't be loaded (iCloud-only originals, unsupported formats), shared by the
-/// photo manager and the Made it sheet so a failed pick is never silent.
+/// Alert copy for picked photos that couldn't be loaded, shared by the photo manager and the Made it sheet so a
+/// failed pick is never silent.
 enum PhotoLoadMessage {
     /// nil when every photo loaded.
     nonisolated static func text(failed: Int, of total: Int) -> String? {
