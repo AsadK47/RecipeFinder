@@ -1,0 +1,98 @@
+import Testing
+import Foundation
+@testable import RecipeFinder
+
+/// Groceries' list rules, through the manager: adding a food, clearing what's ticked, and which store an item is bought at.
+@MainActor
+@Suite struct ShoppingListEditsTests {
+    private func makeList(_ items: [ShoppingListModel], stores: [String] = []) throws -> ShoppingListManager {
+        ShoppingListManager(
+            storage: try TestFixtures.storage(), shoppingListStore: InMemoryShoppingListStore(items, stores: stores)
+        )
+    }
+
+    @Test func addingAFoodListedInTheSameUnitTopsUpThatLineAndKeepsItsNameAndAisle() throws {
+        let list = try makeList([
+            ShoppingListModel(name: "Zucchini", quantity: 2, unit: "lb", category: "Vegetables"),
+            ShoppingListModel(name: "Rice", category: "Other"),
+        ])
+        list.addItem(name: " Courgette ", quantity: 3, unit: "lbs", category: "Snacks")
+        #expect(list.items.map(\.name) == ["Zucchini", "Rice"])
+        #expect(list.items.map(\.quantity) == [5, 1])
+        #expect(list.items.first?.category == CategoryClassifier.normalizedCategory("Vegetables", for: "Zucchini"))
+    }
+
+    @Test func addingAFoodListedInAnotherUnitStartsItsOwnLineAtTheEnd() throws {
+        let list = try makeList([ShoppingListModel(name: "Flour", quantity: 200, unit: "g"), ShoppingListModel(name: "Rice")])
+        list.addItem(name: "Flour", quantity: 2, unit: " cups ")
+        #expect(list.items.map(\.name) == ["Flour", "Rice", "Flour"])
+        #expect(list.items.map(\.quantity) == [200, 1, 2])
+        #expect(list.items.last?.unit == "cups")
+    }
+
+    @Test func addingATickedFoodStartsAFreshAmountToBuy() throws {
+        let list = try makeList([ShoppingListModel(name: "Onion", isChecked: true, quantity: 4, stores: ["Lidl"], isRecurring: true)])
+        list.addItem(name: "Onion", quantity: 2)
+        let onion = try #require(list.items.first)
+        #expect(list.items.count == 1)
+        #expect(onion.quantity == 2)
+        #expect(!onion.isChecked)
+        #expect(!onion.isCompleted)
+        #expect(onion.stores == ["Lidl"])
+        #expect(onion.isRecurring)
+    }
+
+    @Test func clearingNamedItemsRemovesTickedOneOffsUnticksStaplesAndLeavesTheRest() throws {
+        let onion = ShoppingListModel(name: "Onion", isChecked: true)
+        let milk = ShoppingListModel(name: "Milk", isChecked: true, isRecurring: true)
+        let rice = ShoppingListModel(name: "Rice")
+        let bread = ShoppingListModel(name: "Bread", isChecked: true)
+        let list = try makeList([onion, milk, rice, bread])
+        list.clearChecked(ids: [onion.id, milk.id, rice.id])
+        #expect(list.items.map(\.name) == ["Milk", "Rice", "Bread"])
+        #expect(list.items.map(\.isChecked) == [false, false, true])
+    }
+
+    @Test func clearingAllKeepsStaplesUntickedInOrder() throws {
+        let list = try makeList([
+            ShoppingListModel(name: "Milk", isChecked: true, isRecurring: true),
+            ShoppingListModel(name: "Onion"),
+            ShoppingListModel(name: "Eggs", quantity: 6, isRecurring: true),
+        ])
+        list.clearAllItems()
+        #expect(list.items.map(\.name) == ["Milk", "Eggs"])
+        #expect(list.items.map(\.isChecked) == [false, false])
+        #expect(list.items.map(\.quantity) == [1, 6])
+    }
+
+    @Test func settingAStoreAgainMovesItLastWithoutDoublingIt() throws {
+        let tea = ShoppingListModel(name: "Tea", stores: ["Lidl", "Tesco"])
+        let list = try makeList([tea], stores: ["Lidl", "Tesco"])
+        list.setStore("Lidl", assigned: true, forItemIDs: [tea.id])
+        #expect(list.items.map(\.stores) == [["Tesco", "Lidl"]])
+    }
+
+    @Test func renamingAStoreKeepsEachItemsOtherStoresInPlace() throws {
+        let list = try makeList(
+            [ShoppingListModel(name: "Tea", stores: ["Lidl", "Tesco"]), ShoppingListModel(name: "Feta", stores: ["Tesco"])],
+            stores: ["Lidl", "Tesco"]
+        )
+        list.renameStore("Lidl", to: "Lidl Plus")
+        #expect(list.items.map(\.stores) == [["Lidl Plus", "Tesco"], ["Tesco"]])
+    }
+
+    @Test func deletingAStoreKeepsEachItemsOtherStores() throws {
+        let list = try makeList(
+            [ShoppingListModel(name: "Tea", stores: ["Lidl", "Tesco"]), ShoppingListModel(name: "Feta", stores: ["Tesco"])],
+            stores: ["Lidl", "Tesco"]
+        )
+        list.deleteStore("Lidl")
+        #expect(list.items.map(\.stores) == [["Tesco"], ["Tesco"]])
+    }
+
+    @Test func restoredItemsAddTheirStoresAfterTheOnesAlreadyThere() throws {
+        let list = try makeList([ShoppingListModel(name: "Tea", stores: ["Tesco"])], stores: ["Aldi", "Tesco"])
+        list.merge([ShoppingListModel(name: "Feta", stores: ["Lidl", "Tesco"]), ShoppingListModel(name: "Soap", stores: ["Boots", "Lidl"])])
+        #expect(list.stores == ["Aldi", "Tesco", "Lidl", "Boots"])
+    }
+}
