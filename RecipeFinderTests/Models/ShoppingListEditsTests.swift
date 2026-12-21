@@ -6,8 +6,10 @@ import Foundation
 @MainActor
 @Suite struct ShoppingListEditsTests {
     private func makeList(_ items: [ShoppingListModel], stores: [String] = []) throws -> ShoppingListManager {
-        ShoppingListManager(
-            storage: try TestFixtures.storage(), shoppingListStore: InMemoryShoppingListStore(items, stores: stores)
+        let storage = try TestFixtures.storage()
+        return ShoppingListManager(
+            storage: storage, shoppingListStore: InMemoryShoppingListStore(items, stores: stores),
+            badgeManager: BadgeManager(storage: storage, badgeStore: InMemoryEarnedBadgeStore())
         )
     }
 
