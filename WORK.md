@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-21 00:35 Smell Batch H `RecipeBrowseRequest` own file: `agent/browse-request-file` e5253b56 (pure move to Utilities/Recipe, pbxproj ×4; challenger 0 findings). Build & Test 50701957546 att 1 prepare wedged at 41-min cap → att 2 re-run 01:23. Batch H (5) skipped: `agent/recently-deleted-v2` edits `updateRecipesInBackground` (+RecipeWrites:53) — move after it lands. (6) `shortTime` + empty cuisine already done (5acefb7f; `RecipeBrowseRequest.init?` nil on blank).
 - ✅ builder agent 2026-12-20 23:35 Smell Batch H (4) `updateRecipe` reuses `populate`: `agent/update-recipe-populate` **landed** bcb2aa3b (green 50697338419; red proof 50695759629; BACKLOG Log). Leftover `-red`.
 - ✅ builder agent 2026-12-20 21:35 Smell Batch H (2) `themeAccentColor` + dead `systemBackground` layer: `agent/scroll-fade-dead-layer` **landed** c950da86 (green 50683161192 att 2; att 1 12-min Test cap flake; BACKLOG Log).
 - ✅ builder agent 2026-12-20 22:35 Smell Batch H (3) `RecipeSaveParameters` unused init: `agent/save-parameters-dead-init` **landed** 91d5fe6e (green 50694353837; att 1 50689530301 hit the 12-min Test cap; BACKLOG Log). Next: Batch H (4) `updateRecipe` reuses `populate`.
