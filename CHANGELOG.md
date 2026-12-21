@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · Imports from other recipe apps keep a record of skipped recipes · ee356d66
+- For you: importing a Paprika or Mela export brings in the same recipes and tells you how many it skipped, as before.
+- Behind the build: the sweep for swallowed errors reached other-app imports; each skipped recipe now writes its reason to the app's log, and new tests check a damaged entry is counted while the good ones beside it still import.
+
 ## 2026-12-21 · Shared recipes and photo clean-up keep a record of problems · 05ec3a60
 - For you: sharing recipes into the app and removing photos work exactly as before.
 - Behind the build: the sweep for swallowed errors reached the share hand-off and photo storage; a damaged shared item or a photo file that can't be removed is now written to the app's log, and new tests check the other shared items and photos stay intact.

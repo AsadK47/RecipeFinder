@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · Other-app import swallowed errors, Batch F slice 4b (ee356d66)
+Unreadable Paprika/Mela entries already reach the user as the `unreadable` count, so the change only logs the reason (format name `.public`, error `<private>`; never recipe JSON). One shared `OtherAppFields.logger` (category `OtherAppImport`) — the files are app-target only, so `AppLogger` is fine. Kept silent: constant-pattern regexes (can't fail), `Task.sleep` (throws only on cancel), read-only FileHandle close, `.link` NSDataDetector, EOCD bounds probe (caller throws `.damaged`), HTML-entity decode (raw text stays visible). Tests can't see log lines — accepted; they pin the count.
+
 ## 2026-12-21 · Wizard field labels, Large wizard slice (01b6d2c4)
 `WizardField(title, spacing: = 8)` holds the headline-title stack; Recipe Photo passes 10 pt to keep its spacing. Title is `LocalizedStringKey`, not `String` (a `String` takes `Text`'s verbatim init and would drop the titles from a future String Catalog). Left out on purpose: Additional Photos (title shares an HStack with "Up to 4") and Tags (12 pt, no `.primary`) — different shapes. Rejected: splitting files (moves lines, doesn't cut them).
 
