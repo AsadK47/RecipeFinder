@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 
 /// A recipe read from another app's export (Paprika, Mela, CSV) before it becomes a `RecipeModel`.
 struct OtherAppRecipe: Equatable, Sendable {
@@ -17,6 +18,23 @@ struct OtherAppRecipe: Equatable, Sendable {
 
 /// Field mapping shared by the per-app parsers: exports put lists in one newline-separated string and times in prose.
 enum OtherAppFields {
+    /// Unreadable export entries are counted for the user; the log keeps the reason.
+    static let logger = AppLogger.logger(category: "OtherAppImport")
+
+    /// The entry's top-level JSON object, or nil (with the reason logged) when it isn't JSON or isn't an object.
+    static func object(_ json: Data, app: OtherAppExportReader.Format) -> [String: Any]? {
+        do {
+            guard let object = try JSONSerialization.jsonObject(with: json) as? [String: Any] else {
+                logger.error("Skipped a \(app.rawValue, privacy: .public) entry that isn't a JSON object")
+                return nil
+            }
+            return object
+        } catch {
+            logger.error("Skipped a \(app.rawValue, privacy: .public) entry that isn't JSON: \(error)")
+            return nil
+        }
+    }
+
     /// "200 g flour\n\n2 eggs" → ["200 g flour", "2 eggs"]; blank lines dropped.
     static func lines(_ text: String?) -> [String] {
         (text ?? "")
@@ -55,7 +73,7 @@ enum OtherAppFields {
 /// One Paprika recipe (the gzipped JSON inside a `.paprikarecipes` export).
 enum PaprikaRecipeParser {
     static func parse(json: Data) -> OtherAppRecipe? {
-        guard let object = (try? JSONSerialization.jsonObject(with: json)) as? [String: Any],
+        guard let object = OtherAppFields.object(json, app: .paprika),
               let name = OtherAppFields.text(object["name"]) else { return nil }
         return OtherAppRecipe(
             name: name,
@@ -75,7 +93,7 @@ enum PaprikaRecipeParser {
 /// One Mela recipe (a `.melarecipe` file, or one entry of a `.melarecipes` export).
 enum MelaRecipeParser {
     static func parse(json: Data) -> OtherAppRecipe? {
-        guard let object = (try? JSONSerialization.jsonObject(with: json)) as? [String: Any],
+        guard let object = OtherAppFields.object(json, app: .mela),
               let name = OtherAppFields.text(object["title"]) else { return nil }
         return OtherAppRecipe(
             name: name,

@@ -1,5 +1,6 @@
 import Compression
 import Foundation
+import OSLog
 
 /// Why an export file couldn't be read; shown to the user as-is.
 enum OtherAppExportError: LocalizedError, Equatable {
@@ -56,7 +57,13 @@ enum OtherAppExportReader {
             // Each recipe is gzipped again inside the zip: its unpacked JSON shares the same budget.
             var budget = limits.totalSize
             return try collect(files, format: .paprika) { file in
-                guard let json = try? Gzip.decompress(file) else { return nil }
+                let json: Data
+                do {
+                    json = try Gzip.decompress(file)
+                } catch {
+                    OtherAppFields.logger.error("Skipped a Paprika entry that isn't gzip: \(error)")
+                    return nil
+                }
                 budget -= json.count
                 guard budget >= 0 else { throw OtherAppExportError.tooLarge }
                 return PaprikaRecipeParser.parse(json: json)
