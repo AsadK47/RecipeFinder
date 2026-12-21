@@ -26,7 +26,7 @@ RecipeFinderTests/Models/CookingStreakTests.swift date-with-calendar ×1 — bas
 RecipeFinderTests/Models/DiscoveryFeedTests.swift date-with-calendar ×1 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
 RecipeFinderTests/Models/KitchenInventoryModelTests.swift date-with-calendar ×1 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
 RecipeFinderTests/Models/KitchenUseByTests.swift date-with-calendar ×3 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
-RecipeFinderTests/Models/MealPlanModelTests.swift date-with-calendar ×29 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
+RecipeFinderTests/Models/MealPlanModelTests.swift date-with-calendar ×27 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
 RecipeFinderTests/Models/PantryAlertsCategorisationTests.swift date-with-calendar ×1 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
 RecipeFinderTests/Models/PlanDayChoicesTests.swift date-with-calendar ×9 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
 RecipeFinderTests/Models/PlanDeckMemoryTests.swift date-with-calendar ×4 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit

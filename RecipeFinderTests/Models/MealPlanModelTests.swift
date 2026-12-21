@@ -4,20 +4,6 @@ import Testing
 
 final class MealPlanModelTests: XCTestCase {
 
-    // MARK: - isToday
-
-    func testIsToday_trueForCurrentDate() {
-        XCTAssertTrue(makePlan(date: Date()).isToday)
-    }
-
-    func testIsToday_falseForYesterday() {
-        XCTAssertFalse(makePlan(date: daysFromNow(-1)).isToday)
-    }
-
-    func testIsToday_falseForTomorrow() {
-        XCTAssertFalse(makePlan(date: daysFromNow(1)).isToday)
-    }
-
     // MARK: - isOn / isSlot
 
     func testIsOn_matchesAnyTimeOnSameDay() {
@@ -31,30 +17,6 @@ final class MealPlanModelTests: XCTestCase {
         XCTAssertTrue(plan.isSlot(Date(), .dinner))
         XCTAssertFalse(plan.isSlot(Date(), .lunch))
         XCTAssertFalse(plan.isSlot(daysFromNow(1), .dinner))
-    }
-
-    // MARK: - isPast
-
-    func testIsPast_trueForYesterday() {
-        XCTAssertTrue(makePlan(date: daysFromNow(-1)).isPast)
-    }
-
-    func testIsPast_falseForTomorrow() {
-        XCTAssertFalse(makePlan(date: daysFromNow(1)).isPast)
-    }
-
-    // MARK: - isUpcoming
-
-    func testIsUpcoming_trueForTomorrow() {
-        XCTAssertTrue(makePlan(date: daysFromNow(1)).isUpcoming)
-    }
-
-    func testIsUpcoming_falseForToday() {
-        XCTAssertFalse(makePlan(date: Date()).isUpcoming)
-    }
-
-    func testIsUpcoming_falseForYesterday() {
-        XCTAssertFalse(makePlan(date: daysFromNow(-1)).isUpcoming)
     }
 
     // MARK: - normalizedDate

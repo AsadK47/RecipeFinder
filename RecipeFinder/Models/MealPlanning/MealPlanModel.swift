@@ -65,10 +65,6 @@ struct MealPlanModel: Identifiable, Codable, Hashable {
         Calendar.current.startOfDay(for: date)
     }
     
-    var isToday: Bool {
-        Calendar.current.isDateInToday(date)
-    }
-
     func isOn(_ day: Date, calendar: Calendar = .current) -> Bool {
         calendar.isDate(date, inSameDayAs: day)
     }
@@ -122,14 +118,6 @@ struct MealPlanModel: Identifiable, Codable, Hashable {
     /// today and later always show.
     func isShown(now: Date, recipes: [RecipeModel], calendar: Calendar = .current) -> Bool {
         date >= calendar.startOfDay(for: now) || wasCooked(in: recipes, calendar: calendar)
-    }
-
-    var isPast: Bool {
-        date < Date()
-    }
-    
-    var isUpcoming: Bool {
-        !isToday && !isPast
     }
 }
 
