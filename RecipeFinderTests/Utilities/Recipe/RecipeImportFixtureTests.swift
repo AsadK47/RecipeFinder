@@ -393,6 +393,24 @@ struct OtherAppExportReaderTests {
 
     private let tenBytes = Data("0123456789".utf8)
 
+    @Test("A Mela export counts a non-JSON entry as unreadable and keeps the readable one")
+    func melaBundleWithBrokenEntry() throws {
+        let good = Data(#"{"title": "Plain Toast"}"#.utf8)
+        let zip = storedZip(files: [good, Data("not json".utf8)], localFor: [0, 1])
+        let contents = try OtherAppExportReader.read(zip, fileName: "mixed.melarecipes")
+        #expect(contents.recipes.map(\.name) == ["Plain Toast"])
+        #expect(contents.unreadable == 1)
+    }
+
+    @Test("A Paprika export counts an entry that isn't gzip as unreadable and keeps the readable one")
+    func paprikaBundleWithUngzippedEntry() throws {
+        let good = try fixture("lemon-drizzle.paprikarecipe")
+        let zip = storedZip(files: [good, Data(#"{"name": "Not gzipped"}"#.utf8)], localFor: [0, 1])
+        let contents = try OtherAppExportReader.read(zip, fileName: "mixed.paprikarecipes")
+        #expect(contents.recipes.map(\.name) == ["Lemon Drizzle Cake"])
+        #expect(contents.unreadable == 1)
+    }
+
     @Test("A well-formed stored zip within its limits reads every entry")
     func withinLimits() throws {
         let zip = storedZip(files: [tenBytes, tenBytes, tenBytes], localFor: [0, 1, 2])
