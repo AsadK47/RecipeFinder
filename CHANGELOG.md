@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-21 · The grocery list's rules have their own home · ae4e0671
+- For you: Groceries adds, ticks, clears and sorts food by store exactly as before.
+- Behind the build: the rules for topping up a food, clearing a shop and tagging stores moved out of the list's manager; nine new tests passed on the old code first, then on the new, and six unneeded functions were removed.
+
 ## 2026-12-21 · What's at home has its own home in the code · c5fe7f2a
 - For you: At home keeps the same sections and order, and putting bought food away works as before.
 - Behind the build: the rules for grouping food and putting shopping away moved out of the kitchen manager; four new tests passed on the old code first, then on the new, and three unused functions were removed.

@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-21 · Groceries' list rules leave their manager, Batch G slice 4 (ae4e0671)
+Each rule takes the lines and returns new ones, as static functions on `ShoppingListModel` in `ShoppingListEdits.swift`; the manager keeps input checks, saving, haptics and the badge. `adding` returns `isNew` because only a new line gives the medium haptic and the badge. Deleting a store reuses `settingStore(assigned: false)` over every item instead of a third copy of the untag. The index-based edits (`toggleItem`, `updateQuantity`, `deleteItem`…) stay: each is one line plus its haptic. Pre-mortem catches: `addingATickedFoodStartsAFreshAmountToBuy`, `clearingNamedItemsRemovesTickedOneOffsUnticksStaplesAndLeavesTheRest`, `deletingAStoreKeepsEachItemsOtherStores`.
+
 ## 2026-12-21 · KitchenItem leaves its manager, Batch G slice 3 (c5fe7f2a)
 `KitchenItem` was a Domain model declared in a Persistence file. It now sits in Models with the two rules that read only a list of items; `puttingAway` also returns the names it touched, because the manager must drop those lines' older use-by dates after saving. The manager keeps the "nothing changed, don't save" check. Uncalled members were deleted rather than moved; tracked rows are still edited through `setUseBy(_:forTracked:)`. Rejected: one shared grouping with `ShoppingListManager.groupedItems`, which leaves names unsorted. Pre-mortem: (1) sections or names change order, (2) bought food adds a second line or keeps its old date → `KitchenItemTests`, `KitchenUseByTests`; (3) a saved kitchen stops decoding → `KitchenMigrationTests`.
 
