@@ -273,6 +273,38 @@ struct CookingModeTimerTests {
         #expect(CookingPlan.timerMinutes(in: text) == minutes)
     }
 
+    // MARK: - Commas inside an amount
+
+    @Test("a thousands or decimal comma is part of the amount", arguments: [
+        ("Simmer for 1,440 minutes", 1_440),
+        ("Cure for 1,440-1,500 minutes", 1_440),
+        ("Age for 1,000,000 minutes", 1_000_000),
+        ("Braise for 1,5 hours", 90),
+        ("Braise for 1,5-2 hours", 90),
+        ("Braise for 1,25 hours", 75),
+        ("Rest for 0,5 hours", 30),
+        ("Simmer for 2,5 minutes, stirring", 3),
+    ])
+    func commasInAmounts(text: String, minutes: Int) {
+        #expect(CookingPlan.timerMinutes(in: text) == minutes)
+    }
+
+    @Test("a comma between separate numbers stays punctuation", arguments: [
+        ("Bake at gas mark 4,25 minutes", 25),
+        ("Repeat steps 1,2,3 minutes each", 3),
+        ("Add 1,2 kg flour, then knead for 10 minutes", 10),
+        ("Roast at 200, 45 minutes", 45),
+        ("Simmer for 1 hour, 30 minutes", 90),
+    ])
+    func listCommasStayPunctuation(text: String, minutes: Int) {
+        #expect(CookingPlan.timerMinutes(in: text) == minutes)
+    }
+
+    @Test("a comma amount past the limit offers no timer")
+    func commaAmountPastTheLimit() {
+        #expect(CookingPlan.timerMinutes(in: "Simmer for 1,000,001 minutes") == nil)
+    }
+
     // MARK: - Ingredient checklist line (same amount text as the recipe screen)
 
     @Test("an ingredient with an amount reads quantity, unit, then name")

@@ -27,6 +27,20 @@ struct TimeExtractorTests {
         #expect(TimeExtractor.extractMinutes(from: input) == expected)
     }
 
+    @Test("A thousands or decimal comma is part of the amount", arguments: [
+        ("1,440 min", 1_440),
+        ("1,440-1,500 min", 1_500),
+        ("1,5 hours", 90),
+        ("1,25 h", 75),
+        ("0,5 hours", 30),
+        ("1,5-2 hours", 120),
+        ("1,5 to 2,5 hours", 150),
+        ("1 hour, 30 min", 90),
+    ])
+    func commasInAmounts(input: String, expected: Int) {
+        #expect(TimeExtractor.extractMinutes(from: input) == expected)
+    }
+
     // Smell (13): recipe times read non-Latin digits the way ingredient amounts do.
     @Test("Arabic-Indic, Persian and full-width digits read as the plain amount", arguments: [
         ("٣٠ min", 30),
