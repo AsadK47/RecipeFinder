@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Imports read commas in prep and cook times · 3bb12efd
+- For you: importing a recipe that says "Cook time: 1,5 hours" or "Prep time: 1,440 minutes" now fills in the full time, and so do labels such as "Kochzeit" and "Cuisson".
+- Behind the build: 40 checks failed on the old code before passing on the new, and two reviews caught an oven temperature being read as part of the time before this shipped.
+
 ## 2026-12-22 · Your newest use-by date is the one that counts · 823adaed
 - For you: changing a use-by date in At home now also works for a food that came back from a damaged backup: the new date shows, and it alone sets the reminder.
 - Behind the build: a reviewer showed that the first two versions could still remind you about the wrong date, so the fix was reworked and new tests failed before it.
