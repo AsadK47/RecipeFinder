@@ -12,14 +12,6 @@ struct KitchenItem: Identifiable, Codable, Equatable, Hashable {
     /// The most the At home stepper counts to; `updateQuantity(for:delta:)` stops here and the row's + greys out.
     static let maxQuantity: Double = 99
 
-    /// `quantity` within what a line holds; part amounts (2.5) stay. Both inits go through it, so a damaged backup or
-    /// iCloud row can't reach the row's `Int(_:)`, which traps past its range.
-    static func clampedQuantity(_ quantity: Double) -> Double {
-        // Also false for a not-a-number amount.
-        guard quantity > 0 else { return 1 }
-        return min(quantity, maxQuantity)
-    }
-
     enum CodingKeys: String, CodingKey {
         case id, name, category, quantity, unit, dateAdded
     }
@@ -32,7 +24,7 @@ struct KitchenItem: Identifiable, Codable, Equatable, Hashable {
         self.id = id
         self.name = name
         self.category = category
-        self.quantity = Self.clampedQuantity(quantity)
+        self.quantity = quantity
         self.unit = unit
         self.dateAdded = dateAdded
     }
@@ -42,7 +34,7 @@ struct KitchenItem: Identifiable, Codable, Equatable, Hashable {
         id = try container.decode(UUID.self, forKey: .id)
         name = try container.decode(String.self, forKey: .name)
         category = try container.decode(String.self, forKey: .category)
-        quantity = Self.clampedQuantity(try container.decodeIfPresent(Double.self, forKey: .quantity) ?? 1)
+        quantity = try container.decodeIfPresent(Double.self, forKey: .quantity) ?? 1
         unit = try container.decodeIfPresent(String.self, forKey: .unit) ?? "item"
         // Fixed, not Date(): a blob from a build that didn't save it must decode the same every launch, or the kept
         // copy would never match the Core Data rows and they'd be rewritten on each launch.
