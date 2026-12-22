@@ -20,7 +20,7 @@ extension KeyedDecodingContainer {
     /// An amount saved as a number or as text ("2"), else `fallback`, logged. Callers keep the result in range.
     func backupAmount(forKey key: Key, default fallback: Double = 1) -> Double {
         if let amount = readableAmount(forKey: key) { return amount }
-        backupAmountLogger.error("⚠️ Backup amount '\(key.stringValue, privacy: .public)' missing or unreadable, using \(fallback)")
+        backupAmountLogger.error("⚠️ Backup amount '\(key.stringValue, privacy: .public)' missing or unreadable, using the default")
         return fallback
     }
 
