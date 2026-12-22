@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Use-by dates at home have their own home in the code · e9369d35
+- For you: At home keeps your use-by dates, sections and ticks exactly as before.
+- Behind the build: the rules for setting and dropping a use-by date moved out of the kitchen manager, and three new tests check that changing one food's date leaves every other food's alone.
+
 ## 2026-12-22 · Groceries handles very large amounts · ec343cdd
 - For you: a recipe with a very large amount, such as 1,000 eggs, now joins your grocery list at the most a line holds, 999.
 - Behind the build: amounts are kept in range wherever a grocery line is made, and a new test crashed the old code before passing on the new.

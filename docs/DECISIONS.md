@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-22 · At home's use-by rules, Batch G slice 7 (e9369d35)
+`UseByDate.setting` and `dropping` return the new rows plus the ones taken out; `KitchenInventoryManager` still saves first and moves reminders after, in the same order. `loadItems` compares categories, not whole items, to decide on a save: a stored amount that isn't a number never equals itself and would re-save on every launch. The two at-home models stay separate: merging them changes persisted fields and waits for the owner.
+
 ## 2026-12-22 · A grocery line's amount is clamped where it's built (ec343cdd)
 `ShoppingListModel`'s two inits clamp to 1…`maxQuantity(unit:)`, not `ShoppingListManager.merge` alone: backups, old blobs and iCloud rows all pass through them, so no sum of lines can overflow. A recipe amount over the limit joins at the limit, as the plan's card already did, because refusing it dropped the food while the toast said it was added. Amounts passed straight to `addItem` and the amount sheet are still refused past the limit. Accepted: 100.5 lbs steps down to oz and lists 999 oz.
 
