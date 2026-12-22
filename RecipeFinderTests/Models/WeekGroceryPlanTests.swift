@@ -109,15 +109,27 @@ struct WeekGroceryPlanTests {
         #expect(plan.candidates == [line("flour", 100, "g")])
     }
 
-    @Test("A week needing more than a line can hold asks for the most a line holds, once")
-    func bigWeeksCapAtWhatALineHolds() {
-        let summary = WeekShoppingSummary(items: [line("chicken", 1500, "g")], mealsCovered: 3, missingRecipeNames: [])
+    @Test("A week needing more than a line can hold asks for the most a line holds, once",
+          arguments: [("chicken", 150_000, "g", 99_999), ("egg", 1500, "", 999)])
+    func bigWeeksCapAtWhatALineHolds(name: String, needed: Int, unit: String, held: Int) {
+        let summary = WeekShoppingSummary(items: [line(name, needed, unit)], mealsCovered: 3, missingRecipeNames: [])
 
         let empty = WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [])
-        #expect(empty.candidates == [line("chicken", ShoppingListModel.maxQuantity, "g")])
+        #expect(empty.candidates == [line(name, held, unit)])
 
-        let full = WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem("chicken", 999, "g")])
+        let full = WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem(name, held, unit)])
         #expect(full.candidates.isEmpty)
+    }
+
+    @Test("600 g on the list and 1,200 g planned asks for the other 600 g, then the card goes")
+    func weightsPast999AreAskedForInFull() {
+        let summary = WeekShoppingSummary(items: [line("chicken", 1200, "g")], mealsCovered: 2, missingRecipeNames: [])
+
+        let partly = WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem("chicken", 600, "g")])
+        #expect(partly.candidates == [line("chicken", 600, "g")])
+
+        let covered = WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem("chicken", 1200, "g")])
+        #expect(covered.candidates.isEmpty)
     }
 
     @Test("After Not now, the card comes back only when the plan needs something new")
