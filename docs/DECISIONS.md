@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-22 · A grocery line's amount is clamped where it's built (ec343cdd)
+`ShoppingListModel`'s two inits clamp to 1…`maxQuantity(unit:)`, not `ShoppingListManager.merge` alone: backups, old blobs and iCloud rows all pass through them, so no sum of lines can overflow. A recipe amount over the limit joins at the limit, as the plan's card already did, because refusing it dropped the food while the toast said it was added. Amounts passed straight to `addItem` and the amount sheet are still refused past the limit. Accepted: 100.5 lbs steps down to oz and lists 999 oz.
+
 ## 2026-12-22 · Plan's twin and recipe-link rules, Batch G slice 6 (8cfa9f3a)
 `PlanRecipeLinks` is a value rebuilt from each recipe list, so titles and the title → id map can't come from different lists. `relinking` stays an argument of `following`: weekly copies may relink from the last list, a plan reloaded from iCloud may not (its own recipe may not have loaded yet). `twinRank` and `foldingIn` sit on `MealPlanModel`; the slot key stays in `MealPlanningManager+Series` with the weekly rules that share it. Kept: `toggleCompletion` and `clearOldMealPlans` have no app caller, but 14 test calls use them to check reminders and past-plan clearing.
 

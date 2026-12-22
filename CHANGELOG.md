@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Groceries handles very large amounts · ec343cdd
+- For you: a recipe with a very large amount, such as 1,000 eggs, now joins your grocery list at the most a line holds, 999.
+- Behind the build: amounts are kept in range wherever a grocery line is made, and a new test crashed the old code before passing on the new.
+
 ## 2026-12-22 · The meal planner's matching rules have their own home · 8cfa9f3a
 - For you: Plan keeps one meal per slot when two devices plan the same night, and planned meals follow a renamed recipe, exactly as before.
 - Behind the build: both rules moved out of the meal planner into two small pieces, ten new tests cover which plan is kept and what it takes from the other, and one unused function was removed.
