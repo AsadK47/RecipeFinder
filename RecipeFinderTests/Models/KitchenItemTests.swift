@@ -62,4 +62,34 @@ import Foundation
         #expect(result.names == ["Milk", "Zucchini"])
         #expect(result.items.map(\.dateAdded) == [now, now])
     }
+
+    // MARK: - Amounts from a damaged backup or iCloud row (the row turns a whole amount into an `Int`)
+
+    @Test("An amount past what a line holds is kept in range", arguments: [
+        (1e20, 99), (.infinity, 99), (100, 99), (-1e20, 1), (-.infinity, 1), (0, 1), (.nan, 1),
+    ] as [(Double, Double)])
+    func damagedAmountsAreKeptInRange(_ amount: Double, _ expected: Double) {
+        #expect(KitchenItem(name: "Eggs", category: "Dairy & Eggs", quantity: amount).quantity == expected)
+    }
+
+    @Test("A backup's damaged amount is kept in range", arguments: [("1e20", 99), ("-1e20", 1), ("0", 1)] as [(String, Double)])
+    func damagedBackupAmountsAreKeptInRange(_ amount: String, _ expected: Double) throws {
+        let json = """
+        {"id":"44444444-4444-4444-8444-444444444444","name":"Eggs","category":"Dairy & Eggs","quantity":\(amount)}
+        """
+        #expect(try JSONDecoder().decode(KitchenItem.self, from: Data(json.utf8)).quantity == expected)
+    }
+
+    @Test func aDamagedStoredRowIsKeptInRange() throws {
+        let store = CoreDataKitchenStore(persistence: PersistenceController(inMemory: true))
+        var eggs = KitchenItem(name: "Eggs", category: "Dairy & Eggs", dateAdded: lastWeek)
+        eggs.quantity = 1e20
+        try store.replaceItems(with: [eggs])
+        #expect(try store.fetchItems().map(\.quantity) == [99])
+    }
+
+    @Test("Part amounts stay as they are", arguments: [0.5, 1, 2.5, 99])
+    func partAmountsAreKept(_ amount: Double) {
+        #expect(KitchenItem(name: "Olive oil", category: "Other", quantity: amount).quantity == amount)
+    }
 }
