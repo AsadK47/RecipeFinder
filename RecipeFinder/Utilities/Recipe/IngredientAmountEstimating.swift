@@ -97,7 +97,7 @@ enum AmountEstimateDraft {
                      estimates: [AmountEstimate]) -> [AmountEstimateDraftRow] {
         request.missingIndices.compactMap { index in
             guard ingredients.indices.contains(index) else { return nil }
-            let suggestion = estimates.first { $0.index == index && $0.quantity.isFinite && $0.quantity > 0 }
+            let suggestion = estimates.first { $0.index == index && isUsable($0) }
             return AmountEstimateDraftRow(
                 index: index,
                 name: ingredients[index].displayName,
@@ -105,6 +105,12 @@ enum AmountEstimateDraft {
                 unit: suggestion?.unit.trimmingCharacters(in: .whitespaces) ?? ""
             )
         }
+    }
+
+    /// The model can suggest any number. One past what a grocery line holds is no help to a cook, and `editableText`'s
+    /// `Int(_:)` would trap on a huge one. Also false for a not-a-number amount.
+    private static func isUsable(_ estimate: AmountEstimate) -> Bool {
+        estimate.quantity > 0 && estimate.quantity <= Double(ShoppingListModel.maxQuantity(unit: estimate.unit))
     }
 
     /// Rows left with a readable positive amount ("200", "1.5", "1 1/2"); blank or unreadable rows stay missing.
