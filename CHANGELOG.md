@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Backups restore around a damaged use-by row · 28582a5f
+- For you: restoring a backup now brings back a food with a use-by date even when part of its entry is damaged, along with the rest of your recipes and lists.
+- Behind the build: two reviewers found that the first version could lose track of the date you had set, so new tests now check that your date still counts.
+
 ## 2026-12-22 · Backups restore around a damaged recipe amount · b842e63b
 - For you: restoring a backup now brings back every recipe even when an ingredient's amount in the file is damaged, and the built-in recipes keep the amounts they came with.
 - Behind the build: a reviewer found that the first version could replace a good amount with none, so a new test failed on that version before the fix.
