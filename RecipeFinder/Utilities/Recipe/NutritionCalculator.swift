@@ -2,6 +2,10 @@ import Foundation
 
 enum NutritionCalculator {
 
+    /// The most one line counts for: a tonne, past any real batch. A damaged or mistyped amount
+    /// ("100000000000000000000 g") would otherwise take the calories past what `Int(_:)` can hold, which traps.
+    private static let maxGramsPerLine = 1_000_000.0
+
     /// Estimated per-serving nutrition, or nil if under 10% of ingredients match the database.
     static func calculate(ingredients: [Ingredient], servings: Int) -> NutritionInfo? {
         guard servings > 0, !ingredients.isEmpty else { return nil }
@@ -22,7 +26,7 @@ enum NutritionCalculator {
             matchedCount += 1
             let grams = gramWeight(quantity: ingredient.baseQuantity, unit: ingredient.unit, entry: entry)
             guard grams > 0 else { continue }
-            let f        = grams / 100.0
+            let f        = min(grams, maxGramsPerLine) / 100.0
             totalKcal   += entry.kcalPer100g    * f
             totalFat    += entry.fatPer100g      * f
             totalSat    += entry.satPer100g      * f
