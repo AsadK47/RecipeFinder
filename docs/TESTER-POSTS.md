@@ -26,14 +26,18 @@ Beta link: https://testflight.apple.com/join/UJWrMbk2 · Site: https://recipefin
 >
 > #iOS #indiedev #cooking #privacy
 
-## Reddit (r/TestFlight, r/iOSBeta) — attach one screenshot (Today or Plan my week)
+## Reddit — attach one screenshot (Discover or the Plan week)
+Where (owner 2026-12-22; read each sub's sidebar rules first, post one sub a day, reply to every comment within the day):
+r/TestFlight and r/iOSBeta (beta links welcome) · r/alphaandbetausers and r/SideProject (feedback asks welcome) ·
+r/iosapps (check its self-promotion rule). Cooking subs (r/Cooking, r/MealPrepSunday, r/EatCheapAndHealthy) remove
+app promotion — comment helpfully there, don't post the link.
 
 Title: **[iOS] RecipeFinder — recipes, weekly dinner planning and a smart shopping list (public beta)**
 
 > Hi all — solo dev here. RecipeFinder is a recipe app for home cooks:
 >
 > - Import recipes from a link, a photo, a PDF or another app
-> - Swipe through dinners to plan your week
+> - Plan the week's breakfasts, lunches and dinners on a day strip, or swipe to fill it
 > - A shopping list built from your plan, sorted in the order you walk the shop
 > - Cooking mode with step timers
 > - Your recipes and plans stay on your device, and in your own iCloud when you turn on sync; open source (AGPL-3.0)
@@ -44,6 +48,6 @@ Title: **[iOS] RecipeFinder — recipes, weekly dinner planning and a smart shop
 > Happy to answer questions here.
 
 ## Checklist before posting
-- [ ] Public link points at a recent build (TestFlight public beta workflow promotes daily at 06:23 UTC; Run workflow to promote now)
+- [x] Public link points at a recent build (promoted 2026-12-22 06:33 UTC, run 50991416048; daily)
 - [x] Bundled recipe method text is in our own words (done 2026-12-10, 05b7e59)
 - [ ] Screenshot picked from the `screenshots` release
