@@ -162,7 +162,7 @@ import Foundation
     }
 
     @Test("A recipe amount past what a line holds joins the list at the most it holds",
-          arguments: [(1000, "", 999), (1e20, "g", 99_999), (1000.5, "kg", 99_999), (.infinity, "", 999), (.nan, "", 1)]
+          arguments: [(1000, "", 999), (1e20, "g", 99_999), (1000.5, "kg", 99_999), (.infinity, "", 999)]
               as [(Double, String, Int)])
     func aRecipeAmountPastTheLimitStillJoinsTheList(quantity: Double, unit: String, listed: Int) throws {
         let eggs = Ingredient(baseQuantity: quantity, unit: unit, name: "Eggs")
@@ -172,7 +172,8 @@ import Foundation
         #expect(list.items.map(\.quantity) == [listed])
     }
 
-    @Test("Adding a collection keeps a recipe amount past what a line holds", arguments: [(1000, 999), (1e20, 999)] as [(Double, Int)])
+    @Test("Adding a collection keeps a recipe amount past what a line holds, or that isn't a number",
+          arguments: [(1000, 999), (1e20, 999), (.nan, 1)] as [(Double, Int)])
     func aCollectionAmountPastTheLimitStillJoinsTheList(quantity: Double, listed: Int) throws {
         let list = try makeList([])
         list.addIngredients(from: [TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: quantity, unit: "", name: "Eggs")])])
