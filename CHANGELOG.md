@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Your newest use-by date is the one that counts · 823adaed
+- For you: changing a use-by date in At home now also works for a food that came back from a damaged backup: the new date shows, and it alone sets the reminder.
+- Behind the build: a reviewer showed that the first two versions could still remind you about the wrong date, so the fix was reworked and new tests failed before it.
+
 ## 2026-12-22 · Timers read commas in times · 3f402461
 - For you: a step that says "1,440 minutes" or "1,5 hours" now offers a timer for that full time, and prep and cook times written that way read the same.
 - Behind the build: 22 test cases failed on the old code before passing on the new, and a review caught ranges such as "1,25-1,5 hours" before this shipped.
