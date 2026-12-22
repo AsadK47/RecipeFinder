@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-22 08:35 Inbox 🟡 Damaged amounts (e) step timer: `agent/step-timer-cap`. Pre-mortem: (1) a real long wait (72 hours, 30 days) loses its timer → `longWaitsKeepTheirTimer`; (2) hours, a 400-digit number or a not-a-number fraction gets past the check → `anImpossibleTimeOffersNoTimer`; (3) recipe times change when the limit is shared → `TimeExtractorTests`.
 - ✅ builder agent 2026-12-22 07:35 Inbox 🟡 Damaged amounts (b) At home: `agent/kitchen-amount-cap` **landed** e1d5e15e (green 51001997977; BACKLOG Log). Leftovers `agent/kitchen-amount-cap`, `-red`, `-red2`, `-red3`.
 - ✅ builder agent 2026-12-22 06:35 Inbox 🟡 Damaged amounts (a) nutrition: `agent/nutrition-amount-cap` **landed** f838adb3 (green 50991971654; BACKLOG Log). Leftovers `agent/nutrition-amount-cap`, `-red`.
 - ✅ builder agent 2026-12-22 05:35 Smell Batch G slice 7: `agent/kitchen-use-by-rows` **landed** e9369d35 (green 50982625578; BACKLOG Log). Leftovers `agent/kitchen-use-by-rows`, `-char`.
