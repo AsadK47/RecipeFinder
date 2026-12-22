@@ -80,6 +80,16 @@ import Foundation
         #expect(try JSONDecoder().decode(KitchenItem.self, from: Data(json.utf8)).quantity == expected)
     }
 
+    @Test("A backup's odd amount still gives a line", arguments: [
+        (#""2""#, 2), (#"" 2.5 ""#, 2.5), (#""a few""#, 1), ("true", 1), ("[]", 1), ("null", 1),
+    ] as [(String, Double)])
+    func oddBackupAmountsStillDecode(_ amount: String, _ expected: Double) throws {
+        let json = """
+        {"id":"44444444-4444-4444-8444-444444444444","name":"Eggs","category":"Dairy & Eggs","quantity":\(amount)}
+        """
+        #expect(try JSONDecoder().decode(KitchenItem.self, from: Data(json.utf8)).quantity == expected)
+    }
+
     @Test func aDamagedStoredRowIsKeptInRange() throws {
         let store = CoreDataKitchenStore(persistence: PersistenceController(inMemory: true))
         var eggs = KitchenItem(name: "Eggs", category: "Dairy & Eggs", dateAdded: lastWeek)
