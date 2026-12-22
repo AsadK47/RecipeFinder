@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-22 13:35 Inbox 🟡 Damaged amounts (o) recipe-time length: `agent/recipe-time-length` (red `-red`); waits on Build & Test.
 - ✅ builder agent 2026-12-22 11:35 Inbox 🟡 Damaged amounts (j) recipe times: `agent/recipe-time-floor` **landed** ea4523d8 (green 51060344816; BACKLOG Log). Leftovers `agent/recipe-time-floor`, `-red`.
 - ✅ builder agent 2026-12-22 12:35 Inbox 🟡 Damaged amounts (l) + (i) use-by amounts: `agent/inventory-amount-decode` **landed** 6613effa (green 51065687554; BACKLOG Log). Leftovers `agent/inventory-amount-decode`, `-red`.
 - ✅ builder agent 2026-12-22 10:35 Inbox 🟡 Damaged amounts (f) suggested amounts: `agent/estimate-amount-cap` **landed** b2d95274 (green 51039405134; crash *unconfirmed*, no red run finished; BACKLOG Log). Leftovers `agent/estimate-amount-cap`, `-red`.
