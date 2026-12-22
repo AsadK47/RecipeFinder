@@ -91,15 +91,15 @@ enum NumberText {
     }
 
     /// A comma between two numbers written with no space after it, which `joiningTimeCommas` would read as one amount:
-    /// after an oven setting ("gas mark 4,2 hours", "180,120 minutes"), before a single unit ("Prep 5,1 hour cook"),
-    /// and where the hours would be an unlikely decimal ("Prep 30,2 hours cook"): from 10 up only ",5" and quarters
-    /// are decimals, from 20 up only ",0".
+    /// after an oven setting ("gas mark 4,2 hours", "180,120 minutes"; "gas 1,5 hours" is a low flame for 1.5 hours),
+    /// before a single unit ("Prep 5,1 hour cook"), and from 20 hours up any decimal but ",0", ",5" and quarters
+    /// ("Prep 30,2 hours cook").
     private static let listComma: String = {
-        let gasMark = #"\b(?:gas|mark)\b[ \t]*+(?::[ \t]*+)?(?:\d[ \t]*+(?:[-–—/]|to\b|or\b)[ \t]*+)?\d{1,2}(?=,\d)"#
-        let hours = #"\s*(?:(?:[-–—]|to\b|or\b)\s*[\d.,]+\s*)?h"#
-        let before = #"[1-9]\d\d(?=,[1-9]\d\d(?!,?\d))|\d{1,2}(?=,1[\s-]*(?:hour|minute)\b)"#
-            + #"|1\d(?=,[1-46-9]"# + hours + #")|[2-9]\d(?=,[1-9]\d?"# + hours + ")"
-        return "(?:" + gasMark + #"|(?<![\d.,])(?:"# + before + ")),"
+        let gasMark = #"\b(?:(?:gas[ \t]*+)?mark[ \t]*+(?:\d[ \t]*+[-–—/][ \t]*+)?\d{1,2}|gas[ \t]*+[2-9])(?=,\d)"#
+        let ovenDegrees = #"(?:[1-4]\d[05]|500)(?=,[1-3]\d\d(?!,?\d))"#
+        let singleUnit = #"\d{1,2}(?=,1\s*(?:hour|hr)\b)"#
+        let manyHours = #"[2-9]\d(?=,[1-46-9]\s*(?:(?:[-–—]|to\b|or\b)\s*[\d.,]+\s*)?h)"#
+        return "(?:" + gasMark + #"|(?<![\d.,])(?:"# + ovenDegrees + "|" + singleUnit + "|" + manyHours + ")),"
     }()
 
     /// A comma inside a time's amount: thousands go ("1,440 minutes" → "1440 minutes"), a decimal comma becomes a point

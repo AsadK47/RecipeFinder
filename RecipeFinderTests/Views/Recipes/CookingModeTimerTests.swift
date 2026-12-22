@@ -294,6 +294,12 @@ struct CookingModeTimerTests {
         ("Smoke for 24,0 hours", 1_440),
         ("Cure for 43,200 minutes", 43_200),
         ("Cure for 100,000 minutes", 100_000),
+        ("Cure for 120,960 minutes", 120_960),
+        ("Age for 525,600 minutes", 525_600),
+        ("Cold-prove for 24,5 hours", 1_470),
+        ("Rest for 20-22,5 hours", 1_200),
+        ("Braise for 10,8 hours", 648),
+        ("Simmer on low gas 1,5 hours", 90),
     ])
     func commasInAmounts(text: String, minutes: Int) {
         #expect(CookingPlan.timerMinutes(in: text) == minutes)
@@ -317,6 +323,8 @@ struct CookingModeTimerTests {
         ("Bake at Gas Mark 4,1.5 hours", 90),
         ("Bake at gas 6,2 hours", 120),
         ("Bake at gas mark 4-5,2 hours", 120),
+        ("Bake at gas mark 4/5,2 hours", 120),
+        ("Bake at gasmark 4,2 hours", 120),
         ("Bake at 180,120 minutes", 120),
         ("Bake at 180,120-150 minutes", 120),
     ])
@@ -327,6 +335,7 @@ struct CookingModeTimerTests {
     @Test("a comma amount past the limit offers no timer")
     func commaAmountPastTheLimit() {
         #expect(CookingPlan.timerMinutes(in: "Simmer for 1,000,001 minutes") == nil)
+        #expect(CookingPlan.timerMinutes(in: "Simmer for 150,200,000 minutes") == nil)
     }
 
     // MARK: - Ingredient checklist line (same amount text as the recipe screen)

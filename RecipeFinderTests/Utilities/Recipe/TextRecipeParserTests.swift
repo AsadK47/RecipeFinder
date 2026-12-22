@@ -266,6 +266,7 @@ struct LabelledTimeCommaTests {
 
     @Test("Another language's label reads the whole amount", arguments: [
         ("Kochzeit: 1,5 Stunden", 90), ("Kochzeit: 1,25 Std.", 75), ("Kochzeit: 1,440 Minuten", 1440),
+        ("Kochzeit: 24,5 Stunden", 1470),
         ("Cuisson : 1,5 h", 90), ("Cottura: 1,5 ore", 90), ("Cocción: 1,5 horas", 90),
         ("Cuisson\u{00A0}: 1,5\u{00A0}h", 90),
     ])
@@ -288,7 +289,9 @@ struct LabelledTimeCommaTests {
     @Test("A list comma with no space after it leaves the labelled time", arguments: [
         ("Prep 30,1 hour cook", 30),
         ("Prep 30,2 hours cook", 30),
+        ("Prep 30,2-3 hours cook", 30),
         ("Prep 5,1 hour cook", 5),
+        ("Prep 5,1 hr cook", 5),
         ("Prep 10-15,1 hour chill", 15),
         ("Zubereitungszeit: 30,2 Stunden", 30),
     ])
