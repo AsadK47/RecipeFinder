@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-22 21:35 Inbox 🟡 Damaged amounts (ee) unit on the next line: `agent/unit-next-line` (red `agent/unit-next-line-red`), waits on CI + reviews.
+- ✅ builder agent 2026-12-22 21:35 Inbox 🟡 Damaged amounts (ee) unit on the next line: `agent/unit-next-line` **landed** fca08df9 (green 51176996748; BACKLOG Log). Leftovers `agent/unit-next-line`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-22 20:35 Inbox 🟡 Damaged amounts (cc) list commas before a time: `agent/list-comma-times` **landed** 326dfe09 (green 51165042159; BACKLOG Log). Leftovers `agent/list-comma-times`, `-red`.
 - ✅ builder agent 2026-12-22 19:35 Inbox 🟡 Damaged amounts (z) commas in labelled times: `agent/labelled-time-commas` **landed** 3bb12efd (green 51152350574; BACKLOG Log). Leftovers `agent/labelled-time-commas`, `-red`.
 - ✅ builder agent 2026-12-22 18:35 Inbox 🟡 Damaged amounts (x) the cook's own date beside a tracked row: `agent/set-row-cooks-date` **landed** 823adaed (green 51139475890; BACKLOG Log). Leftovers `agent/set-row-cooks-date`, `-red`, `-red2`.
@@ -142,6 +142,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-22 22:00:** Damaged amounts (ee) landed fca08df9. Next: Inbox 🟡 Damaged amounts (dd): red tests first, "Kochzeit: 1.5 Stunden" must read 90 and "Kochzeit: 1-2 Stunden" 120, not 1, while "Backzeit: 45,180 °C" must not become 180 (`TextRecipeParser.foreignMinutes`), own branch; remove (jj) there too; then (hh). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 21:01:** Damaged amounts (cc) landed 326dfe09. Next: Inbox 🟡 Damaged amounts (ee): red test first, web text "Cook time: 2\nhours" must read 120 minutes, not 2 (`TimeExtractor` skips spaces but not line breaks), own branch; then (dd). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 20:08:** Damaged amounts (z) landed 3bb12efd. Next: Inbox 🟡 Damaged amounts (cc): red tests first, "gas mark 4,1 hour" must offer 60 minutes and pasted "Prep 30,1 hour cook" must read 30, while "1,5 hours" stays 90 (`NumberText.joiningTimeCommas`, `RecipeFormatters.swift`), own branch; then (ee), then (dd). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 19:05:** Damaged amounts (x) landed 823adaed. Next: Inbox 🟡 Damaged amounts (z) labelled times, as the 18:39 entry below says; do (cc) on the same branch series after it. The iCloud reload item that shared the letter (z) is now (bb). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
@@ -249,11 +250,6 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Unit on the next line** (2026-12-22, `agent/unit-next-line`): the line break becomes a space in `RecipeParser.rangeMinutes`, where the
-  label's regex has already proved the next word is a time unit. Rejected: `TimeExtractor` skipping line breaks for every caller, because a
-  bare time field "30\nHands-on" would read 1,800 minutes. **Pre-mortem:** (1) a next line that isn't a unit scales the time →
-  `otherNextLineIsNoUnit`, `noteOnNextLineIsNoUnit`; (2) a comma joins an ingredient's number → `LabelledTimeCommaTests` (1,500 g beef);
-  (3) a time already read right changes → `BundledRecipeRenderAuditTests` and the seed corpus on CI.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

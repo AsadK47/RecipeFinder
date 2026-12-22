@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Imports read times split over two lines · fca08df9
+- For you: importing a recipe that shows "Cook time: 2" with "hours" on the line below now fills in 2 hours, on web pages and in pasted text.
+- Behind the build: 25 checks failed on the old code before passing on the new, and two reviews caught a plan's "Hour 1:" heading being read as the unit before this shipped.
+
 ## 2026-12-22 · Oven settings stay out of the timer · 326dfe09
 - For you: a step that says "gas mark 4,1 hour" or "180,120 minutes" now offers a timer for the time alone, and a pasted "Prep 30,1 hour cook" fills in 30 minutes of prep.
 - Behind the build: 11 test cases failed on the old code before passing on the new, and two reviews caught "24,5 hours" being split in the first version.
