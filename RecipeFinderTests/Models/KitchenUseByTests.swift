@@ -186,6 +186,50 @@ struct KitchenUseByTests {
         #expect(kitchen.inventoryItems.isEmpty)
     }
 
+    @Test("A set date keeps the item's name, amount and unit, and never counts less than one",
+          arguments: [(3.0, 3.0), (0.25, 1.0)])
+    func setDateCarriesTheItem(quantity: Double, kept: Double) throws {
+        let ahead = Date(timeIntervalSinceNow: 3_600)
+        let (kitchen, _, _) = try makeKitchen([
+            KitchenItem(name: "Milk", category: "Dairy & Eggs", quantity: quantity, unit: "pint", dateAdded: ahead),
+        ])
+        kitchen.setUseBy(today, for: try #require(kitchen.items.first))
+
+        let row = try #require(kitchen.inventoryItems.first)
+        #expect(row.name == "Milk")
+        #expect(row.quantity == kept)
+        #expect(row.unit == "pint")
+        #expect(row.category == .other)
+        #expect(row.purchaseDate == ahead)
+        #expect(row.expiryDate == today)
+    }
+
+    @Test("Setting a date replaces only that food's date-only row, and goes last")
+    func settingADateLeavesOtherRowsAlone() throws {
+        let old = KitchenInventoryModel(name: "milk", category: .other, quantity: 1, unit: "", expiryDate: today)
+        let tracked = KitchenInventoryModel(name: "Milk", category: .dairy, quantity: 2, unit: "pint", notes: "Oat for Sam")
+        let cream = KitchenInventoryModel(name: "Cream", category: .other, quantity: 1, unit: "", expiryDate: today)
+        let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Milk", category: "Dairy & Eggs")],
+                                              inventory: [old, tracked, cream])
+        kitchen.setUseBy(nil, for: try #require(kitchen.items.first))
+
+        #expect(kitchen.inventoryItems.count == 3)
+        #expect(kitchen.inventoryItems.prefix(2).map(\.id) == [tracked.id, cream.id])
+        #expect(kitchen.inventoryItems.last?.name == "Milk")
+        #expect(kitchen.inventoryItems.last?.expiryDate == nil)
+    }
+
+    @Test("Removing one food keeps another's date")
+    func removingOneFoodKeepsAnothersDate() throws {
+        let cream = KitchenInventoryModel(name: "Cream", category: .other, quantity: 1, unit: "", expiryDate: today)
+        let milk = KitchenInventoryModel(name: " MILK ", category: .other, quantity: 1, unit: "", expiryDate: today)
+        let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Milk", category: "Dairy & Eggs")], inventory: [cream, milk])
+
+        kitchen.removeItem(try #require(kitchen.items.first))
+
+        #expect(kitchen.inventoryItems.map(\.id) == [cream.id])
+    }
+
     @Test("The sample-date repair clears seeded dates once and keeps everything else")
     func repairRunsOnce() throws {
         let old = Date(timeIntervalSinceNow: -60 * 86_400)
