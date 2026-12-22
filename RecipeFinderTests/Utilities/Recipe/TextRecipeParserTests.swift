@@ -313,6 +313,8 @@ struct LabelledTimeNextLineUnitTests {
         ("2-3\nhours", 180),
         ("1,5\nhours", 90),
         ("1,440\nminutes", 1440),
+        ("2\nhours - 30 minutes", 150),
+        ("2\nhours (plus resting)", 120),
     ]
 
     @Test("Web text reads the unit", arguments: amounts)
@@ -332,6 +334,21 @@ struct LabelledTimeNextLineUnitTests {
         #expect(RecipeParser.extractTime(from: text, type: .cook) == 120)
     }
 
+    @Test("A marked-up time broken over two source lines reads its unit")
+    func microdataReadsUnit() {
+        let html = """
+        <div itemscope itemtype="https://schema.org/Recipe"><h1 itemprop="name">Beef Stew</h1>
+        <span itemprop="prepTime">1,5
+            hours</span>
+        <span itemprop="cookTime">2
+            hours</span>
+        <li itemprop="recipeIngredient">500 g beef</li></div>
+        """
+        let recipe = RecipeParser.extractMicrodata(from: html)
+        #expect(recipe?.prepTime == 90)
+        #expect(recipe?.cookTime == 120)
+    }
+
     @Test("A next line that isn't a time unit leaves the number as it is", arguments: [
         ("Cook time: 20\nHeat the oven", 20),
         ("Cook time: 20\n2 onions", 20),
@@ -340,6 +357,17 @@ struct LabelledTimeNextLineUnitTests {
     ])
     func otherNextLineIsNoUnit(line: String, minutes: Int) {
         #expect(pastedCookTime(line) == minutes)
+    }
+
+    @Test("A next line that starts a plan's hour is a heading, not the unit", arguments: [
+        "Hour 1: brown the beef", "Hour 1 - brown the beef", "Hours: Mon-Fri 9-5", "Hour-by-hour plan",
+    ])
+    func hourHeadingIsNoUnit(heading: String) {
+        for gap in ["\n", "\n\n"] {
+            let text = "Cook time: 45\(gap)\(heading)"
+            #expect(pastedCookTime(text) == 45)
+            #expect(RecipeParser.extractTime(from: text, type: .cook) == 45)
+        }
     }
 
     private func pastedCookTime(_ timeLine: String) -> Int? {
