@@ -53,7 +53,8 @@ enum BackupMerge {
     ) -> [RecipeModel] {
         let incomingByID = Dictionary(incoming.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return existing.compactMap { stored in
-            guard let backup = incomingByID[stored.id] else { return nil }
+            guard let backup = incomingByID[stored.id].map({ fillingUnreadableAmounts(in: $0, from: stored) })
+            else { return nil }
             let takeText = isPristineSample(stored) && !BundledRecipeCatalog.hasSameContent(stored, backup)
             var merged = takeText ? backup : stored
             merged.id = stored.id
@@ -73,6 +74,21 @@ enum BackupMerge {
                 || merged.isFavorite != stored.isFavorite || merged.rating != stored.rating || merged.tags != stored.tags
             return takeText || stateChanged ? merged : nil
         }
+    }
+
+    /// `backup` with each amount its file couldn't give taken from the stored line of the same food, unit and group.
+    /// Without it the 0 counted as the cook's edit and replaced a good amount. Left at 0 when no one line matches.
+    private static func fillingUnreadableAmounts(in backup: RecipeModel, from stored: RecipeModel) -> RecipeModel {
+        var filled = backup
+        filled.ingredients = backup.ingredients.map { line in
+            guard line.hasUnreadableAmount else { return line }
+            let matches = stored.ingredients.filter {
+                $0.name == line.name && $0.unit == line.unit && $0.section == line.section
+            }
+            guard matches.count == 1, let match = matches.first else { return line }
+            return line.withAmount(match.baseQuantity, unit: line.unit)
+        }
+        return filled
     }
 
     /// Ids of exact duplicate recipes to remove: same name, ingredients and steps but different ids — left behind by

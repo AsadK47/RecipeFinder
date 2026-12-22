@@ -245,6 +245,8 @@ struct UnitConversion {
         to system: MeasurementSystem,
         ingredientName: String? = nil
     ) -> (quantity: Double, unit: String) {
+        // No amount stays no amount: `tidy` rounds up to at least one step, so 0 g of flour read "½ oz".
+        guard value > 0 else { return (value, unit) }
         let unitType = getUnitType(unit)
         let normalizedUnit = canonicalUnit(unit)
         // Spoons and pinches are the same measure in both systems. Converting them produced "½ g" of cumin,

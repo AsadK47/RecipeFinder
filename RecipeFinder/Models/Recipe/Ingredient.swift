@@ -9,6 +9,9 @@ struct Ingredient: Identifiable, Codable, Hashable {
     /// so groceries, scaling and missing-amount checks never see a header as an ingredient. Stored inside the
     /// ingredients JSON, so it needs no Core Data change; older data decodes as nil.
     var section: String?
+    /// True for an amount a backup held but couldn't give (`baseQuantity` is 0), so a restore can tell damage from a
+    /// recipe that gives none (`BackupMerge.fillingUnreadableAmounts`). Never saved: not in `CodingKeys`.
+    private(set) var hasUnreadableAmount = false
     
     var name: String {
         get { _name.capitalized }
@@ -29,13 +32,14 @@ struct Ingredient: Identifiable, Codable, Hashable {
     }
 
     /// Reads as the synthesized decoder would, except that a backup's odd amount doesn't fail the whole restore: it
-    /// reads as 0, "no amount", which the recipe page invites the cook to fill in.
+    /// reads as 0, "no amount", rather than a number the recipe never gave.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(UUID.self, forKey: .id)
         if decoder.isReadingBackup {
-            let amount = c.backupAmount(forKey: .baseQuantity, default: 0)
+            let amount = c.backupAmount(forKey: .baseQuantity, default: .nan)
             baseQuantity = amount.isFinite ? amount : 0
+            hasUnreadableAmount = !amount.isFinite
         } else {
             baseQuantity = try c.decode(Double.self, forKey: .baseQuantity)
         }
