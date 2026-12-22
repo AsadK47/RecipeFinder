@@ -210,18 +210,24 @@ extension RecipeParser {
     /// `TimeExtractor.unitRangeMinutes`, the rule bare times share when the range ends the
     /// phrase ("25 min - 15 min" → 40 in both).
     /// The label's regex takes a unit from the next line ("Cook time: 2\nhours"), but `TimeExtractor` reads one only on
-    /// the number's own line ("30\nHands-on" stays 30), so a line break in the span becomes a space.
+    /// the number's own line ("30\nHands-on" stays 30), so a line break in the span becomes a space —
+    /// unless the unit word opens a heading ("45\nHour 1: brown the beef").
     static func rangeMinutes(from lower: String.Index, in text: String, match: NSTextCheckingResult) -> Int? {
-        func minutes(_ range: Range<String.Index>) -> Int {
-            TimeExtractor.extractMinutes(from: String(text[range].map { $0.isNewline ? " " : $0 }))
-        }
         guard let whole = Range(match.range, in: text) else { return nil }
+        let opensHeading = text[whole.upperBound...].range(of: hourHeadingRest, options: [.regularExpression, .anchored]) != nil
+        func minutes(_ range: Range<String.Index>) -> Int {
+            TimeExtractor.extractMinutes(from: String(text[range].map { $0.isNewline && !opensHeading ? " " : $0 }))
+        }
         guard let tail = Range(match.range(withName: "rangeTail"), in: text),
               let end = Range(match.range(withName: "rangeEnd"), in: text) else {
             return minutes(lower..<whole.upperBound)
         }
         return TimeExtractor.unitRangeMinutes(minutes(lower..<tail.lowerBound), minutes(end))
     }
+
+    /// What follows "Hour" in a plan's heading: "Hour 1: …", "Hour 1 - …", "Hours: …", "Hour-by-hour …". A range such as
+    /// "hours 4-6 servings" has no space after its dash.
+    static let hourHeadingRest = #"(?:[ \t]*:|[ \t]+\d+[ \t]*(?::|[.–—-][ \t])|-\p{L})"#
 
     /// The commas inside each number that has a time unit after it ("1,440 minutes", "1,25-1,5 hours"), joined by
     /// `NumberText.joiningTimeCommas`, so a label's regex sees the whole number. The unit may be on the
