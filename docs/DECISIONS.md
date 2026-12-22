@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-22 · A use-by row's damaged amount reads as 1, its restock level as 0 (6613effa)
+`KitchenInventoryModel` has a hand-written decoder, tolerant under the `readingBackup` flag alone, and both inits replace an infinite or not-a-number amount, because `JSONEncoder` throws on one and every backup would fail. Rejected: capping at 99 as `KitchenItem` does (a row can hold 500 g); a damaged restock level as nil (first version: `UseByDate.isDateOnly` reads nil as a row that may be deleted with its date). Accepted: with level 0, `needsRestock` ignores a set `isLowStock`; no app code sets either field. Pre-mortem: (1) one odd amount still stops a restore → `decode_damagedAmount_stillRestoresEverything`; (2) an infinite row still stops a backup → `aDamagedStoredRowCanBeBackedUp`; (3) a saved list turns tolerant or a good amount changes → `savedListsStayStrict`, `oddBackupAmountsStillDecode`.
+
 ## 2026-12-22 · An impossible recipe time reads as none (ea4523d8)
 `TimeExtractor.extractMinutes` returns 0 unless the total is above zero, then caps it at `maxMinutes`; both checks come before `Int(_:)`. One `> 0` covers negative, zero, no number found and not-a-number. Rejected: clamping with `max(0, …)` before `Int(_:)` (a not-a-number total depends on argument order). Accepted: a range written high to low adds its amounts and can pass `maxMinutes`; nothing traps on that sum. Pre-mortem: (1) an enormous negative time traps, (2) opposite enormous hours sum to not-a-number → `impossibleTimeReadsAsNone`; (3) a very long time changes → `enormousTimeStopsAtTheLimit`.
 
