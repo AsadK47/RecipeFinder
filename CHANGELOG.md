@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Recipe times cope with endless text · 302fc40a
+- For you: a shared recipe with a damaged, extremely long prep or cook time now opens normally, with the time left for you to add.
+- Behind the build: the new test crashed the old code before passing on the new, and two reviewers asked for a test of the longest time the app still reads.
+
 ## 2026-12-22 · Backups keep going past a damaged use-by amount · 6613effa
 - For you: making or restoring a backup now works even when a food with a use-by date has a damaged amount; the rest of your recipes and lists come through with it.
 - Behind the build: five tests failed on the old code before passing on the new, and two reviewers' shared finding keeps a food you track from being removed by mistake.
