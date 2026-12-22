@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-22 · An impossible suggested amount leaves the row blank (b2d95274)
+`AmountEstimateDraft.rows` uses a model suggestion only up to `ShoppingListModel.maxQuantity(unit:)` (99,999 g or ml, 999 otherwise), and the next usable one for that food takes its place. Rejected: clamping (it would offer the cook 99,999 g of flour as a real suggestion); a limit of its own (a second number to keep in step). What the cook types is left alone: nothing after the sheet traps on it. Accepted: a gram word outside `UnitConversion.unitSynonyms` ("Gramm") counts as 999, as groceries already do. Pre-mortem: (1) a real large amount goes → `largeSuggestionsAreKept`; (2) an absurd first suggestion hides a good second → `rowsSkipAnImpossibleSuggestion`; (3) 1e20 or infinity reaches `Int(_:)` → `impossibleSuggestionsLeaveTheRowBlank`.
+
 ## 2026-12-22 · A step time past any recipe gets no timer (09e3c4c8)
 `CookingPlan.timerMinutes(in:)` returns nil past 1,000,000 minutes (about 694 days), the limit `TimeExtractor` already had, now `TimeExtractor.maxMinutes`. Rejected: clamping as recipe times do (the step would offer a "16666 hr 40 min" timer); a lower limit such as 30 days (a real long cure could lose its timer, and nothing under the limit can crash). The check sits before `Int(_:)` as `<=`, so infinity and not-a-number fail it too. Pre-mortem: (1) a long wait loses its timer → `longWaitsKeepTheirTimer`; (2) hours, a 400-digit number or a not-a-number fraction gets past → `anImpossibleTimeOffersNoTimer`; (3) recipe times change → `TimeExtractorTests`.
 

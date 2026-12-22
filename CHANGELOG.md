@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Estimate amounts skips impossible suggestions · b2d95274
+- For you: Estimate amounts now leaves a row blank for you to fill when the suggested amount is impossibly large.
+- Behind the build: a suggestion is kept up to the most a grocery line holds, and three new tests cover impossible, large and second-best suggestions.
+
 ## 2026-12-22 · Cooking mode copes with impossible times · 09e3c4c8
 - For you: a step with a mistyped, enormous time now opens normally in cooking mode, and everyday times keep their timer button.
 - Behind the build: step timers now share one limit with recipe times, and nine test cases cover impossible times and long waits such as a 72-hour cure.
