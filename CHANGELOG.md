@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · At home keeps amounts in range · e1d5e15e
+- For you: At home now opens normally when a backup or iCloud brings in a damaged amount, and shows it as a number from 1 to 99.
+- Behind the build: amounts are kept in range wherever an At home item is loaded, and three new tests failed on the old code before passing on the new.
+
 ## 2026-12-22 · Nutrition copes with huge amounts · f838adb3
 - For you: a recipe with a mistyped, enormous amount now opens normally, with its Nutrition section in place.
 - Behind the build: each ingredient counts for up to a tonne in the sums, and a new test crashed the old code before passing on the new.

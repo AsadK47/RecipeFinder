@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-22 · At home amounts stay within 99 (e1d5e15e)
+`KitchenItem`'s two inits clamp, so backups, the kept copy and iCloud rows are all covered and the kept copy still matches the rows. Above 99 → 99; zero, negative or not-a-number → 1; part amounts stay. Safe for real data: the stepper has stopped at 99 since quantities arrived (5a0efd4c) and no caller adds more. Rejected: guarding only `KitchenItemRow` (an infinite amount would still break JSON saving). Pre-mortem: (1) a part amount is rounded → `partAmountsAreKept`; (2) one way in stays uncapped → init, backup JSON and Core Data row tests; (3) zero, negative or not-a-number reaches the row → same tests expect 1.
+
 ## 2026-12-22 · Nutrition holds each line to 1,000,000 g (f838adb3)
 Capped per line in `NutritionCalculator`, before the sum, so calories, macros, % RI and Whole recipe are all safe from one place. Rejected: clamping `Ingredient.baseQuantity` (rewrites the cook's own text on save); hiding the card (one typo hides every other line's figures). Pre-mortem: (1) a real big batch loses calories → `bigBatchIsCountedInFull` (50 kg); (2) the label still traps on the macros → `hugeAmountsStillGiveALabel` builds the rows, per serving and whole recipe; (3) a not-a-number amount poisons the total → `unreadableAmountAddsNothing`.
 
