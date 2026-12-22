@@ -283,9 +283,22 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, Sen
 
     @discardableResult
     func scheduleExpiryNotification(for item: KitchenInventoryModel, now: Date = Date()) -> String? {
-        guard let notifyDate = Self.expiryReminderDate(for: item.expiryDate, now: now) else { return nil }
+        guard let request = Self.expiryRequest(for: item, now: now) else { return nil }
+        addAskingPermissionFirst(request, failureLabel: "expiry notification")
+        return request.identifier
+    }
 
-        let identifier = Self.expiryIdentifier(for: item.id)
+    /// Many at once (a restored backup), asking for permission once for all of them, and not at all when none is due.
+    func scheduleExpiryNotifications(for items: [KitchenInventoryModel], now: Date = Date()) {
+        let requests = items.compactMap { Self.expiryRequest(for: $0, now: now) }
+        guard !requests.isEmpty else { return }
+        requestPermission { _ in }
+        for request in requests { add(request, failureLabel: "expiry notification") }
+    }
+
+    private static func expiryRequest(for item: KitchenInventoryModel, now: Date) -> UNNotificationRequest? {
+        guard let notifyDate = expiryReminderDate(for: item.expiryDate, now: now) else { return nil }
+
         let content = UNMutableNotificationContent()
         content.title = "Expiring Tomorrow"
         content.body = "\(item.name) expires tomorrow — use it up tonight."
@@ -294,9 +307,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, Sen
 
         let components = Calendar.current.dateComponents([.year, .month, .day, .hour], from: notifyDate)
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-        let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
-        addAskingPermissionFirst(request, failureLabel: "expiry notification")
-        return identifier
+        return UNNotificationRequest(identifier: expiryIdentifier(for: item.id), content: content, trigger: trigger)
     }
 
     /// 18:00 the evening before expiry, so the cook can plan dinner — nil when there is no date or that evening has

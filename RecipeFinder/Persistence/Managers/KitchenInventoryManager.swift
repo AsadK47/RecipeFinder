@@ -215,6 +215,10 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 	func merge(items incomingItems: [KitchenItem], inventory incomingInventory: [KitchenInventoryModel]) {
 		saveItems(BackupMerge.merged(existing: items, incoming: incomingItems))
 		saveInventoryItems(BackupMerge.merged(existing: inventoryItems, incoming: incomingInventory))
+		// Rows the backup shares with this device are scheduled too, from the date kept here: restoring again gives back a
+		// reminder that was lost, and the same identifier never rings twice.
+		let restored = Set(incomingInventory.map(\.id))
+		notifications.scheduleExpiryNotifications(for: inventoryItems.filter { restored.contains($0.id) })
 	}
 
 	func addItem(name: String, category: String? = nil, quantity: Double = 1, unit: String = "item") {
