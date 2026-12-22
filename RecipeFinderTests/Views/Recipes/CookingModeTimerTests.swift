@@ -250,6 +250,29 @@ struct CookingModeTimerTests {
         #expect(CookingPlan.timerMinutes(in: "Roast 1 hr and 15 mins") == 75)
     }
 
+    // MARK: - Times past any recipe (a mistyped or damaged import; past `Int`'s range the conversion traps)
+
+    @Test("an impossible time offers no timer", arguments: [
+        "Simmer for 100000000000000000000 minutes",
+        "Simmer for 100000000000000000000 hours",
+        "Simmer for \(String(repeating: "9", count: 400)) minutes",
+        "Simmer for \(String(repeating: "9", count: 400))/\(String(repeating: "9", count: 400)) minutes",
+        "Simmer for 1000001 minutes",
+        "Whisk for 30 seconds, then simmer for 100000000000000000000 minutes",
+    ])
+    func anImpossibleTimeOffersNoTimer(text: String) {
+        #expect(CookingPlan.timerMinutes(in: text) == nil)
+    }
+
+    @Test("long waits keep their timer", arguments: [
+        ("Cure for 72 hours", 4_320),
+        ("Ferment for 720 hours", 43_200),
+        ("Age for 1000000 minutes", 1_000_000),
+    ])
+    func longWaitsKeepTheirTimer(text: String, minutes: Int) {
+        #expect(CookingPlan.timerMinutes(in: text) == minutes)
+    }
+
     // MARK: - Ingredient checklist line (same amount text as the recipe screen)
 
     @Test("an ingredient with an amount reads quantity, unit, then name")
