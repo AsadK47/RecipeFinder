@@ -107,6 +107,30 @@ struct ForeignLabelTimeTests {
         #expect(cookTime(line) == minutes)
     }
 
+    @Test("An hour keeps its minutes before a serving label or a slash", arguments: [
+        ("Kochzeit: 1 Std. 30 Personen: 4", 90), ("Cuisson : 1h30 Portions 4", 90), ("Cottura: 1h30 Porzioni (4)", 90),
+        ("Cuisson : 1h30/2h", 90), ("Cuisson : 1h15/1h30", 75), ("Cuisson : 1h30/4 personnes", 90),
+        ("Cuisson : 1h15,4 personnes", 75),
+    ])
+    func hourKeepsItsMinutes(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("A label in capitals glued onto the unit ends the time", arguments: [
+        ("KOCHZEIT: 2 STUNDENRUHEZEIT: 10 MIN", 120), ("CUISSON : 2 HEURESREPOS : 1 H", 120),
+        ("COCCIÓN: 2 HORASPORCIONES: 4", 120),
+    ])
+    func gluedCapitalsEndTime(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("An amount after the hour is no minute count, and a Windows line break is one break", arguments: [
+        ("Cuisson : 1 h 1/2", 60), ("Kochzeit: 1 Stunde 1,5 kg", 60), ("Kochzeit: 2\r\nStunden", 120),
+    ])
+    func amountAndWindowsBreak(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
     @Test func prepReadsTheSameWay() {
         #expect(parsed("Zubereitungszeit: 1-2 Stunden")?.prepTime == 120)
         #expect(parsed("Préparation : 1.5 h")?.prepTime == 90)
