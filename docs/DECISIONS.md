@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-22 · A grocery line's cap depends on its unit (295550b6)
+Grams and millilitres stop at 99,999; counts and every other unit (kg, tins, cups) stay at 999, where a bigger number is a typo. One function, `ShoppingListModel.maxQuantity(unit:)`, feeds the list, the plan's card and the amount sheet: if the card could ask for more than a line holds, it would never go away. The unit goes through `canonicalUnitKey`, so "grams" and "g." count as g. No model change: the stored quantity is Integer 64.
+
 ## 2026-12-22 · Groceries' screen in parts, Batch G slice 5 (ff8a5a66)
 The rules went to `GroceriesMode` and `ShoppingListGrouping`, which already held their siblings, so no new rule type. The menus take closures instead of the managers, so the screen still owns every sheet and dialog flag. `GroceriesShareSheet` keeps the UIKit share sheet: a `ShareLink` would build the list's text on every render. `finishesList` dropped the empty-list check because a count that rose to the total can't be zero. The file stops at 319 lines: what is left is the screen's own state and layout, and splitting further would only pass bindings around.
 

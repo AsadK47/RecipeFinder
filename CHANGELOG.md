@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Groceries keeps the full weight · 295550b6
+- For you: grams and millilitres now add up past 999, so 600 g of chicken on your list plus 600 g from your plan reads 1200 g.
+- Behind the build: one limit per unit is shared by adding, the plan's card and the amount sheet; the new tests failed on the old code first, then passed.
+
 ## 2026-12-22 · The Groceries screen is split into smaller parts · ff8a5a66
 - For you: Groceries looks and works as before, on both To buy and At home.
 - Behind the build: the switch row, the menus and sharing each moved into their own piece, and six new tests cover when Shop, Quick add and the finished-list confetti appear.
