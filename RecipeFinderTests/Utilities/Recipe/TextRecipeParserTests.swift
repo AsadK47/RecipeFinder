@@ -284,4 +284,15 @@ struct LabelledTimeCommaTests {
     func otherCommasKeepTheFirstNumber(line: String, minutes: Int) {
         #expect(pasted(line)?.cookTime == minutes)
     }
+
+    @Test("A list comma with no space after it leaves the labelled time", arguments: [
+        ("Prep 30,1 hour cook", 30),
+        ("Prep 30,2 hours cook", 30),
+        ("Prep 5,1 hour cook", 5),
+        ("Prep 10-15,1 hour chill", 15),
+        ("Zubereitungszeit: 30,2 Stunden", 30),
+    ])
+    func listCommaLeavesTheLabelledTime(line: String, minutes: Int) {
+        #expect(pasted(line)?.prepTime == minutes)
+    }
 }

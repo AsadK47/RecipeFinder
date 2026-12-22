@@ -289,6 +289,11 @@ struct CookingModeTimerTests {
         ("Braise for 1,25 or 2 hours", 75),
         ("Rest for 0,5 hours", 30),
         ("Simmer for 2,5 minutes, stirring", 3),
+        ("Braise for 12,5 hours", 750),
+        ("Braise for 12,25 hours", 735),
+        ("Smoke for 24,0 hours", 1_440),
+        ("Cure for 43,200 minutes", 43_200),
+        ("Cure for 100,000 minutes", 100_000),
     ])
     func commasInAmounts(text: String, minutes: Int) {
         #expect(CookingPlan.timerMinutes(in: text) == minutes)
@@ -303,6 +308,19 @@ struct CookingModeTimerTests {
         ("Simmer for 1 hour, 30 minutes", 90),
     ])
     func listCommasStayPunctuation(text: String, minutes: Int) {
+        #expect(CookingPlan.timerMinutes(in: text) == minutes)
+    }
+
+    @Test("an oven setting before a comma with no space stays out of the time", arguments: [
+        ("Bake at gas mark 4,1 hour", 60),
+        ("Bake at gas mark 4,2 hours", 120),
+        ("Bake at Gas Mark 4,1.5 hours", 90),
+        ("Bake at gas 6,2 hours", 120),
+        ("Bake at gas mark 4-5,2 hours", 120),
+        ("Bake at 180,120 minutes", 120),
+        ("Bake at 180,120-150 minutes", 120),
+    ])
+    func ovenSettingStaysApart(text: String, minutes: Int) {
         #expect(CookingPlan.timerMinutes(in: text) == minutes)
     }
 
