@@ -4,6 +4,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 ## In progress (open threads only)
 - 🚧 builder agent 2026-12-22 05:35 Smell Batch G slice 7: `agent/kitchen-use-by-rows` (+ `-char`), `KitchenInventoryManager` rules → Models. `agent/grocery-amount-edges` belongs to the 04:35 run.
+- 🚧 builder agent 2026-12-22 04:35 Inbox 🟡 Groceries amounts at the edges: `agent/grocery-amount-edges` (+ `-red`).
 - ✅ builder agent 2026-12-22 03:35 Smell Batch G slice 6: `agent/plan-recipe-links` **landed** 8cfa9f3a (green 50964954164; BACKLOG Log). Leftovers `agent/plan-recipe-links`, `-char`.
 - ✅ builder agent 2026-12-22 01:35 Inbox 🟡 Groceries caps weights at 999: `agent/weight-cap` **landed** 295550b6 (green 50953976470; BACKLOG Log). Leftovers `agent/weight-cap`, `-red`.
 - ✅ builder agent 2026-12-21 23:35 Smell Batch G slice 5: `agent/groceries-screen-parts` **landed** ff8a5a66 (green 50936867827 att 2; BACKLOG Log).
@@ -216,6 +217,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Kitchen rules out of KitchenInventoryManager** (2026-12-22): pure rules move, saving/haptics/reminders stay in the manager in the same order; no merge of the two at-home models (persisted, needs owner). Pre-mortem: (1) re-dating a food deletes a row the cook tracks → `trackedRowSurvives` + new `settingADateLeavesOtherRowsAlone`; (2) removing one food drops another's date → new `removingOneFoodKeepsAnothersDate`; (3) a ✓ takes out the wrong UK/US line → `toggleItem_takesOutTheLineNamedExactly_whenBothNamesAreAtHome`.
+- **Groceries amounts at the edges** (2026-12-22): a line's amount is clamped to 1…`maxQuantity(unit:)` in `ShoppingListModel`'s two inits, so backups, old blobs and iCloud rows are all covered in one place, not in `merge` alone. A recipe amount over the limit joins at the limit (as the plan's card already does) instead of being refused, so the "added" toast is true. Pre-mortem: (1) a real line loses its amount → existing 99,999 g tests + golden backup; (2) a huge recipe amount still traps in `Int(…)` → 1e20, infinity and NaN cases; (3) typed amounts over the limit stop being refused → `ShoppingListManagerTests` 1000 case.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
