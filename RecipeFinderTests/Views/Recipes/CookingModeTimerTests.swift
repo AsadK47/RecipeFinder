@@ -282,6 +282,11 @@ struct CookingModeTimerTests {
         ("Braise for 1,5 hours", 90),
         ("Braise for 1,5-2 hours", 90),
         ("Braise for 1,25 hours", 75),
+        ("Braise for 1,75 hours", 105),
+        ("Braise for 1,50 hours", 90),
+        ("Braise for 1,25-1,5 hours", 75),
+        ("Braise for 1,75 to 2,5 hours", 105),
+        ("Braise for 1,25 or 2 hours", 75),
         ("Rest for 0,5 hours", 30),
         ("Simmer for 2,5 minutes, stirring", 3),
     ])
@@ -292,6 +297,7 @@ struct CookingModeTimerTests {
     @Test("a comma between separate numbers stays punctuation", arguments: [
         ("Bake at gas mark 4,25 minutes", 25),
         ("Repeat steps 1,2,3 minutes each", 3),
+        ("Bake at gas mark 4,12 hours", 720),
         ("Add 1,2 kg flour, then knead for 10 minutes", 10),
         ("Roast at 200, 45 minutes", 45),
         ("Simmer for 1 hour, 30 minutes", 90),

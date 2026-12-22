@@ -34,6 +34,7 @@ struct TimeExtractorTests {
         ("1,25 h", 75),
         ("0,5 hours", 30),
         ("1,5-2 hours", 120),
+        ("1,25-1,5 hours", 90),
         ("1,5 to 2,5 hours", 150),
         ("1 hour, 30 min", 90),
     ])
