@@ -61,6 +61,35 @@ import Foundation
         #expect(whole.coverage == 1.0) // a proportion — unchanged by scaling
     }
 
+    // MARK: - Amounts past any real recipe
+
+    @Test("An amount past any real recipe still gives a label", arguments: [1e20, 1e300, .infinity] as [Double])
+    func hugeAmountsStillGiveALabel(quantity: Double) throws {
+        let i = [Ingredient(baseQuantity: quantity, unit: "kg", name: "flour")]
+        let result = try #require(NutritionCalculator.calculate(ingredients: i, servings: 1))
+        // Flour is 364 kcal per 100 g; a line counts for at most 1,000,000 g.
+        #expect(result.calories == 3_640_000)
+        let perServing = NutritionLabelFormat.rows(for: result, wholeRecipe: false)
+        let whole = NutritionLabelFormat.rows(for: result.scaled(by: 100), wholeRecipe: true)
+        #expect(perServing.first?.value == "3640000")
+        #expect(whole.first?.value == "364000000")
+    }
+
+    @Test func bigBatchIsCountedInFull() throws {
+        let i = [Ingredient(baseQuantity: 50, unit: "kg", name: "flour")]
+        let result = try #require(NutritionCalculator.calculate(ingredients: i, servings: 100))
+        #expect(result.calories == 1820)
+    }
+
+    @Test func unreadableAmountAddsNothing() throws {
+        let i = [
+            Ingredient(baseQuantity: .nan, unit: "g", name: "flour"),
+            Ingredient(baseQuantity: 100, unit: "g", name: "flour"),
+        ]
+        let result = try #require(NutritionCalculator.calculate(ingredients: i, servings: 1))
+        #expect(result.calories == 364)
+    }
+
     // MARK: - Weight unit conversions
 
     @Test(
