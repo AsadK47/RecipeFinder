@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Nutrition copes with huge amounts · f838adb3
+- For you: a recipe with a mistyped, enormous amount now opens normally, with its Nutrition section in place.
+- Behind the build: each ingredient counts for up to a tonne in the sums, and a new test crashed the old code before passing on the new.
+
 ## 2026-12-22 · Use-by dates at home have their own home in the code · e9369d35
 - For you: At home keeps your use-by dates, sections and ticks exactly as before.
 - Behind the build: the rules for setting and dropping a use-by date moved out of the kitchen manager, and three new tests check that changing one food's date leaves every other food's alone.

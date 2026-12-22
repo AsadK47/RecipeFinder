@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-22 · Nutrition holds each line to 1,000,000 g (f838adb3)
+Capped per line in `NutritionCalculator`, before the sum, so calories, macros, % RI and Whole recipe are all safe from one place. Rejected: clamping `Ingredient.baseQuantity` (rewrites the cook's own text on save); hiding the card (one typo hides every other line's figures). Pre-mortem: (1) a real big batch loses calories → `bigBatchIsCountedInFull` (50 kg); (2) the label still traps on the macros → `hugeAmountsStillGiveALabel` builds the rows, per serving and whole recipe; (3) a not-a-number amount poisons the total → `unreadableAmountAddsNothing`.
+
 ## 2026-12-22 · At home's use-by rules, Batch G slice 7 (e9369d35)
 `UseByDate.setting` and `dropping` return the new rows plus the ones taken out; `KitchenInventoryManager` still saves first and moves reminders after, in the same order. `loadItems` compares categories, not whole items, to decide on a save: a stored amount that isn't a number never equals itself and would re-save on every launch. The two at-home models stay separate: merging them changes persisted fields and waits for the owner.
 
