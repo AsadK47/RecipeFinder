@@ -32,13 +32,13 @@ extension KeyedDecodingContainer {
         return 0
     }
 
-    /// Any other field: missing is nil, unreadable is `unreadable` and logged.
-    func backupValue<T: Decodable>(_ type: T.Type, forKey key: Key, unreadable: T? = nil) -> T? {
+    /// Any other field: nil when missing or unreadable, the second logged.
+    func backupValue<T: Decodable>(_ type: T.Type, forKey key: Key) -> T? {
         do {
             return try decodeIfPresent(type, forKey: key)
         } catch {
             backupAmountLogger.error("⚠️ Backup field '\(key.stringValue, privacy: .public)' unreadable, using the default")
-            return unreadable
+            return nil
         }
     }
 

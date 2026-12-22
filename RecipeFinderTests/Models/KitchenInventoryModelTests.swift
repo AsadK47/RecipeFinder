@@ -225,11 +225,23 @@ final class KitchenInventoryModelTests: XCTestCase {
         try BackupCodec.makeDecoder().decode(KitchenInventoryModel.self, from: json(field, value))
     }
 
-    @Test("An unreadable bought date reads as unknown, and the use-by stays", arguments: [#""soon""#, "5", "[]", "null", nil] as [String?])
+    @Test("An unreadable bought date keeps the cook's use-by on the At home item",
+          arguments: [#""soon""#, "5", "[]", "null", nil] as [String?])
     func oddBoughtDate(_ value: String?) throws {
         let row = try backupRow("purchaseDate", value)
-        #expect(row.purchaseDate == Self.undated)
         #expect(row.expiryDate == Self.useBy)
+        let milk = KitchenItem(name: "Milk", category: "Dairy & Eggs", dateAdded: Self.bought)
+        #expect(UseByDate.setRow(for: milk, in: [row]) == row)
+        #expect(UseByDate.useBy(for: milk, inventory: [row])?.isEstimate == false)
+    }
+
+    @Test func anUnreadableBoughtDateWithNoUseByReadsAsUnknown() throws {
+        let data = Data("""
+        {"id":"55555555-5555-4555-8555-555555555555","name":"Milk","purchaseDate":"soon"}
+        """.utf8)
+        let row = try BackupCodec.makeDecoder().decode(KitchenInventoryModel.self, from: data)
+        #expect(row.purchaseDate == Self.undated)
+        #expect(row.expiryDate == nil)
     }
 
     /// Unknown bought date too: the row then can't stand in for the cook's own "No date", which would hide the
@@ -250,9 +262,9 @@ final class KitchenInventoryModelTests: XCTestCase {
         #expect(row.purchaseDate == Self.bought)
     }
 
-    /// true, as `UseByDate.isDateOnly` lets a row go with its date once nothing else is tracked on it.
-    @Test("An unreadable low-stock mark keeps the row tracked", arguments: [
-        (#""yes""#, true), ("[]", true), ("true", true), ("false", false), ("null", false), (nil, false),
+    /// Never true: At home would say "Low stock", and the row would outlive a new date the cook sets.
+    @Test("An unreadable low-stock mark reads as none", arguments: [
+        (#""yes""#, false), ("[]", false), ("true", true), ("false", false), ("null", false), (nil, false),
     ] as [(String?, Bool)])
     func oddLowStock(_ value: String?, _ expected: Bool) throws {
         #expect(try backupRow("isLowStock", value).isLowStock == expected)
@@ -269,10 +281,23 @@ final class KitchenInventoryModelTests: XCTestCase {
 
     @Test func aGoodRowIsUnchanged() throws {
         let row = try backupRow("quantity", "2")
-        #expect(row == KitchenInventoryModel(
-            id: row.id, name: "Milk", category: .dairy, quantity: 2, unit: "pint", storageLocation: .fridge,
+        let expected = KitchenInventoryModel(
+            id: try #require(UUID(uuidString: "55555555-5555-4555-8555-555555555555")), name: "Milk", category: .dairy, quantity: 2, unit: "pint", storageLocation: .fridge,
             purchaseDate: Self.bought, expiryDate: Self.useBy, notes: "Top shelf"
-        ))
+        )
+        #expect(row == expected)
+    }
+
+    /// A row restored around a damaged field takes a new date like any other: one row, the new date.
+    @Test("A restored row still takes a new date", arguments: ["purchaseDate", "expiryDate", "isLowStock", "notes"])
+    func aRestoredRowTakesANewDate(_ field: String) throws {
+        let row = try backupRow(field, "[]")
+        var plain = row
+        plain.notes = nil // A note keeps a row on purpose.
+        let milk = KitchenItem(name: "Milk", category: "Dairy & Eggs", dateAdded: Self.bought)
+        let result = UseByDate.setting(Self.useBy.addingTimeInterval(-86_400), for: milk, in: [plain], now: Self.bought)
+        #expect(result.inventory == [result.row])
+        #expect(result.replaced == [plain])
     }
 
     @Test("A saved list with an unreadable field is refused", arguments: [

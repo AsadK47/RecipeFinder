@@ -78,13 +78,14 @@ struct KitchenInventoryModel: Identifiable, Codable, Hashable {
     }
 
     /// A backup's row: only an unreadable id or name refuses it. The defaults are those of a stored row
-    /// (`CoreDataKitchenStore`), apart from the two below.
+    /// (`CoreDataKitchenStore`), apart from the bought date.
     private init(backup c: KeyedDecodingContainer<CodingKeys>) throws {
         let useBy = c.backupValue(Date.self, forKey: .expiryDate)
         // A lost use-by isn't the cook's "No date": with an unknown bought date the row leaves the At home item its
         // estimate (`UseByDate.setRow`).
         let lostUseBy = useBy == nil && c.hasValue(forKey: .expiryDate)
-        let bought = lostUseBy ? nil : c.backupValue(Date.self, forKey: .purchaseDate)
+        // A lost bought date reads as the use-by day, late enough for the row to stay that item's set date.
+        let bought = lostUseBy ? nil : c.backupValue(Date.self, forKey: .purchaseDate) ?? useBy
         try self.init(
             id: c.decode(UUID.self, forKey: .id),
             name: c.decode(String.self, forKey: .name),
@@ -95,8 +96,7 @@ struct KitchenInventoryModel: Identifiable, Codable, Hashable {
             purchaseDate: bought ?? UseByDate.undated,
             expiryDate: useBy,
             notes: c.backupValue(String.self, forKey: .notes),
-            // Unreadable is true: false would let the row be deleted with its date (`UseByDate.isDateOnly`).
-            isLowStock: c.backupValue(Bool.self, forKey: .isLowStock, unreadable: true) ?? false,
+            isLowStock: c.backupValue(Bool.self, forKey: .isLowStock) ?? false,
             minimumQuantity: c.optionalBackupAmount(forKey: .minimumQuantity)
         )
     }
