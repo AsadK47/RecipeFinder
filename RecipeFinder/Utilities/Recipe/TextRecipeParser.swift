@@ -358,10 +358,13 @@ enum TextRecipeParser {
               let range = Range(match.range(at: 1), in: text) else { return nil }
         // `TimeExtractor` reads hours from a leading "h", a range from "to", and a unit on the number's own line.
         let span = String(text[range].map { $0.isNewline ? " " : $0 })
-            .replacingOccurrences(of: #"stunden?|std\.?|ore|ora"#, with: "h", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: #"stunden?|stdn?\.?|ore|ora"#, with: "h", options: [.regularExpression, .caseInsensitive])
             .replacingOccurrences(of: foreignRangeWord, with: " to ", options: [.regularExpression, .caseInsensitive])
             // The point is a thousands mark in these languages: "1.440 Minuten".
             .replacingOccurrences(of: #"(?<![\d.,])([1-9]\d{0,2})\.(\d{3})(?![\d.,])"#, with: "$1$2", options: .regularExpression)
+            // "1.30 Std." is 1 h 30, "1.25 Std." a quarter.
+            .replacingOccurrences(of: #"(?<![\d.,])(\d{1,2})\.(?!25|50|75)([0-5]\d)(?=[ \t]*h)"#, with: "$1:$2",
+                                  options: [.regularExpression, .caseInsensitive])
         // A comma still there is between two numbers ("20,30 Minuten"): the first one is the time.
         return TimeExtractor.extractMinutes(from: String(NumberText.joiningTimeCommas(span).prefix { $0 != "," }))
     }
@@ -375,10 +378,12 @@ enum TextRecipeParser {
     private static let foreignDuration: String = {
         let amount = #"(?:\d+,\d{1,3}|"# + RecipeParser.timeAmountPattern + ")"
         let range = "(?:" + RecipeParser.rangeJoiner + "|" + foreignRangeWord + ")" + amount
-        let hours = "(?:" + RecipeParser.hoursUnitPattern + #"|stunden?|std\.?|ore|ora|hs?)(?!\p{L})"#
-        let minutes = "(?:" + RecipeParser.minutesUnitPattern + #"|minuto|m)(?!\p{L})"#
-        let otherCount = #"[ \t]*(?:°|grad\b|"# + servingsCountWords + "|" + portionCountWords + ")"
-        let hourMinutes = #"(?:[ \t]*\d{1,2}(?![\d/⁄]|[.,]\d|"# + otherCount + "))?"
+        // Or where the next label is glued on ("2 StundenRuhezeit"), as in a pasted stat box.
+        let unitEnd = #"(?:(?!\p{L})|(?-i:(?<=\p{Ll})(?=\p{Lu})))"#
+        let hours = "(?:" + RecipeParser.hoursUnitPattern + #"|stunden?|stdn?\.?|ore|ora|hs?)"# + unitEnd
+        let minutes = "(?:" + RecipeParser.minutesUnitPattern + #"|minuto|m)"# + unitEnd
+        let otherCount = #"[ \t]*(?:°|grad\b|"# + servingsCountWords + "|" + portionCountWords + #")(?![ \t]*:)"#
+        let hourMinutes = #"(?:[ \t]*\d{1,2}(?!\d|[/⁄]\d(?!\d)|[.,]\d{1,2}(?!\d)|"# + otherCount + "))?"
         let nextLineUnit = #"[ \t]*(?:\r?\n[ \t]*){1,2}(?:"# + hours + "|" + minutes + #")(?=\.?[ \t]*(?:$|[\r\n]))"#
         let sameLineUnit = #"[ \t]*(?:"# + hours + hourMinutes + "|" + minutes + ")"
         return "\(amount)(?:\(range))?(?:\(sameLineUnit)|\(nextLineUnit))"
