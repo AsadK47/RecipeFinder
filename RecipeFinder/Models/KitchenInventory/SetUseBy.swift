@@ -3,8 +3,9 @@ import Foundation
 /// How a set use-by is kept in the inventory: each rule takes the rows and returns the new ones;
 /// `KitchenInventoryManager` saves them and moves the reminders.
 extension UseByDate {
-    /// `inventory` with `date` (nil = "No date") set for an At home item. `row` carries it; `replaced` are the
-    /// earlier date-only rows of that name, whose reminders no longer apply.
+    /// `inventory` with `date` (nil = "No date") set for an At home item. `row` carries it; `replaced` are the rows whose
+    /// dates, and so reminders, it takes over from: earlier date-only rows of that name are dropped, and a row the cook
+    /// tracks with more stays without its date (one from an earlier purchase keeps it, `setRow`).
     static func setting(
         _ date: Date?, for item: KitchenItem, in inventory: [KitchenInventoryModel], now: Date
     ) -> (inventory: [KitchenInventoryModel], row: KitchenInventoryModel, replaced: [KitchenInventoryModel]) {
@@ -14,7 +15,13 @@ extension UseByDate {
             purchaseDate: max(now, item.dateAdded), expiryDate: date
         )
         let rest = dropping([item.name], from: inventory)
-        return (rest.inventory + [row], row, rest.dropped)
+        var kept = rest.inventory
+        var replaced = rest.dropped
+        for index in kept.indices where kept[index].expiryDate != nil && isSetDate(kept[index], for: item) {
+            replaced.append(kept[index])
+            kept[index].expiryDate = nil
+        }
+        return (kept + [row], row, replaced)
     }
 
     /// `inventory` without the set dates that no longer count: a restore brings back a date-only row the cook has since
