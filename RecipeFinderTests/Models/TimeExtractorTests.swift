@@ -198,6 +198,16 @@ struct TimeExtractorTests {
         #expect(TimeExtractor.extractMinutes(from: String(repeating: "1h-", count: parts) + "1h") == 0)
     }
 
+    // Off the main thread, as imports read it: that stack is the smaller one.
+    @Test("The longest range allowed still reads on a background thread")
+    func longestRangeStillReads() async {
+        let parts = (TimeExtractor.maxTextBytes - 2) / 3
+        let minutes = await Task.detached {
+            TimeExtractor.extractMinutes(from: String(repeating: "1h-", count: parts) + "1h")
+        }.value
+        #expect(minutes == 60)
+    }
+
     @Test("A time with a long note reads up to the length limit, then as none")
     func longNoteReadsUpToTheLimit() {
         let time = "45 minutes "

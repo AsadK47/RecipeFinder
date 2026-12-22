@@ -135,7 +135,7 @@ enum TimeExtractor {
 
     /// The longest text read as a time (the longest bundled one is 11 bytes). A shared recipe file can hold megabytes
     /// here, and `upperBoundOfUnitRange` reads each part of a range inside the last, so an endless one fills the stack.
-    static let maxTextBytes = 500
+    static let maxTextBytes = 200
 
     /// Fraction glyphs as values. A glyph is always a fraction (it can't mean "or"), so it skips the slash rule below.
     private static let vulgarFractions = NumberText.fractionValues
