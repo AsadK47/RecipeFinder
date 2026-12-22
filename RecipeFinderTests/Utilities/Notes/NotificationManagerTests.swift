@@ -25,12 +25,17 @@ final class FakeNotificationCenter: @unchecked Sendable {
     private var addedRequests: [UNNotificationRequest] = []
     private var removedIdentifiers: [String] = []
     private var permissionAsks = 0
+    private var waiting: (@Sendable (Bool, (any Error)?) -> Void)?
     /// The cook's answer to the permission prompt.
     let grants: Bool
     /// What iOS reports when asked without prompting.
     let status: UNAuthorizationStatus
 
-    init(grants: Bool = true, status: UNAuthorizationStatus = .authorized) {
+    /// The prompt stays open until `answerPrompt()`.
+    let holdsPrompt: Bool
+
+    init(grants: Bool = true, status: UNAuthorizationStatus = .authorized, holdsPrompt: Bool = false) {
+        self.holdsPrompt = holdsPrompt
         self.grants = grants
         self.status = status
     }
@@ -38,6 +43,11 @@ final class FakeNotificationCenter: @unchecked Sendable {
     var added: [UNNotificationRequest] { lock.withLock { addedRequests } }
     var removed: [String] { lock.withLock { removedIdentifiers } }
     var asks: Int { lock.withLock { permissionAsks } }
+
+    func answerPrompt() {
+        let done = lock.withLock { waiting }
+        done?(grants, nil)
+    }
 
     var client: NotificationCenterClient {
         NotificationCenterClient(
@@ -49,8 +59,11 @@ final class FakeNotificationCenter: @unchecked Sendable {
                 lock.withLock { removedIdentifiers.append(contentsOf: identifiers) }
             },
             requestAuthorization: { [self] done in
-                lock.withLock { permissionAsks += 1 }
-                done(grants, nil)
+                lock.withLock {
+                    permissionAsks += 1
+                    if holdsPrompt { waiting = done }
+                }
+                if !holdsPrompt { done(grants, nil) }
             },
             authorizationStatus: { [self] done in
                 done(status)
@@ -214,6 +227,21 @@ final class FakeNotificationCenter: @unchecked Sendable {
         let expected = try #require(calendar.date(bySettingHour: 18, minute: 0, second: 0, of: today))
 
         #expect(NotificationManager.expiryReminderDate(for: expiry, now: now) == expected)
+    }
+
+    /// Restoring on a new phone: the prompt is still open, and iOS may refuse a request added before the answer.
+    @Test(arguments: [true, false])
+    func restoredExpiriesWaitForThePermissionAnswer(grants: Bool) {
+        let center = FakeNotificationCenter(grants: grants, holdsPrompt: true)
+        let item = KitchenInventoryModel(name: "Milk", category: .dairy, quantity: 1, unit: "l",
+                                         expiryDate: Date(timeIntervalSinceNow: 4 * 86_400))
+
+        NotificationManager(center: center.client).scheduleExpiryNotifications(for: [item])
+        #expect(center.asks == 1)
+        #expect(center.added.isEmpty)
+
+        center.answerPrompt()
+        #expect(center.added.map { $0.identifier } == [NotificationManager.expiryIdentifier(for: item.id)])
     }
 
     @Test func cancellingAnExpiryRemovesItsIdentifier() {
