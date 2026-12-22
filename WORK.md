@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-22 03:35 Smell Batch G slice 6: `agent/plan-recipe-links` (twin rules → `MealPlanTwins.swift`, recipe-link rules → `PlanRecipeLinks.swift`, uncalled `hasMealPlans` gone; `MealPlanningManager` 565 → 517).
 - ✅ builder agent 2026-12-22 01:35 Inbox 🟡 Groceries caps weights at 999: `agent/weight-cap` **landed** 295550b6 (green 50953976470; BACKLOG Log). Leftovers `agent/weight-cap`, `-red`.
 - ✅ builder agent 2026-12-21 23:35 Smell Batch G slice 5: `agent/groceries-screen-parts` **landed** ff8a5a66 (green 50936867827 att 2; BACKLOG Log).
 - ✅ builder agent 2026-12-21 22:35 Smell Batch G slice 4: `agent/shopping-list-edits` **landed** ae4e0671 (green 50916629828; BACKLOG Log).
