@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Timers read commas in times · 3f402461
+- For you: a step that says "1,440 minutes" or "1,5 hours" now offers a timer for that full time, and prep and cook times written that way read the same.
+- Behind the build: 22 test cases failed on the old code before passing on the new, and a review caught ranges such as "1,25-1,5 hours" before this shipped.
+
 ## 2026-12-22 · Restored foods remind you again · c3568a72
 - For you: restoring a backup now sets up the evening-before reminders for foods with a use-by date you chose, so you hear about them in time to cook them.
 - Behind the build: two reviewers found that the first version could also remind you about a date you had since changed, so new tests failed on that version before the fix.
