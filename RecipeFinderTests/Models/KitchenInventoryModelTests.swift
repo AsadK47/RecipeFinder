@@ -1,3 +1,4 @@
+import Testing
 import XCTest
 @testable import RecipeFinder
 
@@ -125,5 +126,70 @@ final class KitchenInventoryModelTests: XCTestCase {
 
     private func daysFromNow(_ days: Int) -> Date {
         Calendar.current.date(byAdding: .day, value: days, to: Date())!
+    }
+}
+
+/// Amounts from a damaged backup or iCloud row: one of them must not stop a restore, or stop a backup being made.
+@MainActor
+@Suite struct KitchenInventoryAmountTests {
+    private func json(_ quantity: String, minimum: String = "null") -> Data {
+        Data("""
+        {"id":"55555555-5555-4555-8555-555555555555","name":"Milk","category":"Dairy & Eggs","quantity":\(quantity),\
+        "unit":"pint","storageLocation":"Refrigerator","purchaseDate":"2026-12-01T00:00:00Z","isLowStock":false,\
+        "minimumQuantity":\(minimum)}
+        """.utf8)
+    }
+
+    @Test("A backup's odd amount still gives a row", arguments: [
+        (#""2""#, 2), (#"" 2.5 ""#, 2.5), (#""a few""#, 1), (#""inf""#, 1), (#""nan""#, 1), ("null", 1), ("[]", 1),
+        ("500", 500), ("0", 0),
+    ] as [(String, Double)])
+    func oddBackupAmountsStillDecode(_ amount: String, _ expected: Double) throws {
+        #expect(try BackupCodec.makeDecoder().decode(KitchenInventoryModel.self, from: json(amount)).quantity == expected)
+    }
+
+    @Test("A backup's odd restock level is read or left off", arguments: [
+        ("0.5", 0.5), (#""2""#, 2), (#""a few""#, nil), (#""inf""#, nil), ("[]", nil), ("null", nil),
+    ] as [(String, Double?)])
+    func oddBackupRestockLevelsStillDecode(_ amount: String, _ expected: Double?) throws {
+        let row = try BackupCodec.makeDecoder().decode(KitchenInventoryModel.self, from: json("1", minimum: amount))
+        #expect(row.minimumQuantity == expected)
+    }
+
+    @Test func aBackupRowWithoutAnAmountOrRestockLevelStillDecodes() throws {
+        let data = Data("""
+        {"id":"55555555-5555-4555-8555-555555555555","name":"Milk","category":"Dairy & Eggs","unit":"pint",\
+        "storageLocation":"Refrigerator","purchaseDate":"2026-12-01T00:00:00Z","isLowStock":false}
+        """.utf8)
+        let row = try BackupCodec.makeDecoder().decode(KitchenInventoryModel.self, from: data)
+        #expect(row.quantity == 1)
+        #expect(row.minimumQuantity == nil)
+    }
+
+    /// A default would overwrite the good Core Data row; failing keeps the damaged copy aside and the row wins.
+    @Test("A saved list with an unreadable amount is refused", arguments: [
+        (#""2""#, "null"), ("null", "null"), ("1", #""2""#),
+    ])
+    func savedListsStayStrict(_ quantity: String, _ minimum: String) {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let data = json(quantity, minimum: minimum)
+        #expect(throws: DecodingError.self) { try decoder.decode(KitchenInventoryModel.self, from: data) }
+    }
+
+    @Test("A damaged iCloud row can still be backed up", arguments: [Double.infinity, -.infinity, .nan])
+    func aDamagedStoredRowCanBeBackedUp(_ amount: Double) throws {
+        let store = CoreDataKitchenStore(persistence: PersistenceController(inMemory: true))
+        var milk = KitchenInventoryModel(name: "Milk", category: .dairy, quantity: 2, unit: "pint")
+        milk.quantity = amount
+        milk.minimumQuantity = amount
+        try store.replaceInventory(with: [milk])
+
+        let rows = try store.fetchInventory()
+        let restored = try BackupCodec.decode(BackupCodec.encode(BackupArchive(kitchenInventory: rows)))
+
+        #expect(restored.kitchenInventory.map(\.name) == ["Milk"])
+        #expect(restored.kitchenInventory.map(\.quantity) == [1])
+        #expect(restored.kitchenInventory.map(\.minimumQuantity) == [nil])
     }
 }
