@@ -186,7 +186,7 @@ final class ShoppingListManager: ShoppingListManaging {
             return
         }
         
-        guard quantity <= ShoppingListModel.maxQuantity else {
+        guard quantity <= ShoppingListModel.maxQuantity(unit: unit) else {
             logger.error("❌ ShoppingListManager: Quantity too large for '\(trimmedName)'")
             HapticManager.shared.error()
             return
@@ -281,7 +281,7 @@ final class ShoppingListManager: ShoppingListManaging {
     func updateQuantity(at index: Int, quantity: Int) {
         var items = self.items
         guard index < items.count else { return }
-        guard quantity > 0, quantity <= ShoppingListModel.maxQuantity else { 
+        guard quantity > 0, quantity <= ShoppingListModel.maxQuantity(unit: items[index].unit) else { 
             HapticManager.shared.error()
             return 
         }

@@ -24,7 +24,7 @@ extension ShoppingListModel {
             updated[index].isCompleted = false
             updated[index].quantity = quantity
         } else {
-            updated[index].quantity = min(updated[index].quantity + quantity, maxQuantity)
+            updated[index].quantity = min(updated[index].quantity + quantity, maxQuantity(unit: unit))
         }
         return (updated, false)
     }
