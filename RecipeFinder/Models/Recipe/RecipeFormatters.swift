@@ -90,6 +90,22 @@ enum NumberText {
                                          options: .regularExpression)
     }
 
+    /// A comma inside a time's amount: thousands go ("1,440 minutes" → "1440 minutes"), a decimal comma becomes a point
+    /// ("1,5 hours" → "1.5 hours"). Two decimals count only as a quarter or three quarters of an hour ("1,25 hours"),
+    /// because "gas mark 4,25 minutes" is two numbers; so is a run ("1,2,3"). For times only: ingredient amounts also
+    /// weigh the unit (`IngredientLineParser.joiningThousands`).
+    static func joiningTimeCommas(_ text: String) -> String {
+        // Most steps have commas but none inside a number: skip the slower rewriting.
+        guard text.contains(","), text.range(of: #"\d,\d"#, options: .regularExpression) != nil else { return text }
+        return text
+            .replacing(/(^|[^\d.,])([1-9]\d{0,2}(?:,\d{3})+)(?!,?\d)/) { match in
+                "\(match.output.1)\(match.output.2.filter { $0 != "," })"
+            }
+            .replacing(/(^|[^\d.,])(\d{1,2}),(\d|(?:25|75)(?=\s*[hH]))(?!,?\d)/) { match in
+                "\(match.output.1)\(match.output.2).\(match.output.3)"
+            }
+    }
+
     /// Arabic-Indic, Persian and full-width digits (plus full-width ASCII such as "ｇ", "／", "（" and the ideographic
     /// space) as plain ASCII, so amounts, step numbers and servings parse whatever script the recipe is written in.
     static func asciiDigits(_ text: String) -> String {
@@ -172,7 +188,8 @@ enum TimeExtractor {
     /// bare number = minutes; unparseable, or longer than `maxTextBytes`, = 0.
     static func extractMinutes(from timeString: String) -> Int {
         guard timeString.utf8.count <= maxTextBytes else { return 0 }
-        var text = NumberText.joiningDashedFractions(NumberText.plain(timeString.lowercased()), acrossSpaces: true)
+        let plain = NumberText.joiningTimeCommas(NumberText.plain(timeString.lowercased()))
+        var text = NumberText.joiningDashedFractions(plain, acrossSpaces: true)
         if text.contains(where: { vulgarFractions[$0] != nil }) {
             // "1½" and "1 ½" are one amount (dashes joined above); then a lone "½".
             text = text.replacing(/(\d+)\s*([¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])/) { match in

@@ -159,10 +159,11 @@ struct CookingPlan: Equatable {
         return total
     }
 
-    /// Dashes and fraction slashes as ASCII first, then "1-½" as "1½" — the same reading as ingredient amounts.
+    /// Dashes and fraction slashes as ASCII first, then "1,440" as "1440" and "1-½" as "1½" — the same reading as recipe
+    /// times.
     /// Not NFKC: that turns "1½" into "11⁄2".
     private static func normalisedForTimers(_ text: String) -> String {
-        NumberText.joiningDashedFractions(NumberText.plain(text))
+        NumberText.joiningDashedFractions(NumberText.joiningTimeCommas(NumberText.plain(text)))
     }
 
     /// Minutes for the text's FIRST duration. A compound like "1 hour 30 minutes" is combined, but separate mentions
