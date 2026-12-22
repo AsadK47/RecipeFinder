@@ -129,8 +129,8 @@ enum NumberText {
 }
 
 enum TimeExtractor {
-    /// The longest time read from text, about 694 days: a recipe time stops here, and a step past it gets no timer
-    /// (`CookingPlan.timerMinutes(in:)`).
+    /// The longest time one amount gives, about 694 days; a range written high to low adds its amounts up
+    /// (`unitRangeMinutes`) and can pass it. A step past it gets no timer (`CookingPlan.timerMinutes(in:)`).
     static let maxMinutes = 1_000_000.0
 
     /// Fraction glyphs as values. A glyph is always a fraction (it can't mean "or"), so it skips the slash rule below.
@@ -220,21 +220,21 @@ enum TimeExtractor {
         scanner.charactersToBeSkipped = .whitespaces
 
         var totalMinutes = 0.0
-        var foundNumber = false
 
         while !scanner.isAtEnd {
             guard let number = scanner.scanDouble() else {
                 _ = scanner.scanCharacter()
                 continue
             }
-            foundNumber = true
             let unit = scanner.scanCharacters(from: .letters) ?? ""
             // Hours scale up; minutes and bare/unknown units count as minutes.
             totalMinutes += unit.hasPrefix("h") ? number * 60 : number
         }
 
-        // Clamp before Int() — a huge parsed number (garbage/OCR) would trap the Double→Int conversion.
-        return foundNumber ? max(0, Int(min(totalMinutes.rounded(), maxMinutes))) : 0
+        // Both ends are checked before Int(), which traps on a number past its range (garbage/OCR). Not-a-number (two
+        // enormous opposite amounts) fails `> 0` too.
+        guard totalMinutes > 0 else { return 0 }
+        return Int(min(totalMinutes.rounded(), maxMinutes))
     }
 }
 
