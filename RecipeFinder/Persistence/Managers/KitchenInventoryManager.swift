@@ -2,45 +2,6 @@ import SwiftUI
 
 private let logger = AppLogger.logger(category: "KitchenInventory")
 
-/// Behavioural seam so views depend on this protocol, not the `KitchenInventoryManager` singleton, and tests can inject a fake.
-@MainActor
-protocol KitchenInventoryManaging: AnyObject, Observable {
-    var items: [KitchenItem] { get }
-    var inventoryItems: [KitchenInventoryModel] { get }
-    func groupedItems() -> [(category: String, items: [KitchenItem])]
-    func toggleItem(_ name: String, category: String?)
-    /// Bought groceries go At home: adds each name not already there, in one save; one already there counts as
-    /// bought today (so "Still got the coriander?" doesn't ask about what was just bought).
-    func putAway(_ names: [String])
-    /// The cook said it's still there: it counts as put away today.
-    func stillHave(_ item: KitchenItem)
-    func removeItem(_ item: KitchenItem)
-    func removeInventoryItem(_ item: KitchenInventoryModel)
-    /// The cook's use-by for an At home item; nil = "No date".
-    func setUseBy(_ date: Date?, for item: KitchenItem)
-    func setUseBy(_ date: Date?, forTracked item: KitchenInventoryModel)
-    func answer(_ answer: UseByDate.PastAnswer, for row: UseByRow)
-    func clearAll()
-    func expiredItems() -> [KitchenInventoryModel]
-    func expiringSoonItems() -> [KitchenInventoryModel]
-    func lowStockItems() -> [KitchenInventoryModel]
-}
-
-private struct KitchenInventoryManagingKey: EnvironmentKey {
-    // SwiftUI reads environment defaults on the main actor, so assuming main-actor isolation is safe.
-    static var defaultValue: any KitchenInventoryManaging {
-        MainActor.assumeIsolated { KitchenInventoryManager.shared }
-    }
-}
-
-extension EnvironmentValues {
-    /// Injected kitchen inventory; defaults to the shared singleton, override with `.environment(\.kitchen, fake)` in tests/previews.
-    var kitchen: any KitchenInventoryManaging {
-        get { self[KitchenInventoryManagingKey.self] }
-        set { self[KitchenInventoryManagingKey.self] = newValue }
-    }
-}
-
 @MainActor
 @Observable
 final class KitchenInventoryManager: KitchenInventoryManaging {
@@ -109,25 +70,15 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
     }
 
     private func loadItems() {
-        var loaded = itemsMirror.load()
+        let stored = itemsMirror.load()
         // One-time migration: items saved under catalog/legacy category names were split into parallel groups.
-        let changed = migrateCategories(&loaded)
+        let loaded = KitchenItem.refiled(stored)
         items = loaded
         itemNameSet = Set(loaded.map { IngredientNormalizer.strictFoodKey($0.name) })
         groupedItemsCache = KitchenItem.grouped(items)
-        if changed { itemsMirror.save(loaded) }
+        if loaded.map(\.category) != stored.map(\.category) { itemsMirror.save(loaded) }
     }
     
-    /// Re-files items whose stored category isn't a current name; returns whether anything changed.
-    private func migrateCategories(_ items: inout [KitchenItem]) -> Bool {
-        var changed = false
-        for index in items.indices {
-            let normalized = CategoryClassifier.normalizedCategory(items[index].category, for: items[index].name)
-            if normalized != items[index].category { items[index].category = normalized; changed = true }
-        }
-        return changed
-    }
-
     private func loadInventoryItems() {
         inventoryItems = inventoryMirror.load()
     }
@@ -170,22 +121,11 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 	/// The cook's own use-by for an At home item (nil = "No date"), kept as an inventory row of the same name so it
 	/// syncs, backs up and gets the evening-before reminder. Replaces any earlier row for that name and its reminder.
 	func setUseBy(_ date: Date?, for item: KitchenItem) {
-		let row = KitchenInventoryModel(
-			name: item.name, category: .other, quantity: max(item.quantity, 1), unit: item.unit,
-			// Never before the put-away date, or the row would read as an earlier purchase's (UseByDate.setRow).
-			purchaseDate: max(Date(), item.dateAdded), expiryDate: date
-		)
-		let isReplaced = { (old: KitchenInventoryModel) in
-			old.name.nameKey == item.name.nameKey && UseByDate.isDateOnly(old)
-		}
-		var updated = inventoryItems
-		let replaced = updated.filter(isReplaced)
-		updated.removeAll(where: isReplaced)
-		updated.append(row)
+		let result = UseByDate.setting(date, for: item, in: inventoryItems, now: Date())
 		HapticManager.shared.light()
-		saveInventoryItems(updated)
-		for old in replaced { NotificationManager.shared.cancelExpiryNotification(for: old.id) }
-		NotificationManager.shared.scheduleExpiryNotification(for: row)
+		saveInventoryItems(result.inventory)
+		for old in result.replaced { NotificationManager.shared.cancelExpiryNotification(for: old.id) }
+		NotificationManager.shared.scheduleExpiryNotification(for: result.row)
 	}
 
 	/// A new date (or none) for a tracked inventory item.
@@ -228,12 +168,10 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 	/// A date set for an earlier purchase of these names no longer applies: bought again, or gone from At home. Rows
 	/// the cook tracks with more than a date stay (`UseByDate.isDateOnly`).
 	private func dropUseBy(named names: [String]) {
-		let keys = Set(names.map(\.nameKey))
-		let isDropped = { (row: KitchenInventoryModel) in keys.contains(row.name.nameKey) && UseByDate.isDateOnly(row) }
-		let dropped = inventoryItems.filter(isDropped)
-		guard !dropped.isEmpty else { return }
-		saveInventoryItems(inventoryItems.filter { !isDropped($0) })
-		for item in dropped { NotificationManager.shared.cancelExpiryNotification(for: item.id) }
+		let result = UseByDate.dropping(names, from: inventoryItems)
+		guard !result.dropped.isEmpty else { return }
+		saveInventoryItems(result.inventory)
+		for item in result.dropped { NotificationManager.shared.cancelExpiryNotification(for: item.id) }
 	}
 
 	func expiredItems() -> [KitchenInventoryModel] {
@@ -322,13 +260,10 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		dropUseBy(named: [item.name])
 	}
 
-	/// Matches by `IngredientNormalizer.strictFoodKey`, as `hasItem` and `addItem` do: a ✓ on "Courgette" with
-	/// "Zucchini" At home means a tap takes the Zucchini line out, with its set date. A line named exactly so goes
-	/// first, so an older "Zucchini" + "Courgette" pair loses the line that was tapped.
+	/// Takes the food out if it's At home under this or its UK/US name (`KitchenItem.index(of:in:)`), with its set
+	/// date; adds it if not.
 	func toggleItem(_ name: String, category: String? = nil) {
-		let key = IngredientNormalizer.strictFoodKey(name)
-		if let index = items.firstIndex(where: { $0.name.nameKey == name.nameKey })
-			?? items.firstIndex(where: { IngredientNormalizer.strictFoodKey($0.name) == key }) {
+		if let index = KitchenItem.index(of: name, in: items) {
 			let removed = items[index]
 			var updatedItems = items
 			updatedItems.remove(at: index)

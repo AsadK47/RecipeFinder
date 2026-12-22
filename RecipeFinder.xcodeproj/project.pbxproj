@@ -22,6 +22,7 @@
 		8C4ED3309F16CCBE317D2F61 /* KitchenAtHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F570BD54DC1E275A71C98D59 /* KitchenAtHomeView.swift */; };
 		9E40CAEF2EB9882700ED9594 /* KitchenInventoryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E40CAEE2EB9882700ED9594 /* KitchenInventoryModel.swift */; };
 		6A41C0D2E7B94F1583D20AA2 /* KitchenItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A41C0D2E7B94F1583D20AA1 /* KitchenItem.swift */; };
+		7C52D1E3F8CA5026A4E31BB2 /* SetUseBy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C52D1E3F8CA5026A4E31BB1 /* SetUseBy.swift */; };
 		6A41C0D2E7B94F1583D20BA2 /* ShoppingListEdits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A41C0D2E7B94F1583D20BA1 /* ShoppingListEdits.swift */; };
 		503E1B71A67792CCC8E328B0 /* UseByDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97346E86F091A6575E41419C /* UseByDate.swift */; };
 		D5E1F0A10B2C3D4E5F600001 /* ShelfLife.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1F0A10B2C3D4E5F600002 /* ShelfLife.swift */; };
@@ -118,6 +119,7 @@
 		9E6DEAA42EF5F053001E7B24 /* MealPlanningManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6DEA9E2EF5F053001E7B24 /* MealPlanningManager.swift */; };
 		18002983937E8F90306951B8 /* MealPlanningManager+Series.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B182145AC7F9041D5A040AE /* MealPlanningManager+Series.swift */; };
 		9E6DEAA62EF5F053001E7B24 /* KitchenInventoryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6DEA9D2EF5F053001E7B24 /* KitchenInventoryManager.swift */; };
+		7C52D1E3F8CA5026A4E31BC2 /* KitchenInventoryManaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C52D1E3F8CA5026A4E31BC1 /* KitchenInventoryManaging.swift */; };
 		9E6DEAA72EF5F053001E7B24 /* ShoppingListManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6DEAA02EF5F053001E7B24 /* ShoppingListManager.swift */; };
 		9E6DEAAA2EF5F053001E7B24 /* PersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6DEA972EF5F053001E7B24 /* PersistenceController.swift */; };
 		9E7691702EF46CD400277ADF /* BadgeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E76916E2EF46CD400277ADF /* BadgeModel.swift */; };
@@ -741,6 +743,7 @@
 		9E37D12A2D09082C005BC8FA /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		9E40CAEE2EB9882700ED9594 /* KitchenInventoryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenInventoryModel.swift; sourceTree = "<group>"; };
 		6A41C0D2E7B94F1583D20AA1 /* KitchenItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenItem.swift; sourceTree = "<group>"; };
+		7C52D1E3F8CA5026A4E31BB1 /* SetUseBy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetUseBy.swift; sourceTree = "<group>"; };
 		6A41C0D2E7B94F1583D20BA1 /* ShoppingListEdits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingListEdits.swift; sourceTree = "<group>"; };
 		97346E86F091A6575E41419C /* UseByDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UseByDate.swift; sourceTree = "<group>"; };
 		D5E1F0A10B2C3D4E5F600002 /* ShelfLife.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfLife.swift; sourceTree = "<group>"; };
@@ -837,6 +840,7 @@
 		9E6DEA972EF5F053001E7B24 /* PersistenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceController.swift; sourceTree = "<group>"; };
 		9E6DEA9A2EF5F053001E7B24 /* ProfileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileManager.swift; sourceTree = "<group>"; };
 		9E6DEA9D2EF5F053001E7B24 /* KitchenInventoryManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenInventoryManager.swift; sourceTree = "<group>"; };
+		7C52D1E3F8CA5026A4E31BC1 /* KitchenInventoryManaging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenInventoryManaging.swift; sourceTree = "<group>"; };
 		9E6DEA9E2EF5F053001E7B24 /* MealPlanningManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPlanningManager.swift; sourceTree = "<group>"; };
 		1B182145AC7F9041D5A040AE /* MealPlanningManager+Series.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MealPlanningManager+Series.swift"; sourceTree = "<group>"; };
 		9E6DEAA02EF5F053001E7B24 /* ShoppingListManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingListManager.swift; sourceTree = "<group>"; };
@@ -2024,6 +2028,7 @@
 				9E6C2C1B2FB394290083A08B /* BadgeManager.swift */,
 				9E6DEA9A2EF5F053001E7B24 /* ProfileManager.swift */,
 				9E6DEA9D2EF5F053001E7B24 /* KitchenInventoryManager.swift */,
+				7C52D1E3F8CA5026A4E31BC1 /* KitchenInventoryManaging.swift */,
 				9E6DEA9E2EF5F053001E7B24 /* MealPlanningManager.swift */,
 				1B182145AC7F9041D5A040AE /* MealPlanningManager+Series.swift */,
 				9E6DEAA02EF5F053001E7B24 /* ShoppingListManager.swift */,
@@ -2404,6 +2409,7 @@
 			children = (
 				9E40CAEE2EB9882700ED9594 /* KitchenInventoryModel.swift */,
 				6A41C0D2E7B94F1583D20AA1 /* KitchenItem.swift */,
+				7C52D1E3F8CA5026A4E31BB1 /* SetUseBy.swift */,
 				97346E86F091A6575E41419C /* UseByDate.swift */,
 				D5E1F0A10B2C3D4E5F600002 /* ShelfLife.swift */,
 				D5E1F0A10B2C3D4E5F600004 /* shelf-life.json */,
@@ -3043,6 +3049,7 @@
 				F3E9D1463043AA7F008BF231 /* LegalComponents.swift in Sources */,
 				9E40CAEF2EB9882700ED9594 /* KitchenInventoryModel.swift in Sources */,
 				6A41C0D2E7B94F1583D20AA2 /* KitchenItem.swift in Sources */,
+				7C52D1E3F8CA5026A4E31BB2 /* SetUseBy.swift in Sources */,
 				6A41C0D2E7B94F1583D20BA2 /* ShoppingListEdits.swift in Sources */,
 				503E1B71A67792CCC8E328B0 /* UseByDate.swift in Sources */,
 				D5E1F0A10B2C3D4E5F600001 /* ShelfLife.swift in Sources */,
@@ -3072,6 +3079,7 @@
 				F3E9D24D30487E06008BF231 /* OnDeviceRecipeImportStatus.swift in Sources */,
 				F3E9D24730483575008BF231 /* FoundationModelsRecipeInterpreter.swift in Sources */,
 				9E6DEAA62EF5F053001E7B24 /* KitchenInventoryManager.swift in Sources */,
+				7C52D1E3F8CA5026A4E31BC2 /* KitchenInventoryManaging.swift in Sources */,
 				F3E9D1B830457DC8008BF231 /* PersistenceController+RecipeWrites.swift in Sources */,
 				A1E5B0022F1C4D7E00AA0001 /* PersistenceController+RecipeSaveParameters.swift in Sources */,
 				A1E5B0042F1C4D7E00AA0001 /* PersistenceController+RecipeBatchWrites.swift in Sources */,

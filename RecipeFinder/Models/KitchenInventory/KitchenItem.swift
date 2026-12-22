@@ -52,6 +52,24 @@ extension KitchenItem {
             }
     }
 
+    /// `items` with any whose stored category isn't a current name filed under the right one.
+    static func refiled(_ items: [KitchenItem]) -> [KitchenItem] {
+        items.map { item in
+            var updated = item
+            updated.category = CategoryClassifier.normalizedCategory(item.category, for: item.name)
+            return updated
+        }
+    }
+
+    /// Where `name` is At home, by `IngredientNormalizer.strictFoodKey` as `hasItem` and `addItem` match: a ✓ on
+    /// "Courgette" with "Zucchini" At home is the Zucchini line. A line named exactly so goes first, so with an older
+    /// "Zucchini" + "Courgette" pair it's the line that was tapped.
+    static func index(of name: String, in items: [KitchenItem]) -> Int? {
+        let key = IngredientNormalizer.strictFoodKey(name)
+        return items.firstIndex { $0.name.nameKey == name.nameKey }
+            ?? items.firstIndex { IngredientNormalizer.strictFoodKey($0.name) == key }
+    }
+
     /// `items` once the bought `names` are put away: the same food already there counts as put away `now`, a new one
     /// is added. `names` in the result are the lines touched, whose older set use-by no longer applies.
     static func puttingAway(
