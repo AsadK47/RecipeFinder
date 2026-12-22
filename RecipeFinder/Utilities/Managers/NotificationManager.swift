@@ -289,11 +289,18 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, Sen
     }
 
     /// Many at once (a restored backup), asking for permission once for all of them, and not at all when none is due.
+    /// Added after the answer, whatever it is: a restore is often a new phone's first ask, and iOS may refuse requests
+    /// while the prompt is open.
     func scheduleExpiryNotifications(for items: [KitchenInventoryModel], now: Date = Date()) {
-        let requests = items.compactMap { Self.expiryRequest(for: $0, now: now) }
-        guard !requests.isEmpty else { return }
-        requestPermission { _ in }
-        for request in requests { add(request, failureLabel: "expiry notification") }
+        let due = items.filter { Self.expiryReminderDate(for: $0.expiryDate, now: now) != nil }
+        guard !due.isEmpty else { return }
+        center.requestAuthorization { [self] _, error in
+            if let error { logger.error("❌ Notification permission error: \(error.localizedDescription)") }
+            for item in due {
+                guard let request = Self.expiryRequest(for: item, now: now) else { continue }
+                add(request, failureLabel: "expiry notification")
+            }
+        }
     }
 
     private static func expiryRequest(for item: KitchenInventoryModel, now: Date) -> UNNotificationRequest? {

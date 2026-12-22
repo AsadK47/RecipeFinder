@@ -17,6 +17,18 @@ extension UseByDate {
         return (rest.inventory + [row], row, rest.dropped)
     }
 
+    /// `inventory` without the set dates that no longer count: a restore brings back a date-only row the cook has since
+    /// replaced (each new date is a new row), or one from an earlier purchase, beside the At home item of that name.
+    static func withoutReplacedDates(
+        _ inventory: [KitchenInventoryModel], items: [KitchenItem]
+    ) -> [KitchenInventoryModel] {
+        let names = Set(items.map(\.name.nameKey))
+        let setRowIDs = Set(items.compactMap { setRow(for: $0, in: inventory)?.id })
+        return inventory.filter { row in
+            setRowIDs.contains(row.id) || !isDateOnly(row) || !names.contains(row.name.nameKey)
+        }
+    }
+
     /// `inventory` without the dates set for these names. Rows the cook tracks with more than a date stay
     /// (`isDateOnly`).
     static func dropping(
