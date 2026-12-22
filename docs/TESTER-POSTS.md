@@ -11,19 +11,31 @@ Beta link: https://testflight.apple.com/join/UJWrMbk2 · Site: https://recipefin
 > https://testflight.apple.com/join/UJWrMbk2 — any feedback, even "this bit confused me", is gold. Thanks!
 
 ## LinkedIn
+(Owner 2026-12-22: one sentence or idea per line, blank line between — easier to read on a phone.)
 
-> What's for dinner tonight? I've been building an iPhone app that answers that, and it's ready for its first testers.
+> What's for dinner tonight?
 >
-> RecipeFinder turns a link, a photo of a cookbook page or a PDF into a clean recipe in seconds. Swipe through
-> dinners to fill your week. Your shopping list writes itself, sorted in the order you walk round the shop. Then
-> cooking mode walks you through each step with its own timer.
+> I've been building an iPhone app that answers that, and it's ready for its first testers.
 >
-> It learns what you eat too: set your diet and allergies once and every suggestion fits you. Your recipes and
-> plans stay on your phone and in your own iCloud.
+> RecipeFinder turns a link, a photo of a cookbook page or a PDF into a clean recipe in seconds.
 >
-> I'm looking for 10 home cooks to use it for a week and tell me honestly what works, what's confusing and what's
-> missing. Would you share recipes with friends from it? What would make you open it every evening? Your answers
-> decide what I build next.
+> Swipe through dinners to fill your week.
+>
+> Your shopping list writes itself, sorted in the order you walk round the shop.
+>
+> Cooking mode walks you through each step with its own timer.
+>
+> Set your diet and allergies once, and every suggestion fits you.
+>
+> Your recipes and plans stay on your phone and in your own iCloud.
+>
+> I'm looking for 10 home cooks to use it for a week and tell me honestly:
+> what works, what's confusing and what's missing.
+>
+> Would you share recipes with friends from it?
+> What would make you open it every evening?
+>
+> Your answers decide what I build next.
 >
 > Join the beta: https://testflight.apple.com/join/UJWrMbk2
 > More: https://recipefinder.uk
