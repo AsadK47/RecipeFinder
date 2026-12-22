@@ -145,14 +145,23 @@ struct ShoppingListModelTolerantDecodeTests {
         #expect(decoded.isRecurring == false)
     }
 
-    @Test("An odd amount still gives a line, a part amount rounded to a whole one", arguments: [
+    @Test("A backup's odd amount still gives a line, a part amount rounded to a whole one", arguments: [
         ("1.5", 2), ("1e30", 999), ("-1e30", 1), (#""2""#, 2), (#""a few""#, 1), ("true", 1), ("null", 1),
     ])
     func oddAmountsStillDecode(_ amount: String, _ expected: Int) throws {
         let line = """
-        {"id":"\(UUID())","name":"Milk","quantity":\(amount),"unit":"pt","isChecked":false,"category":"Dairy","dateAdded":0}
+        {"id":"\(UUID())","name":"Milk","quantity":\(amount),"unit":"pt","isChecked":false,"category":"Dairy","dateAdded":"2026-12-22T00:00:00Z"}
         """
-        #expect(try JSONDecoder().decode(ShoppingListModel.self, from: Data(line.utf8)).quantity == expected)
+        #expect(try BackupCodec.makeDecoder().decode(ShoppingListModel.self, from: Data(line.utf8)).quantity == expected)
+    }
+
+    /// A default would overwrite the good Core Data row; failing keeps the damaged copy aside and the row wins.
+    @Test("A list saved on the device refuses an unreadable amount")
+    func savedListRefusesAnUnreadableAmount() {
+        let line = """
+        {"id":"\(UUID())","name":"Milk","quantity":"a few","unit":"pt","isChecked":false,"category":"Dairy","dateAdded":0}
+        """
+        #expect(throws: DecodingError.self) { try JSONDecoder().decode(ShoppingListModel.self, from: Data(line.utf8)) }
     }
 
     @Test("Malformed stores falls back to the legacy single store")
