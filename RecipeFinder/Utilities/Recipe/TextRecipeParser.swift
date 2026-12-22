@@ -349,9 +349,13 @@ enum TextRecipeParser {
 
     /// Minutes after another language's label on the same line ([ \t]: "Zubereitung" is also the method header above
     /// "1. …"). The span stops at the hours/minutes numbers so "Cuisson : 1h15", "1 h 15" and "1 Std. 15" → 75.
-    private static func foreignMinutes(after labels: String, in text: String) -> Int? {
+    private static func foreignMinutes(after labels: String, in rawText: String) -> Int? {
         let hours = #"heures?|horas?|stunden?|std\.?|ore|ora|h"#
-        let pattern = "(?:" + labels + #")[ \t]*:?[ \t]*(\d{1,4}(?:,\d{1,3})?[ \t]*(?:"# + hours + #")?[ \t]*\d{0,2})"#
+        // "1,5 Stunden", but not the oven's "45,180 °C": a comma counts only with a time unit after it.
+        let commaPart = #"(?:,\d{1,3}(?=[ \t]*(?:"# + hours + "|" + RecipeParser.minutesUnitPattern + #"|m)\b))?"#
+        // French typesets a no-break space before ":" and "h".
+        let text = NumberText.plain(rawText)
+        let pattern = "(?:" + labels + #")[ \t]*:?[ \t]*(\d{1,4}"# + commaPart + #"[ \t]*(?:"# + hours + #")?[ \t]*\d{0,2})"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
               let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
               let range = Range(match.range(at: 1), in: text) else { return nil }

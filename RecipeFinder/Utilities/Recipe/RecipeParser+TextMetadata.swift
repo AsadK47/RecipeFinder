@@ -220,21 +220,24 @@ extension RecipeParser {
     }
 
     /// The commas inside each number that has a time unit after it ("1,440 minutes", "1,25-1,5 hours"), joined by
-    /// `NumberText.joiningTimeCommas`, so a label's regex sees the whole number. The unit must follow, so an
-    /// ingredient's "1,500 g" stays as written. Run after `NumberText.plain`.
+    /// `NumberText.joiningTimeCommas`, so a label's regex sees the whole number. The unit must follow on
+    /// the same line: an ingredient's "1,500 g" stays as written, and `TimeExtractor` loses a unit on the next line.
+    /// Run after `NumberText.plain`.
     static func joiningCommasBeforeTimeUnits(_ text: String, wordBreak: Bool) -> String {
         guard text.contains(",") else { return text }
         let amount = #"\d+(?:[.,]\d+)*"#
-        let pattern = #"(?<![\d.,])"# + amount + "(?:(?:" + rangeJoiner + #"|[ \t]+and[ \t]+)"# + amount + #")?\s*(?:(?:"#
+        let pattern = #"(?<![\d.,])"# + amount + "(?:(?:" + rangeJoiner + #"|[ \t]+and[ \t]+)"# + amount + #")?[ \t]*(?:(?:"#
             + hoursUnitPattern + "|" + minutesUnitPattern + ")" + unitEnd(wordBreak: wordBreak) + #"|[hm]\b)"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return text }
-        var joined = text
-        // Last match first: its new length can't move the ranges still to come.
-        for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).reversed() {
-            guard let source = Range(match.range, in: text), text[source].contains(","),
-                  let span = Range(match.range, in: joined) else { continue }
-            joined.replaceSubrange(span, with: NumberText.joiningTimeCommas(String(text[source])))
+        // One forward pass: replacing in place moves the rest of the page once per time.
+        var joined = "", copied = text.startIndex
+        for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            guard let span = Range(match.range, in: text), text[span].contains(",") else { continue }
+            joined += text[copied..<span.lowerBound]
+            joined += NumberText.joiningTimeCommas(String(text[span]))
+            copied = span.upperBound
         }
+        joined += text[copied...]
         return joined
     }
 
