@@ -169,8 +169,9 @@ enum TimeExtractor {
     }
 
     /// Sums hours and minutes in a free-form duration ("1 hr 30 min" → 90, "1.5 hours" → 90, "1 1/2 hours" → 90);
-    /// bare number = minutes; unparseable = 0.
+    /// bare number = minutes; unparseable, or longer than `maxTextBytes`, = 0.
     static func extractMinutes(from timeString: String) -> Int {
+        guard timeString.utf8.count <= maxTextBytes else { return 0 }
         var text = NumberText.joiningDashedFractions(NumberText.plain(timeString.lowercased()), acrossSpaces: true)
         if text.contains(where: { vulgarFractions[$0] != nil }) {
             // "1½" and "1 ½" are one amount (dashes joined above); then a lone "½".
