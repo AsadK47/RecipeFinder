@@ -115,6 +115,50 @@ import UserNotifications
         #expect(trigger?.nextTriggerDate() == evening)
     }
 
+    /// The old row comes back beside the one that replaced it (a new id), but its date is no longer the cook's.
+    @Test(arguments: [9, nil])
+    func kitchen_mergeLeavesAReplacedDateSilent(newDate days: Int?) throws {
+        let center = FakeNotificationCenter()
+        let sut = TestManagers.kitchen(storage: try TestFixtures.storage(), center: center)
+        sut.addItem(name: "Milk")
+        let milk = try #require(sut.items.first)
+        sut.setUseBy(Date(timeIntervalSinceNow: 4 * 86_400), for: milk)
+        let backup = sut.inventoryItems
+        sut.setUseBy(days.map { Date(timeIntervalSinceNow: Double($0) * 86_400) }, for: milk)
+        let before = center.added.count
+
+        sut.merge(items: [milk], inventory: backup)
+
+        #expect(sut.inventoryItems.count == 2)
+        #expect(center.added.count == before)
+    }
+
+    @Test func kitchen_mergeLeavesAnEarlierPurchasesDateSilent() throws {
+        let center = FakeNotificationCenter()
+        let sut = TestManagers.kitchen(storage: try TestFixtures.storage(), center: center)
+        sut.addItem(name: "Milk")
+        let old = KitchenInventoryModel(name: "Milk", category: .dairy, quantity: 1, unit: "",
+                                        purchaseDate: Date(timeIntervalSinceNow: -86_400),
+                                        expiryDate: Date(timeIntervalSinceNow: 4 * 86_400))
+
+        sut.merge(items: [], inventory: [old])
+
+        #expect(center.added.isEmpty)
+    }
+
+    /// An empty phone: the At home item and its date come back together, so the date rings.
+    @Test func kitchen_mergeOfAnItemWithItsDateReminds() throws {
+        let source = TestManagers.kitchen(storage: try TestFixtures.storage())
+        source.addItem(name: "Milk")
+        source.setUseBy(Date(timeIntervalSinceNow: 4 * 86_400), for: try #require(source.items.first))
+        let center = FakeNotificationCenter()
+        let sut = TestManagers.kitchen(storage: try TestFixtures.storage(), center: center)
+
+        sut.merge(items: source.items, inventory: source.inventoryItems)
+
+        #expect(center.added.map { $0.identifier } == source.inventoryItems.map { NotificationManager.expiryIdentifier(for: $0.id) })
+    }
+
     @Test func kitchen_mergeWithNothingDueAsksForNoPermission() throws {
         let center = FakeNotificationCenter()
         let sut = TestManagers.kitchen(storage: try TestFixtures.storage(), center: center)
