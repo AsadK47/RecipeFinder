@@ -27,10 +27,25 @@ extension KeyedDecodingContainer {
     /// As `backupAmount(forKey:)` for an amount a line may not have: missing is nil, unreadable is 0 and logged.
     func optionalBackupAmount(forKey key: Key) -> Double? {
         if let amount = readableAmount(forKey: key) { return amount }
-        // `try?`: only tells "missing" from "unreadable".
-        guard contains(key), (try? decodeNil(forKey: key)) != true else { return nil }
+        guard hasValue(forKey: key) else { return nil }
         backupAmountLogger.error("⚠️ Backup amount '\(key.stringValue, privacy: .public)' unreadable, using 0")
         return 0
+    }
+
+    /// Any other field: missing is nil, unreadable is `unreadable` and logged.
+    func backupValue<T: Decodable>(_ type: T.Type, forKey key: Key, unreadable: T? = nil) -> T? {
+        do {
+            return try decodeIfPresent(type, forKey: key)
+        } catch {
+            backupAmountLogger.error("⚠️ Backup field '\(key.stringValue, privacy: .public)' unreadable, using the default")
+            return unreadable
+        }
+    }
+
+    /// True when the key is there and isn't null, readable or not.
+    func hasValue(forKey key: Key) -> Bool {
+        // `try?`: a key that can't say it's null has a value.
+        contains(key) && (try? decodeNil(forKey: key)) != true
     }
 
     func hasReadableAmount(forKey key: Key) -> Bool {

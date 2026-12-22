@@ -42,8 +42,9 @@ struct UseByRow: Identifiable, Equatable {
 }
 
 enum UseByDate {
-    /// What `KitchenItem` decodes a missing put-away date as: unknown, so no estimate.
-    private static let undated = Date(timeIntervalSinceReferenceDate: 0)
+    /// What `KitchenItem` decodes a missing put-away date as: unknown, so no estimate. A row bought then is older than
+    /// any dated At home item, so it isn't that item's set date (`setRow`).
+    static let undated = Date(timeIntervalSinceReferenceDate: 0)
 
     static let pastQuestion = "Past its use-by — still good?"
 

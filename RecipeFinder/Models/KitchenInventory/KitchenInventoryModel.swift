@@ -55,28 +55,52 @@ struct KitchenInventoryModel: Identifiable, Codable, Hashable {
         self.minimumQuantity = Self.finiteMinimum(minimumQuantity)
     }
 
-    /// Reads as the synthesized decoder would, except that a backup's odd amounts don't fail the whole restore.
+    /// Reads as the synthesized decoder would, except that a backup's odd fields don't fail the whole restore.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        id = try c.decode(UUID.self, forKey: .id)
-        name = try c.decode(String.self, forKey: .name)
-        category = try c.decode(IngredientCategory.self, forKey: .category)
-        quantity = Self.finiteQuantity(
-            try decoder.isReadingBackup ? c.backupAmount(forKey: .quantity) : c.decode(Double.self, forKey: .quantity)
-        )
-        unit = try c.decode(String.self, forKey: .unit)
-        storageLocation = try c.decode(StorageLocation.self, forKey: .storageLocation)
-        purchaseDate = try c.decode(Date.self, forKey: .purchaseDate)
-        expiryDate = try c.decodeIfPresent(Date.self, forKey: .expiryDate)
-        notes = try c.decodeIfPresent(String.self, forKey: .notes)
-        isLowStock = try c.decode(Bool.self, forKey: .isLowStock)
-        minimumQuantity = Self.finiteMinimum(
-            try decoder.isReadingBackup
-                ? c.optionalBackupAmount(forKey: .minimumQuantity)
-                : c.decodeIfPresent(Double.self, forKey: .minimumQuantity)
+        guard !decoder.isReadingBackup else {
+            try self.init(backup: c)
+            return
+        }
+        try self.init(
+            id: c.decode(UUID.self, forKey: .id),
+            name: c.decode(String.self, forKey: .name),
+            category: c.decode(IngredientCategory.self, forKey: .category),
+            quantity: c.decode(Double.self, forKey: .quantity),
+            unit: c.decode(String.self, forKey: .unit),
+            storageLocation: c.decode(StorageLocation.self, forKey: .storageLocation),
+            purchaseDate: c.decode(Date.self, forKey: .purchaseDate),
+            expiryDate: c.decodeIfPresent(Date.self, forKey: .expiryDate),
+            notes: c.decodeIfPresent(String.self, forKey: .notes),
+            isLowStock: c.decode(Bool.self, forKey: .isLowStock),
+            minimumQuantity: c.decodeIfPresent(Double.self, forKey: .minimumQuantity)
         )
     }
-    
+
+    /// A backup's row: only an unreadable id or name refuses it. The defaults are those of a stored row
+    /// (`CoreDataKitchenStore`), apart from the two below.
+    private init(backup c: KeyedDecodingContainer<CodingKeys>) throws {
+        let useBy = c.backupValue(Date.self, forKey: .expiryDate)
+        // A lost use-by isn't the cook's "No date": with an unknown bought date the row leaves the At home item its
+        // estimate (`UseByDate.setRow`).
+        let lostUseBy = useBy == nil && c.hasValue(forKey: .expiryDate)
+        let bought = lostUseBy ? nil : c.backupValue(Date.self, forKey: .purchaseDate)
+        try self.init(
+            id: c.decode(UUID.self, forKey: .id),
+            name: c.decode(String.self, forKey: .name),
+            category: c.backupValue(IngredientCategory.self, forKey: .category) ?? .other,
+            quantity: c.backupAmount(forKey: .quantity),
+            unit: c.backupValue(String.self, forKey: .unit) ?? "",
+            storageLocation: c.backupValue(StorageLocation.self, forKey: .storageLocation) ?? .pantry,
+            purchaseDate: bought ?? UseByDate.undated,
+            expiryDate: useBy,
+            notes: c.backupValue(String.self, forKey: .notes),
+            // Unreadable is true: false would let the row be deleted with its date (`UseByDate.isDateOnly`).
+            isLowStock: c.backupValue(Bool.self, forKey: .isLowStock, unreadable: true) ?? false,
+            minimumQuantity: c.optionalBackupAmount(forKey: .minimumQuantity)
+        )
+    }
+
     var daysUntilExpiry: Int? {
         guard let expiryDate = expiryDate else { return nil }
         let calendar = Calendar.current
