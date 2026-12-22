@@ -219,6 +219,25 @@ extension RecipeParser {
                                               TimeExtractor.extractMinutes(from: String(text[end])))
     }
 
+    /// The commas inside each number that has a time unit after it ("1,440 minutes", "1,25-1,5 hours"), joined by
+    /// `NumberText.joiningTimeCommas`, so a label's regex sees the whole number. The unit must follow, so an
+    /// ingredient's "1,500 g" stays as written. Run after `NumberText.plain`.
+    static func joiningCommasBeforeTimeUnits(_ text: String, wordBreak: Bool) -> String {
+        guard text.contains(",") else { return text }
+        let amount = #"\d+(?:[.,]\d+)*"#
+        let pattern = #"(?<![\d.,])"# + amount + "(?:(?:" + rangeJoiner + #"|[ \t]+and[ \t]+)"# + amount + #")?\s*(?:(?:"#
+            + hoursUnitPattern + "|" + minutesUnitPattern + ")" + unitEnd(wordBreak: wordBreak) + #"|[hm]\b)"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return text }
+        var joined = text
+        // Last match first: its new length can't move the ranges still to come.
+        for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).reversed() {
+            guard let source = Range(match.range, in: text), text[source].contains(","),
+                  let span = Range(match.range, in: joined) else { continue }
+            joined.replaceSubrange(span, with: NumberText.joiningTimeCommas(String(text[source])))
+        }
+        return joined
+    }
+
     /// Minutes after a "Prep time" / "Cook time" / "Total time" label. The regex finds the whole duration ("1 hour 30
     /// minutes", "20 to 30 min", "1 1/2 hours", "1:30"); `TimeExtractor` reads it, as for every other recipe time.
     static func extractTime(from text: String, type: TimeType) -> Int? {
@@ -240,7 +259,7 @@ extension RecipeParser {
         let betweenUnit = "(?:" + unit + unitEnd(wordBreak: false) + #"|[hm]\b)"#
         let between = #"between[ \t]+"# + amount + #"(?:[ \t]*"# + betweenUnit + #")?[ \t]+and[ \t]+"# + amount
             + #"[ \t]*"# + betweenUnit + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: false) + ")?"
-        let source = NumberText.plain(text)
+        let source = joiningCommasBeforeTimeUnits(NumberText.plain(text), wordBreak: false)
         for label in labels {
             let pattern = label + #":?\s*("# + clock + "|" + duration + "|" + between + ")"
             guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),

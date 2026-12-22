@@ -351,14 +351,15 @@ enum TextRecipeParser {
     /// "1. …"). The span stops at the hours/minutes numbers so "Cuisson : 1h15", "1 h 15" and "1 Std. 15" → 75.
     private static func foreignMinutes(after labels: String, in text: String) -> Int? {
         let hours = #"heures?|horas?|stunden?|std\.?|ore|ora|h"#
-        let pattern = "(?:" + labels + #")[ \t]*:?[ \t]*(\d{1,4}[ \t]*(?:"# + hours + #")?[ \t]*\d{0,2})"#
+        let pattern = "(?:" + labels + #")[ \t]*:?[ \t]*(\d{1,4}(?:,\d{1,3})?[ \t]*(?:"# + hours + #")?[ \t]*\d{0,2})"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
               let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
               let range = Range(match.range(at: 1), in: text) else { return nil }
         // TimeExtractor reads hours from a leading "h"; "Std." / "ore" don't start with one.
         let span = String(text[range]).replacingOccurrences(
             of: #"stunden?|std\.?|ore|ora"#, with: "h", options: [.regularExpression, .caseInsensitive])
-        return TimeExtractor.extractMinutes(from: span)
+        // A comma still there is between two numbers ("20,30 Minuten"): the first one is the time.
+        return TimeExtractor.extractMinutes(from: String(NumberText.joiningTimeCommas(span).prefix { $0 != "," }))
     }
 
     /// A time's amount as group 1 — "20", "1.5", "1 1/2", "1-1/2", "1½", "½", "3/4" (tried first, or "3/4" stops at
@@ -378,7 +379,7 @@ enum TextRecipeParser {
     /// ("2 hours", "1 hr 30 min", "20 to 30 min", "45 minutes to 1 hour", "1:30", bare "45"); `TimeExtractor` does the
     /// unit and range maths.
     private static func extractMinutes(_ pattern: String, in rawText: String) -> Int? {
-        let text = NumberText.plain(rawText)
+        let text = RecipeParser.joiningCommasBeforeTimeUnits(NumberText.plain(rawText), wordBreak: true)
         // Single letters allowed here ("2h 30m") — the trailing \b stops "m" matching into "medium".
         let withUnit = pattern + RecipeParser.rangeOrClockTail(wordBreak: true) + #"(?:\s*"#
             + RecipeParser.durationUnit(wordBreak: true) + #")?(?:\s*\d+\s*"# + RecipeParser.minuteUnit(wordBreak: true)
