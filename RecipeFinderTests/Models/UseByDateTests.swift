@@ -84,6 +84,41 @@ struct UseByDateTests {
         #expect(UseByDate.useBy(for: item, inventory: [old], calendar: calendar) == UseBy(day: day(7), isEstimate: true))
     }
 
+    /// A restored row with an unreadable restock level, or one with notes, outlives a new date (`isDateOnly`), so both
+    /// rows are there.
+    private func trackedMilk(expires offset: Int?) -> KitchenInventoryModel {
+        var row = tracked("Milk", expires: offset)
+        row.minimumQuantity = 0
+        return row
+    }
+
+    @Test("The date the cook set wins over a tracked row of the same name, whichever comes first", arguments: [9, nil] as [Int?])
+    func cooksDateWinsOverATrackedRow(newDate offset: Int?) {
+        let item = atHome("Milk", "Dairy & Eggs", added: 0)
+        let old = trackedMilk(expires: 2)
+        let new = tracked("Milk", expires: offset)
+        let expected = offset.map { UseBy(day: day($0), isEstimate: false) }
+        for inventory in [[old, new], [new, old]] {
+            #expect(UseByDate.setRow(for: item, in: inventory)?.id == new.id)
+            #expect(UseByDate.useBy(for: item, inventory: inventory, calendar: calendar) == expected)
+        }
+    }
+
+    @Test("A tracked row alone is still the item's set date")
+    func trackedRowAloneStillCounts() {
+        let item = atHome("Milk", "Dairy & Eggs", added: 0)
+        let row = trackedMilk(expires: 2)
+        #expect(UseByDate.setRow(for: item, in: [row]) == row)
+    }
+
+    @Test("A date from an earlier purchase doesn't win over a tracked row")
+    func earlierDateLosesToATrackedRow() {
+        let item = atHome("Milk", "Dairy & Eggs", added: 0)
+        let row = trackedMilk(expires: 2)
+        let earlier = tracked("Milk", expires: 1, bought: day(-20))
+        #expect(UseByDate.setRow(for: item, in: [earlier, row]) == row)
+    }
+
     // MARK: Labels
 
     @Test("Set dates read plainly", arguments: [

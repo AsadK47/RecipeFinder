@@ -175,6 +175,19 @@ struct KitchenUseByTests {
         #expect(kitchen.inventoryItems.map(\.id) == [milk.id])
     }
 
+    @Test("A new date counts even when a tracked row of that name stays")
+    func setDateBeatsATrackedRow() throws {
+        var milk = KitchenInventoryModel(name: "Milk", category: .dairy, quantity: 2, unit: "pint", expiryDate: today)
+        milk.minimumQuantity = 0
+        let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Milk", category: "Dairy & Eggs", dateAdded: lastWeek)],
+                                              inventory: [milk])
+        let item = try #require(kitchen.items.first)
+
+        kitchen.setUseBy(nil, for: item)
+
+        #expect(UseByDate.useBy(for: item, inventory: kitchen.inventoryItems) == nil)
+    }
+
     @Test("Removing an At home item drops its date too")
     func removeDropsDate() throws {
         let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Chicken", category: "Meat")])
