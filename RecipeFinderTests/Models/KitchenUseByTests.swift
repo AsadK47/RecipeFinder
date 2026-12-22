@@ -188,6 +188,39 @@ struct KitchenUseByTests {
         #expect(UseByDate.useBy(for: item, inventory: kitchen.inventoryItems) == nil)
     }
 
+    /// The tracked row (a restock level, a note) stays, without the date the new one replaces: otherwise that one still
+    /// rings and asks "still good?". The new date is its own row, so it goes when the food does.
+    @Test("A new date takes over from a tracked row's, and goes with the food")
+    func newDateTakesOverFromATrackedRow() throws {
+        var milk = KitchenInventoryModel(name: "Milk", category: .dairy, quantity: 2, unit: "pint",
+                                         expiryDate: Date(timeIntervalSinceNow: 5 * 86_400), notes: "Oat for Sam")
+        milk.minimumQuantity = 0
+        let center = FakeNotificationCenter()
+        let kitchen = TestManagers.kitchen(
+            storage: try TestFixtures.storage(),
+            kitchenStore: InMemoryKitchenStore(
+                [KitchenItem(name: "Milk", category: "Dairy & Eggs", dateAdded: lastWeek)], inventory: [milk]
+            ), center: center
+        )
+        let item = try #require(kitchen.items.first)
+        let later = Date(timeIntervalSinceNow: 9 * 86_400)
+
+        kitchen.setUseBy(later, for: item)
+
+        var undated = milk
+        undated.expiryDate = nil
+        let new = try #require(kitchen.inventoryItems.last)
+        #expect(kitchen.inventoryItems == [undated, new])
+        #expect(new.expiryDate == later)
+        #expect(center.removed.contains(NotificationManager.expiryIdentifier(for: milk.id)))
+        #expect(center.added.map { $0.identifier } == [NotificationManager.expiryIdentifier(for: new.id)])
+
+        kitchen.removeItem(item)
+
+        #expect(kitchen.inventoryItems == [undated])
+        #expect(center.removed.contains(NotificationManager.expiryIdentifier(for: new.id)))
+    }
+
     @Test("Removing an At home item drops its date too")
     func removeDropsDate() throws {
         let (kitchen, _, _) = try makeKitchen([KitchenItem(name: "Chicken", category: "Meat")])

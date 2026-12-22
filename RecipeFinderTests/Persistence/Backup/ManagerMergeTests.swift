@@ -159,19 +159,16 @@ import UserNotifications
         #expect(center.added.map { $0.identifier } == source.inventoryItems.map { NotificationManager.expiryIdentifier(for: $0.id) })
     }
 
-    /// The tracked row (a restock level) stays beside the date the cook set after it, and both ring after a restore.
+    /// Both rows can have a date when the tracked one (a restock level) came from an older version of the app.
     @Test func kitchen_mergeRemindsForTheCooksDateBesideATrackedRow() throws {
-        let source = TestManagers.kitchen(storage: try TestFixtures.storage())
-        source.addItem(name: "Milk")
+        let milk = KitchenItem(name: "Milk", category: "Dairy & Eggs", dateAdded: Date(timeIntervalSinceNow: -86_400))
         var tracked = Self.row("Milk", useByInDays: 3)
         tracked.minimumQuantity = 0
-        source.merge(items: [], inventory: [tracked])
-        source.setUseBy(Date(timeIntervalSinceNow: 6 * 86_400), for: try #require(source.items.first))
-        let cooks = try #require(source.inventoryItems.last)
+        let cooks = Self.row("Milk", useByInDays: 6)
         let center = FakeNotificationCenter()
         let sut = TestManagers.kitchen(storage: try TestFixtures.storage(), center: center)
 
-        sut.merge(items: source.items, inventory: source.inventoryItems)
+        sut.merge(items: [milk], inventory: [tracked, cooks])
 
         #expect(Set(center.added.map { $0.identifier }) == Self.reminderIDs(tracked, cooks))
     }

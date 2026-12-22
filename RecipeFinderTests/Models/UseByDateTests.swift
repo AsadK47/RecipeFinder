@@ -104,6 +104,28 @@ struct UseByDateTests {
         }
     }
 
+    @Test("Beside the cook's date, a tracked row's own date still shows as itself")
+    func trackedRowShowsBesideTheCooksDate() {
+        let item = atHome("Milk", "Dairy & Eggs", added: 0)
+        let old = trackedMilk(expires: 2)
+        let rows = UseByDate.rows(items: [item], inventory: [old, tracked("Milk", expires: 1)], now: now, calendar: calendar)
+        #expect(rows.map(\.subject) == [.atHome(item), .tracked(old)])
+        #expect(rows.map(\.daysLeft) == [1, 2])
+    }
+
+    @Test("A new date clears the one it replaces, not a tracked row's from an earlier purchase")
+    func aNewDateLeavesAnEarlierTrackedRowAlone() {
+        let item = atHome("Milk", "Dairy & Eggs", added: 0)
+        var earlier = trackedMilk(expires: 3)
+        earlier.purchaseDate = day(-20)
+        let current = trackedMilk(expires: 2)
+        let result = UseByDate.setting(day(9), for: item, in: [earlier, current], now: now)
+        var cleared = current
+        cleared.expiryDate = nil
+        #expect(result.inventory == [earlier, cleared, result.row])
+        #expect(result.replaced == [current])
+    }
+
     @Test("A tracked row alone is still the item's set date")
     func trackedRowAloneStillCounts() {
         let item = atHome("Milk", "Dairy & Eggs", added: 0)
