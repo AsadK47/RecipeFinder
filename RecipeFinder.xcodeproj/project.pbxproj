@@ -222,6 +222,8 @@
 		A9D2F1A5433AB3B54FCC13BE /* SundayPlanNudge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C4C00DCC6E4C36EF59B4D5 /* SundayPlanNudge.swift */; };
 		7B1235F49C0CEA88C7EF1600 /* WeekGroceryPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB1D5FC8CE467CED0C2471E0 /* WeekGroceryPlan.swift */; };
 		6A41C0D2E7B94F1583D20A82 /* WeekShoppingSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A41C0D2E7B94F1583D20A81 /* WeekShoppingSummary.swift */; };
+		AB5335E86B63D3296769C301 /* PlanRecipeLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EDC2604BDE0F7047BB17B5D /* PlanRecipeLinks.swift */; };
+		589056EB019BD4A37CB4D366 /* MealPlanTwins.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55B9B04A82CBC5A5DA8E8869 /* MealPlanTwins.swift */; };
 		50729EB62AC7E85A63E60DAE /* StillGotCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0AC5DB73EFC293B92356A60 /* StillGotCheck.swift */; };
 		F36AED7F304346DF00935A3C /* MealPlanCalendarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F36AED7E304346DF00935A3C /* MealPlanCalendarTests.swift */; };
 		0C0EA7D8FD4FEDF95DD7B69B /* PlanDeckTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD714E01F387D28B1DF96B9 /* PlanDeckTests.swift */; };
@@ -935,6 +937,8 @@
 		D9C4C00DCC6E4C36EF59B4D5 /* SundayPlanNudge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SundayPlanNudge.swift; sourceTree = "<group>"; };
 		CB1D5FC8CE467CED0C2471E0 /* WeekGroceryPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekGroceryPlan.swift; sourceTree = "<group>"; };
 		6A41C0D2E7B94F1583D20A81 /* WeekShoppingSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekShoppingSummary.swift; sourceTree = "<group>"; };
+		3EDC2604BDE0F7047BB17B5D /* PlanRecipeLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanRecipeLinks.swift; sourceTree = "<group>"; };
+		55B9B04A82CBC5A5DA8E8869 /* MealPlanTwins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPlanTwins.swift; sourceTree = "<group>"; };
 		E0AC5DB73EFC293B92356A60 /* StillGotCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StillGotCheck.swift; sourceTree = "<group>"; };
 		F36AED7E304346DF00935A3C /* MealPlanCalendarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealPlanCalendarTests.swift; sourceTree = "<group>"; };
 		4BD714E01F387D28B1DF96B9 /* PlanDeckTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanDeckTests.swift; sourceTree = "<group>"; };
@@ -2457,6 +2461,8 @@
 				D9C4C00DCC6E4C36EF59B4D5 /* SundayPlanNudge.swift */,
 				CB1D5FC8CE467CED0C2471E0 /* WeekGroceryPlan.swift */,
 				6A41C0D2E7B94F1583D20A81 /* WeekShoppingSummary.swift */,
+				3EDC2604BDE0F7047BB17B5D /* PlanRecipeLinks.swift */,
+				55B9B04A82CBC5A5DA8E8869 /* MealPlanTwins.swift */,
 				E0AC5DB73EFC293B92356A60 /* StillGotCheck.swift */,
 			);
 			path = MealPlanning;
@@ -3355,6 +3361,8 @@
 				A9D2F1A5433AB3B54FCC13BE /* SundayPlanNudge.swift in Sources */,
 				7B1235F49C0CEA88C7EF1600 /* WeekGroceryPlan.swift in Sources */,
 				6A41C0D2E7B94F1583D20A82 /* WeekShoppingSummary.swift in Sources */,
+				AB5335E86B63D3296769C301 /* PlanRecipeLinks.swift in Sources */,
+				589056EB019BD4A37CB4D366 /* MealPlanTwins.swift in Sources */,
 				50729EB62AC7E85A63E60DAE /* StillGotCheck.swift in Sources */,
 				F3AEF8DB309B80FC00A9C5E0 /* ThemeStore.swift in Sources */,
 				BB52B39557A19B695CF8976F /* ThemePalette.swift in Sources */,

@@ -6,9 +6,9 @@ import Testing
 /// from the other.
 @Suite("Same-night plans from two devices")
 struct MealPlanTwinsTests {
-    private func rank(_ plan: MealPlanModel) -> String { MealPlanningManager.foldRank(plan) }
+    private func rank(_ plan: MealPlanModel) -> String { plan.twinRank }
     private func fold(_ kept: MealPlanModel, _ others: [MealPlanModel]) -> MealPlanModel {
-        MealPlanningManager.foldTwins(kept, others)
+        kept.foldingIn(others)
     }
 
     /// Dates are fixed: neither rule reads today.

@@ -74,10 +74,8 @@ final class MealPlanningManager: MealPlanningManaging {
     @ObservationIgnored private let storage: LocalStore
     /// Ids already removed (any route): a stale tap on one is spent, so the same-dish fallback mustn't find a newer copy.
     @ObservationIgnored private var takenOffIDs: Set<UUID> = []
-    /// The latest recipe titles by id (`followRecipeNames`), so plans arriving later (iCloud, a backup, Undo) take them too.
-    @ObservationIgnored private var recipeNames: [UUID: String] = [:]
-    /// Live recipe ids by lowercased title, for titles exactly one recipe has (`followRecipeNames`).
-    @ObservationIgnored private var recipeIDsByTitle: [String: UUID] = [:]
+    /// The latest recipe list's titles and ids (`followRecipeNames`), which plans arriving later follow too.
+    @ObservationIgnored private var recipeLinks = PlanRecipeLinks()
 
     static let blobKey = "mealPlansStorage"
 
@@ -117,28 +115,9 @@ final class MealPlanningManager: MealPlanningManaging {
                 // Two devices planning the same night (or both copying a weekly meal into it) make two rows with
                 // different ids; keep one per slot so groceries, Tonight and reminders count it once.
                 sameThing: .init(key: { AnyHashable(SlotKey($0)) },
-                                 rank: MealPlanningManager.foldRank, fold: MealPlanningManager.foldTwins)
+                                 rank: \.twinRank, fold: { $0.foldingIn($1) })
             )
         )
-    }
-
-    /// Same-slot twins: a dish the cook picked beats a weekly copy made automatically, a cooked one beats an uncooked
-    /// one, then the most recently planned wins; the id breaks ties. Identical on every device, as `SameThing.rank`
-    /// requires: lowest rank is kept.
-    nonisolated static func foldRank(_ plan: MealPlanModel) -> String {
-        let newestFirst = Int64(1e13) - Int64(plan.createdDate.timeIntervalSince1970 * 1000)
-        return (plan.isRecurring ? "1" : "0") + (plan.isCompleted ? "0" : "1")
-            + String(format: "%014lld-", max(newestFirst, 0)) + plan.id.uuidString
-    }
-
-    /// The kept twin stays cooked, weekly or reminded if either was, so a merge never hides a cooked night or drops
-    /// a reminder (earliest reminder time, so the order rows arrive in doesn't matter).
-    nonisolated static func foldTwins(_ kept: MealPlanModel, _ others: [MealPlanModel]) -> MealPlanModel {
-        var merged = kept
-        merged.isCompleted = ([kept] + others).contains(where: \.isCompleted)
-        merged.isRecurring = ([kept] + others).contains(where: \.isRecurring)
-        merged.reminderTime = kept.reminderTime ?? others.compactMap(\.reminderTime).min()
-        return merged
     }
 
     /// Erase & Reset: removes every plan. If the store can't delete now, the next launch finishes it.
@@ -340,7 +319,7 @@ final class MealPlanningManager: MealPlanningManaging {
     func propagateRecurring(toWeekStarting startDate: Date) {
         // A template whose recipe was re-imported or renamed since: its copy takes the live recipe (owner #36).
         let newEntries = Self.weeklyCopies(of: mealPlans, forWeekStarting: startDate).map {
-            followingRecipe($0, relinking: true) ?? $0
+            recipeLinks.following($0, relinking: true) ?? $0
         }
         guard !newEntries.isEmpty else { return }
         mealPlans.append(contentsOf: newEntries)
@@ -379,49 +358,27 @@ final class MealPlanningManager: MealPlanningManaging {
     /// later renames. Off while iCloud may still be bringing recipes in: a plan arriving before its own recipe would
     /// link to a same-titled sample for good, on every device (two reviewers 2026-12-09).
     func followRecipeNames(_ recipes: [RecipeModel], relinkingByTitle: Bool = false) {
-        recipeNames = Dictionary(recipes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-        guard relinkingByTitle else {
-            recipeIDsByTitle = [:]
-            applyRecipeNames(relinking: false)
-            return
-        }
-        let byTitle = Dictionary(grouping: recipes.filter { !$0.name.trimmed.isEmpty }) { $0.name.trimmed.lowercased() }
-        // A title two recipes share links neither: guessing could link the wrong dish.
-        recipeIDsByTitle = byTitle.compactMapValues { $0.count == 1 ? $0.first?.id : nil }
-        applyRecipeNames(relinking: true)
+        recipeLinks = PlanRecipeLinks(recipes, relinkingByTitle: relinkingByTitle)
+        applyRecipeNames(relinking: relinkingByTitle)
     }
 
     /// `relinking` only with the list `followRecipeNames` was just handed: a plan reloaded from iCloud can arrive
     /// before its own recipe has loaded, and the last list's title map would bind it to a same-titled dish for good
     /// (reviewer 2026-12-13). Such a plan relinks at the next `followRecipeNames`, once its recipe load lands.
     private func applyRecipeNames(relinking: Bool = false) {
-        guard !recipeNames.isEmpty else { return }
+        guard !recipeLinks.isEmpty else { return }
         // Past plans keep their title: each rewrite syncs the whole row, and a stale copy here could undo a Made it
         // marked on another device that hasn't arrived yet (two reviewers 2026-12-09).
         let today = Calendar.current.startOfDay(for: Date())
         var changed: [MealPlanModel] = []
         for index in mealPlans.indices where mealPlans[index].date >= today {
-            guard let followed = followingRecipe(mealPlans[index], relinking: relinking) else { continue }
+            guard let followed = recipeLinks.following(mealPlans[index], relinking: relinking) else { continue }
             mealPlans[index] = followed
             changed.append(followed)
         }
         guard !changed.isEmpty else { return }
         saveMealPlans()
         for plan in changed where plan.reminderTime != nil { syncReminder(for: plan) }
-    }
-
-    /// `plan` linked to its live recipe (by title, when `relinking`, its id is gone and the library was whole) and
-    /// under that recipe's current title, never a blank one; nil when nothing changes.
-    private func followingRecipe(_ plan: MealPlanModel, relinking: Bool) -> MealPlanModel? {
-        var followed = plan
-        if relinking, recipeNames[followed.recipeId] == nil,
-           let live = recipeIDsByTitle[followed.recipeName.trimmed.lowercased()] {
-            followed.recipeId = live
-        }
-        if let name = recipeNames[followed.recipeId], !name.trimmed.isEmpty {
-            followed.recipeName = name
-        }
-        return followed.recipeId == plan.recipeId && followed.recipeName == plan.recipeName ? nil : followed
     }
 
     /// Days a past plan waits before Plan tidies it, so a cook marked on another device has time to sync.

@@ -892,14 +892,14 @@ struct PlanBugHuntTests {
                                    createdDate: day(-3))
         let copied = MealPlanModel(recipeId: UUID(), recipeName: "Pasta", date: day(7), mealTime: .dinner,
                                    isRecurring: true, createdDate: day(0))
-        #expect(MealPlanningManager.foldRank(picked) < MealPlanningManager.foldRank(copied))
+        #expect(picked.twinRank < copied.twinRank)
     }
 
     @Test func aFoldedTwinKeepsTheCookedMarkAndReminder() {
         let kept = MealPlanModel(recipeId: UUID(), recipeName: "Curry", date: day(-1), mealTime: .dinner)
         let other = MealPlanModel(recipeId: UUID(), recipeName: "Curry", date: day(-1), mealTime: .dinner,
                                   isCompleted: true, reminderTime: clock(18))
-        let folded = MealPlanningManager.foldTwins(kept, [other])
+        let folded = kept.foldingIn([other])
         #expect(folded.isCompleted)
         #expect(folded.reminderTime == clock(18))
         #expect(folded.id == kept.id)
