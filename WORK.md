@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-22 14:35 Inbox 🟡 Damaged amounts (q) recipe amounts in a backup: `agent/ingredient-amount-decode`. Pre-mortem: (1) one text amount on a recipe still stops a restore → `decode_damagedRecipeAmount_stillRestoresEverything`; (2) a good amount, group or id changes on the way through the hand-written decoder → `oddBackupIngredientAmountsStillDecode`, `ingredientsRoundTripUnchanged`; (3) a recipe saved on the device turns tolerant and a later save overwrites its amount → `savedIngredientsStayStrict`.
 - ✅ builder agent 2026-12-22 13:35 Inbox 🟡 Damaged amounts (o) recipe-time length: `agent/recipe-time-length` **landed** 302fc40a (green 51073675602; BACKLOG Log). Leftovers `agent/recipe-time-length`, `-red`.
 - ✅ builder agent 2026-12-22 11:35 Inbox 🟡 Damaged amounts (j) recipe times: `agent/recipe-time-floor` **landed** ea4523d8 (green 51060344816; BACKLOG Log). Leftovers `agent/recipe-time-floor`, `-red`.
 - ✅ builder agent 2026-12-22 12:35 Inbox 🟡 Damaged amounts (l) + (i) use-by amounts: `agent/inventory-amount-decode` **landed** 6613effa (green 51065687554; BACKLOG Log). Leftovers `agent/inventory-amount-decode`, `-red`.
