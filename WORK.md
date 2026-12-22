@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-21 23:35 Smell Batch G slice 5: `agent/groceries-screen-parts` (`KitchenShoppingView` 395 lines → rules on `GroceriesMode`/`ShoppingListGrouping`, subviews in Views/Shopping).
+- ✅ builder agent 2026-12-21 23:35 Smell Batch G slice 5: `agent/groceries-screen-parts` **landed** ff8a5a66 (green 50936867827 att 2; BACKLOG Log).
 - ✅ builder agent 2026-12-21 22:35 Smell Batch G slice 4: `agent/shopping-list-edits` **landed** ae4e0671 (green 50916629828; BACKLOG Log).
 - ✅ builder agent 2026-12-21 21:35 Smell Batch G slice 3: `agent/kitchen-item-file` **landed** c5fe7f2a (green 50905141946; BACKLOG Log).
 - ✅ builder agent 2026-12-21 20:35 Smell Batch G slice 2: `agent/meal-time-day-order` **landed** 2b2f1089 (green 50893533074; BACKLOG Log).
@@ -122,6 +122,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-22 02:40:** Batch G slice 5 landed ff8a5a66 (`KitchenShoppingView` 395 → 319). Next: Inbox 🟡 Groceries caps weights at 999 (user-visible, blocks launch): red test first — 600 g + 600 g must read 1,200 g on the list and leave no plan card — own branch. Then Batch G slice 6 — `TodayView` (341 on 21 Dec; check it still exists). CI lane: Screenshots failed or wedged 5 runs out of 5 on 21–22 Dec; images can be read from a failed UI shard instead (`gh api …/artifacts/<id>/zip`, PNGs in `TestResults.xcresult/Data`). Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 23:00:** Batch G slice 4 landed ae4e0671 (`ShoppingListManager` 408 → 320). Next: Batch G slice 5 — `KitchenShoppingView` (395 lines; `MealPlanningView` is already 288): list the pure functions and subviews to extract, characterise first, own branch, Screenshots looked at (UI). First re-check owner tickets, Inbox 🔴 and 🐞. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 22:00:** Batch G slice 3 landed c5fe7f2a (`KitchenInventoryManager` 497 → 393). Next: Batch G slice 4 — `ShoppingListManager` (408 lines): list its pure functions and uncalled members, characterise first, own branch. First re-check owner tickets, Inbox 🔴 and 🐞. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 21:00:** Batch G slice 2 landed 2b2f1089 (`MealPlanningManager` 584 → 565). Next: Batch G slice 3 — `KitchenInventoryManager` (422 lines): list its pure functions and uncalled members, characterise first, own branch. First re-check owner tickets, Inbox 🔴 and 🐞. Batch H (5) still waits for `agent/recently-deleted-v2`.
@@ -209,10 +210,6 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Groceries screen in parts** (2026-12-21, `agent/groceries-screen-parts`): pre-mortem — (1) the ⋯ menu loses an action or shows
-  Quick add beside the empty message's Add items → `menuQuickAddHidesBesideTheEmptyMessage`, UI `testEmptyGroceriesOffersAddItems`;
-  (2) confetti fires on a delete, or never → `celebratesOnlyTheTickThatFinishesTheList`; (3) the card row or Shop pill moves →
-  Screenshots `03-groceries`, `58-groceries-from-plan`, `60-groceries-still-got` before/after.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
