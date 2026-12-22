@@ -23,12 +23,25 @@ struct ShoppingListModel: Identifiable, Codable, Hashable {
         ["g", "ml"].contains(RecipeShoppingList.canonicalUnitKey(unit)) ? 99_999 : 999
     }
 
+    /// `quantity` within what a line holds. Both inits go through it, so a damaged backup or iCloud row can't
+    /// overflow the sums that add lines up.
+    static func clampedQuantity(_ quantity: Int, unit: String) -> Int {
+        min(max(quantity, 1), maxQuantity(unit: unit))
+    }
+
+    /// A recipe's amount as a whole number a line holds. Clamped before the conversion: `Int(_:)` traps on a
+    /// `Double` past its range.
+    static func wholeQuantity(_ amount: Double, unit: String) -> Int {
+        guard !amount.isNaN else { return 1 }
+        return Int(min(max(amount.rounded(), 1), Double(maxQuantity(unit: unit))))
+    }
+
     init(id: UUID = UUID(), name: String, isChecked: Bool = false, quantity: Int = 1, unit: String = "", category: String = "Other", dateAdded: Date = Date(), stores: [String] = [], isRecurring: Bool = false) {
         self.id = id
         self.name = name
         self.isChecked = isChecked
         self.isCompleted = isChecked
-        self.quantity = quantity
+        self.quantity = Self.clampedQuantity(quantity, unit: unit)
         self.unit = unit
         self.category = category
         self.dateAdded = dateAdded
@@ -46,8 +59,8 @@ struct ShoppingListModel: Identifiable, Codable, Hashable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id             = try c.decode(UUID.self,   forKey: .id)
         name           = try c.decode(String.self, forKey: .name)
-        quantity       = try c.decode(Int.self,    forKey: .quantity)
         unit           = try c.decode(String.self, forKey: .unit)
+        quantity       = Self.clampedQuantity(try c.decode(Int.self, forKey: .quantity), unit: unit)
         isChecked      = try c.decode(Bool.self,   forKey: .isChecked)
         // Added after v1: absent reads as the default; present-but-malformed also reads as the default so the line
         // still loads, and is logged.

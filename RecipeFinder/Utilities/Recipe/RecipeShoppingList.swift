@@ -24,7 +24,7 @@ enum RecipeShoppingList {
         return UnitConversion.canonicalUnit(unit.trimmingCharacters(in: .whitespaces.union(.init(charactersIn: "."))))
     }
 
-    /// A grocery line: normalized buy-name, whole-number quantity (min 1) and unit, for the recipe scaled by
+    /// A grocery line: normalized buy-name, whole-number quantity (1 to the most a line holds) and unit, for the recipe scaled by
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
     static func item(from ingredient: Ingredient, scaleFactor: Double = 1) -> (name: String, quantity: Int, unit: String)? {
         let name = IngredientNormalizer.normalize(ingredient.mainIngredientName)
@@ -37,9 +37,9 @@ enum RecipeShoppingList {
 
         let amount = max(0, ingredient.baseQuantity * scaleFactor)
         if amount != amount.rounded(), let smaller = smallerUnit[unitKey] {
-            return (name: name, quantity: max(1, Int((amount * smaller.factor).rounded())), unit: smaller.unit)
+            return (name: name, quantity: ShoppingListModel.wholeQuantity(amount * smaller.factor, unit: smaller.unit), unit: smaller.unit)
         }
         // Round anything else to the nearest whole (1.5 cups → 2), never below 1.
-        return (name: name, quantity: max(1, Int(amount.rounded())), unit: ingredient.unit)
+        return (name: name, quantity: ShoppingListModel.wholeQuantity(amount, unit: ingredient.unit), unit: ingredient.unit)
     }
 }
