@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-22 07:35 Inbox 🟡 Damaged amounts (b) At home: `agent/kitchen-amount-cap`. Pre-mortem: (1) a real part amount (2.5 bottles, 0.5) is rounded or lifted → `partAmountsAreKept`; (2) one way in stays uncapped → init, backup JSON and Core Data row cases; (3) a zero, negative or not-a-number amount still reaches the row → same cases expect 1.
 - ✅ builder agent 2026-12-22 06:35 Inbox 🟡 Damaged amounts (a) nutrition: `agent/nutrition-amount-cap` **landed** f838adb3 (green 50991971654; BACKLOG Log). Leftovers `agent/nutrition-amount-cap`, `-red`.
 - ✅ builder agent 2026-12-22 05:35 Smell Batch G slice 7: `agent/kitchen-use-by-rows` **landed** e9369d35 (green 50982625578; BACKLOG Log). Leftovers `agent/kitchen-use-by-rows`, `-char`.
 - ✅ builder agent 2026-12-22 04:35 Inbox 🟡 Groceries amounts at the edges: `agent/grocery-amount-edges` **landed** ec343cdd (green 50987963899; BACKLOG Log). Leftovers `agent/grocery-amount-edges`, `-red`.
