@@ -48,7 +48,7 @@ import Foundation
                 shopping: ShoppingListManager(
                     storage: storage, shoppingListStore: CoreDataShoppingListStore(persistence: persistence),
                     badgeManager: badges),
-                kitchen: KitchenInventoryManager(
+                kitchen: TestManagers.kitchen(
                     storage: storage, kitchenStore: CoreDataKitchenStore(persistence: persistence)),
                 mealPlans: TestManagers.mealPlanning(
                     storage: storage, mealPlanStore: CoreDataMealPlanStore(persistence: persistence),

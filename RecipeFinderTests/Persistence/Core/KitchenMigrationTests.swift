@@ -84,7 +84,7 @@ final class InMemoryKitchenStore: KitchenStoring {
     }
 
     private func manager(_ store: any KitchenStoring) -> KitchenInventoryManager {
-        KitchenInventoryManager(storage: storage, kitchenStore: store)
+        TestManagers.kitchen(storage: storage, kitchenStore: store)
     }
 
     // MARK: - iCloud sync (Data safety 2/4)

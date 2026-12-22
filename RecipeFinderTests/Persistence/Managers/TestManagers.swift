@@ -23,4 +23,15 @@ enum TestManagers {
             planNudges: planNudges
         )
     }
+
+    /// A `KitchenInventoryManager` whose use-by reminders go to a fake notification center.
+    static func kitchen(
+        storage: LocalStore,
+        kitchenStore: any KitchenStoring = InMemoryKitchenStore(),
+        center: FakeNotificationCenter = FakeNotificationCenter()
+    ) -> KitchenInventoryManager {
+        KitchenInventoryManager(
+            storage: storage, kitchenStore: kitchenStore, notifications: NotificationManager(center: center.client)
+        )
+    }
 }

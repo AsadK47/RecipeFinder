@@ -12,6 +12,10 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 	private let migrationKey = "kitchenItemsMigrationCompleted_v1"
 	private let sampleDatesRepairKey = "kitchenSampleUseByDatesCleared_v1"
     @ObservationIgnored private let storage: LocalStore
+    @ObservationIgnored private let injectedNotifications: NotificationManager?
+    /// `.shared` is read on first use, not in `init`: building it makes it the center's delegate, and a tap that
+    /// launched the app must not be delivered before ContentView listens.
+    private var notifications: NotificationManager { injectedNotifications ?? .shared }
     /// Items and inventory live in Core Data rows; the old `LocalStore` blobs are kept current for one release.
     @ObservationIgnored private let itemsMirror: MirroredSnapshot<KitchenItem>
     @ObservationIgnored private let inventoryMirror: MirroredSnapshot<KitchenInventoryModel>
@@ -30,8 +34,10 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		repairSampleUseByDatesIfNeeded()
 	}
 
-    init(storage: LocalStore, kitchenStore: any KitchenStoring) {
+    /// `notifications`: tests pass one on a fake center; nil is the app's own.
+    init(storage: LocalStore, kitchenStore: any KitchenStoring, notifications: NotificationManager? = nil) {
         self.storage = storage
+        self.injectedNotifications = notifications
         self.itemsMirror = MirroredSnapshot(
             blobKey: Self.itemsBlobKey, storage: storage,
             fetch: { try kitchenStore.fetchItems() },
@@ -63,7 +69,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
     /// finishes it.
     func removeAllKitchenData() {
         // Cancelled first: an expiry reminder outliving its item would fire for something no longer in the kitchen.
-        for item in inventoryItems { NotificationManager.shared.cancelExpiryNotification(for: item.id) }
+        for item in inventoryItems { notifications.cancelExpiryNotification(for: item.id) }
         itemsMirror.removeAll()
         inventoryMirror.removeAll()
         reload()
@@ -106,7 +112,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		updatedItems.append(item)
 		HapticManager.shared.medium()
 		saveInventoryItems(updatedItems)
-		NotificationManager.shared.scheduleExpiryNotification(for: item)
+		notifications.scheduleExpiryNotification(for: item)
 		logger.debug("✅ Added inventory item: '\(item.name)'")
 	}
 	
@@ -115,7 +121,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		updatedItems.removeAll { $0.id == item.id }
 		HapticManager.shared.light()
 		saveInventoryItems(updatedItems)
-		NotificationManager.shared.cancelExpiryNotification(for: item.id)
+		notifications.cancelExpiryNotification(for: item.id)
 	}
 	
 	/// The cook's own use-by for an At home item (nil = "No date"), kept as an inventory row of the same name so it
@@ -124,8 +130,8 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		let result = UseByDate.setting(date, for: item, in: inventoryItems, now: Date())
 		HapticManager.shared.light()
 		saveInventoryItems(result.inventory)
-		for old in result.replaced { NotificationManager.shared.cancelExpiryNotification(for: old.id) }
-		NotificationManager.shared.scheduleExpiryNotification(for: result.row)
+		for old in result.replaced { notifications.cancelExpiryNotification(for: old.id) }
+		notifications.scheduleExpiryNotification(for: result.row)
 	}
 
 	/// A new date (or none) for a tracked inventory item.
@@ -135,8 +141,8 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		updated[index].expiryDate = date
 		HapticManager.shared.light()
 		saveInventoryItems(updated)
-		NotificationManager.shared.cancelExpiryNotification(for: item.id)
-		NotificationManager.shared.scheduleExpiryNotification(for: updated[index])
+		notifications.cancelExpiryNotification(for: item.id)
+		notifications.scheduleExpiryNotification(for: updated[index])
 	}
 
 	/// "Past its use-by — still good?": Still good gives it two more days, Used it and Bin it take it away.
@@ -158,7 +164,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 			let dated = Set(inventoryItems.filter { $0.expiryDate != nil }.map(\.id))
 			saveInventoryItems(cleared)
 			for item in cleared where item.expiryDate == nil && dated.contains(item.id) {
-				NotificationManager.shared.cancelExpiryNotification(for: item.id)
+				notifications.cancelExpiryNotification(for: item.id)
 			}
 			logger.info("Cleared sample use-by dates")
 		}
@@ -171,7 +177,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		let result = UseByDate.dropping(names, from: inventoryItems)
 		guard !result.dropped.isEmpty else { return }
 		saveInventoryItems(result.inventory)
-		for item in result.dropped { NotificationManager.shared.cancelExpiryNotification(for: item.id) }
+		for item in result.dropped { notifications.cancelExpiryNotification(for: item.id) }
 	}
 
 	func expiredItems() -> [KitchenInventoryModel] {
