@@ -120,6 +120,28 @@ import Foundation
         #expect(restored.kitchenInventory.map(\.name) == ["Milk"])
     }
 
+    /// The same for an amount on a recipe's ingredient: every recipe comes back, the damaged one included.
+    @Test(arguments: ["\"2\"", "\"a few\"", "null", "[]"])
+    func decode_damagedRecipeAmount_stillRestoresEverything(badJSON: String) throws {
+        let flour = Ingredient(baseQuantity: 300, unit: "g", name: "flour")
+        var archive = Self.makeArchive()
+        archive.recipes.append(TestFixtures.recipe(name: "Bread", ingredients: [flour, flour.withAmount(5, unit: "g")]))
+        let good = try BackupCodec.encode(archive)
+        var object = try #require(try JSONSerialization.jsonObject(with: good) as? [String: Any])
+        var recipes = try #require(object["recipes"] as? [[String: Any]])
+        var lines = try #require(recipes[2]["ingredients"] as? [[String: Any]])
+        lines[0]["baseQuantity"] = try JSONSerialization.jsonObject(with: Data(badJSON.utf8), options: .fragmentsAllowed)
+        recipes[2]["ingredients"] = lines
+        object["recipes"] = recipes
+        let data = try JSONSerialization.data(withJSONObject: object)
+
+        let restored = try BackupCodec.decode(data)
+
+        #expect(restored.recipes.map(\.name) == ["Soup", "Stew", "Bread"])
+        #expect(restored.recipes.last?.ingredients.map(\.writtenName) == ["flour", "flour"])
+        #expect(restored.recipes.last?.ingredients.last?.baseQuantity == 5)
+    }
+
     // MARK: - Schema guard
 
     @Test func decode_rejectsNewerSchemaVersion() throws {
@@ -152,5 +174,57 @@ import Foundation
         components.year = 2026; components.month = 11; components.day = 5; components.hour = 12
         let date = try #require(components.date)
         #expect(BackupCodec.defaultFilename(for: date) == "RecipeFinder-Backup-2026-11-05")
+    }
+}
+
+/// A recipe ingredient's amount from a damaged backup. Unreadable reads as 0, "no amount", which the recipe page
+/// already invites the cook to fill in.
+@Suite struct BackupIngredientAmountTests {
+    private func json(_ amount: String) -> Data {
+        Data("""
+        {"id":"66666666-6666-4666-8666-666666666666","name":"plain flour","unit":"g",\
+        "section":"For the sauce","baseQuantity":\(amount)}
+        """.utf8)
+    }
+
+    @Test("A backup's odd amount still gives an ingredient", arguments: [
+        ("\"2\"", 2), ("\" 2.5 \"", 2.5), ("\"a few\"", 0), ("\"inf\"", 0), ("\"nan\"", 0), ("null", 0), ("[]", 0),
+        ("0", 0), ("0.25", 0.25), ("1500", 1500),
+    ] as [(String, Double)])
+    func oddBackupIngredientAmountsStillDecode(_ amount: String, _ expected: Double) throws {
+        let flour = try BackupCodec.makeDecoder().decode(Ingredient.self, from: json(amount))
+        #expect(flour.baseQuantity == expected)
+        #expect(flour.id.uuidString == "66666666-6666-4666-8666-666666666666")
+        #expect(flour.writtenName == "plain flour")
+        #expect(flour.unit == "g")
+        #expect(flour.section == "For the sauce")
+    }
+
+    @Test func aBackupIngredientWithoutAnAmountStillDecodes() throws {
+        let data = Data(#"{"id":"66666666-6666-4666-8666-666666666666","name":"plain flour","unit":"g"}"#.utf8)
+        let flour = try BackupCodec.makeDecoder().decode(Ingredient.self, from: data)
+        #expect(flour.baseQuantity == 0)
+        #expect(flour.isMissingAmount)
+    }
+
+    /// A default would show as the recipe's own amount, and the next save would overwrite the stored text.
+    @Test("A saved recipe's unreadable amount is refused", arguments: ["\"2\"", "null", "[]"])
+    func savedIngredientsStayStrict(_ amount: String) {
+        let data = json(amount)
+        #expect(throws: DecodingError.self) { try JSONDecoder().decode(Ingredient.self, from: data) }
+    }
+
+    @Test("Every field survives both decoders", arguments: [nil, "For the sauce"] as [String?])
+    func ingredientsRoundTripUnchanged(_ section: String?) throws {
+        let original = Ingredient(baseQuantity: 1.0 / 3, unit: "cup", name: "plain flour, sifted", section: section)
+        let data = try JSONEncoder().encode(original)
+        for decoder in [JSONDecoder(), BackupCodec.makeDecoder()] {
+            let decoded = try decoder.decode(Ingredient.self, from: data)
+            #expect(decoded.id == original.id)
+            #expect(decoded.baseQuantity == original.baseQuantity)
+            #expect(decoded.unit == original.unit)
+            #expect(decoded.writtenName == original.writtenName)
+            #expect(decoded.section == section)
+        }
     }
 }
