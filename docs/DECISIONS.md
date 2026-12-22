@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-22 · A backup's odd amount reads as 1; a saved list's is refused (c78fe153)
+`BackupCodec.makeDecoder()` sets a `readingBackup` flag, and `KitchenItem` and `ShoppingListModel` read amounts tolerantly under it. Rejected: tolerant everywhere (first version). `LocalStore` relies on the throw to set a damaged saved list aside as `.corrupt`; a default of 1 would decode, differ from the Core Data row and overwrite its good amount (`MirroredSnapshot`). Restore can't overwrite: `BackupMerge` keeps rows already on the device. Part grocery amounts round as recipe amounts do (1.5 → 2). Pre-mortem: (1) one odd amount still stops the restore → `decode_damagedAmount_stillRestoresEverything`; (2) a good amount changes → existing round-trip and range tests; (3) a saved list turns tolerant → the two "refuses" tests.
+
 ## 2026-12-22 · An impossible suggested amount leaves the row blank (b2d95274)
 `AmountEstimateDraft.rows` uses a model suggestion only up to `ShoppingListModel.maxQuantity(unit:)` (99,999 g or ml, 999 otherwise), and the next usable one for that food takes its place. Rejected: clamping (it would offer the cook 99,999 g of flour as a real suggestion); a limit of its own (a second number to keep in step). What the cook types is left alone: nothing after the sheet traps on it. Accepted: a gram word outside `UnitConversion.unitSynonyms` ("Gramm") counts as 999, as groceries already do. Pre-mortem: (1) a real large amount goes → `largeSuggestionsAreKept`; (2) an absurd first suggestion hides a good second → `rowsSkipAnImpossibleSuggestion`; (3) 1e20 or infinity reaches `Int(_:)` → `impossibleSuggestionsLeaveTheRowBlank`.
 

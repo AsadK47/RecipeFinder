@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Backups restore around a damaged amount · c78fe153
+- For you: restoring a backup now brings back your recipes and lists even when a grocery or At home amount in the file is damaged; an unreadable amount comes back as 1.
+- Behind the build: three new tests failed on the old code before passing on the new, and two reviewers' findings kept the lists saved on your device as strictly checked as before.
+
 ## 2026-12-22 · Estimate amounts skips impossible suggestions · b2d95274
 - For you: Estimate amounts now leaves a row blank for you to fill when the suggested amount is impossibly large.
 - Behind the build: a suggestion is kept up to the most a grocery line holds, and three new tests cover impossible, large and second-best suggestions.
