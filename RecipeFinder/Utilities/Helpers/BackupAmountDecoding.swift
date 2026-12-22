@@ -17,11 +17,11 @@ extension Decoder {
 }
 
 extension KeyedDecodingContainer {
-    /// An amount saved as a number or as text ("2"), else 1, logged. Callers keep the result in range.
-    func backupAmount(forKey key: Key) -> Double {
+    /// An amount saved as a number or as text ("2"), else `fallback`, logged. Callers keep the result in range.
+    func backupAmount(forKey key: Key, default fallback: Double = 1) -> Double {
         if let amount = readableAmount(forKey: key) { return amount }
-        backupAmountLogger.error("⚠️ Backup amount '\(key.stringValue, privacy: .public)' missing or unreadable, using 1")
-        return 1
+        backupAmountLogger.error("⚠️ Backup amount '\(key.stringValue, privacy: .public)' missing or unreadable, using \(fallback)")
+        return fallback
     }
 
     /// As `backupAmount(forKey:)` for an amount a line may not have: missing is nil, unreadable is 0 and logged.

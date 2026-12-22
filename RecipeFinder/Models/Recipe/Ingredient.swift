@@ -27,6 +27,22 @@ struct Ingredient: Identifiable, Codable, Hashable {
         case id, baseQuantity, unit, section
         case _name = "name"
     }
+
+    /// Reads as the synthesized decoder would, except that a backup's odd amount doesn't fail the whole restore: it
+    /// reads as 0, "no amount", which the recipe page invites the cook to fill in.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        if decoder.isReadingBackup {
+            let amount = c.backupAmount(forKey: .baseQuantity, default: 0)
+            baseQuantity = amount.isFinite ? amount : 0
+        } else {
+            baseQuantity = try c.decode(Double.self, forKey: .baseQuantity)
+        }
+        unit = try c.decode(String.self, forKey: .unit)
+        _name = try c.decode(String.self, forKey: ._name)
+        section = try c.decodeIfPresent(String.self, forKey: .section)
+    }
     
     func hash(into hasher: inout Hasher) {
         hasher.combine(id)
