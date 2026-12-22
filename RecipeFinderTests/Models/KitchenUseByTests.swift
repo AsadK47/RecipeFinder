@@ -3,8 +3,7 @@ import Foundation
 @testable import RecipeFinder
 
 // Design pass (5) Expiry: the cook's own use-by lives as an inventory row named like the At home item, so it syncs,
-// backs up and drives reminders. Dates here are today or none, so no reminder is ever scheduled (the evening before
-// has passed).
+// backs up and drives reminders. Any reminder goes to a fake notification center (`TestManagers.kitchen`).
 @Suite("Kitchen use-by")
 @MainActor
 struct KitchenUseByTests {
