@@ -124,18 +124,6 @@ final class MealPlanningManagerTests: XCTestCase {
         XCTAssertEqual(sut.mealPlans(for: tomorrow).count, 1)
     }
 
-    // MARK: - hasMealPlans(for:)
-
-    func testHasMealPlans_trueWhenDateHasPlan() {
-        let date = Date()
-        sut.addMealPlan(makePlan(date: date))
-        XCTAssertTrue(sut.hasMealPlans(for: date))
-    }
-
-    func testHasMealPlans_falseWhenNoPlans() {
-        XCTAssertFalse(sut.hasMealPlans(for: Date()))
-    }
-
     // MARK: - clearOldMealPlans
 
     func testClearOldMealPlans_removesPlansOlderThanOneWeek() {

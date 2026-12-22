@@ -29,7 +29,6 @@ protocol MealPlanningManaging: AnyObject, Observable {
     func followRecipeNames(_ recipes: [RecipeModel], relinkingByTitle: Bool)
     func mealPlan(for date: Date, mealTime: MealTime) -> MealPlanModel?
     func mealPlans(for date: Date) -> [MealPlanModel]
-    func hasMealPlans(for date: Date) -> Bool
     func mealPlansForWeek(starting startDate: Date) -> WeeklyMealPlan
     /// Every weekly copy (the series later weeks are filled from).
     var recurringMealPlans: [MealPlanModel] { get }
@@ -397,10 +396,6 @@ final class MealPlanningManager: MealPlanningManaging {
     
     func mealPlans(for date: Date) -> [MealPlanModel] {
         mealPlans.filter { $0.isOn(date) }.sorted(by: MealPlanModel.eatenBefore)
-    }
-    
-    func hasMealPlans(for date: Date) -> Bool {
-        mealPlans.contains { $0.isOn(date) }
     }
     
     func mealPlansForWeek(starting startDate: Date) -> WeeklyMealPlan {
