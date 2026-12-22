@@ -237,6 +237,8 @@ struct CookingPlan: Equatable {
             previousEnd = matches[later.next - 1].range.location + matches[later.next - 1].range.length
             next = later.next
         }
+        // A mistyped or damaged time gets no timer; `Int(_:)` would trap on it. Also false for a not-a-number amount.
+        guard chosen <= TimeExtractor.maxMinutes else { return nil }
         let rounded = Int(chosen.rounded())
         return rounded > 0 ? rounded : nil
     }

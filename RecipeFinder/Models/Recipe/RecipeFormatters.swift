@@ -129,6 +129,10 @@ enum NumberText {
 }
 
 enum TimeExtractor {
+    /// The longest time read from text, about 694 days: a recipe time stops here, and a step past it gets no timer
+    /// (`CookingPlan.timerMinutes(in:)`).
+    static let maxMinutes = 1_000_000.0
+
     /// Fraction glyphs as values. A glyph is always a fraction (it can't mean "or"), so it skips the slash rule below.
     private static let vulgarFractions = NumberText.fractionValues
 
@@ -230,7 +234,7 @@ enum TimeExtractor {
         }
 
         // Clamp before Int() — a huge parsed number (garbage/OCR) would trap the Double→Int conversion.
-        return foundNumber ? max(0, Int(min(totalMinutes.rounded(), 1_000_000))) : 0
+        return foundNumber ? max(0, Int(min(totalMinutes.rounded(), maxMinutes))) : 0
     }
 }
 
