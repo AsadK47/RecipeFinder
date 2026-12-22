@@ -40,6 +40,7 @@ struct ForeignLabelTimeTests {
         ("Kochzeit: 1,5\nStunden", 90),
         ("Kochzeit: 1-2\nStunden", 120),
         ("Cottura: 2\nore", 120),
+        ("Kochzeit: 20-30\nMin.", 30),
     ])
     func nextLineUnitReads(line: String, minutes: Int) {
         #expect(cookTime(line) == minutes)
@@ -65,6 +66,8 @@ struct ForeignLabelTimeTests {
         ("Cuisson : 1 h 4 personnes", 60),
         ("Kochzeit: 2 Herdplatten", 2),
         ("Kochzeit: 20,30 Minuten", 20),
+        ("Backzeit: 1 Std. 15 °C", 60),
+        ("Backzeit: 1 Std. 50 Grad", 60),
     ])
     func otherNumbersStayOut(line: String, minutes: Int) {
         #expect(cookTime(line) == minutes)
@@ -74,8 +77,33 @@ struct ForeignLabelTimeTests {
         ("Cuisson : 1h15", 75), ("Cuisson : 1 h 15", 75), ("Cuisson : 1 h 15 à 180 °C", 75),
         ("Kochzeit: 1 Std. 15", 75), ("Kochzeit: 1 Std. 10 Min.", 70), ("Kochzeit: 1 Std. 10-15 Min.", 70),
         ("Cottura: 1 ora 30 minuti", 90), ("Kochzeit: 45", 45), ("Cocción: 2hs", 120),
+        ("Kochzeit: 2 Stdn.", 120), ("Cuisson : 20-30 m", 30),
     ])
     func hoursAndMinutesReadWhole(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("What follows the hour's minutes leaves them in the time", arguments: [
+        ("Cuisson : 1h15 Portions : 4", 75), ("Kochzeit: 1 Std. 15 Portionen: 4", 75),
+        ("Cuisson : 1h30/180 °C", 90), ("Cuisson : 1h15,180 °C", 75),
+    ])
+    func followingTextLeavesMinutes(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("A label glued onto the unit ends the time", arguments: [
+        ("Kochzeit: 2 StundenRuhezeit: 10 Min.", 120), ("Cuisson : 1 hPréparation : 20 min", 60),
+        ("Kochzeit: 1-2 StundenPortionen: 4", 120),
+    ])
+    func gluedLabelEndsTime(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("Two digits after a point are the hour's minutes, unless they are a quarter", arguments: [
+        ("Kochzeit: 1.30 Std.", 90), ("Cottura: 1.15 ore", 75), ("Kochzeit: 1-1.30 Std.", 90),
+        ("Kochzeit: 1.25 Std.", 75), ("Kochzeit: 1.75 Std.", 105),
+    ])
+    func pointReadsAsClock(line: String, minutes: Int) {
         #expect(cookTime(line) == minutes)
     }
 
