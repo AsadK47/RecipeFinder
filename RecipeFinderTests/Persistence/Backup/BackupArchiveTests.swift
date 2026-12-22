@@ -177,8 +177,8 @@ import Foundation
     }
 }
 
-/// A recipe ingredient's amount from a damaged backup. Unreadable reads as 0, "no amount", which the recipe page
-/// already invites the cook to fill in.
+/// A recipe ingredient's amount from a damaged backup. Unreadable reads as 0, "no amount", rather than a
+/// number the recipe never gave.
 @Suite struct BackupIngredientAmountTests {
     private func json(_ amount: String) -> Data {
         Data("""
@@ -205,6 +205,13 @@ import Foundation
         let flour = try BackupCodec.makeDecoder().decode(Ingredient.self, from: data)
         #expect(flour.baseQuantity == 0)
         #expect(flour.isMissingAmount)
+    }
+
+    @Test("An unreadable amount never shows as a number", arguments: [MeasurementSystem.metric, .imperial],
+          ["g", "kg", "ml", "cup", "oz", "lb", ""])
+    func anUnreadableAmountShowsNoNumber(_ system: MeasurementSystem, _ unit: String) {
+        let flour = Ingredient(baseQuantity: 0, unit: unit, name: "plain flour")
+        #expect(IngredientLineText.amount(for: flour, scaleFactor: 2, system: system).quantity == nil)
     }
 
     /// A default would show as the recipe's own amount, and the next save would overwrite the stored text.

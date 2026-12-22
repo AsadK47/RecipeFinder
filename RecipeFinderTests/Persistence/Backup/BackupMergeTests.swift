@@ -207,6 +207,62 @@ import Foundation
         #expect(merged.photoNames == ["RecipeImages/x.jpg"])
     }
 
+    /// `recipe` as a backup file reads it back once every "lentils" amount in the file is unreadable.
+    private static func withUnreadableLentils(_ recipe: RecipeModel) throws -> RecipeModel {
+        let good = try BackupCodec.encode(BackupArchive(recipes: [recipe]))
+        var object = try #require(try JSONSerialization.jsonObject(with: good) as? [String: Any])
+        var recipes = try #require(object["recipes"] as? [[String: Any]])
+        let lines = try #require(recipes[0]["ingredients"] as? [[String: Any]])
+        recipes[0]["ingredients"] = lines.map { line in
+            line["name"] as? String == "lentils" ? line.merging(["baseQuantity": "a few"]) { _, new in new } : line
+        }
+        object["recipes"] = recipes
+        let restored = try BackupCodec.decode(JSONSerialization.data(withJSONObject: object))
+        return try #require(restored.recipes.first)
+    }
+
+    /// Challenger 2026-12-22: the damaged amount read as 0, counted as the cook's edit and replaced the good one.
+    @Test func restoredUserState_unreadableAmountLeavesTheStoredSampleAlone() throws {
+        let stored = Self.sample(id: UUID())
+        let backup = try Self.withUnreadableLentils(stored)
+
+        #expect(BackupMerge.restoredUserState(existing: [stored], incoming: [backup]) { _ in true }.isEmpty)
+    }
+
+    @Test func restoredUserState_unreadableAmountKeepsTheStoredAmountAndTheBackupsEdits() throws {
+        let id = UUID()
+        let backup = try Self.withUnreadableLentils(Self.sample(id: id, steps: ["my way"]))
+
+        let updates = BackupMerge.restoredUserState(existing: [Self.sample(id: id)], incoming: [backup]) { _ in true }
+
+        let merged = try #require(updates.first)
+        #expect(merged.instructions == ["my way"])
+        #expect(merged.ingredients.map(\.baseQuantity) == [1])
+    }
+
+    /// A recipe that gives no amount is the cook's own choice, not damage: it still replaces the sample's.
+    @Test func restoredUserState_anAmountTheCookRemovedStaysRemoved() throws {
+        let id = UUID()
+        var backup = Self.sample(id: id)
+        backup.ingredients = [Ingredient(baseQuantity: 0, unit: "cup", name: "lentils")]
+
+        let updates = BackupMerge.restoredUserState(existing: [Self.sample(id: id)], incoming: [backup]) { _ in true }
+
+        #expect(updates.first?.ingredients.map(\.baseQuantity) == [0])
+    }
+
+    /// Two lines of one food can't be told apart, so neither amount is guessed.
+    @Test func restoredUserState_unreadableAmountIsNotGuessedBetweenTwoLines() throws {
+        let id = UUID()
+        var stored = Self.sample(id: id)
+        stored.ingredients = [1, 3].map { Ingredient(baseQuantity: $0, unit: "cup", name: "lentils") }
+        let backup = try Self.withUnreadableLentils(Self.sample(id: id, steps: ["my way"]))
+
+        let updates = BackupMerge.restoredUserState(existing: [stored], incoming: [backup]) { _ in true }
+
+        #expect(updates.first?.ingredients.map(\.baseQuantity) == [0])
+    }
+
     /// Challenger 2026-12-11: tags were unioned by exact string, so restoring added " vegan" beside "Vegan".
     @Test(arguments: [(["Vegan"], [" vegan", "Quick"], ["Vegan", "Quick"]),
                       (["Vegan"], ["vegan\n"], ["Vegan"]),
