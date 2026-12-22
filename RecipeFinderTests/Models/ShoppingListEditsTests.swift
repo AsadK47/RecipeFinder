@@ -136,4 +136,46 @@ import Foundation
         list.merge([ShoppingListModel(name: "Feta", stores: ["Lidl", "Tesco"]), ShoppingListModel(name: "Soap", stores: ["Boots", "Lidl"])])
         #expect(list.stores == ["Aldi", "Tesco", "Lidl", "Boots"])
     }
+
+    @Test("A damaged amount in a backup or from iCloud loads as one the list can hold, and adding more is safe",
+          arguments: [(Int.max, "g", 99_999, 99_999), (Int.max, "", 999, 999), (Int.min, "", 1, 2), (0, "tins", 1, 2)])
+    func aDamagedAmountLoadsWithinTheLinesRange(stored: Int, unit: String, loaded: Int, afterAddingOne: Int) throws {
+        let json = """
+        {"id":"\(UUID().uuidString)","name":"Flour","quantity":\(stored),"unit":"\(unit)","isChecked":false,\
+        "category":"Baking","dateAdded":0}
+        """
+        let restored = try JSONDecoder().decode(ShoppingListModel.self, from: Data(json.utf8))
+        #expect(ShoppingListModel(name: "Flour", quantity: stored, unit: unit).quantity == loaded)
+        let list = try makeList([])
+        list.merge([restored])
+        #expect(list.items.map(\.quantity) == [loaded])
+        list.addItem(name: "Flour", quantity: 1, unit: unit)
+        #expect(list.items.map(\.quantity) == [afterAddingOne])
+    }
+
+    @Test("Two damaged lines of one food still add up for the plan's card")
+    func damagedLinesAddUpForThePlan() {
+        let lines = (0..<2).map { _ in ShoppingListModel(name: "Flour", quantity: .max, unit: "g") }
+        let summary = WeekShoppingSummary(
+            items: [.init(name: "Flour", quantity: 500, unit: "g")], mealsCovered: 1, missingRecipeNames: [])
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: lines).candidates.isEmpty)
+    }
+
+    @Test("A recipe amount past what a line holds joins the list at the most it holds",
+          arguments: [(1000, "", 999), (1e20, "g", 99_999), (1000.5, "kg", 99_999), (.infinity, "", 999), (.nan, "", 1)]
+              as [(Double, String, Int)])
+    func aRecipeAmountPastTheLimitStillJoinsTheList(quantity: Double, unit: String, listed: Int) throws {
+        let eggs = Ingredient(baseQuantity: quantity, unit: unit, name: "Eggs")
+        let list = try makeList([])
+        let line = try #require(RecipeShoppingList.item(from: eggs))
+        list.addItem(name: line.name, quantity: line.quantity, unit: line.unit)
+        #expect(list.items.map(\.quantity) == [listed])
+    }
+
+    @Test("Adding a collection keeps a recipe amount past what a line holds", arguments: [(1000, 999), (1e20, 999)] as [(Double, Int)])
+    func aCollectionAmountPastTheLimitStillJoinsTheList(quantity: Double, listed: Int) throws {
+        let list = try makeList([])
+        list.addIngredients(from: [TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: quantity, unit: "", name: "Eggs")])])
+        #expect(list.items.map(\.quantity) == [listed])
+    }
 }
