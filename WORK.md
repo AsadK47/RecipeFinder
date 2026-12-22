@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-22 Inbox 🟡 Damaged amounts (dd) ranges and decimals after another language's label, plus (jj): `agent/foreign-label-times`.
 - ✅ builder agent 2026-12-22 21:35 Inbox 🟡 Damaged amounts (ee) unit on the next line: `agent/unit-next-line` **landed** fca08df9 (green 51176996748; BACKLOG Log). Leftovers `agent/unit-next-line`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-22 20:35 Inbox 🟡 Damaged amounts (cc) list commas before a time: `agent/list-comma-times` **landed** 326dfe09 (green 51165042159; BACKLOG Log). Leftovers `agent/list-comma-times`, `-red`.
 - ✅ builder agent 2026-12-22 19:35 Inbox 🟡 Damaged amounts (z) commas in labelled times: `agent/labelled-time-commas` **landed** 3bb12efd (green 51152350574; BACKLOG Log). Leftovers `agent/labelled-time-commas`, `-red`.
