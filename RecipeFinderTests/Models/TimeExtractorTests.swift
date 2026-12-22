@@ -179,6 +179,19 @@ struct TimeExtractorTests {
         }
     }
 
+    // Challenger 2026-12-22: these trapped in `Int(_:)`, so a damaged recipe file or web page crashed the app.
+    @Test("A time below zero or not a number reads as none", arguments: [
+        "-100000000000000000000 min", "1e308 h, -1e308 h",
+    ])
+    func impossibleTimeReadsAsNone(input: String) {
+        #expect(TimeExtractor.extractMinutes(from: input) == 0)
+    }
+
+    @Test("An enormous time stops at the limit", arguments: ["100000000000000000000 min", "1e308 h"])
+    func enormousTimeStopsAtTheLimit(input: String) {
+        #expect(TimeExtractor.extractMinutes(from: input) == Int(TimeExtractor.maxMinutes))
+    }
+
     @Test("Non-durations extract to zero", arguments: ["N/A", "", "unknown"])
     func nonDuration_returnsZero(input: String) {
         #expect(TimeExtractor.extractMinutes(from: input) == 0)
