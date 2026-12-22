@@ -218,3 +218,75 @@ struct TextRecipeParserDecimalTests {
         #expect(result?.instructions == ["Heat the oil and ghee."])
     }
 }
+
+/// Times after a label, read from pasted text (`TextRecipeParser`) and web text (`RecipeParser.extractTime`).
+@Suite("Commas in labelled times")
+struct LabelledTimeCommaTests {
+    private func pasted(_ timeLine: String) -> RecipeWizardView.PrefilledRecipeData? {
+        TextRecipeParser.parse("""
+        Beef Stew
+        \(timeLine)
+
+        Ingredients
+        1,500 g beef
+        2 onions
+
+        Method
+        1. Brown the beef.
+        2. Add the onions and simmer.
+        """)
+    }
+
+    static let amounts: [(String, Int)] = [
+        ("1,440 minutes", 1440),
+        ("1,5 hours", 90),
+        ("1,5 h", 90),
+        ("0,5 hours", 30),
+        ("1,25 hours", 75),
+        ("1,25-1,5 hours", 90),
+        ("1-1,5 hours", 90),
+        ("1,5 to 2 hours", 120),
+        ("1,000 to 1,440 minutes", 1440),
+        ("1,5 hours to 2,5 hours", 150),
+    ]
+
+    @Test("Pasted text reads the whole amount", arguments: amounts)
+    func pastedAmountReadsWhole(amount: String, minutes: Int) {
+        #expect(pasted("Cook time: \(amount)")?.cookTime == minutes)
+        #expect(pasted("Prep time: \(amount)")?.prepTime == minutes)
+    }
+
+    @Test("Web text reads the whole amount", arguments: amounts + [
+        ("between 1,5 and 2 hours", 120),
+        ("1,440 minutesYield: 4", 1440),
+        ("1,5\nhours", 90),
+    ])
+    func webAmountReadsWhole(amount: String, minutes: Int) {
+        #expect(RecipeParser.extractTime(from: "Cook time: \(amount)", type: .cook) == minutes)
+    }
+
+    @Test("Another language's label reads the whole amount", arguments: [
+        ("Kochzeit: 1,5 Stunden", 90), ("Kochzeit: 1,25 Std.", 75), ("Kochzeit: 1,440 Minuten", 1440),
+        ("Cuisson : 1,5 h", 90), ("Cottura: 1,5 ore", 90), ("Cocción: 1,5 horas", 90),
+    ])
+    func foreignAmountReadsWhole(line: String, minutes: Int) {
+        #expect(pasted(line)?.cookTime == minutes)
+    }
+
+    @Test func foreignPrepReadsWhole() {
+        #expect(pasted("Zubereitungszeit: 1,5 Stunden")?.prepTime == 90)
+    }
+
+    @Test("A comma between two numbers keeps the first, as before",
+          arguments: ["Cook time: 20,30 minutes", "Kochzeit: 20,30 Minuten"])
+    func listCommaKeepsTheFirstNumber(line: String) {
+        #expect(pasted(line)?.cookTime == 20)
+    }
+
+    @Test("A time without a unit doesn't take the next line's amount")
+    func ingredientBelowATimeIsUntouched() {
+        let result = TextRecipeParser.parse("Beef Stew\nIngredients\nPrep 10\n1,500 g beef\n2 onions\nMethod\n1. Brown the beef.")
+        #expect(result?.prepTime == 10)
+        #expect(result?.ingredients?.contains("1,500 g beef") == true)
+    }
+}
