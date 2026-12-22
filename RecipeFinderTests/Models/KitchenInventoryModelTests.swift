@@ -230,9 +230,12 @@ final class KitchenInventoryModelTests: XCTestCase {
     func oddBoughtDate(_ value: String?) throws {
         let row = try backupRow("purchaseDate", value)
         #expect(row.expiryDate == Self.useBy)
-        let milk = KitchenItem(name: "Milk", category: "Dairy & Eggs", dateAdded: Self.bought)
-        #expect(UseByDate.setRow(for: milk, in: [row]) == row)
-        #expect(UseByDate.useBy(for: milk, inventory: [row])?.isEstimate == false)
+        // Put away days before the use-by, and at 14:00 on the use-by day itself.
+        for dateAdded in [Self.bought, Self.useBy.addingTimeInterval(14 * 60 * 60)] {
+            let milk = KitchenItem(name: "Milk", category: "Dairy & Eggs", dateAdded: dateAdded)
+            #expect(UseByDate.setRow(for: milk, in: [row]) == row)
+            #expect(UseByDate.useBy(for: milk, inventory: [row])?.isEstimate == false)
+        }
     }
 
     @Test func anUnreadableBoughtDateWithNoUseByReadsAsUnknown() throws {

@@ -84,8 +84,10 @@ struct KitchenInventoryModel: Identifiable, Codable, Hashable {
         // A lost use-by isn't the cook's "No date": with an unknown bought date the row leaves the At home item its
         // estimate (`UseByDate.setRow`).
         let lostUseBy = useBy == nil && c.hasValue(forKey: .expiryDate)
-        // A lost bought date reads as the use-by day, late enough for the row to stay that item's set date.
-        let bought = lostUseBy ? nil : c.backupValue(Date.self, forKey: .purchaseDate) ?? useBy
+        // A lost bought date reads as a day past the use-by (saved as the start of its day), late enough for the row to
+        // stay that item's set date even when both were set today.
+        let bought = lostUseBy
+            ? nil : c.backupValue(Date.self, forKey: .purchaseDate) ?? useBy?.addingTimeInterval(24 * 60 * 60)
         try self.init(
             id: c.decode(UUID.self, forKey: .id),
             name: c.decode(String.self, forKey: .name),
