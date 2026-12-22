@@ -348,23 +348,41 @@ enum TextRecipeParser {
     }
 
     /// Minutes after another language's label on the same line ([ \t]: "Zubereitung" is also the method header above
-    /// "1. …"). The span stops at the hours/minutes numbers so "Cuisson : 1h15", "1 h 15" and "1 Std. 15" → 75.
+    /// "1. …"): "1-2 Stunden", "1.5 Std.", "1h15", or a bare first number when no time unit follows ("45,180 °C" → 45).
     private static func foreignMinutes(after labels: String, in rawText: String) -> Int? {
-        let hours = #"heures?|horas?|stunden?|std\.?|ore|ora|h"#
-        // "1,5 Stunden", but not the oven's "45,180 °C": a comma counts only with a time unit after it.
-        let commaPart = #"(?:,\d{1,3}(?=[ \t]*(?:"# + hours + "|" + RecipeParser.minutesUnitPattern + #"|m)\b))?"#
         // French typesets a no-break space before ":" and "h".
         let text = NumberText.plain(rawText)
-        let pattern = "(?:" + labels + #")[ \t]*:?[ \t]*(\d{1,4}"# + commaPart + #"[ \t]*(?:"# + hours + #")?[ \t]*\d{0,2})"#
+        let pattern = "(?:" + labels + #")[ \t]*:?[ \t]*("# + foreignDuration + #"|\d{1,4})"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
               let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
               let range = Range(match.range(at: 1), in: text) else { return nil }
-        // TimeExtractor reads hours from a leading "h"; "Std." / "ore" don't start with one.
-        let span = String(text[range]).replacingOccurrences(
-            of: #"stunden?|std\.?|ore|ora"#, with: "h", options: [.regularExpression, .caseInsensitive])
+        // `TimeExtractor` reads hours from a leading "h", a range from "to", and a unit on the number's own line.
+        let span = String(text[range].map { $0.isNewline ? " " : $0 })
+            .replacingOccurrences(of: #"stunden?|std\.?|ore|ora"#, with: "h", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: foreignRangeWord, with: " to ", options: [.regularExpression, .caseInsensitive])
+            // The point is a thousands mark in these languages: "1.440 Minuten".
+            .replacingOccurrences(of: #"(?<![\d.,])([1-9]\d{0,2})\.(\d{3})(?![\d.,])"#, with: "$1$2", options: .regularExpression)
         // A comma still there is between two numbers ("20,30 Minuten"): the first one is the time.
         return TimeExtractor.extractMinutes(from: String(NumberText.joiningTimeCommas(span).prefix { $0 != "," }))
     }
+
+    /// "1 bis 2 Stunden", "1 à 2 heures", "1 a 2 horas".
+    private static let foreignRangeWord = #"[ \t]+(?:bis|à|a)[ \t]+"#
+
+    /// An amount or a range with its time unit, and an hour's minutes ("1 Std. 15"). The unit may stand alone on the
+    /// next line, as in a stat box; with more words there it isn't one ("30\nOra unite il sale": "ora" is also "now").
+    /// Neither an oven temperature nor a serving count is the hour's minutes ("1 Stunde 180 °C", "1 h 4 personnes").
+    private static let foreignDuration: String = {
+        let amount = #"(?:\d+,\d{1,3}|"# + RecipeParser.timeAmountPattern + ")"
+        let range = "(?:" + RecipeParser.rangeJoiner + "|" + foreignRangeWord + ")" + amount
+        let hours = "(?:" + RecipeParser.hoursUnitPattern + #"|stunden?|std\.?|ore|ora|hs?)(?!\p{L})"#
+        let minutes = "(?:" + RecipeParser.minutesUnitPattern + #"|minuto|m)(?!\p{L})"#
+        let otherCount = #"[ \t]*(?:°|grad\b|"# + servingsCountWords + "|" + portionCountWords + ")"
+        let hourMinutes = #"(?:[ \t]*\d{1,2}(?![\d/⁄]|[.,]\d|"# + otherCount + "))?"
+        let nextLineUnit = #"[ \t]*(?:\r?\n[ \t]*){1,2}(?:"# + hours + "|" + minutes + #")(?=\.?[ \t]*(?:$|[\r\n]))"#
+        let sameLineUnit = #"[ \t]*(?:"# + hours + hourMinutes + "|" + minutes + ")"
+        return "\(amount)(?:\(range))?(?:\(sameLineUnit)|\(nextLineUnit))"
+    }()
 
     /// A time's amount as group 1 — "20", "1.5", "1 1/2", "1-1/2", "1½", "½", "3/4" (tried first, or "3/4" stops at
     /// "3") — so `TimeExtractor` sees the whole number. Any fraction needs a time unit after it, or after a range's
