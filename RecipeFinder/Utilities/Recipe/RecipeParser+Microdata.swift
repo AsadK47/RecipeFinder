@@ -158,8 +158,7 @@ extension RecipeParser {
             return mins
         }
         if let text = innerTexts(prop: prop, attr: attr, in: html).first {
-            // A line break in the page's source shows as a space, so "2\n  hours" is one time.
-            let minutes = TimeExtractor.extractMinutes(from: inlineText(text))
+            let minutes = TimeExtractor.extractMinutes(from: text)
             return minutes > 0 ? minutes : nil
         }
         return nil
