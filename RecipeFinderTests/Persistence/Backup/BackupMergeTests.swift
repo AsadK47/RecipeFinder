@@ -251,6 +251,30 @@ import Foundation
         #expect(updates.first?.ingredients.map(\.baseQuantity) == [0])
     }
 
+    @Test func restoredUserState_unreadableAmountInAnotherGroupIsStillFilled() throws {
+        let stored = Self.sample(id: UUID())
+        var grouped = stored
+        grouped.ingredients[0].section = "For the sauce"
+
+        let updates = BackupMerge.restoredUserState(
+            existing: [stored], incoming: [try Self.withUnreadableLentils(grouped)]) { _ in true }
+
+        #expect(updates.isEmpty)
+    }
+
+    @Test func restoredUserState_unreadableAmountForOtherServingsIsNotFilled() throws {
+        let backup = TestFixtures.recipe(name: "Dal", baseServings: 8, ingredients: [
+            Ingredient(baseQuantity: 4, unit: "cup", name: "lentils")
+        ])
+        let stored = Self.sample(id: backup.id)
+
+        let updates = BackupMerge.restoredUserState(
+            existing: [stored], incoming: [try Self.withUnreadableLentils(backup)]) { _ in true }
+
+        #expect(updates.first?.baseServings == 8)
+        #expect(updates.first?.ingredients.map(\.baseQuantity) == [0])
+    }
+
     /// Two lines of one food can't be told apart, so neither amount is guessed.
     @Test func restoredUserState_unreadableAmountIsNotGuessedBetweenTwoLines() throws {
         let id = UUID()

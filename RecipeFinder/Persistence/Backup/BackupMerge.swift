@@ -76,15 +76,15 @@ enum BackupMerge {
         }
     }
 
-    /// `backup` with each amount its file couldn't give taken from the stored line of the same food, unit and group.
-    /// Without it the 0 counted as the cook's edit and replaced a good amount. Left at 0 when no one line matches.
+    /// `backup` with each amount its file couldn't give taken from the stored line of the same food and unit (groups
+    /// aside, as in `hasSameContent`). Without it the 0 counted as the cook's edit and replaced a good amount. Left at
+    /// 0 when no one line matches, or when the servings differ and the stored amount would be for another size.
     private static func fillingUnreadableAmounts(in backup: RecipeModel, from stored: RecipeModel) -> RecipeModel {
+        guard backup.baseServings == stored.baseServings else { return backup }
         var filled = backup
         filled.ingredients = backup.ingredients.map { line in
             guard line.hasUnreadableAmount else { return line }
-            let matches = stored.ingredients.filter {
-                $0.name == line.name && $0.unit == line.unit && $0.section == line.section
-            }
+            let matches = stored.ingredients.filter { $0.name == line.name && $0.unit == line.unit }
             guard matches.count == 1, let match = matches.first else { return line }
             return line.withAmount(match.baseQuantity, unit: line.unit)
         }
