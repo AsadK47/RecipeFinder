@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-22 · An impossible recipe time reads as none (ea4523d8)
+`TimeExtractor.extractMinutes` returns 0 unless the total is above zero, then caps it at `maxMinutes`; both checks come before `Int(_:)`. One `> 0` covers negative, zero, no number found and not-a-number. Rejected: clamping with `max(0, …)` before `Int(_:)` (a not-a-number total depends on argument order). Accepted: a range written high to low adds its amounts and can pass `maxMinutes`; nothing traps on that sum. Pre-mortem: (1) an enormous negative time traps, (2) opposite enormous hours sum to not-a-number → `impossibleTimeReadsAsNone`; (3) a very long time changes → `enormousTimeStopsAtTheLimit`.
+
 ## 2026-12-22 · A backup's odd amount reads as 1; a saved list's is refused (c78fe153)
 `BackupCodec.makeDecoder()` sets a `readingBackup` flag, and `KitchenItem` and `ShoppingListModel` read amounts tolerantly under it. Rejected: tolerant everywhere (first version). `LocalStore` relies on the throw to set a damaged saved list aside as `.corrupt`; a default of 1 would decode, differ from the Core Data row and overwrite its good amount (`MirroredSnapshot`). Restore can't overwrite: `BackupMerge` keeps rows already on the device. Part grocery amounts round as recipe amounts do (1.5 → 2). Pre-mortem: (1) one odd amount still stops the restore → `decode_damagedAmount_stillRestoresEverything`; (2) a good amount changes → existing round-trip and range tests; (3) a saved list turns tolerant → the two "refuses" tests.
 

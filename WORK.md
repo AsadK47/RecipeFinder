@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-22 11:35 Inbox 🟡 Damaged amounts (j) recipe times: `agent/recipe-time-floor`. Pre-mortem: (1) an enormous negative time still traps → `-100000000000000000000 min` reads 0; (2) opposite enormous hours sum to not-a-number and trap → `1e308 h, -1e308 h` reads 0; (3) an ordinary or very long time changes → existing `TimeExtractorTests` plus `1e20 min` reads 1,000,000.
+- ✅ builder agent 2026-12-22 11:35 Inbox 🟡 Damaged amounts (j) recipe times: `agent/recipe-time-floor` **landed** ea4523d8 (green 51060344816; BACKLOG Log). Leftovers `agent/recipe-time-floor`, `-red`.
 - ✅ builder agent 2026-12-22 10:35 Inbox 🟡 Damaged amounts (f) suggested amounts: `agent/estimate-amount-cap` **landed** b2d95274 (green 51039405134; crash *unconfirmed*, no red run finished; BACKLOG Log). Leftovers `agent/estimate-amount-cap`, `-red`.
 - ✅ builder agent 2026-12-22 09:35 Inbox 🟡 Damaged amounts (c) + (h) backup amounts: `agent/backup-amount-decode` **landed** c78fe153 (green 51052599816; BACKLOG Log). Leftovers `agent/backup-amount-decode`, `-red`.
 - ✅ builder agent 2026-12-22 08:35 Inbox 🟡 Damaged amounts (e) step timer: `agent/step-timer-cap` **landed** 09e3c4c8 (green 51015052155; crash *unconfirmed*, no red run finished; BACKLOG Log). Leftovers `agent/step-timer-cap`, `-red`.
@@ -132,6 +132,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-22 13:05:** Damaged amounts (j) landed ea4523d8. Next: Inbox 🟡 Damaged amounts (l) + (i) together, as the 12:30 entry below says; then (o), the unlimited recipe-time length. The estimate overflow that shared the letter (l) is now (p). First re-check owner tickets, Inbox 🔴 and 🐞. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 12:30:** Damaged amounts (c) + (h) landed c78fe153. Next: Inbox 🟡 Damaged amounts (l) + (i) together: red test first, `"quantity":"2"` in a backup's `kitchenInventory` must not stop the restore (`BackupArchive.swift:55`), then clamp `KitchenInventoryModel` so an infinite amount can't stop a backup being made; own branch. (j) is the 11:35 run's (`agent/recipe-time-floor`). First re-check owner tickets, Inbox 🔴 and 🐞. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 11:15:** Damaged amounts (f) landed b2d95274. Next: Inbox 🟡 Damaged amounts (j), as the 10:50 entry below says. (c) + (h) is the 09:35 run's (`agent/backup-amount-decode`, 51024852635 att 2). First re-check owner tickets, Inbox 🔴 and 🐞.
 **Done 2026-12-22 10:50:** Damaged amounts (e) landed 09e3c4c8. Next: Inbox 🟡 Damaged amounts (j), both texts in one item: red test first, `TimeExtractor.extractMinutes` on `-100000000000000000000 min` and on `1e308 h, -1e308 h` must not trap, own branch; correct the `maxMinutes` comment there too. (c) + (h) and (f) are claimed by other runs (see the 🚧 lines). First re-check owner tickets, Inbox 🔴 and 🐞. Batch H (5) still waits for `agent/recently-deleted-v2`.

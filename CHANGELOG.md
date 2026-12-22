@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Recipe times cope with impossible values · ea4523d8
+- For you: a shared recipe or web page with a damaged prep or cook time now opens normally, with the time left for you to add.
+- Behind the build: a time counts once it is above zero, and a new test crashed the old code before passing on the new.
+
 ## 2026-12-22 · Backups restore around a damaged amount · c78fe153
 - For you: restoring a backup now brings back your recipes and lists even when a grocery or At home amount in the file is damaged; an unreadable amount comes back as 1.
 - Behind the build: three new tests failed on the old code before passing on the new, and two reviewers' findings kept the lists saved on your device as strictly checked as before.
