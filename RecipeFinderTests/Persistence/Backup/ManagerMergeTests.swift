@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import UserNotifications
 @testable import RecipeFinder
 
 /// Each store manager's `merge(_:)` restore seam must be non-destructive, dedupe by identity, and persist across a fresh manager.
@@ -37,7 +38,7 @@ import Foundation
     @Test func kitchen_mergeUnionsBothStoresAndPersists() throws {
         let storage = try TestFixtures.storage()
         let kitchenStore = InMemoryKitchenStore()
-        let sut = KitchenInventoryManager(storage: storage, kitchenStore: kitchenStore)
+        let sut = TestManagers.kitchen(storage: storage, kitchenStore: kitchenStore)
         sut.addItem(name: "Flour")
         sut.addInventoryItem(KitchenInventoryModel(name: "Rice", category: .grains, quantity: 1, unit: "kg"))
 
@@ -51,13 +52,13 @@ import Foundation
         #expect(sut.inventoryItems.contains { $0.name == "Rice" })
         #expect(sut.inventoryItems.contains { $0.name == "Beans" })
 
-        let reloaded = KitchenInventoryManager(storage: storage, kitchenStore: kitchenStore)
+        let reloaded = TestManagers.kitchen(storage: storage, kitchenStore: kitchenStore)
         #expect(reloaded.items.count == 2)
         #expect(reloaded.inventoryItems.count == 2)
     }
 
     @Test func kitchen_mergeDedupesById() throws {
-        let sut = KitchenInventoryManager(storage: try TestFixtures.storage(), kitchenStore: InMemoryKitchenStore())
+        let sut = TestManagers.kitchen(storage: try TestFixtures.storage())
         let itemID = UUID()
         let invID = UUID()
         let item = KitchenItem(id: itemID, name: "Salt", category: "Baking")
@@ -66,6 +67,62 @@ import Foundation
         sut.merge(items: [item], inventory: [inv])
         #expect(sut.items.filter { $0.id == itemID }.count == 1)
         #expect(sut.inventoryItems.filter { $0.id == invID }.count == 1)
+    }
+
+    /// From 3 days on, 18:00 the evening before is always ahead, so the row is due a reminder.
+    private static func row(_ name: String, id: UUID = UUID(), useByInDays days: Int?) -> KitchenInventoryModel {
+        KitchenInventoryModel(id: id, name: name, category: .dairy, quantity: 1, unit: "",
+                              expiryDate: days.map { Date(timeIntervalSinceNow: Double($0) * 86_400) })
+    }
+
+    private static func reminderIDs(_ rows: KitchenInventoryModel...) -> Set<String> {
+        Set(rows.map { NotificationManager.expiryIdentifier(for: $0.id) })
+    }
+
+    @Test func kitchen_mergeSchedulesTheUseByReminders_askingOnce() throws {
+        let center = FakeNotificationCenter()
+        let sut = TestManagers.kitchen(storage: try TestFixtures.storage(), center: center)
+        let milk = Self.row("Milk", useByInDays: 3)
+        let cream = Self.row("Cream", useByInDays: 5)
+
+        sut.merge(items: [], inventory: [
+            milk, Self.row("Rice", useByInDays: nil), Self.row("Ham", useByInDays: -2), cream,
+        ])
+
+        #expect(center.added.count == 2)
+        #expect(Set(center.added.map { $0.identifier }) == Self.reminderIDs(milk, cream))
+        #expect(center.asks == 1)
+    }
+
+    /// The row on this device is kept, so its own date sets the reminder, not the backup's.
+    @Test func kitchen_mergeRemindsForTheDateOnThisDevice() throws {
+        let center = FakeNotificationCenter()
+        let kept = Self.row("Milk", useByInDays: 9)
+        let cleared = Self.row("Cream", useByInDays: nil)
+        let other = Self.row("Eggs", useByInDays: 4)
+        let sut = TestManagers.kitchen(
+            storage: try TestFixtures.storage(),
+            kitchenStore: InMemoryKitchenStore([], inventory: [kept, cleared, other]), center: center
+        )
+
+        sut.merge(items: [], inventory: [
+            Self.row("Milk", id: kept.id, useByInDays: 3), Self.row("Cream", id: cleared.id, useByInDays: 3),
+        ])
+
+        #expect(Set(center.added.map { $0.identifier }) == Self.reminderIDs(kept))
+        let trigger = center.added.first?.trigger as? UNCalendarNotificationTrigger
+        let evening = try #require(NotificationManager.expiryReminderDate(for: kept.expiryDate, now: Date.now))
+        #expect(trigger?.nextTriggerDate() == evening)
+    }
+
+    @Test func kitchen_mergeWithNothingDueAsksForNoPermission() throws {
+        let center = FakeNotificationCenter()
+        let sut = TestManagers.kitchen(storage: try TestFixtures.storage(), center: center)
+
+        sut.merge(items: [KitchenItem(name: "Flour", category: "Baking")], inventory: [Self.row("Rice", useByInDays: nil)])
+
+        #expect(center.added.isEmpty)
+        #expect(center.asks == 0)
     }
 
     // MARK: - MealPlanningManager

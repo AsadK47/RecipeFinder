@@ -14,7 +14,7 @@ struct KitchenUseByTests {
     ) throws -> (KitchenInventoryManager, LocalStore, InMemoryKitchenStore) {
         let storage = LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
         let store = InMemoryKitchenStore(items, inventory: inventory)
-        return (KitchenInventoryManager(storage: storage, kitchenStore: store), storage, store)
+        return (TestManagers.kitchen(storage: storage, kitchenStore: store), storage, store)
     }
 
     private var today: Date { Calendar.current.startOfDay(for: Date()) }
