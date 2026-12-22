@@ -60,9 +60,9 @@ struct ShoppingListModel: Identifiable, Codable, Hashable {
         id             = try c.decode(UUID.self,   forKey: .id)
         name           = try c.decode(String.self, forKey: .name)
         unit           = try c.decode(String.self, forKey: .unit)
-        quantity       = decoder.isReadingBackup
+        quantity       = try decoder.isReadingBackup
             ? Self.wholeQuantity(c.backupAmount(forKey: .quantity), unit: unit)
-            : Self.clampedQuantity(try c.decode(Int.self, forKey: .quantity), unit: unit)
+            : Self.clampedQuantity(c.decode(Int.self, forKey: .quantity), unit: unit)
         isChecked      = try c.decode(Bool.self,   forKey: .isChecked)
         // Added after v1: absent reads as the default; present-but-malformed also reads as the default so the line
         // still loads, and is logged.
