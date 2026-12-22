@@ -184,6 +184,35 @@ struct IngredientAmountEstimateDraftTests {
         #expect(AmountEstimateDraft.editableText(quantity) == expected)
     }
 
+    private func amountText(for quantity: Double, unit: String) throws -> String? {
+        AmountEstimateDraft.rows(for: try draftRequest(), ingredients: ingredients, estimates: [
+            AmountEstimate(index: 0, quantity: quantity, unit: unit)
+        ]).first?.quantityText
+    }
+
+    @Test("a suggestion past what a grocery line holds leaves the row blank", arguments: [
+        (100_000.0, " g "), (1_000.0, "kg"), (1_000.0, ""), (1e20, "g"), (.infinity, "g"), (.nan, "g")
+    ])
+    func impossibleSuggestionsLeaveTheRowBlank(quantity: Double, unit: String) throws {
+        #expect(try amountText(for: quantity, unit: unit) == "")
+    }
+
+    @Test("large real suggestions are kept", arguments: [
+        (1_500.0, " g ", "1500"), (99_999.0, "ml", "99999"), (999.0, "", "999")
+    ])
+    func largeSuggestionsAreKept(quantity: Double, unit: String, expected: String) throws {
+        #expect(try amountText(for: quantity, unit: unit) == expected)
+    }
+
+    @Test("an impossible suggestion gives way to the next usable one")
+    func rowsSkipAnImpossibleSuggestion() throws {
+        let rows = AmountEstimateDraft.rows(for: try draftRequest(), ingredients: ingredients, estimates: [
+            AmountEstimate(index: 0, quantity: 100_000, unit: "g"),
+            AmountEstimate(index: 0, quantity: 225, unit: "g")
+        ])
+        #expect(rows.first?.quantityText == "225")
+    }
+
     @Test("The UI-test estimator suggests an amount for every gap")
     func fakeEstimatorFillsEveryGap() async throws {
         let estimates = try await FakeIngredientAmountEstimator().estimateAmounts(for: try draftRequest())
