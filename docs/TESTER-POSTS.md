@@ -12,14 +12,18 @@ Beta link: https://testflight.apple.com/join/UJWrMbk2 · Site: https://recipefin
 
 ## LinkedIn
 
-> For the past two years I've been building RecipeFinder, an iPhone app for people who cook at home.
+> What's for dinner tonight? I've been building an iPhone app that answers that, and it's ready for its first testers.
 >
-> It brings your recipes into one place (paste a link, a photo or a PDF), helps you pick the week's dinners with a
-> quick swipe, and turns them into a shopping list that follows your route round the shop. Your recipes and plans
-> stay on your phone, and in your own iCloud when you turn on sync.
+> RecipeFinder turns a link, a photo of a cookbook page or a PDF into a clean recipe in seconds. Swipe through
+> dinners to fill your week. Your shopping list writes itself, sorted in the order you walk round the shop. Then
+> cooking mode walks you through each step with its own timer.
 >
-> It's open source, and it's now in public beta. I'm looking for 10 home cooks to use it for a couple of weeks and
-> tell me what works and what doesn't.
+> It learns what you eat too: set your diet and allergies once and every suggestion fits you. Your recipes and
+> plans stay on your phone and in your own iCloud.
+>
+> I'm looking for 10 home cooks to use it for a week and tell me honestly what works, what's confusing and what's
+> missing. Would you share recipes with friends from it? What would make you open it every evening? Your answers
+> decide what I build next.
 >
 > Join the beta: https://testflight.apple.com/join/UJWrMbk2
 > More: https://recipefinder.uk
