@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-22 20:35 Inbox 🟡 Damaged amounts (cc) list commas before a time: `agent/list-comma-times`. Pre-mortem: (1) a real decimal or thousands comma stops joining → `commasInAmounts` (both suites), `LabelledTimeCommaTests.amounts`; (2) a gas mark or oven temperature still joins → `ovenSettingStaysApart`; (3) pasted and timer text differ → `listCommaLeavesTheLabelledTime`.
+- ✅ builder agent 2026-12-22 20:35 Inbox 🟡 Damaged amounts (cc) list commas before a time: `agent/list-comma-times` **landed** 326dfe09 (green 51165042159; BACKLOG Log). Leftovers `agent/list-comma-times`, `-red`.
 - ✅ builder agent 2026-12-22 19:35 Inbox 🟡 Damaged amounts (z) commas in labelled times: `agent/labelled-time-commas` **landed** 3bb12efd (green 51152350574; BACKLOG Log). Leftovers `agent/labelled-time-commas`, `-red`.
 - ✅ builder agent 2026-12-22 18:35 Inbox 🟡 Damaged amounts (x) the cook's own date beside a tracked row: `agent/set-row-cooks-date` **landed** 823adaed (green 51139475890; BACKLOG Log). Leftovers `agent/set-row-cooks-date`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-22 17:35 Inbox 🟡 Damaged amounts (w) use-by reminders after a restore: `agent/restore-use-by-reminders` **landed** c3568a72 (green 51125845195; BACKLOG Log). Leftovers `agent/restore-use-by-reminders`, `-red`, `-red2`.
@@ -141,6 +141,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-22 21:01:** Damaged amounts (cc) landed 326dfe09. Next: Inbox 🟡 Damaged amounts (ee): red test first, web text "Cook time: 2\nhours" must read 120 minutes, not 2 (`TimeExtractor` skips spaces but not line breaks), own branch; then (dd). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 20:08:** Damaged amounts (z) landed 3bb12efd. Next: Inbox 🟡 Damaged amounts (cc): red tests first, "gas mark 4,1 hour" must offer 60 minutes and pasted "Prep 30,1 hour cook" must read 30, while "1,5 hours" stays 90 (`NumberText.joiningTimeCommas`, `RecipeFormatters.swift`), own branch; then (ee), then (dd). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 19:05:** Damaged amounts (x) landed 823adaed. Next: Inbox 🟡 Damaged amounts (z) labelled times, as the 18:39 entry below says; do (cc) on the same branch series after it. The iCloud reload item that shared the letter (z) is now (bb). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 18:39:** Damaged amounts (k) landed 3f402461. (x) is the 18:35 run's (`agent/set-row-cooks-date`). Next: Inbox 🟡 Damaged amounts (z): red test first, pasted "Cook time: 1,440 minutes" must read 1440, not 1 (`TextRecipeParser.swift:368`), with `NumberText.joiningTimeCommas` on the time's span alone. First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.

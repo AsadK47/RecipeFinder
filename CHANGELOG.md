@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Oven settings stay out of the timer · 326dfe09
+- For you: a step that says "gas mark 4,1 hour" or "180,120 minutes" now offers a timer for the time alone, and a pasted "Prep 30,1 hour cook" fills in 30 minutes of prep.
+- Behind the build: 11 test cases failed on the old code before passing on the new, and two reviews caught "24,5 hours" being split in the first version.
+
 ## 2026-12-22 · Imports read commas in prep and cook times · 3bb12efd
 - For you: importing a recipe that says "Cook time: 1,5 hours" or "Prep time: 1,440 minutes" now fills in the full time, and so do labels such as "Kochzeit" and "Cuisson".
 - Behind the build: 40 checks failed on the old code before passing on the new, and two reviews caught an oven temperature being read as part of the time before this shipped.
