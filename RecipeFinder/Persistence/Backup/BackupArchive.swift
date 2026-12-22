@@ -114,6 +114,7 @@ enum BackupCodec {
     static func makeDecoder() -> JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
+        if let key = CodingUserInfoKey.readingBackup { decoder.userInfo[key] = true }
         return decoder
     }
 

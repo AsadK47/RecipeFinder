@@ -87,7 +87,15 @@ import Foundation
         let json = """
         {"id":"44444444-4444-4444-8444-444444444444","name":"Eggs","category":"Dairy & Eggs","quantity":\(amount)}
         """
-        #expect(try JSONDecoder().decode(KitchenItem.self, from: Data(json.utf8)).quantity == expected)
+        #expect(try BackupCodec.makeDecoder().decode(KitchenItem.self, from: Data(json.utf8)).quantity == expected)
+    }
+
+    /// A default would overwrite the good Core Data row; failing keeps the damaged copy aside and the row wins.
+    @Test func aSavedListWithAnUnreadableAmountIsRefused() {
+        let json = """
+        {"id":"44444444-4444-4444-8444-444444444444","name":"Eggs","category":"Dairy & Eggs","quantity":"a few"}
+        """
+        #expect(throws: DecodingError.self) { try JSONDecoder().decode(KitchenItem.self, from: Data(json.utf8)) }
     }
 
     @Test func aDamagedStoredRowIsKeptInRange() throws {

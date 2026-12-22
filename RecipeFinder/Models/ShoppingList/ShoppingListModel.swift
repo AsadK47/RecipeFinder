@@ -23,8 +23,8 @@ struct ShoppingListModel: Identifiable, Codable, Hashable {
         ["g", "ml"].contains(RecipeShoppingList.canonicalUnitKey(unit)) ? 99_999 : 999
     }
 
-    /// `quantity` within what a line holds. The plain init goes through it and the decoder through `wholeQuantity`, so a
-    /// damaged iCloud row or backup can't overflow the sums that add lines up.
+    /// `quantity` within what a line holds. Both inits keep to it, a backup's amount through
+    /// `wholeQuantity`, so a damaged backup or iCloud row can't overflow the sums that add lines up.
     static func clampedQuantity(_ quantity: Int, unit: String) -> Int {
         min(max(quantity, 1), maxQuantity(unit: unit))
     }
@@ -60,7 +60,9 @@ struct ShoppingListModel: Identifiable, Codable, Hashable {
         id             = try c.decode(UUID.self,   forKey: .id)
         name           = try c.decode(String.self, forKey: .name)
         unit           = try c.decode(String.self, forKey: .unit)
-        quantity       = Self.wholeQuantity(c.amountIfReadable(forKey: .quantity) ?? 1, unit: unit)
+        quantity       = decoder.isReadingBackup
+            ? Self.wholeQuantity(c.backupAmount(forKey: .quantity), unit: unit)
+            : Self.clampedQuantity(try c.decode(Int.self, forKey: .quantity), unit: unit)
         isChecked      = try c.decode(Bool.self,   forKey: .isChecked)
         // Added after v1: absent reads as the default; present-but-malformed also reads as the default so the line
         // still loads, and is logged.
