@@ -91,8 +91,8 @@ enum NumberText {
     }
 
     /// A comma inside a time's amount: thousands go ("1,440 minutes" → "1440 minutes"), a decimal comma becomes a point
-    /// ("1,5 hours" → "1.5 hours"). Two decimals count only as a quarter or three quarters of an hour ("1,25 hours"),
-    /// because "gas mark 4,25 minutes" is two numbers; so is a run ("1,2,3"). For times only: ingredient amounts also
+    /// ("1,5 hours" → "1.5 hours"). Two decimals count only as quarters of an hour ("1,25 hours", "1,25-1,5
+    /// hours"), because "gas mark 4,25 minutes" is two numbers; so is a run ("1,2,3"). For times only: ingredient amounts also
     /// weigh the unit (`IngredientLineParser.joiningThousands`).
     static func joiningTimeCommas(_ text: String) -> String {
         // Most steps have commas but none inside a number: skip the slower rewriting.
@@ -101,7 +101,7 @@ enum NumberText {
             .replacing(/(^|[^\d.,])([1-9]\d{0,2}(?:,\d{3})+)(?!,?\d)/) { match in
                 "\(match.output.1)\(match.output.2.filter { $0 != "," })"
             }
-            .replacing(/(^|[^\d.,])(\d{1,2}),(\d|(?:25|75)(?=\s*[hH]))(?!,?\d)/) { match in
+            .replacing(/(^|[^\d.,])(\d{1,2}),(\d|(?:25|50|75)(?=\s*(?:(?:[-–—]|to\b|or\b)\s*[\d.,]+\s*)?[hH]))(?!,?\d)/) { match in
                 "\(match.output.1)\(match.output.2).\(match.output.3)"
             }
     }
