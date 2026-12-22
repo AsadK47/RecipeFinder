@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · Cooking mode copes with impossible times · 09e3c4c8
+- For you: a step with a mistyped, enormous time now opens normally in cooking mode, and everyday times keep their timer button.
+- Behind the build: step timers now share one limit with recipe times, and nine test cases cover impossible times and long waits such as a 72-hour cure.
+
 ## 2026-12-22 · At home keeps amounts in range · e1d5e15e
 - For you: At home now opens normally when a backup or iCloud brings in a damaged amount, and shows it as a number from 1 to 99.
 - Behind the build: amounts are kept in range wherever an At home item is loaded, and three new tests failed on the old code before passing on the new.

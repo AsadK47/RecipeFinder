@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-22 · A step time past any recipe gets no timer (09e3c4c8)
+`CookingPlan.timerMinutes(in:)` returns nil past 1,000,000 minutes (about 694 days), the limit `TimeExtractor` already had, now `TimeExtractor.maxMinutes`. Rejected: clamping as recipe times do (the step would offer a "16666 hr 40 min" timer); a lower limit such as 30 days (a real long cure could lose its timer, and nothing under the limit can crash). The check sits before `Int(_:)` as `<=`, so infinity and not-a-number fail it too. Pre-mortem: (1) a long wait loses its timer → `longWaitsKeepTheirTimer`; (2) hours, a 400-digit number or a not-a-number fraction gets past → `anImpossibleTimeOffersNoTimer`; (3) recipe times change → `TimeExtractorTests`.
+
 ## 2026-12-22 · At home amounts stay within 99 (e1d5e15e)
 `KitchenItem`'s two inits clamp, so backups, the kept copy and iCloud rows are all covered and the kept copy still matches the rows. Above 99 → 99; zero, negative or not-a-number → 1; part amounts stay. Safe for real data: the stepper has stopped at 99 since quantities arrived (5a0efd4c) and no caller adds more. Rejected: guarding only `KitchenItemRow` (an infinite amount would still break JSON saving). Pre-mortem: (1) a part amount is rounded → `partAmountsAreKept`; (2) one way in stays uncapped → init, backup JSON and Core Data row tests; (3) zero, negative or not-a-number reaches the row → same tests expect 1.
 
