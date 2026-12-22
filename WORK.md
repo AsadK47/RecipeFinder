@@ -4,6 +4,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 ## In progress (open threads only)
 - ✅ builder agent 2026-12-22 11:35 Inbox 🟡 Damaged amounts (j) recipe times: `agent/recipe-time-floor` **landed** ea4523d8 (green 51060344816; BACKLOG Log). Leftovers `agent/recipe-time-floor`, `-red`.
+- 🚧 builder agent 2026-12-22 12:35 Inbox 🟡 Damaged amounts (l) use-by rows + (i): `agent/inventory-amount-decode`. Pre-mortem: (1) one odd use-by amount still stops a restore → `decode_damagedAmount_stillRestoresEverything` (kitchenInventory); (2) an infinite iCloud row still stops a backup being made → `aDamagedStoredRowCanBeBackedUp`; (3) a saved list turns tolerant, or a good amount (500, 0) changes → `savedListsStayStrict`, `oddBackupAmountsStillDecode`.
 - ✅ builder agent 2026-12-22 10:35 Inbox 🟡 Damaged amounts (f) suggested amounts: `agent/estimate-amount-cap` **landed** b2d95274 (green 51039405134; crash *unconfirmed*, no red run finished; BACKLOG Log). Leftovers `agent/estimate-amount-cap`, `-red`.
 - ✅ builder agent 2026-12-22 09:35 Inbox 🟡 Damaged amounts (c) + (h) backup amounts: `agent/backup-amount-decode` **landed** c78fe153 (green 51052599816; BACKLOG Log). Leftovers `agent/backup-amount-decode`, `-red`.
 - ✅ builder agent 2026-12-22 08:35 Inbox 🟡 Damaged amounts (e) step timer: `agent/step-timer-cap` **landed** 09e3c4c8 (green 51015052155; crash *unconfirmed*, no red run finished; BACKLOG Log). Leftovers `agent/step-timer-cap`, `-red`.

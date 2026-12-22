@@ -12,7 +12,22 @@ struct KitchenInventoryModel: Identifiable, Codable, Hashable {
     var notes: String?
     var isLowStock: Bool
     var minimumQuantity: Double?
-    
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, category, quantity, unit, storageLocation, purchaseDate, expiryDate, notes, isLowStock, minimumQuantity
+    }
+
+    /// `quantity` as long as it's a real number, else 1. Both inits go through it: `JSONEncoder` throws on infinity and
+    /// not-a-number, so one damaged iCloud row would stop every backup. No upper limit, as a row can hold 500 g.
+    private static func finiteQuantity(_ quantity: Double) -> Double {
+        quantity.isFinite ? quantity : 1
+    }
+
+    /// No restock level when it isn't a real number, for the same reason.
+    private static func finiteMinimum(_ minimum: Double?) -> Double? {
+        minimum.flatMap { $0.isFinite ? $0 : nil }
+    }
+
     init(
         id: UUID = UUID(),
         name: String,
@@ -29,14 +44,36 @@ struct KitchenInventoryModel: Identifiable, Codable, Hashable {
         self.id = id
         self.name = name
         self.category = category
-        self.quantity = quantity
+        self.quantity = Self.finiteQuantity(quantity)
         self.unit = unit
         self.storageLocation = storageLocation
         self.purchaseDate = purchaseDate
         self.expiryDate = expiryDate
         self.notes = notes
         self.isLowStock = isLowStock
-        self.minimumQuantity = minimumQuantity
+        self.minimumQuantity = Self.finiteMinimum(minimumQuantity)
+    }
+
+    /// Reads as the synthesized decoder would, except that a backup's odd amounts don't fail the whole restore.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        category = try c.decode(IngredientCategory.self, forKey: .category)
+        quantity = Self.finiteQuantity(
+            try decoder.isReadingBackup ? c.backupAmount(forKey: .quantity) : c.decode(Double.self, forKey: .quantity)
+        )
+        unit = try c.decode(String.self, forKey: .unit)
+        storageLocation = try c.decode(StorageLocation.self, forKey: .storageLocation)
+        purchaseDate = try c.decode(Date.self, forKey: .purchaseDate)
+        expiryDate = try c.decodeIfPresent(Date.self, forKey: .expiryDate)
+        notes = try c.decodeIfPresent(String.self, forKey: .notes)
+        isLowStock = try c.decode(Bool.self, forKey: .isLowStock)
+        minimumQuantity = Self.finiteMinimum(
+            try decoder.isReadingBackup
+                ? c.optionalBackupAmount(forKey: .minimumQuantity)
+                : c.decodeIfPresent(Double.self, forKey: .minimumQuantity)
+        )
     }
     
     var daysUntilExpiry: Int? {
