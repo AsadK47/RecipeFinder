@@ -352,10 +352,12 @@ enum TextRecipeParser {
     private static func foreignMinutes(after labels: String, in rawText: String) -> Int? {
         // French typesets a no-break space before ":" and "h".
         let text = NumberText.plain(rawText)
-        let pattern = "(?:" + labels + #")[ \t]*:?[ \t]*("# + foreignDuration + #"|\d{1,4})"#
+        let pattern = "(?:" + labels + #")[ \t]*+(?::[ \t]*+)?("# + foreignDuration + #"|\d{1,4})"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
               let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
               let range = Range(match.range(at: 1), in: text) else { return nil }
+        // Longer than any time `TimeExtractor` reads: a long run of spaces would slow the replacements below.
+        guard text[range].utf8.count <= TimeExtractor.maxTextBytes else { return 0 }
         // `TimeExtractor` reads hours from a leading "h", a range from "to", and a unit on the number's own line.
         let span = String(text[range].map { $0.isNewline ? " " : $0 })
             .replacingOccurrences(of: #"stunden?|stdn?\.?|ore|ora"#, with: "h", options: [.regularExpression, .caseInsensitive])
@@ -380,10 +382,14 @@ enum TextRecipeParser {
         let range = "(?:" + RecipeParser.rangeJoiner + "|" + foreignRangeWord + ")" + amount
         // Or where the next label is glued on ("2 StundenRuhezeit"), as in a pasted stat box.
         let unitEnd = #"(?:(?!\p{L})|(?-i:(?<=\p{Ll})(?=\p{Lu})))"#
-        let hours = "(?:" + RecipeParser.hoursUnitPattern + #"|stunden?|stdn?\.?|ore|ora|hs?)"# + unitEnd
-        let minutes = "(?:" + RecipeParser.minutesUnitPattern + #"|minuto|m)"# + unitEnd
-        let otherCount = #"[ \t]*(?:°|grad\b|"# + servingsCountWords + "|" + portionCountWords + #")(?![ \t]*:)"#
-        let hourMinutes = #"(?:[ \t]*\d{1,2}(?!\d|[/⁄]\d(?!\d)|[.,]\d{1,2}(?!\d)|"# + otherCount + "))?"
+        // The long words need no end: a label in capitals is glued on without one ("2 STUNDENRUHEZEIT").
+        let hours = "(?:stunden?|heures?|horas?|(?:" + RecipeParser.hoursUnitPattern + #"|stdn?\.?|ore|ora|hs?)"# + unitEnd + ")"
+        let minutes = "(?:" + RecipeParser.minutesUnitPattern + "|m)" + unitEnd
+        // "30 Personen: 4" is 30 minutes and a label: the serving count comes after the word.
+        let servings = "(?:" + servingsCountWords + "|" + portionCountWords + #")\b(?![ \t]*[:(\d])"#
+        let otherCount = #"[ \t]*(?:°|grad\b|"# + servings + ")"
+        // "1 h 1/2" and "1 h 1,5 kg" give no minutes, "1h30/2h" and "1h15,4 personnes" do.
+        let hourMinutes = #"(?:[ \t]*(?!\d(?:[/⁄]\d|[.,]\d{1,2})(?!\d))\d{1,2}(?!\d|"# + otherCount + "))?"
         let nextLineUnit = #"[ \t]*(?:\r?\n[ \t]*){1,2}(?:"# + hours + "|" + minutes + #")(?=\.?[ \t]*(?:$|[\r\n]))"#
         let sameLineUnit = #"[ \t]*(?:"# + hours + hourMinutes + "|" + minutes + ")"
         return "\(amount)(?:\(range))?(?:\(sameLineUnit)|\(nextLineUnit))"
