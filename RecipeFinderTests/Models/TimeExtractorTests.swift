@@ -192,6 +192,20 @@ struct TimeExtractorTests {
         #expect(TimeExtractor.extractMinutes(from: input) == Int(TimeExtractor.maxMinutes))
     }
 
+    // Challenger 2026-12-22: a shared recipe file sets this text, and each part of a range was read inside the last.
+    @Test("A time text far longer than any real one reads as none", arguments: [200, 20_000])
+    func endlessRangeReadsAsNone(parts: Int) {
+        #expect(TimeExtractor.extractMinutes(from: String(repeating: "1h-", count: parts) + "1h") == 0)
+    }
+
+    @Test("A time with a long note reads up to the length limit, then as none")
+    func longNoteReadsUpToTheLimit() {
+        let time = "45 minutes "
+        let atLimit = time + String(repeating: "z", count: TimeExtractor.maxTextBytes - time.utf8.count)
+        #expect(TimeExtractor.extractMinutes(from: atLimit) == 45)
+        #expect(TimeExtractor.extractMinutes(from: atLimit + "z") == 0)
+    }
+
     @Test("Non-durations extract to zero", arguments: ["N/A", "", "unknown"])
     func nonDuration_returnsZero(input: String) {
         #expect(TimeExtractor.extractMinutes(from: input) == 0)
