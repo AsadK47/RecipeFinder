@@ -209,24 +209,28 @@ extension RecipeParser {
     /// Minutes of a label's span, from `lower` to the end of `match`. With a `unitRangeTail(wordBreak:)` it is read by
     /// `TimeExtractor.unitRangeMinutes`, the rule bare times share when the range ends the
     /// phrase ("25 min - 15 min" → 40 in both).
+    /// The label's regex takes a unit from the next line ("Cook time: 2\nhours"), but `TimeExtractor` reads one only on
+    /// the number's own line ("30\nHands-on" stays 30), so a line break in the span becomes a space.
     static func rangeMinutes(from lower: String.Index, in text: String, match: NSTextCheckingResult) -> Int? {
+        func minutes(_ range: Range<String.Index>) -> Int {
+            TimeExtractor.extractMinutes(from: String(text[range].map { $0.isNewline ? " " : $0 }))
+        }
         guard let whole = Range(match.range, in: text) else { return nil }
         guard let tail = Range(match.range(withName: "rangeTail"), in: text),
               let end = Range(match.range(withName: "rangeEnd"), in: text) else {
-            return TimeExtractor.extractMinutes(from: String(text[lower..<whole.upperBound]))
+            return minutes(lower..<whole.upperBound)
         }
-        return TimeExtractor.unitRangeMinutes(TimeExtractor.extractMinutes(from: String(text[lower..<tail.lowerBound])),
-                                              TimeExtractor.extractMinutes(from: String(text[end])))
+        return TimeExtractor.unitRangeMinutes(minutes(lower..<tail.lowerBound), minutes(end))
     }
 
     /// The commas inside each number that has a time unit after it ("1,440 minutes", "1,25-1,5 hours"), joined by
-    /// `NumberText.joiningTimeCommas`, so a label's regex sees the whole number. The unit must follow on
-    /// the same line: an ingredient's "1,500 g" stays as written, and `TimeExtractor` loses a unit on the next line.
+    /// `NumberText.joiningTimeCommas`, so a label's regex sees the whole number. The unit may be on the
+    /// next line, as in a stat box ("1,5\nhours"); an ingredient's "1,500 g" stays as written.
     /// Run after `NumberText.plain`.
     static func joiningCommasBeforeTimeUnits(_ text: String, wordBreak: Bool) -> String {
         guard text.contains(",") else { return text }
         let amount = #"\d+(?:[.,]\d+)*"#
-        let pattern = #"(?<![\d.,])"# + amount + "(?:(?:" + rangeJoiner + #"|[ \t]+and[ \t]+)"# + amount + #")?[ \t]*(?:(?:"#
+        let pattern = #"(?<![\d.,])"# + amount + "(?:(?:" + rangeJoiner + #"|[ \t]+and[ \t]+)"# + amount + #")?\s*(?:(?:"#
             + hoursUnitPattern + "|" + minutesUnitPattern + ")" + unitEnd(wordBreak: wordBreak) + #"|[hm]\b)"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return text }
         // One forward pass: replacing in place moves the rest of the page once per time.
