@@ -98,6 +98,26 @@ import Foundation
         #expect(restored.cookDates.isEmpty == (key == "cookDates"))
     }
 
+    /// One odd amount on a grocery or At home line must not cost the cook the whole backup.
+    @Test(arguments: ["shoppingList", "kitchenItems"], ["1.5", "1e30", "\"2\"", "\"a few\""])
+    func decode_damagedAmount_stillRestoresEverything(key: String, badJSON: String) throws {
+        var archive = Self.makeArchive()
+        archive.shoppingList = [ShoppingListModel(name: "Milk")]
+        archive.kitchenItems = [KitchenItem(name: "Eggs", category: "Dairy & Eggs")]
+        let good = try BackupCodec.encode(archive)
+        var object = try #require(try JSONSerialization.jsonObject(with: good) as? [String: Any])
+        var lines = try #require(object[key] as? [[String: Any]])
+        lines[0]["quantity"] = try JSONSerialization.jsonObject(with: Data(badJSON.utf8), options: .fragmentsAllowed)
+        object[key] = lines
+        let data = try JSONSerialization.data(withJSONObject: object)
+
+        let restored = try BackupCodec.decode(data)
+
+        #expect(restored.recipes.map(\.name) == ["Soup", "Stew"])
+        #expect(restored.shoppingList.map(\.name) == ["Milk"])
+        #expect(restored.kitchenItems.map(\.name) == ["Eggs"])
+    }
+
     // MARK: - Schema guard
 
     @Test func decode_rejectsNewerSchemaVersion() throws {
