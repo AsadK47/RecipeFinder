@@ -42,7 +42,7 @@ struct KitchenItem: Identifiable, Codable, Equatable, Hashable {
         id = try container.decode(UUID.self, forKey: .id)
         name = try container.decode(String.self, forKey: .name)
         category = try container.decode(String.self, forKey: .category)
-        quantity = Self.clampedQuantity(try container.decodeIfPresent(Double.self, forKey: .quantity) ?? 1)
+        quantity = Self.clampedQuantity(container.amountIfReadable(forKey: .quantity) ?? 1)
         unit = try container.decodeIfPresent(String.self, forKey: .unit) ?? "item"
         // Fixed, not Date(): a blob from a build that didn't save it must decode the same every launch, or the kept
         // copy would never match the Core Data rows and they'd be rewritten on each launch.

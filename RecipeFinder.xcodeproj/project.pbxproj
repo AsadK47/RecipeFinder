@@ -284,6 +284,7 @@
 		F3AEF8DB309B80FC00A9C5E0 /* ThemeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AEF8DA309B80FC00A9C5E0 /* ThemeStore.swift */; };
 		BB52B39557A19B695CF8976F /* ThemePalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9296875D1A95FD1EFC6F6BC4 /* ThemePalette.swift */; };
 		F3AEF8DD309B851C00A9C5E0 /* String+Trimming.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AEF8DC309B851C00A9C5E0 /* String+Trimming.swift */; };
+		8D63E2F4A9DB6137B5F42CC2 /* KeyedDecodingContainer+Amount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D63E2F4A9DB6137B5F42CC1 /* KeyedDecodingContainer+Amount.swift */; };
 		F3AEF8E9309B85F300A9C5E0 /* View+AppNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AEF8E8309B85F300A9C5E0 /* View+AppNavigation.swift */; };
 		F3AEF8EB309B890700A9C5E0 /* SheetScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AEF8EA309B890700A9C5E0 /* SheetScaffold.swift */; };
 		F3AEF8F7309C8BE500A9C5E0 /* Notification+Names.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3AEF8F6309C8BE500A9C5E0 /* Notification+Names.swift */; };
@@ -1008,6 +1009,7 @@
 		F3AEF8DA309B80FC00A9C5E0 /* ThemeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeStore.swift; sourceTree = "<group>"; };
 		9296875D1A95FD1EFC6F6BC4 /* ThemePalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePalette.swift; sourceTree = "<group>"; };
 		F3AEF8DC309B851C00A9C5E0 /* String+Trimming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Trimming.swift"; sourceTree = "<group>"; };
+		8D63E2F4A9DB6137B5F42CC1 /* KeyedDecodingContainer+Amount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeyedDecodingContainer+Amount.swift"; sourceTree = "<group>"; };
 		F3AEF8E8309B85F300A9C5E0 /* View+AppNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+AppNavigation.swift"; sourceTree = "<group>"; };
 		F3AEF8EA309B890700A9C5E0 /* SheetScaffold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetScaffold.swift; sourceTree = "<group>"; };
 		F3AEF8F6309C8BE500A9C5E0 /* Notification+Names.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Notification+Names.swift"; sourceTree = "<group>"; };
@@ -1897,6 +1899,7 @@
 				F36AED62304333DB00935A3C /* MemoCache.swift */,
 				1A0C4A2B0000000000000001 /* LaunchArgument.swift */,
 				F3AEF8DC309B851C00A9C5E0 /* String+Trimming.swift */,
+				8D63E2F4A9DB6137B5F42CC1 /* KeyedDecodingContainer+Amount.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -3118,6 +3121,7 @@
 				F3E9D16830444DA5008BF231 /* GroceryCategoryHeader.swift in Sources */,
 				F3E9D22730477D84008BF231 /* RecipeImportPipeline.swift in Sources */,
 				F3AEF8DD309B851C00A9C5E0 /* String+Trimming.swift in Sources */,
+				8D63E2F4A9DB6137B5F42CC2 /* KeyedDecodingContainer+Amount.swift in Sources */,
 				F3B837C73055CD440003AEF8 /* ProfileNameFormatter.swift in Sources */,
 				F3FF62F0305C24460008B191 /* RecipeTransferItem.swift in Sources */,
 				F3E9D17430444F55008BF231 /* RecipeNotesFormatter.swift in Sources */,
