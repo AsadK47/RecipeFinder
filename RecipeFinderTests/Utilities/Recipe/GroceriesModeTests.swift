@@ -178,7 +178,8 @@ struct GroceriesModeTests {
         (true, .stillGot, false),
         (true, .fromPlan, true),
         (false, nil, true),
-        (false, .stillGot, true)
+        (false, .stillGot, true),
+        (false, .fromPlan, true)
     ] as [(Bool, GroceriesMode.ContextCard?, Bool)])
     func menuQuickAddHidesBesideTheEmptyMessage(listIsEmpty: Bool, card: GroceriesMode.ContextCard?, offers: Bool) {
         #expect(GroceriesMode.menuOffersQuickAdd(listIsEmpty: listIsEmpty, card: card) == offers)
