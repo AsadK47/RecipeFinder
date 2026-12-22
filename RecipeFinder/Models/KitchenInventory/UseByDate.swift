@@ -56,10 +56,12 @@ enum UseByDate {
     }
 
     /// The date the cook set for this item: an inventory row of the same name written since it was put away. An
-    /// older row belongs to an earlier purchase (or is old sample data), so it doesn't count.
+    /// older row belongs to an earlier purchase (or is old sample data), so it doesn't count. A row the cook tracks with
+    /// more than a date outlives a new one (`setting`), so it counts only when there's no date-only row beside it.
     static func setRow(for item: KitchenItem, in inventory: [KitchenInventoryModel]) -> KitchenInventoryModel? {
         let key = item.name.nameKey
-        return inventory.first { $0.name.nameKey == key && $0.purchaseDate >= item.dateAdded }
+        let rows = inventory.filter { $0.name.nameKey == key && $0.purchaseDate >= item.dateAdded }
+        return rows.first(where: isDateOnly) ?? rows.first
     }
 
     /// A row that only carries a date — what `setUseBy` writes. One the cook tracks with more (a low-stock level, notes)
