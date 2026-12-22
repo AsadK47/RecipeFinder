@@ -200,3 +200,89 @@ final class KitchenInventoryModelTests: XCTestCase {
         #expect(!restored.kitchenInventory.contains(where: UseByDate.isDateOnly))
     }
 }
+
+/// Every other field of a use-by row from a damaged backup: the row comes back, and what can't be read never reads as
+/// a date or a "No date" the cook didn't set.
+@MainActor
+@Suite struct KitchenInventoryFieldTests {
+    private static let undated = Date(timeIntervalSinceReferenceDate: 0)
+    private static let bought = Date(timeIntervalSince1970: 1_796_083_200) // 2026-12-01
+    private static let useBy = Date(timeIntervalSince1970: 1_796_860_800) // 2026-12-10
+
+    /// A good row with one field replaced by `value` (JSON), or left out when nil.
+    private func json(_ field: String, _ value: String?) -> Data {
+        var fields = [
+            "id": #""55555555-5555-4555-8555-555555555555""#, "name": #""Milk""#, "category": #""Dairy & Eggs""#,
+            "quantity": "2", "unit": #""pint""#, "storageLocation": #""Refrigerator""#,
+            "purchaseDate": #""2026-12-01T00:00:00Z""#, "expiryDate": #""2026-12-10T00:00:00Z""#,
+            "notes": #""Top shelf""#, "isLowStock": "false",
+        ]
+        fields[field] = value
+        return Data("{\(fields.map { "\"\($0.key)\":\($0.value)" }.joined(separator: ","))}".utf8)
+    }
+
+    private func backupRow(_ field: String, _ value: String?) throws -> KitchenInventoryModel {
+        try BackupCodec.makeDecoder().decode(KitchenInventoryModel.self, from: json(field, value))
+    }
+
+    @Test("An unreadable bought date reads as unknown, and the use-by stays", arguments: [#""soon""#, "5", "[]", "null", nil] as [String?])
+    func oddBoughtDate(_ value: String?) throws {
+        let row = try backupRow("purchaseDate", value)
+        #expect(row.purchaseDate == Self.undated)
+        #expect(row.expiryDate == Self.useBy)
+    }
+
+    /// Unknown bought date too: the row then can't stand in for the cook's own "No date", which would hide the
+    /// At home item's estimate.
+    @Test("An unreadable use-by isn't a \"No date\"", arguments: [#""soon""#, "5", "[]"])
+    func oddUseBy(_ value: String) throws {
+        let row = try backupRow("expiryDate", value)
+        #expect(row.expiryDate == nil)
+        let milk = KitchenItem(name: "Milk", category: "Dairy & Eggs", dateAdded: Self.bought)
+        #expect(UseByDate.setRow(for: milk, in: [row]) == nil)
+        #expect(UseByDate.useBy(for: milk, inventory: [row])?.isEstimate == true)
+    }
+
+    @Test("A \"No date\" the cook set stays one", arguments: ["null", nil] as [String?])
+    func noDateStays(_ value: String?) throws {
+        let row = try backupRow("expiryDate", value)
+        #expect(row.expiryDate == nil)
+        #expect(row.purchaseDate == Self.bought)
+    }
+
+    /// true, as `UseByDate.isDateOnly` lets a row go with its date once nothing else is tracked on it.
+    @Test("An unreadable low-stock mark keeps the row tracked", arguments: [
+        (#""yes""#, true), ("[]", true), ("true", true), ("false", false), ("null", false), (nil, false),
+    ] as [(String?, Bool)])
+    func oddLowStock(_ value: String?, _ expected: Bool) throws {
+        #expect(try backupRow("isLowStock", value).isLowStock == expected)
+    }
+
+    @Test("The other fields read as an iCloud row's do", arguments: ["5", "[]", "null", nil] as [String?])
+    func oddTextFields(_ value: String?) throws {
+        #expect(try backupRow("category", value).category == .other)
+        #expect(try backupRow("storageLocation", value).storageLocation == .pantry)
+        #expect(try backupRow("unit", value).unit.isEmpty)
+        #expect(try backupRow("notes", value).notes == nil)
+        #expect(try backupRow("notes", value).name == "Milk")
+    }
+
+    @Test func aGoodRowIsUnchanged() throws {
+        let row = try backupRow("quantity", "2")
+        #expect(row == KitchenInventoryModel(
+            id: row.id, name: "Milk", category: .dairy, quantity: 2, unit: "pint", storageLocation: .fridge,
+            purchaseDate: Self.bought, expiryDate: Self.useBy, notes: "Top shelf"
+        ))
+    }
+
+    @Test("A saved list with an unreadable field is refused", arguments: [
+        "purchaseDate", "expiryDate", "isLowStock", "category", "storageLocation", "unit", "notes",
+    ])
+    func savedListsStayStrict(_ field: String) {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        #expect(throws: DecodingError.self) {
+            try decoder.decode(KitchenInventoryModel.self, from: json(field, "[]"))
+        }
+    }
+}

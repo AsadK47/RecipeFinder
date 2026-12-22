@@ -120,6 +120,26 @@ import Foundation
         #expect(restored.kitchenInventory.map(\.name) == ["Milk"])
     }
 
+    /// The same for any other field of a use-by row.
+    @Test(arguments: ["purchaseDate", "expiryDate", "isLowStock", "notes", "unit", "category", "storageLocation"])
+    func decode_damagedUseByField_stillRestoresEverything(field: String) throws {
+        var archive = Self.makeArchive()
+        archive.kitchenInventory = ["Milk", "Eggs"].map {
+            KitchenInventoryModel(name: $0, category: .dairy, quantity: 1, unit: "pint")
+        }
+        let good = try BackupCodec.encode(archive)
+        var object = try #require(try JSONSerialization.jsonObject(with: good) as? [String: Any])
+        var rows = try #require(object["kitchenInventory"] as? [[String: Any]])
+        rows[0][field] = ["soon"]
+        object["kitchenInventory"] = rows
+        let data = try JSONSerialization.data(withJSONObject: object)
+
+        let restored = try BackupCodec.decode(data)
+
+        #expect(restored.recipes.map(\.name) == ["Soup", "Stew"])
+        #expect(restored.kitchenInventory.map(\.name) == ["Milk", "Eggs"])
+    }
+
     /// The same for an amount on a recipe's ingredient: every recipe comes back, the damaged one included.
     @Test(arguments: ["\"2\"", "\"a few\"", "null", "[]"])
     func decode_damagedRecipeAmount_stillRestoresEverything(badJSON: String) throws {
