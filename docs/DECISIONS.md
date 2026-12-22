@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-22 · Plan's twin and recipe-link rules, Batch G slice 6 (8cfa9f3a)
+`PlanRecipeLinks` is a value rebuilt from each recipe list, so titles and the title → id map can't come from different lists. `relinking` stays an argument of `following`: weekly copies may relink from the last list, a plan reloaded from iCloud may not (its own recipe may not have loaded yet). `twinRank` and `foldingIn` sit on `MealPlanModel`; the slot key stays in `MealPlanningManager+Series` with the weekly rules that share it. Kept: `toggleCompletion` and `clearOldMealPlans` have no app caller, but 14 test calls use them to check reminders and past-plan clearing.
+
 ## 2026-12-22 · A grocery line's cap depends on its unit (295550b6)
 Grams and millilitres stop at 99,999; counts and every other unit (kg, tins, cups) stay at 999, where a bigger number is a typo. One function, `ShoppingListModel.maxQuantity(unit:)`, feeds the list, the plan's card and the amount sheet: if the card could ask for more than a line holds, it would never go away. The unit goes through `canonicalUnitKey`, so "grams" and "g." count as g. No model change: the stored quantity is Integer 64.
 

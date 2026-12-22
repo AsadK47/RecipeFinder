@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-22 03:35 Smell Batch G slice 6: `agent/plan-recipe-links` (twin rules → `MealPlanTwins.swift`, recipe-link rules → `PlanRecipeLinks.swift`, uncalled `hasMealPlans` gone; `MealPlanningManager` 565 → 517).
+- ✅ builder agent 2026-12-22 03:35 Smell Batch G slice 6: `agent/plan-recipe-links` **landed** 8cfa9f3a (green 50964954164; BACKLOG Log). Leftovers `agent/plan-recipe-links`, `-char`.
 - ✅ builder agent 2026-12-22 01:35 Inbox 🟡 Groceries caps weights at 999: `agent/weight-cap` **landed** 295550b6 (green 50953976470; BACKLOG Log). Leftovers `agent/weight-cap`, `-red`.
 - ✅ builder agent 2026-12-21 23:35 Smell Batch G slice 5: `agent/groceries-screen-parts` **landed** ff8a5a66 (green 50936867827 att 2; BACKLOG Log).
 - ✅ builder agent 2026-12-21 22:35 Smell Batch G slice 4: `agent/shopping-list-edits` **landed** ae4e0671 (green 50916629828; BACKLOG Log).
@@ -124,6 +124,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-22 04:30:** Batch G slice 6 landed 8cfa9f3a (`MealPlanningManager` 565 → 517). Next: Inbox 🟡 Groceries amounts at the edges (BACKLOG, challenger 2026-12-22): red test first — restoring a line of `Int.max` g then adding 1 g must not crash — own branch. Then Batch G slice 7 — `KitchenInventoryManager` (393 lines). First re-check owner tickets, Inbox 🔴 and 🐞. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 03:35:** weights past 999 landed 295550b6. Next: Batch G slice 6 — `MealPlanningManager` (565 lines): list its pure functions and uncalled members, characterise first, own branch. First re-check owner tickets, Inbox 🔴 and 🐞. CI lane: UI shards 2/4 and 3/4 of 50954232731 were cut by the step caps with no test failure; read nightly 50959242307's shards before raising a cap. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 02:40:** Batch G slice 5 landed ff8a5a66 (`KitchenShoppingView` 395 → 319). Next: Inbox 🟡 Groceries caps weights at 999 (user-visible, blocks launch): red test first — 600 g + 600 g must read 1,200 g on the list and leave no plan card — own branch. Then Batch G slice 6 — `MealPlanningView+Actions` (292) or `MealPlanningManager` (565); `TodayView` is gone. CI lane: Screenshots failed or wedged 5 runs out of 5 on 21–22 Dec; images can be read from a failed UI shard instead (`gh api …/artifacts/<id>/zip`, PNGs in `TestResults.xcresult/Data`). Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-21 23:00:** Batch G slice 4 landed ae4e0671 (`ShoppingListManager` 408 → 320). Next: Batch G slice 5 — `KitchenShoppingView` (395 lines; `MealPlanningView` is already 288): list the pure functions and subviews to extract, characterise first, own branch, Screenshots looked at (UI). First re-check owner tickets, Inbox 🔴 and 🐞. Batch H (5) still waits for `agent/recently-deleted-v2`.

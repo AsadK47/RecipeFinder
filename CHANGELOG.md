@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-22 · The meal planner's matching rules have their own home · 8cfa9f3a
+- For you: Plan keeps one meal per slot when two devices plan the same night, and planned meals follow a renamed recipe, exactly as before.
+- Behind the build: both rules moved out of the meal planner into two small pieces, ten new tests cover which plan is kept and what it takes from the other, and one unused function was removed.
+
 ## 2026-12-22 · Groceries keeps the full weight · 295550b6
 - For you: grams and millilitres now add up past 999, so 600 g of chicken on your list plus 600 g from your plan reads 1200 g.
 - Behind the build: one limit per unit is shared by adding, the plan's card and the amount sheet; the new tests failed on the old code first, then passed.
