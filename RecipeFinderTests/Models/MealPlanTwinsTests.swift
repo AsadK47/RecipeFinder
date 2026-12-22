@@ -29,8 +29,8 @@ struct MealPlanTwinsTests {
         #expect(rank(plan(planned: 1_000)) < rank(plan(planned: 2_000, cooked: true, weekly: true)))
     }
 
-    /// 9 s and 1,790,000,000 s differ in digits, so an unpadded number would sort them the wrong way round as text.
-    @Test(arguments: [(older: 1_000.0, newer: 1_000.01), (older: 9.0, newer: 1_790_000_000.0)])
+    /// Planned at 0 s the rank's number has 14 digits, later ones 13: unpadded, they'd sort the wrong way round as text.
+    @Test(arguments: [(older: 1_000.0, newer: 1_000.01), (older: 0.0, newer: 1_790_000_000.0)])
     func theMostRecentlyPlannedIsKept(older: TimeInterval, newer: TimeInterval) {
         #expect(rank(plan(planned: newer)) < rank(plan(planned: older)))
     }
@@ -39,6 +39,15 @@ struct MealPlanTwinsTests {
         let low = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000001"))
         let high = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000002"))
         #expect(rank(plan(id: low)) < rank(plan(id: high)))
+    }
+
+    /// The usual fold: the cooked plan is the one kept, so an uncooked twin mustn't clear its Made it.
+    @Test func aCookedKeptPlanStaysCooked() {
+        #expect(fold(plan(cooked: true), [plan()]).isCompleted)
+    }
+
+    @Test func aWeeklyKeptPlanStaysWeekly() {
+        #expect(fold(plan(weekly: true), [plan()]).isRecurring)
     }
 
     @Test func theKeptPlanStaysWeeklyIfAnyTwinWas() {
