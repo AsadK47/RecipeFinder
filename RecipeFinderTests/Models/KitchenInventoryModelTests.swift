@@ -148,8 +148,8 @@ final class KitchenInventoryModelTests: XCTestCase {
         #expect(try BackupCodec.makeDecoder().decode(KitchenInventoryModel.self, from: json(amount)).quantity == expected)
     }
 
-    @Test("A backup's odd restock level is read or left off", arguments: [
-        ("0.5", 0.5), (#""2""#, 2), (#""a few""#, nil), (#""inf""#, nil), ("[]", nil), ("null", nil),
+    @Test("A backup's odd restock level keeps the row tracked", arguments: [
+        ("0.5", 0.5), (#""2""#, 2), (#""a few""#, 0), (#""inf""#, 0), ("[]", 0), ("null", nil),
     ] as [(String, Double?)])
     func oddBackupRestockLevelsStillDecode(_ amount: String, _ expected: Double?) throws {
         let row = try BackupCodec.makeDecoder().decode(KitchenInventoryModel.self, from: json("1", minimum: amount))
@@ -177,7 +177,13 @@ final class KitchenInventoryModelTests: XCTestCase {
         #expect(throws: DecodingError.self) { try decoder.decode(KitchenInventoryModel.self, from: data) }
     }
 
-    @Test("A damaged iCloud row can still be backed up", arguments: [Double.infinity, -.infinity, .nan])
+    @Test func aNotANumberAmountReadsAsADefault() {
+        let milk = KitchenInventoryModel(name: "Milk", category: .dairy, quantity: .nan, unit: "", minimumQuantity: .nan)
+        #expect(milk.quantity == 1)
+        #expect(milk.minimumQuantity == 0)
+    }
+
+    @Test("A damaged iCloud row can still be backed up", arguments: [Double.infinity, -.infinity])
     func aDamagedStoredRowCanBeBackedUp(_ amount: Double) throws {
         let store = CoreDataKitchenStore(persistence: PersistenceController(inMemory: true))
         var milk = KitchenInventoryModel(name: "Milk", category: .dairy, quantity: 2, unit: "pint")
@@ -190,6 +196,7 @@ final class KitchenInventoryModelTests: XCTestCase {
 
         #expect(restored.kitchenInventory.map(\.name) == ["Milk"])
         #expect(restored.kitchenInventory.map(\.quantity) == [1])
-        #expect(restored.kitchenInventory.map(\.minimumQuantity) == [nil])
+        #expect(restored.kitchenInventory.map(\.minimumQuantity) == [0])
+        #expect(!restored.kitchenInventory.contains(where: UseByDate.isDateOnly))
     }
 }

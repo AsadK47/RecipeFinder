@@ -23,9 +23,10 @@ struct KitchenInventoryModel: Identifiable, Codable, Hashable {
         quantity.isFinite ? quantity : 1
     }
 
-    /// No restock level when it isn't a real number, for the same reason.
+    /// 0 when the restock level isn't a real number, for the same reason. Not nil: `UseByDate.isDateOnly` reads nil as a
+    /// row that may be deleted with its date.
     private static func finiteMinimum(_ minimum: Double?) -> Double? {
-        minimum.flatMap { $0.isFinite ? $0 : nil }
+        minimum.map { $0.isFinite ? $0 : 0 }
     }
 
     init(

@@ -24,14 +24,13 @@ extension KeyedDecodingContainer {
         return 1
     }
 
-    /// As `backupAmount(forKey:)` for an amount a line may not have: missing is nil, unreadable is nil and logged.
+    /// As `backupAmount(forKey:)` for an amount a line may not have: missing is nil, unreadable is 0 and logged.
     func optionalBackupAmount(forKey key: Key) -> Double? {
         if let amount = readableAmount(forKey: key) { return amount }
-        // `try?`: only tells "missing" from "unreadable" for the log.
-        if contains(key), (try? decodeNil(forKey: key)) != true {
-            backupAmountLogger.error("⚠️ Backup amount '\(key.stringValue, privacy: .public)' unreadable, leaving it off")
-        }
-        return nil
+        // `try?`: only tells "missing" from "unreadable".
+        guard contains(key), (try? decodeNil(forKey: key)) != true else { return nil }
+        backupAmountLogger.error("⚠️ Backup amount '\(key.stringValue, privacy: .public)' unreadable, using 0")
+        return 0
     }
 
     private func readableAmount(forKey key: Key) -> Double? {
