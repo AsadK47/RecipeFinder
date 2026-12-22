@@ -35,7 +35,7 @@ RecipeFinderTests/Models/SmartCollectionTests.swift date-with-calendar ×3 — b
 RecipeFinderTests/Models/SundayPlanNudgeTests.swift date-with-calendar ×4 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
 RecipeFinderTests/Models/TonightDinnerTests.swift date-with-calendar ×1 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
 RecipeFinderTests/Persistence/Managers/KitchenInventoryManagerTests.swift date-with-calendar ×8 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
-RecipeFinderTests/Persistence/Managers/MealPlanningManagerTests.swift date-with-calendar ×56 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
+RecipeFinderTests/Persistence/Managers/MealPlanningManagerTests.swift date-with-calendar ×54 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
 RecipeFinderTests/Persistence/Managers/MealReminderSchedulingTests.swift date-with-calendar ×4 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
 RecipeFinderTests/Utilities/Notes/NotificationManagerTests.swift date-with-calendar ×3 — baseline 2026-12-16; Inbox 🟡 Date() beside Calendar.current audit
 RecipeFinderTests/Persistence/Managers/TestManagers.swift meal-planning-direct-init ×1 — the factory itself
