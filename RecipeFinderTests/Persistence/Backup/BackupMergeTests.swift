@@ -207,8 +207,10 @@ import Foundation
         #expect(merged.photoNames == ["RecipeImages/x.jpg"])
     }
 
-    /// `recipe` as a backup file reads it back once every "lentils" amount in the file is unreadable.
-    private static func withUnreadableLentils(_ recipe: RecipeModel) throws -> RecipeModel {
+    /// Restores `recipe` onto the untouched sample `stored` from a file whose "lentils" amounts are all unreadable.
+    private static func restoreWithUnreadableLentils(
+        _ recipe: RecipeModel, onto stored: RecipeModel
+    ) throws -> [RecipeModel] {
         let good = try BackupCodec.encode(BackupArchive(recipes: [recipe]))
         var object = try #require(try JSONSerialization.jsonObject(with: good) as? [String: Any])
         var recipes = try #require(object["recipes"] as? [[String: Any]])
@@ -217,23 +219,23 @@ import Foundation
             line["name"] as? String == "lentils" ? line.merging(["baseQuantity": "a few"]) { _, new in new } : line
         }
         object["recipes"] = recipes
-        let restored = try BackupCodec.decode(JSONSerialization.data(withJSONObject: object))
-        return try #require(restored.recipes.first)
+        let data = try JSONSerialization.data(withJSONObject: object)
+        return BackupMerge.restoredUserState(
+            existing: [stored], incoming: try BackupCodec.decode(data).recipes,
+            unreadableAmounts: try BackupCodec.unreadableAmounts(in: data)
+        ) { _ in true }
     }
 
     /// Challenger 2026-12-22: the damaged amount read as 0, counted as the cook's edit and replaced the good one.
     @Test func restoredUserState_unreadableAmountLeavesTheStoredSampleAlone() throws {
         let stored = Self.sample(id: UUID())
-        let backup = try Self.withUnreadableLentils(stored)
-
-        #expect(BackupMerge.restoredUserState(existing: [stored], incoming: [backup]) { _ in true }.isEmpty)
+        #expect(try Self.restoreWithUnreadableLentils(stored, onto: stored).isEmpty)
     }
 
     @Test func restoredUserState_unreadableAmountKeepsTheStoredAmountAndTheBackupsEdits() throws {
         let id = UUID()
-        let backup = try Self.withUnreadableLentils(Self.sample(id: id, steps: ["my way"]))
-
-        let updates = BackupMerge.restoredUserState(existing: [Self.sample(id: id)], incoming: [backup]) { _ in true }
+        let updates = try Self.restoreWithUnreadableLentils(
+            Self.sample(id: id, steps: ["my way"]), onto: Self.sample(id: id))
 
         let merged = try #require(updates.first)
         #expect(merged.instructions == ["my way"])
@@ -256,8 +258,7 @@ import Foundation
         var grouped = stored
         grouped.ingredients[0].section = "For the sauce"
 
-        let updates = BackupMerge.restoredUserState(
-            existing: [stored], incoming: [try Self.withUnreadableLentils(grouped)]) { _ in true }
+        let updates = try Self.restoreWithUnreadableLentils(grouped, onto: stored)
 
         #expect(updates.isEmpty)
     }
@@ -268,8 +269,7 @@ import Foundation
         ])
         let stored = Self.sample(id: backup.id)
 
-        let updates = BackupMerge.restoredUserState(
-            existing: [stored], incoming: [try Self.withUnreadableLentils(backup)]) { _ in true }
+        let updates = try Self.restoreWithUnreadableLentils(backup, onto: stored)
 
         #expect(updates.first?.baseServings == 8)
         #expect(updates.first?.ingredients.map(\.baseQuantity) == [0])
@@ -280,9 +280,8 @@ import Foundation
         let id = UUID()
         var stored = Self.sample(id: id)
         stored.ingredients = [1, 3].map { Ingredient(baseQuantity: $0, unit: "cup", name: "lentils") }
-        let backup = try Self.withUnreadableLentils(Self.sample(id: id, steps: ["my way"]))
 
-        let updates = BackupMerge.restoredUserState(existing: [stored], incoming: [backup]) { _ in true }
+        let updates = try Self.restoreWithUnreadableLentils(Self.sample(id: id, steps: ["my way"]), onto: stored)
 
         #expect(updates.first?.ingredients.map(\.baseQuantity) == [0])
     }

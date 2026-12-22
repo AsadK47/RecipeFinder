@@ -137,4 +137,27 @@ enum BackupCodec {
         }
         return archive
     }
+
+    /// Ids of the recipe ingredients whose amount `data` holds but can't give. `decode` reads those as 0, which a recipe
+    /// may also say on purpose, so a restore needs the list to tell the two apart (`BackupMerge.restoredUserState`).
+    static func unreadableAmounts(in data: Data) throws -> Set<UUID> {
+        let recipes = try makeDecoder().decode(AmountProbe.self, from: data).recipes
+        return Set(recipes.flatMap(\.ingredients).filter { !$0.isReadable }.map(\.id))
+    }
+
+    /// The part of a backup file `unreadableAmounts(in:)` reads.
+    private struct AmountProbe: Decodable {
+        struct Recipe: Decodable { let ingredients: [Line] }
+        struct Line: Decodable {
+            let id: UUID
+            let isReadable: Bool
+
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: Ingredient.CodingKeys.self)
+                id = try c.decode(UUID.self, forKey: .id)
+                isReadable = c.hasReadableAmount(forKey: .baseQuantity)
+            }
+        }
+        let recipes: [Recipe]
+    }
 }

@@ -85,6 +85,26 @@ import Foundation
         #expect(fetched?.name == "Lasagne")
     }
 
+    /// Without the unreadable ids the 0 is the cook's own edit and replaces the sample's amount.
+    @Test func mergeRecipes_keepsAnUntouchedSamplesAmountWhenTheBackupsIsUnreadable() throws {
+        var starter = try #require(SeedRecipeProvider.recipes.first)
+        starter.isSampleRecipe = true
+        let line = try #require(starter.ingredients.firstIndex { $0.baseQuantity > 0 })
+        let good = starter.ingredients[line]
+        var backup = starter
+        backup.ingredients[line] = good.withAmount(0, unit: good.unit)
+
+        func amountAfterRestore(unreadable: Set<UUID>) -> Double? {
+            let controller = PersistenceController(inMemory: true)
+            controller.saveRecipeModel(starter)
+            controller.mergeRecipes([backup], unreadableAmounts: unreadable)
+            return controller.fetchRecipes().first { $0.id == starter.id }?.ingredients[line].baseQuantity
+        }
+
+        #expect(amountAfterRestore(unreadable: [good.id]) == good.baseQuantity)
+        #expect(amountAfterRestore(unreadable: []) == 0)
+    }
+
     @Test func mergeRecipes_withSameId_restoresCooksFavouriteAndRating() {
         let controller = PersistenceController(inMemory: true)
         let id = UUID()

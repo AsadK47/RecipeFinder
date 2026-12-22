@@ -33,6 +33,10 @@ extension KeyedDecodingContainer {
         return 0
     }
 
+    func hasReadableAmount(forKey key: Key) -> Bool {
+        readableAmount(forKey: key)?.isFinite == true
+    }
+
     private func readableAmount(forKey key: Key) -> Double? {
         // `try?`: a miss here is the next form to try; callers log the unreadable case.
         if let amount = try? decode(Double.self, forKey: key) { return amount }

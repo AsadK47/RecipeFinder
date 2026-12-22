@@ -4,7 +4,7 @@ import Foundation
 @MainActor
 protocol RecipeBackupStore {
     func fetchRecipes() -> [RecipeModel]
-    func mergeRecipes(_ incoming: [RecipeModel])
+    func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID>)
 }
 
 extension PersistenceController: RecipeBackupStore {}
@@ -53,8 +53,8 @@ struct BackupService {
     }
 
     /// Merge an archive into the current library, non-destructively.
-    func restore(_ archive: BackupArchive) {
-        recipeStore.mergeRecipes(archive.recipes)
+    func restore(_ archive: BackupArchive, unreadableAmounts: Set<UUID> = []) {
+        recipeStore.mergeRecipes(archive.recipes, unreadableAmounts: unreadableAmounts)
         shopping.merge(archive.shoppingList)
         kitchen.merge(items: archive.kitchenItems, inventory: archive.kitchenInventory)
         mealPlans.merge(archive.mealPlans)
@@ -72,6 +72,7 @@ struct BackupService {
 
     /// Decodes backup-file bytes (enforcing the schema-version guard) and restores them.
     func importData(_ data: Data) throws {
-        restore(try BackupCodec.decode(data))
+        let archive = try BackupCodec.decode(data)
+        restore(archive, unreadableAmounts: try BackupCodec.unreadableAmounts(in: data))
     }
 }

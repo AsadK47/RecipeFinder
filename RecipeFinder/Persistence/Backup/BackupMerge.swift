@@ -45,16 +45,18 @@ enum BackupMerge {
     /// plain union kept the fresh copy and dropped the user's cooks, favourite, rating, tags and edits. Returns the
     /// stored recipes that change: state is merged (most cooks, latest cook, favourite if either, the stored rating
     /// unless unrated, tags unioned by `nameKey` — a backup's new tags tidied, blanks skipped); the backup's text replaces a stored copy only when that copy is an untouched
-    /// sample. Photos stay as stored — backups don't carry the image files.
+    /// sample. Photos stay as stored — backups don't carry the image files. `unreadableAmounts` are the backup's
+    /// ingredient ids from `BackupCodec.unreadableAmounts(in:)`.
     static func restoredUserState(
         existing: [RecipeModel],
         incoming: [RecipeModel],
+        unreadableAmounts: Set<UUID> = [],
         isPristineSample: (RecipeModel) -> Bool
     ) -> [RecipeModel] {
         let incomingByID = Dictionary(incoming.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return existing.compactMap { stored in
-            guard let backup = incomingByID[stored.id].map({ fillingUnreadableAmounts(in: $0, from: stored) })
-            else { return nil }
+            guard let incoming = incomingByID[stored.id] else { return nil }
+            let backup = filling(unreadableAmounts, in: incoming, from: stored)
             let takeText = isPristineSample(stored) && !BundledRecipeCatalog.hasSameContent(stored, backup)
             var merged = takeText ? backup : stored
             merged.id = stored.id
@@ -79,11 +81,13 @@ enum BackupMerge {
     /// `backup` with each amount its file couldn't give taken from the stored line of the same food and unit (groups
     /// aside, as in `hasSameContent`). Without it the 0 counted as the cook's edit and replaced a good amount. Left at
     /// 0 when no one line matches, or when the servings differ and the stored amount would be for another size.
-    private static func fillingUnreadableAmounts(in backup: RecipeModel, from stored: RecipeModel) -> RecipeModel {
+    private static func filling(
+        _ unreadableAmounts: Set<UUID>, in backup: RecipeModel, from stored: RecipeModel
+    ) -> RecipeModel {
         guard backup.baseServings == stored.baseServings else { return backup }
         var filled = backup
         filled.ingredients = backup.ingredients.map { line in
-            guard line.hasUnreadableAmount else { return line }
+            guard unreadableAmounts.contains(line.id) else { return line }
             let matches = stored.ingredients.filter { $0.name == line.name && $0.unit == line.unit }
             guard matches.count == 1, let match = matches.first else { return line }
             return line.withAmount(match.baseQuantity, unit: line.unit)

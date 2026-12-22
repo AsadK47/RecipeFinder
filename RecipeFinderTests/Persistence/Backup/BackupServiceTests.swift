@@ -11,7 +11,9 @@ import Foundation
         var recipes: [RecipeModel]
         init(_ recipes: [RecipeModel] = []) { self.recipes = recipes }
         func fetchRecipes() -> [RecipeModel] { recipes }
-        func mergeRecipes(_ incoming: [RecipeModel]) {
+        private(set) var unreadableAmounts: Set<UUID> = []
+        func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID>) {
+            self.unreadableAmounts = unreadableAmounts
             recipes = BackupMerge.mergedRecipes(existing: recipes, incoming: incoming)
         }
     }
@@ -164,6 +166,21 @@ import Foundation
         #expect(dest.shopping.items.contains { $0.name == "Milk" })
         #expect(dest.mealPlans.mealPlans.contains { $0.recipeName == "Soup" })
         #expect(dest.collections.collections.contains { $0.name == "Weeknight Dinners" })
+    }
+
+    @Test func importData_tellsTheRecipeStoreWhichAmountsAreUnreadable() throws {
+        let flour = Ingredient(baseQuantity: 300, unit: "g", name: "flour")
+        let salt = Ingredient(baseQuantity: 0, unit: "", name: "salt")
+        let bread = TestFixtures.recipe(name: "Bread", ingredients: [flour, salt])
+        let good = String(decoding: try BackupCodec.encode(BackupArchive(recipes: [bread])), as: UTF8.self)
+        let damaged = good.replacingOccurrences(of: "\"baseQuantity\" : 300", with: "\"baseQuantity\" : \"a few\"")
+        try #require(damaged != good)
+
+        let dest = Self.makeHarness()
+        try dest.service.importData(Data(damaged.utf8))
+
+        #expect(dest.recipeStore.recipes.map(\.name) == ["Bread"])
+        #expect(dest.recipeStore.unreadableAmounts == [flour.id])
     }
 
     @Test func importData_rejectsGarbage() {
