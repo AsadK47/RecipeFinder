@@ -299,3 +299,61 @@ struct LabelledTimeCommaTests {
         #expect(pasted(line)?.prepTime == minutes)
     }
 }
+
+/// A page's stat box often puts the number and its unit in separate blocks, which `cleanHTML` turns into two lines.
+@Suite("Labelled times with the unit on the next line")
+struct LabelledTimeNextLineUnitTests {
+    static let amounts: [(String, Int)] = [
+        ("2\nhours", 120),
+        ("2\nhrs", 120),
+        ("1\nhour", 60),
+        ("45\nminutes", 45),
+        ("1 1/2\nhours", 90),
+        ("1½\nhours", 90),
+        ("2-3\nhours", 180),
+        ("1,5\nhours", 90),
+        ("1,440\nminutes", 1440),
+    ]
+
+    @Test("Web text reads the unit", arguments: amounts)
+    func webReadsUnit(amount: String, minutes: Int) {
+        #expect(RecipeParser.extractTime(from: "Cook time: \(amount)\nServes 4", type: .cook) == minutes)
+        #expect(RecipeParser.extractTime(from: "Prep time\n\(amount)\nServes 4", type: .prep) == minutes)
+    }
+
+    @Test("Pasted text reads the unit", arguments: amounts)
+    func pastedReadsUnit(amount: String, minutes: Int) {
+        #expect(pastedCookTime("Cook time: \(amount)") == minutes)
+    }
+
+    @Test("A stat box's number and unit in separate blocks read as one time")
+    func statBoxReadsWhole() {
+        let text = RecipeParser.cleanHTML("<div>Cook time</div><div>2</div><div>hours</div><div>Serves 4</div>")
+        #expect(RecipeParser.extractTime(from: text, type: .cook) == 120)
+    }
+
+    @Test("A next line that isn't a time unit leaves the number as it is", arguments: [
+        ("Cook time: 20\nHeat the oven", 20),
+        ("Cook time: 20\n2 onions", 20),
+        ("Cook time: 20\nMedium heat", 20),
+        ("Cook time: 1,5\nHeat the oven", 1),
+    ])
+    func otherNextLineIsNoUnit(line: String, minutes: Int) {
+        #expect(pastedCookTime(line) == minutes)
+    }
+
+    private func pastedCookTime(_ timeLine: String) -> Int? {
+        TextRecipeParser.parse("""
+        Beef Stew
+        \(timeLine)
+
+        Ingredients
+        500 g beef
+        2 onions
+
+        Method
+        1. Brown the beef.
+        2. Add the onions and simmer.
+        """)?.cookTime
+    }
+}

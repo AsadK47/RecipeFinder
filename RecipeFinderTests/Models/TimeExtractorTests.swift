@@ -231,6 +231,11 @@ struct TimeExtractorTests {
         #expect(TimeExtractor.extractMinutes(from: atLimit + "z") == 0)
     }
 
+    @Test("A note on the line after a bare number is no unit", arguments: ["30\nHands-on", "30\nhot oven"])
+    func noteOnNextLineIsNoUnit(input: String) {
+        #expect(TimeExtractor.extractMinutes(from: input) == 30)
+    }
+
     @Test("Non-durations extract to zero", arguments: ["N/A", "", "unknown"])
     func nonDuration_returnsZero(input: String) {
         #expect(TimeExtractor.extractMinutes(from: input) == 0)
