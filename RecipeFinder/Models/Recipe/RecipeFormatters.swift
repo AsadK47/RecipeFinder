@@ -90,14 +90,27 @@ enum NumberText {
                                          options: .regularExpression)
     }
 
+    /// A comma between two numbers written with no space after it, which `joiningTimeCommas` would read as one amount:
+    /// after an oven setting ("gas mark 4,2 hours", "180,120 minutes"), before a single unit ("Prep 5,1 hour cook"),
+    /// and where the hours would be an unlikely decimal ("Prep 30,2 hours cook"): from 10 up only ",5" and quarters
+    /// are decimals, from 20 up only ",0".
+    private static let listComma: String = {
+        let gasMark = #"\b(?:gas|mark)\b[ \t]*+(?::[ \t]*+)?(?:\d[ \t]*+(?:[-–—/]|to\b|or\b)[ \t]*+)?\d{1,2}(?=,\d)"#
+        let hours = #"\s*(?:(?:[-–—]|to\b|or\b)\s*[\d.,]+\s*)?h"#
+        let before = #"[1-9]\d\d(?=,[1-9]\d\d(?!,?\d))|\d{1,2}(?=,1[\s-]*(?:hour|minute)\b)"#
+            + #"|1\d(?=,[1-46-9]"# + hours + #")|[2-9]\d(?=,[1-9]\d?"# + hours + ")"
+        return "(?:" + gasMark + #"|(?<![\d.,])(?:"# + before + ")),"
+    }()
+
     /// A comma inside a time's amount: thousands go ("1,440 minutes" → "1440 minutes"), a decimal comma becomes a point
     /// ("1,5 hours" → "1.5 hours"). Two decimals count only as quarters of an hour ("1,25 hours", "1,25-1,5
-    /// hours"), because "gas mark 4,25 minutes" is two numbers; so is a run ("1,2,3"). For times only: ingredient amounts also
-    /// weigh the unit (`IngredientLineParser.joiningThousands`).
+    /// hours"), because "steps 4,25 minutes" is two numbers; so is a run ("1,2,3"). A `listComma` gets the space it lacks.
+    /// For times only: ingredient amounts also weigh the unit (`IngredientLineParser.joiningThousands`).
     static func joiningTimeCommas(_ text: String) -> String {
         // Most steps have commas but none inside a number: skip the slower rewriting.
         guard text.contains(","), text.range(of: #"\d,\d"#, options: .regularExpression) != nil else { return text }
         return text
+            .replacingOccurrences(of: listComma, with: "$0 ", options: [.regularExpression, .caseInsensitive])
             .replacing(/(^|[^\d.,])([1-9]\d{0,2}(?:,\d{3})+)(?!,?\d)/) { match in
                 "\(match.output.1)\(match.output.2.filter { $0 != "," })"
             }
