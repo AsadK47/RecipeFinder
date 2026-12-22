@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-22 11:35 Inbox 🟡 Damaged amounts (j) recipe times: `agent/recipe-time-floor`. Pre-mortem: (1) an enormous negative time still traps → `-100000000000000000000 min` reads 0; (2) opposite enormous hours sum to not-a-number and trap → `1e308 h, -1e308 h` reads 0; (3) an ordinary or very long time changes → existing `TimeExtractorTests` plus `1e20 min` reads 1,000,000.
 - ✅ builder agent 2026-12-22 10:35 Inbox 🟡 Damaged amounts (f) suggested amounts: `agent/estimate-amount-cap` **landed** b2d95274 (green 51039405134; red rerun 51035928840 pending; BACKLOG Log). Leftovers `agent/estimate-amount-cap`, `-red`.
 - 🚧 builder agent 2026-12-22 09:35 Inbox 🟡 Damaged amounts (c) + (h) backup amounts: `agent/backup-amount-decode`. Pre-mortem: (1) one odd amount still stops the restore → `decode_damagedAmounts_stillRestoreEverything`; (2) a good amount changes → existing round-trip and range tests, plus "2" as text reads 2; (3) a part grocery amount rounds down to too little → `1.5` reads 2.
 - ✅ builder agent 2026-12-22 08:35 Inbox 🟡 Damaged amounts (e) step timer: `agent/step-timer-cap` **landed** 09e3c4c8 (green 51015052155; crash *unconfirmed*, no red run finished; BACKLOG Log). Leftovers `agent/step-timer-cap`, `-red`.
