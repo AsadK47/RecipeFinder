@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-22 01:35 Inbox 🟡 Groceries caps weights at 999: `agent/weight-cap` (one cap per unit: counts 999, g/ml higher; add, plan card, amount sheet, manager guards).
 - ✅ builder agent 2026-12-21 23:35 Smell Batch G slice 5: `agent/groceries-screen-parts` **landed** ff8a5a66 (green 50936867827 att 2; BACKLOG Log).
 - ✅ builder agent 2026-12-21 22:35 Smell Batch G slice 4: `agent/shopping-list-edits` **landed** ae4e0671 (green 50916629828; BACKLOG Log).
 - ✅ builder agent 2026-12-21 21:35 Smell Batch G slice 3: `agent/kitchen-item-file` **landed** c5fe7f2a (green 50905141946; BACKLOG Log).
