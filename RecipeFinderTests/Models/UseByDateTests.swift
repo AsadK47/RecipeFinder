@@ -126,6 +126,13 @@ struct UseByDateTests {
         #expect(result.replaced == [current])
     }
 
+    @Test("A tracked row without a date isn't a \"No date\": the estimate stands")
+    func undatedTrackedRowKeepsTheEstimate() {
+        let item = atHome("Milk", "Dairy & Eggs", added: 0)
+        let useBy = UseByDate.useBy(for: item, inventory: [trackedMilk(expires: nil)], calendar: calendar)
+        #expect(useBy == UseBy(day: day(7), isEstimate: true))
+    }
+
     @Test("A tracked row alone is still the item's set date")
     func trackedRowAloneStillCounts() {
         let item = atHome("Milk", "Dairy & Eggs", added: 0)
