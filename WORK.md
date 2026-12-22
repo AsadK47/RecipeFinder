@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-22 20:35 Inbox 🟡 Damaged amounts (cc) list commas before a time: `agent/list-comma-times`. Pre-mortem: (1) a real decimal or thousands comma stops joining → `commasInAmounts` (both suites), `LabelledTimeCommaTests.amounts`; (2) a gas mark or oven temperature still joins → `ovenSettingStaysApart`; (3) pasted and timer text differ → `listCommaLeavesTheLabelledTime`.
 - ✅ builder agent 2026-12-22 19:35 Inbox 🟡 Damaged amounts (z) commas in labelled times: `agent/labelled-time-commas` **landed** 3bb12efd (green 51152350574; BACKLOG Log). Leftovers `agent/labelled-time-commas`, `-red`.
 - ✅ builder agent 2026-12-22 18:35 Inbox 🟡 Damaged amounts (x) the cook's own date beside a tracked row: `agent/set-row-cooks-date` **landed** 823adaed (green 51139475890; BACKLOG Log). Leftovers `agent/set-row-cooks-date`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-22 17:35 Inbox 🟡 Damaged amounts (w) use-by reminders after a restore: `agent/restore-use-by-reminders` **landed** c3568a72 (green 51125845195; BACKLOG Log). Leftovers `agent/restore-use-by-reminders`, `-red`, `-red2`.
