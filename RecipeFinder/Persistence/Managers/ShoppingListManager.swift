@@ -159,19 +159,10 @@ final class ShoppingListManager: ShoppingListManaging {
         if merged != stores { saveStores(merged) }
     }
 
-    /// Adds a recipe's ingredients, merging duplicates by name; fractional quantities round to nearest whole, within what a line holds.
+    /// Adds a recipe's ingredients as the recipe page does, at the servings the recipe is set to.
     @discardableResult
     func addIngredients(from recipe: RecipeModel) -> RecipeShoppingList.AddResult {
-        var result = RecipeShoppingList.AddResult()
-        for ingredient in recipe.ingredients where !ingredient.name.trimmed.isEmpty {
-            let qty = ShoppingListModel.wholeQuantity(ingredient.baseQuantity, unit: ingredient.unit)
-            if addItem(name: ingredient.name, quantity: qty, unit: ingredient.unit, category: nil) {
-                result.added += 1
-            } else {
-                result.atLimit += 1
-            }
-        }
-        return result
+        RecipeShoppingList.add(recipe.ingredients, scaleFactor: recipe.scaleFactor, to: self)
     }
 
     /// Adds ingredients from every recipe, merging duplicates by name across all so shared ingredients accumulate quantity.
