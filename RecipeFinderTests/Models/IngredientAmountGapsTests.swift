@@ -187,25 +187,41 @@ struct IngredientAmountEstimateDraftTests {
     @Test("An edited amount is read as the recipe editor reads it", arguments: [
         ("1,500", "g", 1500.0), ("12,500", "ml", 12_500.0), ("1,250.5", "g", 1250.5), ("1,500", "", 1500.0),
         ("1,500", "kg", 1.5), ("1,500", " L ", 1.5), ("0,250", "l", 0.25), (",5", "tsp", 0.5), (" 1,5 ", "dl", 1.5),
-        (" 1,500 ", "g", 1500.0), ("½", "tsp", 0.5), ("1½", "tsp", 1.5)
+        (" 1,500 ", "g", 1500.0), ("5,", "g", 5.0), ("1,500,", "g", 1500.0), ("١,٥٠٠", "g", 1500.0), ("½", "tsp", 0.5), ("1½", "tsp", 1.5)
     ])
     func editsReadLikeTheEditor(text: String, unit: String, expected: Double) {
         let row = AmountEstimateDraftRow(index: 0, name: "Plain flour", quantityText: text, unit: unit)
         #expect(AmountEstimateDraft.estimates(from: [row]) == [AmountEstimate(index: 0, quantity: expected, unit: unit)])
     }
 
-    @Test("A suggestion never shows a bare point or rounds away to nothing", arguments: [
-        (1.999, "2"), (0.999, "1"), (2.001, "2"), (0.004, "0.004"), (0.015, "0.015"), (0.001, "0.001"), (10.5, "10.5"),
+    @Test("A suggestion never shows a bare point", arguments: [
+        (1.999, "2"), (0.999, "1"), (2.001, "2"), (0.1, "0.1"), (10.5, "10.5"),
         (1_500.25, "1500.25")
     ])
     func suggestionsShowWholeNumbers(quantity: Double, expected: String) throws {
         #expect(try amountText(for: quantity, unit: "g") == expected)
     }
 
-    @Test("A suggestion too small to show gives way to the next usable one")
-    func tinySuggestionGivesWay() throws {
+    @Test("A suggestion under a kilo or litre is in grams or millilitres, as the recipe page can show it", arguments: [
+        (0.004, "kg", "4", "g"), (0.125, " Kilograms ", "125", "g"), (0.015, "l", "15", "ml"), (0.5, "litres", "500", "ml"),
+        (1.0, "kg", "1", "kg"), (1.5, "l", "1.5", "l"), (0.5, "tsp", "0.5", "tsp")
+    ])
+    func smallKilosShowAsGrams(quantity: Double, unit: String, text: String, shownUnit: String) throws {
+        let request = try draftRequest()
+        let rows = AmountEstimateDraft.rows(for: request, ingredients: ingredients, estimates: [
+            AmountEstimate(index: 0, quantity: quantity, unit: unit)
+        ])
+        #expect(rows.first?.quantityText == text)
+        #expect(rows.first?.unit == shownUnit)
+        let saved = AmountEstimateApplier.apply(AmountEstimateDraft.estimates(from: rows), to: ingredients)
+        let shown = IngredientLineText.amount(for: saved[0], scaleFactor: 1, system: .metric)
+        #expect(shown.quantity != "0")
+    }
+
+    @Test("A suggestion too small to measure gives way to the next usable one", arguments: [0.004, 0.05, 0.099])
+    func tinySuggestionGivesWay(quantity: Double) throws {
         let rows = AmountEstimateDraft.rows(for: try draftRequest(), ingredients: ingredients, estimates: [
-            AmountEstimate(index: 0, quantity: 0.0004, unit: "kg"),
+            AmountEstimate(index: 0, quantity: quantity, unit: "tsp"),
             AmountEstimate(index: 0, quantity: 225, unit: "g")
         ])
         #expect(rows.first?.quantityText == "225")
