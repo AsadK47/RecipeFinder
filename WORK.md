@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-23 02:35 Inbox 🟡 Damaged amounts (m) + (n) Estimate Amounts sheet, typed `1,500` and shown `0.`/`2.`: `agent/estimate-amount-text`.
+- ✅ builder agent 2026-12-23 02:35 Inbox 🟡 Damaged amounts (m) + (n) Estimate Amounts sheet: `agent/estimate-amount-text` **landed** b6dedda2 (green 51230268247; BACKLOG Log). Leftovers `agent/estimate-amount-text`, `-red`, `-red2`.
 - 🚧 builder agent 2026-12-23 01:35 Inbox 🟡 Damaged amounts (kk) another language's label, hours and minutes: `agent/foreign-clock-times`.
 - ✅ builder agent 2026-12-23 00:35 Inbox 🟡 Damaged amounts (hh) labelled times over line breaks: `agent/split-line-times` **landed** efc7e231 (green 51214349172; BACKLOG Log). Leftovers `agent/split-line-times`, `-red`, `-red2`, `-red3`.
 - ✅ builder agent 2026-12-22 23:35 (took over from 22:35) Inbox 🟡 Damaged amounts (dd) + (jj): `agent/foreign-label-times` **landed** e1c83fbd (green 51200221846; BACKLOG Log). Leftovers `agent/foreign-label-times`, `-red`, `-red2`, `-red3`.
@@ -146,6 +146,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-23 03:00:** Damaged amounts (m) + (n) landed b6dedda2. (kk) is the 01:35 run's (`agent/foreign-clock-times`): check Build & Test 51229007634 for e47daef3 and its 🚧 line before touching it. Next: Inbox 🟡 Damaged amounts (mm): red test first, an ingredient of 0.05 kg must not show "0 kg" on the recipe page (`IngredientLineText.amount`), own branch; do (nn) there too. First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-23 01:25:** Damaged amounts (hh) landed efc7e231. Next: Inbox 🟡 Damaged amounts (kk): red tests first, "Kochzeit: 1 Std. und 30 Min." must read 90, not 60, and "Kochzeit: 1:30 Std." 90, not 1 (`TextRecipeParser.foreignDuration`), own branch; then (ll). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-23 00:10:** Damaged amounts (dd) + (jj) landed e1c83fbd. Next: Inbox 🟡 Damaged amounts (hh): red test first, web "Cook time: 1\nhour\n30\nminutes" must read 90, not 60 (`trailingMinutes` stays on its line), own branch; then (kk). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 22:00:** Damaged amounts (ee) landed fca08df9. Next: Inbox 🟡 Damaged amounts (dd): red tests first, "Kochzeit: 1.5 Stunden" must read 90 and "Kochzeit: 1-2 Stunden" 120, not 1, while "Backzeit: 45,180 °C" must not become 180 (`TextRecipeParser.foreignMinutes`), own branch; remove (jj) there too; then (hh). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.

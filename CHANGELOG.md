@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-23 · Estimate Amounts reads 1,500 as 1,500 · b6dedda2
+- For you: typing "1,500" g in Estimate Amounts now saves 1,500 g, "½" works there too, and small suggestions show in grams or millilitres, such as 4 g for 0.004 kg.
+- Behind the build: 18 checks failed on the old code before passing on the new, and two reviews caught "5," losing its amount in the first version.
+
 ## 2026-12-23 · Imports read times split over several lines · efc7e231
 - For you: importing a recipe that shows "1", "hour", "30" and "minutes" on separate lines now fills in 1 hour 30 minutes, and so does a pasted "1:30" with "hours" below it.
 - Behind the build: 31 checks failed on earlier code before passing on the final version, and two reviews caught a heading under "between 2 and 3" being read as the time's unit before this shipped.
