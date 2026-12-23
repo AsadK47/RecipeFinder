@@ -219,13 +219,15 @@ enum TextRecipeParser {
         let normalizedTitle = stripListMarker(lines.first ?? "").lowercased()
 
         // Skip the title line when classifying.
-        for line in lines.dropFirst() where !isMetadataLine(line) {
+        let content = lines.dropFirst().filter { !isMetadataLine($0) }
+        let stepIndices = numberedStepIndices(in: content)
+        for (index, line) in content.enumerated() {
             let stripped = stripListMarker(line)
             guard !stripped.isEmpty else { continue }
             if stripped.lowercased() == normalizedTitle && !looksLikeIngredient(line) { continue }
 
             // Numbered steps take priority (digit-led, else they'd match looksLikeIngredient); anything non-ingredient defaults to instruction, no verb whitelist.
-            if looksLikeNumberedStep(line) {
+            if stepIndices.contains(index) {
                 instructions.append(line)
             } else if looksLikeIngredient(line) {
                 ingredients.append(line)
@@ -245,13 +247,54 @@ enum TextRecipeParser {
     }
 
     private static func looksLikeNumberedStep(_ line: String) -> Bool {
-        // "1. Preheat…", "2) Mix…", "Step 3: …"
+        hasStepMarker(line) || startsWithNumberAndCapital(line)
+    }
+
+    /// "1. Preheat…", "2) Mix…", "Step 3: …"
+    private static func hasStepMarker(_ line: String) -> Bool {
         // `(?!\d)` so a decimal amount ("1.75 tbsp ghee") isn't read as list marker "1.".
-        if line.range(of: #"^(step\s+\d+|\d+[\.\)](?!\d))\s*"#, options: [.regularExpression, .caseInsensitive]) != nil {
-            return true
+        line.range(of: #"^(step\s+\d+|\d+[\.\)](?!\d))\s*"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    /// OCR drops the period ("1 Preheat oven…"); case-sensitive so "2 cups flour" isn't mistaken for a step.
+    private static func startsWithNumberAndCapital(_ line: String) -> Bool {
+        line.range(of: #"^\d+\s+[A-Z][a-z]"#, options: .regularExpression) != nil
+    }
+
+    /// Which of these lines are numbered steps. "2 Zwiebeln" and "2 Drain" have the same shape, so a number with no
+    /// period is a step when a line in its run of rising numbers (1, 2, 3…) has a step marker or reads as a sentence,
+    /// or when it is in the last run and no prose that could be the method follows.
+    private static func numberedStepIndices(in lines: [String]) -> Set<Int> {
+        var runs: [[Int]] = []
+        var previousNumber = Int.max
+        for (index, line) in lines.enumerated() where looksLikeNumberedStep(line) {
+            let number = Int(line.drop { !$0.isNumber }.prefix { $0.isNumber }) ?? Int.max
+            if number > previousNumber {
+                runs[runs.count - 1].append(index)
+            } else {
+                runs.append([index])
+            }
+            previousNumber = number
         }
-        // OCR drops the period ("1 Preheat oven…"); case-sensitive so "2 cups flour" isn't mistaken for a step.
-        return line.range(of: #"^\d+\s+[A-Z][a-z]"#, options: .regularExpression) != nil
+        guard let lastRun = runs.last, let lastIndex = lastRun.last else { return [] }
+        var steps = runs.filter { run in
+            run.contains { hasStepMarker(lines[$0]) || readsAsSentence(lines[$0]) }
+        }
+        if !lines.dropFirst(lastIndex + 1).contains(where: isUnnumberedProse) { steps.append(lastRun) }
+        return Set(steps.joined())
+    }
+
+    /// Ends like a sentence, or is too long for a food once its note ("…, peeled and sliced", "(400 g)") is gone.
+    private static func readsAsSentence(_ line: String) -> Bool {
+        let withoutNote = line.replacingOccurrences(of: #"\([^()]*\)|^(\d+\s+\S+(?:\s+\S+)?),.*$"#, with: "$1",
+                                                    options: .regularExpression)
+        return ".!?".contains(line.last ?? " ") || withoutNote.split(separator: " ").count >= 6
+    }
+
+    /// A line that could be the method itself: not a wrapped line's lowercase rest, a tip or a one-word "Enjoy!".
+    private static func isUnnumberedProse(_ line: String) -> Bool {
+        !looksLikeIngredient(line) && !isAsideLine(line) && line.first?.isLowercase != true
+            && line.split(separator: " ").count >= 2
     }
 
     // MARK: - Cleanup
