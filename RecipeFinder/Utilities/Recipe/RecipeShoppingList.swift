@@ -27,7 +27,9 @@ enum RecipeShoppingList {
     /// A grocery line: normalized buy-name, whole-number quantity (1 to the most a line holds) and unit, for the recipe scaled by
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
     static func item(from ingredient: Ingredient, scaleFactor: Double = 1) -> (name: String, quantity: Int, unit: String)? {
-        let name = IngredientNormalizer.normalize(ingredient.mainIngredientName)
+        let buyName = IngredientNormalizer.normalize(ingredient.mainIngredientName)
+        // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.
+        let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
         guard !name.isEmpty else { return nil }
 
         let unitKey = canonicalUnitKey(ingredient.unit)
