@@ -599,6 +599,7 @@
 		F3E9D249304835AA008BF231 /* SharedTextImporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D248304835AA008BF231 /* SharedTextImporterTests.swift */; };
 		F3E9D24B30487BD8008BF231 /* TextRecipeParserCaptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D24A30487BD8008BF231 /* TextRecipeParserCaptionTests.swift */; };
 		52AEDA9754F9405954814168 /* ForeignLabelTimeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C11A5E17761D478A9E243E /* ForeignLabelTimeTests.swift */; };
+		7E6A491F4E0E3694252C06AF /* SplitLineTimeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5F86D5EAE78E62F4D1B8FF /* SplitLineTimeTests.swift */; };
 		F3E9D24D30487E06008BF231 /* OnDeviceRecipeImportStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D24C30487E06008BF231 /* OnDeviceRecipeImportStatus.swift */; };
 		F3E9D24F30487E0A008BF231 /* OnDeviceRecipeImportStatusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D24E30487E0A008BF231 /* OnDeviceRecipeImportStatusTests.swift */; };
 		F3E9D25F30497270008BF231 /* KitchenShoppingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D25E30497270008BF231 /* KitchenShoppingView.swift */; };
@@ -1317,6 +1318,7 @@
 		F3E9D248304835AA008BF231 /* SharedTextImporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedTextImporterTests.swift; sourceTree = "<group>"; };
 		F3E9D24A30487BD8008BF231 /* TextRecipeParserCaptionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecipeParserCaptionTests.swift; sourceTree = "<group>"; };
 		C9C11A5E17761D478A9E243E /* ForeignLabelTimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForeignLabelTimeTests.swift; sourceTree = "<group>"; };
+		4D5F86D5EAE78E62F4D1B8FF /* SplitLineTimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitLineTimeTests.swift; sourceTree = "<group>"; };
 		F3E9D24C30487E06008BF231 /* OnDeviceRecipeImportStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceRecipeImportStatus.swift; sourceTree = "<group>"; };
 		F3E9D24E30487E0A008BF231 /* OnDeviceRecipeImportStatusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceRecipeImportStatusTests.swift; sourceTree = "<group>"; };
 		F3E9D25E30497270008BF231 /* KitchenShoppingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenShoppingView.swift; sourceTree = "<group>"; };
@@ -2288,6 +2290,7 @@
 				F3E9D248304835AA008BF231 /* SharedTextImporterTests.swift */,
 				F3E9D24A30487BD8008BF231 /* TextRecipeParserCaptionTests.swift */,
 				C9C11A5E17761D478A9E243E /* ForeignLabelTimeTests.swift */,
+				4D5F86D5EAE78E62F4D1B8FF /* SplitLineTimeTests.swift */,
 				F3E9D24E30487E0A008BF231 /* OnDeviceRecipeImportStatusTests.swift */,
 				F3E9D269304CA25C008BF231 /* IngredientWordMatcherTests.swift */,
 				E1A5F0010000000000000A03 /* EnglishPluralTests.swift */,
@@ -3518,6 +3521,7 @@
 				F3D4055C305643B40076834D /* PantryAlertsCategorisationTests.swift in Sources */,
 				F3E9D24B30487BD8008BF231 /* TextRecipeParserCaptionTests.swift in Sources */,
 				52AEDA9754F9405954814168 /* ForeignLabelTimeTests.swift in Sources */,
+				7E6A491F4E0E3694252C06AF /* SplitLineTimeTests.swift in Sources */,
 				F3FF62F4305C24CE0008B191 /* RecipeFileExporterTests.swift in Sources */,
 				A1F0E0C1D2B3A4F5E6D7C803 /* SharedFileOpenTests.swift in Sources */,
 				9E6C2C602FB4A4BE0083A08B /* ExtensionsTests.swift in Sources */,
