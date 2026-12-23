@@ -66,21 +66,32 @@ struct IngredientLineTextTests {
     }
 
     // Bug 2026-12-23: 0.05 kg read "0 kg", and 0.1 kg "⅛ kg" (125 g).
-    @Test("Part of a kilo or litre that no cooking fraction fits is in grams or millilitres", arguments: [
+    @Test("Part of a kilo or litre is in grams or millilitres", arguments: [
         (0.05, "kg", "50 g"), (0.004, "kg", "4 g"), (0.1, " Kilograms ", "100 g"), (0.3, "kg", "300 g"),
         (0.015, "l", "15 ml"), (0.35, "litres", "350 ml"),
-        (0.5, "kg", "½ kg"), (0.33, "l", "⅓ L"), (0.75, "kg", "¾ kg"), (1, "kg", "1 kg"), (1.5, "l", "1½ L")
+        (0.5, "kg", "500 g"), (0.33, "l", "330 ml"), (0.02, "kg", "20 g"), (1, "kg", "1 kg"), (1.5, "l", "1½ L")
     ])
     func partKilosReadInGrams(quantity: Double, unit: String, expected: String) {
         #expect(shown(quantity, unit, "stock", .metric) == expected)
     }
 
-    // Bug 2026-12-23: bundled recipes read "0 tsp" red pepper flakes, and "0 oz" baking soda in Imperial.
-    @Test("An amount too small for ⅛ still reads as an amount", arguments: [
-        (0.06, "tsp", MeasurementSystem.metric, "1/16 tsp"), (0.0625, "tsp", .imperial, "⅛ tsp"),
+    @Test("Changing the servings moves from grams to kilos once")
+    func servingsChangeUnitOnce() {
+        let squash = Ingredient(baseQuantity: 1.5, unit: "kg", name: "butternut squash")
+        let units = (1...12).map {
+            IngredientLineText.amount(for: squash, scaleFactor: Double($0) / 8, system: .metric).unit
+        }
+        #expect(units == Array(repeating: "g", count: 5) + Array(repeating: "kg", count: 7))
+    }
+
+    // Bug 2026-12-23: bundled recipes read "0 tsp" red pepper flakes, and in Imperial "½ oz" (14 g) for 1 g of baking soda.
+    @Test("A tiny amount reads as what it is", arguments: [
+        (0.06, "tsp", MeasurementSystem.metric, "1/16 tsp"), (0.0625, "tsp", .imperial, "1/16 tsp"),
+        (0.08, "tsp", .metric, "1/16 tsp"), (0.1, "tsp", .metric, "⅛ tsp"),
         (0.04, "tsp", .metric, "0.04 tsp"), (0.004, "tsp", .metric, "0.004 tsp"),
         (1, "g", .imperial, "1 g"), (0.3, "g", .imperial, "⅓ g"), (3, "g", .imperial, "3 g"),
-        (0.001, "kg", .imperial, "1 g"), (28, "g", .imperial, "1 oz"), (7, "g", .imperial, "¼ oz")
+        (0.001, "kg", .imperial, "1 g"), (28, "g", .imperial, "1 oz"), (7, "g", .imperial, "7 g"),
+        (11, "g", .imperial, "11 g"), (12, "g", .imperial, "½ oz")
     ])
     func tinyAmountsStillRead(quantity: Double, unit: String, system: MeasurementSystem, expected: String) {
         #expect(shown(quantity, unit, "baking soda", system) == expected)
