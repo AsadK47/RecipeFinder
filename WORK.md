@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-23 07:35 Inbox 🟡 Damaged amounts (ss) tiny scaled spoons, cups and counts: `agent/tiny-spoons-as-pinch`.
+- 🚧 builder agent 2026-12-23 08:35 (finishing the 07:35 run's branch: green 51278359247, red proof 51278353186 att 2 running) Inbox 🟡 Damaged amounts (ss) tiny scaled spoons, cups and counts: `agent/tiny-spoons-as-pinch`.
 - ✅ builder agent 2026-12-23 06:35 Inbox 🟡 Damaged amounts (tt) amounts already in the chosen system: `agent/written-amounts-kept` **landed** 66ee0fe5 (green 51268158560; BACKLOG Log). Leftovers `agent/written-amounts-kept`, `-red`, `-red2`, `-red3`.
 - ✅ builder agent 2026-12-23 05:35 (took over from 04:35) Inbox 🟡 Damaged amounts (rr) capitalised foods: `agent/capital-ingredient-lines-2` **landed** 6eef17fd (green 51258730515; BACKLOG Log). Leftovers `agent/capital-ingredient-lines`, `-red`, `-red2`, `-red3`, `-2`.
 - ✅ builder agent 2026-12-23 03:35 Inbox 🟡 Damaged amounts (mm) + (nn) small amounts: `agent/small-amounts-shown` **landed** 09029cd0 (green 51244271392 att 2; BACKLOG Log). Leftovers `agent/small-amounts-shown`, `-red`, `-red2`.
