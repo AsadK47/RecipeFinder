@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-23 10:35 (took over from 09:35, green 51300845005, not landed) Inbox 🟡 Damaged amounts (ww) + test row and comment from (xx): `agent/half-ounces`, in review.
+- ✅ builder agent 2026-12-23 10:35 (took over from 09:35) Inbox 🟡 Damaged amounts (ww): `agent/half-ounces` **landed** 52ef38f0 (green 51311868296; BACKLOG Log). Leftovers `agent/half-ounces`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-23 08:35 (took over from 07:35) Inbox 🟡 Damaged amounts (ss) tiny scaled amounts: `agent/tiny-spoons-as-pinch` **landed** e1e99ac6 (green 51278359247; BACKLOG Log). Leftovers `agent/tiny-spoons-as-pinch`, `-red`.
 - ✅ builder agent 2026-12-23 06:35 Inbox 🟡 Damaged amounts (tt) amounts already in the chosen system: `agent/written-amounts-kept` **landed** 66ee0fe5 (green 51268158560; BACKLOG Log). Leftovers `agent/written-amounts-kept`, `-red`, `-red2`, `-red3`.
 - ✅ builder agent 2026-12-23 05:35 (took over from 04:35) Inbox 🟡 Damaged amounts (rr) capitalised foods: `agent/capital-ingredient-lines-2` **landed** 6eef17fd (green 51258730515; BACKLOG Log). Leftovers `agent/capital-ingredient-lines`, `-red`, `-red2`, `-red3`, `-2`.
@@ -151,6 +151,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-23 11:06:** Damaged amounts (ww) landed 52ef38f0. Next: Inbox 🟡 Damaged amounts (tt), metric half: red test first, 1.1 kg must not show "1 kg" (`IngredientLineText.prettyQuantity` steps in quarters over 1), own branch; then (xx), 1 tbsp for 6 at 1 serving reading "⅛ tbsp". First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-23 08:50:** Damaged amounts (ss) landed e1e99ac6. Next: Inbox 🟡 Damaged amounts (ww): red test first, 14.5 oz must not show "15 oz" (`IngredientLineText.prettyQuantity`, whole numbers from 10), own branch, with the comment and test row from (xx). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-23 07:01:** Damaged amounts (tt), Imperial half, landed 66ee0fe5. Next: Inbox 🟡 Damaged amounts (ss): red test first, ¼ tsp for 6 set to 1 serving must not show "0.04 tsp" (`IngredientLineText.prettyQuantity`, under 0.05), own branch; then (ww). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-23 06:05:** Damaged amounts (rr) landed 6eef17fd. Next: Inbox 🟡 Damaged amounts (tt): red test first, 0.1 lb of a solid must not show "¼ lb" in Imperial (`UnitConversion.tidy`; confirm the case first, it comes from a Python port), own branch; then (ss). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
@@ -267,9 +268,6 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Amounts read as the nearest measure** (2026-12-23, `agent/half-ounces`): pre-mortem: (1) grams, millilitres or cloves start
-  showing halves → `wholeFromTen`; (2) 500 g or 450 g stops reading "1 lb" → `nearestMeasureIsShown`, `convertedAmountsStillRound`;
-  (3) a bundled line shows a decimal → `everyRecipeReadsCleanly`, `oneServingReadsInSpoons`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-23 · Imperial amounts read as the nearest measure · 52ef38f0
+- For you: in Imperial, 300 g of flour now reads 10½ oz, 18 oz reads 1⅛ lb and 80 ml of milk reads ⅓ cup, so what you weigh or pour is closer to the recipe.
+- Behind the build: 17 checks failed on the old code before passing on the new, and a review compared every built-in recipe at several serving sizes.
+
 ## 2026-12-23 · Tiny amounts read in measures you have · e1e99ac6
 - For you: cook a big recipe for one and its smallest amounts now read as a pinch, a part teaspoon or 1/16 of an onion, ready to measure.
 - Behind the build: 17 checks failed on the old code before passing on the new, and a review compared every built-in recipe at each serving size up to its own.
