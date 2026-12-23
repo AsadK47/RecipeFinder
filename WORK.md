@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-23 15:35 Inbox 🟡 Damaged amounts (bbb) collection toast and Siri's reply on a full grocery line: `agent/full-line-everywhere`.
 - ✅ builder agent 2026-12-23 14:35 Inbox 🟡 Damaged amounts (d) a full grocery line: `agent/full-grocery-line` **landed** d59b6201 (green 51358557313 att 2; BACKLOG Log). Leftovers `agent/full-grocery-line`, `-red`.
 - ✅ builder agent 2026-12-23 13:35 Inbox 🟡 Damaged amounts (yy) converted pounds: `agent/converted-pounds` **landed** fcdd9591 (green 51346102118; BACKLOG Log). Leftovers `agent/converted-pounds`, `-red`.
 - ✅ builder agent 2026-12-23 12:35 Inbox 🟡 Damaged amounts (xx) part tablespoons and pinches: `agent/part-tablespoons` **landed** de21419a (green 51334360768; BACKLOG Log). Leftovers `agent/part-tablespoons`, `-red`.
@@ -275,6 +276,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **A full line isn't "added" from a collection or Siri** (`agent/full-line-everywhere`): `addIngredients(from: [RecipeModel])` returns one `AddResult` per recipe, so the toast counts ingredients and recipes that changed the list. Pre-mortem: (1) a full line still counts → `aCollectionCountsOnlyWhatChangedTheList`; (2) an ingredient with no name reads as "at the limit" → `aCollectionSkipsUnnamedIngredients`; (3) the everyday toast changes wording → `collectionToastKeepsItsWording`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
