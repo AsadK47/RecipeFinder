@@ -135,6 +135,33 @@ struct IngredientLineTextTests {
         #expect(shown(quantity, "tsp", "salt", .metric) == "tsp")
     }
 
+    // Typed, or the compiler gives up on the mixed rows (CI 51277794136).
+    private static let partSpoons: [(Double, String, MeasurementSystem, String)] = [
+        (1.0 / 6.0, "tbsp", .metric, "½ tsp"), (0.125, "tbsp", .imperial, "⅜ tsp"), (0.1, "tbsp", .metric, "⅓ tsp"),
+        (0.25, "tbsp", .metric, "¾ tsp"), (0.33, "Tablespoons", .imperial, "1 tsp"), (0.375, "tbsp", .metric, "1¼ tsp"),
+        (0.43, "tbsp", .metric, "1¼ tsp"),
+        (0.25, "pinch", .metric, "1 pinch"), (0.75, "pinches", .imperial, "1 pinch"), (0.04, "pinch", .metric, "1 pinch")
+    ]
+
+    // Bug 2026-12-23: 1 tbsp for 6 set to 1 serving read "⅛ tbsp", which no spoon measures, and 1 pinch for 4 "¼ pinch".
+    @Test("Under half a tablespoon reads in teaspoons, and part of a pinch as a pinch", arguments: partSpoons)
+    func partSpoonsReadInSmallerOnes(quantity: Double, unit: String, system: MeasurementSystem, expected: String) {
+        #expect(shown(quantity, unit, "olive oil", system) == expected)
+    }
+
+    @Test("Half a tablespoon and a whole pinch keep their unit", arguments: [
+        (0.44, "tbsp", "½ tbsp"), (0.5, "tbsp", "½ tbsp"), (0.75, "tbsp", "¾ tbsp"), (1, "tbsp", "1 tbsp"),
+        (1, "pinch", "1 pinch"), (1.5, "pinch", "1½ pinch")
+    ])
+    func wholeSpoonsKeepTheirUnit(quantity: Double, unit: String, expected: String) {
+        #expect(shown(quantity, unit, "olive oil", .metric) == expected)
+    }
+
+    @Test("A damaged part of a tablespoon or pinch shows no amount", arguments: ["tbsp", "pinch"])
+    func damagedPartSpoonHasNoAmount(unit: String) {
+        #expect(shown(1e-9, unit, "salt", .metric) == unit)
+    }
+
     @Test("Every bundled spoon and cup reads without a decimal at one serving")
     func oneServingReadsInSpoons() {
         let recipes = BundledRecipeCatalog.load()
