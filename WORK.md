@@ -1,9 +1,9 @@
-# WORK.md — handoff (2026-12-22, builder agent)
+# WORK.md — handoff (2026-12-23, builder agent)
 
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-22 23:35 (took over from 22:35) Inbox 🟡 Damaged amounts (dd) ranges and decimals after another language's label, plus (jj): `agent/foreign-label-times` a2474792, waiting on Build & Test 51200221846; red run 51200200525.
+- ✅ builder agent 2026-12-22 23:35 (took over from 22:35) Inbox 🟡 Damaged amounts (dd) + (jj): `agent/foreign-label-times` **landed** e1c83fbd (green 51200221846; BACKLOG Log). Leftovers `agent/foreign-label-times`, `-red`, `-red2`, `-red3`.
 - ✅ builder agent 2026-12-22 21:35 Inbox 🟡 Damaged amounts (ee) unit on the next line: `agent/unit-next-line` **landed** fca08df9 (green 51176996748; BACKLOG Log). Leftovers `agent/unit-next-line`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-22 20:35 Inbox 🟡 Damaged amounts (cc) list commas before a time: `agent/list-comma-times` **landed** 326dfe09 (green 51165042159; BACKLOG Log). Leftovers `agent/list-comma-times`, `-red`.
 - ✅ builder agent 2026-12-22 19:35 Inbox 🟡 Damaged amounts (z) commas in labelled times: `agent/labelled-time-commas` **landed** 3bb12efd (green 51152350574; BACKLOG Log). Leftovers `agent/labelled-time-commas`, `-red`.
@@ -143,6 +143,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-23 00:10:** Damaged amounts (dd) + (jj) landed e1c83fbd. Next: Inbox 🟡 Damaged amounts (hh): red test first, web "Cook time: 1\nhour\n30\nminutes" must read 90, not 60 (`trailingMinutes` stays on its line), own branch; then (kk). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 22:00:** Damaged amounts (ee) landed fca08df9. Next: Inbox 🟡 Damaged amounts (dd): red tests first, "Kochzeit: 1.5 Stunden" must read 90 and "Kochzeit: 1-2 Stunden" 120, not 1, while "Backzeit: 45,180 °C" must not become 180 (`TextRecipeParser.foreignMinutes`), own branch; remove (jj) there too; then (hh). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 21:01:** Damaged amounts (cc) landed 326dfe09. Next: Inbox 🟡 Damaged amounts (ee): red test first, web text "Cook time: 2\nhours" must read 120 minutes, not 2 (`TimeExtractor` skips spaces but not line breaks), own branch; then (dd). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-22 20:08:** Damaged amounts (z) landed 3bb12efd. Next: Inbox 🟡 Damaged amounts (cc): red tests first, "gas mark 4,1 hour" must offer 60 minutes and pasted "Prep 30,1 hour cook" must read 30, while "1,5 hours" stays 90 (`NumberText.joiningTimeCommas`, `RecipeFormatters.swift`), own branch; then (ee), then (dd). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
