@@ -311,7 +311,7 @@ enum TextRecipeParser {
             // "Pour 6 personnes" (a label, so no sentence end — "Servir pour 4 personnes." is a step)
             #"^[^\d.!?]{0,12}\d+\s*("# + servingsCountWords + #")[\s)]*$"#,
             // "Cuisson : 35 min", "Tempo de preparo: 15" — a number straight after the label, not "Cuisson : enfournez…"
-            "^(\(foreignPrepLabels)|\(foreignCookLabels)|tempo|tiempo|temps)(\\s+de\\s+\\p{L}+)?\\s*:?\\s*\\d",
+            "^(\(foreignPrepLabels)|\(foreignCookLabels)|tempo|tiempo|temps)(\\s+de\\s+\\p{L}+)?\\s*:?\\s*\(foreignAbout)\\d",
             #"^(prep(?:aration)?|cook(?:ing)?|total)\b.*\b"# + "(\(RecipeParser.minutesUnitPattern)|\(RecipeParser.hoursUnitPattern))" + #"\b"#  // "Prep 20 minutes"
         ]
         return patterns.contains {
@@ -348,37 +348,64 @@ enum TextRecipeParser {
     }
 
     /// Minutes after another language's label on the same line ([ \t]: "Zubereitung" is also the method header above
-    /// "1. …"): "1-2 Stunden", "1.5 Std.", "1h15", or a bare first number when no time unit follows ("45,180 °C" → 45).
+    /// "1. …"): "1-2 Stunden", "1.5 Std.", "1h15", "ca. 30 Min.", a bare clock ("1:30"), or a bare first number when no
+    /// time unit follows ("45,180 °C" → 45).
     private static func foreignMinutes(after labels: String, in rawText: String) -> Int? {
         // French typesets a no-break space before ":" and "h".
         let text = NumberText.plain(rawText)
-        let pattern = "(?:" + labels + #")[ \t]*+(?::[ \t]*+)?("# + foreignDuration + #"|\d{1,4})"#
+        // From 9:00 up a bare clock is more likely a time of day, as in `startsWithClockAndUnit`.
+        let bareClock = #"0?[0-8]:[0-5]\d(?![\d:]|[ \t]*uhr)"#
+        let pattern = "(?:" + labels + #")[ \t]*+(?::[ \t]*+)?"# + foreignAbout + "(?<time>" + foreignDuration
+            + "(?:" + foreignUnitRangeTail + ")?|" + bareClock + #"|\d{1,4})"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
               let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
-              let range = Range(match.range(at: 1), in: text) else { return nil }
+              let time = Range(match.range(withName: "time"), in: text) else { return nil }
+        guard let tail = Range(match.range(withName: "tail"), in: text),
+              let end = Range(match.range(withName: "end"), in: text) else { return foreignMinutes(in: text[time]) }
+        // "1 Std. - 30 Min." has no upper bound on its right: the second time is something else.
+        return max(foreignMinutes(in: text[time.lowerBound..<tail.lowerBound]), foreignMinutes(in: text[end]))
+    }
+
+    /// Minutes of one `foreignDuration`, in the words `TimeExtractor` reads.
+    private static func foreignMinutes(in duration: Substring) -> Int {
         // Longer than any time `TimeExtractor` reads: a long run of spaces would slow the replacements below.
-        guard text[range].utf8.count <= TimeExtractor.maxTextBytes else { return 0 }
+        guard duration.utf8.count <= TimeExtractor.maxTextBytes else { return 0 }
         // `TimeExtractor` reads hours from a leading "h", a range from "to", and a unit on the number's own line.
-        let span = String(text[range].map { $0.isNewline ? " " : $0 })
+        let span = String(duration.map { $0.isNewline ? " " : $0 })
             .replacingOccurrences(of: #"stunden?|stdn?\.?|ore|ora"#, with: "h", options: [.regularExpression, .caseInsensitive])
             .replacingOccurrences(of: foreignRangeWord, with: " to ", options: [.regularExpression, .caseInsensitive])
             // The point is a thousands mark in these languages: "1.440 Minuten".
             .replacingOccurrences(of: #"(?<![\d.,])([1-9]\d{0,2})\.(\d{3})(?![\d.,])"#, with: "$1$2", options: .regularExpression)
-            // "1.30 Std." is 1 h 30, "1.25 Std." a quarter.
-            .replacingOccurrences(of: #"(?<![\d.,])(\d{1,2})\.(?!25|50|75)([0-5]\d)(?=[ \t]*h)"#, with: "$1:$2",
-                                  options: [.regularExpression, .caseInsensitive])
+            // "1.30 Std." and "1,30 ore" are 1 h 30, "1.25 Std." a quarter; "20,30 Stunden" is two numbers.
+            .replacingOccurrences(of: #"(?<![\d.,])(\d{1,2}(?=\.)|[0-8](?=,))[.,](?!25|50|75)([0-5]\d)(?=(?:[ \t]*(?:[-–—]|to\b)[ \t]*[\d.,:]+)?[ \t]*h)"#,
+                                  with: "$1:$2", options: [.regularExpression, .caseInsensitive])
         // A comma still there is between two numbers ("20,30 Minuten"): the first one is the time.
         return TimeExtractor.extractMinutes(from: String(NumberText.joiningTimeCommas(span).prefix { $0 != "," }))
     }
 
-    /// "1 bis 2 Stunden", "1 à 2 heures", "1 a 2 horas".
-    private static let foreignRangeWord = #"[ \t]+(?:bis|à|a)[ \t]+"#
+    /// "1 bis 2 Stunden", "1 à 2 heures", "1 a 2 horas", and "or" between two amounts of one unit ("1 oder 2 Stunden").
+    private static let foreignRangeWord = #"[ \t]+(?:bis|à|a|oder|ou|o)[ \t]+"#
+
+    /// "About" before a time: "ca. 30 Min.", "environ 1 h", "cerca de 40 minutos".
+    private static let foreignAbout =
+        #"(?:(?:ca|circa|etwa|ungefähr|environ|env|aprox|aproximadamente|unos|unas|cerca[ \t]+de)\b\.?[ \t]*+)?"#
+
+    /// The upper bound of a range with a unit on each side: "45 Min. bis 1 Std.", "1h30 à 2h". After a dash it must end
+    /// the phrase, or "30 Min. - 1 Std. Ruhezeit" would cook for the resting time. No "or" here: "30 min ou 1 h au
+    /// bain-marie" is another way to cook it.
+    private static let foreignUnitRangeTail: String = {
+        let minutes = #"(?:[ \t]*(?:"# + RecipeParser.minutesUnitPattern + #"|m)\b)?"#
+        let end = foreignDuration + minutes
+        let dash = #"[ \t]*[-–—][ \t]*(?="# + end + #"\.?[ \t]*(?:$|[\r\n,;()|•·]))"#
+        return "(?<tail>" + minutes + #"\.?(?:[ \t]+(?:bis|à|a)[ \t]+|"# + dash + ")(?<end>" + end + "))"
+    }()
 
     /// An amount or a range with its time unit, and an hour's minutes ("1 Std. 15"). The unit may stand alone on the
     /// next line, as in a stat box; with more words there it isn't one ("30\nOra unite il sale": "ora" is also "now").
     /// Neither an oven temperature nor a serving count is the hour's minutes ("1 Stunde 180 °C", "1 h 4 personnes").
     private static let foreignDuration: String = {
-        let amount = #"(?:\d+,\d{1,3}|"# + RecipeParser.timeAmountPattern + ")"
+        let clock = #"\d{1,3}:[0-5]\d(?::[0-5]\d)?(?!\d)"#
+        let amount = "(?:" + clock + #"|\d+,\d{1,3}|"# + RecipeParser.timeAmountPattern + ")"
         let range = "(?:" + RecipeParser.rangeJoiner + "|" + foreignRangeWord + ")" + amount
         // Or where the next label is glued on ("2 StundenRuhezeit"), as in a pasted stat box.
         let unitEnd = #"(?:(?!\p{L})|(?-i:(?<=\p{Ll})(?=\p{Lu})))"#
@@ -389,7 +416,10 @@ enum TextRecipeParser {
         let servings = "(?:" + servingsCountWords + "|" + portionCountWords + #")\b(?![ \t]*[:(\d])"#
         let otherCount = #"[ \t]*(?:°|grad\b|"# + servings + ")"
         // "1 h 1/2" and "1 h 1,5 kg" give no minutes, "1h30/2h" and "1h15,4 personnes" do.
-        let hourMinutes = #"(?:[ \t]*(?!\d(?:[/⁄]\d|[.,]\d{1,2})(?!\d))\d{1,2}(?!\d|"# + otherCount + "))?"
+        let bareMinutes = #"[ \t]*(?!\d(?:[/⁄]\d|[.,]\d{1,2})(?!\d))\d{1,2}(?!\d|"# + otherCount + ")"
+        // After "and" they need their unit or the line's end: "1 Stunde und 2 Zwiebeln".
+        let andMinutes = #"[ \t]+(?:und|et|e|y)[ \t]+[0-5]?\d(?=(?:[ \t]*[-–—][ \t]*\d+)?[ \t]*(?:"# + minutes + #"|$|[\r\n]))"#
+        let hourMinutes = "(?:" + bareMinutes + "|" + andMinutes + ")?"
         let nextLineUnit = #"[ \t]*(?:\r?\n[ \t]*){1,2}(?:"# + hours + "|" + minutes + #")(?=\.?[ \t]*(?:$|[\r\n]))"#
         let sameLineUnit = #"[ \t]*(?:"# + hours + hourMinutes + "|" + minutes + ")"
         return "\(amount)(?:\(range))?(?:\(sameLineUnit)|\(nextLineUnit))"
