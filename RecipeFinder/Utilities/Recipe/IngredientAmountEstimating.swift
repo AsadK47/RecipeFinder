@@ -97,7 +97,7 @@ enum AmountEstimateDraft {
                      estimates: [AmountEstimate]) -> [AmountEstimateDraftRow] {
         request.missingIndices.compactMap { index in
             guard ingredients.indices.contains(index) else { return nil }
-            let suggestion = estimates.first { $0.index == index && isUsable($0) }
+            let suggestion = estimates.lazy.filter { $0.index == index }.map(inSmallUnits).first(where: isUsable)
             return AmountEstimateDraftRow(
                 index: index,
                 name: ingredients[index].displayName,
@@ -107,10 +107,17 @@ enum AmountEstimateDraft {
         }
     }
 
-    /// The model can suggest any number. One past what a grocery line holds, or too small for `editableText` to show,
-    /// is no help to a cook. Also false for a not-a-number amount.
+    /// 0.004 kg as 4 g and 0.5 l as 500 ml: the recipe page rounds to cooking fractions, so it would show "0 kg".
+    private static func inSmallUnits(_ estimate: AmountEstimate) -> AmountEstimate {
+        let smaller = ["kg": "g", "l": "ml"][UnitConversion.canonicalUnit(estimate.unit)]
+        guard let smaller, estimate.quantity < 1 else { return estimate }
+        return AmountEstimate(index: estimate.index, quantity: estimate.quantity * 1000, unit: smaller)
+    }
+
+    /// The model can suggest any number. One past what a grocery line holds, or too small to measure (the recipe
+    /// page would show "0 tsp"), is no help to a cook. Also false for a not-a-number amount.
     private static func isUsable(_ estimate: AmountEstimate) -> Bool {
-        estimate.quantity >= 0.001 && estimate.quantity <= Double(ShoppingListModel.maxQuantity(unit: estimate.unit))
+        estimate.quantity >= 0.1 && estimate.quantity <= Double(ShoppingListModel.maxQuantity(unit: estimate.unit))
     }
 
     /// Rows left with a readable positive amount ("200", "1.5", "1 1/2", "1,500"), read as the recipe editor reads its
@@ -123,9 +130,9 @@ enum AmountEstimateDraft {
         }
     }
 
-    /// Plain digits the number pad can edit, never "½": at most two decimals, or three below 0.1 (0.004 kg is 4 g).
+    /// Plain digits the number pad can edit, never "½": at most two decimals.
     static func editableText(_ quantity: Double) -> String {
-        FractionFormatter.decimal(quantity, digits: quantity < 0.1 ? 3 : 2)
+        FractionFormatter.decimal(quantity, digits: 2)
     }
 }
 

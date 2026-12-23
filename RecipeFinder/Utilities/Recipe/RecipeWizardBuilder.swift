@@ -130,9 +130,11 @@ enum RecipeWizardBuilder {
     }
 
     /// The amount field's number: unicode fractions, "1 1/2", a thousands comma ("1,250" → 1250; `unit` tells
-    /// "1,500 kg" apart, see `IngredientLineParser.joiningThousands`) and a European decimal comma ("1,5" → 1.5).
+    /// "1,500 kg" apart, see `IngredientLineParser.joiningThousands`), a European decimal comma ("1,5" → 1.5)
+    /// and a comma left at the end while typing ("5," → 5).
     static func parseAmount(_ text: String, unit: String = "") -> Double {
-        let decimalPoint = IngredientLineParser.joiningThousands(text, unit: unit).replacingOccurrences(of: #"^(\d*),(\d+)"#, with: "$1.$2", options: .regularExpression)
+        let digits = NumberText.asciiDigits(text).replacingOccurrences(of: #"(?<=\d),\s*$"#, with: "", options: .regularExpression)
+        let decimalPoint = IngredientLineParser.joiningThousands(digits, unit: unit).replacingOccurrences(of: #"^(\d*),(\d+)"#, with: "$1.$2", options: .regularExpression)
         let normalised = IngredientLineParser.normaliseUnicodeFractions(decimalPoint)
         let leadingZero = normalised.hasPrefix(".") ? "0" + normalised : normalised
         return IngredientLineParser.parseQuantity(leadingZero)
