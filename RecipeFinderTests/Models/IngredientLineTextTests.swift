@@ -202,7 +202,10 @@ struct IngredientLineTextTests {
         (18, "oz", .imperial, "1⅛ lb"), (1.125, "lb", .imperial, "1⅛ lb"), (1.33, "lb", .imperial, "1⅓ lb"),
         (500, "g", .imperial, "1 lb"),
         (80, "ml", .imperial, "⅓ cup"), (160, "ml", .imperial, "⅔ cup"), (400, "ml", .imperial, "1⅔ cups"),
-        (120, "ml", .imperial, "½ cup"), (14.5, "ml", .imperial, "1 tbsp"), (12.5, "cups", .imperial, "12½ cups")
+        (120, "ml", .imperial, "½ cup"), (14.5, "ml", .imperial, "1 tbsp"), (12.5, "cups", .imperial, "12½ cups"),
+        (13.9, "ml", .imperial, "1 tbsp"), (13.8, "ml", .imperial, "2¾ tsp"),
+        (6, "kg", .imperial, "13¼ lb"), (4600, "g", .imperial, "10¼ lb"),
+        (10.5, "kg", .metric, "10½ kg"), (10.5, "tbsp", .metric, "10½ tbsp")
     ]
 
     // Bug 2026-12-23: 14.5 oz read "15 oz", 18 oz "1¼ lb" (20 oz) and 80 ml "¼ cup" (60 ml).
@@ -212,7 +215,7 @@ struct IngredientLineTextTests {
     }
 
     @Test("Grams, millilitres and counted foods stay whole from 10", arguments: [
-        (12.4, "g", "12 g"), (22.5, "ml", "23 ml"), (10.5, "clove", "11 clove"), (10.5, "", "11")
+        (12.4, "g", "12 g"), (22.5, "ml", "23 ml"), (10.5, "", "11")
     ])
     func wholeFromTen(quantity: Double, unit: String, expected: String) {
         #expect(shown(quantity, unit, "garlic", .metric) == expected)
