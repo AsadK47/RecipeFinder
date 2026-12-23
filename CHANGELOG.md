@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-23 · A spoonful lists one bottle · 95083d4f
+- For you: when several recipes need a spoonful of olive oil or a pinch of salt under the same name, Groceries now lists it once, and the message tells you when everything is already on your list.
+- Behind the build: the main checks failed on the old code before passing on the new, and two reviews read every way a recipe reaches your list.
+
 ## 2026-12-23 · Collections add the same amounts as a recipe · 6b35c12e
 - For you: add a whole collection to Groceries and half a kilo of potatoes now lists as 500 g, and recipes that call for skinless, boneless chicken thighs put Chicken Thighs on your list.
 - Behind the build: 13 new checks cover the amounts and names, and two reviews compared the change with every built-in ingredient.

@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-23 · A cupboard measure asks for one, whatever else needs it (95083d4f)
+Spoons and pinches mean "have it", so they never add to a line. Rejected: saving on the line that it came from a spoon (needs a model version, guardrail), so 1 tbsp Garlic listed first and Garlic 3 added later still reads 4. Pre-mortem: (1) counts stop adding up → `addIngredients_sameIngredientTwoRecipes_merges`; (2) bought (ticked) salt isn't put back to buy → a ticked-line test; (3) the plan's card keeps asking for oil that's listed → a plan test.
+
 ## 2026-12-23 · A collection adds the recipe page's amounts, not its names (6b35c12e)
 `ShoppingListManager.addIngredients(from:)` takes its amounts from `RecipeShoppingList.amount`, the rule the recipe page uses, and keeps ingredient names as written. Rejected: sharing the whole `RecipeShoppingList.item` line (first tried on `agent/collection-buy-lines`), because the shorter buy names can drop a food ("Salt And Ground Black Pepper" → "Black Pepper"). Accepted: the page and a collection can still list "Soy Sauce" and "Dark Soy Sauce" apart, and cupboard measures from several recipes add up with no unit, as on the page (Inbox (ddd)). Pre-mortem: (1) an ingredient vanishes → `descriptorFirstNamesKeepTheirFood`, `aNameOfDescriptorsAloneIsStillListed`; (2) the two paths drift apart again → `aCollectionAddsAmountsAsTheRecipePageDoes`; (3) a collection loses a food through its name → `aCollectionKeepsNamesAsWritten`.
 
