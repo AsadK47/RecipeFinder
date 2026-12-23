@@ -216,6 +216,20 @@ struct IngredientLineTextTests {
         #expect(shown(quantity, unit, "milk", system) == expected)
     }
 
+    // Typed, or the compiler gives up on the mixed rows (CI 51277794136).
+    private static let kilosAndLitres: [(Double, String, String)] = [
+        (1.1, "kg", "1⅛ kg"), (1.2, "kg", "1¼ kg"), (1.4, "kilograms", "1⅜ kg"), (1.9, "kg", "1⅞ kg"), (2.1, "kg", "2⅛ kg"),
+        (1.1, "l", "1⅛ L"), (1.6, "litres", "1⅝ L"),
+        (2.5, "lb", "1⅛ kg"), (3, "lb", "1⅜ kg"), (5, "cups", "1⅛ L"),
+        (1.05, "kg", "1 kg"), (1.25, "kg", "1¼ kg"), (1.33, "l", "1⅓ L"), (9.95, "kg", "10 kg")
+    ]
+
+    // Bug 2026-12-23: 1.1 kg of chicken wings read "1 kg", 100 g short.
+    @Test("Kilos and litres read to the nearest eighth or third", arguments: kilosAndLitres)
+    func kilosAndLitresReadInEighths(quantity: Double, unit: String, expected: String) {
+        #expect(shown(quantity, unit, "milk", .metric) == expected)
+    }
+
     @Test("Grams, millilitres and counted foods stay whole from 10", arguments: [
         (12.4, "g", "12 g"), (22.5, "ml", "23 ml"), (10.5, "", "11")
     ])
