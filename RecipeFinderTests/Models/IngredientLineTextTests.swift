@@ -140,7 +140,8 @@ struct IngredientLineTextTests {
         (1.0 / 6.0, "tbsp", .metric, "½ tsp"), (0.125, "tbsp", .imperial, "⅜ tsp"), (0.1, "tbsp", .metric, "⅓ tsp"),
         (0.25, "tbsp", .metric, "¾ tsp"), (0.33, "Tablespoons", .imperial, "1 tsp"), (0.375, "tbsp", .metric, "1¼ tsp"),
         (0.43, "tbsp", .metric, "1¼ tsp"),
-        (0.25, "pinch", .metric, "1 pinch"), (0.75, "pinches", .imperial, "1 pinch"), (0.04, "pinch", .metric, "1 pinch")
+        (0.25, "pinch", .metric, "1 pinch"), (0.75, "pinches", .imperial, "1 pinch"), (0.9, "pinch", .metric, "1 pinch"),
+        (0.04, "pinch", .metric, "1 pinch")
     ]
 
     // Bug 2026-12-23: 1 tbsp for 6 set to 1 serving read "⅛ tbsp", which no spoon measures, and 1 pinch for 4 "¼ pinch".
@@ -150,7 +151,7 @@ struct IngredientLineTextTests {
     }
 
     @Test("Half a tablespoon and a whole pinch keep their unit", arguments: [
-        (0.44, "tbsp", "½ tbsp"), (0.5, "tbsp", "½ tbsp"), (0.75, "tbsp", "¾ tbsp"), (1, "tbsp", "1 tbsp"),
+        (0.4375, "tbsp", "½ tbsp"), (0.5, "tbsp", "½ tbsp"), (0.75, "tbsp", "¾ tbsp"), (1, "tbsp", "1 tbsp"),
         (1, "pinch", "1 pinch"), (1.5, "pinch", "1½ pinch")
     ])
     func wholeSpoonsKeepTheirUnit(quantity: Double, unit: String, expected: String) {
