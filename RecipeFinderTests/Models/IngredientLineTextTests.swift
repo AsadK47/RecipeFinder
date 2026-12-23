@@ -60,6 +60,41 @@ struct IngredientLineTextTests {
         #expect(FractionFormatter.format(value) == expected)
     }
 
+    private func shown(_ quantity: Double, _ unit: String, _ name: String, _ system: MeasurementSystem) -> String {
+        IngredientLineText.text(IngredientLineText.amount(
+            for: Ingredient(baseQuantity: quantity, unit: unit, name: name), scaleFactor: 1, system: system))
+    }
+
+    // Bug 2026-12-23: 0.05 kg read "0 kg", and 0.1 kg "⅛ kg" (125 g).
+    @Test("Part of a kilo or litre that no cooking fraction fits is in grams or millilitres", arguments: [
+        (0.05, "kg", "50 g"), (0.004, "kg", "4 g"), (0.1, " Kilograms ", "100 g"), (0.3, "kg", "300 g"),
+        (0.015, "l", "15 ml"), (0.35, "litres", "350 ml"),
+        (0.5, "kg", "½ kg"), (0.33, "l", "⅓ L"), (0.75, "kg", "¾ kg"), (1, "kg", "1 kg"), (1.5, "l", "1½ L")
+    ])
+    func partKilosReadInGrams(quantity: Double, unit: String, expected: String) {
+        #expect(shown(quantity, unit, "stock", .metric) == expected)
+    }
+
+    // Bug 2026-12-23: bundled recipes read "0 tsp" red pepper flakes, and "0 oz" baking soda in Imperial.
+    @Test("An amount too small for ⅛ still reads as an amount", arguments: [
+        (0.06, "tsp", MeasurementSystem.metric, "1/16 tsp"), (0.0625, "tsp", .imperial, "⅛ tsp"),
+        (0.04, "tsp", .metric, "0.04 tsp"), (0.004, "tsp", .metric, "0.004 tsp"),
+        (1, "g", .imperial, "1 g"), (0.3, "g", .imperial, "⅓ g"), (3, "g", .imperial, "3 g"),
+        (0.001, "kg", .imperial, "1 g"), (28, "g", .imperial, "1 oz"), (7, "g", .imperial, "¼ oz")
+    ])
+    func tinyAmountsStillRead(quantity: Double, unit: String, system: MeasurementSystem, expected: String) {
+        #expect(shown(quantity, unit, "baking soda", system) == expected)
+    }
+
+    @Test("Share and print show an amount under a hundredth", arguments: [
+        (0.004, "0.004 kg Saffron"), (1.0 / 300.0, "0.0033 kg Saffron"), (0.05, "0.05 kg Saffron"),
+        (1e-300, "kg Saffron")
+    ])
+    func writtenTinyAmount(quantity: Double, expected: String) {
+        let saffron = Ingredient(baseQuantity: quantity, unit: "kg", name: "saffron")
+        #expect(IngredientLineText.writtenLine(for: saffron) == expected)
+    }
+
     @Test("The written amount is unscaled and unconverted, and empty when there is none", arguments: [
         (Ingredient(baseQuantity: 2, unit: "cup", name: "milk"), "2 cups Milk"),
         (Ingredient(baseQuantity: 0.5, unit: "l", name: "stock"), "½ L Stock"),

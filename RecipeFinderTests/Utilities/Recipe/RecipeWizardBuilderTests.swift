@@ -394,6 +394,13 @@ struct RecipeWizardBuilderTests {
         #expect(RecipeWizardBuilder.parseAmount(text) == amount)
     }
 
+    @Test("A comma left at the end of the amount field doesn't lose the amount", arguments: [
+        ("½,", 0.5), ("1½,", 1.5), ("1 ½ , ", 1.5), ("5,", 5), ("1/2,", 0.5)
+    ])
+    func trailingCommaKeepsAmount(text: String, amount: Double) {
+        #expect(RecipeWizardBuilder.parseAmount(text) == amount)
+    }
+
     @Test("rows → text → rows keeps every amount, unit and name")
     func ingredientTextRoundTrip() {
         let original = IngredientTextBlock.items(from: "200 g flour\n2 eggs\nsalt, to taste\n1 1/2 cup milk")

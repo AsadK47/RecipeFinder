@@ -62,6 +62,7 @@ struct BundledRecipeRenderAuditTests {
             for system in [MeasurementSystem.metric, .imperial] {
                 let r = renderedIngredient(ingredient, system: system)
                 let label = "\(system == .metric ? "M" : "I") \"\(r.amount) \(r.name)\(r.note.map { ", " + $0 } ?? "")\""
+                if r.amount == "0" || r.amount.hasPrefix("0 ") { problems.append("zero amount \(label)") }
                 if r.amount.contains(".") { problems.append("decimal amount \(label)") }
                 let amountUnit = IngredientLineText.amount(for: ingredient, scaleFactor: 1, system: system)
                 if amountUnit.quantity == nil, let unit = amountUnit.unit, measuredUnits.contains(unit) {
