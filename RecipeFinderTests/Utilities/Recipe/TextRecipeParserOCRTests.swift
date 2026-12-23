@@ -277,6 +277,49 @@ import Testing
         #expect(result?.instructions?.count == 2)
     }
 
+    /// Lines pasted under a title with no headings.
+    private func pasted(_ lines: [String]) -> (ingredients: [String]?, instructions: [String]?) {
+        let result = TextRecipeParser.parse((["Pasted Recipe"] + lines).joined(separator: "\n"))
+        return (result?.ingredients, result?.instructions)
+    }
+
+    @Test("A capitalised food after its amount is an ingredient", arguments: [
+        ["2 Zwiebeln"],
+        ["1 Zwiebel", "2 Karotten", "3 Kartoffeln"],
+        ["1 Prise Zucker", "1 Dose Tomaten in Stücken (400 g)"],
+        ["2 Large Eggs, beaten", "200 g flour", "1 Egg to bind"],
+    ])
+    func capitalisedFoodIsAnIngredient(foods: [String]) {
+        let steps = ["Alles klein schneiden.", "Bei mittlerer Hitze kochen."]
+        let result = pasted(foods + steps)
+        #expect(result.ingredients == foods)
+        #expect(result.instructions == steps)
+    }
+
+    @Test("Steps numbered without a full stop stay steps after capitalised foods", arguments: [
+        ["1 Preheat oven", "2 Fry the onions until golden.", "3 Serve"],
+        ["1 Preheat the oven to 180C fan", "2 Grease a tin"],
+        ["1 Den Ofen auf 180 Grad vorheizen.", "2 Zwiebeln schneiden"],
+        ["1. Heat the oil.", "2 Fry onions", "3 Serve"],
+    ])
+    func unpunctuatedStepsStaySteps(steps: [String]) {
+        let result = pasted(["2 Zwiebeln", "1 Ei"] + steps)
+        #expect(result.ingredients == ["2 Zwiebeln", "1 Ei"])
+        #expect(result.instructions?.count == steps.count)
+    }
+
+    @Test func shortNumberedLinesAreStepsWhenNothingElseIs() {
+        let result = pasted(["200 g rice", "1 Boil rice", "2 Drain", "3 Serve"])
+        #expect(result.ingredients == ["200 g rice"])
+        #expect(result.instructions?.count == 3)
+    }
+
+    @Test func wrappedUnpunctuatedStepStaysAStep() {
+        let result = pasted(["2 eggs", "1 Preheat oven to", "180C and grease a tin.", "2 Beat the eggs and pour them in."])
+        #expect(result.instructions?.first?.contains("Preheat oven to") == true)
+        #expect(result.ingredients?.contains { $0.contains("Preheat") } == false)
+    }
+
     @Test func lowercaseAfterDigitRemainsIngredient() {
         // "2 cups flour" must still be an ingredient, not a numbered step.
         let text = """
