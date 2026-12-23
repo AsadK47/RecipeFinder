@@ -174,7 +174,7 @@ import Foundation
     }
 
     /// The recipe page's shorter buy names can drop a food ("Salt And Ground Black Pepper" → "Black Pepper").
-    @Test("A collection lists every food a line names, as written", arguments: ["Salt And Ground Black Pepper", "Dark Soy Sauce"])
+    @Test("A collection lists every food a line names, as written", arguments: ["Salt And Ground Black Pepper", "Light Soy Sauce"])
     func aCollectionKeepsNamesAsWritten(name: String) throws {
         let list = try makeList([])
         list.addIngredients(from: [TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 1, unit: "tsp", name: name)])])

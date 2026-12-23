@@ -124,8 +124,12 @@ struct IngredientNormalizer {
         "avocado oil": "Avocado Oil",
         
         "low sodium soy sauce": "Soy Sauce",
-        // Dark soy sauce has no entry on purpose: it's its own bottle, and recipes use both.
         "light soy sauce": "Soy Sauce",
+        // Its own bottle: recipes use both. A line naming both keeps both, and either will do for "or".
+        "dark soy sauce": "Dark Soy Sauce",
+        "light and dark soy sauce": "Light And Dark Soy Sauce",
+        "dark and light soy sauce": "Light And Dark Soy Sauce",
+        "light or dark soy sauce": "Soy Sauce",
         "worcestershire sauce": "Worcestershire Sauce",
         "hot sauce": "Hot Sauce",
         "sriracha sauce": "Sriracha",

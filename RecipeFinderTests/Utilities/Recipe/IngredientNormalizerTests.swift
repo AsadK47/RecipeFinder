@@ -152,7 +152,12 @@ struct IngredientNormalizerTests {
     @Test("Dark soy sauce keeps its name; light and low-sodium are soy sauce", arguments: [
         (input: "dark soy sauce",           expected: "Dark Soy Sauce"),
         (input: "2 tbsp dark soy sauce",    expected: "Dark Soy Sauce"),
+        (input: "premium dark soy sauce",   expected: "Dark Soy Sauce"),
+        (input: "dark soy sauce for colour", expected: "Dark Soy Sauce"),
         (input: "light and dark soy sauce", expected: "Light And Dark Soy Sauce"),
+        (input: "dark and light soy sauce", expected: "Light And Dark Soy Sauce"),
+        (input: "light or dark soy sauce",  expected: "Soy Sauce"),
+        (input: "dark or light soy sauce",  expected: "Soy Sauce"),
         (input: "light soy sauce",          expected: "Soy Sauce"),
         (input: "low sodium soy sauce",     expected: "Soy Sauce"),
     ])
