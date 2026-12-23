@@ -82,12 +82,11 @@ struct IngredientNameFormatter {
             }
         }
 
-        if let commaIndex = result.firstIndex(of: ",") {
-            let mainPart = String(result[..<commaIndex]).trimmingCharacters(in: .whitespaces)
-            return removeLeadingPrepWords(mainPart)
-        }
-
-        return removeLeadingPrepWords(result)
+        // The first comma can follow a descriptor ("Skinless, boneless chicken thighs"), so the food is the first
+        // clause with anything left once those words go.
+        return result.components(separatedBy: ",")
+            .map { removeLeadingPrepWords($0.trimmingCharacters(in: .whitespaces)) }
+            .first { !$0.isEmpty } ?? ""
     }
     
     /// The one comparison key for matching an ingredient against anything (pantry, substitutes, nutrition): the main
