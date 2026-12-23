@@ -357,6 +357,16 @@ import Testing
         #expect(result.instructions == steps)
     }
 
+    @Test("Foods counted 1, 2 below an amount stay foods when the numbered method follows", arguments: [
+        ["1. Mehl sieben.", "2. Alles kochen."], ["1 Fry the onion.", "2 Add the rest and simmer."],
+    ])
+    func countedFoodsBeforeNumberedSteps(steps: [String]) {
+        let foods = ["200 g Mehl", "1 Ei", "2 Karotten"]
+        let result = pasted(foods + steps)
+        #expect(result.ingredients == foods)
+        #expect(result.instructions?.count == 2)
+    }
+
     @Test func lastFoodBelowOthersIsNotAStep() {
         let result = pasted(["2 Onions", "1 Potato", "Boil.", "Mash.", "Serve."])
         #expect(result.ingredients == ["2 Onions", "1 Potato"])

@@ -278,16 +278,19 @@ enum TextRecipeParser {
         guard let lastIndex = runs.last?.last?.index else { return [] }
         let firstAmount = lines.firstIndex { looksLikeIngredient($0) && !looksLikeNumberedStep($0) } ?? lines.count
         let methodFollows = lines.dropFirst(lastIndex + 1).contains(where: isUnnumberedProse)
+        let isStepRun = runs.map { run in run.contains { hasStepMarker(lines[$0.index]) || readsAsSentence(lines[$0.index]) } }
+        // "1 Ei", "2 Karotten", then "1. Mehl sieben.": the method starts at the later 1, so the first count is foods.
+        let methodStart = runs.indices.last { isStepRun[$0] && runs[$0].first?.number == 1 } ?? 0
         var steps: Set<Int> = []
         var hasFoodRun = false
-        for run in runs {
+        for (position, run) in runs.enumerated() {
             let indices = run.map { $0.index }
             let startsAtOne = run.prefix(2).map { $0.number } == [1, 2]
             let isLast = indices.last == lastIndex
-            let hasStepLine = indices.contains { hasStepMarker(lines[$0]) || readsAsSentence(lines[$0]) }
-            let countsBelowAmount = startsAtOne && firstAmount < indices[0] && (run.count >= 3 || !methodFollows)
+            let countsBelowAmount = startsAtOne && firstAmount < indices[0] && position >= methodStart
+                && (run.count >= 3 || !methodFollows)
             let isOnlyMethod = isLast && !methodFollows && (startsAtOne || !hasFoodRun)
-            if hasStepLine || countsBelowAmount || isOnlyMethod {
+            if isStepRun[position] || countsBelowAmount || isOnlyMethod {
                 steps.formUnion(indices)
             } else {
                 hasFoodRun = true
