@@ -210,6 +210,7 @@ struct ForeignLabelTimeTests {
         ("Cottura: 1 ora e 30 minuti di riposo", 60), ("Cocción: 1 hora y 30 minutos de reposo", 60),
         ("Kochzeit: 30 Min. - 1 Std. (Ruhezeit)", 30), ("Cuisson : 20 min - 2 h, repos compris", 20),
         ("Cocción: 5 minutos a 1 hora de reposo", 5),
+        ("Cottura: 1 ora e 30 minuti di lievitazione", 60), ("Kochzeit: 1 Std. und 30 Min. Kühlzeit", 60),
     ])
     func restingTimeStaysOut(line: String, minutes: Int) {
         #expect(cookTime(line) == minutes)
@@ -218,6 +219,8 @@ struct ForeignLabelTimeTests {
     @Test("Words after the time that aren't about resting leave it whole", arguments: [
         ("Cottura: 3 ore e 30 minuti a fuoco lento", 210), ("Cuisson : 1 h et 15 min à 180 °C", 75),
         ("Kochzeit: 45 Min. - 1 Std. (je nach Größe)", 60), ("Kochzeit: 45 Min. - 1 Std., abgedeckt", 60),
+        ("Cuisson : 1 h et 30 min, repos : 2 h", 90), ("Kochzeit: ca. 30 Min. Ruhezeit: ca. 1 Std.", 30),
+        ("Kochzeit: 45 Min. bis 1 Std., Ruhezeit: 30 Min.", 60),
     ])
     func otherWordsLeaveTimeWhole(line: String, minutes: Int) {
         #expect(cookTime(line) == minutes)

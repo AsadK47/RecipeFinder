@@ -402,8 +402,9 @@ enum TextRecipeParser {
     private static let clock = #"0?[0-8]:[0-5]\d(?::[0-5]\d)?(?!\d)"#
 
     /// Not followed by words that make it a resting time or a head start: "30 Min. Ruhezeit", "(repos)", "2 heures avant".
+    /// With a colon the word is the next label: "1 h et 30 min, repos : 2 h".
     private static let notAnotherTime =
-        #"(?![ns]?\.?[ \t,(]*(?:(?:de|di)[ \t]+)?(?:ruhe|repos|ripos|descans|avant\b|vorher|antes\b|prima\b))"#
+        #"(?![ns]?\.?[ \t,(]*(?:(?:de|di)[ \t]+)?(?:ruhe|repos|ripos|descans|kühl|lievit|avant\b|vorher|antes\b)(?!\p{L}*[ \t]*:))"#
 
     /// The upper bound of a range with a unit on each side: "45 Min. bis 1 Std.", "1h30 à 2h". After a dash it must end
     /// the phrase, or "30 Min. - 1 Std. Ruhezeit" would cook for the resting time. No "or" here: "30 min ou 1 h au
