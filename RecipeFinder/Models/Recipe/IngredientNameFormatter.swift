@@ -8,6 +8,20 @@ struct IngredientNameFormatter {
         "cooked", "room temperature", "softened", "melted", "beaten"
     ])
 
+    /// Words that only say how the food is prepared when nothing else is left ("thawed", "drained and rinsed"); before a
+    /// food they stay ("crushed tomatoes", "dry sherry").
+    private static let noteWords: Set<String> = preparationKeywords.union([
+        "and", "or", "then", "well", "finely", "roughly", "coarsely", "thinly", "lightly", "freshly", "thawed",
+        "defrosted", "drained", "rinsed", "washed", "patted", "dry", "cleaned", "pitted", "deveined", "halved",
+        "quartered", "crushed", "optional", "divided",
+    ])
+
+    /// Words that open a note after a comma ("to taste", "cut into chunks", "rinsed under cold water").
+    private static let noteOpeners: Set<String> = [
+        "about", "as", "at", "for", "from", "if", "in", "into", "not", "overnight", "plus", "to", "under", "until",
+        "with", "without",
+    ]
+
     // NSRegularExpression is expensive to construct — cache once instead of allocating per ingredient row.
     private static let leadingRangeRegex = try? NSRegularExpression(pattern: #"^[-–]\s+"#, options: [])
     /// Every unit spelling (`UnitConversion.unitSynonyms`, the one home), longest first so "tablespoons" beats "tbsp"
@@ -83,10 +97,10 @@ struct IngredientNameFormatter {
         }
 
         // The first comma can follow a descriptor ("Skinless, boneless chicken thighs"), so the food is the first
-        // clause with anything left once those words go.
-        return result.components(separatedBy: ",")
-            .map { removeLeadingPrepWords($0.trimmingCharacters(in: .whitespaces)) }
-            .first { !$0.isEmpty } ?? ""
+        // clause with a food left once those words go; "Frozen, thawed" has none.
+        return result.components(separatedBy: ",").enumerated()
+            .map { (index: $0.offset, text: removeLeadingPrepWords($0.element.trimmingCharacters(in: .whitespaces))) }
+            .first { !isNote($0.text, afterComma: $0.index > 0) }?.text ?? ""
     }
     
     /// The one comparison key for matching an ingredient against anything (pantry, substitutes, nutrition): the main
@@ -123,12 +137,24 @@ struct IngredientNameFormatter {
         return kept.isEmpty ? nil : kept.joined(separator: ", ")
     }
     
+    /// Whether a clause holds no food: note words alone, or after a comma, note words and a phrase like "to taste".
+    private static func isNote(_ clause: String, afterComma: Bool) -> Bool {
+        let rest = clause.components(separatedBy: .whitespaces).map(plainWord)
+            .drop { $0.isEmpty || noteWords.contains($0) }
+        guard let next = rest.first else { return true }
+        return afterComma && noteOpeners.contains(next)
+    }
+
+    private static func plainWord(_ word: String) -> String {
+        word.trimmingCharacters(in: .punctuationCharacters).lowercased()
+    }
+
+    /// Drops the descriptors a name opens with, and the "and" or "or" joining them ("fresh or dried noodles").
     private static func removeLeadingPrepWords(_ text: String) -> String {
         var words = text.components(separatedBy: .whitespaces)
         
-        while let firstWord = words.first {
-            let cleanedWord = firstWord.trimmingCharacters(in: CharacterSet.punctuationCharacters)
-            if preparationKeywords.contains(cleanedWord.lowercased()) {
+        while let firstWord = words.first.map(plainWord) {
+            if preparationKeywords.contains(firstWord) || firstWord == "and" || firstWord == "or" {
                 words.removeFirst()
             } else {
                 break
