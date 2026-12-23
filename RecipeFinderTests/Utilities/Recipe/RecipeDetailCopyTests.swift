@@ -87,6 +87,40 @@ import Testing
         #expect(RecipeDetailCopy.addedToGroceries(count: count, atLimit: atLimit) == expected)
     }
 
+    /// Each recipe's (added, at the limit) counts, and the toast.
+    typealias CollectionCase = (recipes: [(Int, Int)], toast: String?)
+
+    static let everydayCollections: [CollectionCase] = [
+        ([(1, 0)], "1 ingredient from 1 recipe added"),
+        ([(7, 0), (5, 0)], "12 ingredients from 2 recipes added"),
+        ([], nil),
+        ([(0, 0)], nil),
+    ]
+
+    static let collectionsAtTheLimit: [CollectionCase] = [
+        ([(2, 1), (3, 0)], "5 ingredients from 2 recipes added, 1 already at the limit"),
+        ([(2, 0), (0, 1)], "2 ingredients from 1 recipe added, 1 already at the limit"),
+        ([(0, 1), (0, 1)], "2 ingredients already at the limit in Groceries"),
+        ([(4, 0), (0, 0)], "4 ingredients from 1 recipe added"),
+    ]
+
+    private func collectionToast(_ recipes: [(Int, Int)]) -> String? {
+        RecipeDetailCopy.addedToGroceries(
+            perRecipe: recipes.map { RecipeShoppingList.AddResult(added: $0.0, atLimit: $0.1) }
+        )
+    }
+
+    @Test(arguments: everydayCollections)
+    func collectionToastKeepsItsWording(recipes: [(Int, Int)], toast: String?) {
+        #expect(collectionToast(recipes) == toast)
+    }
+
+    @Test("A collection's toast names what's at the limit, and counts the recipes that changed the list",
+          arguments: collectionsAtTheLimit)
+    func collectionToastNamesWhatIsAtTheLimit(recipes: [(Int, Int)], toast: String?) {
+        #expect(collectionToast(recipes) == toast)
+    }
+
     @Test func reimportToastsUnchanged() {
         #expect(RecipeDetailCopy.reimportUnreadable == "Couldn't read a recipe from the original text")
         #expect(RecipeDetailCopy.reimportUnchanged == "Already matches the original")

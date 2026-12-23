@@ -131,6 +131,29 @@ import Foundation
         #expect(list.items.isEmpty)
     }
 
+    /// Adds a collection whose recipes hold these foods, one of each.
+    private func addCollection(_ recipes: [[String]], to list: ShoppingListManager) -> [RecipeShoppingList.AddResult] {
+        list.addIngredients(from: recipes.map { foods in
+            TestFixtures.recipe(ingredients: foods.map { Ingredient(baseQuantity: 1, unit: "", name: $0) })
+        })
+    }
+
+    @Test("Adding a collection counts, per recipe, only the ingredients that changed the list")
+    func aCollectionCountsOnlyWhatChangedTheList() throws {
+        let list = try makeList([ShoppingListModel(name: "Onion", quantity: 998)])
+        let results = addCollection([["Onion", "Rice"], ["Onion"], []], to: list)
+        #expect(results == [.init(added: 2, atLimit: 0), .init(added: 0, atLimit: 1), .init(added: 0, atLimit: 0)])
+        #expect(list.items.map(\.name) == ["Onion", "Rice"])
+        #expect(list.items.map(\.quantity) == [999, 1])
+    }
+
+    @Test("A collection's ingredient with no name is neither added nor at its limit")
+    func aCollectionSkipsUnnamedIngredients() throws {
+        let list = try makeList([])
+        #expect(addCollection([["", " \n", "Rice"]], to: list) == [.init(added: 1, atLimit: 0)])
+        #expect(list.items.map(\.name) == ["Rice"])
+    }
+
     @Test func clearingNamedItemsRemovesTickedOneOffsUnticksStaplesAndLeavesTheRest() throws {
         let onion = ShoppingListModel(name: "Onion", isChecked: true)
         let milk = ShoppingListModel(name: "Milk", isChecked: true, isRecurring: true)

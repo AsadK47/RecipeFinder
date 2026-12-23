@@ -217,6 +217,12 @@ import Testing
         #expect(RecipeOpenRequest(userInfo: ["startsCooking": "true"]) == nil)
     }
 
+    @Test func siriSaysWhetherAnItemChangedGroceries() {
+        #expect(AddToShoppingListIntent.reply(adding: "Onion", changed: true) == "Onion added to your groceries.")
+        #expect(AddToShoppingListIntent.reply(adding: "Eggs", changed: false)
+            == "Eggs already at the limit in your groceries.")
+    }
+
     @Test func startCookingIntentStartsCooking() {
         #expect(StartCookingIntent.request(for: id) == RecipeOpenRequest(recipeId: id, startsCooking: true))
     }
