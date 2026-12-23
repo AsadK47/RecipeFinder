@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-23 · A full grocery line isn't "added" (d59b6201)
+`ShoppingListManager.addItem` returns false when the list is unchanged, found by comparing the lines before and after, so a ticked line put back to buy still counts. It plays no haptic then: the caller knows whether anything else was added. Accepted: a part top-up (998 + 5 = 999) counts as added. Rejected: a warning haptic inside `addItem`, because Groceries' own add plays success right after it. Pre-mortem: (1) a line below its limit reads as full → `aLineToppedUpToItsLimitCountsAsAdded`, `scaledGramsAreAddedUpToTheirOwnLimit`; (2) a ticked line reads as full → `aTickedFullLineCountsAsAdded`; (3) moving the loop loses the servings or the unit → `scaledGramsAreAddedUpToTheirOwnLimit`.
+
 ## 2026-12-23 · Converted pounds are rounded once (fcdd9591)
 `UnitConversion.tidy` passes converted pounds through and `IngredientLineText.prettyQuantity` alone rounds them (eighths or thirds, quarters from 10 lb), as for written pounds. Up to 1.11 lb (503 g) stays "1 lb", because half a kilo is what a cook buys as a pound. Rejected: eighths in `tidy` (a second rounding from 10 lb shifts the result); no exception for 500 g ("1⅛ lb" is nearer, but the pin is on purpose). Accepted: 482 to 503 g reads "1 lb" while a written 17 oz reads "1⅛ lb", an error of up to 9.7%. Pre-mortem: (1) 500 g stops reading "1 lb" → `convertedPoundsKeepRoundWeights`; (2) heavy weights are rounded twice again → the 46,450 g row; (3) a bundled line shows a decimal → `everyRecipeReadsCleanly`.
 

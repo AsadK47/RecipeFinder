@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-23 · Groceries tells you when a line is full · d59b6201
+- For you: when you add a recipe to Groceries, the message now counts what changed on your list and tells you when an ingredient is already at its limit.
+- Behind the build: the new check failed on the old code before passing on the new, and two reviews led to an extra check for scaled grams.
+
 ## 2026-12-23 · Grams read as closer pounds · fcdd9591
 - For you: in Imperial, 600 g of chicken now reads 1⅓ lb and 510 g of noodles reads 1⅛ lb, so what you buy is closer to the recipe.
 - Behind the build: 5 checks failed on the old code before passing on the new, and a review compared every built-in recipe at 1 to 12 servings.
