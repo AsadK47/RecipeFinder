@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-23 · Small amounts show their real size · 09029cd0
+- For you: small amounts now read as they are: 1 g of baking soda stays 1 g in Imperial, 0.05 kg shows as 50 g, and a tiny pinch of chilli flakes shows as 1/16 tsp.
+- Behind the build: 28 checks failed on the old code before passing on the new, and two reviews caught 0.004 kg slipping through the first version.
+
 ## 2026-12-23 · Estimate Amounts reads 1,500 as 1,500 · b6dedda2
 - For you: typing "1,500" g in Estimate Amounts now saves 1,500 g, "½" works there too, and small suggestions show in grams or millilitres, such as 4 g for 0.004 kg.
 - Behind the build: 18 checks failed on the old code before passing on the new, and two reviews caught "5," losing its amount in the first version.
