@@ -97,6 +97,35 @@ struct IngredientLineTextTests {
         #expect(shown(quantity, unit, "baking soda", system) == expected)
     }
 
+    // Bug 2026-12-23: only converted amounts need rounding, but ⅓ cup of milk read "¼ cup" and 125 ml "130 ml".
+    @Test("An amount already in the chosen system reads as the recipe wrote it", arguments: [
+        (0.33, "cup", MeasurementSystem.imperial, "⅓ cup"), (2.0 / 3.0, "cups", .imperial, "⅔ cup"),
+        (0.25, "cup", .imperial, "¼ cup"), (1, "cup", .imperial, "1 cup"), (1.5, "cups", .imperial, "1½ cups"),
+        (0.33, "lb", .imperial, "⅓ lb"), (0.25, "lb", .imperial, "¼ lb"), (1, "lbs", .imperial, "1 lb"),
+        (0.25, "oz", .imperial, "¼ oz"), (0.75, "ounces", .imperial, "¾ oz"), (8, "oz", .imperial, "8 oz"),
+        (16, "oz", .imperial, "1 lb"), (24, "oz", .imperial, "1½ lb"),
+        (125, "ml", .metric, "125 ml"), (22, "ml", .metric, "22 ml"), (375, "ml", .metric, "375 ml")
+    ])
+    func writtenSystemIsKept(quantity: Double, unit: String, system: MeasurementSystem, expected: String) {
+        #expect(shown(quantity, unit, "milk", system) == expected)
+    }
+
+    @Test("Under a quarter pound or cup steps down to ounces or spoons", arguments: [
+        (0.1, "lb", "1⅔ oz"), (0.125, "lb", "2 oz"), (0.2, "pounds", "3¼ oz"),
+        (0.125, "cup", "2 tbsp"), (0.2, "cups", "3¼ tbsp"), (0.05, "cup", "2⅓ tsp")
+    ])
+    func smallPoundsAndCupsStepDown(quantity: Double, unit: String, expected: String) {
+        #expect(shown(quantity, unit, "milk", .imperial) == expected)
+    }
+
+    @Test("Converted amounts still round to what a cook measures", arguments: [
+        (4, "cups", MeasurementSystem.metric, "950 ml"), (450, "g", .imperial, "1 lb"), (25, "g", .imperial, "1 oz"),
+        (237, "ml", .imperial, "1 cup"), (60, "ml", .imperial, "¼ cup")
+    ])
+    func convertedAmountsStillRound(quantity: Double, unit: String, system: MeasurementSystem, expected: String) {
+        #expect(shown(quantity, unit, "milk", system) == expected)
+    }
+
     @Test("Share and print show an amount under a hundredth", arguments: [
         (0.004, "0.004 kg Saffron"), (1.0 / 300.0, "0.0033 kg Saffron"), (0.05, "0.05 kg Saffron"),
         (1e-300, "kg Saffron")
