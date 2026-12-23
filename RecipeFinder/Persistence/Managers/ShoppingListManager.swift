@@ -160,18 +160,22 @@ final class ShoppingListManager: ShoppingListManaging {
     }
 
     /// Adds a recipe's ingredients, merging duplicates by name; fractional quantities round to nearest whole, within what a line holds.
-    func addIngredients(from recipe: RecipeModel) {
+    @discardableResult
+    func addIngredients(from recipe: RecipeModel) -> RecipeShoppingList.AddResult {
+        var result = RecipeShoppingList.AddResult()
         for ingredient in recipe.ingredients {
             let qty = ShoppingListModel.wholeQuantity(ingredient.baseQuantity, unit: ingredient.unit)
             addItem(name: ingredient.name, quantity: qty, unit: ingredient.unit, category: nil)
+            result.added += 1
         }
+        return result
     }
 
     /// Adds ingredients from every recipe, merging duplicates by name across all so shared ingredients accumulate quantity.
-    func addIngredients(from recipes: [RecipeModel]) {
-        for recipe in recipes {
-            addIngredients(from: recipe)
-        }
+    /// One result per recipe, in order.
+    @discardableResult
+    func addIngredients(from recipes: [RecipeModel]) -> [RecipeShoppingList.AddResult] {
+        recipes.map { addIngredients(from: $0) }
     }
 
     @discardableResult

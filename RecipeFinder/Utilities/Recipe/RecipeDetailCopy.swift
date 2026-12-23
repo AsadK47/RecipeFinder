@@ -30,6 +30,13 @@ enum RecipeDetailCopy {
         }
     }
 
+    /// The toast for adding a collection, from one result per recipe; nil when there's nothing to say.
+    static func addedToGroceries(perRecipe results: [RecipeShoppingList.AddResult]) -> String? {
+        let added = results.reduce(0) { $0 + $1.added }
+        guard added > 0 else { return nil }
+        return "\(ingredients(added)) from \(results.count == 1 ? "1 recipe" : "\(results.count) recipes") added"
+    }
+
     private static func ingredients(_ count: Int) -> String {
         count == 1 ? "1 ingredient" : "\(count) ingredients"
     }

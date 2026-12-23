@@ -13,17 +13,22 @@ struct AddToShoppingListIntent: AppIntent {
     @Parameter(title: "Item", description: "The ingredient or item to add.")
     var itemName: String
 
+    /// `changed` is false when the item's line already holds the most it can.
+    static func reply(adding name: String, changed: Bool) -> String {
+        "\(name) added to your groceries."
+    }
+
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let name = itemName.trimmed
         guard !name.isEmpty else {
             throw $itemName.needsValueError("What item would you like to add?")
         }
-        await MainActor.run {
-            _ = ShoppingListManager.shared.addItem(name: name, quantity: 1, category: nil)
+        let changed = await MainActor.run {
+            ShoppingListManager.shared.addItem(name: name, quantity: 1, category: nil)
         }
         return .result(
             value: name,
-            dialog: IntentDialog(stringLiteral: "\(name) added to your groceries.")
+            dialog: IntentDialog(stringLiteral: Self.reply(adding: name, changed: changed))
         )
     }
 }

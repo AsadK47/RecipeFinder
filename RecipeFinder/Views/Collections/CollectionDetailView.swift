@@ -144,12 +144,10 @@ struct CollectionDetailView: View {
     }
 
     private func addAllToShoppingList() {
-        let ingredientCount = collectionRecipes.flatMap { $0.ingredients }.count
-        guard ingredientCount > 0 else { return }
-        ShoppingListManager.shared.addIngredients(from: collectionRecipes)
+        let results = ShoppingListManager.shared.addIngredients(from: collectionRecipes)
+        guard let message = RecipeDetailCopy.addedToGroceries(perRecipe: results) else { return }
         HapticManager.shared.success()
-        let recipeCount = collectionRecipes.count
-        shoppingListFeedback = "\(ingredientCount) ingredient\(ingredientCount == 1 ? "" : "s") from \(recipeCount) recipe\(recipeCount == 1 ? "" : "s") added"
+        shoppingListFeedback = message
     }
 
     private var emptyState: some View {
