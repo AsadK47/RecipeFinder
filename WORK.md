@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-23 03:35 Inbox 🟡 Damaged amounts (mm) + (nn) small amounts showing "0 kg": `agent/small-amounts-shown`.
 - ✅ builder agent 2026-12-23 02:35 Inbox 🟡 Damaged amounts (m) + (n) Estimate Amounts sheet: `agent/estimate-amount-text` **landed** b6dedda2 (green 51230268247; BACKLOG Log). Leftovers `agent/estimate-amount-text`, `-red`, `-red2`.
 - 🚧 builder agent 2026-12-23 01:35 Inbox 🟡 Damaged amounts (kk) another language's label, hours and minutes: `agent/foreign-clock-times`.
 - ✅ builder agent 2026-12-23 00:35 Inbox 🟡 Damaged amounts (hh) labelled times over line breaks: `agent/split-line-times` **landed** efc7e231 (green 51214349172; BACKLOG Log). Leftovers `agent/split-line-times`, `-red`, `-red2`, `-red3`.
