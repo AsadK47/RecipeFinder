@@ -262,26 +262,38 @@ enum TextRecipeParser {
     }
 
     /// Which of these lines are numbered steps. "2 Zwiebeln" and "2 Drain" have the same shape, so a number with no
-    /// period is a step when a line in its run of rising numbers (1, 2, 3…) has a step marker or reads as a sentence,
-    /// or when it is in the last run and no prose that could be the method follows.
+    /// period is a step when its run of rising numbers has a step marker or a sentence in it, or counts 1, 2, 3… below
+    /// an amount ("200 g rice"); 1, 2 is enough when no prose that could be the method follows. The last run is also
+    /// steps when no such prose follows, unless it is one more food below others ("2 Zwiebeln", "1 Ei").
     private static func numberedStepIndices(in lines: [String]) -> Set<Int> {
-        var runs: [[Int]] = []
-        var previousNumber = Int.max
+        var runs: [[(index: Int, number: Int)]] = []
         for (index, line) in lines.enumerated() where looksLikeNumberedStep(line) {
             let number = Int(line.drop { !$0.isNumber }.prefix { $0.isNumber }) ?? Int.max
-            if number > previousNumber {
-                runs[runs.count - 1].append(index)
+            if let previous = runs.last?.last, number > previous.number {
+                runs[runs.count - 1].append((index, number))
             } else {
-                runs.append([index])
+                runs.append([(index, number)])
             }
-            previousNumber = number
         }
-        guard let lastRun = runs.last, let lastIndex = lastRun.last else { return [] }
-        var steps = runs.filter { run in
-            run.contains { hasStepMarker(lines[$0]) || readsAsSentence(lines[$0]) }
+        guard let lastIndex = runs.last?.last?.index else { return [] }
+        let firstAmount = lines.firstIndex { looksLikeIngredient($0) && !looksLikeNumberedStep($0) } ?? lines.count
+        let methodFollows = lines.dropFirst(lastIndex + 1).contains(where: isUnnumberedProse)
+        var steps: Set<Int> = []
+        var hasFoodRun = false
+        for run in runs {
+            let indices = run.map { $0.index }
+            let startsAtOne = run.prefix(2).map { $0.number } == [1, 2]
+            let isLast = indices.last == lastIndex
+            let hasStepLine = indices.contains { hasStepMarker(lines[$0]) || readsAsSentence(lines[$0]) }
+            let countsBelowAmount = startsAtOne && firstAmount < indices[0] && (run.count >= 3 || !methodFollows)
+            let isOnlyMethod = isLast && !methodFollows && (startsAtOne || !hasFoodRun)
+            if hasStepLine || countsBelowAmount || isOnlyMethod {
+                steps.formUnion(indices)
+            } else {
+                hasFoodRun = true
+            }
         }
-        if !lines.dropFirst(lastIndex + 1).contains(where: isUnnumberedProse) { steps.append(lastRun) }
-        return Set(steps.joined())
+        return steps
     }
 
     /// Ends like a sentence, or is too long for a food: 6 words before a note ("2 Karotten, geschält und…"), or 8 with

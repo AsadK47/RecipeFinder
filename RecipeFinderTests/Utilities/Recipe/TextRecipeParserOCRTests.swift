@@ -332,6 +332,37 @@ import Testing
         }
     }
 
+    @Test("Short steps counted 1, 2, 3 below an amount stay steps whatever line closes the recipe", arguments: [
+        "Enjoy your meal!", "Buon appetito!", "Recipe by Jane", "Leave to cool before serving",
+    ])
+    func shortStepsBeforeAClosingLine(closing: String) {
+        let result = pasted(["200 g rice", "2 Eggs", "1 Boil rice", "2 Drain", "3 Serve", closing])
+        #expect(result.ingredients == ["200 g rice", "2 Eggs"])
+        for step in ["Boil rice", "Drain", "Serve"] {
+            #expect(result.instructions?.contains { $0.contains(step) } == true)
+        }
+    }
+
+    @Test func shortStepsWithAMisreadNumberStaySteps() {
+        let result = pasted(["200 g flour", "1 Preheat oven", "2 Grease tin", "8 Mix flour",
+                             "4 Bake for 30 minutes until golden."])
+        #expect(result.ingredients == ["200 g flour"])
+        #expect(result.instructions?.count == 4)
+    }
+
+    @Test func shortStepsWhoseNumbersRestartStaySteps() {
+        let steps = ["1 Boil water", "2 Add pasta", "1 Grate cheese", "2 Sprinkle over"]
+        let result = pasted(["200 g pasta", "50 g cheese"] + steps)
+        #expect(result.ingredients == ["200 g pasta", "50 g cheese"])
+        #expect(result.instructions == steps)
+    }
+
+    @Test func lastFoodBelowOthersIsNotAStep() {
+        let result = pasted(["2 Onions", "1 Potato", "Boil.", "Mash.", "Serve."])
+        #expect(result.ingredients == ["2 Onions", "1 Potato"])
+        #expect(result.instructions == ["Boil.", "Mash.", "Serve."])
+    }
+
     @Test func wrappedUnpunctuatedStepsStayWhole() {
         let result = pasted(["400 g tomatoes", "1 onion", "1 Fry the onion in", "butter until soft.",
                              "2 Add the tomatoes and", "simmer for 20 minutes.", "3 Blend until smooth and",
