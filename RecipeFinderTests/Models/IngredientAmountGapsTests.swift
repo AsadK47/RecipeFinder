@@ -203,7 +203,7 @@ struct IngredientAmountEstimateDraftTests {
     }
 
     @Test("A suggestion under a kilo or litre is in grams or millilitres, as the recipe page can show it", arguments: [
-        (0.004, "kg", "4", "g"), (0.125, " Kilograms ", "125", "g"), (0.015, "l", "15", "ml"), (0.5, "litres", "500", "ml"),
+        (0.004, "kg", "4", "g"), (0.125, " Kilograms ", "125", "g"), (0.015, "l", "15", "ml"), (0.75, "litres", "750", "ml"),
         (1.0, "kg", "1", "kg"), (1.5, "l", "1.5", "l"), (0.5, "tsp", "0.5", "tsp")
     ])
     func smallKilosShowAsGrams(quantity: Double, unit: String, text: String, shownUnit: String) throws {
@@ -215,7 +215,7 @@ struct IngredientAmountEstimateDraftTests {
         #expect(rows.first?.unit == shownUnit)
         let saved = AmountEstimateApplier.apply(AmountEstimateDraft.estimates(from: rows), to: ingredients)
         let shown = IngredientLineText.amount(for: saved[0], scaleFactor: 1, system: .metric)
-        #expect(shown.quantity != "0")
+        #expect(try #require(shown.quantity) != "0")
     }
 
     @Test("A suggestion too small to measure gives way to the next usable one", arguments: [0.004, 0.05, 0.099])

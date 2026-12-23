@@ -114,8 +114,8 @@ enum AmountEstimateDraft {
         return AmountEstimate(index: estimate.index, quantity: estimate.quantity * 1000, unit: smaller)
     }
 
-    /// The model can suggest any number. One past what a grocery line holds, or too small to measure (the recipe
-    /// page would show "0 tsp"), is no help to a cook. Also false for a not-a-number amount.
+    /// The model can suggest any number. One past what a grocery line holds, or under a tenth of its unit (the
+    /// recipe page shows 0.05 tsp as "0 tsp"), is no help to a cook. Also false for a not-a-number amount.
     private static func isUsable(_ estimate: AmountEstimate) -> Bool {
         estimate.quantity >= 0.1 && estimate.quantity <= Double(ShoppingListModel.maxQuantity(unit: estimate.unit))
     }
