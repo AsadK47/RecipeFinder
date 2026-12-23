@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-23 06:35 Inbox 🟡 Damaged amounts (tt) amounts already in the chosen system: `agent/written-amounts-kept` (red `-red2`). Pre-mortem: (1) a converted amount loses its rounding → `convertedAmountsStillRound`; (2) a small amount reads in a measure nobody owns → `smallPoundsAndCupsStepDown`; (3) a bundled line shows a decimal or zero → `everyRecipeReadsCleanly`.
 - ✅ builder agent 2026-12-23 05:35 (took over from 04:35) Inbox 🟡 Damaged amounts (rr) capitalised foods: `agent/capital-ingredient-lines-2` **landed** 6eef17fd (green 51258730515; BACKLOG Log). Leftovers `agent/capital-ingredient-lines`, `-red`, `-red2`, `-red3`, `-2`.
 - ✅ builder agent 2026-12-23 03:35 Inbox 🟡 Damaged amounts (mm) + (nn) small amounts: `agent/small-amounts-shown` **landed** 09029cd0 (green 51244271392 att 2; BACKLOG Log). Leftovers `agent/small-amounts-shown`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-23 02:35 Inbox 🟡 Damaged amounts (m) + (n) Estimate Amounts sheet: `agent/estimate-amount-text` **landed** b6dedda2 (green 51230268247; BACKLOG Log). Leftovers `agent/estimate-amount-text`, `-red`, `-red2`.
