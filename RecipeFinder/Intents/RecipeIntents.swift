@@ -19,7 +19,7 @@ struct AddToShoppingListIntent: AppIntent {
             throw $itemName.needsValueError("What item would you like to add?")
         }
         await MainActor.run {
-            ShoppingListManager.shared.addItem(name: name, quantity: 1, category: nil)
+            _ = ShoppingListManager.shared.addItem(name: name, quantity: 1, category: nil)
         }
         return .result(
             value: name,

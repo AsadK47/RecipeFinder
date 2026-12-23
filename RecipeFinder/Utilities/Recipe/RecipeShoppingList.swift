@@ -57,8 +57,11 @@ enum RecipeShoppingList {
         var result = AddResult()
         for ingredient in ingredients {
             guard let item = Self.item(from: ingredient, scaleFactor: scaleFactor) else { continue }
-            shopping.addItem(name: item.name, quantity: item.quantity, unit: item.unit, category: nil)
-            result.added += 1
+            if shopping.addItem(name: item.name, quantity: item.quantity, unit: item.unit, category: nil) {
+                result.added += 1
+            } else {
+                result.atLimit += 1
+            }
         }
         return result
     }

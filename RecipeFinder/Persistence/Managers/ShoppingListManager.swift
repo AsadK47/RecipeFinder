@@ -12,7 +12,8 @@ protocol ShoppingListManaging: AnyObject, Observable {
     var aisleOrder: AisleOrder { get }
     /// Learns from one shop-mode trip's ticks, in the order they happened.
     func learnAisleOrder(from ticks: [ShopTick], store: String?)
-    func addItem(name: String, quantity: Int, unit: String, category: String?)
+    /// False when the list is unchanged: its line already holds the most it can, or the name or amount is unusable.
+    @discardableResult func addItem(name: String, quantity: Int, unit: String, category: String?) -> Bool
     func updateCategory(at index: Int, category: String)
     @discardableResult func addStore(_ name: String) -> Bool
     @discardableResult func renameStore(_ store: String, to newName: String) -> StoreRenameResult
@@ -173,37 +174,43 @@ final class ShoppingListManager: ShoppingListManaging {
         }
     }
 
-    func addItem(name: String, quantity: Int = 1, unit: String = "", category: String? = nil) {
+    @discardableResult
+    func addItem(name: String, quantity: Int = 1, unit: String = "", category: String? = nil) -> Bool {
         let trimmedName = name.trimmed
         guard !trimmedName.isEmpty else {
             logger.error("❌ ShoppingListManager: Empty item name")
-            return
+            return false
         }
         
         guard quantity > 0 else {
             logger.error("❌ ShoppingListManager: Invalid quantity for '\(trimmedName)'")
             HapticManager.shared.error()
-            return
+            return false
         }
         
         guard quantity <= ShoppingListModel.maxQuantity(unit: unit) else {
             logger.error("❌ ShoppingListManager: Quantity too large for '\(trimmedName)'")
             HapticManager.shared.error()
-            return
+            return false
         }
         
         let added = ShoppingListModel.adding(
             name: trimmedName, quantity: quantity, unit: unit.trimmed, category: category, to: items
         )
+        guard added.items != items else {
+            logger.info("ShoppingListManager: '\(trimmedName)' already holds the most a line can")
+            return false
+        }
         saveItems(added.items)
         guard added.isNew else {
             logger.debug("✅ ShoppingListManager: Updated existing item '\(trimmedName)'")
             HapticManager.shared.light()
-            return
+            return true
         }
         logger.debug("✅ ShoppingListManager: Added '\(trimmedName)'. Total items: \(added.items.count)")
         HapticManager.shared.medium()
         badgeManager.unlockBadge(.shoppingExpert)
+        return true
     }
     
     func updateCategory(at index: Int, category: String) {

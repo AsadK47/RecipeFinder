@@ -20,8 +20,18 @@ enum RecipeDetailCopy {
         return hours == 1 ? "1 hour" : "\(hours) hours"
     }
 
-    static func addedToGroceries(count: Int) -> String {
-        "\(count == 1 ? "1 ingredient" : "\(count) ingredients") added to Groceries"
+    /// `atLimit` counts ingredients whose Groceries line already holds the most it can; nil when there's nothing to say.
+    static func addedToGroceries(count: Int, atLimit: Int = 0) -> String? {
+        switch (count, atLimit) {
+        case (0, 0): nil
+        case (0, _): "\(ingredients(atLimit)) already at the limit in Groceries"
+        case (_, 0): "\(ingredients(count)) added to Groceries"
+        default: "\(ingredients(count)) added to Groceries, \(atLimit) already at the limit"
+        }
+    }
+
+    private static func ingredients(_ count: Int) -> String {
+        count == 1 ? "1 ingredient" : "\(count) ingredients"
     }
 
     static let reimportUnreadable = "Couldn't read a recipe from the original text"

@@ -15,13 +15,12 @@ extension RecipeDetailView {
     func addIngredientsToShoppingList(_ ingredients: [Ingredient]) {
         guard !ingredients.isEmpty else { return }
 
-        HapticManager.shared.success()
-
         let result = RecipeShoppingList.add(ingredients, scaleFactor: recipe.scaleFactor, to: ShoppingListManager.shared)
-        guard result.added > 0 else { return }
+        guard let message = RecipeDetailCopy.addedToGroceries(count: result.added, atLimit: result.atLimit) else { return }
+        if result.added > 0 { HapticManager.shared.success() } else { HapticManager.shared.warning() }
 
         planToast = nil
-        showAddedFeedback = RecipeDetailCopy.addedToGroceries(count: result.added)
+        showAddedFeedback = message
     }
 
     /// Logs a cook and queues the Made it sheet; false when this recipe was already cooked today.

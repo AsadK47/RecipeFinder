@@ -79,6 +79,14 @@ import Testing
         #expect(RecipeDetailCopy.addedToGroceries(count: count) == expected)
     }
 
+    @Test(arguments: [(0, 1, "1 ingredient already at the limit in Groceries"),
+                      (0, 3, "3 ingredients already at the limit in Groceries"),
+                      (1, 2, "1 ingredient added to Groceries, 2 already at the limit"),
+                      (0, 0, nil)] as [(Int, Int, String?)])
+    func addedToastNamesWhatIsAtTheLimit(count: Int, atLimit: Int, expected: String?) {
+        #expect(RecipeDetailCopy.addedToGroceries(count: count, atLimit: atLimit) == expected)
+    }
+
     @Test func reimportToastsUnchanged() {
         #expect(RecipeDetailCopy.reimportUnreadable == "Couldn't read a recipe from the original text")
         #expect(RecipeDetailCopy.reimportUnchanged == "Already matches the original")

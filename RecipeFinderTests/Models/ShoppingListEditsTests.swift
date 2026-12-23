@@ -113,6 +113,17 @@ import Foundation
         #expect(list.items.map(\.isChecked) == [false])
     }
 
+    @Test("Grams are added scaled to the servings, up to their own limit")
+    func scaledGramsAreAddedUpToTheirOwnLimit() throws {
+        let list = try makeList([ShoppingListModel(name: "Flour", quantity: 1000, unit: "g")])
+        let flour = [Ingredient(baseQuantity: 300, unit: "g", name: "Flour")]
+        #expect(RecipeShoppingList.add(flour, scaleFactor: 2, to: list) == RecipeShoppingList.AddResult(added: 1, atLimit: 0))
+        #expect(list.items.map(\.quantity) == [1600])
+        #expect(list.items.map(\.unit) == ["g"])
+        list.updateQuantity(at: 0, quantity: 99_999)
+        #expect(RecipeShoppingList.add(flour, scaleFactor: 2, to: list) == RecipeShoppingList.AddResult(added: 0, atLimit: 1))
+    }
+
     @Test("An ingredient with no name is neither added nor at its limit")
     func anUnnamedIngredientIsSkipped() throws {
         let list = try makeList([])
