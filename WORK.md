@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-23 01:35 Inbox 🟡 Damaged amounts (kk) another language's label, hours and minutes: `agent/foreign-clock-times`.
 - ✅ builder agent 2026-12-23 00:35 Inbox 🟡 Damaged amounts (hh) labelled times over line breaks: `agent/split-line-times` **landed** efc7e231 (green 51214349172; BACKLOG Log). Leftovers `agent/split-line-times`, `-red`, `-red2`, `-red3`.
 - ✅ builder agent 2026-12-22 23:35 (took over from 22:35) Inbox 🟡 Damaged amounts (dd) + (jj): `agent/foreign-label-times` **landed** e1c83fbd (green 51200221846; BACKLOG Log). Leftovers `agent/foreign-label-times`, `-red`, `-red2`, `-red3`.
 - ✅ builder agent 2026-12-22 21:35 Inbox 🟡 Damaged amounts (ee) unit on the next line: `agent/unit-next-line` **landed** fca08df9 (green 51176996748; BACKLOG Log). Leftovers `agent/unit-next-line`, `-red`, `-red2`.
