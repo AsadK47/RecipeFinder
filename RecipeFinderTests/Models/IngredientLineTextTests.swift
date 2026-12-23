@@ -88,13 +88,68 @@ struct IngredientLineTextTests {
     @Test("A tiny amount reads as what it is", arguments: [
         (0.06, "tsp", MeasurementSystem.metric, "1/16 tsp"), (0.0625, "tsp", .imperial, "1/16 tsp"),
         (0.08, "tsp", .metric, "1/16 tsp"), (0.1, "tsp", .metric, "⅛ tsp"),
-        (0.04, "tsp", .metric, "0.04 tsp"), (0.004, "tsp", .metric, "0.004 tsp"),
+        (0.04, "tsp", .metric, "1 pinch"), (0.004, "tsp", .metric, "1 pinch"),
         (1, "g", .imperial, "1 g"), (0.3, "g", .imperial, "⅓ g"), (3, "g", .imperial, "3 g"),
         (0.001, "kg", .imperial, "1 g"), (28, "g", .imperial, "1 oz"), (7, "g", .imperial, "7 g"),
         (11, "g", .imperial, "11 g"), (12, "g", .imperial, "½ oz")
     ])
     func tinyAmountsStillRead(quantity: Double, unit: String, system: MeasurementSystem, expected: String) {
         #expect(shown(quantity, unit, "baking soda", system) == expected)
+    }
+
+    // Typed, or the compiler gives up on the mixed rows (CI 51277794136).
+    private static let tinyShares: [(Double, String, String, MeasurementSystem, String)] = [
+        (0.0417, "tsp", "salt", .metric, "1 pinch"),
+        (0.0417, "Teaspoons", "salt", .imperial, "1 pinch"),
+        (0.0417, "tsp", "vanilla extract", .metric, "1 pinch"),
+        (0.049, "tsp", "salt", .metric, "1 pinch"),
+        (0.05, "tsp", "salt", .metric, "1/16 tsp"),
+        (0.0417, "tbsp", "red paste food colouring", .metric, "⅛ tsp"),
+        (0.0625, "tbsp", "salt", .imperial, "¼ tsp"),
+        (0.01, "tbsp", "salt", .metric, "1 pinch"),
+        (0.0417, "cup", "cabbage", .metric, "2 tsp"),
+        (0.0625, "cups", "cabbage", .metric, "1 tbsp"),
+        (0.09, "cup", "cabbage", .metric, "1½ tbsp"),
+        (0.0001, "cup", "cabbage", .imperial, "1 pinch"),
+        (0.125, "cup", "cabbage", .metric, "⅛ cup")
+    ]
+
+    // Bug 2026-12-23: ¼ tsp for 6 set to 1 serving read "0.04 tsp", ½ cup for 26 "0.02 cup" and ¼ onion "0.04".
+    @Test("A share too small for its spoon or cup reads in one a cook has", arguments: tinyShares)
+    func tinySharesReadInSpoons(quantity: Double, unit: String, name: String, system: MeasurementSystem, expected: String) {
+        #expect(shown(quantity, unit, name, system) == expected)
+    }
+
+    @Test("A tiny share of a counted food reads as a sixteenth when that is nearest", arguments: [
+        (0.0417, "", "1/16"), (0.03125, "", "1/16"), (0.0417, "bunch", "1/16 bunch"),
+        (0.03, "", "0.03"), (0.04, "g", "0.04 g")
+    ])
+    func tinyCountReadsAsSixteenth(quantity: Double, unit: String, expected: String) {
+        #expect(shown(quantity, unit, "onion", .metric) == expected)
+    }
+
+    @Test("A damaged amount never turns into a pinch", arguments: [1e-9, 0, -0.04])
+    func damagedAmountIsNoPinch(quantity: Double) {
+        #expect(shown(quantity, "tsp", "salt", .metric) == "tsp")
+    }
+
+    @Test("Every bundled spoon and cup reads without a decimal at one serving")
+    func oneServingReadsInSpoons() {
+        let recipes = BundledRecipeCatalog.load()
+        #expect(recipes.count > 300)
+        var decimals: [String] = []
+        for recipe in recipes where recipe.baseServings > 1 {
+            for ingredient in recipe.ingredients
+            where ["tsp", "tbsp", "cup"].contains(UnitConversion.canonicalUnit(ingredient.unit)) {
+                for system in MeasurementSystem.allCases {
+                    let amount = IngredientLineText.amount(
+                        for: ingredient, scaleFactor: 1 / Double(recipe.baseServings), system: system)
+                    let text = IngredientLineText.text(amount)
+                    if text.contains(".") { decimals.append("\(recipe.name): \(text) \(ingredient.name)") }
+                }
+            }
+        }
+        #expect(decimals.isEmpty, "\(decimals.count) decimals: \(decimals.prefix(10))")
     }
 
     // Bug 2026-12-23: only converted amounts need rounding, but ⅓ cup of milk read "¼ cup" and 125 ml "130 ml".
