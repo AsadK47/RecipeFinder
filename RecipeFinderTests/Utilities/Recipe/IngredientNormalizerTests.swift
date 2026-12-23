@@ -148,6 +148,18 @@ struct IngredientNormalizerTests {
         #expect(IngredientNormalizer.normalize("hot sauce and fish sauce") == "Fish Sauce")
     }
 
+    /// Dark soy colours and light soy salts, so a recipe that wants both needs both. Plain soy sauce is the light one.
+    @Test("Dark soy sauce keeps its name; light and low-sodium are soy sauce", arguments: [
+        (input: "dark soy sauce",           expected: "Dark Soy Sauce"),
+        (input: "2 tbsp dark soy sauce",    expected: "Dark Soy Sauce"),
+        (input: "light and dark soy sauce", expected: "Light And Dark Soy Sauce"),
+        (input: "light soy sauce",          expected: "Soy Sauce"),
+        (input: "low sodium soy sauce",     expected: "Soy Sauce"),
+    ])
+    func darkSoyKeepsItsName(_ testCase: (input: String, expected: String)) {
+        #expect(IngredientNormalizer.normalize(testCase.input) == testCase.expected)
+    }
+
     // MARK: - Same food across UK/US names and plurals
 
     @Test("One key for the same food, whatever the UK/US name", arguments: [
@@ -165,7 +177,7 @@ struct IngredientNormalizerTests {
         ("courgette", "cucumber"), ("lamb mince", "Ground Beef"), ("rocket", "lettuce"), ("peas", "pea shoots"),
         ("Peppers", "Pepper"), ("mince", "beef mince"), ("Cloves", "Clove"),
         ("Sea salt and vinegar crisps", "Salt"), ("Hot sauce and fish sauce", "Fish Sauce"),
-        ("Smoked salmon fillet", "Salmon"),
+        ("Smoked salmon fillet", "Salmon"), ("Dark soy sauce", "Light soy sauce"), ("Dark soy sauce", "Soy sauce"),
     ])
     func sameFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.sameFoodKey(lhs) != IngredientNormalizer.sameFoodKey(rhs))

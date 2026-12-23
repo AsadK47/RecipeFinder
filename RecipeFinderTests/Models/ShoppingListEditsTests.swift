@@ -231,6 +231,18 @@ import Foundation
         #expect(collection.items.map(\.quantity) == [1])
     }
 
+    @Test("Light and dark soy sauce are two bottles, so the recipe page lists both")
+    func lightAndDarkSoyListApart() throws {
+        let list = try makeList([])
+        let soys = [
+            Ingredient(baseQuantity: 1, unit: "tbsp", name: "light soy sauce"),
+            Ingredient(baseQuantity: 1, unit: "tsp", name: "dark soy sauce"),
+        ]
+        #expect(RecipeShoppingList.add(soys, scaleFactor: 1, to: list) == .init(added: 2))
+        #expect(list.items.map(\.name) == ["Soy Sauce", "Dark Soy Sauce"])
+        #expect(list.items.map(\.quantity) == [1, 1])
+    }
+
     @Test("A spoonful of a food that's ticked, so bought, puts one back to buy")
     func aSpoonfulOfATickedFoodIsBackToBuy() throws {
         let list = try makeList([ShoppingListModel(name: "Olive Oil", isChecked: true, quantity: 2)])

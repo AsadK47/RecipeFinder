@@ -30,6 +30,15 @@ struct WeekGroceryPlanTests {
         #expect(plan.skippedInKitchen == 1)
     }
 
+    @Test("Soy sauce at home leaves dark soy sauce to buy, and covers light", arguments: [
+        ("Soy Sauce", ["Dark Soy Sauce"]), ("Dark soy sauce", ["Soy Sauce"]), ("Light soy sauce", ["Dark Soy Sauce"]),
+    ])
+    func soySaucesAtHome(kitchen: String, toBuy: [String]) {
+        let plan = WeekGroceryPlan(summary: summary(["Soy Sauce", "Dark Soy Sauce"]), kitchenNames: [kitchen])
+
+        #expect(plan.candidates.map(\.name) == toBuy)
+    }
+
     @Test("Add button counts items, singular and plural")
     func addButtonCopy() {
         let one = WeekGroceryPlan(summary: summary(["Onion"], meals: 1), kitchenNames: [])
