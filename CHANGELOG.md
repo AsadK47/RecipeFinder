@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-23 · Collections add the same amounts as a recipe · 6b35c12e
+- For you: add a whole collection to Groceries and half a kilo of potatoes now lists as 500 g, and recipes that call for skinless, boneless chicken thighs put Chicken Thighs on your list.
+- Behind the build: 13 new checks cover the amounts and names, and two reviews compared the change with every built-in ingredient.
+
 ## 2026-12-23 · Collections and Siri tell you when a grocery line is full · 8b367c42
 - For you: add a whole collection to Groceries, or ask Siri to add an item, and the reply now says when something is already at its limit on your list.
 - Behind the build: 4 new checks failed on the old code before passing on the new, and two reviews read every way an item can be added.
