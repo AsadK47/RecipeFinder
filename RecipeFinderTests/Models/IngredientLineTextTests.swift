@@ -218,8 +218,8 @@ struct IngredientLineTextTests {
 
     // Typed, or the compiler gives up on the mixed rows (CI 51277794136).
     private static let kilosAndLitres: [(Double, String, String)] = [
-        (1.1, "kg", "1⅛ kg"), (1.2, "kg", "1¼ kg"), (1.4, "kilograms", "1⅜ kg"), (1.9, "kg", "1⅞ kg"), (2.1, "kg", "2⅛ kg"),
-        (1.1, "l", "1⅛ L"), (1.6, "litres", "1⅝ L"),
+        (1.1, "kg", "1⅛ kg"), (1.2, "kg", "1¼ kg"), (1.4, "kilograms", "1⅜ kilograms"), (1.9, "kg", "1⅞ kg"), (2.1, "kg", "2⅛ kg"),
+        (1.1, "l", "1⅛ L"), (1.6, "litres", "1⅝ litres"),
         (2.5, "lb", "1⅛ kg"), (3, "lb", "1⅜ kg"), (5, "cups", "1⅛ L"),
         (1.05, "kg", "1 kg"), (1.25, "kg", "1¼ kg"), (1.33, "l", "1⅓ L"), (9.95, "kg", "10 kg")
     ]
