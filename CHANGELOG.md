@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-23 · Tiny amounts read in measures you have · e1e99ac6
+- For you: cook a big recipe for one and its smallest amounts now read as a pinch, a part teaspoon or 1/16 of an onion, ready to measure.
+- Behind the build: 17 checks failed on the old code before passing on the new, and a review compared every built-in recipe at each serving size up to its own.
+
 ## 2026-12-23 · Cups, pounds and millilitres read as the recipe wrote them · 66ee0fe5
 - For you: ⅓ cup of milk now reads ⅓ cup in Imperial and 125 ml reads 125 ml in Metric, and a small amount such as 0.1 lb shows in ounces.
 - Behind the build: 17 checks failed on the old code before passing on the new, and two reviews each caught "1 cups" appearing when servings change.
