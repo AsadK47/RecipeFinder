@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-23 · Cups, pounds and millilitres read as the recipe wrote them · 66ee0fe5
+- For you: ⅓ cup of milk now reads ⅓ cup in Imperial and 125 ml reads 125 ml in Metric, and a small amount such as 0.1 lb shows in ounces.
+- Behind the build: 17 checks failed on the old code before passing on the new, and two reviews each caught "1 cups" appearing when servings change.
+
 ## 2026-12-23 · Pasted lists keep capitalised foods as ingredients · 6eef17fd
 - For you: paste a recipe that lists "2 Zwiebeln" or "1 Egg" and those lines land in the ingredients, ready for your shopping list.
 - Behind the build: two reviews caught short steps slipping into the ingredients in the first version, and new checks now cover both sides.
