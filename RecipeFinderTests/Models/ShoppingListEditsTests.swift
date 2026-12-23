@@ -154,6 +154,33 @@ import Foundation
         #expect(list.items.map(\.name) == ["Rice"])
     }
 
+    @Test("A collection adds amounts as the recipe page does: cupboard measures as one, part kilos in grams",
+          arguments: [
+              ("Salt", 1, "tsp", 1, ""), ("Olive Oil", 3, "tbsp", 1, ""), ("Potatoes", 0.5, "kg", 500, "g"),
+              ("Milk", 1.5, "l", 1500, "ml"), ("Flour", 200, "g", 200, "g"), ("Rice", 1.5, "cups", 2, "cups"),
+          ] as [(String, Double, String, Int, String)])
+    func aCollectionAddsAmountsAsTheRecipePageDoes(
+        name: String, amount: Double, unit: String, quantity: Int, listedUnit: String
+    ) throws {
+        let ingredient = Ingredient(baseQuantity: amount, unit: unit, name: name)
+        let list = try makeList([])
+        list.addIngredients(from: [TestFixtures.recipe(ingredients: [ingredient])])
+        let pageLine = try #require(RecipeShoppingList.item(from: ingredient))
+        #expect(list.items.map(\.name) == [name])
+        #expect(list.items.map(\.quantity) == [quantity])
+        #expect(list.items.map(\.unit) == [listedUnit])
+        #expect(pageLine.quantity == quantity)
+        #expect(pageLine.unit == listedUnit)
+    }
+
+    /// The recipe page's shorter buy names can drop a food ("Salt And Ground Black Pepper" → "Black Pepper").
+    @Test("A collection lists every food a line names, as written", arguments: ["Salt And Ground Black Pepper", "Dark Soy Sauce"])
+    func aCollectionKeepsNamesAsWritten(name: String) throws {
+        let list = try makeList([])
+        list.addIngredients(from: [TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 1, unit: "tsp", name: name)])])
+        #expect(list.items.map(\.name) == [name])
+    }
+
     @Test func clearingNamedItemsRemovesTickedOneOffsUnticksStaplesAndLeavesTheRest() throws {
         let onion = ShoppingListModel(name: "Onion", isChecked: true)
         let milk = ShoppingListModel(name: "Milk", isChecked: true, isRecurring: true)
