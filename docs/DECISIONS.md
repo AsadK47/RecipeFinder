@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-23 · A foreign label's time knows clocks, "about", rests and times of day (7ebe944a)
+`TextRecipeParser.foreignTimeRegex` finds the time; a range with a unit on each side keeps its first time when the second is shorter. "About" words count only after a colon or a label that starts its line, and only before a real time, because they also open sentences. `notAnotherTime` keeps out a rest or a head start ("de repos", "vorher") unless a colon makes the word the next label. A clock is a duration up to 8:59, as for English labels. A line with "about" is a label only when nothing follows the time; otherwise it is a step. The patterns are static: compiled for every pasted line, they stalled the test run. Rejected: an end-of-phrase check after "and" (loses "3 ore e 30 minuti a fuoco lento"); "or" between two times with units ("30 min ou 1 h au bain-marie" is another way to cook). Accepted: Inbox (qq). Pre-mortem: (1) a rest joins the time → `restingTimeStaysOut`; (2) a step disappears → `aboutSentenceIsAStep`; (3) prose hides the real time → `aboutNeedsALabelledTime`.
+
 ## 2026-12-23 · Estimated amounts read and show like the recipe editor's (b6dedda2)
 The Estimate Amounts sheet reads typed amounts with `RecipeWizardBuilder.parseAmount`, so both screens share one comma rule. Suggestions in kg or l under 1 become g or ml, because `IngredientLineText.prettyQuantity` rounds below 0.0625 to 0 and the page would show "0 kg". Under 0.1 of its unit a suggestion is passed over; accepted cost: 0.09 lb or 1/16 cup leaves the row blank. Rejected: three decimals below 0.1 (first version: the field showed 0.004, the page "0 kg").
 
