@@ -13,15 +13,10 @@ enum IngredientLineText {
             to: system,
             ingredientName: ingredient.name
         )
-        let measured = fractionMisstates(converted.quantity)
-            ? UnitConversion.inSmallUnits(converted.quantity, unit: converted.unit) ?? converted : converted
+        // 0.1 kg as 100 g: the nearest cooking fraction is "⅛ kg" (125 g), and 0.05 kg would read "0 kg".
+        let measured = UnitConversion.inSmallUnits(converted.quantity, unit: converted.unit) ?? converted
         let unit = measured.unit.isEmpty ? nil : displayUnit(measured.unit, quantity: measured.quantity)
         return (quantityText(prettyQuantity(measured.quantity)), unit)
-    }
-
-    /// 100 g must not read "⅛ kg" (125 g): true when the nearest cooking fraction is over 2% out ("⅓" for 0.33 is fine).
-    private static func fractionMisstates(_ quantity: Double) -> Bool {
-        abs(prettyQuantity(quantity) - quantity) > quantity * 0.02
     }
 
     /// The number as text, or nil when there's nothing to show, so no line ever reads "0 kg".
@@ -88,8 +83,8 @@ enum IngredientLineText {
     // Snaps converted quantities to cooking-sensible precision so conversions don't surface ugly values like "14.79 ml".
     /// Nearest of the fractions cooks use — eighths/quarters OR thirds, whichever is closer (⅓ used to become ⅜).
     static func prettyQuantity(_ q: Double) -> Double {
-        // The eighths below would round these to 0: "1/16" is the smallest measuring spoon, anything less stays as it is.
-        guard q >= 0.0625 else { return q >= 0.05 ? 0.0625 : q }
+        // Nearer 1/16 than ⅛. The eighths below would round these to 0 or double them; under 0.05 the number stays as it is.
+        guard q >= 0.09375 else { return q >= 0.05 ? 0.0625 : q }
         if q >= 100 { return (q / 5).rounded() * 5 }
         if q >= 10 { return q.rounded() }
         let binary = q >= 1 ? (q * 4).rounded() / 4 : (q * 8).rounded() / 8
