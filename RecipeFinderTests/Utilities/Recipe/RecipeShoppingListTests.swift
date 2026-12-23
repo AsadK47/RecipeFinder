@@ -86,4 +86,11 @@ import Foundation
         #expect(item.quantity == 200)
         #expect(RecipeShoppingList.item(from: ing(" \n", qty: 1, unit: "")) == nil)
     }
+
+    @Test("A name of descriptors and notes is listed as written, not by its note", arguments: [
+        "Frozen, thawed", "Canned, drained and rinsed",
+    ])
+    func aNoteIsNotListedAsTheFood(name: String) throws {
+        #expect(try #require(RecipeShoppingList.item(from: ing(name, qty: 200, unit: "g"))).name == name)
+    }
 }

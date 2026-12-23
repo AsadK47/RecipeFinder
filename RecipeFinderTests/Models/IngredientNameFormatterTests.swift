@@ -30,6 +30,37 @@ struct IngredientNameFormatterTests {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
     }
 
+    /// Groceries lists a name with no food as written ("Frozen, thawed"), so a note must not stand in for one.
+    @Test("A note left after the descriptors is not the food", arguments: [
+        "frozen, thawed", "canned, drained and rinsed", "fresh, to taste", "boneless, cut into chunks",
+        "fresh, finely chopped", "frozen, thawed (optional)", "canned, rinsed under cold water",
+    ])
+    func aNoteIsNoFood(input: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized).isEmpty)
+    }
+
+    @Test("The food is found past a note or a joining word", arguments: [
+        ("canned, drained, chickpeas", "Chickpeas"),
+        ("peeled and deveined, prawns", "Prawns"),
+        ("fresh or dried white noodles, medium thickness", "White Noodles"),
+        ("fresh, or frozen peas", "Peas"),
+        ("skinless and boneless chicken thighs", "Chicken Thighs"),
+    ])
+    func foodPastANoteIsFound(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
+    @Test("A food that opens with a note word keeps it", arguments: [
+        ("canned, crushed tomatoes", "Crushed Tomatoes"),
+        ("cooked, dry sherry", "Dry Sherry"),
+        ("freshly ground black pepper, or to taste", "Freshly Ground Black Pepper"),
+        ("in öl eingelegte tomaten, gehackt", "In Öl Eingelegte Tomaten"),
+        ("salt and black pepper", "Salt And Black Pepper"),
+    ])
+    func noteWordsInAFoodStay(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
     /// Every unit spelling in `UnitConversion.unitSynonyms` comes off after a leading amount, not just a short list.
     @Test("Main name drops any unit spelling after a leading amount", arguments: [
         ("2 tablespoons olive oil", "Olive Oil"),
