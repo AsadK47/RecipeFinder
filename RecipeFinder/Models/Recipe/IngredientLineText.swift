@@ -97,8 +97,9 @@ enum IngredientLineText {
             let keepsHalves = UnitConversion.getUnitType(unit) != .none && !["g", "ml"].contains(measure)
             return keepsHalves ? (q * 2).rounded() / 2 : q.rounded()
         }
-        // ⅛ lb is 2 oz, so 18 oz is 1⅛ lb, not 1¼.
-        return UnitConversion.nearestStepOrThird(q, step: q < 1 || measure == "lbs" ? 0.125 : 0.25)
+        // A quarter of a big measure is a lot of food: 18 oz is 1⅛ lb, not 1¼, and 1.1 kg read "1 kg", 100 g short.
+        let stepsInEighths = q < 1 || ["lbs", "kg", "l"].contains(measure)
+        return UnitConversion.nearestStepOrThird(q, step: stepsInEighths ? 0.125 : 0.25)
     }
 
     /// "L" (not "l", which reads as "I") and plural cups ("2 cups", not "2 cup").
