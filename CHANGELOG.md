@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-23 · Small spoonfuls read in teaspoons · de21419a
+- For you: cook a big recipe for one and a sixth of a tablespoon now reads ½ tsp, and a share of a pinch reads 1 pinch, ready to measure.
+- Behind the build: 10 checks failed on the old code before passing on the new, and a review compared every built-in recipe at 1 to 12 servings.
+
 ## 2026-12-23 · Kilos and litres read closer to the recipe · 6cc50904
 - For you: in Metric, 1.1 kg of chicken wings now reads 1⅛ kg and 5 cups of water reads 1⅛ L, so what you buy and pour is closer to the recipe.
 - Behind the build: the new check failed on the old code before passing on the new, and a review compared every built-in recipe at 1 to 24 servings.

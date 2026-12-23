@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-23 · Part tablespoons in teaspoons, part pinches as a pinch (de21419a)
+`UnitConversion.inSmallSpoons` turns a tablespoon under 7/16 (the point where it starts to read "½ tbsp") into teaspoons, and any part of a pinch into "1 pinch", as a tiny teaspoon already was. Applies at the recipe's own servings too, so a written ¼ tbsp shows "¾ tsp" on the page while share and print keep the recipe's wording. Accepted: ⅜ tbsp reads "1¼ tsp", 11% over; half a pinch reads "1 pinch". Pre-mortem: (1) ½ tbsp turns into teaspoons → `wholeSpoonsKeepTheirUnit`; (2) a damaged amount becomes a pinch → `damagedPartSpoonHasNoAmount`; (3) a bundled line shows a decimal → `everyRecipeReadsCleanly`, `oneServingReadsInSpoons`.
+
 ## 2026-12-23 · Kilos and litres to the nearest eighth or third (6cc50904)
 From 1 to 10, `IngredientLineText.prettyQuantity` steps kilos and litres in eighths, like pounds: a quarter of a kilo is 250 g, so 1.1 kg read "1 kg". The largest error falls from 11.1% to 5.8%. Rejected: "1.1 kg", because `everyRecipeReadsCleanly` bans decimals in bundled amounts; "1100 g", because `servingsChangeUnitOnce` keeps 1.125 kg in kilos. Accepted: 1.05 kg reads "1 kg". Pre-mortem: (1) grams or counts start showing eighths → `smallMeasuresStepInQuarters`; (2) a bundled line shows a decimal → `everyRecipeReadsCleanly`; (3) an amount flips between g and kg as servings change → `servingsChangeUnitOnce`.
 
