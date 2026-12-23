@@ -422,10 +422,13 @@ enum TextRecipeParser {
               let numRange = Range(match.range(at: 1), in: text),
               let matchRange = Range(match.range, in: text) else { return nil }
         // The label's gap may cross a line break ("Prep:\n20 min"), but a clock there is a video chapter
-        // ("02:10 Prep\n05:30 Cooking"), not this label's time: read its first number only, as before.
+        // ("02:10 Prep\n05:30 Cooking"), not this label's time, unless it has a unit ("Cook time:\n1:30\nhours"):
+        // read its first number only.
         let span = text[numRange.lowerBound..<matchRange.upperBound]
         if text[matchRange.lowerBound..<numRange.lowerBound].contains(where: \.isNewline),
-           let colon = span.firstIndex(of: ":") {
+           let colon = span.firstIndex(of: ":"),
+           text[numRange.lowerBound...].range(of: RecipeParser.clockPattern + RecipeParser.clockUnit,
+                                              options: [.regularExpression, .caseInsensitive, .anchored]) == nil {
             return TimeExtractor.extractMinutes(from: String(span[..<colon]))
         }
         return RecipeParser.rangeMinutes(from: numRange.lowerBound, in: text, match: match)
