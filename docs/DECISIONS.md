@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-23 · A leftover note is not the food (ac404c25)
+`IngredientNameFormatter.extractMainName` takes the first comma clause that isn't a note: note words alone, or after a comma, note words and a phrase opening with a word like "to" or "into". With no such clause the name is empty and Groceries lists the line as written. Rejected: stripping note words from the front of every name ("crushed tomatoes" and "dry sherry" would lose a word); treating "about" as opening a note (first version: "fresh, about 200 g spinach" lost its spinach). Accepted: Inbox (kkk). Pre-mortem: (1) a food opening with a note word is lost → `noteWordsInAFoodStay`; (2) a line vanishes from Groceries → `aNoteIsNotListedAsTheFood`; (3) a bundled name changes → `BundledAisleSnapshotTests`.
+
 ## 2026-12-23 · A cupboard measure asks for one, whatever else needs it (95083d4f)
 Spoons and pinches mean "have it", so they never add to a line. Rejected: saving on the line that it came from a spoon (needs a model version, guardrail), so 1 tbsp Garlic listed first and Garlic 3 added later still reads 4. Pre-mortem: (1) counts stop adding up → `addIngredients_sameIngredientTwoRecipes_merges`; (2) bought (ticked) salt isn't put back to buy → a ticked-line test; (3) the plan's card keeps asking for oil that's listed → a plan test.
 
