@@ -251,20 +251,15 @@ extension RecipeParser {
         return joined
     }
 
-    /// "1:30", "01:30:00".
-    static let clockPattern = #"\d{1,3}:[0-5]\d(?::[0-5]\d)?(?!\d)"#
-
-    /// A clock's unit, on its line or the next, with nothing but a bracket or punctuation after it: "1:30\nhours" has
-    /// one; "1:30\nMin. temperature" and a video chapter's "05:30 Hour-long braise" don't.
-    static let clockUnit = #"\s*(?:"# + hoursUnitPattern + "|" + minutesUnitPattern + #"|[hm])\b"# + timeEnd
-
-    /// Where a time ends its line, or its phrase. No colon: "Minutes: 90" is a label.
-    private static let timeEnd = #"(?=\.?[ \t]*(?:$|[\r\n,;()|•·]))"#
+    /// A time unit on its amount's line or the next, with nothing but a bracket or punctuation after it: "3\nhours" has
+    /// one; "3\nMin. temperature" and a video chapter's "05:30 Hour-long braise" don't. No colon: "Minutes: 90" is a label.
+    static let unitEndingPhrase = #"\s*(?:"# + hoursUnitPattern + "|" + minutesUnitPattern
+        + #"|[hm])\b(?=\.?[ \t]*(?:$|[\r\n,;()|•·]))"#
 
     /// A stat box with the hour, its unit and the minutes on lines of their own ("1\nhour\n30\nminutes"). The minutes
-    /// must be under 60 and end their line, so the next line's "30 minutes resting" stays out.
+    /// must be under 60 and end their line, so "30 minutes resting" and "30 minutes (resting)" stay out.
     private static let splitDuration = #"\d{1,3}[ \t]*[\r\n]\s*"# + hoursUnitPattern + #"\b\.?[ \t]*[\r\n]\s*[0-5]?\d\s*"#
-        + minutesUnitPattern + #"\b"# + timeEnd
+        + minutesUnitPattern + #"\b(?=\.?[ \t]*(?:$|[\r\n]))"#
 
     /// Minutes after a "Prep time" / "Cook time" / "Total time" label. The regex finds the whole duration ("1 hour 30
     /// minutes", "20 to 30 min", "1 1/2 hours", "1:30"); `TimeExtractor` reads it, as for every other recipe time.
@@ -279,14 +274,14 @@ extension RecipeParser {
         let unit = "(?:\(minutesUnitPattern)|\(hoursUnitPattern))"
         let amount = timeAmountPattern
         // A clock needs no unit; any other amount does, so "Cook time: 3 steps" stays nil.
-        let clock = clockPattern + "(?:" + clockUnit + #"|[ \t]*"# + unit + ")?"
+        let clock = #"\d{1,3}:[0-5]\d(?::[0-5]\d)?(?!\d)(?:[ \t]*"# + unit + ")?"
         let duration = amount + rangeOrClockTail(wordBreak: false) + #"\s*"# + durationUnit(wordBreak: false)
             + trailingMinutes(wordBreak: false) + unitRangeTail(wordBreak: false)
         // "between 20 and 30 min" / "between 45 minutes and 1 hour" / "between 1 and 2 h": `TimeExtractor` reads it as
         // "… to …".
         let betweenUnit = "(?:" + unit + unitEnd(wordBreak: false) + #"|[hm]\b)"#
         let between = #"between[ \t]+"# + amount + #"(?:[ \t]*"# + betweenUnit + #")?[ \t]+and[ \t]+"# + amount
-            + #"\s*"# + betweenUnit + #"(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: false) + ")?"
+            + "(?:" + unitEndingPhrase + #"|[ \t]*"# + betweenUnit + #")(?:[ \t]*\d+[ \t]*"# + minuteUnit(wordBreak: false) + ")?"
         let source = joiningCommasBeforeTimeUnits(NumberText.plain(text), wordBreak: false)
         for label in labels {
             let pattern = label + #":?\s*("# + [clock, splitDuration, duration, between].joined(separator: "|") + ")"
