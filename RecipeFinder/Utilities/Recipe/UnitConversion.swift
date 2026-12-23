@@ -308,17 +308,18 @@ struct UnitConversion {
         return (quantity * 1000, smaller)
     }
 
-    /// A scaled amount too small for its measure, as one a cook has: 0.06 cup → 1 tbsp, 0.04 tbsp → ⅛ tsp, 0.04 tsp → a pinch,
+    /// A scaled amount too small for its measure, as one a cook has: 0.06 cup → 1 tbsp, ⅙ tbsp → ½ tsp, 0.04 tsp → a pinch,
     /// 0.04 onion → 1/16. Liquids too: a dash is ⅛ tsp, so "1 dash" would shrink to "1/16 tsp" as servings rise.
     /// Nil for any other amount or unit.
     static func inSmallSpoons(_ quantity: Double, unit: String) -> (quantity: Double, unit: String)? {
         // Under a millionth is damage, not a pinch: `FractionFormatter.format` shows no amount for it.
-        guard quantity >= 0.000001, quantity < 0.09375 else { return nil }
+        guard quantity >= 0.000001 else { return nil }
         switch canonicalUnit(unit) {
-        case "cup", "tbsp":
+        // Spoon sets stop at ½ tbsp, so a tablespoon that would read under that (7/16) is in teaspoons.
+        case "cup" where quantity < 0.09375, "tbsp" where quantity < 0.4375:
             let spoons = inSpoons(ml: convertVolume(value: quantity, from: unit, to: "ml"))
             return inSmallSpoons(spoons.quantity, unit: spoons.unit) ?? spoons
-        case "tsp" where quantity < 0.05:
+        case "tsp" where quantity < 0.05, "pinch" where quantity < 1:
             return (1, "pinch")
         case _ where getUnitType(unit) == .none && quantity >= 0.03125 && quantity < 0.05:
             return (0.0625, unit)   // under 1/32, 1/16 would more than double it
