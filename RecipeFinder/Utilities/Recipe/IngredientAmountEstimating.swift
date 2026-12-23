@@ -107,15 +107,14 @@ enum AmountEstimateDraft {
         }
     }
 
-    /// 0.004 kg as 4 g and 0.5 l as 500 ml: the recipe page rounds to cooking fractions, so it would show "0 kg".
+    /// 0.004 kg as 4 g and 0.5 l as 500 ml: whole numbers are easier to check and edit than "0.004".
     private static func inSmallUnits(_ estimate: AmountEstimate) -> AmountEstimate {
-        let smaller = ["kg": "g", "l": "ml"][UnitConversion.canonicalUnit(estimate.unit)]
-        guard let smaller, estimate.quantity < 1 else { return estimate }
-        return AmountEstimate(index: estimate.index, quantity: estimate.quantity * 1000, unit: smaller)
+        guard let small = UnitConversion.inSmallUnits(estimate.quantity, unit: estimate.unit) else { return estimate }
+        return AmountEstimate(index: estimate.index, quantity: small.quantity, unit: small.unit)
     }
 
-    /// The model can suggest any number. One past what a grocery line holds, or under a tenth of its unit (the
-    /// recipe page shows 0.05 tsp as "0 tsp"), is no help to a cook. Also false for a not-a-number amount.
+    /// The model can suggest any number. One past what a grocery line holds, or under a tenth of its unit
+    /// (0.05 tsp), is no help to a cook. Also false for a not-a-number amount.
     private static func isUsable(_ estimate: AmountEstimate) -> Bool {
         estimate.quantity >= 0.1 && estimate.quantity <= Double(ShoppingListModel.maxQuantity(unit: estimate.unit))
     }

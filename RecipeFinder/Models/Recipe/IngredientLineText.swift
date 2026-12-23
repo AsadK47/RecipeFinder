@@ -13,9 +13,21 @@ enum IngredientLineText {
             to: system,
             ingredientName: ingredient.name
         )
-        let quantity = converted.quantity > 0 ? FractionFormatter.format(prettyQuantity(converted.quantity)) : nil
-        let unit = converted.unit.isEmpty ? nil : displayUnit(converted.unit, quantity: converted.quantity)
-        return (quantity, unit)
+        let measured = fractionMisstates(converted.quantity)
+            ? UnitConversion.inSmallUnits(converted.quantity, unit: converted.unit) ?? converted : converted
+        let unit = measured.unit.isEmpty ? nil : displayUnit(measured.unit, quantity: measured.quantity)
+        return (quantityText(prettyQuantity(measured.quantity)), unit)
+    }
+
+    /// 100 g must not read "⅛ kg" (125 g): true when the nearest cooking fraction is over 2% out ("⅓" for 0.33 is fine).
+    private static func fractionMisstates(_ quantity: Double) -> Bool {
+        abs(prettyQuantity(quantity) - quantity) > quantity * 0.02
+    }
+
+    /// The number as text, or nil when there's nothing to show, so no line ever reads "0 kg".
+    private static func quantityText(_ quantity: Double) -> String? {
+        let text = quantity > 0 ? FractionFormatter.format(quantity) : "0"
+        return text == "0" ? nil : text
     }
 
     /// "200 g", "2", "pinch" — or "" when the line has no amount at all.
@@ -38,7 +50,7 @@ enum IngredientLineText {
     /// amount-estimate prompt, which all describe the recipe as written. A zero amount is nil, never "0".
     static func writtenAmount(for ingredient: Ingredient) -> Amount {
         let unit = ingredient.unit.trimmingCharacters(in: .whitespaces)
-        return (ingredient.baseQuantity > 0 ? FractionFormatter.format(ingredient.baseQuantity) : nil,
+        return (quantityText(ingredient.baseQuantity),
                 unit.isEmpty ? nil : displayUnit(unit, quantity: ingredient.baseQuantity))
     }
 
@@ -76,7 +88,8 @@ enum IngredientLineText {
     // Snaps converted quantities to cooking-sensible precision so conversions don't surface ugly values like "14.79 ml".
     /// Nearest of the fractions cooks use — eighths/quarters OR thirds, whichever is closer (⅓ used to become ⅜).
     static func prettyQuantity(_ q: Double) -> Double {
-        guard q > 0 else { return q }
+        // The eighths below would round these to 0: "1/16" is the smallest measuring spoon, anything less stays as it is.
+        guard q >= 0.0625 else { return q >= 0.05 ? 0.0625 : q }
         if q >= 100 { return (q / 5).rounded() * 5 }
         if q >= 10 { return q.rounded() }
         let binary = q >= 1 ? (q * 4).rounded() / 4 : (q * 8).rounded() / 8

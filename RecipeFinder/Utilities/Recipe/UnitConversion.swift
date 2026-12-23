@@ -276,6 +276,12 @@ struct UnitConversion {
         }
     }
     
+    /// Under a whole kilo or litre as grams or millilitres (0.05 kg → 50 g); nil for any other amount or unit.
+    static func inSmallUnits(_ quantity: Double, unit: String) -> (quantity: Double, unit: String)? {
+        guard quantity < 1, let smaller = ["kg": "g", "l": "ml"][canonicalUnit(unit)] else { return nil }
+        return (quantity * 1000, smaller)
+    }
+
     private static let liquidKeywords = ["oil", "water", "milk", "cream", "stock", "broth", "juice",
                                          "sauce", "vinegar", "wine", "soy sauce", "coconut milk", "honey",
                                          "syrup", "extract", "liquid", "melted"]
@@ -457,6 +463,8 @@ struct UnitConversion {
                 return (value, unit)
             }
             let oz = convertWeight(value: value, from: unit, to: "oz")
+            // Under the smallest fraction shown (⅛ oz) ounces read "0 oz" for 1 g of baking soda: grams stay grams.
+            if oz < 0.125 { return (convertWeight(value: value, from: unit, to: "g"), "g") }
             if oz >= Weight.ouncesPerPound {
                 return (oz / Weight.ouncesPerPound, "lbs")
             } else {

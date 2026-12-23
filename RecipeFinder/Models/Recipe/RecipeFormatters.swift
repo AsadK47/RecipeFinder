@@ -33,6 +33,12 @@ enum FractionFormatter {
         if let fraction = toFraction(value) {
             return fraction
         }
+        // No glyph for it, and not in `toFraction`: after a whole number "11/16" would read as eleven sixteenths.
+        if value == 0.0625 { return "1/16" }
+        // Two decimals would show "0". Under a millionth there's no amount worth showing.
+        if value >= 0.000001, value < 0.01 {
+            return value.formatted(.number.precision(.significantDigits(1...2)).grouping(.never).locale(amountLocale))
+        }
         return value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(amountLocale))
     }
 
