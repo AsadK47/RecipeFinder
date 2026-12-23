@@ -5,7 +5,7 @@ import Foundation
 /// Kaizen (b) corpus snapshot: every distinct ingredient name in the bundled recipes (`recipes_seed.json`), filed the
 /// way groceries file it, committed as `Fixtures/AisleCorpus/bundled-aisles.tsv`. Columns: seed name, the buy name
 /// "Add to Groceries" files (`RecipeShoppingList.item`), that line's aisle, and the aisle of the raw name
-/// (`ShoppingListManager.addIngredients`) — both through `CategoryClassifier.normalizedCategory`, as `addItem` does.
+/// (typed into Groceries as it is) — both through `CategoryClassifier.normalizedCategory`, as `addItem` does.
 /// Any classifier or normaliser edit that moves a bundled ingredient fails here with the moved lines, so a keyword
 /// fix for one food can't quietly re-file 30 others (Baking Soda → Beverages, plurals folded four ways).
 /// Accept a move by updating the TSV in the same commit — the diff is the review. Loaded via `#filePath`.

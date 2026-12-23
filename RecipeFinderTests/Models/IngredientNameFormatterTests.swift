@@ -19,6 +19,17 @@ struct IngredientNameFormatterTests {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
     }
 
+    /// The first comma can follow a descriptor rather than the food; an empty name never reaches Groceries.
+    @Test("A name that opens with descriptors and a comma keeps its food", arguments: [
+        ("skinless, boneless chicken thighs, cut into bite-sized pieces", "Chicken Thighs"),
+        ("1.5 lbs boneless, skinless chicken breasts", "Chicken Breasts"),
+        ("fresh, chopped, coriander", "Coriander"),
+        ("chicken breast, boneless, skinless", "Chicken Breast"),
+    ])
+    func descriptorFirstNamesKeepTheirFood(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
     /// Every unit spelling in `UnitConversion.unitSynonyms` comes off after a leading amount, not just a short list.
     @Test("Main name drops any unit spelling after a leading amount", arguments: [
         ("2 tablespoons olive oil", "Olive Oil"),

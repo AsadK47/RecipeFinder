@@ -154,6 +154,32 @@ import Foundation
         #expect(list.items.map(\.name) == ["Rice"])
     }
 
+    @Test("A collection adds the same lines as the recipe page, at the servings each recipe is set to",
+          arguments: [
+              ("salt", 1, "tsp", 2, "Salt", 1, ""),
+              ("olive oil, for frying", 3, "tbsp", 2, "Olive Oil", 1, ""),
+              ("potatoes, peeled", 0.5, "kg", 2, "Potatoes", 500, "g"),
+              ("flour", 200, "g", 4, "Flour", 400, "g"),
+              ("skinless, boneless chicken thighs", 2, "lb", 2, "Chicken Thighs", 2, "lb"),
+          ] as [(String, Double, String, Int, String, Int, String)])
+    func aCollectionAddsTheRecipePagesLines(
+        name: String, amount: Double, unit: String, servings: Int, listed: String, quantity: Int, listedUnit: String
+    ) throws {
+        let recipe = TestFixtures.recipe(
+            baseServings: 2, currentServings: servings,
+            ingredients: [Ingredient(baseQuantity: amount, unit: unit, name: name)]
+        )
+        let fromCollection = try makeList([])
+        fromCollection.addIngredients(from: [recipe])
+        let fromRecipePage = try makeList([])
+        _ = RecipeShoppingList.add(recipe.ingredients, scaleFactor: recipe.scaleFactor, to: fromRecipePage)
+        for list in [fromCollection, fromRecipePage] {
+            #expect(list.items.map(\.name) == [listed])
+            #expect(list.items.map(\.quantity) == [quantity])
+            #expect(list.items.map(\.unit) == [listedUnit])
+        }
+    }
+
     @Test func clearingNamedItemsRemovesTickedOneOffsUnticksStaplesAndLeavesTheRest() throws {
         let onion = ShoppingListModel(name: "Onion", isChecked: true)
         let milk = ShoppingListModel(name: "Milk", isChecked: true, isRecurring: true)

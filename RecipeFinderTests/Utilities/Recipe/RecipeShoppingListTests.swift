@@ -78,4 +78,12 @@ import Foundation
         #expect(item.quantity == quantity)
         #expect(item.unit == smaller)
     }
+
+    @Test("A name made of descriptors alone is listed as written, never dropped")
+    func aNameOfDescriptorsAloneIsStillListed() throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("frozen", qty: 200, unit: "g")))
+        #expect(item.name == "Frozen")
+        #expect(item.quantity == 200)
+        #expect(RecipeShoppingList.item(from: ing(" \n", qty: 1, unit: "")) == nil)
+    }
 }
