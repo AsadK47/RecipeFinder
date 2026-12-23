@@ -21,9 +21,9 @@ enum TextRecipeParser {
                 ?? firstIntMatch(#"\b(?:für|para|per|pour)\s+(\d{1,3})\s*(?:"# + portionCountWords + ")", in: source))
         // "time" optional so "Prep 20 minutes" resolves; extractMinutes handles hours so "2 hours" → 120, not 2.
         let prepTime = extractMinutes(#"prep(?:aration)?(?:\s*time)?\s*:?\s*"# + timeAmount, in: source)
-            ?? foreignMinutes(after: foreignPrepLabels, in: source)
+            ?? foreignMinutes(foreignPrepTime, in: source)
         let cookTime = extractMinutes(#"cook(?:ing)?(?:\s*time)?\s*:?\s*"# + timeAmount, in: source)
-            ?? foreignMinutes(after: foreignCookLabels, in: source)
+            ?? foreignMinutes(foreignCookTime, in: source)
 
         var ingredients: [String]
         var instructions: [String]
@@ -312,15 +312,19 @@ enum TextRecipeParser {
             #"^[^\d.!?]{0,12}\d+\s*("# + servingsCountWords + #")[\s)]*$"#,
             // "Cuisson : 35 min", "Tempo de preparo: 15" — a number straight after the label, not "Cuisson : enfournez…"
             "^(\(foreignPrepLabels)|\(foreignCookLabels)|tempo|tiempo|temps)(\\s+de\\s+\\p{L}+)?\\s*:?\\s*\\d",
-            // "Kochzeit: ca. 30 Min." with nothing after it; "Cuisson : environ 20 minutes à feu doux…" is a step.
-            "^(\(foreignPrepLabels)|\(foreignCookLabels))\\s*:?\\s*\(foreignAbout)\(foreignDuration)(\(foreignUnitRangeTail))?"
-                + "\\s*(\(RecipeParser.minutesUnitPattern)|m)?[\\s.]*$",
             #"^(prep(?:aration)?|cook(?:ing)?|total)\b.*\b"# + "(\(RecipeParser.minutesUnitPattern)|\(RecipeParser.hoursUnitPattern))" + #"\b"#  // "Prep 20 minutes"
         ]
         return patterns.contains {
             trimmed.range(of: $0, options: [.regularExpression, .caseInsensitive]) != nil
-        }
+        } || aboutTimeLine?.firstMatch(in: trimmed, range: NSRange(trimmed.startIndex..., in: trimmed)) != nil
     }
+
+    /// "Kochzeit: ca. 30 Min." with nothing after it; "Cuisson : environ 20 minutes à feu doux…" is a step.
+    /// Compiled once: a pattern this long takes milliseconds to compile, and every line is checked.
+    private static let aboutTimeLine = try? NSRegularExpression(
+        pattern: "^(?:" + foreignPrepLabels + "|" + foreignCookLabels + #")\s*:?\s*"# + foreignAbout + foreignDuration
+            + "(?:" + foreignUnitRangeTail + #")?\s*(?:"# + RecipeParser.minutesUnitPattern + #"|m)?[\s.]*$"#,
+        options: .caseInsensitive)
 
     // MARK: - Instruction line merging
 
@@ -350,12 +354,13 @@ enum TextRecipeParser {
         return prevEndsSentence && startsSentence
     }
 
-    /// Minutes after another language's label on the same line ([ \t]: "Zubereitung" is also the method header above
+    private static let foreignPrepTime = foreignTimeRegex(after: foreignPrepLabels)
+    private static let foreignCookTime = foreignTimeRegex(after: foreignCookLabels)
+
+    /// A time after another language's label on the same line ([ \t]: "Zubereitung" is also the method header above
     /// "1. …"): "1-2 Stunden", "1.5 Std.", "1h15", "ca. 30 Min.", a bare clock ("1:30"), or a bare first number when no
     /// time unit follows ("45,180 °C" → 45).
-    private static func foreignMinutes(after labels: String, in rawText: String) -> Int? {
-        // French typesets a no-break space before ":" and "h".
-        let text = NumberText.plain(rawText)
+    private static func foreignTimeRegex(after labels: String) -> NSRegularExpression? {
         let bareClock = clock + #"(?:(?:[ \t]*[-–—][ \t]*|"# + foreignRangeWord + ")" + clock + ")?"
             + #"(?![\d:]|[ \t]*(?:(?:[-–—]|bis\b)[ \t]*\d{1,2}:\d\d[ \t]*)?uhr)"#
         let label = "(?:" + labels + #")[ \t]*+"#
@@ -365,8 +370,14 @@ enum TextRecipeParser {
             + foreignAbout + "(?=" + foreignDuration + notAnotherTime + ")"
         let pattern = "(?:" + aboutLabel + "|" + label + #"(?::[ \t]*+)?)(?<time>"# + foreignDuration
             + "(?:" + foreignUnitRangeTail + ")?|" + bareClock + #"|\d{1,4})"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
-              let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
+        return try? NSRegularExpression(pattern: pattern, options: .caseInsensitive)
+    }
+
+    /// Minutes of the first time `regex` (a `foreignTimeRegex`) finds.
+    private static func foreignMinutes(_ regex: NSRegularExpression?, in rawText: String) -> Int? {
+        // French typesets a no-break space before ":" and "h".
+        let text = NumberText.plain(rawText)
+        guard let match = regex?.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
               let time = Range(match.range(withName: "time"), in: text) else { return nil }
         guard let tail = Range(match.range(withName: "tail"), in: text),
               let end = Range(match.range(withName: "end"), in: text) else { return foreignMinutes(in: text[time]) }

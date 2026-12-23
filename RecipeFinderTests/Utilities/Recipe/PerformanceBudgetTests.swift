@@ -44,6 +44,15 @@ struct PerformanceBudgetTests {
         #expect(elapsed < .milliseconds(300))
     }
 
+    /// A long paste with no section headers checks every line for a label; a large pattern compiled for each one
+    /// takes milliseconds a line.
+    @Test("TextRecipeParser.parse stays within budget for a 1,000-line paste")
+    func longPasteBudget() {
+        let text = "Rindereintopf\n" + (1...1_000).map { "\($0) g beef" }.joined(separator: "\n") + "\nBrown the beef."
+        let elapsed = ContinuousClock().measure { _ = TextRecipeParser.parse(text) }
+        #expect(elapsed < .seconds(5))
+    }
+
     /// Endless discovery: a 350-recipe library with a 30-item kitchen rebuilds its feed (pool + first page) — what
     /// runs on the main thread on each Recipes appear and library change — then pages 60 chapters.
     @MainActor @Test("DiscoveryFeedModel.update stays within budget for a 350-recipe library")
