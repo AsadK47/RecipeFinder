@@ -364,9 +364,10 @@ struct UnitConversion {
         switch result.unit {
         case "ml" where q >= 100: return (round(q, to: 10), "ml")
         case "ml" where q >= 20: return (round(q, to: 5), "ml")
-        case "oz" where round(q, to: 0.5) >= 16: return (round(q / 16, to: 0.25), "lb")   // 450 g = 15.9 oz → 1 lb
+        case "oz" where round(q, to: 0.5) >= 16: return (1, "lb")   // 450 g = 15.9 oz → 1 lb
         case "oz": return (round(q, to: 0.5), "oz")
-        case "lb", "lbs": return (round(q, to: 0.25), "lb")   // "1 lbs" read oddly
+        // Half a kilo (1.1 lb) is a cook's pound. Above it the display rounds: rounding here too read 510 g as "1 lb".
+        case "lb", "lbs": return (q <= 1.11 ? 1 : q, "lb")   // "1 lbs" read oddly
         case "tbsp" where q >= 4: return (nearestStepOrThird(q / 16, step: 0.25), "cup")
         case "cup", "cups": return (nearestStepOrThird(q, step: 0.25), result.unit)
         default: return result

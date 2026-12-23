@@ -91,7 +91,7 @@ enum IngredientLineText {
         if q >= 100 { return (q / 5).rounded() * 5 }
         let measure = UnitConversion.canonicalUnit(unit)
         if q >= 10 {
-            // `tidy` has rounded converted pounds to a quarter already; a second rounding read 6 kg as "13½ lb".
+            // A quarter of a pound still matters at this size: half-pound steps read 6 kg (13.2 lb) as "13 lb".
             if measure == "lbs" { return (q * 4).rounded() / 4 }
             // Half an ounce matters; half a gram, millilitre or clove doesn't.
             let keepsHalves = UnitConversion.getUnitType(unit) != .none && !["g", "ml"].contains(measure)
