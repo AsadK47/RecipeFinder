@@ -32,17 +32,23 @@ enum RecipeShoppingList {
         let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
         guard !name.isEmpty else { return nil }
 
+        let amount = Self.amount(of: ingredient, scaleFactor: scaleFactor)
+        return (name: name, quantity: amount.quantity, unit: amount.unit)
+    }
+
+    /// The amount to buy: a cupboard measure as one, part of a bulk unit in its smaller unit, the rest to the nearest whole.
+    static func amount(of ingredient: Ingredient, scaleFactor: Double = 1) -> (quantity: Int, unit: String) {
         let unitKey = canonicalUnitKey(ingredient.unit)
         if cupboardUnits.contains(unitKey) {
-            return (name: name, quantity: 1, unit: "")
+            return (quantity: 1, unit: "")
         }
 
         let amount = max(0, ingredient.baseQuantity * scaleFactor)
         if amount != amount.rounded(), let smaller = smallerUnit[unitKey] {
-            return (name: name, quantity: ShoppingListModel.wholeQuantity(amount * smaller.factor, unit: smaller.unit), unit: smaller.unit)
+            return (quantity: ShoppingListModel.wholeQuantity(amount * smaller.factor, unit: smaller.unit), unit: smaller.unit)
         }
         // Round anything else to the nearest whole (1.5 cups → 2), never below 1.
-        return (name: name, quantity: ShoppingListModel.wholeQuantity(amount, unit: ingredient.unit), unit: ingredient.unit)
+        return (quantity: ShoppingListModel.wholeQuantity(amount, unit: ingredient.unit), unit: ingredient.unit)
     }
 
     /// How many of a recipe's ingredients changed Groceries, and how many met a line already holding the most it can.
