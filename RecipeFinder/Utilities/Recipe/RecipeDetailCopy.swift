@@ -20,10 +20,11 @@ enum RecipeDetailCopy {
         return hours == 1 ? "1 hour" : "\(hours) hours"
     }
 
-    /// The toast for adding a recipe's ingredients; nil when there's nothing to say.
+    /// The toast for adding a recipe's ingredients; nil when there's nothing to say. What was already listed is named
+    /// only when nothing was added: a recipe that uses oil twice lists it itself.
     static func addedToGroceries(_ result: RecipeShoppingList.AddResult) -> String? {
         if result.added > 0 {
-            return "\(ingredients(result.added)) added to Groceries" + unchanged(result)
+            return "\(ingredients(result.added)) added to Groceries" + atLimit(result)
         }
         if result.alreadyListed > 0 {
             return "\(ingredients(result.alreadyListed)) already in Groceries" + atLimit(result)
@@ -40,12 +41,7 @@ enum RecipeDetailCopy {
         )
         guard total.added > 0 else { return addedToGroceries(total) }
         let recipes = results.filter { $0.added > 0 }.count
-        return "\(ingredients(total.added)) from \(recipes == 1 ? "1 recipe" : "\(recipes) recipes") added" + unchanged(total)
-    }
-
-    /// How a toast that says what was added ends when some ingredients left the list as it was.
-    private static func unchanged(_ result: RecipeShoppingList.AddResult) -> String {
-        (result.alreadyListed > 0 ? ", \(result.alreadyListed) already listed" : "") + atLimit(result)
+        return "\(ingredients(total.added)) from \(recipes == 1 ? "1 recipe" : "\(recipes) recipes") added" + atLimit(total)
     }
 
     private static func atLimit(_ result: RecipeShoppingList.AddResult) -> String {

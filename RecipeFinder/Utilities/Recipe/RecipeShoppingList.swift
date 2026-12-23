@@ -24,7 +24,7 @@ enum RecipeShoppingList {
         return UnitConversion.canonicalUnit(unit.trimmingCharacters(in: .whitespaces.union(.init(charactersIn: "."))))
     }
 
-    /// `isCupboardMeasure`: a spoonful or pinch, so one is enough however many recipes need it.
+    /// `isCupboardMeasure`: a spoonful, a pinch or no amount at all, so one is enough however many recipes need it.
     typealias Line = WeekShoppingSummary.Item
     typealias Amount = (quantity: Int, unit: String, isCupboardMeasure: Bool)
 
@@ -43,7 +43,9 @@ enum RecipeShoppingList {
     /// The amount to buy: a cupboard measure as one, part of a bulk unit in its smaller unit, the rest to the nearest whole.
     static func amount(of ingredient: Ingredient, scaleFactor: Double = 1) -> Amount {
         let unitKey = canonicalUnitKey(ingredient.unit)
-        if cupboardUnits.contains(unitKey) {
+        // No amount and no unit is "salt, to taste" or a garnish: as with a spoonful, one is enough.
+        let hasNoAmount = ingredient.baseQuantity == 0 && ingredient.unit.trimmed.isEmpty
+        if hasNoAmount || cupboardUnits.contains(unitKey) {
             return (quantity: 1, unit: "", isCupboardMeasure: true)
         }
 
@@ -57,7 +59,7 @@ enum RecipeShoppingList {
                 isCupboardMeasure: false)
     }
 
-    /// How many of a recipe's ingredients changed Groceries, how many were spoonfuls of a food already to buy, and how
+    /// How many of a recipe's ingredients changed Groceries, how many were cupboard measures of a food already to buy, and how
     /// many met a line already holding the most it can.
     struct AddResult: Equatable {
         var added = 0

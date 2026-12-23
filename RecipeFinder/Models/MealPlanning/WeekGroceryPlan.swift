@@ -40,8 +40,7 @@ struct WeekGroceryPlan: Equatable {
             guard let item = needed[key] else { return nil }
             let missing = min(item.quantity, ShoppingListModel.maxQuantity(unit: item.unit)) - (onList[key] ?? 0)
             guard missing > 0 else { return nil }
-            return WeekShoppingSummary.Item(
-                name: item.name, quantity: missing, unit: item.unit, isCupboardMeasure: item.isCupboardMeasure)
+            return WeekShoppingSummary.Item(name: item.name, quantity: missing, unit: item.unit)
         }
         mealsCovered = summary.mealsCovered
         skippedInKitchen = summary.items.count - toBuy.count

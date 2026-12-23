@@ -7,11 +7,11 @@ struct WeekShoppingSummary: Equatable {
         let name: String
         let quantity: Int
         let unit: String
-        /// Spoonfuls and pinches alone: a jar or bottle covers them all, so they never add up.
+        /// Spoonfuls, pinches and "to taste" alone: a jar or bottle covers them all, so they never add up.
         var isCupboardMeasure = false
 
         /// This and `other`, the same food in the same unit, as one thing to buy: counts add up, and a spoonful is
-        /// covered by whatever else is bought.
+        /// covered by that count.
         func combined(with other: Item) -> Item {
             if other.isCupboardMeasure { return self }
             return Item(name: name, quantity: isCupboardMeasure ? other.quantity : quantity + other.quantity, unit: unit)
