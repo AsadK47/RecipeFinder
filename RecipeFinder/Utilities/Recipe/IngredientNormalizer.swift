@@ -124,8 +124,8 @@ struct IngredientNormalizer {
         "avocado oil": "Avocado Oil",
         
         "low sodium soy sauce": "Soy Sauce",
+        // Dark soy sauce has no entry on purpose: it's its own bottle, and recipes use both.
         "light soy sauce": "Soy Sauce",
-        "dark soy sauce": "Soy Sauce",
         "worcestershire sauce": "Worcestershire Sauce",
         "hot sauce": "Hot Sauce",
         "sriracha sauce": "Sriracha",
@@ -248,7 +248,7 @@ struct IngredientNormalizer {
 
     /// `sameFoodKey` without `normalize`: the name as typed, with only a UK/US name (singular or plural) or a
     /// catalogue name in either number folded. For adding to Groceries, where a ✓ on a different food blocks adding
-    /// it — `normalize`'s whole-word fallback would fold "Dark soy sauce" into "Light soy sauce" and "Sea salt and vinegar crisps" into
+    /// it — `normalize`'s whole-word fallback would fold "Smoked salmon fillet" into "Salmon" and "Sea salt and vinegar crisps" into
     /// "Salt". Other plurals stay apart ("Carrots" ≠ "carrot"), as the shopping list's merge always kept them.
     static func strictFoodKey(_ name: String) -> String {
         foodKey(name.nameKey, unfolded: unfoldedForAdding)
