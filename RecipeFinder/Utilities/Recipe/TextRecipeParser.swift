@@ -284,11 +284,13 @@ enum TextRecipeParser {
         return Set(steps.joined())
     }
 
-    /// Ends like a sentence, or is too long for a food once its note ("…, peeled and sliced", "(400 g)") is gone.
+    /// Ends like a sentence, or is too long for a food: 6 words before a note ("2 Karotten, geschält und…"), or 8 with
+    /// it ("1 Fry onions, garlic and spices until soft"). Brackets ("(400 g)") don't count.
     private static func readsAsSentence(_ line: String) -> Bool {
-        let withoutNote = line.replacingOccurrences(of: #"\([^()]*\)|^(\d+\s+\S+(?:\s+\S+)?),.*$"#, with: "$1",
-                                                    options: .regularExpression)
-        return ".!?".contains(line.last ?? " ") || withoutNote.split(separator: " ").count >= 6
+        if ".!?".contains(line.last ?? " ") { return true }
+        let words = line.replacingOccurrences(of: #"\([^()]*\)"#, with: "", options: .regularExpression)
+        let food = words.replacingOccurrences(of: #"^(\d+\s+\S+(?:\s+\S+)?),.*$"#, with: "$1", options: .regularExpression)
+        return words.split(separator: " ").count >= 8 || food.split(separator: " ").count >= 6
     }
 
     /// A line that could be the method itself: not a wrapped line's lowercase rest, a tip or a one-word "Enjoy!".

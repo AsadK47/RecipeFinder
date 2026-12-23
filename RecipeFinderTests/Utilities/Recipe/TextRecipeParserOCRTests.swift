@@ -292,10 +292,11 @@ import Testing
         ["1 Zwiebel", "2 Karotten, geschält und in Scheiben geschnitten"],
     ])
     func capitalisedFoodIsAnIngredient(foods: [String]) {
-        let steps = ["Alles klein schneiden.", "Bei mittlerer Hitze kochen."]
-        let result = pasted(foods + steps)
-        #expect(result.ingredients == foods)
-        #expect(result.instructions == steps)
+        for steps in [["Alles klein schneiden.", "Bei mittlerer Hitze kochen."], ["Alles kochen."]] {
+            let result = pasted(foods + steps)
+            #expect(result.ingredients == foods)
+            #expect(result.instructions == steps)
+        }
     }
 
     @Test("Steps numbered without a full stop stay steps after capitalised foods", arguments: [
@@ -306,6 +307,7 @@ import Testing
         // Five words and a full stop; six words and none.
         ["1 Brown beef", "2 Simmer until tender.", "Rest it under foil."],
         ["1 Brown beef", "2 Simmer it gently until tender", "Rest it under foil."],
+        ["1 Fry onions, garlic and spices until soft", "2 Add stock, cover and simmer", "Rest it under foil."],
         // OCR lost step 3.
         ["1 Brown beef", "2 Add stock", "4 Simmer for two hours until tender.", "Rest it under foil."],
     ])
