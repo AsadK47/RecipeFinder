@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-23 · Imports read times split over several lines · efc7e231
+- For you: importing a recipe that shows "1", "hour", "30" and "minutes" on separate lines now fills in 1 hour 30 minutes, and so does a pasted "1:30" with "hours" below it.
+- Behind the build: 31 checks failed on earlier code before passing on the final version, and two reviews caught a heading under "between 2 and 3" being read as the time's unit before this shipped.
+
 ## 2026-12-23 · Imports read German, French, Italian and Spanish times in full · e1c83fbd
 - For you: pasting a recipe that says "Kochzeit: 1-2 Stunden", "Kochzeit: 1.5 Stunden" or "Cuisson : 20 à 25 min" now fills in the full time, taking the longer end of a range.
 - Behind the build: 40 checks failed on earlier code before passing on the final version, and two reviews caught "1h30 Portions 4" losing its 30 minutes before this shipped.
