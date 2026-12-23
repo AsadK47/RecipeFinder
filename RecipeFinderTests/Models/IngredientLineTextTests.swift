@@ -205,7 +205,9 @@ struct IngredientLineTextTests {
         (120, "ml", .imperial, "½ cup"), (14.5, "ml", .imperial, "1 tbsp"), (12.5, "cups", .imperial, "12½ cups"),
         (13.9, "ml", .imperial, "1 tbsp"), (13.8, "ml", .imperial, "2¾ tsp"),
         (6, "kg", .imperial, "13¼ lb"), (4600, "g", .imperial, "10¼ lb"),
-        (10.5, "kg", .metric, "10½ kg"), (10.5, "tbsp", .metric, "10½ tbsp")
+        (10.5, "kg", .metric, "10½ kg"), (10.5, "tbsp", .metric, "10½ tbsp"), (10.5, "l", .metric, "10½ L"),
+        (9.75, "oz", .imperial, "9¾ oz"), (15.7, "oz", .imperial, "15½ oz"), (15.75, "oz", .imperial, "1 lb"),
+        (10.125, "lb", .imperial, "10¼ lb")
     ]
 
     // Bug 2026-12-23: 14.5 oz read "15 oz", 18 oz "1¼ lb" (20 oz) and 80 ml "¼ cup" (60 ml).
