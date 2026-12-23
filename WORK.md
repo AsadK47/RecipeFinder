@@ -267,6 +267,9 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Amounts read as the nearest measure** (2026-12-23, `agent/half-ounces`): pre-mortem: (1) grams, millilitres or cloves start
+  showing halves → `wholeFromTen`; (2) 500 g or 450 g stops reading "1 lb" → `nearestMeasureIsShown`, `convertedAmountsStillRound`;
+  (3) a bundled line shows a decimal → `everyRecipeReadsCleanly`, `oneServingReadsInSpoons`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

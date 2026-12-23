@@ -111,6 +111,8 @@ struct IngredientLineTextTests {
         (0.0625, "cups", "cabbage", .metric, "1 tbsp"),
         (0.09, "cup", "cabbage", .metric, "1½ tbsp"),
         (0.0001, "cup", "cabbage", .imperial, "1 pinch"),
+        (0.1, "cup", "cabbage", .metric, "⅛ cup"),
+        (0.06, "cup", "cabbage", .metric, "1 tbsp"),
         (0.125, "cup", "cabbage", .metric, "⅛ cup")
     ]
 
@@ -191,6 +193,29 @@ struct IngredientLineTextTests {
     ])
     func convertedAmountsStillRound(quantity: Double, unit: String, system: MeasurementSystem, expected: String) {
         #expect(shown(quantity, unit, "milk", system) == expected)
+    }
+
+    // Typed, or the compiler gives up on the mixed rows (CI 51277794136).
+    private static let nearestMeasures: [(Double, String, MeasurementSystem, String)] = [
+        (14.5, "oz", .imperial, "14½ oz"), (10.5, "ounces", .imperial, "10½ oz"), (14.2, "oz", .imperial, "14 oz"),
+        (411, "g", .imperial, "14½ oz"), (300, "g", .imperial, "10½ oz"),
+        (18, "oz", .imperial, "1⅛ lb"), (1.125, "lb", .imperial, "1⅛ lb"), (1.33, "lb", .imperial, "1⅓ lb"),
+        (500, "g", .imperial, "1 lb"),
+        (80, "ml", .imperial, "⅓ cup"), (160, "ml", .imperial, "⅔ cup"), (400, "ml", .imperial, "1⅔ cups"),
+        (120, "ml", .imperial, "½ cup"), (14.5, "ml", .imperial, "1 tbsp"), (12.5, "cups", .imperial, "12½ cups")
+    ]
+
+    // Bug 2026-12-23: 14.5 oz read "15 oz", 18 oz "1¼ lb" (20 oz) and 80 ml "¼ cup" (60 ml).
+    @Test("An amount reads as the nearest measure a cook has", arguments: nearestMeasures)
+    func nearestMeasureIsShown(quantity: Double, unit: String, system: MeasurementSystem, expected: String) {
+        #expect(shown(quantity, unit, "milk", system) == expected)
+    }
+
+    @Test("Grams, millilitres and counted foods stay whole from 10", arguments: [
+        (12.4, "g", "12 g"), (22.5, "ml", "23 ml"), (10.5, "clove", "11 clove"), (10.5, "", "11")
+    ])
+    func wholeFromTen(quantity: Double, unit: String, expected: String) {
+        #expect(shown(quantity, unit, "garlic", .metric) == expected)
     }
 
     @Test("Share and print show an amount under a hundredth", arguments: [
