@@ -107,26 +107,25 @@ enum AmountEstimateDraft {
         }
     }
 
-    /// The model can suggest any number. One past what a grocery line holds is no help to a cook, and `editableText`'s
-    /// `Int(_:)` would trap on a huge one. Also false for a not-a-number amount.
+    /// The model can suggest any number. One past what a grocery line holds, or too small for `editableText` to show,
+    /// is no help to a cook. Also false for a not-a-number amount.
     private static func isUsable(_ estimate: AmountEstimate) -> Bool {
-        estimate.quantity > 0 && estimate.quantity <= Double(ShoppingListModel.maxQuantity(unit: estimate.unit))
+        estimate.quantity >= 0.001 && estimate.quantity <= Double(ShoppingListModel.maxQuantity(unit: estimate.unit))
     }
 
-    /// Rows left with a readable positive amount ("200", "1.5", "1 1/2"); blank or unreadable rows stay missing.
+    /// Rows left with a readable positive amount ("200", "1.5", "1 1/2", "1,500"), read as the recipe editor reads its
+    /// amount field; blank or unreadable rows stay missing.
     static func estimates(from rows: [AmountEstimateDraftRow]) -> [AmountEstimate] {
         rows.compactMap { row in
-            let quantity = IngredientLineParser.parseQuantity(row.quantityText.replacingOccurrences(of: ",", with: "."))
+            let quantity = RecipeWizardBuilder.parseAmount(row.quantityText.trimmed, unit: row.unit)
             guard quantity > 0 else { return nil }
             return AmountEstimate(index: row.index, quantity: quantity, unit: row.unit)
         }
     }
 
-    /// Plain digits the number pad can edit — whole numbers without ".0", others to at most two decimals.
+    /// Plain digits the number pad can edit, never "½": at most two decimals, or three below 0.1 (0.004 kg is 4 g).
     static func editableText(_ quantity: Double) -> String {
-        if quantity == quantity.rounded() { return String(Int(quantity)) }
-        let text = String(format: "%.2f", quantity)
-        return text.replacingOccurrences(of: #"0+$"#, with: "", options: .regularExpression)
+        FractionFormatter.decimal(quantity, digits: quantity < 0.1 ? 3 : 2)
     }
 }
 
