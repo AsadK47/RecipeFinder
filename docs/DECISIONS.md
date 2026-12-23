@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-23 · Kilos and litres to the nearest eighth or third (6cc50904)
+From 1 to 10, `IngredientLineText.prettyQuantity` steps kilos and litres in eighths, like pounds: a quarter of a kilo is 250 g, so 1.1 kg read "1 kg". The largest error falls from 11.1% to 5.8%. Rejected: "1.1 kg", because `everyRecipeReadsCleanly` bans decimals in bundled amounts; "1100 g", because `servingsChangeUnitOnce` keeps 1.125 kg in kilos. Accepted: 1.05 kg reads "1 kg". Pre-mortem: (1) grams or counts start showing eighths → `smallMeasuresStepInQuarters`; (2) a bundled line shows a decimal → `everyRecipeReadsCleanly`; (3) an amount flips between g and kg as servings change → `servingsChangeUnitOnce`.
+
 ## 2026-12-23 · Amounts read as the nearest measure (52ef38f0)
 `IngredientLineText.prettyQuantity` takes the unit: from 10, ounces, cups, spoons, kilos and litres keep halves, pounds keep quarters, and grams, millilitres and counts are whole. Pounds step in eighths, because ⅛ lb is 2 oz. Written ounces from 15.75 become pounds without `tidy`'s quarter step; converted cups may read in thirds. "1 tbsp" starts at 15/16. Accepted: 13.87 to 14.17 ml reads "1 tbsp", up to 4 points further out than "2¾ tsp"; converted grams still step in quarter pounds, so 500 g stays "1 lb" (Inbox (yy)). Pre-mortem: (1) grams, millilitres or cloves start showing halves → `wholeFromTen`; (2) 500 g or 450 g stops reading "1 lb" → `nearestMeasureIsShown`, `convertedAmountsStillRound`; (3) a bundled line shows a decimal → `everyRecipeReadsCleanly`, `oneServingReadsInSpoons`.
 
