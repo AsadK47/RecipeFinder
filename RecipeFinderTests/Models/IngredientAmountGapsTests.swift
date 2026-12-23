@@ -184,6 +184,34 @@ struct IngredientAmountEstimateDraftTests {
         #expect(AmountEstimateDraft.editableText(quantity) == expected)
     }
 
+    @Test("An edited amount is read as the recipe editor reads it", arguments: [
+        ("1,500", "g", 1500.0), ("12,500", "ml", 12_500.0), ("1,250.5", "g", 1250.5), ("1,500", "", 1500.0),
+        ("1,500", "kg", 1.5), ("1,500", " L ", 1.5), ("0,250", "l", 0.25), (",5", "tsp", 0.5), (" 1,5 ", "dl", 1.5),
+        (" 1,500 ", "g", 1500.0), ("½", "tsp", 0.5), ("1½", "tsp", 1.5)
+    ])
+    func editsReadLikeTheEditor(text: String, unit: String, expected: Double) {
+        let row = AmountEstimateDraftRow(index: 0, name: "Plain flour", quantityText: text, unit: unit)
+        #expect(AmountEstimateDraft.estimates(from: [row]) == [AmountEstimate(index: 0, quantity: expected, unit: unit)])
+    }
+
+    @Test("A suggestion never shows a bare point or rounds away to nothing", arguments: [
+        (1.999, "2"), (0.999, "1"), (2.001, "2"), (0.004, "0.004"), (0.015, "0.015"), (0.001, "0.001"), (10.5, "10.5"),
+        (1_500.25, "1500.25")
+    ])
+    func suggestionsShowWholeNumbers(quantity: Double, expected: String) throws {
+        #expect(try amountText(for: quantity, unit: "g") == expected)
+    }
+
+    @Test("A suggestion too small to show gives way to the next usable one")
+    func tinySuggestionGivesWay() throws {
+        let rows = AmountEstimateDraft.rows(for: try draftRequest(), ingredients: ingredients, estimates: [
+            AmountEstimate(index: 0, quantity: 0.0004, unit: "kg"),
+            AmountEstimate(index: 0, quantity: 225, unit: "g")
+        ])
+        #expect(rows.first?.quantityText == "225")
+        #expect(rows.first?.unit == "g")
+    }
+
     private func amountText(for quantity: Double, unit: String) throws -> String? {
         AmountEstimateDraft.rows(for: try draftRequest(), ingredients: ingredients, estimates: [
             AmountEstimate(index: 0, quantity: quantity, unit: unit)
