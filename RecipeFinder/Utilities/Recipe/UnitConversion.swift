@@ -254,6 +254,8 @@ struct UnitConversion {
         let spoonUnits: Set<String> = ["tsp", "tbsp", "pinch"]
         if spoonUnits.contains(normalizedUnit) { return (value, unit) }
         
+        if let written = keptAsWritten(value: value, unit: unit, system: system) { return written }
+
         switch unitType {
         case .weight:
             return tidy(convertWeightToSystem(value: value, unit: unit, system: system))
@@ -276,6 +278,27 @@ struct UnitConversion {
         }
     }
     
+    /// An amount already in the chosen system, which needs no rounding: `tidy` read ⅓ cup of milk as "¼ cup" and 125 ml
+    /// as "130 ml". Under a quarter pound or cup it steps down to ounces or spoons. Nil when `convert` has work to do,
+    /// 16 oz and up included, which reads in pounds.
+    private static func keptAsWritten(
+        value: Double, unit: String, system: MeasurementSystem
+    ) -> (quantity: Double, unit: String)? {
+        switch (system, canonicalUnit(unit)) {
+        case (.metric, "ml"):
+            return (value, "ml")
+        case (.imperial, "lbs"):
+            return value < 0.25 ? (value * Weight.ouncesPerPound, "oz") : (value, "lb")   // "1 lbs" read oddly
+        case (.imperial, "oz") where value < Weight.ouncesPerPound:
+            return (value, "oz")
+        case (.imperial, "cup"):
+            guard value < 0.25 else { return (value, "cup") }
+            return convertVolumeToSystem(value: value * Volume.mlPerCup, unit: "ml", system: .imperial)
+        default:
+            return nil
+        }
+    }
+
     /// Under a whole kilo or litre as grams or millilitres (0.05 kg → 50 g); nil for any other amount or unit.
     static func inSmallUnits(_ quantity: Double, unit: String) -> (quantity: Double, unit: String)? {
         guard quantity > 0, quantity < 1, let smaller = ["kg": "g", "l": "ml"][canonicalUnit(unit)] else { return nil }
