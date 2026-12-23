@@ -18,7 +18,7 @@ enum IngredientLineText {
             ?? UnitConversion.inSmallSpoons(converted.quantity, unit: converted.unit)
             ?? converted
         // The unit follows the number shown: 1.1 cups shows 1, so "1 cup".
-        let shown = prettyQuantity(measured.quantity)
+        let shown = prettyQuantity(measured.quantity, unit: measured.unit)
         return (quantityText(shown), measured.unit.isEmpty ? nil : displayUnit(measured.unit, quantity: shown))
     }
 
@@ -85,14 +85,18 @@ enum IngredientLineText {
 
     // Snaps converted quantities to cooking-sensible precision so conversions don't surface ugly values like "14.79 ml".
     /// Nearest of the fractions cooks use — eighths/quarters OR thirds, whichever is closer (⅓ used to become ⅜).
-    static func prettyQuantity(_ q: Double) -> Double {
+    static func prettyQuantity(_ q: Double, unit: String = "") -> Double {
         // Nearer 1/16 than ⅛. The eighths below would round these to 0 or double them; under 0.05 the number stays as it is.
         guard q >= 0.09375 else { return q >= 0.05 ? 0.0625 : q }
         if q >= 100 { return (q / 5).rounded() * 5 }
-        if q >= 10 { return q.rounded() }
-        let binary = q >= 1 ? (q * 4).rounded() / 4 : (q * 8).rounded() / 8
-        let thirds = (q * 3).rounded() / 3
-        return abs(thirds - q) < abs(binary - q) ? thirds : binary
+        let measure = UnitConversion.canonicalUnit(unit)
+        if q >= 10 {
+            // Half an ounce matters; half a gram, millilitre or clove doesn't.
+            let keepsHalves = UnitConversion.getUnitType(unit) != .none && !["g", "ml"].contains(measure)
+            return keepsHalves ? (q * 2).rounded() / 2 : q.rounded()
+        }
+        // ⅛ lb is 2 oz, so 18 oz is 1⅛ lb, not 1¼.
+        return UnitConversion.nearestStepOrThird(q, step: q < 1 || measure == "lbs" ? 0.125 : 0.25)
     }
 
     /// "L" (not "l", which reads as "I") and plural cups ("2 cups", not "2 cup").

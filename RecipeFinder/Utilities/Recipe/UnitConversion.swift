@@ -278,9 +278,9 @@ struct UnitConversion {
         }
     }
     
-    /// An amount already in the chosen system, which skips `tidy`'s coarser steps: they read ⅓ cup of milk as "¼ cup" and 125 ml
-    /// as "130 ml". Under a quarter pound or cup it steps down to ounces or spoons. Nil when `convert` has work to do,
-    /// ounces that `tidy` rounds to a pound or more included.
+    /// An amount already in the chosen system, which skips `tidy`'s coarser steps: they read 125 ml as "130 ml" and
+    /// 18 oz as "1¼ lb". Under a quarter pound or cup it steps down to ounces or spoons, and from a pound ounces read in
+    /// pounds. Nil when `convert` has work to do.
     private static func keptAsWritten(
         value: Double, unit: String, system: MeasurementSystem
     ) -> (quantity: Double, unit: String)? {
@@ -290,8 +290,8 @@ struct UnitConversion {
             return (value, "ml")
         case (.imperial, "lbs"):
             return value < quarter ? (value * Weight.ouncesPerPound, "oz") : (value, "lb")   // "1 lbs" read oddly
-        case (.imperial, "oz") where value < 15.75:
-            return (value, "oz")
+        case (.imperial, "oz"):
+            return value < 15.75 ? (value, "oz") : (value / Weight.ouncesPerPound, "lb")
         case (.imperial, "cup"):
             guard value >= quarter else {
                 return convertVolumeToSystem(value: value * Volume.mlPerCup, unit: "ml", system: .imperial)
@@ -316,9 +316,7 @@ struct UnitConversion {
         guard quantity >= 0.000001, quantity < 0.09375 else { return nil }
         switch canonicalUnit(unit) {
         case "cup", "tbsp":
-            let ml = convertVolume(value: quantity, from: unit, to: "ml")
-            let spoons: (quantity: Double, unit: String) = ml >= Volume.mlPerTbsp
-                ? (quantity: ml / Volume.mlPerTbsp, unit: "tbsp") : (quantity: ml / Volume.mlPerTsp, unit: "tsp")
+            let spoons = inSpoons(ml: convertVolume(value: quantity, from: unit, to: "ml"))
             return inSmallSpoons(spoons.quantity, unit: spoons.unit) ?? spoons
         case "tsp" where quantity < 0.05:
             return (1, "pinch")
@@ -327,6 +325,19 @@ struct UnitConversion {
         default:
             return nil
         }
+    }
+
+    /// Tablespoons from the amount that reads "1 tbsp" (15/16), else teaspoons: 14.5 ml read "3 tsp".
+    private static func inSpoons(ml: Double) -> (quantity: Double, unit: String) {
+        let tbsp = ml / Volume.mlPerTbsp
+        return tbsp >= 0.9375 ? (tbsp, "tbsp") : (ml / Volume.mlPerTsp, "tsp")
+    }
+
+    /// The nearest multiple of `step` or third, whichever is closer: 0.34 is ⅓, 0.27 is ¼.
+    static func nearestStepOrThird(_ value: Double, step: Double) -> Double {
+        let stepped = (value / step).rounded() * step
+        let third = (value * 3).rounded() / 3
+        return abs(third - value) < abs(stepped - value) ? third : stepped
     }
 
     private static let liquidKeywords = ["oil", "water", "milk", "cream", "stock", "broth", "juice",
@@ -355,8 +366,8 @@ struct UnitConversion {
         case "oz" where round(q, to: 0.5) >= 16: return (round(q / 16, to: 0.25), "lb")   // 450 g = 15.9 oz → 1 lb
         case "oz": return (round(q, to: 0.5), "oz")
         case "lb", "lbs": return (round(q, to: 0.25), "lb")   // "1 lbs" read oddly
-        case "tbsp" where q >= 4: return (round(q / 16, to: 0.25), "cup")
-        case "cup", "cups": return (round(q, to: 0.25), result.unit)
+        case "tbsp" where q >= 4: return (nearestStepOrThird(q / 16, step: 0.25), "cup")
+        case "cup", "cups": return (nearestStepOrThird(q, step: 0.25), result.unit)
         default: return result
         }
     }
@@ -553,13 +564,7 @@ struct UnitConversion {
                 return (cups, "cup")
             }
 
-            let tbsp = ml / Volume.mlPerTbsp
-            if tbsp >= 1 {
-                return (tbsp, "tbsp")
-            }
-
-            let tsp = ml / Volume.mlPerTsp
-            return (tsp, "tsp")
+            return inSpoons(ml: ml)
         }
     }
 }
