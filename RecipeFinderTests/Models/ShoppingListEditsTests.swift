@@ -181,6 +181,44 @@ import Foundation
         #expect(list.items.map(\.name) == [name])
     }
 
+    // MARK: - Cupboard measures: spoons and pinches ask for one jar or bottle, whatever else needs the food
+
+    private static let oliveOil = Ingredient(baseQuantity: 1, unit: "tbsp", name: "Olive Oil")
+    private static let spoonOfGarlic = Ingredient(baseQuantity: 1, unit: "tbsp", name: "Garlic")
+
+    @Test("Recipes that each need a spoonful of one food list it once, from the recipe page")
+    func spoonfulsFromTheRecipePageListOne() throws {
+        let list = try makeList([])
+        for _ in 0..<5 { _ = RecipeShoppingList.add([Self.oliveOil], scaleFactor: 1, to: list) }
+        #expect(list.items.map(\.quantity) == [1])
+    }
+
+    @Test("Recipes that each need a spoonful of one food list it once, from a collection")
+    func spoonfulsFromACollectionListOne() throws {
+        let list = try makeList([])
+        list.addIngredients(from: (0..<5).map { _ in TestFixtures.recipe(ingredients: [Self.oliveOil]) })
+        #expect(list.items.map(\.quantity) == [1])
+    }
+
+    @Test("A spoonful of a food already listed as a count leaves the count alone")
+    func aSpoonfulLeavesACountAlone() throws {
+        let page = try makeList([ShoppingListModel(name: "Garlic", quantity: 3)])
+        _ = RecipeShoppingList.add([Self.spoonOfGarlic], scaleFactor: 1, to: page)
+        #expect(page.items.map(\.quantity) == [3])
+
+        let collection = try makeList([ShoppingListModel(name: "Garlic", quantity: 3)])
+        collection.addIngredients(from: [TestFixtures.recipe(ingredients: [Self.spoonOfGarlic])])
+        #expect(collection.items.map(\.quantity) == [3])
+    }
+
+    @Test("A spoonful of a food that's ticked, so bought, puts one back to buy")
+    func aSpoonfulOfATickedFoodIsBackToBuy() throws {
+        let list = try makeList([ShoppingListModel(name: "Olive Oil", isChecked: true, quantity: 2)])
+        #expect(RecipeShoppingList.add([Self.oliveOil], scaleFactor: 1, to: list).added == 1)
+        #expect(list.items.map(\.quantity) == [1])
+        #expect(list.items.map(\.isChecked) == [false])
+    }
+
     @Test func clearingNamedItemsRemovesTickedOneOffsUnticksStaplesAndLeavesTheRest() throws {
         let onion = ShoppingListModel(name: "Onion", isChecked: true)
         let milk = ShoppingListModel(name: "Milk", isChecked: true, isRecurring: true)
