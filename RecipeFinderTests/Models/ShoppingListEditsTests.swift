@@ -83,6 +83,43 @@ import Foundation
         #expect(list.items.map(\.quantity) == [999])
     }
 
+    /// Adds these foods, as counts, the way the recipe page's shop sheet does.
+    private func addFromRecipe(_ foods: [(name: String, quantity: Double)], to list: ShoppingListManager) -> RecipeShoppingList.AddResult {
+        RecipeShoppingList.add(
+            foods.map { Ingredient(baseQuantity: $0.quantity, unit: "", name: $0.name) }, scaleFactor: 1, to: list
+        )
+    }
+
+    @Test("A line already holding the most it can isn't counted as added")
+    func aFullLineIsNotCountedAsAdded() throws {
+        let list = try makeList([ShoppingListModel(name: "Onion", quantity: 999)])
+        let result = addFromRecipe([("Onion", 2), ("Rice", 1)], to: list)
+        #expect(result == RecipeShoppingList.AddResult(added: 1, atLimit: 1))
+        #expect(list.items.map(\.name) == ["Onion", "Rice"])
+        #expect(list.items.map(\.quantity) == [999, 1])
+    }
+
+    @Test("A line topped up only part of the way to its limit still counts as added")
+    func aLineToppedUpToItsLimitCountsAsAdded() throws {
+        let list = try makeList([ShoppingListModel(name: "Onion", quantity: 998)])
+        #expect(addFromRecipe([("Onion", 5)], to: list) == RecipeShoppingList.AddResult(added: 1, atLimit: 0))
+        #expect(list.items.map(\.quantity) == [999])
+    }
+
+    @Test("A ticked line is bought, so adding the same full amount again counts: it's back to buy")
+    func aTickedFullLineCountsAsAdded() throws {
+        let list = try makeList([ShoppingListModel(name: "Onion", isChecked: true, quantity: 999)])
+        #expect(addFromRecipe([("Onion", 999)], to: list) == RecipeShoppingList.AddResult(added: 1, atLimit: 0))
+        #expect(list.items.map(\.isChecked) == [false])
+    }
+
+    @Test("An ingredient with no name is neither added nor at its limit")
+    func anUnnamedIngredientIsSkipped() throws {
+        let list = try makeList([])
+        #expect(addFromRecipe([("", 1)], to: list) == RecipeShoppingList.AddResult(added: 0, atLimit: 0))
+        #expect(list.items.isEmpty)
+    }
+
     @Test func clearingNamedItemsRemovesTickedOneOffsUnticksStaplesAndLeavesTheRest() throws {
         let onion = ShoppingListModel(name: "Onion", isChecked: true)
         let milk = ShoppingListModel(name: "Milk", isChecked: true, isRecurring: true)
