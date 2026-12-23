@@ -165,6 +165,22 @@ struct IngredientNormalizerTests {
         #expect(IngredientNormalizer.normalize(testCase.input) == testCase.expected)
     }
 
+    @Test("A line naming light and dark soy sauce in other words keeps both, and either will do for 'or'", arguments: [
+        (input: "light & dark soy sauce",              expected: "Light And Dark Soy Sauce"),
+        (input: "light/dark soy sauce",                expected: "Light And Dark Soy Sauce"),
+        (input: "dark & light soy sauce",              expected: "Light And Dark Soy Sauce"),
+        (input: "light soy sauce and dark soy sauce",  expected: "Light And Dark Soy Sauce"),
+        (input: "dark soy sauce and soy sauce",        expected: "Light And Dark Soy Sauce"),
+        (input: "dark soy sauce and light soy sauce",  expected: "Light And Dark Soy Sauce"),
+        (input: "soy sauce or dark soy sauce",         expected: "Soy Sauce"),
+        (input: "light soy sauce or dark soy sauce",   expected: "Soy Sauce"),
+        (input: "dark soy sauce or soy sauce",         expected: "Soy Sauce"),
+        (input: "dark soy sauce or light soy sauce",   expected: "Soy Sauce"),
+    ])
+    func bothSoySaucesInOneLine(_ testCase: (input: String, expected: String)) {
+        #expect(IngredientNormalizer.normalize(testCase.input) == testCase.expected)
+    }
+
     // MARK: - Same food across UK/US names and plurals
 
     @Test("One key for the same food, whatever the UK/US name", arguments: [

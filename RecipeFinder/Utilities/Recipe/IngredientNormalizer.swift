@@ -129,7 +129,15 @@ struct IngredientNormalizer {
         "dark soy sauce": "Dark Soy Sauce",
         "light and dark soy sauce": "Light And Dark Soy Sauce",
         "dark and light soy sauce": "Light And Dark Soy Sauce",
+        "light dark soy sauce": "Light And Dark Soy Sauce", // "light & dark", "light/dark": the matcher drops the sign
+        "dark light soy sauce": "Light And Dark Soy Sauce",
+        "soy sauce and dark soy sauce": "Light And Dark Soy Sauce", // also "light soy sauce and dark soy sauce"
+        "dark soy sauce and soy sauce": "Light And Dark Soy Sauce",
+        "dark soy sauce and light soy sauce": "Light And Dark Soy Sauce",
         "light or dark soy sauce": "Soy Sauce",
+        "soy sauce or dark soy sauce": "Soy Sauce",
+        "dark soy sauce or soy sauce": "Soy Sauce",
+        "dark soy sauce or light soy sauce": "Soy Sauce",
         "worcestershire sauce": "Worcestershire Sauce",
         "hot sauce": "Hot Sauce",
         "sriracha sauce": "Sriracha",
