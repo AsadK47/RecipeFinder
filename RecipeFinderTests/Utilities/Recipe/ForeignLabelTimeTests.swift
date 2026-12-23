@@ -205,6 +205,51 @@ struct ForeignLabelTimeTests {
         #expect(cookTime(line) == minutes)
     }
 
+    @Test("A resting time after the cook time stays out", arguments: [
+        ("Cuisson : 1 heure et 30 minutes de repos", 60), ("Kochzeit: 1 Std. und 30 Min. Ruhezeit", 60),
+        ("Cottura: 1 ora e 30 minuti di riposo", 60), ("Cocción: 1 hora y 30 minutos de reposo", 60),
+        ("Kochzeit: 30 Min. - 1 Std. (Ruhezeit)", 30), ("Cuisson : 20 min - 2 h, repos compris", 20),
+        ("Cocción: 5 minutos a 1 hora de reposo", 5),
+    ])
+    func restingTimeStaysOut(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("Words after the time that aren't about resting leave it whole", arguments: [
+        ("Cottura: 3 ore e 30 minuti a fuoco lento", 210), ("Cuisson : 1 h et 15 min à 180 °C", 75),
+        ("Kochzeit: 45 Min. - 1 Std. (je nach Größe)", 60), ("Kochzeit: 45 Min. - 1 Std., abgedeckt", 60),
+    ])
+    func otherWordsLeaveTimeWhole(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("\"About\" before anything but a labelled time doesn't hide the real one", arguments: [
+        ("Cuisson : environ 200 g de riz\nCuisson : 20 min", 20), ("Backzeit: ca. 180 °C\nBackzeit: 45 Min.", 45),
+        ("Tras la cocción unos 10 minutos de reposo.\nCocción: 40 min", 40),
+        ("Cuisson : environ 2 heures avant, sortez le beurre.\nCuisson : 15 min", 15),
+    ])
+    func aboutNeedsALabelledTime(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("From 9:00 up a clock is a time of day, with or without a unit", arguments: [
+        ("Cuisson : 18:00 h", 18), ("Kochzeit: 8:30 - 9:00 Uhr", 8), ("Kochzeit: 1:30-2:00", 120),
+        ("Kochzeit: 1:30 bis 2:00", 120), ("Kochzeit: 1:30 h", 90),
+    ])
+    func clockNeedsToBeADuration(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("A step that opens with a label and \"about\" stays a step", arguments: [
+        "Cuisson : environ 20 minutes à feu doux, en remuant souvent.",
+        "Backzeit ca. 45 Min. bei 180 °C, dann abkühlen lassen.",
+        "Zubereitung: Etwa 2 Liter Wasser aufkochen.",
+    ])
+    func aboutSentenceIsAStep(step: String) {
+        let recipe = TextRecipeParser.parse("Rindereintopf\n500 g Rindfleisch\n2 Zwiebeln\n\(step)")
+        #expect(recipe?.instructions == [step])
+    }
+
     @Test func aboutTimeIsNoStep() {
         let recipe = TextRecipeParser.parse("""
         Rindereintopf
