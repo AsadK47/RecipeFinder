@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-23 14:35 Inbox 🟡 Damaged amounts (d) a full grocery line: `agent/full-grocery-line`.
 - ✅ builder agent 2026-12-23 13:35 Inbox 🟡 Damaged amounts (yy) converted pounds: `agent/converted-pounds` **landed** fcdd9591 (green 51346102118; BACKLOG Log). Leftovers `agent/converted-pounds`, `-red`.
 - ✅ builder agent 2026-12-23 12:35 Inbox 🟡 Damaged amounts (xx) part tablespoons and pinches: `agent/part-tablespoons` **landed** de21419a (green 51334360768; BACKLOG Log). Leftovers `agent/part-tablespoons`, `-red`.
 - ✅ builder agent 2026-12-23 11:35 Inbox 🟡 Damaged amounts (tt), metric half: `agent/kilo-eighths` **landed** 6cc50904 (green 51323036450; BACKLOG Log). Leftovers `agent/kilo-eighths`, `-red`.
