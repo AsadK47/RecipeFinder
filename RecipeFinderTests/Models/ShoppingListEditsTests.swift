@@ -211,6 +211,18 @@ import Foundation
         #expect(collection.items.map(\.quantity) == [3])
     }
 
+    @Test("An ingredient with no amount (\"salt, to taste\") lists one, however many recipes need it", arguments: ["", " "])
+    func ingredientsWithNoAmountListOne(unit: String) throws {
+        let salt = Ingredient(baseQuantity: 0, unit: unit, name: "salt, to taste")
+        let page = try makeList([])
+        for _ in 0..<3 { _ = RecipeShoppingList.add([salt], scaleFactor: 1, to: page) }
+        #expect(page.items.map(\.quantity) == [1])
+
+        let collection = try makeList([])
+        collection.addIngredients(from: (0..<3).map { _ in TestFixtures.recipe(ingredients: [salt]) })
+        #expect(collection.items.map(\.quantity) == [1])
+    }
+
     @Test("A spoonful of a food that's ticked, so bought, puts one back to buy")
     func aSpoonfulOfATickedFoodIsBackToBuy() throws {
         let list = try makeList([ShoppingListModel(name: "Olive Oil", isChecked: true, quantity: 2)])
