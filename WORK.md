@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-23 20:35 Inbox 🟡 Damaged amounts (eee) a leftover note is no food: `agent/note-is-no-food`, red `-red`. Pre-mortem: (1) a food opening with a note word is lost → `noteWordsInAFoodStay`; (2) a line vanishes from Groceries → `aNoteIsNotListedAsTheFood`; (3) a bundled name changes → a Python port over all bundled names.
 - ✅ builder agent 2026-12-23 19:35 (took over from 18:35) Inbox 🟡 Damaged amounts (ddd) cupboard measures from several recipes: `agent/cupboard-measures-once` **landed** 95083d4f (green 51409658973 att 2; BACKLOG Log). Leftovers `agent/cupboard-measures-once`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-23 17:35 (took over from 16:35) Inbox 🟡 Damaged amounts (ccc), a collection's amounts: `agent/collection-amounts` **landed** 6b35c12e (green 51384609515 att 2; red run 51384602188 still queued; BACKLOG Log). Leftovers `agent/collection-amounts`, `-red`, `agent/collection-buy-lines`, `-red`.
 - ✅ builder agent 2026-12-23 15:35 Inbox 🟡 Damaged amounts (bbb) a full line from a collection and Siri: `agent/full-line-everywhere` **landed** 8b367c42 (green 51371067604; BACKLOG Log). Leftovers `agent/full-line-everywhere`, `-red`, `-red2`.
