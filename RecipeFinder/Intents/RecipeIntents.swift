@@ -15,7 +15,7 @@ struct AddToShoppingListIntent: AppIntent {
 
     /// `changed` is false when the item's line already holds the most it can.
     static func reply(adding name: String, changed: Bool) -> String {
-        "\(name) added to your groceries."
+        changed ? "\(name) added to your groceries." : "\(name) already at the limit in your groceries."
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {

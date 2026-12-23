@@ -33,8 +33,11 @@ enum RecipeDetailCopy {
     /// The toast for adding a collection, from one result per recipe; nil when there's nothing to say.
     static func addedToGroceries(perRecipe results: [RecipeShoppingList.AddResult]) -> String? {
         let added = results.reduce(0) { $0 + $1.added }
-        guard added > 0 else { return nil }
-        return "\(ingredients(added)) from \(results.count == 1 ? "1 recipe" : "\(results.count) recipes") added"
+        let atLimit = results.reduce(0) { $0 + $1.atLimit }
+        guard added > 0 else { return addedToGroceries(count: 0, atLimit: atLimit) }
+        let recipes = results.filter { $0.added > 0 }.count
+        let message = "\(ingredients(added)) from \(recipes == 1 ? "1 recipe" : "\(recipes) recipes") added"
+        return atLimit > 0 ? "\(message), \(atLimit) already at the limit" : message
     }
 
     private static func ingredients(_ count: Int) -> String {

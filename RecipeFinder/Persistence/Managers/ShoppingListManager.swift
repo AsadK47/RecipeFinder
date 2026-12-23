@@ -163,10 +163,13 @@ final class ShoppingListManager: ShoppingListManaging {
     @discardableResult
     func addIngredients(from recipe: RecipeModel) -> RecipeShoppingList.AddResult {
         var result = RecipeShoppingList.AddResult()
-        for ingredient in recipe.ingredients {
+        for ingredient in recipe.ingredients where !ingredient.name.trimmed.isEmpty {
             let qty = ShoppingListModel.wholeQuantity(ingredient.baseQuantity, unit: ingredient.unit)
-            addItem(name: ingredient.name, quantity: qty, unit: ingredient.unit, category: nil)
-            result.added += 1
+            if addItem(name: ingredient.name, quantity: qty, unit: ingredient.unit, category: nil) {
+                result.added += 1
+            } else {
+                result.atLimit += 1
+            }
         }
         return result
     }
