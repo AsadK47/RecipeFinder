@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-23 05:35 (takes over from 04:35, last push 04:42) Inbox 🟡 Damaged amounts (rr) "2 Zwiebeln" read as step 2: `agent/capital-ingredient-lines` cf6e3634 green 51249342307; rebased as `agent/capital-ingredient-lines-2`, in review.
+- ✅ builder agent 2026-12-23 05:35 (took over from 04:35) Inbox 🟡 Damaged amounts (rr) capitalised foods: `agent/capital-ingredient-lines-2` **landed** 6eef17fd (green 51258730515; BACKLOG Log). Leftovers `agent/capital-ingredient-lines`, `-red`, `-red2`, `-red3`, `-2`.
 - ✅ builder agent 2026-12-23 03:35 Inbox 🟡 Damaged amounts (mm) + (nn) small amounts: `agent/small-amounts-shown` **landed** 09029cd0 (green 51244271392 att 2; BACKLOG Log). Leftovers `agent/small-amounts-shown`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-23 02:35 Inbox 🟡 Damaged amounts (m) + (n) Estimate Amounts sheet: `agent/estimate-amount-text` **landed** b6dedda2 (green 51230268247; BACKLOG Log). Leftovers `agent/estimate-amount-text`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-23 01:35 Inbox 🟡 Damaged amounts (kk) another language's label: `agent/foreign-clock-times` **landed** 7ebe944a (green 51234744590 att 2; BACKLOG Log). Leftovers `agent/foreign-clock-times`, `-red`, `-red2`.
@@ -148,6 +148,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-23 06:10:** Damaged amounts (rr) landed 6eef17fd. Next: Inbox 🟡 Damaged amounts (tt): red test first, 0.1 lb of a solid must not show "¼ lb" in Imperial (`UnitConversion.tidy`; confirm the case first, it comes from a Python port), own branch; then (ss). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-23 05:25:** Damaged amounts (mm) + (nn) landed 09029cd0. Next: Inbox 🟡 Damaged amounts (tt): red test first, 0.1 lb of a solid must not show "¼ lb" in Imperial (`UnitConversion.tidy`; confirm the case first, it comes from a Python port), own branch; then (ss). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines (another run holds capitalised ingredient lines). Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-23 04:10:** Damaged amounts (kk) landed 7ebe944a. (mm) is another run's (see the 🚧 lines). Next: Inbox 🟡 Damaged amounts (rr): red test first, a pasted list with no headings must keep "2 Zwiebeln" as an ingredient while "1 Preheat oven…" stays a step (`TextRecipeParser.looksLikeNumberedStep`), own branch; then (ll). First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-23 03:00:** Damaged amounts (m) + (n) landed b6dedda2. (kk) is the 01:35 run's (`agent/foreign-clock-times`): check Build & Test 51229007634 for e47daef3 and its 🚧 line before touching it. Next: Inbox 🟡 Damaged amounts (mm): red test first, an ingredient of 0.05 kg must not show "0 kg" on the recipe page (`IngredientLineText.amount`), own branch; do (nn) there too. First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.

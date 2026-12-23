@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-23 · Pasted lists keep capitalised foods as ingredients · 6eef17fd
+- For you: paste a recipe that lists "2 Zwiebeln" or "1 Egg" and those lines land in the ingredients, ready for your shopping list.
+- Behind the build: two reviews caught short steps slipping into the ingredients in the first version, and new checks now cover both sides.
+
 ## 2026-12-23 · Small amounts show their real size · 09029cd0
 - For you: small amounts now read as they are: 1 g of baking soda stays 1 g in Imperial, 0.05 kg shows as 50 g, and a tiny pinch of chilli flakes shows as 1/16 tsp.
 - Behind the build: 28 checks failed on the old code before passing on the new, and two reviews caught 0.004 kg slipping through the first version.
