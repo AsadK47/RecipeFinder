@@ -131,6 +131,92 @@ struct ForeignLabelTimeTests {
         #expect(cookTime(line) == minutes)
     }
 
+    @Test("A clock after the label is hours and minutes", arguments: [
+        ("Kochzeit: 1:30 Std.", 90), ("Kochzeit: 1:30 Stunden", 90), ("Cuisson : 1:30 h", 90), ("Cottura: 0:45", 45),
+        ("Kochzeit: 1:30", 90), ("Kochzeit: 1:30-2:00 Std.", 120), ("Kochzeit: 1:30 bis 2 Std.", 120),
+        ("Kochzeit: 1:30\nStunden", 90), ("Kochzeit: 45:00 Min.", 45),
+    ])
+    func clockReadsWhole(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("A time of day is no cook time in hours", arguments: [
+        ("Zubereitung 18:00 Uhr\nKochzeit: 18:00", 18), ("Kochzeit: 1:30 Uhr", 1), ("Kochzeit: 1:300", 1),
+    ])
+    func timeOfDayIsNoClock(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("Two digits after a comma are the hour's minutes, unless they are a quarter", arguments: [
+        ("Cottura: 1,30 ore", 90), ("Cottura: 1,30-2 ore", 120), ("Cottura: 1-1,30 ore", 90),
+        ("Cottura: 1,30-1,45 ore", 105), ("Cottura: 1,25 ore", 75), ("Kochzeit: 20,30 Stunden", 20),
+    ])
+    func commaReadsAsClock(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("\"Or\" between two amounts reads the longer one", arguments: [
+        ("Kochzeit: 1 oder 2 Stunden", 120), ("Cuisson : 1 ou 2 heures", 120), ("Cottura: 2 o 3 ore", 180),
+    ])
+    func orReadsUpperBound(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("\"And\" joins the minutes to the hour", arguments: [
+        ("Kochzeit: 1 Std. und 30 Min.", 90), ("Kochzeit: 1 Stunde und 30 Minuten", 90),
+        ("Cuisson : 1 heure et 15 minutes", 75), ("Cottura: 1 ora e 30", 90), ("Cocción: 1 hora y 20 minutos", 80),
+        ("Kochzeit: 1 Std. und 10-15 Min.", 70),
+    ])
+    func andJoinsMinutes(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("\"And\" before anything but minutes ends the time", arguments: [
+        ("Kochzeit: 1 Stunde und 2 Zwiebeln", 60), ("Backzeit: 1 Std. und 50 Grad", 60),
+        ("Cuisson : 1 h et 4 personnes", 60),
+    ])
+    func andBeforeOtherWordsStaysOut(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("A range with a unit on each side reads its upper bound", arguments: [
+        ("Kochzeit: 45 Min. bis 1 Std.", 60), ("Cuisson : 1h30 à 2h", 120), ("Kochzeit: 45 Min. - 1 Std.", 60),
+        ("Kochzeit: 1 Std. bis 1 Std. 30 Min.", 90), ("Cottura: 50 minuti a 1 ora", 60),
+        ("Cuisson : 45 min à 1 h à feu doux", 60),
+    ])
+    func unitRangeReadsUpperBound(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("A second time that is no upper bound stays out", arguments: [
+        ("Kochzeit: 1 Std. - 30 Min. Ruhezeit", 60), ("Kochzeit: 30 Min. - 1 Std. Ruhezeit", 30),
+        ("Cuisson : 1 h à 180 °C", 60), ("Cuisson : 30 min ou 1 h au bain-marie", 30),
+    ])
+    func otherSecondTimeStaysOut(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test("\"About\" before the amount is skipped", arguments: [
+        ("Kochzeit: ca. 30 Min.", 30), ("Kochzeit ca. 1-2 Stunden", 120), ("Kochzeit: etwa 45 Minuten", 45),
+        ("Cuisson : environ 1 h 15", 75), ("Cottura: circa 2 ore", 120), ("Cocción: unos 20 minutos", 20),
+        ("Cozimento: cerca de 40 minutos", 40), ("Cocción: aprox. 1 hora", 60),
+    ])
+    func aboutIsSkipped(line: String, minutes: Int) {
+        #expect(cookTime(line) == minutes)
+    }
+
+    @Test func aboutTimeIsNoStep() {
+        let recipe = TextRecipeParser.parse("""
+        Rindereintopf
+        Kochzeit: ca. 30 Min.
+        500 g Rindfleisch
+        2 Zwiebeln
+        Das Fleisch anbraten.
+        """)
+        #expect(recipe?.instructions == ["Das Fleisch anbraten."])
+        #expect(recipe?.cookTime == 30)
+    }
+
     @Test func prepReadsTheSameWay() {
         #expect(parsed("Zubereitungszeit: 1-2 Stunden")?.prepTime == 120)
         #expect(parsed("Préparation : 1.5 h")?.prepTime == 90)
