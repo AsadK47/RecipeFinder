@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-23 · A full line isn't "added" from a collection or Siri (8b367c42)
+`ShoppingListManager.addIngredients(from: [RecipeModel])` returns one `AddResult` per recipe, so the toast counts the ingredients and the recipes that changed the list. Rejected: sharing `RecipeShoppingList.add`'s loop, because its item mapping normalises names and drops cupboard measures, a change of behaviour (Inbox (ccc)). Accepted: counts are ingredient entries, so Onion at 999 in two recipes reads "2 ingredients already at the limit". Pre-mortem: (1) a full line still counts → `aCollectionCountsOnlyWhatChangedTheList`; (2) an unnamed ingredient reads as at the limit → `aCollectionSkipsUnnamedIngredients`; (3) the everyday toast changes → `collectionToastKeepsItsWording`.
+
 ## 2026-12-23 · A full grocery line isn't "added" (d59b6201)
 `ShoppingListManager.addItem` returns false when the list is unchanged, found by comparing the lines before and after, so a ticked line put back to buy still counts. It plays no haptic then: the caller knows whether anything else was added. Accepted: a part top-up (998 + 5 = 999) counts as added. Rejected: a warning haptic inside `addItem`, because Groceries' own add plays success right after it. Pre-mortem: (1) a line below its limit reads as full → `aLineToppedUpToItsLimitCountsAsAdded`, `scaledGramsAreAddedUpToTheirOwnLimit`; (2) a ticked line reads as full → `aTickedFullLineCountsAsAdded`; (3) moving the loop loses the servings or the unit → `scaledGramsAreAddedUpToTheirOwnLimit`.
 

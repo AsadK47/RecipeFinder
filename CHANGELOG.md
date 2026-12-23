@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-23 · Collections and Siri tell you when a grocery line is full · 8b367c42
+- For you: add a whole collection to Groceries, or ask Siri to add an item, and the reply now says when something is already at its limit on your list.
+- Behind the build: 4 new checks failed on the old code before passing on the new, and two reviews read every way an item can be added.
+
 ## 2026-12-23 · Groceries tells you when a line is full · d59b6201
 - For you: when you add a recipe to Groceries, the message now counts what changed on your list and tells you when an ingredient is already at its limit.
 - Behind the build: the new check failed on the old code before passing on the new, and two reviews led to an extra check for scaled grams.
