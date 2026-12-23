@@ -244,6 +244,21 @@ struct IngredientLineTextTests {
         #expect(shown(quantity, unit, "milk", system) == expected)
     }
 
+    // Bug 2026-12-23: 510 g read "1 lb" while a written 18 oz, the same weight, read "1⅛ lb".
+    @Test("Grams in Imperial read to the nearest eighth or third of a pound", arguments: [
+        (510, "1⅛ lb"), (600, "1⅓ lb"), (750, "1⅔ lb"), (1500, "3⅓ lb"), (2000, "4⅜ lb")
+    ])
+    func convertedPoundsReadInEighths(grams: Double, expected: String) {
+        #expect(shown(grams, "g", "chicken thighs", .imperial) == expected)
+    }
+
+    @Test("Half a kilo still reads as a pound, and pounds from 10 keep their quarters", arguments: [
+        (454, "1 lb"), (500, "1 lb"), (503, "1 lb"), (900, "2 lb"), (1000, "2¼ lb"), (5950, "13 lb")
+    ])
+    func convertedPoundsKeepRoundWeights(grams: Double, expected: String) {
+        #expect(shown(grams, "g", "chicken thighs", .imperial) == expected)
+    }
+
     // Typed, or the compiler gives up on the mixed rows (CI 51277794136).
     private static let kilosAndLitres: [(Double, String, String)] = [
         (1.1, "kg", "1⅛ kg"), (1.2, "kg", "1¼ kg"), (1.4, "kilograms", "1⅜ kilograms"), (1.9, "kg", "1⅞ kg"), (2.1, "kg", "2⅛ kg"),
