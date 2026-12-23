@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-23 13:35 Inbox 🟡 Damaged amounts (yy) converted pounds: `agent/converted-pounds`.
+- ✅ builder agent 2026-12-23 13:35 Inbox 🟡 Damaged amounts (yy) converted pounds: `agent/converted-pounds` **landed** fcdd9591 (green 51346102118; BACKLOG Log). Leftovers `agent/converted-pounds`, `-red`.
 - ✅ builder agent 2026-12-23 12:35 Inbox 🟡 Damaged amounts (xx) part tablespoons and pinches: `agent/part-tablespoons` **landed** de21419a (green 51334360768; BACKLOG Log). Leftovers `agent/part-tablespoons`, `-red`.
 - ✅ builder agent 2026-12-23 11:35 Inbox 🟡 Damaged amounts (tt), metric half: `agent/kilo-eighths` **landed** 6cc50904 (green 51323036450; BACKLOG Log). Leftovers `agent/kilo-eighths`, `-red`.
 - ✅ builder agent 2026-12-23 10:35 (took over from 09:35) Inbox 🟡 Damaged amounts (ww): `agent/half-ounces` **landed** 52ef38f0 (green 51311868296; BACKLOG Log). Leftovers `agent/half-ounces`, `-red`, `-red2`.
@@ -154,6 +154,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-23 14:05:** Damaged amounts (yy), converted pounds, landed fcdd9591. Next: Inbox 🟡 Damaged amounts (d): red test first, adding to a grocery line already at its limit must not count as added in the toast (`RecipeDetailView+Actions.swift:24-25`), own branch. First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-23 12:58:** Damaged amounts (xx) landed de21419a. Next: Inbox 🟡 Damaged amounts (yy): red test first, 510 g in Imperial must not show "1 lb" while a written 18 oz shows "1⅛ lb" (`UnitConversion.tidy`, quarter-pound steps; 500 g → "1 lb" stays, pinned on purpose), own branch. First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-23 11:58:** Damaged amounts (tt), metric half, landed 6cc50904. Next: Inbox 🟡 Damaged amounts (xx): red test first, 1 tbsp for 6 at 1 serving must not show "⅛ tbsp" (`UnitConversion.inSmallSpoons`), own branch. First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-23 11:06:** Damaged amounts (ww) landed 52ef38f0. Next: Inbox 🟡 Damaged amounts (tt), metric half: red test first, 1.1 kg must not show "1 kg" (`IngredientLineText.prettyQuantity` steps in quarters over 1), own branch; then (xx), 1 tbsp for 6 at 1 serving reading "⅛ tbsp". First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
