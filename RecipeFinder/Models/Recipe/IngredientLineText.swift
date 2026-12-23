@@ -15,8 +15,9 @@ enum IngredientLineText {
         )
         // 0.1 kg as 100 g: the nearest cooking fraction is "⅛ kg" (125 g), and 0.05 kg would read "0 kg".
         let measured = UnitConversion.inSmallUnits(converted.quantity, unit: converted.unit) ?? converted
-        let unit = measured.unit.isEmpty ? nil : displayUnit(measured.unit, quantity: measured.quantity)
-        return (quantityText(prettyQuantity(measured.quantity)), unit)
+        // The unit follows the number shown: 1.1 cups shows 1, so "1 cup".
+        let shown = prettyQuantity(measured.quantity)
+        return (quantityText(shown), measured.unit.isEmpty ? nil : displayUnit(measured.unit, quantity: shown))
     }
 
     /// The number as text, or nil when there's nothing to show, so no line ever reads "0 kg".

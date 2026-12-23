@@ -278,22 +278,25 @@ struct UnitConversion {
         }
     }
     
-    /// An amount already in the chosen system, which needs no rounding: `tidy` read ⅓ cup of milk as "¼ cup" and 125 ml
+    /// An amount already in the chosen system, which skips `tidy`'s coarser steps: they read ⅓ cup of milk as "¼ cup" and 125 ml
     /// as "130 ml". Under a quarter pound or cup it steps down to ounces or spoons. Nil when `convert` has work to do,
-    /// 16 oz and up included, which reads in pounds.
+    /// ounces that `tidy` rounds to a pound or more included.
     private static func keptAsWritten(
         value: Double, unit: String, system: MeasurementSystem
     ) -> (quantity: Double, unit: String)? {
+        let quarter = 0.24   // a scaled ⅓ cup (0.33 × ¾ = 0.2475) still reads "¼ cup", not "4 tbsp"
         switch (system, canonicalUnit(unit)) {
         case (.metric, "ml"):
             return (value, "ml")
         case (.imperial, "lbs"):
-            return value < 0.25 ? (value * Weight.ouncesPerPound, "oz") : (value, "lb")   // "1 lbs" read oddly
-        case (.imperial, "oz") where value < Weight.ouncesPerPound:
+            return value < quarter ? (value * Weight.ouncesPerPound, "oz") : (value, "lb")   // "1 lbs" read oddly
+        case (.imperial, "oz") where value < 15.75:
             return (value, "oz")
         case (.imperial, "cup"):
-            guard value < 0.25 else { return (value, "cup") }
-            return convertVolumeToSystem(value: value * Volume.mlPerCup, unit: "ml", system: .imperial)
+            guard value >= quarter else {
+                return convertVolumeToSystem(value: value * Volume.mlPerCup, unit: "ml", system: .imperial)
+            }
+            return (value, "cup")
         default:
             return nil
         }
