@@ -279,7 +279,7 @@ struct UnitConversion {
     }
     
     /// An amount already in the chosen system, which skips `tidy`'s coarser steps: they read 125 ml as "130 ml" and
-    /// 18 oz as "1¼ lb". Under a quarter pound or cup it steps down to ounces or spoons, and from a pound ounces read in
+    /// ¼ oz as "½ oz". Under a quarter pound or cup it steps down to ounces or spoons, and from a pound ounces read in
     /// pounds. Nil when `convert` has work to do.
     private static func keptAsWritten(
         value: Double, unit: String, system: MeasurementSystem
