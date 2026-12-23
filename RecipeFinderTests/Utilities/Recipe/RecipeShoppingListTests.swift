@@ -88,7 +88,7 @@ import Foundation
     }
 
     @Test("A name of descriptors and notes is listed as written, not by its note", arguments: [
-        "Frozen, thawed", "Canned, drained and rinsed",
+        "Frozen, Thawed", "Canned, Drained And Rinsed",
     ])
     func aNoteIsNotListedAsTheFood(name: String) throws {
         #expect(try #require(RecipeShoppingList.item(from: ing(name, qty: 200, unit: "g"))).name == name)

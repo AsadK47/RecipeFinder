@@ -13,12 +13,12 @@ struct IngredientNameFormatter {
     private static let noteWords: Set<String> = preparationKeywords.union([
         "and", "or", "then", "well", "finely", "roughly", "coarsely", "thinly", "lightly", "freshly", "thawed",
         "defrosted", "drained", "rinsed", "washed", "patted", "dry", "cleaned", "pitted", "deveined", "halved",
-        "quartered", "crushed", "optional", "divided",
+        "quartered", "crushed", "torn", "partially", "undrained", "room", "temperature", "optional", "divided",
     ])
 
     /// Words that open a note after a comma ("to taste", "cut into chunks", "rinsed under cold water").
     private static let noteOpeners: Set<String> = [
-        "about", "as", "at", "for", "from", "if", "in", "into", "not", "overnight", "plus", "to", "under", "until",
+        "as", "at", "for", "from", "if", "in", "into", "not", "overnight", "plus", "to", "under", "until",
         "with", "without",
     ]
 

@@ -34,6 +34,7 @@ struct IngredientNameFormatterTests {
     @Test("A note left after the descriptors is not the food", arguments: [
         "frozen, thawed", "canned, drained and rinsed", "fresh, to taste", "boneless, cut into chunks",
         "fresh, finely chopped", "frozen, thawed (optional)", "canned, rinsed under cold water",
+        "frozen, partially thawed", "canned, undrained", "frozen, room temperature", "fresh, torn",
     ])
     func aNoteIsNoFood(input: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized).isEmpty)
@@ -52,6 +53,7 @@ struct IngredientNameFormatterTests {
 
     @Test("A food that opens with a note word keeps it", arguments: [
         ("canned, crushed tomatoes", "Crushed Tomatoes"),
+        ("fresh, about 200 g spinach", "About 200 G Spinach"),
         ("cooked, dry sherry", "Dry Sherry"),
         ("freshly ground black pepper, or to taste", "Freshly Ground Black Pepper"),
         ("in öl eingelegte tomaten, gehackt", "In Öl Eingelegte Tomaten"),
