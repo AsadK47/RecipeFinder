@@ -42,4 +42,24 @@ enum RecipeShoppingList {
         // Round anything else to the nearest whole (1.5 cups → 2), never below 1.
         return (name: name, quantity: ShoppingListModel.wholeQuantity(amount, unit: ingredient.unit), unit: ingredient.unit)
     }
+
+    /// How many of a recipe's ingredients changed Groceries, and how many met a line already holding the most it can.
+    struct AddResult: Equatable {
+        var added = 0
+        var atLimit = 0
+    }
+
+    /// Adds `ingredients` to Groceries, scaled as in `item(from:scaleFactor:)`; ones with no usable name are skipped.
+    @MainActor
+    static func add(
+        _ ingredients: [Ingredient], scaleFactor: Double, to shopping: any ShoppingListManaging
+    ) -> AddResult {
+        var result = AddResult()
+        for ingredient in ingredients {
+            guard let item = Self.item(from: ingredient, scaleFactor: scaleFactor) else { continue }
+            shopping.addItem(name: item.name, quantity: item.quantity, unit: item.unit, category: nil)
+            result.added += 1
+        }
+        return result
+    }
 }

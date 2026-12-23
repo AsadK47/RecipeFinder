@@ -17,18 +17,11 @@ extension RecipeDetailView {
 
         HapticManager.shared.success()
 
-        var addedCount = 0
-        for ingredient in ingredients {
-            guard let item = RecipeShoppingList.item(from: ingredient, scaleFactor: recipe.scaleFactor) else { continue }
-
-            ShoppingListManager.shared.addItem(name: item.name, quantity: item.quantity, unit: item.unit, category: nil)
-            addedCount += 1
-        }
-
-        guard addedCount > 0 else { return }
+        let result = RecipeShoppingList.add(ingredients, scaleFactor: recipe.scaleFactor, to: ShoppingListManager.shared)
+        guard result.added > 0 else { return }
 
         planToast = nil
-        showAddedFeedback = RecipeDetailCopy.addedToGroceries(count: addedCount)
+        showAddedFeedback = RecipeDetailCopy.addedToGroceries(count: result.added)
     }
 
     /// Logs a cook and queues the Made it sheet; false when this recipe was already cooked today.
