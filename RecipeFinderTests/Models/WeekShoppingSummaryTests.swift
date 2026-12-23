@@ -39,6 +39,18 @@ struct WeekShoppingSummaryTests {
         #expect(result.items.map(\.quantity) == [500])
     }
 
+    @Test("Spoonfuls ask for one, and leave a count of the same food alone, in either order",
+          arguments: [(["tbsp", "tbsp"], 1), (["", "tbsp"], 3), (["tbsp", ""], 3), (["tbsp", "", "tsp", ""], 6)]
+              as [([String], Int)])
+    func spoonfulsAskForOne(units: [String], needed: Int) {
+        let recipes = units.map { unit in
+            TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 3, unit: unit, name: "Garlic")])
+        }
+        let result = summary(recipes.map { dinner($0, servings: $0.baseServings) }, recipes)
+        #expect(result.items.map(\.quantity) == [needed])
+        #expect(result.items.map(\.unit) == [""])
+    }
+
     @Test func aGoneRecipeIsNamedOnceAndTheRestStillCounts() {
         let cake = recipe("Cake", [("flour", 200)])
         let gone = recipe("Trifle", [("custard", 300)])
