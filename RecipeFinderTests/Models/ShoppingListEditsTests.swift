@@ -211,6 +211,14 @@ import Foundation
         #expect(collection.items.map(\.quantity) == [3])
     }
 
+    @Test("A spoonful of a food already to buy counts as listed, not as added or at its limit", arguments: [1, 999])
+    func aSpoonfulAlreadyToBuyCountsAsListed(listed: Int) throws {
+        let list = try makeList([ShoppingListModel(name: "Olive Oil", quantity: listed)])
+        #expect(RecipeShoppingList.add([Self.oliveOil], scaleFactor: 1, to: list) == .init(alreadyListed: 1))
+        #expect(list.addIngredients(from: TestFixtures.recipe(ingredients: [Self.oliveOil])) == .init(alreadyListed: 1))
+        #expect(list.items.map(\.quantity) == [listed])
+    }
+
     @Test("A spoonful of a food that's ticked, so bought, puts one back to buy")
     func aSpoonfulOfATickedFoodIsBackToBuy() throws {
         let list = try makeList([ShoppingListModel(name: "Olive Oil", isChecked: true, quantity: 2)])

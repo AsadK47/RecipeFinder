@@ -166,11 +166,11 @@ final class ShoppingListManager: ShoppingListManaging {
         var result = RecipeShoppingList.AddResult()
         for ingredient in recipe.ingredients where !ingredient.name.trimmed.isEmpty {
             let amount = RecipeShoppingList.amount(of: ingredient)
-            if addItem(name: ingredient.name, quantity: amount.quantity, unit: amount.unit, category: nil) {
-                result.added += 1
-            } else {
-                result.atLimit += 1
-            }
+            result.add(
+                .init(name: ingredient.name, quantity: amount.quantity, unit: amount.unit,
+                      isCupboardMeasure: amount.isCupboardMeasure),
+                to: self
+            )
         }
         return result
     }

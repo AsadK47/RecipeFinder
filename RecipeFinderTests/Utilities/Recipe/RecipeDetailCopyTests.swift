@@ -76,7 +76,7 @@ import Testing
     @Test(arguments: [(1, "1 ingredient added to Groceries"), (2, "2 ingredients added to Groceries"),
                       (12, "12 ingredients added to Groceries")])
     func batchAddedToast(count: Int, expected: String) {
-        #expect(RecipeDetailCopy.addedToGroceries(count: count) == expected)
+        #expect(RecipeDetailCopy.addedToGroceries(.init(added: count)) == expected)
     }
 
     @Test(arguments: [(0, 1, "1 ingredient already at the limit in Groceries"),
@@ -84,7 +84,26 @@ import Testing
                       (1, 2, "1 ingredient added to Groceries, 2 already at the limit"),
                       (0, 0, nil)] as [(Int, Int, String?)])
     func addedToastNamesWhatIsAtTheLimit(count: Int, atLimit: Int, expected: String?) {
-        #expect(RecipeDetailCopy.addedToGroceries(count: count, atLimit: atLimit) == expected)
+        #expect(RecipeDetailCopy.addedToGroceries(.init(added: count, atLimit: atLimit)) == expected)
+    }
+
+    @Test("Spoonfuls of a food already to buy are named as listed, not added",
+          arguments: [(.init(added: 8, alreadyListed: 1), "8 ingredients added to Groceries, 1 already listed"),
+                      (.init(alreadyListed: 1), "1 ingredient already in Groceries"),
+                      (.init(alreadyListed: 2, atLimit: 1), "2 ingredients already in Groceries, 1 already at the limit"),
+                      (.init(added: 3, alreadyListed: 2, atLimit: 1),
+                       "3 ingredients added to Groceries, 2 already listed, 1 already at the limit")]
+              as [(RecipeShoppingList.AddResult, String)])
+    func addedToastNamesWhatIsAlreadyListed(result: RecipeShoppingList.AddResult, expected: String) {
+        #expect(RecipeDetailCopy.addedToGroceries(result) == expected)
+    }
+
+    @Test func collectionToastNamesWhatIsAlreadyListed() {
+        let some = RecipeDetailCopy.addedToGroceries(
+            perRecipe: [.init(added: 5), .init(added: 3, alreadyListed: 2), .init(alreadyListed: 1)])
+        #expect(some == "8 ingredients from 2 recipes added, 3 already listed")
+        let none = RecipeDetailCopy.addedToGroceries(perRecipe: [.init(alreadyListed: 2), .init(alreadyListed: 1)])
+        #expect(none == "3 ingredients already in Groceries")
     }
 
     /// Each recipe's (added, at the limit) counts, and the toast.

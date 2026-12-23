@@ -24,37 +24,57 @@ enum RecipeShoppingList {
         return UnitConversion.canonicalUnit(unit.trimmingCharacters(in: .whitespaces.union(.init(charactersIn: "."))))
     }
 
+    /// `isCupboardMeasure`: a spoonful or pinch, so one is enough however many recipes need it.
+    typealias Line = WeekShoppingSummary.Item
+    typealias Amount = (quantity: Int, unit: String, isCupboardMeasure: Bool)
+
     /// A grocery line: normalized buy-name, whole-number quantity (1 to the most a line holds) and unit, for the recipe scaled by
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
-    static func item(from ingredient: Ingredient, scaleFactor: Double = 1) -> (name: String, quantity: Int, unit: String)? {
+    static func item(from ingredient: Ingredient, scaleFactor: Double = 1) -> Line? {
         let buyName = IngredientNormalizer.normalize(ingredient.mainIngredientName)
         // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.
         let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
         guard !name.isEmpty else { return nil }
 
         let amount = Self.amount(of: ingredient, scaleFactor: scaleFactor)
-        return (name: name, quantity: amount.quantity, unit: amount.unit)
+        return Line(name: name, quantity: amount.quantity, unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure)
     }
 
     /// The amount to buy: a cupboard measure as one, part of a bulk unit in its smaller unit, the rest to the nearest whole.
-    static func amount(of ingredient: Ingredient, scaleFactor: Double = 1) -> (quantity: Int, unit: String) {
+    static func amount(of ingredient: Ingredient, scaleFactor: Double = 1) -> Amount {
         let unitKey = canonicalUnitKey(ingredient.unit)
         if cupboardUnits.contains(unitKey) {
-            return (quantity: 1, unit: "")
+            return (quantity: 1, unit: "", isCupboardMeasure: true)
         }
 
         let amount = max(0, ingredient.baseQuantity * scaleFactor)
         if amount != amount.rounded(), let smaller = smallerUnit[unitKey] {
-            return (quantity: ShoppingListModel.wholeQuantity(amount * smaller.factor, unit: smaller.unit), unit: smaller.unit)
+            return (quantity: ShoppingListModel.wholeQuantity(amount * smaller.factor, unit: smaller.unit), unit: smaller.unit,
+                    isCupboardMeasure: false)
         }
         // Round anything else to the nearest whole (1.5 cups → 2), never below 1.
-        return (quantity: ShoppingListModel.wholeQuantity(amount, unit: ingredient.unit), unit: ingredient.unit)
+        return (quantity: ShoppingListModel.wholeQuantity(amount, unit: ingredient.unit), unit: ingredient.unit,
+                isCupboardMeasure: false)
     }
 
-    /// How many of a recipe's ingredients changed Groceries, and how many met a line already holding the most it can.
+    /// How many of a recipe's ingredients changed Groceries, how many were spoonfuls of a food already to buy, and how
+    /// many met a line already holding the most it can.
     struct AddResult: Equatable {
         var added = 0
+        var alreadyListed = 0
         var atLimit = 0
+
+        /// Adds `line` to Groceries and counts what happened to it.
+        @MainActor
+        mutating func add(_ line: Line, to shopping: any ShoppingListManaging) {
+            if line.isCupboardMeasure, ShoppingListModel.isToBuy(name: line.name, unit: line.unit, in: shopping.items) {
+                alreadyListed += 1
+            } else if shopping.addItem(name: line.name, quantity: line.quantity, unit: line.unit, category: nil) {
+                added += 1
+            } else {
+                atLimit += 1
+            }
+        }
     }
 
     /// Adds `ingredients` to Groceries, scaled as in `item(from:scaleFactor:)`; ones with no usable name are skipped.
@@ -65,11 +85,7 @@ enum RecipeShoppingList {
         var result = AddResult()
         for ingredient in ingredients {
             guard let item = Self.item(from: ingredient, scaleFactor: scaleFactor) else { continue }
-            if shopping.addItem(name: item.name, quantity: item.quantity, unit: item.unit, category: nil) {
-                result.added += 1
-            } else {
-                result.atLimit += 1
-            }
+            result.add(item, to: shopping)
         }
         return result
     }

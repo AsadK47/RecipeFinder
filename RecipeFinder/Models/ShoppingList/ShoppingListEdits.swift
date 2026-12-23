@@ -7,13 +7,7 @@ extension ShoppingListModel {
         name: String, quantity: Int, unit: String, category: String?, to items: [ShoppingListModel]
     ) -> (items: [ShoppingListModel], isNew: Bool) {
         var updated = items
-        // Merge only when food AND unit match — summing across units ("200 g" + "2 cups") would be meaningless, so differing units stay as separate lines.
-        // Same key as Groceries' ✓ (`strictFoodKey`), so "Courgette" tops up a listed "Zucchini" the ✓ calls added.
-        let foodKey = IngredientNormalizer.strictFoodKey(name)
-        guard let index = updated.firstIndex(where: {
-            IngredientNormalizer.strictFoodKey($0.name) == foodKey
-                && UnitConversion.canonicalUnit($0.unit) == UnitConversion.canonicalUnit(unit)
-        }) else {
+        guard let index = lineIndex(name: name, unit: unit, in: items) else {
             let aisle = CategoryClassifier.normalizedCategory(category, for: name)
             updated.append(ShoppingListModel(name: name, quantity: quantity, unit: unit, category: aisle))
             return (updated, true)
@@ -27,6 +21,22 @@ extension ShoppingListModel {
             updated[index].quantity = min(updated[index].quantity + quantity, maxQuantity(unit: unit))
         }
         return (updated, false)
+    }
+
+    /// Whether `items` hold a line, not ticked, that `adding` would top up with this food in this unit.
+    static func isToBuy(name: String, unit: String, in items: [ShoppingListModel]) -> Bool {
+        lineIndex(name: name, unit: unit, in: items).map { !items[$0].isChecked } ?? false
+    }
+
+    /// The line a food in this unit joins. Merge only when food AND unit match — summing across units ("200 g" + "2 cups")
+    /// would be meaningless, so differing units stay as separate lines.
+    /// Same key as Groceries' ✓ (`strictFoodKey`), so "Courgette" tops up a listed "Zucchini" the ✓ calls added.
+    private static func lineIndex(name: String, unit: String, in items: [ShoppingListModel]) -> Int? {
+        let foodKey = IngredientNormalizer.strictFoodKey(name)
+        let unitKey = UnitConversion.canonicalUnit(unit)
+        return items.firstIndex {
+            IngredientNormalizer.strictFoodKey($0.name) == foodKey && UnitConversion.canonicalUnit($0.unit) == unitKey
+        }
     }
 
     /// What *Put away* moves At home: ticked one-off items (staples stay on the list for next time).

@@ -20,24 +20,36 @@ enum RecipeDetailCopy {
         return hours == 1 ? "1 hour" : "\(hours) hours"
     }
 
-    /// `atLimit` counts ingredients whose Groceries line already holds the most it can; nil when there's nothing to say.
-    static func addedToGroceries(count: Int, atLimit: Int = 0) -> String? {
-        switch (count, atLimit) {
-        case (0, 0): nil
-        case (0, _): "\(ingredients(atLimit)) already at the limit in Groceries"
-        case (_, 0): "\(ingredients(count)) added to Groceries"
-        default: "\(ingredients(count)) added to Groceries, \(atLimit) already at the limit"
+    /// The toast for adding a recipe's ingredients; nil when there's nothing to say.
+    static func addedToGroceries(_ result: RecipeShoppingList.AddResult) -> String? {
+        if result.added > 0 {
+            return "\(ingredients(result.added)) added to Groceries" + unchanged(result)
         }
+        if result.alreadyListed > 0 {
+            return "\(ingredients(result.alreadyListed)) already in Groceries" + atLimit(result)
+        }
+        return result.atLimit > 0 ? "\(ingredients(result.atLimit)) already at the limit in Groceries" : nil
     }
 
     /// The toast for adding a collection, from one result per recipe; nil when there's nothing to say.
     static func addedToGroceries(perRecipe results: [RecipeShoppingList.AddResult]) -> String? {
-        let added = results.reduce(0) { $0 + $1.added }
-        let atLimit = results.reduce(0) { $0 + $1.atLimit }
-        guard added > 0 else { return addedToGroceries(count: 0, atLimit: atLimit) }
+        let total = RecipeShoppingList.AddResult(
+            added: results.reduce(0) { $0 + $1.added },
+            alreadyListed: results.reduce(0) { $0 + $1.alreadyListed },
+            atLimit: results.reduce(0) { $0 + $1.atLimit }
+        )
+        guard total.added > 0 else { return addedToGroceries(total) }
         let recipes = results.filter { $0.added > 0 }.count
-        let message = "\(ingredients(added)) from \(recipes == 1 ? "1 recipe" : "\(recipes) recipes") added"
-        return atLimit > 0 ? "\(message), \(atLimit) already at the limit" : message
+        return "\(ingredients(total.added)) from \(recipes == 1 ? "1 recipe" : "\(recipes) recipes") added" + unchanged(total)
+    }
+
+    /// How a toast that says what was added ends when some ingredients left the list as it was.
+    private static func unchanged(_ result: RecipeShoppingList.AddResult) -> String {
+        (result.alreadyListed > 0 ? ", \(result.alreadyListed) already listed" : "") + atLimit(result)
+    }
+
+    private static func atLimit(_ result: RecipeShoppingList.AddResult) -> String {
+        result.atLimit > 0 ? ", \(result.atLimit) already at the limit" : ""
     }
 
     private static func ingredients(_ count: Int) -> String {

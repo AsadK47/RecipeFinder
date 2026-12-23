@@ -7,6 +7,15 @@ struct WeekShoppingSummary: Equatable {
         let name: String
         let quantity: Int
         let unit: String
+        /// Spoonfuls and pinches alone: a jar or bottle covers them all, so they never add up.
+        var isCupboardMeasure = false
+
+        /// This and `other`, the same food in the same unit, as one thing to buy: counts add up, and a spoonful is
+        /// covered by whatever else is bought.
+        func combined(with other: Item) -> Item {
+            if other.isCupboardMeasure { return self }
+            return Item(name: name, quantity: isCupboardMeasure ? other.quantity : quantity + other.quantity, unit: unit)
+        }
     }
 
     let items: [Item]
@@ -27,7 +36,7 @@ extension WeekShoppingSummary {
         // Merge by (name, unit) so amounts in the same unit sum and different units stay separate — reusing the
         // same per-ingredient mapping the single-recipe "add to groceries" path uses, so both carry real amounts.
         struct Key: Hashable { let name: String; let unit: String }
-        var quantities: [Key: Int] = [:]
+        var needed: [Key: Item] = [:]
         var itemOrder: [Key] = []
         var mealsCovered = 0
         var missingRecipeNames: [String] = []
@@ -47,15 +56,17 @@ extension WeekShoppingSummary {
             for ingredient in recipe.ingredients {
                 guard let line = RecipeShoppingList.item(from: ingredient, scaleFactor: scaleFactor) else { continue }
                 let key = Key(name: line.name, unit: line.unit)
-                if quantities[key] == nil {
+                if let first = needed[key] {
+                    needed[key] = first.combined(with: line)
+                } else {
+                    needed[key] = line
                     itemOrder.append(key)
                 }
-                quantities[key, default: 0] += line.quantity
             }
         }
 
         self.init(
-            items: itemOrder.map { Item(name: $0.name, quantity: quantities[$0] ?? 0, unit: $0.unit) },
+            items: itemOrder.compactMap { needed[$0] },
             mealsCovered: mealsCovered,
             missingRecipeNames: missingRecipeNames
         )

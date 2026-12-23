@@ -16,7 +16,7 @@ extension RecipeDetailView {
         guard !ingredients.isEmpty else { return }
 
         let result = RecipeShoppingList.add(ingredients, scaleFactor: recipe.scaleFactor, to: ShoppingListManager.shared)
-        guard let message = RecipeDetailCopy.addedToGroceries(count: result.added, atLimit: result.atLimit) else { return }
+        guard let message = RecipeDetailCopy.addedToGroceries(result) else { return }
         if result.added > 0 { HapticManager.shared.success() } else { HapticManager.shared.warning() }
 
         planToast = nil

@@ -26,7 +26,7 @@ struct WeekGroceryPlan: Equatable {
         for item in toBuy {
             let key = Self.key(name: item.name, unit: item.unit)
             if let first = needed[key] {
-                needed[key] = .init(name: first.name, quantity: first.quantity + item.quantity, unit: first.unit)
+                needed[key] = first.combined(with: item)
             } else {
                 needed[key] = item
                 order.append(key)
@@ -40,7 +40,8 @@ struct WeekGroceryPlan: Equatable {
             guard let item = needed[key] else { return nil }
             let missing = min(item.quantity, ShoppingListModel.maxQuantity(unit: item.unit)) - (onList[key] ?? 0)
             guard missing > 0 else { return nil }
-            return WeekShoppingSummary.Item(name: item.name, quantity: missing, unit: item.unit)
+            return WeekShoppingSummary.Item(
+                name: item.name, quantity: missing, unit: item.unit, isCupboardMeasure: item.isCupboardMeasure)
         }
         mealsCovered = summary.mealsCovered
         skippedInKitchen = summary.items.count - toBuy.count

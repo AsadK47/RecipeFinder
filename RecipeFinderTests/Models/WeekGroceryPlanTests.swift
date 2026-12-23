@@ -222,6 +222,16 @@ struct WeekGroceryPlanTests {
         #expect(again.candidates.isEmpty)
     }
 
+    @Test("Spoonfuls of one food under its UK and US names ask for one, and a listed one covers them")
+    func spoonfulsUnderTwoNamesAskForOne() {
+        let spoonfuls = ["Bicarbonate Of Soda", "Baking Soda"].map {
+            WeekShoppingSummary.Item(name: $0, quantity: 1, unit: "", isCupboardMeasure: true)
+        }
+        let summary = WeekShoppingSummary(items: spoonfuls, mealsCovered: 2, missingRecipeNames: [])
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: []).candidates.map(\.quantity) == [1])
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem("Baking Soda", 1)]).candidates.isEmpty)
+    }
+
     @Test("Empty plan has nothing to add")
     func emptyPlan() {
         #expect(WeekGroceryPlan.empty.candidates.isEmpty)
