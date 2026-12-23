@@ -249,7 +249,7 @@ struct ForeignLabelTimeTests {
         "Zubereitung: Etwa 2 Liter Wasser aufkochen.",
     ])
     func aboutSentenceIsAStep(step: String) {
-        let recipe = TextRecipeParser.parse("Rindereintopf\n500 g Rindfleisch\n2 Zwiebeln\n\(step)")
+        let recipe = TextRecipeParser.parse("Rindereintopf\n500 g Rindfleisch\n200 ml Wasser\n\(step)")
         #expect(recipe?.instructions == [step])
     }
 
@@ -258,7 +258,7 @@ struct ForeignLabelTimeTests {
         Rindereintopf
         Kochzeit: ca. 30 Min.
         500 g Rindfleisch
-        2 Zwiebeln
+        200 ml Wasser
         Das Fleisch anbraten.
         """)
         #expect(recipe?.instructions == ["Das Fleisch anbraten."])
