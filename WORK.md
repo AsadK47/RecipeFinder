@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-23 04:35 Inbox 🟡 Damaged amounts (rr) "2 Zwiebeln" read as step 2: `agent/capital-ingredient-lines`.
+- 🚧 builder agent 2026-12-23 05:35 (takes over from 04:35, last push 04:42) Inbox 🟡 Damaged amounts (rr) "2 Zwiebeln" read as step 2: `agent/capital-ingredient-lines` cf6e3634 green 51249342307; rebased as `agent/capital-ingredient-lines-2`, in review.
 - ✅ builder agent 2026-12-23 03:35 Inbox 🟡 Damaged amounts (mm) + (nn) small amounts: `agent/small-amounts-shown` **landed** 09029cd0 (green 51244271392 att 2; BACKLOG Log). Leftovers `agent/small-amounts-shown`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-23 02:35 Inbox 🟡 Damaged amounts (m) + (n) Estimate Amounts sheet: `agent/estimate-amount-text` **landed** b6dedda2 (green 51230268247; BACKLOG Log). Leftovers `agent/estimate-amount-text`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-23 01:35 Inbox 🟡 Damaged amounts (kk) another language's label: `agent/foreign-clock-times` **landed** 7ebe944a (green 51234744590 att 2; BACKLOG Log). Leftovers `agent/foreign-clock-times`, `-red`, `-red2`.
