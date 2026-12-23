@@ -311,7 +311,10 @@ enum TextRecipeParser {
             // "Pour 6 personnes" (a label, so no sentence end — "Servir pour 4 personnes." is a step)
             #"^[^\d.!?]{0,12}\d+\s*("# + servingsCountWords + #")[\s)]*$"#,
             // "Cuisson : 35 min", "Tempo de preparo: 15" — a number straight after the label, not "Cuisson : enfournez…"
-            "^(\(foreignPrepLabels)|\(foreignCookLabels)|tempo|tiempo|temps)(\\s+de\\s+\\p{L}+)?\\s*:?\\s*\(foreignAbout)\\d",
+            "^(\(foreignPrepLabels)|\(foreignCookLabels)|tempo|tiempo|temps)(\\s+de\\s+\\p{L}+)?\\s*:?\\s*\\d",
+            // "Kochzeit: ca. 30 Min." with nothing after it; "Cuisson : environ 20 minutes à feu doux…" is a step.
+            "^(\(foreignPrepLabels)|\(foreignCookLabels))\\s*:?\\s*\(foreignAbout)\(foreignDuration)(\(foreignUnitRangeTail))?"
+                + "\\s*(\(RecipeParser.minutesUnitPattern)|m)?[\\s.]*$",
             #"^(prep(?:aration)?|cook(?:ing)?|total)\b.*\b"# + "(\(RecipeParser.minutesUnitPattern)|\(RecipeParser.hoursUnitPattern))" + #"\b"#  // "Prep 20 minutes"
         ]
         return patterns.contains {
@@ -353,9 +356,14 @@ enum TextRecipeParser {
     private static func foreignMinutes(after labels: String, in rawText: String) -> Int? {
         // French typesets a no-break space before ":" and "h".
         let text = NumberText.plain(rawText)
-        // From 9:00 up a bare clock is more likely a time of day, as in `startsWithClockAndUnit`.
-        let bareClock = #"0?[0-8]:[0-5]\d(?![\d:]|[ \t]*uhr)"#
-        let pattern = "(?:" + labels + #")[ \t]*+(?::[ \t]*+)?"# + foreignAbout + "(?<time>" + foreignDuration
+        let bareClock = clock + #"(?:(?:[ \t]*[-–—][ \t]*|"# + foreignRangeWord + ")" + clock + ")?"
+            + #"(?![\d:]|[ \t]*(?:(?:[-–—]|bis\b)[ \t]*\d{1,2}:\d\d[ \t]*)?uhr)"#
+        let label = "(?:" + labels + #")[ \t]*+"#
+        // "About" also opens sentences ("Nach der Zubereitung ca. 2 Stunden kalt stellen"): it needs a colon or a label
+        // that starts its line, and a time after it ("environ 200 g de riz").
+        let aboutLabel = #"(?:(?:^|(?<=[\r\n]))[ \t]*"# + label + #"(?::[ \t]*+)?|"# + label + #":[ \t]*+)"#
+            + foreignAbout + "(?=" + foreignDuration + notAnotherTime + ")"
+        let pattern = "(?:" + aboutLabel + "|" + label + #"(?::[ \t]*+)?)(?<time>"# + foreignDuration
             + "(?:" + foreignUnitRangeTail + ")?|" + bareClock + #"|\d{1,4})"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
               let match = regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)),
@@ -388,7 +396,14 @@ enum TextRecipeParser {
 
     /// "About" before a time: "ca. 30 Min.", "environ 1 h", "cerca de 40 minutos".
     private static let foreignAbout =
-        #"(?:(?:ca|circa|etwa|ungefähr|environ|env|aprox|aproximadamente|unos|unas|cerca[ \t]+de)\b\.?[ \t]*+)?"#
+        #"(?:(?:ca|circa|etwa|ungefähr|environ|env|aprox|aproximadamente|unos|unas|cerca[ \t]+de)\b\.?[ \t]*+)"#
+
+    /// A clock short enough to be a duration: from 9:00 up it is more likely a time of day ("18:00 h").
+    private static let clock = #"0?[0-8]:[0-5]\d(?::[0-5]\d)?(?!\d)"#
+
+    /// Not followed by words that make it a resting time or a head start: "30 Min. Ruhezeit", "(repos)", "2 heures avant".
+    private static let notAnotherTime =
+        #"(?![ns]?\.?[ \t,(]*(?:(?:de|di)[ \t]+)?(?:ruhe|repos|ripos|descans|avant\b|vorher|antes\b|prima\b))"#
 
     /// The upper bound of a range with a unit on each side: "45 Min. bis 1 Std.", "1h30 à 2h". After a dash it must end
     /// the phrase, or "30 Min. - 1 Std. Ruhezeit" would cook for the resting time. No "or" here: "30 min ou 1 h au
@@ -397,15 +412,15 @@ enum TextRecipeParser {
         let minutes = #"(?:[ \t]*(?:"# + RecipeParser.minutesUnitPattern + #"|m)\b)?"#
         let end = foreignDuration + minutes
         let dash = #"[ \t]*[-–—][ \t]*(?="# + end + #"\.?[ \t]*(?:$|[\r\n,;()|•·]))"#
-        return "(?<tail>" + minutes + #"\.?(?:[ \t]+(?:bis|à|a)[ \t]+|"# + dash + ")(?<end>" + end + "))"
+        return "(?<tail>" + minutes + #"\.?(?:[ \t]+(?:bis|à|a)[ \t]+|"# + dash + ")(?<end>" + end + ")" + notAnotherTime + ")"
     }()
 
     /// An amount or a range with its time unit, and an hour's minutes ("1 Std. 15"). The unit may stand alone on the
     /// next line, as in a stat box; with more words there it isn't one ("30\nOra unite il sale": "ora" is also "now").
     /// Neither an oven temperature nor a serving count is the hour's minutes ("1 Stunde 180 °C", "1 h 4 personnes").
     private static let foreignDuration: String = {
-        let clock = #"\d{1,3}:[0-5]\d(?::[0-5]\d)?(?!\d)"#
-        let amount = "(?:" + clock + #"|\d+,\d{1,3}|"# + RecipeParser.timeAmountPattern + ")"
+        let minuteClock = #"\d{1,3}:[0-5]\d(?=[ \t]*(?:"# + RecipeParser.minutesUnitPattern + #"|m)\b)"#
+        let amount = "(?:" + clock + "|" + minuteClock + #"|\d+,\d{1,3}|"# + RecipeParser.timeAmountPattern + ")"
         let range = "(?:" + RecipeParser.rangeJoiner + "|" + foreignRangeWord + ")" + amount
         // Or where the next label is glued on ("2 StundenRuhezeit"), as in a pasted stat box.
         let unitEnd = #"(?:(?!\p{L})|(?-i:(?<=\p{Ll})(?=\p{Lu})))"#
@@ -417,8 +432,8 @@ enum TextRecipeParser {
         let otherCount = #"[ \t]*(?:°|grad\b|"# + servings + ")"
         // "1 h 1/2" and "1 h 1,5 kg" give no minutes, "1h30/2h" and "1h15,4 personnes" do.
         let bareMinutes = #"[ \t]*(?!\d(?:[/⁄]\d|[.,]\d{1,2})(?!\d))\d{1,2}(?!\d|"# + otherCount + ")"
-        // After "and" they need their unit or the line's end: "1 Stunde und 2 Zwiebeln".
-        let andMinutes = #"[ \t]+(?:und|et|e|y)[ \t]+[0-5]?\d(?=(?:[ \t]*[-–—][ \t]*\d+)?[ \t]*(?:"# + minutes + #"|$|[\r\n]))"#
+        // After "and" they need their unit or the line's end ("1 Stunde und 2 Zwiebeln"), and no rest ("… Ruhezeit").
+        let andMinutes = #"[ \t]+(?:und|et|e|y)[ \t]+[0-5]?\d(?=(?:[ \t]*[-–—][ \t]*\d+)?[ \t]*(?:"# + minutes + notAnotherTime + #"|$|[\r\n]))"#
         let hourMinutes = "(?:" + bareMinutes + "|" + andMinutes + ")?"
         let nextLineUnit = #"[ \t]*(?:\r?\n[ \t]*){1,2}(?:"# + hours + "|" + minutes + #")(?=\.?[ \t]*(?:$|[\r\n]))"#
         let sameLineUnit = #"[ \t]*(?:"# + hours + hourMinutes + "|" + minutes + ")"
@@ -465,7 +480,7 @@ enum TextRecipeParser {
     /// "1:30\nhours", "1:30 h". From 9:00 up it is more likely an opening time ("18:00 h").
     /// `NSRegularExpression`, not `range(of:)`: that one didn't see the line break after the unit (red run 51210995191).
     private static func startsWithClockAndUnit(_ text: Substring) -> Bool {
-        let pattern = #"0?[0-8]:[0-5]\d(?::[0-5]\d)?(?!\d)"# + RecipeParser.unitEndingPhrase
+        let pattern = clock + RecipeParser.unitEndingPhrase
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return false }
         let text = String(text)
         return regex.firstMatch(in: text, options: .anchored, range: NSRange(text.startIndex..., in: text)) != nil
