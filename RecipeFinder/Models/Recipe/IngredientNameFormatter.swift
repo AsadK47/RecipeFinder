@@ -26,9 +26,6 @@ struct IngredientNameFormatter {
         "with", "without",
     ]
 
-    /// Openers whose phrase only says how the food is used ("for the marinade", "to serve"). The others can say what to buy
-    /// ("in water", "with skin", "without added sugar", "not dark", "plus cornflour").
-    private static let useNoteOpeners = noteOpeners.subtracting(["from", "in", "not", "plus", "with", "without"])
     /// Note words that say which kind to buy ("tomatoes, canned", "butter, unsalted").
     private static let buyingWords: Set<String> = [
         "fresh", "dried", "frozen", "canned", "boneless", "skinless", "bone-in", "skin-on", "low", "sodium", "unsweetened",
@@ -148,19 +145,34 @@ struct IngredientNameFormatter {
             [word] + word.split(whereSeparator: { "/&-–".contains($0) }).map(String.init)
         }
         guard buyingWords.isDisjoint(with: leading) else { return false }
+        // "wine, dry" is a kind of wine; "chickpeas, patted dry" aren't.
+        guard !leading.contains("dry") || leading.contains("patted") else { return false }
         if !soldAsWords.isDisjoint(with: leading) {
-            let food = IngredientWordMatcher.words(in: name.lowercased())
+            let food = IngredientWordMatcher.words(in: name)
             guard !DietaryInference.containsMeat(food), !food.contains("coconut") else { return false }
         }
-        guard let next = rest.first else { return true }
-        // Another food: "if vegan use oat milk", "to taste and black pepper", "plus extra virgin olive oil".
-        guard !rest.contains("use"), !rest.starts(with: ["to", "taste", "and"]) else { return false }
-        if next == "plus" {
+        if rest.first == "plus" {
             let extra = rest.dropFirst()
-            guard let amount = extra.first, ["extra", "more"].contains(amount) else { return false }
-            return extra.dropFirst().first.map(useNoteOpeners.contains) ?? true
+            return ["extra", "more"].contains(extra.first ?? "") && isUsePhrase(extra.dropFirst())
         }
-        return useNoteOpeners.contains(next) || rest.elementsEqual(["up"])
+        return isUsePhrase(rest)
+    }
+
+    /// Whether `words` are nothing, or a short phrase that only says how the food is used ("for the marinade", "to serve").
+    /// A closed list: a phrase it doesn't know may name another food ("if dairy-free, oat milk") or a kind ("at least 70%").
+    private static func isUsePhrase(_ words: ArraySlice<String>) -> Bool {
+        guard let opener = words.first else { return true }
+        let next = words.dropFirst().first ?? ""
+        switch opener {
+        case "into": return true
+        case "for": return words.count <= 5 && !words.contains("use")
+        case "to": return next == "taste" ? words.count == 2 : words.count <= 4 && !words.contains("use")
+        case "as": return ["needed", "required"].contains(next) && words.count == 2
+        case "if": return next == "using" || (["needed", "desired"].contains(next) && words.count == 2)
+        case "at": return next == "room"
+        case "up": return words.count == 1
+        default: return false
+        }
     }
 
     /// The first comma can follow a descriptor ("Skinless, boneless chicken thighs"), so the food is the first clause
