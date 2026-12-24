@@ -14,7 +14,11 @@ struct IngredientNameFormatter {
         "and", "or", "then", "well", "finely", "roughly", "coarsely", "thinly", "lightly", "freshly", "thawed",
         "defrosted", "drained", "rinsed", "washed", "patted", "dry", "cleaned", "pitted", "deveined", "halved",
         "quartered", "crushed", "torn", "partially", "undrained", "room", "temperature", "optional", "divided",
+        "bone-in", "skin-on", "low", "sodium", "+",
     ])
+
+    /// What joins two descriptors ("fresh or frozen", "boneless + skinless").
+    private static let joiners: Set<String> = ["and", "or", "+", "-", "–"]
 
     /// Words that open a note after a comma ("to taste", "cut into chunks", "rinsed under cold water").
     private static let noteOpeners: Set<String> = [
@@ -140,12 +144,21 @@ struct IngredientNameFormatter {
     /// Whether a clause holds no food: note words alone, joined or not ("well-drained"), or after a comma, note words
     /// and a phrase like "to taste".
     private static func isNote(_ clause: String, afterComma: Bool) -> Bool {
-        let rest = clause.components(separatedBy: .whitespaces).map(plainWord)
-            .drop { word in
-                noteWords.contains(word) || word.split(whereSeparator: { "-/".contains($0) }).allSatisfy { noteWords.contains(String($0)) }
-            }
+        let rest = clause.lowercased()
+            .replacingOccurrences(of: "bone in", with: "bone-in")
+            .replacingOccurrences(of: "skin on", with: "skin-on")
+            .components(separatedBy: .whitespaces).map(plainWord)
+            .drop(while: isNoteWord)
         guard let next = rest.first else { return true }
         return afterComma && noteOpeners.contains(next)
+    }
+
+    /// A note word, or note words alone joined by a symbol ("drained/rinsed", "well-drained").
+    private static func isNoteWord(_ word: String) -> Bool {
+        word.split(whereSeparator: { "/&".contains($0) }).allSatisfy { part in
+            noteWords.contains(String(part))
+                || part.split(whereSeparator: { "-–".contains($0) }).allSatisfy { noteWords.contains(String($0)) }
+        }
     }
 
     private static func plainWord(_ word: String) -> String {
@@ -156,12 +169,14 @@ struct IngredientNameFormatter {
     /// chicken", "fresh/frozen peas").
     private static func removeLeadingPrepWords(_ text: String) -> String {
         text.components(separatedBy: .whitespaces)
-            .drop { word in word.split(separator: "/").allSatisfy { isDescriptorOrJoiner(String($0)) } }
+            .drop { word in
+                word.split(whereSeparator: { "/&".contains($0) }).allSatisfy { isDescriptorOrJoiner(String($0)) }
+            }
             .joined(separator: " ")
     }
 
     private static func isDescriptorOrJoiner(_ word: String) -> Bool {
         let plain = plainWord(word)
-        return word == "&" || plain == "and" || plain == "or" || preparationKeywords.contains(plain)
+        return joiners.contains(word) || joiners.contains(plain) || preparationKeywords.contains(plain)
     }
 }
