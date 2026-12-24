@@ -111,6 +111,17 @@ final class InMemoryShoppingListStore: ShoppingListStoring {
         #expect(store.items.map(\.id) == [peas.id, low])
     }
 
+    @Test("With sync on, what's bought stays beside more of it, still to buy or bought later", arguments: [false, true])
+    func withSyncOnABoughtLineIsNotFolded(laterBought: Bool) {
+        let bought = ShoppingListModel(name: "Onion", isChecked: true, quantity: 2, category: "Produce")
+        let more = ShoppingListModel(name: "Onion", isChecked: laterBought, quantity: 3, category: "Produce")
+        let store = InMemoryShoppingListStore([bought, more])
+        storage.set(true, forKey: SyncPreference.key)
+        let sut = manager(store)
+        #expect(sut.items == [bought, more])
+        #expect(store.items == [bought, more])
+    }
+
     @Test func withSyncOffTwoItemsWithTheSameNameAreLeftAlone() {
         let eggs = ShoppingListModel(name: "Eggs", category: "Dairy & Eggs")
         let moreEggs = ShoppingListModel(name: "Eggs", category: "Dairy & Eggs")

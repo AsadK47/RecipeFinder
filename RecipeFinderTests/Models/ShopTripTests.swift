@@ -195,6 +195,20 @@ struct ShopTripTests {
         #expect(after?.amount == "454 g + 2 cups")
     }
 
+    @Test("With some of a food bought, its row shows what's left to buy, then the whole amount once it's ticked",
+          arguments: [(3, "", "3", "5"), (1, "", "", "3"), (3, "cups", "3 cups", "5 cups")])
+    func partlyBoughtRowShowsWhatsLeft(left: Int, unit: String, before: String, after: String) {
+        let bought = item("Onion", "Produce", checked: true, quantity: 2, unit: unit)
+        var more = item("Onion", "Produce", quantity: left, unit: unit)
+        let partly = ShopTrip(items: [bought, more], store: nil).rows
+        more.isChecked = true
+        let done = ShopTrip(items: [bought, more], store: nil).rows
+
+        #expect(partly.map(\.amount) == [before])
+        #expect(done.map(\.amount) == [after])
+        #expect(partly.map(\.id) == done.map(\.id))
+    }
+
     @Test("The same food filed in two aisles stays two rows, each in its own aisle")
     func sameNameInTwoAislesStaysApart() {
         let trip = ShopTrip(items: [item("Carrots", "Pantry"), item("Carrots", "Produce")], store: nil)

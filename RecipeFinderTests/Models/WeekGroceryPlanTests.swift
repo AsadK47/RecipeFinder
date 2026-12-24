@@ -158,18 +158,45 @@ struct WeekGroceryPlanTests {
         #expect(!WeekGroceryPlan.empty.needsMore(than: nil))
     }
 
-    @MainActor @Test("A top-up for a ticked line puts what's still missing back on To buy")
-    func topUpOfATickedLineIsToBuy() {
-        let shopping = makeShopping()
-        shopping.addItem(name: "Onion", quantity: 1, unit: "", category: nil)
-        shopping.toggleItem(at: 0)
-        let summary = WeekShoppingSummary(items: [line("onion", 3)], mealsCovered: 1, missingRecipeNames: [])
+    /// Lines already on the list, how much the week needs, and what should be left to buy.
+    private static let partlyBought: [(bought: [ShoppingListModel], needs: Int, unit: String, toBuy: Int)] = [
+        ([ShoppingListModel(name: "Courgette", isChecked: true, quantity: 1)], 3, "", 2),
+        ([ShoppingListModel(name: "Courgette", isChecked: true, quantity: 2)], 5, "", 3),
+        ([ShoppingListModel(name: "Zucchini", isChecked: true, quantity: 2)], 5, "", 3),
+        ([ShoppingListModel(name: "Courgette", isChecked: true, quantity: 2, isRecurring: true)], 5, "", 3),
+        ([ShoppingListModel(name: "Courgette", isChecked: true, quantity: 500, unit: "grams")], 1200, "g", 700),
+        ([ShoppingListModel(name: "Zucchini", isChecked: true, quantity: 1),
+          ShoppingListModel(name: "Courgette", isChecked: true, quantity: 1)], 5, "", 3),
+    ]
+
+    @MainActor @Test("A top-up of a bought food goes on its own line to buy, and the plan then asks for nothing more",
+                     arguments: partlyBought.indices)
+    func topUpOfATickedLineIsToBuy(row: Int) {
+        let (bought, needs, unit, toBuy) = Self.partlyBought[row]
+        let shopping = makeShopping(bought)
+        let summary = WeekShoppingSummary(items: [line("courgette", needs, unit)], mealsCovered: 1, missingRecipeNames: [])
+
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping))
+
+        #expect(shopping.items.prefix(bought.count).map(\.id) == bought.map(\.id))
+        #expect(shopping.items.prefix(bought.count).map(\.quantity) == bought.map(\.quantity))
+        #expect(shopping.items.prefix(bought.count).allSatisfy { $0.isChecked })
+        #expect(shopping.items.dropFirst(bought.count).map(\.quantity) == [toBuy])
+        #expect(shopping.items.last?.isChecked == false)
+        #expect(shopping.items.last?.isRecurring == false)
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).candidates.isEmpty)
+    }
+
+    @MainActor @Test("The line to buy keeps the bought one's stores and aisle, so a store filter still shows it")
+    func topUpOfATickedLineKeepsItsStoresAndAisle() {
+        let bought = ShoppingListModel(name: "Onion", isChecked: true, quantity: 2, category: "Snacks", stores: ["Lidl"])
+        let shopping = makeShopping([bought])
+        let summary = WeekShoppingSummary(items: [line("onion", 5)], mealsCovered: 1, missingRecipeNames: [])
 
         WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping)
 
-        #expect(shopping.items.count == 1)
-        #expect(shopping.items.first?.quantity == 2)
-        #expect(shopping.items.first?.isChecked == false)
+        #expect(shopping.items.map(\.stores) == [["Lidl"], ["Lidl"]])
+        #expect(shopping.items.last?.category == shopping.items.first?.category)
     }
 
     @Test("Put away moves ticked one-off items, not staples or what's still to buy")
@@ -211,9 +238,9 @@ struct WeekGroceryPlanTests {
     }
 
     @MainActor
-    private func makeShopping() -> ShoppingListManager {
+    private func makeShopping(_ items: [ShoppingListModel] = []) -> ShoppingListManager {
         let defaults = UserDefaults(suiteName: UUID().uuidString) ?? .standard
-        return ShoppingListManager(storage: LocalStore(userDefaults: defaults), shoppingListStore: InMemoryShoppingListStore())
+        return ShoppingListManager(storage: LocalStore(userDefaults: defaults), shoppingListStore: InMemoryShoppingListStore(items))
     }
 
     @MainActor @Test("Adding tops the list up to what the plan needs, and adding again changes nothing")
