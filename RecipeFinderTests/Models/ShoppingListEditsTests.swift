@@ -334,6 +334,48 @@ import Foundation
         #expect(list.items.map(\.isChecked) == [false])
     }
 
+    // One food on two lines, under its UK and US names: 2 already bought and 1 still to buy.
+    private static let boughtZucchini = ShoppingListModel(name: "Zucchini", isChecked: true, quantity: 2)
+    private static let courgetteToBuy = ShoppingListModel(name: "Courgette", quantity: 1)
+
+    @Test("A spoonful of a food that's both bought and still to buy leaves both lines alone",
+          arguments: [[boughtZucchini, courgetteToBuy], [courgetteToBuy, boughtZucchini]])
+    func aSpoonfulLeavesTheBoughtLineTicked(lines: [ShoppingListModel]) throws {
+        let list = try makeList(lines)
+        let spoonful = Ingredient(baseQuantity: 1, unit: "tbsp", name: "Courgette")
+        #expect(RecipeShoppingList.add([spoonful], scaleFactor: 1, to: list) == .init(alreadyListed: 1))
+        #expect(list.addIngredients(from: TestFixtures.recipe(ingredients: [spoonful])) == .init(alreadyListed: 1))
+        #expect(list.items == lines)
+    }
+
+    @Test("More of a food that's both bought and still to buy joins the line to buy, under either name",
+          arguments: ["Courgette", "Zucchini"])
+    func moreOfAFoodJoinsTheLineToBuy(name: String) throws {
+        let list = try makeList([Self.boughtZucchini, Self.courgetteToBuy])
+        #expect(list.addItem(name: name, quantity: 3))
+        #expect(list.items.map(\.name) == ["Zucchini", "Courgette"])
+        #expect(list.items.map(\.quantity) == [2, 4])
+        #expect(list.items.map(\.isChecked) == [true, false])
+    }
+
+    @Test("The plan's top-up of a food that's both bought and still to buy adds up to what the week needs")
+    func thePlanTopsUpTheLineToBuy() throws {
+        let list = try makeList([Self.boughtZucchini, Self.courgetteToBuy])
+        let summary = WeekShoppingSummary(
+            items: [.init(name: "Courgette", quantity: 5, unit: "")], mealsCovered: 1, missingRecipeNames: [])
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: list.items).add(to: list))
+        #expect(list.items.map(\.quantity) == [2, 3])
+        #expect(list.items.map(\.isChecked) == [true, false])
+    }
+
+    @Test("With every line of a food bought, more of it puts the first one back to buy")
+    func withEveryLineBoughtTheFirstIsBackToBuy() throws {
+        let list = try makeList([Self.boughtZucchini, ShoppingListModel(name: "Courgette", isChecked: true, quantity: 1)])
+        #expect(list.addItem(name: "Courgette", quantity: 3))
+        #expect(list.items.map(\.quantity) == [3, 1])
+        #expect(list.items.map(\.isChecked) == [false, true])
+    }
+
     @Test func clearingNamedItemsRemovesTickedOneOffsUnticksStaplesAndLeavesTheRest() throws {
         let onion = ShoppingListModel(name: "Onion", isChecked: true)
         let milk = ShoppingListModel(name: "Milk", isChecked: true, isRecurring: true)
