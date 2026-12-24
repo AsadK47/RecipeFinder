@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-24 13:35 Inbox 🟡 Damaged amounts (ttt), its store-filter half: `agent/add-at-shown-store` (red proof `-red`).
+- 🚧 builder agent 2026-12-24 14:35 (took over from 13:35) Inbox 🟡 Damaged amounts (ttt), its store-filter half: `agent/add-at-shown-store` (red proof `-red`).
 - ✅ builder agent 2026-12-24 12:35 (took over from 11:35) Inbox 🟡 Damaged amounts (ttt) the plan's over-buy: `agent/plan-keeps-bought-2` **landed** 5a05ac6b (green 51586845708; BACKLOG Log). Leftovers `agent/plan-keeps-bought`, `-red`, `-2`.
 - ✅ builder agent 2026-12-24 10:35 Inbox 🟡 Damaged amounts (rrr) a bought line stays ticked: `agent/ticked-line-stays-bought` **landed** a9b44db4 (green 51567443449; BACKLOG Log). Leftovers `agent/ticked-line-stays-bought`, `-red`.
 - ✅ builder agent 2026-12-24 09:35 Inbox 🟡 Damaged amounts (qqq) a food that opens with a packing word: `agent/packing-word-foods` **landed** e438fd9d (green 51558928762; BACKLOG Log). Leftover `agent/packing-word-foods`.
