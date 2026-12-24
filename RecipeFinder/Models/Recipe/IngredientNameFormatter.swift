@@ -14,7 +14,7 @@ struct IngredientNameFormatter {
         "and", "or", "then", "well", "finely", "roughly", "coarsely", "thinly", "lightly", "freshly", "thawed",
         "defrosted", "drained", "rinsed", "washed", "patted", "dry", "cleaned", "pitted", "deveined", "halved",
         "quartered", "crushed", "torn", "partially", "undrained", "room", "temperature", "optional", "divided",
-        "bone-in", "skin-on", "low", "sodium", "+",
+        "up", "bone-in", "skin-on", "low", "sodium", "+",
     ])
 
     /// What joins two descriptors ("fresh or frozen", "boneless + skinless").

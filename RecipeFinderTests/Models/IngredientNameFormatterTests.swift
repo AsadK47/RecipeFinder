@@ -50,6 +50,7 @@ struct IngredientNameFormatterTests {
         ("bone in, skin on chicken thighs", "Skin On Chicken Thighs"),
         ("bone-in/skin-on, chicken thighs", "Chicken Thighs"),
         ("skin-on, bone-in, chicken breasts", "Chicken Breasts"),
+        ("bone-in, cut up, skinless chicken, cleaned", "Chicken"),
     ])
     func foodPastANoteIsFound(input: String, expected: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
