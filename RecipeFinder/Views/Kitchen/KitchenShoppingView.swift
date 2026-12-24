@@ -140,9 +140,9 @@ struct KitchenShoppingView: View {
         } else if mode == .atHome {
             KitchenAtHomeView(collapsed: $kitchenCollapsed, onAddIngredient: { showAddIngredient = true })
         } else if shopping.items.isEmpty {
-            emptyScreen(emptyMessage)
+            emptyState
         } else if let activeStore, visibleItems.isEmpty {
-            emptyScreen(storeEmptyMessage(activeStore))
+            storeEmptyState(activeStore)
         } else {
             shoppingList
         }
@@ -203,8 +203,7 @@ struct KitchenShoppingView: View {
         .environment(\.defaultMinListHeaderHeight, 0)
     }
 
-    /// Nothing to list, on All or at one store: To buy's card still asks, above what `message` says.
-    private func emptyScreen(_ message: EmptyStateView) -> some View {
+    private var emptyState: some View {
         ScrollView {
             if contextCard != nil {
                 contextCardView
@@ -212,11 +211,11 @@ struct KitchenShoppingView: View {
                     .padding(.bottom, contextCard == .stillGot ? AppTheme.spacing12 : 0)
             }
             // The plan's card fills the list itself, so it stands alone.
-            if contextCard != .fromPlan { message }
+            if contextCard != .fromPlan { emptyMessage }
         }
     }
 
-    private var emptyMessage: EmptyStateView {
+    private var emptyMessage: some View {
         EmptyStateView(
             icon: "cart.circle.fill",
             title: "Your groceries list is empty",
@@ -227,14 +226,16 @@ struct KitchenShoppingView: View {
         )
     }
 
-    private func storeEmptyMessage(_ store: String) -> EmptyStateView {
-        EmptyStateView(
-            icon: "storefront",
-            title: "Nothing to buy at \(store)",
-            message: "Every item on your list is set to another store.",
-            actionTitle: "Choose items",
-            onAction: { assigningStore = GroceryStoreSelection(name: store) }
-        )
+    private func storeEmptyState(_ store: String) -> some View {
+        ScrollView {
+            EmptyStateView(
+                icon: "storefront",
+                title: "Nothing to buy at \(store)",
+                message: "Every item on your list is set to another store.",
+                actionTitle: "Choose items",
+                onAction: { assigningStore = GroceryStoreSelection(name: store) }
+            )
+        }
     }
 
     private var modeBar: some View {
