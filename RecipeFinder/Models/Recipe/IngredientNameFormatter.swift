@@ -71,9 +71,9 @@ struct IngredientNameFormatter {
     /// Foods that open with a packing word ("in water water chestnuts"). Closed: other packing words in a row are more
     /// packing ("in water salt tuna").
     private static let foodsOpeningWithPacking: [String: Set<String>] = [
-        "salt": ["beef", "cod", "fish", "pork"],
+        "salt": ["cod"],
         "sugar": ["snap", "snaps"],
-        "water": ["chestnut", "chestnuts", "spinach"],
+        "water": ["chestnut", "chestnuts"],
     ]
 
     /// Brackets read per name; each pass rereads the name, so a damaged one with thousands must not stall a list.
