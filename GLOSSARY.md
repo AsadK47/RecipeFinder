@@ -82,7 +82,7 @@ A **To buy** item that comes back after each shop (`isRecurring`).
 _Avoid_: recurring item
 
 **Top-up**:
-The **To buy** line the **Plan** adds for what's missing once a food's other lines are bought, or a typed food gets when its other lines are at a **Store** that isn't showing (`topUpNumber`).
+The **To buy** line the **Plan** adds for what's missing once a food's other lines are bought, or a food added by typing or from the **Plan** gets when its other lines are at a **Store** that isn't showing (`topUpNumber`).
 
 **Store**:
 A shop the cook names (e.g. Lidl). Items can belong to one or more.

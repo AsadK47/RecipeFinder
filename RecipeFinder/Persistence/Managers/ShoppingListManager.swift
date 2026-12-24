@@ -204,7 +204,7 @@ final class ShoppingListManager: ShoppingListManaging {
 
     @discardableResult
     func topUp(name: String, quantity: Int, unit: String, at store: String?) -> Bool {
-        add(name: name, quantity: quantity, unit: unit, category: nil, keepingBought: true)
+        add(name: name, quantity: quantity, unit: unit, category: nil, keepingBought: true, at: store)
     }
 
     private func add(

@@ -44,7 +44,7 @@ struct KitchenShoppingView: View {
     private var totalCount: Int { shopping.items.count }
 
     /// The filter's store, or nil (All) when none is picked or the picked one was renamed/deleted.
-    private var activeStore: String? { GroceriesMode.activeStore(storeFilter, in: shopping.stores) }
+    var activeStore: String? { GroceriesMode.activeStore(storeFilter, in: shopping.stores) }
     private var visibleItems: [ShoppingListModel] { shopping.items.filter { $0.isAvailable(at: activeStore) } }
 
     var body: some View {

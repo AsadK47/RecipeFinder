@@ -17,7 +17,7 @@ extension KitchenShoppingView {
     }
 
     func addPlanNeeds() {
-        HapticManager.shared.added(planNeeds.add(to: shopping))
+        HapticManager.shared.added(planNeeds.add(to: shopping, at: activeStore))
     }
 
     /// "Still got the coriander?" — the longest-overdue question, if any.
@@ -31,7 +31,7 @@ extension KitchenShoppingView {
                     HapticManager.shared.light()
                 },
                 // Taking it off At home plays the kitchen's own haptic.
-                onNo: { question.answerNo(kitchen: kitchen, shopping: shopping) },
+                onNo: { question.answerNo(kitchen: kitchen, shopping: shopping, at: activeStore) },
                 onLater: { skippedStillGot.insert(question.id) }
             )
         }
