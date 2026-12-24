@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · "Canned, in juice pineapple" keeps its pineapple · 6f2f67cd
+- For you: name an ingredient "canned, in juice pineapple" and it now goes on your list as Pineapple, and matches the pineapple you have at home.
+- Behind the build: 11 checks failed on the old code before passing on the new, and a comparison of 29,775 pieces of built-in text found every ingredient name unchanged.
+
 ## 2026-12-24 · "Fresh (or frozen) peas" keeps its peas · 8a7e6ded
 - For you: name an ingredient "fresh (or frozen) peas" and it now goes on your list as Peas, and matches the peas you have at home.
 - Behind the build: 9 checks failed on the old code before passing on the new, and a review caught "all-purpose (plain) flour" losing its flour in an earlier version.
