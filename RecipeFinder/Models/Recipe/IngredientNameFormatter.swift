@@ -29,10 +29,26 @@ struct IngredientNameFormatter {
     /// Note words that say which kind to buy ("tomatoes, canned", "butter, unsalted").
     private static let buyingWords: Set<String> = [
         "fresh", "dried", "frozen", "canned", "boneless", "skinless", "bone-in", "skin-on", "low", "sodium", "unsweetened",
-        "unsalted", "cooked", "pitted",
+        "unsalted", "cooked", "pitted", "instant",
     ]
-    /// Prep for a vegetable ("garlic, minced"), but another product for meat and coconut ("beef, minced").
-    private static let soldAsWords: Set<String> = ["minced", "shredded"]
+    /// Prep for most foods ("garlic, crushed"), but another product for these ("tomatoes, crushed").
+    private static let soldAsFoods: [String: [String]] = [
+        "crushed": ["chilli", "chili", "chile", "red pepper", "tomato", "pineapple"],
+        "grated": ["coconut"],
+        "minced": ["soya", "soy", "quorn"],
+        "seeded": ["bread", "bun", "roll", "loaf"],
+        "shredded": ["coconut"],
+    ]
+    /// Meat sold ready minced or shredded that `DietaryInference` doesn't list.
+    private static let moreMeats = ["rabbit", "goose"]
+
+    /// Uses that may follow "and" or "or" in a note ("for coating and frying"). Closed: "dressing" and "icing" are foods.
+    private static let useVerbs: Set<String> = [
+        "air-frying", "baking", "basting", "boiling", "brushing", "coating", "cooking", "deep-frying", "drizzling",
+        "dusting", "finishing", "frying", "garnishing", "greasing", "grilling", "kneading", "roasting", "rolling",
+        "searing", "serving", "shaping", "sprinkling", "tossing",
+    ]
+    private static let dietWords: Set<String> = ["vegan", "vegans", "vegetarian", "vegetarians"]
 
     /// What a food is packed in or without ("in juice", "without added salt"), and the words that come before those.
     private static let packingWords: Set<String> = [
@@ -130,15 +146,16 @@ struct IngredientNameFormatter {
     /// marinade" → "Salt"). A clause that names a food or which kind to buy stays, with all before it ("Butter, or ghee").
     static func withoutUseNotes(_ name: String) -> String {
         var clauses = name.components(separatedBy: ",")
-        while clauses.count > 1, let last = clauses.last, isUseNote(last, on: name) { clauses.removeLast() }
+        while clauses.count > 1, let last = clauses.last,
+              isUseNote(last, on: clauses.dropLast().joined(separator: ",")) { clauses.removeLast() }
         let kept = clauses.joined(separator: ",").trimmed
         // Descriptors alone ("Frozen, chopped") leave no food, so the line stays whole.
         return extractMainName(kept).isEmpty ? name.trimmed : kept
     }
 
-    private static func isUseNote(_ clause: String, on name: String) -> Bool {
+    private static func isUseNote(_ clause: String, on food: String) -> Bool {
         // The comma may be inside a bracket ("kombu (2 pieces, soaked)"), and a bracket may hold an amount or a food.
-        guard !clause.contains(where: { "()".contains($0) }) else { return false }
+        guard !clause.contains(where: { "()[]{}".contains($0) }) else { return false }
         let words = noteClauseWords(clause)
         let rest = words.drop(while: isNoteWord)
         let leading = words[..<rest.startIndex].flatMap { word in
@@ -147,10 +164,7 @@ struct IngredientNameFormatter {
         guard buyingWords.isDisjoint(with: leading) else { return false }
         // "wine, dry" is a kind of wine; "chickpeas, patted dry" aren't.
         guard !leading.contains("dry") || leading.contains("patted") else { return false }
-        if !soldAsWords.isDisjoint(with: leading) {
-            let food = IngredientWordMatcher.words(in: name)
-            guard !DietaryInference.containsMeat(food), !food.contains("coconut") else { return false }
-        }
+        guard !leading.contains(where: { isSold(food, as: $0) }) else { return false }
         if rest.first == "plus" {
             let extra = rest.dropFirst()
             return ["extra", "more"].contains(extra.first ?? "") && isUsePhrase(extra.dropFirst())
@@ -158,13 +172,25 @@ struct IngredientNameFormatter {
         return isUsePhrase(rest)
     }
 
+    /// Whether `food` is another product with `word` after it ("beef, minced", "tomatoes, crushed").
+    private static func isSold(_ food: String, as word: String) -> Bool {
+        guard let foods = soldAsFoods[word] else { return false }
+        let foodWords = IngredientWordMatcher.words(in: food)
+        let isMeatCut = word == "minced" || word == "shredded"
+        if isMeatCut && DietaryInference.containsMeat(foodWords) { return true }
+        return (isMeatCut ? foods + moreMeats : foods).contains {
+            IngredientWordMatcher.matches(textWords: foodWords, keyword: $0)
+        }
+    }
+
     /// Whether `words` are nothing, or a short phrase that only says how the food is used ("for the marinade", "to serve").
     /// A closed list: a phrase it doesn't know may name another food ("if dairy-free, oat milk") or a kind ("at least 70%").
     private static func isUsePhrase(_ words: ArraySlice<String>) -> Bool {
         guard let opener = words.first else { return true }
+        guard !mayNameWhatToBuy(words) else { return false }
         let next = words.dropFirst().first ?? ""
         switch opener {
-        case "into": return true
+        case "into": return buyingWords.isDisjoint(with: words)
         case "for": return words.count <= 5 && !words.contains("use")
         case "to": return next == "taste" ? words.count == 2 : words.count <= 4 && !words.contains("use")
         case "as": return ["needed", "required"].contains(next) && words.count == 2
@@ -173,6 +199,25 @@ struct IngredientNameFormatter {
         case "up": return words.count == 1
         default: return false
         }
+    }
+
+    /// Whether a use phrase may go on to another food ("for greasing or oil", "for gluten-free tamari") or end in which
+    /// kind to buy ("if using instant"). After "and" or "or", prep words and one more use are fine.
+    private static func mayNameWhatToBuy(_ phrase: ArraySlice<String>) -> Bool {
+        let words = phrase.flatMap { word -> [String] in
+            // "1/2-inch" is a size; "serve/naan" offers a choice. A lone "&" arrives here empty.
+            guard !word.contains(where: \.isNumber) else { return [word] }
+            let choices = word.split(whereSeparator: { "/&".contains($0) }).map { [String($0)] }
+            return choices.isEmpty ? ["or"] : Array(choices.joined(separator: ["or"]))
+        }
+        if let last = words.last, buyingWords.contains(last) { return true }
+        if words.contains(where: { $0.hasSuffix("-free") || dietWords.contains($0) }) { return true }
+        return words.indices.contains(where: { index in
+            guard joiners.contains(words[index]) else { return false }
+            let rest = words[(index + 1)...].drop(while: isNoteWord)
+            guard let use = rest.first else { return false }
+            return rest.count > 1 || !useVerbs.contains(use)
+        })
     }
 
     /// The first comma can follow a descriptor ("Skinless, boneless chicken thighs"), so the food is the first clause
