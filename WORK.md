@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-24 19:35 Inbox 🟡 Damaged amounts (ttt), To buy's cards at an empty store: `agent/empty-store-cards` (red test alone: `-red`). Pre-mortem and cases in Decisions.
 - ✅ builder agent 2026-12-24 18:35 (took over from 17:35) Inbox 🟡 Damaged amounts (ttt), the plan card's Add and "Still got…?" No with a store showing: `agent/plan-add-at-shown-store` **landed** f2bbb65f (green 51636266494 att 3, red 51635988675; BACKLOG Log). Leftovers `agent/plan-add-at-shown-store`, `-red`.
 - ✅ builder agent 2026-12-24 16:35 Inbox 🟡 Damaged amounts (ttt), the shop row: `agent/shop-row-whats-left` **landed** f6dc385c (green 51626635535, red 51626275633; BACKLOG Log). Leftovers `agent/shop-row-whats-left`, `-red`.
 - ✅ builder agent 2026-12-24 15:35 Inbox 🟡 Damaged amounts (ttt) a food whose only line is hidden by the store filter: `agent/add-hidden-food` **landed** d59f87d6 (green 51616924637; BACKLOG Log). Leftovers `agent/add-hidden-food`, `-red`.
@@ -311,6 +312,12 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **To buy's cards at an empty store** (2026-12-24): one empty screen for both messages, so the two can't drift again. Cases: All or a store
+  empty × plan card (stands alone, its Add fills the list) / "Still got…?" (above the message) / no card (message alone). The
+  plan's card stands alone at a store too (Screen rule 1, one filled button); "Choose items" stays in the store row's ⋯
+  and comes back on Not now. **Pre-mortem:** (1) the card shows but its answer lands at another store → the UI test's
+  "No, add it" must fill the store on screen; (2) two filled buttons → look at `58b`, `60b`; (3) All's empty screen
+  changes → `testZZZZGroceriesFromPlan`, `testZZZZZGroceriesStillGot`, `testEmptyGroceriesOffersAddItems`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
