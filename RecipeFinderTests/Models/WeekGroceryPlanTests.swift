@@ -199,6 +199,43 @@ struct WeekGroceryPlanTests {
         #expect(shopping.items.last?.category == shopping.items.first?.category)
     }
 
+    /// Onion lines on the list while the plan needs 5 and the list shows `showing`.
+    struct StoreCase: CustomTestStringConvertible {
+        let listed: [(quantity: Int, isTicked: Bool, stores: [String])], showing: String?
+        let quantities: [Int], stores: [[String]]
+        var testDescription: String { "\(listed), showing \(showing ?? "all")" }
+    }
+
+    @MainActor @Test("Adding the plan while the list shows one store puts what's missing on a line there", arguments: [
+        // The only line is hidden, to buy or bought: it stays as it is.
+        StoreCase(listed: [(2, false, ["Tesco"])], showing: "Lidl", quantities: [2, 3], stores: [["Tesco"], []]),
+        StoreCase(listed: [(2, true, ["Tesco"])], showing: "Lidl", quantities: [2, 3], stores: [["Tesco"], []]),
+        // Bought here and to buy at a hidden store: what's bought stays ticked.
+        StoreCase(listed: [(1, true, ["Lidl"]), (1, false, ["Tesco"])], showing: "Lidl",
+                  quantities: [1, 1, 3], stores: [["Lidl"], ["Tesco"], ["Lidl"]]),
+        // Two to buy: the one on screen takes it, though the hidden one comes first.
+        StoreCase(listed: [(1, false, ["Tesco"]), (1, false, ["Lidl"])], showing: "Lidl",
+                  quantities: [1, 4], stores: [["Tesco"], ["Lidl"]]),
+        // On screen already, or every store showing: that line takes it.
+        StoreCase(listed: [(2, false, ["Lidl"])], showing: "Lidl", quantities: [5], stores: [["Lidl"]]),
+        StoreCase(listed: [(2, false, [])], showing: "Lidl", quantities: [5], stores: [[]]),
+        StoreCase(listed: [(2, false, ["Tesco"])], showing: nil, quantities: [5], stores: [["Tesco"]])
+    ])
+    func addingThePlanAtAStoreShowsWhatsMissingThere(_ store: StoreCase) {
+        let shopping = makeShopping(store.listed.map {
+            ShoppingListModel(name: "Onion", isChecked: $0.isTicked, quantity: $0.quantity, stores: $0.stores)
+        })
+        let summary = WeekShoppingSummary(items: [line("onion", 5)], mealsCovered: 1, missingRecipeNames: [])
+
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping, at: store.showing))
+
+        #expect(shopping.items.map(\.quantity) == store.quantities)
+        #expect(shopping.items.map(\.stores) == store.stores)
+        #expect(shopping.items.prefix(store.listed.count).map(\.isChecked) == store.listed.map(\.isTicked))
+        #expect(shopping.items.last?.isChecked == false)
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).candidates.isEmpty)
+    }
+
     @Test("Put away moves ticked one-off items, not staples or what's still to buy")
     func putAwayPicksTickedOneOffs() {
         let items = [

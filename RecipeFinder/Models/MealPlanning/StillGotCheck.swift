@@ -18,16 +18,19 @@ struct StillGotCheck: Equatable {
             daysAtHome > 30 ? "At home for over a month" : "At home for \(daysAtHome) days"
         }
 
-        /// Gone: off At home, and what the plan needs onto the list (minus what's already there, so it never doubles).
+        /// Gone: off At home, and what the plan needs onto the list (minus what's already there, so it never doubles),
+        /// on a line showing at `store` (nil: all).
         @MainActor
-        func answerNo(kitchen: any KitchenInventoryManaging, shopping: any ShoppingListManaging) {
+        func answerNo(
+            kitchen: any KitchenInventoryManaging, shopping: any ShoppingListManaging, at store: String? = nil
+        ) {
             kitchen.removeItem(item)
             let plan = WeekGroceryPlan(
                 summary: WeekShoppingSummary(items: needs, mealsCovered: 0, missingRecipeNames: []),
                 kitchenNames: [],
                 listItems: shopping.items
             )
-            plan.add(to: shopping)
+            plan.add(to: shopping, at: store)
         }
 
         /// Still there: counts as put away today, so it isn't asked again until it's old again.

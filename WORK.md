@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-24 17:35 Inbox 🟡 Damaged amounts (ttt), the plan card's Add and "Still got…?" No with a store showing: `agent/plan-add-at-shown-store`.
 - ✅ builder agent 2026-12-24 16:35 Inbox 🟡 Damaged amounts (ttt), the shop row: `agent/shop-row-whats-left` **landed** f6dc385c (green 51626635535, red 51626275633; BACKLOG Log). Leftovers `agent/shop-row-whats-left`, `-red`.
 - ✅ builder agent 2026-12-24 15:35 Inbox 🟡 Damaged amounts (ttt) a food whose only line is hidden by the store filter: `agent/add-hidden-food` **landed** d59f87d6 (green 51616924637; BACKLOG Log). Leftovers `agent/add-hidden-food`, `-red`.
 - ✅ builder agent 2026-12-24 14:35 (took over from 13:35) Inbox 🟡 Damaged amounts (ttt), its store-filter half: `agent/add-at-shown-store` **landed** f5228141 (green 51596305270, red 51606214346; BACKLOG Log). Leftovers `agent/add-at-shown-store`, `-red`.
@@ -309,6 +310,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **The plan adds where the cook is looking** (2026-12-24, `agent/plan-add-at-shown-store`): the plan card's Add and "Still got…?" No pass the store on screen to `topUp`, which follows the typed-add rule (a line on screen, else a new one with no store). Pre-mortem: (1) a hidden line still takes the amount → `addingThePlanAtAStoreShowsWhatsMissingThere`; (2) the plan then asks again or over-buys → the same test's second plan; (3) sync folds the new line into the hidden one → `withSyncOnAPlanAddedWhereTheLineIsHiddenStaysOnScreen`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

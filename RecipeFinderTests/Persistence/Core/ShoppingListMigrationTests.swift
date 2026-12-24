@@ -144,6 +144,18 @@ final class InMemoryShoppingListStore: ShoppingListStoring {
         #expect(sut.items.map(\.quantity) == [1, 1])
     }
 
+    @Test func withSyncOnAPlanAddedWhereTheLineIsHiddenStaysOnScreen() {
+        let onion = ShoppingListModel(name: "Onion", quantity: 2, category: "Produce", stores: ["Tesco"])
+        let store = InMemoryShoppingListStore([onion])
+        storage.set(true, forKey: SyncPreference.key)
+        let sut = manager(store)
+        plan(5, on: sut).add(to: sut, at: "Lidl")
+        sut.reload()
+        #expect(sut.items.map(\.quantity) == [2, 3])
+        #expect(sut.items.map(\.stores) == [["Tesco"], []])
+        #expect(plan(5, on: sut).candidates.isEmpty)
+    }
+
     /// The new line's number comes after every line's, hidden or not: a number used twice folds in sync.
     @Test func withSyncOnALineAddedBesideATopUpStaysItsOwnLine() {
         let bought = ShoppingListModel(name: "Onion", isChecked: true, quantity: 2, category: "Produce", stores: ["Tesco"])

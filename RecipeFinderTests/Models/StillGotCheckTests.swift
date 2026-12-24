@@ -219,6 +219,21 @@ struct StillGotCheckTests {
         #expect(shopping.items.first?.quantity == 2)
     }
 
+    @MainActor @Test("No while the list shows one store puts what's missing on screen, not on another store's line")
+    func noAtAStoreShowsItThere() throws {
+        let kitchen = makeKitchen([KitchenItem(name: "Coriander", category: "Herbs & Fresh Spices", dateAdded: longAgo)])
+        let shopping = makeShopping()
+        shopping.addItem(name: "Coriander", quantity: 1, unit: "bunch", category: nil)
+        shopping.setStore("Tesco", assigned: true, forItemIDs: Set(shopping.items.map(\.id)))
+        let item = try #require(kitchen.items.first)
+        let question = StillGotCheck.Question(item: item, needs: [need("coriander", 3, "bunch")], daysAtHome: 9)
+
+        question.answerNo(kitchen: kitchen, shopping: shopping, at: "Lidl")
+
+        #expect(shopping.items.map(\.quantity) == [1, 2])
+        #expect(shopping.items.map(\.stores) == [["Tesco"], []])
+    }
+
     @MainActor @Test("Yes keeps it At home and marks it fresh, so the question doesn't come straight back")
     func yesStopsTheQuestion() throws {
         let kitchen = makeKitchen([KitchenItem(name: "Coriander", category: "Herbs & Fresh Spices", dateAdded: longAgo)])

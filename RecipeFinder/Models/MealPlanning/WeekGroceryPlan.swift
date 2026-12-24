@@ -79,12 +79,13 @@ struct WeekGroceryPlan: Equatable {
     /// needed (with only ticked lines, those stay bought and what's missing gets its own line). A line under the other UK/US
     /// name ("Zucchini" for "Courgette") counts toward the amount and takes the top-up; one `strictFoodKey` keeps
     /// apart ("White Sugar" for "Caster Sugar") counts too, but the top-up gets its own line.
+    /// `store` is the one the list shows (nil: all): what's missing goes on a line on screen, never a hidden one.
     /// False when the list is unchanged.
     @MainActor @discardableResult
-    func add(to shopping: any ShoppingListManaging) -> Bool {
+    func add(to shopping: any ShoppingListManaging, at store: String? = nil) -> Bool {
         var changed = false
         for item in candidates {
-            if shopping.topUp(name: item.name, quantity: item.quantity, unit: item.unit) { changed = true }
+            if shopping.topUp(name: item.name, quantity: item.quantity, unit: item.unit, at: store) { changed = true }
         }
         return changed
     }

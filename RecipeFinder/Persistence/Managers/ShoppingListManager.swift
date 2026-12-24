@@ -19,8 +19,8 @@ protocol ShoppingListManaging: AnyObject, Observable {
     /// False as `addItem`.
     @discardableResult func addItem(name: String, at store: String?) -> Bool
     /// `addItem`, but a food that's all ticked keeps its line and gets another one to buy: `quantity` is on top of what's
-    /// bought. False as `addItem`.
-    @discardableResult func topUp(name: String, quantity: Int, unit: String) -> Bool
+    /// bought. `store` is the one the list shows (nil: all), as for `addItem(name:at:)`. False as `addItem`.
+    @discardableResult func topUp(name: String, quantity: Int, unit: String, at store: String?) -> Bool
     func updateCategory(at index: Int, category: String)
     @discardableResult func addStore(_ name: String) -> Bool
     @discardableResult func renameStore(_ store: String, to newName: String) -> StoreRenameResult
@@ -203,7 +203,7 @@ final class ShoppingListManager: ShoppingListManaging {
     }
 
     @discardableResult
-    func topUp(name: String, quantity: Int, unit: String) -> Bool {
+    func topUp(name: String, quantity: Int, unit: String, at store: String?) -> Bool {
         add(name: name, quantity: quantity, unit: unit, category: nil, keepingBought: true)
     }
 
