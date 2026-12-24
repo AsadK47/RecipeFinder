@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · Groceries feels different when a line is full · ae605d34
+- For you: add a food that's already at its limit on your list and your phone gives a warning buzz, with what you typed kept in the field.
+- Behind the build: 2 new checks failed with the fix taken out and passed with it in, and a review read every place that adds to your list.
+
 ## 2026-12-24 · Light and dark soy sauce each get a line · bdac7601
 - For you: when a recipe uses both light and dark soy sauce, Groceries now lists Soy Sauce and Dark Soy Sauce, so you come home with both bottles.
 - Behind the build: 24 new checks cover the many ways recipes write the two sauces, and reviews caught "light & dark soy sauce" listing one bottle in an earlier version.

@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-24 · A full grocery line warns and keeps the typed text (ae605d34)
+`addItem(name:)` and the plan's `add(to:)` return whether the list changed, and `HapticManager.added(_:)` picks the haptic. The typed text stays, as At home does for a food already there, so the suggestion's ✓ explains it. The plan's card nearly always has room, because it subtracts what's listed; it is covered for a list that fills up between reading and tapping. Pre-mortem: (1) a normal add warns → `addingByNameSaysWhetherTheListChanged`; (2) the card warns although some items joined → `addingThePlanSaysWhetherAnythingJoined`; (3) the field still clears at the limit → by reading, no test sees the view. Accepted: Inbox (mmm).
+
 ## 2026-12-24 · Dark soy sauce is its own bottle (bdac7601)
 Dark keeps its name, light stays "Soy Sauce". Rejected: Inbox's idea of keeping "Light" too, because plain "soy sauce" is the light one and two recipes would list two bottles of it; having no map entry for dark (first version), because longer names stopped folding. Accepted: a "Soy Sauce" already At home that was really dark no longer covers it. Pre-mortem: (1) the two merge again → `lightAndDarkSoyListApart`; (2) soy At home hides dark in the plan → `soySaucesAtHome`; (3) another bundled name moves → `BundledAisleSnapshotTests`. Also accepted: Inbox (lll), including a 365-day use-by guess where soy sauce has 1,095.
 
