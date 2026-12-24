@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-24 05:35 Inbox 🟡 Damaged amounts (ppp) "canned, in juice pineapple" loses its pineapple: `agent/food-behind-in-juice`. Pre-mortem: (1) a leftover word is listed as the food → `aPackingNoteIsNoFood`; (2) a food named after a liquid is cut ("light coconut milk") → `aPackingNoteIsNoFood`; (3) a bundled name changes → `BundledAisleSnapshotTests`.
 - ✅ builder agent 2026-12-24 04:35 Inbox 🟡 Damaged amounts (ooo) "fresh (or frozen) peas" loses its peas: `agent/bracket-before-food` **landed** 8a7e6ded (green 51510988093; BACKLOG Log). Leftovers `agent/bracket-before-food`, `-red`.
 - ✅ builder agent 2026-12-24 03:35 Inbox 🟡 Damaged amounts (nnn) "Bone-in, skin-on chicken thighs" loses its chicken: `agent/bone-in-is-a-note` **landed** 8322e6d5 (green 51504624360; BACKLOG Log). Leftovers `agent/bone-in-is-a-note`, `-red`.
 - ✅ builder agent 2026-12-24 02:35 Inbox 🟡 Damaged amounts (kkk) Add amount label with no food name: `agent/no-food-name-labels` **landed** 59980c88 by the 02:35 run (green 51493107425 att 2; BACKLOG Log). Leftovers `agent/no-food-name-labels`, `-red`.
