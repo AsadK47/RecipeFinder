@@ -377,6 +377,45 @@ import Foundation
         #expect(list.items.map(\.isChecked) == [false, true])
     }
 
+    /// One food on two lines, one bought ("Zucchini", 2) and one to buy ("Courgette", 4), each set to a store or to none.
+    struct StoreCase: CustomTestStringConvertible {
+        let bought: [String], toBuy: [String], showing: String?
+        let quantities: [Int], ticked: [Bool]
+        var testDescription: String { "bought at \(bought), to buy at \(toBuy), showing \(showing ?? "all")" }
+    }
+
+    @Test("Adding a food while the list shows one store changes a line on screen before a hidden one", arguments: [
+        // The line to buy is hidden, so the bought one on screen goes back to buy.
+        StoreCase(bought: ["Lidl"], toBuy: ["Tesco"], showing: "Lidl", quantities: [1, 4], ticked: [false, false]),
+        StoreCase(bought: [], toBuy: ["Tesco"], showing: "Lidl", quantities: [1, 4], ticked: [false, false]),
+        // The line to buy is on screen, so what's bought stays ticked.
+        StoreCase(bought: ["Lidl"], toBuy: ["Tesco"], showing: "Tesco", quantities: [2, 5], ticked: [true, false]),
+        StoreCase(bought: ["Lidl"], toBuy: [], showing: "Lidl", quantities: [2, 5], ticked: [true, false]),
+        StoreCase(bought: ["Lidl"], toBuy: ["Tesco"], showing: nil, quantities: [2, 5], ticked: [true, false]),
+        // Neither is on screen.
+        StoreCase(bought: ["Lidl"], toBuy: ["Tesco"], showing: "Aldi", quantities: [2, 5], ticked: [true, false])
+    ])
+    func addingAtAStoreChangesALineOnScreen(_ store: StoreCase) throws {
+        let list = try makeList([
+            ShoppingListModel(name: "Zucchini", isChecked: true, quantity: 2, stores: store.bought),
+            ShoppingListModel(name: "Courgette", quantity: 4, stores: store.toBuy)
+        ], stores: ["Lidl", "Tesco", "Aldi"])
+        #expect(list.addItem(name: "Courgette", at: store.showing))
+        #expect(list.items.map(\.quantity) == store.quantities)
+        #expect(list.items.map(\.isChecked) == store.ticked)
+        #expect(list.items.map(\.stores) == [store.bought, store.toBuy])
+    }
+
+    @Test("With a food to buy at two stores, adding more while the list shows one goes on that store's line")
+    func addingAtAStoreTopsUpItsOwnLine() throws {
+        let list = try makeList([
+            ShoppingListModel(name: "Courgette", quantity: 4, stores: ["Tesco"]),
+            ShoppingListModel(name: "Zucchini", quantity: 2, stores: ["Lidl"])
+        ], stores: ["Lidl", "Tesco"])
+        #expect(list.addItem(name: "Courgette", at: "Lidl"))
+        #expect(list.items.map(\.quantity) == [4, 3])
+    }
+
     @Test func clearingNamedItemsRemovesTickedOneOffsUnticksStaplesAndLeavesTheRest() throws {
         let onion = ShoppingListModel(name: "Onion", isChecked: true)
         let milk = ShoppingListModel(name: "Milk", isChecked: true, isRecurring: true)
