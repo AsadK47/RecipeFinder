@@ -14,7 +14,7 @@ struct IngredientNameFormatter {
         "and", "or", "then", "well", "finely", "roughly", "coarsely", "thinly", "lightly", "freshly", "thawed",
         "defrosted", "drained", "rinsed", "washed", "patted", "dry", "cleaned", "pitted", "deveined", "halved",
         "quartered", "crushed", "torn", "partially", "undrained", "room", "temperature", "optional", "divided",
-        "bone-in", "skin-on", "low", "sodium", "+",
+        "bone-in", "skin-on", "low", "sodium", "reserved", "packed", "chilled", "unsweetened", "unsalted", "+",
     ])
 
     /// What joins two descriptors ("fresh or frozen", "boneless + skinless").
@@ -25,6 +25,17 @@ struct IngredientNameFormatter {
         "as", "at", "before", "for", "from", "if", "in", "into", "not", "overnight", "plus", "to", "under", "until",
         "with", "without",
     ]
+
+    /// What a food is packed in or without ("in juice", "without added salt"), and the words that come before those.
+    private static let packingWords: Set<String> = [
+        "juice", "water", "brine", "oil", "syrup", "salt", "sugar", "skin", "skins", "bone", "bones", "stones",
+    ]
+    private static let packingQualifiers: Set<String> = [
+        "a", "added", "any", "fruit", "heavy", "its", "light", "natural", "olive", "own", "spring", "sunflower", "the",
+        "their", "vegetable", "100",
+    ]
+    /// Words behind a packing note that carry it on ("in water no salt added", "in oil of choice", "in a water bath").
+    private static let packingNoteEndings: Set<String> = ["no", "of", "bath"]
 
     /// Brackets read per name; each pass rereads the name, so a damaged one with thousands must not stall a list.
     private static let maxBrackets = 5
@@ -110,9 +121,30 @@ struct IngredientNameFormatter {
     /// The first comma can follow a descriptor ("Skinless, boneless chicken thighs"), so the food is the first clause
     /// with a food left once those words go; "Frozen, thawed" has none.
     private static func firstFood(in text: String) -> String? {
-        text.components(separatedBy: ",").enumerated()
-            .map { (index: $0.offset, text: removeLeadingPrepWords($0.element.trimmingCharacters(in: .whitespaces))) }
-            .first { !isNote($0.text, afterComma: $0.index > 0) }?.text
+        for (index, clause) in text.components(separatedBy: ",").enumerated() {
+            let name = removeLeadingPrepWords(clause.trimmingCharacters(in: .whitespaces))
+            if !isNote(name, afterComma: index > 0) { return name }
+            if index > 0, let food = foodBehindPackingNote(in: name) { return food }
+        }
+        return nil
+    }
+
+    /// The food behind "in juice" or "without added salt" ("in juice pineapple"), or nil when the note goes on
+    /// ("in water or broth", "in water 400 g") or names something else ("in light coconut milk").
+    private static func foodBehindPackingNote(in clause: String) -> String? {
+        let words = clause.components(separatedBy: .whitespaces).drop { isNoteWord(plainWord($0)) }
+        guard let opener = words.first.map(plainWord), opener == "in" || opener == "without" else { return nil }
+        let note = words.dropFirst().prefix { word in
+            let plain = plainWord(word)
+            return packingWords.contains(plain) || packingQualifiers.contains(plain) || joiners.contains(plain)
+        }
+        guard let lastPacking = note.lastIndex(where: { packingWords.contains(plainWord($0)) }) else { return nil }
+        let behind = words[(lastPacking + 1)...]
+        guard let next = behind.first.map(plainWord), !next.isEmpty, !joiners.contains(next),
+              !packingNoteEndings.contains(next), !behind.contains(where: { $0.contains(where: \.isNumber) })
+        else { return nil }
+        let food = removeLeadingPrepWords(behind.joined(separator: " "))
+        return isNote(food, afterComma: true) ? nil : food
     }
 
     /// What's left to read once the bracket at `open` is gone, or nil when it holds the food ("fresh (coriander) leaves").
