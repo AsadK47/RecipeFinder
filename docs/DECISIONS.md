@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-24 · A cut alone is a note, a cut before the food stays (8322e6d5)
+`IngredientNameFormatter.noteWords` holds "bone-in" and "skin-on", so either alone before a comma is skipped, but `preparationKeywords` doesn't, so "Bone-In Chicken Thigh" keeps its cut. Rejected: stripping them as "boneless" is stripped, because 8 bundled names would change and Groceries would lose which cut to buy; "up" as a note word (first version), because "7 Up" and "up to 2 lbs chicken" lost their names. Pre-mortem: (1) "bone-in" goes missing from bundled names → `aCutBeforeAFoodStays`, `BundledAisleSnapshotTests`; (2) a food joined by a symbol is lost → `joinedFoodsStayWhole`; (3) a cut alone is taken for the food → `foodPastANoteIsFound`.
+
 ## 2026-12-24 · A line with no food is named as written (59980c88)
 The Add amount label falls back to `displayName` in `IngredientRowView.addAmountLabel`, not in `mainIngredientName`, because Groceries, kitchen match and nutrition rely on that being empty when a line names no food. Descriptors split on "/" only: splitting on "-" could break a food such as "dry-cured ham"; notes split on both, since every part must be a note word. "Find substitute for" is unchanged: no food means no substitutes, so its button isn't shown. Pre-mortem: (1) a food joined by a symbol is lost → `joinedFoodsStayWhole`; (2) a bundled name changes → `BundledAisleSnapshotTests`; (3) the label is still empty → `addAmountLabelNamesTheLine`.
 

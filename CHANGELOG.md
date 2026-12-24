@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · "Bone-in, skin-on chicken thighs" keeps its chicken · 8322e6d5
+- For you: an ingredient written as "bone-in, skin-on chicken thighs" now goes on your list as Skin-On Chicken Thighs, and matches the chicken you have at home.
+- Behind the build: 9 checks failed on the old code before passing on the new, and a review caught "7 Up" losing its name in an earlier version.
+
 ## 2026-12-24 · Clearer names for "boneless & skinless" · 59980c88
 - For you: an ingredient written as "boneless & skinless chicken thighs" now goes on your list as Chicken Thighs, and VoiceOver's Add amount button always says which line it's for.
 - Behind the build: 11 checks failed on the old code before passing on the new, and a comparison of all 2,467 built-in ingredient names found every one unchanged.
