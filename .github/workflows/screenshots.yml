@@ -11,9 +11,9 @@ on:
         description: "Tests to run under RecipeFinderUITests (a class, or Class/testName for one screen)"
         default: RecipeFinderScreenshotTests
       device:
-        description: "iphone (6.9\" Pro Max) or ipad (13\" iPad Pro, App Store set: the whole class narrows to testZZZZZZShowcaseFrames; files get an ipad- prefix)"
+        description: "iphone (6.9\" Pro Max) or ipad (13\" iPad Pro, App Store set: the whole class narrows to testZZZZZZShowcaseFrames; files get an ipad- prefix), or check (a look at a branch's screens: the first iPhone, booted and built like Build & Test's UI shards)"
         type: choice
-        options: [iphone, ipad]
+        options: [iphone, ipad, check]
         default: iphone
 
 permissions:
@@ -30,10 +30,26 @@ jobs:
         with:
           fetch-depth: 0   # file dates restored below so the reused build cache stays valid
 
+      # "check" boots main's cached device through the action the UI shards use. The Pro Max and iPad boots below start
+      # cold with a shorter quiet list; none of the 20 runs from 2026-12-18 to 2026-12-24 21:54 went green.
+      - name: Prepare (check)
+        if: inputs.device == 'check'
+        uses: ./.github/actions/prepare
+        timeout-minutes: 22
+
+      - name: Clean status bar (check)
+        if: inputs.device == 'check'
+        timeout-minutes: 2
+        run: |
+          xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100 \
+            --cellularMode active --cellularBars 4 --wifiBars 3
+
       - uses: ./.github/actions/select-xcode
+        if: inputs.device != 'check'
 
       # Same as the prepare action: Spotlight, crash reporting and software update compete for the runner's 3 CPUs.
       - name: Quiet the runner
+        if: inputs.device != 'check'
         run: |
           sudo mdutil -a -i off >/dev/null || true
           for s in com.apple.metadata.mds com.apple.metadata.mds.index com.apple.metadata.mds.scan com.apple.ReportCrash \
@@ -44,11 +60,13 @@ jobs:
 
       # Reuse Build & Test's compiled output (read-only) instead of building from scratch every time.
       - name: Restore file dates
+        if: inputs.device != 'check'
         run: |
           python3 .github/scripts/restore_file_dates.py
           defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
 
       - name: Restore build cache
+        if: inputs.device != 'check'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: DerivedData
@@ -56,6 +74,7 @@ jobs:
           restore-keys: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ env.RUNNER_IMAGE }}-
 
       - name: Boot simulator with a clean status bar
+        if: inputs.device != 'check'
         timeout-minutes: 10
         env:
           DEVICE: ${{ inputs.device || 'iphone' }}
@@ -101,9 +120,12 @@ jobs:
             TESTS=RecipeFinderScreenshotTests/testZZZZZZShowcaseFrames
             echo "::notice::iPad run scoped to $TESTS (App Store set)"
           fi
+          # Prepare already built for "check"; building again with other settings would recompile.
+          ACTION=test
+          [ "$DEVICE" = check ] && ACTION=test-without-building
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/shots"
-          TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots" xcodebuild test \
+          TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots" xcodebuild "$ACTION" \
             -scheme RecipeFinder \
             -destination "id=$SIM" -destination-timeout 300 \
             -only-testing:"RecipeFinderUITests/$TESTS" \
