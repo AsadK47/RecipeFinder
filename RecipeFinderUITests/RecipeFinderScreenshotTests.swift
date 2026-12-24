@@ -1437,6 +1437,101 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(same.waitForNonExistence(timeout: 5), "Answering should settle that question: \(asked)")
     }
 
+    /// A store with nothing to buy still asks To buy's questions: the plan's card, then "Still got the …?" above
+    /// "Nothing to buy at …"; answering puts the food on that store's list. Ends with its own stores and items gone.
+    @MainActor
+    func testZZZZZGroceriesCardsAtAnEmptyStore() {
+        let app = XCUIApplication()
+        app.launchArguments += LaunchArgument.list(.uiTesting, .seedTonightPlan, .seedStillGot)
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        tab(app, "Groceries", shot: nil)
+        let toBuy = app.buttons["To buy"]
+        if toBuy.waitForExistence(timeout: 5) { toBuy.tap() }
+        // Items an earlier test left have no store, so they would show at every store.
+        clearAllGroceries(app)
+
+        let full = "UITest Tesco", empty = "UITest Lidl"
+        openStoresSheet(app)
+        let addField = app.textFields["stores.add"]
+        for name in [full, empty] where !app.buttons[name].exists {
+            addField.tap()
+            addField.typeText("\(name)\n")
+            XCTAssertTrue(app.buttons[name].waitForExistence(timeout: 5), "Return should add \(name).")
+        }
+        app.buttons["sheet.close"].firstMatch.tap()
+        XCTAssertTrue(addField.waitForNonExistence(timeout: 5), "The stores sheet should close with ✕.")
+
+        // Typed while a store shows, an item is set to that store.
+        checkpoint(app, "pick the store with an item")
+        app.buttons[full].tap()
+        let item = "Stores test item"
+        let field = app.textFields["groceries.search"]
+        field.tap()
+        field.typeText("\(item)\n")
+        dismissBadgeSheet(app)
+        XCTAssertTrue(app.staticTexts[item].waitForExistence(timeout: 5), "\(full) should list what was typed there.")
+        app.buttons[empty].tap()
+
+        let add = app.buttons["groceries.fromPlan.add"]
+        checkpoint(app, "plan card at an empty store")
+        XCTAssertTrue(add.waitForExistence(timeout: 5), "A store with nothing to buy should still offer the plan's food.")
+        XCTAssertFalse(app.staticTexts[item].exists, "\(empty) should not list \(full)'s item.")
+        settle()
+        snap(app, "58b-groceries-empty-store-plan")
+
+        let nothing = app.staticTexts["Nothing to buy at \(empty)"]
+        assertVisibleChange(app, "Not now brings back the store's message", .disappears(add), .appears(nothing)) {
+            app.buttons["groceries.fromPlan.notNow"].tap()
+        }
+        let no = app.buttons["groceries.stillGot.no"]
+        checkpoint(app, "still got at an empty store")
+        XCTAssertTrue(no.waitForExistence(timeout: 5), "A store with nothing to buy should still ask about old food.")
+        settle()
+        snap(app, "60b-groceries-empty-store-still-got")
+        assertVisibleChange(app, "No, add it fills the store's list", .disappears(nothing)) { no.tap() }
+        dismissBadgeSheet(app)
+
+        // Leave the shared simulator without this test's stores and items.
+        openStoresSheet(app)
+        for name in [full, empty] {
+            app.buttons["Delete \(name)"].tap()
+            let confirm = app.buttons["Delete"].firstMatch
+            XCTAssertTrue(confirm.waitForExistence(timeout: 5), "The delete button should ask to confirm.")
+            assertVisibleChange(app, "Delete removes store \(name)", .disappears(app.buttons[name])) { confirm.tap() }
+        }
+        app.buttons["sheet.close"].firstMatch.tap()
+        XCTAssertTrue(addField.waitForNonExistence(timeout: 5), "The stores sheet should close with ✕.")
+        clearAllGroceries(app)
+    }
+
+    /// Groceries › ⋯ › Stores.
+    @MainActor
+    private func openStoresSheet(_ app: XCUIApplication) {
+        checkpoint(app, "open stores")
+        app.buttons["groceries.more"].tap()
+        let stores = app.buttons["Stores"]
+        XCTAssertTrue(stores.waitForExistence(timeout: 5), "To buy's menu should offer Stores.")
+        stores.tap()
+        XCTAssertTrue(app.textFields["stores.add"].waitForExistence(timeout: 5), "Stores should open with its add field.")
+    }
+
+    /// Clears To buy whatever shows: `clearGroceries` stops at the plan's card, which can sit above a full list.
+    @MainActor
+    private func clearAllGroceries(_ app: XCUIApplication) {
+        checkpoint(app, "clear all groceries")
+        app.buttons["groceries.more"].tap()
+        let clear = app.buttons["Clear groceries"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "To buy's menu should offer Clear groceries.")
+        clear.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clear all items'")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Clearing should ask to confirm.")
+        assertVisibleChange(app, "Clear all items closes its question", .disappears(confirm)) { confirm.tap() }
+        XCTAssertTrue(app.staticTexts.matching(identifier: "groceries.row.name").firstMatch.waitForNonExistence(timeout: 5),
+                      "Clearing should leave no items.")
+    }
+
     /// App Store frames 1–6 (`docs/APP-STORE.md` › Screenshots); 2–6 from `-seed-showcase`: a week of varied
     /// dinners from tonight, the list the plan writes with two ticked, five rated cooks. Sorts last, and runs only
     /// in the Screenshots workflow (`SCREENSHOT_DIR` set): the seed replaces a week of plans and the grocery list,
