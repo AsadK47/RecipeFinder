@@ -214,7 +214,11 @@ import Foundation
         ["Salt", "Salt, to taste", "Salt, for the marinade", "salt, or to taste", "Salt, if using unsalted butter"],
         ["Onion", "Onion, chopped", "Onion, peeled and cut into chunks", "Onion, finely sliced, to serve, optional",
          "Onion, cut up", "Onion, at room temperature", "Onion, if needed", "Onion, to cook the vegetables"],
-        ["Garlic", "Garlic, minced", "Garlic, minced, for the sauce", "Garlic, as needed", "Garlic, for finishing the white sauce"],
+        ["Garlic", "Garlic, minced", "Garlic, minced, for the sauce", "Garlic, as needed", "Garlic, for finishing the white sauce",
+         "Garlic, crushed", "Garlic, minced, for the chicken", "Garlic, as required", "Garlic, if desired"],
+        ["Chickpeas", "Chickpeas, patted dry", "Chickpeas, drained/rinsed"],
+        ["Chicken wings", "Chicken wings, cut into 1/2-inch pieces", "Chicken wings, cut into strips and thinly sliced",
+         "Chicken wings, for coating and frying"],
         ["Plain flour", "Plain flour, plus extra for dusting", "Plain flour, plus more if needed", "Plain flour, plus extra",
          "Plain flour, divided", "Plain flour,"],
     ])
@@ -234,7 +238,7 @@ import Foundation
         "Butter, or ghee", "Salt, black pepper", "Soy sauce, not dark", "Soy sauce, dark", "Tomatoes, canned",
         "Rosemary, dried and crushed", "Butter, unsalted", "Chicken thighs, bone-in and skin-on", "Tuna, in water",
         "Peaches, without added sugar", "Chicken, with skin", "Flour, plus cornflour", "Dates, pitted",
-        "Skinless, boneless chicken thighs", "Kombu (2 pieces, soaked)", "Garlic, minced (about 3 cloves)",
+        "Skinless, boneless chicken thighs", "Kombu (2 pieces, rinsed)", "Garlic, minced (about 3 cloves)",
         "Frozen, chopped", "Salt and ground black pepper", "Soy sauce, low-sodium", "Peas, fresh-frozen", "Basil, fresh",
         "Peas, frozen", "Prawns, cooked", "Chicken thighs, boneless", "Chicken thighs, skinless", "Chicken thighs, bone-in",
         "Chicken thighs, skin-on", "Cocoa powder, unsweetened", "Beef, minced", "Coconut, shredded",
@@ -243,6 +247,13 @@ import Foundation
         "Milk, if dairy-free substitute oat milk", "Soy sauce, if coeliac tamari", "Salt, to taste & black pepper",
         "Butter, for vegan version choose coconut oil", "Flour, for gluten-free use cornflour", "Milk, to thin use oat milk",
         "Dark chocolate, at least 70% cocoa", "Beef mince, under 5% fat", "White wine, dry", "Salmon, as fillets",
+        "Butter, for greasing or oil", "Butter, for greasing and flour", "Butter, plus extra for frying or oil",
+        "Butter, at room temperature or margarine", "Milk, if using or oat milk", "Potatoes, cut into wedges or frozen chips",
+        "Rice, to serve/naan", "Rice, to serve & naan", "Flour, for dusting + cornflour", "Oil, for frying or baking spray",
+        "Lettuce, to serve and dressing", "Soy sauce, for gluten-free tamari", "Milk, for vegan swap oat milk",
+        "Yeast, if using instant", "Yeast, if using fresh", "Chicken, cut into boneless thighs", "Tomatoes, crushed",
+        "Pineapple, crushed", "Chillies, crushed", "Red pepper, crushed", "Coconut, grated", "Rabbit, minced", "Quorn, minced", "Burger buns, seeded",
+        "Oats [jumbo, optional]", "Milk, to thin the sauce slightly oat",
     ])
     func aCollectionKeepsWhatAClauseSaysToBuy(name: String) throws {
         #expect(try collectionNames([name]) == [name.capitalized])
