@@ -144,6 +144,19 @@ final class InMemoryShoppingListStore: ShoppingListStoring {
         #expect(sut.items.map(\.quantity) == [1, 1])
     }
 
+    /// The new line's number comes after every line's, hidden or not: a number used twice folds in sync.
+    @Test func withSyncOnALineAddedBesideATopUpStaysItsOwnLine() {
+        let bought = ShoppingListModel(name: "Onion", isChecked: true, quantity: 2, category: "Produce", stores: ["Tesco"])
+        let store = InMemoryShoppingListStore([bought])
+        storage.set(true, forKey: SyncPreference.key)
+        let sut = manager(store)
+        plan(5, on: sut).add(to: sut)
+        sut.addItem(name: "Onion", at: "Lidl")
+        sut.reload()
+        #expect(sut.items.map(\.quantity) == [2, 3, 1])
+        #expect(sut.items.map(\.stores) == [["Tesco"], ["Tesco"], []])
+    }
+
     @Test("The same top-up made on two devices is one line, ticked or not", arguments: [false, true])
     func withSyncOnOneTopUpFromTwoDevicesFolds(ticked: Bool) {
         let bought = ShoppingListModel(name: "Onion", isChecked: true, quantity: 2, category: "Produce")

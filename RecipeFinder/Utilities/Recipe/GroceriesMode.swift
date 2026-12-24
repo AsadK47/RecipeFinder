@@ -102,6 +102,12 @@ enum GroceriesMode: String, CaseIterable, Identifiable {
         stores.contains(filter) ? filter : nil
     }
 
+    /// The names To buy's add buttons tick as already added while the list shows `store` (nil: all). A food whose lines are
+    /// all at other stores isn't one: adding it puts it on screen.
+    static func listedNames(_ items: [ShoppingListModel], at store: String?) -> [String] {
+        items.filter { $0.isAvailable(at: store) }.map(\.name)
+    }
+
     /// "Shop" opens shop mode while anything showing is still to buy.
     static func offersShopMode(mode: GroceriesMode, isSearching: Bool, items: [ShoppingListModel]) -> Bool {
         mode == .toBuy && !isSearching && items.contains { !$0.isChecked }

@@ -9,7 +9,7 @@ struct ShoppingQuickAddSheet: View {
         QuickAddSheetView(
             isItemAdded: { ingredient in
                 // The add check's key, which `addItem` merges by, so a ✓ here means a tap tops up that line.
-                GroceriesMode.contains(ingredient, in: shoppingManager.items.map { $0.name })
+                GroceriesMode.contains(ingredient, in: GroceriesMode.listedNames(shoppingManager.items, at: store))
             },
             onAdd: { ingredient in
                 HapticManager.shared.added(shoppingManager.addItem(name: ingredient, at: store))

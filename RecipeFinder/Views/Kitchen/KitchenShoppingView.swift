@@ -275,7 +275,7 @@ struct KitchenShoppingView: View {
     /// Names on the side that's showing, for "already added" checks.
     private var sideNames: [String] {
         switch mode {
-        case .toBuy: shopping.items.map(\.name)
+        case .toBuy: GroceriesMode.listedNames(shopping.items, at: activeStore)
         case .atHome: kitchen.items.map(\.name)
         }
     }

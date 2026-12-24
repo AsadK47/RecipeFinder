@@ -67,6 +67,17 @@ struct GroceriesModeTests {
         #expect(GroceriesMode.contains(name, in: names) == expected)
     }
 
+    @Test("A food whose one line is at another store can still be added while a store shows", arguments: [
+        ("Lidl", ["Eggs", "Tea"]), ("Tesco", ["Milk", "Tea"]), (nil, ["Eggs", "Milk", "Tea"])
+    ] as [(String?, [String])])
+    func onlyFoodsOnScreenCountAsAdded(store: String?, names: [String]) {
+        let items = [
+            ShoppingListModel(name: "Eggs", stores: ["Lidl"]), ShoppingListModel(name: "Milk", stores: ["Tesco"]),
+            ShoppingListModel(name: "Tea")
+        ]
+        #expect(GroceriesMode.listedNames(items, at: store) == names)
+    }
+
     // MARK: Adding from the header field
 
     @Test func toBuyAddsToTheShoppingList() {
