@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · "Fresh (or frozen) peas" keeps its peas · 8a7e6ded
+- For you: name an ingredient "fresh (or frozen) peas" and it now goes on your list as Peas, and matches the peas you have at home.
+- Behind the build: 9 checks failed on the old code before passing on the new, and a review caught "all-purpose (plain) flour" losing its flour in an earlier version.
+
 ## 2026-12-24 · "Bone-in, skin-on chicken thighs" keeps its chicken · 8322e6d5
 - For you: an ingredient written as "bone-in, skin-on chicken thighs" now goes on your list as Skin-On Chicken Thighs, and matches the chicken you have at home.
 - Behind the build: 9 checks failed on the old code before passing on the new, and a review caught "7 Up" losing its name in an earlier version.
