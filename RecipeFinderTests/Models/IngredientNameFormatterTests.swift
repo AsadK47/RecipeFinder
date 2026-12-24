@@ -116,6 +116,8 @@ struct IngredientNameFormatterTests {
         ("canned, in juice sliced peaches", "Peaches"),
         ("canned, without added salt chickpeas", "Chickpeas"),
         ("canned, without skin or bones salmon", "Salmon"),
+        ("canned, without sugar added, peaches", "Peaches"),
+        ("canned, in oil flaked, tuna", "Tuna"),
     ])
     func foodBehindAPackingNoteIsFound(input: String, expected: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
@@ -126,6 +128,7 @@ struct IngredientNameFormatterTests {
         "canned, in juice, reserved", "canned, in water unsalted", "canned, in juice, unsweetened",
         "canned, in water no salt added", "canned, in water 400 g", "canned, in water for 10 minutes",
         "canned, in oil of choice", "frozen, in water bath", "canned, in water & vinegar", "fresh, without stems",
+        "canned, without salt added", "canned, in juice preferably", "cooked, in oil over medium heat",
     ])
     func aPackingNoteIsNoFood(input: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized).isEmpty)
