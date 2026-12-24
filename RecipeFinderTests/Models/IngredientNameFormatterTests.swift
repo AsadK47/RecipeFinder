@@ -105,6 +105,32 @@ struct IngredientNameFormatterTests {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized).isEmpty)
     }
 
+    /// "in" and "without" open a note, but the food can follow what the tin holds or leaves out.
+    @Test("The food is found behind what it's packed in or without", arguments: [
+        ("canned, in juice pineapple", "Pineapple"),
+        ("canned, in its own juice pineapple (400 g)", "Pineapple"),
+        ("canned, in 100% juice pineapple", "Pineapple"),
+        ("canned, low sodium in water tuna", "Tuna"),
+        ("canned, in olive oil sardines, drained", "Sardines"),
+        ("canned, in oil or brine tuna", "Tuna"),
+        ("canned, in juice sliced peaches", "Peaches"),
+        ("canned, without added salt chickpeas", "Chickpeas"),
+        ("canned, without skin or bones salmon", "Salmon"),
+    ])
+    func foodBehindAPackingNoteIsFound(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
+    @Test("A packing note with no food behind it gives no name", arguments: [
+        "canned, in juice", "canned, in water or broth", "canned, in light coconut milk", "canned, in juice reserved",
+        "canned, in juice, reserved", "canned, in water unsalted", "canned, in juice, unsweetened",
+        "canned, in water no salt added", "canned, in water 400 g", "canned, in water for 10 minutes",
+        "canned, in oil of choice", "frozen, in water bath", "canned, in water & vinegar", "fresh, without stems",
+    ])
+    func aPackingNoteIsNoFood(input: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized).isEmpty)
+    }
+
     /// The cook buys by the cut, so it stays in the name when the food follows it.
     @Test("A cut written straight before the food stays in the name", arguments: [
         ("bone-in chicken thighs", "Bone-In Chicken Thighs"),
