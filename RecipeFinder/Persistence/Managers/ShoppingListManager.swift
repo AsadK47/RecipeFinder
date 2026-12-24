@@ -30,7 +30,10 @@ protocol ShoppingListManaging: AnyObject, Observable {
 
 extension ShoppingListManaging {
     /// Mirrors `addItem`'s default args (a protocol requirement can't carry them) so call sites keep writing `addItem(name:)`.
-    func addItem(name: String) { addItem(name: name, quantity: 1, unit: "", category: nil) }
+    @discardableResult func addItem(name: String) -> Bool {
+        addItem(name: name, quantity: 1, unit: "", category: nil)
+        return true
+    }
 
     /// Bought = at home: these ticked one-offs move At home and leave the list; staples stay, unticked, for next time —
     /// so the plan's card doesn't ask for them again. Unticked ids are ignored.

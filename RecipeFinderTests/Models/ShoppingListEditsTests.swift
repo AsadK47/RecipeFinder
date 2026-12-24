@@ -83,6 +83,28 @@ import Foundation
         #expect(list.items.map(\.quantity) == [999])
     }
 
+    @Test("Adding a food by name, as Groceries' field and Quick add do, says whether the list changed",
+          arguments: [(998, false, true, 999), (999, false, false, 999), (999, true, true, 1)])
+    func addingByNameSaysWhetherTheListChanged(listed: Int, isTicked: Bool, changes: Bool, after: Int) throws {
+        let list = try makeList([ShoppingListModel(name: "Onion", isChecked: isTicked, quantity: listed)])
+        let shopping: any ShoppingListManaging = list
+        #expect(shopping.addItem(name: "onion") == changes)
+        #expect(list.items.map(\.quantity) == [after])
+        #expect(shopping.addItem(name: "Rice"))
+    }
+
+    /// The card's plan is read before the tap, so the list can fill up (iCloud) between the two.
+    @Test("Adding the plan says whether anything joined the list",
+          arguments: [(["Onion"], false), (["Onion", "Rice"], true), (["Rice", "Onion"], true), ([], false)])
+    func addingThePlanSaysWhetherAnythingJoined(needs: [String], changes: Bool) throws {
+        let summary = WeekShoppingSummary(
+            items: needs.map { .init(name: $0, quantity: 1, unit: "") }, mealsCovered: 1, missingRecipeNames: [])
+        let plan = WeekGroceryPlan(summary: summary, kitchenNames: [])
+        let list = try makeList([ShoppingListModel(name: "Onion", quantity: 999)])
+        #expect(plan.add(to: list) == changes)
+        #expect(Set(list.items.map(\.name)) == Set(needs + ["Onion"]))
+    }
+
     /// Adds these foods, as counts, the way the recipe page's shop sheet does.
     private func addFromRecipe(_ foods: [(name: String, quantity: Double)], to list: ShoppingListManager) -> RecipeShoppingList.AddResult {
         RecipeShoppingList.add(
