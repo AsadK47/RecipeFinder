@@ -14,7 +14,7 @@ struct IngredientNameFormatter {
         "and", "or", "then", "well", "finely", "roughly", "coarsely", "thinly", "lightly", "freshly", "thawed",
         "defrosted", "drained", "rinsed", "washed", "patted", "dry", "cleaned", "pitted", "deveined", "halved",
         "quartered", "crushed", "torn", "partially", "undrained", "room", "temperature", "optional", "divided",
-        "up", "bone-in", "skin-on", "low", "sodium", "+",
+        "bone-in", "skin-on", "low", "sodium", "+",
     ])
 
     /// What joins two descriptors ("fresh or frozen", "boneless + skinless").
@@ -150,7 +150,8 @@ struct IngredientNameFormatter {
             .components(separatedBy: .whitespaces).map(plainWord)
             .drop(while: isNoteWord)
         guard let next = rest.first else { return true }
-        return afterComma && noteOpeners.contains(next)
+        // "cut up" arrives here as "up", its "cut" already dropped.
+        return afterComma && (noteOpeners.contains(next) || rest.elementsEqual(["up"]))
     }
 
     /// A note word, or note words alone joined by a symbol ("drained/rinsed", "well-drained").

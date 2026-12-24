@@ -51,6 +51,9 @@ struct IngredientNameFormatterTests {
         ("bone-in/skin-on, chicken thighs", "Chicken Thighs"),
         ("skin-on, bone-in, chicken breasts", "Chicken Breasts"),
         ("bone-in, cut up, skinless chicken, cleaned", "Chicken"),
+        ("skin on, chicken thighs", "Chicken Thighs"),
+        ("bone-in + skin-on, chicken", "Chicken"),
+        ("skin-on&bone-in, chicken", "Chicken"),
     ])
     func foodPastANoteIsFound(input: String, expected: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
@@ -83,6 +86,7 @@ struct IngredientNameFormatterTests {
         ("boneless + skinless chicken", "Chicken"),
         ("boneless&skinless chicken", "Chicken"),
         ("fresh - peas", "Peas"),
+        ("fresh – peas", "Peas"),
     ])
     func joinedDescriptorsComeOff(input: String, expected: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
@@ -108,6 +112,8 @@ struct IngredientNameFormatterTests {
         ("freshly ground black pepper, or to taste", "Freshly Ground Black Pepper"),
         ("in öl eingelegte tomaten, gehackt", "In Öl Eingelegte Tomaten"),
         ("salt and black pepper", "Salt And Black Pepper"),
+        ("1 can 7 up", "Up"),
+        ("fresh, up to 2 lbs chicken", "Up To 2 Lbs Chicken"),
     ])
     func noteWordsInAFoodStay(input: String, expected: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
