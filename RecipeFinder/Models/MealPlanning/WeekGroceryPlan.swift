@@ -82,7 +82,7 @@ struct WeekGroceryPlan: Equatable {
     /// `store` is the one the list shows (nil: all): what's missing goes on a line on screen, never a hidden one.
     /// False when the list is unchanged.
     @MainActor @discardableResult
-    func add(to shopping: any ShoppingListManaging, at store: String? = nil) -> Bool {
+    func add(to shopping: any ShoppingListManaging, at store: String?) -> Bool {
         var changed = false
         for item in candidates {
             if shopping.topUp(name: item.name, quantity: item.quantity, unit: item.unit, at: store) { changed = true }

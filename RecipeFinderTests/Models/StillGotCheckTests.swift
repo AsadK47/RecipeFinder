@@ -198,7 +198,7 @@ struct StillGotCheckTests {
         let item = try #require(kitchen.items.first)
         let question = StillGotCheck.Question(item: item, needs: [need("coriander", 2, "bunch")], daysAtHome: 9)
 
-        question.answerNo(kitchen: kitchen, shopping: shopping)
+        question.answerNo(kitchen: kitchen, shopping: shopping, at: nil)
 
         #expect(!kitchen.hasItem("Coriander"))
         #expect(shopping.items.map { $0.name.lowercased() } == ["coriander"])
@@ -213,7 +213,7 @@ struct StillGotCheckTests {
         let item = try #require(kitchen.items.first)
         let question = StillGotCheck.Question(item: item, needs: [need("coriander", 2, "bunch")], daysAtHome: 9)
 
-        question.answerNo(kitchen: kitchen, shopping: shopping)
+        question.answerNo(kitchen: kitchen, shopping: shopping, at: nil)
 
         #expect(shopping.items.count == 1)
         #expect(shopping.items.first?.quantity == 2)

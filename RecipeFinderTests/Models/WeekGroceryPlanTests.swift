@@ -176,7 +176,7 @@ struct WeekGroceryPlanTests {
         let shopping = makeShopping(bought)
         let summary = WeekShoppingSummary(items: [line("courgette", needs, unit)], mealsCovered: 1, missingRecipeNames: [])
 
-        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping))
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping, at: nil))
 
         #expect(shopping.items.prefix(bought.count).map(\.id) == bought.map(\.id))
         #expect(shopping.items.prefix(bought.count).map(\.quantity) == bought.map(\.quantity))
@@ -193,7 +193,7 @@ struct WeekGroceryPlanTests {
         let shopping = makeShopping([bought])
         let summary = WeekShoppingSummary(items: [line("onion", 5)], mealsCovered: 1, missingRecipeNames: [])
 
-        WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping)
+        WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping, at: nil)
 
         #expect(shopping.items.map(\.stores) == [["Lidl"], ["Lidl"]])
         #expect(shopping.items.last?.category == shopping.items.first?.category)
@@ -252,7 +252,7 @@ struct WeekGroceryPlanTests {
         let kitchen = KitchenInventoryManager(storage: LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
                                               kitchenStore: InMemoryKitchenStore())
         let summary = WeekShoppingSummary(items: [line("onion", 2)], mealsCovered: 1, missingRecipeNames: [])
-        WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping)
+        WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping, at: nil)
         shopping.toggleItem(at: 0)
 
         kitchen.putAway(ShoppingListModel.boughtToPutAway(shopping.items))
@@ -286,9 +286,9 @@ struct WeekGroceryPlanTests {
         shopping.addItem(name: "Onion", quantity: 1, unit: "", category: nil)
         let summary = WeekShoppingSummary(items: [line("onion", 3), line("rice", 1)], mealsCovered: 2, missingRecipeNames: [])
 
-        WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping)
+        WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping, at: nil)
         let again = WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items)
-        again.add(to: shopping)
+        again.add(to: shopping, at: nil)
 
         let quantities = Dictionary(uniqueKeysWithValues: shopping.items.map { ($0.name.lowercased(), $0.quantity) })
         #expect(quantities == ["onion": 3, "rice": 1])

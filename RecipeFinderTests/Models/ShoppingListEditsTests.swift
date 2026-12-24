@@ -101,7 +101,7 @@ import Foundation
             items: needs.map { .init(name: $0, quantity: 1, unit: "") }, mealsCovered: 1, missingRecipeNames: [])
         let plan = WeekGroceryPlan(summary: summary, kitchenNames: [])
         let list = try makeList([ShoppingListModel(name: "Onion", quantity: 999)])
-        #expect(plan.add(to: list) == changes)
+        #expect(plan.add(to: list, at: nil) == changes)
         #expect(Set(list.items.map(\.name)) == Set(needs + ["Onion"]))
     }
 
@@ -364,7 +364,7 @@ import Foundation
         let list = try makeList([Self.boughtZucchini, Self.courgetteToBuy])
         let summary = WeekShoppingSummary(
             items: [.init(name: "Courgette", quantity: 5, unit: "")], mealsCovered: 1, missingRecipeNames: [])
-        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: list.items).add(to: list))
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: list.items).add(to: list, at: nil))
         #expect(list.items.map(\.quantity) == [2, 3])
         #expect(list.items.map(\.isChecked) == [true, false])
     }

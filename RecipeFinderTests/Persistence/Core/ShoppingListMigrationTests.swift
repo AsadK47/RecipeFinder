@@ -121,13 +121,13 @@ final class InMemoryShoppingListStore: ShoppingListStoring {
         let store = InMemoryShoppingListStore([ShoppingListModel(name: "Onion", isChecked: true, quantity: 2, category: "Produce")])
         storage.set(true, forKey: SyncPreference.key)
         let sut = manager(store)
-        plan(5, on: sut).add(to: sut)
+        plan(5, on: sut).add(to: sut, at: nil)
         sut.reload()
         #expect(sut.items.map(\.quantity) == [2, 3])
         #expect(sut.items.map(\.isChecked) == [true, false])
 
         if let toBuy = sut.items.firstIndex(where: { !$0.isChecked }) { sut.toggleItem(at: toBuy) }
-        plan(7, on: sut).add(to: sut)
+        plan(7, on: sut).add(to: sut, at: nil)
         sut.reload()
         #expect(sut.items.map(\.quantity) == [2, 3, 2])
         #expect(plan(7, on: sut).candidates.isEmpty)
@@ -162,7 +162,7 @@ final class InMemoryShoppingListStore: ShoppingListStoring {
         let store = InMemoryShoppingListStore([bought])
         storage.set(true, forKey: SyncPreference.key)
         let sut = manager(store)
-        plan(5, on: sut).add(to: sut)
+        plan(5, on: sut).add(to: sut, at: nil)
         sut.addItem(name: "Onion", at: "Lidl")
         sut.reload()
         #expect(sut.items.map(\.quantity) == [2, 3, 1])
@@ -173,11 +173,11 @@ final class InMemoryShoppingListStore: ShoppingListStoring {
     func withSyncOnOneTopUpFromTwoDevicesFolds(ticked: Bool) {
         let bought = ShoppingListModel(name: "Onion", isChecked: true, quantity: 2, category: "Produce")
         let here = manager(InMemoryShoppingListStore([bought]))
-        plan(5, on: here).add(to: here)
+        plan(5, on: here).add(to: here, at: nil)
         let mine = here.items
         let there = ShoppingListManager(storage: LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
                                         shoppingListStore: InMemoryShoppingListStore([bought]))
-        plan(5, on: there).add(to: there)
+        plan(5, on: there).add(to: there, at: nil)
         var both = mine + there.items.suffix(1)
         for index in both.indices where ticked { both[index].isChecked = true }
 

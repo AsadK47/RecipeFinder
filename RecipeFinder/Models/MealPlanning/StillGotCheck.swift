@@ -22,7 +22,7 @@ struct StillGotCheck: Equatable {
         /// on a line showing at `store` (nil: all).
         @MainActor
         func answerNo(
-            kitchen: any KitchenInventoryManaging, shopping: any ShoppingListManaging, at store: String? = nil
+            kitchen: any KitchenInventoryManaging, shopping: any ShoppingListManaging, at store: String?
         ) {
             kitchen.removeItem(item)
             let plan = WeekGroceryPlan(
