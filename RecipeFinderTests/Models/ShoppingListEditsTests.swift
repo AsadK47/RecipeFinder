@@ -203,6 +203,41 @@ import Foundation
         #expect(list.items.map(\.name) == [name])
     }
 
+    /// The names a collection of one-ingredient recipes lists.
+    private func collectionNames(_ foods: [String]) throws -> [String] {
+        let list = try makeList([])
+        _ = addCollection(foods.map { [$0] }, to: list)
+        return list.items.map(\.name)
+    }
+
+    @Test("A collection lists a food once, whatever each recipe says to do with it", arguments: [
+        ["Salt", "Salt, to taste", "Salt, for the marinade", "salt, or to taste", "Salt, if using unsalted butter"],
+        ["Onion", "Onion, chopped", "Onion, peeled and cut into chunks", "Onion, finely sliced, to serve, optional"],
+        ["Plain flour", "Plain flour, plus extra for dusting", "Plain flour, divided", "Plain flour,"],
+    ])
+    func aCollectionListsAFoodOnceWhateverItsNote(foods: [String]) throws {
+        #expect(try collectionNames(foods) == [foods[0].capitalized])
+    }
+
+    @Test("Counts of one food with different notes add up from a collection")
+    func aCollectionAddsUpCountsAcrossNotes() throws {
+        let list = try makeList([])
+        _ = addCollection([["Onion, diced"], ["Onion, thinly sliced"], ["Onion"]], to: list)
+        #expect(list.items.map(\.quantity) == [3])
+    }
+
+    /// A clause can name another food or which kind to buy; losing it would send the cook home with the wrong thing.
+    @Test("A collection keeps a clause that says what to buy", arguments: [
+        "Butter, or ghee", "Salt, black pepper", "Soy sauce, not dark", "Soy sauce, dark", "Tomatoes, canned",
+        "Rosemary, dried and crushed", "Butter, unsalted", "Chicken thighs, bone-in and skin-on", "Tuna, in water",
+        "Peaches, without added sugar", "Chicken, with skin", "Flour, plus cornflour", "Dates, pitted",
+        "Skinless, boneless chicken thighs", "Kombu (2 pieces, soaked)", "Garlic, minced (about 3 cloves)",
+        "Frozen, chopped", "Salt and ground black pepper",
+    ])
+    func aCollectionKeepsWhatAClauseSaysToBuy(name: String) throws {
+        #expect(try collectionNames([name]) == [name.capitalized])
+    }
+
     // MARK: - Cupboard measures: spoons and pinches ask for one jar or bottle, whatever else needs the food
 
     private static let oliveOil = Ingredient(baseQuantity: 1, unit: "tbsp", name: "Olive Oil")
