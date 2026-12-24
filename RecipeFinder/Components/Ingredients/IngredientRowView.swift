@@ -166,9 +166,11 @@ struct IngredientRowView: View {
         canEdit && amount.quantity == nil && amount.unit == nil && ingredient.isMissingAmount
     }
 
-    /// What VoiceOver reads for the "Add amount" button.
+    /// What VoiceOver reads for the "Add amount" button: the food, or the line as written when it names none
+    /// ("Frozen, thawed").
     nonisolated static func addAmountLabel(for ingredient: Ingredient) -> String {
-        "Add amount for \(ingredient.mainIngredientName)"
+        let food = ingredient.mainIngredientName
+        return "Add amount for \(food.isEmpty ? ingredient.displayName : food)"
     }
 }
 

@@ -137,10 +137,13 @@ struct IngredientNameFormatter {
         return kept.isEmpty ? nil : kept.joined(separator: ", ")
     }
     
-    /// Whether a clause holds no food: note words alone, or after a comma, note words and a phrase like "to taste".
+    /// Whether a clause holds no food: note words alone, joined or not ("well-drained"), or after a comma, note words
+    /// and a phrase like "to taste".
     private static func isNote(_ clause: String, afterComma: Bool) -> Bool {
         let rest = clause.components(separatedBy: .whitespaces).map(plainWord)
-            .drop { $0.isEmpty || noteWords.contains($0) }
+            .drop { word in
+                noteWords.contains(word) || word.split(whereSeparator: { "-/".contains($0) }).allSatisfy { noteWords.contains(String($0)) }
+            }
         guard let next = rest.first else { return true }
         return afterComma && noteOpeners.contains(next)
     }
@@ -149,18 +152,16 @@ struct IngredientNameFormatter {
         word.trimmingCharacters(in: .punctuationCharacters).lowercased()
     }
 
-    /// Drops the descriptors a name opens with, and the "and" or "or" joining them ("fresh or dried noodles").
+    /// Drops the descriptors a name opens with, and whatever joins them ("fresh or dried noodles", "boneless & skinless
+    /// chicken", "fresh/frozen peas").
     private static func removeLeadingPrepWords(_ text: String) -> String {
-        var words = text.components(separatedBy: .whitespaces)
-        
-        while let firstWord = words.first.map(plainWord) {
-            if preparationKeywords.contains(firstWord) || firstWord == "and" || firstWord == "or" {
-                words.removeFirst()
-            } else {
-                break
-            }
-        }
-        
-        return words.joined(separator: " ")
+        text.components(separatedBy: .whitespaces)
+            .drop { word in word.split(separator: "/").allSatisfy { isDescriptorOrJoiner(String($0)) } }
+            .joined(separator: " ")
+    }
+
+    private static func isDescriptorOrJoiner(_ word: String) -> Bool {
+        let plain = plainWord(word)
+        return word == "&" || plain == "and" || plain == "or" || preparationKeywords.contains(plain)
     }
 }
