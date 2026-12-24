@@ -70,6 +70,8 @@ struct IngredientNameFormatterTests {
         ("canned, drained (400 g) chickpeas", "Chickpeas"),
         ("canned (in juice) pineapple", "Pineapple"),
         ("1 can (400g) chopped tomatoes (drained)", "Tomatoes"),
+        ("2 cups (250g) all-purpose (plain) flour", "Flour"),
+        ("1 can (400g) whole (peeled) tomatoes", "Tomatoes"),
     ])
     func foodBehindABracketIsFound(input: String, expected: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
@@ -89,8 +91,17 @@ struct IngredientNameFormatterTests {
 
     @Test("A note behind a bracket is not the food", arguments: [
         "frozen (thawed) for 2 hours", "fresh (or frozen), to taste", "frozen (thawed) and drained", "fresh (or frozen",
+        "frozen (thawed) before using",
     ])
     func aNoteBehindABracketIsNoFood(input: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized).isEmpty)
+    }
+
+    /// Groceries then lists the line as written, so the coriander isn't lost.
+    @Test("A food inside the bracket is not replaced by the word behind it", arguments: [
+        "fresh (coriander) leaves", "grated (parmesan) extra", "minced (beef) 500 g",
+    ])
+    func aFoodInsideABracketGivesNoName(input: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized).isEmpty)
     }
 

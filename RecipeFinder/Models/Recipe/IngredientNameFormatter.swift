@@ -22,9 +22,12 @@ struct IngredientNameFormatter {
 
     /// Words that open a note after a comma ("to taste", "cut into chunks", "rinsed under cold water").
     private static let noteOpeners: Set<String> = [
-        "as", "at", "for", "from", "if", "in", "into", "not", "overnight", "plus", "to", "under", "until",
+        "as", "at", "before", "for", "from", "if", "in", "into", "not", "overnight", "plus", "to", "under", "until",
         "with", "without",
     ]
+
+    /// Brackets read per name; each pass rereads the name, so a damaged one with thousands must not stall a list.
+    private static let maxBrackets = 5
 
     // NSRegularExpression is expensive to construct — cache once instead of allocating per ingredient row.
     private static let leadingRangeRegex = try? NSRegularExpression(pattern: #"^[-–]\s+"#, options: [])
@@ -77,15 +80,14 @@ struct IngredientNameFormatter {
         // A bracket ends the name ("butter (1 stick), softened") once a food stands before it. After the amount alone
         // ("1 can (400g) chopped tomatoes") or descriptors alone ("fresh (or frozen) peas") the food is behind it. A
         // count unit with nothing else ("6 cloves (whole)") is the food itself.
-        while let open = result.firstIndex(of: "(") {
+        for _ in 0..<maxBrackets {
+            guard let open = result.firstIndex(of: "(") else { break }
             let before = String(result[..<open]).trimmingCharacters(in: .whitespaces)
-            guard firstFood(in: before) == nil, let close = closingBracket(in: result, from: open) else {
+            guard firstFood(in: before) == nil, let behind = textBehindBracket(in: result, from: open, before: before) else {
                 result = before
                 break
             }
-            let behind = String(result[result.index(after: close)...]).trimmingCharacters(in: .whitespaces)
-            // The comma keeps a note behind the bracket a note ("frozen (thawed) for 2 hours").
-            result = before.isEmpty ? behind : before + ", " + behind
+            result = behind
         }
         if result.isEmpty, let countUnitWord { result = countUnitWord }
 
@@ -113,7 +115,23 @@ struct IngredientNameFormatter {
             .first { !isNote($0.text, afterComma: $0.index > 0) }?.text
     }
 
-    /// The ")" that closes the bracket at `open`, nested ones skipped; the last ")" when they don't pair up.
+    /// What's left to read once the bracket at `open` is gone, or nil when it holds the food ("fresh (coriander) leaves").
+    private static func textBehindBracket(in text: String, from open: String.Index, before: String) -> String? {
+        guard let last = text[open...].lastIndex(of: ")") else { return nil }
+        let close = closingBracket(in: text, from: open) ?? last
+        let behind = String(text[text.index(after: close)...]).trimmingCharacters(in: .whitespaces)
+        if before.isEmpty {
+            // "(250g) all-purpose (plain) flour": the food is behind the last bracket when there is one there.
+            let tail = String(text[text.index(after: last)...]).trimmingCharacters(in: .whitespaces)
+            return firstFood(in: tail) == nil ? behind : tail
+        }
+        let inside = String(text[text.index(after: open)..<close])
+        guard inside.contains(where: \.isNumber) || isNote(inside, afterComma: true) else { return nil }
+        // The comma keeps a note behind the bracket a note ("frozen (thawed) for 2 hours").
+        return before + ", " + behind
+    }
+
+    /// The ")" that closes the bracket at `open`, nested ones skipped.
     private static func closingBracket(in text: String, from open: String.Index) -> String.Index? {
         var depth = 0
         for index in text[open...].indices {
@@ -121,7 +139,7 @@ struct IngredientNameFormatter {
             if text[index] == ")" { depth -= 1 }
             if depth == 0 { return index }
         }
-        return text[open...].lastIndex(of: ")")
+        return nil
     }
 
     /// The one comparison key for matching an ingredient against anything (pantry, substitutes, nutrition): the main
