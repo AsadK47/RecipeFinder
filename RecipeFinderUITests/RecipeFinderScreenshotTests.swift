@@ -1463,7 +1463,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.buttons["sheet.close"].firstMatch.tap()
         XCTAssertTrue(addField.waitForNonExistence(timeout: 5), "The stores sheet should close with ✕.")
 
-        // Typed while a store shows, an item is set to that store.
+        // A typed item has no store and shows at every one, so set it to the full store: the other then has nothing.
         checkpoint(app, "pick the store with an item")
         app.buttons[full].tap()
         let item = "Stores test item"
@@ -1472,6 +1472,22 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         field.typeText("\(item)\n")
         dismissBadgeSheet(app)
         XCTAssertTrue(app.staticTexts[item].waitForExistence(timeout: 5), "\(full) should list what was typed there.")
+        app.buttons["Store options"].tap()
+        let choose = app.buttons["Choose Items for \(full)…"]
+        checkpoint(app, "choose the store's items")
+        XCTAssertTrue(choose.waitForExistence(timeout: 5), "The store's ⋯ should offer to choose its items.")
+        choose.tap()
+        let sheetBar = app.navigationBars["Buy at \(full)"]
+        XCTAssertTrue(sheetBar.waitForExistence(timeout: 5), "Choosing items should open its sheet.")
+        // The list behind has a tick with the same label, so look inside the sheet alone (found by its footer).
+        let sheetList = app.collectionViews
+            .containing(NSPredicate(format: "label BEGINSWITH 'Unticked items with no store'")).firstMatch
+        let assign = sheetList.buttons[item]
+        XCTAssertTrue(assign.waitForExistence(timeout: 5), "The sheet should list the item.")
+        let assigned = sheetList.buttons.matching(NSPredicate(format: "label == %@ AND isSelected == true", item)).firstMatch
+        assertVisibleChange(app, "Tapping sets the item to \(full)", .appears(assigned)) { assign.tap() }
+        app.buttons["sheet.close"].firstMatch.tap()
+        XCTAssertTrue(sheetBar.waitForNonExistence(timeout: 5), "The store's sheet should close with ✕.")
         app.buttons[empty].tap()
 
         let add = app.buttons["groceries.fromPlan.add"]
@@ -1490,10 +1506,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(no.waitForExistence(timeout: 5), "A store with nothing to buy should still ask about old food.")
         settle()
         snap(app, "60b-groceries-empty-store-still-got")
-        assertVisibleChange(app, "No, add it fills the store's list", .disappears(nothing)) { no.tap() }
+        let row = app.staticTexts.matching(identifier: "groceries.row.name").firstMatch
+        assertVisibleChange(app, "No, add it lists the food at the store", .disappears(nothing), .appears(row)) { no.tap() }
         dismissBadgeSheet(app)
 
-        // Leave the shared simulator without this test's stores and items.
+        // Leave the shared simulator on All, without this test's stores and items.
+        app.buttons["All"].firstMatch.tap()
         openStoresSheet(app)
         for name in [full, empty] {
             app.buttons["Delete \(name)"].tap()
@@ -1520,13 +1538,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     /// Clears To buy whatever shows: `clearGroceries` stops at the plan's card, which can sit above a full list.
     @MainActor
     private func clearAllGroceries(_ app: XCUIApplication) {
-        checkpoint(app, "clear all groceries")
-        app.buttons["groceries.more"].tap()
-        let clear = app.buttons["Clear groceries"]
-        XCTAssertTrue(clear.waitForExistence(timeout: 5), "To buy's menu should offer Clear groceries.")
-        clear.tap()
-        let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clear all items'")).firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Clearing should ask to confirm.")
+        let confirm = askToClearGroceries(app)
         assertVisibleChange(app, "Clear all items closes its question", .disappears(confirm)) { confirm.tap() }
         XCTAssertTrue(app.staticTexts.matching(identifier: "groceries.row.name").firstMatch.waitForNonExistence(timeout: 5),
                       "Clearing should leave no items.")
@@ -1883,13 +1895,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         if app.buttons["groceries.fromPlan.add"].waitForExistence(timeout: 3)
             || app.staticTexts["Your groceries list is empty"].exists
             || app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Nothing to buy at'")).firstMatch.exists { return }
-        app.buttons["groceries.more"].tap()
-        let clear = app.buttons["Clear groceries"]
-        checkpoint(app, "clear groceries")
-        XCTAssertTrue(clear.waitForExistence(timeout: 5), "To buy's menu should offer Clear groceries.")
-        clear.tap()
-        let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clear all items'")).firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Clearing should ask to confirm.")
+        let confirm = askToClearGroceries(app)
         // F3: the list empties — the plan's card, the empty message or a store's "Nothing to buy at …" takes its place.
         let emptied = app.descendants(matching: .any).matching(NSPredicate(format:
             "identifier == 'groceries.fromPlan.add' OR label == 'Your groceries list is empty' OR label BEGINSWITH 'Nothing to buy at'"
@@ -1897,6 +1903,19 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         assertVisibleChange(app, "Clear all items empties To buy", .disappears(confirm), .appears(emptied)) {
             confirm.tap()
         }
+    }
+
+    /// To buy's ⋯ › Clear groceries; returns the question's "Clear all items" button, on screen.
+    @MainActor
+    private func askToClearGroceries(_ app: XCUIApplication) -> XCUIElement {
+        app.buttons["groceries.more"].tap()
+        let clear = app.buttons["Clear groceries"]
+        checkpoint(app, "clear groceries")
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "To buy's menu should offer Clear groceries.")
+        clear.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clear all items'")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Clearing should ask to confirm.")
+        return confirm
     }
 
     /// Lets images load and any toast fade before the shot.
