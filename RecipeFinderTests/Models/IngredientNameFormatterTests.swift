@@ -144,6 +144,7 @@ struct IngredientNameFormatterTests {
         ("canned, in water added salt chickpeas", "Chickpeas"),
         ("canned, in salt brine olives", "Olives"),
         ("canned, without salt water chestnuts", "Water Chestnuts"),
+        ("canned, without sugar added water chestnuts", "Water Chestnuts"),
         ("canned, in water chestnuts", "Chestnuts"),
     ])
     func foodBehindAPackingNoteIsFound(input: String, expected: String) {

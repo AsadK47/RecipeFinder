@@ -64,13 +64,17 @@ struct IngredientNameFormatter {
     ]
     /// Words behind a packing note that carry it on ("in water no salt added", "in oil of choice", "in a water bath").
     private static let packingNoteEndings: Set<String> = [
-        "added", "bath", "instead", "no", "of", "over", "preferably", "rather", "till",
+        "added", "bath", "instead", "no", "of", "over", "preferably", "rather", "til", "till",
     ]
     /// What the packing may be ("in water lightly salted"); before a food they stay ("salted peanuts").
-    private static let packingStates: Set<String> = ["salted", "sweetened"]
-    /// Packing words that only say which liquid it is when one follows ("in salt water", "in sugar syrup").
-    private static let dissolvedWords: Set<String> = ["salt", "sugar"]
-    private static let dissolvingLiquids: Set<String> = ["water", "brine", "syrup"]
+    private static let packingStates: Set<String> = ["salted", "slightly", "sweetened"]
+    /// Foods that open with a packing word ("in water water chestnuts"). Closed: other packing words in a row are more
+    /// packing ("in water salt tuna").
+    private static let foodsOpeningWithPacking: [String: Set<String>] = [
+        "salt": ["beef", "cod", "fish", "pork"],
+        "sugar": ["snap", "snaps"],
+        "water": ["chestnut", "chestnuts", "spinach"],
+    ]
 
     /// Brackets read per name; each pass rereads the name, so a damaged one with thousands must not stall a list.
     private static let maxBrackets = 5
@@ -256,39 +260,32 @@ struct IngredientNameFormatter {
     /// ("in water or broth", "in water 400 g") or names something else ("in light coconut milk").
     private static func foodInPackingClause(_ clause: String) -> String? {
         let words = clause.split(whereSeparator: \.isWhitespace).map(String.init).drop { isNoteWord(plainWord($0)) }
-        guard let opener = words.first.map(plainWord), opener == "in" || opener == "without",
-              let end = endOfPacking(in: words.dropFirst(), isLiquid: opener == "in") else { return nil }
-        let behind = words[end...]
-        guard let next = behind.first.map(plainWord), !next.isEmpty, !joiners.contains(next),
-              !packingNoteEndings.contains(next), !behind.contains(where: { $0.contains(where: \.isNumber) }),
-              !behind.allSatisfy({ saysHowPacked(plainWord($0)) }), !behind.contains(where: { plainWord($0) == "added" })
-        else { return nil }
-        let food = removeLeadingPrepWords(behind.joined(separator: " "))
-        return isNote(food, afterComma: true) ? nil : food
-    }
-
-    /// Where the packing stops: behind its first packing word, or behind the next one when a joiner leads there ("in oil
-    /// or brine"), so a food that opens with a packing word stays whole ("in water water chestnuts").
-    private static func endOfPacking(in words: ArraySlice<String>, isLiquid: Bool) -> Int? {
+        guard let opener = words.first.map(plainWord), opener == "in" || opener == "without" else { return nil }
         var end: Int?
-        var expectsPacking = true
-        for index in words.indices {
+        for index in words.indices.dropFirst() {
             let word = plainWord(words[index])
-            if joiners.contains(word) {
-                expectsPacking = true
-            } else if expectsPacking, packingWords.contains(word) {
-                end = index + 1
+            if packingWords.contains(word) {
                 let next = words[(index + 1)...].first.map(plainWord) ?? ""
-                expectsPacking = isLiquid && dissolvedWords.contains(word) && dissolvingLiquids.contains(next)
-            } else if !expectsPacking || !packingQualifiers.contains(word) {
+                // The first packing word is always the packing: "in water chestnuts" are chestnuts.
+                if end != nil, foodsOpeningWithPacking[word]?.contains(next) == true {
+                    end = index
+                    break
+                }
+                end = index + 1
+            } else if !packingQualifiers.contains(word), !joiners.contains(word) {
                 break
             }
         }
-        return end
-    }
-
-    private static func saysHowPacked(_ word: String) -> Bool {
-        packingWords.contains(word) || packingQualifiers.contains(word) || packingStates.contains(word) || isNoteWord(word)
+        guard let end else { return nil }
+        let behind = words[end...]
+        guard let next = behind.first.map(plainWord), !next.isEmpty, !joiners.contains(next),
+              !packingNoteEndings.contains(next), !behind.contains(where: { $0.contains(where: \.isNumber) }),
+              !behind.map(plainWord).allSatisfy({
+                  packingQualifiers.contains($0) || packingStates.contains($0) || isNoteWord($0)
+              })
+        else { return nil }
+        let food = removeLeadingPrepWords(behind.joined(separator: " "))
+        return isNote(food, afterComma: true) ? nil : food
     }
 
     /// What's left to read once the bracket at `open` is gone, or nil when it holds the food ("fresh (coriander) leaves").
