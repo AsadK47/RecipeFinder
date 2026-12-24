@@ -209,6 +209,16 @@ struct ShopTripTests {
         #expect(partly.map(\.id) == done.map(\.id))
     }
 
+    @Test("Undoing a tick in the shop leaves what was bought before ticked; a row ticked before the trip unticks whole")
+    func undoKeepsWhatWasBoughtBefore() {
+        let bought = item("Onion", "Produce", checked: true, quantity: 2)
+        let more = item("Onion", "Produce", checked: true, quantity: 3)
+        let row = ShopTrip(items: [bought, more], store: nil).rows.first
+
+        #expect(row?.idsToToggle(tickedThisTrip: [more.id]) == [more.id])
+        #expect(row?.idsToToggle(tickedThisTrip: []) == [bought.id, more.id])
+    }
+
     @Test("The same food filed in two aisles stays two rows, each in its own aisle")
     func sameNameInTwoAislesStaysApart() {
         let trip = ShopTrip(items: [item("Carrots", "Pantry"), item("Carrots", "Produce")], store: nil)

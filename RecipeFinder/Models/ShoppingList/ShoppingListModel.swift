@@ -97,10 +97,25 @@ extension ShoppingListModel {
         "\(name.nameKey)|\(UnitConversion.canonicalUnit(unit))"
     }
 
-    /// What iCloud sync folds by: lines still to buy fold by `sameItemKey`. A ticked line never folds, because it's an
-    /// amount already bought: folded into the rest still to buy, the plan would ask for it again.
-    var syncFoldKey: AnyHashable {
-        isChecked ? AnyHashable(id) : AnyHashable(sameItemKey)
+    /// What iCloud sync folds by: `sameItemKey`, but a top-up stays apart from what was bought before it (folded into
+    /// one, the plan would ask for the bought part again), while the same top-up made on two devices is one line.
+    /// Never depends on the tick, which can arrive late: a key that changed could delete a row another device keeps.
+    var syncFoldKey: String {
+        topUpNumber == 0 ? sameItemKey : "\(sameItemKey)|\(topUpNumber)"
+    }
+
+    /// 0 for an ordinary line, 1 for the first top-up of a bought food, 2 for a top-up of that… Kept in the id
+    /// (UUID version 8 is free for an app's own use; `UUID()` makes version 4), so it needs no new stored field.
+    var topUpNumber: Int {
+        id.uuid.6 >> 4 == 8 ? Int(id.uuid.15) : 0
+    }
+
+    /// A new id that says which top-up its line is (`topUpNumber`).
+    static func topUpID(_ number: Int) -> UUID {
+        var bytes = UUID().uuid
+        bytes.6 = (bytes.6 & 0x0F) | 0x80
+        bytes.15 = UInt8(clamping: number)
+        return UUID(uuid: bytes)
     }
 
     /// This item with what copies of it from other devices add. Order-free, so every device folds the same:

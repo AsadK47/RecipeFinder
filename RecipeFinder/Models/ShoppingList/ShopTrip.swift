@@ -7,7 +7,7 @@ struct ShopTrip: Equatable {
 
     /// One thing to pick up: every list item with this name (case and spaces ignored) in this aisle.
     struct Row: Identifiable, Equatable {
-        /// The first of `items` in list order — not tick order, so the row keeps its id and amount as it's ticked.
+        /// The first of `items` in list order — not tick order, so the row keeps its id as it's ticked.
         let first: ShoppingListModel
         let items: [ShoppingListModel]
 
@@ -43,6 +43,12 @@ struct ShopTrip: Equatable {
         /// The items a tap flips: unticked ones when the row isn't done yet, else all of them (untick the row).
         var idsToToggle: [UUID] {
             isChecked ? items.map(\.id) : items.filter { !$0.isChecked }.map(\.id)
+        }
+
+        /// `idsToToggle`, but unticking a row undoes this trip's ticks alone: what was bought before stays ticked.
+        func idsToToggle(tickedThisTrip: Set<UUID>) -> [UUID] {
+            let undone = idsToToggle.filter { tickedThisTrip.contains($0) }
+            return isChecked && !undone.isEmpty ? undone : idsToToggle
         }
     }
 

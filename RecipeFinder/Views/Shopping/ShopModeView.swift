@@ -145,10 +145,10 @@ struct ShopModeView: View {
         .accessibilityIdentifier("shop.row")
     }
 
-    /// A merged row ticks (or unticks) every item in it, so "Carrots 454 g + 2 cups" goes in the basket in one tap.
+    /// A merged row ticks every item in it (and a second tap undoes those ticks), so "Carrots 454 g + 2 cups" goes in the basket in one tap.
     private func toggle(_ row: ShopTrip.Row) {
         let now = Date()
-        for id in row.idsToToggle {
+        for id in row.idsToToggle(tickedThisTrip: Set(tripTicks.ticks.map(\.itemID))) {
             guard let index = shopping.items.firstIndex(where: { $0.id == id }) else { continue }
             tripTicks.toggled(shopping.items[index], at: now)
             shopping.toggleItem(at: index)

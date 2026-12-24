@@ -111,15 +111,43 @@ final class InMemoryShoppingListStore: ShoppingListStoring {
         #expect(store.items.map(\.id) == [peas.id, low])
     }
 
-    @Test("With sync on, what's bought stays beside more of it, still to buy or bought later", arguments: [false, true])
-    func withSyncOnABoughtLineIsNotFolded(laterBought: Bool) {
-        let bought = ShoppingListModel(name: "Onion", isChecked: true, quantity: 2, category: "Produce")
-        let more = ShoppingListModel(name: "Onion", isChecked: laterBought, quantity: 3, category: "Produce")
-        let store = InMemoryShoppingListStore([bought, more])
+    private func plan(_ onions: Int, on list: ShoppingListManager) -> WeekGroceryPlan {
+        let need = WeekShoppingSummary.Item(name: "Onion", quantity: onions, unit: "")
+        let summary = WeekShoppingSummary(items: [need], mealsCovered: 1, missingRecipeNames: [])
+        return WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: list.items)
+    }
+
+    @Test func withSyncOnEachTopUpOfABoughtFoodStaysItsOwnLine() {
+        let store = InMemoryShoppingListStore([ShoppingListModel(name: "Onion", isChecked: true, quantity: 2, category: "Produce")])
         storage.set(true, forKey: SyncPreference.key)
         let sut = manager(store)
-        #expect(sut.items == [bought, more])
-        #expect(store.items == [bought, more])
+        plan(5, on: sut).add(to: sut)
+        sut.reload()
+        #expect(sut.items.map(\.quantity) == [2, 3])
+        #expect(sut.items.map(\.isChecked) == [true, false])
+
+        if let toBuy = sut.items.firstIndex(where: { !$0.isChecked }) { sut.toggleItem(at: toBuy) }
+        plan(7, on: sut).add(to: sut)
+        sut.reload()
+        #expect(sut.items.map(\.quantity) == [2, 3, 2])
+        #expect(plan(7, on: sut).candidates.isEmpty)
+    }
+
+    @Test("The same top-up made on two devices is one line, ticked or not", arguments: [false, true])
+    func withSyncOnOneTopUpFromTwoDevicesFolds(ticked: Bool) {
+        let bought = ShoppingListModel(name: "Onion", isChecked: true, quantity: 2, category: "Produce")
+        let here = manager(InMemoryShoppingListStore([bought]))
+        plan(5, on: here).add(to: here)
+        let mine = here.items
+        let there = ShoppingListManager(storage: LocalStore(userDefaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+                                        shoppingListStore: InMemoryShoppingListStore([bought]))
+        plan(5, on: there).add(to: there)
+        var both = mine + there.items.suffix(1)
+        for index in both.indices where ticked { both[index].isChecked = true }
+
+        let store = InMemoryShoppingListStore(both)
+        storage.set(true, forKey: SyncPreference.key)
+        #expect(manager(store).items.map(\.quantity) == [2, 3])
     }
 
     @Test func withSyncOffTwoItemsWithTheSameNameAreLeftAlone() {

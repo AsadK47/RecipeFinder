@@ -119,7 +119,7 @@ runs on the kept copy. `CookingStreakManager` uses the older one-shot `LegacyBlo
 - **`SyncRules`** (`MirroredSnapshot.SyncRules.iCloudRules`) flip each list from "kept copy wins" to "store wins":
   saves apply this device's edits on top of the store (`SyncMerge.applyEdits`), and a kept copy is only ever added to
   the store (`SyncMerge.addKeptCopy`), never replaces it. Rows with different ids that mean the same thing (e.g. the
-  same grocery added on two devices) fold into the lowest-ranked row (`SyncMerge.foldSameThing`); a ticked grocery never folds, it counts as bought.
+  same grocery added on two devices) fold into the lowest-ranked row (`SyncMerge.foldSameThing`); a top-up of a bought grocery (`ShoppingListModel.topUpNumber`) folds only with the same top-up.
 - **Built-in recipe duplicates.** Bundled recipes have fixed ids on every device; `RecipeCopyMerge` folds the copies,
   keeping the one with the lowest CloudKit record name and merging cooks, favourite, rating, photos and *Add to my recipes* (`isSampleRecipe` off if any copy is).
   `RecipeStore.load()` runs `mergeSyncedRecipeCopies` then `RecipeCopyMerge.oneCopyEach`.

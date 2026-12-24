@@ -94,7 +94,7 @@ final class ShoppingListManager: ShoppingListManaging {
                 storage: storage,
                 store: shoppingListStore,
                 id: { $0.id },
-                sameThing: .init(key: { $0.syncFoldKey }, rank: { $0.id.uuidString }, fold: { $0.folding($1) })
+                sameThing: .init(key: { AnyHashable($0.syncFoldKey) }, rank: { $0.id.uuidString }, fold: { $0.folding($1) })
             )
         )
         self.storesMirror = MirroredSnapshot(

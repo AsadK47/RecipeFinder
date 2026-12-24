@@ -16,8 +16,9 @@ extension ShoppingListModel {
         }
         if updated[index].isChecked, keepingBought {
             let bought = updated[index]
+            let topUps = lineIndices(name: name, unit: unit, in: items).map { items[$0].topUpNumber }
             updated.append(ShoppingListModel(
-                name: bought.name, quantity: quantity, unit: bought.unit, category: bought.category, stores: bought.stores))
+                id: topUpID((topUps.max() ?? 0) + 1), name: bought.name, quantity: quantity, unit: bought.unit, category: bought.category, stores: bought.stores))
             return (updated, true)
         }
         if updated[index].isChecked {
@@ -41,12 +42,17 @@ extension ShoppingListModel {
     /// Same key as Groceries' ✓ (`strictFoodKey`), so "Courgette" tops up a listed "Zucchini" the ✓ calls added.
     /// A line still to buy comes before a ticked one, so what's bought stays ticked while the food has a line to buy.
     private static func lineIndex(name: String, unit: String, in items: [ShoppingListModel]) -> Int? {
+        let matches = lineIndices(name: name, unit: unit, in: items)
+        return matches.first { !items[$0].isChecked } ?? matches.first
+    }
+
+    /// Every line of a food in this unit.
+    private static func lineIndices(name: String, unit: String, in items: [ShoppingListModel]) -> [Int] {
         let foodKey = IngredientNormalizer.strictFoodKey(name)
         let unitKey = UnitConversion.canonicalUnit(unit)
-        let matches = items.indices.filter {
+        return items.indices.filter {
             IngredientNormalizer.strictFoodKey(items[$0].name) == foodKey && UnitConversion.canonicalUnit(items[$0].unit) == unitKey
         }
-        return matches.first { !items[$0].isChecked } ?? matches.first
     }
 
     /// What *Put away* moves At home: ticked one-off items (staples stay on the list for next time).
