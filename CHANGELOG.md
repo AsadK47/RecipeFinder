@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · Clearer names for "boneless & skinless" · 59980c88
+- For you: an ingredient written as "boneless & skinless chicken thighs" now goes on your list as Chicken Thighs, and VoiceOver's Add amount button always says which line it's for.
+- Behind the build: 11 checks failed on the old code before passing on the new, and a comparison of all 2,467 built-in ingredient names found every one unchanged.
+
 ## 2026-12-24 · Groceries feels different when a line is full · ae605d34
 - For you: add a food that's already at its limit on your list and your phone gives a warning buzz, with what you typed kept in the field.
 - Behind the build: 2 new checks failed with the fix taken out and passed with it in, and a review read every place that adds to your list.

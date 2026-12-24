@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-24 · A line with no food is named as written (59980c88)
+The Add amount label falls back to `displayName` in `IngredientRowView.addAmountLabel`, not in `mainIngredientName`, because Groceries, kitchen match and nutrition rely on that being empty when a line names no food. Descriptors split on "/" only: splitting on "-" could break a food such as "dry-cured ham"; notes split on both, since every part must be a note word. "Find substitute for" is unchanged: no food means no substitutes, so its button isn't shown. Pre-mortem: (1) a food joined by a symbol is lost → `joinedFoodsStayWhole`; (2) a bundled name changes → `BundledAisleSnapshotTests`; (3) the label is still empty → `addAmountLabelNamesTheLine`.
+
 ## 2026-12-24 · A full grocery line warns and keeps the typed text (ae605d34)
 `addItem(name:)` and the plan's `add(to:)` return whether the list changed, and `HapticManager.added(_:)` picks the haptic. The typed text stays, as At home does for a food already there, so the suggestion's ✓ explains it. The plan's card nearly always has room, because it subtracts what's listed; it is covered for a list that fills up between reading and tapping. Pre-mortem: (1) a normal add warns → `addingByNameSaysWhetherTheListChanged`; (2) the card warns although some items joined → `addingThePlanSaysWhetherAnythingJoined`; (3) the field still clears at the limit → by reading, no test sees the view. Accepted: Inbox (mmm).
 
