@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-24 01:35 Inbox 🟡 Damaged amounts (fff) no success haptic when a full line refuses the item: `agent/full-line-haptic`, red proof `-red`. Pre-mortem: (1) a normal add buzzes a warning or keeps its text → `addingByNameSaysWhetherTheListChanged`; (2) the plan's card warns although some items joined → `addingThePlanSaysWhetherAnythingJoined`; (3) typing at the limit still clears the field → by reading, no test sees the view.
 - ✅ builder agent 2026-12-24 00:35 (took over from 23:35) Inbox 🟡 Damaged amounts (iii) light and dark soy sauce list apart: `agent/dark-soy-own-line-2` **landed** bdac7601 (green 51458181713 att 4; red run 51443929840 still queued; BACKLOG Log). Leftovers `agent/dark-soy-own-line`, `-red`, `-2`.
 - ✅ builder agent 2026-12-23 20:35 Inbox 🟡 Damaged amounts (eee) a leftover note is no food: `agent/note-is-no-food` **landed** ac404c25 (green 51433099624 att 2; BACKLOG Log). Leftovers `agent/note-is-no-food`, `-red`.
 - ✅ builder agent 2026-12-23 19:35 (took over from 18:35) Inbox 🟡 Damaged amounts (ddd) cupboard measures from several recipes: `agent/cupboard-measures-once` **landed** 95083d4f (green 51409658973 att 2; BACKLOG Log). Leftovers `agent/cupboard-measures-once`, `-red`, `-red2`.
