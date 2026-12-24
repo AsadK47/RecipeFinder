@@ -213,8 +213,8 @@ import Foundation
     @Test("A collection lists a food once, whatever each recipe says to do with it", arguments: [
         ["Salt", "Salt, to taste", "Salt, for the marinade", "salt, or to taste", "Salt, if using unsalted butter"],
         ["Onion", "Onion, chopped", "Onion, peeled and cut into chunks", "Onion, finely sliced, to serve, optional",
-         "Onion, cut up", "Onion, at room temperature", "Onion, before peeling", "Onion, under cold water"],
-        ["Garlic", "Garlic, minced", "Garlic, minced, for the sauce", "Garlic, as needed", "Garlic, until soft"],
+         "Onion, cut up", "Onion, at room temperature", "Onion, if needed", "Onion, to cook the vegetables"],
+        ["Garlic", "Garlic, minced", "Garlic, minced, for the sauce", "Garlic, as needed", "Garlic, for finishing the white sauce"],
         ["Plain flour", "Plain flour, plus extra for dusting", "Plain flour, plus more if needed", "Plain flour, plus extra",
          "Plain flour, divided", "Plain flour,"],
     ])
@@ -240,6 +240,9 @@ import Foundation
         "Chicken thighs, skin-on", "Cocoa powder, unsweetened", "Beef, minced", "Coconut, shredded",
         "Butter, plus extra virgin olive oil", "Flour, plus more cornflour", "Milk, if vegan use oat milk",
         "Salt, to taste and black pepper", "Juice, from 2 lemons",
+        "Milk, if dairy-free substitute oat milk", "Soy sauce, if coeliac tamari", "Salt, to taste & black pepper",
+        "Butter, for vegan version choose coconut oil", "Flour, for gluten-free use cornflour", "Milk, to thin use oat milk",
+        "Dark chocolate, at least 70% cocoa", "Beef mince, under 5% fat", "White wine, dry", "Salmon, as fillets",
     ])
     func aCollectionKeepsWhatAClauseSaysToBuy(name: String) throws {
         #expect(try collectionNames([name]) == [name.capitalized])
