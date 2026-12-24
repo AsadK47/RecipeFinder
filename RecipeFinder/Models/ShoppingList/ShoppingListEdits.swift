@@ -4,12 +4,14 @@ import Foundation
 extension ShoppingListModel {
     /// `items` with `quantity` more of a food; `isNew` is false when a line already there took it. With every line of the
     /// food ticked, the first goes back to buy for `quantity`; `keepingBought` leaves it ticked and starts another line
-    /// at its stores and aisle, so what's bought still counts toward what's needed.
+    /// at its stores and aisle, so what's bought still counts toward what's needed. `store` is the one the list is
+    /// showing (nil: all): a line on screen takes the food before a hidden one, so the cook sees the list change.
     static func adding(
-        name: String, quantity: Int, unit: String, category: String?, keepingBought: Bool = false, to items: [ShoppingListModel]
+        name: String, quantity: Int, unit: String, category: String?, keepingBought: Bool = false, at store: String? = nil,
+        to items: [ShoppingListModel]
     ) -> (items: [ShoppingListModel], isNew: Bool) {
         var updated = items
-        guard let index = lineIndex(name: name, unit: unit, in: items) else {
+        guard let index = lineIndex(name: name, unit: unit, at: store, in: items) else {
             let aisle = CategoryClassifier.normalizedCategory(category, for: name)
             updated.append(ShoppingListModel(name: name, quantity: quantity, unit: unit, category: aisle))
             return (updated, true)
@@ -34,14 +36,14 @@ extension ShoppingListModel {
 
     /// Whether `items` hold a line, not ticked, that `adding` would top up with this food in this unit.
     static func isToBuy(name: String, unit: String, in items: [ShoppingListModel]) -> Bool {
-        lineIndex(name: name, unit: unit, in: items).map { !items[$0].isChecked } ?? false
+        lineIndex(name: name, unit: unit, at: nil, in: items).map { !items[$0].isChecked } ?? false
     }
 
     /// The line a food in this unit joins. Merge only when food AND unit match — summing across units ("200 g" + "2 cups")
     /// would be meaningless, so differing units stay as separate lines.
     /// Same key as Groceries' ✓ (`strictFoodKey`), so "Courgette" tops up a listed "Zucchini" the ✓ calls added.
     /// A line still to buy comes before a ticked one, so what's bought stays ticked while the food has a line to buy.
-    private static func lineIndex(name: String, unit: String, in items: [ShoppingListModel]) -> Int? {
+    private static func lineIndex(name: String, unit: String, at store: String?, in items: [ShoppingListModel]) -> Int? {
         let matches = lineIndices(name: name, unit: unit, in: items)
         return matches.first { !items[$0].isChecked } ?? matches.first
     }

@@ -14,6 +14,9 @@ protocol ShoppingListManaging: AnyObject, Observable {
     func learnAisleOrder(from ticks: [ShopTick], store: String?)
     /// False when the list is unchanged: its line already holds the most it can, or the name or amount is unusable.
     @discardableResult func addItem(name: String, quantity: Int, unit: String, category: String?) -> Bool
+    /// One more of a food, added while the list shows `store` (nil: all): a line on screen takes it before a hidden one.
+    /// False as `addItem`.
+    @discardableResult func addItem(name: String, at store: String?) -> Bool
     /// `addItem`, but a food that's all ticked keeps its line and gets another one to buy: `quantity` is on top of what's
     /// bought. False as `addItem`.
     @discardableResult func topUp(name: String, quantity: Int, unit: String) -> Bool
@@ -194,11 +197,18 @@ final class ShoppingListManager: ShoppingListManaging {
     }
 
     @discardableResult
+    func addItem(name: String, at store: String?) -> Bool {
+        add(name: name, quantity: 1, unit: "", category: nil, keepingBought: false, at: store)
+    }
+
+    @discardableResult
     func topUp(name: String, quantity: Int, unit: String) -> Bool {
         add(name: name, quantity: quantity, unit: unit, category: nil, keepingBought: true)
     }
 
-    private func add(name: String, quantity: Int, unit: String, category: String?, keepingBought: Bool) -> Bool {
+    private func add(
+        name: String, quantity: Int, unit: String, category: String?, keepingBought: Bool, at store: String? = nil
+    ) -> Bool {
         let trimmedName = name.trimmed
         guard !trimmedName.isEmpty else {
             logger.error("❌ ShoppingListManager: Empty item name")
@@ -218,7 +228,8 @@ final class ShoppingListManager: ShoppingListManaging {
         }
         
         let added = ShoppingListModel.adding(
-            name: trimmedName, quantity: quantity, unit: unit.trimmed, category: category, keepingBought: keepingBought, to: items
+            name: trimmedName, quantity: quantity, unit: unit.trimmed, category: category, keepingBought: keepingBought,
+            at: store, to: items
         )
         guard added.items != items else {
             logger.info("ShoppingListManager: '\(trimmedName)' already holds the most a line can")

@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ShoppingQuickAddSheet: View {
     @Environment(\.shopping) private var shoppingManager
+    /// The store the list behind is showing; nil for all.
+    let store: String?
 
     var body: some View {
         QuickAddSheetView(
@@ -10,7 +12,7 @@ struct ShoppingQuickAddSheet: View {
                 GroceriesMode.contains(ingredient, in: shoppingManager.items.map { $0.name })
             },
             onAdd: { ingredient in
-                HapticManager.shared.added(shoppingManager.addItem(name: ingredient))
+                HapticManager.shared.added(shoppingManager.addItem(name: ingredient, at: store))
             }
         )
     }

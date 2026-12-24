@@ -115,7 +115,7 @@ struct KitchenShoppingView: View {
             Button("Clear all items (\(totalCount))", role: .destructive) { shopping.clearAllItems() }
             Button("Cancel", role: .cancel) {}
         }
-        .sheet(isPresented: $showShoppingQuickAdd) { ShoppingQuickAddSheet() }
+        .sheet(isPresented: $showShoppingQuickAdd) { ShoppingQuickAddSheet(store: activeStore) }
         .confirmationDialog("Clear kitchen", isPresented: $showClearKitchen, titleVisibility: .visible) {
             Button("Clear all ingredients", role: .destructive) { kitchen.clearAll() }
             Button("Cancel", role: .cancel) {}
@@ -297,7 +297,7 @@ struct KitchenShoppingView: View {
     private func add(_ text: String) {
         switch mode.add(text, kitchenNames: kitchen.items.map(\.name)) {
         case .shopping(let name):
-            let changed = shopping.addItem(name: name)
+            let changed = shopping.addItem(name: name, at: activeStore)
             HapticManager.shared.added(changed)
             // Its line is full: keep the text so the suggestions show it as "Already in groceries".
             guard changed else { return }
