@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · Shop mode shows what's left to get · f6dc385c
+- For you: when you've bought 2 cups of carrots and still need 454 g, shop mode now shows the 454 g that's left, then the whole amount once you tick it.
+- Behind the build: 5 checks failed on the old code before passing on the new, and a review added one for a bought item listed last.
+
 ## 2026-12-24 · Add a food at the store you're in · d59f87d6
 - For you: when Milk is on your list for Tesco and Groceries is showing Lidl, adding Milk now puts it on Lidl's list too, and your Tesco line stays as it was.
 - Behind the build: the old rules were run side by side with the new ones to show the gap, and two reviews found the search suggestions needed the same change.
