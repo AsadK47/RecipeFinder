@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-24 02:35 Inbox 🟡 Damaged amounts (kkk) Add amount label with no food name: `agent/no-food-name-labels` (a78bdca9; red ff34eb83 on `-red`, run 51493083911). Pre-mortem: (1) a food joined by a symbol is lost → `joinedFoodsStayWhole`; (2) a bundled name changes → `BundledAisleSnapshotTests`; (3) the label is still empty → `addAmountLabelNamesTheLine`.
+- 🚧 builder agent 2026-12-24 03:35 (took over from 02:35) Inbox 🟡 Damaged amounts (kkk) Add amount label with no food name: `agent/no-food-name-labels` (a78bdca9; red ff34eb83 on `-red`, run 51493083911). Pre-mortem: (1) a food joined by a symbol is lost → `joinedFoodsStayWhole`; (2) a bundled name changes → `BundledAisleSnapshotTests`; (3) the label is still empty → `addAmountLabelNamesTheLine`.
 - ✅ builder agent 2026-12-24 01:35 Inbox 🟡 Damaged amounts (fff) no success haptic at a full line: `agent/full-line-haptic` **landed** ae605d34 (green 51483995986; BACKLOG Log). Leftovers `agent/full-line-haptic`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-24 00:35 (took over from 23:35) Inbox 🟡 Damaged amounts (iii) light and dark soy sauce list apart: `agent/dark-soy-own-line-2` **landed** bdac7601 (green 51458181713 att 4; red run 51443929840 still queued; BACKLOG Log). Leftovers `agent/dark-soy-own-line`, `-red`, `-2`.
 - ✅ builder agent 2026-12-23 20:35 Inbox 🟡 Damaged amounts (eee) a leftover note is no food: `agent/note-is-no-food` **landed** ac404c25 (green 51433099624 att 2; BACKLOG Log). Leftovers `agent/note-is-no-food`, `-red`.
