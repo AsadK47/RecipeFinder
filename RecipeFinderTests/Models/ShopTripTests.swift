@@ -169,6 +169,7 @@ struct ShopTripTests {
         #expect(partly.progressText == "0 of 1 in the basket")
         #expect(partly.basketIDs.isEmpty)
         #expect(partly.doneTitle == "Done")
+        #expect(partly.rows.first?.amount == "454 g")
 
         var both = grams
         both.isChecked = true
