@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · Your plan's groceries land at the store you're in · f2bbb65f
+- For you: when Groceries is showing Lidl and your onions are down for Tesco, adding what your plan needs now puts the missing onions on Lidl's list, and your Tesco line stays as it was.
+- Behind the build: 6 checks failed on the old code before passing on the new, and a port of the rules was run on 200,000 random lists to check that nothing is bought twice on one device.
+
 ## 2026-12-24 · Shop mode shows what's left to get · f6dc385c
 - For you: when you've bought 2 cups of carrots and still need 454 g, shop mode now shows the 454 g that's left, then the whole amount once you tick it.
 - Behind the build: 5 checks failed on the old code before passing on the new, and a review added one for a bought item listed last.

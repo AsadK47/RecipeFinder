@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-24 · The plan adds where the cook is looking (f2bbb65f)
+The plan card's Add and "Still got…?" No pass the store on screen to `topUp`, which follows the typed-add rule: a line on screen, else a new one with no store. `at:` has no default there, so a caller can't leave the store out unseen. Accepted: with Onion 2 to buy at Tesco, 5 needed and two devices offline, A adding with Lidl showing and B with All gives 8 to buy after sync (5 before); nothing is lost. Also accepted: under All and in shared text the food is two lines, 2 and 3. Pre-mortem: (1) a hidden line still takes the amount → `addingThePlanAtAStoreShowsWhatsMissingThere`; (2) the plan then asks again or over-buys → the same test's second plan; (3) sync folds the new line into the hidden one → `withSyncOnAPlanAddedWhereTheLineIsHiddenStaysOnScreen`.
+
 ## 2026-12-24 · A shop row shows what's left, whatever the unit (f6dc385c)
 While a row holds anything to buy, `ShopTrip.Row.amount` counts the unticked items alone; ticked whole, it counts them all. Rejected: keeping bought amounts in other units on the row, because "454 g + 2 cups" reads as both still to get. Accepted: the amount grows on the tick ("2 cups" → "454 g + 2 cups"), as same-unit rows did since 5a05ac6b; with a lone 1 left to buy the row is the name alone, as on To buy. Pre-mortem: (1) the amount to buy goes missing → `partlyBoughtInAnotherUnitShowsWhatsLeft`; (2) a finished row loses its bought half → the same test's `after`; (3) the row's id moves as it's ticked → `mergedRowKeepsIdentityAsTicked`.
 
