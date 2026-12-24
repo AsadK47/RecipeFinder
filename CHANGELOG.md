@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · "Canned, in water water chestnuts" keeps its name · e438fd9d
+- For you: name an ingredient "canned, in water water chestnuts" and it now goes on your list as Water Chestnuts, and sugar snap peas and salt cod keep their full names too.
+- Behind the build: 17 checks failed on the old code before passing on the new, and two reviews caught "canned, in water salt tuna" turning into "Salt Tuna" in an earlier version.
+
 ## 2026-12-24 · A collection lists each food once · 9ab99512
 - For you: add a collection to Groceries and "Salt, to taste" and "Salt, for the marinade" now share one Salt line, while notes that say what to buy, like "Tomatoes, canned", stay on your list.
 - Behind the build: 7 checks failed on the old code before passing on the new, and reviews caught "Butter, for greasing or oil" losing its oil in an earlier version.
