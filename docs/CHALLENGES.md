@@ -1733,3 +1733,8 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 
 ## 2026-12-21 (item pass: website renderers curl `"…"`, e955d0b2 — 0 fixed)
 - ⚔️ [Copy] `text_html` opens a quote only at the start or after a space/bracket/dash: `label:"x"`, `"a"/"b"`, `x…"y"`, `A&"B"` and nested `"a "b" c"` curl the wrong way, and an inch mark `5" pan` becomes ”. Accepted: 0 of 135 real texts with `"` hit these (challenger scan of CHANGELOG + whats-new-copy.json); revisit if copy starts using them.
+
+## 2026-12-24 (item pass: To buy's cards at an empty store, `agent/empty-store-cards` bca6ceb7, 19:35 run's reviewer + challenger for the run landing it; 0 defects in the app diff)
+- Not fixed (challenger, verified by reading): with the food's whole need already listed at Tesco and Lidl showing, "No, add it" takes it off At home and adds nothing, so the screen still reads "Nothing to buy at Lidl". `StillGotCheck.Question.answerNo` counts every store's lines, on purpose (it never doubles); the button's promise is what isn't visibly kept. Older than the branch, which makes it reachable on the empty screen.
+- Not fixed (challenger): `testZZZZZGroceriesCardsAtAnEmptyStore` would still pass if `KitchenShoppingView+Plan.swift` passed `nil` for the store, because the asked-about food has no line anywhere; WORK.md pre-mortem (1) claims it catches that. To catch it, list part of that food at the full store first.
+- Nit (reviewer): no `checkpoint` before the store-delete taps in that test's cleanup.
