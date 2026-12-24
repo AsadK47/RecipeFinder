@@ -146,7 +146,7 @@ struct CollectionDetailView: View {
     private func addAllToShoppingList() {
         let results = ShoppingListManager.shared.addIngredients(from: collectionRecipes)
         guard let message = RecipeDetailCopy.addedToGroceries(perRecipe: results) else { return }
-        if results.contains(where: { $0.added > 0 }) { HapticManager.shared.success() } else { HapticManager.shared.warning() }
+        HapticManager.shared.added(results.contains { $0.added > 0 })
         shoppingListFeedback = message
     }
 
