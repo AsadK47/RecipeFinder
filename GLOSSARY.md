@@ -81,6 +81,9 @@ _Avoid_: expiry, best-before
 A **To buy** item that comes back after each shop (`isRecurring`).
 _Avoid_: recurring item
 
+**Top-up**:
+The **To buy** line the **Plan** adds for what's missing once a food's other lines are bought (`topUpNumber`).
+
 **Store**:
 A shop the cook names (e.g. Lidl). Items can belong to one or more.
 

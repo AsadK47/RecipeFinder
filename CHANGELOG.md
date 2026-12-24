@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · The plan counts what you've already bought · 5a05ac6b
+- For you: when you've bought 2 onions and your plan needs 5, Groceries now keeps the 2 ticked and adds 3 more to buy, and shop mode shows the 3 that are left.
+- Behind the build: 13 checks failed on the old code before passing on the new, and a review traced how two devices share the list over iCloud.
+
 ## 2026-12-24 · What you've bought stays ticked · a9b44db4
 - For you: when Groceries holds a food under two names, like Zucchini ticked and Courgette still to buy, adding more now goes on the one to buy and the bought one stays ticked.
 - Behind the build: 4 checks failed on the old code before passing on the new, and two reviews read every place that adds to the list.
