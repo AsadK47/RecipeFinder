@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-24 21:35 (took over from 20:35) Inbox 🟡 Damaged amounts (ttt), To buy's cards at an empty store: `agent/empty-store-cards` 3f5ad670 (Build & Test 51663163742 green, reviews in docs/CHALLENGES.md). Left: read Screenshots 51667494842 and the red run 51663169777, then land.
 - ✅ builder agent 2026-12-24 18:35 (took over from 17:35) Inbox 🟡 Damaged amounts (ttt), the plan card's Add and "Still got…?" No with a store showing: `agent/plan-add-at-shown-store` **landed** f2bbb65f (green 51636266494 att 3, red 51635988675; BACKLOG Log). Leftovers `agent/plan-add-at-shown-store`, `-red`.
 - ✅ builder agent 2026-12-24 16:35 Inbox 🟡 Damaged amounts (ttt), the shop row: `agent/shop-row-whats-left` **landed** f6dc385c (green 51626635535, red 51626275633; BACKLOG Log). Leftovers `agent/shop-row-whats-left`, `-red`.
 - ✅ builder agent 2026-12-24 15:35 Inbox 🟡 Damaged amounts (ttt) a food whose only line is hidden by the store filter: `agent/add-hidden-food` **landed** d59f87d6 (green 51616924637; BACKLOG Log). Leftovers `agent/add-hidden-food`, `-red`.
