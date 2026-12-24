@@ -97,6 +97,12 @@ extension ShoppingListModel {
         "\(name.nameKey)|\(UnitConversion.canonicalUnit(unit))"
     }
 
+    /// What iCloud sync folds by: lines still to buy fold by `sameItemKey`. A ticked line never folds, because it's an
+    /// amount already bought: folded into the rest still to buy, the plan would ask for it again.
+    var syncFoldKey: AnyHashable {
+        isChecked ? AnyHashable(id) : AnyHashable(sameItemKey)
+    }
+
     /// This item with what copies of it from other devices add. Order-free, so every device folds the same:
     /// the largest quantity (never a sum — a device that has seen fewer copies would count differently), still to
     /// buy unless every copy was ticked, every store, recurring if any copy was.

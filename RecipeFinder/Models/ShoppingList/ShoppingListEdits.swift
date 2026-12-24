@@ -2,14 +2,22 @@ import Foundation
 
 /// How Groceries' list changes: each rule takes the lines and returns the new ones; `ShoppingListManager` saves them.
 extension ShoppingListModel {
-    /// `items` with `quantity` more of a food; `isNew` is false when a line already there took it.
+    /// `items` with `quantity` more of a food; `isNew` is false when a line already there took it. With every line of the
+    /// food ticked, the first goes back to buy for `quantity`; `keepingBought` leaves it ticked and starts another line
+    /// at its stores and aisle, so what's bought still counts toward what's needed.
     static func adding(
-        name: String, quantity: Int, unit: String, category: String?, to items: [ShoppingListModel]
+        name: String, quantity: Int, unit: String, category: String?, keepingBought: Bool = false, to items: [ShoppingListModel]
     ) -> (items: [ShoppingListModel], isNew: Bool) {
         var updated = items
         guard let index = lineIndex(name: name, unit: unit, in: items) else {
             let aisle = CategoryClassifier.normalizedCategory(category, for: name)
             updated.append(ShoppingListModel(name: name, quantity: quantity, unit: unit, category: aisle))
+            return (updated, true)
+        }
+        if updated[index].isChecked, keepingBought {
+            let bought = updated[index]
+            updated.append(ShoppingListModel(
+                name: bought.name, quantity: quantity, unit: bought.unit, category: bought.category, stores: bought.stores))
             return (updated, true)
         }
         if updated[index].isChecked {

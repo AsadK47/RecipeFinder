@@ -14,6 +14,9 @@ protocol ShoppingListManaging: AnyObject, Observable {
     func learnAisleOrder(from ticks: [ShopTick], store: String?)
     /// False when the list is unchanged: its line already holds the most it can, or the name or amount is unusable.
     @discardableResult func addItem(name: String, quantity: Int, unit: String, category: String?) -> Bool
+    /// `addItem`, but a food that's all ticked keeps its line and gets another one to buy: `quantity` is on top of what's
+    /// bought. False as `addItem`.
+    @discardableResult func topUp(name: String, quantity: Int, unit: String) -> Bool
     func updateCategory(at index: Int, category: String)
     @discardableResult func addStore(_ name: String) -> Bool
     @discardableResult func renameStore(_ store: String, to newName: String) -> StoreRenameResult
@@ -91,7 +94,7 @@ final class ShoppingListManager: ShoppingListManaging {
                 storage: storage,
                 store: shoppingListStore,
                 id: { $0.id },
-                sameThing: .init(key: { AnyHashable($0.sameItemKey) }, rank: { $0.id.uuidString }, fold: { $0.folding($1) })
+                sameThing: .init(key: { $0.syncFoldKey }, rank: { $0.id.uuidString }, fold: { $0.folding($1) })
             )
         )
         self.storesMirror = MirroredSnapshot(
@@ -187,6 +190,15 @@ final class ShoppingListManager: ShoppingListManaging {
 
     @discardableResult
     func addItem(name: String, quantity: Int = 1, unit: String = "", category: String? = nil) -> Bool {
+        add(name: name, quantity: quantity, unit: unit, category: category, keepingBought: false)
+    }
+
+    @discardableResult
+    func topUp(name: String, quantity: Int, unit: String) -> Bool {
+        add(name: name, quantity: quantity, unit: unit, category: nil, keepingBought: true)
+    }
+
+    private func add(name: String, quantity: Int, unit: String, category: String?, keepingBought: Bool) -> Bool {
         let trimmedName = name.trimmed
         guard !trimmedName.isEmpty else {
             logger.error("❌ ShoppingListManager: Empty item name")
@@ -206,7 +218,7 @@ final class ShoppingListManager: ShoppingListManaging {
         }
         
         let added = ShoppingListModel.adding(
-            name: trimmedName, quantity: quantity, unit: unit.trimmed, category: category, to: items
+            name: trimmedName, quantity: quantity, unit: unit.trimmed, category: category, keepingBought: keepingBought, to: items
         )
         guard added.items != items else {
             logger.info("ShoppingListManager: '\(trimmedName)' already holds the most a line can")

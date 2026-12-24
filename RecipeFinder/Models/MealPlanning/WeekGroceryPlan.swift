@@ -75,8 +75,8 @@ struct WeekGroceryPlan: Equatable {
         return detail
     }
 
-    /// Adds every candidate; `addItem` merges each into a same name + unit line, topping it up to what's needed
-    /// (with only a ticked line, that one goes back to buy for what's still missing). A line under the other UK/US
+    /// Adds every candidate; `topUp` merges each into a same name + unit line still to buy, topping it up to what's
+    /// needed (with only ticked lines, those stay bought and what's missing gets its own line). A line under the other UK/US
     /// name ("Zucchini" for "Courgette") counts toward the amount and takes the top-up; one `strictFoodKey` keeps
     /// apart ("White Sugar" for "Caster Sugar") counts too, but the top-up gets its own line.
     /// False when the list is unchanged.
@@ -84,7 +84,7 @@ struct WeekGroceryPlan: Equatable {
     func add(to shopping: any ShoppingListManaging) -> Bool {
         var changed = false
         for item in candidates {
-            if shopping.addItem(name: item.name, quantity: item.quantity, unit: item.unit, category: nil) { changed = true }
+            if shopping.topUp(name: item.name, quantity: item.quantity, unit: item.unit) { changed = true }
         }
         return changed
     }
