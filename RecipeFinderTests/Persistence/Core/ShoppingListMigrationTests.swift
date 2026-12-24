@@ -133,6 +133,17 @@ final class InMemoryShoppingListStore: ShoppingListStoring {
         #expect(plan(7, on: sut).candidates.isEmpty)
     }
 
+    /// Folded into the Tesco line, the food would leave Lidl's list again.
+    @Test func withSyncOnAFoodAddedWhereItsLineIsHiddenStaysOnScreen() {
+        let store = InMemoryShoppingListStore([ShoppingListModel(name: "Milk", category: "Dairy & Eggs", stores: ["Tesco"])])
+        storage.set(true, forKey: SyncPreference.key)
+        let sut = manager(store)
+        sut.addItem(name: "Milk", at: "Lidl")
+        sut.reload()
+        #expect(sut.items.map(\.stores) == [["Tesco"], []])
+        #expect(sut.items.map(\.quantity) == [1, 1])
+    }
+
     @Test("The same top-up made on two devices is one line, ticked or not", arguments: [false, true])
     func withSyncOnOneTopUpFromTwoDevicesFolds(ticked: Bool) {
         let bought = ShoppingListModel(name: "Onion", isChecked: true, quantity: 2, category: "Produce")
