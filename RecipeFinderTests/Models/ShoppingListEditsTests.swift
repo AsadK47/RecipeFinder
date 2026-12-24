@@ -212,8 +212,11 @@ import Foundation
 
     @Test("A collection lists a food once, whatever each recipe says to do with it", arguments: [
         ["Salt", "Salt, to taste", "Salt, for the marinade", "salt, or to taste", "Salt, if using unsalted butter"],
-        ["Onion", "Onion, chopped", "Onion, peeled and cut into chunks", "Onion, finely sliced, to serve, optional"],
-        ["Plain flour", "Plain flour, plus extra for dusting", "Plain flour, divided", "Plain flour,"],
+        ["Onion", "Onion, chopped", "Onion, peeled and cut into chunks", "Onion, finely sliced, to serve, optional",
+         "Onion, cut up", "Onion, at room temperature", "Onion, before peeling", "Onion, under cold water"],
+        ["Garlic", "Garlic, minced", "Garlic, minced, for the sauce", "Garlic, as needed", "Garlic, until soft"],
+        ["Plain flour", "Plain flour, plus extra for dusting", "Plain flour, plus more if needed", "Plain flour, plus extra",
+         "Plain flour, divided", "Plain flour,"],
     ])
     func aCollectionListsAFoodOnceWhateverItsNote(foods: [String]) throws {
         #expect(try collectionNames(foods) == [foods[0].capitalized])
@@ -232,7 +235,11 @@ import Foundation
         "Rosemary, dried and crushed", "Butter, unsalted", "Chicken thighs, bone-in and skin-on", "Tuna, in water",
         "Peaches, without added sugar", "Chicken, with skin", "Flour, plus cornflour", "Dates, pitted",
         "Skinless, boneless chicken thighs", "Kombu (2 pieces, soaked)", "Garlic, minced (about 3 cloves)",
-        "Frozen, chopped", "Salt and ground black pepper",
+        "Frozen, chopped", "Salt and ground black pepper", "Soy sauce, low-sodium", "Peas, fresh-frozen", "Basil, fresh",
+        "Peas, frozen", "Prawns, cooked", "Chicken thighs, boneless", "Chicken thighs, skinless", "Chicken thighs, bone-in",
+        "Chicken thighs, skin-on", "Cocoa powder, unsweetened", "Beef, minced", "Coconut, shredded",
+        "Butter, plus extra virgin olive oil", "Flour, plus more cornflour", "Milk, if vegan use oat milk",
+        "Salt, to taste and black pepper", "Juice, from 2 lemons",
     ])
     func aCollectionKeepsWhatAClauseSaysToBuy(name: String) throws {
         #expect(try collectionNames([name]) == [name.capitalized])
