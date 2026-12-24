@@ -23,7 +23,7 @@ jobs:
   capture:
     name: Capture screenshots
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
-    timeout-minutes: 65   # boot (10) + capture (45) caps + ~4 setup/publish (measured 49312104148) + margin, so publish always gets its turn
+    timeout-minutes: 75   # check: prepare (22) + status bar (2) + capture (45) caps + ~4 setup/publish (measured 49312104148) + margin, so publish always gets its turn
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -122,7 +122,11 @@ jobs:
           fi
           # Prepare already built for "check"; building again with other settings would recompile.
           ACTION=test
-          [ "$DEVICE" = check ] && ACTION=test-without-building
+          EXTRA=""
+          if [ "$DEVICE" = check ]; then
+            ACTION=test-without-building
+            EXTRA="-disableAutomaticPackageResolution -skipPackageUpdates -collect-test-diagnostics never"   # as the UI shards
+          fi
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/shots"
           TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots" xcodebuild "$ACTION" \
@@ -134,7 +138,7 @@ jobs:
             -parallel-testing-enabled NO \
             -enableCodeCoverage NO \
             -onlyUsePackageVersionsFromResolvedFile \
-            CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log
+            $EXTRA CODE_SIGNING_ALLOWED=NO | tee -a xcodebuild.log
           ls -la "$RUNNER_TEMP/shots"
 
       # iPad shots share the release with the iPhone ones, so they carry an ipad- prefix (appstore-1-import →
@@ -183,7 +187,8 @@ jobs:
           gh release upload screenshots-preview "$RUNNER_TEMP"/shots/*-web.jpg --clobber
 
       - name: Publish to the "screenshots" release
-        if: (success() || failure()) && github.ref == 'refs/heads/main'
+        # "check" shots are a smaller phone's: they'd replace the README's and App Store's under the same names.
+        if: (success() || failure()) && github.ref == 'refs/heads/main' && inputs.device != 'check'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
