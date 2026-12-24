@@ -74,18 +74,20 @@ struct IngredientNameFormatter {
             options: .regularExpression
         ).trimmingCharacters(in: .whitespaces)
 
-        // Strip parenthetical content (handles nested and unclosed parens). A bracket straight after the amount
-        // ("1 can (400g) chopped tomatoes") leaves the name after it; a count unit with nothing else ("6 cloves (whole)")
-        // is the food itself.
-        if let parenStart = result.firstIndex(of: "(") {
-            let before = String(result[..<parenStart]).trimmingCharacters(in: .whitespaces)
-            if before.isEmpty, let close = result.lastIndex(of: ")") {
-                result = String(result[result.index(after: close)...]).trimmingCharacters(in: .whitespaces)
-            } else {
+        // A bracket ends the name ("butter (1 stick), softened") once a food stands before it. After the amount alone
+        // ("1 can (400g) chopped tomatoes") or descriptors alone ("fresh (or frozen) peas") the food is behind it. A
+        // count unit with nothing else ("6 cloves (whole)") is the food itself.
+        while let open = result.firstIndex(of: "(") {
+            let before = String(result[..<open]).trimmingCharacters(in: .whitespaces)
+            guard firstFood(in: before) == nil, let close = closingBracket(in: result, from: open) else {
                 result = before
+                break
             }
-            if result.isEmpty, let countUnitWord { result = countUnitWord }
+            let behind = String(result[result.index(after: close)...]).trimmingCharacters(in: .whitespaces)
+            // The comma keeps a note behind the bracket a note ("frozen (thawed) for 2 hours").
+            result = before.isEmpty ? behind : before + ", " + behind
         }
+        if result.isEmpty, let countUnitWord { result = countUnitWord }
 
         // Strip trailing orphaned closing paren with no matching open paren
         if result.hasSuffix(")") && !result.contains("(") {
@@ -100,13 +102,28 @@ struct IngredientNameFormatter {
             }
         }
 
-        // The first comma can follow a descriptor ("Skinless, boneless chicken thighs"), so the food is the first
-        // clause with a food left once those words go; "Frozen, thawed" has none.
-        return result.components(separatedBy: ",").enumerated()
-            .map { (index: $0.offset, text: removeLeadingPrepWords($0.element.trimmingCharacters(in: .whitespaces))) }
-            .first { !isNote($0.text, afterComma: $0.index > 0) }?.text ?? ""
+        return firstFood(in: result) ?? ""
     }
-    
+
+    /// The first comma can follow a descriptor ("Skinless, boneless chicken thighs"), so the food is the first clause
+    /// with a food left once those words go; "Frozen, thawed" has none.
+    private static func firstFood(in text: String) -> String? {
+        text.components(separatedBy: ",").enumerated()
+            .map { (index: $0.offset, text: removeLeadingPrepWords($0.element.trimmingCharacters(in: .whitespaces))) }
+            .first { !isNote($0.text, afterComma: $0.index > 0) }?.text
+    }
+
+    /// The ")" that closes the bracket at `open`, nested ones skipped; the last ")" when they don't pair up.
+    private static func closingBracket(in text: String, from open: String.Index) -> String.Index? {
+        var depth = 0
+        for index in text[open...].indices {
+            if text[index] == "(" { depth += 1 }
+            if text[index] == ")" { depth -= 1 }
+            if depth == 0 { return index }
+        }
+        return text[open...].lastIndex(of: ")")
+    }
+
     /// The one comparison key for matching an ingredient against anything (pantry, substitutes, nutrition): the main
     /// name lowercased with whitespace collapsed, so "Fresh Basil" and "basil" compare equal.
     static func matchKey(_ name: String) -> String {
