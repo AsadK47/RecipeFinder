@@ -162,15 +162,16 @@ final class ShoppingListManager: ShoppingListManaging {
     }
 
     /// Adds a recipe's ingredients, merging duplicates by name, in the amounts the recipe page adds. Names stay as
-    /// written: the page's shorter buy names can drop a food ("Salt and ground black pepper").
+    /// written but for a closing note ("Salt, to taste"), so one food is one line: the page's shorter buy names can drop
+    /// a food ("Salt and ground black pepper").
     @discardableResult
     func addIngredients(from recipe: RecipeModel) -> RecipeShoppingList.AddResult {
         var result = RecipeShoppingList.AddResult()
         for ingredient in recipe.ingredients where !ingredient.name.trimmed.isEmpty {
             let amount = RecipeShoppingList.amount(of: ingredient)
             result.add(
-                .init(name: ingredient.name, quantity: amount.quantity, unit: amount.unit,
-                      isCupboardMeasure: amount.isCupboardMeasure),
+                .init(name: IngredientNameFormatter.withoutUseNotes(ingredient.name), quantity: amount.quantity,
+                      unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure),
                 to: self
             )
         }
