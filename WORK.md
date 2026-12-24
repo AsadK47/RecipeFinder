@@ -311,6 +311,14 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **The plan adds where the cook is looking** (2026-12-24, `agent/plan-add-at-shown-store`): the plan card's Add and "Still got…?" No pass the store on screen to `topUp`, which follows the typed-add rule (a line on screen, else a new one with no store). Pre-mortem: (1) a hidden line still takes the amount → `addingThePlanAtAStoreShowsWhatsMissingThere`; (2) the plan then asks again or over-buys → the same test's second plan; (3) sync folds the new line into the hidden one → `withSyncOnAPlanAddedWhereTheLineIsHiddenStaysOnScreen`.
+  **From the 17:35 run, for the run that lands it:** red Build & Test 51635988675 at 674ef8d4 failed exactly 6 of the 9 new
+  cases (10 issues, 3542 tests); the other 3 are guards. 51636266494 att 1 at f2bbb65f built, then hung at simulator boot before
+  any test; att 2 was cancelled at 18:51. Review: reviewer + challenger (2 agents) on da615431, 0 blocking; 1 fixed in f2bbb65f
+  (`store` had a nil default, so a view could leave it out unseen), which had no further review. Still to go to Inbox (ttt),
+  all by reading: (1) introduced: Onion 2 at Tesco, 5 needed, two devices offline: A adds the plan at Lidl (2 + 3), B under All
+  (5) → 8 to buy after sync, 5 before this change; (2) pre-existing: with nothing showing at the store, `storeEmptyState`
+  (`KitchenShoppingView.swift:144`) has no plan card, so Add can't be reached there; (3) introduced, cosmetic: under All and in
+  shared text the food is two lines (2 and 3), not one of 5. Looked at: none (no layout change).
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
