@@ -339,8 +339,9 @@ import Foundation
     private static let courgetteToBuy = ShoppingListModel(name: "Courgette", quantity: 1)
 
     @Test("A spoonful of a food that's both bought and still to buy leaves both lines alone",
-          arguments: [[boughtZucchini, courgetteToBuy], [courgetteToBuy, boughtZucchini]])
-    func aSpoonfulLeavesTheBoughtLineTicked(lines: [ShoppingListModel]) throws {
+          arguments: [true, false])
+    func aSpoonfulLeavesTheBoughtLineTicked(boughtFirst: Bool) throws {
+        let lines = boughtFirst ? [Self.boughtZucchini, Self.courgetteToBuy] : [Self.courgetteToBuy, Self.boughtZucchini]
         let list = try makeList(lines)
         let spoonful = Ingredient(baseQuantity: 1, unit: "tbsp", name: "Courgette")
         #expect(RecipeShoppingList.add([spoonful], scaleFactor: 1, to: list) == .init(alreadyListed: 1))
