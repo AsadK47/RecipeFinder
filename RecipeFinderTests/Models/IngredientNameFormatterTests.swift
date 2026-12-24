@@ -46,13 +46,29 @@ struct IngredientNameFormatterTests {
         ("fresh or dried white noodles, medium thickness", "White Noodles"),
         ("fresh, or frozen peas", "Peas"),
         ("skinless and boneless chicken thighs", "Chicken Thighs"),
+        ("bone-in, skin-on chicken thighs", "Skin-On Chicken Thighs"),
+        ("bone in, skin on chicken thighs", "Skin On Chicken Thighs"),
+        ("bone-in/skin-on, chicken thighs", "Chicken Thighs"),
+        ("skin-on, bone-in, chicken breasts", "Chicken Breasts"),
     ])
     func foodPastANoteIsFound(input: String, expected: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
     }
 
+    /// The cook buys by the cut, so it stays in the name when the food follows it.
+    @Test("A cut written straight before the food stays in the name", arguments: [
+        ("bone-in chicken thighs", "Bone-In Chicken Thighs"),
+        ("fresh, bone-in pork chops", "Bone-In Pork Chops"),
+        ("canned, low-sodium chickpeas", "Low-Sodium Chickpeas"),
+        ("chicken thighs, bone-in and skin-on", "Chicken Thighs"),
+    ])
+    func aCutBeforeAFoodStays(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
     @Test("A note joined by a hyphen or slash is not the food", arguments: [
         "canned, well-drained", "fresh, finely-chopped", "canned, drained/rinsed", "frozen, room-temperature",
+        "canned, low-sodium", "canned, well–drained",
     ])
     func aJoinedNoteIsNoFood(input: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized).isEmpty)
@@ -63,6 +79,9 @@ struct IngredientNameFormatterTests {
         ("fresh and/or frozen berries", "Berries"),
         ("boneless/skinless chicken thighs", "Chicken Thighs"),
         ("fresh / frozen peas", "Peas"),
+        ("boneless + skinless chicken", "Chicken"),
+        ("boneless&skinless chicken", "Chicken"),
+        ("fresh - peas", "Peas"),
     ])
     func joinedDescriptorsComeOff(input: String, expected: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
@@ -74,6 +93,8 @@ struct IngredientNameFormatterTests {
         ("fresh parsley/coriander, chopped", "Parsley/Coriander"),
         ("canned, dry-cured ham", "Dry-Cured Ham"),
         ("fresh half-and-half", "Half-And-Half"),
+        ("fresh/smoked salmon", "Fresh/Smoked Salmon"),
+        ("m&m chocolates", "M&M Chocolates"),
     ])
     func joinedFoodsStayWhole(input: String, expected: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
