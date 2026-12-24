@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-24 · More of a food goes on its line to buy (a9b44db4)
+`ShoppingListEdits.lineIndex` takes the first line not ticked, then the first ticked one. Rejected: preferring the line with the same name, because a "Zucchini" top-up would untick a bought Zucchini beside a "Courgette" to buy. Accepted: when the line to buy is full (999), more is refused although a ticked line exists, as with a single full line; Inbox (ttt). Pre-mortem: (1) a bought line is unticked → `aSpoonfulLeavesTheBoughtLineTicked`, `moreOfAFoodJoinsTheLineToBuy`; (2) the plan's top-up falls short → `thePlanTopsUpTheLineToBuy`; (3) a food with every line bought can't be added again → `withEveryLineBoughtTheFirstIsBackToBuy`.
+
 ## 2026-12-24 · Packing words in a row are packing, except known foods (e438fd9d)
 `IngredientNameFormatter.foodInPackingClause` reads every packing word in a row as packing and stops at a second one that opens a known food (`foodsOpeningWithPacking`: water chestnuts, sugar snaps, salt cod). Rejected: ending the note at its first packing word (first version, 12e01ec3), because "in water salt tuna" gave "salt tuna" and "in water salt and vinegar" was named as a food; salt beef, pork and fish and water spinach in the list, because "in salt water spinach" gave "water spinach". Accepted: "in salt water chestnuts" gives "water chestnuts". Pre-mortem: (1) "in salt water tuna" gives "water tuna" → `foodBehindAPackingNoteIsFound`; (2) a note's ending is named as a food → `aPackingNoteIsNoFood`; (3) two joined notes lose their food → the "oil or brine" and "skin or bones" cases.
 

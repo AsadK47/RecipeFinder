@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · What you've bought stays ticked · a9b44db4
+- For you: when Groceries holds a food under two names, like Zucchini ticked and Courgette still to buy, adding more now goes on the one to buy and the bought one stays ticked.
+- Behind the build: 4 checks failed on the old code before passing on the new, and two reviews read every place that adds to the list.
+
 ## 2026-12-24 · "Canned, in water water chestnuts" keeps its name · e438fd9d
 - For you: name an ingredient "canned, in water water chestnuts" and it now goes on your list as Water Chestnuts, and sugar snap peas and salt cod keep their full names too.
 - Behind the build: 17 checks failed on the old code before passing on the new, and two reviews caught "canned, in water salt tuna" turning into "Salt Tuna" in an earlier version.
