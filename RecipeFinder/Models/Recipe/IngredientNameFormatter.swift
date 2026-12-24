@@ -45,10 +45,15 @@ struct IngredientNameFormatter {
     /// Uses that may follow "and" or "or" in a note ("for coating and frying"). Closed: "dressing" and "icing" are foods.
     private static let useVerbs: Set<String> = [
         "air-frying", "baking", "basting", "boiling", "brushing", "coating", "cooking", "deep-frying", "drizzling",
-        "dusting", "finishing", "frying", "garnishing", "greasing", "grilling", "kneading", "roasting", "rolling",
-        "searing", "serving", "shaping", "sprinkling", "tossing",
+        "dipping", "dusting", "finishing", "frying", "garnish", "garnishing", "greasing", "grilling", "kneading", "roasting", "rolling",
+        "searing", "serve", "serving", "shaping", "sprinkling", "tossing",
     ]
-    private static let dietWords: Set<String> = ["vegan", "vegans", "vegetarian", "vegetarians"]
+    /// What may bring a second food into a use note ("for greasing plus flour", "to season with pepper").
+    private static let secondFoodOpeners = joiners.union(["plus", "then", "with"])
+    /// Diets a swap is written for ("for vegan oat milk", "for gluten free tamari").
+    private static let dietWords: Set<String> = [
+        "coeliac", "coeliacs", "free", "non-dairy", "plant-based", "vegan", "vegans", "vegetarian", "vegetarians", "veggie",
+    ]
 
     /// What a food is packed in or without ("in juice", "without added salt"), and the words that come before those.
     private static let packingWords: Set<String> = [
@@ -155,9 +160,13 @@ struct IngredientNameFormatter {
 
     private static func isUseNote(_ clause: String, on food: String) -> Bool {
         // The comma may be inside a bracket ("kombu (2 pieces, soaked)"), and a bracket may hold an amount or a food.
-        guard !clause.contains(where: { "()[]{}".contains($0) }) else { return false }
-        let words = noteClauseWords(clause)
+        guard !clause.contains(where: { "()[]{};:".contains($0) }) else { return false }
+        let words = noteClauseWords(clause.split(whereSeparator: \.isWhitespace).joined(separator: " "))
         let rest = words.drop(while: isNoteWord)
+        // "yeast, if using instant yeast" names the kind; "salt, if using unsalted butter" doesn't.
+        let foodWords = IngredientWordMatcher.words(in: food)
+        guard !zip(rest, rest.dropFirst()).contains(where: { buyingWords.contains($0) && foodWords.contains($1) })
+        else { return false }
         let leading = words[..<rest.startIndex].flatMap { word in
             [word] + word.split(whereSeparator: { "/&-–".contains($0) }).map(String.init)
         }
@@ -202,10 +211,10 @@ struct IngredientNameFormatter {
     }
 
     /// Whether a use phrase may go on to another food ("for greasing or oil", "for gluten-free tamari") or end in which
-    /// kind to buy ("if using instant"). After "and" or "or", prep words and one more use are fine.
+    /// kind to buy ("if using instant"). After "and", "or" or "with", prep words and one more use are fine.
     private static func mayNameWhatToBuy(_ phrase: ArraySlice<String>) -> Bool {
         let words = phrase.flatMap { word -> [String] in
-            // "1/2-inch" is a size; "serve/naan" offers a choice. A lone "&" arrives here empty.
+            // "1/2-inch" is a size; "serve/naan" offers a choice. A lone "&" or "-" arrives here empty.
             guard !word.contains(where: \.isNumber) else { return [word] }
             let choices = word.split(whereSeparator: { "/&".contains($0) }).map { [String($0)] }
             return choices.isEmpty ? ["or"] : Array(choices.joined(separator: ["or"]))
@@ -213,7 +222,7 @@ struct IngredientNameFormatter {
         if let last = words.last, buyingWords.contains(last) { return true }
         if words.contains(where: { $0.hasSuffix("-free") || dietWords.contains($0) }) { return true }
         return words.indices.contains(where: { index in
-            guard joiners.contains(words[index]) else { return false }
+            guard secondFoodOpeners.contains(words[index]) else { return false }
             let rest = words[(index + 1)...].drop(while: isNoteWord)
             guard let use = rest.first else { return false }
             return rest.count > 1 || !useVerbs.contains(use)
