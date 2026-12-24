@@ -104,7 +104,8 @@ extension ShoppingListModel {
         topUpNumber == 0 ? sameItemKey : "\(sameItemKey)|\(topUpNumber)"
     }
 
-    /// 0 for an ordinary line, 1 for the first top-up of a bought food, 2 for a top-up of that… Kept in the id
+    /// 0 for an ordinary line, 1 for the first top-up of a food (its lines all bought, or all hidden by the store the
+    /// list was showing), 2 for the next… Kept in the id
     /// (UUID version 8 is free for an app's own use; `UUID()` makes version 4), so it needs no new stored field.
     var topUpNumber: Int {
         id.uuid.6 >> 4 == 8 ? Int(id.uuid.15) : 0

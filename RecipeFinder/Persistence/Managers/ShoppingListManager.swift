@@ -14,7 +14,8 @@ protocol ShoppingListManaging: AnyObject, Observable {
     func learnAisleOrder(from ticks: [ShopTick], store: String?)
     /// False when the list is unchanged: its line already holds the most it can, or the name or amount is unusable.
     @discardableResult func addItem(name: String, quantity: Int, unit: String, category: String?) -> Bool
-    /// One more of a food, added while the list shows `store` (nil: all): a line on screen takes it before a hidden one.
+    /// One more of a food, added while the list shows `store` (nil: all): a line on screen takes it, else it gets
+    /// a new one there; a hidden line stays as it is.
     /// False as `addItem`.
     @discardableResult func addItem(name: String, at store: String?) -> Bool
     /// `addItem`, but a food that's all ticked keeps its line and gets another one to buy: `quantity` is on top of what's

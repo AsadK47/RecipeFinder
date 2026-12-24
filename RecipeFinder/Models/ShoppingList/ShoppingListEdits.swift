@@ -5,22 +5,26 @@ extension ShoppingListModel {
     /// `items` with `quantity` more of a food; `isNew` is false when a line already there took it. With every line of the
     /// food ticked, the first goes back to buy for `quantity`; `keepingBought` leaves it ticked and starts another line
     /// at its stores and aisle, so what's bought still counts toward what's needed. `store` is the one the list is
-    /// showing (nil: all): a line on screen takes the food before a hidden one, so the cook sees the list change.
+    /// showing (nil: all): a food whose lines are all hidden there gets another line, bought anywhere, so the cook sees
+    /// the list change and each hidden line keeps its amount, tick and stores.
     static func adding(
         name: String, quantity: Int, unit: String, category: String?, keepingBought: Bool = false, at store: String? = nil,
         to items: [ShoppingListModel]
     ) -> (items: [ShoppingListModel], isNew: Bool) {
         var updated = items
-        guard let index = lineIndex(name: name, unit: unit, at: store, in: items) else {
+        let lines = lineIndices(name: name, unit: unit, in: items)
+        guard let first = lines.first else {
             let aisle = CategoryClassifier.normalizedCategory(category, for: name)
             updated.append(ShoppingListModel(name: name, quantity: quantity, unit: unit, category: aisle))
             return (updated, true)
         }
+        guard let index = lineToChange(lines.filter { items[$0].isAvailable(at: store) }, in: items) else {
+            updated.append(another(like: items[first], quantity: quantity, stores: [], after: lines.map { items[$0] }))
+            return (updated, true)
+        }
         if updated[index].isChecked, keepingBought {
             let bought = updated[index]
-            let topUps = lineIndices(name: name, unit: unit, in: items).map { items[$0].topUpNumber }
-            updated.append(ShoppingListModel(
-                id: topUpID((topUps.max() ?? 0) + 1), name: bought.name, quantity: quantity, unit: bought.unit, category: bought.category, stores: bought.stores))
+            updated.append(another(like: bought, quantity: quantity, stores: bought.stores, after: lines.map { items[$0] }))
             return (updated, true)
         }
         if updated[index].isChecked {
@@ -34,24 +38,30 @@ extension ShoppingListModel {
         return (updated, false)
     }
 
+    /// One more line of a food already on `lines`, with `line`'s name, unit and aisle. Its id is the next top-up's:
+    /// iCloud sync folds ordinary lines of one food into one, which would undo it.
+    private static func another(
+        like line: ShoppingListModel, quantity: Int, stores: [String], after lines: [ShoppingListModel]
+    ) -> ShoppingListModel {
+        ShoppingListModel(
+            id: topUpID((lines.map(\.topUpNumber).max() ?? 0) + 1), name: line.name, quantity: quantity, unit: line.unit,
+            category: line.category, stores: stores)
+    }
+
     /// Whether `items` hold a line, not ticked, that `adding` would top up with this food in this unit.
     static func isToBuy(name: String, unit: String, in items: [ShoppingListModel]) -> Bool {
-        lineIndex(name: name, unit: unit, at: nil, in: items).map { !items[$0].isChecked } ?? false
+        lineIndices(name: name, unit: unit, in: items).contains { !items[$0].isChecked }
     }
 
-    /// The line a food in this unit joins. Merge only when food AND unit match — summing across units ("200 g" + "2 cups")
-    /// would be meaningless, so differing units stay as separate lines.
+    /// The line, of a food's `lines`, that takes more of it. A line still to buy comes before a ticked one, so what's
+    /// bought stays ticked while the food has a line to buy.
+    private static func lineToChange(_ lines: [Int], in items: [ShoppingListModel]) -> Int? {
+        lines.first { !items[$0].isChecked } ?? lines.first
+    }
+
+    /// Every line a food in this unit can join. Merge only when food AND unit match — summing across units ("200 g" +
+    /// "2 cups") would be meaningless, so differing units stay as separate lines.
     /// Same key as Groceries' ✓ (`strictFoodKey`), so "Courgette" tops up a listed "Zucchini" the ✓ calls added.
-    /// A line still to buy comes before a ticked one, so what's bought stays ticked while the food has a line to buy.
-    /// Lines shown at `store` come before both.
-    private static func lineIndex(name: String, unit: String, at store: String?, in items: [ShoppingListModel]) -> Int? {
-        let all = lineIndices(name: name, unit: unit, in: items)
-        let shown = all.filter { items[$0].isAvailable(at: store) }
-        let matches = shown.isEmpty ? all : shown
-        return matches.first { !items[$0].isChecked } ?? matches.first
-    }
-
-    /// Every line of a food in this unit.
     private static func lineIndices(name: String, unit: String, in items: [ShoppingListModel]) -> [Int] {
         let foodKey = IngredientNormalizer.strictFoodKey(name)
         let unitKey = UnitConversion.canonicalUnit(unit)
