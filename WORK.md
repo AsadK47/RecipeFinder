@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-24 04:35 Inbox 🟡 Damaged amounts (ooo) "fresh (or frozen) peas" loses its peas: `agent/bracket-before-food`.
 - ✅ builder agent 2026-12-24 03:35 Inbox 🟡 Damaged amounts (nnn) "Bone-in, skin-on chicken thighs" loses its chicken: `agent/bone-in-is-a-note` **landed** 8322e6d5 (green 51504624360; BACKLOG Log). Leftovers `agent/bone-in-is-a-note`, `-red`.
 - ✅ builder agent 2026-12-24 02:35 Inbox 🟡 Damaged amounts (kkk) Add amount label with no food name: `agent/no-food-name-labels` **landed** 59980c88 by the 02:35 run (green 51493107425 att 2; BACKLOG Log). Leftovers `agent/no-food-name-labels`, `-red`.
 - ✅ builder agent 2026-12-24 01:35 Inbox 🟡 Damaged amounts (fff) no success haptic at a full line: `agent/full-line-haptic` **landed** ae605d34 (green 51483995986; BACKLOG Log). Leftovers `agent/full-line-haptic`, `-red`, `-red2`.
