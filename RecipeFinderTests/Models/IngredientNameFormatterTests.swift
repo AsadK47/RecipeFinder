@@ -59,6 +59,41 @@ struct IngredientNameFormatterTests {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
     }
 
+    /// A bracket ends the name only once a food stands before it; "fresh (or frozen) peas" has its food behind it.
+    @Test("The food is found behind a bracket that follows descriptors alone", arguments: [
+        ("fresh (or frozen) peas", "Peas"),
+        ("200 g fresh (or frozen) peas, thawed", "Peas"),
+        ("fresh (or frozen), chopped spinach", "Spinach"),
+        ("fresh (or frozen) peas (thawed)", "Peas"),
+        ("boneless (skinless) (about 4) chicken thighs", "Chicken Thighs"),
+        ("fresh (or frozen (thawed)) peas", "Peas"),
+        ("canned, drained (400 g) chickpeas", "Chickpeas"),
+        ("canned (in juice) pineapple", "Pineapple"),
+        ("1 can (400g) chopped tomatoes (drained)", "Tomatoes"),
+    ])
+    func foodBehindABracketIsFound(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
+    @Test("A bracket after the food still ends the name", arguments: [
+        ("fresh peas (or frozen) thawed", "Peas"),
+        ("salt (sea) and pepper", "Salt"),
+        ("fresh basil (or parsley) leaves (chopped)", "Basil"),
+        ("3 cloves (about 1 tbsp) (minced)", "Cloves"),
+        ("chicken (boneless", "Chicken"),
+        ("2 tins (400g (14oz) tomatoes", "Tomatoes"),
+    ])
+    func aBracketAfterTheFoodEndsTheName(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
+    @Test("A note behind a bracket is not the food", arguments: [
+        "frozen (thawed) for 2 hours", "fresh (or frozen), to taste", "frozen (thawed) and drained", "fresh (or frozen",
+    ])
+    func aNoteBehindABracketIsNoFood(input: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized).isEmpty)
+    }
+
     /// The cook buys by the cut, so it stays in the name when the food follows it.
     @Test("A cut written straight before the food stays in the name", arguments: [
         ("bone-in chicken thighs", "Bone-In Chicken Thighs"),
