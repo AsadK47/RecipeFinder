@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-24 · Dark soy sauce is its own bottle (bdac7601)
+Dark keeps its name, light stays "Soy Sauce". Rejected: Inbox's idea of keeping "Light" too, because plain "soy sauce" is the light one and two recipes would list two bottles of it; having no map entry for dark (first version), because longer names stopped folding. Accepted: a "Soy Sauce" already At home that was really dark no longer covers it. Pre-mortem: (1) the two merge again → `lightAndDarkSoyListApart`; (2) soy At home hides dark in the plan → `soySaucesAtHome`; (3) another bundled name moves → `BundledAisleSnapshotTests`. Also accepted: Inbox (lll), including a 365-day use-by guess where soy sauce has 1,095.
+
 ## 2026-12-23 · A leftover note is not the food (ac404c25)
 `IngredientNameFormatter.extractMainName` takes the first comma clause that isn't a note: note words alone, or after a comma, note words and a phrase opening with a word like "to" or "into". With no such clause the name is empty and Groceries lists the line as written. Rejected: stripping note words from the front of every name ("crushed tomatoes" and "dry sherry" would lose a word); treating "about" as opening a note (first version: "fresh, about 200 g spinach" lost its spinach). Accepted: Inbox (kkk). Pre-mortem: (1) a food opening with a note word is lost → `noteWordsInAFoodStay`; (2) a line vanishes from Groceries → `aNoteIsNotListedAsTheFood`; (3) a bundled name changes → `BundledAisleSnapshotTests`.
 

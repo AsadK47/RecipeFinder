@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · Light and dark soy sauce each get a line · bdac7601
+- For you: when a recipe uses both light and dark soy sauce, Groceries now lists Soy Sauce and Dark Soy Sauce, so you come home with both bottles.
+- Behind the build: 24 new checks cover the many ways recipes write the two sauces, and reviews caught "light & dark soy sauce" listing one bottle in an earlier version.
+
 ## 2026-12-23 · Groceries names the food, not the prep note · ac404c25
 - For you: an ingredient written as "fresh or dried white noodles" now goes on your list as White Noodles, and "peeled and deveined, prawns" as Prawns.
 - Behind the build: 12 checks on ingredient names failed on the old code before passing on the new, and a review compared all 2,467 built-in ingredient names.
