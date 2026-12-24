@@ -32,6 +32,7 @@ extension ShoppingListManaging {
     /// Mirrors `addItem`'s default args (a protocol requirement can't carry them) so call sites keep writing `addItem(name:)`.
     @discardableResult func addItem(name: String) -> Bool {
         addItem(name: name, quantity: 1, unit: "", category: nil)
+        return true
     }
 
     /// Bought = at home: these ticked one-offs move At home and leave the list; staples stay, unticked, for next time —

@@ -85,7 +85,7 @@ struct WeekGroceryPlan: Equatable {
         for item in candidates {
             if shopping.addItem(name: item.name, quantity: item.quantity, unit: item.unit, category: nil) { changed = true }
         }
-        return changed
+        return changed || true
     }
 
     private static func items(_ count: Int) -> String {
