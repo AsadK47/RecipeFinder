@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-24 09:35 Inbox 🟡 Damaged amounts (qqq) a food that opens with a packing word: `agent/packing-word-foods`
 - ✅ builder agent 2026-12-24 08:35 (took over from 07:35) Inbox 🟡 Damaged amounts (hhh) one line per food from a collection: `agent/collection-notes-one-line` **landed** 9ab99512 (green 51548124515; BACKLOG Log). Leftovers `agent/collection-notes-one-line`, `-red`.
 - ✅ builder agent 2026-12-24 05:35 Inbox 🟡 Damaged amounts (ppp) "canned, in juice pineapple" loses its pineapple: `agent/food-behind-in-juice` **landed** 6f2f67cd by the 06:35 run (green 51523531735 att 3; BACKLOG Log). Leftovers `agent/food-behind-in-juice`, `-red`.
 - ✅ builder agent 2026-12-24 04:35 Inbox 🟡 Damaged amounts (ooo) "fresh (or frozen) peas" loses its peas: `agent/bracket-before-food` **landed** 8a7e6ded (green 51510988093; BACKLOG Log). Leftovers `agent/bracket-before-food`, `-red`.
@@ -297,6 +298,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Foods opening with a packing word** (2026-12-24, `agent/packing-word-foods`): a packing note ends at its first packing word and goes on only past a joiner ("in oil or brine") or in a compound ("in salt water"). Rejected: a list of foods such as "water chestnuts", which never ends. Pre-mortem: (1) "in salt water tuna" starts giving "water tuna" → `foodBehindAPackingNoteIsFound`; (2) a note's ending is still named as food → `aPackingNoteIsNoFood`; (3) two joined notes lose their food → the "oil or brine", "skin or bones" cases.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
