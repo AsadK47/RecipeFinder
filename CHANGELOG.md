@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · Add a food at the store you're in · d59f87d6
+- For you: when Milk is on your list for Tesco and Groceries is showing Lidl, adding Milk now puts it on Lidl's list too, and your Tesco line stays as it was.
+- Behind the build: the old rules were run side by side with the new ones to show the gap, and two reviews found the search suggestions needed the same change.
+
 ## 2026-12-24 · Adding a food updates the store you're looking at · fc074c66
 - For you: when Groceries shows one store and a food is on your list at two, adding more now changes the line in front of you.
 - Behind the build: 3 checks failed on the old code before passing on the new, and two reviews read every place that adds to the list.
