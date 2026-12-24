@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-24 07:35 Inbox 🟡 Damaged amounts (hhh) a collection lists "Salt", "Salt, to taste" and "Salt, for the marinade" apart: `agent/collection-notes-one-line`. Pre-mortem: (1) a food named after a comma is lost ("Butter, or ghee") → `aCollectionKeepsWhatAClauseSaysToBuy`; (2) which kind to buy is lost ("Tomatoes, canned") → same test; (3) a line vanishes ("Frozen, chopped") → same test.
 - ✅ builder agent 2026-12-24 05:35 Inbox 🟡 Damaged amounts (ppp) "canned, in juice pineapple" loses its pineapple: `agent/food-behind-in-juice` **landed** 6f2f67cd by the 06:35 run (green 51523531735 att 3; BACKLOG Log). Leftovers `agent/food-behind-in-juice`, `-red`.
 - ✅ builder agent 2026-12-24 04:35 Inbox 🟡 Damaged amounts (ooo) "fresh (or frozen) peas" loses its peas: `agent/bracket-before-food` **landed** 8a7e6ded (green 51510988093; BACKLOG Log). Leftovers `agent/bracket-before-food`, `-red`.
 - ✅ builder agent 2026-12-24 03:35 Inbox 🟡 Damaged amounts (nnn) "Bone-in, skin-on chicken thighs" loses its chicken: `agent/bone-in-is-a-note` **landed** 8322e6d5 (green 51504624360; BACKLOG Log). Leftovers `agent/bone-in-is-a-note`, `-red`.
