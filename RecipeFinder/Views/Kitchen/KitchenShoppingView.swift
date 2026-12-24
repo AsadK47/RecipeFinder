@@ -297,8 +297,10 @@ struct KitchenShoppingView: View {
     private func add(_ text: String) {
         switch mode.add(text, kitchenNames: kitchen.items.map(\.name)) {
         case .shopping(let name):
-            shopping.addItem(name: name)
-            HapticManager.shared.success()
+            let changed = shopping.addItem(name: name)
+            HapticManager.shared.added(changed)
+            // Its line is full: keep the text so the suggestions show it as "Already in groceries".
+            guard changed else { return }
         case .kitchen(let name):
             // The kitchen plays its own add haptic.
             kitchen.toggleItem(name, category: nil)

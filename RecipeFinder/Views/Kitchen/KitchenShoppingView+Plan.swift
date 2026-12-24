@@ -17,8 +17,7 @@ extension KitchenShoppingView {
     }
 
     func addPlanNeeds() {
-        planNeeds.add(to: shopping)
-        HapticManager.shared.success()
+        HapticManager.shared.added(planNeeds.add(to: shopping))
     }
 
     /// "Still got the coriander?" — the longest-overdue question, if any.

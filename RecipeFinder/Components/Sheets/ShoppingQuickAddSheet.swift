@@ -10,8 +10,7 @@ struct ShoppingQuickAddSheet: View {
                 GroceriesMode.contains(ingredient, in: shoppingManager.items.map { $0.name })
             },
             onAdd: { ingredient in
-                shoppingManager.addItem(name: ingredient)
-                HapticManager.shared.success()
+                HapticManager.shared.added(shoppingManager.addItem(name: ingredient))
             }
         )
     }

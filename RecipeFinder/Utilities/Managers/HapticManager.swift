@@ -55,6 +55,11 @@ final class HapticManager: Sendable {
         }
     }
     
+    /// After adding to Groceries: success when the list changed, a warning when its lines were already full.
+    func added(_ changed: Bool) {
+        if changed { success() } else { warning() }
+    }
+
     func error() {
         DispatchQueue.main.async {
             let generator = UINotificationFeedbackGenerator()
