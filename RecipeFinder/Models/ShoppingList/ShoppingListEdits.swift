@@ -31,12 +31,14 @@ extension ShoppingListModel {
     /// The line a food in this unit joins. Merge only when food AND unit match — summing across units ("200 g" + "2 cups")
     /// would be meaningless, so differing units stay as separate lines.
     /// Same key as Groceries' ✓ (`strictFoodKey`), so "Courgette" tops up a listed "Zucchini" the ✓ calls added.
+    /// A line still to buy comes before a ticked one, so what's bought stays ticked while the food has a line to buy.
     private static func lineIndex(name: String, unit: String, in items: [ShoppingListModel]) -> Int? {
         let foodKey = IngredientNormalizer.strictFoodKey(name)
         let unitKey = UnitConversion.canonicalUnit(unit)
-        return items.firstIndex {
-            IngredientNormalizer.strictFoodKey($0.name) == foodKey && UnitConversion.canonicalUnit($0.unit) == unitKey
+        let matches = items.indices.filter {
+            IngredientNormalizer.strictFoodKey(items[$0].name) == foodKey && UnitConversion.canonicalUnit(items[$0].unit) == unitKey
         }
+        return matches.first { !items[$0].isChecked } ?? matches.first
     }
 
     /// What *Put away* moves At home: ticked one-off items (staples stay on the list for next time).
