@@ -26,6 +26,15 @@ struct IngredientNameFormatter {
         "with", "without",
     ]
 
+    /// Openers whose phrase only says how the food is used ("for the marinade", "to serve"). The others can say what to buy
+    /// ("in water", "with skin", "without added sugar", "not dark", "plus cornflour").
+    private static let useNoteOpeners = noteOpeners.subtracting(["from", "in", "not", "plus", "with", "without"])
+    /// Note words that say which kind to buy ("tomatoes, canned", "butter, unsalted").
+    private static let buyingWords: Set<String> = [
+        "fresh", "dried", "frozen", "canned", "boneless", "skinless", "bone-in", "skin-on", "low", "sodium", "unsweetened",
+        "unsalted", "cooked", "pitted",
+    ]
+
     /// What a food is packed in or without ("in juice", "without added salt"), and the words that come before those.
     private static let packingWords: Set<String> = [
         "juice", "water", "brine", "oil", "syrup", "salt", "sugar", "skin", "bones", "stones",
@@ -116,6 +125,30 @@ struct IngredientNameFormatter {
 
         // Last, so a food in its own clause or behind a bracket wins ("in oil flaked, tuna", "in water solid (5 oz) tuna").
         return firstFood(in: result) ?? foodBehindPackingNote(in: result) ?? ""
+    }
+
+    /// `name` as written, without the clauses at its end that only say how to prepare or use the food ("Salt, for the
+    /// marinade" → "Salt"). A clause that names a food or which kind to buy stays, with all before it ("Butter, or ghee").
+    static func withoutUseNotes(_ name: String) -> String {
+        var clauses = name.components(separatedBy: ",")
+        while clauses.count > 1, let last = clauses.last, isUseNote(last) { clauses.removeLast() }
+        let kept = clauses.joined(separator: ",").trimmed
+        // Descriptors alone ("Frozen, chopped") leave no food, so the line stays whole.
+        return extractMainName(kept).isEmpty ? name.trimmed : kept
+    }
+
+    private static func isUseNote(_ clause: String) -> Bool {
+        // The comma may be inside a bracket ("kombu (2 pieces, soaked)"), and a bracket may hold an amount or a food.
+        guard !clause.contains(where: { "()".contains($0) }) else { return false }
+        let words = noteClauseWords(clause)
+        let rest = words.drop(while: isNoteWord)
+        let saysWhatToBuy = words[..<rest.startIndex].contains { word in
+            word.split(whereSeparator: { "/&".contains($0) }).contains { buyingWords.contains(String($0)) }
+        }
+        guard !saysWhatToBuy else { return false }
+        guard let next = rest.first else { return true }
+        if next == "plus" { return ["extra", "more"].contains(rest.dropFirst().first) }
+        return useNoteOpeners.contains(next) || rest.elementsEqual(["up"])
     }
 
     /// The first comma can follow a descriptor ("Skinless, boneless chicken thighs"), so the food is the first clause
@@ -216,14 +249,17 @@ struct IngredientNameFormatter {
     /// Whether a clause holds no food: note words alone, joined or not ("well-drained"), or after a comma, note words
     /// and a phrase like "to taste".
     private static func isNote(_ clause: String, afterComma: Bool) -> Bool {
-        let rest = clause.lowercased()
-            .replacingOccurrences(of: "bone in", with: "bone-in")
-            .replacingOccurrences(of: "skin on", with: "skin-on")
-            .components(separatedBy: .whitespaces).map(plainWord)
-            .drop(while: isNoteWord)
+        let rest = noteClauseWords(clause).drop(while: isNoteWord)
         guard let next = rest.first else { return true }
         // "cut up" arrives here as "up", its "cut" already dropped.
         return afterComma && (noteOpeners.contains(next) || rest.elementsEqual(["up"]))
+    }
+
+    private static func noteClauseWords(_ clause: String) -> [String] {
+        clause.lowercased()
+            .replacingOccurrences(of: "bone in", with: "bone-in")
+            .replacingOccurrences(of: "skin on", with: "skin-on")
+            .components(separatedBy: .whitespaces).map(plainWord)
     }
 
     /// A note word, or note words alone joined by a symbol ("drained/rinsed", "well-drained").
