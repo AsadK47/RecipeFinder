@@ -727,6 +727,29 @@ private func recipe(
         #expect(item("Flour", unit: "g").sameItemKey != item("Flour", unit: "cups").sameItemKey)
     }
 
+    @Test("Ordinary lines fold whatever their ids end in; each top-up folds only with the same top-up")
+    func syncFoldKeyTellsTopUpsApart() throws {
+        let ids = try ["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"]
+            .map { try #require(UUID(uuidString: $0)) }
+        let ordinary = ids.map { ShoppingListModel(id: $0, name: "Onion") }
+        let topUps = [1, 1, 2].map { ShoppingListModel(id: ShoppingListModel.topUpID($0), name: "Onion") }
+
+        #expect(ordinary.map(\.topUpNumber) == [0, 0])
+        #expect(topUps.map(\.topUpNumber) == [1, 1, 2])
+        #expect(Set(ordinary.map(\.syncFoldKey)).count == 1)
+        #expect(topUps[0].syncFoldKey == topUps[1].syncFoldKey)
+        #expect(Set((ordinary + topUps).map(\.syncFoldKey)).count == 3)
+    }
+
+    @Test("A tick never changes what a line folds with: it can arrive late from another device", arguments: [0, 1])
+    func syncFoldKeyIgnoresTheTick(topUp: Int) {
+        let toBuy = ShoppingListModel(id: topUp == 0 ? UUID() : ShoppingListModel.topUpID(topUp), name: "Onion")
+        var ticked = toBuy
+        ticked.isChecked = true
+
+        #expect(ticked.syncFoldKey == toBuy.syncFoldKey)
+    }
+
     @Test func theFoldedShoppingItemKeepsItsOwnNameAndTakesTheLargestQuantity() {
         let kept = item("Eggs", quantity: 6)
         let folded = kept.folding([item("eggs", quantity: 12), item("EGGS", quantity: 2)])
