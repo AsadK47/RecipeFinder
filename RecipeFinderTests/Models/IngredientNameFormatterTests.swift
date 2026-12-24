@@ -51,6 +51,34 @@ struct IngredientNameFormatterTests {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
     }
 
+    @Test("A note joined by a hyphen or slash is not the food", arguments: [
+        "canned, well-drained", "fresh, finely-chopped", "canned, drained/rinsed", "frozen, room-temperature",
+    ])
+    func aJoinedNoteIsNoFood(input: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized).isEmpty)
+    }
+
+    @Test("Descriptors joined by a symbol come off the food", arguments: [
+        ("boneless & skinless chicken thighs", "Chicken Thighs"),
+        ("fresh and/or frozen berries", "Berries"),
+        ("boneless/skinless chicken thighs", "Chicken Thighs"),
+        ("fresh / frozen peas", "Peas"),
+    ])
+    func joinedDescriptorsComeOff(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
+    @Test("Foods joined by a symbol, or named with a hyphen, stay whole", arguments: [
+        ("salt & pepper", "Salt & Pepper"),
+        ("cilantro and/or mint, chopped", "Cilantro And/Or Mint"),
+        ("fresh parsley/coriander, chopped", "Parsley/Coriander"),
+        ("canned, dry-cured ham", "Dry-Cured Ham"),
+        ("fresh half-and-half", "Half-And-Half"),
+    ])
+    func joinedFoodsStayWhole(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
     @Test("A food that opens with a note word keeps it", arguments: [
         ("canned, crushed tomatoes", "Crushed Tomatoes"),
         ("fresh, about 200 g spinach", "About 200 G Spinach"),

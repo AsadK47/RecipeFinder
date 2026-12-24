@@ -47,6 +47,17 @@ struct IngredientAmountGapsTests {
         #expect(!IngredientRowView.showsAddAmount(for: ingredient("salt, to taste", 0), amount: none, canEdit: true))
         #expect(!IngredientRowView.showsAddAmount(for: ingredient("flour", 300), amount: ("300", "g"), canEdit: true))
     }
+
+    /// Several rows can offer "Add amount", so each button says which line it belongs to.
+    @Test("The Add amount button names its line in VoiceOver, even when the line names no food", arguments: [
+        ("chicken thighs, diced", "Add amount for Chicken Thighs"),
+        ("frozen, thawed", "Add amount for Frozen, thawed"),
+        ("frozen", "Add amount for Frozen"),
+        ("canned, well-drained", "Add amount for Canned, well-drained"),
+    ])
+    func addAmountLabelNamesTheLine(name: String, expected: String) {
+        #expect(IngredientRowView.addAmountLabel(for: ingredient(name, 0)) == expected)
+    }
 }
 
 /// "Estimate amounts": the request the on-device model sees and how accepted estimates merge back. The FoundationModels

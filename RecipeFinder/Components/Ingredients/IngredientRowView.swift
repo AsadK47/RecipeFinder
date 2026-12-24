@@ -147,7 +147,7 @@ struct IngredientRowView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(.tint)
-            .accessibilityLabel("Add amount for \(ingredient.mainIngredientName)")
+            .accessibilityLabel(Self.addAmountLabel(for: ingredient))
         }
 
         if let onSubstitute {
@@ -164,6 +164,11 @@ struct IngredientRowView: View {
     /// An "Add amount" button replaces the dropped amount column when a needed amount is missing and editing is wired.
     nonisolated static func showsAddAmount(for ingredient: Ingredient, amount: (quantity: String?, unit: String?), canEdit: Bool) -> Bool {
         canEdit && amount.quantity == nil && amount.unit == nil && ingredient.isMissingAmount
+    }
+
+    /// What VoiceOver reads for the "Add amount" button.
+    nonisolated static func addAmountLabel(for ingredient: Ingredient) -> String {
+        "Add amount for \(ingredient.mainIngredientName)"
     }
 }
 
