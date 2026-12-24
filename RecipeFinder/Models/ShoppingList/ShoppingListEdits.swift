@@ -43,8 +43,11 @@ extension ShoppingListModel {
     /// would be meaningless, so differing units stay as separate lines.
     /// Same key as Groceries' ✓ (`strictFoodKey`), so "Courgette" tops up a listed "Zucchini" the ✓ calls added.
     /// A line still to buy comes before a ticked one, so what's bought stays ticked while the food has a line to buy.
+    /// Lines shown at `store` come before both.
     private static func lineIndex(name: String, unit: String, at store: String?, in items: [ShoppingListModel]) -> Int? {
-        let matches = lineIndices(name: name, unit: unit, in: items)
+        let all = lineIndices(name: name, unit: unit, in: items)
+        let shown = all.filter { items[$0].isAvailable(at: store) }
+        let matches = shown.isEmpty ? all : shown
         return matches.first { !items[$0].isChecked } ?? matches.first
     }
 
