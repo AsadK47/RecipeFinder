@@ -34,6 +34,8 @@ struct IngredientNameFormatter {
         "fresh", "dried", "frozen", "canned", "boneless", "skinless", "bone-in", "skin-on", "low", "sodium", "unsweetened",
         "unsalted", "cooked", "pitted",
     ]
+    /// Prep for a vegetable ("garlic, minced"), but another product for meat and coconut ("beef, minced").
+    private static let soldAsWords: Set<String> = ["minced", "shredded"]
 
     /// What a food is packed in or without ("in juice", "without added salt"), and the words that come before those.
     private static let packingWords: Set<String> = [
@@ -131,23 +133,33 @@ struct IngredientNameFormatter {
     /// marinade" → "Salt"). A clause that names a food or which kind to buy stays, with all before it ("Butter, or ghee").
     static func withoutUseNotes(_ name: String) -> String {
         var clauses = name.components(separatedBy: ",")
-        while clauses.count > 1, let last = clauses.last, isUseNote(last) { clauses.removeLast() }
+        while clauses.count > 1, let last = clauses.last, isUseNote(last, on: name) { clauses.removeLast() }
         let kept = clauses.joined(separator: ",").trimmed
         // Descriptors alone ("Frozen, chopped") leave no food, so the line stays whole.
         return extractMainName(kept).isEmpty ? name.trimmed : kept
     }
 
-    private static func isUseNote(_ clause: String) -> Bool {
+    private static func isUseNote(_ clause: String, on name: String) -> Bool {
         // The comma may be inside a bracket ("kombu (2 pieces, soaked)"), and a bracket may hold an amount or a food.
         guard !clause.contains(where: { "()".contains($0) }) else { return false }
         let words = noteClauseWords(clause)
         let rest = words.drop(while: isNoteWord)
-        let saysWhatToBuy = words[..<rest.startIndex].contains { word in
-            word.split(whereSeparator: { "/&".contains($0) }).contains { buyingWords.contains(String($0)) }
+        let leading = words[..<rest.startIndex].flatMap { word in
+            [word] + word.split(whereSeparator: { "/&-–".contains($0) }).map(String.init)
         }
-        guard !saysWhatToBuy else { return false }
+        guard buyingWords.isDisjoint(with: leading) else { return false }
+        if !soldAsWords.isDisjoint(with: leading) {
+            let food = IngredientWordMatcher.words(in: name.lowercased())
+            guard !DietaryInference.containsMeat(food), !food.contains("coconut") else { return false }
+        }
         guard let next = rest.first else { return true }
-        if next == "plus" { return ["extra", "more"].contains(rest.dropFirst().first) }
+        // Another food: "if vegan use oat milk", "to taste and black pepper", "plus extra virgin olive oil".
+        guard !rest.contains("use"), !rest.starts(with: ["to", "taste", "and"]) else { return false }
+        if next == "plus" {
+            let extra = rest.dropFirst()
+            guard let amount = extra.first, ["extra", "more"].contains(amount) else { return false }
+            return extra.dropFirst().first.map(useNoteOpeners.contains) ?? true
+        }
         return useNoteOpeners.contains(next) || rest.elementsEqual(["up"])
     }
 
