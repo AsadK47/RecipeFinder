@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-24 03:35 Inbox 🟡 Damaged amounts (nnn) "Bone-in, skin-on chicken thighs" loses its chicken: `agent/bone-in-is-a-note`. Pre-mortem: (1) "bone-in" goes missing from the 8 bundled names that open with it → `aCutBeforeAFoodStays`, `BundledAisleSnapshotTests`; (2) a food joined by a symbol is lost → `joinedFoodsStayWhole`; (3) a cut alone is taken for the food → `foodPastANoteIsFound`.
 - ✅ builder agent 2026-12-24 02:35 Inbox 🟡 Damaged amounts (kkk) Add amount label with no food name: `agent/no-food-name-labels` **landed** 59980c88 by the 02:35 run (green 51493107425 att 2; BACKLOG Log). Leftovers `agent/no-food-name-labels`, `-red`.
 - ✅ builder agent 2026-12-24 01:35 Inbox 🟡 Damaged amounts (fff) no success haptic at a full line: `agent/full-line-haptic` **landed** ae605d34 (green 51483995986; BACKLOG Log). Leftovers `agent/full-line-haptic`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-24 00:35 (took over from 23:35) Inbox 🟡 Damaged amounts (iii) light and dark soy sauce list apart: `agent/dark-soy-own-line-2` **landed** bdac7601 (green 51458181713 att 4; red run 51443929840 still queued; BACKLOG Log). Leftovers `agent/dark-soy-own-line`, `-red`, `-2`.
