@@ -215,7 +215,8 @@ import Foundation
         ["Onion", "Onion, chopped", "Onion, peeled and cut into chunks", "Onion, finely sliced, to serve, optional",
          "Onion, cut up", "Onion, at room temperature", "Onion, if needed", "Onion, to cook the vegetables"],
         ["Garlic", "Garlic, minced", "Garlic, minced, for the sauce", "Garlic, as needed", "Garlic, for finishing the white sauce",
-         "Garlic, crushed", "Garlic, minced, for the chicken", "Garlic, as required", "Garlic, if desired"],
+         "Garlic, crushed", "Garlic, minced, for the chicken", "Garlic, as required", "Garlic, if desired",
+         "Garlic, for  the marinade", "Garlic, to garnish and serve"],
         ["Chickpeas", "Chickpeas, patted dry", "Chickpeas, drained/rinsed"],
         ["Chicken wings", "Chicken wings, cut into 1/2-inch pieces", "Chicken wings, cut into strips and thinly sliced",
          "Chicken wings, for coating and frying"],
@@ -252,7 +253,11 @@ import Foundation
         "Rice, to serve/naan", "Rice, to serve & naan", "Flour, for dusting + cornflour", "Oil, for frying or baking spray",
         "Lettuce, to serve and dressing", "Soy sauce, for gluten-free tamari", "Milk, for vegan swap oat milk",
         "Yeast, if using instant", "Yeast, if using fresh", "Chicken, cut into boneless thighs", "Tomatoes, crushed",
-        "Pineapple, crushed", "Chillies, crushed", "Red pepper, crushed", "Coconut, grated", "Rabbit, minced", "Quorn, minced", "Burger buns, seeded",
+        "Pineapple, crushed", "Chillies, crushed", "Red pepper, crushed", "Coconut, grated", "Rabbit, minced",
+        "Quorn, minced", "Soya, minced", "Burger buns, seeded", "Soy sauce, for gluten free tamari",
+        "Milk, for plant-based oat milk", "Milk, for non-dairy oat milk", "Butter, for greasing plus flour",
+        "Butter, for greasing; oil", "Salt, to season with pepper", "Rice, to serve - naan", "Yeast, if using instant yeast",
+        "Yeast, if using fresh yeast",
         "Oats [jumbo, optional]", "Milk, to thin the sauce slightly oat",
     ])
     func aCollectionKeepsWhatAClauseSaysToBuy(name: String) throws {
