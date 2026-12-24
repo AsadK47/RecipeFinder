@@ -180,7 +180,7 @@ struct ShopTripTests {
         #expect(ticked.doneTitle == "Done · put 1 away")
     }
 
-    @Test("Ticking the rest of a partly ticked row keeps its id and amount, so it doesn't jump under the thumb")
+    @Test("Ticking the rest of a partly ticked row keeps its id, so it doesn't jump under the thumb")
     func mergedRowKeepsIdentityAsTicked() {
         let grams = item("Carrots", "Produce", checked: true, quantity: 454, unit: "g")
         let cups = item("Carrots", "Produce", quantity: 2, unit: "cups")
@@ -191,8 +191,32 @@ struct ShopTripTests {
 
         #expect(before?.id == grams.id)
         #expect(after?.id == grams.id)
-        #expect(before?.amount == "454 g + 2 cups")
-        #expect(after?.amount == "454 g + 2 cups")
+    }
+
+    @Test("With some bought in another unit, the row shows what's left to buy, then everything once it's ticked",
+          arguments: [
+              (454, "g", 2, "cups", "2 cups", "454 g + 2 cups"),
+              (2, "cups", 454, "g", "454 g", "2 cups + 454 g"),
+              (2, "", 454, "g", "454 g", "2 + 454 g"),
+              (454, "g", 1, "", "", "454 g + 1"),
+          ])
+    func partlyBoughtInAnotherUnitShowsWhatsLeft(bought: Int, boughtUnit: String, left: Int, leftUnit: String,
+                                                 before: String, after: String) {
+        let ticked = item("Carrots", "Produce", checked: true, quantity: bought, unit: boughtUnit)
+        var toBuy = item("Carrots", "Produce", quantity: left, unit: leftUnit)
+        let partly = ShopTrip(items: [ticked, toBuy], store: nil).rows
+        toBuy.isChecked = true
+        let done = ShopTrip(items: [ticked, toBuy], store: nil).rows
+
+        #expect(partly.map(\.amount) == [before])
+        #expect(done.map(\.amount) == [after])
+    }
+
+    @Test("With one unit bought and two still to buy, the row joins the two still to buy")
+    func rowJoinsOnlyTheUnitsStillToBuy() {
+        let items = [item("Carrots", "Produce", checked: true, quantity: 3), item("Carrots", "Produce", quantity: 454, unit: "g"),
+                     item("Carrots", "Produce", quantity: 2, unit: "cups")]
+        #expect(ShopTrip(items: items, store: nil).rows.map(\.amount) == ["454 g + 2 cups"])
     }
 
     @Test("With some of a food bought, its row shows what's left to buy, then the whole amount once it's ticked",
