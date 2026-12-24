@@ -11,16 +11,16 @@ struct ShopTrip: Equatable {
         let first: ShoppingListModel
         let items: [ShoppingListModel]
 
-        /// Same units add up ("2 cups" + "1 cup" → "3 cups"); different ones join ("454 g + 2 cups"). Ticked items in a
-        /// unit with more to buy are left out, so with 2 bought the row says what's left. Empty for a lone 1 with no
-        /// unit, as on To buy (`ShopTrip.amount(_:)`).
+        /// Same units add up ("2 cups" + "1 cup" → "3 cups"); different ones join ("454 g + 2 cups"). While anything is
+        /// to buy, ticked items are left out whatever their unit, so the row says what's left. Empty for a lone 1 with
+        /// no unit, as on To buy (`ShopTrip.amount(_:)`).
         let amount: String
 
         init(first: ShoppingListModel, rest: [ShoppingListModel] = []) {
             self.first = first
             items = [first] + rest
-            let unitsToBuy = Set(items.filter { !$0.isChecked }.map { UnitConversion.canonicalUnit($0.unit) })
-            let counted = items.filter { !$0.isChecked || !unitsToBuy.contains(UnitConversion.canonicalUnit($0.unit)) }
+            let toBuy = items.filter { !$0.isChecked }
+            let counted = toBuy.isEmpty ? items : toBuy
             var totals: [(unit: String, key: String, quantity: Int)] = []
             for item in counted {
                 let key = UnitConversion.canonicalUnit(item.unit)
