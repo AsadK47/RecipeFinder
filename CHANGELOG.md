@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-24 · A collection lists each food once · 9ab99512
+- For you: add a collection to Groceries and "Salt, to taste" and "Salt, for the marinade" now share one Salt line, while notes that say what to buy, like "Tomatoes, canned", stay on your list.
+- Behind the build: 7 checks failed on the old code before passing on the new, and reviews caught "Butter, for greasing or oil" losing its oil in an earlier version.
+
 ## 2026-12-24 · "Canned, in juice pineapple" keeps its pineapple · 6f2f67cd
 - For you: name an ingredient "canned, in juice pineapple" and it now goes on your list as Pineapple, and matches the pineapple you have at home.
 - Behind the build: 11 checks failed on the old code before passing on the new, and a comparison of 29,775 pieces of built-in text found every ingredient name unchanged.
