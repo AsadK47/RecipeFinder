@@ -42,7 +42,7 @@ enum RecipeShoppingList {
     }
 
     /// The amount to buy: a cupboard measure as one, part of a bulk unit in its smaller unit, handfuls of a fresh herb in
-    /// bunches, the rest to the nearest whole.
+    /// bunches, weighed bell peppers as whole ones, the rest to the nearest whole.
     static func amount(of ingredient: Ingredient, scaleFactor: Double = 1) -> Amount {
         let unitKey = canonicalUnitKey(ingredient.unit)
         // No amount and no unit is "salt, to taste" or a garnish: as with a spoonful, one is enough.
@@ -52,6 +52,9 @@ enum RecipeShoppingList {
         }
 
         let amount = max(0, ingredient.baseQuantity * scaleFactor)
+        if let peppers = BellPepper.count(weighing: amount, unitKey: unitKey, of: ingredient.name) {
+            return (quantity: peppers, unit: "", isCupboardMeasure: false)
+        }
         if amount != amount.rounded(), let smaller = smallerUnit[unitKey] {
             return (quantity: ShoppingListModel.wholeQuantity(amount * smaller.factor, unit: smaller.unit), unit: smaller.unit,
                     isCupboardMeasure: false)
@@ -161,6 +164,34 @@ enum FreshHerb {
 
     private static func goesWithABunch(_ word: String, of herb: String) -> Bool {
         word == herb.nameKey || leafWords.contains(word) || otherWords.contains(word) || word.first?.isNumber == true
+    }
+}
+
+/// Bell peppers are sold whole, so a recipe that weighs them needs a number of them.
+enum BellPepper {
+    /// One bell pepper in `NutritionDatabase`.
+    private static let grams = 120.0
+    private static let gramsByUnit: [String: Double] = [
+        "g": 1, "kg": UnitConversion.Weight.gramsPerKg, "oz": UnitConversion.Weight.gramsPerOunce,
+        "lbs": UnitConversion.Weight.gramsPerPound,
+    ]
+    /// All a recipe may say of a fresh one: its colour, its size, how it's cut. Closed on purpose: "roasted" is a jar,
+    /// "frozen" a bag, "mini" a smaller pepper, and any other food is one more thing to buy.
+    private static let freshWords: Set<String> = [
+        "bell", "pepper", "peppers", "red", "green", "yellow", "orange", "fresh", "large", "medium", "small", "and", "or",
+        "chopped", "diced", "sliced", "cubed", "julienned", "halved", "quartered", "cut", "into", "in", "roughly", "finely",
+        "thinly", "thin", "thick", "strips", "slices", "squares", "cubes", "chunks", "pieces", "rings", "cm", "inch",
+        "seeded", "deseeded", "cored", "trimmed", "washed", "seeds", "removed", "divided", "optional",
+    ]
+
+    /// Whole peppers weighing `amount`, buying one over rather than short; nil when `written` isn't fresh bell pepper or
+    /// has no weight. The hair off keeps a scaled 120.0001 g at one.
+    static func count(weighing amount: Double, unitKey: String, of written: String) -> Int? {
+        guard let unitGrams = gramsByUnit[unitKey] else { return nil }
+        let words = IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written))
+        guard IngredientWordMatcher.matches(textWords: words, keyword: "bell pepper"),
+              words.allSatisfy({ freshWords.contains($0) || $0.first?.isNumber == true }) else { return nil }
+        return ShoppingListModel.wholeQuantity((amount * unitGrams / grams - 0.001).rounded(.up), unit: "")
     }
 }
 
