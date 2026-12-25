@@ -89,11 +89,12 @@ import Foundation
         #expect(item.quantity == 2)
     }
 
-    /// Shops sell bell peppers whole, 120 g each (`NutritionDatabase`); part of one is a whole one to buy.
+    /// Shops sell bell peppers whole, about 120 g each (`NutritionDatabase`); a little over still takes one.
     @Test(arguments: [(227, "g", "red bell pepper, sliced into thin strips", 2), (120, "grams", "bell peppers", 1),
-                      (56.7, "g", "Red Bell Pepper", 1), (120.0001, "g", "yellow bell pepper", 1),
-                      (0.5, "kg", "green bell pepper, cut into 2 cm squares", 5), (1, "lb", "orange bell pepper, diced", 4),
-                      (8, "oz", "large red bell pepper, seeded and chopped", 2)])
+                      (56.7, "g", "Red Bell Pepper", 1), (150, "g", "yellow bell pepper", 1), (151, "g", "yellow bell pepper", 2),
+                      (0.5, "kg", "green bell pepper, cut into 2 cm squares", 4), (1, "lb", "orange bell pepper, diced", 4),
+                      (8, "oz", "large red bell pepper, seeded and chopped", 2), (240, "g", "red bell pepper, to serve", 2),
+                      (240, "g", "red or yellow bell peppers, de-seeded, cut in half", 2)])
     func weighedBellPeppersAreBoughtWhole(amount: Double, unit: String, name: String, count: Int) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: amount, unit: unit)))
         #expect(item.quantity == count)
@@ -101,10 +102,19 @@ import Foundation
         #expect(!item.isCupboardMeasure)
     }
 
-    /// Minis, jars and frozen bags aren't whole peppers, and neither is a line naming a second food.
+    @Test func weighedBellPeppersFollowTheServings() throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("red bell pepper", qty: 227, unit: "g"), scaleFactor: 2))
+        #expect(item.quantity == 4)
+        #expect(item.unit == "")
+    }
+
+    /// Minis, jars and frozen bags aren't whole fresh peppers, and neither is a line naming a second food or its own count.
     @Test(arguments: ["mini bell peppers", "roasted red bell peppers", "red bell pepper, roasted", "frozen bell peppers",
                       "bell pepper, frozen", "red bell peppers from a jar", "bell pepper paste", "red pepper flakes",
-                      "black pepper", "red bell pepper and onion", "red bell pepper, onion, chopped", "dried bell pepper"])
+                      "black pepper", "red pepper", "red bell pepper and onion", "red bell pepper, onion, chopped",
+                      "dried bell pepper", "bell peppers, thawed", "bell peppers, defrosted", "red bell peppers, drained",
+                      "red bell peppers, rinsed", "red bell pepper and orange", "red bell pepper and pepper",
+                      "red bell pepper (3 small)"])
     func otherWeighedPeppersKeepTheirWeight(name: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 200, unit: "g")))
         #expect(item.quantity == 200)
