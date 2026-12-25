@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-25 15:35 Inbox 🐞 Shop mode's Done over the last row: `agent/shop-done-below-list` (test + fix), `-red` (test + a 6-trip loop on the old layout), `-loop` (the same loop on the fix). Real, not flaky: shot 59b of 51796314877 shows the list at its end 34 pt too low (876 pt, should be 842), and 34 pt is the bottom safe area.
 - ✅ builder agent 2026-12-25 14:35 Inbox 🟡 App Store frame 4, Bay Leaf / Bay Leaves on two rows (owner #31): `agent/bay-leaves-once` **landed** f3bb5016 (green 51801137209, red 51801141732, shot 51800900855; BACKLOG Log). Leftovers `agent/bay-leaves-once`, `-red`.
 - ✅ builder agent 2026-12-25 13:35 (took over from 12:35) Inbox 🟡 App Store frame 4, Red Bell Pepper on two rows (owner #31): `agent/peppers-by-the-piece-2` **landed** c2f297c1 (green 51793798178, red 51786384405 + 51793948999, shot 51786504098; BACKLOG Log). Leftovers `agent/peppers-by-the-piece`, `-red`, `-red2`, `-red3`, `-red4`, `-2`.
 - ✅ builder agent 2026-12-25 10:35 (took over from 09:35) Inbox 🟡 App Store frame 4, coriander on three rows (owner #31): `agent/herbs-by-the-bunch` **landed** ac5beb8b (green 51771961383 att 2, red 51764728989 + 51765214145 + 51776521161, shot 51771661448; BACKLOG Log). Leftovers `agent/herbs-by-the-bunch`, `-red`, `-red2`, `-red3`, `-red4`, `-red5`.

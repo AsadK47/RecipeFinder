@@ -1385,6 +1385,11 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         }
         settle()
         snap(app, "59b-groceries-shop-end")
+        // The list stops above Done, so a lost safe-area inset can't slide its end under the button (it ran 34 pt too
+        // far once, Screenshots 51796314877).
+        let list = app.scrollViews.firstMatch
+        XCTAssertLessThanOrEqual(list.frame.maxY, done.frame.minY + 1,
+                                 "The list should end above Done: \(list.frame) vs \(done.frame)")
         let lastRow = rows.element(boundBy: rows.count - 1)
         XCTAssertLessThanOrEqual(lastRow.frame.maxY, done.frame.minY + 1,
                                  "Done should not cover the last row (\(lastRow.label)): \(lastRow.frame) vs \(done.frame)")
