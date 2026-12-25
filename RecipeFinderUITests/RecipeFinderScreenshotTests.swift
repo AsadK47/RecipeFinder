@@ -1935,6 +1935,15 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let shopMode = app.buttons["groceries.shopMode"]
         checkpoint(app, "shop mode button, long list")
         XCTAssertTrue(shopMode.waitForExistence(timeout: 10), "To buy should offer shop mode.")
+        for trip in 1...6 {
+            assertShopModeEndsAboveDone(app, openedBy: shopMode)
+            let rows = app.buttons.matching(identifier: "shop.row")
+            let last = rows.element(boundBy: rows.count - 1), done = app.buttons["shop.done"]
+            print("SHOPLONG trip \(trip) gap \(done.frame.minY - last.frame.maxY) last \(last.label) \(last.frame) list \(app.scrollViews.firstMatch.frame) \(app.staticTexts["shop.progress"].label)")
+            snap(app, "59c-trip-\(trip)")
+            app.buttons["shop.close"].tap()
+            XCTAssertTrue(shopMode.waitForExistence(timeout: 10))
+        }
         assertShopModeEndsAboveDone(app, openedBy: shopMode)
         snap(app, "59c-groceries-shop-long-end")
     }
