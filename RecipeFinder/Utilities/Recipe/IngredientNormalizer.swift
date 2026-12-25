@@ -243,7 +243,7 @@ struct IngredientNormalizer {
     /// One key for "is this the same food?" between the plan and what's at home: the normalised name with a UK/US
     /// name folded to the catalogue's (`FoodsList.synonyms`, singular or plural), so "Courgettes" in a recipe and
     /// "Zucchini" in the kitchen are one food. A key only — names shown to the cook stay as written. Other plurals
-    /// aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
+    /// but "leaves" aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
     /// Only a whole mapped name folds ("Sea salt" → Salt), never `normalize`'s word fallback: "Sea salt and vinegar
     /// crisps" at home would otherwise count as the salt the plan needs, and nobody would buy it. A plural last word
     /// still finds its entry ("Salmon fillets" → Salmon), as `normalize`'s fallback already does on the plan side.
@@ -261,7 +261,7 @@ struct IngredientNormalizer {
     /// `sameFoodKey` without `normalize`: the name as typed, with only a UK/US name (singular or plural) or a
     /// catalogue name in either number folded. For adding to Groceries, where a ✓ on a different food blocks adding
     /// it — `normalize`'s whole-word fallback would fold "Smoked salmon fillet" into "Salmon" and "Sea salt and vinegar crisps" into
-    /// "Salt". Other plurals stay apart ("Carrots" ≠ "carrot"), as the shopping list's merge always kept them.
+    /// "Salt". Other plurals but "leaves" stay apart ("Carrots" ≠ "carrot"), as the shopping list's merge always kept them.
     static func strictFoodKey(_ name: String) -> String {
         foodKey(name.nameKey, unfolded: unfoldedForAdding)
     }
@@ -270,7 +270,8 @@ struct IngredientNormalizer {
         guard !unfolded.contains(base) else { return base }
         let singular = lastWordSingular(base)
         if let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[singular] { return folded.nameKey }
-        return catalogueNamesBySingular[singular] ?? base
+        // One leaf or several is one food ("Bay leaf", "Bay leaves"); a bare "leaves" names none.
+        return catalogueNamesBySingular[singular] ?? (singular.hasSuffix(" leaf") ? singular : base)
     }
 
     /// The names synonyms fold to, keyed by their singular, so either number of a catalogue name lands on it:
