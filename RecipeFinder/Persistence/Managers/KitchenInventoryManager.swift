@@ -92,6 +92,8 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
         }
     }
 
+    func catchUpReminders() async {}
+
     /// Erase & Reset: removes every kitchen and inventory item. If the store can't delete now, the next launch
     /// finishes it.
     func removeAllKitchenData() {

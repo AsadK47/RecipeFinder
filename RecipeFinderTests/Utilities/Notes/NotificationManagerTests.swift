@@ -24,6 +24,7 @@ final class FakeNotificationCenter: @unchecked Sendable {
     private let lock = NSLock()
     private var addedRequests: [UNNotificationRequest] = []
     private var removedIdentifiers: [String] = []
+    private var held: [UNNotificationRequest] = []
     private var permissionAsks = 0
     private var waiting: (@Sendable (Bool, (any Error)?) -> Void)?
     /// The cook's answer to the permission prompt.
@@ -42,6 +43,8 @@ final class FakeNotificationCenter: @unchecked Sendable {
 
     var added: [UNNotificationRequest] { lock.withLock { addedRequests } }
     var removed: [String] { lock.withLock { removedIdentifiers } }
+    /// What iOS would still hold: a request replaces one with its identifier, and a removed one goes.
+    var pending: [UNNotificationRequest] { lock.withLock { held } }
     var asks: Int { lock.withLock { permissionAsks } }
 
     func answerPrompt() {
@@ -52,11 +55,21 @@ final class FakeNotificationCenter: @unchecked Sendable {
     var client: NotificationCenterClient {
         NotificationCenterClient(
             add: { [self] request, done in
-                lock.withLock { addedRequests.append(request) }
+                lock.withLock {
+                    addedRequests.append(request)
+                    held.removeAll { $0.identifier == request.identifier }
+                    held.append(request)
+                }
                 done(nil)
             },
             removePending: { [self] identifiers in
-                lock.withLock { removedIdentifiers.append(contentsOf: identifiers) }
+                lock.withLock {
+                    removedIdentifiers.append(contentsOf: identifiers)
+                    held.removeAll { identifiers.contains($0.identifier) }
+                }
+            },
+            pending: { [self] done in
+                done(pending.map { PendingNotification($0) })
             },
             requestAuthorization: { [self] done in
                 lock.withLock {

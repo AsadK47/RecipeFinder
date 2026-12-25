@@ -164,3 +164,128 @@ import UserNotifications
         #expect(center.asks == 0)
     }
 }
+
+/// Coming back to the app compares the dates here with what iOS holds (`KitchenInventoryManager.catchUpReminders`), so
+/// a reminder missed once (an edit synced as the app closed, notifications allowed later) isn't missed for good.
+@MainActor
+@Suite struct KitchenReminderCatchUpTests {
+    private let storage: LocalStore
+    private let store = InMemoryKitchenStore()
+
+    init() throws {
+        storage = try TestFixtures.storage()
+        storage.set(true, forKey: SyncPreference.key)
+    }
+
+    private func manager(_ center: FakeNotificationCenter) -> KitchenInventoryManager {
+        TestManagers.kitchen(storage: storage, kitchenStore: store, center: center)
+    }
+
+    private static func row(_ name: String, useByInDays days: Int?) -> KitchenInventoryModel {
+        KitchenInventoryModel(name: name, category: .dairy, quantity: 1, unit: "",
+                              expiryDate: days.map { Date(timeIntervalSinceNow: Double($0) * 86_400) })
+    }
+
+    private static func reminderID(_ row: KitchenInventoryModel) -> String {
+        NotificationManager.expiryIdentifier(for: row.id)
+    }
+
+    private static func hold(_ rows: [KitchenInventoryModel], in center: FakeNotificationCenter) {
+        let notifications = NotificationManager(center: center.client)
+        for row in rows { notifications.syncExpiryNotification(for: row) }
+    }
+
+    /// Something else the app set (a meal, a timer), which use-by reminders share iOS's limit with.
+    private static func holdOthers(_ count: Int, in center: FakeNotificationCenter) {
+        let notifications = NotificationManager(center: center.client)
+        for number in 0..<count {
+            notifications.scheduleTimerNotification(title: "Pasta", body: "Done", timeInterval: 600, identifier: "timer-\(number)")
+        }
+    }
+
+    @Test(arguments: [UNAuthorizationStatus.authorized, .provisional])
+    func aDateWithNoReminderGetsOneWithoutAPrompt(status: UNAuthorizationStatus) async {
+        let center = FakeNotificationCenter(status: status)
+        let milk = Self.row("Milk", useByInDays: 4)
+        store.inventory = [milk, Self.row("Rice", useByInDays: nil), Self.row("Ham", useByInDays: -2)]
+
+        await manager(center).catchUpReminders()
+
+        #expect(center.pending.map { $0.identifier } == [Self.reminderID(milk)])
+        #expect(center.asks == 0)
+    }
+
+    @Test func aReminderWithNoFoodGoesAndOthersStay() async {
+        let center = FakeNotificationCenter()
+        let eaten = Self.row("Milk", useByInDays: 4)
+        Self.hold([eaten], in: center)
+        Self.holdOthers(1, in: center)
+
+        await manager(center).catchUpReminders()
+
+        #expect(center.removed == [Self.reminderID(eaten)])
+        #expect(center.pending.map { $0.identifier } == ["timer-0"])
+    }
+
+    /// The date or the name moved on while the reminder stayed behind.
+    @Test(arguments: [(6, "Milk"), (4, "Oat milk")])
+    func anOutOfDateReminderIsReplaced(days: Int, name: String) async throws {
+        let center = FakeNotificationCenter()
+        var milk = Self.row("Milk", useByInDays: 4)
+        Self.hold([milk], in: center)
+        milk.expiryDate = Self.row(name, useByInDays: days).expiryDate
+        milk.name = name
+        store.inventory = [milk]
+
+        await manager(center).catchUpReminders()
+
+        let request = try #require(center.pending.first)
+        #expect(center.pending.count == 1)
+        #expect(request.content.body == "\(name) expires tomorrow — use it up tonight.")
+        let trigger = request.trigger as? UNCalendarNotificationTrigger
+        #expect(trigger?.nextTriggerDate() == NotificationManager.expiryReminderDate(for: milk.expiryDate, now: Date.now))
+    }
+
+    /// It runs every time the app comes to the front, so a second pass changes nothing.
+    @Test func remindersThatAreRightAreLeftAlone() async {
+        let center = FakeNotificationCenter()
+        store.inventory = [Self.row("Milk", useByInDays: 4), Self.row("Cream", useByInDays: 5)]
+        let sut = manager(center)
+        await sut.catchUpReminders()
+        #expect(center.added.count == 2)
+
+        await sut.catchUpReminders()
+
+        #expect(center.added.count == 2)
+        #expect(center.removed.isEmpty)
+    }
+
+    /// Nothing can ring, so nothing is set; allowing notifications brings the cook back here through Settings.
+    @Test(arguments: [UNAuthorizationStatus.denied, .notDetermined])
+    func nothingIsSetWhileNotificationsAreOff(status: UNAuthorizationStatus) async {
+        let center = FakeNotificationCenter(status: status)
+        store.inventory = [Self.row("Milk", useByInDays: 4)]
+
+        await manager(center).catchUpReminders()
+
+        #expect(center.added.isEmpty)
+        #expect(center.asks == 0)
+    }
+
+    /// iOS holds 64 per app: past that the soonest dates ring, a later one gives up its place, and meals and timers
+    /// keep theirs.
+    @Test func theSoonestDatesRingWhenThereAreTooMany() async {
+        let center = FakeNotificationCenter()
+        let rows = (0..<70).map { Self.row("Food \($0)", useByInDays: 73 - $0) }
+        store.inventory = rows
+        Self.hold([rows[0]], in: center)
+        Self.holdOthers(4, in: center)
+
+        await manager(center).catchUpReminders()
+
+        let held = Set(center.pending.map { $0.identifier })
+        #expect(held.count == 64)
+        #expect(held == Set(rows.suffix(60).map(Self.reminderID) + (0..<4).map { "timer-\($0)" }))
+        #expect(center.removed == [Self.reminderID(rows[0])])
+    }
+}
