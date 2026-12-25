@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-25 20:35 Inbox 🟡 App Store frame 4 (d), canned tomatoes under Produce (owner #31): `agent/canned-tomatoes-aisle`.
+- 🚧 builder agent 2026-12-25 21:35 (took over from 20:35) Inbox 🟡 App Store frame 4 (d), canned tomatoes under Produce (owner #31): `agent/canned-tomatoes-aisle`.
 - ✅ builder agent 2026-12-25 19:35 Inbox 🟡 App Store frame 4 (c), herb leaves by the handful (owner #31): `agent/coriander-leaves-by-the-bunch` **landed** ed8bb984 (green 51838055644, red 51837622182; BACKLOG Log). Leftovers `agent/coriander-leaves-by-the-bunch`, `-red`.
 - ✅ builder agent 2026-12-25 17:35 Inbox 🟡 App Store frame 4 (b), dried herbs listed as fresh (owner #31): `agent/dried-herbs-named` **landed** 7444aeb6 by the 18:35 run (green 51832661491 at fcaae800; BACKLOG Log). Leftovers `agent/dried-herbs-named`, `-red`.
 - ✅ builder agent 2026-12-25 18:35 Inbox 🟡 Bay leaves (a) + (b), sizes and the "at home" count: `agent/bay-leaves-sizes` **landed** fcaae800 (green 51832661491; BACKLOG Log). Leftover `agent/bay-leaves-sizes`.
