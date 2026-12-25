@@ -221,26 +221,30 @@ enum SoldInTins {
     private static let wrongAisles: Set<String> = ["Produce", "Seafood", "Meat", "Poultry", "Other"]
     /// Said beside "canned", either will do.
     private static let otherForms: Set<String> = ["fresh", "frozen"]
+    private static let secondFoodOpeners: Set<String> = ["and", "or", "with"]
     /// What a note after the name may say of a tin ("sweetcorn, tinned and drained").
     private static let noteWords: Set<String> = tinWords.union(["and", "drained", "undrained", "rinsed"])
 
-    /// "Canned Whole Tomatoes" for "canned whole tomatoes, drained"; nil for any other food, when it may be fresh, or
-    /// when it's counted in cans, which says so already.
+    /// "Canned Whole Tomatoes" for "canned whole tomatoes, drained"; nil for any other food, for "fresh or canned", or
+    /// when it's counted in cans, which says so already. "Canned" even for "tinned", so the two add up.
     static func name(of ingredient: Ingredient) -> String? {
         guard RecipeShoppingList.canonicalUnitKey(ingredient.unit) != "can",
-              let tin = tinWord(in: ingredient.name) else { return nil }
+              comesInATin(ingredient.name) else { return nil }
         let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
         guard !plain.isEmpty, wrongAisles.contains(CategoryClassifier.categorize(plain)) else { return nil }
-        return "\(tin.capitalized) \(plain)"
+        return "Canned \(plain)"
     }
 
-    /// The recipe's own word for the tin, from the food's name or the note after it.
-    private static func tinWord(in line: String) -> String? {
+    /// Whether the food's name, or the note after it, says it's in a tin. In "beef mince and canned tomatoes" the tin
+    /// is the second food's, and the buy name is the first.
+    private static func comesInATin(_ line: String) -> Bool {
         let parts = line.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
-        guard let food = parts.first, otherForms.isDisjoint(with: food) else { return nil }
-        if let tin = food.first(where: tinWords.contains) { return tin }
-        guard parts.count > 1, noteWords.isSuperset(of: parts[1]), otherForms.isDisjoint(with: parts.joined()) else { return nil }
-        return parts[1].first(where: tinWords.contains)
+        guard let food = parts.first, otherForms.isDisjoint(with: food) else { return false }
+        if let tin = food.firstIndex(where: tinWords.contains) {
+            return secondFoodOpeners.isDisjoint(with: food[..<tin])
+        }
+        return parts.count > 1 && noteWords.isSuperset(of: parts[1]) && !tinWords.isDisjoint(with: parts[1])
+            && otherForms.isDisjoint(with: parts.joined())
     }
 }
 
