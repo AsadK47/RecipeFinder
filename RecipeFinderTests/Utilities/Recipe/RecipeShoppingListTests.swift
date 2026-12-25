@@ -145,7 +145,8 @@ import Foundation
     /// A tin on the shelf, not the fresh food the plain name reads as.
     @Test(arguments: [("canned whole tomatoes", "oz", "Canned Whole Tomatoes"), ("canned tomatoes", "g", "Canned Tomatoes"),
                       ("canned mandarins, drained", "g", "Canned Mandarins"), ("canned creamed corn", "ml", "Canned Creamed Corn"),
-                      ("canned diced tomatoes", "g", "Canned Tomatoes"), ("canned grass jelly", "g", "Canned Grass Jelly"), ("chopped canned tomatoes", "cup", "Canned Tomatoes"),
+                      ("canned diced tomatoes", "g", "Canned Tomatoes"), ("canned grass jelly", "g", "Canned Grass Jelly"),
+                      ("chopped canned tomatoes", "cup", "Canned Tomatoes"),
                       ("canned tomatoes (or 500 g fresh)", "g", "Canned Tomatoes"), ("tomatoes, canned", "g", "Canned Tomatoes"),
                       ("sweetcorn, tinned and drained", "g", "Tinned Sweetcorn"), ("canned tuna", "g", "Canned Tuna")])
     func cannedFoodAlsoSoldFreshIsNamedCanned(written: String, unit: String, listed: String) throws {

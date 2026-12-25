@@ -230,7 +230,7 @@ enum SoldInTins {
         guard RecipeShoppingList.canonicalUnitKey(ingredient.unit) != "can",
               let tin = tinWord(in: ingredient.name) else { return nil }
         let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
-        guard wrongAisles.contains(CategoryClassifier.categorize(plain)) else { return nil }
+        guard !plain.isEmpty, wrongAisles.contains(CategoryClassifier.categorize(plain)) else { return nil }
         return "\(tin.capitalized) \(plain)"
     }
 
