@@ -2,7 +2,8 @@ import Foundation
 import Testing
 @testable import RecipeFinder
 
-/// `-seed-showcase` (App Store frames): the named recipes exist with a picture, and the week starts tonight.
+/// `-seed-showcase` (App Store frames): the named recipes exist with a picture, and the week
+/// Plan shows is full, with the first name tonight.
 @MainActor @Suite struct ShowcaseSeedTests {
     private static let allNames = ShowcaseSeed.dinnerNames + ShowcaseSeed.cookbook.map(\.name)
 

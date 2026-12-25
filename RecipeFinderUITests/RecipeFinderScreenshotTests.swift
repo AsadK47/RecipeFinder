@@ -1578,6 +1578,11 @@ final class RecipeFinderScreenshotTests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS %@", tonight)).firstMatch
         checkpoint(app, "showcase plan")
         XCTAssertTrue(planned.waitForExistence(timeout: 10), "Plan should lead with tonight's showcase dinner.")
+        // Every day on screen has its dinner and nothing an earlier test left, whatever weekday the frame is taken.
+        for index in 0..<7 {
+            let day = app.buttons["plan.day.\(index)"].label
+            XCTAssertTrue(day.hasSuffix(", dinner planned"), "Day \(index) should have a dinner alone: \(day)")
+        }
         settle()
         snap(app, "appstore-3-plan")
 
