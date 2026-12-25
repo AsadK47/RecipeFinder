@@ -243,7 +243,7 @@ struct IngredientNormalizer {
     /// One key for "is this the same food?" between the plan and what's at home: the normalised name with a UK/US
     /// name folded to the catalogue's (`FoodsList.synonyms`, singular or plural), so "Courgettes" in a recipe and
     /// "Zucchini" in the kitchen are one food. A key only — names shown to the cook stay as written. Other plurals
-    /// but "leaves" and `soldInAnySize` foods aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
+    /// but "leaves" and onions aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
     /// Only a whole mapped name folds ("Sea salt" → Salt), never `normalize`'s word fallback: "Sea salt and vinegar
     /// crisps" at home would otherwise count as the salt the plan needs, and nobody would buy it. A plural last word
     /// still finds its entry ("Salmon fillets" → Salmon), as `normalize`'s fallback already does on the plan side.
@@ -271,7 +271,11 @@ struct IngredientNormalizer {
         let singular = lastWordSingular(base)
         if let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[singular] { return folded.nameKey }
         let unsized = withoutLeadingSize(singular)
-        if soldInAnySize.contains(unsized) { return unsized }
+        // "Small onions" kept their size because there are many of them (`withoutSize`), so they aren't plain onions.
+        if soldInAnySize.contains(unsized), !isSmall(base) || unsized.hasSuffix(" leaf") {
+            // "Tomatoes" at home may be the tins put away, which a recipe's fresh "tomato" isn't.
+            return unsized == "tomato" ? withoutLeadingSize(base) : unsized
+        }
         // One leaf or several is one food ("Curry leaf", "Curry leaves"); a bare "leaves" names none.
         return catalogueNamesBySingular[singular] ?? (singular.hasSuffix(" leaf") ? singular : base)
     }
@@ -285,10 +289,17 @@ struct IngredientNormalizer {
     /// "to" as in "small to medium".
     private static let sizeWords: Set<String> = ["small", "medium", "large", "to"]
 
-    /// "Onions" for "Medium Onions": `name` as written but for the size of a food sold in any size.
-    static func withoutSize(_ name: String) -> String {
+    /// "Onions" for "Medium Onions": `name` as written but for the size of a food sold in any size. From 10 up, small ones
+    /// are another thing to buy: a recipe's 40 small red onions are 3 medium.
+    static func withoutSize(_ name: String, count: Double) -> String {
+        if count >= 10, isSmall(name.nameKey) { return name }
         let unsized = withoutLeadingSize(name)
         return soldInAnySize.contains(lastWordSingular(unsized.nameKey)) ? unsized : name
+    }
+
+    /// "small onions", not "small to medium onions".
+    private static func isSmall(_ key: String) -> Bool {
+        key.hasPrefix("small ") && !key.hasPrefix("small to ")
     }
 
     private static func withoutLeadingSize(_ name: String) -> String {

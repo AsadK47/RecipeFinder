@@ -225,8 +225,8 @@ struct IngredientNormalizerTests {
         // Any size does.
         ("Small bay leaves", "Bay Leaf"), ("medium bay leaf", "Bay leaves"), ("Large Bay Leaf", "bay leaf"),
         ("small dried bay leaves", "Dried bay leaf"),
-        ("Small Onion", "onion"), ("medium onions", "Large onion"), ("Small to medium yellow onion", "Yellow onions"),
-        ("Medium red onions", "Red Onion"), ("Large tomatoes", "Tomato"),
+        ("Onions", "onion"), ("Large white onion", "White onions"), ("medium brown onions", "Brown onion"), ("medium onions", "Large onion"), ("Small to medium yellow onion", "Yellow onions"),
+        ("Medium red onions", "Red Onion"), ("Large tomatoes", "Tomatoes"), ("Medium tomato", "Tomato"),
     ])
     func strictFoodKeyFoldsNames(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.strictFoodKey(lhs) == IngredientNormalizer.strictFoodKey(rhs))
@@ -242,7 +242,7 @@ struct IngredientNormalizerTests {
         ("Basil Leaves", "Basil"), ("Bay Leaves", "Curry Leaf"), ("Leaves", "Leaf"),
         ("Dried mint leaves", "Mint leaves"), ("Fresh bay leaves", "Bay Leaf"), ("Dried bay leaves", "Bay Leaf"), ("Rice and bay leaves", "Bay Leaf"),
         ("Ground bay leaf", "Bay Leaf"),
-        ("Red onion", "Onion"), ("Small spring onion", "Small onion"), ("Cherry tomatoes", "Tomatoes"), ("Onion powder", "Onion"),
+        ("Red onion", "Onion"), ("Small spring onion", "Small onion"), ("Small red onions", "Red onions"), ("Large potatoes", "Potatoes"), ("Cherry tomatoes", "Tomatoes"), ("Tomatoes", "Tomato"), ("Onion powder", "Onion"),
         ("Large eggs", "Medium eggs"), ("Large", "Small"),
     ])
     func strictFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {

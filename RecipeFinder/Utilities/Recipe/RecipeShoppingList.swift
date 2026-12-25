@@ -38,7 +38,7 @@ enum RecipeShoppingList {
         guard !name.isEmpty else { return nil }
 
         let amount = Self.amount(of: ingredient, scaleFactor: scaleFactor)
-        return Line(name: IngredientNormalizer.withoutSize(name), quantity: amount.quantity, unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,
+        return Line(name: IngredientNormalizer.withoutSize(name, count: ingredient.baseQuantity), quantity: amount.quantity, unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,
                     namesItsKind: SpoonfulCover.namesItsKind(ingredient.name, unit: ingredient.unit, listedAs: name))
     }
 
@@ -281,11 +281,12 @@ private enum FreshCut {
 /// Onions are sold whole, so a recipe that measures chopped ones in cups needs a number of them. Weighed ones keep their
 /// weight: shops sell them loose by the kilo and in bags.
 enum CutOnion {
-    /// About 160 g, one onion of 150 g in `NutritionDatabase`; a little over a cup still takes one.
+    /// A cup of chopped onion is about one of 150 g (`NutritionDatabase`), and a little over still takes one.
     private static let spareCups = 0.25
     private static let onions: Set<String> = ["onion", "onions"]
-    private static let coloursAndSizes: Set<String> = ["red", "white", "yellow", "brown", "large", "medium", "small"]
-    private static let cutWords = FreshCut.words.union(["peeled", "minced", "grated"])
+    private static let coloursAndSizes: Set<String> = ["red", "white", "yellow", "brown", "large", "medium"]
+    /// "Onion rings" are another food, and a cup of small or whole ones is several.
+    private static let cutWords = FreshCut.words.union(["peeled", "minced", "grated"]).subtracting(["rings", "whole"])
 
     /// Whole onions that fill `cups` once chopped, never below one; nil when `written` isn't fresh onion or not in cups.
     static func count(filling cups: Double, unitKey: String, of written: String) -> Int? {
@@ -313,6 +314,7 @@ enum BellPepper {
     private static let cutWords = FreshCut.words.union(["seeded", "deseeded", "de", "cored", "stemmed", "seeds", "stalk", "stem", "core"])
     /// Said before the name alone: after it, "orange" is a fruit and "3 small" a count of its own.
     private static let coloursAndSizes: Set<String> = ["red", "green", "yellow", "orange", "large", "medium", "small"]
+
     /// Whole peppers weighing `amount`, never below one; nil when `written` isn't fresh bell pepper or has no weight.
     /// The hair off keeps a scaled 990.0000001 g at 8 peppers.
     static func count(weighing amount: Double, unitKey: String, of written: String) -> Int? {

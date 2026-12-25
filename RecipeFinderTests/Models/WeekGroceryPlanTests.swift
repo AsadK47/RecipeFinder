@@ -437,6 +437,14 @@ struct WeekGroceryPlanTests {
         #expect(atHome.candidates == [line("Red Onion", 1)])
     }
 
+    /// Put away, a tin is "Tomatoes" too.
+    @Test("Tomatoes at home leave a recipe's fresh tomato to buy")
+    func tinsAtHomeLeaveAFreshTomatoToBuy() {
+        let plan = WeekGroceryPlan(summary: summary(["Tomato"]), kitchenNames: ["Tomatoes"])
+
+        #expect(plan.candidates.map(\.name) == ["Tomato"])
+    }
+
     @Test("Black pepper at home isn't the peppers the plan needs; mince at home isn't beef mince")
     func differentFoodsStillToBuy() {
         let plan = WeekGroceryPlan(summary: summary(["Peppers", "Ground Beef"]), kitchenNames: ["Pepper", "Mince"])

@@ -228,7 +228,7 @@ import Foundation
     /// A size alone isn't another thing to buy.
     @Test(arguments: [("medium onion, diced", "Onion"), ("Small Onions", "Onions"), ("small to medium yellow onion", "Yellow Onion"),
                       ("large red onion, cut into 2 cm squares", "Red Onion"), ("medium tomatoes, chopped", "Tomatoes"),
-                      ("small bay leaves", "Bay Leaves")])
+                      ("small bay leaves", "Bay Leaves"), ("small brown onion", "Brown Onion"), ("small white onions", "White Onions")])
     func aSizeAloneLeavesTheName(name: String, listed: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: "")))
         #expect(item.name == listed)
@@ -238,14 +238,32 @@ import Foundation
     /// Eggs are sold by size, and the rest name another food.
     @Test(arguments: [("large eggs", "Large Eggs"), ("small spring onions, sliced", "Small Spring Onions"),
                       ("small tapioca pearls", "Small Tapioca Pearls"), ("medium firm tofu", "Medium Firm Tofu"),
-                      ("large", "Large"), ("onion, diced", "Onion")])
+                      ("large", "Large"), ("small potatoes", "Small Potatoes"), ("onion, diced", "Onion")])
     func otherSizesStayInTheName(name: String, listed: String) throws {
         #expect(try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: ""))).name == listed)
     }
 
+    /// Chicken Kothu Roti's 40 small red onions are 3 medium, so they never add up with ordinary ones.
+    @Test(arguments: [(40, "small red onions (or 3 medium onions), roughly chopped", "Small Red Onions"),
+                      (10, "small onions, peeled", "Small Onions"), (9, "small onions, peeled", "Onions"),
+                      (12, "medium onions", "Onions"), (12, "small to medium onions", "Onions")])
+    func manySmallOnionsKeepTheirSize(count: Double, name: String, listed: String) throws {
+        #expect(try #require(RecipeShoppingList.item(from: ing(name, qty: count, unit: ""))).name == listed)
+    }
+
+    /// It's the recipe's own count that tells, not the servings.
+    @Test func aSmallOnionForManyIsStillAnOnion() throws {
+        #expect(try #require(RecipeShoppingList.item(from: ing("small onion", qty: 1, unit: ""), scaleFactor: 12)).name == "Onion")
+    }
+
+    /// A scaled 1.25 cups can come out a hair over, which is still one onion.
+    @Test func scalingNeverAddsAnOnion() throws {
+        #expect(try #require(RecipeShoppingList.item(from: ing("onion", qty: 1.2500001, unit: "cup"))).quantity == 1)
+    }
+
     /// A chopped onion fills about a cup; a little over still takes one.
     @Test(arguments: [(0.33, "cup", "onion, diced", 1), (1, "cups", "Onions", 1), (1.25, "cup", "onion, finely chopped", 1),
-                      (1.5, "cups", "red onions, peeled and sliced", 2), (3, "cup", "large yellow onion, minced", 3),
+                      (1.3, "cups", "brown onion, diced", 2), (1.5, "cups", "red onions, peeled and sliced", 2), (3, "cup", "large yellow onion, minced", 3),
                       (1, "cup", "onion, chopped, to serve", 1)])
     func cupsOfOnionAreBoughtWhole(amount: Double, unit: String, name: String, count: Int) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: amount, unit: unit)))
@@ -257,6 +275,7 @@ import Foundation
     /// A bag, a jar, another onion or a second food isn't a whole fresh onion.
     @Test(arguments: ["frozen onion", "onion, frozen", "onion masala, frozen or thawed", "crispy fried onions", "pickled onions, drained",
                       "onion, fried", "green onion, chopped", "spring onions", "onion powder", "onion and celery, diced",
+                      "onion rings", "small white onions, peeled", "whole onions, peeled",
                       "onion, carrot, chopped", "tomatoes, chopped", "Paxo sage and onion stuffing mix"])
     func otherCupsStayCups(name: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: "cups")))

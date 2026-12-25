@@ -170,8 +170,8 @@ final class ShoppingListManager: ShoppingListManaging {
     }
 
     /// Adds a recipe's ingredients, merging duplicates by name, in the amounts the recipe page adds at its saved servings.
-    /// Names stay as written but for a closing note ("Salt, to taste") a bunch of a fresh herb (`FreshHerb.name`) and an onion's size, so
-    /// one food is one line: the page's shorter buy names can drop a food ("Salt and ground black pepper").
+    /// Names stay as written but for a closing note ("Salt, to taste"), a bunch of a fresh herb (`FreshHerb.name`) and a size
+    /// that doesn't matter (`withoutSize`), so one food is one line: the page's shorter buy names can drop a food ("Salt and ground black pepper").
     @discardableResult
     func addIngredients(from recipe: RecipeModel) -> RecipeShoppingList.AddResult {
         RecipeShoppingList.add([Self.groceryLines(of: recipe)], to: self).first ?? RecipeShoppingList.AddResult()
@@ -180,7 +180,7 @@ final class ShoppingListManager: ShoppingListManaging {
     private static func groceryLines(of recipe: RecipeModel) -> [RecipeShoppingList.Line] {
         recipe.ingredients.filter { !$0.name.trimmed.isEmpty }.map { ingredient in
             let amount = RecipeShoppingList.amount(of: ingredient, scaleFactor: recipe.scaleFactor)
-            let name = FreshHerb.name(of: ingredient) ?? IngredientNormalizer.withoutSize(IngredientNameFormatter.withoutUseNotes(ingredient.name))
+            let name = FreshHerb.name(of: ingredient) ?? IngredientNormalizer.withoutSize(IngredientNameFormatter.withoutUseNotes(ingredient.name), count: ingredient.baseQuantity)
             return .init(name: name, quantity: amount.quantity,
                          unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,
                          namesItsKind: SpoonfulCover.namesItsKind(ingredient.name, unit: ingredient.unit, listedAs: name))
