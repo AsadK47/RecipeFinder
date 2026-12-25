@@ -302,6 +302,63 @@ import Foundation
         #expect(list.items.map(\.quantity) == [listed])
     }
 
+    /// Ingredients as (amount, unit, name), and the lines they leave as "Olive Oil 500 ml".
+    typealias SpoonfulCase = (ingredients: [(Double, String, String)], lines: [String])
+
+    nonisolated static let spoonfulsBesideAmounts: [SpoonfulCase] = [
+        ([(500, "ml", "Olive Oil"), (1, "tbsp", "Olive Oil")], ["Olive Oil 500 ml"]),
+        ([(1, "tbsp", "Olive Oil"), (500, "ml", "Olive Oil")], ["Olive Oil 500 ml"]),
+        ([(0, "", "Olive Oil"), (0.5, "cup", "Olive Oil")], ["Olive Oil 1 cup"]),
+        ([(1, "tsp", "Garlic"), (4, "clove", "Garlic")], ["Garlic 4 clove"]),
+        ([(1, "tbsp", "Garlic"), (3, "", "Garlic")], ["Garlic 3 "]),
+        ([(1, "tbsp", "Zucchini"), (200, "g", "Courgette")], ["Courgette 200 g"]),
+        // Another food, or amounts in two units, still list apart.
+        ([(1, "tbsp", "Olive Oil"), (500, "ml", "Sunflower Oil")], ["Olive Oil 1 ", "Sunflower Oil 500 ml"]),
+        ([(1, "tsp", "Dark Soy Sauce"), (100, "ml", "Soy Sauce")], ["Dark Soy Sauce 1 ", "Soy Sauce 100 ml"]),
+        ([(200, "g", "Flour"), (2, "cups", "Flour")], ["Flour 200 g", "Flour 2 cups"]),
+    ]
+
+    private func lines(_ list: ShoppingListManager) -> [String] {
+        list.items.map { "\($0.name) \($0.quantity) \($0.unit)" }
+    }
+
+    @Test("A spoonful is covered by the same food's amount in any unit, from the recipe page and a collection",
+          arguments: spoonfulsBesideAmounts)
+    func aSpoonfulIsCoveredInAnyUnit(_ spoonful: SpoonfulCase) throws {
+        let ingredients = spoonful.ingredients.map { Ingredient(baseQuantity: $0.0, unit: $0.1, name: $0.2) }
+        let skipped = ingredients.count - spoonful.lines.count
+        let page = try makeList([])
+        let result = RecipeShoppingList.add(ingredients, scaleFactor: 1, to: page)
+        #expect(lines(page) == spoonful.lines)
+        #expect(result == .init(added: spoonful.lines.count, alreadyListed: skipped))
+
+        let oneRecipe = try makeList([])
+        oneRecipe.addIngredients(from: [TestFixtures.recipe(ingredients: ingredients)])
+        #expect(lines(oneRecipe) == spoonful.lines)
+
+        let twoRecipes = try makeList([])
+        twoRecipes.addIngredients(from: ingredients.map { TestFixtures.recipe(ingredients: [$0]) })
+        #expect(lines(twoRecipes) == spoonful.lines)
+    }
+
+    @Test("A spoonful leaves the same food listed in another unit alone")
+    func aSpoonfulLeavesAnotherUnitAlone() throws {
+        let bottle = ShoppingListModel(name: "Olive Oil", quantity: 500, unit: "ml")
+        let list = try makeList([bottle])
+        #expect(RecipeShoppingList.add([Self.oliveOil], scaleFactor: 1, to: list) == .init(alreadyListed: 1))
+        #expect(list.addIngredients(from: TestFixtures.recipe(ingredients: [Self.oliveOil])) == .init(alreadyListed: 1))
+        #expect(list.items == [bottle])
+    }
+
+    @Test("A spoonful of a food whose amount is ticked, so bought, lists one to buy")
+    func aSpoonfulBesideABoughtAmountListsOne() throws {
+        let bottle = ShoppingListModel(name: "Olive Oil", isChecked: true, quantity: 500, unit: "ml")
+        let list = try makeList([bottle])
+        #expect(RecipeShoppingList.add([Self.oliveOil], scaleFactor: 1, to: list) == .init(added: 1))
+        #expect(list.items.first == bottle)
+        #expect(lines(list) == ["Olive Oil 500 ml", "Olive Oil 1 "])
+    }
+
     @Test("An ingredient with no amount (\"salt, to taste\") lists one, however many recipes need it", arguments: ["", " "])
     func ingredientsWithNoAmountListOne(unit: String) throws {
         let salt = Ingredient(baseQuantity: 0, unit: unit, name: "salt, to taste")

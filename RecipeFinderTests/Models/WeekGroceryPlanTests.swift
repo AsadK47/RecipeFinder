@@ -305,6 +305,39 @@ struct WeekGroceryPlanTests {
         #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem("Baking Soda", 1)]).candidates.isEmpty)
     }
 
+    private func spoonful(_ name: String) -> WeekShoppingSummary.Item {
+        WeekShoppingSummary.Item(name: name, quantity: 1, unit: "", isCupboardMeasure: true)
+    }
+
+    @Test("A spoonful is covered by the plan's own amount of that food in any unit, in either order")
+    func aSpoonfulIsCoveredByThePlansOwnAmount() {
+        for items in [[spoonful("Olive Oil"), line("Olive Oil", 500, "ml")],
+                      [line("Olive Oil", 500, "ml"), spoonful("Olive Oil")]] {
+            let summary = WeekShoppingSummary(items: items, mealsCovered: 2, missingRecipeNames: [])
+            let plan = WeekGroceryPlan(summary: summary, kitchenNames: [])
+            #expect(plan.candidates == [line("Olive Oil", 500, "ml")])
+            #expect(plan.skippedOnList == 0)
+            #expect(plan.skippedInKitchen == 0)
+        }
+    }
+
+    @Test("A spoonful is covered by the food on the list in any unit, to buy or bought", arguments: [false, true])
+    func aSpoonfulIsCoveredByTheList(isTicked: Bool) {
+        let summary = WeekShoppingSummary(items: [spoonful("Olive Oil")], mealsCovered: 1, missingRecipeNames: [])
+        let plan = WeekGroceryPlan(
+            summary: summary, kitchenNames: [], listItems: [listItem("Olive Oil", 500, "ml", checked: isTicked)])
+        #expect(plan.candidates.isEmpty)
+        #expect(plan.skippedOnList == 1)
+    }
+
+    @Test("A spoonful isn't covered by another food, nor an amount by the same food in another unit")
+    func aSpoonfulOfAnotherFoodIsStillToBuy() {
+        let items = [spoonful("Caster Sugar"), line("White Sugar", 200, "g"), line("Flour", 2, "cups")]
+        let summary = WeekShoppingSummary(items: items, mealsCovered: 1, missingRecipeNames: [])
+        let plan = WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem("Flour", 200, "g")])
+        #expect(plan.candidates.map(\.name) == ["Caster Sugar", "White Sugar", "Flour"])
+    }
+
     @Test("Empty plan has nothing to add")
     func emptyPlan() {
         #expect(WeekGroceryPlan.empty.candidates.isEmpty)
