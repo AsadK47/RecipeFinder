@@ -367,17 +367,15 @@ import Foundation
     }
 
     @Test("A spoonful of a kind the buy name drops still gets its own line on the recipe page", arguments: [
-        ("dried mint", "mint", "g", "Mint"), ("dried parsley", "fresh parsley", "cup", "Parsley"),
-        ("dried milk", "milk", "ml", "Milk"), ("milk", "dried milk", "g", "Milk"),
+                ("dried milk", "milk", "ml", "Milk"), ("milk", "dried milk", "g", "Milk"),
         ("sugar, brown", "sugar, caster", "g", "Sugar"), ("milk (powder)", "milk", "ml", "Milk"),
         ("avocado oil mayonnaise", "avocado oil", "ml", "Avocado Oil"),
         ("cheese, soft", "cheese", "g", "Cheese"),
         ("garlic, dried", "garlic", "clove", "Garlic"), ("garlic, minced", "garlic, pickled", "clove", "Garlic"),
         // A bunch is fresh, so it covers a spoonful only when the recipe means the leaf.
         ("coriander, for the marinade", "coriander, roughly torn", "bunch", "Coriander"),
-        ("dried mint, to garnish", "mint", "bunch", "Mint"), ("coriander, ground", "coriander", "bunch", "Coriander"),
+        ("coriander, ground", "coriander", "bunch", "Coriander"),
         ("parsley, frozen, chopped", "parsley", "bunch", "Parsley"),
-        ("fresh parsley, chopped", "dried parsley", "bunch", "Parsley"),
         ("coriander, whole, to serve", "coriander", "bunch", "Coriander"), ("mint, basil, chopped", "mint", "bunch", "Mint"),
         ("coriander, crushed, to serve", "coriander", "bunch", "Coriander"),
         ("coriander, for the chopped salad", "coriander", "bunch", "Coriander"),
@@ -390,6 +388,23 @@ import Foundation
                            Ingredient(baseQuantity: 50, unit: unit, name: amount)]
         #expect(RecipeShoppingList.add(ingredients, scaleFactor: 1, to: list) == .init(added: 2))
         #expect(lines(list) == ["\(listed) 1 ", "\(listed) 50 \(unit)"])
+    }
+
+    @Test("A spoonful of a dried herb lists by its own name beside the fresh one", arguments: [
+        ("dried mint", "mint", "g", "Dried Mint", "Mint"), ("dried mint, to garnish", "mint", "bunch", "Dried Mint", "Mint"),
+        ("dried parsley", "fresh parsley", "cup", "Dried Parsley", "Parsley"),
+        ("fresh parsley, chopped", "dried parsley", "bunch", "Parsley", "Dried Parsley"),
+        // Neither has an amount: one line of "Mint" would leave the cook without the other.
+        ("dried mint", "mint, to garnish", "", "Dried Mint", "Mint"),
+    ])
+    func aDriedHerbListsBesideTheFreshOne(
+        spoonful: String, amount: String, unit: String, listed: String, other: String
+    ) throws {
+        let list = try makeList([])
+        let ingredients = [Ingredient(baseQuantity: 1, unit: "tbsp", name: spoonful),
+                           Ingredient(baseQuantity: 50, unit: unit, name: amount)]
+        #expect(RecipeShoppingList.add(ingredients, scaleFactor: 1, to: list) == .init(added: 2))
+        #expect(lines(list) == ["\(listed) 1 ", "\(other) 50 \(unit)"])
     }
 
     @Test("How a food is prepared or used doesn't make it another kind", arguments: [

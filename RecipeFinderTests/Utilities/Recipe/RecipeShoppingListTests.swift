@@ -89,6 +89,31 @@ import Foundation
         #expect(item.quantity == 2)
     }
 
+    /// A jar on the spice shelf, not the fresh leaf the plain name reads as.
+    @Test(arguments: [("dried basil", "tsp", "Dried Basil"), ("Dried Thyme", "tsp", "Dried Thyme"),
+                      ("dried parsley, optional", "", "Dried Parsley"), ("rosemary, dried and crushed", "tsp", "Dried Rosemary"),
+                      ("dried mint leaves, crushed", "tbsp", "Dried Mint"), ("dried basil (or 1 tbsp fresh)", "tsp", "Dried Basil"),
+                      ("thyme (dried)", "tsp", "Dried Thyme"), ("dried parsley", "g", "Dried Parsley"),
+                      ("dried red chillies", "", "Dried Red Chillies"), ("dried chillies, optional", "", "Dried Chillies"),
+                      ("whole dried red chillies", "", "Whole Dried Red Chillies")])
+    func driedHerbsAndChilliesAreNamedDried(written: String, unit: String, listed: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 1, unit: unit)))
+        #expect(item.name == listed)
+        #expect(CategoryClassifier.categorize(item.name) == "Dried Spices & Seasonings")
+    }
+
+    @Test(arguments: [("fresh basil", "tsp", "Basil"), ("fresh thyme (or 1 tsp dried), optional", "sprig", "Thyme"),
+                      ("basil", "tsp", "Basil"), ("fresh or dried thyme", "tsp", "Thyme"),
+                      ("parsley, washed and dried", "cup", "Parsley"), ("parsley, dried", "bunch", "Parsley"),
+                      ("basil leaves, chopped", "tbsp", "Basil Leaves"), ("dried thyme or oregano", "tsp", "Thyme Or Oregano"),
+                      ("dried oregano", "tsp", "Oregano"), ("dried bay leaf", "", "Bay Leaf"),
+                      ("red chillies", "", "Red Chillies"), ("red chillies, washed and dried", "", "Red Chillies"),
+                      ("dried cranberries", "g", "Cranberries")])
+    func everythingElseKeepsItsName(written: String, unit: String, listed: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 1, unit: unit)))
+        #expect(item.name == listed)
+    }
+
     /// Shops sell bell peppers whole, about 120 g each (`NutritionDatabase`); a little over still takes one.
     @Test(arguments: [(227, "g", "red bell pepper, sliced into thin strips", 2), (120, "grams", "bell peppers", 1),
                       (56.7, "g", "Red Bell Pepper", 1), (150, "g", "yellow bell pepper", 1), (151, "g", "yellow bell pepper", 2),

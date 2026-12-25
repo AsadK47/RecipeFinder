@@ -132,7 +132,7 @@ import Testing
         let summary = WeekShoppingSummary(
             meals: ShowcaseSeed.dinnerPlans(from: library, today: Date()), recipes: library)
         let toBuy = WeekGroceryPlan(summary: summary, kitchenNames: []).candidates
-        #expect(toBuy.map(\.name).filter { ["Basil", "Basil Leaves"].contains($0) }.sorted() == ["Basil", "Basil Leaves"])
+        #expect(toBuy.map(\.name).filter { $0.contains("Basil") }.sorted() == ["Basil Leaves", "Dried Basil"])
     }
 
     /// Frame 5 shows a timer running mid-recipe: the chosen step of tonight's dinner has a time in it and is neither

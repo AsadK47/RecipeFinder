@@ -354,7 +354,7 @@ struct WeekGroceryPlanTests {
         let items = recipe.ingredients.compactMap { RecipeShoppingList.item(from: $0) }
         let plan = WeekGroceryPlan(
             summary: WeekShoppingSummary(items: items, mealsCovered: 1, missingRecipeNames: []), kitchenNames: [])
-        #expect(plan.candidates == [line("Mint", 1), line("Mint", 1, "bunch")])
+        #expect(plan.candidates == [line("Dried Mint", 1), line("Mint", 1, "bunch")])
     }
 
     @Test("After Not now, a spoonful that loses its cover doesn't bring the card back")

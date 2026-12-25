@@ -382,6 +382,16 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("Foods with a dried herb in them, and fresh herbs, keep their aisle", arguments: [
+        ("Chicken with Dried Thyme", "Poultry"), ("Dried Basil Sauce", "Sauces & Condiments"),
+        ("Dried Mint Chicken", "Poultry"), ("Basil", "Herbs & Fresh Spices"), ("Fresh Mint", "Herbs & Fresh Spices"),
+        ("Olive Oil with Dried Rosemary", "Oils & Fats"),
+        ("Dried Oregano", "Dried Spices & Seasonings"), ("Dried Sage", "Dried Spices & Seasonings"),
+    ])
+    func foodsWithDriedHerbsKeepTheirAisle(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("A plural of any shape finds its singular keyword", arguments: [
         ("Blueberries", "Produce"),
         ("Cherries", "Produce"),
