@@ -13,6 +13,14 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · Bay leaves of any size, together · fcaae800
+- For you: small, medium and large bay leaves now add up on one line in Groceries, and your plan's "at home" count shows each food once.
+- Behind the build: 11 checks failed on the old code before passing on the new, and a review caught an early version letting dried bay leaves at home hide fresh ones a recipe needs.
+
+## 2026-12-25 · Dried herbs by their own name · 7444aeb6
+- For you: when a recipe uses dried basil, mint, parsley, rosemary or thyme, Groceries now lists it as dried, with the spices, and fresh herbs keep their own line; dried chillies do the same.
+- Behind the build: 38 checks failed on the old code before passing on the new, and we compared all 2,466 ingredient lines in our recipes before and after.
+
 ## 2026-12-25 · Chilli flakes with the spices · 10e9c1a2
 - For you: chilli flakes, crushed chillies and gochugaru now sit with the dried spices in Groceries, right where you'll find them in the shop, and fresh chillies stay with the vegetables.
 - Behind the build: 18 checks failed on the old code before passing on the new, and a review caught an early version moving crushed chilli oil and Kashmiri chilli chicken to the spices too.
