@@ -226,6 +226,37 @@ import Foundation
         #expect(item.quantity == 5)
     }
 
+    /// Damaged amounts (ggg): the page scaled by its servings, a collection didn't.
+    @Test("A collection buys for the servings saved with the recipe, as the recipe page does", arguments: [
+        (current: 8, grams: 400), (current: 4, grams: 200), (current: 2, grams: 100), (current: 0, grams: 200),
+    ])
+    func batchAdd_scalesToSavedServings(current: Int, grams: Int) {
+        let bread = TestFixtures.recipe(
+            baseServings: 4, currentServings: current, ingredients: [ing("Flour", qty: 200, unit: "g")])
+        let collection = makeManager()
+        let page = makeManager()
+
+        collection.addIngredients(from: [bread])
+        _ = RecipeShoppingList.add(bread.ingredients, scaleFactor: bread.scaleFactor, to: page)
+
+        #expect(collection.items.map { $0.quantity } == [grams])
+        #expect(page.items.map { $0.quantity } == [grams])
+        #expect(collection.items.map { $0.unit } == ["g"])
+    }
+
+    @Test("Batch add: each recipe scales by its own servings before shared foods add up")
+    func batchAdd_scalesEachRecipeByItsOwnServings() {
+        let manager = makeManager()
+        let doubled = TestFixtures.recipe(
+            baseServings: 4, currentServings: 8, ingredients: [ing("Flour", qty: 200, unit: "g")])
+        let asWritten = TestFixtures.recipe(
+            baseServings: 2, currentServings: 2, ingredients: [ing("Flour", qty: 100, unit: "g")])
+
+        manager.addIngredients(from: [doubled, asWritten])
+
+        #expect(manager.items.map { $0.quantity } == [500])
+    }
+
     @Test("Batch add: empty recipe list is a no-op")
     func batchAdd_emptyList_noOp() {
         let manager = makeManager()
