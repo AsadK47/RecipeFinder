@@ -31,7 +31,7 @@ enum RecipeShoppingList {
     /// A grocery line: normalized buy-name, whole-number quantity (1 to the most a line holds) and unit, for the recipe scaled by
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
     static func item(from ingredient: Ingredient, scaleFactor: Double = 1) -> Line? {
-        let buyName = SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
+        let buyName = SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient)
             ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
         // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.
         let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
@@ -210,41 +210,6 @@ enum SoldDried {
             && RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
         guard written.contains("dried") || isDriedByNote else { return nil }
         return "Dried " + food.joined(separator: " ").capitalized
-    }
-}
-
-/// Food sold fresh and in tins, in two aisles: the tin keeps the "canned" that a buy name drops. Other tinned food keeps
-/// its plain name: canned chickpeas and tomato sauce have an aisle of their own already.
-enum SoldInTins {
-    private static let tinWords: Set<String> = ["canned", "tinned"]
-    /// Where the plain name would send the cook for a tin; "Other" is nowhere at all ("Grass Jelly").
-    private static let wrongAisles: Set<String> = ["Produce", "Seafood", "Meat", "Poultry", "Other"]
-    /// Said beside "canned", either will do.
-    private static let otherForms: Set<String> = ["fresh", "frozen"]
-    private static let secondFoodOpeners: Set<String> = ["and", "or", "with"]
-    /// What a note after the name may say of a tin ("sweetcorn, tinned and drained").
-    private static let noteWords: Set<String> = tinWords.union(["and", "drained", "undrained", "rinsed"])
-
-    /// "Canned Whole Tomatoes" for "canned whole tomatoes, drained"; nil for any other food, for "fresh or canned", or
-    /// when it's counted in cans, which says so already. "Canned" even for "tinned", so the two add up.
-    static func name(of ingredient: Ingredient) -> String? {
-        guard RecipeShoppingList.canonicalUnitKey(ingredient.unit) != "can",
-              comesInATin(ingredient.name) else { return nil }
-        let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
-        guard !plain.isEmpty, wrongAisles.contains(CategoryClassifier.categorize(plain)) else { return nil }
-        return "Canned \(plain)"
-    }
-
-    /// Whether the food's name, or the note after it, says it's in a tin. In "beef mince and canned tomatoes" the tin
-    /// is the second food's, and the buy name is the first.
-    private static func comesInATin(_ line: String) -> Bool {
-        let parts = line.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
-        guard let food = parts.first, otherForms.isDisjoint(with: food) else { return false }
-        if let tin = food.firstIndex(where: tinWords.contains) {
-            return secondFoodOpeners.isDisjoint(with: food[..<tin])
-        }
-        return parts.count > 1 && noteWords.isSuperset(of: parts[1]) && !tinWords.isDisjoint(with: parts[1])
-            && otherForms.isDisjoint(with: parts.joined())
     }
 }
 
