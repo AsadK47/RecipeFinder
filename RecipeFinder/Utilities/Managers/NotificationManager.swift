@@ -104,6 +104,13 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, Sen
         }
     }
 
+    /// Every request iOS still holds for this app.
+    func pendingNotifications() async -> [PendingNotification] {
+        await withCheckedContinuation { continuation in
+            center.pending { continuation.resume(returning: $0) }
+        }
+    }
+
     /// iOS's current answer, read without prompting, so a screen setting a reminder can say when it won't arrive.
     func authorizationStatus() async -> UNAuthorizationStatus {
         await withCheckedContinuation { continuation in
@@ -146,8 +153,13 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, Sen
         Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
     }
 
+    private static let expiryPrefix = "expiry-"
+
+    /// iOS keeps at most this many pending requests per app, meals and timers included.
+    static let pendingLimit = 64
+
     static func expiryIdentifier(for itemId: UUID) -> String {
-        "expiry-\(itemId.uuidString)"
+        expiryPrefix + itemId.uuidString
     }
 
     func checkAuthorizationStatus() {
@@ -336,6 +348,26 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, Sen
             return
         }
         add(request, failureLabel: "expiry notification")
+    }
+
+    /// Makes the use-by reminders iOS holds (`pending`) the ones these foods are due: adds the missing, replaces those
+    /// with an old date or name, and takes away the rest. The soonest go first into the room other reminders leave.
+    /// Never asks for permission, because nothing was tapped.
+    func matchExpiryNotifications(to items: [KitchenInventoryModel], pending: [PendingNotification], now: Date = Date()) {
+        let others = pending.count { !$0.identifier.hasPrefix(Self.expiryPrefix) }
+        let due = items
+            .compactMap { item in Self.expiryReminderDate(for: item.expiryDate, now: now).map { (item: item, evening: $0) } }
+            .sorted { $0.evening < $1.evening }
+            .prefix(max(0, Self.pendingLimit - others))
+            .compactMap { Self.expiryRequest(for: $0.item, now: now) }
+
+        let dueIDs = Set(due.map(\.identifier))
+        let stale = pending.map(\.identifier).filter { $0.hasPrefix(Self.expiryPrefix) && !dueIDs.contains($0) }
+        if !stale.isEmpty { center.removePending(stale) }
+
+        for request in due where !pending.contains(PendingNotification(request)) {
+            add(request, failureLabel: "expiry notification")
+        }
     }
 
     private static func expiryRequest(for item: KitchenInventoryModel, now: Date) -> UNNotificationRequest? {

@@ -92,7 +92,17 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
         }
     }
 
-    func catchUpReminders() async {}
+    /// `reload` compares the rows before and after, so it can't see a reminder that was missed: an edit synced as the app
+    /// closed, or a date that came before notifications were allowed. This asks iOS what it holds instead.
+    func catchUpReminders() async {
+        switch await notifications.authorizationStatus() {
+        case .denied, .notDetermined: return
+        default: break
+        }
+        let pending = await notifications.pendingNotifications()
+        // Read after the waits, so an edit made meanwhile counts.
+        notifications.matchExpiryNotifications(to: remindedRows, pending: pending)
+    }
 
     /// Erase & Reset: removes every kitchen and inventory item. If the store can't delete now, the next launch
     /// finishes it.
