@@ -309,7 +309,9 @@ final class FakeNotificationCenter: @unchecked Sendable {
     /// routes taps to. Building `.shared` sets that delegate and reads the permission status; it schedules nothing,
     /// removes nothing and never prompts, so no other test can see it.
     @Test func sharedInstanceRoutesTaps() {
-        #expect(UNUserNotificationCenter.current().delegate === NotificationManager.shared)
+        // Built before the delegate is read: `#expect` reads its left side first, so this failed when no test had built it yet.
+        let shared = NotificationManager.shared
+        #expect(UNUserNotificationCenter.current().delegate === shared)
     }
 }
 
