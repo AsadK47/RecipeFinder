@@ -38,10 +38,11 @@ enum RecipeShoppingList {
 
         let amount = Self.amount(of: ingredient, scaleFactor: scaleFactor)
         return Line(name: name, quantity: amount.quantity, unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,
-                    namesItsKind: SpoonfulCover.namesItsKind(ingredient.name, listedAs: name))
+                    namesItsKind: SpoonfulCover.namesItsKind(ingredient.name, unit: ingredient.unit, listedAs: name))
     }
 
-    /// The amount to buy: a cupboard measure as one, part of a bulk unit in its smaller unit, the rest to the nearest whole.
+    /// The amount to buy: a cupboard measure as one, part of a bulk unit in its smaller unit, handfuls of a fresh herb in
+    /// bunches, the rest to the nearest whole.
     static func amount(of ingredient: Ingredient, scaleFactor: Double = 1) -> Amount {
         let unitKey = canonicalUnitKey(ingredient.unit)
         // No amount and no unit is "salt, to taste" or a garnish: as with a spoonful, one is enough.
@@ -54,6 +55,10 @@ enum RecipeShoppingList {
         if amount != amount.rounded(), let smaller = smallerUnit[unitKey] {
             return (quantity: ShoppingListModel.wholeQuantity(amount * smaller.factor, unit: smaller.unit), unit: smaller.unit,
                     isCupboardMeasure: false)
+        }
+        if unitKey == "handful", FreshHerb.isFresh(ingredient) {
+            return (quantity: ShoppingListModel.wholeQuantity(amount / FreshHerb.handfulsInABunch, unit: FreshHerb.bunch),
+                    unit: FreshHerb.bunch, isCupboardMeasure: false)
         }
         // Round anything else to the nearest whole (1.5 cups → 2), never below 1.
         return (quantity: ShoppingListModel.wholeQuantity(amount, unit: ingredient.unit), unit: ingredient.unit,
@@ -103,10 +108,50 @@ enum RecipeShoppingList {
     }
 }
 
+/// The soft herbs shops sell by the bunch. A bunch or handful of one is always the fresh leaf; a spoonful may be the dried
+/// herb or the ground seed, so only the recipe's own words tell.
+enum FreshHerb {
+    static let bunch = "bunch"
+    /// 30 g and 15 g, as `NutritionDatabase` weighs them.
+    static let handfulsInABunch = 2.0
+
+    private static let names: Set<String> = ["coriander", "cilantro", "parsley", "mint", "basil", "dill", "chives"]
+    /// Words that only the leaf goes with: nobody chops or garnishes with the ground seed.
+    private static let leafWords: Set<String> = [
+        "fresh", "leaf", "leaves", "stems", "stalks", "chopped", "torn", "garnish", "garnishing", "serve", "serving",
+    ]
+    /// What else a recipe may say of a fresh bunch: how much of it, how it's prepared.
+    private static let otherWords: Set<String> = [
+        "large", "medium", "small", "whole", "picked", "removed", "included", "washed", "trimmed", "and", "roughly",
+        "coarsely", "finely", "very", "sliced", "packed", "loosely", "lightly", "divided", "optional",
+    ]
+
+    static func isHerb(_ name: String) -> Bool { names.contains(IngredientNormalizer.strictFoodKey(name)) }
+
+    /// Whether a handful of `ingredient` is one of these herbs and nothing says dried, frozen or seed. "Mint leaves" is mint.
+    static func isFresh(_ ingredient: Ingredient) -> Bool {
+        let words = IngredientWordMatcher.words(in: ingredient.mainIngredientName).filter { !["leaf", "leaves"].contains($0) }
+        return isHerb(words.joined(separator: " ")) && saysNoOtherKind(ingredient.name)
+    }
+
+    /// Whether `written` means the leaf a bunch holds, for a line with no bunch or handful to say so.
+    static func saysLeaf(_ written: String) -> Bool {
+        saysNoOtherKind(written) && !leafWords.isDisjoint(with: IngredientWordMatcher.words(in: written))
+    }
+
+    /// Whether every word of `written` but the herb and its use is one a fresh bunch goes with ("small (36g)").
+    static func saysNoOtherKind(_ written: String) -> Bool {
+        IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written)).allSatisfy {
+            names.contains($0) || leafWords.contains($0) || otherWords.contains($0) || $0.first?.isNumber == true
+        }
+    }
+}
+
 /// Which amounts to buy cover a spoonful of the same food: 500 ml of olive oil covers a tablespoon. Closed on purpose,
 /// because a food left off the list is worse than one listed twice: one word can be two products for herbs, spices and
-/// anything sold by the piece (a bunch of coriander, a teaspoon of ground coriander), so those list apart. Garlic is the
-/// exception: a clove or head of it is always the fresh food a spoonful is chopped from.
+/// anything sold by the piece (30 g of coriander, a teaspoon of ground coriander), so those list apart. Two exceptions: a
+/// clove or head of garlic is always the fresh food a spoonful is chopped from, and a bunch of a `FreshHerb` covers a
+/// spoonful the recipe says is the leaf.
 enum SpoonfulCover {
     private static let measuredUnits: Set<String> = [
         "g", "kg", "oz", "lbs", "ml", "cl", "dl", "l", "cup", "fl oz", "pt", "qt", "gal",
@@ -135,7 +180,12 @@ enum SpoonfulCover {
 
     /// Whether `written` says which kind to buy: a kind word, or more than how it's prepared or used is missing from
     /// the name it's `listedAs` ("sugar, brown" → "Sugar", "avocado oil mayonnaise" → "Avocado Oil").
-    static func namesItsKind(_ written: String, listedAs name: String) -> Bool {
+    /// Of a `FreshHerb`, a bunch is the ordinary kind and a spoonful is too when it's the leaf.
+    static func namesItsKind(_ written: String, unit: String, listedAs name: String) -> Bool {
+        if FreshHerb.isHerb(name) {
+            let isBunch = [FreshHerb.bunch, "handful"].contains(RecipeShoppingList.canonicalUnitKey(unit))
+            return !(isBunch ? FreshHerb.saysNoOtherKind(written) : FreshHerb.saysLeaf(written))
+        }
         let kept = IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written).lowercased())
         let dropped = Set(kept).subtracting(IngredientWordMatcher.words(in: name.lowercased()))
         if IngredientNormalizer.strictFoodKey(name) == garlic {
@@ -161,6 +211,9 @@ enum SpoonfulCover {
         let unitKey = RecipeShoppingList.canonicalUnitKey(unit)
         if garlicUnits.contains(unitKey) {
             return IngredientNormalizer.strictFoodKey(name) == garlic ? garlic : nil
+        }
+        if unitKey == FreshHerb.bunch {
+            return FreshHerb.isHerb(name) ? IngredientNormalizer.strictFoodKey(name) : nil
         }
         guard measuredUnits.contains(unitKey), !saysKind(name),
               aisles.contains(CategoryClassifier.categorize(name)) else { return nil }

@@ -183,7 +183,7 @@ final class ShoppingListManager: ShoppingListManaging {
             let name = IngredientNameFormatter.withoutUseNotes(ingredient.name)
             return .init(name: name, quantity: amount.quantity,
                          unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,
-                         namesItsKind: SpoonfulCover.namesItsKind(ingredient.name, listedAs: name))
+                         namesItsKind: SpoonfulCover.namesItsKind(ingredient.name, unit: ingredient.unit, listedAs: name))
         }
     }
 
