@@ -117,6 +117,24 @@ import Testing
         #expect(toBuy.filter { $0.name == "Red Bell Pepper" } == [.init(name: "Red Bell Pepper", quantity: 6, unit: "")])
     }
 
+    /// Frame 4: one dinner wants a "bay leaf" and another "bay leaves", and it's one thing to buy.
+    @Test func groceriesListBayLeavesOnce() {
+        let library = BundledRecipeCatalog.load()
+        let summary = WeekShoppingSummary(
+            meals: ShowcaseSeed.dinnerPlans(from: library, today: Date()), recipes: library)
+        let toBuy = WeekGroceryPlan(summary: summary, kitchenNames: []).candidates
+        #expect(toBuy.filter { $0.name.hasPrefix("Bay ") } == [.init(name: "Bay Leaf", quantity: 3, unit: "")])
+    }
+
+    /// Classic Beef Ragu simmers with dried basil and finishes with fresh leaves: two things to buy, so both are listed.
+    @Test func groceriesListDriedAndFreshBasil() {
+        let library = BundledRecipeCatalog.load()
+        let summary = WeekShoppingSummary(
+            meals: ShowcaseSeed.dinnerPlans(from: library, today: Date()), recipes: library)
+        let toBuy = WeekGroceryPlan(summary: summary, kitchenNames: []).candidates
+        #expect(toBuy.map(\.name).filter { ["Basil", "Basil Leaves"].contains($0) }.sorted() == ["Basil", "Basil Leaves"])
+    }
+
     /// Frame 5 shows a timer running mid-recipe: the chosen step of tonight's dinner has a time in it and is neither
     /// the first nor the last step (the UI test steps to "Step 5 of 8").
     @Test func cookingFrameStepIsATimedMidRecipeStep() throws {

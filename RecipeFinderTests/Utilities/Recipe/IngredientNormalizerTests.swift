@@ -188,7 +188,7 @@ struct IngredientNormalizerTests {
         ("spring onions", "Green Onion"), ("mangetout", "Snow Peas"), ("double cream", "Heavy Cream"),
         ("garbanzo beans", "Chickpeas"), ("  ROCKET ", "Arugula"), ("aubergine", "Eggplants"),
         ("spring onions", "Green Onions"), ("Chickpea", "Chickpeas"), ("garbanzo", "chickpea"),
-        ("snow pea", "Snow Peas"),
+        ("snow pea", "Snow Peas"), ("2 bay leaves", "Bay Leaf"), ("pandan leaf", "Pandan Leaves"),
     ])
     func sameFoodKeyFoldsNames(recipe: String, kitchen: String) {
         #expect(IngredientNormalizer.sameFoodKey(recipe) == IngredientNormalizer.sameFoodKey(kitchen))
@@ -199,6 +199,7 @@ struct IngredientNormalizerTests {
         ("Peppers", "Pepper"), ("mince", "beef mince"), ("Cloves", "Clove"),
         ("Sea salt and vinegar crisps", "Salt"), ("Hot sauce and fish sauce", "Fish Sauce"),
         ("Smoked salmon fillet", "Salmon"), ("Dark soy sauce", "Light soy sauce"), ("Dark soy sauce", "Soy sauce"),
+        ("Basil leaves", "Basil"), ("Bay leaves", "Curry leaves"),
     ])
     func sameFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.sameFoodKey(lhs) != IngredientNormalizer.sameFoodKey(rhs))
@@ -219,6 +220,8 @@ struct IngredientNormalizerTests {
         ("spring onions", "Green Onion"), (" Eggs", "eggs"), ("Fish  pie", "fish pie"),
         // A plural catalogue name ("Chickpeas", "Snow Peas") takes its singular too.
         ("Chickpea", "Chickpeas"), ("garbanzo", "chickpea"), ("snow pea", "Snow Peas"), ("mangetout", "Snow pea"),
+        // One leaf or several is one food.
+        ("Bay Leaf", "Bay Leaves"), ("curry leaf", "Curry leaves"), ("Makrut lime leaves", "makrut lime leaf"),
     ])
     func strictFoodKeyFoldsNames(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.strictFoodKey(lhs) == IngredientNormalizer.strictFoodKey(rhs))
@@ -230,6 +233,8 @@ struct IngredientNormalizerTests {
         ("Smoked salmon fillet", "Salmon"), ("00 flour", "Flour"), ("Carrots", "carrot"),
         ("Peppers", "Pepper"), ("Mince", "Beef mince"), ("courgette", "cucumber"),
         ("Caster sugar", "White sugar"), ("Streaky bacon", "Bacon"), ("Ground sirloin", "Ground chuck"),
+        // "Basil" may be the dried jar, and "leaves" alone names no food.
+        ("Basil Leaves", "Basil"), ("Bay Leaves", "Curry Leaf"), ("Leaves", "Leaf"),
     ])
     func strictFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.strictFoodKey(lhs) != IngredientNormalizer.strictFoodKey(rhs))
