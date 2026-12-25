@@ -538,11 +538,15 @@ final class RecipeStore: RecipeStoring {
     }
 
     /// Persists an edit and upserts it into the in-memory library so observers update; returns false (state untouched) on failure.
+    /// Servings scaled on the recipe's page stay there: saved, a photo taken while cooking for 8 would make every
+    /// collection and plan buy for 8 from then on.
     @discardableResult
     func save(_ recipe: RecipeModel) -> Bool {
-        guard persistence.saveRecipeModel(recipe) else { return false }
-        let recipe = Self.asStored(recipe)
         let before = recipes.first { $0.id == recipe.id }
+        var recipe = recipe
+        if let before, recipe.currentServings != recipe.baseServings { recipe = recipe.keepingServings(of: before) }
+        guard persistence.saveRecipeModel(recipe) else { return false }
+        recipe = Self.asStored(recipe)
         if let index = recipes.firstIndex(where: { $0.id == recipe.id }) {
             recipes[index] = recipe
         } else {
@@ -603,9 +607,10 @@ final class RecipeStore: RecipeStoring {
     }
 
     /// Upserts an already-persisted recipe into the in-memory library without re-writing — for ops (recordCook/updateRating) that persist via their own path but still need the observable array synced.
+    /// Those paths don't write servings, so the library keeps the ones it has.
     func sync(_ recipe: RecipeModel) {
         if let index = recipes.firstIndex(where: { $0.id == recipe.id }) {
-            recipes[index] = recipe
+            recipes[index] = recipe.keepingServings(of: recipes[index])
         }
     }
 }
