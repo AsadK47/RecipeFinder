@@ -1393,6 +1393,26 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let lastRow = rows.element(boundBy: rows.count - 1)
         XCTAssertLessThanOrEqual(lastRow.frame.maxY, done.frame.minY + 1,
                                  "Done should not cover the last row (\(lastRow.label)): \(lastRow.frame) vs \(done.frame)")
+        // Diagnosis on this branch alone: how often does the list end too low over 6 more trips?
+        for trip in 1...6 {
+            app.buttons["shop.close"].tap()
+            XCTAssertTrue(shopMode.waitForExistence(timeout: 10))
+            shopMode.tap()
+            XCTAssertTrue(firstRow.waitForExistence(timeout: 10))
+            settle()
+            rows.element(boundBy: 1).tap()
+            var last = ""
+            for _ in 0..<20 {
+                list.swipeUp(velocity: .fast)
+                let label = rows.element(boundBy: rows.count - 1).label
+                if label == last { break }
+                last = label
+            }
+            settle()
+            let end = rows.element(boundBy: rows.count - 1)
+            XCTAssertLessThanOrEqual(end.frame.maxY, done.frame.minY + 1, "Trip \(trip) end \(end.label): \(end.frame) vs \(done.frame)")
+            print("SHOPLOOP trip \(trip) gap \(done.frame.minY - end.frame.maxY) list \(list.frame) done \(done.frame) last \(end.label)")
+        }
         checkpoint(app, "shop done")
         done.tap()
         dismissBadgeSheet(app)
