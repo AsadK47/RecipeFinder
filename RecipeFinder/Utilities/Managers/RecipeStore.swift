@@ -537,16 +537,22 @@ final class RecipeStore: RecipeStoring {
         #endif
     }
 
-    /// Persists an edit and upserts it into the in-memory library so observers update; returns false (state untouched) on failure.
-    /// Servings scaled on the recipe's page stay there: saved, a photo taken while cooking for 8 would make every
+    /// Persists a change and upserts it into the in-memory library so observers update; returns false (state untouched) on failure.
+    /// Servings chosen on the recipe's page stay there: saved, a photo taken while cooking for 8 would make every
     /// collection and plan buy for 8 from then on.
     @discardableResult
     func save(_ recipe: RecipeModel) -> Bool {
-        let before = recipes.first { $0.id == recipe.id }
-        var recipe = recipe
-        if let before, recipe.currentServings != recipe.baseServings { recipe = recipe.keepingServings(of: before) }
+        persist(keepingSavedServings(recipe))
+    }
+
+    private func keepingSavedServings(_ recipe: RecipeModel) -> RecipeModel {
+        recipes.first { $0.id == recipe.id }.map { recipe.keepingServings(of: $0) } ?? recipe
+    }
+
+    private func persist(_ recipe: RecipeModel) -> Bool {
         guard persistence.saveRecipeModel(recipe) else { return false }
-        recipe = Self.asStored(recipe)
+        let recipe = Self.asStored(recipe)
+        let before = recipes.first { $0.id == recipe.id }
         if let index = recipes.firstIndex(where: { $0.id == recipe.id }) {
             recipes[index] = recipe
         } else {
@@ -584,7 +590,9 @@ final class RecipeStore: RecipeStoring {
     }
 
     func saveEdit(_ recipe: RecipeModel) -> Bool {
-        guard save(recipe) else { return false }
+        // The editor saves at the recipe's own servings, which clears a scale an older build saved with a photo.
+        let isScaled = recipe.currentServings != recipe.baseServings
+        guard persist(isScaled ? keepingSavedServings(recipe) : recipe) else { return false }
         guard recipe.isSampleRecipe, editedSampleIDs.insert(recipe.id).inserted else { return true }
         storage.setEncodable(editedSampleIDs.sorted { $0.uuidString < $1.uuidString }, forKey: Self.editedSampleIDsKey)
         splitPictureless()

@@ -125,7 +125,9 @@ extension PersistenceController {
         let prepTime = object.value(forKey: RecipeKey.prepTime) as? String ?? "Unknown"
         let cookingTime = object.value(forKey: RecipeKey.cookingTime) as? String ?? "Unknown"
         let baseServings = object.value(forKey: RecipeKey.baseServings) as? Int ?? 1
-        let currentServings = object.value(forKey: RecipeKey.currentServings) as? Int ?? baseServings
+        // 0 is the model's default for a row that never had servings chosen, not a recipe for nobody.
+        let savedServings = object.value(forKey: RecipeKey.currentServings) as? Int ?? 0
+        let currentServings = savedServings > 0 ? savedServings : baseServings
         let prePrepInstructions = object.value(forKey: RecipeKey.prePrepInstructions) as? [String] ?? []
         let instructions = object.value(forKey: RecipeKey.instructions) as? [String] ?? []
         let notes = object.value(forKey: RecipeKey.notes) as? String ?? ""

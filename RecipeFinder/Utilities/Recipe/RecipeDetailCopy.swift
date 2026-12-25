@@ -90,8 +90,8 @@ enum RecipeDetailCopy {
         "Serves \(servings)"
     }
 
-    /// "×2", "×1.5" beside "Serves N" when this cook is scaled from the recipe's own servings; nil otherwise. Servings
-    /// are saved, so without it a recipe scaled last week would read as if those were its amounts.
+    /// "×2", "×1.5" beside "Serves N" when this cook is scaled from the recipe's own servings; nil otherwise. A scale
+    /// can be saved with a recipe (photos taken in older builds), so without it those would read as its own amounts.
     static func scaleNote(current: Int, base: Int) -> String? {
         guard base > 0, current != base else { return nil }
         let factor = (Double(current) / Double(base) * 10).rounded() / 10

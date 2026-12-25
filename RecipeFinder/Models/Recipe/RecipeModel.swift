@@ -179,8 +179,7 @@ struct RecipeModel: Identifiable, Codable, Hashable {
     
     var scaleFactor: Double {
         // A zero base would make this infinite; Int(infinity) traps downstream in FractionFormatter.
-        // Zero current servings is the store's default for a row that never had any, not a wish for none.
-        guard baseServings > 0, currentServings > 0 else { return 1.0 }
+        guard baseServings > 0 else { return 1.0 }
         return Double(currentServings) / Double(baseServings)
     }
     
@@ -316,8 +315,9 @@ extension RecipeModel {
     /// What an open recipe page should show once the library changes, at the servings chosen on it (the library never
     /// holds those); nil when it already shows it.
     func refreshed(from library: [RecipeModel]) -> RecipeModel? {
-        guard let fresh = library.first(where: { $0.id == id })?.keepingServings(of: self), fresh != self else { return nil }
-        return fresh
+        guard let fresh = library.first(where: { $0.id == id })?.keepingServings(of: self) else { return nil }
+        // `==` leaves out the base: serving 8 from the start and 4 doubled would otherwise look the same.
+        return fresh != self || fresh.baseServings != baseServings ? fresh : nil
     }
 
     /// True when a cook was already logged today — finishing cooking mode logs one, so the manual

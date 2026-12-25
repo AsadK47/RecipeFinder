@@ -204,8 +204,9 @@ struct RecipeDetailView: View {
         }
         .task(id: recipe.id) {
             // Re-read the persisted copy first, then refresh — so the diff runs against saved state, not the stale navigation snapshot (avoids the two-task race).
+            // It runs again when the page comes back from another tab, so the servings chosen here stay.
             if let fresh = PersistenceController.shared.fetchRecipe(withId: recipe.id) {
-                recipe = fresh
+                recipe = fresh.keepingServings(of: recipe)
             }
             await silentRefreshFromSource()
         }
