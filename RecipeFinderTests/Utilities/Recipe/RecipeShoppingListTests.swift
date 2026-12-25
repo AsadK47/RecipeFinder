@@ -165,7 +165,11 @@ import Foundation
                       ("canned tomato sauce", "cup", "Tomato Sauce"), ("full-fat canned coconut milk", "ml", "Coconut Milk"),
                       ("canned or frozen corn", "g", "Corn"), ("tomatoes, not canned", "g", "Tomatoes"),
                       ("beef mince and canned tomatoes", "g", "Ground Beef"), ("large shrimp or canned crab", "g", "Shrimp"),
-                      ("chicken thigh fillets with canned tomatoes", "g", "Chicken Thigh")])
+                      ("chicken thigh fillets with canned tomatoes", "g", "Chicken Thigh"),
+                      ("beef mince & canned tomatoes", "g", "Ground Beef"), ("beef mince + canned tomatoes", "g", "Ground Beef"),
+                      ("beef mince plus canned tomatoes", "g", "Ground Beef"), ("beef mince/canned tomatoes", "g", "Ground Beef"),
+                      ("canned tomatoes and beef mince", "g", "Ground Beef"), ("canned crab meat or large shrimp", "g", "Shrimp"),
+                      ("canned diced tomatoes with minced garlic", "g", "Garlic"), ("large shrimp - not canned", "g", "Shrimp")])
     func otherCannedLinesKeepTheirName(written: String, unit: String, listed: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 2, unit: unit)))
         #expect(item.name == listed)
