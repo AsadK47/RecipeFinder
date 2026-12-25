@@ -151,7 +151,10 @@ import Foundation
                       ("sweetcorn, tinned and drained", "g", "Canned Sweetcorn"), ("canned tuna", "g", "Canned Tuna"),
                       ("canned ham", "g", "Canned Ham"), ("canned chicken", "g", "Canned Chicken"),
                       ("tomatoes, canned undrained", "g", "Canned Tomatoes"), ("pineapple (canned, rinsed)", "g", "Canned Pineapple"),
-                      ("tomatoes, canned and rinsed", "g", "Canned Tomatoes"), ("canned tomatoes, or fresh", "g", "Canned Tomatoes")])
+                      ("tomatoes, canned and rinsed", "g", "Canned Tomatoes"), ("canned tomatoes, or fresh", "g", "Canned Tomatoes"),
+                      ("canned diced tomatoes & green chiles", "g", "Canned Tomatoes & Green Chiles"),
+                      ("canned peas and carrots", "g", "Canned Peas And Carrots"), ("1/2 cup canned corn", "", "Canned Corn"),
+                      ("canned salmon with bones", "g", "Canned Salmon With Bones"), ("canned prawns", "g", "Canned Prawns")])
     func cannedFoodAlsoSoldFreshIsNamedCanned(written: String, unit: String, listed: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 2, unit: unit)))
         #expect(item.name == listed)
@@ -169,7 +172,8 @@ import Foundation
                       ("beef mince & canned tomatoes", "g", "Ground Beef"), ("beef mince + canned tomatoes", "g", "Ground Beef"),
                       ("beef mince plus canned tomatoes", "g", "Ground Beef"), ("beef mince/canned tomatoes", "g", "Ground Beef"),
                       ("canned tomatoes and beef mince", "g", "Ground Beef"), ("canned crab meat or large shrimp", "g", "Shrimp"),
-                      ("canned diced tomatoes with minced garlic", "g", "Garlic"), ("large shrimp - not canned", "g", "Shrimp")])
+                      ("canned diced tomatoes with minced garlic", "g", "Garlic"), ("large shrimp - not canned", "g", "Shrimp"),
+                      ("chicken thigh fillets in canned tomatoes", "g", "Chicken Thigh")])
     func otherCannedLinesKeepTheirName(written: String, unit: String, listed: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 2, unit: unit)))
         #expect(item.name == listed)
