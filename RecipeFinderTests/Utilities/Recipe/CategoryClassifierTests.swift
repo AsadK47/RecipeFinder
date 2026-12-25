@@ -347,6 +347,33 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("Dried, ground and crushed chillies sit with the dried spices", arguments: [
+        "Crushed Red Chilli Flakes", "Chilli Flakes", "red chili flakes, optional", "Garlic and Chilli Flakes",
+        "Crushed Chillies", "Crushed Red Chillies", "Ground Chilli", "Dried Red Chillies", "Whole Dried Red Chillies",
+        "Dry Red Chillies", "Kashmiri Chillies", "Gochugaru", "Pul Biber",
+    ])
+    func driedChilliesAreSpices(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
+    }
+
+    @Test("Fresh chillies and foods made with chilli keep their aisle", arguments: [
+        ("Red Chilli", "Produce"),
+        ("red chilli, crushed", "Produce"),
+        ("Thai Green Chillies", "Produce"),
+        ("red chilli, or chilli flakes", "Produce"),
+        ("Crushed Garlic and Chilli", "Produce"),
+        ("Crushed Chilli Paste", "Sauces & Condiments"),
+        ("Kashmiri Chilli Paste", "Sauces & Condiments"),
+        ("Sweet Chilli Sauce", "Sauces & Condiments"),
+        ("Chilli Oil", "Oils & Fats"),
+        ("Frozen Crushed Chillies", "Frozen"),
+        ("Oat Flakes", "Grains & Pasta"),
+        ("Coconut Flakes", "Produce"),
+    ])
+    func otherChilliesKeepTheirAisle(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("A plural of any shape finds its singular keyword", arguments: [
         ("Blueberries", "Produce"),
         ("Cherries", "Produce"),
