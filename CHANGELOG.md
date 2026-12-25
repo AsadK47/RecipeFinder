@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · All your onions on one line · 447d6971
+- For you: small, medium and large onions now add up on one line in Groceries, a cup of chopped onion counts as a whole one, and tomatoes are listed without their size too.
+- Behind the build: 7 tests failed on the old code before passing on the new, and two reviews caught an early version letting tinned tomatoes at home hide a fresh one a recipe needs.
+
 ## 2026-12-25 · Two foods on one line, each in its place · cc6f9d85
 - For you: when a recipe line names two foods, like canned tomatoes and beef mince, Groceries keeps the beef with the meat, and canned peas and carrots stay with the tins.
 - Behind the build: 9 checks failed on the old code before passing on the new, and all 2,467 ingredient names in our recipes list exactly as before.
