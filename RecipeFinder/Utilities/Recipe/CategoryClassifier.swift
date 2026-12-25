@@ -364,9 +364,8 @@ enum CategoryClassifier {
         // Read before the cut below, which would drop it: "raspberries in syrup, frozen".
         if categorize(itemName) == "Frozen" { return "Frozen" }
         let food = foodInTin(itemName.lowercased())
-        let words = IngredientWordMatcher.words(in: food)
-        if tinnedDishWords.contains(where: { IngredientWordMatcher.matches(textWords: words, keyword: $0) }) { return "Canned & Jarred" }
-        if namesCannedDrink(words) { return "Beverages" }
+        if namesCannedDrink(food) { return "Beverages" }
+        if namesTinnedDish(IngredientWordMatcher.words(in: food)) { return "Canned & Jarred" }
         let aisle = categorize(food.isEmpty ? itemName : food)
         return aislesKeptInTins.contains(aisle) ? aisle : "Canned & Jarred"
     }
@@ -382,13 +381,21 @@ enum CategoryClassifier {
         return food.replacingOccurrences(of: #"\b(water|oil|juice)[- ]packed\b"#, with: "", options: .regularExpression).trimmed
     }
 
-    /// "Cherry cola", "Coke Zero" and "gin and tonic", but not "stewed steak and ale": a meat makes it a dish.
-    private static func namesCannedDrink(_ words: [String]) -> Bool {
-        let endsInDrink = words.last.map { cannedDrinkWords.contains(EnglishPlural.singular($0)) } ?? false
-        guard endsInDrink || cannedDrinkNames.contains(where: { IngredientWordMatcher.matches(textWords: words, keyword: $0) }) else {
-            return false
+    /// "Goose Island ale", "Coke Zero" and "gin and tonic", but not "stewed steak and ale" or "Pepsi baked beans".
+    private static func namesCannedDrink(_ food: String) -> Bool {
+        let words = IngredientWordMatcher.words(in: food)
+        let aisle = mostSpecificCategory(in: words)
+        if let last = words.last, cannedDrinkWords.contains(EnglishPlural.singular(last)) {
+            // A meat beside the drink makes it a dish; a meat word inside the drink's name is its brand.
+            let isJoined = food.contains(" and ") || food.contains("&")
+            return !(isJoined && ["Meat", "Poultry", "Seafood"].contains(aisle))
         }
-        return !["Meat", "Poultry", "Seafood"].contains(mostSpecificCategory(in: words))
+        return cannedDrinkNames.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
+            && [nil, "Beverages", "Produce"].contains(aisle) && !namesTinnedDish(words)
+    }
+
+    private static func namesTinnedDish(_ words: [String]) -> Bool {
+        tinnedDishWords.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
     }
 
     /// Aisles whose food stays when it comes in a tin: a can of beer, condensed milk, cooking spray, baking powder.
@@ -398,10 +405,10 @@ enum CategoryClassifier {
     ]
 
     /// Dishes that stay with the tins whatever they're made of: "cheddar cheese soup", "macaroni and cheese".
-    private static let tinnedDishWords = ["soup", "stew", "chowder", "bisque", "macaroni", "mac"]
+    private static let tinnedDishWords = ["soup", "stew", "chowder", "bisque", "gravy", "macaroni", "mac"]
 
     /// Drinks sold in cans that the name's keywords miss, when the name ends in one: "pear cider".
-    private static let cannedDrinkWords: Set<String> = ["ale", "cider", "cola", "lager", "stout"]
+    private static let cannedDrinkWords: Set<String> = ["ale", "cider", "coke", "cola", "guinness", "lager", "stout"]
 
     /// Drinks sold in cans that name the drink wherever they stand: "Coke Zero", "Guinness Draught".
     private static let cannedDrinkNames = ["coke", "guinness", "pepsi", "red bull", "sprite", "tonic"]
