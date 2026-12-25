@@ -142,6 +142,28 @@ import Foundation
         #expect(item.name == listed)
     }
 
+    /// A tin on the shelf, not the fresh food the plain name reads as.
+    @Test(arguments: [("canned whole tomatoes", "oz", "Canned Whole Tomatoes"), ("canned tomatoes", "g", "Canned Tomatoes"),
+                      ("canned mandarins, drained", "g", "Canned Mandarins"), ("canned creamed corn", "ml", "Canned Creamed Corn"),
+                      ("canned diced tomatoes", "g", "Canned Diced Tomatoes"), ("chopped canned tomatoes", "cup", "Canned Tomatoes"),
+                      ("canned tomatoes (or 500 g fresh)", "g", "Canned Tomatoes"), ("tomatoes, canned", "g", "Canned Tomatoes"),
+                      ("sweetcorn, tinned and drained", "g", "Tinned Sweetcorn"), ("canned tuna", "g", "Canned Tuna")])
+    func cannedFoodAlsoSoldFreshIsNamedCanned(written: String, unit: String, listed: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 2, unit: unit)))
+        #expect(item.name == listed)
+        #expect(CategoryClassifier.categorize(item.name, unit: item.unit) == "Canned & Jarred")
+    }
+
+    /// Fresh does too, the unit already says it's a tin, or the plain name has its own aisle.
+    @Test(arguments: [("corn, canned, frozen or fresh", "cup", "Corn"), ("fresh or canned pineapple", "g", "Pineapple"),
+                      ("tomatoes", "g", "Tomatoes"), ("tomato, chopped (or 200 g canned chopped tomatoes)", "cup", "Tomato"),
+                      ("canned tomatoes", "can", "Tomatoes"), ("canned chickpeas, drained", "g", "Chickpeas"),
+                      ("canned tomato sauce", "cup", "Tomato Sauce"), ("full-fat canned coconut milk", "ml", "Coconut Milk")])
+    func otherCannedLinesKeepTheirName(written: String, unit: String, listed: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 2, unit: unit)))
+        #expect(item.name == listed)
+    }
+
     /// Shops sell bell peppers whole, about 120 g each (`NutritionDatabase`); a little over still takes one.
     @Test(arguments: [(227, "g", "red bell pepper, sliced into thin strips", 2), (120, "grams", "bell peppers", 1),
                       (56.7, "g", "Red Bell Pepper", 1), (150, "g", "yellow bell pepper", 1), (151, "g", "yellow bell pepper", 2),

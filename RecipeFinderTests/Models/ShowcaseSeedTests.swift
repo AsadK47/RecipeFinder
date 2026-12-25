@@ -137,6 +137,17 @@ import Testing
             == ["Basil Leaves", "Dried Basil", "Thai Basil Leaves"])
     }
 
+    /// Frame 4: Classic Beef Ragu's tomatoes come in a can, so they're with the tins, not the fresh vegetables in view.
+    @Test func groceriesListCannedTomatoesWithTheTins() throws {
+        let library = BundledRecipeCatalog.load()
+        let summary = WeekShoppingSummary(
+            meals: ShowcaseSeed.dinnerPlans(from: library, today: Date()), recipes: library)
+        let toBuy = WeekGroceryPlan(summary: summary, kitchenNames: []).candidates
+        let tomatoes = try #require(toBuy.first { $0.name.hasSuffix("Whole Tomatoes") })
+        #expect(tomatoes.name == "Canned Whole Tomatoes")
+        #expect(CategoryClassifier.categorize(tomatoes.name, unit: tomatoes.unit) == "Canned & Jarred")
+    }
+
     /// Frame 5 shows a timer running mid-recipe: the chosen step of tonight's dinner has a time in it and is neither
     /// the first nor the last step (the UI test steps to "Step 5 of 8").
     @Test func cookingFrameStepIsATimedMidRecipeStep() throws {
