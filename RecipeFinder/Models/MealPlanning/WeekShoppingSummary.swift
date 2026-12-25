@@ -9,7 +9,7 @@ struct WeekShoppingSummary: Equatable {
         let unit: String
         /// Spoonfuls, pinches and "to taste" alone: a jar or bottle covers them all, so they never add up.
         var isCupboardMeasure = false
-        /// The recipe says which kind ("dried mint"), which the buy name drops: never one food with another kind.
+        /// The recipe says which kind ("sugar, brown"), which the buy name drops: never one food with another kind.
         var namesItsKind = false
 
         /// This and `other`, the same food in the same unit, as one thing to buy: counts add up, and a spoonful is

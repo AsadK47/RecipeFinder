@@ -387,6 +387,7 @@ struct CategoryClassifierSpecificityTests {
         ("Dried Mint Chicken", "Poultry"), ("Basil", "Herbs & Fresh Spices"), ("Fresh Mint", "Herbs & Fresh Spices"),
         ("Olive Oil with Dried Rosemary", "Oils & Fats"),
         ("Dried Oregano", "Dried Spices & Seasonings"), ("Dried Sage", "Dried Spices & Seasonings"),
+        ("Dried Dill", "Dried Spices & Seasonings"), ("Dried Tarragon", "Dried Spices & Seasonings"),
     ])
     func foodsWithDriedHerbsKeepTheirAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)

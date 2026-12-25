@@ -169,12 +169,12 @@ enum FreshHerb {
 
 /// Herbs and chillies sold fresh and dried, on two shelves: the dried one keeps the "dried" that a buy name drops.
 /// Closed on purpose, with no oregano or Kashmiri chilli: recipes write the plain name for the dried one, so naming it
-/// would list it twice.
+/// would list it twice. A plain "thyme" may be either, so it stays apart from the dried.
 enum SoldDried {
     private static let herbs: Set<String> = ["basil", "mint", "parsley", "rosemary", "thyme"]
-    private static let chillies: Set<String> = ["chilli", "chillies", "chili", "chilies", "chile", "chiles"]
+    private static let chillies: Set<String> = ["chilli", "chillies", "chili", "chilies"]
     /// What a note after the name may say of a dried herb ("rosemary, dried and crushed").
-    private static let noteWords: Set<String> = ["dried", "and", "crushed", "rubbed"]
+    private static let noteWords: Set<String> = ["dried", "and", "crushed"]
 
     /// "Dried Basil" for "dried basil leaves, crushed"; nil for any other food, or when it may be fresh.
     static func name(of ingredient: Ingredient) -> String? {

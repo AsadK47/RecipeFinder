@@ -367,7 +367,7 @@ import Foundation
     }
 
     @Test("A spoonful of a kind the buy name drops still gets its own line on the recipe page", arguments: [
-                ("dried milk", "milk", "ml", "Milk"), ("milk", "dried milk", "g", "Milk"),
+        ("dried milk", "milk", "ml", "Milk"), ("milk", "dried milk", "g", "Milk"),
         ("sugar, brown", "sugar, caster", "g", "Sugar"), ("milk (powder)", "milk", "ml", "Milk"),
         ("avocado oil mayonnaise", "avocado oil", "ml", "Avocado Oil"),
         ("cheese, soft", "cheese", "g", "Cheese"),
@@ -394,7 +394,7 @@ import Foundation
         ("dried mint", "mint", "g", "Dried Mint", "Mint"), ("dried mint, to garnish", "mint", "bunch", "Dried Mint", "Mint"),
         ("dried parsley", "fresh parsley", "cup", "Dried Parsley", "Parsley"),
         ("fresh parsley, chopped", "dried parsley", "bunch", "Parsley", "Dried Parsley"),
-        // Neither has an amount: one line of "Mint" would leave the cook without the other.
+        // Neither has a unit once listed: one line of "Mint" would leave the cook without the other.
         ("dried mint", "mint, to garnish", "", "Dried Mint", "Mint"),
     ])
     func aDriedHerbListsBesideTheFreshOne(

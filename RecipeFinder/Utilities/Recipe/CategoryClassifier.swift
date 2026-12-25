@@ -318,7 +318,7 @@ enum CategoryClassifier {
         ("Poultry",                   kitchenIngredientKeywords["Poultry"]                  ?? []),
         ("Seafood",                   kitchenIngredientKeywords["Seafood"]                  ?? []),
         ("Meat",                      kitchenIngredientKeywords["Meat"]                     ?? []),
-        // Just ahead of the fresh herbs, behind the foods they flavour.
+        // Just ahead of the fresh herbs, behind the meat and fish they flavour.
         ("Dried Spices & Seasonings", driedHerbs.sorted()),
         ("Herbs & Fresh Spices",      kitchenIngredientKeywords["Herbs & Fresh Spices"]     ?? []),
         ("Dried Spices & Seasonings", kitchenIngredientKeywords["Dried Spices & Seasonings"] ?? []),
