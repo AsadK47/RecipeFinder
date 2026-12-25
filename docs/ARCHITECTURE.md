@@ -222,7 +222,7 @@ All in `.github/` (`ls .github/workflows` for the current set; each YAML's heade
 | `build.yml` "Build & Test" | push to `main` / `agent/**`, PRs (docs/tools paths ignored), nightly 03:00, manual | Unit tests (UI tests skipped); UI tests in 4 shards nightly/manual only (`.github/scripts/shard-ui-tests.py`). On `main`, a `gate` job skips tests when the same commit already passed and only compiles to refresh the build cache. |
 | `testflight.yml` | push to `main` touching app/extension/project files (not `*.md`), manual | Archive, upload to App Store Connect (build number = run number), then set "What to Test" (`testflight_notes.py`: app feat/fix only — internal scopes and test/toolchain wording left out; `set_whats_new.py`) |
 | `coverage.yml` | nightly, manual | Unit tests with coverage; publishes to the `coverage` release on `main` |
-| `screenshots.yml` | manual | Captures App Store screenshots to the `screenshots` / `screenshots-preview` releases; `device=check` is a quick look at a branch, preview release only |
+| `screenshots.yml` | manual | Captures App Store screenshots to the `screenshots` / `screenshots-preview` releases; `device=check` is a quick look at a branch, preview release only; a new Pro Max or iPad boots twice to lose its widgets (`RESTART_FRESH`) |
 | `testflight-feedback.yml` | hourly, manual | Files a content-free notice per TestFlight feedback as a GitHub issue (`fetch_testflight_feedback.py`) |
 | `testflight-capabilities-check.yml` | manual | Reads the app's capabilities in App Store Connect (`asc_capabilities.py`) |
 | `cleanup-agent-branches.yml` | daily, manual | Deletes merged `agent/*` branches |
