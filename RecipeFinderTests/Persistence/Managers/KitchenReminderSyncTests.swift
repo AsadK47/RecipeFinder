@@ -302,6 +302,16 @@ import UserNotifications
         #expect(center.pending.map { $0.identifier } == [Self.reminderID(milk)])
     }
 
+    /// The same day a month on is another evening.
+    @Test func aReminderAMonthOffIsAnother() {
+        let requests = [1, 2].map { month in
+            UNNotificationRequest(identifier: "expiry-milk", content: UNNotificationContent(), trigger: UNCalendarNotificationTrigger(
+                dateMatching: DateComponents(year: 2030, month: month, day: 28, hour: 18), repeats: false
+            ))
+        }
+        #expect(PendingNotification(requests[0]) != PendingNotification(requests[1]))
+    }
+
     /// It runs every time the app comes to the front, so a second pass changes nothing.
     @Test func remindersThatAreRightAreLeftAlone() async {
         let center = FakeNotificationCenter()
