@@ -258,8 +258,8 @@ struct IngredientNormalizer {
     /// `cleaned` costs ~375 replacements; the plan and Still got? key every kitchen and plan line on each refresh.
     private static let sameFoodCache = MemoCache<String, String>(maxSize: 200)
 
-    /// `sameFoodKey` without `normalize`: the name as typed, with only a UK/US name (singular or plural) or a
-    /// catalogue name in either number folded. For adding to Groceries, where a ✓ on a different food blocks adding
+    /// `sameFoodKey` without `normalize`: the name as typed, with only a UK/US name (singular or plural), a
+    /// catalogue name in either number, leaves and a bay leaf's size folded. For adding to Groceries, where a ✓ on a different food blocks adding
     /// it — `normalize`'s whole-word fallback would fold "Smoked salmon fillet" into "Salmon" and "Sea salt and vinegar crisps" into
     /// "Salt". Other plurals but "leaves" stay apart ("Carrots" ≠ "carrot"), as the shopping list's merge always kept them.
     static func strictFoodKey(_ name: String) -> String {
