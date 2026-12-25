@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · Use-by reminders keep up across your devices · 8da86f3a
+- For you: with iCloud sync on, use up the milk on your iPad and your iPhone drops its "expires tomorrow" reminder once it has synced, and a use-by date you set on one device can remind you on the other too.
+- Behind the build: 6 checks failed on the old code before passing on the new, and a review caught a case where two copies of one food could have silenced its reminder.
+
 ## 2026-12-25 · Your plan shows at every store · f458d805
 - For you: when Groceries is showing Lidl and everything on your list is set to Tesco, the food your plan needs now appears there too, ready to add in one tap, and so does "Still got the chicken breast?".
 - Behind the build: a new test walks through both cards at an empty store, and the screenshot tool learned to start its test phone the way our other tests do.
