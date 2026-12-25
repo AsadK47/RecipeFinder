@@ -412,6 +412,7 @@
 		F3D04F2C305EC6E5005A930D /* CookingSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D04F2B305EC6E5005A930D /* CookingSessionTests.swift */; };
 		F3D04F2E305F3A72005A930D /* RecipeTipsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D04F2D305F3A72005A930D /* RecipeTipsTests.swift */; };
 		F3D04F30305F3A80005A930D /* KitchenItemToggleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D04F2F305F3A80005A930D /* KitchenItemToggleTests.swift */; };
+		92124358E681CF795D53BE99 /* KitchenReminderSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56105F9FDC56EFC472CF2118 /* KitchenReminderSyncTests.swift */; };
 		F3D04F32306033FF005A930D /* TextRecipeParserOCRTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D04F31306033FF005A930D /* TextRecipeParserOCRTests.swift */; };
 		F3D40540305608DE0076834D /* RecipeFinderAccessibilityAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D4053F305608DE0076834D /* RecipeFinderAccessibilityAuditTests.swift */; };
 		F3D4054330560A2D0076834D /* OnboardingContentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D4054230560A2D0076834D /* OnboardingContentTests.swift */; };
@@ -1135,6 +1136,7 @@
 		F3D04F2B305EC6E5005A930D /* CookingSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingSessionTests.swift; sourceTree = "<group>"; };
 		F3D04F2D305F3A72005A930D /* RecipeTipsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeTipsTests.swift; sourceTree = "<group>"; };
 		F3D04F2F305F3A80005A930D /* KitchenItemToggleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenItemToggleTests.swift; sourceTree = "<group>"; };
+		56105F9FDC56EFC472CF2118 /* KitchenReminderSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitchenReminderSyncTests.swift; sourceTree = "<group>"; };
 		F3D04F31306033FF005A930D /* TextRecipeParserOCRTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecipeParserOCRTests.swift; sourceTree = "<group>"; };
 		F3D4053F305608DE0076834D /* RecipeFinderAccessibilityAuditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeFinderAccessibilityAuditTests.swift; sourceTree = "<group>"; };
 		F3D4054230560A2D0076834D /* OnboardingContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingContentTests.swift; sourceTree = "<group>"; };
@@ -1765,6 +1767,7 @@
 				7197E62D12BD4E1685A89A10 /* FoodPreferencesManagerTests.swift */,
 				F3D40561305855180076834D /* BadgeTriggerIntegrationTests.swift */,
 				F3D04F2F305F3A80005A930D /* KitchenItemToggleTests.swift */,
+				56105F9FDC56EFC472CF2118 /* KitchenReminderSyncTests.swift */,
 				F3F189E83067DF470097A65F /* RecipeStoreTests.swift */,
 				18B28B52B67879D5AC18FF80 /* RecipeStoreBundledAdditionsTests.swift */,
 				F3B7D8F3306E8D4000991908 /* MealReminderSchedulingTests.swift */,
@@ -3600,6 +3603,7 @@
 				AB1E7E570000000000000002 /* IngredientLineTextTests.swift in Sources */,
 				264092CC986499C9916D2F88 /* IngredientAmountGapsTests.swift in Sources */,
 				F3D04F30305F3A80005A930D /* KitchenItemToggleTests.swift in Sources */,
+				92124358E681CF795D53BE99 /* KitchenReminderSyncTests.swift in Sources */,
 				F3D04F2E305F3A72005A930D /* RecipeTipsTests.swift in Sources */,
 				9E6C2C752FB4C8450083A08B /* MealPlanningManagerTests.swift in Sources */,
 				9E97EEAF30084C6800D35FAB /* SettingsComponentsTests.swift in Sources */,

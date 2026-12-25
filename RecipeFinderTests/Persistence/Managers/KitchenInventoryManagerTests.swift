@@ -12,7 +12,7 @@ final class KitchenInventoryManagerTests: XCTestCase {
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
         storage = LocalStore(userDefaults: defaults)
         kitchenStore = InMemoryKitchenStore()
-        sut = KitchenInventoryManager(storage: storage, kitchenStore: kitchenStore)
+        sut = TestManagers.kitchen(storage: storage, kitchenStore: kitchenStore)
     }
 
     override func tearDown() async throws {
