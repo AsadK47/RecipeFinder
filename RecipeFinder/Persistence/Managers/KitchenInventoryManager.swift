@@ -100,8 +100,12 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
         default: break
         }
         let pending = await notifications.pendingNotifications()
-        // Read after the waits, so an edit made meanwhile counts.
-        notifications.matchExpiryNotifications(to: remindedRows, pending: pending)
+        // Read after the waits, so an edit made meanwhile counts. A list that couldn't be read is no empty kitchen.
+        guard !itemsMirror.isUnreadable, !inventoryMirror.isUnreadable else { return }
+        let reminded = remindedRows
+        // At home still shows a replaced date as its own row, where the cook can set one that rings.
+        let shownBeside = Set(inventoryItems.filter { $0.expiryDate != nil }.map(\.id)).subtracting(reminded.map(\.id))
+        notifications.matchExpiryNotifications(to: reminded, leftAlone: shownBeside, pending: pending)
     }
 
     /// Erase & Reset: removes every kitchen and inventory item. If the store can't delete now, the next launch

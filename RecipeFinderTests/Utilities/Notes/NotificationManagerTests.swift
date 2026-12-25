@@ -35,8 +35,14 @@ final class FakeNotificationCenter: @unchecked Sendable {
     /// The prompt stays open until `answerPrompt()`.
     let holdsPrompt: Bool
 
-    init(grants: Bool = true, status: UNAuthorizationStatus = .authorized, holdsPrompt: Bool = false) {
+    /// What iOS holds is not told until `answerPending()`.
+    let holdsPending: Bool
+    private var waitingForPending: (@Sendable ([PendingNotification]) -> Void)?
+
+    init(grants: Bool = true, status: UNAuthorizationStatus = .authorized, holdsPrompt: Bool = false,
+         holdsPending: Bool = false) {
         self.holdsPrompt = holdsPrompt
+        self.holdsPending = holdsPending
         self.grants = grants
         self.status = status
     }
@@ -50,6 +56,13 @@ final class FakeNotificationCenter: @unchecked Sendable {
     func answerPrompt() {
         let done = lock.withLock { waiting }
         done?(grants, nil)
+    }
+
+    var isAskedForPending: Bool { lock.withLock { waitingForPending != nil } }
+
+    func answerPending() {
+        let done = lock.withLock { waitingForPending }
+        done?(pending.map { PendingNotification($0) })
     }
 
     var client: NotificationCenterClient {
@@ -69,7 +82,8 @@ final class FakeNotificationCenter: @unchecked Sendable {
                 }
             },
             pending: { [self] done in
-                done(pending.map { PendingNotification($0) })
+                guard holdsPending else { return done(pending.map { PendingNotification($0) }) }
+                lock.withLock { waitingForPending = done }
             },
             requestAuthorization: { [self] done in
                 lock.withLock {

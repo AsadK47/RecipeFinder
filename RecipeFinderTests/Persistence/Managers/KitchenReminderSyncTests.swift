@@ -155,7 +155,7 @@ import UserNotifications
         #expect(added.isEmpty)
     }
 
-    /// Reminders were set when the dates were, so a launch sets none again.
+    /// Building the manager touches no reminder; missing ones are set once the app is on screen (`catchUpReminders`).
     @Test func aLaunchSetsNoReminders() {
         store.inventory = [Self.row("Milk", useByInDays: 4)]
         _ = manager()
@@ -228,7 +228,7 @@ import UserNotifications
     }
 
     /// The date or the name moved on while the reminder stayed behind.
-    @Test(arguments: [(6, "Milk"), (4, "Oat milk")])
+    @Test(arguments: [(6, "Milk"), (4 + 365, "Milk"), (4, "Oat milk")])
     func anOutOfDateReminderIsReplaced(days: Int, name: String) async throws {
         let center = FakeNotificationCenter()
         var milk = Self.row("Milk", useByInDays: 4)
@@ -244,6 +244,62 @@ import UserNotifications
         #expect(request.content.body == "\(name) expires tomorrow — use it up tonight.")
         let trigger = request.trigger as? UNCalendarNotificationTrigger
         #expect(trigger?.nextTriggerDate() == NotificationManager.expiryReminderDate(for: milk.expiryDate, now: Date.now))
+    }
+
+    /// The date the cook replaced comes back beside the new one after a restore: only the new one rings.
+    @Test func aReplacedDateGetsNoReminder() async {
+        let center = FakeNotificationCenter()
+        let milk = KitchenItem(name: "Milk", category: "Dairy & Eggs", dateAdded: Date(timeIntervalSinceNow: -86_400))
+        let old = Self.row("Milk", useByInDays: 4)
+        let set = UseByDate.setting(Self.row("Milk", useByInDays: 9).expiryDate, for: milk, in: [], now: Date.now).row
+        store.items = [milk]
+        store.inventory = [set, old]
+
+        await manager(center).catchUpReminders()
+
+        #expect(center.pending.map { $0.identifier } == [Self.reminderID(set)])
+    }
+
+    /// At home shows a date from an earlier purchase as its own row, and a new date set on it there rings.
+    @Test func aDateSetOnALeftoverRowKeepsItsReminder() async throws {
+        let center = FakeNotificationCenter()
+        store.items = [KitchenItem(name: "Milk", category: "Dairy & Eggs", dateAdded: Date(timeIntervalSinceNow: 60))]
+        store.inventory = [Self.row("Milk", useByInDays: 4)]
+        let sut = manager(center)
+        let leftover = try #require(sut.inventoryItems.first)
+        sut.setUseBy(Self.row("Milk", useByInDays: 6).expiryDate, forTracked: leftover)
+        #expect(center.pending.count == 1)
+
+        await sut.catchUpReminders()
+
+        #expect(center.pending.map { $0.identifier } == [Self.reminderID(leftover)])
+    }
+
+    @Test func aFoodRemovedWhileIOSAnswersGetsNoReminder() async throws {
+        let center = FakeNotificationCenter(holdsPending: true)
+        store.inventory = [Self.row("Milk", useByInDays: 4)]
+        let sut = manager(center)
+        let milk = try #require(sut.inventoryItems.first)
+
+        let catchUp = Task { await sut.catchUpReminders() }
+        while !center.isAskedForPending { await Task.yield() }
+        sut.removeInventoryItem(milk)
+        center.answerPending()
+        await catchUp.value
+
+        #expect(center.pending.isEmpty)
+    }
+
+    /// Neither the database nor the kept copy opened: the foods may well be there, so their reminders stay.
+    @Test func aKitchenThatCannotBeReadKeepsItsReminders() async {
+        let center = FakeNotificationCenter()
+        let milk = Self.row("Milk", useByInDays: 4)
+        Self.hold([milk], in: center)
+        store.failReads = true
+
+        await manager(center).catchUpReminders()
+
+        #expect(center.pending.map { $0.identifier } == [Self.reminderID(milk)])
     }
 
     /// It runs every time the app comes to the front, so a second pass changes nothing.

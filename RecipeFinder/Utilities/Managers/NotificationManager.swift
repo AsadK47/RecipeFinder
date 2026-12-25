@@ -352,9 +352,13 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, Sen
 
     /// Makes the use-by reminders iOS holds (`pending`) the ones these foods are due: adds the missing, replaces those
     /// with an old date or name, and takes away the rest. The soonest go first into the room other reminders leave.
-    /// Never asks for permission, because nothing was tapped.
-    func matchExpiryNotifications(to items: [KitchenInventoryModel], pending: [PendingNotification], now: Date = Date()) {
-        let others = pending.count { !$0.identifier.hasPrefix(Self.expiryPrefix) }
+    /// Never asks for permission, because nothing was tapped. `leftAlone` are foods whose reminder, if any, stays as is.
+    func matchExpiryNotifications(
+        to items: [KitchenInventoryModel], leftAlone: Set<UUID>, pending: [PendingNotification], now: Date = Date()
+    ) {
+        let leftAloneIDs = Set(leftAlone.map(Self.expiryIdentifier))
+        let matched = pending.map(\.identifier).filter { $0.hasPrefix(Self.expiryPrefix) && !leftAloneIDs.contains($0) }
+        let others = pending.count - matched.count
         let due = items
             .compactMap { item in Self.expiryReminderDate(for: item.expiryDate, now: now).map { (item: item, evening: $0) } }
             .sorted { $0.evening < $1.evening }
@@ -362,7 +366,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, Sen
             .compactMap { Self.expiryRequest(for: $0.item, now: now) }
 
         let dueIDs = Set(due.map(\.identifier))
-        let stale = pending.map(\.identifier).filter { $0.hasPrefix(Self.expiryPrefix) && !dueIDs.contains($0) }
+        let stale = matched.filter { !dueIDs.contains($0) }
         if !stale.isEmpty { center.removePending(stale) }
 
         for request in due where !pending.contains(PendingNotification(request)) {

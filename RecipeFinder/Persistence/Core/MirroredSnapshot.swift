@@ -88,6 +88,8 @@ final class MirroredSnapshot<Value: Codable & Equatable> {
     private var usesEntities = false
     /// Store unreadable and no blob to stand in for it: edits stay in memory only this launch.
     private var savesDisabled = false
+    /// The last `load()` found neither the store nor the kept copy readable, so its empty list says nothing.
+    var isUnreadable: Bool { savesDisabled }
     /// Sync rules apply until the next `load()`.
     private var syncActive = false
     /// The list as this device last loaded or saved it: the base `SyncMerge.applyEdits` diffs edits against.
