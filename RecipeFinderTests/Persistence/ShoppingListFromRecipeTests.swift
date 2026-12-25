@@ -228,7 +228,7 @@ import Foundation
 
     /// Damaged amounts (ggg): the page scaled by its servings, a collection didn't.
     @Test("A collection buys for the servings saved with the recipe, as the recipe page does", arguments: [
-        (current: 8, grams: 400), (current: 4, grams: 200), (current: 2, grams: 100), (current: 0, grams: 200),
+        (current: 8, grams: 400), (current: 4, grams: 200), (current: 2, grams: 100),
     ])
     func batchAdd_scalesToSavedServings(current: Int, grams: Int) {
         let bread = TestFixtures.recipe(

@@ -182,7 +182,29 @@ struct RecipeStoreTests {
         #expect(onDisk.currentServings == recipe.baseServings)
     }
 
-    @Test("a recipe saved doubled goes back to its own servings when saved at them")
+    @Test("a photo saved with the page back at the recipe's own servings leaves a saved scale alone too")
+    func photoAtOwnServingsKeepsSavedServings() {
+        let store = makeStore()
+        let recipe = makeRecipe()
+        _ = store.add(scaled(recipe, to: recipe.baseServings * 2))
+
+        var page = recipe
+        page.photoNames = ["RecipeImages/cook.jpg"]
+        #expect(store.save(page))
+
+        #expect(store.recipes.first?.photoNames == ["RecipeImages/cook.jpg"])
+        #expect(store.recipes.first?.currentServings == recipe.baseServings * 2)
+    }
+
+    @Test("a stored row that never had servings chosen reads as the recipe's own, not as none")
+    func zeroServingsReadAsBase() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let recipe = TestFixtures.recipe(baseServings: 4, currentServings: 0)
+        #expect(persistence.saveRecipeModel(recipe))
+        #expect(try #require(persistence.fetchRecipe(withId: recipe.id)).currentServings == 4)
+    }
+
+    @Test("a recipe saved doubled goes back to its own servings when edited")
     func saveAtOwnServingsClearsAnOldScale() {
         let store = makeStore()
         let recipe = makeRecipe()
@@ -222,6 +244,8 @@ struct RecipeStoreTests {
         let id = UUID()
         let page = TestFixtures.recipe(id: id, baseServings: 4, currentServings: 8)
         let rewritten = TestFixtures.recipe(id: id, baseServings: 6)
+        let doubledForGood = TestFixtures.recipe(id: id, baseServings: 8)
+        #expect(page.refreshed(from: [doubledForGood])?.baseServings == 8)
         let shown = try #require(page.refreshed(from: [rewritten]))
         #expect(shown.baseServings == 6)
         #expect(shown.currentServings == 6)
