@@ -386,6 +386,11 @@ struct CategoryClassifierTinUnitTests {
         ("Chipotle Peppers in Adobo Sauce", "can"),
         ("Jackfruit", "can"),
         ("Tomato Sauce", "lata"),
+        ("No-Salt-Added Diced Tomatoes", "can"),
+        ("Cherry Pie Filling", "can"),
+        ("Corned Beef", "tin"),
+        ("Chicken Stock or Beer", "can"),
+        ("(400g) chopped tomatoes", "tin"),
     ])
     func foodInTins(name: String, unit: String) {
         #expect(CategoryClassifier.normalizedCategory(nil, for: name, unit: unit) == "Canned & Jarred")
@@ -395,6 +400,11 @@ struct CategoryClassifierTinUnitTests {
         ("Orange Juice", "can", "Beverages"),
         ("Ginger Beer", "can", "Beverages"),
         ("Cider", "can", "Beverages"),
+        ("Lager, chilled in advance", "can", "Beverages"),
+        ("Diet Pepsi", "can", "Beverages"),
+        ("Red Wine in a Can", "can", "Beverages"),
+        ("condensed milk, stored in fridge", "can", "Dairy & Eggs"),
+        ("Baking Powder", "tin", "Baking Supplies"),
         ("Whipped Cream", "can", "Dairy & Eggs"),
         ("Condensed Milk", "tin", "Dairy & Eggs"),
         ("Cooking Spray", "can", "Oils & Fats"),

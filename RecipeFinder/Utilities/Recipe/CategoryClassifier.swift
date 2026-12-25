@@ -360,23 +360,25 @@ enum CategoryClassifier {
     /// `categorize`, but food counted in tins is Canned & Jarred: a recipe line keeps "can" in its unit, not its name.
     static func categorize(_ itemName: String, unit: String) -> String {
         guard RecipeShoppingList.canonicalUnitKey(unit) == "can" else { return categorize(itemName) }
-        // Only tinned food is packed in something, and its liquid isn't the food: "pineapple with juice" is no drink.
-        if itemName.range(of: " in ", options: .caseInsensitive) != nil { return "Canned & Jarred" }
-        let food = itemName.range(of: " with ", options: .caseInsensitive).map { String(itemName[..<$0.lowerBound]) } ?? itemName
-        let words = Set(IngredientWordMatcher.words(in: food.lowercased()))
-        if !words.isDisjoint(with: cannedDrinkWords) { return "Beverages" }
-        let aisle = categorize(food)
-        return aislesSoldInTins.contains(aisle) ? "Canned & Jarred" : aisle
+        // What it's packed in isn't the food: "pineapple in juice" is no drink.
+        var food = foodClause(of: itemName.lowercased())
+        for marker in [" in ", " with "] {
+            if let range = food.range(of: marker) { food = String(food[..<range.lowerBound]) }
+        }
+        if let last = IngredientWordMatcher.words(in: food).last, cannedDrinkWords.contains(last) { return "Beverages" }
+        let aisle = categorize(food.isEmpty ? itemName : food)
+        return aislesKeptInTins.contains(aisle) ? aisle : "Canned & Jarred"
     }
 
-    /// Aisles whose food moves when it comes in a tin. The rest keep theirs: condensed milk, baking powder, cooking spray.
-    private static let aislesSoldInTins: Set<String> = [
-        "Produce", "Meat", "Poultry", "Seafood", "Legumes & Pulses", "Grains & Pasta", "Nuts & Seeds",
-        "Herbs & Fresh Spices", "Sauces & Condiments", "Other",
+    /// Aisles whose food stays when it comes in a tin: a can of beer, condensed milk, cooking spray, baking powder.
+    private static let aislesKeptInTins: Set<String> = [
+        "Beverages", "Dairy & Eggs", "Oils & Fats", "Sweeteners", "Baking Supplies", "Frozen",
     ]
 
-    /// Drinks sold in cans that the name's keywords miss or file elsewhere ("ginger beer").
-    private static let cannedDrinkWords: Set<String> = ["ale", "beer", "cider", "coke", "cola", "lager", "stout"]
+    /// Drinks sold in cans that the name's keywords miss.
+    private static let cannedDrinkWords: Set<String> = [
+        "ale", "cider", "coke", "cola", "guinness", "lager", "pepsi", "sprite", "stout",
+    ]
 
     /// An ingredient line without a " for " / " if " note: "salt, if using unsalted butter" → "salt,".
     static func withoutNotes(_ text: String) -> String {
