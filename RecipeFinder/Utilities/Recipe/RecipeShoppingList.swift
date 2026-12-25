@@ -221,10 +221,10 @@ enum SoldInTins {
     private static let wrongAisles: Set<String> = ["Produce", "Seafood", "Meat", "Poultry", "Other"]
     /// Said beside "canned", either will do.
     private static let otherForms: Set<String> = ["fresh", "frozen"]
-    /// In a food's name, the tin may be another food's, or no tin at all ("not canned").
-    private static let otherFoodWords: Set<String> = ["and", "or", "with", "plus", "not"]
-    /// The same said with a sign, which `IngredientWordMatcher.words` drops.
-    private static let otherFoodSigns: Set<Character> = ["&", "+", "/"]
+    /// What leads to another food in a name, or says there's no tin ("not canned").
+    private static let otherFoodOpeners: Set<String> = ["and", "or", "with", "plus", "in", "not"]
+    /// "And" said with a sign, but not the slash of "1/2".
+    private static let andSigns = #"[&+]|(?<!\d)/|/(?!\d)"#
     /// What a note after the name may say of a tin ("sweetcorn, tinned and drained").
     private static let noteWords: Set<String> = tinWords.union(["and", "drained", "undrained", "rinsed"])
 
@@ -233,23 +233,26 @@ enum SoldInTins {
     /// keeps its word and its aisle.
     static func name(of ingredient: Ingredient) -> String? {
         guard RecipeShoppingList.canonicalUnitKey(ingredient.unit) != "can",
-              comesInATin(ingredient.name) else { return nil }
+              !tinWords.isDisjoint(with: IngredientWordMatcher.words(in: ingredient.name)) else { return nil }
         let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
-        guard !plain.isEmpty, wrongAisles.contains(CategoryClassifier.categorize(plain)) else { return nil }
+        guard !plain.isEmpty, comesInATin(plain, in: ingredient.name), wrongAisles.contains(CategoryClassifier.categorize(plain)) else { return nil }
         return "Canned \(plain)"
     }
 
-    /// Whether the food's name, or the note after it, says it's in a tin. A name with two foods doesn't say whose tin it
-    /// is: the buy name of "canned tomatoes and beef mince" is the beef.
-    private static func comesInATin(_ line: String) -> Bool {
-        let clauses = line.split { ",()".contains($0) }
-        guard let written = clauses.first, otherFoodSigns.isDisjoint(with: written) else { return false }
-        let parts = clauses.map { IngredientWordMatcher.words(in: String($0)) }
-        let food = parts[0]
-        guard otherForms.union(otherFoodWords).isDisjoint(with: food) else { return false }
-        return !tinWords.isDisjoint(with: food)
-            || (parts.count > 1 && noteWords.isSuperset(of: parts[1]) && !tinWords.isDisjoint(with: parts[1])
-                && otherForms.isDisjoint(with: parts.joined()))
+    /// Whether the food's name in `line`, or the note after it, says `buyName` is in a tin. In "beef mince and canned
+    /// tomatoes" and "canned tomatoes and beef mince" the tin holds the tomatoes, and the buy name is the beef.
+    private static func comesInATin(_ buyName: String, in line: String) -> Bool {
+        let parts = line.replacingOccurrences(of: andSigns, with: " and ", options: .regularExpression)
+            .split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
+        guard let food = parts.first, otherForms.isDisjoint(with: food) else { return false }
+        if let tin = food.firstIndex(where: tinWords.contains) {
+            guard otherFoodOpeners.isDisjoint(with: food[..<tin]) else { return false }
+            let afterTin = food[(tin + 1)...]
+            guard let opener = afterTin.firstIndex(where: otherFoodOpeners.contains) else { return true }
+            return !Set(afterTin[..<opener]).isDisjoint(with: IngredientWordMatcher.words(in: buyName))
+        }
+        return parts.count > 1 && noteWords.isSuperset(of: parts[1]) && !tinWords.isDisjoint(with: parts[1])
+            && otherForms.isDisjoint(with: parts.joined()) && otherFoodOpeners.isDisjoint(with: food)
     }
 }
 
