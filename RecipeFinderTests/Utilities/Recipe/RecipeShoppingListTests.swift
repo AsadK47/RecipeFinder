@@ -108,12 +108,20 @@ import Foundation
         #expect(item.unit == "")
     }
 
+    /// 450 g for 11 of 5 servings is 990.0000000000001 g, which is still 8 peppers.
+    @Test func scalingNeverAddsABellPepper() throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("red bell pepper", qty: 450, unit: "g"), scaleFactor: 11.0 / 5))
+        #expect(item.quantity == 8)
+        #expect(item.unit == "")
+    }
+
     /// Minis, jars and frozen bags aren't whole fresh peppers, and neither is a line naming a second food or its own count.
     @Test(arguments: ["mini bell peppers", "roasted red bell peppers", "red bell pepper, roasted", "frozen bell peppers",
                       "bell pepper, frozen", "red bell peppers from a jar", "bell pepper paste", "red pepper flakes",
                       "black pepper", "red pepper", "red bell pepper and onion", "red bell pepper, onion, chopped",
                       "dried bell pepper", "bell peppers, thawed", "bell peppers, defrosted", "red bell peppers, drained",
-                      "red bell peppers, rinsed", "red bell pepper and orange", "red bell pepper and pepper",
+                      "red bell peppers, rinsed", "red bell peppers, undrained",
+                      "red bell peppers, if using jarred", "red bell pepper and orange", "red bell pepper and pepper",
                       "red bell pepper (3 small)"])
     func otherWeighedPeppersKeepTheirWeight(name: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 200, unit: "g")))
