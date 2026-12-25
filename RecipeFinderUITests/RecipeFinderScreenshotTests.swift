@@ -284,30 +284,30 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(more.waitForNonExistence(timeout: 3), "The deleted recipe's page should close.")
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "recipe.row").firstMatch.waitForExistence(timeout: 5),
                       "Deleting should lead back to the list.")
-        XCTAssertFalse(name.exists, "The deleted recipe should be gone from the list.")
+        XCTAssertTrue(name.waitForNonExistence(timeout: 3), "The deleted recipe should be gone from the list.")
     }
 
-    /// F8 at the largest text size, from the list's long-press: both answers are on screen without scrolling, the
-    /// checkbox is a scroll away, and Keep It keeps the recipe.
+    /// F8 from the list's long-press. At the largest size below the accessibility ones the sheet grows, so everything
+    /// shows without a scroll. At the largest of all both answers do, the checkbox is a scroll away, and Keep It keeps
+    /// the recipe.
     @MainActor
-    func testCaptureDeleteRecipeAtLargestTextSize() {
+    func testCaptureDeleteRecipeAtLargeTextSizes() {
+        let large = launchForDelete(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"])
+        openDeleteFromList(large)
+        snap(large, "67-delete-recipe-xxxl")
+        assertDeleteControlsReachable(large)
+        large.terminate()
+
         let app = launchForDelete(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
-        let name = app.staticTexts["1-Pot Tomato Soup"].firstMatch
-        XCTAssertTrue(name.waitForExistence(timeout: 10), "The seeded recipe should be listed.")
-        name.press(forDuration: 1.2)
-        let delete = app.buttons["Delete Recipe"].firstMatch
-        XCTAssertTrue(delete.waitForExistence(timeout: 5), "A long-press should offer Delete Recipe.")
-        delete.tap()
-        let keep = app.buttons["Keep It"]
-        XCTAssertTrue(keep.waitForExistence(timeout: 5), "Deleting should ask first.")
-        settle()
+        openDeleteFromList(app)
         snap(app, "65-delete-recipe-ax")
         assertDeleteControlsReachable(app, scrollsToCheckbox: true)
         snap(app, "66-delete-recipe-ax-scrolled")
 
+        let keep = app.buttons["Keep It"]
         checkpoint(app, "before Keep It")
         assertVisibleChange(app, "Keep It closes the sheet", .disappears(keep)) { keep.tap() }
-        XCTAssertTrue(name.waitForExistence(timeout: 5), "Keep It should keep the recipe.")
+        XCTAssertTrue(app.staticTexts["1-Pot Tomato Soup"].firstMatch.waitForExistence(timeout: 5), "Keep It should keep the recipe.")
     }
 
     @MainActor
@@ -320,6 +320,19 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         mainTab(app, "Recipes").tap()
         settle()
         return app
+    }
+
+    /// The seeded soup's long-press menu, then Delete Recipe, up to the settled question.
+    @MainActor
+    private func openDeleteFromList(_ app: XCUIApplication) {
+        let name = app.staticTexts["1-Pot Tomato Soup"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 10), "The seeded recipe should be listed.")
+        name.press(forDuration: 1.2)
+        let delete = app.buttons["Delete Recipe"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "A long-press should offer Delete Recipe.")
+        delete.tap()
+        XCTAssertTrue(app.buttons["Keep It"].waitForExistence(timeout: 5), "Deleting should ask first.")
+        settle()
     }
 
     /// Remove Recipe and Keep It lie wholly on screen, apart from each other, 44 pt tall; so does "Don't ask me again",
