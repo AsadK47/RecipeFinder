@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-25 09:35 Inbox 🟡 App Store frame 4, coriander on three rows (owner #31): `agent/herbs-by-the-bunch`, red `agent/herbs-by-the-bunch-red`.
+- 🚧 builder agent 2026-12-25 10:35 (took over from 09:35) Inbox 🟡 App Store frame 4, coriander on three rows (owner #31): `agent/herbs-by-the-bunch`, red `agent/herbs-by-the-bunch-red`.
 - ✅ builder agent 2026-12-25 08:35 Inbox 🟡 App Store frame 4, garlic listed twice (owner #31): `agent/garlic-cloves-cover` **landed** e231217b (green 51756894593, red 51756758093, shot 51756892562; BACKLOG Log). Leftovers `agent/garlic-cloves-cover`, `-red`.
 - ✅ builder agent 2026-12-25 07:35 (took over from 06:35) Inbox 🟡 App Store frame 4, a can listed under Produce (owner #31): `agent/tin-aisle` **landed** 4e41a741 (green 51749005977, red 51749005827, shot 51749004755 att 2; BACKLOG Log). Leftovers `agent/tin-aisle`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-25 05:35 Inbox 🟡 Damaged amounts (ggg) a collection ignores changed servings: `agent/collection-servings` **landed** 97839e87 (green 51739594375 att 2, red 51733263637; BACKLOG Log). Leftovers `agent/collection-servings`, `-red`, `-red2`, `-red3`.
