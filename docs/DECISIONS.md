@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-25 · Dried chillies are spices (10e9c1a2)
+"chili" is a Produce keyword and only "dried chili", "chili powder" and "red pepper flake" named the dried kind, so 13 dried kinds are added (`driedChillies`), each weighing one word so the food they flavour wins (challenger: "crushed chilli oil" and "kashmiri chilli chicken" had moved to the spices). Pre-mortem: (1) fresh chillies move too → `otherChilliesKeepTheirAisle`; (2) another bundled food moves → `BundledAisleSnapshotTests` (17 of 2,466 lines move, all dried chilli); (3) a sauce, oil or frozen bag moves → same guard. Their rule sits just ahead of Produce, so nuts and pulses win too. Rejected: a last-word rule on "flakes", because oat, tuna and coconut flakes aren't spices.
+
 ## 2026-12-25 · Shop mode's Done sits below the list (010dd159)
 One screenshot run showed the last row 6 pt under Done; it never happened again, on the old layout or the new, so the cause is unconfirmed. Done moved out of a `safeAreaInset` and into the `VStack` under the list: the list's frame ends 8 pt above the button, so an overlap is impossible whatever the cause. Rejected: calling the test flaky and leaving the layout. Accepted: rows cut off in a straight line above Done while scrolling, as they do under the header. Pre-mortem: (1) the last row is covered again → the frame check in `testZZZZGroceriesFromPlan`; (2) a long list ends short → `testZZZZZZZShopModeEndsAboveDone`; (3) Done moves → its frame is unchanged, 870 to 914 pt, in 51808347004 and 51808351650.
 

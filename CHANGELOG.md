@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · Chilli flakes with the spices · 10e9c1a2
+- For you: chilli flakes, crushed chillies and gochugaru now sit with the dried spices in Groceries, right where you'll find them in the shop, and fresh chillies stay with the vegetables.
+- Behind the build: 18 checks failed on the old code before passing on the new, and a review caught an early version moving crushed chilli oil and Kashmiri chilli chicken to the spices too.
+
 ## 2026-12-25 · The last thing on your list, clear of Done · 010dd159
 - For you: scroll to the end of your list in shop mode and the last item now always stops above the Done button, easy to read and tick.
 - Behind the build: a new check failed on the old layout before passing on the new, and we scrolled a list of 95 things to its end 6 times to measure the gap.
