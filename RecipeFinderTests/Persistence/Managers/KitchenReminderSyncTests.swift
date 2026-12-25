@@ -125,6 +125,23 @@ import UserNotifications
         #expect(center.removed.isEmpty)
     }
 
+    /// The same backup restored on two devices can leave two rows with one id; the first sets the reminder.
+    @Test(arguments: [nil, 9])
+    func aSecondRowWithTheSameIDLeavesTheReminderAlone(copyDays: Int?) {
+        let milk = Self.row("Milk", useByInDays: 4)
+        var copy = milk
+        copy.expiryDate = Self.date(inDays: copyDays)
+        store.inventory = [milk]
+        let sut = manager()
+
+        store.inventory = [milk, copy]
+        sut.reload()
+        sut.reload()
+
+        #expect(added.isEmpty)
+        #expect(center.removed.isEmpty)
+    }
+
     /// Bought again on another device: the date left from the earlier purchase no longer counts.
     @Test func aDateFromAnEarlierPurchaseStopsRinging() {
         let milk = Self.row("Milk", useByInDays: 4)

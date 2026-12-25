@@ -67,9 +67,11 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
         reconcileReminders(from: before)
     }
 
-    /// The rows whose use-by counts, so the ones a reminder may be set for.
+    /// The rows whose use-by counts, so the ones a reminder may be set for. Two devices can leave two rows with one id, and
+    /// a reminder's identifier is the row's id, so the first one sets it (as in `SyncMerge`).
     private var remindedRows: [KitchenInventoryModel] {
-        UseByDate.withoutReplacedDates(inventoryItems, items: items)
+        var seen = Set<UUID>()
+        return UseByDate.withoutReplacedDates(inventoryItems, items: items).filter { seen.insert($0.id).inserted }
     }
 
     /// After a reload (iCloud brought another device's edits), a date that no longer counts loses its reminder here, and
