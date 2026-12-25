@@ -126,6 +126,18 @@ import Testing
         #expect(toBuy.filter { $0.name.hasPrefix("Bay ") } == [.init(name: "Bay Leaf", quantity: 5, unit: "")])
     }
 
+    /// Frame 4: four dinners count onions of two sizes and one measures a third of a cup, and it's one thing to buy.
+    @Test func groceriesListOnionsAndTomatoesWithoutTheirSize() {
+        let library = BundledRecipeCatalog.load()
+        let summary = WeekShoppingSummary(
+            meals: ShowcaseSeed.dinnerPlans(from: library, today: Date()), recipes: library)
+        let toBuy = WeekGroceryPlan(summary: summary, kitchenNames: []).candidates
+        #expect(toBuy.filter { $0.name.hasSuffix("Onion") || $0.name.hasSuffix("Onions") } == [
+            .init(name: "Onion", quantity: 8, unit: ""), .init(name: "Red Onion", quantity: 1, unit: ""),
+        ])
+        #expect(toBuy.filter { $0.name == "Tomato" } == [.init(name: "Tomato", quantity: 2, unit: "")])
+    }
+
     /// Classic Beef Ragu simmers with dried basil and finishes with fresh leaves: two things to buy, so both are listed,
     /// beside the green curry's Thai basil.
     @Test func groceriesListDriedAndFreshBasil() {

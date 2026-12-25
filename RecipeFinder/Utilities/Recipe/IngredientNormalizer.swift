@@ -243,7 +243,7 @@ struct IngredientNormalizer {
     /// One key for "is this the same food?" between the plan and what's at home: the normalised name with a UK/US
     /// name folded to the catalogue's (`FoodsList.synonyms`, singular or plural), so "Courgettes" in a recipe and
     /// "Zucchini" in the kitchen are one food. A key only — names shown to the cook stay as written. Other plurals
-    /// but "leaves" aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
+    /// but "leaves" and `soldInAnySize` foods aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
     /// Only a whole mapped name folds ("Sea salt" → Salt), never `normalize`'s word fallback: "Sea salt and vinegar
     /// crisps" at home would otherwise count as the salt the plan needs, and nobody would buy it. A plural last word
     /// still finds its entry ("Salmon fillets" → Salmon), as `normalize`'s fallback already does on the plan side.
@@ -259,9 +259,9 @@ struct IngredientNormalizer {
     private static let sameFoodCache = MemoCache<String, String>(maxSize: 200)
 
     /// `sameFoodKey` without `normalize`: the name as typed, with only a UK/US name (singular or plural), a
-    /// catalogue name in either number, leaves and a bay leaf's size folded. For adding to Groceries, where a ✓ on a different food blocks adding
+    /// catalogue name in either number, leaves and the size of a `soldInAnySize` food folded. For adding to Groceries, where a ✓ on a different food blocks adding
     /// it — `normalize`'s whole-word fallback would fold "Smoked salmon fillet" into "Salmon" and "Sea salt and vinegar crisps" into
-    /// "Salt". Other plurals but "leaves" stay apart ("Carrots" ≠ "carrot"), as the shopping list's merge always kept them.
+    /// "Salt". Other plurals stay apart ("Carrots" ≠ "carrot"), as the shopping list's merge always kept them.
     static func strictFoodKey(_ name: String) -> String {
         foodKey(name.nameKey, unfolded: unfoldedForAdding)
     }
@@ -270,16 +270,29 @@ struct IngredientNormalizer {
         guard !unfolded.contains(base) else { return base }
         let singular = lastWordSingular(base)
         if let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[singular] { return folded.nameKey }
-        if let bay = bayLeafOfAnySize(singular) { return bay }
+        let unsized = withoutLeadingSize(singular)
+        if soldInAnySize.contains(unsized) { return unsized }
         // One leaf or several is one food ("Curry leaf", "Curry leaves"); a bare "leaves" names none.
         return catalogueNamesBySingular[singular] ?? (singular.hasSuffix(" leaf") ? singular : base)
     }
 
-    /// "small bay leaf" → "bay leaf": shops sell bay in one size. "Dried" stays, because a recipe's "fresh bay leaves" is
-    /// listed without its "fresh": a dried leaf at home would hide it from the plan.
-    private static func bayLeafOfAnySize(_ singular: String) -> String? {
-        let unsized = singular.split(separator: " ").drop { ["small", "medium", "large"].contains($0) }.joined(separator: " ")
-        return ["bay leaf", "dried bay leaf"].contains(unsized) ? unsized : nil
+    /// Foods whose size in a recipe isn't another thing to buy, singular. Closed on purpose: eggs are sold by size, and a
+    /// small potato or pepper may be another kind. "Dried" bay stays, because a recipe's "fresh bay leaves" is listed
+    /// without its "fresh": a dried leaf at home would hide it from the plan.
+    private static let soldInAnySize: Set<String> = [
+        "bay leaf", "dried bay leaf", "onion", "red onion", "white onion", "yellow onion", "brown onion", "tomato",
+    ]
+    /// "to" as in "small to medium".
+    private static let sizeWords: Set<String> = ["small", "medium", "large", "to"]
+
+    /// "Onions" for "Medium Onions": `name` as written but for the size of a food sold in any size.
+    static func withoutSize(_ name: String) -> String {
+        let unsized = withoutLeadingSize(name)
+        return soldInAnySize.contains(lastWordSingular(unsized.nameKey)) ? unsized : name
+    }
+
+    private static func withoutLeadingSize(_ name: String) -> String {
+        name.split(separator: " ").drop { sizeWords.contains($0.lowercased()) }.joined(separator: " ")
     }
 
     /// The names synonyms fold to, keyed by their singular, so either number of a catalogue name lands on it:

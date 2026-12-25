@@ -38,12 +38,12 @@ enum RecipeShoppingList {
         guard !name.isEmpty else { return nil }
 
         let amount = Self.amount(of: ingredient, scaleFactor: scaleFactor)
-        return Line(name: name, quantity: amount.quantity, unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,
+        return Line(name: IngredientNormalizer.withoutSize(name), quantity: amount.quantity, unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,
                     namesItsKind: SpoonfulCover.namesItsKind(ingredient.name, unit: ingredient.unit, listedAs: name))
     }
 
     /// The amount to buy: a cupboard measure as one, part of a bulk unit in its smaller unit, handfuls of a fresh herb in
-    /// bunches, weighed bell peppers as whole ones, the rest to the nearest whole.
+    /// bunches, weighed bell peppers and cups of onion as whole ones, the rest to the nearest whole.
     static func amount(of ingredient: Ingredient, scaleFactor: Double = 1) -> Amount {
         let unitKey = canonicalUnitKey(ingredient.unit)
         // No amount and no unit is "salt, to taste" or a garnish: as with a spoonful, one is enough.
@@ -55,6 +55,9 @@ enum RecipeShoppingList {
         let amount = max(0, ingredient.baseQuantity * scaleFactor)
         if let peppers = BellPepper.count(weighing: amount, unitKey: unitKey, of: ingredient.name) {
             return (quantity: peppers, unit: "", isCupboardMeasure: false)
+        }
+        if let onions = CutOnion.count(filling: amount, unitKey: unitKey, of: ingredient.name) {
+            return (quantity: onions, unit: "", isCupboardMeasure: false)
         }
         if amount != amount.rounded(), let smaller = smallerUnit[unitKey] {
             return (quantity: ShoppingListModel.wholeQuantity(amount * smaller.factor, unit: smaller.unit), unit: smaller.unit,
@@ -256,6 +259,47 @@ enum SoldInTins {
     }
 }
 
+/// How a recipe says a vegetable sold whole is cut.
+private enum FreshCut {
+    /// Closed on purpose: "roasted" is a jar, "frozen" a bag, and any other food is one more thing to buy.
+    static let words: Set<String> = [
+        "fresh", "whole", "and", "or", "chopped", "diced", "sliced", "cubed", "julienned", "halved", "quartered", "cut",
+        "into", "in", "half", "very", "roughly", "finely", "thinly", "thin", "thick", "lengthways", "lengthwise", "strips",
+        "slices", "squares", "cubes", "chunks", "pieces", "rings", "cm", "inch", "trimmed", "washed", "removed", "divided",
+        "optional",
+    ]
+    /// A jar or a frozen bag. `withoutUseNotes` drops these, so they're read from the line as written.
+    private static let keptWords: Set<String> = ["drained", "undrained", "jarred", "rinsed", "thawed", "defrosted"]
+
+    /// The words of `written` but its use ("to serve"); nil for a jar or a frozen bag.
+    static func words(of written: String) -> [String]? {
+        guard keptWords.isDisjoint(with: IngredientWordMatcher.words(in: written)) else { return nil }
+        return IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written))
+    }
+}
+
+/// Onions are sold whole, so a recipe that measures chopped ones in cups needs a number of them. Weighed ones keep their
+/// weight: shops sell them loose by the kilo and in bags.
+enum CutOnion {
+    /// About 160 g, one onion of 150 g in `NutritionDatabase`; a little over a cup still takes one.
+    private static let spareCups = 0.25
+    private static let onions: Set<String> = ["onion", "onions"]
+    private static let coloursAndSizes: Set<String> = ["red", "white", "yellow", "brown", "large", "medium", "small"]
+    private static let cutWords = FreshCut.words.union(["peeled", "minced", "grated"])
+
+    /// Whole onions that fill `cups` once chopped, never below one; nil when `written` isn't fresh onion or not in cups.
+    static func count(filling cups: Double, unitKey: String, of written: String) -> Int? {
+        guard unitKey == "cup", isFresh(written) else { return nil }
+        return ShoppingListModel.wholeQuantity((cups - spareCups - 0.001).rounded(.up), unit: "")
+    }
+
+    private static func isFresh(_ written: String) -> Bool {
+        guard let words = FreshCut.words(of: written), let onion = words.firstIndex(where: onions.contains) else { return false }
+        return words[..<onion].allSatisfy { coloursAndSizes.contains($0) || cutWords.contains($0) }
+            && words[(onion + 1)...].allSatisfy { cutWords.contains($0) || $0.first?.isNumber == true }
+    }
+}
+
 /// Bell peppers are sold whole, so a recipe that weighs them needs a number of them.
 enum BellPepper {
     /// One bell pepper in `NutritionDatabase`.
@@ -266,19 +310,9 @@ enum BellPepper {
     ]
     /// Peppers vary in size, so one a little over 120 g still does: 125 g a dinner isn't two each.
     private static let spare = 0.25
-    /// How a recipe says a fresh one is cut. Closed on purpose: "roasted" is a jar, "frozen" a bag, and any other food is
-    /// one more thing to buy.
-    private static let cutWords: Set<String> = [
-        "fresh", "whole", "and", "or", "chopped", "diced", "sliced", "cubed", "julienned", "halved", "quartered", "cut",
-        "into", "in", "half", "very", "roughly", "finely", "thinly", "thin", "thick", "lengthways", "lengthwise", "strips",
-        "slices", "squares", "cubes", "chunks", "pieces", "rings", "cm", "inch", "seeded", "deseeded", "de", "cored",
-        "stemmed", "trimmed", "washed", "seeds", "stalk", "stem", "core", "removed", "divided", "optional",
-    ]
+    private static let cutWords = FreshCut.words.union(["seeded", "deseeded", "de", "cored", "stemmed", "seeds", "stalk", "stem", "core"])
     /// Said before the name alone: after it, "orange" is a fruit and "3 small" a count of its own.
     private static let coloursAndSizes: Set<String> = ["red", "green", "yellow", "orange", "large", "medium", "small"]
-    /// A jar or a frozen bag. `withoutUseNotes` drops these, so they're read from the line as written.
-    private static let keptWords: Set<String> = ["drained", "undrained", "jarred", "rinsed", "thawed", "defrosted"]
-
     /// Whole peppers weighing `amount`, never below one; nil when `written` isn't fresh bell pepper or has no weight.
     /// The hair off keeps a scaled 990.0000001 g at 8 peppers.
     static func count(weighing amount: Double, unitKey: String, of written: String) -> Int? {
@@ -287,9 +321,8 @@ enum BellPepper {
     }
 
     private static func isFresh(_ written: String) -> Bool {
-        guard keptWords.isDisjoint(with: IngredientWordMatcher.words(in: written)) else { return false }
-        let words = IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written))
-        guard let pepper = words.firstIndex(where: { $0 == "pepper" || $0 == "peppers" }),
+        guard let words = FreshCut.words(of: written),
+              let pepper = words.firstIndex(where: { $0 == "pepper" || $0 == "peppers" }),
               pepper > 0, words[pepper - 1] == "bell" else { return false }
         func saysCut(_ word: String) -> Bool { cutWords.contains(word) || word.first?.isNumber == true }
         return words[..<(pepper - 1)].allSatisfy { coloursAndSizes.contains($0) || saysCut($0) }

@@ -225,6 +225,52 @@ import Foundation
         #expect(item.unit == "cups")
     }
 
+    /// A size alone isn't another thing to buy.
+    @Test(arguments: [("medium onion, diced", "Onion"), ("Small Onions", "Onions"), ("small to medium yellow onion", "Yellow Onion"),
+                      ("large red onion, cut into 2 cm squares", "Red Onion"), ("medium tomatoes, chopped", "Tomatoes"),
+                      ("small bay leaves", "Bay Leaves")])
+    func aSizeAloneLeavesTheName(name: String, listed: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: "")))
+        #expect(item.name == listed)
+        #expect(item.quantity == 2)
+    }
+
+    /// Eggs are sold by size, and the rest name another food.
+    @Test(arguments: [("large eggs", "Large Eggs"), ("small spring onions, sliced", "Small Spring Onions"),
+                      ("small tapioca pearls", "Small Tapioca Pearls"), ("medium firm tofu", "Medium Firm Tofu"),
+                      ("large", "Large"), ("onion, diced", "Onion")])
+    func otherSizesStayInTheName(name: String, listed: String) throws {
+        #expect(try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: ""))).name == listed)
+    }
+
+    /// A chopped onion fills about a cup; a little over still takes one.
+    @Test(arguments: [(0.33, "cup", "onion, diced", 1), (1, "cups", "Onions", 1), (1.25, "cup", "onion, finely chopped", 1),
+                      (1.5, "cups", "red onions, peeled and sliced", 2), (3, "cup", "large yellow onion, minced", 3),
+                      (1, "cup", "onion, chopped, to serve", 1)])
+    func cupsOfOnionAreBoughtWhole(amount: Double, unit: String, name: String, count: Int) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: amount, unit: unit)))
+        #expect(item.quantity == count)
+        #expect(item.unit == "")
+        #expect(!item.isCupboardMeasure)
+    }
+
+    /// A bag, a jar, another onion or a second food isn't a whole fresh onion.
+    @Test(arguments: ["frozen onion", "onion, frozen", "onion masala, frozen or thawed", "crispy fried onions", "pickled onions, drained",
+                      "onion, fried", "green onion, chopped", "spring onions", "onion powder", "onion and celery, diced",
+                      "onion, carrot, chopped", "tomatoes, chopped", "Paxo sage and onion stuffing mix"])
+    func otherCupsStayCups(name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: "cups")))
+        #expect(item.quantity == 2)
+        #expect(item.unit == "cups")
+    }
+
+    /// Weighed onions are weighed out or bagged at the shop, so they keep their weight.
+    @Test func weighedOnionsKeepTheirWeight() throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("onion, sliced", qty: 500, unit: "g")))
+        #expect(item.quantity == 500)
+        #expect(item.unit == "g")
+    }
+
     // MARK: - Every spelling `UnitConversion.canonicalUnit` knows (Smell 10)
 
     @Test(arguments: ["Tbs", "tbsp.", "Tablespoons", "cucharadita", "c. à soupe", "Pinches", "大さじ"])

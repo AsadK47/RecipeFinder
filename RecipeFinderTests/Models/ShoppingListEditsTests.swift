@@ -248,6 +248,18 @@ import Foundation
         #expect(list.items.map(\.quantity) == [3])
     }
 
+    @Test("Onions of any size add up from a collection, and a cup of them is one more")
+    func aCollectionAddsUpOnionsOfAnySize() throws {
+        let list = try makeList([])
+        let recipes = [Ingredient(baseQuantity: 1, unit: "", name: "Small onion, sliced"),
+                       Ingredient(baseQuantity: 2, unit: "", name: "medium onions"),
+                       Ingredient(baseQuantity: 1, unit: "cup", name: "onion, diced")]
+        list.addIngredients(from: recipes.map { TestFixtures.recipe(ingredients: [$0]) })
+        #expect(list.items.map(\.name) == ["Onion"])
+        #expect(list.items.map(\.quantity) == [4])
+        #expect(list.items.map(\.unit) == [""])
+    }
+
     /// A clause can name another food or which kind to buy; losing it would send the cook home with the wrong thing.
     @Test("A collection keeps a clause that says what to buy", arguments: [
         "Butter, or ghee", "Salt, black pepper", "Soy sauce, not dark", "Soy sauce, dark", "Tomatoes, canned",

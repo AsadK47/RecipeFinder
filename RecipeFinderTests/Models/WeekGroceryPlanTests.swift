@@ -425,6 +425,18 @@ struct WeekGroceryPlanTests {
         #expect(plan.candidates == [line("Bay Leaf", 5)])
     }
 
+    /// Lines saved before sizes were dropped still count, and so does a bag of onions at home.
+    @Test("An onion of any size on the list or at home covers the plan's")
+    func onionsOfAnySizeCoverThePlan() {
+        let needed = WeekShoppingSummary(items: [line("Onion", 5), line("Red Onion", 1)], mealsCovered: 3, missingRecipeNames: [])
+
+        let partlyListed = WeekGroceryPlan(summary: needed, kitchenNames: ["Red onions"], listItems: [listItem("Medium Onion", 2)])
+        #expect(partlyListed.candidates == [line("Onion", 3)])
+
+        let atHome = WeekGroceryPlan(summary: needed, kitchenNames: ["Onions"])
+        #expect(atHome.candidates == [line("Red Onion", 1)])
+    }
+
     @Test("Black pepper at home isn't the peppers the plan needs; mince at home isn't beef mince")
     func differentFoodsStillToBuy() {
         let plan = WeekGroceryPlan(summary: summary(["Peppers", "Ground Beef"]), kitchenNames: ["Pepper", "Mince"])
