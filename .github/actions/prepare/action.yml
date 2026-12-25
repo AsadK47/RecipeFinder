@@ -1,6 +1,6 @@
 name: Prepare and build
 description: Quiet the runner, restore the caches, boot a quiet simulator and build for testing.
-# Shared by Build & Test (unit and UI shard jobs) and Coverage. Expects a full-history checkout.
+# Shared by Build & Test (unit and UI shard jobs), Coverage and Screenshots. Expects a full-history checkout.
 # Leaves SIM, SIM_DIR, SIM_KEY, SIM_CACHE_HIT and (once booted) SIM_READY in the env (save-simulator in build.yml uses them).
 # Timings behind each step: BACKLOG "CI under 10 minutes".
 # Each run stage starts with a ::notice:: (test_prepare_stage_marks.py): a wedged job loses its log, not its annotations
@@ -13,6 +13,9 @@ inputs:
   boot:
     description: 'false to skip the simulator (main pushes only compile, to save the build cache).'
     default: 'true'
+  device:
+    description: "Simulator to use: empty or check for the first iPhone (the one main caches booted), iphone for the 6.9\" Pro Max, ipad for the 13\" iPad Pro."
+    default: ''
 
 runs:
   using: composite
@@ -52,12 +55,23 @@ runs:
         key: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ env.RUNNER_IMAGE }}-${{ github.sha }}
         restore-keys: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ env.RUNNER_IMAGE }}-
 
+    # The Pro Max and iPad are App Store sizes, so a missing one fails instead of handing over another device. main
+    # caches the first iPhone alone: the other two boot uncached.
     - name: Pick simulator
       shell: bash
+      env:
+        DEVICE: ${{ inputs.device }}
       run: |
         echo "::notice title=prepare::Pick simulator started $(date -u +%T)Z, load $(sysctl -n vm.loadavg)"
+        case "$DEVICE" in
+          ''|check) NAME='^iPhone' ;;
+          iphone) NAME='^iPhone.*Pro Max' ;;
+          ipad) NAME='^iPad Pro.*13' ;;
+          *) echo "::error::unknown device '$DEVICE'"; exit 1 ;;
+        esac
         SIM=$(xcrun simctl list devices available -j \
-          | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          | jq -r --arg name "$NAME" '[.devices[][] | select(.name | test($name))][0].udid // empty')
+        [ -n "$SIM" ] || { echo "::error::no simulator named $NAME on this image"; exit 1; }
         XCODE=$(/usr/libexec/PlistBuddy -c 'Print :ProductBuildVersion' "$(xcode-select -p)/../version.plist")   # instant; xcodebuild -version took ~20s
         RUNTIME=$(xcrun simctl list devices available -j | jq -r --arg u "$SIM" \
           '.devices | to_entries[] | select(any(.value[]; .udid == $u)) | .key' | sed 's/.*SimRuntime\.//')

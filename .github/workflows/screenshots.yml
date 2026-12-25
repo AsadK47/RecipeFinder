@@ -11,7 +11,7 @@ on:
         description: "Tests to run under RecipeFinderUITests (a class, or Class/testName for one screen)"
         default: RecipeFinderScreenshotTests
       device:
-        description: "iphone (6.9\" Pro Max) or ipad (13\" iPad Pro, App Store set: the whole class narrows to testZZZZZZShowcaseFrames; files get an ipad- prefix), or check (a look at a branch's screens: the first iPhone, booted and built like Build & Test's UI shards)"
+        description: "iphone (6.9\" Pro Max) or ipad (13\" iPad Pro, App Store set: the whole class narrows to testZZZZZZShowcaseFrames; files get an ipad- prefix), or check (a look at a branch's screens: the first iPhone, the one main keeps booted in the cache)"
         type: choice
         options: [iphone, ipad, check]
         default: iphone
@@ -23,85 +23,24 @@ jobs:
   capture:
     name: Capture screenshots
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
-    timeout-minutes: 75   # check: prepare (22) + status bar (2) + capture (45) caps + ~4 setup/publish (measured 49312104148) + margin, so publish always gets its turn
+    timeout-minutes: 95   # prepare (40) + status bar (2) + capture (45) caps + ~4 setup/publish (measured 49312104148) + margin, so publish always gets its turn
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0   # file dates restored below so the reused build cache stays valid
 
-      # "check" boots main's cached device through the action the UI shards use. The Pro Max and iPad boots below start
-      # cold with a shorter quiet list; none of the 20 runs from 2026-12-18 to 2026-12-24 21:54 went green.
-      - name: Prepare (check)
-        if: inputs.device == 'check'
-        uses: ./.github/actions/prepare
-        timeout-minutes: 22
+      # Builds, then boots with the long quiet list, like Build & Test's jobs. The Pro Max and iPad used to boot here
+      # first with a shorter list; none of the 20 runs from 2026-12-18 to 2026-12-24 21:54 went green.
+      # 40: main caches the first iPhone alone, so the other two can use every boot-simulator.sh stage cap (29 min).
+      - uses: ./.github/actions/prepare
+        timeout-minutes: 40
+        with:
+          device: ${{ inputs.device }}
 
-      - name: Clean status bar (check)
-        if: inputs.device == 'check'
+      - name: Clean status bar
         timeout-minutes: 2
         run: |
-          xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100 \
-            --cellularMode active --cellularBars 4 --wifiBars 3
-
-      - uses: ./.github/actions/select-xcode
-        if: inputs.device != 'check'
-
-      # Same as the prepare action: Spotlight, crash reporting and software update compete for the runner's 3 CPUs.
-      - name: Quiet the runner
-        if: inputs.device != 'check'
-        run: |
-          sudo mdutil -a -i off >/dev/null || true
-          for s in com.apple.metadata.mds com.apple.metadata.mds.index com.apple.metadata.mds.scan com.apple.ReportCrash \
-                   com.apple.softwareupdated; do
-            sudo launchctl bootout "system/$s" 2>/dev/null || true
-          done
-          sudo pkill -SIGKILL -f "Metadata.framework/Versions/A/Support/mds" || true
-
-      # Reuse Build & Test's compiled output (read-only) instead of building from scratch every time.
-      - name: Restore file dates
-        if: inputs.device != 'check'
-        run: |
-          python3 .github/scripts/restore_file_dates.py
-          defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
-
-      - name: Restore build cache
-        if: inputs.device != 'check'
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: DerivedData
-          key: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ env.RUNNER_IMAGE }}-${{ github.sha }}
-          restore-keys: deriveddata-test-${{ runner.os }}-${{ env.XCODE_BUILD }}-${{ env.RUNNER_IMAGE }}-
-
-      - name: Boot simulator with a clean status bar
-        if: inputs.device != 'check'
-        timeout-minutes: 10
-        env:
-          DEVICE: ${{ inputs.device || 'iphone' }}
-        run: |
-          DEVICES=$(xcrun simctl list devices available -j)
-          if [ "$DEVICE" = ipad ]; then
-            # App Store's 13" iPad set is 2064 x 2752: the iPad Pro 13-inch. No other iPad stands in for it.
-            SIM=$(echo "$DEVICES" | jq -r '[.devices[][] | select(.name | test("iPad Pro.*13"))][0].udid // empty')
-            [ -z "$SIM" ] && { echo "::error::no iPad Pro 13-inch simulator on this image"; exit 1; }
-          else
-            SIM=$(echo "$DEVICES" | jq -r '[.devices[][] | select(.name | test("iPhone.*Pro Max"))][0].udid // empty')
-            [ -z "$SIM" ] && SIM=$(echo "$DEVICES" | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          fi
-          echo "Simulator: $(echo "$DEVICES" | jq -r --arg u "$SIM" '.devices[][] | select(.udid == $u) | .name')"
-          echo "SIM=$SIM" >> "$GITHUB_ENV"
-          xcrun simctl boot "$SIM"
-          # Same list as the prepare action: services the app never uses that peg the CPUs for minutes after a boot.
-          until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done
-          for L in chronod apsd healthd healthappd fitnessintelligenced fitcore fitnesscoachingd newsd suggestd \
-                   mediaanalysisd photoanalysisd siriactionsd siriinferenced siriknowledged assistantd triald \
-                   mobileassetd weatherd itunescloudd spotlightknowledged corespotlightservice searchd \
-                   intelligenceplatformd knowledgeconstructiond biomed duetexpertd amsengagementd; do
-            ( xcrun simctl spawn "$SIM" launchctl disable "user/foreground/com.apple.$L"
-              xcrun simctl spawn "$SIM" launchctl bootout "user/foreground/com.apple.$L" ) >/dev/null 2>&1 &
-          done
-          wait
-          xcrun simctl bootstatus "$SIM" -b >/dev/null
           xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100 \
             --cellularMode active --cellularBars 4 --wifiBars 3
 
@@ -120,16 +59,10 @@ jobs:
             TESTS=RecipeFinderScreenshotTests/testZZZZZZShowcaseFrames
             echo "::notice::iPad run scoped to $TESTS (App Store set)"
           fi
-          # Prepare already built for "check"; building again with other settings would recompile.
-          ACTION=test
-          EXTRA=""
-          if [ "$DEVICE" = check ]; then
-            ACTION=test-without-building
-            EXTRA="-disableAutomaticPackageResolution -skipPackageUpdates -collect-test-diagnostics never"   # as the UI shards
-          fi
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/shots"
-          TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots" xcodebuild "$ACTION" \
+          # Prepare already built; building again with other settings would recompile. Flags as the UI shards.
+          TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/shots" xcodebuild test-without-building \
             -scheme RecipeFinder \
             -destination "id=$SIM" -destination-timeout 300 \
             -only-testing:"RecipeFinderUITests/$TESTS" \
@@ -138,7 +71,8 @@ jobs:
             -parallel-testing-enabled NO \
             -enableCodeCoverage NO \
             -onlyUsePackageVersionsFromResolvedFile \
-            $EXTRA CODE_SIGNING_ALLOWED=NO | tee -a xcodebuild.log
+            -disableAutomaticPackageResolution -skipPackageUpdates -collect-test-diagnostics never \
+            CODE_SIGNING_ALLOWED=NO | tee -a xcodebuild.log
           ls -la "$RUNNER_TEMP/shots"
 
       # iPad shots share the release with the iPhone ones, so they carry an ipad- prefix (appstore-1-import →
