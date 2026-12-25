@@ -61,8 +61,33 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
     }
     
     func reload() {
+        let before = remindedRows
         loadItems()
         loadInventoryItems()
+        reconcileReminders(from: before)
+    }
+
+    /// The rows whose use-by counts, so the ones a reminder may be set for.
+    private var remindedRows: [KitchenInventoryModel] {
+        UseByDate.withoutReplacedDates(inventoryItems, items: items)
+    }
+
+    /// After a reload (iCloud brought another device's edits), a date that no longer counts loses its reminder here, and
+    /// a new or changed one gets its own.
+    private func reconcileReminders(from before: [KitchenInventoryModel]) {
+        let after = remindedRows
+        let stillCounting = Set(after.map(\.id))
+        for row in before where row.expiryDate != nil && !stillCounting.contains(row.id) {
+            notifications.cancelExpiryNotification(for: row.id)
+        }
+        let previous = Dictionary(before.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for row in after {
+            let old = previous[row.id]
+            // The name is in the reminder's text; nothing else a row holds is.
+            let isRenamed = row.expiryDate != nil && row.name != old?.name
+            guard row.expiryDate != old?.expiryDate || isRenamed else { continue }
+            notifications.syncExpiryNotification(for: row)
+        }
     }
 
     /// Erase & Reset: removes every kitchen and inventory item. If the store can't delete now, the next launch
@@ -218,8 +243,7 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		// Rows the backup shares with this device are scheduled too, from the date kept here: restoring again gives back a
 		// reminder that was lost, and the same identifier never rings twice.
 		let restored = Set(incomingInventory.map(\.id))
-		let current = UseByDate.withoutReplacedDates(inventoryItems, items: items)
-		notifications.scheduleExpiryNotifications(for: current.filter { restored.contains($0.id) })
+		notifications.scheduleExpiryNotifications(for: remindedRows.filter { restored.contains($0.id) })
 	}
 
 	func addItem(name: String, category: String? = nil, quantity: Double = 1, unit: String = "item") {

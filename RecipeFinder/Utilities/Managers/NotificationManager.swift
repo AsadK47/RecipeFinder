@@ -303,6 +303,17 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, Sen
         }
     }
 
+    /// The reminder for a date that came from another device: set again, or taken away when none is due. Never asks for
+    /// permission, because nothing was tapped here. A new date replaces the pending request by its identifier rather
+    /// than after a cancel: iOS doesn't promise the two run in order.
+    func syncExpiryNotification(for item: KitchenInventoryModel, now: Date = Date()) {
+        guard let request = Self.expiryRequest(for: item, now: now) else {
+            cancelExpiryNotification(for: item.id)
+            return
+        }
+        add(request, failureLabel: "expiry notification")
+    }
+
     private static func expiryRequest(for item: KitchenInventoryModel, now: Date) -> UNNotificationRequest? {
         guard let notifyDate = expiryReminderDate(for: item.expiryDate, now: now) else { return nil }
 
