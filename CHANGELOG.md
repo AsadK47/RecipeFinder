@@ -17,6 +17,10 @@ anything else between entries):
 - For you: when a recipe or your plan needs 125 ml of milk and another tablespoon of it, Groceries now lists milk once, while dried mint and fresh mint each keep their own line.
 - Behind the build: we ran the rule over all 352 bundled recipes, and two reviews caught early versions merging foods that you buy separately.
 
+## 2026-12-25 · Missed use-by reminders catch up · b63e7d3f
+- For you: open the app and it checks that every use-by date you've set has its "expires tomorrow" reminder, so dates you added before turning notifications on can remind you too.
+- Behind the build: 11 new checks cover it, and a review caught that a date set on an older entry would have lost its reminder.
+
 ## 2026-12-25 · Use-by reminders keep up across your devices · 8da86f3a
 - For you: with iCloud sync on, use up the milk on your iPad and your iPhone drops its "expires tomorrow" reminder once it has synced, and a use-by date you set on one device can remind you on the other too.
 - Behind the build: 6 checks failed on the old code before passing on the new, and a review caught a case where two copies of one food could have silenced its reminder.

@@ -1408,7 +1408,7 @@ Pick the methods that fit what's being challenged; every run covers at least **1
 ## 2026-11-26 (item pass: expiry reminder past 18:00 — fixed: the 12-hour "no evening left" test turned time-of-day dependent (both reviewers) → expiry tests pinned to a fixed 19:00)
 - ⚔️ [Time] An item added after 18:00 the day before expiry gets no reminder at all (none fired before either — the trigger was in the past) — accepted: Today's Use-soon nudge shows it; revisit when the expiry screen ships.
 - ⚔️ [Sync] Expiry reminders are scheduled only on add/edit on this device: items that arrive by iCloud sync, or survive a reinstall, never get one (pre-existing) — belongs with the Groceries + Kitchen expiry-screen item.
-- ⚔️ [Time] The 18:00 trigger floats with the time zone while the "has it passed?" check uses the zone at scheduling — rare travel edge, pre-existing, accepted.
+- ⚔️ [Time] The 18:00 trigger floats with the time zone while the "has it passed?" check uses the zone at scheduling — rare travel edge, pre-existing, accepted. Since b63e7d3f (2026-12-25) opening the app in another zone moves the reminder to the evening before the day the app shows there.
 
 ## 2026-11-26 (item pass: Mary Berry / Pret titles — fixed: cookie method still tracked the source step by step (reviewer) → restructured; make-ahead note had no fan figure and lost the foil tip (reviewer); refresh test only checked for "'s" (challenger) → asserts today's name and method; curly apostrophe matched)
 - ⚔️ [Data] Meal plans store `recipeName`, so planned meals, weekly series and meal reminders keep "Mary Berry's Fish Pie" after the refresh (navigation still resolves by id) — pre-existing → Inbox 🟡.
