@@ -105,7 +105,8 @@ enum RecipeShoppingList {
 
 /// Which amounts to buy cover a spoonful of the same food: 500 ml of olive oil covers a tablespoon. Closed on purpose,
 /// because a food left off the list is worse than one listed twice: one word can be two products for herbs, spices and
-/// anything sold by the piece (a bunch of coriander, a teaspoon of ground coriander), so those list apart.
+/// anything sold by the piece (a bunch of coriander, a teaspoon of ground coriander), so those list apart. Garlic is the
+/// exception: a clove or head of it is always the fresh food a spoonful is chopped from.
 enum SpoonfulCover {
     private static let measuredUnits: Set<String> = [
         "g", "kg", "oz", "lbs", "ml", "cl", "dl", "l", "cup", "fl oz", "pt", "qt", "gal",
@@ -124,11 +125,22 @@ enum SpoonfulCover {
         "sifted", "divided", "optional", "packed", "lightly", "heaped", "whisked", "beaten",
     ]
 
+    private static let garlic = "garlic"
+    private static let garlicUnits: Set<String> = ["clove", "head", "heads", "bulb", "bulbs"]
+    /// What a recipe may say of ordinary garlic beside `samePurchaseWords`: its size, how it's cut, "(about 3 cloves)".
+    private static let sameGarlicWords: Set<String> = samePurchaseWords.union([
+        "fresh", "large", "medium", "whole", "peeled", "crushed", "minced", "pressed", "smashed", "grated", "halved",
+        "thinly", "very", "and", "or", "about", "clove", "cloves",
+    ])
+
     /// Whether `written` says which kind to buy: a kind word, or more than how it's prepared or used is missing from
     /// the name it's `listedAs` ("sugar, brown" → "Sugar", "avocado oil mayonnaise" → "Avocado Oil").
     static func namesItsKind(_ written: String, listedAs name: String) -> Bool {
         let kept = IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written).lowercased())
         let dropped = Set(kept).subtracting(IngredientWordMatcher.words(in: name.lowercased()))
+        if IngredientNormalizer.strictFoodKey(name) == garlic {
+            return !dropped.allSatisfy { sameGarlicWords.contains($0) || $0.allSatisfy(\.isNumber) }
+        }
         return !dropped.isSubset(of: samePurchaseWords) || saysKind(written)
     }
 
@@ -146,7 +158,11 @@ enum SpoonfulCover {
     }
 
     private static func food(name: String, unit: String) -> String? {
-        guard measuredUnits.contains(RecipeShoppingList.canonicalUnitKey(unit)), !saysKind(name),
+        let unitKey = RecipeShoppingList.canonicalUnitKey(unit)
+        if garlicUnits.contains(unitKey) {
+            return IngredientNormalizer.strictFoodKey(name) == garlic ? garlic : nil
+        }
+        guard measuredUnits.contains(unitKey), !saysKind(name),
               aisles.contains(CategoryClassifier.categorize(name)) else { return nil }
         return IngredientNormalizer.strictFoodKey(name)
     }
