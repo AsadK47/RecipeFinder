@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · Canned soup and canned drinks, each in their aisle · eea362ca
+- For you: a can of cheddar cheese soup now lists under Canned & Jarred in Groceries, and a can of Coke Zero or tonic lists under Beverages.
+- Behind the build: 28 checks failed on the old code before passing on the new, and two reviews caught early versions filing Goose Island Ale with the tins.
+
 ## 2026-12-25 · Fresh herbs by the bunch · ac5beb8b
 - For you: when one dinner needs a bunch of coriander, another a handful and a third some to serve, your plan now adds it to Groceries once, in bunches, while ground coriander keeps its own line.
 - Behind the build: 7 new tests cover it, and two reviews both caught a bunch hiding crushed coriander seed, which now stays on your list.
