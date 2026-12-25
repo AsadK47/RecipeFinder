@@ -62,10 +62,19 @@ import Foundation
         #expect(item.quantity == 400)
     }
 
-    /// Shops sell fresh herbs by the bunch, about two handfuls (30 g and 15 g in `NutritionDatabase`).
+    /// Part of a bunch is a whole one to buy: 2.9 handfuls need two.
+    @Test(arguments: [(1.45, 2), (2.25, 3), (1, 1), (0.5, 1), (1.0000001, 1)])
+    func scaledHandfulsRoundUpToWholeBunches(scale: Double, bunches: Int) throws {
+        let herb = ing("fresh coriander", qty: 2, unit: "handful")
+        let item = try #require(RecipeShoppingList.item(from: herb, scaleFactor: scale))
+        #expect(item.quantity == bunches)
+        #expect(item.unit == "bunch")
+    }
+
+    /// Shops sell fresh herbs by the bunch, about two handfuls (30 g and 15 g of coriander in `NutritionDatabase`).
     @Test(arguments: [(1, "handful", "fresh coriander", 1), (2, "handfuls", "coriander, chopped", 1),
                       (3, "handful", "mint leaves", 2), (4, "Handfuls", "cilantro", 2), (0.5, "handful", "parsley", 1),
-                      (2, "handful", "basil", 1), (2, "handful", "fresh dill", 1), (2, "handful", "chives", 1)])
+                      (2, "handful", "basil", 1), (2, "handful", "fresh dill", 1), (2, "handful", "chives, snipped", 1)])
     func handfulsOfAFreshHerbAreBoughtByTheBunch(amount: Double, unit: String, name: String, bunches: Int) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: amount, unit: unit)))
         #expect(item.unit == "bunch")
