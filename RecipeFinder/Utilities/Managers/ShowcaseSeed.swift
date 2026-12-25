@@ -2,9 +2,9 @@ import Foundation
 
 #if DEBUG
 /// What `-seed-showcase` fills in for the App Store frames (`docs/APP-STORE.md` › Screenshots): a week of dinners from
-/// different kitchens starting tonight, the grocery list the plan writes with two lines ticked, and five rated cooks
-/// in My Cookbook. All bundled recipes with a picture, picked by name; `ShowcaseSeedTests` fails if a name stops
-/// matching the bundle.
+/// different kitchens starting tonight (nights of this week already gone are cooked), the grocery list the plan writes
+/// with two lines ticked, five rated cooks in My Cookbook and a name on Profile. All bundled recipes with a picture,
+/// picked by name; `ShowcaseSeedTests` fails if a name stops matching the bundle.
 enum ShowcaseSeed {
     struct Cook: Sendable {
         let name: String
@@ -28,6 +28,8 @@ enum ShowcaseSeed {
     /// Every night of the week, so Plan offers groceries rather than "Fill the week for me".
     static let plannedNights = 7
     static let tickedGroceries = 2
+    /// Made up, so Profile (frame 6) reads as someone's rather than "Add your name".
+    static let cookName = "Maya"
     static let cookbook = [
         Cook(name: "Chicken Pad Thai", rating: 5, daysAgo: 1),
         Cook(name: "Lemon Drizzle Cake", rating: 5, daysAgo: 2),
@@ -42,30 +44,49 @@ enum ShowcaseSeed {
         return names.compactMap { byName[$0] }
     }
 
-    /// Dinner on each of the next `plannedNights` nights, tonight first, one showcase recipe per night.
+    /// The days the seed plans, counted from today (0): back to Monday, so the week Plan shows is full whatever day the
+    /// frame is taken, then `plannedNights` from tonight.
+    static func plannedDays(today: Date, calendar: Calendar = .current) -> Range<Int> {
+        let sinceMonday = (calendar.component(.weekday, from: today) + 5) % 7
+        return -sinceMonday..<plannedNights
+    }
+
+    /// One dinner a day over `plannedDays`, tonight's the first name. The names wrap round to the days already gone,
+    /// which are cooked: Plan shows a past dinner only then, and Groceries leaves it out.
     static func dinnerPlans(from library: [RecipeModel], today: Date, calendar: Calendar = .current) -> [MealPlanModel] {
-        pick(dinnerNames, from: library).prefix(plannedNights).enumerated().compactMap { offset, recipe in
-            calendar.date(byAdding: .day, value: offset, to: today).map {
-                MealPlanModel(recipeId: recipe.id, recipeName: recipe.name, date: $0, mealTime: .dinner)
-            }
+        let dinners = Array(pick(dinnerNames, from: library).prefix(plannedNights))
+        guard !dinners.isEmpty else { return [] }
+        return plannedDays(today: today, calendar: calendar).compactMap { offset in
+            // A night ahead takes the next name; with one missing, the last nights stay free rather than repeat.
+            guard offset < dinners.count, let date = calendar.date(byAdding: .day, value: offset, to: today) else { return nil }
+            let recipe = dinners[(offset % dinners.count + dinners.count) % dinners.count]
+            return MealPlanModel(
+                recipeId: recipe.id, recipeName: recipe.name, date: date, mealTime: .dinner, isCompleted: offset < 0)
         }
+    }
+
+    /// Discover draws an empty card for a starter without a picture, so the frames leave those recipes out.
+    static func withPictures(_ library: [RecipeModel]) -> [RecipeModel] {
+        library.filter { $0.heroImageName != nil }
     }
 }
 
 extension RecipeStore {
     /// UI-test hook (`-seed-showcase`): fills the plan, groceries and cookbook from `ShowcaseSeed` for the App Store
-    /// frames. Once per launch (a reload mid-test mustn't re-tick the list). Replaces the week's meals, the list and
-    /// every other recipe's cooks, so what earlier tests left on the simulator doesn't show through.
+    /// frames. Once per launch (a reload mid-test mustn't re-tick the list). Replaces the week's meals, the list, the
+    /// name and every other recipe's cooks, so what earlier tests left on the simulator doesn't show through.
     func seedShowcaseIfRequested(into library: [RecipeModel]) -> [RecipeModel] {
         guard LaunchArgument.seedShowcase.isPassed(), !didSeedShowcase else { return library }
         didSeedShowcase = true
         let now = Date()
         let planner = MealPlanningManager.shared
-        for offset in 0..<7 {
+        for offset in ShowcaseSeed.plannedDays(today: now) {
             guard let day = Calendar.current.date(byAdding: .day, value: offset, to: now) else { continue }
             for meal in planner.mealPlans(for: day) { planner.removeMealPlan(for: meal.date, mealTime: meal.mealTime) }
         }
         for plan in ShowcaseSeed.dinnerPlans(from: library, today: now) { planner.addMealPlan(plan) }
+        let profile = ProfileManager.shared
+        profile.updateProfile(firstName: ShowcaseSeed.cookName, lastName: "", chefType: profile.chefType)
         let shopping = ShoppingListManager.shared
         shopping.clearAllItems()
         // The same add as Groceries' "From your plan" card (`KitchenShoppingView.addPlanNeeds`), so no card is left.

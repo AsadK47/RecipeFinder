@@ -284,9 +284,11 @@ final class RecipeStore: RecipeStoring {
     /// `-ui-empty-library`: the in-memory list (`recipes`, so `browsableRecipes`) reads as empty after every load and
     /// refresh while the store keeps every recipe, so a UI test reaches the empty pickers' Add a recipe (F11) without
     /// deleting what later tests on the same simulator use. A save still shows its recipe; Siri reads the store.
-    /// What a load shows: nothing under `LaunchArgument.emptyLibrary`, else the library as read.
+    /// What a load shows: nothing under `LaunchArgument.emptyLibrary`, recipes with a picture under `.seedShowcase`,
+    /// else the library as read.
     nonisolated static func libraryForUITesting(_ library: [RecipeModel], arguments: [String]) -> [RecipeModel] {
-        LaunchArgument.emptyLibrary.isPassed(in: arguments) ? [] : library
+        if LaunchArgument.emptyLibrary.isPassed(in: arguments) { return [] }
+        return LaunchArgument.seedShowcase.isPassed(in: arguments) ? ShowcaseSeed.withPictures(library) : library
     }
 
     /// UI-test hook (`-seed-reimport-recipe`): one recipe that kept its original text, named to sort first, so the

@@ -1544,8 +1544,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
                       "Clearing should leave no items.")
     }
 
-    /// App Store frames 1–6 (`docs/APP-STORE.md` › Screenshots); 2–6 from `-seed-showcase`: a week of varied
-    /// dinners from tonight, the list the plan writes with two ticked, five rated cooks. Sorts last, and runs only
+    /// App Store frames 1–6 (`docs/APP-STORE.md` › Screenshots); 2–6 from `-seed-showcase`: a full week of varied
+    /// dinners, the list the plan writes with two ticked, five rated cooks. Sorts last, and runs only
     /// in the Screenshots workflow (`SCREENSHOT_DIR` set): the seed replaces a week of plans and the grocery list,
     /// which Build & Test's UI shards share with other tests.
     @MainActor
@@ -1603,6 +1603,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let firstPages = app.buttons.matching(identifier: "cookbook.page")
         XCTAssertEqual(firstPages.element(boundBy: 0).label, "Chicken Pad Thai", "The latest cook should lead.")
         XCTAssertEqual(firstPages.element(boundBy: 1).label, "Lemon Drizzle Cake", "Only showcase cooks should show.")
+        // `ShowcaseSeed.cookName`.
+        XCTAssertEqual(app.staticTexts["me.name"].label, "Maya", "Profile should carry the showcase cook's name.")
         settle()
         snap(app, "appstore-6-cookbook")
 

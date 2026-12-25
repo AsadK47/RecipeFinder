@@ -77,6 +77,18 @@ import Testing
         #expect(plans.allSatisfy { $0.isCompleted == ($0.date < today) })
     }
 
+    /// A library that lacks some of the names plans the ones it has and leaves the last nights free.
+    @Test(arguments: 0...3)
+    func aShortLibraryPlansWhatItHas(count: Int) throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/London"))
+        let sunday = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 27, hour: 9)))
+        let library = ShowcaseSeed.dinnerNames.prefix(count).map(recipe)
+        let plans = ShowcaseSeed.dinnerPlans(from: library, today: sunday, calendar: calendar)
+        #expect(plans.filter { !$0.isCompleted }.map(\.recipeName) == library.map(\.name))
+        #expect(plans.filter { $0.isCompleted }.count == (count == 0 ? 0 : 6))
+    }
+
     /// Frame 5 shows a timer running mid-recipe: the chosen step of tonight's dinner has a time in it and is neither
     /// the first nor the last step (the UI test steps to "Step 5 of 8").
     @Test func cookingFrameStepIsATimedMidRecipeStep() throws {

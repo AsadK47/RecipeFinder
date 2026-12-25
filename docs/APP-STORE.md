@@ -131,7 +131,7 @@ the "2/100 completed" bar shows them.
 |---|---|---|---|
 | 1 | Paste a link. Get a recipe. | Add → Paste a link → recipe ready to save (`appstore-1-import`) | a real blog link becoming a clean recipe with its picture |
 | 2 | Find dinner you'll love | Discover feed | photo cards from mixed cuisines, a filled "Tonight" line |
-| 3 | Your week, planned | Plan | 5+ nights filled, tonight highlighted |
+| 3 | Your week, planned | Plan | all 7 days filled whatever day it's taken (days gone are cooked), tonight highlighted |
 | 4 | The list writes itself | Groceries › To buy | items from 3+ recipes grouped by aisle, 2 ticked |
 | 5 | Cook one step at a time | Cooking mode | a step mid-recipe with a running timer |
-| 6 | Every dish you make, kept | My Cookbook | 4+ pages with the cook's photos and stars |
+| 6 | Every dish you make, kept | My Cookbook | 4+ pages with the cook's photos and stars, a made-up name (Maya) |
