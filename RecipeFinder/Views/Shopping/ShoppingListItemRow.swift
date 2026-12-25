@@ -21,7 +21,7 @@ struct ShoppingListItemRow: View {
     
 
     private var defaultCategory: String {
-        CategoryClassifier.categorize(item.name)
+        CategoryClassifier.categorize(item.name, unit: item.unit)
     }
 
     private var categoryChoices: [String] {

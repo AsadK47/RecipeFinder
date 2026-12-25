@@ -33,16 +33,16 @@ enum CategoryClassifier {
     ]
 
     /// The one category name to store for `itemName`: known names pass through, catalog/legacy names are mapped, and
-    /// anything else is classified from the name — so the same food never lands in two parallel groups.
+    /// anything else is classified from the name and how it's counted, so the same food never lands in two parallel groups.
     static func normalizedCategory(_ category: String?, for itemName: String, unit: String = "") -> String {
-        guard let category = category?.trimmed, !category.isEmpty else { return categorize(itemName) }
+        guard let category = category?.trimmed, !category.isEmpty else { return categorize(itemName, unit: unit) }
         if knownCategories.contains(category) { return category }
         if let alias = categoryAliases[category] {
             if let mapped = alias { return mapped }
-            let classified = categorize(itemName)
+            let classified = categorize(itemName, unit: unit)
             return classified == "Other" ? (category == "Meat & Poultry" ? "Meat" : "Dried Spices & Seasonings") : classified
         }
-        return categorize(itemName)
+        return categorize(itemName, unit: unit)
     }
 
     static let kitchenIngredientKeywords: [String: [String]] = [
@@ -356,6 +356,27 @@ enum CategoryClassifier {
             return mostSpecificCategory(in: foodWords) ?? mostSpecificCategory(in: lineWords) ?? "Other"
         }
     }
+
+    /// `categorize`, but food counted in tins is Canned & Jarred: a recipe line keeps "can" in its unit, not its name.
+    static func categorize(_ itemName: String, unit: String) -> String {
+        guard RecipeShoppingList.canonicalUnitKey(unit) == "can" else { return categorize(itemName) }
+        // Only tinned food is packed in something, and its liquid isn't the food: "pineapple with juice" is no drink.
+        if itemName.range(of: " in ", options: .caseInsensitive) != nil { return "Canned & Jarred" }
+        let food = itemName.range(of: " with ", options: .caseInsensitive).map { String(itemName[..<$0.lowerBound]) } ?? itemName
+        let words = Set(IngredientWordMatcher.words(in: food.lowercased()))
+        if !words.isDisjoint(with: cannedDrinkWords) { return "Beverages" }
+        let aisle = categorize(food)
+        return aislesSoldInTins.contains(aisle) ? "Canned & Jarred" : aisle
+    }
+
+    /// Aisles whose food moves when it comes in a tin. The rest keep theirs: condensed milk, baking powder, cooking spray.
+    private static let aislesSoldInTins: Set<String> = [
+        "Produce", "Meat", "Poultry", "Seafood", "Legumes & Pulses", "Grains & Pasta", "Nuts & Seeds",
+        "Herbs & Fresh Spices", "Sauces & Condiments", "Other",
+    ]
+
+    /// Drinks sold in cans that the name's keywords miss or file elsewhere ("ginger beer").
+    private static let cannedDrinkWords: Set<String> = ["ale", "beer", "cider", "coke", "cola", "lager", "stout"]
 
     /// An ingredient line without a " for " / " if " note: "salt, if using unsalted butter" → "salt,".
     static func withoutNotes(_ text: String) -> String {

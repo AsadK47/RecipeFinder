@@ -14,7 +14,7 @@ extension ShoppingListModel {
         var updated = items
         let lines = lineIndices(name: name, unit: unit, in: items)
         guard let first = lines.first else {
-            let aisle = CategoryClassifier.normalizedCategory(category, for: name)
+            let aisle = CategoryClassifier.normalizedCategory(category, for: name, unit: unit)
             updated.append(ShoppingListModel(name: name, quantity: quantity, unit: unit, category: aisle))
             return (updated, true)
         }

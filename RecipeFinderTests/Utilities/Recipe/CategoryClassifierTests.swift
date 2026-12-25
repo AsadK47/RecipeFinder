@@ -382,6 +382,8 @@ struct CategoryClassifierTinUnitTests {
         ("Chickpeas", "Cans"),
         ("tuna in spring water, drained", "can."),
         ("Pineapple Chunks in Juice", "can"),
+        ("Diced Tomatoes with Juice", "can"),
+        ("Chipotle Peppers in Adobo Sauce", "can"),
         ("Jackfruit", "can"),
         ("Tomato Sauce", "lata"),
     ])
@@ -395,7 +397,7 @@ struct CategoryClassifierTinUnitTests {
         ("Cider", "can", "Beverages"),
         ("Whipped Cream", "can", "Dairy & Eggs"),
         ("Condensed Milk", "tin", "Dairy & Eggs"),
-        ("Cooking Spray", "can", "Other"),
+        ("Cooking Spray", "can", "Oils & Fats"),
         ("cake tin, greased", "", "Other"),
     ])
     func notTinnedFood(name: String, unit: String, expected: String) {

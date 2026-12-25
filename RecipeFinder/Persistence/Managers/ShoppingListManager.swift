@@ -129,7 +129,8 @@ final class ShoppingListManager: ShoppingListManaging {
         // One-time migration: items saved under catalog/legacy category names were split into parallel groups.
         var changed = false
         for index in loaded.indices {
-            let normalized = CategoryClassifier.normalizedCategory(loaded[index].category, for: loaded[index].name)
+            let normalized = CategoryClassifier.normalizedCategory(
+                loaded[index].category, for: loaded[index].name, unit: loaded[index].unit)
             if normalized != loaded[index].category { loaded[index].category = normalized; changed = true }
         }
         items = loaded
