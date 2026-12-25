@@ -1376,17 +1376,11 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let done = app.buttons["shop.done"]
         // Scrolled to the end, the last row sits clear of the Done bar, so it can be read and ticked.
         let rows = app.buttons.matching(identifier: "shop.row")
-        var lastLabel = ""
-        for _ in 0..<20 {
-            app.scrollViews.firstMatch.swipeUp(velocity: .fast)
-            let label = rows.element(boundBy: rows.count - 1).label
-            if label == lastLabel { break }
-            lastLabel = label
-        }
+        scrollToEnd(app.scrollViews.firstMatch, rows: rows)
         settle()
         snap(app, "59b-groceries-shop-end")
-        // The list stops above Done, so a lost safe-area inset can't slide its end under the button (it ran 34 pt too
-        // far once, Screenshots 51796314877).
+        // The list stops above Done, so no row can sit under the button (one did in Screenshots 51796314877, cause
+        // unconfirmed).
         let list = app.scrollViews.firstMatch
         XCTAssertLessThanOrEqual(list.frame.maxY, done.frame.minY + 1,
                                  "The list should end above Done: \(list.frame) vs \(done.frame)")
@@ -1919,6 +1913,19 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "59c-groceries-shop-long-end")
     }
 
+    /// Swipes until the last row keeps both its name and its place: the name alone repeats while the list still moves.
+    @MainActor
+    private func scrollToEnd(_ list: XCUIElement, rows: XCUIElementQuery) {
+        var end = (label: "", bottom: CGFloat.zero)
+        for _ in 0..<40 {
+            list.swipeUp(velocity: .fast)
+            let row = rows.element(boundBy: rows.count - 1)
+            let now = (label: row.label, bottom: row.frame.maxY)
+            if now == end { break }
+            end = now
+        }
+    }
+
     /// Opens shop mode, ticks a row, scrolls to the end and checks the last row against Done.
     @MainActor
     private func assertShopModeEndsAboveDone(_ app: XCUIApplication, openedBy shopMode: XCUIElement) {
@@ -1931,14 +1938,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         dismissBadgeSheet(app)
         let list = app.scrollViews.firstMatch
         let done = app.buttons["shop.done"]
-        var end = (label: "", bottom: CGFloat.zero)
-        for _ in 0..<40 {
-            list.swipeUp(velocity: .fast)
-            let row = rows.element(boundBy: rows.count - 1)
-            let now = (label: row.label, bottom: row.frame.maxY)
-            if now == end { break }
-            end = now
-        }
+        scrollToEnd(list, rows: rows)
         settle()
         let last = rows.element(boundBy: rows.count - 1)
         XCTAssertNotEqual(rows.firstMatch.label, first, "The list should be long enough to scroll its first row away.")

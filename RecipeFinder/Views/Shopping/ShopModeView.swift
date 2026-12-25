@@ -83,7 +83,7 @@ struct ShopModeView: View {
         .padding(.vertical, AppTheme.spacing12)
     }
 
-    /// Below the list, not a `safeAreaInset` over it: the inset once lost the bottom safe area and Done covered the last row.
+    /// Below the list, not a `safeAreaInset` over it, so rows can never sit under the button.
     private var doneBar: some View {
         PrimaryButton(trip.doneTitle, systemImage: "checkmark", fillWidth: true, action: finish)
             .accessibilityHint("Ticked items move to At home")
