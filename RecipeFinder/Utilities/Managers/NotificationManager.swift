@@ -13,11 +13,30 @@ enum NotificationKind: String {
     case planNudge = "plan-nudge"
 }
 
+/// A request iOS still holds: what it takes to tell whether a reminder is there and still says the right thing.
+struct PendingNotification: Equatable, Sendable {
+    let identifier: String
+    let body: String
+    /// Year, month, day and hour alone: iOS may hand back a trigger's components with more filled in.
+    let firesAt: DateComponents?
+
+    init(_ request: UNNotificationRequest) {
+        identifier = request.identifier
+        body = request.content.body
+        firesAt = (request.trigger as? UNCalendarNotificationTrigger).map { trigger in
+            let parts = trigger.dateComponents
+            return DateComponents(year: parts.year, month: parts.month, day: parts.day, hour: parts.hour)
+        }
+    }
+}
+
 /// The calls `NotificationManager` makes on the notification center, so tests can read each request it builds
 /// (content, trigger, identifier) without scheduling real notifications or prompting for permission.
 struct NotificationCenterClient: Sendable {
     let add: @Sendable (UNNotificationRequest, @escaping @Sendable ((any Error)?) -> Void) -> Void
     let removePending: @Sendable ([String]) -> Void
+    /// Every request iOS still holds for this app, whatever set it.
+    let pending: @Sendable (@escaping @Sendable ([PendingNotification]) -> Void) -> Void
     let requestAuthorization: @Sendable (@escaping @Sendable (Bool, (any Error)?) -> Void) -> Void
     /// iOS's current answer for this app, read without prompting.
     let authorizationStatus: @Sendable (@escaping @Sendable (UNAuthorizationStatus) -> Void) -> Void
@@ -28,6 +47,11 @@ struct NotificationCenterClient: Sendable {
         },
         removePending: { identifiers in
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
+        },
+        pending: { done in
+            UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
+                done(requests.map { PendingNotification($0) })
+            }
         },
         requestAuthorization: { done in
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in

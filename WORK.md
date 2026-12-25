@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-25 04:35 Inbox 🟡 Damaged amounts (bb) what's left + (aa), a missed use-by reminder is set when the app next opens: `agent/use-by-reminders-catch-up`, red `-red`. Land once Build & Test is green and both reviews are in.
 - ✅ builder agent 2026-12-25 00:35 Inbox 🟡 Screenshots `iphone`/`ipad` boot (owner #31): `agent/screenshots-big-devices` **landed** 0e29a363 (green 51710193592, shots 51710193561 + 51710217581; BACKLOG Log). Leftover `agent/screenshots-big-devices`.
 - ✅ builder agent 2026-12-25 02:35 Inbox 🟡 Damaged amounts (bb) use-by reminders after an iCloud change: `agent/use-by-reminders-follow-icloud` **landed** 8da86f3a (green 51714546400, red 51711211415; BACKLOG Log). Leftovers `agent/use-by-reminders-follow-icloud`, `-red`.
 - ✅ builder agent 2026-12-24 23:35 (took over from 22:35) Inbox 🟡 Damaged amounts (ttt), To buy's cards at an empty store: `agent/ci-screenshots-check` **landed** f458d805 (green 51688436451, shots 51690685638; BACKLOG Log). Leftovers `agent/ci-screenshots-check`, `agent/empty-store-cards`, `-red`, `-red2`.

@@ -19,6 +19,8 @@ protocol KitchenInventoryManaging: AnyObject, Observable {
     func setUseBy(_ date: Date?, forTracked item: KitchenInventoryModel)
     func answer(_ answer: UseByDate.PastAnswer, for row: UseByRow)
     func clearAll()
+    /// Brings iOS's pending use-by reminders in line with the dates here; run each time the app comes to the front.
+    func catchUpReminders() async
     func expiredItems() -> [KitchenInventoryModel]
     func expiringSoonItems() -> [KitchenInventoryModel]
     func lowStockItems() -> [KitchenInventoryModel]
