@@ -1900,6 +1900,52 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         return open.waitForExistence(timeout: 3)
     }
 
+    /// Shop mode at the end of a list many screens long (the showcase week): the last row sits clear of Done. A short
+    /// list never scrolls, so `testZZZZGroceriesFromPlan` run alone can't see this.
+    @MainActor
+    func testZZZZZZZShopModeEndsAboveDone() {
+        let app = XCUIApplication()
+        app.launchArguments += LaunchArgument.list(.uiTesting, .seedShowcase)
+        app.launch()
+        XCTAssertTrue(mainTab(app, "Discover").waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        tab(app, "Groceries", shot: nil)
+        let toBuy = app.buttons["To buy"]
+        if toBuy.waitForExistence(timeout: 5) { toBuy.tap() }
+        let shopMode = app.buttons["groceries.shopMode"]
+        checkpoint(app, "shop mode button, long list")
+        XCTAssertTrue(shopMode.waitForExistence(timeout: 10), "To buy should offer shop mode.")
+        assertShopModeEndsAboveDone(app, openedBy: shopMode)
+        snap(app, "59c-groceries-shop-long-end")
+    }
+
+    /// Opens shop mode, ticks a row, scrolls to the end and checks the last row against Done.
+    @MainActor
+    private func assertShopModeEndsAboveDone(_ app: XCUIApplication, openedBy shopMode: XCUIElement) {
+        shopMode.tap()
+        let rows = app.buttons.matching(identifier: "shop.row")
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), "Shop mode should list what's to buy.")
+        settle()
+        let first = rows.firstMatch.label
+        rows.firstMatch.tap()
+        dismissBadgeSheet(app)
+        let list = app.scrollViews.firstMatch
+        let done = app.buttons["shop.done"]
+        var end = (label: "", bottom: CGFloat.zero)
+        for _ in 0..<40 {
+            list.swipeUp(velocity: .fast)
+            let row = rows.element(boundBy: rows.count - 1)
+            let now = (label: row.label, bottom: row.frame.maxY)
+            if now == end { break }
+            end = now
+        }
+        settle()
+        let last = rows.element(boundBy: rows.count - 1)
+        XCTAssertNotEqual(rows.firstMatch.label, first, "The list should be long enough to scroll its first row away.")
+        XCTAssertLessThanOrEqual(last.frame.maxY, done.frame.minY + 1,
+                                 "Done should not cover the last row (\(last.label)): \(last.frame) vs \(done.frame)")
+    }
+
     /// Empties To buy through its own menu (More options › Clear groceries › Clear all items) unless the plan's card
     /// or the empty list already shows. Once empty, the plan's card takes the empty message's place.
     @MainActor
