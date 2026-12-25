@@ -38,14 +38,8 @@ struct ShopModeView: View {
                     .padding(.horizontal, AppTheme.cardHorizontalPadding)
                     .padding(.bottom, AppTheme.spacing20)
                 }
+                doneBar
             }
-        }
-        .safeAreaInset(edge: .bottom) {
-            PrimaryButton(trip.doneTitle, systemImage: "checkmark", fillWidth: true, action: finish)
-                .accessibilityHint("Ticked items move to At home")
-                .accessibilityIdentifier("shop.done")
-                .padding(.horizontal, AppTheme.cardHorizontalPadding)
-                .padding(.vertical, AppTheme.spacing8)
         }
         .animation(.appSpring, value: trip)
         .onAppear {
@@ -87,6 +81,15 @@ struct ShopModeView: View {
         }
         .padding(.horizontal, AppTheme.cardHorizontalPadding)
         .padding(.vertical, AppTheme.spacing12)
+    }
+
+    /// Below the list, not a `safeAreaInset` over it: the inset once lost the bottom safe area and Done covered the last row.
+    private var doneBar: some View {
+        PrimaryButton(trip.doneTitle, systemImage: "checkmark", fillWidth: true, action: finish)
+            .accessibilityHint("Ticked items move to At home")
+            .accessibilityIdentifier("shop.done")
+            .padding(.horizontal, AppTheme.cardHorizontalPadding)
+            .padding(.vertical, AppTheme.spacing8)
     }
 
     private var allInBasket: some View {
