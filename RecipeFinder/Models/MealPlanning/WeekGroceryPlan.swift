@@ -16,7 +16,8 @@ struct WeekGroceryPlan: Equatable {
 
     /// `kitchenNames` are the names of everything at home (kitchen + inventory); matched after normalising.
     /// `listItems` is the shopping list, ticked or not (ticked means bought). Lines are matched by normalised name +
-    /// canonical unit, so "200 g" and "100 grams" are one line; a line asks for at most
+    /// canonical unit, so "200 g" and "100 grams" are one line, and a spoonful is covered by an amount of the same food
+    /// (`SpoonfulCover`) this plan adds or the list has; a line asks for at most
     /// `ShoppingListModel.maxQuantity(unit:)`, what `ShoppingListManager.addItem` can hold, so a big week can't leave a line the list can never cover.
     init(summary: WeekShoppingSummary, kitchenNames: [String], listItems: [ShoppingListModel] = []) {
         let inKitchen = Set(kitchenNames.map { IngredientNormalizer.sameFoodKey($0) })
@@ -36,20 +37,28 @@ struct WeekGroceryPlan: Equatable {
         for item in listItems {
             onList[Self.key(name: item.name, unit: item.unit), default: 0] += item.quantity
         }
-        candidates = order.compactMap { key in
+        let missing: [WeekShoppingSummary.Item] = order.compactMap { key in
             guard let item = needed[key] else { return nil }
-            let missing = min(item.quantity, ShoppingListModel.maxQuantity(unit: item.unit)) - (onList[key] ?? 0)
-            guard missing > 0 else { return nil }
-            return WeekShoppingSummary.Item(name: item.name, quantity: missing, unit: item.unit)
+            let quantity = min(item.quantity, ShoppingListModel.maxQuantity(unit: item.unit)) - (onList[key] ?? 0)
+            guard quantity > 0 else { return nil }
+            return WeekShoppingSummary.Item(name: item.name, quantity: quantity, unit: item.unit,
+                                            isCupboardMeasure: item.isCupboardMeasure, namesItsKind: item.namesItsKind)
         }
+        // Only what ends up listed covers: the plan's white sugar may itself be covered by listed caster sugar.
+        let listed = SpoonfulCover.foods(in: listItems)
+        let notListed = missing.filter { !$0.isSpoonful(ofAny: listed) }
+        let covering = SpoonfulCover.foods(in: missing)
+        candidates = notListed.filter { !$0.isSpoonful(ofAny: covering) }
+            .map { WeekShoppingSummary.Item(name: $0.name, quantity: $0.quantity, unit: $0.unit) }
         mealsCovered = summary.mealsCovered
         skippedInKitchen = summary.items.count - toBuy.count
-        skippedOnList = order.count - candidates.count
-        candidateKeys = Set(candidates.map { Self.key(name: $0.name, unit: $0.unit) })
+        skippedOnList = order.count - notListed.count
+        missingKeys = Set(missing.map { Self.key(name: $0.name, unit: $0.unit) })
     }
 
-    /// One key per thing to buy, whatever the spelling or unit synonym.
-    private let candidateKeys: Set<String>
+    /// One key per thing not listed yet, whatever the spelling or unit synonym. Covered spoonfuls count, so one that
+    /// loses its cover after "Not now" isn't news.
+    private let missingKeys: Set<String>
 
     private static func key(name: String, unit: String) -> String {
         "\(IngredientNormalizer.sameFoodKey(name))|\(UnitConversion.canonicalUnit(unit))"
@@ -59,7 +68,7 @@ struct WeekGroceryPlan: Equatable {
     /// something it didn't then, so a deleted item doesn't bring the card straight back.
     func needsMore(than dismissed: WeekGroceryPlan?) -> Bool {
         guard let dismissed else { return !candidates.isEmpty }
-        return !candidateKeys.isSubset(of: dismissed.candidateKeys)
+        return candidates.contains { !dismissed.missingKeys.contains(Self.key(name: $0.name, unit: $0.unit)) }
     }
 
     var addButtonTitle: String {

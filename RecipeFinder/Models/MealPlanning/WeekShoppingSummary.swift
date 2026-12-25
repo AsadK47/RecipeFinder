@@ -9,12 +9,24 @@ struct WeekShoppingSummary: Equatable {
         let unit: String
         /// Spoonfuls, pinches and "to taste" alone: a jar or bottle covers them all, so they never add up.
         var isCupboardMeasure = false
+        /// The recipe says which kind ("dried mint"), which the buy name drops: never one food with another kind.
+        var namesItsKind = false
 
         /// This and `other`, the same food in the same unit, as one thing to buy: counts add up, and a spoonful is
         /// covered by that count.
         func combined(with other: Item) -> Item {
-            if other.isCupboardMeasure { return self }
-            return Item(name: name, quantity: isCupboardMeasure ? other.quantity : quantity + other.quantity, unit: unit)
+            let bothNameNoKind = !namesItsKind && !other.namesItsKind
+            if other.isCupboardMeasure {
+                return Item(name: name, quantity: quantity, unit: unit, isCupboardMeasure: isCupboardMeasure,
+                            namesItsKind: !bothNameNoKind)
+            }
+            return Item(name: name, quantity: isCupboardMeasure ? other.quantity : quantity + other.quantity, unit: unit,
+                        namesItsKind: !bothNameNoKind)
+        }
+
+        /// Whether this is a spoonful of one of `foods` (`SpoonfulCover` keys), so there's nothing more to buy for it.
+        func isSpoonful(ofAny foods: Set<String>) -> Bool {
+            isCupboardMeasure && !namesItsKind && foods.contains(IngredientNormalizer.strictFoodKey(name))
         }
     }
 

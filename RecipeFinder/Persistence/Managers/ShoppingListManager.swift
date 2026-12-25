@@ -173,23 +173,24 @@ final class ShoppingListManager: ShoppingListManaging {
     /// a food ("Salt and ground black pepper").
     @discardableResult
     func addIngredients(from recipe: RecipeModel) -> RecipeShoppingList.AddResult {
-        var result = RecipeShoppingList.AddResult()
-        for ingredient in recipe.ingredients where !ingredient.name.trimmed.isEmpty {
+        RecipeShoppingList.add([Self.groceryLines(of: recipe)], to: self).first ?? RecipeShoppingList.AddResult()
+    }
+
+    private static func groceryLines(of recipe: RecipeModel) -> [RecipeShoppingList.Line] {
+        recipe.ingredients.filter { !$0.name.trimmed.isEmpty }.map { ingredient in
             let amount = RecipeShoppingList.amount(of: ingredient)
-            result.add(
-                .init(name: IngredientNameFormatter.withoutUseNotes(ingredient.name), quantity: amount.quantity,
-                      unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure),
-                to: self
-            )
+            let name = IngredientNameFormatter.withoutUseNotes(ingredient.name)
+            return .init(name: name, quantity: amount.quantity,
+                         unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,
+                         namesItsKind: SpoonfulCover.namesItsKind(ingredient.name, listedAs: name))
         }
-        return result
     }
 
     /// Adds ingredients from every recipe, merging duplicates by name across all so shared ingredients accumulate quantity.
     /// One result per recipe, in order.
     @discardableResult
     func addIngredients(from recipes: [RecipeModel]) -> [RecipeShoppingList.AddResult] {
-        recipes.map { addIngredients(from: $0) }
+        RecipeShoppingList.add(recipes.map { Self.groceryLines(of: $0) }, to: self)
     }
 
     @discardableResult

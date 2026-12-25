@@ -37,7 +37,8 @@ enum RecipeShoppingList {
         guard !name.isEmpty else { return nil }
 
         let amount = Self.amount(of: ingredient, scaleFactor: scaleFactor)
-        return Line(name: name, quantity: amount.quantity, unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure)
+        return Line(name: name, quantity: amount.quantity, unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,
+                    namesItsKind: SpoonfulCover.namesItsKind(ingredient.name, listedAs: name))
     }
 
     /// The amount to buy: a cupboard measure as one, part of a bulk unit in its smaller unit, the rest to the nearest whole.
@@ -66,10 +67,11 @@ enum RecipeShoppingList {
         var alreadyListed = 0
         var atLimit = 0
 
-        /// Adds `line` to Groceries and counts what happened to it.
+        /// Adds `line` to Groceries and counts what happened to it; `covering` are the `SpoonfulCover` foods to buy.
         @MainActor
-        mutating func add(_ line: Line, to shopping: any ShoppingListManaging) {
-            if line.isCupboardMeasure, ShoppingListModel.isToBuy(name: line.name, unit: line.unit, in: shopping.items) {
+        fileprivate mutating func add(_ line: Line, covering: Set<String>, to shopping: any ShoppingListManaging) {
+            if line.isSpoonful(ofAny: covering)
+                || (line.isCupboardMeasure && ShoppingListModel.isToBuy(name: line.name, unit: line.unit, in: shopping.items)) {
                 alreadyListed += 1
             } else if shopping.addItem(name: line.name, quantity: line.quantity, unit: line.unit, category: nil) {
                 added += 1
@@ -84,11 +86,68 @@ enum RecipeShoppingList {
     static func add(
         _ ingredients: [Ingredient], scaleFactor: Double, to shopping: any ShoppingListManaging
     ) -> AddResult {
-        var result = AddResult()
-        for ingredient in ingredients {
-            guard let item = Self.item(from: ingredient, scaleFactor: scaleFactor) else { continue }
-            result.add(item, to: shopping)
+        add([ingredients.compactMap { item(from: $0, scaleFactor: scaleFactor) }], to: shopping).first ?? AddResult()
+    }
+
+    /// Adds each recipe's `lines` to Groceries; one result per recipe, in order. A spoonful is skipped when any of the
+    /// recipes, or Groceries, has an amount of that food to buy (`SpoonfulCover`), whichever comes first.
+    @MainActor
+    static func add(_ lines: [[Line]], to shopping: any ShoppingListManaging) -> [AddResult] {
+        let covering = SpoonfulCover.foods(in: lines.flatMap { $0 })
+            .union(SpoonfulCover.foods(in: shopping.items.filter { !$0.isChecked }))
+        return lines.map { recipe in
+            var result = AddResult()
+            for line in recipe { result.add(line, covering: covering, to: shopping) }
+            return result
         }
-        return result
+    }
+}
+
+/// Which amounts to buy cover a spoonful of the same food: 500 ml of olive oil covers a tablespoon. Closed on purpose,
+/// because a food left off the list is worse than one listed twice: one word can be two products for herbs, spices and
+/// anything sold by the piece (a bunch of coriander, a teaspoon of ground coriander), so those list apart.
+enum SpoonfulCover {
+    private static let measuredUnits: Set<String> = [
+        "g", "kg", "oz", "lbs", "ml", "cl", "dl", "l", "cup", "fl oz", "pt", "qt", "gal",
+    ]
+    private static let aisles: Set<String> = [
+        "Oils & Fats", "Sweeteners", "Baking Supplies", "Grains & Pasta", "Bakery", "Dairy & Eggs", "Sauces & Condiments",
+        "Beverages",
+    ]
+    /// Words for a kind, wherever they stand; fresh and instant yeast are both just "yeast".
+    private static let kindWords: Set<String> = ["dried", "fresh", "frozen", "canned", "ground", "powdered", "yeast"]
+
+    /// Words a buy name may drop and still be the same food ("butter, melted", "extra virgin olive oil").
+    private static let samePurchaseWords: Set<String> = [
+        "extra", "virgin", "melted", "softened", "at", "room", "temperature", "cold", "chilled", "warm",
+        "warmed", "lukewarm", "cubed", "diced", "chopped", "roughly", "finely", "sliced", "cut", "into", "pieces", "small",
+        "sifted", "divided", "optional", "packed", "lightly", "heaped", "whisked", "beaten",
+    ]
+
+    /// Whether `written` says which kind to buy: a kind word, or more than how it's prepared or used is missing from
+    /// the name it's `listedAs` ("sugar, brown" → "Sugar", "avocado oil mayonnaise" → "Avocado Oil").
+    static func namesItsKind(_ written: String, listedAs name: String) -> Bool {
+        let kept = IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written).lowercased())
+        let dropped = Set(kept).subtracting(IngredientWordMatcher.words(in: name.lowercased()))
+        return !dropped.isSubset(of: samePurchaseWords) || saysKind(written)
+    }
+
+    private static func saysKind(_ name: String) -> Bool {
+        !kindWords.isDisjoint(with: IngredientWordMatcher.words(in: name.lowercased()))
+    }
+
+    /// The foods (`strictFoodKey`) that `items` hold a covering amount of.
+    static func foods(in items: [WeekShoppingSummary.Item]) -> Set<String> {
+        Set(items.lazy.filter { !$0.isCupboardMeasure && !$0.namesItsKind }.compactMap { food(name: $0.name, unit: $0.unit) })
+    }
+
+    static func foods(in items: [ShoppingListModel]) -> Set<String> {
+        Set(items.lazy.compactMap { food(name: $0.name, unit: $0.unit) })
+    }
+
+    private static func food(name: String, unit: String) -> String? {
+        guard measuredUnits.contains(RecipeShoppingList.canonicalUnitKey(unit)), !saysKind(name),
+              aisles.contains(CategoryClassifier.categorize(name)) else { return nil }
+        return IngredientNormalizer.strictFoodKey(name)
     }
 }
