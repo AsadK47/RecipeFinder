@@ -32,7 +32,8 @@ jobs:
 
       # Builds, then boots with the long quiet list, like Build & Test's jobs. The Pro Max and iPad used to boot here
       # first with a shorter list; none of the 20 runs from 2026-12-18 to 2026-12-24 21:54 went green.
-      # 40: main caches the first iPhone alone, so the other two boot twice (RESTART_FRESH in boot-simulator.sh).
+      # 40: main caches the first iPhone alone, so the other two boot twice (RESTART_FRESH in boot-simulator.sh):
+      # 16 min on 51710193561 and 51710217581. The stage caps add up to more, so this cap ends a boot that is slow throughout.
       - uses: ./.github/actions/prepare
         timeout-minutes: 40
         with:
