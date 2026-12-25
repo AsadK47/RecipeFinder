@@ -12,6 +12,7 @@ struct ContentView: View {
     @Environment(\.badges) private var badgeManager
     @Environment(\.madeItPresenter) private var madeItPresenter
     @Environment(\.mealPlanning) private var mealPlanning
+    @Environment(\.kitchen) private var kitchen
     @Environment(\.scenePhase) private var scenePhase
     /// Set by "View all badges"; the Settings tab opens Badges once the badge reveal has fully closed.
     @State private var openBadgesAfterReveal = false
@@ -69,6 +70,10 @@ struct ContentView: View {
         // The Sunday nudge is one-shot: coming back re-arms it for the next empty week (after the last one fired).
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { mealPlanning.syncPlanNudge() }
+        }
+        // A task, not `onChange`: it also runs for a launch that starts active, or tabs shown after onboarding.
+        .task(id: scenePhase) {
+            if scenePhase == .active { await kitchen.catchUpReminders() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .openDiscover)) { select(AppTab.destination(for: $0.name)) }
         .onReceive(NotificationCenter.default.publisher(for: .openRecipes)) {
