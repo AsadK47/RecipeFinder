@@ -36,7 +36,7 @@ jobs:
       - uses: ./.github/actions/prepare
         timeout-minutes: 40
         with:
-          device: ${{ inputs.device }}
+          device: ${{ inputs.device || 'iphone' }}
 
       - name: Clean status bar
         timeout-minutes: 2
