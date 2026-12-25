@@ -117,13 +117,13 @@ import Testing
         #expect(toBuy.filter { $0.name == "Red Bell Pepper" } == [.init(name: "Red Bell Pepper", quantity: 6, unit: "")])
     }
 
-    /// Frame 4: one dinner wants a "bay leaf" and another "bay leaves", and it's one thing to buy.
+    /// Frame 4: one dinner wants a "bay leaf" and another "bay leaves" (2 for two, planned for four), one thing to buy.
     @Test func groceriesListBayLeavesOnce() {
         let library = BundledRecipeCatalog.load()
         let summary = WeekShoppingSummary(
             meals: ShowcaseSeed.dinnerPlans(from: library, today: Date()), recipes: library)
         let toBuy = WeekGroceryPlan(summary: summary, kitchenNames: []).candidates
-        #expect(toBuy.filter { $0.name.hasPrefix("Bay ") } == [.init(name: "Bay Leaf", quantity: 3, unit: "")])
+        #expect(toBuy.filter { $0.name.hasPrefix("Bay ") } == [.init(name: "Bay Leaf", quantity: 5, unit: "")])
     }
 
     /// Classic Beef Ragu simmers with dried basil and finishes with fresh leaves: two things to buy, so both are listed.
