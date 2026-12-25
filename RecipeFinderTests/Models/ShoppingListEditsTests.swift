@@ -439,6 +439,21 @@ import Foundation
         #expect(lines(collection) == ["Coriander 2 bunch"])
     }
 
+    @Test("Herb leaves by the handful add up with the herb, from the recipe page and a collection", arguments: [
+        "coriander leaves, to serve", "coriander leaves and stems, chopped", "fresh coriander leaves",
+    ])
+    func herbLeavesAddUpWithTheHerb(leaves: String) throws {
+        let ingredients = [Ingredient(baseQuantity: 1, unit: "bunch", name: "Coriander"),
+                           Ingredient(baseQuantity: 1, unit: "handful", name: leaves),
+                           Ingredient(baseQuantity: 1, unit: "tbsp", name: "coriander, finely chopped")]
+        let page = try makeList([])
+        _ = RecipeShoppingList.add(ingredients, scaleFactor: 1, to: page)
+        #expect(lines(page) == ["Coriander 2 bunch"])
+        let collection = try makeList([])
+        collection.addIngredients(from: ingredients.map { TestFixtures.recipe(ingredients: [$0]) })
+        #expect(lines(collection) == ["Coriander 2 bunch"])
+    }
+
     @Test("Weighed and counted bell peppers are one line, from the recipe page and a collection")
     func weighedBellPeppersAddUpWithCountedOnes() throws {
         let ingredients = [Ingredient(baseQuantity: 227, unit: "g", name: "red bell pepper"),

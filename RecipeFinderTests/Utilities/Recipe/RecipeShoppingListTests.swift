@@ -89,6 +89,28 @@ import Foundation
         #expect(item.quantity == 2)
     }
 
+    /// A bunch comes with its leaves and stems, so naming them doesn't make another thing to buy.
+    @Test(arguments: [("coriander leaves, to serve", "handful", "Coriander"), ("fresh mint leaves", "bunch", "Mint"),
+                      ("coriander leaves and stems, chopped", "handful", "Coriander"),
+                      ("cilantro leaves & stalks", "handfuls", "Cilantro"), ("parsley stalks", "handful", "Parsley"),
+                      ("Basil Leaves", "Bunches", "Basil")])
+    func leavesAndStemsOfAFreshHerbAreTheHerb(written: String, unit: String, listed: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 1, unit: unit)))
+        #expect(item.name == listed)
+        #expect(RecipeShoppingList.canonicalUnitKey(item.unit) == "bunch")
+        #expect(!item.namesItsKind)
+    }
+
+    @Test(arguments: [("curry leaves, torn", "handful", "Curry Leaves"), ("Thai basil leaves", "bunch", "Thai Basil Leaves"),
+                      ("coriander leaves, frozen", "handful", "Coriander Leaves"), ("dried mint leaves", "handful", "Dried Mint"),
+                      ("mint leaves and coriander", "handful", "Mint Leaves And Coriander"),
+                      ("coriander leaves", "cup", "Coriander Leaves"), ("mint leaves", "", "Mint Leaves")])
+    func otherLeavesKeepTheirName(written: String, unit: String, listed: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 1, unit: unit)))
+        #expect(item.name == listed)
+        #expect(item.unit == unit)
+    }
+
     /// A jar on the spice shelf, not the fresh leaf the plain name reads as.
     @Test(arguments: [("dried basil", "tsp", "Dried Basil"), ("Dried Thyme", "tsp", "Dried Thyme"),
                       ("dried parsley, optional", "", "Dried Parsley"), ("rosemary, dried and crushed", "tsp", "Dried Rosemary"),
