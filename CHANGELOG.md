@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · The last thing on your list, clear of Done · 010dd159
+- For you: scroll to the end of your list in shop mode and the last item now always stops above the Done button, easy to read and tick.
+- Behind the build: a new check failed on the old layout before passing on the new, and we scrolled a list of 95 things to its end 6 times to measure the gap.
+
 ## 2026-12-25 · One line for bay leaves · f3bb5016
 - For you: when one dinner needs a bay leaf and another needs bay leaves, Groceries now adds them up on one line, and the same goes for curry, pandan and lime leaves.
 - Behind the build: 4 tests failed on the old code before passing on the new, and a review caught Put away updating the wrong line when both spellings were At home.
