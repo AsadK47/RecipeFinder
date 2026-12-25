@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · Canned tomatoes with the tins · 3c329aae
+- For you: canned tomatoes, mandarins, creamed corn and other tinned food now sit under Canned & Jarred in Groceries, right where you'll find them in the shop, and fresh ones stay with the fruit and vegetables.
+- Behind the build: 21 checks failed on the old code before passing on the new, and a review caught an early version calling beef mince canned when the same line mentioned canned tomatoes.
+
 ## 2026-12-25 · One line for a herb and its leaves · ed8bb984
 - For you: when one recipe asks for a handful of coriander leaves and another for a bunch of coriander, Groceries adds them up on one line, and mint, parsley, basil and dill do the same.
 - Behind the build: 2 tests failed on the old code before passing on the new, and two reviews led us to read "tender stems" and a single leaf the same way.
