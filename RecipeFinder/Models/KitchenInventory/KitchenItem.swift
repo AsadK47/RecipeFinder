@@ -92,8 +92,7 @@ extension KitchenItem {
         for name in names {
             let trimmed = name.trimmed
             guard !trimmed.isEmpty else { continue }
-            let key = IngredientNormalizer.strictFoodKey(trimmed)
-            if let index = updated.firstIndex(where: { IngredientNormalizer.strictFoodKey($0.name) == key }) {
+            if let index = Self.index(of: trimmed, in: updated) {
                 updated[index].dateAdded = now
                 // The line's own name: a "Courgette" bought tops up "Zucchini", whose old date must go too.
                 putAwayNames.append(updated[index].name)
