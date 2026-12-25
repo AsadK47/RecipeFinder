@@ -372,3 +372,55 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 }
+
+/// A recipe line keeps "can" in its unit, so the name alone ("Bamboo Shoot Strips") can't say it's a tin.
+@Suite("CategoryClassifier food counted in tins")
+struct CategoryClassifierTinUnitTests {
+    @Test("Food counted in tins is in the tins aisle", arguments: [
+        ("Bamboo Shoot Strips", "can"),
+        ("Chopped Tomatoes", "tins"),
+        ("Chickpeas", "Cans"),
+        ("tuna in spring water, drained", "can."),
+        ("Pineapple Chunks in Juice", "can"),
+        ("Diced Tomatoes with Juice", "can"),
+        ("Chipotle Peppers in Adobo Sauce", "can"),
+        ("Jackfruit", "can"),
+        ("Tomato Sauce", "lata"),
+        ("No-Salt-Added Diced Tomatoes", "can"),
+        ("Cherry Pie Filling", "can"),
+        ("Corned Beef", "tin"),
+        ("Chicken Stock or Beer", "can"),
+        ("(400g) chopped tomatoes", "tin"),
+    ])
+    func foodInTins(name: String, unit: String) {
+        #expect(CategoryClassifier.normalizedCategory(nil, for: name, unit: unit) == "Canned & Jarred")
+    }
+
+    @Test("What a tin doesn't move to the tins aisle", arguments: [
+        ("Orange Juice", "can", "Beverages"),
+        ("Ginger Beer", "can", "Beverages"),
+        ("Cider", "can", "Beverages"),
+        ("Lager, chilled in advance", "can", "Beverages"),
+        ("Diet Pepsi", "can", "Beverages"),
+        ("Red Wine in a Can", "can", "Beverages"),
+        ("condensed milk, stored in fridge", "can", "Dairy & Eggs"),
+        ("Baking Powder", "tin", "Baking Supplies"),
+        ("Whipped Cream", "can", "Dairy & Eggs"),
+        ("Condensed Milk", "tin", "Dairy & Eggs"),
+        ("Cooking Spray", "can", "Oils & Fats"),
+        ("cake tin, greased", "", "Other"),
+    ])
+    func notTinnedFood(name: String, unit: String, expected: String) {
+        #expect(CategoryClassifier.normalizedCategory(nil, for: name, unit: unit) == expected)
+    }
+
+    @Test("Any other unit leaves the aisle to the name", arguments: ["", "g", "jar", "cup"])
+    func otherUnits(unit: String) {
+        #expect(CategoryClassifier.normalizedCategory(nil, for: "Bamboo Shoot Strips", unit: unit) == "Produce")
+    }
+
+    @Test("An aisle the cook chose stays")
+    func chosenAisleStays() {
+        #expect(CategoryClassifier.normalizedCategory("Produce", for: "Bamboo Shoot Strips", unit: "can") == "Produce")
+    }
+}

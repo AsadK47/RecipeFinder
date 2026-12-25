@@ -32,6 +32,20 @@ import Foundation
         #expect(list.items.last?.unit == "cups")
     }
 
+    @Test("A tin from a recipe lists in the tins aisle, beside the same food bought fresh in its own")
+    func aTinListsInTheTinsAisle() throws {
+        let list = try makeList([])
+        list.addItem(name: "Tomatoes", quantity: 2, unit: "can")
+        list.addItem(name: "Tomatoes", quantity: 3)
+        #expect(list.items.map(\.category) == ["Canned & Jarred", "Produce"])
+    }
+
+    @Test("A saved tin under an aisle name the app doesn't know reloads in the tins aisle")
+    func aSavedTinWithAnUnknownAisleReloadsInTheTinsAisle() throws {
+        let list = try makeList([ShoppingListModel(name: "Tomatoes", quantity: 2, unit: "can", category: "Aisle 9")])
+        #expect(list.items.map(\.category) == ["Canned & Jarred"])
+    }
+
     @Test func addingATickedFoodStartsAFreshAmountToBuy() throws {
         let list = try makeList([ShoppingListModel(name: "Onion", isChecked: true, quantity: 4, stores: ["Lidl"], isRecurring: true)])
         list.addItem(name: "Onion", quantity: 2)
