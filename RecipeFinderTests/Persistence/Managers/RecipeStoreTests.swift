@@ -142,6 +142,92 @@ struct RecipeStoreTests {
         #expect(store.recipes.count == 1)
     }
 
+    // MARK: - Servings chosen on an open page
+
+    /// Doubled on its page, for this visit alone.
+    private func scaled(_ recipe: RecipeModel, to servings: Int) -> RecipeModel {
+        var page = recipe
+        page.currentServings = servings
+        return page
+    }
+
+    @Test("favourite, rating or a cook at doubled servings leaves the library's servings as saved")
+    func syncKeepsSavedServings() {
+        let store = makeStore()
+        let recipe = makeRecipe()
+        _ = store.add(recipe)
+
+        var page = scaled(recipe, to: recipe.baseServings * 2)
+        page.rating = 4
+        store.sync(page)
+
+        #expect(store.recipes.first?.rating == 4)
+        #expect(store.recipes.first?.currentServings == recipe.baseServings)
+    }
+
+    @Test("a photo saved at doubled servings leaves the saved servings alone, in memory and on disk")
+    func saveKeepsSavedServings() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let store = RecipeStore(persistence: persistence)
+        let recipe = makeRecipe()
+        _ = store.add(recipe)
+
+        var page = scaled(recipe, to: recipe.baseServings * 2)
+        page.photoNames = ["RecipeImages/cook.jpg"]
+        #expect(store.save(page))
+
+        #expect(store.recipes.first?.photoNames == ["RecipeImages/cook.jpg"])
+        #expect(store.recipes.first?.currentServings == recipe.baseServings)
+        let onDisk = try #require(persistence.fetchRecipe(withId: recipe.id))
+        #expect(onDisk.currentServings == recipe.baseServings)
+    }
+
+    @Test("a recipe saved doubled goes back to its own servings when saved at them")
+    func saveAtOwnServingsClearsAnOldScale() {
+        let store = makeStore()
+        let recipe = makeRecipe()
+        _ = store.add(scaled(recipe, to: recipe.baseServings * 2))
+        #expect(store.recipes.first?.currentServings == recipe.baseServings * 2)
+
+        #expect(store.saveEdit(recipe))
+        #expect(store.recipes.first?.currentServings == recipe.baseServings)
+    }
+
+    @Test("an edit that changes how many the recipe serves is saved as edited")
+    func saveTakesNewBaseServings() {
+        let store = makeStore()
+        let id = UUID()
+        _ = store.add(TestFixtures.recipe(id: id, baseServings: 4))
+
+        #expect(store.saveEdit(TestFixtures.recipe(id: id, baseServings: 6, currentServings: 12)))
+        #expect(store.recipes.first?.baseServings == 6)
+        #expect(store.recipes.first?.currentServings == 12)
+    }
+
+    @Test("an open page takes library changes and keeps the servings chosen on it")
+    func pageKeepsItsServingsOnRefresh() throws {
+        let recipe = makeRecipe()
+        let page = scaled(recipe, to: recipe.baseServings * 2)
+        #expect(page.refreshed(from: [recipe]) == nil)
+
+        var rated = recipe
+        rated.rating = 5
+        let shown = try #require(page.refreshed(from: [makeRecipe(name: "Other"), rated]))
+        #expect(shown.rating == 5)
+        #expect(shown.currentServings == recipe.baseServings * 2)
+    }
+
+    @Test("an open page follows a recipe rewritten for another number of people")
+    func pageTakesNewBaseServings() throws {
+        let id = UUID()
+        let page = TestFixtures.recipe(id: id, baseServings: 4, currentServings: 8)
+        let rewritten = TestFixtures.recipe(id: id, baseServings: 6)
+        let shown = try #require(page.refreshed(from: [rewritten]))
+        #expect(shown.baseServings == 6)
+        #expect(shown.currentServings == 6)
+        #expect(page.refreshed(from: []) == nil)
+    }
+
     /// `load` fetches on a background Task; poll until it lands (bounded so a hang fails, not stalls).
     private func waitUntilLoaded(_ store: RecipeStore) async {
         for _ in 0..<200 where store.isLoading {
