@@ -175,23 +175,35 @@ enum BellPepper {
         "g": 1, "kg": UnitConversion.Weight.gramsPerKg, "oz": UnitConversion.Weight.gramsPerOunce,
         "lbs": UnitConversion.Weight.gramsPerPound,
     ]
-    /// All a recipe may say of a fresh one: its colour, its size, how it's cut. Closed on purpose: "roasted" is a jar,
-    /// "frozen" a bag, "mini" a smaller pepper, and any other food is one more thing to buy.
-    private static let freshWords: Set<String> = [
-        "bell", "pepper", "peppers", "red", "green", "yellow", "orange", "fresh", "large", "medium", "small", "and", "or",
-        "chopped", "diced", "sliced", "cubed", "julienned", "halved", "quartered", "cut", "into", "in", "roughly", "finely",
-        "thinly", "thin", "thick", "strips", "slices", "squares", "cubes", "chunks", "pieces", "rings", "cm", "inch",
-        "seeded", "deseeded", "cored", "trimmed", "washed", "seeds", "removed", "divided", "optional",
+    /// Peppers vary in size, so one a little over 120 g still does: 125 g a dinner isn't two each.
+    private static let spare = 0.25
+    /// How a recipe says a fresh one is cut. Closed on purpose: "roasted" is a jar, "frozen" a bag, and any other food is
+    /// one more thing to buy.
+    private static let cutWords: Set<String> = [
+        "fresh", "whole", "and", "or", "chopped", "diced", "sliced", "cubed", "julienned", "halved", "quartered", "cut",
+        "into", "in", "half", "very", "roughly", "finely", "thinly", "thin", "thick", "lengthways", "lengthwise", "strips",
+        "slices", "squares", "cubes", "chunks", "pieces", "rings", "cm", "inch", "seeded", "deseeded", "de", "cored",
+        "stemmed", "trimmed", "washed", "seeds", "stalk", "stem", "core", "removed", "divided", "optional",
     ]
+    /// Said before the name alone: after it, "orange" is a fruit and "3 small" a count of its own.
+    private static let coloursAndSizes: Set<String> = ["red", "green", "yellow", "orange", "large", "medium", "small"]
+    /// A jar or a frozen bag. `withoutUseNotes` drops these, so they're read from the line as written.
+    private static let keptWords: Set<String> = ["drained", "rinsed", "thawed", "defrosted"]
 
-    /// Whole peppers weighing `amount`, buying one over rather than short; nil when `written` isn't fresh bell pepper or
-    /// has no weight. The hair off keeps a scaled 120.0001 g at one.
+    /// Whole peppers weighing `amount`, never below one; nil when `written` isn't fresh bell pepper or has no weight.
     static func count(weighing amount: Double, unitKey: String, of written: String) -> Int? {
-        guard let unitGrams = gramsByUnit[unitKey] else { return nil }
+        guard let unitGrams = gramsByUnit[unitKey], isFresh(written) else { return nil }
+        return ShoppingListModel.wholeQuantity((amount * unitGrams / grams - spare).rounded(.up), unit: "")
+    }
+
+    private static func isFresh(_ written: String) -> Bool {
+        guard keptWords.isDisjoint(with: IngredientWordMatcher.words(in: written)) else { return false }
         let words = IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written))
-        guard IngredientWordMatcher.matches(textWords: words, keyword: "bell pepper"),
-              words.allSatisfy({ freshWords.contains($0) || $0.first?.isNumber == true }) else { return nil }
-        return ShoppingListModel.wholeQuantity((amount * unitGrams / grams - 0.001).rounded(.up), unit: "")
+        guard let pepper = words.firstIndex(where: { $0 == "pepper" || $0 == "peppers" }),
+              pepper > 0, words[pepper - 1] == "bell" else { return false }
+        func saysCut(_ word: String) -> Bool { cutWords.contains(word) || word.first?.isNumber == true }
+        return words[..<(pepper - 1)].allSatisfy { coloursAndSizes.contains($0) || saysCut($0) }
+            && words[(pepper + 1)...].allSatisfy(saysCut)
     }
 }
 
