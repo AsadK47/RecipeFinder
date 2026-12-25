@@ -188,12 +188,13 @@ enum BellPepper {
     /// Said before the name alone: after it, "orange" is a fruit and "3 small" a count of its own.
     private static let coloursAndSizes: Set<String> = ["red", "green", "yellow", "orange", "large", "medium", "small"]
     /// A jar or a frozen bag. `withoutUseNotes` drops these, so they're read from the line as written.
-    private static let keptWords: Set<String> = ["drained", "rinsed", "thawed", "defrosted"]
+    private static let keptWords: Set<String> = ["drained", "undrained", "jarred", "rinsed", "thawed", "defrosted"]
 
     /// Whole peppers weighing `amount`, never below one; nil when `written` isn't fresh bell pepper or has no weight.
+    /// The hair off keeps a scaled 990.0000001 g at 8 peppers.
     static func count(weighing amount: Double, unitKey: String, of written: String) -> Int? {
         guard let unitGrams = gramsByUnit[unitKey], isFresh(written) else { return nil }
-        return ShoppingListModel.wholeQuantity((amount * unitGrams / grams - spare).rounded(.up), unit: "")
+        return ShoppingListModel.wholeQuantity((amount * unitGrams / grams - spare - 0.001).rounded(.up), unit: "")
     }
 
     private static func isFresh(_ written: String) -> Bool {
