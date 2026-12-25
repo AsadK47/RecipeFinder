@@ -258,6 +258,97 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "08-reimport-menu")
     }
 
+    /// Deleting a recipe (SHIP_BAR F3, F8). Uses the seeded soup, which every launch with the switch puts back. From the
+    /// recipe's ⋯: the sheet's three controls are 44 pt to hit, and Remove Recipe closes the sheet, then the recipe, and
+    /// the list has lost it.
+    @MainActor
+    func testCaptureDeleteRecipe() {
+        let app = launchForDelete()
+        let name = app.staticTexts["1-Pot Tomato Soup"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 10), "The seeded recipe should be listed.")
+        name.tap()
+        let more = app.buttons["More actions"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5), "The recipe should show its ⋯ menu.")
+        more.tap()
+        let delete = app.buttons["Delete Recipe"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "The ⋯ menu should offer Delete Recipe.")
+        delete.tap()
+        let remove = app.buttons["Remove Recipe"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "Deleting should ask first.")
+        settle()
+        snap(app, "64-delete-recipe")
+        assertDeleteControlsReachable(app)
+
+        checkpoint(app, "before Remove Recipe")
+        assertVisibleChange(app, "Remove Recipe closes the sheet", .disappears(remove)) { remove.tap() }
+        XCTAssertTrue(more.waitForNonExistence(timeout: 3), "The deleted recipe's page should close.")
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "recipe.row").firstMatch.waitForExistence(timeout: 5),
+                      "Deleting should lead back to the list.")
+        XCTAssertFalse(name.exists, "The deleted recipe should be gone from the list.")
+    }
+
+    /// F8 at the largest text size, from the list's long-press: both answers are on screen without scrolling, the
+    /// checkbox is a scroll away, and Keep It keeps the recipe.
+    @MainActor
+    func testCaptureDeleteRecipeAtLargestTextSize() {
+        let app = launchForDelete(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        let name = app.staticTexts["1-Pot Tomato Soup"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 10), "The seeded recipe should be listed.")
+        name.press(forDuration: 1.2)
+        let delete = app.buttons["Delete Recipe"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "A long-press should offer Delete Recipe.")
+        delete.tap()
+        let keep = app.buttons["Keep It"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 5), "Deleting should ask first.")
+        settle()
+        snap(app, "65-delete-recipe-ax")
+        assertDeleteControlsReachable(app, scrollsToCheckbox: true)
+        snap(app, "66-delete-recipe-ax-scrolled")
+
+        checkpoint(app, "before Keep It")
+        assertVisibleChange(app, "Keep It closes the sheet", .disappears(keep)) { keep.tap() }
+        XCTAssertTrue(name.waitForExistence(timeout: 5), "Keep It should keep the recipe.")
+    }
+
+    @MainActor
+    private func launchForDelete(_ extraArguments: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments += LaunchArgument.list(.uiTesting, .light, .seedReimportRecipe) + extraArguments
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        mainTab(app, "Recipes").tap()
+        settle()
+        return app
+    }
+
+    /// Remove Recipe and Keep It lie wholly on screen, apart from each other, 44 pt tall; so does "Don't ask me again",
+    /// after a scroll if `scrollsToCheckbox`.
+    @MainActor
+    private func assertDeleteControlsReachable(_ app: XCUIApplication, scrollsToCheckbox: Bool = false) {
+        let screen = app.windows.firstMatch.frame
+        let remove = app.buttons["Remove Recipe"], keep = app.buttons["Keep It"]
+        for button in [remove, keep] {
+            XCTAssertTrue(screen.contains(button.frame), "\(button.label) should be wholly on screen, was \(button.frame) in \(screen).")
+            XCTAssertTrue(button.isHittable, "\(button.label) should be hittable.")
+            XCTAssertGreaterThanOrEqual(button.frame.height, 44, "\(button.label) should be 44 pt tall to hit.")
+        }
+        XCTAssertFalse(remove.frame.intersects(keep.frame), "The two answers shouldn't overlap.")
+        let checkbox = app.buttons["Don't ask me again"]
+        if scrollsToCheckbox {
+            // Drag from the message, above the buttons: a drag from the middle could start on Remove Recipe.
+            let window = app.windows.firstMatch
+            for _ in 0..<6 where !(checkbox.exists && checkbox.isHittable && checkbox.frame.maxY <= remove.frame.minY) {
+                window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+                    .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)),
+                           withVelocity: .slow, thenHoldForDuration: 0.1)
+            }
+        }
+        XCTAssertTrue(checkbox.exists && checkbox.isHittable, "Don't ask me again should be reachable.")
+        XCTAssertGreaterThanOrEqual(checkbox.frame.height, 44, "Don't ask me again should be 44 pt tall to hit, was \(checkbox.frame.height).")
+        XCTAssertLessThanOrEqual(checkbox.frame.maxY, remove.frame.minY, "Don't ask me again shouldn't sit under Remove Recipe.")
+    }
+
     /// Import 2/5: the review screen's "We couldn't read this one well" banner and section highlights, opened on a
     /// deliberately poor import via the DEBUG `-show-low-confidence-import` flag (the paste path may use on-device AI).
     @MainActor
