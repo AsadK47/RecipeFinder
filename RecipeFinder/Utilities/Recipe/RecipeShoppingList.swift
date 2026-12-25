@@ -126,8 +126,6 @@ enum FreshHerb {
         "large", "medium", "small", "picked", "removed", "included", "washed", "trimmed", "and", "roughly", "coarsely",
         "finely", "very", "sliced", "snipped", "minced", "packed", "loosely", "lightly", "divided", "optional",
     ]
-    /// What joins a use to the herb ("to serve", "for the garnish").
-    private static let useOpeners: Set<String> = ["to", "for", "the"]
 
     static func isHerb(_ name: String) -> Bool { names.contains(IngredientNormalizer.strictFoodKey(name)) }
 
@@ -144,23 +142,17 @@ enum FreshHerb {
         return isHerb(herb) && saysNoOtherKind(ingredient.name, than: herb)
     }
 
-    /// Whether `written` means the leaf a bunch holds, for a line with no bunch or handful to say so. Its use is read too:
-    /// "crushed, to serve" may be the seed, and "for the chopped salad" chops the salad.
+    /// Whether `written` means the leaf a bunch holds, for a line with no bunch or handful to say so.
     static func saysLeaf(_ written: String, of herb: String) -> Bool {
-        let words = IngredientWordMatcher.words(in: written)
-        return !leafWords.isDisjoint(with: words)
-            && words.allSatisfy { useOpeners.contains($0) || goesWithABunch($0, of: herb) }
+        saysNoOtherKind(written, than: herb) && !leafWords.isDisjoint(with: IngredientWordMatcher.words(in: written))
     }
 
     /// Whether every word of `written` but `herb` and its use is one a fresh bunch goes with ("small (36g)"). Another
     /// herb isn't: "mint, basil" is more than mint.
     static func saysNoOtherKind(_ written: String, than herb: String) -> Bool {
-        IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written))
-            .allSatisfy { goesWithABunch($0, of: herb) }
-    }
-
-    private static func goesWithABunch(_ word: String, of herb: String) -> Bool {
-        word == herb.nameKey || leafWords.contains(word) || otherWords.contains(word) || word.first?.isNumber == true
+        IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written)).allSatisfy {
+            $0 == herb.nameKey || leafWords.contains($0) || otherWords.contains($0) || $0.first?.isNumber == true
+        }
     }
 }
 
