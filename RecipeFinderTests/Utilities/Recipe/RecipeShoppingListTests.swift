@@ -108,7 +108,7 @@ import Foundation
                       ("basil leaves, chopped", "tbsp", "Basil Leaves"), ("dried thyme or oregano", "tsp", "Thyme Or Oregano"),
                       ("dried oregano", "tsp", "Oregano"), ("dried bay leaf", "", "Bay Leaf"),
                       ("red chillies", "", "Red Chillies"), ("red chillies, washed and dried", "", "Red Chillies"),
-                      ("dried cranberries", "g", "Cranberries")])
+                      ("dried cranberries", "g", "Cranberries"), ("dried kashmiri chillies", "", "Kashmiri Chillies")])
     func everythingElseKeepsItsName(written: String, unit: String, listed: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 1, unit: unit)))
         #expect(item.name == listed)

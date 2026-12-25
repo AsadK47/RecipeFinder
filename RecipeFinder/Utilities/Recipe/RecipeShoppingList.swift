@@ -31,7 +31,7 @@ enum RecipeShoppingList {
     /// A grocery line: normalized buy-name, whole-number quantity (1 to the most a line holds) and unit, for the recipe scaled by
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
     static func item(from ingredient: Ingredient, scaleFactor: Double = 1) -> Line? {
-        let buyName = IngredientNormalizer.normalize(ingredient.mainIngredientName)
+        let buyName = SoldDried.name(of: ingredient) ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
         // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.
         let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
         guard !name.isEmpty else { return nil }
@@ -164,6 +164,31 @@ enum FreshHerb {
 
     private static func goesWithABunch(_ word: String, of herb: String) -> Bool {
         word == herb.nameKey || leafWords.contains(word) || otherWords.contains(word) || word.first?.isNumber == true
+    }
+}
+
+/// Herbs and chillies sold fresh and dried, on two shelves: the dried one keeps the "dried" that a buy name drops.
+/// Closed on purpose, with no oregano or Kashmiri chilli: recipes write the plain name for the dried one, so naming it
+/// would list it twice.
+enum SoldDried {
+    private static let herbs: Set<String> = ["basil", "mint", "parsley", "rosemary", "thyme"]
+    private static let chillies: Set<String> = ["chilli", "chillies", "chili", "chilies", "chile", "chiles"]
+    /// What a note after the name may say of a dried herb ("rosemary, dried and crushed").
+    private static let noteWords: Set<String> = ["dried", "and", "crushed", "rubbed"]
+
+    /// "Dried Basil" for "dried basil leaves, crushed"; nil for any other food, or when it may be fresh.
+    static func name(of ingredient: Ingredient) -> String? {
+        let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
+        guard let written = parts.first else { return nil }
+        let food = written.filter { !["dried", "leaf", "leaves"].contains($0) }
+        guard let last = food.last else { return nil }
+        let isHerb = food.count == 1 && herbs.contains(last)
+        guard isHerb || (chillies.contains(last) && food.dropLast().allSatisfy { $0 == "red" }) else { return nil }
+        // A bunch "washed, dried" is fresh, so only a spoonful or no amount counts as dried by a note.
+        let isDriedByNote = parts.count > 1 && parts[1].first == "dried" && noteWords.isSuperset(of: parts[1])
+            && RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
+        guard written.contains("dried") || isDriedByNote else { return nil }
+        return "Dried " + food.joined(separator: " ").capitalized
     }
 }
 

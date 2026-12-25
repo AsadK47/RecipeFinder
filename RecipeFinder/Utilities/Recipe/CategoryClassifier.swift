@@ -300,6 +300,12 @@ enum CategoryClassifier {
         "dry chili", "dry red chili", "dried red chili", "kashmiri chili", "kashmiri red chili", "gochugaru", "pul biber",
     ]
 
+    /// Herbs sold dried, one word like `driedChillies`: the jar isn't with the fresh leaf, "chicken with dried thyme" is chicken.
+    private static let driedHerbs: Set<String> = [
+        "dried basil", "dried dill", "dried mint", "dried oregano", "dried parsley", "dried rosemary", "dried sage",
+        "dried tarragon", "dried thyme",
+    ]
+
     // Built once — avoids rebuilding on every categorize() call. The longest matching keyword wins; on a tie in
     // length the earlier rule wins, so the order still settles single words ("bread" is Bakery, not Grains & Pasta).
     private static let categorizationRules: [(String, [String])] = [
@@ -312,6 +318,8 @@ enum CategoryClassifier {
         ("Poultry",                   kitchenIngredientKeywords["Poultry"]                  ?? []),
         ("Seafood",                   kitchenIngredientKeywords["Seafood"]                  ?? []),
         ("Meat",                      kitchenIngredientKeywords["Meat"]                     ?? []),
+        // Just ahead of the fresh herbs, behind the foods they flavour.
+        ("Dried Spices & Seasonings", driedHerbs.sorted()),
         ("Herbs & Fresh Spices",      kitchenIngredientKeywords["Herbs & Fresh Spices"]     ?? []),
         ("Dried Spices & Seasonings", kitchenIngredientKeywords["Dried Spices & Seasonings"] ?? []),
         ("Nuts & Seeds",              kitchenIngredientKeywords["Nuts & Seeds"]             ?? []),
@@ -475,11 +483,15 @@ enum CategoryClassifier {
         mostSpecificMatch(in: itemWords)?.category
     }
 
+    private static func countsAsOneWord(_ keyword: String) -> Bool {
+        driedChillies.contains(keyword) || driedHerbs.contains(keyword)
+    }
+
     private static func mostSpecificMatch(in itemWords: [String]) -> (category: String, keyword: String, length: Int)? {
         var best: (category: String, keyword: String, length: Int)?
         for (category, keywords) in categorizationRules {
             for keyword in keywords where IngredientWordMatcher.matches(textWords: itemWords, keyword: keyword) {
-                let length = driedChillies.contains(keyword) ? 1 : IngredientWordMatcher.words(in: keyword).count
+                let length = countsAsOneWord(keyword) ? 1 : IngredientWordMatcher.words(in: keyword).count
                 if length > (best?.length ?? 0) { best = (category, keyword, length) }
             }
         }
