@@ -331,9 +331,7 @@ import Foundation
         ([(1, "tsp", "Garlic"), (1, "head", "Garlic")], ["Garlic 1 head"]),
         ([(1, "tsp", "Garlic Powder"), (3, "clove", "Garlic")], ["Garlic Powder 1 ", "Garlic 3 clove"]),
         ([(1, "tsp", "Garlic"), (3, "clove", "Black Garlic")], ["Garlic 1 ", "Black Garlic 3 clove"]),
-        // Shops sell fresh herbs by the bunch, about two handfuls.
-        ([(1, "bunch", "Coriander"), (2, "handfuls", "Coriander")], ["Coriander 2 bunch"]),
-        ([(1, "handful", "Coriander"), (1, "bunch", "Coriander")], ["Coriander 2 bunch"]),
+        // Only the leaf is sold by the bunch.
         ([(1, "handful", "Coriander Powder"), (1, "bunch", "Coriander")], ["Coriander Powder 1 handful", "Coriander 1 bunch"]),
         // One word, two products: herbs, spices and pieces list apart.
         ([(1, "tsp", "Coriander"), (1, "bunch", "Coriander")], ["Coriander 1 ", "Coriander 1 bunch"]),
@@ -381,6 +379,10 @@ import Foundation
         ("parsley, frozen, chopped", "parsley", "bunch", "Parsley"),
         ("fresh parsley, chopped", "dried parsley", "bunch", "Parsley"),
         ("coriander, whole, to serve", "coriander", "bunch", "Coriander"), ("mint, basil, chopped", "mint", "bunch", "Mint"),
+        ("coriander, crushed, to serve", "coriander", "bunch", "Coriander"),
+        ("coriander, for the chopped salad", "coriander", "bunch", "Coriander"),
+        ("coriander, for the fresh salsa", "coriander", "bunch", "Coriander"),
+        ("parsley, thawed, chopped", "parsley", "bunch", "Parsley"),
     ])
     func aSpoonfulOfAnotherKindListsApart(spoonful: String, amount: String, unit: String, listed: String) throws {
         let list = try makeList([])
@@ -409,6 +411,19 @@ import Foundation
         #expect(lines(list) == ["\(listed) 50 \(unit)"])
     }
 
+    @Test("Handfuls of a fresh herb add up with a bunch of it, whichever comes first", arguments: [
+        [(1.0, "bunch"), (2.0, "handfuls")], [(1.0, "handful"), (1.0, "bunch")],
+    ])
+    func handfulsAddUpWithABunch(amounts: [(Double, String)]) throws {
+        let ingredients = amounts.map { Ingredient(baseQuantity: $0.0, unit: $0.1, name: "Coriander") }
+        let page = try makeList([])
+        #expect(RecipeShoppingList.add(ingredients, scaleFactor: 1, to: page) == .init(added: 2))
+        #expect(lines(page) == ["Coriander 2 bunch"])
+        let collection = try makeList([])
+        collection.addIngredients(from: ingredients.map { TestFixtures.recipe(ingredients: [$0]) })
+        #expect(lines(collection) == ["Coriander 2 bunch"])
+    }
+
     @Test("A handful of a fresh herb covers a spoonful of its leaf, from the recipe page and a collection")
     func aHandfulCoversASpoonfulOfTheLeaf() throws {
         let ingredients = [Ingredient(baseQuantity: 1, unit: "tbsp", name: "coriander, finely chopped"),
@@ -419,6 +434,15 @@ import Foundation
         let collection = try makeList([])
         collection.addIngredients(from: [TestFixtures.recipe(ingredients: ingredients)])
         #expect(lines(collection) == ["Coriander 1 bunch"])
+    }
+
+    @Test("A bunch already to buy covers a spoonful of the leaf, not one that may be the seed", arguments: [
+        ("coriander, to serve", ["Coriander 1 bunch"]), ("coriander", ["Coriander 1 bunch", "Coriander 1 "]),
+    ])
+    func aListedBunchCoversTheLeaf(spoonful: String, expected: [String]) throws {
+        let list = try makeList([ShoppingListModel(name: "Coriander", quantity: 1, unit: "bunch")])
+        _ = RecipeShoppingList.add([Ingredient(baseQuantity: 1, unit: "tsp", name: spoonful)], scaleFactor: 1, to: list)
+        #expect(lines(list).sorted() == expected.sorted())
     }
 
     @Test("A spoonful leaves the same food listed in another unit alone")
