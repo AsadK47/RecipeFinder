@@ -331,6 +331,10 @@ import Foundation
         ([(1, "tsp", "Garlic"), (1, "head", "Garlic")], ["Garlic 1 head"]),
         ([(1, "tsp", "Garlic Powder"), (3, "clove", "Garlic")], ["Garlic Powder 1 ", "Garlic 3 clove"]),
         ([(1, "tsp", "Garlic"), (3, "clove", "Black Garlic")], ["Garlic 1 ", "Black Garlic 3 clove"]),
+        // Shops sell fresh herbs by the bunch, about two handfuls.
+        ([(1, "bunch", "Coriander"), (2, "handfuls", "Coriander")], ["Coriander 2 bunch"]),
+        ([(1, "handful", "Coriander"), (1, "bunch", "Coriander")], ["Coriander 2 bunch"]),
+        ([(1, "handful", "Coriander Powder"), (1, "bunch", "Coriander")], ["Coriander Powder 1 handful", "Coriander 1 bunch"]),
         // One word, two products: herbs, spices and pieces list apart.
         ([(1, "tsp", "Coriander"), (1, "bunch", "Coriander")], ["Coriander 1 ", "Coriander 1 bunch"]),
         ([(1, "tsp", "Coriander"), (30, "g", "Coriander")], ["Coriander 1 ", "Coriander 30 g"]),
@@ -371,6 +375,11 @@ import Foundation
         ("avocado oil mayonnaise", "avocado oil", "ml", "Avocado Oil"),
         ("cheese, soft", "cheese", "g", "Cheese"),
         ("garlic, dried", "garlic", "clove", "Garlic"), ("garlic, minced", "garlic, pickled", "clove", "Garlic"),
+        // A bunch is fresh, so it covers a spoonful only when the recipe means the leaf.
+        ("coriander, for the marinade", "coriander, roughly torn", "bunch", "Coriander"),
+        ("dried mint, to garnish", "mint", "bunch", "Mint"), ("coriander, ground", "coriander", "bunch", "Coriander"),
+        ("parsley, frozen, chopped", "parsley", "bunch", "Parsley"),
+        ("fresh parsley, chopped", "dried parsley", "bunch", "Parsley"),
     ])
     func aSpoonfulOfAnotherKindListsApart(spoonful: String, amount: String, unit: String, listed: String) throws {
         let list = try makeList([])
@@ -387,6 +396,9 @@ import Foundation
         ("garlic, minced, heaped, for the tarka", "garlic, large, peeled and minced", "clove", "Garlic"),
         ("garlic, minced (about 3 cloves)", "fresh garlic, for the marinade", "clove", "Garlic"),
         ("minced garlic", "garlic, crushed (8–12)", "clove", "Garlic"),
+        ("coriander, finely chopped", "coriander, large, roughly torn, stems removed", "bunch", "Coriander"),
+        ("fresh coriander, to serve", "fresh coriander, small (36g)", "bunch", "Coriander"),
+        ("coriander, to garnish", "coriander", "bunch", "Coriander"), ("fresh mint", "mint", "bunch", "Mint"),
     ])
     func aSpoonfulPreparedAnotherWayIsCovered(spoonful: String, amount: String, unit: String, listed: String) throws {
         let list = try makeList([])

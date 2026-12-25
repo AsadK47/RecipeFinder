@@ -99,6 +99,15 @@ import Testing
         #expect(toBuy.filter { $0.name == "Garlic" } == [.init(name: "Garlic", quantity: 9, unit: "clove")])
     }
 
+    /// Frame 4: one dinner needs a bunch of coriander, another handfuls and two some to serve, and it's one thing to buy.
+    @Test func groceriesListFreshCorianderOnce() {
+        let library = BundledRecipeCatalog.load()
+        let summary = WeekShoppingSummary(
+            meals: ShowcaseSeed.dinnerPlans(from: library, today: Date()), recipes: library)
+        let toBuy = WeekGroceryPlan(summary: summary, kitchenNames: []).candidates
+        #expect(toBuy.filter { $0.name == "Coriander" } == [.init(name: "Coriander", quantity: 2, unit: "bunch")])
+    }
+
     /// Frame 5 shows a timer running mid-recipe: the chosen step of tonight's dinner has a time in it and is neither
     /// the first nor the last step (the UI test steps to "Step 5 of 8").
     @Test func cookingFrameStepIsATimedMidRecipeStep() throws {
