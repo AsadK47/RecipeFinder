@@ -123,13 +123,16 @@ enum FreshHerb {
     private static let names: Set<String> = ["coriander", "cilantro", "parsley", "mint", "basil", "dill", "chives"]
     /// Words that only the leaf goes with: nobody chops or garnishes with the ground seed.
     private static let leafWords: Set<String> = [
-        "fresh", "leaf", "leaves", "stems", "stalks", "chopped", "torn", "garnish", "garnishing", "serve", "serving",
+        "fresh", "leaf", "leaves", "stem", "stems", "stalk", "stalks", "chopped", "torn", "garnish", "garnishing", "serve", "serving",
     ]
     /// What else a recipe may say of a fresh bunch: how much of it, how it's prepared. Not "whole": that may be the seed.
     private static let otherWords: Set<String> = [
         "large", "medium", "small", "picked", "removed", "included", "washed", "trimmed", "and", "roughly", "coarsely",
         "finely", "very", "sliced", "snipped", "minced", "packed", "loosely", "lightly", "divided", "optional",
+        "tender",
     ]
+    /// How a recipe names the leaves and stems a bunch comes with.
+    private static let partWords: Set<String> = ["leaf", "leaves", "stem", "stems", "stalk", "stalks", "tender", "and"]
     /// What joins a use to the herb ("to serve", "for the garnish").
     private static let useOpeners: Set<String> = ["to", "for", "the"]
 
@@ -158,10 +161,10 @@ enum FreshHerb {
         [bunch, handful].contains(RecipeShoppingList.canonicalUnitKey(unit))
     }
 
-    /// "coriander" for "coriander leaves and stems": a bunch comes with them.
+    /// "coriander" for "coriander leaves and tender stems".
     private static func withoutParts(_ name: String) -> String {
         IngredientWordMatcher.words(in: name)
-            .filter { !["leaf", "leaves", "stems", "stalks", "and"].contains($0) }
+            .filter { !partWords.contains($0) }
             .joined(separator: " ")
     }
 

@@ -39,6 +39,16 @@ struct WeekGroceryPlanTests {
         #expect(plan.candidates.map(\.name) == toBuy)
     }
 
+    /// Bought for the plan and put away, a bunch is At home as "Coriander", and the plan must not ask for it again.
+    @Test func aBunchPutAwayCoversTheLeavesItWasBoughtFor() throws {
+        let leaves = Ingredient(baseQuantity: 1, unit: "handful", name: "coriander leaves")
+        let line = try #require(RecipeShoppingList.item(from: leaves))
+        let summary = WeekShoppingSummary(items: [line], mealsCovered: 1, missingRecipeNames: [])
+        let toBuy = WeekGroceryPlan(summary: summary, kitchenNames: []).candidates.map(\.name)
+        #expect(toBuy == ["Coriander"])
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: toBuy).candidates.isEmpty)
+    }
+
     @Test("Add button counts items, singular and plural")
     func addButtonCopy() {
         let one = WeekGroceryPlan(summary: summary(["Onion"], meals: 1), kitchenNames: [])

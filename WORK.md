@@ -347,12 +347,17 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Herb leaves by the handful are the herb** (2026-12-25): "coriander leaves" or "leaves and stems" by the handful or bunch
-  lists as "Coriander" (`FreshHerb.buyName`), on the recipe page, in the plan and from a collection. Only those two units:
+  lists as "Coriander" (`FreshHerb.name`), on the recipe page, in the plan and from a collection. Only those two units:
   a cup or spoonful keeps "Leaves", because plain "coriander" by the spoon may be the seed. Rejected: folding "leaves" in
-  `IngredientNormalizer.foodKey` (a jar of basil At home would hide a recipe's fresh leaves). Accepted: "Coriander Leaves"
-  At home or listed before the update no longer covers the handful, so the plan asks once more. Pre-mortem: (1) dried,
+  `IngredientNormalizer.foodKey` (a jar of basil At home would hide every line of leaves). Accepted: a jar saved At home as
+  plain "Coriander" or "Mint" hides a handful of its leaves from the plan, as it already hid "a handful of coriander", and a
+  bunch put away hides a spoonful of plain coriander (both reviews). Rejected: matching At home by the leaf name, because a
+  bunch bought and put away as "Coriander" would be asked for again. Accepted: "Coriander Leaves" At home or listed before
+  the update no longer covers the handful, so the plan asks once more. Pre-mortem: (1) dried,
   frozen, Thai or curry leaves lose their name → `otherLeavesKeepTheirName`; (2) page and collection disagree →
-  `herbLeavesAddUpWithTheHerb`; (3) bundled names move → `BundledAisleSnapshotTests`.
+  `herbLeavesAddUpWithTheHerb`; (3) the plan asks again for a bunch just put away →
+  `aBunchPutAwayCoversTheLeavesItWasBoughtFor`. `BundledAisleSnapshotTests` has no units, so it can't see these names; both
+  reviews' port of the 34 bundled handful and bunch lines changed 4.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

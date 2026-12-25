@@ -93,7 +93,9 @@ import Foundation
     @Test(arguments: [("coriander leaves, to serve", "handful", "Coriander"), ("fresh mint leaves", "bunch", "Mint"),
                       ("coriander leaves and stems, chopped", "handful", "Coriander"),
                       ("cilantro leaves & stalks", "handfuls", "Cilantro"), ("parsley stalks", "handful", "Parsley"),
-                      ("Basil Leaves", "Bunches", "Basil")])
+                      ("Basil Leaves", "Bunches", "Basil"), ("mint leaf", "handful", "Mint"),
+                      ("coriander leaf and stem", "handful", "Coriander"), ("parsley stalk", "bunch", "Parsley"),
+                      ("cilantro leaves and tender stems", "handful", "Cilantro")])
     func leavesAndStemsOfAFreshHerbAreTheHerb(written: String, unit: String, listed: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 1, unit: unit)))
         #expect(item.name == listed)
