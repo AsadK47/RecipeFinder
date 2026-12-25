@@ -4,6 +4,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 ## In progress (open threads only)
 - 🚧 builder agent 2026-12-25 17:35 Inbox 🟡 App Store frame 4 (b), dried herbs listed as fresh (owner #31): `agent/dried-herbs-named`, `-red`.
+- 🚧 builder agent 2026-12-25 18:35 Inbox 🟡 Bay leaves (a) + (b), sizes and the "at home" count: `agent/bay-leaves-sizes`. (`agent/dried-herbs-named` is the 17:35 run's, still live at 18:38.)
 - ✅ builder agent 2026-12-25 15:35 Inbox 🐞 Shop mode's Done over the last row: `agent/shop-done-below-list` **landed** 010dd159 (green 51815837949, red 51808347004, shot 51811191342; cause of the overlap *unconfirmed*; BACKLOG Log). Leftovers `agent/shop-done-below-list`, `-red`, `-loop`.
 - ✅ builder agent 2026-12-25 16:35 Inbox 🟡 App Store frame 4 (a), chilli flakes under Produce (owner #31): `agent/chilli-flakes-aisle` **landed** 10e9c1a2 (green 51821788359, red 51816680761, shot 51821786052; BACKLOG Log). Leftovers `agent/chilli-flakes-aisle`, `-red`.
 - ✅ builder agent 2026-12-25 14:35 Inbox 🟡 App Store frame 4, Bay Leaf / Bay Leaves on two rows (owner #31): `agent/bay-leaves-once` **landed** f3bb5016 (green 51801137209, red 51801141732, shot 51800900855; BACKLOG Log). Leftovers `agent/bay-leaves-once`, `-red`.

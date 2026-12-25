@@ -382,6 +382,30 @@ struct WeekGroceryPlanTests {
         #expect(plan.skippedInKitchen == 2)
     }
 
+    @Test("A food at home counts once, however many ways the recipes write it", arguments: [
+        ([("Bay Leaf", ""), ("Bay Leaves", "")], ["Bay leaves"]),
+        ([("Bay Leaf", ""), ("Small Dried Bay Leaves", ""), ("Medium Bay Leaf", "")], ["Bay Leaf"]),
+        ([("Courgette", ""), ("Zucchini", "")], ["Courgettes"]),
+        ([("Olive Oil", ""), ("Olive Oil", "ml")], ["Olive oil", "Extra virgin olive oil"]),
+    ])
+    func aFoodAtHomeCountsOnce(needed: [(name: String, unit: String)], kitchen: [String]) {
+        let items = needed.map { line($0.name, 1, $0.unit) } + [line("Rice", 200, "g")]
+        let plan = WeekGroceryPlan(
+            summary: WeekShoppingSummary(items: items, mealsCovered: 2, missingRecipeNames: []), kitchenNames: kitchen)
+
+        #expect(plan.candidates.map(\.name) == ["Rice"])
+        #expect(plan.cardDetail == "1 item for 2 planned meals · 1 at home")
+    }
+
+    @Test("Bay leaves of any size add up on one line")
+    func bayLeavesOfAnySizeAddUp() {
+        let items = [line("Bay Leaf", 1), line("Small Bay Leaves", 2), line("Small Dried Bay Leaves", 2)]
+        let plan = WeekGroceryPlan(
+            summary: WeekShoppingSummary(items: items, mealsCovered: 3, missingRecipeNames: []), kitchenNames: [])
+
+        #expect(plan.candidates == [line("Bay Leaf", 5)])
+    }
+
     @Test("Black pepper at home isn't the peppers the plan needs; mince at home isn't beef mince")
     func differentFoodsStillToBuy() {
         let plan = WeekGroceryPlan(summary: summary(["Peppers", "Ground Beef"]), kitchenNames: ["Pepper", "Mince"])
