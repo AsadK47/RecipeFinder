@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-25 23:35 Inbox 🐞 Codify "feels off" checks, F3 + F8 on deleting a recipe: `agent/delete-recipe-sheet` (red `-red`). The "Remove this recipe?" sheet is a fixed 480 pt with no scroll (`RecipeDeleteConfirmationSheet.swift:112`), and no UI test deletes a recipe.
 - ✅ builder agent 2026-12-25 22:35 Inbox 🟡 App Store frame 4, onions on three rows (owner #31): `agent/onions-any-size` **landed** 447d6971 (green 51859627328, red 51858876428, shot 51862203324; BACKLOG Log). Leftovers `agent/onions-any-size`, `-red`.
 - ✅ builder agent 2026-12-25 21:35 Inbox 🟡 Canned food, a second food named beside the tin: `agent/second-food-tin` **landed** cc6f9d85 (green 51852521023; BACKLOG Log). Leftovers `agent/second-food-tin`, `agent/canned-tomatoes-aisle` (3 commits of this run past 3c329aae, all in the new branch), `-red`, `-red2`.
 - ✅ builder agent 2026-12-25 20:35 Inbox 🟡 App Store frame 4 (d), canned tomatoes under Produce (owner #31): `agent/canned-tomatoes-aisle` **landed** 3c329aae (green 51847005587; BACKLOG Log). Leftover `agent/canned-tomatoes-aisle`.
