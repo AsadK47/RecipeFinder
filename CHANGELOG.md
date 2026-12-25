@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · Your plan shows at every store · f458d805
+- For you: when Groceries is showing Lidl and everything on your list is set to Tesco, the food your plan needs now appears there too, ready to add in one tap, and so does "Still got the chicken breast?".
+- Behind the build: a new test walks through both cards at an empty store, and the screenshot tool learned to start its test phone the way our other tests do.
+
 ## 2026-12-24 · Your plan's groceries land at the store you're in · f2bbb65f
 - For you: when Groceries is showing Lidl and your onions are down for Tesco, adding what your plan needs now puts the missing onions on Lidl's list, and your Tesco line stays as it was.
 - Behind the build: 6 checks failed on the old code before passing on the new, and a port of the rules was run on 200,000 random lists to check that nothing is bought twice on one device.
