@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · One line for bay leaves · f3bb5016
+- For you: when one dinner needs a bay leaf and another needs bay leaves, Groceries now adds them up on one line, and the same goes for curry, pandan and lime leaves.
+- Behind the build: 4 tests failed on the old code before passing on the new, and a review caught Put away updating the wrong line when both spellings were At home.
+
 ## 2026-12-25 · One line for bell peppers · c2f297c1
 - For you: when one dinner needs 2 red bell peppers and another needs 227 g of them, Groceries now adds them up and lists whole peppers on one line, ready to pick up.
 - Behind the build: 8 checks failed on the old code before passing on the new, and two reviews caught early versions listing jarred peppers as fresh.
