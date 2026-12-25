@@ -325,6 +325,12 @@ import Foundation
         ([(0, "", "Olive Oil"), (0.5, "cup", "Olive Oil")], ["Olive Oil 1 cup"]),
         ([(1, "tbsp", "Plain Flour"), (300, "g", "All-Purpose Flour")], ["All-Purpose Flour 300 g"]),
         ([(1, "tbsp", "Butter"), (2, "stick", "Butter")], ["Butter 1 ", "Butter 2 stick"]),
+        // Garlic by the clove or head is what a spoonful of it is chopped from.
+        ([(1, "tbsp", "Garlic"), (3, "clove", "Garlic")], ["Garlic 3 clove"]),
+        ([(3, "cloves", "Garlic"), (1, "tsp", "Garlic")], ["Garlic 3 cloves"]),
+        ([(1, "tsp", "Garlic"), (1, "head", "Garlic")], ["Garlic 1 head"]),
+        ([(1, "tsp", "Garlic Powder"), (3, "clove", "Garlic")], ["Garlic Powder 1 ", "Garlic 3 clove"]),
+        ([(1, "tsp", "Garlic"), (3, "clove", "Black Garlic")], ["Garlic 1 ", "Black Garlic 3 clove"]),
         // One word, two products: herbs, spices and pieces list apart.
         ([(1, "tsp", "Coriander"), (1, "bunch", "Coriander")], ["Coriander 1 ", "Coriander 1 bunch"]),
         ([(1, "tsp", "Coriander"), (30, "g", "Coriander")], ["Coriander 1 ", "Coriander 30 g"]),
@@ -364,6 +370,7 @@ import Foundation
         ("sugar, brown", "sugar, caster", "g", "Sugar"), ("milk (powder)", "milk", "ml", "Milk"),
         ("avocado oil mayonnaise", "avocado oil", "ml", "Avocado Oil"),
         ("cheese, soft", "cheese", "g", "Cheese"),
+        ("garlic, dried", "garlic", "clove", "Garlic"), ("garlic, minced", "garlic, pickled", "clove", "Garlic"),
     ])
     func aSpoonfulOfAnotherKindListsApart(spoonful: String, amount: String, unit: String, listed: String) throws {
         let list = try makeList([])
@@ -377,6 +384,9 @@ import Foundation
         ("butter, melted, for brushing", "butter, softened", "g", "Butter"),
         ("extra virgin olive oil", "olive oil", "ml", "Olive Oil"),
         ("milk, for the glaze", "milk, lukewarm", "ml", "Milk"),
+        ("garlic, minced, heaped, for the tarka", "garlic, large, peeled and minced", "clove", "Garlic"),
+        ("garlic, minced (about 3 cloves)", "fresh garlic, for the marinade", "clove", "Garlic"),
+        ("minced garlic", "garlic, crushed (8–12)", "clove", "Garlic"),
     ])
     func aSpoonfulPreparedAnotherWayIsCovered(spoonful: String, amount: String, unit: String, listed: String) throws {
         let list = try makeList([])
