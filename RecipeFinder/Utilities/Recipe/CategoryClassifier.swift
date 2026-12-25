@@ -183,9 +183,7 @@ enum CategoryClassifier {
             "peppercorn", "black pepper", "white pepper", "szechuan pepper",
             "star anise", "fennel seed", "caraway", "anise seed", "mustard seed",
             "fenugreek", "nigella", "saffron", "vanilla bean", "cinnamon stick",
-            "dried chili", "dried red chili", "dry red chili", "kashmiri chili", "ground chili",
-            "chili flake", "crushed chili", "crushed red chili", "gochugaru", "pul biber",
-            "ancho", "chipotle", "guajillo", "chile de arbol",
+            "dried chili", "ancho", "chipotle", "guajillo", "chile de arbol",
             "garam masala", "curry powder", "tikka masala", "tandoori masala",
             "za'atar", "ras el hanout", "baharat", "berbere", "dukkah", "sumac",
             "chinese five spice", "shichimi togarashi", "furikake",
@@ -295,6 +293,13 @@ enum CategoryClassifier {
         ("Sauces & Condiments",       ["paste", "sauce"]),
     ]
 
+    /// Chillies sold dried. Each counts as one word against other keywords, because it only says which chilli: enough to
+    /// beat the fresh "chili", not the food it flavours ("crushed chilli oil", "chicken with chilli flakes").
+    private static let driedChillies: Set<String> = [
+        "chili flake", "chili thread", "crushed chili", "crushed red chili", "ground chili", "ground red chili",
+        "dry chili", "dry red chili", "dried red chili", "kashmiri chili", "kashmiri red chili", "gochugaru", "pul biber",
+    ]
+
     // Built once — avoids rebuilding on every categorize() call. The longest matching keyword wins; on a tie in
     // length the earlier rule wins, so the order still settles single words ("bread" is Bakery, not Grains & Pasta).
     private static let categorizationRules: [(String, [String])] = [
@@ -315,6 +320,8 @@ enum CategoryClassifier {
         ("Produce",                   ["lemon juice", "lime juice"]),
         ("Beverages",                 ["juice", "water", "soda", "coffee", "tea", "beer", "wine",
                                        "vodka", "whiskey", "rum", "lemonade", "smoothie"]),
+        // Just ahead of the fresh "chili", behind the foods it flavours.
+        ("Dried Spices & Seasonings", driedChillies.sorted()),
         ("Produce",                   (kitchenIngredientKeywords["Fruits"]     ?? []) +
                                       (kitchenIngredientKeywords["Vegetables"] ?? [])),
         ("Oils & Fats",               kitchenIngredientKeywords["Oils & Fats"]              ?? []),
@@ -472,7 +479,7 @@ enum CategoryClassifier {
         var best: (category: String, keyword: String, length: Int)?
         for (category, keywords) in categorizationRules {
             for keyword in keywords where IngredientWordMatcher.matches(textWords: itemWords, keyword: keyword) {
-                let length = IngredientWordMatcher.words(in: keyword).count
+                let length = driedChillies.contains(keyword) ? 1 : IngredientWordMatcher.words(in: keyword).count
                 if length > (best?.length ?? 0) { best = (category, keyword, length) }
             }
         }
