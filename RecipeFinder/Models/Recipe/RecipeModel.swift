@@ -179,7 +179,8 @@ struct RecipeModel: Identifiable, Codable, Hashable {
     
     var scaleFactor: Double {
         // A zero base would make this infinite; Int(infinity) traps downstream in FractionFormatter.
-        guard baseServings > 0 else { return 1.0 }
+        // Zero current servings is the store's default for a row that never had any, not a wish for none.
+        guard baseServings > 0, currentServings > 0 else { return 1.0 }
         return Double(currentServings) / Double(baseServings)
     }
     
@@ -303,9 +304,19 @@ struct RecipeModel: Identifiable, Codable, Hashable {
 }
 
 extension RecipeModel {
-    /// What an open recipe page should show once the library changes; nil when it already shows it.
+    /// This version of the recipe at `other`'s servings. When the two serve a different number to begin with, the recipe
+    /// was rewritten, so it keeps its own.
+    func keepingServings(of other: RecipeModel) -> RecipeModel {
+        guard baseServings == other.baseServings else { return self }
+        var kept = self
+        kept.currentServings = other.currentServings
+        return kept
+    }
+
+    /// What an open recipe page should show once the library changes, at the servings chosen on it (the library never
+    /// holds those); nil when it already shows it.
     func refreshed(from library: [RecipeModel]) -> RecipeModel? {
-        guard let fresh = library.first(where: { $0.id == id }), fresh != self else { return nil }
+        guard let fresh = library.first(where: { $0.id == id })?.keepingServings(of: self), fresh != self else { return nil }
         return fresh
     }
 

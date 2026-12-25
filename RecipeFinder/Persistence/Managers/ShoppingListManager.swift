@@ -168,9 +168,9 @@ final class ShoppingListManager: ShoppingListManaging {
         if merged != stores { saveStores(merged) }
     }
 
-    /// Adds a recipe's ingredients, merging duplicates by name, in the amounts the recipe page adds. Names stay as
-    /// written but for a closing note ("Salt, to taste"), so one food is one line: the page's shorter buy names can drop
-    /// a food ("Salt and ground black pepper").
+    /// Adds a recipe's ingredients, merging duplicates by name, in the amounts the recipe page adds at its saved servings.
+    /// Names stay as written but for a closing note ("Salt, to taste"), so one food is one line: the page's shorter buy
+    /// names can drop a food ("Salt and ground black pepper").
     @discardableResult
     func addIngredients(from recipe: RecipeModel) -> RecipeShoppingList.AddResult {
         RecipeShoppingList.add([Self.groceryLines(of: recipe)], to: self).first ?? RecipeShoppingList.AddResult()
@@ -178,7 +178,7 @@ final class ShoppingListManager: ShoppingListManaging {
 
     private static func groceryLines(of recipe: RecipeModel) -> [RecipeShoppingList.Line] {
         recipe.ingredients.filter { !$0.name.trimmed.isEmpty }.map { ingredient in
-            let amount = RecipeShoppingList.amount(of: ingredient)
+            let amount = RecipeShoppingList.amount(of: ingredient, scaleFactor: recipe.scaleFactor)
             let name = IngredientNameFormatter.withoutUseNotes(ingredient.name)
             return .init(name: name, quantity: amount.quantity,
                          unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,
