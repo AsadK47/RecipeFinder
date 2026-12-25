@@ -173,6 +173,17 @@ import os
         #expect(item.dateAdded > lastWeek)
     }
 
+    /// With both names At home from before they were one food, the line bought is the one refreshed.
+    @Test(arguments: [("Zucchini", "Courgette"), ("Bay Leaf", "Bay Leaves")])
+    func putAway_refreshesTheLineNamedExactlySo(other: String, bought: String) throws {
+        let lastWeek = Date(timeIntervalSince1970: 1_700_000_000)
+        let now = lastWeek.addingTimeInterval(7 * 86_400)
+        let items = [other, bought].map { KitchenItem(name: $0, category: "Produce", dateAdded: lastWeek) }
+        let result = KitchenItem.puttingAway([bought], into: items, now: now)
+        #expect(result.names == [bought])
+        #expect(result.items.map(\.dateAdded) == [lastWeek, now])
+    }
+
     // MARK: - At home stepper bounds (one cap: `KitchenItem.maxQuantity`, also greys the row's +)
 
     @Test func stepperStopsAtTheKitchenCap() throws {
