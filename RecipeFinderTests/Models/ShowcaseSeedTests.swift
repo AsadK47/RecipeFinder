@@ -126,13 +126,15 @@ import Testing
         #expect(toBuy.filter { $0.name.hasPrefix("Bay ") } == [.init(name: "Bay Leaf", quantity: 5, unit: "")])
     }
 
-    /// Classic Beef Ragu simmers with dried basil and finishes with fresh leaves: two things to buy, so both are listed.
+    /// Classic Beef Ragu simmers with dried basil and finishes with fresh leaves: two things to buy, so both are listed,
+    /// beside the green curry's Thai basil.
     @Test func groceriesListDriedAndFreshBasil() {
         let library = BundledRecipeCatalog.load()
         let summary = WeekShoppingSummary(
             meals: ShowcaseSeed.dinnerPlans(from: library, today: Date()), recipes: library)
         let toBuy = WeekGroceryPlan(summary: summary, kitchenNames: []).candidates
-        #expect(toBuy.map(\.name).filter { $0.contains("Basil") }.sorted() == ["Basil Leaves", "Dried Basil"])
+        #expect(toBuy.map(\.name).filter { $0.contains("Basil") }.sorted()
+            == ["Basil Leaves", "Dried Basil", "Thai Basil Leaves"])
     }
 
     /// Frame 5 shows a timer running mid-recipe: the chosen step of tonight's dinner has a time in it and is neither
