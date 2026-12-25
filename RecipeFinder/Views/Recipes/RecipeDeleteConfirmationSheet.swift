@@ -5,112 +5,118 @@ struct RecipeDeleteConfirmationSheet: View {
     @Binding var dontAskAgain: Bool
     let onConfirm: () -> Void
     let onCancel: () -> Void
-    
-    
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        GeometryReader { geometry in
-            let contentMaxWidth = max(0, geometry.size.width - 48)
+        ZStack {
+            AppBackground()
 
-            ZStack {
-                AppBackground()
-                
-                VStack(spacing: 0) {
-                    RoundedRectangle(cornerRadius: AppTheme.cornerRadius3)
-                        .fill(AppTheme.subtleStroke)
-                        .frame(width: AppTheme.iconSize40, height: 5)
-                        .padding(.top, AppTheme.spacing12)
-                    
-                    VStack(spacing: AppTheme.spacing32) {
-                        IconBadge(systemName: "fork.knife.circle.fill", tint: .orange, diameter: AppTheme.width80,
-                                  iconSize: AppTheme.fontSize50, weight: .regular)
-                            .padding(.top, AppTheme.spacing20)
-                        
-                        VStack(spacing: AppTheme.spacing12) {
-                            Text("Remove this recipe?")
-                                .font(.title2)
-                                .fontWeight(.bold)
-                                .adaptiveForegroundColor()
-                                .fixedSize(horizontal: false, vertical: true)
-                            
-                            Text(recipeName.isEmpty ? "This recipe will be removed from your collection." : "\(recipeName) will be removed from your collection.")
-                                .font(.body)
-                                .adaptiveForegroundColor(opacity: AppTheme.nearSolidOpacity)
-                                .multilineTextAlignment(.center)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: contentMaxWidth)
-                            
-                            Text("This can't be undone, but you can always import it again! 📖")
-                                .font(.subheadline)
-                                .adaptiveForegroundColor(opacity: AppTheme.subduedEmphasisOpacity)
-                                .multilineTextAlignment(.center)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: contentMaxWidth)
-                                .padding(.top, AppTheme.spacing4)
-                        }
-                        .padding(.horizontal, AppTheme.spacing24)
-                    
-                        Button(action: {
-                            dontAskAgain.toggle()
-                            HapticManager.shared.selection()
-                        }) {
-                            HStack(spacing: AppTheme.spacing12) {
-                                Image(systemName: dontAskAgain ? "checkmark.square.fill" : "square")
-                                    .font(.title3)
-                                    .foregroundStyle(dontAskAgain ? AppTheme.accentColor : .white.opacity(AppTheme.mediumEmphasisOpacity))
-                                    .accessibilityHidden(true)
-                                
-                                Text("Don't ask me again")
-                                    .font(.subheadline)
-                                    .adaptiveForegroundColor()
-                                
-                                Spacer()
-                            }
-                            .frame(maxWidth: contentMaxWidth)
-                            .padding(.horizontal, AppTheme.spacing24)
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        // A custom checkbox is otherwise silent about its state in VoiceOver.
-                        .accessibilityAddTraits(dontAskAgain ? .isSelected : [])
-                        .accessibilityValue(dontAskAgain ? "On" : "Off")
+            VStack(spacing: 0) {
+                RoundedRectangle(cornerRadius: AppTheme.cornerRadius3)
+                    .fill(AppTheme.subtleStroke)
+                    .frame(width: AppTheme.iconSize40, height: 5)
+                    .padding(.top, AppTheme.spacing12)
 
-                        VStack(spacing: AppTheme.spacing12) {
-                            Button(action: {
-                                HapticManager.shared.light()
-                                onConfirm()
-                            }) {
-                                Text("Remove Recipe")
-                                    .font(.headline)
-                                    .foregroundStyle(.white)
-                                    .frame(maxWidth: contentMaxWidth)
-                                    .padding(.vertical, AppTheme.spacing16)
-                                    .background(AppTheme.destructiveFill)
-                                    .cornerRadius(AppTheme.cornerRadius12)
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            
-                            Button(action: {
-                                HapticManager.shared.light()
-                                onCancel()
-                            }) {
-                                Text("Keep It")
-                                    .font(.headline)
-                                    .adaptiveForegroundColor()
-                                    .frame(maxWidth: contentMaxWidth)
-                                    .padding(.vertical, AppTheme.spacing16)
-                                    .background(AppTheme.subtleFill)
-                                    .cornerRadius(AppTheme.cornerRadius12)
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                        }
-                        .padding(.horizontal, AppTheme.spacing24)
-                        .padding(.top, AppTheme.spacing8)
-                    }
-                    .padding(.bottom, AppTheme.spacing40)
+                // The message scrolls and the answers stay below it, so larger text can't push them off the sheet.
+                ScrollView {
+                    message
                 }
+                .scrollBounceBehavior(.basedOnSize)
+
+                answers
             }
         }
-        .presentationDetents([.height(480)])
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.height(480)])
         .presentationDragIndicator(.hidden)
+    }
+
+    private var message: some View {
+        VStack(spacing: AppTheme.spacing20) {
+            // Decoration: at the accessibility sizes its room goes to the words.
+            if !dynamicTypeSize.isAccessibilitySize {
+                IconBadge(systemName: "fork.knife.circle.fill", tint: .orange, diameter: AppTheme.width80,
+                          iconSize: AppTheme.fontSize50, weight: .regular)
+            }
+
+            VStack(spacing: AppTheme.spacing12) {
+                Text("Remove this recipe?")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .adaptiveForegroundColor()
+
+                Text(recipeName.isEmpty ? "This recipe will be removed from your collection." : "\(recipeName) will be removed from your collection.")
+                    .font(.body)
+                    .adaptiveForegroundColor(opacity: AppTheme.nearSolidOpacity)
+
+                Text("This can't be undone, but you can always import it again! 📖")
+                    .font(.subheadline)
+                    .adaptiveForegroundColor(opacity: AppTheme.subduedEmphasisOpacity)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+
+            Button(action: {
+                dontAskAgain.toggle()
+                HapticManager.shared.selection()
+            }) {
+                HStack(spacing: AppTheme.spacing12) {
+                    Image(systemName: dontAskAgain ? "checkmark.square.fill" : "square")
+                        .font(.title3)
+                        .foregroundStyle(dontAskAgain ? AppTheme.accentColor : AppTheme.textColor(opacity: AppTheme.mediumEmphasisOpacity))
+                        .accessibilityHidden(true)
+
+                    Text("Don't ask me again")
+                        .font(.subheadline)
+                        .adaptiveForegroundColor()
+
+                    Spacer()
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            // A custom checkbox is otherwise silent about its state in VoiceOver.
+            .accessibilityAddTraits(dontAskAgain ? .isSelected : [])
+            .accessibilityValue(dontAskAgain ? "On" : "Off")
+        }
+        .padding(.horizontal, AppTheme.spacing24)
+        .padding(.vertical, AppTheme.spacing16)
+    }
+
+    private var answers: some View {
+        VStack(spacing: AppTheme.spacing12) {
+            Button(action: {
+                HapticManager.shared.light()
+                onConfirm()
+            }) {
+                Text("Remove Recipe")
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, AppTheme.spacing16)
+                    .background(AppTheme.destructiveFill)
+                    .cornerRadius(AppTheme.cornerRadius12)
+            }
+            .buttonStyle(.plain)
+
+            Button(action: {
+                HapticManager.shared.light()
+                onCancel()
+            }) {
+                Text("Keep It")
+                    .font(.headline)
+                    .adaptiveForegroundColor()
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, AppTheme.spacing16)
+                    .background(AppTheme.subtleFill)
+                    .cornerRadius(AppTheme.cornerRadius12)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, AppTheme.spacing24)
+        .padding(.vertical, AppTheme.spacing12)
     }
 }
 
