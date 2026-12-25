@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · Cook for 8 tonight, keep the recipe for 4 · 97839e87
+- For you: step a recipe up to 8 servings and it stays at 8 on its page while you favourite it, rate it or add a photo, and your saved recipe keeps its own servings for next time.
+- Behind the build: 5 checks failed on the old code before passing on the new, and two reviews caught ways a photo or a trip to another tab could still change the servings.
+
 ## 2026-12-25 · One line for the oil you pour and the oil you spoon · 1328e582
 - For you: when a recipe or your plan needs 125 ml of milk and another tablespoon of it, Groceries now lists milk once, while dried mint and fresh mint each keep their own line.
 - Behind the build: we ran the rule over all 352 bundled recipes, and two reviews caught early versions merging foods that you buy separately.
