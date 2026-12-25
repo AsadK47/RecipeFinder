@@ -7,6 +7,7 @@ struct WeekGroceryPlan: Equatable {
     /// Items still to buy, in the summary's order; `quantity` is what's missing after what's on the list.
     let candidates: [WeekShoppingSummary.Item]
     let mealsCovered: Int
+    /// Foods the plan needs that are at home, each once however the recipes write or measure it.
     let skippedInKitchen: Int
     /// Things to buy (name + unit) the list already covers in full.
     let skippedOnList: Int
@@ -51,7 +52,7 @@ struct WeekGroceryPlan: Equatable {
         candidates = notListed.filter { !$0.isSpoonful(ofAny: covering) }
             .map { WeekShoppingSummary.Item(name: $0.name, quantity: $0.quantity, unit: $0.unit) }
         mealsCovered = summary.mealsCovered
-        skippedInKitchen = summary.items.count - toBuy.count
+        skippedInKitchen = inKitchen.intersection(summary.items.map { IngredientNormalizer.sameFoodKey($0.name) }).count
         skippedOnList = order.count - notListed.count
         missingKeys = Set(missing.map { Self.key(name: $0.name, unit: $0.unit) })
     }
