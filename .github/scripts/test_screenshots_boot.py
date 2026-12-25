@@ -33,6 +33,9 @@ class ScreenshotsBootTests(unittest.TestCase):
         self.assertNotRegex(steps[0], r"(?m)^\s+(- )?if:", "prepare is skipped for some device")
         self.assertIn("device: ${{ inputs.device || 'iphone' }}", steps[0])
 
+    def test_devices_main_never_caches_restart_without_their_widgets(self):
+        self.assertIn("RESTART_FRESH: ${{ inputs.device == 'iphone' || inputs.device == 'ipad' }}", ACTION.read_text())
+
     def test_step_caps_leave_the_job_time_to_publish(self):
         text = WORKFLOW.read_text()
         job, *caps = [int(m) for m in re.findall(r"timeout-minutes: (\d+)", text)]
