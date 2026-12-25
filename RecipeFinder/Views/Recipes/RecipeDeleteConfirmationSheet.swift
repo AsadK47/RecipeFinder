@@ -7,6 +7,11 @@ struct RecipeDeleteConfirmationSheet: View {
     let onCancel: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Measured, so the sheet is as tall as this recipe's name and the text size need; the system caps it at the screen.
+    @State private var messageHeight: CGFloat = 340
+    @State private var answersHeight: CGFloat = 144
+
+    private static let grabberHeight: CGFloat = 5
 
     var body: some View {
         ZStack {
@@ -15,19 +20,22 @@ struct RecipeDeleteConfirmationSheet: View {
             VStack(spacing: 0) {
                 RoundedRectangle(cornerRadius: AppTheme.cornerRadius3)
                     .fill(AppTheme.subtleStroke)
-                    .frame(width: AppTheme.iconSize40, height: 5)
+                    .frame(width: AppTheme.iconSize40, height: Self.grabberHeight)
                     .padding(.top, AppTheme.spacing12)
 
                 // The message scrolls and the answers stay below it, so larger text can't push them off the sheet.
                 ScrollView {
                     message
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { messageHeight = $0 }
                 }
                 .scrollBounceBehavior(.basedOnSize)
 
                 answers
+                    .layoutPriority(1)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { answersHeight = $0 }
             }
         }
-        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.height(480)])
+        .presentationDetents([.height(AppTheme.spacing12 + Self.grabberHeight + messageHeight + answersHeight)])
         .presentationDragIndicator(.hidden)
     }
 
