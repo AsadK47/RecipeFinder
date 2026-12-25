@@ -303,6 +303,12 @@ struct RecipeModel: Identifiable, Codable, Hashable {
 }
 
 extension RecipeModel {
+    /// What an open recipe page should show once the library changes; nil when it already shows it.
+    func refreshed(from library: [RecipeModel]) -> RecipeModel? {
+        guard let fresh = library.first(where: { $0.id == id }), fresh != self else { return nil }
+        return fresh
+    }
+
     /// True when a cook was already logged today — finishing cooking mode logs one, so the manual
     /// "Mark as Cooked" button is disabled to stop an accidental second tap double-counting.
     func wasCookedToday(now: Date = Date(), calendar: Calendar = .current) -> Bool {

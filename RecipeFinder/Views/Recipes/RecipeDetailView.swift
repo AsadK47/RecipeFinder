@@ -191,9 +191,7 @@ struct RecipeDetailView: View {
             // Reflect edits made to this recipe elsewhere (favourite/cook/rating/edit on another screen, or the
             // list beside us in iPad split view). Guard on inequality so our own writes don't loop. Deletion is
             // left as-is — navigation owns dismissal.
-            if let fresh = newRecipes.first(where: { $0.id == recipe.id }), fresh != recipe {
-                recipe = fresh
-            }
+            if let fresh = recipe.refreshed(from: newRecipes) { recipe = fresh }
         }
         .task(id: ingredientTicks.settleDeadline) {
             await settleIngredientTicks()
