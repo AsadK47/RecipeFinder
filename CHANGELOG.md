@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · One line for garlic · e231217b
+- For you: when one dinner needs 4 cloves of garlic and another needs a teaspoon of it, your plan now adds garlic to Groceries once, in cloves, while garlic powder keeps its own line.
+- Behind the build: 3 checks failed on the old code before passing on the new, and we compared the lists of all 352 bundled recipes before and after.
+
 ## 2026-12-25 · Tins are listed with the tins · 4e41a741
 - For you: add a recipe that needs a can of tomatoes or bamboo shoots and Groceries now lists it under Canned & Jarred, while fresh tomatoes stay under Produce.
 - Behind the build: 4 checks failed on the old code before passing on the new, and two reviews ran the rule over all 23 canned ingredients in the bundled recipes.
