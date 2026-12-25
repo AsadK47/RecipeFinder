@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · Two foods on one line, each in its place · cc6f9d85
+- For you: when a recipe line names two foods, like canned tomatoes and beef mince, Groceries keeps the beef with the meat, and canned peas and carrots stay with the tins.
+- Behind the build: 9 checks failed on the old code before passing on the new, and all 2,467 ingredient names in our recipes list exactly as before.
+
 ## 2026-12-25 · Canned tomatoes with the tins · 3c329aae
 - For you: canned tomatoes, mandarins, creamed corn and other tinned food now sit under Canned & Jarred in Groceries, right where you'll find them in the shop, and fresh ones stay with the fruit and vegetables.
 - Behind the build: 21 checks failed on the old code before passing on the new, and a review caught an early version calling beef mince canned when the same line mentioned canned tomatoes.
