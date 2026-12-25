@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-25 · Weighed bell peppers are bought whole (c2f297c1)
+Two dinners counted red bell peppers and one weighed them, so Groceries showed two rows. A weighed fresh bell pepper lists as whole ones at 120 g each (`NutritionDatabase`), each ingredient line rounded up past a quarter of a pepper, so 125 g is one and 151 g is two; a line can fall at most 30 g short. The words a line may use are a closed list: jars, frozen bags, minis and a second food keep their weight. Rejected: rounding every line up (five dinners of 125 g listed 10 peppers, needing 5). Accepted: a line saved in grams by an older build no longer counts toward the plan, so the plan asks for those peppers once more until that line is cleared.
+
 ## 2026-12-25 · Drinks and dishes in cans (eea362ca)
 A name that ends in a drink word ("Goose Island Ale") is a drink unless "and" or "&" joins it to a meat, poultry or fish word ("stewed steak and ale"); a brand elsewhere in the name ("Coke Zero") counts only when the rest names no food but fruit or vegetables ("Pepsi Baked Beans" stays with the tins). Soup, stew, chowder, bisque, gravy and macaroni stay with the tins whatever they're made of. Rejected: a meat word always blocking a drink (it moved "Oyster Stout"), and brands matching anywhere (it moved "Guinness Gravy"). Left for later: Put away dropping the unit, and typed "can of chickpeas".
 
