@@ -118,6 +118,7 @@ runs:
       shell: bash
       env:
         HIT: ${{ steps.simcache.outputs.cache-hit == 'true' }}
+        RESTART_FRESH: ${{ inputs.device == 'iphone' || inputs.device == 'ipad' }}   # main never caches these two
       run: |
         echo "::notice title=prepare::Boot simulator started $(date -u +%T)Z, load $(sysctl -n vm.loadavg)"
         .github/scripts/boot-simulator.sh

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Usage: boot-simulator.sh  (needs SIM; HIT=true when the device came from the booted-simulator cache;
+#   RESTART_FRESH=true restarts a device that did not, once its first boot is done, to strip the widgets it added;
 #   BOOT_LIMIT / LAUNCHD_LIMIT / QUIET_LIMIT / BOOTSTATUS_LIMIT seconds override the 180 / 420 / 240 / 600 stage caps)
 # Boots $SIM, boots out services the app never uses, and waits until it reports booted. Each stage is capped by
 # within.sh so a stall fails as a named step. On success appends SIM_READY=true and SIM_CACHE_HIT to $GITHUB_ENV.
@@ -51,17 +52,33 @@ quiet_capped() {
 }
 
 # The cached device's home screen and Today View carry widgets whose renderers peg the host (strip_sim_widgets.py).
-python3 .github/scripts/strip_sim_widgets.py "${SIM_DIR:-$HOME/Library/Developer/CoreSimulator/Devices/$SIM}" || true
-$W "${BOOT_LIMIT:-180}" "simctl boot" -- xcrun simctl boot "$SIM"
-$W "${LAUNCHD_LIMIT:-420}" "Simulator launchd" -- bash -c 'until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done'
-if [ "${HIT:-false}" = "true" ]; then
+export DEVICE_DIR="${SIM_DIR:-$HOME/Library/Developer/CoreSimulator/Devices/$SIM}"
+boot() {
+  python3 .github/scripts/strip_sim_widgets.py "$DEVICE_DIR" || true
+  $W "${BOOT_LIMIT:-180}" "simctl boot" -- xcrun simctl boot "$SIM"
+  $W "${LAUNCHD_LIMIT:-420}" "Simulator launchd" -- bash -c 'until xcrun simctl spawn "$SIM" launchctl list >/dev/null 2>&1; do sleep 2; done'
+}
+booted() { $W "${BOOTSTATUS_LIMIT:-600}" "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'; }
+
+boot
+if [ "${HIT:-false}" != "true" ] && [ "${RESTART_FRESH:-false}" = "true" ]; then
+  # A new device has no home screen to strip until its first boot writes one, widgets included: Screenshots
+  # 51704202021 stripped 0, then WidgetRenderer_Default took 83-99 % at load 325-636 and `simctl status_bar` timed out.
+  booted
+  $W "${ICONS_LIMIT:-120}" "Home screen saved" -- bash -c 'until [ -s "$DEVICE_DIR/data/Library/SpringBoard/IconState.plist" ]; do sleep 2; done' \
+    || echo "::warning title=prepare::No IconState.plist after the first boot; restarting without stripping widgets"
+  $W "${SHUTDOWN_LIMIT:-300}" "simctl shutdown" -- xcrun simctl shutdown "$SIM"
+  boot
+  HIT=migrated   # the first boot's data migration is done, so it can be quieted while it boots, like a cached device
+fi
+if [ "${HIT:-false}" != "false" ]; then
   quiet_capped
-  $W "${BOOTSTATUS_LIMIT:-600}" "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
+  booted
 else
   # Hypothesis (one sample so far): a first boot migrates data before it reports booted, and booting services out
   # mid-migration left bootstatus waiting past 600 s (job 154023602523, Xcode 27C47, the only uncached boot in 50
   # jobs). So a fresh device finishes booting first, then is quieted.
-  $W "${BOOTSTATUS_LIMIT:-600}" "Simulator bootstatus" -- bash -c 'xcrun simctl bootstatus "$SIM" -b >/dev/null'
+  booted
   quiet_capped
 fi
 # Tests start once the host settles: after a boot the load stayed 188-307 on 3 CPUs (50154896321) and xcodebuild took

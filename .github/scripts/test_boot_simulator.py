@@ -60,5 +60,61 @@ class BootSimulatorTests(unittest.TestCase):
         self.assertNotIn("sleep 600", subprocess.run(["ps", "-Ao", "args"], capture_output=True, text=True).stdout)
 
 
+# A new device writes its default home screen, widgets included, during its first boot. Each call is logged with the
+# number of widgets the device has at that moment.
+FRESH_XCRUN = textwrap.dedent("""\
+    #!/usr/bin/env python3
+    import os, plistlib, sys
+    state = os.path.join(os.environ["SIM_DIR"], "data", "Library", "SpringBoard", "IconState.plist")
+    call = sys.argv[2]
+    if call == "spawn":
+        print("PID\\tStatus\\tLabel\\n1\\t0\\tcom.apple.chronod")
+        call = sys.argv[5] if sys.argv[5] == "bootout" else ""
+    widgets = 0
+    if os.path.exists(state):
+        with open(state, "rb") as f:
+            widgets = sum("gridSize" in i for i in plistlib.load(f)["iconLists"][0])
+    if call:
+        with open(os.environ["CALLS"], "a") as f:
+            f.write(f"{call} {widgets}\\n")
+    if call == "bootstatus" and not os.path.exists(state):
+        os.makedirs(os.path.dirname(state))
+        with open(state, "wb") as f:
+            plistlib.dump({"iconLists": [["com.apple.Maps", {"gridSize": "small", "elements": []}]]}, f)
+    """)
+
+
+class FreshDeviceTests(unittest.TestCase):
+    """Screenshots 51704202021 (2026-12-25): a new Pro Max had 0 widgets to strip before its first boot, then
+    WidgetRenderer_Default took 83-99 % at load 325-636 and the status bar step timed out."""
+
+    def calls(self, **settings):
+        tmp = tempfile.mkdtemp()
+        bindir = os.path.join(tmp, "bin")
+        os.makedirs(bindir)
+        for name, text in {"xcrun": FRESH_XCRUN, "sysctl": "#!/usr/bin/env bash\necho '{ 1.00 1.00 1.00 }'\n"}.items():
+            with open(os.path.join(bindir, name), "w") as f:
+                f.write(text)
+            os.chmod(os.path.join(bindir, name), 0o755)
+        log = os.path.join(tmp, "calls")
+        env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], SIM=SIM, SIM_DIR=os.path.join(tmp, "device"),
+                   CALLS=log, GITHUB_ENV=os.path.join(tmp, "github_env"), SETTLE_LIMIT="0", ICONS_LIMIT="3", **settings)
+        result = subprocess.run(["bash", SCRIPT], cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        with open(log) as f:
+            lines = f.read().splitlines()
+        return [line for i, line in enumerate(lines) if i == 0 or line != lines[i - 1]]
+
+    def test_a_new_device_restarts_without_the_widgets_its_first_boot_added(self):
+        self.assertEqual(self.calls(HIT="false", RESTART_FRESH="true"),
+                         ["boot 0", "bootstatus 0", "shutdown 1", "boot 0", "bootout 0", "bootstatus 0"])
+
+    def test_a_cached_device_boots_once(self):
+        self.assertEqual(self.calls(HIT="true", RESTART_FRESH="true"), ["boot 0", "bootout 0", "bootstatus 0"])
+
+    def test_a_new_device_boots_once_unless_asked_to_restart(self):
+        self.assertEqual(self.calls(HIT="false"), ["boot 0", "bootstatus 0", "bootout 1"])
+
+
 if __name__ == "__main__":
     unittest.main()
