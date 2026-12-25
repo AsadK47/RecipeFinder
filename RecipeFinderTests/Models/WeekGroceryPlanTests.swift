@@ -305,6 +305,69 @@ struct WeekGroceryPlanTests {
         #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem("Baking Soda", 1)]).candidates.isEmpty)
     }
 
+    private func spoonful(_ name: String) -> WeekShoppingSummary.Item {
+        WeekShoppingSummary.Item(name: name, quantity: 1, unit: "", isCupboardMeasure: true)
+    }
+
+    @Test("A spoonful is covered by the plan's own weight or volume of that food, in either order")
+    func aSpoonfulIsCoveredByThePlansOwnAmount() {
+        for items in [[spoonful("Olive Oil"), line("Olive Oil", 500, "ml")],
+                      [line("Olive Oil", 500, "ml"), spoonful("Olive Oil")]] {
+            let summary = WeekShoppingSummary(items: items, mealsCovered: 2, missingRecipeNames: [])
+            let plan = WeekGroceryPlan(summary: summary, kitchenNames: [])
+            #expect(plan.candidates == [line("Olive Oil", 500, "ml")])
+            #expect(plan.skippedOnList == 0)
+            #expect(plan.skippedInKitchen == 0)
+        }
+    }
+
+    @Test("A spoonful is covered by a weight or volume of the food on the list, to buy or bought", arguments: [false, true])
+    func aSpoonfulIsCoveredByTheList(isTicked: Bool) {
+        let summary = WeekShoppingSummary(items: [spoonful("Olive Oil")], mealsCovered: 1, missingRecipeNames: [])
+        let plan = WeekGroceryPlan(
+            summary: summary, kitchenNames: [], listItems: [listItem("Olive Oil", 500, "ml", checked: isTicked)])
+        #expect(plan.candidates.isEmpty)
+        #expect(plan.skippedOnList == 1)
+    }
+
+    @Test("A spoonful isn't covered by another food, nor an amount by the same food in another unit")
+    func aSpoonfulOfAnotherFoodIsStillToBuy() {
+        let items = [spoonful("Caster Sugar"), line("White Sugar", 200, "g"), line("Flour", 2, "cups")]
+        let summary = WeekShoppingSummary(items: items, mealsCovered: 1, missingRecipeNames: [])
+        let plan = WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem("Flour", 200, "g")])
+        #expect(plan.candidates.map(\.name) == ["Caster Sugar", "White Sugar", "Flour"])
+    }
+
+    @Test("A spoonful stays to buy when the plan's amount is covered by a food that isn't quite the same")
+    func aSpoonfulNeedsAnAmountThatEndsUpListed() {
+        let summary = WeekShoppingSummary(
+            items: [line("White Sugar", 200, "g"), spoonful("White Sugar")], mealsCovered: 1, missingRecipeNames: [])
+        let plan = WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem("Caster Sugar", 200, "g")])
+        #expect(plan.candidates == [line("White Sugar", 1)])
+    }
+
+    @Test("Dried and fresh of one herb both reach the plan")
+    func driedAndFreshAreBothToBuy() {
+        let recipe = TestFixtures.recipe(ingredients: [
+            Ingredient(baseQuantity: 1, unit: "tbsp", name: "dried mint"), Ingredient(baseQuantity: 1, unit: "bunch", name: "mint"),
+        ])
+        let items = recipe.ingredients.compactMap { RecipeShoppingList.item(from: $0) }
+        let plan = WeekGroceryPlan(
+            summary: WeekShoppingSummary(items: items, mealsCovered: 1, missingRecipeNames: []), kitchenNames: [])
+        #expect(plan.candidates == [line("Mint", 1), line("Mint", 1, "bunch")])
+    }
+
+    @Test("After Not now, a spoonful that loses its cover doesn't bring the card back")
+    func aDismissedSpoonfulStaysDismissed() {
+        let both = WeekShoppingSummary(
+            items: [line("Olive Oil", 500, "ml"), spoonful("Olive Oil")], mealsCovered: 2, missingRecipeNames: [])
+        let left = WeekShoppingSummary(items: [spoonful("Olive Oil")], mealsCovered: 1, missingRecipeNames: [])
+        let dismissed = WeekGroceryPlan(summary: both, kitchenNames: [])
+        let now = WeekGroceryPlan(summary: left, kitchenNames: [])
+        #expect(now.candidates == [line("Olive Oil", 1)])
+        #expect(!now.needsMore(than: dismissed))
+    }
+
     @Test("Empty plan has nothing to add")
     func emptyPlan() {
         #expect(WeekGroceryPlan.empty.candidates.isEmpty)
