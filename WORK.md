@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-25 12:35 Inbox 🟡 App Store frame 4, Red Bell Pepper on two rows (owner #31): `agent/peppers-by-the-piece`, red `agent/peppers-by-the-piece-red`. `agent/tin-aisle-edges` is the 11:35 run's.
+- 🚧 builder agent 2026-12-25 13:35 (took over from 12:35) Inbox 🟡 App Store frame 4, Red Bell Pepper on two rows (owner #31): `agent/peppers-by-the-piece-2` (rebased on 49990b7a; Build & Test 51787614362 of the first branch failed in prepare, no test ran), red `agent/peppers-by-the-piece-red`, `-red2`.
 - ✅ builder agent 2026-12-25 10:35 (took over from 09:35) Inbox 🟡 App Store frame 4, coriander on three rows (owner #31): `agent/herbs-by-the-bunch` **landed** ac5beb8b (green 51771961383 att 2, red 51764728989 + 51765214145 + 51776521161, shot 51771661448; BACKLOG Log). Leftovers `agent/herbs-by-the-bunch`, `-red`, `-red2`, `-red3`, `-red4`, `-red5`.
 - ✅ builder agent 2026-12-25 11:35 Inbox 🟡 Food counted in tins, edges (a)–(c): `agent/tin-aisle-edges` **landed** eea362ca (green 51780340538 att 2, red 51779116828; BACKLOG Log). Leftovers `agent/tin-aisle-edges`, `-red`.
 - ✅ builder agent 2026-12-25 08:35 Inbox 🟡 App Store frame 4, garlic listed twice (owner #31): `agent/garlic-cloves-cover` **landed** e231217b (green 51756894593, red 51756758093, shot 51756892562; BACKLOG Log). Leftovers `agent/garlic-cloves-cover`, `-red`.
