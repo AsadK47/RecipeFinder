@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · Tins are listed with the tins · 4e41a741
+- For you: add a recipe that needs a can of tomatoes or bamboo shoots and Groceries now lists it under Canned & Jarred, while fresh tomatoes stay under Produce.
+- Behind the build: 4 checks failed on the old code before passing on the new, and two reviews ran the rule over all 23 canned ingredients in the bundled recipes.
+
 ## 2026-12-25 · Cook for 8 tonight, keep the recipe for 4 · 97839e87
 - For you: step a recipe up to 8 servings and it stays at 8 on its page while you favourite it, rate it or add a photo, and your saved recipe keeps its own servings for next time.
 - Behind the build: 5 checks failed on the old code before passing on the new, and two reviews caught ways a photo or a trip to another tab could still change the servings.
