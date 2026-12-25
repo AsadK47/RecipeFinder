@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-25 · Fresh herbs by the bunch · ac5beb8b
+- For you: when one dinner needs a bunch of coriander, another a handful and a third some to serve, your plan now adds it to Groceries once, in bunches, while ground coriander keeps its own line.
+- Behind the build: 7 new tests cover it, and two reviews both caught a bunch hiding crushed coriander seed, which now stays on your list.
+
 ## 2026-12-25 · One line for garlic · e231217b
 - For you: when one dinner needs 4 cloves of garlic and another needs a teaspoon of it, your plan now adds garlic to Groceries once, in cloves, while garlic powder keeps its own line.
 - Behind the build: 3 checks failed on the old code before passing on the new, and we compared the lists of all 352 bundled recipes before and after.
