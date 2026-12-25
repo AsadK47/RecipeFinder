@@ -34,7 +34,7 @@ enum CategoryClassifier {
 
     /// The one category name to store for `itemName`: known names pass through, catalog/legacy names are mapped, and
     /// anything else is classified from the name — so the same food never lands in two parallel groups.
-    static func normalizedCategory(_ category: String?, for itemName: String) -> String {
+    static func normalizedCategory(_ category: String?, for itemName: String, unit: String = "") -> String {
         guard let category = category?.trimmed, !category.isEmpty else { return categorize(itemName) }
         if knownCategories.contains(category) { return category }
         if let alias = categoryAliases[category] {
