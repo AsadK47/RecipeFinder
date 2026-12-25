@@ -33,7 +33,8 @@ enum CategoryClassifier {
     ]
 
     /// The one category name to store for `itemName`: known names pass through, catalog/legacy names are mapped, and
-    /// anything else is classified from the name and how it's counted, so the same food never lands in two parallel groups.
+    /// anything else is classified from the name and how it's counted, so the same food bought the same way
+    /// never lands in two parallel groups (a tin of tomatoes and fresh ones do).
     static func normalizedCategory(_ category: String?, for itemName: String, unit: String = "") -> String {
         guard let category = category?.trimmed, !category.isEmpty else { return categorize(itemName, unit: unit) }
         if knownCategories.contains(category) { return category }
@@ -360,6 +361,8 @@ enum CategoryClassifier {
     /// `categorize`, but food counted in tins is Canned & Jarred: a recipe line keeps "can" in its unit, not its name.
     static func categorize(_ itemName: String, unit: String) -> String {
         guard RecipeShoppingList.canonicalUnitKey(unit) == "can" else { return categorize(itemName) }
+        // Read before the cut below, which would drop it: "raspberries in syrup, frozen".
+        if categorize(itemName) == "Frozen" { return "Frozen" }
         // What it's packed in isn't the food: "pineapple in juice" is no drink.
         var food = foodClause(of: itemName.lowercased())
         for marker in [" in ", " with "] {
@@ -371,8 +374,9 @@ enum CategoryClassifier {
     }
 
     /// Aisles whose food stays when it comes in a tin: a can of beer, condensed milk, cooking spray, baking powder.
+    /// Not Sweeteners: in a tin they flavour the food ("brown sugar baked beans").
     private static let aislesKeptInTins: Set<String> = [
-        "Beverages", "Dairy & Eggs", "Oils & Fats", "Sweeteners", "Baking Supplies", "Frozen",
+        "Beverages", "Dairy & Eggs", "Oils & Fats", "Baking Supplies",
     ]
 
     /// Drinks sold in cans that the name's keywords miss.

@@ -391,6 +391,8 @@ struct CategoryClassifierTinUnitTests {
         ("Corned Beef", "tin"),
         ("Chicken Stock or Beer", "can"),
         ("(400g) chopped tomatoes", "tin"),
+        ("Brown Sugar Baked Beans", "can"),
+        ("No-Sugar-Added Peaches", "can"),
     ])
     func foodInTins(name: String, unit: String) {
         #expect(CategoryClassifier.normalizedCategory(nil, for: name, unit: unit) == "Canned & Jarred")
@@ -408,6 +410,9 @@ struct CategoryClassifierTinUnitTests {
         ("Whipped Cream", "can", "Dairy & Eggs"),
         ("Condensed Milk", "tin", "Dairy & Eggs"),
         ("Cooking Spray", "can", "Oils & Fats"),
+        ("(397g) condensed milk", "tin", "Dairy & Eggs"),
+        ("Frozen Peas", "can", "Frozen"),
+        ("Raspberries in Syrup, Frozen", "can", "Frozen"),
         ("cake tin, greased", "", "Other"),
     ])
     func notTinnedFood(name: String, unit: String, expected: String) {
