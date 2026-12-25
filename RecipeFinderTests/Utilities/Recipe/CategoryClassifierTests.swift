@@ -350,7 +350,8 @@ struct CategoryClassifierSpecificityTests {
     @Test("Dried, ground and crushed chillies sit with the dried spices", arguments: [
         "Crushed Red Chilli Flakes", "Chilli Flakes", "red chili flakes, optional", "Garlic and Chilli Flakes",
         "Crushed Chillies", "Crushed Red Chillies", "Ground Chilli", "Dried Red Chillies", "Whole Dried Red Chillies",
-        "Dry Red Chillies", "Kashmiri Chillies", "Gochugaru", "Pul Biber",
+        "Dry Red Chillies", "Dry Chillies", "Kashmiri Chillies", "Kashmiri Red Chillies", "Ground Red Chilli",
+        "Chilli Threads", "Gochugaru", "Pul Biber",
     ])
     func driedChilliesAreSpices(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
@@ -366,6 +367,13 @@ struct CategoryClassifierSpecificityTests {
         ("Kashmiri Chilli Paste", "Sauces & Condiments"),
         ("Sweet Chilli Sauce", "Sauces & Condiments"),
         ("Chilli Oil", "Oils & Fats"),
+        ("Crushed Chilli Oil", "Oils & Fats"),
+        ("Dried Red Chilli Oil", "Oils & Fats"),
+        ("Olive Oil with Chilli Flakes", "Oils & Fats"),
+        ("Kashmiri Chilli Chicken", "Poultry"),
+        ("Ground Chilli Beef", "Meat"),
+        ("Prawns with Chilli Flakes", "Seafood"),
+        ("Peanuts with Chilli Flakes", "Legumes & Pulses"),
         ("Frozen Crushed Chillies", "Frozen"),
         ("Oat Flakes", "Grains & Pasta"),
         ("Coconut Flakes", "Produce"),
