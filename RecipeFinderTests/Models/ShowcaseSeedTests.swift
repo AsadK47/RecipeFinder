@@ -53,6 +53,30 @@ import Testing
         #expect(plans.allSatisfy { ids[$0.recipeName] == $0.recipeId })
     }
 
+    /// Plan shows Monday to Sunday, and a past day only as what was cooked: whatever day the frame is taken, every day
+    /// of the week on screen has its dinner, tonight's is still the first name, and each dish shows once.
+    @Test(arguments: 21...27)
+    func theWeekOnScreenIsFullWhateverTheDay(dayOfMonth: Int) throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/London"))
+        // Monday 21 to Sunday 27 December 2026.
+        let today = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: dayOfMonth, hour: 9)))
+        let library = ShowcaseSeed.dinnerNames.map(recipe)
+        let plans = ShowcaseSeed.dinnerPlans(from: library, today: today, calendar: calendar)
+
+        let shown = plans.filter { $0.isShown(now: today, recipes: library, calendar: calendar) }
+        let onScreen = PlanWeek.nights(weeksFromNow: 0, today: today, calendar: calendar).map { night in
+            shown.filter { $0.isOn(night, calendar: calendar) }.map(\.recipeName)
+        }
+        #expect(onScreen.map(\.count) == Array(repeating: 1, count: 7))
+        #expect(Set(onScreen.flatMap { $0 }).count == 7)
+        let tonight = plans.filter { $0.isOn(today, calendar: calendar) }
+        #expect(tonight.map(\.recipeName) == [ShowcaseSeed.dinnerNames[0]])
+        // Groceries still buys for the seven nights ahead, and for them alone.
+        #expect(plans.filter { !$0.isCompleted }.count == ShowcaseSeed.plannedNights)
+        #expect(plans.allSatisfy { $0.isCompleted == ($0.date < today) })
+    }
+
     /// Frame 5 shows a timer running mid-recipe: the chosen step of tonight's dinner has a time in it and is neither
     /// the first nor the last step (the UI test steps to "Step 5 of 8").
     @Test func cookingFrameStepIsATimedMidRecipeStep() throws {

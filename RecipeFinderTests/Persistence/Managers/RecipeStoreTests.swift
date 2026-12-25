@@ -33,6 +33,16 @@ struct RecipeStoreTests {
         #expect(shown == ["Soup", "Curry"])
     }
 
+    // App Store frames: a starter without a picture ("Classic Pancakes") drew an empty card in Discover.
+    @Test("a showcase launch shows only recipes with a picture")
+    func showcaseLaunchLeavesOutPicturelessRecipes() {
+        let bundled = BundledRecipeCatalog.load().filter { ShowcaseSeed.dinnerNames.contains($0.name) }
+        let library = SeedRecipeProvider.recipes + bundled
+        let shown = RecipeStore.libraryForUITesting(library, arguments: LaunchArgument.list(.uiTesting, .seedShowcase))
+        #expect(shown.map(\.id) == bundled.map(\.id))
+        #expect(shown.count == ShowcaseSeed.dinnerNames.count)
+    }
+
     @Test("add persists and appends the recipe")
     func addAppends() {
         let store = makeStore()
