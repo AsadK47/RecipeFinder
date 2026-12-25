@@ -270,18 +270,16 @@ struct IngredientNormalizer {
         guard !unfolded.contains(base) else { return base }
         let singular = lastWordSingular(base)
         if let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[singular] { return folded.nameKey }
-        if isAnyBayLeaf(singular) { return bayLeaf }
+        if let bay = bayLeafOfAnySize(singular) { return bay }
         // One leaf or several is one food ("Curry leaf", "Curry leaves"); a bare "leaves" names none.
         return catalogueNamesBySingular[singular] ?? (singular.hasSuffix(" leaf") ? singular : base)
     }
 
-    private static let bayLeaf = "bay leaf"
-
-    /// "small dried bay leaf": shops sell bay in one size, and dried unless the name says fresh. Bay alone, because a
-    /// dried mint leaf is another product than a fresh one.
-    private static func isAnyBayLeaf(_ singular: String) -> Bool {
-        singular.hasSuffix(bayLeaf) && singular.dropLast(bayLeaf.count).split(separator: " ")
-            .allSatisfy { ["small", "medium", "large", "dried"].contains($0) }
+    /// "small bay leaf" → "bay leaf": shops sell bay in one size. "Dried" stays, because a recipe's "fresh bay leaves" is
+    /// listed without its "fresh": a dried leaf at home would hide it from the plan.
+    private static func bayLeafOfAnySize(_ singular: String) -> String? {
+        let unsized = singular.split(separator: " ").drop { ["small", "medium", "large"].contains($0) }.joined(separator: " ")
+        return ["bay leaf", "dried bay leaf"].contains(unsized) ? unsized : nil
     }
 
     /// The names synonyms fold to, keyed by their singular, so either number of a catalogue name lands on it:

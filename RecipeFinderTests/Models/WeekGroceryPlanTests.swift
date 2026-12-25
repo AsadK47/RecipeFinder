@@ -384,7 +384,7 @@ struct WeekGroceryPlanTests {
 
     @Test("A food at home counts once, however many ways the recipes write it", arguments: [
         ([("Bay Leaf", ""), ("Bay Leaves", "")], ["Bay leaves"]),
-        ([("Bay Leaf", ""), ("Small Dried Bay Leaves", ""), ("Medium Bay Leaf", "")], ["Bay Leaf"]),
+        ([("Bay Leaf", ""), ("Small Bay Leaves", ""), ("Medium Bay Leaf", "")], ["Bay Leaf"]),
         ([("Courgette", ""), ("Zucchini", "")], ["Courgettes"]),
         ([("Olive Oil", ""), ("Olive Oil", "ml")], ["Olive oil", "Extra virgin olive oil"]),
     ])
@@ -397,9 +397,18 @@ struct WeekGroceryPlanTests {
         #expect(plan.cardDetail == "1 item for 2 planned meals · 1 at home")
     }
 
+    /// The buy name drops "fresh", so the plan can't tell which leaf the recipe means: ask for it.
+    @Test("Dried bay leaves at home leave a recipe's bay leaves to buy")
+    func driedBayAtHomeLeavesBayToBuy() {
+        let plan = WeekGroceryPlan(summary: summary(["Bay Leaves"]), kitchenNames: ["Dried bay leaves"])
+
+        #expect(plan.candidates.map(\.name) == ["Bay Leaves"])
+        #expect(plan.skippedInKitchen == 0)
+    }
+
     @Test("Bay leaves of any size add up on one line")
     func bayLeavesOfAnySizeAddUp() {
-        let items = [line("Bay Leaf", 1), line("Small Bay Leaves", 2), line("Small Dried Bay Leaves", 2)]
+        let items = [line("Bay Leaf", 1), line("Small Bay Leaves", 2), line("Medium Bay Leaf", 2)]
         let plan = WeekGroceryPlan(
             summary: WeekShoppingSummary(items: items, mealsCovered: 3, missingRecipeNames: []), kitchenNames: [])
 

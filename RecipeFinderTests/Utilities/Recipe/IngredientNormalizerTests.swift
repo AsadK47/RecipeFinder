@@ -222,9 +222,9 @@ struct IngredientNormalizerTests {
         ("Chickpea", "Chickpeas"), ("garbanzo", "chickpea"), ("snow pea", "Snow Peas"), ("mangetout", "Snow pea"),
         // One leaf or several is one food.
         ("Bay Leaf", "Bay Leaves"), ("curry leaf", "Curry leaves"), ("Makrut lime leaves", "makrut lime leaf"),
-        // Any size does, and a plain bay leaf is a dried one.
+        // Any size does.
         ("Small bay leaves", "Bay Leaf"), ("medium bay leaf", "Bay leaves"), ("Large Bay Leaf", "bay leaf"),
-        ("Dried bay leaves", "Bay Leaf"), ("small dried bay leaves", "Bay Leaves"),
+        ("small dried bay leaves", "Dried bay leaf"),
     ])
     func strictFoodKeyFoldsNames(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.strictFoodKey(lhs) == IngredientNormalizer.strictFoodKey(rhs))
@@ -238,7 +238,7 @@ struct IngredientNormalizerTests {
         ("Caster sugar", "White sugar"), ("Streaky bacon", "Bacon"), ("Ground sirloin", "Ground chuck"),
         // "Basil" may be the dried jar, and "leaves" alone names no food.
         ("Basil Leaves", "Basil"), ("Bay Leaves", "Curry Leaf"), ("Leaves", "Leaf"),
-        ("Dried mint leaves", "Mint leaves"), ("Fresh bay leaves", "Bay Leaf"), ("Rice and bay leaves", "Bay Leaf"),
+        ("Dried mint leaves", "Mint leaves"), ("Fresh bay leaves", "Bay Leaf"), ("Dried bay leaves", "Bay Leaf"), ("Rice and bay leaves", "Bay Leaf"),
         ("Ground bay leaf", "Bay Leaf"),
     ])
     func strictFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {
