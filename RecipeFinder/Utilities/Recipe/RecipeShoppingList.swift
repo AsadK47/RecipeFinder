@@ -31,7 +31,8 @@ enum RecipeShoppingList {
     /// A grocery line: normalized buy-name, whole-number quantity (1 to the most a line holds) and unit, for the recipe scaled by
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
     static func item(from ingredient: Ingredient, scaleFactor: Double = 1) -> Line? {
-        let buyName = SoldDried.name(of: ingredient) ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
+        let buyName = SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient)
+            ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
         // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.
         let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
         guard !name.isEmpty else { return nil }
@@ -140,11 +141,28 @@ enum FreshHerb {
         ShoppingListModel.wholeQuantity((handfuls / handfulsInABunch - 0.001).rounded(.up), unit: bunch)
     }
 
-    /// Whether a handful of `ingredient` is one of these herbs and nothing says dried, frozen or seed. "Mint leaves" is mint.
+    /// Whether a handful of `ingredient` is one of these herbs and nothing says dried, frozen or seed.
     static func isFresh(_ ingredient: Ingredient) -> Bool {
-        let words = IngredientWordMatcher.words(in: ingredient.mainIngredientName).filter { !["leaf", "leaves"].contains($0) }
-        let herb = words.joined(separator: " ")
+        let herb = withoutParts(ingredient.mainIngredientName)
         return isHerb(herb) && saysNoOtherKind(ingredient.name, than: herb)
+    }
+
+    /// "Coriander" for a handful or bunch of "coriander leaves and stems"; nil for anything else. A spoonful or a cup
+    /// keeps its "leaves": plain coriander by the spoon may be the seed.
+    static func name(of ingredient: Ingredient) -> String? {
+        guard isBunchOrHandful(ingredient.unit), isFresh(ingredient) else { return nil }
+        return withoutParts(ingredient.mainIngredientName).capitalized
+    }
+
+    static func isBunchOrHandful(_ unit: String) -> Bool {
+        [bunch, handful].contains(RecipeShoppingList.canonicalUnitKey(unit))
+    }
+
+    /// "coriander" for "coriander leaves and stems": a bunch comes with them.
+    private static func withoutParts(_ name: String) -> String {
+        IngredientWordMatcher.words(in: name)
+            .filter { !["leaf", "leaves", "stems", "stalks", "and"].contains($0) }
+            .joined(separator: " ")
     }
 
     /// Whether `written` means the leaf a bunch holds, for a line with no bunch or handful to say so. Its use is read too:
@@ -269,8 +287,8 @@ enum SpoonfulCover {
     /// Of a `FreshHerb`, a bunch is the ordinary kind and a spoonful is too when it's the leaf.
     static func namesItsKind(_ written: String, unit: String, listedAs name: String) -> Bool {
         if FreshHerb.isHerb(name) {
-            let isBunch = [FreshHerb.bunch, FreshHerb.handful].contains(RecipeShoppingList.canonicalUnitKey(unit))
-            return !(isBunch ? FreshHerb.saysNoOtherKind(written, than: name) : FreshHerb.saysLeaf(written, of: name))
+            return !(FreshHerb.isBunchOrHandful(unit)
+                ? FreshHerb.saysNoOtherKind(written, than: name) : FreshHerb.saysLeaf(written, of: name))
         }
         let kept = IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written).lowercased())
         let dropped = Set(kept).subtracting(IngredientWordMatcher.words(in: name.lowercased()))
