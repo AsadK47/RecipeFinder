@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-25 19:35 Inbox 🟡 App Store frame 4 (c), herb leaves by the handful beside the herb (owner #31): `agent/coriander-leaves-by-the-bunch`, red `-red`.
+- ✅ builder agent 2026-12-25 19:35 Inbox 🟡 App Store frame 4 (c), herb leaves by the handful (owner #31): `agent/coriander-leaves-by-the-bunch` **landed** ed8bb984 (green 51838055644, red 51837622182; BACKLOG Log). Leftovers `agent/coriander-leaves-by-the-bunch`, `-red`.
 - ✅ builder agent 2026-12-25 17:35 Inbox 🟡 App Store frame 4 (b), dried herbs listed as fresh (owner #31): `agent/dried-herbs-named` **landed** 7444aeb6 by the 18:35 run (green 51832661491 at fcaae800; BACKLOG Log). Leftovers `agent/dried-herbs-named`, `-red`.
 - ✅ builder agent 2026-12-25 18:35 Inbox 🟡 Bay leaves (a) + (b), sizes and the "at home" count: `agent/bay-leaves-sizes` **landed** fcaae800 (green 51832661491; BACKLOG Log). Leftover `agent/bay-leaves-sizes`.
 - ✅ builder agent 2026-12-25 15:35 Inbox 🐞 Shop mode's Done over the last row: `agent/shop-done-below-list` **landed** 010dd159 (green 51815837949, red 51808347004, shot 51811191342; cause of the overlap *unconfirmed*; BACKLOG Log). Leftovers `agent/shop-done-below-list`, `-red`, `-loop`.
@@ -191,6 +191,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 - ✅ builder agent 2026-12-18 17:00: Kaizen (d) slice 2 committed v17 store landed (BACKLOG Log).
 
 ## Next action
+**Done 2026-12-25 (19:35 run):** herb leaves by the handful (App Store frame 4 (c)), landed ed8bb984. Check main's Build & Test and TestFlight for it. Next: Inbox 🟡 App Store frame 4, what's left (d): the ragu's "canned whole tomatoes" must list under Canned & Jarred, not Produce, red test first, with "canned tomatoes", "canned mandarins" and "canned creamed corn" in the cases table, own branch. First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-25 (18:35 run):** dried herbs (App Store frame 4 (b)) and bay leaf sizes, landed fcaae800. Check main's Build & Test, TestFlight and both Screenshots runs (iphone, ipad) for it; ipad run 51824374001 for 682c17ee failed at "Clean status bar". Next: Inbox 🟡 App Store frame 4, what's left (c): coriander leaves by the handful must add up with "Coriander", red test first, own branch; then (d) canned whole tomatoes under Produce, which shows in the frame. First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-25 (16:35 run):** App Store frame 4 (a), chilli flakes, landed 10e9c1a2. Check main's Build & Test, TestFlight and both Screenshots runs (iphone, ipad) for it. Next: Inbox 🟡 App Store frame 4, what's left (b): the ragu's dried basil must list as "Dried Basil", red test first (`groceriesListDriedAndFreshBasil` pins today's names), with dried thyme, parsley, rosemary and "dried red chillies" in the cases table, own branch. First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
 **Done 2026-12-25 (15:35 run):** Shop mode's Done below the list, landed 010dd159. Check main's Build & Test, TestFlight and both Screenshots runs for it; iphone run 51803488287 for f12d3d6b died at "Clean status bar", so the bay leaf frame on main is not refreshed on iPhone yet. Next: Inbox 🟡 App Store frame 4, what's left (a): "Crushed Red Chilli Flakes" must list with the dried spices, not Produce, red test first, own branch. First re-check owner tickets, Inbox 🔴 and 🐞, and the 🚧 lines. Batch H (5) still waits for `agent/recently-deleted-v2`.
@@ -346,18 +347,6 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Herb leaves by the handful are the herb** (2026-12-25): "coriander leaves" or "leaves and stems" by the handful or bunch
-  lists as "Coriander" (`FreshHerb.name`), on the recipe page, in the plan and from a collection. Only those two units:
-  a cup or spoonful keeps "Leaves", because plain "coriander" by the spoon may be the seed. Rejected: folding "leaves" in
-  `IngredientNormalizer.foodKey` (a jar of basil At home would hide every line of leaves). Accepted: a jar saved At home as
-  plain "Coriander" or "Mint" hides a handful of its leaves from the plan, as it already hid "a handful of coriander", and a
-  bunch put away hides a spoonful of plain coriander (both reviews). Rejected: matching At home by the leaf name, because a
-  bunch bought and put away as "Coriander" would be asked for again. Accepted: "Coriander Leaves" At home or listed before
-  the update no longer covers the handful, so the plan asks once more. Pre-mortem: (1) dried,
-  frozen, Thai or curry leaves lose their name → `otherLeavesKeepTheirName`; (2) page and collection disagree →
-  `herbLeavesAddUpWithTheHerb`; (3) the plan asks again for a bunch just put away →
-  `aBunchPutAwayCoversTheLeavesItWasBoughtFor`. `BundledAisleSnapshotTests` has no units, so it can't see these names; both
-  reviews' port of the 34 bundled handful and bunch lines changed 4.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
