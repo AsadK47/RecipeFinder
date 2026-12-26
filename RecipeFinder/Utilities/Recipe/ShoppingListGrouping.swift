@@ -62,12 +62,12 @@ enum ShoppingListGrouping {
         return !items.contains { $0.stores.contains(store) }
     }
 
-    /// Whether every aisle is folded away, so ⋯ offers Expand All.
+    /// Whether every aisle is folded away, so ⋯ offers Expand all.
     static func isAllCollapsed(_ collapsed: Set<String>) -> Bool {
         collapsed.count == CategoryClassifier.categoryOrder.count
     }
 
-    /// The folded aisles after ⋯ › Collapse All / Expand All.
+    /// The folded aisles after ⋯ › Collapse all / Expand all.
     static func togglingAll(_ collapsed: Set<String>) -> Set<String> {
         isAllCollapsed(collapsed) ? [] : Set(CategoryClassifier.categoryOrder)
     }

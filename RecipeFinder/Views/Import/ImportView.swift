@@ -67,7 +67,7 @@ struct ImportView: View {
         .sheet(isPresented: $showWizard) {
             RecipeWizardView(prefilledData: nil) { store($0, source: .wizard) }
         }
-        .errorAlert("Couldn't Save Recipe", message: $saveError)
+        .errorAlert("Couldn't save recipe", message: $saveError)
         #if DEBUG
         .sheet(item: $debugLowConfidencePrefill) { prefill in
             RecipeWizardView(prefilledData: prefill) { store($0, source: .paste) }

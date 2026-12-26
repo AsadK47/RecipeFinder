@@ -24,7 +24,7 @@ struct HelpView: View {
                     VStack(alignment: .leading, spacing: AppTheme.spacing24) {
                         HelpItem(
                             icon: "magnifyingglass",
-                            title: "Finding Recipes",
+                            title: "Finding recipes",
                             description: "Search by name, or tap Filter beside the search field to sort and to filter by ingredient, category, cuisine, collection and more."
                         )
 
@@ -102,7 +102,7 @@ struct HelpView: View {
                     VStack(alignment: .leading, spacing: AppTheme.spacing24) {
                         HelpItem(
                             icon: "square.and.arrow.up",
-                            title: "Sharing Recipes",
+                            title: "Sharing recipes",
                             description: "Open a recipe's ⋯ menu and tap Share to send it as text or a recipe file, or Print for a paper copy."
                         )
 
@@ -120,7 +120,7 @@ struct HelpView: View {
 
                         HelpItem(
                             icon: "link",
-                            title: "Import Recipes",
+                            title: "Import recipes",
                             description: "Tap + in Recipes to paste a link, search the web, scan a photo or PDF, or bring recipes from another app."
                         )
                     }

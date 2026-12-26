@@ -71,7 +71,7 @@ struct CollectionDetailView: View {
                         Button(role: .destructive) {
                             collectionToDelete = currentCollection
                         } label: {
-                            Label("Delete Collection", systemImage: "trash")
+                            Label("Delete collection", systemImage: "trash")
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
@@ -113,7 +113,7 @@ struct CollectionDetailView: View {
                     .contextMenu {
                         removeButton(recipe)
                     }
-                    .accessibilityAction(named: "Remove from Collection") { remove(recipe) }
+                    .accessibilityAction(named: "Remove from collection") { remove(recipe) }
                     // The long-press's visible twin (SHIP_BAR F4): over the link, not inside it, so a tap opens the
                     // menu rather than the recipe; the row keeps its last 32 pt clear for it.
                     .overlay(alignment: .trailing) {
@@ -134,7 +134,7 @@ struct CollectionDetailView: View {
         Button(role: .destructive) {
             remove(recipe)
         } label: {
-            Label("Remove from Collection", systemImage: "minus.circle")
+            Label("Remove from collection", systemImage: "minus.circle")
         }
     }
 
@@ -153,7 +153,7 @@ struct CollectionDetailView: View {
     private var emptyState: some View {
         EmptyStateView(
             icon: "tray",
-            title: "No Recipes Yet",
+            title: "No recipes yet",
             message: "Add your recipes to \u{201c}\(currentCollection.name)\u{201d} to keep them together.",
             actionTitle: "Add Recipes",
             actionIcon: "plus",

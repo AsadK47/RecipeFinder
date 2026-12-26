@@ -48,7 +48,7 @@ struct RecipeWebSearchView: View {
             if new == .recipeFound { HapticManager.shared.success() }
         }
         .sheetCloseButton()
-        .sheetScaffold("Search the Web")
+        .sheetScaffold("Search the web")
         .sheet(item: $importTarget) { target in
             AddRecipeImportFlow(source: .link(target.url), existingNames: existingNames) { recipe in
                 onImport(recipe)

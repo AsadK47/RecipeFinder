@@ -165,7 +165,7 @@ struct GroceryStoresTests {
     @Test("Each rename failure has its own message", arguments: [
         (StoreRenameResult.blankName, "A store needs a name."),
         (.nameTaken, "You already have a store called Tesco."),
-        (.storeGone, "Lidl was changed on another device. Your Stores shows the latest list."),
+        (.storeGone, "Lidl was changed on another device. Your stores show the latest list."),
     ])
     func renameFailureMessages(result: StoreRenameResult, expected: String) {
         #expect(result.failureMessage(store: "Lidl", newName: " Tesco ") == expected)

@@ -13,7 +13,7 @@ struct GrocerySearchResultsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppTheme.spacing12) {
-                Text("Suggested Ingredients")
+                Text("Suggested ingredients")
                     .font(.title3)
                     .fontWeight(.bold)
                     .adaptiveForegroundColor()

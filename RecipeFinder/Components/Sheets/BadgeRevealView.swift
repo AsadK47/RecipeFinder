@@ -92,7 +92,7 @@ struct BadgeRevealView: View {
             .opacity(settled ? 0 : 1)
 
             VStack(spacing: AppTheme.spacing8) {
-                Text("Badge Earned!")
+                Text("Badge earned!")
                     .font(.caption.weight(.semibold))
                     .adaptiveSecondaryForeground()
                     .textCase(.uppercase)

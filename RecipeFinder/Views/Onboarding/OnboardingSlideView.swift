@@ -108,7 +108,7 @@ struct OnboardingSlideView: View {
             HapticManager.shared.light()
             onNext()
         }) {
-            Text(isLastSlide ? "Get Started" : "Next")
+            Text(isLastSlide ? "Get started" : "Next")
                 .font(.system(size: 18, weight: .semibold))
                 .frame(maxWidth: .infinity)
                 .frame(height: 54)

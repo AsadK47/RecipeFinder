@@ -58,7 +58,7 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
         search.typeText("Apple")
 
         XCTAssertTrue(
-            app.staticTexts["Suggested Ingredients"].waitForExistence(timeout: 5),
+            app.staticTexts["Suggested ingredients"].waitForExistence(timeout: 5),
             "Search suggestions should appear."
         )
 
@@ -158,7 +158,7 @@ final class RecipeFinderAccessibilityAuditTests: XCTestCase {
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 10)
         // State left by earlier suites can unlock a badge on launch; its full-screen reveal covers the tab bar and a
         // tab tap lands on "View all badges" (opening Profile). Swipe it away. Case-insensitive: the title is uppercased.
-        let badgeSheet = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Badge Earned!'")).firstMatch
+        let badgeSheet = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Badge earned!'")).firstMatch
         if badgeSheet.waitForExistence(timeout: 2) {
             // Drag the window, not the label: the reveal can close itself between the wait and the swipe.
             let window = app.windows.firstMatch

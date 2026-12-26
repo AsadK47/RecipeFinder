@@ -39,7 +39,7 @@ struct MealReminderSheet: View {
                 }
                 .padding(AppTheme.spacing20)
             }
-            .navigationTitle("\(mealTime.rawValue) Reminder")
+            .navigationTitle("\(mealTime.rawValue) reminder")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

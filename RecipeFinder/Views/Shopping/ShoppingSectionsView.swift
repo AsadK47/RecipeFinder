@@ -6,7 +6,7 @@ struct ShoppingSectionsView: View {
     /// Store being shopped at; nil shows every item.
     let store: String?
     let onManageStores: () -> Void
-    /// Opens the amount sheet for a row (tapping its name, or ⋯ › Change Amount).
+    /// Opens the amount sheet for a row (tapping its name, or ⋯ › Change amount).
     let onEditAmount: (ShoppingListModel) -> Void
     /// Switches Groceries to At home (the rows' "In kitchen" tag).
     var onShowKitchen: (() -> Void)?

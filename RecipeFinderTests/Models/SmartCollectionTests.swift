@@ -26,7 +26,7 @@ struct SmartCollectionTests {
         return r
     }
 
-    // MARK: - Quick Meals (≤ 30 min total)
+    // MARK: - Quick meals (≤ 30 min total)
 
     @Test("Matches recipe with total time exactly 30 min")
     func quickMeals_matchesAt30Minutes() {
@@ -46,7 +46,7 @@ struct SmartCollectionTests {
         #expect(!SmartCollection.quickMeals.matches(r))
     }
 
-    // MARK: - Easy Recipes
+    // MARK: - Easy recipes
 
     @Test("Matches recipe with difficulty 'Easy'")
     func easyRecipes_matchesEasyDifficulty() {
@@ -80,7 +80,7 @@ struct SmartCollectionTests {
         #expect(!SmartCollection.vegetarian.matches(r))
     }
 
-    // MARK: - Highly Rated (≥ 4 stars)
+    // MARK: - Highly rated (≥ 4 stars)
 
     @Test("Matches recipe with rating exactly 4")
     func highRated_matchesFourStars() {
@@ -106,7 +106,7 @@ struct SmartCollectionTests {
         #expect(!SmartCollection.highRated.matches(r))
     }
 
-    // MARK: - Recently Cooked (within 30 days)
+    // MARK: - Recently cooked (within 30 days)
 
     @Test("Matches recipe cooked today")
     func recentlyCooked_matchesCokedToday() {

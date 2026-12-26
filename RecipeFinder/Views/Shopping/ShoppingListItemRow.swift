@@ -46,7 +46,7 @@ struct ShoppingListItemRow: View {
 
     private var spokenValue: String {
         let ticked = item.isChecked ? "Ticked" : "Not ticked"
-        let state = item.isRecurring ? "\(ticked), Pinned" : ticked
+        let state = item.isRecurring ? "\(ticked), pinned" : ticked
         return amount.isEmpty ? state : "\(state), \(amount)"
     }
 
@@ -104,7 +104,7 @@ struct ShoppingListItemRow: View {
                                 .font(.system(size: 9, weight: .semibold))
                                 .foregroundStyle(.secondary)
                                 .rotationEffect(.degrees(45))
-                                // Read as "Pinned" on the tick; alone it read "Pin", like the action.
+                                // Read as "pinned" on the tick; alone it read "Pin", like the action.
                                 .accessibilityHidden(true)
                         }
 
@@ -158,7 +158,7 @@ struct ShoppingListItemRow: View {
                 
                 RowMenuButton(accessibilityLabel: "More for \(item.name)") {
                     Button(action: onEditAmount) {
-                        Label("Change Amount…", systemImage: "plusminus")
+                        Label("Change amount…", systemImage: "plusminus")
                     }
                     Menu("Stores") {
                         ForEach(availableStores, id: \.self) { store in
@@ -172,7 +172,7 @@ struct ShoppingListItemRow: View {
                         }
                         if !availableStores.isEmpty { Divider() }
                         Button(action: onManageStores) {
-                            Label(availableStores.isEmpty ? "Add a Store…" : "Manage Stores…", systemImage: "storefront")
+                            Label(availableStores.isEmpty ? "Add a store…" : "Manage stores…", systemImage: "storefront")
                         }
                     }
                     Menu("Change category") {
@@ -189,7 +189,7 @@ struct ShoppingListItemRow: View {
                         }
 
                         if !moreCategories.isEmpty {
-                            Menu("More Categories") {
+                            Menu("More categories") {
                                 ForEach(moreCategories, id: \.self) { category in
                                     Button(action: { onCategoryChange(category) }) {
                                         Label(category, systemImage: CategoryClassifier.categoryIcon(for: category))

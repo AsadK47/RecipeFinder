@@ -18,7 +18,7 @@ enum OnboardingContent {
         OnboardingSlide(
             icon: "calendar",
             title: "Plan what you're cooking",
-            description: "In Planning, tap any day to assign a recipe and see the whole week's meals at a glance.",
+            description: "On Plan, tap any day to assign a recipe and see the whole week's meals at a glance.",
             accentColor: .purple
         )
     ]

@@ -542,7 +542,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "37-data-management-sync")
     }
 
-    /// Plan slice 5: Settings › Notifications shows the opt-in "Sunday Planning" switch (off on a fresh install).
+    /// Plan slice 5: Settings › Notifications shows the opt-in "Sunday planning" switch (off on a fresh install).
     @MainActor
     func testCaptureNotificationSettings() {
         let app = XCUIApplication()
@@ -555,18 +555,18 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.staticTexts["Notifications"].firstMatch.tap()
         // Matched by label: a Toggle folds its text into the switch.
         let sunday = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS[c] %@", "Sunday Planning")).firstMatch
+            .matching(NSPredicate(format: "label CONTAINS[c] %@", "Sunday planning")).firstMatch
         for _ in 0..<3 where !sunday.exists { app.swipeUp() }
-        XCTAssertTrue(sunday.waitForExistence(timeout: 10), "Notifications should offer the Sunday Planning switch.")
+        XCTAssertTrue(sunday.waitForExistence(timeout: 10), "Notifications should offer the Sunday planning switch.")
         settle()
         snap(app, "55-notifications-sunday-planning")
 
-        // Inbox 🐞: with notifications denied, turning Sunday Planning on switches it back off and says why, so the
+        // Inbox 🐞: with notifications denied, turning Sunday planning on switches it back off and says why, so the
         // switch never promises a nudge iOS won't show. Needs a fresh install (CI reinstalls): this test and the
         // others that meet the prompt answer "Don't Allow"; a simulator where Allow was tapped keeps the switch on.
         let toggle = app.switches["settings.sundayPlanNudge"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5), "The Sunday Planning row should be a switch.")
-        checkpoint(app, "before turning Sunday Planning on")
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5), "The Sunday planning row should be a switch.")
+        checkpoint(app, "before turning Sunday planning on")
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
         let dontAllow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Don’t Allow"]
         if dontAllow.waitForExistence(timeout: 6) { dontAllow.tap() }
@@ -753,7 +753,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
             XCTAssertTrue(app.staticTexts["Add \"\(name)\""].waitForExistence(timeout: 5),
                           "Typing should offer to add the name as typed.")
             field.typeText("\n")
-            XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+            XCTAssertTrue(app.staticTexts["Suggested ingredients"].waitForNonExistence(timeout: 5),
                           "Return should add \(name) and close the suggestions.")
         }
         let first = app.staticTexts[names[0]], second = app.staticTexts[names[1]]
@@ -1015,7 +1015,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     /// recipe isn't the first launch's); swipe it away.
     @MainActor
     private func dismissBadgeSheet(_ app: XCUIApplication) {
-        let badgeSheet = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Badge Earned!'")).firstMatch
+        let badgeSheet = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Badge earned!'")).firstMatch
         // The sheet can close on its own between the wait and the swipe (seen in CI), so drag the window rather than
         // the element — a drag never fails on a missing match, and with no sheet it lands harmlessly on Discover. Badges
         // earned together queue, one sheet after another, so keep going until none is left.
@@ -1796,7 +1796,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         dismissBadgeSheet(app)
         XCTAssertTrue(app.staticTexts[item].waitForExistence(timeout: 5), "\(full) should list what was typed there.")
         app.buttons["Store options"].tap()
-        let choose = app.buttons["Choose Items for \(full)…"]
+        let choose = app.buttons["Choose items for \(full)…"]
         checkpoint(app, "choose the store's items")
         XCTAssertTrue(choose.waitForExistence(timeout: 5), "The store's ⋯ should offer to choose its items.")
         choose.tap()

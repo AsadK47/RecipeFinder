@@ -13,7 +13,7 @@ struct NotificationSettingsView: View {
 
     @State private var showingTimePicker = false
     @State private var notificationPermission: UNAuthorizationStatus = .notDetermined
-    /// Set when the cook turned Sunday Planning on and iOS said no, so the switch flips back with a reason.
+    /// Set when the cook turned Sunday planning on and iOS said no, so the switch flips back with a reason.
     @State private var sundayNudgeDenied = false
 
     /// Must use en_US_POSIX: with a 12/24-hour device override, a bare "HH:mm" formatter can emit unparseable "1:30 PM" strings, silently dropping the chosen time.
@@ -188,7 +188,7 @@ struct NotificationSettingsView: View {
         sundayNudgeDenied && notificationPermission != .authorized
     }
 
-    /// Points the cook at iOS Settings after a denied Sunday Planning switch; the whole note is the button.
+    /// Points the cook at iOS Settings after a denied Sunday planning switch; the whole note is the button.
     private var sundayNudgeDeniedNote: some View {
         Button(action: openSystemSettings) {
             Label(Self.sundayNudgeDeniedText, systemImage: "bell.slash")
@@ -214,7 +214,7 @@ struct NotificationSettingsView: View {
         } else if sundayPlanNudge {
             sundayNudgeDenied = true
             sundayPlanNudge = false
-            AccessibilityNotification.Announcement("Sunday Planning is off. " + Self.sundayNudgeDeniedText).post()
+            AccessibilityNotification.Announcement("Sunday planning is off. " + Self.sundayNudgeDeniedText).post()
         }
     }
 

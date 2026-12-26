@@ -95,7 +95,7 @@ struct ContentView: View {
         }
         // A shared recipe file the app root holds; a newer file, or this view going away, cancels and restarts it.
         .task(id: openedFile) { await openHeldFile() }
-        .errorAlert("Couldn't Open Recipe", message: $fileImportError)
+        .errorAlert("Couldn't open recipe", message: $fileImportError)
         // A celebration waits for the Made it, "+" and file import sheets and for Settings (`BadgeReveal.isHeld`): two
         // modals at once left neither on screen.
         .fullScreenCover(item: Binding(
@@ -125,7 +125,7 @@ struct ContentView: View {
                 due: badgeManager.pendingCelebration != nil, isSheetUp: { isAnySheetUp() }
             )
         }
-        .errorAlert("Couldn't Save Recipe", message: $fileSaveError)
+        .errorAlert("Couldn't save recipe", message: $fileSaveError)
         .sheet(isPresented: $showAddRecipe, onDismiss: { addRecipeBusy = false }) {
             ImportView()
         }

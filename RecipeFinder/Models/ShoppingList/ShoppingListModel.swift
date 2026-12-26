@@ -167,7 +167,7 @@ enum StoreRenameResult: Equatable, Sendable {
         case .renamed: nil
         case .blankName: "A store needs a name."
         case .nameTaken: "You already have a store called \(newName.trimmingCharacters(in: .whitespacesAndNewlines))."
-        case .storeGone: "\(store) was changed on another device. Your Stores shows the latest list."
+        case .storeGone: "\(store) was changed on another device. Your stores show the latest list."
         }
     }
 }

@@ -16,7 +16,7 @@ extension RecipeImporter {
 #if DEBUG
 /// A recipe blog page kept in the app for App Store frame 1 ("Paste a link. Get a recipe."): schema.org JSON-LD
 /// like most recipe sites, read by the real parser. The picture is a bundled illustration (Meat Lasagne's), and the
-/// name differs from every bundled recipe so no "Recipe Already Saved" alert covers the frame (`ShowcaseSeedTests`).
+/// name differs from every bundled recipe so no "Recipe already saved" alert covers the frame (`ShowcaseSeedTests`).
 enum ShowcaseImportFixture {
     /// What the UI test pastes; `example.com` is reserved, so the link can't belong to a real blog.
     static let pastedLink = "https://www.example.com/recipes/weeknight-lasagne"

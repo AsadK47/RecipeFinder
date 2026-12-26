@@ -210,7 +210,7 @@ import Testing
         #expect(BundledRecipeArt.fileURL(for: outcome.data.imageURL) != nil, "No file for \(outcome.data.imageURL ?? "nil")")
     }
 
-    /// A bundled recipe of the same name would raise "Recipe Already Saved" over the frame.
+    /// A bundled recipe of the same name would raise "Recipe already saved" over the frame.
     @Test func nameIsNotABundledRecipe() {
         let names = BundledRecipeCatalog.load().map(\.name)
         #expect(AddRecipeLinkResult.decide(recipeName: ShowcaseImportFixture.recipeName, existingNames: names) == .review)

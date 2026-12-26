@@ -17,7 +17,7 @@ struct ToBuyMenu: View {
         Button(action: onStores) { Label("Stores", systemImage: "storefront") }
         Button(action: onShare) { Label("Share Groceries", systemImage: "square.and.arrow.up") }
         Button(action: onToggleCollapseAll) {
-            Label(isAllCollapsed ? "Expand All" : "Collapse All",
+            Label(isAllCollapsed ? "Expand all" : "Collapse all",
                   systemImage: isAllCollapsed ? "chevron.down" : "chevron.up")
         }
         Button(role: .destructive, action: onClear) { Label("Clear groceries", systemImage: "trash") }

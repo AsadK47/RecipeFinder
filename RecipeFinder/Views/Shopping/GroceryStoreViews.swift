@@ -31,10 +31,10 @@ struct GroceryStoreFilterBar: View {
             Menu {
                 if let selected {
                     Button { onAssign(selected) } label: {
-                        Label("Choose Items for \(selected)…", systemImage: "checklist")
+                        Label("Choose items for \(selected)…", systemImage: "checklist")
                     }
                 }
-                Button(action: onManage) { Label("Manage Stores…", systemImage: "storefront") }
+                Button(action: onManage) { Label("Manage stores…", systemImage: "storefront") }
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .font(.title3)
@@ -158,7 +158,7 @@ struct GroceryStoresSheet: View {
                     }
                 }
             } header: {
-                Text("Your Stores")
+                Text("Your stores")
             } footer: {
                 if !shopping.stores.isEmpty {
                     Text("Tap a store to rename it. Deleting a store keeps its items on your list.")
@@ -166,7 +166,7 @@ struct GroceryStoresSheet: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .alert("Rename Store", isPresented: .isPresent($renaming), presenting: renaming) { store in
+        .alert("Rename store", isPresented: .isPresent($renaming), presenting: renaming) { store in
             TextField("Store name", text: $renameText)
             Button("Save") { rename(store) }
             Button("Cancel", role: .cancel) {}
@@ -180,7 +180,7 @@ struct GroceryStoresSheet: View {
         } message: { _ in
             Text("Its items stay on your list without this store, and its aisle order is forgotten.")
         }
-        .errorAlert("Couldn't Save Store", message: $nameError)
+        .errorAlert("Couldn't save store", message: $nameError)
         .sheetCloseButton()
         .sheetScaffold("Stores")
     }

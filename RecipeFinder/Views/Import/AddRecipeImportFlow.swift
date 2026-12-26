@@ -65,11 +65,11 @@ struct AddRecipeImportFlow: View {
             case .text(let text): await read(text)
             }
         }
-        .alert("Recipe Already Saved", isPresented: Binding(
+        .alert("Recipe already saved", isPresented: Binding(
             get: { duplicateReview != nil },
             set: { if !$0 { duplicateReview = nil } }
         ), presenting: duplicateReview) { prefill in
-            Button("Add Anyway") {
+            Button("Add anyway") {
                 duplicateReview = nil
                 phase = .review(prefill)
             }

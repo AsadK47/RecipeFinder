@@ -161,12 +161,12 @@ final class RecipeFinderImportUITests: XCTestCase {
     /// the first match.
     @MainActor
     private func finishOnboarding(_ app: XCUIApplication) {
-        let getStarted = app.buttons["Get Started"].firstMatch
+        let getStarted = app.buttons["Get started"].firstMatch
         for _ in 0..<6 where !(getStarted.exists && getStarted.isHittable) {
             app.buttons["Next"].firstMatch.tap()
         }
         checkpoint(app, "last onboarding slide")
-        XCTAssertTrue(getStarted.waitForExistence(timeout: 5), "Onboarding should end on Get Started.")
+        XCTAssertTrue(getStarted.waitForExistence(timeout: 5), "Onboarding should end on Get started.")
         getStarted.tap()
     }
 }

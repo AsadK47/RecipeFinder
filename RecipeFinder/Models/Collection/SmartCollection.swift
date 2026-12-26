@@ -14,12 +14,12 @@ enum SmartCollection: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .quickMeals:     return "Quick Meals"
-        case .easyRecipes:    return "Easy Recipes"
+        case .quickMeals:     return "Quick meals"
+        case .easyRecipes:    return "Easy recipes"
         case .vegetarian:     return "Vegetarian"
-        case .highRated:      return "Highly Rated"
-        case .recentlyCooked: return "Recently Cooked"
-        case .fewIngredients: return "5 Ingredients or Less"
+        case .highRated:      return "Highly rated"
+        case .recentlyCooked: return "Recently cooked"
+        case .fewIngredients: return "5 ingredients or less"
         }
     }
 

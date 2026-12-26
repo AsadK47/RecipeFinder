@@ -133,7 +133,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         }
         checkpoint(app, "after adding to the kitchen")
         // The suggestions echo what was typed ("Add \"Saffron threads\""); they close only once the add went through.
-        XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["Suggested ingredients"].waitForNonExistence(timeout: 5),
                       "Return on At home should add the item and close the suggestions.")
         XCTAssertTrue(app.staticTexts["Saffron threads"].exists, "The new item should stay listed once the suggestions close.")
 
@@ -145,7 +145,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         tapWhenReady(field, "The header field should be there on To buy.")
         field.typeText("Saffron threads\n")
         checkpoint(app, "after adding the kitchen item to groceries")
-        XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["Suggested ingredients"].waitForNonExistence(timeout: 5),
                       "Return on To buy should add the item and close the suggestions.")
         let tag = app.buttons["groceries.inKitchen"].firstMatch
         // An earlier test in the same shard (Plan my week) can fill the list, leaving the new row below the fold.
@@ -212,7 +212,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Add \"\(name)\""].waitForExistence(timeout: 5),
                       "Typing should offer to add the name as typed.")
         field.typeText("\n")
-        XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["Suggested ingredients"].waitForNonExistence(timeout: 5),
                       "Return on To buy should add the item and close the suggestions.")
 
         let more = app.buttons["More for \(name)"]
@@ -239,7 +239,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Add \"\(name)\""].waitForExistence(timeout: 5),
                       "Typing should offer to add the name as typed.")
         field.typeText("\n")
-        XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["Suggested ingredients"].waitForNonExistence(timeout: 5),
                       "Return on At home should add the item and close the suggestions.")
         scrollClearOfTabBar(more, in: app)
         tapWhenReady(more, "An At home row should show a ⋯ named for its item.")
@@ -307,7 +307,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     }
 
     /// F4 / Swipes (2): the swipe twins of the ⋯ menus still work — a To buy row pins with a swipe right (VoiceOver
-    /// then reads "Pinned") and goes with a swipe left; an At home aisle row goes with a swipe left.
+    /// then reads "pinned") and goes with a swipe left; an At home aisle row goes with a swipe left.
     @MainActor
     func testGroceriesRowSwipesPinAndDelete() {
         let app = launchApp()
@@ -322,19 +322,19 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Add \"\(name)\""].waitForExistence(timeout: 5),
                       "Typing should offer to add the name as typed.")
         field.typeText("\n")
-        XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["Suggested ingredients"].waitForNonExistence(timeout: 5),
                       "Return on To buy should add the item and close the suggestions.")
 
         // A new item can land below the fold of a lazy list: scroll its ⋯ (known by name) into reach first.
         let more = app.buttons["More for \(name)"]
         scrollClearOfTabBar(more, in: app)
         XCTAssertTrue(more.waitForExistence(timeout: 10), "The new item should be on To buy.")
-        // The tick is the row's one VoiceOver stop, labelled with the name; its value says "Pinned" once pinned.
+        // The tick is the row's one VoiceOver stop, labelled with the name; its value says "pinned" once pinned.
         let named = NSPredicate(format: "label == %@", name)
         let row = app.descendants(matching: .any).matching(named).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5), "The row should carry the item's name.")
         let pinnedTick = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label == %@ AND value CONTAINS 'Pinned'", name)).firstMatch
+            .matching(NSPredicate(format: "label == %@ AND value CONTAINS 'pinned'", name)).firstMatch
         XCTAssertFalse(pinnedTick.exists, "A new item should start unpinned.")
         checkpoint(app, "before the pin swipe")
         assertVisibleChange(app, "A swipe right pins \(name)", .appears(pinnedTick)) {
@@ -358,7 +358,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Add \"\(name)\""].waitForExistence(timeout: 5),
                       "Typing should offer to add the name as typed.")
         field.typeText("\n")
-        XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+        XCTAssertTrue(app.staticTexts["Suggested ingredients"].waitForNonExistence(timeout: 5),
                       "Return on At home should add the item and close the suggestions.")
         let homeRow = app.staticTexts[name]
         XCTAssertTrue(homeRow.waitForExistence(timeout: 10), "The new item should be on At home.")
@@ -372,7 +372,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     /// off to the left and a page that was off screen comes into view; two swipes right bring the first page back.
     @MainActor
     func testCookbookPagesSwipeSideways() {
-        // Not `launchApp`: its Recipes tap can land under the Badge Earned cover the seeded cooks raise.
+        // Not `launchApp`: its Recipes tap can land under the Badge earned cover the seeded cooks raise.
         let app = XCUIApplication()
         app.launchArguments += LaunchArgument.list(.uiTesting, .seedCookbook)
         app.launch()
@@ -619,7 +619,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     /// A badge earned at launch (seeding a plan can unlock one) would cover the tabs; drag it away if it shows.
     @MainActor
     private func dismissBadgeSheet(_ app: XCUIApplication) {
-        let badgeSheet = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Badge Earned!'")).firstMatch
+        let badgeSheet = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Badge earned!'")).firstMatch
         // 5 s: the reveal now waits for the sheet under it to finish closing, then 2 clear looks 300 ms apart.
         if badgeSheet.waitForExistence(timeout: 5) {
             let window = app.windows.firstMatch
@@ -658,7 +658,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         if !app.staticTexts[itemName].waitForExistence(timeout: 1) {
             tapWhenReady(field, "Groceries should show its header field.")
             field.typeText("\(itemName)\n")
-            XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+            XCTAssertTrue(app.staticTexts["Suggested ingredients"].waitForNonExistence(timeout: 5),
                           "Return on To buy should add the item and close the suggestions.")
             dismissBadgeSheet(app)
         }
@@ -678,7 +678,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(more.exists && more.isHittable, "The new item's ⋯ should scroll clear of the tab bar.")
         tapWhenReady(more, "The new item should have a More menu.")
         tapWhenReady(app.buttons["Stores"], "The item menu should offer Stores.")
-        let manage = app.buttons.matching(NSPredicate(format: "label IN %@", ["Add a Store…", "Manage Stores…"])).firstMatch
+        let manage = app.buttons.matching(NSPredicate(format: "label IN %@", ["Add a store…", "Manage stores…"])).firstMatch
         tapWhenReady(manage, "The Stores menu should open the stores sheet.")
         let addField = app.textFields["stores.add"]
         XCTAssertTrue(addField.waitForExistence(timeout: 5), "The stores sheet should open with its add field.")
@@ -772,7 +772,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     }
 
     /// F4: a recipe in a collection comes out through a visible 44 pt ⋯ named "More for <recipe>" (long-press only
-    /// until now); Remove from Collection takes its row off the screen within 1 s (F3).
+    /// until now); Remove from collection takes its row off the screen within 1 s (F3).
     @MainActor
     func testCollectionRecipeRemovesWithoutALongPress() {
         let app = launchApp()
@@ -783,7 +783,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         tapWhenReady(element(app, id: "filters.collections"), "Filters should lead to all collections.")
         // A fresh name each run, so a collection left by an earlier run on this simulator can't be the one tested.
         let name = "F4 Remove \(UUID().uuidString.prefix(8))"
-        let newCollection = app.buttons.matching(NSPredicate(format: "label == 'Create Collection' OR label == 'New collection'"))
+        let newCollection = app.buttons.matching(NSPredicate(format: "label == 'Create collection' OR label == 'New collection'"))
         tapWhenReady(newCollection.firstMatch, "Collections should offer a new collection.")
         let field = app.textFields["Collection name"]
         tapWhenReady(field, "New collection should ask for a name.")
@@ -810,11 +810,11 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         keepShot(app, "Collection recipe with its menu")
         // The ⋯ sits over the row's link: a tap opens the menu, not the recipe.
         more.tap()
-        let remove = app.buttons["Remove from Collection"]
-        XCTAssertTrue(remove.waitForExistence(timeout: 5), "The recipe's menu should offer Remove from Collection.")
+        let remove = app.buttons["Remove from collection"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "The recipe's menu should offer Remove from collection.")
         checkpoint(app, "collection recipe menu")
-        assertVisibleChange(app, "Remove from Collection takes the row off", .disappears(more),
-                            .appears(app.staticTexts["No Recipes Yet"])) { remove.tap() }
+        assertVisibleChange(app, "Remove from collection takes the row off", .disappears(more),
+                            .appears(app.staticTexts["No recipes yet"])) { remove.tap() }
     }
 
     /// F11: with an empty library, Plan's recipe picker offers Add a recipe, which opens the add-recipe sheet once the
@@ -868,7 +868,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         // Card or chip, whichever is in front; the first hittable one, so a duplicate from a slow run can't fail it.
         let cards = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name))
         if firstHittable(cards, timeout: 5) == nil {
-            let newCollection = app.buttons.matching(NSPredicate(format: "label == 'Create Collection' OR label == 'New collection'"))
+            let newCollection = app.buttons.matching(NSPredicate(format: "label == 'Create collection' OR label == 'New collection'"))
             tapWhenReady(newCollection.firstMatch, "Collections should offer a new collection.")
             let field = app.textFields["Collection name"]
             tapWhenReady(field, "New collection should ask for a name.")
@@ -908,7 +908,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         tapWhenReady(element(app, id: "filters.collections"), "Filters should lead to all collections.")
         // A fresh name each run, so a collection left by an earlier run on this simulator can't be the one tested.
         let name = "F4 Menu \(UUID().uuidString.prefix(8))"
-        let newCollection = app.buttons.matching(NSPredicate(format: "label == 'Create Collection' OR label == 'New collection'"))
+        let newCollection = app.buttons.matching(NSPredicate(format: "label == 'Create collection' OR label == 'New collection'"))
         tapWhenReady(newCollection.firstMatch, "Collections should offer a new collection.")
         let field = app.textFields["Collection name"]
         tapWhenReady(field, "New collection should ask for a name.")
@@ -944,7 +944,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertEqual(more.label, "More for \(renamed)", "The ⋯ should follow the new name.")
 
         tapWhenReady(more, "The ⋯ should still be there after a rename.")
-        tapWhenReady(app.buttons["Delete Collection"], "The collection's menu should offer Delete Collection.")
+        tapWhenReady(app.buttons["Delete collection"], "The collection's menu should offer Delete collection.")
         let confirm = app.alerts.buttons["Delete"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Delete should ask first.")
         checkpoint(app, "delete collection confirmation")

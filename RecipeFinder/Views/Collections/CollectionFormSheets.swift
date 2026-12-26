@@ -101,7 +101,7 @@ struct EditCollectionSheet: View {
             }
         }
         .sheetCancelButton()
-        .sheetScaffold("Edit Collection")
+        .sheetScaffold("Edit collection")
     }
 
     private var colorPicker: some View {
@@ -135,14 +135,14 @@ struct EditCollectionSheet: View {
 }
 
 extension View {
-    /// The one Delete Collection confirmation, shared by the collections grid's long-press and the collection's own
+    /// The one Delete collection confirmation, shared by the collections grid's long-press and the collection's own
     /// ⋯ menu so both say the same thing. `onDeleted` runs after the delete (the collection's screen closes itself).
     func deleteCollectionAlert(
         _ collection: Binding<RecipeCollection?>,
         manager: any CollectionManaging,
         onDeleted: @escaping () -> Void = {}
     ) -> some View {
-        alert("Delete Collection", isPresented: .isPresent(collection)) {
+        alert("Delete collection", isPresented: .isPresent(collection)) {
             Button("Delete", role: .destructive) {
                 if let c = collection.wrappedValue {
                     manager.delete(c)

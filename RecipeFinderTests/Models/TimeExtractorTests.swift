@@ -160,7 +160,7 @@ struct TimeExtractorTests {
 
     // Reviewer 2026-12-07: label "25 min - 15 min" read 25 but the bare time 40 — one rule (`unitRangeMinutes`): a
     // right side shorter than a left that ends in a unit adds up ("1 hr - 30 min" is 1 hr 30, not a range run
-    // backwards); over-reading a time is safer for the timer and Quick Meals than under-reading it (challenger).
+    // backwards); over-reading a time is safer for the timer and Quick meals than under-reading it (challenger).
     @Test("A unit range written high-to-low adds up", arguments: [
         ("25 min - 15 min", 40),
         ("25 min - 15 min.", 40),

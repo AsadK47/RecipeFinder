@@ -83,7 +83,7 @@ struct OpenRecipeIntent: AppIntent {
     )
     static let openAppWhenRun: Bool = true
 
-    @Parameter(title: "Recipe Name", description: "The name of the recipe to open.")
+    @Parameter(title: "Recipe name", description: "The name of the recipe to open.")
     var recipeName: String
 
     static func request(for recipeId: UUID) -> RecipeOpenRequest {
@@ -134,7 +134,7 @@ struct StartCookingIntent: AppIntent {
     )
     static let openAppWhenRun: Bool = true
 
-    @Parameter(title: "Recipe Name", description: "The name of the recipe to cook.")
+    @Parameter(title: "Recipe name", description: "The name of the recipe to cook.")
     var recipeName: String
 
     /// Opens the recipe and starts cooking mode, as its Cook button does.

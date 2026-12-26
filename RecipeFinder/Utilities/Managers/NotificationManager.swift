@@ -221,7 +221,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, Sen
         let notificationId = identifier ?? "meal-\(UUID().uuidString)"
         
         let content = UNMutableNotificationContent()
-        content.title = "🍽️ Meal Reminder"
+        content.title = "🍽️ Meal reminder"
         content.body = "Time for \(mealName): \(recipeName)"
         content.sound = .default
         content.badge = 1

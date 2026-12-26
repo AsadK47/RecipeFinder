@@ -101,9 +101,9 @@ struct CollectionsInlineView: View {
     private var emptyState: some View {
         EmptyStateView(
             icon: "rectangle.stack",
-            title: "No Collections Yet",
+            title: "No collections yet",
             message: "Create collections to organise your recipes \u{2014} \u{201c}Weeknight Dinners\u{201d}, \u{201c}Party Food\u{201d}, whatever works for you.",
-            actionTitle: "Create Collection",
+            actionTitle: "Create collection",
             actionIcon: "plus",
             onAction: { showNewCollection = true }
         )

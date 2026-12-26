@@ -5,7 +5,7 @@ struct ShoppingAmountRequest: Identifiable, Equatable {
     let id: UUID
 }
 
-/// A small sheet that changes one To buy item's amount, opened by tapping the row's name or ⋯ › Change Amount.
+/// A small sheet that changes one To buy item's amount, opened by tapping the row's name or ⋯ › Change amount.
 /// Reads the live item, so each step shows at once.
 struct ShoppingAmountSheet: View {
     let itemID: UUID

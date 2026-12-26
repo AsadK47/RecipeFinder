@@ -161,7 +161,7 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
     /// (`MealPlanningManager`/`ShoppingListManager` → `unlockBadge`); either one is the tap's visible result.
     @MainActor
     private func toastOrBadge(_ app: XCUIApplication, _ toast: NSPredicate) -> XCUIElement {
-        let badge = NSPredicate(format: "label ==[c] 'Badge Earned!'")
+        let badge = NSPredicate(format: "label ==[c] 'Badge earned!'")
         return app.descendants(matching: .any)
             .matching(NSCompoundPredicate(orPredicateWithSubpredicates: [toast, badge])).firstMatch
     }
@@ -169,7 +169,7 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
     /// Drags away a badge cover if one shows, so the flow's own toast is reachable again.
     @MainActor
     private func dismissBadgeIfShown(_ app: XCUIApplication) {
-        let badge = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Badge Earned!'")).firstMatch
+        let badge = app.staticTexts.matching(NSPredicate(format: "label ==[c] 'Badge earned!'")).firstMatch
         guard badge.exists else { return }
         let window = app.windows.firstMatch
         window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))

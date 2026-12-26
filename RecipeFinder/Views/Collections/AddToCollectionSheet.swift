@@ -76,9 +76,9 @@ struct AddToCollectionSheet: View {
     private var emptyState: some View {
         EmptyStateView(
             icon: "rectangle.stack",
-            title: "No Collections Yet",
+            title: "No collections yet",
             message: "Create a collection to group your recipes.",
-            actionTitle: "Create Collection",
+            actionTitle: "Create collection",
             actionIcon: "plus",
             onAction: { showNewCollection = true }
         )

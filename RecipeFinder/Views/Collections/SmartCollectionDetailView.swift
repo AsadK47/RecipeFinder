@@ -42,12 +42,12 @@ struct SmartCollectionDetailView: View {
     }
 
     /// Reached only when the last match leaves while this screen is open (the grid hides empty smart collections), and
-    /// a new recipe can't fill Highly Rated or Recently Cooked, so the way out is back to the grid (F11).
+    /// a new recipe can't fill Highly rated or Recently cooked, so the way out is back to the grid (F11).
     private var emptyState: some View {
         EmptyStateView(
             icon: smartCollection.systemImage,
             iconTint: smartCollection.color,
-            title: "No Recipes Yet",
+            title: "No recipes yet",
             message: "Recipes matching \u{201c}\(smartCollection.name)\u{201d} will show here.",
             actionTitle: "Back to collections",
             actionIcon: "chevron.left",

@@ -35,7 +35,7 @@ import ViewInspector
     @Test("Renders the suggestions header and a row per match")
     func rendersHeaderAndRows() throws {
         let view = try make(searchText: "Ap", results: ["Apple", "Apricot"]).inspect()
-        _ = try view.find(text: "Suggested Ingredients")
+        _ = try view.find(text: "Suggested ingredients")
         _ = try view.find(text: "Apple")
         _ = try view.find(text: "Apricot")
         // A novel (non-matching) query also offers a free-text "Add" row.
