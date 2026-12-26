@@ -314,7 +314,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         app.tabBars.buttons["Groceries"].tap()
         // Not in the food catalog, so typing offers "Add …".
         let name = "Swipe test crumble"
-        removeRow(app, named: name, timeout: 1)
+        // Earlier tests can leave a list longer than `scrollClearOfTabBar` reaches.
+        emptyToBuy(app)
         let field = app.textFields["groceries.search"]
         tapWhenReady(field, "The header field should be there on To buy.")
         field.typeText(name)
