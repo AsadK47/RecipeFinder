@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · Kilos and grams, added up for you · efaa112b
+- For you: when Groceries has 2 kg of flour and a recipe adds 500 g, you now see one line of 2500 g. Litres and millilitres, and pounds and ounces, add up too, and your meal plan counts them together.
+- Behind the build: 31 checks failed on the old code before passing on the new, and two reviews made sure your pinned staples keep their own amount and very large amounts are never short.
+
 ## 2026-12-26 · Cooking timers that answer every tap · 62a71909
 - For you: cooking timers are easier to tap, and Clear, Stop and Add 1 minute stay put while the clock counts down, so your tap lands the first time.
 - Behind the build: a new test caught the timer's menu being rebuilt every second while open; it failed on the old menu before passing on the new.
