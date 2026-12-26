@@ -15,19 +15,21 @@ struct ScreenRulesTests {
     /// Every screen and shared component, plus the copy they show that lives elsewhere.
     static let sentenceCasePaths = [
         "Views", "Components", "Models/Collection/SmartCollection.swift",
+        "Utilities/Managers/NotificationManager.swift",
         "Utilities/Recipe/RecipeDiff.swift", "Utilities/Recipe/RecipeFilterCriteria.swift"
     ]
 
     /// Legal documents keep their drafted wording (defined terms such as "the Application").
     static let legalDocuments: Set<String> = ["PrivacyPolicyView.swift", "TermsOfServiceView.swift"]
 
-    /// Names that keep their capitals mid-sentence.
+    /// Names that keep their capitals mid-sentence. Recipes and Groceries are also everyday words, so those tabs are phrases below.
     static let properNames: Set<String> = [
         "RecipeFinder", "iCloud", "iOS", "Paprika", "Mela", "CSV", "AI", "Sunday", "Apple", "GitHub", "UK", "I",
-        "Me", "Today", "Discover", "Plan", "Groceries", "Recipes", "Settings", "Shop", "Reset", "OK", "URL", "GDPR", "Asad", "Khan",
+        "Me", "Today", "Discover", "Plan", "Settings", "Shop", "Reset", "OK", "URL", "GDPR", "Asad", "Khan",
         "FoodKeeper", "Safari", "Instagram", "TikTok", "Mexican", "Indian", "October", "November", "December"
     ]
-    static let properPhrases = ["Privacy Policy", "Terms of Service", "Data Protection Act", "My Cookbook", "BBC Good Food", "Clear all", "At home", "iCloud Drive"]
+    static let properPhrases = ["Privacy Policy", "Terms of Service", "Data Protection Act", "My Cookbook", "BBC Good Food", "Clear all", "At home", "iCloud Drive",
+                                "to Recipes", "to Groceries", "Discover, Recipes and Plan"]
 
     // MARK: - Rule 9: sentence case
 
@@ -60,6 +62,8 @@ struct ScreenRulesTests {
         ("Pre-Prep", ["Pre-Prep"]),
         ("Pre-prep steps", []),
         ("2 Photos", ["Photos"]),
+        ("Add Recipes", ["Recipes"]),
+        ("Save to Recipes", []),
         ("* Reference intakes for an average adult", [])
     ])
     func midSentenceCapitalsAreFound(copy: String, expected: [String]) throws {
@@ -72,6 +76,8 @@ struct ScreenRulesTests {
         (#"case .prepTime:     "Prep time""#, ["Prep time"]),
         (#"case rating = "Highest rated""#, ["Highest rated"]),
         (#".accessibilityAction(named: "Pin item") { pin() }"#, ["Pin item"]),
+        (#"content.title = "Use it tomorrow""#, ["Use it tomorrow"]),
+        (#"placeholder: "Store name", text: $name"#, ["Store name"]),
         (#"case .easyRecipes:    return "Easy recipes""#, ["Easy recipes"]),
         (#"expandedSections.contains("Pre-prep")"#, [])
     ])
@@ -478,7 +484,7 @@ struct ScreenRulesTests {
     /// Copy a cook sees or hears. The closing quote isn't consumed, so both answers of a `? "a" : "b"` are read.
     static func copyLiteral() throws -> Regex<AnyRegexOutput> {
         try Regex(
-            #"(?:title:\s*|actionTitle:\s*|SettingsScreen\(|SettingsSectionHeader\(title:\s*|appNavigationTitle\(|navigationTitle\(|Button\(|Label\(|PrimaryButton\(|Text\(|Toggle\(|sheetScaffold\(|errorAlert\(|alert\(|WizardField\(|TextField\(|FilterChip\(label:\s*|confirmationDialog\(|accessibilityLabel\(|\?\s+|"\s+:\s+|accessibilityHint\(|accessibilityAction\(named:\s*|Announcement\(|return\s+|Menu\(|Section\(|Picker\(|emptyPrompt:\s*|template:\s*|case [^"]*[:=]\s+)"((?:[^"\\]|\\.)*)(?=")"#
+            #"(?:title:\s*|actionTitle:\s*|SettingsScreen\(|SettingsSectionHeader\(title:\s*|appNavigationTitle\(|navigationTitle\(|Button\(|Label\(|PrimaryButton\(|Text\(|Toggle\(|sheetScaffold\(|errorAlert\(|alert\(|WizardField\(|TextField\(|FilterChip\(label:\s*|confirmationDialog\(|accessibilityLabel\(|\?\s+|"\s+:\s+|accessibilityHint\(|accessibilityAction\(named:\s*|accessibilityValue\(|Announcement\(|placeholder:\s*|actionLabel:\s*|content\.title = |return\s+|Menu\(|Section\(|Picker\(|emptyPrompt:\s*|template:\s*|case [^"]*[:=]\s+)"((?:[^"\\]|\\.)*)(?=")"#
         )
     }
 
