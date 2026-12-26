@@ -1151,8 +1151,19 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     private func openTimerMenu(_ app: XCUIApplication, _ timer: XCUIElement, action: String) {
         checkpoint(app, "timer menu for \(action)")
         timer.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 2)).tap()
-        XCTAssertTrue(app.buttons[action].waitForExistence(timeout: 5), "The timer's menu should offer \(action).")
+        let item = app.buttons[action]
+        guard item.waitForExistence(timeout: 5) else { return XCTFail("The timer's menu should offer \(action).") }
         settle(1)
+        // The clock ticks behind the open menu. Rebuilding the menu on each tick moves its buttons under the finger, and
+        // Clear was lost that way (Screenshots 51922943329), so for 5 ticks the button has to stay where it is.
+        let resting = item.frame
+        let end = Date().addingTimeInterval(5)
+        var moved: [CGRect] = []
+        while Date() < end {
+            let frame = item.exists ? item.frame : .null
+            if frame != resting { moved.append(frame) }
+        }
+        XCTAssertTrue(moved.isEmpty, "\(action) should stay at \(resting) while the menu is open, was at \(moved).")
     }
 
     /// Made-it moment: cooking mode's last-step Finish closes straight into the sheet — dish picture, "First time
