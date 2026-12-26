@@ -88,12 +88,17 @@ fi
 # A host still at SETTLE_BAD (13 stalled jobs of 2026-12-24 to 26 were at 230 to 441) names what holds the CPU, once, in an
 # annotation, which outlives a lost log. Not under within.sh: its `ps` each minute took the stage from 305 to 829 s on
 # the stalled UI shard 2 of 51984563567. One `ps` took 87 s there, so it gets BUSIEST_LIMIT (120) s, then the load alone.
+# One notice keeps the load as it fell (seconds:load, every SETTLE_EVERY s): all 123 of those jobs waited the full 300 s,
+# so SETTLE_LOAD is too low, and choosing another needs these curves beside the time the first test started.
 settle=$(date +%s)
+curve=
 while :; do
   load=$(sysctl -n vm.loadavg 2>/dev/null | awk '{print int($2)}')
   waited=$(( $(date +%s) - settle ))
+  curve="$curve $waited:${load:-unknown}"
   if [ -z "$load" ] || [ "$load" -lt "${SETTLE_LOAD:-8}" ] || [ "$waited" -ge "${SETTLE_LIMIT:-300}" ]; then
     echo "Host settle: ${waited}s, 1-min load ${load:-unknown}"
+    echo "::notice title=Host settle::seconds:load$curve"
     if [ "${load:-0}" -ge "${SETTLE_BAD:-200}" ]; then
       top=$(mktemp)
       .github/scripts/busiest.sh --line 6 > "$top" 2>/dev/null &
@@ -104,7 +109,7 @@ while :; do
     fi
     break
   fi
-  sleep 10
+  sleep "${SETTLE_EVERY:-10}"
 done
 echo "SIM_READY=true" >> "$GITHUB_ENV"
 echo "Simulator ready $(( $(date +%s) - S ))s after boot (cached device: ${HIT:-false})"
