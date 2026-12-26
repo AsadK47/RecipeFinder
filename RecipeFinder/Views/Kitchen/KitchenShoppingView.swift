@@ -117,7 +117,7 @@ struct KitchenShoppingView: View {
         }
         .sheet(isPresented: $showShoppingQuickAdd) { ShoppingQuickAddSheet(store: activeStore) }
         .confirmationDialog("Clear kitchen", isPresented: $showClearKitchen, titleVisibility: .visible) {
-            Button("Clear all ingredients", role: .destructive) { kitchen.clearAll() }
+            Button("Clear all ingredients", role: .destructive) {}
             Button("Cancel", role: .cancel) {}
         }
         .sheet(isPresented: $showAddIngredient) { AddIngredientSheet() }
