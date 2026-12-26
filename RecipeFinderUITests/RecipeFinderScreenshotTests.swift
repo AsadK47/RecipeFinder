@@ -121,7 +121,10 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         tab(app, "Recipes", shot: nil)
-        let recipe = app.descendants(matching: .any).matching(identifier: "recipe.row").firstMatch
+        // Not the soup other tests seed and leave on the simulator: it has one ingredient and one step.
+        let recipe = app.buttons.matching(
+            NSPredicate(format: "identifier == 'recipe.row' AND NOT (label CONTAINS '1-Pot Tomato Soup')")
+        ).firstMatch
         guard recipe.waitForExistence(timeout: 10) else {
             XCTFail("The Recipes home should list a recipe to tick ingredients on.")
             return
@@ -1076,6 +1079,59 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         assertVisibleChange(app, "Show all lists the hidden recipe", .appears(hasMilk)) { showAll.tap() }
         settle()
         snap(app, "78-recipes-has-milk")
+    }
+
+    /// The chips above Recipes (SHIP_BAR F3, F8): with Vegan on, Clear all and the chip are 44 pt to hit. Clear all takes
+    /// the bar away and brings a hidden recipe back within 1 s; set again, a tap on the chip does the same.
+    @MainActor
+    func testCaptureRecipesClearAll() {
+        let app = XCUIApplication()
+        app.launchArguments += LaunchArgument.list(.uiTesting, .light)
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        tab(app, "Recipes", shot: nil)
+        // A built-in near the top of the list, so nothing is left behind for later tests.
+        let nuggets = app.staticTexts["Air Fryer Chicken Nuggets"].firstMatch
+        XCTAssertTrue(nuggets.waitForExistence(timeout: 10), "The built-in chicken recipe should be listed.")
+
+        pickVegan(app)
+        let clear = app.buttons["Clear all"], chip = app.buttons["Vegan"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "A filter should put Clear all above the list.")
+        XCTAssertTrue(nuggets.waitForNonExistence(timeout: 5), "Vegan should hide the chicken recipe.")
+        settle()
+        snap(app, "79-recipes-filter-chips")
+        // 0.01: a 44 pt frame can read back as 43.99999999999994 (Build & Test 51907807250).
+        XCTAssertGreaterThanOrEqual(clear.frame.height + 0.01, 44, "Clear all should be 44 pt tall to hit, was \(clear.frame.height).")
+        XCTAssertGreaterThanOrEqual(clear.frame.minY, app.buttons["recipes.filter"].frame.maxY, "Clear all shouldn't reach over the Filter button.")
+        assertVisibleChange(app, "Clear all lists every recipe again", .disappears(clear), .appears(nuggets)) { tapNearTop(clear) }
+
+        pickVegan(app)
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "The filter should be on again.")
+        settle()
+        guard chip.exists else { return XCTFail("The whole Vegan chip should be a button.") }
+        XCTAssertGreaterThanOrEqual(chip.frame.height + 0.01, 44, "The chip should be 44 pt tall to hit, was \(chip.frame.height).")
+        assertVisibleChange(app, "Tapping the chip removes its filter", .disappears(chip), .appears(nuggets)) { tapNearTop(chip) }
+        XCTAssertFalse(clear.exists, "With no filter left, Clear all should go too.")
+    }
+
+    /// 4 pt in from the top of a 44 pt control, above the pill it draws: a tap in the middle would pass on the pill alone.
+    @MainActor
+    private func tapNearTop(_ element: XCUIElement) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 4)).tap()
+    }
+
+    /// Recipes' Filter sheet, Vegan on, closed again.
+    @MainActor
+    private func pickVegan(_ app: XCUIApplication) {
+        app.buttons["recipes.filter"].tap()
+        let vegan = app.buttons["filters.diet.vegan"]
+        XCTAssertTrue(vegan.waitForExistence(timeout: 5), "Filters should offer Vegan.")
+        for _ in 0..<4 where !vegan.isHittable { app.swipeUp() }
+        checkpoint(app, "before Vegan")
+        vegan.tap()
+        app.buttons["sheet.close"].firstMatch.tap()
+        XCTAssertTrue(vegan.waitForNonExistence(timeout: 5), "Filters should close.")
     }
 
     /// Made-it moment: cooking mode's last-step Finish closes straight into the sheet — dish picture, "First time
