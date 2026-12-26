@@ -297,16 +297,26 @@ final class RecipeStore: RecipeStoring {
         guard LaunchArgument.seedReimportRecipe.isPassed(),
               let id = UUID(uuidString: "5EED0000-0000-4000-8000-00000000A001"),
               !library.contains(where: { $0.id == id }) else { return library }
+        let recipe = Self.uiTestSoup(id: id)
+        guard persistence.saveRecipeModel(recipe) else { return library }
+        return library + [recipe]
+    }
+
+    /// The recipe `-seed-reimport-recipe` adds. It stays on the simulator and sorts first in the meal picker, so it can
+    /// be the only meal a later test finds planned.
+    nonisolated static func uiTestSoup(id: UUID) -> RecipeModel {
         let original = "1-Pot Tomato Soup\nIngredients\n4 tomatoes\n1 onion\n500 ml stock\nMethod\nSoften the onion.\nAdd tomatoes and stock, simmer 20 minutes, blend."
-        let recipe = RecipeModel(
+        return RecipeModel(
             id: id, name: "1-Pot Tomato Soup", category: "Main", difficulty: "Basic",
             prepTime: "5 minutes", cookingTime: "25 minutes", baseServings: 2,
-            ingredients: [Ingredient(baseQuantity: 4, unit: "", name: "tomatoes")],
+            ingredients: [
+                Ingredient(baseQuantity: 4, unit: "", name: "tomatoes"),
+                Ingredient(baseQuantity: 1, unit: "", name: "onion"),
+                Ingredient(baseQuantity: 500, unit: "ml", name: "stock")
+            ],
             prePrepInstructions: [], instructions: ["Soften the onion."], notes: "",
             sourceText: original
         )
-        guard persistence.saveRecipeModel(recipe) else { return library }
-        return library + [recipe]
     }
 
     /// UI-test hook (`-seed-missing-amounts-recipe`): a recipe whose ingredients mostly lack amounts, named to sort
@@ -351,15 +361,21 @@ final class RecipeStore: RecipeStoring {
         guard LaunchArgument.seedStillGot.isPassed(), !didSeedStillGot else { return }
         let kitchen = KitchenInventoryManager.shared
         let summary = MealPlanningManager.shared.weekShoppingSummary(forWeekStarting: Date(), recipes: library)
-        guard let need = summary.items.first(where: { need in
-            (ShelfLife.shared.days(name: need.name, category: CategoryClassifier.normalizedCategory(nil, for: need.name)) ?? .max) < 21
-                && !kitchen.inventoryItems.contains { $0.name.nameKey == need.name.nameKey }
-        }), let longAgo = Calendar.current.date(byAdding: .day, value: -21, to: Date()) else { return }
+        guard let need = Self.stillGotNeed(in: summary, inventoryNames: kitchen.inventoryItems.map(\.name)),
+              let longAgo = Calendar.current.date(byAdding: .day, value: -21, to: Date()) else { return }
         didSeedStillGot = true
         for stale in kitchen.items where stale.name.nameKey == need.name.nameKey { kitchen.removeItem(stale) }
         kitchen.merge(items: [KitchenItem(name: need.name, category: CategoryClassifier.normalizedCategory(nil, for: need.name),
                                           dateAdded: longAgo)],
                       inventory: [])
+    }
+
+    /// The food `-seed-still-got` puts At home: the plan's first that keeps under three weeks and isn't tracked.
+    static func stillGotNeed(in summary: WeekShoppingSummary, inventoryNames: [String]) -> WeekShoppingSummary.Item? {
+        summary.items.first { need in
+            (ShelfLife.shared.days(name: need.name, category: CategoryClassifier.normalizedCategory(nil, for: need.name)) ?? .max) < 21
+                && !inventoryNames.contains { $0.nameKey == need.name.nameKey }
+        }
     }
 
     /// UI-test hook (`-seed-use-soon`): spinach going off today and lemons in three days, plus coriander At home three
