@@ -381,6 +381,44 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
     }
 
+    @Test("A fresh chilli called a pepper sits with the vegetables", arguments: [
+        "Serrano Pepper", "serrano peppers, finely chopped", "Jalapeño Pepper", "Jalapeno Peppers", "Large Jalapenos",
+        "Green Chili Pepper", "Green Chilli Pepper", "fresh chilli peppers, cut into chunks", "Red Chile Peppers",
+        "Habanero Pepper", "Poblano Peppers", "Scotch Bonnet", "Scotch Bonnets", "Scotch Bonnet Peppers",
+        "Jalapeño or Serrano Pepper", "serrano pepper or green chilli, minced", "red chillies, washed and dried",
+        "Chilli and Dried Mushrooms",
+    ])
+    func freshChilliPeppersAreProduce(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Produce")
+    }
+
+    @Test("A chilli or pepper sold dried sits with the dried spices", arguments: [
+        "Crushed Red Chilli Pepper", "Chinese Dried Chilli Peppers", "Ground Jalapeño Pepper", "Chilli Pepper Flakes",
+        "Serrano Pepper Powder", "Dried Scotch Bonnet Peppers", "Kashmiri Chilli Peppers", "dried whole red chillies",
+        "Dried Bird's Eye Chillies", "Dried Red Chile", "Dried Jalapeños", "Cayenne Pepper", "Aleppo Pepper",
+        "Black Pepper", "Pepper", "Salt and Pepper", "Green Chilli and Black Pepper", "Chilli Pepper Seasoning",
+        "Chilli Pepper, dried", "Chilli Peppers (dried)", "red chillies, dried", "red chillies, dried and crushed",
+        "chili pepper, ground", "Smoked Chilli Pepper", "Pasilla Chile Pepper", "Aleppo Chilli Pepper",
+        "Powdered Chilli Pepper", "Flaked Chilli Pepper", "Dehydrated Chilli Peppers", "Crushed Chile Pepper",
+        "Chilli Pepper Threads", "Dried Thai Chilli", "Dry Jalapeño", "Chilli and Pepper",
+    ])
+    func driedPeppersAreSpices(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
+    }
+
+    @Test("A food made with a chilli pepper keeps its aisle", arguments: [
+        ("Chicken with Jalapeño Peppers", "Poultry"), ("Scotch Bonnet Chicken", "Poultry"), ("Serrano Ham", "Meat"),
+        ("Scotch Bonnet Sauce", "Sauces & Condiments"), ("Chilli Pepper Paste", "Sauces & Condiments"),
+        ("Frozen Chilli Peppers", "Frozen"), ("Pickled Jalapeno Peppers", "Canned & Jarred"),
+        ("Pickled Jalapenos", "Canned & Jarred"), ("Pickled Scotch Bonnets", "Canned & Jarred"),
+        ("Jalapeno Cheddar", "Dairy & Eggs"), ("Jalapeño Cheddar", "Dairy & Eggs"), ("Jalapeno Mayo", "Sauces & Condiments"),
+        ("Scotch Bonnet Ketchup", "Sauces & Condiments"), ("Scotch Bonnet Oil", "Oils & Fats"),
+        ("Jalapeno Tortillas", "Grains & Pasta"),
+    ])
+    func foodsWithChilliPeppersKeepTheirAisle(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("Fresh chillies and foods made with chilli keep their aisle", arguments: [
         ("Red Chilli", "Produce"),
         ("red chilli, crushed", "Produce"),

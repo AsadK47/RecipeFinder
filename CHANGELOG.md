@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · Fresh chillies with the fresh vegetables · 293a7c31
+- For you: serrano, jalapeño and Scotch bonnet peppers now list under Produce in Groceries, and new ones you put At home get a use-by date that suits fresh chillies. Dried chillies stay with your spices.
+- Behind the build: 23 checks failed on the old code before passing on the new, and two reviews caught an early version treating "chilli peppers, dried" as fresh.
+
 ## 2026-12-26 · Calmer wording on every recipe screen · 7446d632
 - For you: titles, buttons and labels on your recipe screens now read like everyday sentences, and the first cooking badges name the Made it button exactly as you see it.
 - Behind the build: a check that reads the screens' wording found 40 capitals to change, and now runs on every build so new screens keep the same style.
