@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-26 · The seeded soup keeps its plan card (343d56ab)
+- **The seeded soup keeps its plan card** (2026-12-26): the soup gets the 3 ingredients its own original text lists (was tomatoes alone), so with one At home the plan still has 2 to offer. Rejected: a seed that skips a plan with one food (the test would then find no question to ask). Pre-mortem: (1) another test counts on a soup with one ingredient → all 4 UI shards on the branch; (2) the unit test passes on the old soup → `-red` branch; (3) other plan foods left At home hide the card again → the same UI run, whose shard 4 has the order that failed.
+
 ## 2026-12-26 · Sentence case on every screen (813f3786)
 `ScreenRulesTests` scans the whole of `Views/` and `Components/` in place of a hand-kept list, so a new screen is covered from its first build. "Recipes" and "Groceries" no longer pass as tab names anywhere, only in "to Recipes", "to Groceries" and "Discover, Recipes and Plan", because the free pass hid "Add Recipes" and "Share Groceries". Built-in collection names changed too: they are display text, and the id is the case's raw value. Left as they are: badge names, Siri and Shortcuts titles, tag and cuisine names saved with recipes. Pre-mortem: (1) a UI test looks up an old label, and a "has gone" check on one passes silently → all old labels replaced in `RecipeFinderUITests`, grep finds none, plus a UI run; (2) a saved key changes → none of the strings is stored (review); (3) the scan can't fail → 44 issues on main's screens.
 

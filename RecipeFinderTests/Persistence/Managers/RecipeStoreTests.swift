@@ -43,6 +43,24 @@ struct RecipeStoreTests {
         #expect(shown.count == ShowcaseSeed.dinnerNames.count)
     }
 
+    // UI shard 4 of 51962834041: the soup was the only meal planned, `-seed-still-got` put its one food At home, and
+    // Groceries had no plan card left to show.
+    @Test("the seeded soup planned alone still leaves food to buy beside the one asked about")
+    func seededSoupKeepsThePlanCard() throws {
+        let soup = RecipeStore.uiTestSoup(id: UUID())
+        let now = Date(timeIntervalSinceReferenceDate: 820_000_000)
+        let dinner = MealPlanModel(recipeId: soup.id, recipeName: soup.name, date: now, mealTime: .dinner)
+        let summary = WeekShoppingSummary(meals: [dinner], recipes: [soup])
+        let need = try #require(RecipeStore.stillGotNeed(in: summary, inventoryNames: []))
+        let old = KitchenItem(name: need.name, category: CategoryClassifier.normalizedCategory(nil, for: need.name),
+                              dateAdded: now.addingTimeInterval(-21 * 86_400))
+
+        let check = StillGotCheck(summary: summary, kitchenItems: [old], now: now)
+        #expect(check.first?.item.name == need.name)
+        let plan = WeekGroceryPlan(summary: summary, kitchenNames: [old.name])
+        #expect(!plan.candidates.isEmpty)
+    }
+
     @Test("add persists and appends the recipe")
     func addAppends() {
         let store = makeStore()
