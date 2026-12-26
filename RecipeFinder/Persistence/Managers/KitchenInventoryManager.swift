@@ -9,7 +9,6 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
     
 	static let itemsBlobKey = Constants.UserDefaultsKeys.kitchenItems
 	static let inventoryBlobKey = "kitchenInventoryItems"
-	private let migrationKey = "kitchenItemsMigrationCompleted_v1"
 	private let sampleDatesRepairKey = "kitchenSampleUseByDatesCleared_v1"
     @ObservationIgnored private let storage: LocalStore
     @ObservationIgnored private let injectedNotifications: NotificationManager?
@@ -28,12 +27,11 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
     // Pre-grouped and sorted once per save/load; reading it in body is O(1).
     private(set) var groupedItemsCache: [(category: String, items: [KitchenItem])] = []
 
-    /// The manager as the app opens it: the stored kitchen, then the one-time launch passes.
+    /// The manager as the app opens it: the stored kitchen, then the one-time launch repair.
     static func launched(
         storage: LocalStore, kitchenStore: any KitchenStoring, notifications: NotificationManager? = nil
     ) -> KitchenInventoryManager {
         let manager = KitchenInventoryManager(storage: storage, kitchenStore: kitchenStore, notifications: notifications)
-        manager.migrateOldDataIfNeeded()
         manager.repairSampleUseByDatesIfNeeded()
         return manager
     }
@@ -239,25 +237,6 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 		inventoryItems.filter { $0.needsRestock }
 	}
 	
-	private func migrateOldDataIfNeeded() {
-		guard !storage.bool(forKey: migrationKey) else { return }
-		
-		let validFoods = Set(FoodsList.getAllFoods().map(\.nameKey))
-		
-		let oldCount = items.count
-		let filteredItems = items.filter { item in
-			validFoods.contains(item.name.nameKey)
-		}
-		
-		let removedCount = oldCount - filteredItems.count
-		if removedCount > 0 {
-			logger.debug("🔄 Kitchen Migration: Removed \(removedCount) non-food items")
-			saveItems(filteredItems)
-		}
-		
-		storage.set(true, forKey: migrationKey)
-	}
-    
 	/// Non-destructive restore: unions both `items` and `inventory` lists by id, without the name-dedupe or expiry/quantity validation that add methods apply.
 	func merge(items incomingItems: [KitchenItem], inventory incomingInventory: [KitchenInventoryModel]) {
 		saveItems(BackupMerge.merged(existing: items, incoming: incomingItems))

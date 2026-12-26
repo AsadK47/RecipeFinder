@@ -92,7 +92,7 @@ final class InMemoryKitchenStore: KitchenStoring {
         TestManagers.kitchen(storage: storage, kitchenStore: store)
     }
 
-    /// As the app opens it, launch passes included.
+    /// As the app opens it, launch repair included.
     private func launched(_ store: any KitchenStoring) -> KitchenInventoryManager {
         KitchenInventoryManager.launched(
             storage: storage, kitchenStore: store,
