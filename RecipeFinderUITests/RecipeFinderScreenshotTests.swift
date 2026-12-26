@@ -734,7 +734,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         // Not in the food catalog, so both land in the same aisle, next to each other.
         let names = ["Clear test crumble", "Clear test drizzle"]
         let field = app.textFields["groceries.search"]
-        for name in names {
+        // A run stopped midway leaves its foods on the simulator; adding one again keeps the text in the field.
+        for name in names where !app.staticTexts[name].exists {
             XCTAssertTrue(field.waitForExistence(timeout: 5), "The header field should be there on At home.")
             field.tap()
             field.typeText(name)
@@ -763,6 +764,10 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.buttons["groceries.more"].tap()
         XCTAssertTrue(app.buttons["Quick add"].waitForExistence(timeout: 5), "At home's menu should open.")
         XCTAssertFalse(app.buttons["Clear kitchen"].exists, "A cleared kitchen has nothing left to clear.")
+        // Groceries remembers its side: close the menu and leave it on To buy, where other tests start.
+        let toBuy = app.buttons["To buy"]
+        for _ in 0..<3 where !toBuy.isSelected { toBuy.tap() }
+        XCTAssertTrue(toBuy.isSelected, "The switch should lead back to the shopping list.")
     }
 
     /// At home's ⋯ › Clear kitchen; returns the question's "Clear all ingredients" button, on screen.
