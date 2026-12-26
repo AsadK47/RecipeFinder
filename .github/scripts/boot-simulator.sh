@@ -87,7 +87,7 @@ fi
 # 3 min to start (50128039373). Waits up to SETTLE_LIMIT s for the 1-min load to drop under SETTLE_LOAD; never fails.
 # A host still at SETTLE_BAD (13 stalled jobs of 2026-12-24 to 26 were at 230 to 441) names what holds the CPU, once, in an
 # annotation, which outlives a lost log. Not under within.sh: its `ps` each minute took the stage from 305 to 829 s on
-# the stalled UI shard 2 of 51984563567.
+# the stalled UI shard 2 of 51984563567. One `ps` took 87 s there, so it gets BUSIEST_LIMIT (120) s, then the load alone.
 settle=$(date +%s)
 while :; do
   load=$(sysctl -n vm.loadavg 2>/dev/null | awk '{print int($2)}')
@@ -95,7 +95,12 @@ while :; do
   if [ -z "$load" ] || [ "$load" -lt "${SETTLE_LOAD:-8}" ] || [ "$waited" -ge "${SETTLE_LIMIT:-300}" ]; then
     echo "Host settle: ${waited}s, 1-min load ${load:-unknown}"
     if [ "${load:-0}" -ge "${SETTLE_BAD:-200}" ]; then
-      echo "::warning title=Host settle::load $load after ${waited}s; busiest: $(.github/scripts/busiest.sh --line 6 || true)"
+      top=$(mktemp)
+      .github/scripts/busiest.sh --line 6 > "$top" 2>/dev/null &
+      busiest=$!
+      for ((i = 0; i < ${BUSIEST_LIMIT:-120}; i++)); do kill -0 "$busiest" 2>/dev/null || break; sleep 1; done
+      kill -9 "$busiest" 2>/dev/null || true
+      echo "::warning title=Host settle::load $load after ${waited}s; busiest: $(cat "$top")"
     fi
     break
   fi
