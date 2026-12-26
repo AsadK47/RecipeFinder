@@ -88,12 +88,12 @@ fi
 # A host still at SETTLE_BAD (13 stalled jobs of 2026-12-24 to 26 were at 230 to 441) names what holds the CPU, once, in an
 # annotation, which outlives a lost log. Not under within.sh: its `ps` each minute took the stage from 305 to 829 s on
 # the stalled UI shard 2 of 51984563567. One `ps` took 87 s there, so it gets BUSIEST_LIMIT (120) s, then the load alone.
-# One notice keeps the load as it fell (seconds:load, every SETTLE_EVERY s): all 123 of those jobs waited the full 300 s,
+# One notice keeps the load as it fell (seconds:load, every SETTLE_EVERY s): all 123 test jobs of 2026-12-24 to 26 waited the full 300 s,
 # so SETTLE_LOAD is too low, and choosing another needs these curves beside the time the first test started.
 settle=$(date +%s)
 curve=
 while :; do
-  load=$(sysctl -n vm.loadavg 2>/dev/null | awk '{print int($2)}')
+  load=$(sysctl -n vm.loadavg 2>/dev/null | awk '{print int($2)}') || true
   waited=$(( $(date +%s) - settle ))
   curve="$curve $waited:${load:-unknown}"
   if [ -z "$load" ] || [ "$load" -lt "${SETTLE_LOAD:-8}" ] || [ "$waited" -ge "${SETTLE_LIMIT:-300}" ]; then

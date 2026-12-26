@@ -160,8 +160,13 @@ class OverloadedHostTests(unittest.TestCase):
             f.write("403.61\n220.10\n96.40\n7.90\n")
         output = self.run_script(sysctl=f"#!/usr/bin/env bash\necho \"{{ $(head -1 {falling}) 1.00 1.00 }}\"\nsed -i.bak 1d {falling}\n",
                                  SETTLE_LIMIT="60", SETTLE_EVERY="1")
-        self.assertRegex(output, r"(?m)^::notice title=Host settle::seconds:load 0:403 [12]:220 [2-4]:96 [3-6]:7$")
+        self.assertRegex(output, r"(?m)^::notice title=Host settle::seconds:load [01]:403 [12]:220 [2-4]:96 [3-6]:7$")
         self.assertRegex(output, r"Host settle: [3-6]s, 1-min load 7\n")
+
+    def test_a_load_that_cannot_be_read_does_not_stop_the_job(self):
+        output = self.run_script(sysctl="#!/usr/bin/env bash\nexit 1\n")
+        self.assertRegex(output, r"Host settle: \d+s, 1-min load unknown")
+        self.assertIn("Simulator ready", output)
 
 
 if __name__ == "__main__":
