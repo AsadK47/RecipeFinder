@@ -103,7 +103,9 @@ while :; do
       top=$(mktemp)
       .github/scripts/busiest.sh --line 6 > "$top" 2>/dev/null &
       busiest=$!
-      for ((i = 0; i < ${BUSIEST_LIMIT:-120}; i++)); do kill -0 "$busiest" 2>/dev/null || break; sleep 1; done
+      # By the clock, not by counting sleeps: at load 335 each `sleep 1` took 4 s and 120 of them 476 s (160803280786).
+      deadline=$(( $(date +%s) + ${BUSIEST_LIMIT:-120} ))
+      while kill -0 "$busiest" 2>/dev/null && [ "$(date +%s)" -lt "$deadline" ]; do sleep 1; done
       kill -9 "$busiest" 2>/dev/null || true
       echo "::warning title=Host settle::load $load after ${waited}s; busiest: $(cat "$top")"
     fi

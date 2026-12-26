@@ -120,12 +120,12 @@ class FreshDeviceTests(unittest.TestCase):
 class OverloadedHostTests(unittest.TestCase):
     """13 of the 123 test jobs of 2026-12-24 to 26 left "Host settle" at load 230 to 441 and never started a test."""
 
-    def run_script(self, load="1.00", ps=None, sysctl=None, **settings):
+    def run_script(self, load="1.00", ps=None, sysctl=None, sleep=None, **settings):
         tmp = tempfile.mkdtemp()
         bindir = os.path.join(tmp, "bin")
         os.makedirs(bindir)
         for name, text in {"xcrun": "#!/usr/bin/env bash\nexit 0\n", "sysctl": sysctl or f"#!/usr/bin/env bash\necho '{{ {load} 1.00 1.00 }}'\n",
-                           **({"ps": ps} if ps else {})}.items():
+                           **({"ps": ps} if ps else {}), **({"sleep": sleep} if sleep else {})}.items():
             with open(os.path.join(bindir, name), "w") as f:
                 f.write(text)
             os.chmod(os.path.join(bindir, name), 0o755)
@@ -147,6 +147,16 @@ class OverloadedHostTests(unittest.TestCase):
         self.assertLess(time.monotonic() - start, 30)
         self.assertIn("::warning title=Host settle::load 441 after 0s", output)
         self.assertIn("Simulator ready", output)
+
+    def test_the_process_list_limit_is_in_seconds_however_slow_the_host(self):
+        """Job 160803280786 (load 335): counting 120 one-second sleeps took 476 s of prepare's 22 min."""
+        listing = os.path.join(tempfile.mkdtemp(), "listing")
+        start = time.monotonic()
+        output = self.run_script(load="441.00", ps=f"#!/usr/bin/env bash\ntouch {listing}\nexec /bin/sleep 60 >/dev/null\n",
+                                 sleep=f"#!/usr/bin/env bash\n[ -e {listing} ] && exec /bin/sleep 5\nexec /bin/sleep \"$@\"\n",
+                                 SETTLE_LIMIT="0", BUSIEST_LIMIT="5")
+        self.assertLess(time.monotonic() - start, 22)
+        self.assertIn("::warning title=Host settle::load 441 after 0s", output)
 
     def test_a_settled_host_carries_on_at_once(self):
         output = self.run_script(load="1.00", SETTLE_LIMIT="300")
