@@ -31,7 +31,7 @@ enum RecipeShoppingList {
     /// A grocery line: normalized buy-name, whole-number quantity (1 to the most a line holds) and unit, for the recipe scaled by
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
     static func item(from ingredient: Ingredient, scaleFactor: Double = 1) -> Line? {
-        let buyName = SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
+        let buyName = SoldPickled.name(of: ingredient) ?? SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
             ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
         // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.
         let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
@@ -213,6 +213,27 @@ enum SoldDried {
             && RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
         guard written.contains("dried") || isDriedByNote else { return nil }
         return "Dried " + food.joined(separator: " ").capitalized
+    }
+}
+
+/// Pickled food is a jar, another thing to buy than the fresh: it keeps the "pickled" that a buy name drops from a note.
+enum SoldPickled {
+    private static let pickled = "pickled"
+    /// What the note may add. "Pickled in vinegar" is the cook's own work, and "pickled or fresh" is either.
+    private static let noteWords: Set<String> = [
+        pickled, "and", "drained", "rinsed", "sliced", "chopped", "diced", "finely", "roughly", "thinly", "optional",
+    ]
+    private static let otherFoodOpeners: Set<String> = ["and", "or", "with", "plus"]
+
+    /// "Pickled Onions" for "onions, pickled", as "pickled onions" is listed; nil for any other food, or one the cook
+    /// pickles ("sliced and pickled").
+    static func name(of ingredient: Ingredient) -> String? {
+        let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
+        guard parts.count > 1, parts[1].first == pickled, noteWords.isSuperset(of: parts[1]),
+              otherFoodOpeners.isDisjoint(with: parts[0]) else { return nil }
+        let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
+        guard !plain.isEmpty, !parts[0].contains(pickled) else { return nil }
+        return "Pickled \(plain)"
     }
 }
 
