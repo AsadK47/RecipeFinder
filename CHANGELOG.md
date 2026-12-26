@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · Clear kitchen clears the lot · 20d66236
+- For you: clearing your kitchen now also takes any use-by dates left in Use soon after their food had gone, along with their reminders, so you start fresh.
+- Behind the build: four new checks failed on the old code before passing on the new, and two reviews made sure items you track with a note stay put.
+
 ## 2026-12-26 · One egg or six, one line · 96fa4d71
 - For you: Groceries now adds up "egg" and "eggs", "lemon" and "lemons" and many more on one line, and the eggs you have At home count for recipes that need just one.
 - Behind the build: running all 352 built-in recipes through the real code showed which foods were splitting, and two reviews kept a jar of jalapeños apart from a fresh one.

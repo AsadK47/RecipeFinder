@@ -263,7 +263,7 @@ struct KitchenShoppingView: View {
             )
         case .atHome:
             AtHomeMenu(
-                hasItems: !kitchen.items.isEmpty,
+                offersClear: UseByDate.offersClear(items: kitchen.items, inventory: kitchen.inventoryItems, now: Date()),
                 onAddIngredient: { showAddIngredient = true },
                 onQuickAdd: { showKitchenQuickAdd = true },
                 onClear: { showClearKitchen = true }
