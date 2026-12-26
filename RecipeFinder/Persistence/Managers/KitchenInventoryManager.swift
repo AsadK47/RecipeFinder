@@ -223,7 +223,10 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
 	/// A date set for an earlier purchase of these names no longer applies: bought again, or gone from At home. Rows
 	/// the cook tracks with more than a date stay (`UseByDate.isDateOnly`).
 	private func dropUseBy(named names: [String]) {
-		let result = UseByDate.dropping(names, from: inventoryItems)
+		dropRows(UseByDate.dropping(names, from: inventoryItems))
+	}
+
+	private func dropRows(_ result: (inventory: [KitchenInventoryModel], dropped: [KitchenInventoryModel])) {
 		guard !result.dropped.isEmpty else { return }
 		saveInventoryItems(result.inventory)
 		for item in result.dropped { notifications.cancelExpiryNotification(for: item.id) }
