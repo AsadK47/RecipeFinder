@@ -88,7 +88,7 @@ struct WeekGroceryPlanTests {
     ]
 
     @Test("Kilos and grams count together, from the recipes and on the list", arguments: kilosAndGrams)
-    private func thePlanAsksOnceForKilosAndGrams(needed: Amounts, listed: Amounts, asked: Amounts) {
+    func thePlanAsksOnceForKilosAndGrams(needed: [(Int, String)], listed: [(Int, String)], asked: [(Int, String)]) {
         let summary = WeekShoppingSummary(
             items: needed.map { line("Beef", $0.0, $0.1) }, mealsCovered: 1, missingRecipeNames: [])
         let plan = WeekGroceryPlan(
