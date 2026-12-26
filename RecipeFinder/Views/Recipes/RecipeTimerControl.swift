@@ -75,7 +75,7 @@ struct RecipeTimerControl: View {
         .adaptiveForegroundColor()
         .padding(.horizontal, AppTheme.spacing12)
         .padding(.vertical, AppTheme.spacing10)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: AppTheme.height44, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: AppTheme.cornerRadius8)
                 .fill(AppTheme.adaptive(light: Color.black.opacity(AppTheme.dividerOpacity), dark: Color.white.opacity(AppTheme.overlayLightOpacity)))

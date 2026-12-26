@@ -16,7 +16,6 @@ struct CookingTimerStrip: View {
                             pill(timer, now: context.date)
                         }
                     }
-                    .padding(.vertical, 2)
                 }
                 .onChange(of: CookingTimerBoard.doneIDs(cookingTimers.timers, at: context.date)) { old, new in
                     // In-app signal too: the notification may be off or not allowed.
@@ -24,7 +23,7 @@ struct CookingTimerStrip: View {
                 }
             }
             .notificationsOffNote(.timer, above: true, spacing: AppTheme.spacing8, isActive: timerAlerts)
-            .padding(.bottom, AppTheme.spacing12)
+            .padding(.bottom, AppTheme.spacing8)
             .transition(.opacity)
         }
     }
@@ -44,6 +43,9 @@ struct CookingTimerStrip: View {
             .padding(.horizontal, AppTheme.spacing12)
             .padding(.vertical, AppTheme.spacing8)
             .appCard(in: Capsule())
+            // The pill keeps its height; the 44 pt target (SHIP_BAR F8) reaches past it, above and below.
+            .frame(minHeight: AppTheme.height44)
+            .contentShape(Rectangle())
         }
         .accessibilityIdentifier("cooking.timer")
     }
