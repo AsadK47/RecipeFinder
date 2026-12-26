@@ -21,14 +21,14 @@ struct BasicInfoStepView: View {
         VStack(alignment: .leading, spacing: AppTheme.spacing24) {
             WizardCard {
                 VStack(alignment: .leading, spacing: AppTheme.spacing24) {
-                    WizardField("Prep Time") {
-                        DurationPicker(title: "Prep Time", minutes: $prepTime, maxHours: 5)
+                    WizardField("Prep time") {
+                        DurationPicker(title: "Prep time", minutes: $prepTime, maxHours: 5)
                     }
 
                     Divider()
 
-                    WizardField("Cook Time") {
-                        DurationPicker(title: "Cook Time", minutes: $cookTime, maxHours: 8)
+                    WizardField("Cook time") {
+                        DurationPicker(title: "Cook time", minutes: $cookTime, maxHours: 8)
                     }
 
                     Divider()

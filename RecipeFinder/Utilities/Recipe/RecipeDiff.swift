@@ -14,15 +14,15 @@ enum RecipeDiffField: String, CaseIterable, Hashable {
 
     var displayName: String {
         switch self {
-        case .name:         "Recipe Name"
+        case .name:         "Recipe name"
         case .ingredients:  "Ingredients"
         case .instructions: "Instructions"
-        case .prepTime:     "Prep Time"
-        case .cookingTime:  "Cook Time"
+        case .prepTime:     "Prep time"
+        case .cookingTime:  "Cook time"
         case .difficulty:   "Difficulty"
         case .category:     "Category"
         case .cuisine:      "Cuisine"
-        case .imageName:    "Hero Image"
+        case .imageName:    "Hero image"
         }
     }
 }

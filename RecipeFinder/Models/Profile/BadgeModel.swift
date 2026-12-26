@@ -242,7 +242,7 @@ enum BadgeType: String, CaseIterable, Identifiable {
                 description: "Cooked your first recipe",
                 icon: "frying.pan.fill",
                 color: "orange",
-                howToEarn: "Open any recipe and tap Mark as Cooked (or finish cooking mode)."
+                howToEarn: "Open any recipe and tap Made it (or finish cooking mode)."
             )
         case .cookedTen:
             return Badge(
@@ -251,7 +251,7 @@ enum BadgeType: String, CaseIterable, Identifiable {
                 description: "Cooked 10 times",
                 icon: "fork.knife.circle.fill",
                 color: "green",
-                howToEarn: "Cook recipes 10 times in total — every Mark as Cooked counts."
+                howToEarn: "Cook recipes 10 times in total — every Made it counts."
             )
         case .cookedTwentyFive:
             return Badge(

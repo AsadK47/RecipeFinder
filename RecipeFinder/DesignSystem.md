@@ -22,7 +22,7 @@ inputs **blend** into the glass via translucent fills, not solid fills.
 | `RowMenuButton` | a list row's trailing ⋯ menu: 18 × 36 glyph, 44 × 44 to hit without growing the row, VoiceOver "More for <item>"; every swipe action also lives in it (SHIP_BAR F4) | `Components/Buttons/RowMenuButton.swift` |
 | `IconBadge` | SF Symbol in a circle — `.tinted` (tint @ 0.15 behind tint icon) or `.solid` (tint fill, white icon — `glyph: AppTheme.onAccent` on an accent tint); never hand-build `ZStack { Circle(); Image }` | `Components/Layout/IconBadge.swift` |
 | `CollectionDot` | a collection's 28pt colour dot with white glyph | `Components/Layout/IconBadge.swift` — wraps `IconBadge(.solid)` |
-| `AppTheme.destructiveFill` | destructive CTA fill (e.g. "Remove Recipe"); always pair with `.foregroundStyle(.white)` | `Theme/AppTheme+Palette.swift` — fixed deep red, white text ≥4.5:1 in both modes |
+| `AppTheme.destructiveFill` | destructive CTA fill (e.g. "Remove recipe"); always pair with `.foregroundStyle(.white)` | `Theme/AppTheme+Palette.swift` — fixed deep red, white text ≥4.5:1 in both modes |
 | `.importHighlight(_:)` / `ImportQualityBanner` | flag wizard sections an import couldn't read (fixed orange 2pt outline; reads on every gradient) | `Views/Recipes/Wizard/ImportQualityBanner.swift` |
 | `ChefType.heroColor` | Me hero avatar backdrop (initials / person symbol in white) | `AppTheme.chef*` in `Theme/AppTheme+Palette.swift` — deep tones, white ≥4.6:1 |
 | `AppTheme.subtleFill` / `.subtleStroke` | chip / secondary-button fills, and dividers / outlines / grabbers — instead of `Color.white.opacity(...)`, which vanishes in Light | `Theme/AppTheme+Colors.swift` — dark = white 0.15 / 0.3, light = black 0.06 / 0.12 |
