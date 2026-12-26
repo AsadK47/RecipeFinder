@@ -23,7 +23,7 @@ jobs:
   capture:
     name: Capture screenshots
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
-    timeout-minutes: 95   # prepare (40) + status bar (2) + capture (45) caps + ~4 setup/publish (measured 49312104148) + margin, so publish always gets its turn
+    timeout-minutes: 105   # prepare (40) + status bar (13) + capture (45) caps + ~4 setup/publish (measured 49312104148) + margin, so publish always gets its turn
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -40,10 +40,8 @@ jobs:
           device: ${{ inputs.device || 'iphone' }}
 
       - name: Clean status bar
-        timeout-minutes: 2
-        run: |
-          xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100 \
-            --cellularMode active --cellularBars 4 --wifiBars 3
+        timeout-minutes: 13   # 3 tries of 3 min, and room for a loaded host to start the step (158 s in 51759565014)
+        run: .github/scripts/clean-status-bar.sh
 
       # Capped so a slow run still publishes the shots it took (step timeout counts as failure(), cancel doesn't).
       # 45, not 36: the whole class took over 36 min in 48513069516, 48521308047 and 49312104148 (cut at the Plan tests).
