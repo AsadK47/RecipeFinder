@@ -1101,7 +1101,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(nuggets.waitForNonExistence(timeout: 5), "Vegan should hide the chicken recipe.")
         settle()
         snap(app, "79-recipes-filter-chips")
-        XCTAssertGreaterThanOrEqual(clear.frame.height, 44, "Clear all should be 44 pt tall to hit, was \(clear.frame.height).")
+        // 0.01: a 44 pt frame can read back as 43.99999999999994 (Build & Test 51907807250).
+        XCTAssertGreaterThanOrEqual(clear.frame.height + 0.01, 44, "Clear all should be 44 pt tall to hit, was \(clear.frame.height).")
         XCTAssertGreaterThanOrEqual(clear.frame.minY, app.buttons["recipes.filter"].frame.maxY, "Clear all shouldn't reach over the Filter button.")
         assertVisibleChange(app, "Clear all lists every recipe again", .disappears(clear), .appears(nuggets)) { tapNearTop(clear) }
 
@@ -1109,7 +1110,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(clear.waitForExistence(timeout: 5), "The filter should be on again.")
         settle()
         guard chip.exists else { return XCTFail("The whole Vegan chip should be a button.") }
-        XCTAssertGreaterThanOrEqual(chip.frame.height, 44, "The chip should be 44 pt tall to hit, was \(chip.frame.height).")
+        XCTAssertGreaterThanOrEqual(chip.frame.height + 0.01, 44, "The chip should be 44 pt tall to hit, was \(chip.frame.height).")
         assertVisibleChange(app, "Tapping the chip removes its filter", .disappears(chip), .appears(nuggets)) { tapNearTop(chip) }
         XCTAssertFalse(clear.exists, "With no filter left, Clear all should go too.")
     }

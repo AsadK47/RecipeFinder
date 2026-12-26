@@ -457,8 +457,9 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     @MainActor
     private func assertHitTarget(_ element: XCUIElement, _ what: String) {
         let size = element.frame.size
-        XCTAssertGreaterThanOrEqual(size.width, 44, "\(what) should be 44 pt wide to hit, was \(size.width).")
-        XCTAssertGreaterThanOrEqual(size.height, 44, "\(what) should be 44 pt tall to hit, was \(size.height).")
+        // 0.01: a 44 pt frame can read back as 43.99999999999994 (Build & Test 51907807250).
+        XCTAssertGreaterThanOrEqual(size.width + 0.01, 44, "\(what) should be 44 pt wide to hit, was \(size.width).")
+        XCTAssertGreaterThanOrEqual(size.height + 0.01, 44, "\(what) should be 44 pt tall to hit, was \(size.height).")
     }
 
     /// Swipes a list row away by its visible name; a full swipe may delete before the button shows.
