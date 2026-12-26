@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · Your own foods stay after a fresh start · 5945ed5d
+- For you: after you Reset the app, foods you add to At home yourself, like Nan's chutney, are still there the next time you open it, and so are the ones you bring back from a backup.
+- Behind the build: 3 tests failed on the old code before passing on the new, and a review made sure your foods stay if you go back to an older build.
+
 ## 2026-12-26 · Removing a recipe, clear at every text size · b8ab3721
 - For you: when you remove a recipe, the question now grows with your text size and the recipe's name, so Remove Recipe and Keep It are always in view and "Don't ask me again" is easier to tap.
 - Behind the build: a new test failed 8 checks on the old screen before passing on the new, and two reviews caught an early version hiding the checkbox at larger text sizes.

@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-26 · At home keeps foods outside the catalogue (5945ed5d)
+The one-time launch pass that removed foods outside `FoodsList` (5b3bdc8e1, 2025-10-30, when Kitchen had been filled from recipe ingredient names) is deleted, not skipped after a Reset: phones Reset before this build have its flag cleared too. No list it was written for is still read, because storage moved to `rf.` keys with no copy across (58b893b9f, 2026-11-04) before the first TestFlight upload. `launched` still sets its flag, `kitchenItemsMigrationCompleted_v1`, because an older build installed later would run the pass; don't remove that line as dead code. Rejected: keeping the flag through Reset (`keptThroughReset`), which leaves already-Reset phones losing foods. Pre-mortem: (1) own foods still go → `aFoodOfYourOwnAddedAfterAResetIsThereNextLaunch` and the restore case; (2) already-Reset phones → `anInstallResetBeforeTheUpdateKeepsAFoodOfYourOwn`; (3) launch stops clearing old sample dates → `launchRunsTheRepair`.
+
 ## 2026-12-26 · The delete sheet is as tall as its message (b8ab3721)
 `RecipeDeleteConfirmationSheet` measures its message and answers and asks for that height; the system caps it at the screen, where the message scrolls above the pinned answers. Rejected: a fixed 480 pt with a scroll (hid "Don't ask me again" at xxxLarge and under long names, both reviews) and `.large` at big sizes only (long names still clipped). The badge goes at accessibility sizes to give the words its room. The checkbox row is 48 pt because iOS draws a part-height sheet at 96%. Pre-mortem: (1) answers off screen at big text → `testCaptureDeleteRecipeAtLargeTextSizes`; (2) delete leaves the page or row behind → `testCaptureDeleteRecipe`; (3) the test deletes a recipe others need → it uses the soup every seeded launch puts back.
 
@@ -2689,7 +2692,7 @@ Label regex group 1 is a shared
   generic upsert-by-id helper in the store (both models have UUID ids). Unknown category/location → `.other`/`.pantry`
   like the blob decoder. Reset previously only `reload()`ed — with entities that would have kept the whole kitchen
   (flags cleared, blob gone, store still full), so Reset now calls `removeAllKitchenData()`, which also cancels expiry
-  reminders. Legacy "non-food" filter (`migrateOldDataIfNeeded`) untouched, runs after load and saves via the mirror.
+  reminders. Legacy "non-food" filter (`migrateOldDataIfNeeded`) untouched (removed 2026-12-26, 5945ed5d).
   **Pre-mortem:** (1) kitchen lost on update → `everyBlobItemAndInventoryItemBecomesARow…`, `aFailedWrite…`;
   (2) a field lost in Core Data (optional expiry/notes/min qty, sub-second dates, enum raw values) →
   `coreDataStoreRoundTripsEvery*`, `…ClearsOptionalInventoryFields`, `…KeepsTodaysExactTimes`,
