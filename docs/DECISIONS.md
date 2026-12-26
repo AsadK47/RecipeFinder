@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-26 · Save and Done sit below the content (e8382726)
+`RecipeWizardView` and `MadeItSheet` put their button under the ScrollView in a `VStack`, as shop mode does (010dd159). Rejected: keeping the `safeAreaInset`, which let ingredient lines and chips show around the button. Pre-mortem: (1) Save falls off the screen or jumps → `draft.save` must be hittable; looked at 21, 09 and appstore-1; (2) a focused edit gains an empty bar → drawn when `focus == nil`; looked at 22; (3) the check can't fail → red run 51903943649 for Made it.
+
 ## 2026-12-26 · Recipes' no-results screen, one slice of sentence case (f0f87baa)
 The hint said "tap Clear All" while the button reads "Clear all"; the title and Clear search follow Screen rule 9 too. The other Title Case strings in Views/Recipes wait (Inbox 🟡), because UI tests that another run was editing look some of them up.
 

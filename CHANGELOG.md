@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · Your whole recipe, clear of the Save button · e8382726
+- For you: when you add or import a recipe, Save now sits below it, so every ingredient and step stays readable as you scroll. Done works the same way after you cook.
+- Behind the build: the new check failed on the old Made it screen before passing on the new, and all 34 screenshot tests passed with the change in.
+
 ## 2026-12-26 · A clearer hint when no recipe matches · f0f87baa
 - For you: when your filters match no recipe, the hint now names the Clear all button exactly as you see it above the list.
 - Behind the build: 3 checks failed on the old wording before passing on the new, and one of them now reads this screen's capitals on every build.
