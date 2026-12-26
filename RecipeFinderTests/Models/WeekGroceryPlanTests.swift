@@ -68,14 +68,27 @@ struct WeekGroceryPlanTests {
         ShoppingListModel(name: name, isChecked: checked, quantity: quantity, unit: unit)
     }
 
-    @Test("Kilos and grams count together, from the recipes and on the list", arguments: [
-        ([(2, "kg"), (500, "g")], [], [(2500, "g")]), ([(500, "g"), (2, "kg")], [], [(2500, "g")]),
-        ([(2, "kg"), (500, "g")], [(2500, "g")], []), ([(2, "kg")], [(500, "g")], [(1500, "g")]),
-        ([(3, "kg")], [(1, "kg")], [(2, "kg")]), ([(3, "kg")], [(1000, "g")], [(2, "kg")]),
-        ([(2500, "g")], [(2, "kg")], [(500, "g")]), ([(2, "lb"), (8, "oz")], [(1, "lb")], [(24, "oz")]),
-        ([(1, "l")], [(1, "kg")], [(1, "l")]), ([(70, "lb")], [(8, "oz")], [(991, "oz")]),
-    ] as [([(Int, String)], [(Int, String)], [(Int, String)])])
-    func thePlanAsksOnceForKilosAndGrams(needed: [(Int, String)], listed: [(Int, String)], asked: [(Int, String)]) {
+    private typealias Amounts = [(Int, String)]
+
+    // Typed and apart from `@Test`: a table of tuples inline can time out the type checker (AGENT_LESSONS 83).
+    private static let kilosAndGrams: [(needed: Amounts, listed: Amounts, asked: Amounts)] = [
+        ([(2, "kg"), (500, "g")], [], [(2500, "g")]),
+        ([(500, "g"), (2, "kg")], [], [(2500, "g")]),
+        ([(2, "kg"), (500, "g")], [(2500, "g")], []),
+        ([(2, "kg")], [(500, "g")], [(1500, "g")]),
+        ([(3, "kg")], [(1, "kg")], [(2, "kg")]),
+        ([(3, "kg")], [(1000, "g")], [(2, "kg")]),
+        ([(2500, "g")], [(2, "kg")], [(500, "g")]),
+        ([(2, "lb"), (8, "oz")], [(1, "lb")], [(24, "oz")]),
+        ([(1, "l")], [(1, "kg")], [(1, "l")]),
+        // More than a line of ounces or grams holds: whole pounds or kilos, rounded up, so nothing falls short.
+        ([(70, "lb")], [(8, "oz")], [(70, "lb")]),
+        ([(500, "g"), (120, "kg")], [], [(121, "kg")]),
+        ([(100, "kg"), (500, "g")], [(100, "kg")], [(1, "kg")]),
+    ]
+
+    @Test("Kilos and grams count together, from the recipes and on the list", arguments: kilosAndGrams)
+    private func thePlanAsksOnceForKilosAndGrams(needed: Amounts, listed: Amounts, asked: Amounts) {
         let summary = WeekShoppingSummary(
             items: needed.map { line("Beef", $0.0, $0.1) }, mealsCovered: 1, missingRecipeNames: [])
         let plan = WeekGroceryPlan(

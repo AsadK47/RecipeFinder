@@ -44,13 +44,14 @@ extension ShoppingListModel {
 
     /// `items` with `quantity` added to a line of the food still to buy in the other of kg and g, l and ml, or lb and oz,
     /// as the smaller unit: 2 kg and 500 g are 2500 g. Nil when no line on screen can hold the sum, or when the food
-    /// has another line in the smaller unit: iCloud sync would fold the two into the larger one.
+    /// has another line in the smaller unit: iCloud sync would fold the two into the larger one. A staple keeps its own
+    /// amount: it stays for next time, so a recipe's grams would be bought every week.
     private static func joiningLineInOtherUnit(
         name: String, quantity: Int, unit: String, at store: String?, in items: [ShoppingListModel]
     ) -> [ShoppingListModel]? {
         let added = RecipeShoppingList.inSmallerUnit(quantity, unit: unit)
         let foodKey = IngredientNormalizer.strictFoodKey(name)
-        for index in items.indices where !items[index].isChecked && items[index].isAvailable(at: store) {
+        for index in items.indices where !items[index].isChecked && !items[index].isRecurring && items[index].isAvailable(at: store) {
             var line = items[index]
             let listed = RecipeShoppingList.inSmallerUnit(line.quantity, unit: line.unit)
             guard (added.factor == 1) != (listed.factor == 1),

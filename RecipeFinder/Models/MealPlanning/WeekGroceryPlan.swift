@@ -23,7 +23,7 @@ struct WeekGroceryPlan: Equatable {
     init(summary: WeekShoppingSummary, kitchenNames: [String], listItems: [ShoppingListModel] = []) {
         let inKitchen = Set(kitchenNames.map { IngredientNormalizer.sameFoodKey($0) })
         let toBuy = summary.items.filter { !inKitchen.contains(IngredientNormalizer.sameFoodKey($0.name)) }
-        // Each food in the smaller unit of a pair (kg and g), beside the unit it was first needed in.
+        // Each food in the smaller unit of a pair (kg and g), beside the larger one if a recipe uses it.
         var needed: [String: (item: WeekShoppingSummary.Item, unit: String, factor: Int)] = [:]
         var order: [String] = []
         for item in toBuy {
@@ -32,7 +32,8 @@ struct WeekGroceryPlan: Equatable {
             let smallItem = WeekShoppingSummary.Item(name: item.name, quantity: small.quantity, unit: small.unit,
                                                      isCupboardMeasure: item.isCupboardMeasure, namesItsKind: item.namesItsKind)
             if let first = needed[key] {
-                needed[key]?.item = first.item.combined(with: smallItem)
+                let larger = first.factor >= small.factor ? (first.unit, first.factor) : (item.unit, small.factor)
+                needed[key] = (first.item.combined(with: smallItem), larger.0, larger.1)
             } else {
                 needed[key] = (smallItem, item.unit, small.factor)
                 order.append(key)
@@ -44,13 +45,12 @@ struct WeekGroceryPlan: Equatable {
         }
         let missing: [WeekShoppingSummary.Item] = order.compactMap { key in
             guard let (item, unit, factor) = needed[key] else { return nil }
-            func missing(upTo most: Int) -> Int { min(item.quantity, most) - (onList[key] ?? 0) }
-            // "3 kg" while whole kilos are missing, "1500 g" when they aren't.
-            let inUnit = missing(upTo: ShoppingListModel.maxQuantity(unit: unit) * factor)
-            let isWhole = inUnit % factor == 0
-            let quantity = isWhole ? inUnit / factor : missing(upTo: ShoppingListModel.maxQuantity(unit: item.unit))
-            guard quantity > 0 else { return nil }
-            return WeekShoppingSummary.Item(name: item.name, quantity: quantity, unit: isWhole ? unit : item.unit,
+            let missing = min(item.quantity, ShoppingListModel.maxQuantity(unit: unit) * factor) - (onList[key] ?? 0)
+            guard missing > 0 else { return nil }
+            // "3 kg" while whole kilos are missing, "1500 g" when they aren't, whole kilos again past what a line of grams holds.
+            let isInUnit = missing % factor == 0 || item.quantity > ShoppingListModel.maxQuantity(unit: item.unit)
+            let quantity = isInUnit ? (missing + factor - 1) / factor : missing
+            return WeekShoppingSummary.Item(name: item.name, quantity: quantity, unit: isInUnit ? unit : item.unit,
                                             isCupboardMeasure: item.isCupboardMeasure, namesItsKind: item.namesItsKind)
         }
         // Only what ends up listed covers: the plan's white sugar may itself be covered by listed caster sugar.
