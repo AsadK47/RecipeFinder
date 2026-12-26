@@ -8,7 +8,7 @@ struct RecipeDeleteConfirmationSheet: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Measured, so the sheet is as tall as this recipe's name and the text size need; the system caps it at the screen.
-    @State private var messageHeight: CGFloat = 340
+    @State private var messageHeight: CGFloat = 344
     @State private var answersHeight: CGFloat = 144
 
     private static let grabberHeight: CGFloat = 5
@@ -81,7 +81,8 @@ struct RecipeDeleteConfirmationSheet: View {
 
                     Spacer()
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                // 48, not 44: iOS draws a part-height sheet at 96%, which left 42 pt to hit.
+                .frame(maxWidth: .infinity, minHeight: 48)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
