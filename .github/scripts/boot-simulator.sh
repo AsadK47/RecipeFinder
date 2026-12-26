@@ -23,6 +23,8 @@ echo "SIM_CACHE_HIT=${HIT:-false}" >> "$GITHUB_ENV"
 # HomeKit or location in the app). Job 156008987885 (56ec5ad5, 2026-12-20): Test cut at 660 s, load 317, modelcatalogd
 # 130-144 % (Apple Intelligence model catalogue). The app's import asks SystemLanguageModel for availability and falls
 # back to manual review when unavailable; the UI shards' import tests run with it booted out.
+# Tried and dropped 2026-12-26: cloudd, managedassetsd, ind, financed and familycircled, busiest in 13 stalled jobs. With
+# them out 6 of 14 jobs still died; the two that left a log were held by generativeexperiencesd, then by wallpaper extensions.
 quiet() {
   local labels
   labels=$(xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | .github/scripts/sim-labels.sh \
@@ -83,12 +85,18 @@ else
 fi
 # Tests start once the host settles: after a boot the load stayed 188-307 on 3 CPUs (50154896321) and xcodebuild took
 # 3 min to start (50128039373). Waits up to SETTLE_LIMIT s for the 1-min load to drop under SETTLE_LOAD; never fails.
+# A host still at SETTLE_BAD (13 stalled jobs of 2026-12-24 to 26 were at 230 to 441) names what holds the CPU, once, in an
+# annotation, which outlives a lost log. Not under within.sh: its `ps` each minute took the stage from 305 to 829 s on
+# the stalled UI shard 2 of 51984563567.
 settle=$(date +%s)
 while :; do
   load=$(sysctl -n vm.loadavg 2>/dev/null | awk '{print int($2)}')
   waited=$(( $(date +%s) - settle ))
   if [ -z "$load" ] || [ "$load" -lt "${SETTLE_LOAD:-8}" ] || [ "$waited" -ge "${SETTLE_LIMIT:-300}" ]; then
     echo "Host settle: ${waited}s, 1-min load ${load:-unknown}"
+    if [ "${load:-0}" -ge "${SETTLE_BAD:-200}" ]; then
+      echo "::warning title=Host settle::load $load after ${waited}s; busiest: $(.github/scripts/busiest.sh --line 6 || true)"
+    fi
     break
   fi
   sleep 10

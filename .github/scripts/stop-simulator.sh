@@ -7,11 +7,7 @@
 # minutes. SIM_STOPPED keeps main from caching the killed device. Plain bash 3.2 (macOS /bin/bash).
 set -u
 echo "SIM_STOPPED=true" >> "${GITHUB_ENV:-/dev/null}"
-busiest() {
-  { if [ "$(uname)" = Darwin ]; then ps -Ao pcpu,rss,comm -r; else ps -Ao pcpu,rss,comm --sort=-pcpu; fi; } 2>/dev/null \
-    | head -"$1" | sed 's#^\( *[0-9.%A-Z]* *[0-9A-Z]*\) .*/#\1 #'
-}
-top4() { busiest 5 | tail -4 | awk '{print $3"="$1"%"}' | tr '\n' ' '; }
+top4() { "$(dirname "$0")/busiest.sh" --line 4; }
 # Annotations survive a lost log (50204036148).
 echo "::notice title=stop simulator::before: $(top4)"
 # One `ps` listing + kill by pid: three `pkill -f` scans hung past the step's 1-min cap at load 335
