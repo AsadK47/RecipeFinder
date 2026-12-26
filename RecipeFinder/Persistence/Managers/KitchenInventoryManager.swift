@@ -5,7 +5,7 @@ private let logger = AppLogger.logger(category: "KitchenInventory")
 @MainActor
 @Observable
 final class KitchenInventoryManager: KitchenInventoryManaging {
-	static let shared = KitchenInventoryManager()
+	static let shared = launched(storage: .shared, kitchenStore: CoreDataKitchenStore(persistence: .shared))
     
 	static let itemsBlobKey = Constants.UserDefaultsKeys.kitchenItems
 	static let inventoryBlobKey = "kitchenInventoryItems"
@@ -28,11 +28,15 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
     // Pre-grouped and sorted once per save/load; reading it in body is O(1).
     private(set) var groupedItemsCache: [(category: String, items: [KitchenItem])] = []
 
-	private convenience init() {
-        self.init(storage: .shared, kitchenStore: CoreDataKitchenStore(persistence: .shared))
-		migrateOldDataIfNeeded()
-		repairSampleUseByDatesIfNeeded()
-	}
+    /// The manager as the app opens it: the stored kitchen, then the one-time launch passes.
+    static func launched(
+        storage: LocalStore, kitchenStore: any KitchenStoring, notifications: NotificationManager? = nil
+    ) -> KitchenInventoryManager {
+        let manager = KitchenInventoryManager(storage: storage, kitchenStore: kitchenStore, notifications: notifications)
+        manager.migrateOldDataIfNeeded()
+        manager.repairSampleUseByDatesIfNeeded()
+        return manager
+    }
 
     /// `notifications`: tests pass one on a fake center; nil is the app's own.
     init(storage: LocalStore, kitchenStore: any KitchenStoring, notifications: NotificationManager? = nil) {

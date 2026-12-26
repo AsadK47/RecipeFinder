@@ -66,6 +66,11 @@ final class InMemoryKitchenStore: KitchenStoring {
         purchaseDate: Date(timeIntervalSinceReferenceDate: 815_200_000)
     )
 
+    /// Not in `FoodsList`.
+    private let chutney = KitchenItem(
+        name: "Nan's chutney", category: "Other", dateAdded: Date(timeIntervalSinceReferenceDate: 815_300_000)
+    )
+
     private func writeBlobs(_ items: [KitchenItem], inventory: [KitchenInventoryModel]) {
         storage.setEncodable(items, forKey: itemsKey)
         storage.setEncodable(inventory, forKey: inventoryKey)
@@ -85,6 +90,14 @@ final class InMemoryKitchenStore: KitchenStoring {
 
     private func manager(_ store: any KitchenStoring) -> KitchenInventoryManager {
         TestManagers.kitchen(storage: storage, kitchenStore: store)
+    }
+
+    /// As the app opens it, launch passes included.
+    private func launched(_ store: any KitchenStoring) -> KitchenInventoryManager {
+        KitchenInventoryManager.launched(
+            storage: storage, kitchenStore: store,
+            notifications: NotificationManager(center: FakeNotificationCenter().client)
+        )
     }
 
     // MARK: - iCloud sync (Data safety 2/4)
@@ -265,6 +278,36 @@ final class InMemoryKitchenStore: KitchenStoring {
         let nextLaunch = manager(store)
         #expect(nextLaunch.items.isEmpty)
         #expect(nextLaunch.inventoryItems.isEmpty)
+    }
+
+    @Test func aFoodOfYourOwnAddedAfterAResetIsThereNextLaunch() throws {
+        let store = InMemoryKitchenStore([flour])
+        let sut = launched(store)
+        storage.clearAll()
+        sut.removeAllKitchenData()
+        sut.addItem(name: "Nan's chutney")
+        sut.setUseBy(milk.expiryDate, for: try #require(sut.items.first))
+
+        let nextLaunch = launched(store)
+        #expect(nextLaunch.items.map(\.name) == ["Nan's chutney"])
+        #expect(nextLaunch.inventoryItems.map(\.expiryDate) == [milk.expiryDate])
+        #expect(store.items.map(\.name) == ["Nan's chutney"])
+    }
+
+    @Test func aFoodOfYourOwnRestoredAfterAResetIsThereNextLaunch() {
+        let store = InMemoryKitchenStore()
+        let sut = launched(store)
+        storage.clearAll()
+        sut.removeAllKitchenData()
+        sut.merge(items: [flour, chutney], inventory: [])
+        #expect(launched(store).items == [flour, chutney])
+    }
+
+    @Test func anInstallResetBeforeTheUpdateKeepsAFoodOfYourOwn() {
+        // An older build's Reset cleared its launch flags, and the cook has added foods since.
+        let store = InMemoryKitchenStore([flour, chutney])
+        #expect(launched(store).items == [flour, chutney])
+        #expect(store.items == [flour, chutney])
     }
 
     @Test func aResetWhoseDeleteFailsIsFinishedNextLaunch() {
