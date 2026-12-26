@@ -147,7 +147,8 @@ import Foundation
                       ("garlic, pickled", "Pickled Garlic"), ("onions (pickled), drained", "Pickled Onions"),
                       ("jalapeños, pickled and sliced", "Pickled Jalapeños"), ("ginger, pickled, to serve", "Pickled Ginger"),
                       ("red cabbage, Pickled", "Pickled Red Cabbage"), ("pickled gherkins, pickled", "Pickled Gherkins"),
-                      ("beetroot, pickled, drained and rinsed", "Pickled Beetroot"), ("onions, pickled, finely chopped, optional", "Pickled Onions")])
+                      ("beetroot, pickled, drained and rinsed", "Pickled Beetroot"), ("onions, pickled, finely chopped, optional", "Pickled Onions"),
+                      ("onions, pickled, thinly sliced, plus fresh dill to serve", "Pickled Onions")])
     func pickledFoodIsNamedPickled(written: String, listed: String) throws {
         #expect(try #require(RecipeShoppingList.item(from: ing(written, qty: 4, unit: ""))).name == listed)
     }
@@ -159,7 +160,8 @@ import Foundation
                       ("onions or garlic, pickled", "Onions Or Garlic"), ("onions and garlic, pickled", "Onions And Garlic"),
                       ("onions & garlic, pickled", "Onions & Garlic"), ("onions with garlic, pickled", "Onions With Garlic"),
                       ("onions plus garlic, pickled", "Onions Plus Garlic"), ("onions, pickled (or fresh)", "Onions"),
-                      ("onions, pickled, or fresh", "Onions"), ("onions, pickled (see recipe below)", "Onions")])
+                      ("onions, pickled, or fresh", "Onions"), ("onions, pickled (see recipe below)", "Onions"),
+                      ("onions, pickled (homemade)", "Onions"), ("onions, pickled (see below)", "Onions"), ("onions, pickled (or raw)", "Onions")])
     func pickledByTheCookBuysTheFreshFood(written: String, listed: String) throws {
         #expect(try #require(RecipeShoppingList.item(from: ing(written, qty: 4, unit: ""))).name == listed)
     }

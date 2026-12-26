@@ -354,6 +354,11 @@ struct CategoryClassifierSpecificityTests {
         ("Pickled Ginger", "Sauces & Condiments"), ("Pickled Chilli Sauce", "Sauces & Condiments"),
         ("Chicken with Pickled Onions", "Poultry"), ("Ham and Pickled Onions", "Meat"),
         ("onions, for the pickled salad", "Produce"),
+        // A jar keeps a year: food that spoils in days never borrows that because something in it is pickled.
+        ("Chicken & Pickled Onion", "Poultry"), ("Chicken Plus Pickled Onions", "Poultry"),
+        ("Pickled Pepper Cream Cheese", "Dairy & Eggs"), ("Pickled Anchovies", "Seafood"), ("Pickled Fish", "Seafood"),
+        ("Pickled Onion Sandwich", "Produce"), ("Quick Pickled Cucumber", "Produce"), ("Salad & Pickled Onions", "Produce"),
+        ("Salad Plus Pickled Onions", "Produce"), ("Salad with Pickled Onions", "Produce"),
     ])
     func pickledFoodIsAJar(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
