@@ -138,7 +138,6 @@ final class CookingTimers: CookingTiming {
     }
 
     func stop(_ id: UUID) {
-        board.remove(id)
         save()
         alerts.cancel(id: Self.alertID(id))
     }
