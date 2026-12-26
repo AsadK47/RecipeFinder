@@ -103,7 +103,6 @@ extension RecipeSearchView {
 
     func clearAllFilters() {
         HapticManager.shared.medium()
-        resetFilters()
     }
 
     private func resetFilters() {
