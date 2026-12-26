@@ -51,6 +51,15 @@ struct WeekShoppingSummaryTests {
         #expect(result.items.map(\.unit) == [""])
     }
 
+    @Test func pickledOnionsDoNotAddUpWithFreshOnes() {
+        let recipes = [("onions, pickled", 4.0), ("onions", 1)].map { name, count in
+            TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: count, unit: "", name: name)])
+        }
+        let result = summary(recipes.map { dinner($0, servings: $0.baseServings) }, recipes)
+        #expect(result.items.map(\.name) == ["Pickled Onions", "Onions"])
+        #expect(result.items.map(\.quantity) == [4, 1])
+    }
+
     @Test func aGoneRecipeIsNamedOnceAndTheRestStillCounts() {
         let cake = recipe("Cake", [("flour", 200)])
         let gone = recipe("Trifle", [("custard", 300)])
