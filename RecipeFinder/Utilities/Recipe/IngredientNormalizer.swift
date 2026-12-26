@@ -243,7 +243,7 @@ struct IngredientNormalizer {
     /// One key for "is this the same food?" between the plan and what's at home: the normalised name with a UK/US
     /// name folded to the catalogue's (`FoodsList.synonyms`, singular or plural), so "Courgettes" in a recipe and
     /// "Zucchini" in the kitchen are one food. A key only — names shown to the cook stay as written. Other plurals
-    /// but "leaves" and onions aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
+    /// but "leaves", onions and `soldByThePiece` aren't folded ("Peppers" ≠ black "Pepper"), and bare "mince" isn't beef here: it may be lamb or turkey.
     /// Only a whole mapped name folds ("Sea salt" → Salt), never `normalize`'s word fallback: "Sea salt and vinegar
     /// crisps" at home would otherwise count as the salt the plan needs, and nobody would buy it. A plural last word
     /// still finds its entry ("Salmon fillets" → Salmon), as `normalize`'s fallback already does on the plan side.
@@ -259,9 +259,9 @@ struct IngredientNormalizer {
     private static let sameFoodCache = MemoCache<String, String>(maxSize: 200)
 
     /// `sameFoodKey` without `normalize`: the name as typed, with only a UK/US name (singular or plural), a
-    /// catalogue name in either number, leaves and the size of a `soldInAnySize` food folded. For adding to Groceries, where a ✓ on a different food blocks adding
+    /// catalogue name in either number, leaves, `soldByThePiece` and the size of a `soldInAnySize` food folded. For adding to Groceries, where a ✓ on a different food blocks adding
     /// it — `normalize`'s whole-word fallback would fold "Smoked salmon fillet" into "Salmon" and "Sea salt and vinegar crisps" into
-    /// "Salt". Other plurals stay apart ("Carrots" ≠ "carrot"), as the shopping list's merge always kept them.
+    /// "Salt". Other plurals stay apart ("Peppers" ≠ "pepper"), as the shopping list's merge always kept them.
     static func strictFoodKey(_ name: String) -> String {
         foodKey(name.nameKey, unfolded: unfoldedForAdding)
     }
@@ -279,7 +279,23 @@ struct IngredientNormalizer {
             return unsized == "tomato" ? withoutLeadingSize(base) : unsized
         }
         // One leaf or several is one food ("Curry leaf", "Curry leaves"); a bare "leaves" names none.
-        return catalogueNamesBySingular[singular] ?? (singular.hasSuffix(" leaf") ? singular : base)
+        return catalogueNamesBySingular[singular] ?? (singular.hasSuffix(" leaf") || isSoldByThePiece(singular) ? singular : base)
+    }
+
+    /// Foods where one or several is one thing to buy, singular, whatever comes before the name ("large egg", "sweet potato").
+    /// Closed on purpose: "Peppers" isn't black "Pepper", "Tomatoes" and "Green Chilies" may be tins, and "Chilli" may be the powder.
+    private static let soldByThePiece: Set<String> = [
+        "egg", "egg yolk", "egg white", "chicken breast", "chicken thigh",
+        "carrot", "potato", "leek", "shallot", "scallion", "cucumber", "avocado", "jalapeño", "green chilli", "red chilli",
+        "bell pepper", "serrano pepper", "celery stalk", "celery stick",
+        "lemon", "lime", "orange", "apple", "banana", "kiwi",
+        "cardamom pod", "cinnamon stick",
+    ]
+
+    /// Whether the last word or two of `singular` name one of them.
+    private static func isSoldByThePiece(_ singular: String) -> Bool {
+        let words = singular.split(separator: " ")
+        return (1...2).contains { soldByThePiece.contains(words.suffix($0).joined(separator: " ")) }
     }
 
     /// Foods whose size in a recipe isn't another thing to buy, singular. Closed on purpose: eggs are sold by size, and a
@@ -287,6 +303,7 @@ struct IngredientNormalizer {
     /// without its "fresh": a dried leaf at home would hide it from the plan.
     private static let soldInAnySize: Set<String> = [
         "bay leaf", "dried bay leaf", "onion", "red onion", "white onion", "yellow onion", "brown onion", "tomato",
+        "carrot",
     ]
     /// "to" as in "small to medium".
     private static let sizeWords: Set<String> = ["small", "medium", "large", "to"]
