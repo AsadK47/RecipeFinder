@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · Calmer wording across the whole app · 813f3786
+- For you: collections, imports, stores, menus and reminders now read like everyday sentences, matching your recipe screens.
+- Behind the build: a check that reads the wording of every screen found 44 capitals to change, and now covers each new screen from its first build.
+
 ## 2026-12-26 · Carrots counted the way you buy them · a204bd77
 - For you: when a recipe asks for a cup of chopped or grated carrot, Groceries now tells you how many carrots to pick up.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews made sure ready-cut carrot strips keep their own measure.
