@@ -183,6 +183,13 @@ enum UseByDate {
         }
     }
 
+    /// The inventory rows that count as food At home, for the plan's card, "Still got the …?" and To buy's "In kitchen".
+    static func inventoryAtHome(
+        items: [KitchenItem], inventory: [KitchenInventoryModel], now: Date, calendar: Calendar = .current
+    ) -> [KitchenInventoryModel] {
+        inventory
+    }
+
     /// The four items an early build seeded with made-up dates (name, unit, category, place), which then read
     /// "Expired" forever.
     private static let sampleRows: Set<String> = [

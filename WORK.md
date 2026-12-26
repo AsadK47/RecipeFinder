@@ -3,6 +3,8 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-26 23:35 Inbox 🟡 Clear kitchen (a), a set date with no food hides that food from the plan: `agent/date-without-food`.
+- **A date alone isn't food** (2026-12-26, `agent/date-without-food`): one rule, `UseByDate.inventoryAtHome`, says which inventory rows count as food for the plan's card, "Still got the …?" and To buy's "In kitchen". A date-only row counts beside its food or while it is in Use soon, where the cook sees it. Rejected: never counting it (the plan would ask for cream that Use soon still shows); deleting it as it syncs in (its food may be the next row to arrive). Pre-mortem: (1) a food At home is asked for again → `aDateBesideItsFoodCounts`; (2) a row the cook tracks stops counting → `aTrackedRowCounts`; (3) the App Store seed leaves a plan card → it uses the same rule.
 - ✅ builder agent 2026-12-26 20:35 Inbox 🟡 CI: a host still overloaded after "Host settle" (e), its logging half: `agent/settle-load-trace` **landed** 5b9fcca5 (green 52015309961 att 2; BACKLOG Log). Leftover `agent/settle-load-trace`.
 - ✅ builder agent 2026-12-26 18:35 Inbox 🟡 Clear kitchen leaves use-by rows with no food: `agent/clear-kitchen-use-by` **landed** 20d66236 (green 52009111941, red 51991032932 att 2; BACKLOG Log). Leftovers `agent/clear-kitchen-use-by`, `-red`.
 - ✅ builder agent 2026-12-26 15:35 Inbox 🟡 CI: a host still overloaded after "Host settle" (b), its naming half: `agent/quiet-overloaded-host` **landed** f011f219 (green 52001506090; quieting five more services tried and dropped; BACKLOG Log). Leftovers `agent/quiet-overloaded-host`, `-probe` (never land).
