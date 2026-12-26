@@ -326,14 +326,17 @@ enum CutVegetable {
     private static let kinds = [
         // A cup of chopped onion is about one of 150 g (`NutritionDatabase`).
         Kind(names: ["onion", "onions"], coloursAndSizes: ["red", "white", "yellow", "brown", "large", "medium"], perCup: 1),
-        // A cup of chopped carrot is about 128 g, and a carrot 80 g (`NutritionDatabase`).
+        // A cup of chopped carrot is about 128 g (USDA FoodData Central), and a carrot 80 g (`NutritionDatabase`).
         Kind(names: ["carrot", "carrots"], coloursAndSizes: ["large", "medium"], perCup: 1.6),
     ]
     /// A little over a whole one still takes no extra.
     private static let spare = 0.25
     /// "Onion rings" are another food, and a cup of whole ones is several.
     private static let cutWords = FreshCut.words
-        .union(["peeled", "minced", "grated", "shredded", "matchsticks", "bite", "sized"]).subtracting(["rings", "whole"])
+        .union(["peeled", "minced", "grated", "shredded"]).subtracting(["rings", "whole"])
+
+    /// Straight after the name they're what is listed: "Carrot Strips 3" would read as three strips.
+    private static let pieces: Set<String> = ["strips", "slices", "squares", "cubes", "chunks", "pieces"]
 
     /// Whole ones that fill `cups` once cut, never below one; nil when `written` is another food, not fresh, or not in cups.
     /// The hair off keeps a scaled 1.2500001 cups at one onion.
@@ -346,8 +349,10 @@ enum CutVegetable {
         guard let words = FreshCut.words(of: written) else { return nil }
         return kinds.first { kind in
             guard let name = words.firstIndex(where: kind.names.contains) else { return false }
+            let after = words[(name + 1)...]
+            if let next = after.first, pieces.contains(next) { return false }
             return words[..<name].allSatisfy { kind.coloursAndSizes.contains($0) || cutWords.contains($0) }
-                && words[(name + 1)...].allSatisfy { cutWords.contains($0) || $0.first?.isNumber == true }
+                && after.allSatisfy { cutWords.contains($0) || $0.first?.isNumber == true }
         }
     }
 }
