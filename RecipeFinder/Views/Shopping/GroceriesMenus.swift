@@ -26,7 +26,7 @@ struct ToBuyMenu: View {
 
 /// At home's ⋯ menu.
 struct AtHomeMenu: View {
-    let hasItems: Bool
+    let offersClear: Bool
     let onAddIngredient: () -> Void
     let onQuickAdd: () -> Void
     let onClear: () -> Void
@@ -35,7 +35,7 @@ struct AtHomeMenu: View {
         // Not a duplicate of the header field: the sheet browses foods by category.
         Button(action: onAddIngredient) { Label("Add ingredient", systemImage: "plus.circle") }
         Button(action: onQuickAdd) { Label("Quick add", systemImage: "bolt") }
-        if hasItems {
+        if offersClear {
             Divider()
             Button(role: .destructive, action: onClear) { Label("Clear kitchen", systemImage: "trash") }
         }

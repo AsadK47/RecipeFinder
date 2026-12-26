@@ -45,4 +45,19 @@ extension UseByDate {
         let isDropped = { (row: KitchenInventoryModel) in keys.contains(row.name.nameKey) && isDateOnly(row) }
         return (inventory.filter { !isDropped($0) }, inventory.filter(isDropped))
     }
+
+    /// `inventory` after Clear kitchen: every set date goes, with or without its food At home. One set on a phone that
+    /// was offline can sync in after the food was cleared. Rows the cook tracks with more than a date stay (`isDateOnly`).
+    static func clearing(
+        _ inventory: [KitchenInventoryModel]
+    ) -> (inventory: [KitchenInventoryModel], dropped: [KitchenInventoryModel]) {
+        (inventory.filter { !isDateOnly($0) }, inventory.filter(isDateOnly))
+    }
+
+    /// Whether Clear kitchen would take a row off At home: a food, or a set date left in Use soon without its food.
+    static func offersClear(
+        items: [KitchenItem], inventory: [KitchenInventoryModel], now: Date, calendar: Calendar = .current
+    ) -> Bool {
+        !items.isEmpty || !rows(items: [], inventory: clearing(inventory).dropped, now: now, calendar: calendar).isEmpty
+    }
 }
