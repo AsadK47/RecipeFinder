@@ -16,7 +16,8 @@ struct ScreenRulesTests {
     static let sentenceCasePaths = [
         "Views/Settings", "Components/Settings", "Views/Profile", "Views/Kitchen",
         "Views/MealPlanning/MealPlannerHeader.swift", "Views/MealPlanning/MealPlanEmptyStates.swift",
-        "Views/Recipes", "Components/PhotoSourcePicker.swift", "Utilities/Recipe/RecipeDiff.swift"
+        "Views/Recipes", "Components/PhotoSourcePicker.swift", "Utilities/Recipe/RecipeDiff.swift",
+        "Utilities/Recipe/RecipeFilterCriteria.swift"
     ]
 
     /// Legal documents keep their drafted wording (defined terms such as "the Application").
@@ -26,24 +27,21 @@ struct ScreenRulesTests {
     static let properNames: Set<String> = [
         "RecipeFinder", "iCloud", "iOS", "Paprika", "Mela", "CSV", "AI", "Sunday", "Apple", "GitHub", "UK", "I",
         "Me", "Today", "Discover", "Plan", "Groceries", "Recipes", "Settings", "Shop", "Reset", "OK", "URL", "GDPR", "Asad", "Khan",
-        "FoodKeeper", "Mexican", "Indian", "October"
+        "FoodKeeper", "Mexican", "Indian", "October", "November", "December"
     ]
-    static let properPhrases = ["Privacy Policy", "Terms of Service", "Data Protection Act", "My Cookbook", "BBC Good Food"]
+    static let properPhrases = ["Privacy Policy", "Terms of Service", "Data Protection Act", "My Cookbook", "BBC Good Food", "Clear all"]
 
     // MARK: - Rule 9: sentence case
 
     @Test("Titles, buttons and labels on these screens are sentence case")
     func copyIsSentenceCase() throws {
-        let literal = try Regex(
-            #"(?:title:\s*|actionTitle:\s*|SettingsScreen\(|SettingsSectionHeader\(title:\s*|appNavigationTitle\(|navigationTitle\(|Button\(|Label\(|PrimaryButton\(|Text\(|Toggle\(|sheetScaffold\(|errorAlert\(|alert\(|WizardField\(|TextField\(|FilterChip\(label:\s*|confirmationDialog\(|accessibilityLabel\(|\?\s+|"\s+:\s+|case [^"]*:\s+)"((?:[^"\\]|\\.)*)""#
-        )
+        let literal = try Self.copyLiteral()
         var scanned = 0
         for url in try Self.swiftFiles(in: Self.sentenceCasePaths) where !Self.legalDocuments.contains(url.lastPathComponent) {
             for (number, line) in try Self.codeLines(of: url) {
-                for match in line.matches(of: literal) {
-                    guard let copy = match.output[1].substring else { continue }
+                for copy in Self.copy(in: line, matching: literal) {
                     scanned += 1
-                    let capitals = try Self.midSentenceCapitals(in: String(copy))
+                    let capitals = try Self.midSentenceCapitals(in: copy)
                     #expect(capitals.isEmpty, "\(url.lastPathComponent):\(number) \"\(copy)\" — \(capitals) should be lower case")
                 }
             }
@@ -63,10 +61,22 @@ struct ScreenRulesTests {
         ("Appearance & Theme", ["Theme"]),
         ("Pre-Prep", ["Pre-Prep"]),
         ("Pre-prep steps", []),
+        ("2 Photos", ["Photos"]),
         ("* Reference intakes for an average adult", [])
     ])
     func midSentenceCapitalsAreFound(copy: String, expected: [String]) throws {
         #expect(try Self.midSentenceCapitals(in: copy) == expected)
+    }
+
+    @Test("Sentence case: the copy read from a line of source", arguments: [
+        (#"Text("Quick add:")"#, ["Quick add:"]),
+        (#".accessibilityLabel(done ? "Cooked today" : "Made it")"#, ["Cooked today", "Made it"]),
+        (#"case .prepTime:     "Prep time""#, ["Prep time"]),
+        (#"case rating = "Highest rated""#, ["Highest rated"]),
+        (#"expandedSections.contains("Pre-prep")"#, [])
+    ])
+    func copyIsReadFromSource(line: String, expected: [String]) throws {
+        #expect(try Self.copy(in: line, matching: Self.copyLiteral()) == expected)
     }
 
     // MARK: - Rule 7: calm colour
@@ -465,6 +475,17 @@ struct ScreenRulesTests {
 
     // MARK: - Helpers
 
+    /// Copy a cook sees or hears. The closing quote isn't consumed, so both answers of a `? "a" : "b"` are read.
+    static func copyLiteral() throws -> Regex<AnyRegexOutput> {
+        try Regex(
+            #"(?:title:\s*|actionTitle:\s*|SettingsScreen\(|SettingsSectionHeader\(title:\s*|appNavigationTitle\(|navigationTitle\(|Button\(|Label\(|PrimaryButton\(|Text\(|Toggle\(|sheetScaffold\(|errorAlert\(|alert\(|WizardField\(|TextField\(|FilterChip\(label:\s*|confirmationDialog\(|accessibilityLabel\(|\?\s+|"\s+:\s+|accessibilityHint\(|Menu\(|Section\(|Picker\(|emptyPrompt:\s*|template:\s*|case [^"]*[:=]\s+)"((?:[^"\\]|\\.)*)(?=")"#
+        )
+    }
+
+    static func copy(in line: String, matching literal: Regex<AnyRegexOutput>) -> [String] {
+        line.matches(of: literal).compactMap { $0.output[1].substring.map(String.init) }
+    }
+
     /// Words after a clause's first that start with a capital and aren't a name. Interpolations and named phrases
     /// are blanked first; a clause starts after ". ", ": ", "; ", " — ", " · ", " → ", " › ", " / " or "(".
     static func midSentenceCapitals(in copy: String) throws -> [String] {
@@ -475,7 +496,7 @@ struct ScreenRulesTests {
         return clauses.flatMap { clause in
             // A bullet or footnote mark isn't the clause's first word.
             let words = clause.split(separator: " ").map { String($0).trimmingCharacters(in: trim) }
-                .filter { $0.contains(where: \.isLetter) }
+                .filter { $0.contains { $0.isLetter || $0.isNumber } }
             return words.enumerated().compactMap { index, word -> String? in
                 // The word that opens a clause keeps its capital; what follows its hyphen doesn't ("Pre-prep").
                 let parts = word.split(separator: "-").map(String.init).dropFirst(index == 0 ? 1 : 0)
