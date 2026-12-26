@@ -454,8 +454,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         }
     }
 
-    /// A row behind the see-through tab bar still reads as hittable, but a swipe there moves the tab bar's selection:
-    /// it opened Discover in Build & Test 51923350124.
+    /// A row whose top edge shows above the tab bar reads as hittable, but a swipe starts from its middle, on the bar,
+    /// and changes tab: it opened Discover in Build & Test 51923350124.
     @MainActor
     private func isAboveTabBar(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         let bar = app.tabBars.firstMatch
