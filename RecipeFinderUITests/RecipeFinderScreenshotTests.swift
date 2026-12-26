@@ -1117,6 +1117,36 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertFalse(clear.exists, "With no filter left, Clear all should go too.")
     }
 
+    /// Recipes with nothing in the library (SHIP_BAR F11): it offers Add a recipe, which opens the add-recipe sheet
+    /// within 1 s (F3), and still does with a search typed, where clearing the search would show nothing.
+    @MainActor
+    func testCaptureRecipesEmptyLibrary() {
+        let app = XCUIApplication()
+        app.launchArguments += LaunchArgument.list(.uiTesting, .light, .emptyLibrary)
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        tab(app, "Recipes", shot: nil)
+
+        // Its own identifier: the header's + and Discover's button are labelled "Add a recipe" too.
+        let addRecipe = app.buttons["recipes.empty.addRecipe"]
+        let found = addRecipe.waitForExistence(timeout: 10)
+        settle()
+        snap(app, "80-recipes-empty-library")
+        guard found else { return XCTFail("An empty library's Recipes should offer Add a recipe (F11).") }
+        XCTAssertTrue(app.staticTexts["No recipes yet"].exists, "The empty library should say there are no recipes yet.")
+
+        let field = app.textFields["recipes.search"]
+        field.tap()
+        field.typeText("pie")
+        // Longer than the 250 ms the list waits after typing.
+        settle()
+        checkpoint(app, "a search in an empty library")
+        XCTAssertFalse(app.buttons["Clear search"].exists, "Clearing a search can't fill an empty library.")
+        guard addRecipe.exists else { return XCTFail("Add a recipe should stay while a search is typed.") }
+        assertVisibleChange(app, "Add a recipe opens the add-recipe sheet", .appears(addInput(in: app))) { addRecipe.tap() }
+    }
+
     /// 4 pt in from the top of a 44 pt control, above the pill it draws: a tap in the middle would pass on the pill alone.
     @MainActor
     private func tapNearTop(_ element: XCUIElement) {
