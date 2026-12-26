@@ -1136,6 +1136,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         guard found else { return XCTFail("An empty library's Recipes should offer Add a recipe (F11).") }
         XCTAssertTrue(app.staticTexts["No recipes yet"].exists, "The empty library should say there are no recipes yet.")
 
+        XCTAssertFalse(app.buttons["recipes.addTip.dismiss"].exists, "The tip for + would repeat the button.")
+
         let field = app.textFields["recipes.search"]
         field.tap()
         field.typeText("pie")
@@ -1145,6 +1147,11 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertFalse(app.buttons["Clear search"].exists, "Clearing a search can't fill an empty library.")
         guard addRecipe.exists else { return XCTFail("Add a recipe should stay while a search is typed.") }
         assertVisibleChange(app, "Add a recipe opens the add-recipe sheet", .appears(addInput(in: app))) { addRecipe.tap() }
+        app.buttons["import.close"].firstMatch.tap()
+        XCTAssertTrue(addInput(in: app).waitForNonExistence(timeout: 5), "The add-recipe sheet should close.")
+        settle()
+        snap(app, "81-recipes-empty-library-after-add")
+        XCTAssertNotEqual(field.value as? String, "pie", "The search should be cleared, or it could hide the new recipe.")
     }
 
     /// 4 pt in from the top of a 44 pt control, above the pill it draws: a tap in the middle would pass on the pill alone.
