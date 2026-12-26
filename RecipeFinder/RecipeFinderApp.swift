@@ -37,8 +37,8 @@ struct RecipeFinderApp: App {
                 UIView.setAnimationsEnabled(false)
                 // Groceries' To buy | At home is remembered too; every run starts on the shopping list.
                 UserDefaults.standard.set(GroceriesMode.toBuy.rawValue, forKey: GroceriesMode.modeKey)
-                // Cooking timers are saved across launches; every run starts with none on screen.
-                UserDefaults.standard.removeObject(forKey: CookingTimers.storageKey)
+                // Cooking timers are saved across launches; every run starts with none on screen, or one that's done.
+                CookingTimers.prepareForUITesting(arguments: ProcessInfo.processInfo.arguments, defaults: .standard)
                 // Food preferences narrow Discover, Plan and Recipes; every run starts with none, or milk avoided.
                 FoodPreferencesManager.prepareForUITesting(arguments: ProcessInfo.processInfo.arguments,
                                                            storage: .shared)

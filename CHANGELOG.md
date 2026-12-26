@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · Cooking timers that answer every tap · 62a71909
+- For you: cooking timers are easier to tap, and Clear, Stop and Add 1 minute stay put while the clock counts down, so your tap lands the first time.
+- Behind the build: a new test caught the timer's menu being rebuilt every second while open; it failed on the old menu before passing on the new.
+
 ## 2026-12-26 · Filters that come off with one easy tap · 8af6665d
 - For you: above your recipes, tap anywhere on a filter to take it off, and Clear all is easier to hit too.
 - Behind the build: a new test failed on the old, smaller buttons and again with Clear all switched off, before passing on the new ones.

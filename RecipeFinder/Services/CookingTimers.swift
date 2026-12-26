@@ -88,6 +88,17 @@ final class CookingTimers: CookingTiming {
 
     var timers: [CookingTimerBoard.Timer] { board.timers }
 
+    #if DEBUG
+    /// UI tests start with no saved timer, or with "Rice", done a minute ago: the shortest real timer takes a minute.
+    static func prepareForUITesting(arguments: [String], defaults: UserDefaults, now: Date = Date()) {
+        defaults.removeObject(forKey: storageKey)
+        guard LaunchArgument.seedDoneTimer.isPassed(in: arguments) else { return }
+        let seeded = CookingTimers(defaults: defaults)
+        seeded.board.start(name: "Rice", seconds: 60, key: nil, now: now.addingTimeInterval(-120))
+        seeded.save()
+    }
+    #endif
+
     /// Pausing a finished timer changes nothing, so it must not re-arm or cancel anything either.
     static func alertID(_ id: UUID) -> String { "cooking-timer-\(id.uuidString)" }
 
