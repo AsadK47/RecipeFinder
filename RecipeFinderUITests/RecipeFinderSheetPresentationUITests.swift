@@ -1060,6 +1060,17 @@ extension RecipeFinderScreenshotTests {
             if let behind { row = app.staticTexts[behind.label]; break }
         }
         XCTAssertTrue(row.exists, "A row should end up behind the tab bar.")
+        // As in 51923350124: the row's top edge shows above the bar, its middle is behind it.
+        let goal = bar.frame.minY - 11
+        for _ in 0..<8 where abs(row.frame.minY - goal) > 6 {
+            let by = row.frame.minY - goal
+            let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 200, dy: 600))
+            // The first 10 pt of a drag only start the scroll.
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -(by + (by > 0 ? 10 : -10)))),
+                       withVelocity: .slow, thenHoldForDuration: 0.3)
+            print("PROOF placed row \(row.frame)")
+        }
+        XCTAssertLessThanOrEqual(abs(row.frame.minY - goal), 6, "The row should straddle the bar's top edge.")
         print("PROOF start row \(row.frame) bar \(bar.frame) hittable \(row.isHittable)")
 
         // Old check: exists and hittable, so no drag.
