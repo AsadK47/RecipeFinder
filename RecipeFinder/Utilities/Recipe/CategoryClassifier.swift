@@ -376,23 +376,27 @@ enum CategoryClassifier {
         }
     }
 
-    /// "Pickled onions" and "pickled gherkins" are a jar: a fruit or vegetable, or a food no keyword knows. Narrow on purpose,
-    /// because a jar keeps a year: not "chicken & pickled onion", "pickled fish", a "pickled onion sandwich" or the cook's own.
+    /// "Pickled onions" and "pickled gherkins" are a jar. Both lists are closed, because a jar keeps a year: "chicken & pickled
+    /// onion", "pickled cockles", a "pickled onion sandwich" and "fridge pickled onions" don't, and keep their own aisle.
     private static func isPickledJar(_ food: String) -> Bool {
         let words = IngredientWordMatcher.words(in: food)
         guard let pickled = words.firstIndex(of: "pickled"), let last = words.last,
               !food.contains(where: { "&+/".contains($0) }),
-              notAJarWords.isDisjoint(with: words[..<pickled]) else { return false }
-        guard let best = mostSpecificMatch(in: words) else { return true }
-        return best.category == "Produce" && IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
+              wordsBeforePickled.isSuperset(of: words[..<pickled]) else { return false }
+        if pickledFoods.contains(EnglishPlural.singular(last)) { return true }
+        guard let best = mostSpecificMatch(in: words), best.category == "Produce" else { return false }
+        return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
     }
 
     private static func lastWord(of keyword: String) -> String {
         IngredientWordMatcher.words(in: keyword).last ?? keyword
     }
 
-    /// Before "pickled", another food or the cook's own work.
-    private static let notAJarWords: Set<String> = ["and", "or", "with", "in", "plus", "quick", "homemade"]
+    private static let wordsBeforePickled: Set<String> = [
+        "arabic", "red", "white", "green", "yellow", "small", "large", "baby", "whole", "sliced", "chopped", "diced",
+    ]
+    /// Vegetables sold pickled that no fresh keyword knows.
+    private static let pickledFoods: Set<String> = ["gherkin", "cornichon"]
 
     /// `categorize`, but food counted in tins is Canned & Jarred: a recipe line keeps "can" in its unit, not its name.
     static func categorize(_ itemName: String, unit: String) -> String {
