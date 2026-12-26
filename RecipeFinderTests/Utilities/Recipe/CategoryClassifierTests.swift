@@ -357,6 +357,7 @@ struct CategoryClassifierSpecificityTests {
         // A jar keeps a year: food that spoils in days never borrows that because something in it is pickled.
         ("Chicken & Pickled Onion", "Poultry"), ("Chicken Plus Pickled Onions", "Poultry"),
         ("Pickled Pepper Cream Cheese", "Dairy & Eggs"), ("Pickled Anchovies", "Seafood"), ("Pickled Fish", "Seafood"),
+        ("Pickled Herring", "Seafood"),
         ("Pickled Onion Sandwich", "Produce"), ("Quick Pickled Cucumber", "Produce"), ("Salad & Pickled Onions", "Produce"),
         ("Salad Plus Pickled Onions", "Produce"), ("Salad with Pickled Onions", "Produce"),
     ])

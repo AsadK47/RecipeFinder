@@ -225,8 +225,11 @@ enum SoldPickled {
     ]
     private static let otherFoodOpeners: Set<String> = ["and", "or", "with", "plus"]
 
-    /// Said after the note: fresh will do, or the cook makes it ("see recipe below").
-    private static let notAJarWords: Set<String> = ["fresh", "recipe"]
+    /// After the note: something else will do ("or fresh"), or the cook makes it ("see recipe below").
+    private static func saysNoJar(_ part: [String]) -> Bool {
+        part.first == "or" || !homemadeWords.isDisjoint(with: part)
+    }
+    private static let homemadeWords: Set<String> = ["recipe", "below", "above", "homemade"]
 
     /// "Pickled Onions" for "onions, pickled", as "pickled onions" is listed; nil for any other food, or one the cook
     /// pickles ("sliced and pickled").
@@ -234,7 +237,7 @@ enum SoldPickled {
         let parts = ingredient.name.replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression)
             .split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard parts.count > 1, parts[1].first == pickled, noteWords.isSuperset(of: parts[1]),
-              otherFoodOpeners.isDisjoint(with: parts[0]), notAJarWords.isDisjoint(with: parts[2...].joined()) else { return nil }
+              otherFoodOpeners.isDisjoint(with: parts[0]), !parts[2...].contains(where: saysNoJar) else { return nil }
         let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
         guard !plain.isEmpty, !parts[0].contains(pickled) else { return nil }
         return "Pickled \(plain)"
