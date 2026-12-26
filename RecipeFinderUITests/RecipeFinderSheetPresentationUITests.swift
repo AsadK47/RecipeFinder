@@ -446,7 +446,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     @MainActor
     private func scrollClearOfTabBar(_ element: XCUIElement, in app: XCUIApplication) {
         let window = app.windows.firstMatch
-        for _ in 0..<10 where !(element.exists && element.isHittable && isAboveTabBar(element, in: app)) {
+        for _ in 0..<10 {
+            if element.exists, element.isHittable, isAboveTabBar(element, in: app) { return }
             window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
                 .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
                        withVelocity: .slow, thenHoldForDuration: 0.1)
@@ -677,15 +678,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         // The row's menu reaches the sheet whether or not this simulator already has stores. An earlier test in the
         // shard can fill the list, leaving the new row below the fold or behind the tab bar (shard 3 after
         // testZZZZGroceriesFromPlan: the ⋯ existed but sat under the tab bar, so the tap never opened its menu).
-        // `exists` alone isn't enough (a lazy list keeps a row under the tab bar): drag in short, held steps until
-        // the ⋯ is hittable (same pattern as RecipeFinderImportUITests).
         let more = app.buttons["More for \(itemName)"]
-        let window = app.windows.firstMatch
-        for _ in 0..<10 where !(more.exists && more.isHittable) {
-            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
-                       withVelocity: .slow, thenHoldForDuration: 0.1)
-        }
+        scrollClearOfTabBar(more, in: app)
         XCTAssertTrue(more.exists && more.isHittable, "The new item's ⋯ should scroll clear of the tab bar.")
         tapWhenReady(more, "The new item should have a More menu.")
         tapWhenReady(app.buttons["Stores"], "The item menu should offer Stores.")
