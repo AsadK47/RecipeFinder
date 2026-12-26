@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-26 02:35 Inbox 🟡 Delete-recipe sheet (a), the gap above Remove Recipe: `agent/delete-sheet-gap`, `-red`.
 - ✅ builder agent 2026-12-26 01:35 Inbox 🔴 At home loses the cook's own foods after Erase & Reset: `agent/own-foods-after-reset` **landed** 5945ed5d (green 51878776200, red 51878564938; BACKLOG Log). Leftovers `agent/own-foods-after-reset`, `-red`.
 - ✅ builder agent 2026-12-26 00:35 Inbox 🐞 Codify "feels off" checks, F3 for Clear kitchen: `agent/clear-kitchen-check` **landed** 978939cc (green 51872396189, shots 51872418598, red 51872112589; BACKLOG Log). Leftovers `agent/clear-kitchen-check`, `-red`.
 - ✅ builder agent 2026-12-25 23:35 Inbox 🐞 Codify "feels off" checks, F3 + F8 on deleting a recipe: `agent/delete-recipe-sheet` **landed** b8ab3721 (green 51869298629, red 51865665885; BACKLOG Log). Leftovers `agent/delete-recipe-sheet`, `-red`, `-red2`.
@@ -359,6 +360,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Delete sheet gap** (2026-12-26): where nothing scrolls, the UI tests want 24 pt between "Don't ask me again" and Remove Recipe; the layout gives 28 (16 + 12), about 27 on screen at 96%. Pre-mortem: (1) the check can't fail → red run with the `messageHeight` measurement removed; (2) it fails on the right layout through rounding → 24 leaves about 3 pt, both tests green on the fix branch; (3) it trips at AX sizes, where the message scrolls → skipped under `scrollsToCheckbox`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
