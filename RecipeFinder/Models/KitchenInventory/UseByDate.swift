@@ -184,9 +184,9 @@ enum UseByDate {
     }
 
     /// The inventory rows that count as food At home, for the plan's card, "Still got the …?" and To buy's "In kitchen".
-    /// A row the cook tracks with more than a date is food. A set date alone counts only beside its At home item or while
-    /// it's in Use soon: one phone can clear a food while another, offline, dates it, and the date left behind shows
-    /// nowhere until it nears.
+    /// A row the cook tracks with more than a date is food. Any other (`isDateOnly`, an old backup's undated "Rice, 2 kg" too)
+    /// counts only beside its At home item or while it's in Use soon, because it shows nowhere else: one phone can clear
+    /// a food while another, offline, dates it.
     static func inventoryAtHome(
         items: [KitchenItem], inventory: [KitchenInventoryModel], now: Date, calendar: Calendar = .current
     ) -> [KitchenInventoryModel] {

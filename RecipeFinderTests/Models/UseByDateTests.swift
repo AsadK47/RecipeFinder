@@ -286,6 +286,12 @@ struct UseByDateTests {
         #expect(countedAtHome([rice], [tracked("Cream", expires: expires)]).isEmpty)
     }
 
+    @Test("An old backup's undated amount with nothing At home shows nowhere, so it doesn't count")
+    func anUndatedAmountIsNotFood() {
+        let flour = KitchenInventoryModel(name: "Flour", category: .baking, quantity: 500, unit: "g")
+        #expect(countedAtHome([], [flour]).isEmpty)
+    }
+
     @Test("A date in Use soon counts, as it's on screen", arguments: [3, 0, -2])
     func aDateInUseSoonCounts(expires: Int) {
         let cream = tracked("Cream", expires: expires)
@@ -294,8 +300,8 @@ struct UseByDateTests {
 
     @Test("A date set for food At home counts, No date included", arguments: [nil, 40])
     func aDateBesideItsFoodCounts(expires: Int?) {
-        let cream = tracked("cream", expires: expires)
-        #expect(countedAtHome([atHome("Cream", "Dairy & Eggs", added: -1)], [cream]) == [cream.id])
+        let cream = tracked("double  cream ", expires: expires)
+        #expect(countedAtHome([atHome("Double Cream", "Dairy & Eggs", added: -1)], [cream]) == [cream.id])
     }
 
     @Test("A row tracked with a note, restock level or low stock counts, whatever its date")
