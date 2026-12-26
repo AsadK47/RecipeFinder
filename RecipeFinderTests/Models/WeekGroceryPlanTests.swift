@@ -489,6 +489,18 @@ struct WeekGroceryPlanTests {
         #expect(atHome.candidates == [line("Red Onion", 1)])
     }
 
+    @Test("Eggs at home cover a recipe's one egg, and one egg listed counts toward the eggs")
+    func eggsAtHomeCoverOneEgg() {
+        let needed = WeekShoppingSummary(items: [line("Egg", 1), line("Eggs", 3)], mealsCovered: 2, missingRecipeNames: [])
+
+        let atHome = WeekGroceryPlan(summary: needed, kitchenNames: ["Eggs"])
+        #expect(atHome.candidates.isEmpty)
+        #expect(atHome.skippedInKitchen == 1)
+
+        let listed = WeekGroceryPlan(summary: needed, kitchenNames: [], listItems: [listItem("Eggs", 1)])
+        #expect(listed.candidates == [line("Egg", 3)])
+    }
+
     /// Put away, a tin is "Tomatoes" too.
     @Test("Tomatoes at home leave a recipe's fresh tomato to buy")
     func tinsAtHomeLeaveAFreshTomatoToBuy() {
