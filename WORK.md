@@ -3,7 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-26 17:35 Inbox 🟡 Onions (h) + Bay leaves (b), "Carrot" and "Carrots" (and "Egg" and "Eggs") on two rows: `agent/one-egg-or-several` (red `-red`).
+- 🚧 builder agent 2026-12-26 17:35 Inbox 🟡 Onions (h) + Bay leaves (b), "Carrot" and "Carrots" (and "Egg" and "Eggs") on two rows: `agent/one-egg-or-several`.
 - ✅ builder agent 2026-12-26 14:35 Inbox 🟡 Sentence case, what's left (Collections, Import, Groceries stores): `agent/sentence-case-everywhere` **landed** 813f3786 (green 51974181643; BACKLOG Log). Leftover `agent/sentence-case-everywhere`.
 - ✅ builder agent 2026-12-26 13:35 Inbox 🟡 Onions (g), "Carrot 1 cup" in App Store frame 4 (owner #31): `agent/carrots-by-the-cup` **landed** a204bd77 (green 51967035051; BACKLOG Log). Leftover `agent/carrots-by-the-cup`.
 - ✅ builder agent 2026-12-26 11:35 Inbox 🟡 Chillies (a) + (b), fresh chilli peppers under Dried Spices with a 360-day date: `agent/fresh-peppers-aisle` **landed** 293a7c31 (green 51962226478; BACKLOG Log). Leftover `agent/fresh-peppers-aisle`.
