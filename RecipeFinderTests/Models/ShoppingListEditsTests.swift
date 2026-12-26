@@ -38,25 +38,32 @@ import Foundation
         ((2, "kg"), (1, "kg"), 3, "kg"),
     ] as [((Int, String), (Int, String), Int, String)])
     func kilosAndGramsOfOneFoodAddUp(listed: (Int, String), added: (Int, String), quantity: Int, unit: String) throws {
-        let list = try makeList([ShoppingListModel(name: "Beef", quantity: listed.0, unit: listed.1, stores: ["Lidl"], isRecurring: true)])
+        let list = try makeList([ShoppingListModel(name: "Beef", quantity: listed.0, unit: listed.1, stores: ["Lidl"])])
         #expect(list.addItem(name: "Beef", quantity: added.0, unit: added.1))
         let beef = try #require(list.items.first)
         #expect(list.items.count == 1)
         #expect(beef.quantity == quantity)
         #expect(beef.unit == unit)
         #expect(beef.stores == ["Lidl"])
-        #expect(beef.isRecurring)
     }
 
     /// iCloud merges field by field: the same row could end up with this phone's "g" beside another's "3" (kilos).
-    @Test func aLineThatChangesUnitIsANewRowInItsPlace() throws {
-        let kilos = ShoppingListModel(id: ShoppingListModel.topUpID(2), name: "Flour", quantity: 2, unit: "kg")
+    @Test("A line that changes unit is a new row in its place, still the same top-up", arguments: [UUID(), ShoppingListModel.topUpID(2)])
+    func aLineThatChangesUnitIsANewRowInItsPlace(id: UUID) throws {
+        let kilos = ShoppingListModel(id: id, name: "Flour", quantity: 2, unit: "kg")
         let list = try makeList([kilos, ShoppingListModel(name: "Rice")])
         list.addItem(name: "Flour", quantity: 500, unit: "g")
         #expect(list.items.map(\.name) == ["Flour", "Rice"])
         let flour = try #require(list.items.first)
         #expect(flour.id != kilos.id)
-        #expect(flour.topUpNumber == 2)
+        #expect(flour.topUpNumber == kilos.topUpNumber)
+    }
+
+    @Test func aStapleKeepsItsAmountWhenARecipeAddsGrams() throws {
+        let list = try makeList([ShoppingListModel(name: "Flour", quantity: 2, unit: "kg", isRecurring: true)])
+        list.addItem(name: "Flour", quantity: 500, unit: "g")
+        #expect(list.items.map(\.quantity) == [2, 500])
+        #expect(list.items.map(\.isRecurring) == [true, false])
     }
 
     @Test func boughtKilosStayBought() throws {
