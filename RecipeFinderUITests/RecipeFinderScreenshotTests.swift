@@ -717,6 +717,67 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.buttons["Cancel"].firstMatch.tap()
     }
 
+    /// Clearing the kitchen (SHIP_BAR F3): two foods added on At home, then ⋯ › Clear kitchen › Clear all ingredients
+    /// closes the question and takes both rows within 1 s, and the menu stops offering Clear kitchen.
+    @MainActor
+    func testCaptureClearKitchen() {
+        let app = XCUIApplication()
+        app.launchArguments += LaunchArgument.list(.uiTesting, .light)
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        mainTab(app, "Groceries").tap()
+        let atHomeSide = app.buttons["At home"]
+        XCTAssertTrue(atHomeSide.waitForExistence(timeout: 5), "Groceries should offer At home.")
+        atHomeSide.tap()
+
+        // Not in the food catalog, so both land in the same aisle, next to each other.
+        let names = ["Clear test crumble", "Clear test drizzle"]
+        let field = app.textFields["groceries.search"]
+        for name in names {
+            XCTAssertTrue(field.waitForExistence(timeout: 5), "The header field should be there on At home.")
+            field.tap()
+            field.typeText(name)
+            XCTAssertTrue(app.staticTexts["Add \"\(name)\""].waitForExistence(timeout: 5),
+                          "Typing should offer to add the name as typed.")
+            field.typeText("\n")
+            XCTAssertTrue(app.staticTexts["Suggested Ingredients"].waitForNonExistence(timeout: 5),
+                          "Return should add \(name) and close the suggestions.")
+        }
+        let first = app.staticTexts[names[0]], second = app.staticTexts[names[1]]
+        // Earlier tests in the same shard can leave a kitchen longer than the screen.
+        for _ in 0..<8 where !(first.exists && second.exists) { app.swipeUp() }
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "\(names[0]) should be on At home.")
+        XCTAssertTrue(second.exists, "\(names[1]) should be on At home.")
+
+        let confirm = openClearKitchen(app)
+        settle()
+        snap(app, "68-clear-kitchen")
+        checkpoint(app, "before Clear all ingredients")
+        assertVisibleChange(app, "Clear all ingredients empties At home",
+                            .disappears(confirm), .disappears(first), .disappears(second)) { confirm.tap() }
+        settle()
+        snap(app, "69-clear-kitchen-done")
+
+        // "Your kitchen is empty" can't be asserted: a use-by left by another test keeps the list on screen.
+        app.buttons["groceries.more"].tap()
+        XCTAssertTrue(app.buttons["Quick add"].waitForExistence(timeout: 5), "At home's menu should open.")
+        XCTAssertFalse(app.buttons["Clear kitchen"].exists, "A cleared kitchen has nothing left to clear.")
+    }
+
+    /// At home's ⋯ › Clear kitchen; returns the question's "Clear all ingredients" button, on screen.
+    @MainActor
+    private func openClearKitchen(_ app: XCUIApplication) -> XCUIElement {
+        app.buttons["groceries.more"].tap()
+        let clear = app.buttons["Clear kitchen"]
+        checkpoint(app, "clear kitchen")
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "At home's menu should offer Clear kitchen.")
+        clear.tap()
+        let confirm = app.buttons["Clear all ingredients"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Clearing should ask to confirm.")
+        return confirm
+    }
+
     /// Owner 2026-11-17: a badge card should close with a swipe down, not only the ✕. Opened from You › Badges'
     /// "Next up".
     @MainActor
