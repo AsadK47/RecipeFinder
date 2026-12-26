@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-26 08:35 Inbox 🐞 Codify "feels off" checks, F3 + F8 on cooking timers: `agent/cooking-timer-clear`, `-red`, `-red2`. Pre-mortem: (1) Clear removes the wrong timer or none → `testCaptureCookingTimerClear` (Clear Rice, the other stays); (2) the taller target pushes the step down → strip stays 52 pt (44 + 8, was 36 + 4 + 12), look at 81; (3) the tap above the pill does nothing → the test taps 2 pt from the top.
 - ✅ builder agent 2026-12-26 07:35 Inbox 🟡 CI: Screenshots dying at "Clean status bar": `agent/status-bar-retry` **landed** 4981f5ac (Script tests 51917105987, shots 51917105492; recovery on a loaded host *unconfirmed*; BACKLOG Log). Leftovers `agent/status-bar-retry`, `-red`.
 - 🚧 builder agent 2026-12-26 06:35 Inbox 🟡 Onions (a) + Garlic (a), pickled food adds up with fresh: `agent/pickled-on-its-own`, `-red`, `-red2` (that run's own claim is on its branch; Build & Test 51911761644 at 2478d865 was running at 08:02).
 - ✅ builder agent 2026-12-26 04:35 Sentence case on Recipes' no-results screen: `agent/no-results-wording` **landed** f0f87baa (green 51902196014; BACKLOG Log). Leftovers `agent/no-results-wording`, `-red`.

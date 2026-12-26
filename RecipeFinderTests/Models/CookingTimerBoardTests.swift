@@ -446,6 +446,20 @@ struct CookingTimersTests {
         #expect(later.timers.map(\.name) == ["Stew"])
     }
 
+    @Test("A UI-test launch starts with no saved timer, or with Rice done and ready to clear", arguments: [
+        ([LaunchArgument.uiTesting.rawValue], [String]()),
+        ([LaunchArgument.uiTesting.rawValue, LaunchArgument.seedDoneTimer.rawValue], ["Rice"])
+    ])
+    func uiTestLaunchTimers(arguments: [String], expected: [String]) throws {
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let clock = Clock()
+        CookingTimers(now: { clock.date }, alerts: FakeAlerts(), defaults: defaults).start(name: "Stew", minutes: 120, key: nil)
+        CookingTimers.prepareForUITesting(arguments: arguments, defaults: defaults, now: clock.date)
+        let launched = CookingTimers(now: { clock.date }, alerts: FakeAlerts(), defaults: defaults)
+        #expect(launched.timers.map(\.name) == expected)
+        #expect(launched.timers.allSatisfy { $0.isDone(at: clock.date) })
+    }
+
     @Test("The timer menu's hint names only the actions it offers")
     func menuHint() {
         #expect(CookingTimerMenu<EmptyView>.hint(done: false) == "Pause, add a minute or stop")
