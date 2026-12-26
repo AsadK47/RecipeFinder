@@ -115,8 +115,9 @@ struct ActiveFiltersBar: View {
             }
             .padding(.horizontal, AppTheme.spacing20)
         }
-        // The 44 pt chips reach into the search field's bottom padding, so the gap above them stays as it looks. At the
-        // accessibility sizes the pill itself fills 44 pt, with no slack to take back.
+        // A 26 pt pill in a 44 pt target leaves 9 pt of slack above it: 8 come out of the header's 12 pt bottom padding, so
+        // the gap looks the same and the target stays clear of the search field. At the accessibility sizes the pill nearly
+        // fills the target or outgrows it, so there's little slack to take back.
         .padding(.top, dynamicTypeSize.isAccessibilitySize ? 0 : -AppTheme.spacing8)
         .transition(.move(edge: .top).combined(with: .opacity))
     }

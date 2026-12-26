@@ -1100,6 +1100,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         settle()
         snap(app, "79-recipes-filter-chips")
         XCTAssertGreaterThanOrEqual(clear.frame.height, 44, "Clear all should be 44 pt tall to hit, was \(clear.frame.height).")
+        XCTAssertGreaterThanOrEqual(clear.frame.minY, app.buttons["recipes.filter"].frame.maxY, "Clear all shouldn't reach over the Filter button.")
         assertVisibleChange(app, "Clear all lists every recipe again", .disappears(clear), .appears(nuggets)) { tapNearTop(clear) }
 
         pickVegan(app)
