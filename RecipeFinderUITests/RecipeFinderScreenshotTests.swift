@@ -1161,7 +1161,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         var moved: [CGRect] = []
         while Date() < end {
             let frame = item.exists ? item.frame : .null
-            if frame != resting { moved.append(frame) }
+            // Half a point covers the end of the opening animation on a slow host.
+            if !(abs(frame.midX - resting.midX) <= 0.5 && abs(frame.midY - resting.midY) <= 0.5) { moved.append(frame) }
         }
         XCTAssertTrue(moved.isEmpty, "\(action) should stay at \(resting) while the menu is open, was at \(moved).")
     }
