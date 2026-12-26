@@ -441,16 +441,25 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
             .map(\.label))
     }
 
-    /// Drags in short, held steps until `element` is hittable: a flick can throw a row past the top, and a lazy list
+    /// Drags in short, held steps until `element` is hittable and above the tab bar: a flick can throw a row past the top, and a lazy list
     /// keeps a row under the tab bar that `exists` (see testDeletingStoresLeavesNoBlankCell).
     @MainActor
     private func scrollClearOfTabBar(_ element: XCUIElement, in app: XCUIApplication) {
         let window = app.windows.firstMatch
-        for _ in 0..<10 where !(element.exists && element.isHittable) {
+        for _ in 0..<10 {
+            if element.exists, element.isHittable, isAboveTabBar(element, in: app) { return }
             window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
                 .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
                        withVelocity: .slow, thenHoldForDuration: 0.1)
         }
+    }
+
+    /// A row behind the see-through tab bar still reads as hittable, but a swipe there moves the tab bar's selection:
+    /// it opened Discover in Build & Test 51923350124.
+    @MainActor
+    private func isAboveTabBar(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        let bar = app.tabBars.firstMatch
+        return !bar.exists || element.frame.maxY <= bar.frame.minY
     }
 
     /// Screen rule 2: every tap target is at least 44 × 44 pt.
@@ -462,17 +471,20 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(size.height + 0.01, 44, "\(what) should be 44 pt tall to hit, was \(size.height).")
     }
 
-    /// Swipes a list row away by its visible name; a full swipe may delete before the button shows.
+    /// Swipes a Groceries row away by its visible name; a full swipe may delete before the button shows.
     @MainActor
     private func removeRow(_ app: XCUIApplication, named name: String, timeout: TimeInterval = 5) {
         let row = app.staticTexts[name]
         guard row.waitForExistence(timeout: timeout) else { return }
+        scrollClearOfTabBar(row, in: app)
         // F3: the row is gone within a second of Delete.
         assertVisibleChange(app, "Delete removes \(name)", .disappears(row)) {
             row.swipeLeft()
             let delete = app.buttons["Delete"]
             if delete.waitForExistence(timeout: 2) { delete.tap() }
         }
+        // The row also goes from view if the swipe opened another tab.
+        XCTAssertTrue(app.tabBars.buttons["Groceries"].isSelected, "Removing \(name) should stay on Groceries.")
     }
 
     /// Discover's one slim line: tonight's planned dinner, and Cook opens cooking mode straight away.
@@ -666,16 +678,10 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         // The row's menu reaches the sheet whether or not this simulator already has stores. An earlier test in the
         // shard can fill the list, leaving the new row below the fold or behind the tab bar (shard 3 after
         // testZZZZGroceriesFromPlan: the ⋯ existed but sat under the tab bar, so the tap never opened its menu).
-        // `exists` alone isn't enough (a lazy list keeps a row under the tab bar): drag in short, held steps until
-        // the ⋯ is hittable (same pattern as RecipeFinderImportUITests).
         let more = app.buttons["More for \(itemName)"]
-        let window = app.windows.firstMatch
-        for _ in 0..<10 where !(more.exists && more.isHittable) {
-            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
-                       withVelocity: .slow, thenHoldForDuration: 0.1)
-        }
-        XCTAssertTrue(more.exists && more.isHittable, "The new item's ⋯ should scroll clear of the tab bar.")
+        scrollClearOfTabBar(more, in: app)
+        XCTAssertTrue(more.exists && more.isHittable && isAboveTabBar(more, in: app),
+                      "The new item's ⋯ should scroll clear of the tab bar.")
         tapWhenReady(more, "The new item should have a More menu.")
         tapWhenReady(app.buttons["Stores"], "The item menu should offer Stores.")
         let manage = app.buttons.matching(NSPredicate(format: "label IN %@", ["Add a store…", "Manage stores…"])).firstMatch
