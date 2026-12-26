@@ -123,13 +123,13 @@ extension RecipeWizardView {
         case .prePrep:
             EditableStepsStepView(
                 steps: $prePrepSteps,
-                title: "Pre-prep Instructions",
+                title: "Pre-prep instructions",
                 fieldPlaceholder: "Describe the pre-prep step"
             )
         case .instructions:
             EditableStepsStepView(
                 steps: $mainInstructions,
-                title: "Cooking Instructions",
+                title: "Cooking instructions",
                 fieldPlaceholder: "Describe this cooking step"
             )
             .importHighlight(needsCheck(.steps))

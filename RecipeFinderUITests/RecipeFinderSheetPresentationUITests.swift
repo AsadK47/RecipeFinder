@@ -46,7 +46,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     }
 
     /// Bug class A: the FIRST tap of the cook-time card must open the editor focused on "Details", not the full
-    /// unfocused "Edit Recipe" form. The old `.sheet(isPresented:)` + separate state rendered the full editor on
+    /// unfocused "Edit recipe" form. The old `.sheet(isPresented:)` + separate state rendered the full editor on
     /// first present; `.sheet(item:)` fixes it. This is the exact user-reported symptom.
     @MainActor
     func testCookTimeEditorOpensFocusedOnFirstPresent() {
@@ -61,7 +61,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
 
         XCTAssertTrue(app.navigationBars["Details"].waitForExistence(timeout: 5),
                       "First tap of cook time should open the editor focused on Details.")
-        XCTAssertFalse(app.navigationBars["Edit Recipe"].exists,
+        XCTAssertFalse(app.navigationBars["Edit recipe"].exists,
                        "First present must not show the full unfocused editor (the stale-first-render bug).")
 
         let shot = XCTAttachment(screenshot: app.screenshot())
@@ -637,8 +637,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         tapWhenReady(app.buttons["More actions"], "Recipe detail should show the overflow menu.")
         checkpoint(app, "after More actions")
 
-        XCTAssertTrue(app.buttons["Delete Recipe"].waitForExistence(timeout: 5),
-                      "Detail overflow menu should offer Delete Recipe.")
+        XCTAssertTrue(app.buttons["Delete recipe"].waitForExistence(timeout: 5),
+                      "Detail overflow menu should offer Delete recipe.")
     }
 
     /// Owner #45: swiping a store away in Groceries › Stores left a blank cell, sharpest when the last store went (its

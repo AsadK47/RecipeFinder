@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Collapsible titled section (Pre-Prep/Instructions/Notes); parent owns expansion state.
+// Collapsible titled section (Pre-prep/Instructions/Notes); parent owns expansion state.
 struct RecipeChecklistSection<Content: View>: View {
     let title: String
     let icon: String

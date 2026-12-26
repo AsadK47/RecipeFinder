@@ -56,7 +56,7 @@ struct RecipeRefreshSheet: View {
             }
         }
         .sheetCancelButton()
-        .sheetScaffold("Update from Source")
+        .sheetScaffold("Update from source")
     }
 
     private func diffRow(for field: RecipeDiffField) -> some View {

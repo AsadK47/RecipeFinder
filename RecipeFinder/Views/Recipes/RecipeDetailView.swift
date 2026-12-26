@@ -10,7 +10,7 @@ struct RecipeDetailView: View {
     @State var ingredientTicks: IngredientTicks
     @State var instructionsState: [Bool]
     @State var prePrepState: [Bool]
-    @State var expandedSections: Set<String> = ["Ingredients", "Pre-Prep", "Instructions", "Notes", "Nutrition"]
+    @State var expandedSections: Set<String> = ["Ingredients", "Pre-prep", "Instructions", "Notes", "Nutrition"]
     @State var showAddedFeedback: String?
     @State private var confettiCounter = 0
     @State private var showAddToCollection = false
@@ -116,7 +116,7 @@ struct RecipeDetailView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .errorAlert("Couldn't Save Changes", message: $saveError)
+        .errorAlert("Couldn't save changes", message: $saveError)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {

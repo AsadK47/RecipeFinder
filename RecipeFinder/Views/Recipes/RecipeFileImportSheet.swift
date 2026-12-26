@@ -23,7 +23,7 @@ struct RecipeFileImportSheet: View {
         }
         .scrollContentBackground(.hidden)
         .sheetCancelButton()
-        .sheetScaffold("Shared Recipe")
+        .sheetScaffold("Shared recipe")
     }
 
     // MARK: - Subviews

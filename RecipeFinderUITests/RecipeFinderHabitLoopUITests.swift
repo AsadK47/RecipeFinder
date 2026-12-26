@@ -193,7 +193,7 @@ final class RecipeFinderHabitLoopUITests: XCTestCase {
         let app = launchApp()
         var taps = 0
         countedTap(element(app, id: "recipe.row"), "Recipes should list a recipe.", taps: &taps)
-        countedTap(app.buttons["Start Cooking Mode"], "A recipe page should lead with Cook.", taps: &taps)
+        countedTap(app.buttons["Start cooking mode"], "A recipe page should lead with Cook.", taps: &taps)
         XCTAssertTrue(element(app, id: "cooking.progress").waitForExistence(timeout: 5), "Cook should open cooking mode.")
         XCTAssertLessThanOrEqual(taps, 3, "F6: starting to cook took \(taps) taps.")
     }

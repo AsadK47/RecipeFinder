@@ -100,7 +100,7 @@ struct RecipeDeleteConfirmationSheet: View {
                 HapticManager.shared.light()
                 onConfirm()
             }) {
-                Text("Remove Recipe")
+                Text("Remove recipe")
                     .font(.headline)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -114,7 +114,7 @@ struct RecipeDeleteConfirmationSheet: View {
                 HapticManager.shared.light()
                 onCancel()
             }) {
-                Text("Keep It")
+                Text("Keep it")
                     .font(.headline)
                     .adaptiveForegroundColor()
                     .frame(maxWidth: .infinity)

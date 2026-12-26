@@ -131,8 +131,8 @@ struct RecipeIngredientsSection: View {
                 .animation(.appSpring, value: isExpanded)
         }
         .buttonStyle(PlainButtonStyle())
-        .accessibilityLabel(isExpanded ? "Collapse Ingredients" : "Expand Ingredients")
-        .accessibilityHint("Double tap to \(isExpanded ? "collapse" : "expand") Ingredients section")
+        .accessibilityLabel(isExpanded ? "Collapse ingredients" : "Expand ingredients")
+        .accessibilityHint("Double tap to \(isExpanded ? "collapse" : "expand") ingredients section")
         .accessibilityAddTraits(.isButton)
     }
 

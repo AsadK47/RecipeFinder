@@ -103,7 +103,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         if row.waitForExistence(timeout: 5) {
             row.tap()
             settle()
-            let cook = app.buttons["Start Cooking Mode"]
+            let cook = app.buttons["Start cooking mode"]
             if cook.waitForExistence(timeout: 5) {
                 cook.tap()
                 settle(2)
@@ -191,7 +191,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let position = app.descendants(matching: .any).matching(identifier: "cooking.progress").firstMatch
         XCTAssertTrue(position.waitForExistence(timeout: 3), "A step should show its position.")
         let leftAt = position.value as? String ?? ""
-        XCTAssertTrue(leftAt.hasPrefix("Step") || leftAt.hasPrefix("Pre-Prep"),
+        XCTAssertTrue(leftAt.hasPrefix("Step") || leftAt.hasPrefix("Pre-prep"),
                       "The progress bar should say which step the cook is on, not '\(leftAt)'.")
         checkpoint(app, "cooking-leave")
         app.buttons["cooking.done"].tap()
@@ -259,7 +259,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     }
 
     /// Deleting a recipe (SHIP_BAR F3, F8). Uses the seeded soup, which every launch with the switch puts back. From the
-    /// recipe's ⋯: the sheet's three controls are 44 pt to hit, and Remove Recipe closes the sheet, then the recipe, and
+    /// recipe's ⋯: the sheet's three controls are 44 pt to hit, and Remove recipe closes the sheet, then the recipe, and
     /// the list has lost it.
     @MainActor
     func testCaptureDeleteRecipe() {
@@ -270,17 +270,17 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let more = app.buttons["More actions"].firstMatch
         XCTAssertTrue(more.waitForExistence(timeout: 5), "The recipe should show its ⋯ menu.")
         more.tap()
-        let delete = app.buttons["Delete Recipe"].firstMatch
-        XCTAssertTrue(delete.waitForExistence(timeout: 5), "The ⋯ menu should offer Delete Recipe.")
+        let delete = app.buttons["Delete recipe"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "The ⋯ menu should offer Delete recipe.")
         delete.tap()
-        let remove = app.buttons["Remove Recipe"]
+        let remove = app.buttons["Remove recipe"]
         XCTAssertTrue(remove.waitForExistence(timeout: 5), "Deleting should ask first.")
         settle()
         snap(app, "64-delete-recipe")
         assertDeleteControlsReachable(app)
 
-        checkpoint(app, "before Remove Recipe")
-        assertVisibleChange(app, "Remove Recipe closes the sheet", .disappears(remove)) { remove.tap() }
+        checkpoint(app, "before Remove recipe")
+        assertVisibleChange(app, "Remove recipe closes the sheet", .disappears(remove)) { remove.tap() }
         XCTAssertTrue(more.waitForNonExistence(timeout: 3), "The deleted recipe's page should close.")
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "recipe.row").firstMatch.waitForExistence(timeout: 5),
                       "Deleting should lead back to the list.")
@@ -288,7 +288,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     }
 
     /// F8 from the list's long-press. At the largest size below the accessibility ones the sheet grows, so everything
-    /// shows without a scroll. At the largest of all both answers do, the checkbox is a scroll away, and Keep It keeps
+    /// shows without a scroll. At the largest of all both answers do, the checkbox is a scroll away, and Keep it keeps
     /// the recipe.
     @MainActor
     func testCaptureDeleteRecipeAtLargeTextSizes() {
@@ -304,10 +304,10 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         assertDeleteControlsReachable(app, scrollsToCheckbox: true)
         snap(app, "66-delete-recipe-ax-scrolled")
 
-        let keep = app.buttons["Keep It"]
-        checkpoint(app, "before Keep It")
-        assertVisibleChange(app, "Keep It closes the sheet", .disappears(keep)) { keep.tap() }
-        XCTAssertTrue(app.staticTexts["1-Pot Tomato Soup"].firstMatch.waitForExistence(timeout: 5), "Keep It should keep the recipe.")
+        let keep = app.buttons["Keep it"]
+        checkpoint(app, "before Keep it")
+        assertVisibleChange(app, "Keep it closes the sheet", .disappears(keep)) { keep.tap() }
+        XCTAssertTrue(app.staticTexts["1-Pot Tomato Soup"].firstMatch.waitForExistence(timeout: 5), "Keep it should keep the recipe.")
     }
 
     @MainActor
@@ -322,25 +322,25 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         return app
     }
 
-    /// The seeded soup's long-press menu, then Delete Recipe, up to the settled question.
+    /// The seeded soup's long-press menu, then Delete recipe, up to the settled question.
     @MainActor
     private func openDeleteFromList(_ app: XCUIApplication) {
         let name = app.staticTexts["1-Pot Tomato Soup"].firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 10), "The seeded recipe should be listed.")
         name.press(forDuration: 1.2)
-        let delete = app.buttons["Delete Recipe"].firstMatch
-        XCTAssertTrue(delete.waitForExistence(timeout: 5), "A long-press should offer Delete Recipe.")
+        let delete = app.buttons["Delete recipe"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "A long-press should offer Delete recipe.")
         delete.tap()
-        XCTAssertTrue(app.buttons["Keep It"].waitForExistence(timeout: 5), "Deleting should ask first.")
+        XCTAssertTrue(app.buttons["Keep it"].waitForExistence(timeout: 5), "Deleting should ask first.")
         settle()
     }
 
-    /// Remove Recipe and Keep It lie wholly on screen, apart from each other, 44 pt tall; so does "Don't ask me again",
+    /// Remove recipe and Keep it lie wholly on screen, apart from each other, 44 pt tall; so does "Don't ask me again",
     /// after a scroll if `scrollsToCheckbox`, else with the message's full room below it.
     @MainActor
     private func assertDeleteControlsReachable(_ app: XCUIApplication, scrollsToCheckbox: Bool = false) {
         let screen = app.windows.firstMatch.frame
-        let remove = app.buttons["Remove Recipe"], keep = app.buttons["Keep It"]
+        let remove = app.buttons["Remove recipe"], keep = app.buttons["Keep it"]
         for button in [remove, keep] {
             XCTAssertTrue(screen.contains(button.frame), "\(button.label) should be wholly on screen, was \(button.frame) in \(screen).")
             XCTAssertTrue(button.isHittable, "\(button.label) should be hittable.")
@@ -349,7 +349,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertFalse(remove.frame.intersects(keep.frame), "The two answers shouldn't overlap.")
         let checkbox = app.buttons["Don't ask me again"]
         if scrollsToCheckbox {
-            // Drag from the message, above the buttons: a drag from the middle could start on Remove Recipe.
+            // Drag from the message, above the buttons: a drag from the middle could start on Remove recipe.
             let window = app.windows.firstMatch
             for _ in 0..<6 where !(checkbox.exists && checkbox.isHittable && checkbox.frame.maxY <= remove.frame.minY) {
                 window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
@@ -359,12 +359,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         }
         XCTAssertTrue(checkbox.exists && checkbox.isHittable, "Don't ask me again should be reachable.")
         XCTAssertGreaterThanOrEqual(checkbox.frame.height, 44, "Don't ask me again should be 44 pt tall to hit, was \(checkbox.frame.height).")
-        XCTAssertLessThanOrEqual(checkbox.frame.maxY, remove.frame.minY, "Don't ask me again shouldn't sit under Remove Recipe.")
+        XCTAssertLessThanOrEqual(checkbox.frame.maxY, remove.frame.minY, "Don't ask me again shouldn't sit under Remove recipe.")
         if !scrollsToCheckbox {
             // The message's bottom padding (16) and the answers' top one (12), less the 4% iOS shrinks a part-height sheet.
             // A sheet too short for its message cuts into it, one too tall leaves a hole.
             let gap = remove.frame.minY - checkbox.frame.maxY
-            XCTAssertTrue((24...32).contains(gap), "The sheet should be as tall as its message (24 to 32 pt), was \(gap) pt from the checkbox to Remove Recipe.")
+            XCTAssertTrue((24...32).contains(gap), "The sheet should be as tall as its message (24 to 32 pt), was \(gap) pt from the checkbox to Remove recipe.")
         }
     }
 
@@ -1121,7 +1121,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     /// From a recipe page: Start cooking, Next through every step, then Finish.
     @MainActor
     private func finishCooking(_ app: XCUIApplication) {
-        let start = app.buttons["Start Cooking Mode"]
+        let start = app.buttons["Start cooking mode"]
         checkpoint(app, "start cooking")
         XCTAssertTrue(start.waitForExistence(timeout: 5), "The recipe should offer cooking mode.")
         start.tap()
@@ -1233,7 +1233,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         // Tap = open (owner 2026-11-20): a planned dinner opens its recipe, not cooking mode; Cook is its own button.
         checkpoint(app, "tap to open")
         planned.tap()
-        XCTAssertTrue(app.buttons["Start Cooking Mode"].waitForExistence(timeout: 10),
+        XCTAssertTrue(app.buttons["Start cooking mode"].waitForExistence(timeout: 10),
                       "Tapping a dinner should open its recipe.")
         XCTAssertFalse(app.buttons["cooking.done"].exists, "Tapping a dinner shouldn't start cooking.")
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -1933,7 +1933,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         let cookbookCard = app.descendants(matching: .any).matching(identifier: "cookbook.page").firstMatch
         XCTAssertTrue(cookbookCard.waitForExistence(timeout: 5), "Back on Profile, the cookbook cards should show.")
         cookbookCard.tap()
-        XCTAssertTrue(app.buttons["Start Cooking Mode"].waitForExistence(timeout: 10),
+        XCTAssertTrue(app.buttons["Start cooking mode"].waitForExistence(timeout: 10),
                       "Tapping a cookbook page should open the recipe.")
 
         // Below the cookbook: "Your taste" from the seeded cooks; a trait row opens the recipes behind it.

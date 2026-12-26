@@ -33,7 +33,7 @@ struct AmountEstimateReviewSheet: View {
                 }
             }
             .sheetCancelButton()
-            .sheetScaffold("Estimate Amounts")
+            .sheetScaffold("Estimate amounts")
             .task { await estimate() }
     }
 

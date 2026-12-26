@@ -30,7 +30,7 @@ struct RecipeResultsList: View {
             Button(role: .destructive) {
                 onRequestDelete(recipe)
             } label: {
-                Label("Delete Recipe", systemImage: "trash.fill")
+                Label("Delete recipe", systemImage: "trash.fill")
             }
         }
     }

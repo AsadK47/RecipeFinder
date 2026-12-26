@@ -26,10 +26,10 @@ struct RecipeDetailToolbar: View {
 
             Menu {
                 Button(action: onEdit) {
-                    Label("Edit Recipe", systemImage: "pencil")
+                    Label("Edit recipe", systemImage: "pencil")
                 }
                 Button(action: onManagePhotos) {
-                    Label("Manage Photos", systemImage: "photo.on.rectangle")
+                    Label("Manage photos", systemImage: "photo.on.rectangle")
                 }
                 ShareLink(
                     item: RecipeTransferItem(recipe: recipe),
@@ -48,7 +48,7 @@ struct RecipeDetailToolbar: View {
                 }
                 Divider()
                 Button(role: .destructive, action: onDelete) {
-                    Label("Delete Recipe", systemImage: "trash")
+                    Label("Delete recipe", systemImage: "trash")
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")

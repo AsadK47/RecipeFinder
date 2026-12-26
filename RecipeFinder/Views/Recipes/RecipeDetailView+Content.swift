@@ -176,10 +176,10 @@ extension RecipeDetailView {
 
     var prePrepSection: some View {
         RecipeChecklistSection(
-            title: "Pre-Prep",
+            title: "Pre-prep",
             icon: "list.clipboard",
-            isExpanded: expandedSections.contains("Pre-Prep"),
-            onToggle: { toggleSection("Pre-Prep") }
+            isExpanded: expandedSections.contains("Pre-prep"),
+            onToggle: { toggleSection("Pre-prep") }
         ) {
             VStack(alignment: .leading, spacing: AppTheme.spacing24) {
                 ForEach(recipe.prePrepInstructions.indices, id: \.self) { index in
@@ -288,7 +288,7 @@ extension RecipeDetailView {
             PrimaryButton("Cook", systemImage: "frying.pan.fill", fillWidth: true, size: .large) {
                 showCookingMode = true
             }
-            .accessibilityLabel("Start Cooking Mode")
+            .accessibilityLabel("Start cooking mode")
 
             HStack(spacing: AppTheme.spacing8) {
                 // Add to plan (vision reset 2026-11-29): beside the other secondaries under Cook, so every recipe is
@@ -311,7 +311,7 @@ extension RecipeDetailView {
                     .disabled(cookedToday)
                     .opacity(cookedToday ? AppTheme.glassLightOpacity : 1)
                     .accessibilityIdentifier("recipe.markCooked")
-                    .accessibilityLabel(cookedToday ? "Cooked today" : "Mark as Cooked")
+                    .accessibilityLabel(cookedToday ? "Cooked today" : "Mark as cooked")
                     .accessibilityHint(cookedToday ? "Already logged today" : "Increments the cook count and records today")
             }
             .lineLimit(1)

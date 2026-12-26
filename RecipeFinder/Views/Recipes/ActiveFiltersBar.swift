@@ -47,7 +47,7 @@ struct ActiveFiltersBar: View {
                 }
 
                 if availableIngredientsOnly {
-                    FilterChip(label: "Can Make Now", icon: "checkmark.circle.fill") {
+                    FilterChip(label: "Can make now", icon: "checkmark.circle.fill") {
                         HapticManager.shared.light()
                         availableIngredientsOnly = false
                     }

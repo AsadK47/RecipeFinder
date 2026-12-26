@@ -17,7 +17,7 @@ struct RecipeNotesContent: View {
             if let url = originalURL {
                 HStack(spacing: AppTheme.spacing8) {
                     Link(destination: url) {
-                        Label("View Original", systemImage: "link")
+                        Label("View original", systemImage: "link")
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.accentColor)
                     }
