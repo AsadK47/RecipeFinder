@@ -17,7 +17,6 @@ struct ActiveFiltersBar: View {
     @Binding var selectedCollectionID: UUID?
     let availableCollections: [RecipeCollection]
     let onClearAll: () -> Void
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -30,8 +29,6 @@ struct ActiveFiltersBar: View {
                         .fontWeight(.semibold)
                         .adaptiveForegroundColor()
                         .chipStyle(AppTheme.subtleFill)
-                        .frame(minHeight: AppTheme.height44)
-                        .contentShape(Rectangle())
                 })
 
                 if showFavoritesOnly {
@@ -115,9 +112,6 @@ struct ActiveFiltersBar: View {
             }
             .padding(.horizontal, AppTheme.spacing20)
         }
-        // The 44 pt chips reach into the search field's bottom padding, so the gap above them stays as it looks. At the
-        // accessibility sizes the pill itself fills 44 pt, with no slack to take back.
-        .padding(.top, dynamicTypeSize.isAccessibilitySize ? 0 : -AppTheme.spacing8)
         .transition(.move(edge: .top).combined(with: .opacity))
     }
 }
