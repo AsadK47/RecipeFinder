@@ -300,7 +300,8 @@ import Foundation
     @Test(arguments: [(0.33, "cup", "carrot, finely diced", 1), (1, "cup", "carrots, grated", 2),
                       (1.4, "cups", "carrots", 2), (1.5, "cups", "carrots, peeled and chopped", 3),
                       (2, "cups", "carrots, diced into bite-sized pieces", 3), (2, "cup", "carrots, shredded", 3),
-                      (1, "cup", "large carrots, cut into matchsticks", 2)])
+                      (1, "cup", "medium carrots, cut into matchsticks", 2), (2, "cups", "shredded carrots", 3),
+                      (1, "cup", "peeled and grated carrot", 2), (1, "cup", "carrots cut into chunks", 2)])
     func cupsOfCarrotAreBoughtWhole(amount: Double, unit: String, name: String, count: Int) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: amount, unit: unit)))
         #expect(item.quantity == count)
@@ -327,7 +328,8 @@ import Foundation
                       "onion rings", "small white onions, peeled", "whole onions, peeled",
                       "onion, carrot, chopped", "carrot and onion, diced", "carrots or parsnips, chopped", "carrots & celery, diced",
                       "baby carrots", "small carrots, peeled", "carrot juice", "frozen carrots", "carrots, thawed", "canned carrots",
-                      "canned peas and carrots", "pickled carrots", "carrot sticks", "tomatoes, chopped", "Paxo sage and onion stuffing mix"])
+                      "canned peas and carrots", "pickled carrots", "carrot sticks", "carrot strips", "carrot matchsticks",
+                      "sliced carrot pieces", "onion slices", "tomatoes, chopped", "Paxo sage and onion stuffing mix"])
     func otherCupsStayCups(name: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: "cups")))
         #expect(item.quantity == 2)
