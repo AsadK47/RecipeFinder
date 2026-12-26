@@ -12,9 +12,15 @@ enum RecipeShoppingList {
 
     /// Bulk units whose fractional amounts are better expressed as a whole smaller unit (0.5 kg → 500 g).
     /// Keyed by canonical token: "kilo", "litros" and "pounds" step down like "kg", "l" and "lbs".
-    private static let smallerUnit: [String: (unit: String, factor: Double)] = [
+    private static let smallerUnit: [String: (unit: String, factor: Int)] = [
         "kg": ("g", 1000), "l": ("ml", 1000), "lbs": ("oz", 16),
     ]
+
+    /// What one line can add up: 2 kg as 2000 g, each kilo `factor` grams. Any other unit comes back as written, factor 1.
+    static func inSmallerUnit(_ quantity: Int, unit: String) -> (quantity: Int, unit: String, factor: Int) {
+        guard let smaller = smallerUnit[canonicalUnitKey(unit)] else { return (quantity, unit, 1) }
+        return (quantity * smaller.factor, smaller.unit, smaller.factor)
+    }
 
     /// `UnitConversion.canonicalUnit`, retried without a trailing full stop ("tbsp." → "tbsp") when the unit as
     /// written isn't a known spelling — a dot inside one ("c. à s.") is part of the spelling.
@@ -60,7 +66,7 @@ enum RecipeShoppingList {
             return (quantity: onions, unit: "", isCupboardMeasure: false)
         }
         if amount != amount.rounded(), let smaller = smallerUnit[unitKey] {
-            return (quantity: ShoppingListModel.wholeQuantity(amount * smaller.factor, unit: smaller.unit), unit: smaller.unit,
+            return (quantity: ShoppingListModel.wholeQuantity(amount * Double(smaller.factor), unit: smaller.unit), unit: smaller.unit,
                     isCupboardMeasure: false)
         }
         if unitKey == FreshHerb.handful, FreshHerb.isFresh(ingredient) {

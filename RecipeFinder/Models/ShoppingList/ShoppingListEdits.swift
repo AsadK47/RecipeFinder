@@ -13,6 +13,10 @@ extension ShoppingListModel {
     ) -> (items: [ShoppingListModel], isNew: Bool) {
         var updated = items
         let lines = lineIndices(name: name, unit: unit, in: items)
+        if !lines.contains(where: { !items[$0].isChecked && items[$0].isAvailable(at: store) }),
+           let joined = joiningLineInOtherUnit(name: name, quantity: quantity, unit: unit, at: store, in: items) {
+            return (joined, false)
+        }
         guard let first = lines.first else {
             let aisle = CategoryClassifier.normalizedCategory(category, for: name, unit: unit)
             updated.append(ShoppingListModel(name: name, quantity: quantity, unit: unit, category: aisle))
@@ -38,6 +42,35 @@ extension ShoppingListModel {
         return (updated, false)
     }
 
+    /// `items` with `quantity` added to a line of the food still to buy in the other of kg and g, l and ml, or lb and oz,
+    /// as the smaller unit: 2 kg and 500 g are 2500 g. Nil when no line on screen can hold the sum, or when the food
+    /// has another line in the smaller unit: iCloud sync would fold the two into the larger one.
+    private static func joiningLineInOtherUnit(
+        name: String, quantity: Int, unit: String, at store: String?, in items: [ShoppingListModel]
+    ) -> [ShoppingListModel]? {
+        let added = RecipeShoppingList.inSmallerUnit(quantity, unit: unit)
+        let foodKey = IngredientNormalizer.strictFoodKey(name)
+        for index in items.indices where !items[index].isChecked && items[index].isAvailable(at: store) {
+            var line = items[index]
+            let listed = RecipeShoppingList.inSmallerUnit(line.quantity, unit: line.unit)
+            guard (added.factor == 1) != (listed.factor == 1),
+                  UnitConversion.canonicalUnit(added.unit) == UnitConversion.canonicalUnit(listed.unit),
+                  IngredientNormalizer.strictFoodKey(line.name) == foodKey else { continue }
+            line.quantity = listed.quantity + added.quantity
+            guard line.quantity <= maxQuantity(unit: added.unit) else { continue }
+            if listed.factor > 1 {
+                guard lineIndices(name: name, unit: added.unit, in: items).isEmpty else { continue }
+                // A new row: iCloud merges field by field, so in place this unit could meet another device's kilos.
+                line.id = line.topUpNumber == 0 ? UUID() : topUpID(line.topUpNumber)
+                line.unit = added.unit
+            }
+            var updated = items
+            updated[index] = line
+            return updated
+        }
+        return nil
+    }
+
     /// One more line of a food already on `lines`, with `line`'s name, unit and aisle. Its id is the next top-up's:
     /// iCloud sync folds ordinary lines of one food into one, which would undo it.
     private static func another(
@@ -59,8 +92,8 @@ extension ShoppingListModel {
         lines.first { !items[$0].isChecked } ?? lines.first
     }
 
-    /// Every line a food in this unit can join. Merge only when food AND unit match — summing across units ("200 g" +
-    /// "2 cups") would be meaningless, so differing units stay as separate lines.
+    /// Every line of a food in this unit. Summing across units ("200 g" + "2 cups") would be meaningless, so differing
+    /// units stay as separate lines, but for the pairs `joiningLineInOtherUnit` adds up.
     /// Same key as Groceries' ✓ (`strictFoodKey`), so "Courgette" tops up a listed "Zucchini" the ✓ calls added.
     private static func lineIndices(name: String, unit: String, in items: [ShoppingListModel]) -> [Int] {
         let foodKey = IngredientNormalizer.strictFoodKey(name)
