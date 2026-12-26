@@ -92,13 +92,13 @@ import Foundation
 
     @Test func htmlIncludesPrePrepWhenPresent() {
         let html = RecipePrintFormatter.html(for: recipe(prePrepInstructions: ["Soak overnight"]))
-        #expect(html.contains("Pre-Prep"))
+        #expect(html.contains("Pre-prep"))
         #expect(html.contains("Soak overnight"))
     }
 
     @Test func htmlOmitsPrePrepWhenEmpty() {
         let html = RecipePrintFormatter.html(for: recipe(prePrepInstructions: []))
-        #expect(!html.contains("Pre-Prep"))
+        #expect(!html.contains("Pre-prep"))
     }
 
     // MARK: - Notes

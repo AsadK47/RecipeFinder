@@ -60,7 +60,7 @@ struct CookingPlanTests {
     func phaseNumbering() {
         let p = plan(prePrep: ["p1", "p2"], steps: ["s1", "s2", "s3"])
         // index 1,2 = pre-prep 1,2 of 2
-        #expect(p.phaseLabel(at: 1) == ("Pre-Prep", 2))
+        #expect(p.phaseLabel(at: 1) == ("Pre-prep", 2))
         #expect(p.positionInPhase(at: 1) == 1)
         #expect(p.positionInPhase(at: 2) == 2)
         // index 3,4,5 = step 1,2,3 of 3  (numbering resets per section, not continued from pre-prep)
@@ -73,7 +73,7 @@ struct CookingPlanTests {
     func positionDescription() {
         let p = plan(prePrep: ["p1", "p2"], steps: ["s1", "s2", "s3"])
         #expect(p.positionDescription(at: 0) == "Ingredients")
-        #expect(p.positionDescription(at: 2) == "Pre-Prep 2 of 2")
+        #expect(p.positionDescription(at: 2) == "Pre-prep 2 of 2")
         #expect(p.positionDescription(at: 4) == "Step 2 of 3")
         #expect(p.positionDescription(at: 99) == "")
     }

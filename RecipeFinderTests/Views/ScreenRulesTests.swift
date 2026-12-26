@@ -12,11 +12,11 @@ struct ScreenRulesTests {
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .appendingPathComponent("RecipeFinder")
 
-    /// Settings, its shared rows and Badges, plus the other strings the design-pass review listed.
+    /// Settings, its shared rows and Badges, every recipe screen, plus the other strings the design-pass review listed.
     static let sentenceCasePaths = [
         "Views/Settings", "Components/Settings", "Views/Profile", "Views/Kitchen",
         "Views/MealPlanning/MealPlannerHeader.swift", "Views/MealPlanning/MealPlanEmptyStates.swift",
-        "Views/Recipes/FilterSheet.swift", "Views/Recipes/RecipeEmptyStateView.swift"
+        "Views/Recipes", "Components/PhotoSourcePicker.swift", "Utilities/Recipe/RecipeDiff.swift"
     ]
 
     /// Legal documents keep their drafted wording (defined terms such as "the Application").
@@ -26,16 +26,16 @@ struct ScreenRulesTests {
     static let properNames: Set<String> = [
         "RecipeFinder", "iCloud", "iOS", "Paprika", "Mela", "CSV", "AI", "Sunday", "Apple", "GitHub", "UK", "I",
         "Me", "Today", "Discover", "Plan", "Groceries", "Recipes", "Settings", "Shop", "Reset", "OK", "URL", "GDPR", "Asad", "Khan",
-        "FoodKeeper"
+        "FoodKeeper", "Mexican", "Indian", "October"
     ]
-    static let properPhrases = ["Privacy Policy", "Terms of Service", "Data Protection Act", "My Cookbook"]
+    static let properPhrases = ["Privacy Policy", "Terms of Service", "Data Protection Act", "My Cookbook", "BBC Good Food"]
 
     // MARK: - Rule 9: sentence case
 
     @Test("Titles, buttons and labels on these screens are sentence case")
     func copyIsSentenceCase() throws {
         let literal = try Regex(
-            #"(?:title:\s*|actionTitle:\s*|SettingsScreen\(|SettingsSectionHeader\(title:\s*|appNavigationTitle\(|navigationTitle\(|Button\(|Label\(|PrimaryButton\(|Text\(|Toggle\(|sheetScaffold\(|errorAlert\(|alert\()"((?:[^"\\]|\\.)*)""#
+            #"(?:title:\s*|actionTitle:\s*|SettingsScreen\(|SettingsSectionHeader\(title:\s*|appNavigationTitle\(|navigationTitle\(|Button\(|Label\(|PrimaryButton\(|Text\(|Toggle\(|sheetScaffold\(|errorAlert\(|alert\(|WizardField\(|TextField\(|FilterChip\(label:\s*|confirmationDialog\(|accessibilityLabel\(|\?\s+|"\s+:\s+|case [^"]*:\s+)"((?:[^"\\]|\\.)*)""#
         )
         var scanned = 0
         for url in try Self.swiftFiles(in: Self.sentenceCasePaths) where !Self.legalDocuments.contains(url.lastPathComponent) {
@@ -60,7 +60,10 @@ struct ScreenRulesTests {
         ("Search \\(engine.displayName) for a recipe", []),
         ("Read the Privacy Policy", []),
         ("They're in Settings › Legal information", []),
-        ("Appearance & Theme", ["Theme"])
+        ("Appearance & Theme", ["Theme"]),
+        ("Pre-Prep", ["Pre-Prep"]),
+        ("Pre-prep steps", []),
+        ("* Reference intakes for an average adult", [])
     ])
     func midSentenceCapitalsAreFound(copy: String, expected: [String]) throws {
         #expect(try Self.midSentenceCapitals(in: copy) == expected)
@@ -470,12 +473,17 @@ struct ScreenRulesTests {
         let clauses = text.split(separator: try Regex(#"[.!?:;]\s+|\s+[—·–→›>/]\s+|\("#))
         let trim = CharacterSet(charactersIn: "(),.\"'!?:;…")
         return clauses.flatMap { clause in
-            clause.split(separator: " ").dropFirst().compactMap { raw -> String? in
-                let word = String(raw).trimmingCharacters(in: trim)
-                let stem = String(word.split(separator: "-").first ?? Substring(word))
-                guard let first = stem.first, first.isUppercase, stem != stem.uppercased(),
-                      !properNames.contains(stem) else { return nil }
-                return word
+            // A bullet or footnote mark isn't the clause's first word.
+            let words = clause.split(separator: " ").map { String($0).trimmingCharacters(in: trim) }
+                .filter { $0.contains(where: \.isLetter) }
+            return words.enumerated().compactMap { index, word -> String? in
+                // The word that opens a clause keeps its capital; what follows its hyphen doesn't ("Pre-prep").
+                let parts = word.split(separator: "-").map(String.init).dropFirst(index == 0 ? 1 : 0)
+                let isCapital = parts.contains { part in
+                    guard let first = part.first else { return false }
+                    return first.isUppercase && part != part.uppercased() && !properNames.contains(part)
+                }
+                return isCapital ? word : nil
             }
         }
     }
