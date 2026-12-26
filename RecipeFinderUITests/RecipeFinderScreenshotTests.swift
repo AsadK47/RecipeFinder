@@ -336,7 +336,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     }
 
     /// Remove Recipe and Keep It lie wholly on screen, apart from each other, 44 pt tall; so does "Don't ask me again",
-    /// after a scroll if `scrollsToCheckbox`.
+    /// after a scroll if `scrollsToCheckbox`, else with the message's full room below it.
     @MainActor
     private func assertDeleteControlsReachable(_ app: XCUIApplication, scrollsToCheckbox: Bool = false) {
         let screen = app.windows.firstMatch.frame
@@ -360,6 +360,12 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(checkbox.exists && checkbox.isHittable, "Don't ask me again should be reachable.")
         XCTAssertGreaterThanOrEqual(checkbox.frame.height, 44, "Don't ask me again should be 44 pt tall to hit, was \(checkbox.frame.height).")
         XCTAssertLessThanOrEqual(checkbox.frame.maxY, remove.frame.minY, "Don't ask me again shouldn't sit under Remove Recipe.")
+        if !scrollsToCheckbox {
+            // The message's bottom padding (16) and the answers' top one (12), less the 4% iOS shrinks a part-height sheet.
+            // A sheet too short for its message cuts into it.
+            let gap = remove.frame.minY - checkbox.frame.maxY
+            XCTAssertGreaterThanOrEqual(gap, 24, "The sheet should be as tall as its message, was \(gap) pt from the checkbox to Remove Recipe.")
+        }
     }
 
     /// Import 2/5: the review screen's "We couldn't read this one well" banner and section highlights, opened on a
