@@ -1026,3 +1026,72 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         }
     }
 }
+
+/// Throwaway proof (never merged): the same At home row behind the tab bar, swiped after the old check and the new one.
+extension RecipeFinderScreenshotTests {
+    @MainActor
+    func testRowBehindTabBarOldThenNew() {
+        let app = XCUIApplication()
+        app.launchArguments += LaunchArgument.list(.uiTesting, .light)
+        app.launch()
+        let bar = app.tabBars.firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        let groceries = app.tabBars.buttons["Groceries"]
+        groceries.tap()
+        XCTAssertTrue(app.buttons["At home"].waitForExistence(timeout: 10))
+        app.buttons["At home"].tap()
+        let field = app.textFields["groceries.search"]
+        func add(_ name: String) {
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            field.tap()
+            field.typeText(name)
+            XCTAssertTrue(app.staticTexts["Add \"\(name)\""].waitForExistence(timeout: 5))
+            field.typeText("\n")
+            XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 10))
+        }
+        // Rows until one sits behind the bar.
+        var row = app.staticTexts["none"]
+        for index in 0..<16 {
+            let name = "Swipe test \(Character(UnicodeScalar(UInt8(97 + index)))) crumble"
+            add(name)
+            // Any order: whichever row's middle is behind the bar will do.
+            let behind = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Swipe test'")).allElementsBoundByIndex
+                .first { $0.exists && $0.frame.midY > bar.frame.minY + 6 && $0.frame.midY < bar.frame.maxY - 6 }
+            if let behind { row = app.staticTexts[behind.label]; break }
+        }
+        XCTAssertTrue(row.exists, "A row should end up behind the tab bar.")
+        print("PROOF start row \(row.frame) bar \(bar.frame) hittable \(row.isHittable)")
+
+        // Old check: exists and hittable, so no drag.
+        drag(row, in: app) { row.exists && row.isHittable }
+        print("PROOF old check row \(row.frame)")
+        row.swipeLeft()
+        Thread.sleep(forTimeInterval: 1)
+        let oldStayed = groceries.isSelected
+        print("PROOF old check stayed on Groceries: \(oldStayed)")
+        if !oldStayed { groceries.tap() }
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "The old swipe should have left the row.")
+
+        // New check: above the bar too.
+        drag(row, in: app) { row.exists && row.isHittable && row.frame.maxY <= bar.frame.minY }
+        print("PROOF new check row \(row.frame) bar \(bar.frame)")
+        row.swipeLeft()
+        let delete = app.buttons["Delete"]
+        if delete.waitForExistence(timeout: 2) { delete.tap() }
+        let gone = row.waitForNonExistence(timeout: 5)
+        print("PROOF new check stayed on Groceries: \(groceries.isSelected), row gone: \(gone)")
+        XCTAssertTrue(groceries.isSelected && gone, "The new check should delete the row and stay on Groceries.")
+        XCTAssertFalse(oldStayed, "The old check should have changed tab.")
+    }
+
+    @MainActor
+    private func drag(_ element: XCUIElement, in app: XCUIApplication, until clear: () -> Bool) {
+        let window = app.windows.firstMatch
+        for _ in 0..<10 {
+            if clear() { return }
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
+                       withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+    }
+}
