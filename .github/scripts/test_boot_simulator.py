@@ -116,5 +116,51 @@ class FreshDeviceTests(unittest.TestCase):
         self.assertEqual(self.calls(HIT="false"), ["boot 0", "bootstatus 0", "bootout 1"])
 
 
+class OverloadedHostTests(unittest.TestCase):
+    """13 of the 123 test jobs of 2026-12-24 to 26 left "Host settle" at load 230 to 441 and never started a test."""
+
+    # Label: the jobs, of those 13, where it was among the busiest in the Test step.
+    SEEN_BUSY = {"cloudd": 7, "ind": 5, "financed": 5, "managedassetsd": 4, "familycircled": 2}
+
+    def run_script(self, load, **settings):
+        tmp = tempfile.mkdtemp()
+        bindir = os.path.join(tmp, "bin")
+        os.makedirs(bindir)
+        labels = "".join(f"1\\t0\\tcom.apple.{name}\\n" for name in [*self.SEEN_BUSY, "securityd"])
+        xcrun = f"""#!/usr/bin/env bash
+[ "$5" = list ] && printf 'PID\\tStatus\\tLabel\\n{labels}'
+[ "$5" = bootout ] && echo "$6" >> "$CALLS"
+exit 0
+"""
+        for name, text in {"xcrun": xcrun, "sysctl": f"#!/usr/bin/env bash\necho '{{ {load} 1.00 1.00 }}'\n"}.items():
+            with open(os.path.join(bindir, name), "w") as f:
+                f.write(text)
+            os.chmod(os.path.join(bindir, name), 0o755)
+        log = os.path.join(tmp, "calls")
+        open(log, "w").close()
+        env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], SIM=SIM, HIT="true", CALLS=log,
+                   SIM_DIR=os.path.join(tmp, "nodevice"), GITHUB_ENV=os.path.join(tmp, "github_env"), **settings)
+        result = subprocess.run(["bash", SCRIPT], cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        with open(log) as f:
+            return result.stdout, f.read()
+
+    def test_the_services_that_held_the_cpu_are_booted_out(self):
+        _, booted_out = self.run_script(load="1.00", SETTLE_LIMIT="0")
+        for name in self.SEEN_BUSY:
+            self.assertIn(f"system/com.apple.{name}\n", booted_out)
+        self.assertNotIn("securityd", booted_out)   # the keychain; the app may need it
+
+    def test_a_host_that_stays_loaded_names_its_busiest_processes(self):
+        output, _ = self.run_script(load="441.00", SETTLE_LIMIT="3", WITHIN_LOAD_EVERY="1")
+        self.assertIn("Host settle stage busiest processes at ", output)
+        self.assertRegex(output, r"Host settle: \d+s, 1-min load 441")
+        self.assertIn("Simulator ready", output)
+
+    def test_a_settled_host_carries_on_at_once(self):
+        output, _ = self.run_script(load="1.00", SETTLE_LIMIT="300", WITHIN_LOAD_EVERY="1")
+        self.assertIn("Host settle: 0s, 1-min load 1", output)
+
+
 if __name__ == "__main__":
     unittest.main()

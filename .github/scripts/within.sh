@@ -22,9 +22,12 @@ next=$every
 half=$(( (limit + 1) / 2 ))
 warned=false
 busiest() {
-  # Basenames only: simulator paths are ~190 chars and the log cut them before the name (50140367523).
+  # Basenames only: simulator paths are ~190 chars and the log cut them before the name (50140367523). "sim:" marks
+  # the simulator's own: cloudd, dasd and securityd run on the host too.
   { if [ "$(uname)" = Darwin ]; then ps -Ao pcpu,rss,comm -r; else ps -Ao pcpu,rss,comm --sort=-pcpu; fi; } 2>/dev/null \
-    | head -"$1" | sed 's#^\( *[0-9.%A-Z]* *[0-9A-Z]*\) .*/#\1 #'
+    | head -"$1" | sed -e 's#^\( *[0-9.%A-Z]* *[0-9A-Z]*\) .*/RuntimeRoot/.*/#\1 sim:#' \
+      -e 's#^\( *[0-9.%A-Z]* *[0-9A-Z]*\) .*/CoreSimulator/Devices/.*/#\1 sim:#' \
+      -e 's#^\( *[0-9.%A-Z]* *[0-9A-Z]*\) .*/#\1 #'
 }
 load() { sysctl -n vm.loadavg 2>/dev/null || cat /proc/loadavg 2>/dev/null; }
 "$@" &

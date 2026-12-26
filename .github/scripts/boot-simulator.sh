@@ -22,7 +22,10 @@ echo "SIM_CACHE_HIT=${HIT:-false}" >> "$GITHUB_ENV"
 # 155541682953: bootstatus cut at 600 s, load 330-386, syncdefaultsd 113-135 %, homed 96 %, routined 50 % (no KV store,
 # HomeKit or location in the app). Job 156008987885 (56ec5ad5, 2026-12-20): Test cut at 660 s, load 317, modelcatalogd
 # 130-144 % (Apple Intelligence model catalogue). The app's import asks SystemLanguageModel for availability and falls
-# back to manual review when unavailable; the UI shards' import tests run with it booted out.
+# back to manual review when unavailable; the UI shards' import tests run with it booted out. 13 of the 123 test jobs of
+# 2026-12-24 to 26 (51943580491, 51962641359, 51725849082 …) never started a test at load 230-441; busiest while they
+# waited were cloudd (7 jobs, up to 252 %), ind (5), financed (5, up to 257 %), managedassetsd (4) and familycircled (2).
+# The simulator has no iCloud account, so CloudKit has nothing to sync there. securityd (5) stays: the keychain.
 quiet() {
   local labels
   labels=$(xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | .github/scripts/sim-labels.sh \
@@ -33,7 +36,8 @@ quiet() {
            jetpackassetd promotedcontentd maild rapportd \
            locationd geod sharingd identityservicesd proactiveeventtrackerd facetimemessagestored corespeechd \
            sirittsd findmylocated axassetsd ScreenTimeSettingsAgent calaccessd \
-           syncdefaultsd homed routined modelcatalogd) || true
+           syncdefaultsd homed routined modelcatalogd \
+           cloudd managedassetsd ind financed familycircled) || true
   echo "Quieting: $(echo $labels)"
   for L in $labels; do
     ( for D in user/foreground system; do
@@ -83,15 +87,21 @@ else
 fi
 # Tests start once the host settles: after a boot the load stayed 188-307 on 3 CPUs (50154896321) and xcodebuild took
 # 3 min to start (50128039373). Waits up to SETTLE_LIMIT s for the 1-min load to drop under SETTLE_LOAD; never fails.
-settle=$(date +%s)
-while :; do
-  load=$(sysctl -n vm.loadavg 2>/dev/null | awk '{print int($2)}')
-  waited=$(( $(date +%s) - settle ))
-  if [ -z "$load" ] || [ "$load" -lt "${SETTLE_LOAD:-8}" ] || [ "$waited" -ge "${SETTLE_LIMIT:-300}" ]; then
-    echo "Host settle: ${waited}s, 1-min load ${load:-unknown}"
-    break
-  fi
-  sleep 10
-done
+# Under within.sh, so each minute of it names what holds the CPU.
+settle() {
+  local start load waited
+  start=$(date +%s)
+  while :; do
+    load=$(sysctl -n vm.loadavg 2>/dev/null | awk '{print int($2)}')
+    waited=$(( $(date +%s) - start ))
+    if [ -z "$load" ] || [ "$load" -lt "${SETTLE_LOAD:-8}" ] || [ "$waited" -ge "${SETTLE_LIMIT:-300}" ]; then
+      echo "Host settle: ${waited}s, 1-min load ${load:-unknown}"
+      break
+    fi
+    sleep 10
+  done
+}
+export -f settle
+$W $(( ${SETTLE_LIMIT:-300} * 2 + 60 )) "Host settle stage" -- bash -c settle || true
 echo "SIM_READY=true" >> "$GITHUB_ENV"
 echo "Simulator ready $(( $(date +%s) - S ))s after boot (cached device: ${HIT:-false})"
