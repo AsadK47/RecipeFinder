@@ -85,7 +85,7 @@ enum CategoryClassifier {
             "tomato", "cherry tomato", "grape tomato", "roma tomato",
             "bell pepper", "red pepper", "green pepper", "yellow pepper",
             "capsicum", "chili", "chile", "jalapeño", "serrano", "habanero",
-            "poblano", "thai chili", "scotch bonnet",
+            "poblano", "bonnet",
             "potato", "russet potato", "sweet potato", "yam", "carrot", "parsnip",
             "turnip", "beetroot", "beet", "radish", "daikon", "horseradish",
             "ginger root", "turmeric root", "galangal", "cassava", "yucca", "taro",
@@ -297,18 +297,19 @@ enum CategoryClassifier {
     /// Chillies sold dried. Each counts as one word against other keywords, because it only says which chilli: enough to
     /// beat the fresh "chili", not the food it flavours ("crushed chilli oil", "chicken with chilli flakes").
     private static let driedChillies: Set<String> = [
-        "chili flake", "chili thread", "crushed chili", "crushed red chili", "ground chili", "ground red chili",
+        "chili flake", "chili thread", "crushed chili", "crushed chile", "crushed red chili", "ground chili", "ground red chili",
         "dry chili", "dry red chili", "dried red chili", "kashmiri chili", "kashmiri red chili", "gochugaru", "pul biber",
     ]
 
     /// Chillies that are fresh by name, unless a word says they're dried. "Pepper" after one is still the chilli, not the spice.
     private static let freshChillies: Set<String> = [
-        "chili", "chile", "jalapeño", "serrano", "habanero", "poblano", "thai chili", "scotch bonnet",
+        "chili", "chile", "jalapeño", "serrano", "habanero", "poblano", "bonnet",
     ]
     private static let chilliPeppers = freshChillies.map { $0 + " pepper" }
     /// Words in a chilli's name that say it's dried: how it's sold, or a chilli known only that way.
     private static let driedWords: Set<String> = [
-        "dried", "dry", "ground", "powder", "flake", "granule", "seasoning", "smoked", "aleppo", "arbol", "pasilla",
+        "dried", "dry", "dehydrated", "ground", "powder", "powdered", "flake", "flaked", "granule", "thread", "seasoning",
+        "smoked", "aleppo", "arbol", "pasilla",
     ]
     /// What a note after the name may say of a dried chilli ("dried and crushed"). "Washed and dried" is a fresh one.
     private static let driedNoteOpeners: Set<String> = ["dried", "ground"]
@@ -551,7 +552,7 @@ enum CategoryClassifier {
     }
 
     private static func countsAsOneWord(_ keyword: String) -> Bool {
-        driedChillies.contains(keyword) || driedHerbs.contains(keyword) || keyword == "scotch bonnet"
+        driedChillies.contains(keyword) || driedHerbs.contains(keyword)
     }
 
     private static func mostSpecificMatch(in itemWords: [String]) -> (category: String, keyword: String, length: Int)? {
