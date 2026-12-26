@@ -362,9 +362,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertLessThanOrEqual(checkbox.frame.maxY, remove.frame.minY, "Don't ask me again shouldn't sit under Remove Recipe.")
         if !scrollsToCheckbox {
             // The message's bottom padding (16) and the answers' top one (12), less the 4% iOS shrinks a part-height sheet.
-            // A sheet too short for its message cuts into it.
+            // A sheet too short for its message cuts into it, one too tall leaves a hole.
             let gap = remove.frame.minY - checkbox.frame.maxY
-            XCTAssertGreaterThanOrEqual(gap, 24, "The sheet should be as tall as its message, was \(gap) pt from the checkbox to Remove Recipe.")
+            XCTAssertTrue((24...32).contains(gap), "The sheet should be as tall as its message (24 to 32 pt), was \(gap) pt from the checkbox to Remove Recipe.")
         }
     }
 
