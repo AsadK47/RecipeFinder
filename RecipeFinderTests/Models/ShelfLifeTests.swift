@@ -102,6 +102,13 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 360)
     }
 
+    @Test("A fresh chilli called a pepper keeps for days, not a spice jar's year", arguments: [
+        "Serrano Pepper", "Jalapeño Pepper", "Large Jalapenos", "Scotch Bonnet Peppers",
+    ])
+    func freshChilliPepperKeepsForDays(name: String) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 3)
+    }
+
     @Test("Case, spacing and plurals don't change the answer")
     func normalisesNames() {
         #expect(shelfLife.days(name: "  CHICKEN THIGH ", category: "Poultry") == 1)
