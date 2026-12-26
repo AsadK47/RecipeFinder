@@ -1,8 +1,8 @@
 """Tests for clean-status-bar.sh with a fake xcrun. Run from the repo root:
 python3 -m unittest discover -s .github/scripts -p 'test_clean_status_bar.py'
 
-Screenshots 51759565014, 51816254876, 51824374001, 51885164314, 51903941722 and 51909763148 (2026-12-25 and 26) were
-cut at 2 min in one `simctl status_bar` call, on a host at load 220 to 448, before any shot was taken.
+Screenshots 51759565014, 51803488287, 51816254876, 51824374001, 51885164314, 51891486017, 51903941722 and
+51909763148 (2026-12-25 and 26) were cut at 2 min in one `simctl status_bar` call, on a host at load 220 to 448, before any shot was taken.
 """
 import os
 import pathlib
@@ -69,7 +69,9 @@ class StatusBarStepTests(unittest.TestCase):
         text = SCRIPT.read_text()
         tries = int(re.search(r"^TRIES=(\d+)", text, re.M).group(1))
         limit = int(re.search(r"TRY_LIMIT:-(\d+)", text).group(1))
-        self.assertGreaterEqual(cap, tries * limit + 120)
+        pause = int(re.search(r"TRY_PAUSE:-(\d+)", text).group(1))
+        # 158 s: the longest a loaded host took to start the step (51759565014).
+        self.assertGreaterEqual(cap, tries * limit + (tries - 1) * pause + 158)
 
 
 if __name__ == "__main__":
