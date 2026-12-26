@@ -103,5 +103,13 @@ settle() {
 }
 export -f settle
 $W $(( ${SETTLE_LIMIT:-300} * 2 + 60 )) "Host settle stage" -- bash -c settle || true
+probe() {
+  echo "PROBE labels:"; xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | awk '{print "PROBE", $1, $2, $3}'
+  echo "PROBE paths:"; ps -Ao pid,ppid,pcpu,comm | grep -i 'poster\|cloudd\|financed\|/ind$\|managedassets\|familyc\|securityd\|dasd'
+  echo "PROBE poster store:"
+  find "$DEVICE_DIR/data" -maxdepth 9 \( -iname '*poster*' -o -iname '*wallpaper*' \) 2>/dev/null | head -80
+}
+export -f probe
+$W 60 "Probe" -- bash -c probe || true
 echo "SIM_READY=true" >> "$GITHUB_ENV"
 echo "Simulator ready $(( $(date +%s) - S ))s after boot (cached device: ${HIT:-false})"
