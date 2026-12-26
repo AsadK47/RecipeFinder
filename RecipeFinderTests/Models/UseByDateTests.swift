@@ -321,15 +321,15 @@ struct UseByDateTests {
         #expect(toBuy(2).isEmpty)
     }
 
-    @Test("Still got it? is asked though another name's date was left behind")
+    @Test("Still got it? is asked though a date under its other name was left behind")
     func aLeftoverDateDoesNotHideTheQuestion() {
-        let bunch = atHome("Coriander", "Herbs & Fresh Spices", added: -20)
-        let left = tracked("Fresh Coriander", expires: 40)
-        let need = WeekShoppingSummary.Item(name: "Coriander", quantity: 1, unit: "")
-        let rows = UseByDate.inventoryAtHome(items: [bunch], inventory: [left], now: now, calendar: calendar)
+        let eggs = atHome("Eggs", "Dairy & Eggs", added: -30)
+        let left = tracked("Egg", expires: 40)
+        let need = WeekShoppingSummary.Item(name: "Eggs", quantity: 1, unit: "")
+        let rows = UseByDate.inventoryAtHome(items: [eggs], inventory: [left], now: now, calendar: calendar)
         let check = StillGotCheck(summary: WeekShoppingSummary(items: [need], mealsCovered: 1, missingRecipeNames: []),
-                                  kitchenItems: [bunch], inventoryNames: rows.map(\.name), now: now, calendar: calendar)
-        #expect(check.first?.item.id == bunch.id)
+                                  kitchenItems: [eggs], inventoryNames: rows.map(\.name), now: now, calendar: calendar)
+        #expect(check.first?.item.id == eggs.id)
     }
 
     private func sample(_ name: String, _ unit: String, _ category: IngredientCategory, _ place: StorageLocation,
