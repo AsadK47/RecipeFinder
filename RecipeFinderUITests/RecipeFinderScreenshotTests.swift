@@ -452,6 +452,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.buttons["import.wizard"].tap()
         let name = app.buttons["draft.name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5), "Create manually should open the new-recipe screen.")
+        settle()   // the sheet slides up; measure it at rest
         XCTAssertTrue(app.buttons["draft.save"].isHittable, "Save should be pinned on the new-recipe screen.")
         assertContentEndsAbove(app.buttons["draft.save"], around: name, in: app)
         snap(app, "21-new-recipe")
