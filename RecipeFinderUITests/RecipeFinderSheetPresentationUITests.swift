@@ -680,7 +680,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         // testZZZZGroceriesFromPlan: the ⋯ existed but sat under the tab bar, so the tap never opened its menu).
         let more = app.buttons["More for \(itemName)"]
         scrollClearOfTabBar(more, in: app)
-        XCTAssertTrue(more.exists && more.isHittable, "The new item's ⋯ should scroll clear of the tab bar.")
+        XCTAssertTrue(more.exists && more.isHittable && isAboveTabBar(more, in: app),
+                      "The new item's ⋯ should scroll clear of the tab bar.")
         tapWhenReady(more, "The new item should have a More menu.")
         tapWhenReady(app.buttons["Stores"], "The item menu should offer Stores.")
         let manage = app.buttons.matching(NSPredicate(format: "label IN %@", ["Add a store…", "Manage stores…"])).firstMatch
