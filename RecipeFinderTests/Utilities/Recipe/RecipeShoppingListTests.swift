@@ -159,7 +159,7 @@ import Foundation
                       ("onions or garlic, pickled", "Onions Or Garlic"), ("onions and garlic, pickled", "Onions And Garlic"),
                       ("onions & garlic, pickled", "Onions & Garlic"), ("onions with garlic, pickled", "Onions With Garlic"),
                       ("onions plus garlic, pickled", "Onions Plus Garlic"), ("onions, pickled (or fresh)", "Onions"),
-                      ("onions, pickled, or fresh", "Onions")])
+                      ("onions, pickled, or fresh", "Onions"), ("onions, pickled (see recipe below)", "Onions")])
     func pickledByTheCookBuysTheFreshFood(written: String, listed: String) throws {
         #expect(try #require(RecipeShoppingList.item(from: ing(written, qty: 4, unit: ""))).name == listed)
     }

@@ -413,6 +413,15 @@ import Foundation
         #expect(Set(lines(list)) == ["Pickled Garlic 9 clove", "Garlic 1 "])
     }
 
+    @Test func pickledOnionsAreOneLineBesideFreshOnes() throws {
+        let list = try makeList([])
+        let ingredients = [("onion, pickled", 1.0), ("onions, pickled", 4), ("onion", 1)].map { name, count in
+            Ingredient(baseQuantity: count, unit: "", name: name)
+        }
+        #expect(RecipeShoppingList.add(ingredients, scaleFactor: 1, to: list) == .init(added: 3))
+        #expect(list.items.map(\.quantity) == [5, 1])
+    }
+
     @Test("A spoonful of a dried herb lists by its own name beside the fresh one", arguments: [
         ("dried mint", "mint", "g", "Dried Mint", "Mint"), ("dried mint, to garnish", "mint", "bunch", "Dried Mint", "Mint"),
         ("dried parsley", "fresh parsley", "cup", "Dried Parsley", "Parsley"),
