@@ -1151,7 +1151,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         recipe.tap()
 
         let start = app.buttons["Start 12-min timer"]
-        let cook = app.buttons["Start Cooking Mode"]
+        let cook = app.buttons["Start cooking mode"]
         XCTAssertTrue(cook.waitForExistence(timeout: 10), "The recipe should open.")
         for _ in 0..<8 where !(start.exists && start.isHittable) { app.swipeUp(velocity: .slow) }
         guard start.exists else { return XCTFail("The recipe should offer its cook time as a timer.") }
