@@ -310,7 +310,10 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
     /// then reads "pinned") and goes with a swipe left; an At home aisle row goes with a swipe left.
     @MainActor
     func testGroceriesRowSwipesPinAndDelete() {
-        let app = launchApp()
+        let app = launchApp(LaunchArgument.list(.seedUseSoon))
+        let allowPrompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Don’t Allow"]
+        if allowPrompt.waitForExistence(timeout: 5) { allowPrompt.tap() }
+        dismissBadgeSheet(app)
         app.tabBars.buttons["Groceries"].tap()
         // Not in the food catalog, so typing offers "Add …".
         let name = "Swipe test crumble"
@@ -353,6 +356,12 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
 
         tapWhenReady(app.buttons["At home"], "Groceries should offer At home.")
         removeRow(app, named: name, timeout: 1)
+        // The layout of 51923350124: one more row above, so the new one lands behind the tab bar.
+        tapWhenReady(field, "The header field should be there on At home.")
+        field.typeText("Swipe test apple")
+        XCTAssertTrue(app.staticTexts["Add \"Swipe test apple\""].waitForExistence(timeout: 5), "Typing should offer it.")
+        field.typeText("\n")
+        XCTAssertTrue(app.staticTexts["Swipe test apple"].waitForExistence(timeout: 10), "The filler should be listed.")
         tapWhenReady(field, "The header field should be there on At home.")
         field.typeText(name)
         XCTAssertTrue(app.staticTexts["Add \"\(name)\""].waitForExistence(timeout: 5),
@@ -364,6 +373,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         XCTAssertTrue(homeRow.waitForExistence(timeout: 10), "The new item should be on At home.")
         scrollClearOfTabBar(homeRow, in: app)
         checkpoint(app, "before the At home delete swipe")
+        print("REPRO row \(homeRow.frame) bar \(app.tabBars.firstMatch.frame) hittable \(homeRow.isHittable)")
         removeRow(app, named: name)
         tapWhenReady(app.buttons["To buy"], "The switch should lead back to the shopping list.")
     }
