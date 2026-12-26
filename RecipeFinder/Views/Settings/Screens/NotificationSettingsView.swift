@@ -246,7 +246,7 @@ struct TimePickerSheet: View {
     var body: some View {
         NavigationStack {
             VStack {
-                DatePicker("Select Time", selection: $selectedTime, displayedComponents: .hourAndMinute)
+                DatePicker("Select time", selection: $selectedTime, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.wheel)
                     .labelsHidden()
                     .padding()

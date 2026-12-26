@@ -3,8 +3,8 @@ import Foundation
 enum SortOrder: String, CaseIterable, Hashable {
     case nameAZ = "Name (A–Z)"
     case nameZA = "Name (Z–A)"
-    case ratingHighLow = "Highest Rated"
-    case mostCooked = "Most Cooked"
+    case ratingHighLow = "Highest rated"
+    case mostCooked = "Most cooked"
 }
 
 /// Full recipe-search filter set as a plain value; extracted from `RecipeSearchView` so filter/sort is pure and testable (view builds one from `@State` and calls `apply(to:)`).

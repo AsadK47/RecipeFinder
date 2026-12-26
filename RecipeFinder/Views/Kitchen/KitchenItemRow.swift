@@ -96,7 +96,7 @@ struct KitchenItemRow: View {
             }
 
             RowMenuButton(accessibilityLabel: "More for \(item.name)") {
-                Menu("Change Category") {
+                Menu("Change category") {
                     ForEach(allCategoryChoices, id: \.self) { category in
                         Button(action: {
                             withAnimation(.appSnappy) {

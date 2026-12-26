@@ -175,7 +175,7 @@ struct ShoppingListItemRow: View {
                             Label(availableStores.isEmpty ? "Add a Store…" : "Manage Stores…", systemImage: "storefront")
                         }
                     }
-                    Menu("Change Category") {
+                    Menu("Change category") {
                         Button(action: { onCategoryChange(defaultCategory) }) {
                             Label("Default (\(defaultCategory))", systemImage: CategoryClassifier.categoryIcon(for: defaultCategory))
                         }

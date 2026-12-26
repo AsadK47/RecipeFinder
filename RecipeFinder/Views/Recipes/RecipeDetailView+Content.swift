@@ -311,7 +311,7 @@ extension RecipeDetailView {
                     .disabled(cookedToday)
                     .opacity(cookedToday ? AppTheme.glassLightOpacity : 1)
                     .accessibilityIdentifier("recipe.markCooked")
-                    .accessibilityLabel(cookedToday ? "Cooked today" : "Mark as cooked")
+                    .accessibilityLabel(cookedToday ? "Cooked today" : "Made it")
                     .accessibilityHint(cookedToday ? "Already logged today" : "Increments the cook count and records today")
             }
             .lineLimit(1)
