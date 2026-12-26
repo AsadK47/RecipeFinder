@@ -120,12 +120,12 @@ class FreshDeviceTests(unittest.TestCase):
 class OverloadedHostTests(unittest.TestCase):
     """13 of the 123 test jobs of 2026-12-24 to 26 left "Host settle" at load 230 to 441 and never started a test."""
 
-    def run_script(self, load, ps=None, **settings):
+    def run_script(self, load="1.00", ps=None, sysctl=None, sleep=None, **settings):
         tmp = tempfile.mkdtemp()
         bindir = os.path.join(tmp, "bin")
         os.makedirs(bindir)
-        for name, text in {"xcrun": "#!/usr/bin/env bash\nexit 0\n", "sysctl": f"#!/usr/bin/env bash\necho '{{ {load} 1.00 1.00 }}'\n",
-                           **({"ps": ps} if ps else {})}.items():
+        for name, text in {"xcrun": "#!/usr/bin/env bash\nexit 0\n", "sysctl": sysctl or f"#!/usr/bin/env bash\necho '{{ {load} 1.00 1.00 }}'\n",
+                           **({"ps": ps} if ps else {}), **({"sleep": sleep} if sleep else {})}.items():
             with open(os.path.join(bindir, name), "w") as f:
                 f.write(text)
             os.chmod(os.path.join(bindir, name), 0o755)
@@ -145,13 +145,38 @@ class OverloadedHostTests(unittest.TestCase):
         start = time.monotonic()
         output = self.run_script(load="441.00", ps="#!/usr/bin/env bash\nexec sleep 40 >/dev/null\n", SETTLE_LIMIT="0", BUSIEST_LIMIT="2")
         self.assertLess(time.monotonic() - start, 30)
-        self.assertIn("::warning title=Host settle::load 441 after 0s", output)
+        self.assertIn("::warning title=Host settle::load 441 after", output)
         self.assertIn("Simulator ready", output)
+
+    def test_the_process_list_limit_is_in_seconds_however_slow_the_host(self):
+        """Job 160803280786 (load 335): counting 120 one-second sleeps took 476 s of prepare's 22 min."""
+        listing = os.path.join(tempfile.mkdtemp(), "listing")
+        start = time.monotonic()
+        output = self.run_script(load="441.00", ps=f"#!/usr/bin/env bash\ntouch {listing}\nexec /bin/sleep 60 >/dev/null\n",
+                                 sleep=f"#!/usr/bin/env bash\n[ -e {listing} ] && exec /bin/sleep 5\nexec /bin/sleep \"$@\"\n",
+                                 SETTLE_LIMIT="0", BUSIEST_LIMIT="5")
+        self.assertLess(time.monotonic() - start, 22)
+        self.assertIn("::warning title=Host settle::load 441 after", output)
 
     def test_a_settled_host_carries_on_at_once(self):
         output = self.run_script(load="1.00", SETTLE_LIMIT="300")
-        self.assertIn("Host settle: 0s, 1-min load 1", output)
+        self.assertRegex(output, r"Host settle: [01]s, 1-min load 1\n")
         self.assertNotIn("::warning title=Host settle", output)
+
+    def test_the_load_is_noted_as_it_falls(self):
+        """All 123 jobs waited the full 300 s for a load under 8; how it fell was never logged, so no better limit could be picked."""
+        falling = os.path.join(tempfile.mkdtemp(), "loads")
+        with open(falling, "w") as f:
+            f.write("403.61\n220.10\n96.40\n7.90\n")
+        output = self.run_script(sysctl=f"#!/usr/bin/env bash\necho \"{{ $(head -1 {falling}) 1.00 1.00 }}\"\nsed -i.bak 1d {falling}\n",
+                                 SETTLE_LIMIT="60", SETTLE_EVERY="1")
+        self.assertRegex(output, r"(?m)^::notice title=Host settle::seconds:load [01]:403 [12]:220 [2-4]:96 [3-6]:7$")
+        self.assertRegex(output, r"Host settle: [3-6]s, 1-min load 7\n")
+
+    def test_a_load_that_cannot_be_read_does_not_stop_the_job(self):
+        output = self.run_script(sysctl="#!/usr/bin/env bash\nexit 1\n")
+        self.assertRegex(output, r"Host settle: \d+s, 1-min load unknown")
+        self.assertIn("Simulator ready", output)
 
 
 if __name__ == "__main__":

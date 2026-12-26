@@ -9,6 +9,7 @@ import unittest
 
 ACTIONS = pathlib.Path(__file__).resolve().parents[2] / ".github" / "actions"
 ACTION = ACTIONS / "prepare" / "action.yml"
+SCRIPTS = pathlib.Path(__file__).resolve().parent
 SELECT_XCODE = ACTIONS / "select-xcode" / "action.yml"
 
 
@@ -39,6 +40,9 @@ class PrepareStageMarkTests(unittest.TestCase):
         # GitHub keeps at most 10 notices per step; the whole composite (select-xcode included) is one job step.
         count = ACTION.read_text().count("::notice title=prepare::")
         count += SELECT_XCODE.read_text().count("::notice title=prepare::")
+        # boot-simulator.sh runs in it too, and strips widgets twice when RESTART_FRESH boots a new device twice.
+        count += (SCRIPTS / "boot-simulator.sh").read_text().count("::notice title=")
+        count += 2 * (SCRIPTS / "strip_sim_widgets.py").read_text().count("::notice title=")
         self.assertLessEqual(count, 10)
 
 
