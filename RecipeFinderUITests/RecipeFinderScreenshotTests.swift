@@ -1092,15 +1092,21 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         settle()
         snap(app, "79-recipes-filter-chips")
         XCTAssertGreaterThanOrEqual(clear.frame.height, 44, "Clear all should be 44 pt tall to hit, was \(clear.frame.height).")
-        assertVisibleChange(app, "Clear all lists every recipe again", .disappears(clear), .appears(soup)) { clear.tap() }
+        assertVisibleChange(app, "Clear all lists every recipe again", .disappears(clear), .appears(soup)) { tapNearTop(clear) }
 
         pickVegan(app)
         XCTAssertTrue(clear.waitForExistence(timeout: 5), "The filter should be on again.")
         settle()
         guard chip.exists else { return XCTFail("The whole Vegan chip should be a button.") }
         XCTAssertGreaterThanOrEqual(chip.frame.height, 44, "The chip should be 44 pt tall to hit, was \(chip.frame.height).")
-        assertVisibleChange(app, "Tapping the chip removes its filter", .disappears(chip), .appears(soup)) { chip.tap() }
+        assertVisibleChange(app, "Tapping the chip removes its filter", .disappears(chip), .appears(soup)) { tapNearTop(chip) }
         XCTAssertFalse(clear.exists, "With no filter left, Clear all should go too.")
+    }
+
+    /// 4 pt in from the top of a 44 pt control, above the pill it draws: a tap in the middle would pass on the pill alone.
+    @MainActor
+    private func tapNearTop(_ element: XCUIElement) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 4)).tap()
     }
 
     /// Recipes' Filter sheet, Vegan on, closed again.
