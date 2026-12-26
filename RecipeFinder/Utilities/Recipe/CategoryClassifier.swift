@@ -85,7 +85,7 @@ enum CategoryClassifier {
             "tomato", "cherry tomato", "grape tomato", "roma tomato",
             "bell pepper", "red pepper", "green pepper", "yellow pepper",
             "capsicum", "chili", "chile", "jalapeño", "serrano", "habanero",
-            "poblano", "thai chili",
+            "poblano", "thai chili", "scotch bonnet",
             "potato", "russet potato", "sweet potato", "yam", "carrot", "parsnip",
             "turnip", "beetroot", "beet", "radish", "daikon", "horseradish",
             "ginger root", "turmeric root", "galangal", "cassava", "yucca", "taro",
@@ -284,8 +284,9 @@ enum CategoryClassifier {
     private static let equipmentPhrases = ["cake tin", "baking tin", "loaf tin", "roasting tin", "muffin tin",
                                            "tart tin", "pie tin", "bread tin", "swiss roll tin", "tin foil", "baking tray", "baking paper"]
 
-    /// UK spellings folded to the keyword spelling before matching.
-    private static let spellingVariants = [("chilli", "chili"), ("chillies", "chilies"), ("yoghurt", "yogurt")]
+    /// UK and plain-keyboard spellings folded to the keyword spelling before matching.
+    private static let spellingVariants = [("chilli", "chili"), ("chillies", "chilies"), ("yoghurt", "yogurt"),
+                                           ("jalapeno", "jalapeño"), ("jalapenos", "jalapeños")]
 
     /// The last word names the food, whatever comes before it: "peanut butter cookies" are a bake, "red pepper paste" a paste.
     private static let lastWordRules: [(String, [String])] = [
@@ -299,6 +300,13 @@ enum CategoryClassifier {
         "chili flake", "chili thread", "crushed chili", "crushed red chili", "ground chili", "ground red chili",
         "dry chili", "dry red chili", "dried red chili", "kashmiri chili", "kashmiri red chili", "gochugaru", "pul biber",
     ]
+
+    /// Chillies that are fresh by name, unless a word says they're dried. "Pepper" after one is still the chilli, not the spice.
+    private static let freshChillies: Set<String> = [
+        "chili", "chile", "jalapeño", "serrano", "habanero", "poblano", "thai chili", "scotch bonnet",
+    ]
+    private static let chilliPeppers = freshChillies.map { $0 + " pepper" }
+    private static let driedWords: Set<String> = ["dried", "dry", "ground", "powder", "flake"]
 
     /// Herbs sold dried, one word like `driedChillies`: the jar isn't with the fresh leaf, "chicken with dried thyme" is chicken.
     private static let driedHerbs: Set<String> = [
@@ -363,7 +371,8 @@ enum CategoryClassifier {
             if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
             if isPickledJar(foodClause(of: normalized)) { return "Canned & Jarred" }
             // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
-            if let lastWord = foodWords.last, let best = mostSpecificMatch(in: foodWords), best.length > 1,
+            let best = mostSpecificMatch(in: foodWords)
+            if let lastWord = foodWords.last, let best, best.length > 1,
                IngredientWordMatcher.words(in: best.keyword).last == lastWord {
                 return best.category
             }
@@ -371,9 +380,25 @@ enum CategoryClassifier {
                let last = lastWordRules.first(where: { matches($0.1, in: [lastWord]) }) {
                 return last.0
             }
+            if let best, namesChilli(best.keyword, in: foodWords) {
+                return saysDriedChilli(foodWords) ? "Dried Spices & Seasonings" : "Produce"
+            }
             // The food's own words, then the rest of the line ("besan (gram flour)", "skinless, boneless chicken").
-            return mostSpecificCategory(in: foodWords) ?? mostSpecificCategory(in: lineWords) ?? "Other"
+            return best?.category ?? mostSpecificCategory(in: lineWords) ?? "Other"
         }
+    }
+
+    /// Whether the keyword that won names a chilli: "serrano" does, and so does the "pepper" of "serrano pepper".
+    private static func namesChilli(_ keyword: String, in words: [String]) -> Bool {
+        if keyword == "pepper" {
+            return chilliPeppers.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
+        }
+        return freshChillies.contains(keyword)
+    }
+
+    private static func saysDriedChilli(_ words: [String]) -> Bool {
+        words.contains { driedWords.contains(EnglishPlural.singular($0)) }
+            || driedChillies.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
     }
 
     /// "Pickled onions" and "pickled gherkins" are a jar. Both lists are closed, because a jar keeps a year: "chicken & pickled
@@ -384,7 +409,8 @@ enum CategoryClassifier {
               !food.contains(where: { "&+/".contains($0) }),
               wordsBeforePickled.isSuperset(of: words[..<pickled]) else { return false }
         if pickledFoods.contains(EnglishPlural.singular(last)) { return true }
-        guard let best = mostSpecificMatch(in: words), best.category == "Produce" else { return false }
+        guard let best = mostSpecificMatch(in: words),
+              best.category == "Produce" || namesChilli(best.keyword, in: words) else { return false }
         return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
     }
 
@@ -507,7 +533,7 @@ enum CategoryClassifier {
     }
 
     private static func countsAsOneWord(_ keyword: String) -> Bool {
-        driedChillies.contains(keyword) || driedHerbs.contains(keyword)
+        driedChillies.contains(keyword) || driedHerbs.contains(keyword) || keyword == "scotch bonnet"
     }
 
     private static func mostSpecificMatch(in itemWords: [String]) -> (category: String, keyword: String, length: Int)? {
