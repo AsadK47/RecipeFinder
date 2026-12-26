@@ -5,7 +5,8 @@ Usage: shard-ui-tests.py tests.json SHARD SHARDS   (prints -only-testing:... arg
        shard-ui-tests.py --times JOB.log ...       (prints fresh SECONDS lines)
 
 To refresh SECONDS, save the logs of the "UI tests" jobs of a few recent runs and pass them to --times:
-gh api repos/OWNER/REPO/actions/jobs/JOB_ID/logs > JOB.log. test_shard_ui_tests.py fails when they go stale.
+gh api repos/OWNER/REPO/actions/jobs/JOB_ID/logs > JOB.log. test_shard_ui_tests.py fails when tests
+are renamed, deleted or left untimed; it cannot see a test that got slower.
 
 tests.json is `xcodebuild -enumerate-tests -test-enumeration-format json` output, so every UI test Xcode knows
 is dealt to exactly one shard: a new test can't be missed, it just gets DEFAULT seconds until it's added below.
@@ -94,7 +95,7 @@ SECONDS = {
     "RecipeFinderSheetPresentationUITests/testTonightLineCooksTonightsDinner": 23,
     "RecipeFinderSheetPresentationUITests/testUseSoonRowRemovesWithoutASwipe": 38,
 }
-DEFAULT = 50   # the timed tests' mean
+DEFAULT = 50   # about the timed tests' mean
 TARGET = "RecipeFinderUITests"
 
 

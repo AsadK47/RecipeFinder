@@ -200,17 +200,17 @@ jobs:
 
   # Each shard builds for itself (~1 min from the cache) rather than downloading one build: same wall time, no
   # artifact hand-off. shard-ui-tests.py deals Xcode's own test list by measured duration, so every UI test runs
-  # in exactly one shard. 4 shards + the unit job use all 5 of the free plan's macOS slots: 3 shards ran 11:16,
-  # 4 fit in 10 min but queue behind other lanes' jobs (one waited 9 min), so nightly runs at 03:00.
+  # in exactly one shard. 4 shards + the unit job use all 5 of the free plan's macOS slots and queue behind other
+  # lanes' jobs, so nightly runs at 03:00. A shard's tests take about 16 min (2026-12-26).
   ui:
     name: UI tests ${{ matrix.shard }}/4
     needs: gate
     if: needs.gate.outputs.run == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
-    # prepare 22 + UI tests 24 + log upload 3 + setup 2 = 51: shards 1/2 hit the old 30 with no step cap on
+    # prepare 22 + UI tests 26 + log upload 3 + setup 2 = 53: shards 1/2 hit the old 30 with no step cap on
     # "UI tests" and lost their logs (50183730999).
     # +1 for "Stop the simulator", +1 slack.
-    timeout-minutes: 53
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -228,10 +228,10 @@ jobs:
 
       - name: UI tests
         # 2 shards sat 20 min inside -enumerate-tests (50035151097), so the step has a cap.
-        # within.sh 1380 (step cap 1440) logs the busiest host processes each minute and stops before the cap. It was
-        # 1140: 2 of 4 shards were cut mid-suite in 51901872186, 51907807250 and 51923350124. test_shard_ui_tests.py
+        # within.sh 1500 (step cap 1560) logs the busiest host processes each minute and stops before the cap. It was
+        # 1140: 5 shards were cut mid-suite in 51901872186, 51907807250 and 51923350124. test_shard_ui_tests.py
         # checks that the longest shard fits on a slow host.
-        timeout-minutes: 24
+        timeout-minutes: 26
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: 4
@@ -239,7 +239,7 @@ jobs:
           NO_RESOLVE: -disableAutomaticPackageResolution -skipPackageUpdates -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation -skipMacroValidation
         run: |
           set -o pipefail
-          .github/scripts/within.sh 1380 "UI tests" -- bash -c 'set -o pipefail
+          .github/scripts/within.sh 1500 "UI tests" -- bash -c 'set -o pipefail
             xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
               -only-testing:RecipeFinderUITests -enumerate-tests -test-enumeration-style flat \
               -test-enumeration-format json -test-enumeration-output-path tests.json >/dev/null
