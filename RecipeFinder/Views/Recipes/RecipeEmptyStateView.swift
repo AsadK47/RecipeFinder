@@ -1,7 +1,7 @@
 import SwiftUI
 
-// Empty state for no search/filter matches. Search alone gets a Clear search button; with filters on, the chip bar's
-// Clear all right above it is the way out.
+// Empty state for no search/filter matches. Search alone gets a Clear Search button; with filters on, the chip bar's
+// Clear All right above it is the way out.
 struct RecipeEmptyStateView: View {
     /// From `RecipeFilterCriteria.clearActionTitle`; nil hides the button.
     let clearActionTitle: String?
@@ -15,7 +15,7 @@ struct RecipeEmptyStateView: View {
         ScrollView {
             EmptyStateView(
                 icon: "magnifyingglass",
-                title: "No recipes found",
+                title: "No Recipes Found",
                 message: message,
                 actionTitle: clearActionTitle,
                 actionIcon: clearActionIcon,
