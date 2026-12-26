@@ -72,6 +72,14 @@ class ShardUITestsTests(unittest.TestCase):
         self.assertLessEqual(longest * SLOW_HOST + START_UP, limit,
                              f"a {longest} s shard can be cut at {limit} s: trim slow UI tests or raise the limit")
 
+    def test_times_are_the_median_pass_in_the_job_logs(self):
+        line = "2026-12-26T10:00:00Z Test Case '-[RecipeFinderUITests.PlanTests testPlan]' {} ({} seconds).\n"
+        with tempfile.NamedTemporaryFile("w", suffix=".log") as log:
+            log.writelines(line.format(*run) for run in [("passed", "20.4"), ("passed", "90.0"), ("passed", "31.2"),
+                                                         ("failed", "300.0")])
+            log.flush()
+            self.assertEqual(sharding.median_times([log.name]), {"PlanTests/testPlan": 31})
+
 
 if __name__ == "__main__":
     unittest.main()
