@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-26 01:35 Inbox 🔴 At home loses the cook's own foods after Erase & Reset: `agent/own-foods-after-reset`.
 - ✅ builder agent 2026-12-26 00:35 Inbox 🐞 Codify "feels off" checks, F3 for Clear kitchen: `agent/clear-kitchen-check` **landed** 978939cc (green 51872396189, shots 51872418598, red 51872112589; BACKLOG Log). Leftovers `agent/clear-kitchen-check`, `-red`.
 - ✅ builder agent 2026-12-25 23:35 Inbox 🐞 Codify "feels off" checks, F3 + F8 on deleting a recipe: `agent/delete-recipe-sheet` **landed** b8ab3721 (green 51869298629, red 51865665885; BACKLOG Log). Leftovers `agent/delete-recipe-sheet`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-25 22:35 Inbox 🟡 App Store frame 4, onions on three rows (owner #31): `agent/onions-any-size` **landed** 447d6971 (green 51859627328, red 51858876428, shot 51862203324; BACKLOG Log). Leftovers `agent/onions-any-size`, `-red`.
