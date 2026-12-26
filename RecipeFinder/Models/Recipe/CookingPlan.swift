@@ -53,7 +53,7 @@ struct CookingPlan: Equatable {
         guard items.indices.contains(index) else { return ("", 0) }
         switch items[index] {
         case .ingredientList: return ("", 0)
-        case .prePrep:        return ("Pre-Prep", prePrepCount)
+        case .prePrep:        return ("Pre-prep", prePrepCount)
         case .step:           return ("Step", stepCount)
         }
     }
@@ -67,7 +67,7 @@ struct CookingPlan: Equatable {
         }
     }
 
-    /// Where the cook is, for VoiceOver on the progress bar: "Ingredients", "Pre-Prep 1 of 2", "Step 3 of 8".
+    /// Where the cook is, for VoiceOver on the progress bar: "Ingredients", "Pre-prep 1 of 2", "Step 3 of 8".
     func positionDescription(at index: Int) -> String {
         guard items.indices.contains(index) else { return "" }
         if items[index].isIngredientList { return "Ingredients" }

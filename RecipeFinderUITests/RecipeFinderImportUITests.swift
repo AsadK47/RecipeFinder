@@ -76,8 +76,8 @@ final class RecipeFinderImportUITests: XCTestCase {
         photo.tap()
         checkpoint(app, "after tapping the draft photo")
 
-        XCTAssertTrue(app.staticTexts["Add Photo"].waitForExistence(timeout: 5),
-                      "The photo should offer Take Photo / Choose from Library straight away.")
+        XCTAssertTrue(app.staticTexts["Add photo"].waitForExistence(timeout: 5),
+                      "The photo should offer Take photo / Choose from library straight away.")
         XCTAssertFalse(app.descendants(matching: .any)["wizard.recipeName"].exists,
                        "The photo must not reopen the recipe-name editor.")
     }

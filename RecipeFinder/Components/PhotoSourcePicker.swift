@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-// Reusable "add photo" chooser (Take Photo shown only if a camera exists) so every photo entry point offers the same options; returns the chosen `UIImage` via `onPick`.
+// Reusable "add photo" chooser (Take photo shown only if a camera exists) so every photo entry point offers the same options; returns the chosen `UIImage` via `onPick`.
 extension View {
     func photoSourcePicker(
         isPresented: Binding<Bool>,
@@ -25,11 +25,11 @@ private struct PhotoSourcePickerModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog("Add Photo", isPresented: $isPresented, titleVisibility: .visible) {
+            .confirmationDialog("Add photo", isPresented: $isPresented, titleVisibility: .visible) {
                 if cameraAvailable {
-                    Button("Take Photo") { showCamera = true }
+                    Button("Take photo") { showCamera = true }
                 }
-                Button("Choose from Library") { showLibrary = true }
+                Button("Choose from library") { showLibrary = true }
                 Button("Cancel", role: .cancel) {}
             }
             .sheet(isPresented: $showLibrary) {

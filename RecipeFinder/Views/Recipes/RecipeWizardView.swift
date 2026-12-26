@@ -16,7 +16,7 @@ struct RecipeWizardView: View {
         /// Screen title when the editor is focused on just this section.
         var title: String {
             switch self {
-            case .basics: "Name & Photo"
+            case .basics: "Name & photo"
             case .details: "Details"
             case .ingredients: "Ingredients"
             case .prePrep: "Pre-prep"
@@ -35,7 +35,7 @@ struct RecipeWizardView: View {
     /// The editor's navigation title. Pure so it's unit-tested independently of the view.
     static func editorTitle(focus: Section?, isEditing: Bool) -> String {
         if let focus { return focus.title }
-        return isEditing ? "Edit Recipe" : "New Recipe"
+        return isEditing ? "Edit recipe" : "New recipe"
     }
 
     @State var recipeName = ""
@@ -158,8 +158,8 @@ struct RecipeWizardView: View {
         // Swipe-down can't silently throw away typing; Cancel asks first instead.
         .interactiveDismissDisabled(hasUnsavedChanges)
         .confirmationDialog("Discard this recipe?", isPresented: $showDiscardConfirm, titleVisibility: .visible) {
-            Button("Discard Changes", role: .destructive) { dismiss() }
-            Button("Keep Editing", role: .cancel) {}
+            Button("Discard changes", role: .destructive) { dismiss() }
+            Button("Keep editing", role: .cancel) {}
         } message: {
             Text("Your changes haven't been saved.")
         }

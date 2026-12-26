@@ -44,8 +44,8 @@ struct RecipePhotoManagerSheet: View {
             guard !items.isEmpty else { return }
             Task { await addPickedItems(items) }
         }
-        .errorAlert("Couldn't Save Photos", message: $saveError)
-        .errorAlert("Couldn't Load Photos", message: $loadError)
+        .errorAlert("Couldn't save photos", message: $saveError)
+        .errorAlert("Couldn't load photos", message: $loadError)
         .sheetScaffold("Photos")
     }
 
@@ -99,7 +99,7 @@ struct RecipePhotoManagerSheet: View {
         let accent = AppTheme.accentColor
         return VStack(spacing: AppTheme.spacing12) {
             PhotosPicker(selection: $selectedItems, matching: .images) {
-                Label("Choose from Library", systemImage: "photo.on.rectangle")
+                Label("Choose from library", systemImage: "photo.on.rectangle")
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, AppTheme.spacing14)
                     .background(
@@ -113,7 +113,7 @@ struct RecipePhotoManagerSheet: View {
 
             if UIImagePickerController.isSourceTypeAvailable(.camera) {
                 Button { showCamera = true } label: {
-                    Label("Take Photo", systemImage: "camera")
+                    Label("Take photo", systemImage: "camera")
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, AppTheme.spacing14)
                         .background(

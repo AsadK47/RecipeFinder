@@ -49,7 +49,7 @@ enum RecipePrintFormatter {
             let steps = recipe.prePrepInstructions
                 .map { "<li>\($0.htmlEscaped)</li>" }
                 .joined(separator: "\n")
-            body += "<h2>Pre-Prep</h2><ol>\(steps)</ol>\n"
+            body += "<h2>Pre-prep</h2><ol>\(steps)</ol>\n"
         }
 
         let instructionItems = recipe.instructions

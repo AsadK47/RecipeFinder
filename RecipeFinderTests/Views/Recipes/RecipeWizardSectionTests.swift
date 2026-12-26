@@ -29,8 +29,8 @@ struct RecipeWizardSectionTests {
 
     @Test("Unfocused title reflects create vs edit")
     func unfocusedTitleReflectsMode() {
-        #expect(RecipeWizardView.editorTitle(focus: nil, isEditing: false) == "New Recipe")
-        #expect(RecipeWizardView.editorTitle(focus: nil, isEditing: true) == "Edit Recipe")
+        #expect(RecipeWizardView.editorTitle(focus: nil, isEditing: false) == "New recipe")
+        #expect(RecipeWizardView.editorTitle(focus: nil, isEditing: true) == "Edit recipe")
     }
 
     // Each focused section is its own `.sheet(item:)` identity, distinct from the full (nil) editor — so tapping

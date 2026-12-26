@@ -18,13 +18,13 @@ struct RecipeNameStepView: View {
         VStack(alignment: .leading, spacing: AppTheme.spacing24) {
             WizardCard {
                 VStack(spacing: AppTheme.spacing16) {
-                    TextField("Recipe Name", text: $recipeName)
+                    TextField("Recipe name", text: $recipeName)
                         .font(.title2)
                         .textFieldStyle(.plain)
                         .appInputField()
                         .accessibilityIdentifier("wizard.recipeName")
 
-                    WizardField("Recipe Photo", spacing: AppTheme.spacing10) {
+                    WizardField("Recipe photo", spacing: AppTheme.spacing10) {
                         ZStack(alignment: .topTrailing) {
                             Button(action: onPickPhoto) {
                                 Group {
@@ -72,7 +72,7 @@ struct RecipeNameStepView: View {
 
                     VStack(alignment: .leading, spacing: AppTheme.spacing8) {
                         HStack {
-                            Text("Additional Photos")
+                            Text("Additional photos")
                                 .font(.headline)
                                 .foregroundStyle(.primary)
                             Spacer()
