@@ -252,7 +252,8 @@ import Foundation
     /// A size alone isn't another thing to buy.
     @Test(arguments: [("medium onion, diced", "Onion"), ("Small Onions", "Onions"), ("small to medium yellow onion", "Yellow Onion"),
                       ("large red onion, cut into 2 cm squares", "Red Onion"), ("medium tomatoes, chopped", "Tomatoes"),
-                      ("small bay leaves", "Bay Leaves"), ("small brown onion", "Brown Onion"), ("small white onions", "White Onions")])
+                      ("small bay leaves", "Bay Leaves"), ("small brown onion", "Brown Onion"), ("small white onions", "White Onions"),
+                      ("large carrots, peeled", "Carrots"), ("small carrot, grated", "Carrot")])
     func aSizeAloneLeavesTheName(name: String, listed: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: "")))
         #expect(item.name == listed)
@@ -262,7 +263,8 @@ import Foundation
     /// Eggs are sold by size, and the rest name another food.
     @Test(arguments: [("large eggs", "Large Eggs"), ("small spring onions, sliced", "Small Spring Onions"),
                       ("small tapioca pearls", "Small Tapioca Pearls"), ("medium firm tofu", "Medium Firm Tofu"),
-                      ("large", "Large"), ("small potatoes", "Small Potatoes"), ("onion, diced", "Onion")])
+                      ("large", "Large"), ("small potatoes", "Small Potatoes"), ("onion, diced", "Onion"),
+                      ("baby carrots", "Baby Carrots")])
     func otherSizesStayInTheName(name: String, listed: String) throws {
         #expect(try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: ""))).name == listed)
     }
@@ -270,7 +272,8 @@ import Foundation
     /// Chicken Kothu Roti's 40 small red onions are 3 medium, so they never add up with ordinary ones.
     @Test(arguments: [(40, "small red onions (or 3 medium onions), roughly chopped", "Small Red Onions"),
                       (10, "small onions, peeled", "Small Onions"), (9, "small onions, peeled", "Onions"),
-                      (12, "medium onions", "Onions"), (12, "small to medium onions", "Onions")])
+                      (12, "medium onions", "Onions"), (12, "small to medium onions", "Onions"),
+                      (12, "small carrots", "Small Carrots")])
     func manySmallOnionsKeepTheirSize(count: Double, name: String, listed: String) throws {
         #expect(try #require(RecipeShoppingList.item(from: ing(name, qty: count, unit: ""))).name == listed)
     }

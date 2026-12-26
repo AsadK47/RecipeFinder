@@ -9,6 +9,7 @@ import os
 import subprocess
 import tempfile
 import textwrap
+import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -114,6 +115,43 @@ class FreshDeviceTests(unittest.TestCase):
 
     def test_a_new_device_boots_once_unless_asked_to_restart(self):
         self.assertEqual(self.calls(HIT="false"), ["boot 0", "bootstatus 0", "bootout 1"])
+
+
+class OverloadedHostTests(unittest.TestCase):
+    """13 of the 123 test jobs of 2026-12-24 to 26 left "Host settle" at load 230 to 441 and never started a test."""
+
+    def run_script(self, load, ps=None, **settings):
+        tmp = tempfile.mkdtemp()
+        bindir = os.path.join(tmp, "bin")
+        os.makedirs(bindir)
+        for name, text in {"xcrun": "#!/usr/bin/env bash\nexit 0\n", "sysctl": f"#!/usr/bin/env bash\necho '{{ {load} 1.00 1.00 }}'\n",
+                           **({"ps": ps} if ps else {})}.items():
+            with open(os.path.join(bindir, name), "w") as f:
+                f.write(text)
+            os.chmod(os.path.join(bindir, name), 0o755)
+        env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], SIM=SIM, HIT="true",
+                   SIM_DIR=os.path.join(tmp, "nodevice"), GITHUB_ENV=os.path.join(tmp, "github_env"), **settings)
+        result = subprocess.run(["bash", SCRIPT], cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result.stdout
+
+    def test_a_host_that_stays_loaded_names_its_busiest_processes(self):
+        output = self.run_script(load="441.00", SETTLE_LIMIT="3")
+        self.assertRegex(output, r"Host settle: \d+s, 1-min load 441")
+        self.assertRegex(output, r"::warning title=Host settle::load 441 after \d+s; busiest: \S+=[\d.]+%")
+        self.assertIn("Simulator ready", output)
+
+    def test_a_process_list_that_hangs_does_not_hold_up_the_job(self):
+        start = time.monotonic()
+        output = self.run_script(load="441.00", ps="#!/usr/bin/env bash\nexec sleep 40 >/dev/null\n", SETTLE_LIMIT="0", BUSIEST_LIMIT="2")
+        self.assertLess(time.monotonic() - start, 30)
+        self.assertIn("::warning title=Host settle::load 441 after 0s", output)
+        self.assertIn("Simulator ready", output)
+
+    def test_a_settled_host_carries_on_at_once(self):
+        output = self.run_script(load="1.00", SETTLE_LIMIT="300")
+        self.assertIn("Host settle: 0s, 1-min load 1", output)
+        self.assertNotIn("::warning title=Host settle", output)
 
 
 if __name__ == "__main__":

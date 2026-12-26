@@ -2,6 +2,7 @@
 python3 -m unittest discover -s .github/scripts -p 'test_within.py'"""
 import os
 import subprocess
+import tempfile
 import time
 import unittest
 
@@ -41,6 +42,25 @@ class WithinTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("Test busiest processes at ", result.stdout)
         self.assertRegex(result.stdout, r"%CPU")
+
+    def test_simulator_processes_are_told_apart_from_the_hosts(self):
+        # cloudd, dasd and securityd run on the host and in the simulator, and the logs of 2026-12-26 showed only the
+        # name. The simulator's live in a runtime (…/RuntimeRoot/…) or its device folder (…/CoreSimulator/Devices/…).
+        with tempfile.TemporaryDirectory() as bindir:
+            runtime = "/Library/Developer/CoreSimulator/Volumes/iOS_24A434/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot"
+            table = (" %CPU    RSS COMM\n"
+                     f" 97.5  20608 {runtime}/System/Library/PrivateFrameworks/CloudKitDaemon.framework/cloudd\n"
+                     " 41.0  15552 /System/Library/PrivateFrameworks/CloudKitDaemon.framework/cloudd\n"
+                     "  9.0   9000 /Users/runner/Library/Developer/CoreSimulator/Devices/5F0C/data/RecipeFinder\n"
+                     "  2.9   8000 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/CoreSimulatorService\n")
+            with open(os.path.join(bindir, "ps"), "w") as f:
+                f.write(f"#!/usr/bin/env bash\ncat <<'EOF'\n{table}EOF\n")
+            os.chmod(os.path.join(bindir, "ps"), 0o755)
+            result = run("4", "Test", "--", "sleep", "3",
+                         env={"WITHIN_LOAD_EVERY": "1", "PATH": bindir + os.pathsep + os.environ["PATH"]})
+        names = [line.split()[-1] for line in result.stdout.splitlines() if line[:1] == " "][1:5]
+        self.assertEqual(names, ["sim:cloudd", "cloudd", "sim:RecipeFinder", "CoreSimulatorService"], result.stdout)
+        self.assertIn("busiest: sim:cloudd=97.5% cloudd=41.0%", result.stdout)
 
     def test_quick_command_logs_no_processes(self):
         result = run("10", "Quick step", "--", "true", env={"WITHIN_LOAD_EVERY": "5"})

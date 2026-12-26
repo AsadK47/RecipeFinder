@@ -19,6 +19,7 @@ on:
       - '!.github/scripts/shard-ui-tests.py'   # used by the UI shards
       - '!.github/scripts/restore_file_dates.py'   # used by the prepare action
       - '!.github/scripts/within.sh'   # used by the prepare action
+      - '!.github/scripts/busiest.sh'   # used by within.sh
       - '!.github/scripts/boot-simulator.sh'   # used by the prepare action
       - '!.github/scripts/strip_sim_widgets.py'   # used by boot-simulator.sh
       - '!.github/scripts/sim-labels.sh'   # used by boot-simulator.sh
@@ -36,6 +37,7 @@ on:
       - '!.github/scripts/shard-ui-tests.py'   # used by the UI shards
       - '!.github/scripts/restore_file_dates.py'   # used by the prepare action
       - '!.github/scripts/within.sh'   # used by the prepare action
+      - '!.github/scripts/busiest.sh'   # used by within.sh
       - '!.github/scripts/boot-simulator.sh'   # used by the prepare action
       - '!.github/scripts/strip_sim_widgets.py'   # used by boot-simulator.sh
       - '!.github/scripts/sim-labels.sh'   # used by boot-simulator.sh
