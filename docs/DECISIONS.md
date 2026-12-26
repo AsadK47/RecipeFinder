@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-26 · Screenshots tries its status bar again (ca568ebf..4981f5ac)
+- **The status bar gets 3 tries of 3 min** (2026-12-26): `simctl status_bar` isn't waiting on the boot, the host is overloaded. 1-min load at the end of "Host settle" was 220 to 448 in the 8 cut runs, and under 100 in every run that set it in 2 to 5 s; 51885164286 (load 273) took 45 s and 51862203324 (load 371) 11 s, so it can still answer. Tries, not one long wait: whether a cut call is slow or stuck is not known. Rejected: carrying on without it (App Store frames would show the real clock) and a longer "Host settle" (every job pays; 51759565014 was at load 375 after 652 s). Pre-mortem: (1) a stuck call eats the whole step → `test_a_stuck_try_is_cut_and_the_next_one_sets_it`; (2) every try fails and Capture runs with the wrong clock → `test_the_step_fails_when_no_try_works`; (3) the longer step pushes publishing past the job cap → `test_step_caps_leave_the_job_time_to_publish`.
+
 ## 2026-12-26 · Save and Done sit below the content (e8382726)
 `RecipeWizardView` and `MadeItSheet` put their button under the ScrollView in a `VStack`, as shop mode does (010dd159). Rejected: keeping the `safeAreaInset`, which let ingredient lines and chips show around the button. Pre-mortem: (1) Save falls off the screen or jumps → `draft.save` must be hittable; looked at 21, 09 and appstore-1; (2) a focused edit gains an empty bar → drawn when `focus == nil`; looked at 22; (3) the check can't fail → red run 51903943649 for Made it.
 
