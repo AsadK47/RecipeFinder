@@ -7,13 +7,30 @@ extension RecipeSearchView {
             searchText: $filters.searchText,
             isSearchFocused: $isSearchFocused,
             onToggleFilters: { showFilters.toggle() },
-            onAdd: {
-                hasSeenAddRecipeTip = true
-                onAddRecipe()
-            },
+            onAdd: startAddingRecipe,
             showsAddTip: !hasSeenAddRecipeTip,
             onDismissAddTip: { hasSeenAddRecipeTip = true }
         )
+    }
+
+    /// Nothing in the library: whatever is typed or picked, a recipe is what fills the list (SHIP_BAR F11).
+    var emptyLibrary: some View {
+        ScrollView {
+            EmptyStateView(
+                icon: "fork.knife",
+                title: "No recipes yet",
+                message: "Add a recipe and it appears here",
+                actionTitle: RecipePicker.EmptyAction.addRecipe.title,
+                actionIcon: RecipePicker.EmptyAction.addRecipe.icon,
+                onAction: startAddingRecipe,
+                actionIdentifier: "recipes.empty.addRecipe"
+            )
+        }
+    }
+
+    private func startAddingRecipe() {
+        hasSeenAddRecipeTip = true
+        onAddRecipe()
     }
 
     var activeFiltersSection: some View {

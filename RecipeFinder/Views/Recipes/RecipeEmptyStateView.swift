@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Empty state for no search/filter matches. Search alone gets a Clear search button; with filters on, the chip bar's
-// Clear all right above it is the way out.
+// Clear all right above it is the way out. An empty library is `RecipeSearchView.emptyLibrary`.
 struct RecipeEmptyStateView: View {
     /// From `RecipeFilterCriteria.clearActionTitle`; nil hides the button.
     let clearActionTitle: String?
