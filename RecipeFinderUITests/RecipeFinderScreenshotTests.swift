@@ -121,7 +121,10 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         tab(app, "Recipes", shot: nil)
-        let recipe = app.descendants(matching: .any).matching(identifier: "recipe.row").firstMatch
+        // Not the soup other tests seed and leave on the simulator: it has one ingredient and one step.
+        let recipe = app.buttons.matching(
+            NSPredicate(format: "identifier == 'recipe.row' AND NOT (label CONTAINS '1-Pot Tomato Soup')")
+        ).firstMatch
         guard recipe.waitForExistence(timeout: 10) else {
             XCTFail("The Recipes home should list a recipe to tick ingredients on.")
             return
@@ -1080,26 +1083,31 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     /// the bar away and brings a hidden recipe back within 1 s; set again, a tap on the chip does the same.
     @MainActor
     func testCaptureRecipesClearAll() {
-        let app = launchForDelete()
-        // Seeded with no diet, so Vegan hides it, and sorts to the top of the list.
-        let soup = app.staticTexts["1-Pot Tomato Soup"].firstMatch
-        XCTAssertTrue(soup.waitForExistence(timeout: 10), "The seeded recipe should be listed.")
+        let app = XCUIApplication()
+        app.launchArguments += LaunchArgument.list(.uiTesting, .light)
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        tab(app, "Recipes", shot: nil)
+        // A built-in near the top of the list, so nothing is left behind for later tests.
+        let nuggets = app.staticTexts["Air Fryer Chicken Nuggets"].firstMatch
+        XCTAssertTrue(nuggets.waitForExistence(timeout: 10), "The built-in chicken recipe should be listed.")
 
         pickVegan(app)
         let clear = app.buttons["Clear all"], chip = app.buttons["Vegan"]
         XCTAssertTrue(clear.waitForExistence(timeout: 5), "A filter should put Clear all above the list.")
-        XCTAssertTrue(soup.waitForNonExistence(timeout: 5), "Vegan should hide the seeded recipe.")
+        XCTAssertTrue(nuggets.waitForNonExistence(timeout: 5), "Vegan should hide the chicken recipe.")
         settle()
         snap(app, "79-recipes-filter-chips")
         XCTAssertGreaterThanOrEqual(clear.frame.height, 44, "Clear all should be 44 pt tall to hit, was \(clear.frame.height).")
-        assertVisibleChange(app, "Clear all lists every recipe again", .disappears(clear), .appears(soup)) { tapNearTop(clear) }
+        assertVisibleChange(app, "Clear all lists every recipe again", .disappears(clear), .appears(nuggets)) { tapNearTop(clear) }
 
         pickVegan(app)
         XCTAssertTrue(clear.waitForExistence(timeout: 5), "The filter should be on again.")
         settle()
         guard chip.exists else { return XCTFail("The whole Vegan chip should be a button.") }
         XCTAssertGreaterThanOrEqual(chip.frame.height, 44, "The chip should be 44 pt tall to hit, was \(chip.frame.height).")
-        assertVisibleChange(app, "Tapping the chip removes its filter", .disappears(chip), .appears(soup)) { tapNearTop(chip) }
+        assertVisibleChange(app, "Tapping the chip removes its filter", .disappears(chip), .appears(nuggets)) { tapNearTop(chip) }
         XCTAssertFalse(clear.exists, "With no filter left, Clear all should go too.")
     }
 
