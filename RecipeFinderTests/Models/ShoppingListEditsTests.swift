@@ -32,6 +32,71 @@ import Foundation
         #expect(list.items.last?.unit == "cups")
     }
 
+    @Test("Kilos and grams of one food are one line, as are litres and millilitres, pounds and ounces", arguments: [
+        ((2, "kg"), (500, "g"), 2500, "g"), ((500, "g"), (2, "kg"), 2500, "g"), ((2, "Kilos"), (500, "grams"), 2500, "grams"),
+        ((1, "l"), (250, "ml"), 1250, "ml"), ((2, "lb"), (8, "oz"), 40, "oz"), ((8, "oz"), (1, "lbs"), 24, "oz"),
+        ((2, "kg"), (1, "kg"), 3, "kg"),
+    ] as [((Int, String), (Int, String), Int, String)])
+    func kilosAndGramsOfOneFoodAddUp(listed: (Int, String), added: (Int, String), quantity: Int, unit: String) throws {
+        let list = try makeList([ShoppingListModel(name: "Beef", quantity: listed.0, unit: listed.1, stores: ["Lidl"])])
+        #expect(list.addItem(name: "Beef", quantity: added.0, unit: added.1))
+        let beef = try #require(list.items.first)
+        #expect(list.items.count == 1)
+        #expect(beef.quantity == quantity)
+        #expect(beef.unit == unit)
+        #expect(beef.stores == ["Lidl"])
+    }
+
+    /// iCloud merges field by field: the same row could end up with this phone's "g" beside another's "3" (kilos).
+    @Test("A line that changes unit is a new row in its place, still the same top-up", arguments: [UUID(), ShoppingListModel.topUpID(2)])
+    func aLineThatChangesUnitIsANewRowInItsPlace(id: UUID) throws {
+        let kilos = ShoppingListModel(id: id, name: "Flour", quantity: 2, unit: "kg")
+        let list = try makeList([kilos, ShoppingListModel(name: "Rice")])
+        list.addItem(name: "Flour", quantity: 500, unit: "g")
+        #expect(list.items.map(\.name) == ["Flour", "Rice"])
+        let flour = try #require(list.items.first)
+        #expect(flour.id != kilos.id)
+        #expect(flour.topUpNumber == kilos.topUpNumber)
+    }
+
+    @Test func aStapleKeepsItsAmountWhenARecipeAddsGrams() throws {
+        let list = try makeList([ShoppingListModel(name: "Flour", quantity: 2, unit: "kg", isRecurring: true)])
+        list.addItem(name: "Flour", quantity: 500, unit: "g")
+        #expect(list.items.map(\.quantity) == [2, 500])
+        #expect(list.items.map(\.isRecurring) == [true, false])
+    }
+
+    @Test func boughtKilosStayBought() throws {
+        let list = try makeList([ShoppingListModel(name: "Flour", isChecked: true, quantity: 2, unit: "kg")])
+        list.addItem(name: "Flour", quantity: 500, unit: "g")
+        #expect(list.items.map(\.quantity) == [2, 500])
+        #expect(list.items.map(\.isChecked) == [true, false])
+    }
+
+    /// Two lines in grams would share a sync key, and iCloud would fold them into the larger one.
+    @Test func gramsAlreadyBoughtKeepTheKilosApart() throws {
+        let list = try makeList([
+            ShoppingListModel(name: "Flour", isChecked: true, quantity: 300, unit: "g"),
+            ShoppingListModel(name: "Flour", quantity: 2, unit: "kg"),
+        ])
+        list.topUp(name: "Flour", quantity: 500, unit: "g", at: nil)
+        #expect(list.items.map(\.quantity) == [300, 2, 500])
+        #expect(Set(list.items.map(\.syncFoldKey)).count == 3)
+    }
+
+    @Test func aLineTooBigForGramsStaysInKilos() throws {
+        let list = try makeList([ShoppingListModel(name: "Flour", quantity: 100, unit: "kg")])
+        list.addItem(name: "Flour", quantity: 500, unit: "g")
+        #expect(list.items.map(\.quantity) == [100, 500])
+        #expect(list.items.map(\.unit) == ["kg", "g"])
+    }
+
+    @Test func kilosHiddenByTheStoreShownKeepTheirAmount() throws {
+        let list = try makeList([ShoppingListModel(name: "Flour", quantity: 2, unit: "kg", stores: ["Tesco"])], stores: ["Tesco", "Lidl"])
+        list.topUp(name: "Flour", quantity: 500, unit: "g", at: "Lidl")
+        #expect(list.items.map(\.quantity) == [2, 500])
+    }
+
     @Test("A tin from a recipe lists in the tins aisle, beside the same food bought fresh in its own")
     func aTinListsInTheTinsAisle() throws {
         let list = try makeList([])
