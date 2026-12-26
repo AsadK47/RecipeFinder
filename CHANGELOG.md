@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · Filters that come off with one easy tap · 8af6665d
+- For you: above your recipes, tap anywhere on a filter to take it off, and Clear all is easier to hit too.
+- Behind the build: a new test failed on the old, smaller buttons and again with Clear all switched off, before passing on the new ones.
+
 ## 2026-12-26 · Pickled onions on a line of their own · adf6fc34
 - For you: when a recipe asks for pickled onions, garlic or red cabbage, Groceries lists the jar on its own line under Canned & Jarred, and your fresh onions keep their own count.
 - Behind the build: 3 tests failed on the old code before passing on the new, and two reviews caught early versions giving foods that spoil quickly the long date of a jar.
