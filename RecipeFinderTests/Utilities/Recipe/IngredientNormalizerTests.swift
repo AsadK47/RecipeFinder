@@ -234,7 +234,7 @@ struct IngredientNormalizerTests {
         ("Lemon", "Lemons"), ("limes", "Lime"), ("Orange", "Oranges"), ("Apple", "apples"), ("Ripe bananas", "Ripe banana"),
         ("Avocados", "Avocado"), ("kiwi", "Kiwis"), ("Potato", "Potatoes"), ("Sweet potatoes", "Sweet potato"),
         ("Leeks", "Leek"), ("Shallot", "Shallots"), ("Scallions", "Scallion"), ("Cucumbers", "Cucumber"),
-        ("Jalapeños", "Jalapeño"), ("Green chillies", "Green chilli"), ("Dried red chilli", "Dried red chillies"),
+        ("Green chillies", "Green chilli"), ("Baby carrots", "Baby carrot"),
         ("Red bell peppers", "Red bell pepper"), ("Serrano peppers", "Serrano pepper"),
         ("Celery stalks", "Celery stalk"), ("Celery stick", "Celery sticks"), ("Green cardamom pods", "Green cardamom pod"),
         ("Cinnamon sticks", "Cinnamon stick"), ("Chicken breasts", "Chicken breast"), ("Chicken thigh", "Chicken thighs"),
@@ -248,7 +248,8 @@ struct IngredientNormalizerTests {
         ("Dark soy sauce", "Light soy sauce"), ("Sea salt and vinegar crisps", "Salt"),
         ("Smoked salmon fillet", "Salmon"), ("00 flour", "Flour"), ("Baby carrots", "Carrots"), ("Pineapple", "Apple"),
         ("Eggs", "Egg noodles"), ("Eggs", "Egg yolks"), ("Lime leaves", "Lime"), ("Potatoes", "Sweet potatoes"),
-        ("Green chillies", "Red chillies"), ("Chillies", "Chilli"), ("Green chilies", "Green chili"), ("Small carrots", "Carrots"), ("Eggs", "Large eggs"),
+        ("Green chillies", "Red chillies"), ("Chillies", "Chilli"), ("Green chilies", "Green chili"),
+        ("Jalapeños", "Jalapeño"), ("Red chillies", "Red chilli"), ("Small carrots", "Carrots"), ("Eggs", "Large eggs"),
         ("Peppers", "Pepper"), ("Mince", "Beef mince"), ("courgette", "cucumber"),
         ("Caster sugar", "White sugar"), ("Streaky bacon", "Bacon"), ("Ground sirloin", "Ground chuck"),
         // "Basil" may be the dried jar, and "leaves" alone names no food.

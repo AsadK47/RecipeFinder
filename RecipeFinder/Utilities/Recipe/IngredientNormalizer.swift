@@ -283,10 +283,11 @@ struct IngredientNormalizer {
     }
 
     /// Foods where one or several is one thing to buy, singular, whatever comes before the name ("large egg", "sweet potato").
-    /// Closed on purpose: "Peppers" isn't black "Pepper", "Tomatoes" and "Green Chilies" may be tins, and "Chilli" may be the powder.
+    /// Closed on purpose: "Peppers" isn't black "Pepper", "Tomatoes", "Green Chilies" and "Jalapeños"
+    /// may be tins or jars, and "Chilli" or "Red Chilli" may be the powder.
     private static let soldByThePiece: Set<String> = [
         "egg", "egg yolk", "egg white", "chicken breast", "chicken thigh",
-        "carrot", "potato", "leek", "shallot", "scallion", "cucumber", "avocado", "jalapeño", "green chilli", "red chilli",
+        "carrot", "potato", "leek", "shallot", "scallion", "cucumber", "avocado", "green chilli",
         "bell pepper", "serrano pepper", "celery stalk", "celery stick",
         "lemon", "lime", "orange", "apple", "banana", "kiwi",
         "cardamom pod", "cinnamon stick",
