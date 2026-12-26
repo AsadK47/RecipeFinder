@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · Calmer wording on every recipe screen · 7446d632
+- For you: titles, buttons and labels on your recipe screens now read like everyday sentences, and the first cooking badges name the Made it button exactly as you see it.
+- Behind the build: a check that reads the screens' wording found 40 capitals to change, and now runs on every build so new screens keep the same style.
+
 ## 2026-12-26 · Kilos and grams, added up for you · efaa112b
 - For you: when Groceries has 2 kg of flour and a recipe adds 500 g, you now see one line of 2500 g. Litres and millilitres, and pounds and ounces, add up too, and your meal plan counts them together.
 - Behind the build: 31 checks failed on the old code before passing on the new, and two reviews made sure your pinned staples keep their own amount and very large amounts are never short.
