@@ -361,6 +361,7 @@ enum CategoryClassifier {
             // How it's sold decides first: in the food's name or a part that says only that ("prawns, frozen, peeled").
             let soldAs = soldAsWords(of: normalized)
             if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
+            if isPickled(foodWords) { return "Canned & Jarred" }
             // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
             if let lastWord = foodWords.last, let best = mostSpecificMatch(in: foodWords), best.length > 1,
                IngredientWordMatcher.words(in: best.keyword).last == lastWord {
@@ -373,6 +374,14 @@ enum CategoryClassifier {
             // The food's own words, then the rest of the line ("besan (gram flour)", "skinless, boneless chicken").
             return mostSpecificCategory(in: foodWords) ?? mostSpecificCategory(in: lineWords) ?? "Other"
         }
+    }
+
+    /// "Pickled onions" are a jar; "chicken with pickled onions" is chicken, a sauce stays one, and pickled ginger has its own aisle.
+    private static func isPickled(_ foodWords: [String]) -> Bool {
+        guard let pickled = foodWords.firstIndex(of: "pickled"), let last = foodWords.last else { return false }
+        return ["and", "with", "in", "or"].allSatisfy { !foodWords[..<pickled].contains($0) }
+            && !lastWordRules.contains { $0.1.contains(EnglishPlural.singular(last)) }
+            && mostSpecificMatch(in: foodWords)?.keyword != "pickled ginger"
     }
 
     /// `categorize`, but food counted in tins is Canned & Jarred: a recipe line keeps "can" in its unit, not its name.

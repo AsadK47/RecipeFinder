@@ -268,6 +268,8 @@ struct IngredientNormalizer {
 
     private static func foodKey(_ base: String, unfolded: Set<String>) -> String {
         guard !unfolded.contains(base) else { return base }
+        // "Pickled onion" and "Pickled onions" are one jar, and never the fresh onion.
+        if base.hasPrefix("pickled ") { return "pickled " + foodKey(String(base.dropFirst("pickled ".count)), unfolded: unfolded) }
         let singular = lastWordSingular(base)
         if let folded = FoodsList.synonyms[base] ?? FoodsList.synonyms[singular] { return folded.nameKey }
         let unsized = withoutLeadingSize(singular)

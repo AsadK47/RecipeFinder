@@ -225,12 +225,16 @@ enum SoldPickled {
     ]
     private static let otherFoodOpeners: Set<String> = ["and", "or", "with", "plus"]
 
+    /// Said after the note: fresh will do, or the cook makes it ("see recipe below").
+    private static let notAJarWords: Set<String> = ["fresh", "recipe"]
+
     /// "Pickled Onions" for "onions, pickled", as "pickled onions" is listed; nil for any other food, or one the cook
     /// pickles ("sliced and pickled").
     static func name(of ingredient: Ingredient) -> String? {
-        let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
+        let parts = ingredient.name.replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression)
+            .split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard parts.count > 1, parts[1].first == pickled, noteWords.isSuperset(of: parts[1]),
-              otherFoodOpeners.isDisjoint(with: parts[0]) else { return nil }
+              otherFoodOpeners.isDisjoint(with: parts[0]), notAJarWords.isDisjoint(with: parts[2...].joined()) else { return nil }
         let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
         guard !plain.isEmpty, !parts[0].contains(pickled) else { return nil }
         return "Pickled \(plain)"
@@ -248,7 +252,7 @@ enum SoldInTins {
     /// What leads to another food in a name, or says there's no tin ("not canned").
     private static let otherFoodOpeners: Set<String> = ["and", "or", "with", "plus", "in", "not"]
     /// "And" said with a sign, but not the slash of "1/2".
-    private static let andSigns = #"[&+]|(?<!\d)/|/(?!\d)"#
+    fileprivate static let andSigns = #"[&+]|(?<!\d)/|/(?!\d)"#
     /// What a note after the name may say of a tin ("sweetcorn, tinned and drained").
     private static let noteWords: Set<String> = tinWords.union(["and", "drained", "undrained", "rinsed"])
 
