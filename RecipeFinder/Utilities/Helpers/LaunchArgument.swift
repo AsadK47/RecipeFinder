@@ -32,6 +32,8 @@ enum LaunchArgument: String, CaseIterable, Sendable {
     case seedStillGot = "-seed-still-got"
     case seedUseSoon = "-seed-use-soon"
     case seedCookbook = "-seed-cookbook"
+    /// Starts with a finished "Rice" cooking timer waiting to be cleared (`CookingTimers.prepareForUITesting`).
+    case seedDoneTimer = "-seed-done-timer"
 
     /// Whether this switch is among `arguments` (this process's own by default).
     func isPassed(in arguments: [String] = ProcessInfo.processInfo.arguments) -> Bool {

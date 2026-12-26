@@ -1078,6 +1078,83 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "78-recipes-has-milk")
     }
 
+    /// Cooking timers (SHIP_BAR F3, F8): with "Rice" done and the recipe's own timer running, each control is 44 pt to
+    /// hit, Clear takes the done one away and leaves the other, and Stop takes the last one and brings Start back.
+    @MainActor
+    func testCaptureCookingTimerClear() {
+        let app = XCUIApplication()
+        // Timer alerts off (a plist Bool, as in `testZZZZZZShowcaseFrames`): no permission prompt over the pills.
+        app.launchArguments += LaunchArgument.list(.uiTesting, .light, .seedDoneTimer) + ["-timerNotifications", "<false/>"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        tab(app, "Recipes", shot: nil)
+        // A built-in near the top of the list with a cook time (12 minutes).
+        let recipe = app.staticTexts["Air Fryer Chicken Nuggets"].firstMatch
+        guard recipe.waitForExistence(timeout: 10) else { return XCTFail("The built-in chicken recipe should be listed.") }
+        recipe.tap()
+
+        let start = app.buttons["Start 12-min timer"]
+        let cook = app.buttons["Start Cooking Mode"]
+        XCTAssertTrue(cook.waitForExistence(timeout: 10), "The recipe should open.")
+        for _ in 0..<8 where !(start.exists && start.isHittable) { app.swipeUp(velocity: .slow) }
+        guard start.exists else { return XCTFail("The recipe should offer its cook time as a timer.") }
+        settle()
+        assertTall(start, "The recipe's Start timer")
+        let running = timer(app, named: "Air Fryer Chicken")
+        assertVisibleChange(app, "Start shows the running timer", .disappears(start), .appears(running)) { start.tap() }
+        settle()
+        assertTall(running, "The recipe's running timer")
+        snap(app, "80-recipe-timer-running")
+
+        for _ in 0..<10 where !cook.isHittable { app.swipeDown(velocity: .slow) }
+        cook.tap()
+        XCTAssertTrue(app.buttons["cooking.done"].waitForExistence(timeout: 5), "Cook should open cooking mode.")
+        let rice = timer(app, named: "Rice")
+        guard rice.waitForExistence(timeout: 5) else { return XCTFail("The finished Rice timer should wait to be cleared.") }
+        XCTAssertEqual(rice.label, "Rice timer, done")
+        XCTAssertTrue(running.exists, "The recipe's timer should show beside it.")
+        settle()
+        assertTall(rice, "A done timer")
+        assertTall(running, "A running timer")
+        snap(app, "81-cooking-timer-done")
+
+        openTimerMenu(app, rice, action: "Clear")
+        XCTAssertFalse(app.buttons["Pause"].exists, "A finished timer has nothing to pause.")
+        snap(app, "82-cooking-timer-clear")
+        assertVisibleChange(app, "Clear takes the done timer away", .disappears(rice)) { app.buttons["Clear"].tap() }
+        XCTAssertTrue(running.waitForExistence(timeout: 3), "Clearing Rice should leave the other timer running.")
+
+        openTimerMenu(app, running, action: "Stop")
+        assertVisibleChange(app, "Stop takes the running timer away", .disappears(running)) { app.buttons["Stop"].tap() }
+        settle()
+        snap(app, "83-cooking-no-timers")
+        app.buttons["cooking.done"].tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5), "With its timer stopped, the recipe should offer Start again.")
+    }
+
+    /// A cooking timer's control, by the name VoiceOver reads ("Rice timer, done").
+    @MainActor
+    private func timer(_ app: XCUIApplication, named name: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(name) timer, ")).firstMatch
+    }
+
+    /// 0.01: a 44 pt frame can read back as 43.99999999999994 (Build & Test 51907807250).
+    @MainActor
+    private func assertTall(_ element: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
+        let height = element.frame.height
+        XCTAssertGreaterThanOrEqual(height + 0.01, 44, "\(what) should be 44 pt tall to hit, was \(height).", file: file, line: line)
+    }
+
+    /// Taps 2 pt in from the top of a timer, above the pill it draws: a tap in the middle would pass on the pill alone.
+    @MainActor
+    private func openTimerMenu(_ app: XCUIApplication, _ timer: XCUIElement, action: String) {
+        checkpoint(app, "timer menu for \(action)")
+        timer.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 2)).tap()
+        XCTAssertTrue(app.buttons[action].waitForExistence(timeout: 5), "The timer's menu should offer \(action).")
+        settle(1)
+    }
+
     /// Made-it moment: cooking mode's last-step Finish closes straight into the sheet — dish picture, "First time
     /// making …", week count, photo nudge. Finishing again the same day shows the done screen (one cook a day).
     /// Skipped (not failed) when an earlier run already cooked this recipe today, which disables the button.
