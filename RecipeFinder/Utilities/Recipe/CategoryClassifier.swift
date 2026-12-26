@@ -306,7 +306,13 @@ enum CategoryClassifier {
         "chili", "chile", "jalapeño", "serrano", "habanero", "poblano", "thai chili", "scotch bonnet",
     ]
     private static let chilliPeppers = freshChillies.map { $0 + " pepper" }
-    private static let driedWords: Set<String> = ["dried", "dry", "ground", "powder", "flake"]
+    /// Words in a chilli's name that say it's dried: how it's sold, or a chilli known only that way.
+    private static let driedWords: Set<String> = [
+        "dried", "dry", "ground", "powder", "flake", "granule", "seasoning", "smoked", "aleppo", "arbol", "pasilla",
+    ]
+    /// What a note after the name may say of a dried chilli ("dried and crushed"). "Washed and dried" is a fresh one.
+    private static let driedNoteOpeners: Set<String> = ["dried", "ground"]
+    private static let driedNoteWords: Set<String> = ["dried", "ground", "and", "crushed", "whole"]
 
     /// Herbs sold dried, one word like `driedChillies`: the jar isn't with the fresh leaf, "chicken with dried thyme" is chicken.
     private static let driedHerbs: Set<String> = [
@@ -381,7 +387,8 @@ enum CategoryClassifier {
                 return last.0
             }
             if let best, namesChilli(best.keyword, in: foodWords) {
-                return saysDriedChilli(foodWords) ? "Dried Spices & Seasonings" : "Produce"
+                return flavouredFoodCategory(foodWords)
+                    ?? (saysDriedChilli(foodWords, in: normalized) ? "Dried Spices & Seasonings" : "Produce")
             }
             // The food's own words, then the rest of the line ("besan (gram flour)", "skinless, boneless chicken").
             return best?.category ?? mostSpecificCategory(in: lineWords) ?? "Other"
@@ -396,9 +403,20 @@ enum CategoryClassifier {
         return freshChillies.contains(keyword)
     }
 
-    private static func saysDriedChilli(_ words: [String]) -> Bool {
-        words.contains { driedWords.contains(EnglishPlural.singular($0)) }
+    /// The aisle of the food a chilli only flavours, named last: "jalapeño cheddar" is a cheese.
+    private static func flavouredFoodCategory(_ words: [String]) -> String? {
+        guard let last = words.last, let food = mostSpecificMatch(in: [last]),
+              food.keyword != "pepper", !freshChillies.contains(food.keyword) else { return nil }
+        return food.category
+    }
+
+    private static func saysDriedChilli(_ words: [String], in line: String) -> Bool {
+        let notes = line.split { ",()".contains($0) }.dropFirst().map { IngredientWordMatcher.words(in: String($0)) }
+        return words.contains { driedWords.contains(EnglishPlural.singular($0)) }
             || driedChillies.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
+            || notes.contains { note in
+                note.first.map(driedNoteOpeners.contains) == true && driedNoteWords.isSuperset(of: note)
+            }
     }
 
     /// "Pickled onions" and "pickled gherkins" are a jar. Both lists are closed, because a jar keeps a year: "chicken & pickled
