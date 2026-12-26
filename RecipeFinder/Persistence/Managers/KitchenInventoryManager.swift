@@ -9,6 +9,8 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
     
 	static let itemsBlobKey = Constants.UserDefaultsKeys.kitchenItems
 	static let inventoryBlobKey = "kitchenInventoryItems"
+	/// Older builds delete every food outside `FoodsList` at a launch without this flag, which Reset clears.
+	static let oldFoodFilterDoneKey = "kitchenItemsMigrationCompleted_v1"
 	private let sampleDatesRepairKey = "kitchenSampleUseByDatesCleared_v1"
     @ObservationIgnored private let storage: LocalStore
     @ObservationIgnored private let injectedNotifications: NotificationManager?
@@ -33,6 +35,8 @@ final class KitchenInventoryManager: KitchenInventoryManaging {
     ) -> KitchenInventoryManager {
         let manager = KitchenInventoryManager(storage: storage, kitchenStore: kitchenStore, notifications: notifications)
         manager.repairSampleUseByDatesIfNeeded()
+        // For a cook who goes back to an older build.
+        storage.set(true, forKey: oldFoodFilterDoneKey)
         return manager
     }
 

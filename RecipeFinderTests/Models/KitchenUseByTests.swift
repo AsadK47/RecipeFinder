@@ -275,6 +275,18 @@ struct KitchenUseByTests {
         #expect(kitchen.inventoryItems.map(\.id) == [cream.id])
     }
 
+    @Test("Opening the app runs the sample-date repair")
+    func launchRunsTheRepair() throws {
+        let milk = KitchenInventoryModel(name: "Milk", category: .dairy, quantity: 1, unit: "gallon", storageLocation: .fridge,
+                                         expiryDate: lastWeek)
+        let kitchen = KitchenInventoryManager.launched(
+            storage: try TestFixtures.storage(), kitchenStore: InMemoryKitchenStore(inventory: [milk]),
+            notifications: NotificationManager(center: FakeNotificationCenter().client)
+        )
+        #expect(kitchen.inventoryItems.map(\.id) == [milk.id])
+        #expect(kitchen.inventoryItems.map(\.expiryDate) == [nil])
+    }
+
     @Test("The sample-date repair clears seeded dates once and keeps everything else")
     func repairRunsOnce() throws {
         let old = Date(timeIntervalSinceNow: -60 * 86_400)

@@ -310,6 +310,12 @@ final class InMemoryKitchenStore: KitchenStoring {
         #expect(store.items == [flour, chutney])
     }
 
+    @Test func anOlderBuildInstalledLaterLeavesYourOwnFoodsAlone() {
+        // The key older builds check before deleting foods outside `FoodsList`, spelled out because it's theirs.
+        _ = launched(InMemoryKitchenStore([chutney]))
+        #expect(storage.bool(forKey: "kitchenItemsMigrationCompleted_v1"))
+    }
+
     @Test func aResetWhoseDeleteFailsIsFinishedNextLaunch() {
         let store = InMemoryKitchenStore([flour], inventory: [milk])
         let sut = manager(store)
