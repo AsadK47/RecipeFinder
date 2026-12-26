@@ -49,7 +49,7 @@ enum RecipeShoppingList {
     }
 
     /// The amount to buy: a cupboard measure as one, part of a bulk unit in its smaller unit, handfuls of a fresh herb in
-    /// bunches, weighed bell peppers and cups of onion as whole ones, the rest to the nearest whole.
+    /// bunches, weighed bell peppers and cups of onion or carrot as whole ones, the rest to the nearest whole.
     static func amount(of ingredient: Ingredient, scaleFactor: Double = 1) -> Amount {
         let unitKey = canonicalUnitKey(ingredient.unit)
         // No amount and no unit is "salt, to taste" or a garnish: as with a spoonful, one is enough.
@@ -62,8 +62,8 @@ enum RecipeShoppingList {
         if let peppers = BellPepper.count(weighing: amount, unitKey: unitKey, of: ingredient.name) {
             return (quantity: peppers, unit: "", isCupboardMeasure: false)
         }
-        if let onions = CutOnion.count(filling: amount, unitKey: unitKey, of: ingredient.name) {
-            return (quantity: onions, unit: "", isCupboardMeasure: false)
+        if let vegetables = CutVegetable.count(filling: amount, unitKey: unitKey, of: ingredient.name) {
+            return (quantity: vegetables, unit: "", isCupboardMeasure: false)
         }
         if amount != amount.rounded(), let smaller = smallerUnit[unitKey] {
             return (quantity: ShoppingListModel.wholeQuantity(amount * Double(smaller.factor), unit: smaller.unit), unit: smaller.unit,
@@ -312,26 +312,48 @@ private enum FreshCut {
     }
 }
 
-/// Onions are sold whole, so a recipe that measures chopped ones in cups needs a number of them. Weighed ones keep their
-/// weight: shops sell them loose by the kilo and in bags.
-enum CutOnion {
-    /// A cup of chopped onion is about one of 150 g (`NutritionDatabase`), and a little over still takes one.
-    private static let spareCups = 0.25
-    private static let onions: Set<String> = ["onion", "onions"]
-    private static let coloursAndSizes: Set<String> = ["red", "white", "yellow", "brown", "large", "medium"]
-    /// "Onion rings" are another food, and a cup of small or whole ones is several.
-    private static let cutWords = FreshCut.words.union(["peeled", "minced", "grated"]).subtracting(["rings", "whole"])
-
-    /// Whole onions that fill `cups` once chopped, never below one; nil when `written` isn't fresh onion or not in cups.
-    static func count(filling cups: Double, unitKey: String, of written: String) -> Int? {
-        guard unitKey == "cup", isFresh(written) else { return nil }
-        return ShoppingListModel.wholeQuantity((cups - spareCups - 0.001).rounded(.up), unit: "")
+/// Onions and carrots are sold whole, so a recipe that measures cut ones in cups needs a number of them. Weighed ones keep
+/// their weight: shops sell them loose by the kilo and in bags.
+enum CutVegetable {
+    private struct Kind {
+        let names: Set<String>
+        /// Said before the name alone. No "small" or "baby": a cup of those is several.
+        let coloursAndSizes: Set<String>
+        /// How many fill a cup once cut.
+        let perCup: Double
     }
 
-    private static func isFresh(_ written: String) -> Bool {
-        guard let words = FreshCut.words(of: written), let onion = words.firstIndex(where: onions.contains) else { return false }
-        return words[..<onion].allSatisfy { coloursAndSizes.contains($0) || cutWords.contains($0) }
-            && words[(onion + 1)...].allSatisfy { cutWords.contains($0) || $0.first?.isNumber == true }
+    private static let kinds = [
+        // A cup of chopped onion is about one of 150 g (`NutritionDatabase`).
+        Kind(names: ["onion", "onions"], coloursAndSizes: ["red", "white", "yellow", "brown", "large", "medium"], perCup: 1),
+        // A cup of chopped carrot is about 128 g (USDA FoodData Central), and a carrot 80 g (`NutritionDatabase`).
+        Kind(names: ["carrot", "carrots"], coloursAndSizes: ["large", "medium"], perCup: 1.6),
+    ]
+    /// A little over a whole one still takes no extra.
+    private static let spare = 0.25
+    /// "Onion rings" are another food, and a cup of whole ones is several.
+    private static let cutWords = FreshCut.words
+        .union(["peeled", "minced", "grated", "shredded"]).subtracting(["rings", "whole"])
+
+    /// Straight after the name they're what is listed: "Carrot Strips 3" would read as three strips.
+    private static let pieces: Set<String> = ["strips", "slices", "squares", "cubes", "chunks", "pieces"]
+
+    /// Whole ones that fill `cups` once cut, never below one; nil when `written` is another food, not fresh, or not in cups.
+    /// The hair off keeps a scaled 1.2500001 cups at one onion.
+    static func count(filling cups: Double, unitKey: String, of written: String) -> Int? {
+        guard unitKey == "cup", let kind = freshKind(written) else { return nil }
+        return ShoppingListModel.wholeQuantity((cups * kind.perCup - spare - 0.001).rounded(.up), unit: "")
+    }
+
+    private static func freshKind(_ written: String) -> Kind? {
+        guard let words = FreshCut.words(of: written) else { return nil }
+        return kinds.first { kind in
+            guard let name = words.firstIndex(where: kind.names.contains) else { return false }
+            let after = words[(name + 1)...]
+            if let next = after.first, pieces.contains(next) { return false }
+            return words[..<name].allSatisfy { kind.coloursAndSizes.contains($0) || cutWords.contains($0) }
+                && after.allSatisfy { cutWords.contains($0) || $0.first?.isNumber == true }
+        }
     }
 }
 

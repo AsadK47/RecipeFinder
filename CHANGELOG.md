@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · Carrots counted the way you buy them · a204bd77
+- For you: when a recipe asks for a cup of chopped or grated carrot, Groceries now tells you how many carrots to pick up.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews made sure ready-cut carrot strips keep their own measure.
+
 ## 2026-12-26 · Fresh chillies with the fresh vegetables · 293a7c31
 - For you: serrano, jalapeño and Scotch bonnet peppers now list under Produce in Groceries, and new ones you put At home get a use-by date that suits fresh chillies. Dried chillies stay with your spices.
 - Behind the build: 23 checks failed on the old code before passing on the new, and two reviews caught an early version treating "chilli peppers, dried" as fresh.

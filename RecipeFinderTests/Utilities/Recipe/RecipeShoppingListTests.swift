@@ -296,11 +296,40 @@ import Foundation
         #expect(!item.isCupboardMeasure)
     }
 
-    /// A bag, a jar, another onion or a second food isn't a whole fresh onion.
+    /// A cup of cut carrot is about 1.6 of them; a little over still takes no extra one.
+    @Test(arguments: [(0.33, "cup", "carrot, finely diced", 1), (1, "cup", "carrots, grated", 2),
+                      (1.4, "cups", "carrots", 2), (1.5, "cups", "carrots, peeled and chopped", 3),
+                      (2, "cups", "carrots, diced into bite-sized pieces", 3), (2, "cup", "carrots, shredded", 3),
+                      (1, "cup", "medium carrots, cut into matchsticks", 2), (2, "cups", "shredded carrots", 3),
+                      (1, "cup", "peeled and grated carrot", 2), (1, "cup", "carrots cut into chunks", 2)])
+    func cupsOfCarrotAreBoughtWhole(amount: Double, unit: String, name: String, count: Int) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: amount, unit: unit)))
+        #expect(item.quantity == count)
+        #expect(item.unit == "")
+        #expect(!item.isCupboardMeasure)
+    }
+
+    /// Two cups for four are four cups, and seven carrots, for eight.
+    @Test func cupsOfCarrotFollowTheServings() throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("carrots, shredded", qty: 2, unit: "cup"), scaleFactor: 2))
+        #expect(item.quantity == 7)
+    }
+
+    /// Weighed carrots are sold loose or in bags by weight, so they keep it.
+    @Test func weighedCarrotsKeepTheirWeight() throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("carrot, julienned", qty: 40, unit: "g")))
+        #expect(item.quantity == 40)
+        #expect(item.unit == "g")
+    }
+
+    /// A bag, a jar, another kind or a second food isn't a whole fresh onion or carrot.
     @Test(arguments: ["frozen onion", "onion, frozen", "onion masala, frozen or thawed", "crispy fried onions", "pickled onions, drained",
                       "onion, fried", "green onion, chopped", "spring onions", "onion powder", "onion and celery, diced",
                       "onion rings", "small white onions, peeled", "whole onions, peeled",
-                      "onion, carrot, chopped", "tomatoes, chopped", "Paxo sage and onion stuffing mix"])
+                      "onion, carrot, chopped", "carrot and onion, diced", "carrots or parsnips, chopped", "carrots & celery, diced",
+                      "baby carrots", "small carrots, peeled", "carrot juice", "frozen carrots", "carrots, thawed", "canned carrots",
+                      "canned peas and carrots", "pickled carrots", "carrot sticks", "carrot strips", "carrot matchsticks",
+                      "sliced carrot pieces", "onion slices", "tomatoes, chopped", "Paxo sage and onion stuffing mix"])
     func otherCupsStayCups(name: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: "cups")))
         #expect(item.quantity == 2)

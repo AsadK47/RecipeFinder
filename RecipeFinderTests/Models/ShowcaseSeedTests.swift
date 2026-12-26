@@ -138,6 +138,15 @@ import Testing
         #expect(toBuy.filter { $0.name == "Tomato" } == [.init(name: "Tomato", quantity: 2, unit: "")])
     }
 
+    /// Frame 4: Classic Beef Ragu measures its carrot by the cup, and shops sell whole ones.
+    @Test func groceriesListACarrotNotACup() {
+        let library = BundledRecipeCatalog.load()
+        let summary = WeekShoppingSummary(
+            meals: ShowcaseSeed.dinnerPlans(from: library, today: Date()), recipes: library)
+        let toBuy = WeekGroceryPlan(summary: summary, kitchenNames: []).candidates
+        #expect(toBuy.filter { $0.name.contains("Carrot") } == [.init(name: "Carrot", quantity: 1, unit: "")])
+    }
+
     /// Classic Beef Ragu simmers with dried basil and finishes with fresh leaves: two things to buy, so both are listed,
     /// beside the green curry's Thai basil.
     @Test func groceriesListDriedAndFreshBasil() {
