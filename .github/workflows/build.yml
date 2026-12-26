@@ -207,10 +207,10 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
-    # prepare 22 + UI tests 20 + log upload 3 + setup 2 = 47: shards 1/2 hit the old 30 with no step cap on
+    # prepare 22 + UI tests 24 + log upload 3 + setup 2 = 51: shards 1/2 hit the old 30 with no step cap on
     # "UI tests" and lost their logs (50183730999).
-    # +1 (49) for "Stop the simulator".
-    timeout-minutes: 49
+    # +1 for "Stop the simulator", +1 slack.
+    timeout-minutes: 53
     strategy:
       fail-fast: false
       matrix:
@@ -227,9 +227,11 @@ jobs:
         timeout-minutes: 22
 
       - name: UI tests
-        # Slowest green shard 16:38 (50049835144 4/4); 2 shards sat 20 min inside -enumerate-tests (50035151097).
-        # within.sh 1140 (step cap 1200) logs the busiest host processes each minute and stops before the cap.
-        timeout-minutes: 20
+        # 2 shards sat 20 min inside -enumerate-tests (50035151097), so the step has a cap.
+        # within.sh 1380 (step cap 1440) logs the busiest host processes each minute and stops before the cap. It was
+        # 1140: 2 of 4 shards were cut mid-suite in 51901872186, 51907807250 and 51923350124. test_shard_ui_tests.py
+        # checks that the longest shard fits on a slow host.
+        timeout-minutes: 24
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: 4
@@ -237,7 +239,7 @@ jobs:
           NO_RESOLVE: -disableAutomaticPackageResolution -skipPackageUpdates -onlyUsePackageVersionsFromResolvedFile -skipPackagePluginValidation -skipMacroValidation
         run: |
           set -o pipefail
-          .github/scripts/within.sh 1140 "UI tests" -- bash -c 'set -o pipefail
+          .github/scripts/within.sh 1380 "UI tests" -- bash -c 'set -o pipefail
             xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData $NO_RESOLVE \
               -only-testing:RecipeFinderUITests -enumerate-tests -test-enumeration-style flat \
               -test-enumeration-format json -test-enumeration-output-path tests.json >/dev/null
