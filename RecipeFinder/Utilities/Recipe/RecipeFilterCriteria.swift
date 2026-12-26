@@ -90,16 +90,16 @@ struct RecipeFilterCriteria: Hashable {
         (fitsYouApplies ? 1 : 0)
     }
 
-    /// No-results clear-button label: "Clear Search" when the search is the only narrowing, else nil — with filters on,
-    /// the chip bar's Clear All sits right above the empty state, so a second button would say it twice.
+    /// No-results clear-button label: "Clear search" when the search is the only narrowing, else nil — with filters on,
+    /// the chip bar's Clear all sits right above the empty state, so a second button would say it twice.
     var clearActionTitle: String? {
         guard activeCount == 0 else { return nil }
-        return searchText.isEmpty ? nil : "Clear Search"
+        return searchText.isEmpty ? nil : "Clear search"
     }
 
-    /// No-results hint: with filters on it points at the chip bar (where Clear All sits first), else at the search.
+    /// No-results hint: with filters on it points at the chip bar (where Clear all sits first), else at the search.
     var emptyStateMessage: String {
-        activeCount > 0 ? "Remove a filter above, or tap Clear All" : "Try another search"
+        activeCount > 0 ? "Remove a filter above, or tap Clear all" : "Try another search"
     }
 
     /// Applies every active filter, then ranks by ingredient match when "can make now" is on; filter order mirrors the original view to stay behavior-preserving.
