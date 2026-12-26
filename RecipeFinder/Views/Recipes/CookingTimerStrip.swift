@@ -45,7 +45,6 @@ struct CookingTimerStrip: View {
             .appCard(in: Capsule())
             // The pill keeps its height; the 44 pt target (SHIP_BAR F8) reaches past it, above and below.
             .frame(minHeight: AppTheme.height44)
-            .contentShape(Rectangle())
         }
         .accessibilityIdentifier("cooking.timer")
     }
@@ -63,11 +62,43 @@ struct CookingTimerMenu<Content: View>: View {
     let now: Date
     /// The visible control, given the seconds left.
     @ViewBuilder let content: (Int) -> Content
-    @Environment(\.cookingTimers) private var cookingTimers
 
     var body: some View {
         let left = timer.remaining(at: now)
         let done = left == 0
+        // The control redraws every second. The menu lies over it instead of holding it as its label, because a menu
+        // rebuilt while open drops the tap that lands during the rebuild.
+        content(left)
+            .accessibilityHidden(true)
+            .overlay {
+                CookingTimerActions(timer: timer, done: done)
+                    .equatable()
+                    .accessibilityLabel(CookingTimerStrip.accessibilityLabel(name: timer.name, left: left, paused: timer.isPaused))
+                    .accessibilityHint(Self.hint(done: done))
+            }
+    }
+
+    static func hint(done: Bool) -> String {
+        done ? "Add a minute or clear" : "Pause, add a minute or stop"
+    }
+
+    static func icon(_ timer: CookingTimerBoard.Timer, left: Int) -> String {
+        left == 0 ? "bell.fill" : (timer.isPaused ? "pause.fill" : "timer")
+    }
+}
+
+/// The menu itself, clear and as large as the control under it. Equatable, so a tick that changes neither the timer nor
+/// whether it's done leaves an open menu alone.
+private struct CookingTimerActions: View, Equatable {
+    let timer: CookingTimerBoard.Timer
+    let done: Bool
+    @Environment(\.cookingTimers) private var cookingTimers
+
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.timer == rhs.timer && lhs.done == rhs.done
+    }
+
+    var body: some View {
         Menu {
             if !done {
                 Button { cookingTimers.togglePause(timer.id) } label: {
@@ -81,17 +112,9 @@ struct CookingTimerMenu<Content: View>: View {
                 Label(done ? "Clear" : "Stop", systemImage: done ? "checkmark" : "stop.fill")
             }
         } label: {
-            content(left)
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
         }
-        .accessibilityLabel(CookingTimerStrip.accessibilityLabel(name: timer.name, left: left, paused: timer.isPaused))
-        .accessibilityHint(Self.hint(done: done))
-    }
-
-    static func hint(done: Bool) -> String {
-        done ? "Add a minute or clear" : "Pause, add a minute or stop"
-    }
-
-    static func icon(_ timer: CookingTimerBoard.Timer, left: Int) -> String {
-        left == 0 ? "bell.fill" : (timer.isPaused ? "pause.fill" : "timer")
     }
 }
