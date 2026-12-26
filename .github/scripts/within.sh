@@ -21,11 +21,7 @@ every=${WITHIN_LOAD_EVERY:-60}
 next=$every
 half=$(( (limit + 1) / 2 ))
 warned=false
-busiest() {
-  # Basenames only: simulator paths are ~190 chars and the log cut them before the name (50140367523).
-  { if [ "$(uname)" = Darwin ]; then ps -Ao pcpu,rss,comm -r; else ps -Ao pcpu,rss,comm --sort=-pcpu; fi; } 2>/dev/null \
-    | head -"$1" | sed 's#^\( *[0-9.%A-Z]* *[0-9A-Z]*\) .*/#\1 #'
-}
+busiest=$(dirname "$0")/busiest.sh
 load() { sysctl -n vm.loadavg 2>/dev/null || cat /proc/loadavg 2>/dev/null; }
 "$@" &
 pid=$!
@@ -41,11 +37,11 @@ while kill -0 "$pid" 2>/dev/null; do
   # One annotation at half the limit: a wedged job loses its log but keeps its annotations (50204036148).
   if [ "$warned" = false ] && [ "$elapsed" -ge "$half" ]; then
     warned=true
-    echo "::warning title=$label slow::$label at ${elapsed}s of ${limit}s, load $(load | tr -d '{}'); busiest: $(busiest 5 | tail -4 | awk '{print $3"="$1"%"}' | tr '\n' ' ')"
+    echo "::warning title=$label slow::$label at ${elapsed}s of ${limit}s, load $(load | tr -d '{}'); busiest: $("$busiest" --line 4)"
   fi
   if [ "$elapsed" -ge "$next" ]; then
     echo "$label busiest processes at ${elapsed}s (load $(load)):"
-    busiest 9
+    "$busiest" 8
     # ReportCrashService and aslmanager were busy too: name what keeps crashing.
     ls -t "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | head -5 | sed 's/^/  crash report: /'
     next=$(( elapsed + every ))
