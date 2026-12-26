@@ -34,19 +34,19 @@ struct MadeItSheet: View {
         ZStack {
             AppBackground()
 
-            ScrollView {
-                VStack(spacing: AppTheme.spacing20) {
-                    header
-                    statsCard
-                    photoSection
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: AppTheme.spacing20) {
+                        header
+                        statsCard
+                        photoSection
+                    }
+                    .padding(.horizontal, AppTheme.spacing24)
+                    .padding(.top, AppTheme.spacing32)
+                    .padding(.bottom, AppTheme.spacing24)
                 }
-                .padding(.horizontal, AppTheme.spacing24)
-                .padding(.top, AppTheme.spacing32)
-                .padding(.bottom, AppTheme.spacing24)
-            }
-            // Pinned, not in the scroll content: at the medium detent the content runs past the fold, and a Done
-            // you have to scroll to find (UI tests couldn't reach it either) traps the user in the sheet.
-            .safeAreaInset(edge: .bottom) {
+                // Below the content, not in it or over it: a Done you have to scroll to find traps the user in the
+                // sheet, and a `safeAreaInset` lets the content show behind the button.
                 PrimaryButton("Done", systemImage: "checkmark", fillWidth: true) { dismiss() }
                     .accessibilityIdentifier("madeIt.done")
                     .padding(.horizontal, AppTheme.spacing24)

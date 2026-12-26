@@ -103,31 +103,34 @@ struct RecipeWizardView: View {
     }
 
     private var editor: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: AppTheme.spacing32) {
-                if focus == nil {
-                    if importQuality != nil { ImportQualityBanner() }
-                    RecipeDraftView(
-                        preview: RecipeDraftPreview(draft: currentDraft),
-                        selectedImage: selectedRecipeImage,
-                        imageReference: existingImageReference,
-                        needsCheck: sectionsNeedingCheck,
-                        onEdit: { section in
-                            HapticManager.shared.selection()
-                            editingSection = section
-                        },
-                        onPickPhoto: {
-                            HapticManager.shared.light()
-                            showDraftPhotoPicker = true
-                        }
-                    )
-                } else {
-                    sections
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: AppTheme.spacing32) {
+                    if focus == nil {
+                        if importQuality != nil { ImportQualityBanner() }
+                        RecipeDraftView(
+                            preview: RecipeDraftPreview(draft: currentDraft),
+                            selectedImage: selectedRecipeImage,
+                            imageReference: existingImageReference,
+                            needsCheck: sectionsNeedingCheck,
+                            onEdit: { section in
+                                HapticManager.shared.selection()
+                                editingSection = section
+                            },
+                            onPickPhoto: {
+                                HapticManager.shared.light()
+                                showDraftPhotoPicker = true
+                            }
+                        )
+                    } else {
+                        sections
+                    }
                 }
+                .padding(.top, AppTheme.spacing16)
+                .padding(.horizontal, AppTheme.spacing20)
+                .padding(.bottom, AppTheme.spacing32)
             }
-            .padding(.top, AppTheme.spacing16)
-            .padding(.horizontal, AppTheme.spacing20)
-            .padding(.bottom, AppTheme.spacing32)
+            if focus == nil { saveBar }
         }
         .onAppear {
             applyPrefilledData()
@@ -136,15 +139,6 @@ struct RecipeWizardView: View {
                 importQuality = assessment.isLow ? assessment : nil
             }
             if initialDraft == nil { initialDraft = currentDraft }
-        }
-        .safeAreaInset(edge: .bottom) {
-            // Draft screen: one Save pinned under the recipe. Focused edits keep theirs in the toolbar.
-            if focus == nil {
-                PrimaryButton(saveTitle, systemImage: "checkmark", fillWidth: true) { createRecipe() }
-                    .accessibilityIdentifier("draft.save")
-                    .padding(.horizontal, AppTheme.spacing20)
-                    .padding(.vertical, AppTheme.spacing12)
-            }
         }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -194,6 +188,15 @@ struct RecipeWizardView: View {
         }
     }
 
+
+    /// Draft screen: one Save below the recipe, not a `safeAreaInset` over it, so no line can show behind the button.
+    /// Focused edits keep theirs in the toolbar.
+    private var saveBar: some View {
+        PrimaryButton(saveTitle, systemImage: "checkmark", fillWidth: true) { createRecipe() }
+            .accessibilityIdentifier("draft.save")
+            .padding(.horizontal, AppTheme.spacing20)
+            .padding(.vertical, AppTheme.spacing12)
+    }
 
     private var currentDraft: RecipeWizardBuilder.Draft {
         RecipeWizardBuilder.Draft(
