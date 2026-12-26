@@ -347,6 +347,18 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("A pickled food is a jar, not the fresh food it's made from", arguments: [
+        ("Pickled Onions", "Canned & Jarred"), ("Arabic Pickled Onions", "Canned & Jarred"),
+        ("Pickled Garlic", "Canned & Jarred"), ("Pickled Red Bell Peppers", "Canned & Jarred"),
+        ("pickled gherkins, finely chopped", "Canned & Jarred"),
+        ("Pickled Ginger", "Sauces & Condiments"), ("Pickled Chilli Sauce", "Sauces & Condiments"),
+        ("Chicken with Pickled Onions", "Poultry"), ("Ham and Pickled Onions", "Meat"),
+        ("onions, for the pickled salad", "Produce"),
+    ])
+    func pickledFoodIsAJar(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("Dried, ground and crushed chillies sit with the dried spices", arguments: [
         "Crushed Red Chilli Flakes", "Chilli Flakes", "red chili flakes, optional", "Garlic and Chilli Flakes",
         "Crushed Chillies", "Crushed Red Chillies", "Ground Chilli", "Dried Red Chillies", "Whole Dried Red Chillies",
