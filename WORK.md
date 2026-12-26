@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-26 16:35 Inbox 🟡 `testZZZZZGroceriesCardsAtAnEmptyStore` fails when the seeded soup is the only meal planned: `agent/soup-keeps-plan-card` (red `-red`).
 - ✅ builder agent 2026-12-26 14:35 Inbox 🟡 Sentence case, what's left (Collections, Import, Groceries stores): `agent/sentence-case-everywhere` **landed** 813f3786 (green 51974181643; BACKLOG Log). Leftover `agent/sentence-case-everywhere`.
 - ✅ builder agent 2026-12-26 13:35 Inbox 🟡 Onions (g), "Carrot 1 cup" in App Store frame 4 (owner #31): `agent/carrots-by-the-cup` **landed** a204bd77 (green 51967035051; BACKLOG Log). Leftover `agent/carrots-by-the-cup`.
 - ✅ builder agent 2026-12-26 11:35 Inbox 🟡 Chillies (a) + (b), fresh chilli peppers under Dried Spices with a 360-day date: `agent/fresh-peppers-aisle` **landed** 293a7c31 (green 51962226478; BACKLOG Log). Leftover `agent/fresh-peppers-aisle`.
@@ -384,6 +385,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **The seeded soup keeps its plan card** (2026-12-26): the soup gets the 3 ingredients its own original text lists (was tomatoes alone), so with one At home the plan still has 2 to offer. Rejected: a seed that skips a plan with one food (the test would then find no question to ask). Pre-mortem: (1) another test counts on a soup with one ingredient → all 4 UI shards on the branch; (2) the unit test passes on the old soup → `-red` branch; (3) other plan foods left At home hide the card again → the same UI run, whose shard 4 has the order that failed.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
