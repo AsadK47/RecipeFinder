@@ -503,14 +503,14 @@ struct RecipeFilterCriteriaTests {
         #expect(RecipeFilterCriteria().clearActionTitle == nil)
     }
 
-    @Test("Search alone offers Clear Search")
+    @Test("Search alone offers Clear search")
     func clearActionTitleSearchOnly() {
         var criteria = RecipeFilterCriteria()
         criteria.searchText = "zzqx"
-        #expect(criteria.clearActionTitle == "Clear Search")
+        #expect(criteria.clearActionTitle == "Clear search")
     }
 
-    // The chip bar above the results already has Clear All, so the empty state doesn't add a second one.
+    // The chip bar above the results already has Clear all, so the empty state doesn't add a second one.
     @Test("Filters (with or without a search) leave clearing to the chip bar")
     func clearActionTitleWithFilters() {
         var criteria = RecipeFilterCriteria()
@@ -526,7 +526,7 @@ struct RecipeFilterCriteriaTests {
         criteria.searchText = "zzqx"
         #expect(criteria.emptyStateMessage == "Try another search")
         criteria.showFavoritesOnly = true
-        #expect(criteria.emptyStateMessage == "Remove a filter above, or tap Clear All")
+        #expect(criteria.emptyStateMessage == "Remove a filter above, or tap Clear all")
     }
 
     // MARK: - Fits you (owner #28)

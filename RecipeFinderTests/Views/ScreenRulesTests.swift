@@ -16,7 +16,7 @@ struct ScreenRulesTests {
     static let sentenceCasePaths = [
         "Views/Settings", "Components/Settings", "Views/Profile", "Views/Kitchen",
         "Views/MealPlanning/MealPlannerHeader.swift", "Views/MealPlanning/MealPlanEmptyStates.swift",
-        "Views/Recipes/FilterSheet.swift"
+        "Views/Recipes/FilterSheet.swift", "Views/Recipes/RecipeEmptyStateView.swift"
     ]
 
     /// Legal documents keep their drafted wording (defined terms such as "the Application").
