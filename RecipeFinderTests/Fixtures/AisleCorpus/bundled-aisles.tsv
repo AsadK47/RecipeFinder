@@ -1229,9 +1229,9 @@ lamb rib chops	Lamb Rib Chops	Meat	Meat
 lamb shanks, approx. 1 kg	Lamb Shanks	Meat	Meat
 large baking potatoes	Large Baking Potatoes	Produce	Produce
 large cabbage leaves	Large Cabbage Leaves	Produce	Produce
-large carrots, chopped small	Large Carrots	Produce	Produce
-large carrots, peeled and chopped	Large Carrots	Produce	Produce
-large carrots, peeled and cut into 1-inch pieces	Large Carrots	Produce	Produce
+large carrots, chopped small	Carrots	Produce	Produce
+large carrots, peeled and chopped	Carrots	Produce	Produce
+large carrots, peeled and cut into 1-inch pieces	Carrots	Produce	Produce
 large cauliflower, in florets	Large Cauliflower	Produce	Produce
 large chicken breasts, cut into finger-width strips	Large Chicken Breasts	Poultry	Poultry
 large cucumber, finely chopped	Large Cucumber	Produce	Produce
@@ -1390,13 +1390,13 @@ matcha, sifted	Matcha	Other	Other
 mayonnaise	Mayonnaise	Sauces & Condiments	Sauces & Condiments
 meat masala	Meat Masala	Other	Other
 medium bay leaf	Bay Leaf	Herbs & Fresh Spices	Herbs & Fresh Spices
-medium carrot	Medium Carrot	Produce	Produce
-medium carrot, cut into chunks	Medium Carrot	Produce	Produce
-medium carrot, julienned	Medium Carrot	Produce	Produce
-medium carrots, chopped	Medium Carrots	Produce	Produce
-medium carrots, cut into large chunks, optional	Medium Carrots	Produce	Produce
-medium carrots, peeled and chopped	Medium Carrots	Produce	Produce
-medium carrots, peeled and cut into 0.5-inch pieces	Medium Carrots	Produce	Produce
+medium carrot	Carrot	Produce	Produce
+medium carrot, cut into chunks	Carrot	Produce	Produce
+medium carrot, julienned	Carrot	Produce	Produce
+medium carrots, chopped	Carrots	Produce	Produce
+medium carrots, cut into large chunks, optional	Carrots	Produce	Produce
+medium carrots, peeled and chopped	Carrots	Produce	Produce
+medium carrots, peeled and cut into 0.5-inch pieces	Carrots	Produce	Produce
 medium dried shiitake mushrooms	Medium Dried Shiitake Mushrooms	Produce	Produce
 medium firm tofu	Medium Firm Tofu	Legumes & Pulses	Legumes & Pulses
 medium green chilies, finely chopped	Medium Green Chilies	Produce	Produce
@@ -1425,7 +1425,7 @@ medium potatoes, cubed	Medium Potatoes	Produce	Produce
 medium potatoes, cut into large chunks, optional	Medium Potatoes	Produce	Produce
 medium potatoes, peeled and cut into chunks	Medium Potatoes	Produce	Produce
 medium ripe tomatoes	Medium Ripe Tomatoes	Produce	Produce
-medium to large carrots	Medium To Large Carrots	Produce	Produce
+medium to large carrots	Carrots	Produce	Produce
 medium to large onion, cut into wedges	Onion	Produce	Produce
 medium to large onion, roughly chopped	Onion	Produce	Produce
 medium tomato, diced	Tomato	Produce	Produce
@@ -2022,8 +2022,8 @@ small bay leaves	Bay Leaves	Herbs & Fresh Spices	Herbs & Fresh Spices
 small black cardamom	Small Black Cardamom	Dried Spices & Seasonings	Dried Spices & Seasonings
 small black cardamom, optional	Small Black Cardamom	Dried Spices & Seasonings	Dried Spices & Seasonings
 small bowl spinach	Small Bowl Spinach	Produce	Produce
-small carrot, grated	Small Carrot	Produce	Produce
-small carrots	Small Carrots	Produce	Produce
+small carrot, grated	Carrot	Produce	Produce
+small carrots	Carrots	Produce	Produce
 small corn tortillas	Small Corn Tortillas	Produce	Produce
 small dried bay leaves	Dried Bay Leaves	Herbs & Fresh Spices	Herbs & Fresh Spices
 small egg, whisked	Small Egg	Dairy & Eggs	Dairy & Eggs
