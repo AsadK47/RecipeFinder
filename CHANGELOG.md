@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · Pickled onions on a line of their own · adf6fc34
+- For you: when a recipe asks for pickled onions, garlic or red cabbage, Groceries lists the jar on its own line under Canned & Jarred, and your fresh onions keep their own count.
+- Behind the build: 3 tests failed on the old code before passing on the new, and two reviews caught early versions giving foods that spoil quickly the long date of a jar.
+
 ## 2026-12-26 · Your whole recipe, clear of the Save button · e8382726
 - For you: when you add or import a recipe, Save now sits below it, so every ingredient and step stays readable as you scroll. Done works the same way after you cook.
 - Behind the build: the new check failed on both old screens before passing on the new, and all 34 screenshot tests passed with the change in.
