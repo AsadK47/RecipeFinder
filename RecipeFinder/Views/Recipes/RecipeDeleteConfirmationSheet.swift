@@ -123,6 +123,7 @@ struct RecipeDeleteConfirmationSheet: View {
             }
             .buttonStyle(.plain)
         }
+        .multilineTextAlignment(.center)
         .padding(.horizontal, AppTheme.spacing24)
         .padding(.vertical, AppTheme.spacing12)
     }
