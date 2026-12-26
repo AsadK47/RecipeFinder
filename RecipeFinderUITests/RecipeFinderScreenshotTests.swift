@@ -452,7 +452,8 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.buttons["import.wizard"].tap()
         let name = app.buttons["draft.name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5), "Create manually should open the new-recipe screen.")
-        XCTAssertTrue(app.buttons["draft.save"].exists, "Save should be pinned on the new-recipe screen.")
+        XCTAssertTrue(app.buttons["draft.save"].isHittable, "Save should be pinned on the new-recipe screen.")
+        assertContentEndsAbove(app.buttons["draft.save"], around: name, in: app)
         snap(app, "21-new-recipe")
         name.tap()
         XCTAssertTrue(app.textFields["wizard.recipeName"].waitForExistence(timeout: 5),
@@ -1101,6 +1102,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(madeItDone.waitForExistence(timeout: 6), "Finish should open the Made it sheet.")
         XCTAssertFalse(doneCard.exists, "Finish should close cooking mode, not stop on a done screen.")
         settle(4)   // let the confetti fall away
+        assertContentEndsAbove(madeItDone, around: app.descendants(matching: .any)["madeIt.rating"].firstMatch, in: app)
         snap(app, "41-made-it")
         madeItDone.tap()
         XCTAssertTrue(madeItDone.waitForNonExistence(timeout: 4), "Done should close the Made it sheet.")
@@ -2087,6 +2089,18 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(shopMode.waitForExistence(timeout: 10), "To buy should offer shop mode.")
         assertShopModeEndsAboveDone(app, openedBy: shopMode)
         snap(app, "59c-groceries-shop-long-end")
+    }
+
+    /// The scroll area holding `content` stops where the pinned button starts, so nothing shows behind the button.
+    @MainActor
+    private func assertContentEndsAbove(_ button: XCUIElement, around content: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(content.waitForExistence(timeout: 5), "The screen should show its content.")
+        // The screen underneath a sheet has scroll views too, so take the one that holds this content.
+        let holders = app.scrollViews.containing(NSPredicate(format: "identifier == %@", content.identifier))
+        let scroll = holders.firstMatch
+        XCTAssertTrue(scroll.exists, "\(content.identifier) should sit in a scroll view.")
+        XCTAssertLessThanOrEqual(scroll.frame.maxY, button.frame.minY + 1,
+                                 "\(button.label) should sit below the content: \(scroll.frame) vs \(button.frame)")
     }
 
     /// Swipes until the last row keeps both its name and its place: the name alone repeats while the list still moves.
