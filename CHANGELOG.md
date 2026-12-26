@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · Removing a recipe, clear at every text size · b8ab3721
+- For you: when you remove a recipe, the question now grows with your text size and the recipe's name, so Remove Recipe and Keep It are always in view and "Don't ask me again" is easier to tap.
+- Behind the build: a new test failed 8 checks on the old screen before passing on the new, and two reviews caught an early version hiding the checkbox at larger text sizes.
+
 ## 2026-12-25 · All your onions on one line · 447d6971
 - For you: small, medium and large onions now add up on one line in Groceries, a cup of chopped onion counts as a whole one, and tomatoes are listed without their size too.
 - Behind the build: 7 tests failed on the old code before passing on the new, and two reviews caught an early version letting tinned tomatoes at home hide a fresh one a recipe needs.
