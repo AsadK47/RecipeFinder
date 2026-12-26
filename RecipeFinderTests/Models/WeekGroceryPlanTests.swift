@@ -68,6 +68,45 @@ struct WeekGroceryPlanTests {
         ShoppingListModel(name: name, isChecked: checked, quantity: quantity, unit: unit)
     }
 
+    @Test("Kilos and grams count together, from the recipes and on the list", arguments: [
+        ([(2, "kg"), (500, "g")], [], [(2500, "g")]), ([(500, "g"), (2, "kg")], [], [(2500, "g")]),
+        ([(2, "kg"), (500, "g")], [(2500, "g")], []), ([(2, "kg")], [(500, "g")], [(1500, "g")]),
+        ([(3, "kg")], [(1, "kg")], [(2, "kg")]), ([(3, "kg")], [(1000, "g")], [(2, "kg")]),
+        ([(2500, "g")], [(2, "kg")], [(500, "g")]), ([(2, "lb"), (8, "oz")], [(1, "lb")], [(24, "oz")]),
+        ([(1, "l")], [(1, "kg")], [(1, "l")]), ([(70, "lb")], [(8, "oz")], [(991, "oz")]),
+    ] as [([(Int, String)], [(Int, String)], [(Int, String)])])
+    func thePlanAsksOnceForKilosAndGrams(needed: [(Int, String)], listed: [(Int, String)], asked: [(Int, String)]) {
+        let summary = WeekShoppingSummary(
+            items: needed.map { line("Beef", $0.0, $0.1) }, mealsCovered: 1, missingRecipeNames: [])
+        let plan = WeekGroceryPlan(
+            summary: summary, kitchenNames: [], listItems: listed.map { listItem("Beef", $0.0, $0.1) })
+
+        #expect(plan.candidates == asked.map { line("Beef", $0.0, $0.1) })
+    }
+
+    @MainActor
+    @Test("Once the plan is added it asks for nothing more", arguments: [
+        [Self.listed(2, "kg")], [Self.listed(500, "g")], [Self.listed(2, "kg", bought: true)],
+        [Self.listed(300, "g", bought: true), Self.listed(1, "kg")], [],
+    ])
+    func addingThePlanLeavesNothingToAsk(list: [ShoppingListModel]) throws {
+        let storage = try TestFixtures.storage()
+        let shopping = ShoppingListManager(
+            storage: storage, shoppingListStore: InMemoryShoppingListStore(list, stores: []),
+            badgeManager: BadgeManager(storage: storage, badgeStore: InMemoryEarnedBadgeStore()))
+        let summary = WeekShoppingSummary(
+            items: [line("Beef", 3, "kg"), line("Beef", 250, "g")], mealsCovered: 2, missingRecipeNames: [])
+
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).add(to: shopping, at: nil))
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: shopping.items).candidates.isEmpty)
+        let grams = shopping.items.reduce(0) { $0 + $1.quantity * ($1.unit == "kg" ? 1000 : 1) }
+        #expect(grams == 3250)
+    }
+
+    private static func listed(_ quantity: Int, _ unit: String, bought: Bool = false) -> ShoppingListModel {
+        ShoppingListModel(name: "Beef", isChecked: bought, quantity: quantity, unit: unit)
+    }
+
     @Test("A line the list already covers in full isn't added again")
     func skipsWhatsOnTheList() {
         let summary = WeekShoppingSummary(items: [line("onion", 2), line("rice", 1)], mealsCovered: 2, missingRecipeNames: [])
