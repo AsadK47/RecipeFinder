@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-26 14:35 Inbox 🟡 Sentence case, what's left (Collections, Import, Groceries stores), then the scan reads all of Views/ and Components/: `agent/sentence-case-everywhere`.
 - ✅ builder agent 2026-12-26 09:35 Inbox 🟡 Sentence case on every recipe screen: `agent/recipes-sentence-case` **landed** 7446d632 (green 51958661953; BACKLOG Log). Leftover `agent/recipes-sentence-case`.
 - ✅ builder agent 2026-12-26 12:35 Inbox 🟡 Damaged amounts (ggg), kilos and grams of one food on two lines: `agent/kilos-and-grams-add-up` **landed** efaa112b (green 51949289280, red 51949288883; BACKLOG Log). Leftovers `agent/kilos-and-grams-add-up`, `-red`.
 - ✅ builder agent 2026-12-26 10:35 Inbox 🟡 CI: the UI suite no longer fits its shards: `agent/ui-shard-times` **landed** ab2fe2dc (green 51953700134, all 4 UI shards 51936485608, red 51935837790; BACKLOG Log). Leftovers `agent/ui-shard-times`, `-red`.
