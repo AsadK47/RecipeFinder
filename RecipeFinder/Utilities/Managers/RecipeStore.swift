@@ -309,7 +309,11 @@ final class RecipeStore: RecipeStoring {
         return RecipeModel(
             id: id, name: "1-Pot Tomato Soup", category: "Main", difficulty: "Basic",
             prepTime: "5 minutes", cookingTime: "25 minutes", baseServings: 2,
-            ingredients: [Ingredient(baseQuantity: 4, unit: "", name: "tomatoes")],
+            ingredients: [
+                Ingredient(baseQuantity: 4, unit: "", name: "tomatoes"),
+                Ingredient(baseQuantity: 1, unit: "", name: "onion"),
+                Ingredient(baseQuantity: 500, unit: "ml", name: "stock")
+            ],
             prePrepInstructions: [], instructions: ["Soften the onion."], notes: "",
             sourceText: original
         )

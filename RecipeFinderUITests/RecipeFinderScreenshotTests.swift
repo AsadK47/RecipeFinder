@@ -121,7 +121,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
         tab(app, "Recipes", shot: nil)
-        // Not the soup other tests seed and leave on the simulator: it has one ingredient and one step.
+        // Not the soup other tests seed and leave on the simulator: it has one step, with no timer.
         let recipe = app.buttons.matching(
             NSPredicate(format: "identifier == 'recipe.row' AND NOT (label CONTAINS '1-Pot Tomato Soup')")
         ).firstMatch
