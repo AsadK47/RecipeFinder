@@ -383,7 +383,7 @@ import Foundation
         ("sugar, brown", "sugar, caster", "g", "Sugar"), ("milk (powder)", "milk", "ml", "Milk"),
         ("avocado oil mayonnaise", "avocado oil", "ml", "Avocado Oil"),
         ("cheese, soft", "cheese", "g", "Cheese"),
-        ("garlic, dried", "garlic", "clove", "Garlic"), ("garlic, minced", "garlic, pickled", "clove", "Garlic"),
+        ("garlic, dried", "garlic", "clove", "Garlic"),
         // A bunch is fresh, so it covers a spoonful only when the recipe means the leaf.
         ("coriander, for the marinade", "coriander, roughly torn", "bunch", "Coriander"),
         ("coriander, ground", "coriander", "bunch", "Coriander"),
@@ -400,6 +400,26 @@ import Foundation
                            Ingredient(baseQuantity: 50, unit: unit, name: amount)]
         #expect(RecipeShoppingList.add(ingredients, scaleFactor: 1, to: list) == .init(added: 2))
         #expect(lines(list) == ["\(listed) 1 ", "\(listed) 50 \(unit)"])
+    }
+
+    @Test("Fresh garlic by the spoon is listed beside pickled cloves, added together or later", arguments: [true, false])
+    func pickledGarlicDoesNotCoverFresh(together: Bool) throws {
+        let list = try makeList([])
+        let pickled = Ingredient(baseQuantity: 9, unit: "clove", name: "garlic, pickled")
+        let fresh = Ingredient(baseQuantity: 1, unit: "tbsp", name: "garlic, minced")
+        for batch in together ? [[pickled, fresh]] : [[pickled], [fresh]] {
+            #expect(RecipeShoppingList.add(batch, scaleFactor: 1, to: list) == .init(added: batch.count))
+        }
+        #expect(Set(lines(list)) == ["Pickled Garlic 9 clove", "Garlic 1 "])
+    }
+
+    @Test func pickledOnionsAreOneLineBesideFreshOnes() throws {
+        let list = try makeList([])
+        let ingredients = [("onion, pickled", 1.0), ("onions, pickled", 4), ("onion", 1)].map { name, count in
+            Ingredient(baseQuantity: count, unit: "", name: name)
+        }
+        #expect(RecipeShoppingList.add(ingredients, scaleFactor: 1, to: list) == .init(added: 3))
+        #expect(list.items.map(\.quantity) == [5, 1])
     }
 
     @Test("A spoonful of a dried herb lists by its own name beside the fresh one", arguments: [

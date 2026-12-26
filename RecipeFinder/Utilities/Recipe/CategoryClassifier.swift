@@ -69,7 +69,7 @@ enum CategoryClassifier {
         ],
         
         "Seafood": [
-            "fish", "salmon", "tuna", "cod", "halibut", "tilapia", "mahi mahi",
+            "herring", "fish", "salmon", "tuna", "cod", "halibut", "tilapia", "mahi mahi",
             "sea bass", "seabass", "branzino", "striped bass",
             "haddock", "pollock", "sole", "flounder", "trout", "mackerel",
             "sardine", "anchovy", "snapper", "catfish", "monkfish",
@@ -361,6 +361,7 @@ enum CategoryClassifier {
             // How it's sold decides first: in the food's name or a part that says only that ("prawns, frozen, peeled").
             let soldAs = soldAsWords(of: normalized)
             if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
+            if isPickledJar(foodClause(of: normalized)) { return "Canned & Jarred" }
             // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
             if let lastWord = foodWords.last, let best = mostSpecificMatch(in: foodWords), best.length > 1,
                IngredientWordMatcher.words(in: best.keyword).last == lastWord {
@@ -374,6 +375,28 @@ enum CategoryClassifier {
             return mostSpecificCategory(in: foodWords) ?? mostSpecificCategory(in: lineWords) ?? "Other"
         }
     }
+
+    /// "Pickled onions" and "pickled gherkins" are a jar. Both lists are closed, because a jar keeps a year: "chicken & pickled
+    /// onion", "pickled cockles", a "pickled onion sandwich" and "fridge pickled onions" don't, and keep their own aisle.
+    private static func isPickledJar(_ food: String) -> Bool {
+        let words = IngredientWordMatcher.words(in: food)
+        guard let pickled = words.firstIndex(of: "pickled"), let last = words.last,
+              !food.contains(where: { "&+/".contains($0) }),
+              wordsBeforePickled.isSuperset(of: words[..<pickled]) else { return false }
+        if pickledFoods.contains(EnglishPlural.singular(last)) { return true }
+        guard let best = mostSpecificMatch(in: words), best.category == "Produce" else { return false }
+        return IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: best.keyword))
+    }
+
+    private static func lastWord(of keyword: String) -> String {
+        IngredientWordMatcher.words(in: keyword).last ?? keyword
+    }
+
+    private static let wordsBeforePickled: Set<String> = [
+        "arabic", "red", "white", "green", "yellow", "small", "large", "baby", "whole", "sliced", "chopped", "diced",
+    ]
+    /// Vegetables sold pickled that no fresh keyword knows.
+    private static let pickledFoods: Set<String> = ["gherkin", "cornichon"]
 
     /// `categorize`, but food counted in tins is Canned & Jarred: a recipe line keeps "can" in its unit, not its name.
     static func categorize(_ itemName: String, unit: String) -> String {

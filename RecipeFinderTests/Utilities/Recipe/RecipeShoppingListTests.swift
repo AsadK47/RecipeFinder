@@ -142,6 +142,30 @@ import Foundation
         #expect(item.name == listed)
     }
 
+    /// The jar is another thing to buy than the fresh food, however the recipe writes it.
+    @Test(arguments: [("onions, pickled", "Pickled Onions"), ("pickled onions, drained", "Pickled Onions"),
+                      ("garlic, pickled", "Pickled Garlic"), ("onions (pickled), drained", "Pickled Onions"),
+                      ("jalapeños, pickled and sliced", "Pickled Jalapeños"), ("ginger, pickled, to serve", "Pickled Ginger"),
+                      ("red cabbage, Pickled", "Pickled Red Cabbage"), ("pickled gherkins, pickled", "Pickled Gherkins"),
+                      ("beetroot, pickled, drained and rinsed", "Pickled Beetroot"), ("onions, pickled, finely chopped, optional", "Pickled Onions"),
+                      ("onions, pickled, thinly sliced, plus fresh dill to serve", "Pickled Onions")])
+    func pickledFoodIsNamedPickled(written: String, listed: String) throws {
+        #expect(try #require(RecipeShoppingList.item(from: ing(written, qty: 4, unit: ""))).name == listed)
+    }
+
+    /// Pickled by the cook, or pickled beside something else: the fresh food is what to buy.
+    @Test(arguments: [("onions", "Onions"), ("red onion, sliced and pickled", "Red Onion"),
+                      ("cucumber, pickled in vinegar", "Cucumber"), ("onions, pickled or fresh", "Onions"),
+                      ("onions, not pickled", "Onions"), ("onions, for the pickled salad", "Onions"),
+                      ("onions or garlic, pickled", "Onions Or Garlic"), ("onions and garlic, pickled", "Onions And Garlic"),
+                      ("onions & garlic, pickled", "Onions & Garlic"), ("onions with garlic, pickled", "Onions With Garlic"),
+                      ("onions plus garlic, pickled", "Onions Plus Garlic"), ("onions, pickled (or fresh)", "Onions"),
+                      ("onions, pickled, or fresh", "Onions"), ("onions, pickled (see recipe below)", "Onions"),
+                      ("onions, pickled (homemade)", "Onions"), ("onions, pickled (see below)", "Onions"), ("onions, pickled (or raw)", "Onions")])
+    func pickledByTheCookBuysTheFreshFood(written: String, listed: String) throws {
+        #expect(try #require(RecipeShoppingList.item(from: ing(written, qty: 4, unit: ""))).name == listed)
+    }
+
     /// A tin on the shelf, not the fresh food the plain name reads as.
     @Test(arguments: [("canned whole tomatoes", "oz", "Canned Whole Tomatoes"), ("canned tomatoes", "g", "Canned Tomatoes"),
                       ("canned mandarins, drained", "g", "Canned Mandarins"), ("canned creamed corn", "ml", "Canned Creamed Corn"),

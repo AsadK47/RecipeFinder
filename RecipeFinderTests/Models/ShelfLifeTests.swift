@@ -97,6 +97,11 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: "Tinned tomatoes", category: "Canned & Jarred") == 360)
     }
 
+    @Test("A pickled food put away keeps as long as a jar, not three days", arguments: ["Pickled Onions", "Pickled Garlic"])
+    func pickledKeepsAsAJar(name: String) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 360)
+    }
+
     @Test("Case, spacing and plurals don't change the answer")
     func normalisesNames() {
         #expect(shelfLife.days(name: "  CHICKEN THIGH ", category: "Poultry") == 1)

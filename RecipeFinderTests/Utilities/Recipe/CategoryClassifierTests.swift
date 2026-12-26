@@ -347,6 +347,30 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("A pickled food is a jar, not the fresh food it's made from", arguments: [
+        ("Pickled Onions", "Canned & Jarred"), ("Arabic Pickled Onions", "Canned & Jarred"),
+        ("Pickled Garlic", "Canned & Jarred"), ("Pickled Red Bell Peppers", "Canned & Jarred"),
+        ("Small Red Pickled Onions", "Canned & Jarred"), ("Pickled Jalapeños", "Canned & Jarred"), ("Pickled Beetroot", "Canned & Jarred"),
+        ("Pickled Cucumbers", "Canned & Jarred"), ("Pickled Gherkin", "Canned & Jarred"), ("Pickled Cornichons", "Canned & Jarred"),
+        ("pickled gherkins, finely chopped", "Canned & Jarred"),
+        ("Pickled Ginger", "Sauces & Condiments"), ("Pickled Chilli Sauce", "Sauces & Condiments"),
+        ("Chicken with Pickled Onions", "Poultry"), ("Ham and Pickled Onions", "Meat"),
+        ("onions, for the pickled salad", "Produce"),
+        // A jar keeps a year: food that spoils in days never borrows that because something in it is pickled.
+        ("Chicken & Pickled Onion", "Poultry"), ("Chicken Plus Pickled Onions", "Poultry"),
+        ("Pickled Pepper Cream Cheese", "Dairy & Eggs"), ("Pickled Anchovies", "Seafood"), ("Pickled Fish", "Seafood"),
+        ("Pickled Herring", "Seafood"), ("Herring", "Seafood"),
+        // No keyword knows these, so they stay without an aisle and without a date.
+        ("Pickled Rollmops", "Other"), ("Pickled Cockles", "Other"), ("Pickled Tongue", "Other"), ("Pickled Sandwich", "Other"),
+        ("Homemade Pickled Onions", "Produce"), ("Fridge Pickled Onions", "Produce"), ("Leftover Pickled Onions", "Produce"),
+        ("Falafel Wrap Pickled Onions", "Produce"),
+        ("Pickled Onion Sandwich", "Produce"), ("Quick Pickled Cucumber", "Produce"), ("Salad & Pickled Onions", "Produce"),
+        ("Salad Plus Pickled Onions", "Produce"), ("Salad with Pickled Onions", "Produce"),
+    ])
+    func pickledFoodIsAJar(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("Dried, ground and crushed chillies sit with the dried spices", arguments: [
         "Crushed Red Chilli Flakes", "Chilli Flakes", "red chili flakes, optional", "Garlic and Chilli Flakes",
         "Crushed Chillies", "Crushed Red Chillies", "Ground Chilli", "Dried Red Chillies", "Whole Dried Red Chillies",

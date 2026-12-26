@@ -253,4 +253,14 @@ struct IngredientNormalizerTests {
     func normalizeKeepsTheUKName() {
         #expect(IngredientNormalizer.normalize("courgette") == "Courgette")
     }
+
+    @Test("Pickled food folds as the fresh food does, and stays apart from it")
+    func pickledFoodFoldsApartFromFresh() {
+        for key in [IngredientNormalizer.strictFoodKey, IngredientNormalizer.sameFoodKey] {
+            #expect(key("Pickled Onion") == key("Pickled Onions"))
+            #expect(key("Pickled Medium Onions") == key("pickled onions"))
+            #expect(key("Pickled Onions") != key("Onions"))
+            #expect(key("Pickled Garlic") != key("Garlic"))
+        }
+    }
 }
