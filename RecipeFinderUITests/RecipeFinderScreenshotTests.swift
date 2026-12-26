@@ -771,7 +771,9 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         settle()
         snap(app, "69-clear-kitchen-done")
 
-        // "Your kitchen is empty" can't be asserted: a use-by left by another test keeps the list on screen.
+        // Also with a use-by another test left without its food: clearing takes those too.
+        XCTAssertTrue(app.staticTexts["Your kitchen is empty"].waitForExistence(timeout: 5),
+                      "A cleared kitchen should say it's empty.")
         app.buttons["groceries.more"].tap()
         XCTAssertTrue(app.buttons["Quick add"].waitForExistence(timeout: 5), "At home's menu should open.")
         XCTAssertFalse(app.buttons["Clear kitchen"].exists, "A cleared kitchen has nothing left to clear.")
