@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-26 · A chilli called a pepper is fresh unless it says dried (293a7c31)
+"Serrano Pepper" matched both "serrano" (Produce) and "pepper" (the spice), and the spice came first, so 22 bundled lines went to the wrong aisle and a fresh pepper At home got 360 days. When the winning keyword names a chilli, `CategoryClassifier` now decides in three steps: a food named last wins ("jalapeño cheddar" is a cheese), then a dried word or note means spices, else Produce. Rejected: two-word keywords ("serrano pepper"), which would beat the food they flavour ("chicken with jalapeño peppers") and pull "crushed red chilli pepper" into Produce; reading the whole line for dried words, which breaks "red chilli, or chilli flakes". "Crushed jalapeños" stays Produce, because "crushed" is also prep. Food already saved keeps its aisle and date.
+
 ## 2026-12-26 · Sentence case on every recipe screen (7446d632)
 `ScreenRulesTests` now scans all of `Views/Recipes`, `PhotoSourcePicker` and `RecipeDiff`, and more kinds of copy (VoiceOver labels, fields, chips, ternaries, `case …: "…"`, the word after a hyphen). "Pre-Prep" became "Pre-prep" in cooking mode and print too, because the editor already said so. The first two cook badges said "tap Mark as Cooked", but the button reads "Made it", so they name that. Left as they are: tag and cuisine names, which are saved with recipes. Pre-mortem: (1) a UI test looks up an old label → grep of `RecipeFinderUITests` plus a UI dispatch; (2) `expandedSections` still keyed "Pre-Prep" folds the section → all 3 uses changed together, look at the recipe page; (3) the scan can't fail → at least 40 issues on main's screens.
 
