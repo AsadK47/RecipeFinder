@@ -378,7 +378,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate, Sen
         guard let notifyDate = expiryReminderDate(for: item.expiryDate, now: now) else { return nil }
 
         let content = UNMutableNotificationContent()
-        content.title = "Expiring Tomorrow"
+        content.title = "Expiring tomorrow"
         content.body = "\(item.name) expires tomorrow — use it up tonight."
         content.sound = .default
         content.userInfo = ["type": NotificationKind.expiry.rawValue, "itemId": item.id.uuidString]
@@ -454,7 +454,7 @@ extension NotificationManager {
 extension UNAuthorizationStatus {
     var description: String {
         switch self {
-        case .notDetermined: return "Not Determined"
+        case .notDetermined: return "Not determined"
         case .denied: return "Denied"
         case .authorized: return "Authorized"
         case .provisional: return "Provisional"

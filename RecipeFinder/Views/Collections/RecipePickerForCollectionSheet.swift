@@ -78,7 +78,7 @@ struct RecipePickerForCollectionSheet: View {
         }
         .padding(.top, AppTheme.spacing8)
         .sheetCloseButton()
-        .sheetScaffold("Add Recipes")
+        .sheetScaffold("Add recipes")
     }
 
     private func emptyAction(_ action: RecipePicker.EmptyAction) -> () -> Void {

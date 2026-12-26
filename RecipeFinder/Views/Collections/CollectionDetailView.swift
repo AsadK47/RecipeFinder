@@ -61,7 +61,7 @@ struct CollectionDetailView: View {
                             .frame(minWidth: 44, minHeight: 44)
                             .contentShape(Rectangle())
                     }
-                    .accessibilityLabel("Add Recipes")
+                    .accessibilityLabel("Add recipes")
                     Menu {
                         Button {
                             collectionToEdit = currentCollection
@@ -155,7 +155,7 @@ struct CollectionDetailView: View {
             icon: "tray",
             title: "No recipes yet",
             message: "Add your recipes to \u{201c}\(currentCollection.name)\u{201d} to keep them together.",
-            actionTitle: "Add Recipes",
+            actionTitle: "Add recipes",
             actionIcon: "plus",
             onAction: { showAddRecipes = true }
         )

@@ -1,6 +1,6 @@
 import UIKit
 
-/// Opens the system share sheet over whatever is on screen, for ⋯ › Share Groceries.
+/// Opens the system share sheet over whatever is on screen, for ⋯ › Share groceries.
 @MainActor
 enum GroceriesShareSheet {
     static func present(_ text: String) {

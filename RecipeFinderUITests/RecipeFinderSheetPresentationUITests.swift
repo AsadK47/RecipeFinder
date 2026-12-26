@@ -795,12 +795,12 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         guard let card = firstHittable(cards) else { return XCTFail("The new collection should be listed.") }
         card.tap()
 
-        tapWhenReady(app.buttons.matching(NSPredicate(format: "label == 'Add Recipes'")).firstMatch,
-                     "An empty collection should offer Add Recipes.")
+        tapWhenReady(app.buttons.matching(NSPredicate(format: "label == 'Add recipes'")).firstMatch,
+                     "An empty collection should offer Add recipes.")
         tapWhenReady(app.buttons.matching(identifier: "collectionPicker.recipe").firstMatch,
-                     "Add Recipes should list the library.")
+                     "Add recipes should list the library.")
         dismissBadgeSheet(app)
-        tapWhenReady(app.buttons["sheet.close"].firstMatch, "Add Recipes should close with ✕.")
+        tapWhenReady(app.buttons["sheet.close"].firstMatch, "Add recipes should close with ✕.")
         dismissBadgeSheet(app)
 
         let more = app.buttons["collection.recipe.more"]
@@ -853,7 +853,7 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         keepShot(app, "Add a recipe from Plan's empty picker")
     }
 
-    /// F11: a collection's Add Recipes picker with nothing in the library offers Add a recipe, which opens the
+    /// F11: a collection's Add recipes picker with nothing in the library offers Add a recipe, which opens the
     /// add-recipe sheet.
     @MainActor
     func testEmptyLibraryCollectionPickerOffersAddARecipe() {
@@ -880,8 +880,8 @@ final class RecipeFinderSheetPresentationUITests: XCTestCase {
         guard let card = firstHittable(cards) else { return XCTFail("The new collection should be listed.") }
         card.tap()
         checkpoint(app, "empty collection")
-        tapWhenReady(app.buttons.matching(NSPredicate(format: "label == 'Add Recipes'")).firstMatch,
-                     "An empty collection should offer Add Recipes.")
+        tapWhenReady(app.buttons.matching(NSPredicate(format: "label == 'Add recipes'")).firstMatch,
+                     "An empty collection should offer Add recipes.")
         XCTAssertTrue(app.staticTexts["No recipes yet"].waitForExistence(timeout: 5),
                       "An empty library's picker should say there are no recipes yet.")
         let addRecipe = emptyStateAddRecipe(app)
