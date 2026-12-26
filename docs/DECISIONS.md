@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-26 · Recipes' no-results screen, one slice of sentence case (f0f87baa)
+The hint said "tap Clear All" while the button reads "Clear all"; the title and Clear search follow Screen rule 9 too. The other Title Case strings in Views/Recipes wait (Inbox 🟡), because UI tests that another run was editing look some of them up.
+
 ## 2026-12-26 · The delete sheet's gap is checked both ways (15e6007f)
 Where nothing scrolls, the UI tests want 24 to 32 pt between "Don't ask me again" and Remove Recipe. The layout gives 28 (16 + 12), about 27 on screen because iOS draws a part-height sheet at 96%. The upper limit is what catches a missing measurement at the default size (39.7 pt, Screenshots 51885164393). Rejected: a lower limit alone (first version), which that sheet passes. Pre-mortem: (1) the check can't fail → the red run; (2) rounding fails the right layout → about 3 pt of room below and 4 above; (3) it trips at accessibility sizes, where the message scrolls → skipped under `scrollsToCheckbox`.
 

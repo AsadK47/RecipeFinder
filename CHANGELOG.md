@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · A clearer hint when no recipe matches · f0f87baa
+- For you: when your filters match no recipe, the hint now names the Clear all button exactly as you see it above the list.
+- Behind the build: 3 checks failed on the old wording before passing on the new, and one of them now reads this screen's capitals on every build.
+
 ## 2026-12-26 · Your own foods stay after a fresh start · 5945ed5d
 - For you: after you Reset the app, foods you add to At home yourself, like Nan's chutney, are still there the next time you open it, and so are the ones you bring back from a backup.
 - Behind the build: 3 tests failed on the old code before passing on the new, and a review made sure your foods stay if you go back to an older build.
