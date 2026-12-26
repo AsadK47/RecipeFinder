@@ -399,6 +399,8 @@ struct CategoryClassifierSpecificityTests {
         "Black Pepper", "Pepper", "Salt and Pepper", "Green Chilli and Black Pepper", "Chilli Pepper Seasoning",
         "Chilli Pepper, dried", "Chilli Peppers (dried)", "red chillies, dried", "red chillies, dried and crushed",
         "chili pepper, ground", "Smoked Chilli Pepper", "Pasilla Chile Pepper", "Aleppo Chilli Pepper",
+        "Powdered Chilli Pepper", "Flaked Chilli Pepper", "Dehydrated Chilli Peppers", "Crushed Chile Pepper",
+        "Chilli Pepper Threads", "Dried Thai Chilli", "Dry Jalapeño", "Chilli and Pepper",
     ])
     func driedPeppersAreSpices(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
