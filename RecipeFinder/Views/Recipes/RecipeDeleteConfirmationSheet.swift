@@ -26,7 +26,6 @@ struct RecipeDeleteConfirmationSheet: View {
                 // The message scrolls and the answers stay below it, so larger text can't push them off the sheet.
                 ScrollView {
                     message
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { messageHeight = $0 }
                 }
                 .scrollBounceBehavior(.basedOnSize)
 
