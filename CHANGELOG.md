@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-26 · One egg or six, one line · 96fa4d71
+- For you: Groceries now adds up "egg" and "eggs", "lemon" and "lemons" and many more on one line, and the eggs you have At home count for recipes that need just one.
+- Behind the build: running all 352 built-in recipes through the real code showed which foods were splitting, and two reviews kept a jar of jalapeños apart from a fresh one.
+
 ## 2026-12-26 · Calmer wording across the whole app · 813f3786
 - For you: collections, imports, stores, menus and reminders now read like everyday sentences, matching your recipe screens.
 - Behind the build: a check that reads the wording of every screen found 44 capitals to change, and now covers each new screen from its first build.

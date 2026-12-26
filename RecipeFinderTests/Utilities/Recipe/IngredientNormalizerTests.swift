@@ -189,6 +189,7 @@ struct IngredientNormalizerTests {
         ("garbanzo beans", "Chickpeas"), ("  ROCKET ", "Arugula"), ("aubergine", "Eggplants"),
         ("spring onions", "Green Onions"), ("Chickpea", "Chickpeas"), ("garbanzo", "chickpea"),
         ("snow pea", "Snow Peas"), ("2 bay leaves", "Bay Leaf"), ("pandan leaf", "Pandan Leaves"),
+        ("egg", "Eggs"), ("2 large eggs", "Large Egg"), ("chicken breasts", "Chicken Breast"), ("carrots", "Medium Carrot"),
     ])
     func sameFoodKeyFoldsNames(recipe: String, kitchen: String) {
         #expect(IngredientNormalizer.sameFoodKey(recipe) == IngredientNormalizer.sameFoodKey(kitchen))
@@ -227,6 +228,16 @@ struct IngredientNormalizerTests {
         ("small dried bay leaves", "Dried bay leaf"),
         ("Onions", "onion"), ("Large white onion", "White onions"), ("medium brown onions", "Brown onion"), ("medium onions", "Large onion"), ("Small to medium yellow onion", "Yellow onions"),
         ("Medium red onions", "Red Onion"), ("Large tomatoes", "Tomatoes"), ("Medium tomato", "Tomato"),
+        ("Carrots", "carrot"), ("Large carrots", "Carrot"),
+        // Sold by the piece: one or several is one food, whatever comes before the name.
+        ("Egg", "Eggs"), ("Large egg", "Large eggs"), ("Egg yolks", "egg yolk"), ("egg white", "Egg whites"),
+        ("Lemon", "Lemons"), ("limes", "Lime"), ("Orange", "Oranges"), ("Apple", "apples"), ("Ripe bananas", "Ripe banana"),
+        ("Avocados", "Avocado"), ("kiwi", "Kiwis"), ("Potato", "Potatoes"), ("Sweet potatoes", "Sweet potato"),
+        ("Leeks", "Leek"), ("Shallot", "Shallots"), ("Scallions", "Scallion"), ("Cucumbers", "Cucumber"),
+        ("Green chillies", "Green chilli"), ("Baby carrots", "Baby carrot"),
+        ("Red bell peppers", "Red bell pepper"), ("Serrano peppers", "Serrano pepper"),
+        ("Celery stalks", "Celery stalk"), ("Celery stick", "Celery sticks"), ("Green cardamom pods", "Green cardamom pod"),
+        ("Cinnamon sticks", "Cinnamon stick"), ("Chicken breasts", "Chicken breast"), ("Chicken thigh", "Chicken thighs"),
     ])
     func strictFoodKeyFoldsNames(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.strictFoodKey(lhs) == IngredientNormalizer.strictFoodKey(rhs))
@@ -235,7 +246,10 @@ struct IngredientNormalizerTests {
     /// No `normalize`: its word fallback folds these, and a ✓ on a different food would block adding it.
     @Test("Strict key keeps different foods apart", arguments: [
         ("Dark soy sauce", "Light soy sauce"), ("Sea salt and vinegar crisps", "Salt"),
-        ("Smoked salmon fillet", "Salmon"), ("00 flour", "Flour"), ("Carrots", "carrot"),
+        ("Smoked salmon fillet", "Salmon"), ("00 flour", "Flour"), ("Baby carrots", "Carrots"), ("Pineapple", "Apple"),
+        ("Eggs", "Egg noodles"), ("Eggs", "Egg yolks"), ("Lime leaves", "Lime"), ("Potatoes", "Sweet potatoes"),
+        ("Green chillies", "Red chillies"), ("Chillies", "Chilli"), ("Green chilies", "Green chili"),
+        ("Jalapeños", "Jalapeño"), ("Red chillies", "Red chilli"), ("Small carrots", "Carrots"), ("Eggs", "Large eggs"),
         ("Peppers", "Pepper"), ("Mince", "Beef mince"), ("courgette", "cucumber"),
         ("Caster sugar", "White sugar"), ("Streaky bacon", "Bacon"), ("Ground sirloin", "Ground chuck"),
         // "Basil" may be the dried jar, and "leaves" alone names no food.

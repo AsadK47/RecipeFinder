@@ -35,12 +35,20 @@ import Foundation
         #expect(manager.items.first?.quantity == 3)
     }
 
+    @Test func addItem_oneOfAFoodListedAsSeveral_mergesIntoIt() {
+        let manager = makeManager()
+        manager.addItem(name: "Eggs", quantity: 2, unit: "", category: nil)
+        manager.addItem(name: "Egg", quantity: 1, unit: "", category: nil)
+        #expect(manager.items.map { $0.name } == ["Eggs"])
+        #expect(manager.items.first?.quantity == 3)
+    }
+
     @Test func addItem_differentFoodSharingAWord_staysItsOwnLine() {
         let manager = makeManager()
         manager.addItem(name: "Dark soy sauce", quantity: 1, unit: "", category: nil)
         manager.addItem(name: "Light soy sauce", quantity: 1, unit: "", category: nil)
-        manager.addItem(name: "Carrots", quantity: 1, unit: "", category: nil)
-        manager.addItem(name: "carrot", quantity: 1, unit: "", category: nil)
+        manager.addItem(name: "Peppers", quantity: 1, unit: "", category: nil)
+        manager.addItem(name: "pepper", quantity: 1, unit: "", category: nil)
         #expect(manager.items.count == 4)
     }
 
