@@ -195,7 +195,7 @@ struct IngredientNormalizer {
     /// What food is packed or cooked in, so the "in" of "bone in chicken thigh fillets" isn't read as packing.
     private static let packings: [String] = normalizationMap.keys.filter { key in
         ["oil", "sauce", "salt", "milk"].contains { key.hasSuffix(" " + $0) }
-    }
+    } + ["olive oil"] // Plain, it needs no mapping, but "in olive oil and sea salt" would list the salt.
 
     /// "white anchovy fillets" for "white anchovy fillets in vegetable oil": the oil after "in" isn't what's bought.
     /// `words` as they are when no packing follows an "in", or no food comes before it.

@@ -524,7 +524,7 @@ struct CategoryClassifierSpecificityTests {
         ("Tuna", "Seafood"), ("Tuna Steaks In Olive Oil", "Seafood"), ("Fresh Sardines In Olive Oil", "Seafood"),
         ("Marinated Anchovies In Oil", "Seafood"), ("Smoked Mackerel In Oil", "Seafood"),
         ("Salmon In Olive Oil", "Seafood"), ("White Anchovies In Vegetable Oil", "Seafood"),
-        ("Tuna In Olive Oil (Chilled)", "Seafood"), ("Olive Oil", "Oils & Fats"),
+        ("Tuna In Olive Oil (Chilled)", "Seafood"), ("Bone In Cod In Olive Oil", "Seafood"), ("Olive Oil", "Oils & Fats"),
         ("Feta In Olive Oil", "Oils & Fats"), ("Fish Sauce In Olive Oil", "Oils & Fats"), ("Prawns In Brine", "Seafood"), ("Mackerel In Soy Sauce", "Sauces & Condiments"),
         ("Tuna In Sauce", "Sauces & Condiments"), ("Mackerel In Ginger And Water", "Seafood"),
         ("Chicken In Tomato Sauce", "Sauces & Condiments"), ("Chicken And Tuna In Olive Oil", "Oils & Fats"),

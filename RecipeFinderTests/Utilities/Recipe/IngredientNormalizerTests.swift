@@ -157,6 +157,7 @@ struct IngredientNormalizerTests {
         (input: "prawns in full fat coconut milk",              expected: "Prawns In Full Fat Coconut Milk"),
         (input: "peanuts roasted in sea salt",                  expected: "Peanuts Roasted In Sea Salt"),
         (input: "salmon fillet in coconut oil",                 expected: "Salmon"),
+        (input: "white anchovies in olive oil and sea salt",    expected: "White Anchovies In Olive Oil And Sea Salt"),
         (input: "minced garlic in vegetable oil",               expected: "Garlic"),
         (input: "bone in chicken thigh fillets in vegetable oil", expected: "Chicken Thigh"),
     ])
