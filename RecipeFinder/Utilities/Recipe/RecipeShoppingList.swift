@@ -441,8 +441,10 @@ enum GarlicClove {
     private static let spare = 0.25
 
     /// Cloves in `amount`, never below one; nil when it isn't ordinary fresh garlic, or not by weight or the inch. A clove
-    /// is about an inch long. The hair off keeps a scaled 55.0000001 g at 11 cloves.
+    /// is about an inch long. The hair off keeps a scaled 6.2500001 g at one clove.
     static func count(in amount: Double, unitKey: String, of ingredient: Ingredient) -> Int? {
+        // First, because every weighed food comes through here and the checks below read the whole line.
+        guard ingredient.name.lowercased().contains("garlic") else { return nil }
         let cloves: Double
         if UnitConversion.getUnitType(unitKey) == .weight {
             cloves = UnitConversion.convertWeight(value: amount, from: unitKey, to: "g") / grams
@@ -452,8 +454,7 @@ enum GarlicClove {
             return nil
         }
         // `FreshCut.words` is nil for a jar or a frozen bag, which `isOrdinaryGarlic` can't see.
-        guard let words = FreshCut.words(of: ingredient.name), words.contains("garlic"),
-              SpoonfulCover.isOrdinaryGarlic(ingredient) else { return nil }
+        guard FreshCut.words(of: ingredient.name) != nil, SpoonfulCover.isOrdinaryGarlic(ingredient) else { return nil }
         return ShoppingListModel.wholeQuantity((cloves - spare - 0.001).rounded(.up), unit: unit)
     }
 }
@@ -486,7 +487,7 @@ enum SpoonfulCover {
     /// What a recipe may say of ordinary garlic beside `samePurchaseWords`: its size, how it's cut, "(about 3 cloves)", "per bowl".
     private static let sameGarlicWords: Set<String> = samePurchaseWords.union([
         "fresh", "large", "medium", "whole", "peeled", "crushed", "minced", "pressed", "smashed", "grated", "halved",
-        "thinly", "very", "and", "or", "about", "clove", "cloves", "per", "bowl", "triangles",
+        "thinly", "very", "and", "or", "about", "clove", "cloves", "per", "bowl", "unpeeled", "slivered", "mashed", "bashed", "in", "half",
     ])
 
     /// Whether `ingredient` is plain garlic, however it's cut: not smoked, dried or pickled, nor a paste.

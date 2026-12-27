@@ -346,9 +346,11 @@ import Foundation
     private typealias GarlicCase = (amount: Double, unit: String, name: String, cloves: Int)
     nonisolated private static let garlicByWeightOrLength: [GarlicCase] = [
         (14.2, "g", "garlic, cut into small triangles", 3), (250, "g", "garlic, minced", 50), (5, "grams", "Garlic", 1),
-        (2, "g", "garlic", 1), (11, "g", "fresh garlic, peeled", 2), (12, "g", "minced garlic", 3),
+        (2, "g", "garlic", 1), (6.25, "g", "garlic", 1), (6.2500001, "g", "garlic", 1), (6.26, "g", "garlic", 2), (11, "g", "fresh garlic, peeled", 2), (12, "g", "minced garlic", 3),
         (1, "oz", "garlic, crushed", 6), (0.1, "kg", "garlic, whole", 20), (0.25, "lb", "garlic, finely chopped", 23),
         (15, "g", "garlic (or 1 tsp garlic powder)", 3), (15, "g", "garlic, sliced, to serve", 3),
+        (15, "g", "garlic, unpeeled", 3), (15, "g", "garlic, slivered", 3), (15, "g", "garlic, mashed", 3),
+        (15, "g", "garlic, bashed", 3), (15, "g", "garlic (cut in half)", 3),
         (2, "inch", "garlic", 2), (1, "inches", "garlic, grated", 1), (0.5, "inch", "garlic", 1),
     ]
 
@@ -363,7 +365,6 @@ import Foundation
         #expect(!item.namesItsKind)
     }
 
-    /// 25 g for 11 of 5 servings is 55.00000000000001 g, which is still 11 cloves.
     @Test func weighedGarlicFollowsTheServings() throws {
         let item = try #require(RecipeShoppingList.item(from: ing("garlic", qty: 25, unit: "g"), scaleFactor: 11.0 / 5))
         #expect(item.quantity == 11)
@@ -374,7 +375,7 @@ import Foundation
     @Test(arguments: ["garlic powder", "garlic granules", "garlic, dried", "smoked garlic", "garlic, smoked", "black garlic",
                       "garlic, pickled", "frozen garlic", "garlic, frozen, chopped", "garlic, thawed", "garlic, drained",
                       "jarred garlic", "garlic paste", "ginger garlic paste", "garlic butter", "garlic bread", "garlic chives",
-                      "wild garlic", "garlic and ginger", "garlic, ginger", "garlic sauce", "cloves", "ginger"])
+                      "wild garlic", "garlic and ginger", "garlic, ginger", "garlic sauce", "garlic in oil", "garlic, in brine", "cloves", "ginger"])
     func otherWeighedGarlicKeepsItsWeight(name: String) throws {
         for unit in ["g", "inch"] {
             let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 200, unit: unit)))
