@@ -556,8 +556,13 @@ enum CategoryClassifier {
     /// another food's.
     private static func saysTinnedTofu(_ line: String) -> Bool {
         line.split { ",()".contains($0) }
-            .flatMap { IngredientWordMatcher.words(in: String($0)).split { ["in", "with", "and", "or"].contains($0) } }
-            .contains { !tinnedWords.isDisjoint(with: $0) && ($0.contains("tofu") || tinnedWords.isSuperset(of: $0)) }
+            .flatMap { IngredientWordMatcher.words(in: String($0)).split { ["in", "with", "and"].contains($0) } }
+            .contains { phrase in
+                // "Canned or jarred" is the tofu's pack, but the "canned" of "canned or cooked chickpeas" is the chickpeas'.
+                let choices = phrase.split(separator: "or")
+                return (!choices.isEmpty && choices.allSatisfy(tinnedWords.isSuperset))
+                    || choices.contains { $0.contains("tofu") && !tinnedWords.isDisjoint(with: $0) }
+            }
     }
 
     /// Whether tofu is the food, whatever aisle its flavour picks: "sesame tofu strips" and "rice noodles and tofu", but not "tofu
