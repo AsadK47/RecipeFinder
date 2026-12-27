@@ -160,7 +160,7 @@ struct ShelfLifeTests {
         "Eggs In Hot Sauce", "Eggs With Hot Sauce", "Eggs & Soy Sauce", "Boiled Eggs In Soy Sauce", "Eggs In Tomato Sauce And Chorizo",
         "Mozzarella In Pesto", "Mozzarella Balls In Olive Oil", "Mozzarella In Water", "Mozzarella With Tomato Sauce",
         "Tofu In Black Bean Sauce", "Tofu With Hot Sauce", "Tofu And Soy Sauce", "Tofu With Satay Sauce", "Tofu Puffs In Curry Paste",
-        "Smoked Tofu In Teriyaki Sauce", "Tofu And Mushrooms In Black Bean Sauce", "Burrata With Pesto", "Paneer In Curry Paste", "Egg Yolks In Soy Sauce", "Egg Whites With Hot Sauce",
+        "Smoked Tofu In Teriyaki Sauce", "Tofu Chunks In Soy Sauce", "Tofu And Mushrooms In Black Bean Sauce", "Burrata With Pesto", "Paneer In Curry Paste", "Egg Yolks In Soy Sauce", "Egg Whites With Hot Sauce",
         "Halloumi With Sweet Chilli Sauce",
     ])
     func eggsCheeseAndTofuKeepAsTheFood(name: String) throws {
@@ -211,10 +211,10 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: name, category: aisle) == 1)
     }
 
-    @Test("Beans beside fresh fish or meat don't make it a tin", arguments: [
+    @Test("Beans or a long-life sauce beside fresh fish or meat don't make it a tin", arguments: [
         "Cod In Tomato Sauce With Baked Beans", "Chicken In Hot Sauce And Baked Beans", "Chicken With Sausage And Beans In Tomato Sauce",
         "Fresh Sausages With Beans In Tomato Sauce", "Sausage And Bean Salad In Hot Sauce", "Sausages With Beans In White Wine",
-        "Chicken / Hot Sauce",
+        "Chicken / Hot Sauce", "Chicken In UHT Coconut Milk Sauce", "Beef Mince With UHT Coconut Milk", "Prawns With Shelf Stable Hot Sauce",
     ])
     func fishOrMeatWithBeansKeepsForDays(name: String) throws {
         let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
