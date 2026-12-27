@@ -148,6 +148,32 @@ struct IngredientNormalizerTests {
         #expect(IngredientNormalizer.normalize("hot sauce and fish sauce") == "Fish Sauce")
     }
 
+    @Test("Food keeps its name beside the oil, sauce or salt it comes in", arguments: [
+        (input: "white anchovy fillets in vegetable oil",       expected: "White Anchovy Fillets In Vegetable Oil"),
+        (input: "feta in extra virgin olive oil",               expected: "Feta In Extra Virgin Olive Oil"),
+        (input: "artichokes in extra-virgin olive oil",         expected: "Artichokes In Extra-Virgin Olive Oil"),
+        (input: "mackerel in hot sauce",                        expected: "Mackerel In Hot Sauce"),
+        (input: "tofu in light and dark soy sauce",             expected: "Tofu In Light And Dark Soy Sauce"),
+        (input: "peanuts roasted in sea salt",                  expected: "Peanuts Roasted In Sea Salt"),
+        (input: "salmon fillet in coconut oil",                 expected: "Salmon"),
+        (input: "minced garlic in vegetable oil",               expected: "Garlic"),
+        (input: "bone in chicken thigh fillets in vegetable oil", expected: "Chicken Thigh"),
+    ])
+    func foodInOilKeepsItsName(_ testCase: (input: String, expected: String)) {
+        #expect(IngredientNormalizer.normalize(testCase.input) == testCase.expected)
+    }
+
+    @Test("An \"in\" that packs nothing leaves the match alone", arguments: [
+        (input: "in vegetable oil",                     expected: "Vegetable Oil"),
+        (input: "vegetable oil in a spray",             expected: "Vegetable Oil"),
+        (input: "best in show hot sauce",               expected: "Hot Sauce"),
+        (input: "bone in chicken thigh fillets",        expected: "Chicken Thigh"),
+        (input: "canned in water garbanzo beans",       expected: "Chickpeas"),
+    ])
+    func otherInKeepsTheMatch(_ testCase: (input: String, expected: String)) {
+        #expect(IngredientNormalizer.normalize(testCase.input) == testCase.expected)
+    }
+
     /// Dark soy colours and light soy salts, so a recipe that wants both needs both. Plain soy sauce is the light one.
     @Test("Dark soy sauce keeps its name; light and low-sodium are soy sauce", arguments: [
         (input: "dark soy sauce",           expected: "Dark Soy Sauce"),

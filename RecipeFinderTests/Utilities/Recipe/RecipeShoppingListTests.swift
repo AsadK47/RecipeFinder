@@ -246,6 +246,18 @@ import Foundation
         #expect(RecipeShoppingList.item(from: Ingredient(baseQuantity: 145, unit: "g", name: line))?.name == name)
     }
 
+    /// "White Anchovy Fillets In Vegetable Oil" was listed as "Vegetable Oil", so nobody bought the fish.
+    @Test("Fish sold chilled in oil lists as the fish, with the seafood", arguments: [
+        ("white anchovy fillets in vegetable oil", "White Anchovy Fillets In Vegetable Oil"),
+        ("white anchovies in extra virgin olive oil", "White Anchovies In Extra Virgin Olive Oil"),
+        ("tuna steaks in vegetable oil", "Tuna Steaks In Vegetable Oil"), ("salmon in canola oil", "Salmon In Canola Oil"),
+    ])
+    func chilledFishInOilListsAsTheFish(line: String, name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: 145, unit: "g", name: line)))
+        #expect(item.name == name)
+        #expect(CategoryClassifier.categorize(item.name) == "Seafood")
+    }
+
     @Test("Fish counted in cans says so already, so its name stays plain")
     func packedFishByTheCanKeepsItsName() {
         #expect(RecipeShoppingList.item(from: Ingredient(baseQuantity: 2, unit: "can", name: "tuna (in spring water)"))?.name == "Tuna")
