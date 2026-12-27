@@ -57,6 +57,7 @@ SECONDS = {
     "RecipeFinderScreenshotTests/testCaptureOtherAppImportSummary": 45,
     "RecipeFinderScreenshotTests/testCaptureRecipeTicks": 104,
     "RecipeFinderScreenshotTests/testCaptureRecipesClearAll": 55,
+    "RecipeFinderScreenshotTests/testCaptureRecipesEmptyLibrary": 30,
     "RecipeFinderScreenshotTests/testCaptureRecipesFitsYou": 32,
     "RecipeFinderScreenshotTests/testCaptureReimportMenu": 24,
     "RecipeFinderScreenshotTests/testCaptureScreenshots": 102,

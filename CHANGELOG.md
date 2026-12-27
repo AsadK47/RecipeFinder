@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · A fresh start for your recipes · 665eabe0
+- For you: when your recipe list is empty, Recipes now invites you to add one with a single button, and clears any search first so your new recipe shows right away.
+- Behind the build: a new test failed on the old screen before passing on the new, and a review caught that a leftover search could hide the recipe you had just added.
+
 ## 2026-12-27 · Dried sage, dill and tarragon on the spice shelf · e9d564e5
 - For you: dried sage, dill, tarragon and dried green chillies now list by name with the dried spices in Groceries, so you pick up the jar your recipe asks for.
 - Behind the build: 12 checks failed on the old code before passing on the new, and two reviews compared every built-in ingredient line before and after.
