@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-27 06:35 Inbox 🟡 Canned food (k), fish packed in oil or water filed as fresh: `agent/fish-packed-in-oil`.
 - ✅ builder agent 2026-12-27 05:35 Inbox 🟡 Canned food (j), a tin of fish in olive oil gets a 3-day use-by: `agent/tinned-fish-use-by` **landed** 5b176583 (green 52064516735; BACKLOG Log). Leftover `agent/tinned-fish-use-by`.
 - ✅ builder agent 2026-12-27 04:35 (took over from 02:35) Inbox 🟡 `loadRefreshesStaleStarters`, a lost seed flag brings deleted built-ins back: `agent/lost-seed-flag` **landed** 8390af5c (green 52059771465, red 52045817482 att 2; BACKLOG Log). Leftovers `agent/lost-seed-flag`, `-red`.
 - ✅ builder agent 2026-12-27 00:35 Inbox 🟡 CI: a host still overloaded after "Host settle" (b), a boot without the wallpaper: `agent/still-wallpaper` **landed** 4b0f5447 (BACKLOG Log). Leftovers `agent/still-wallpaper`, `-probe` (never land).
