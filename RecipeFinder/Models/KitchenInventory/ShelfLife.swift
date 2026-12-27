@@ -78,16 +78,19 @@ struct ShelfLife: Sendable {
 
     private func compute(name: String, category: String) -> Int? {
         if category == "Frozen" || IngredientWordMatcher.words(in: name.nameKey).contains("frozen") { return nil }
-        var named = name.nameKey
-        // Its sauce would answer for the food: "chicken in black bean sauce" shares two words with a jar that keeps 540 days.
-        if CategoryClassifier.freshMeatAndFishAisles.contains(category),
-           let fresh = CategoryClassifier.freshFoodInPacking(named) {
-            named = fresh.food.joined(separator: " ")
-        }
-        let raw = Self.aliased(IngredientWordMatcher.words(in: Self.phraseAliased(named)))
         // The words after "in" are its packing: "tuna in olive oil" would borrow marinated vegetables' three days. The aisle
         // has to agree, so fish the cook keeps with the seafood stays short.
         if category == "Canned & Jarred", CategoryClassifier.isTinnedFish(name.nameKey) { return fallback[category] }
+        guard CategoryClassifier.freshMeatAndFishAisles.contains(category),
+              let fresh = CategoryClassifier.freshFoodInPacking(name.nameKey) else { return estimate(name.nameKey, category: category) }
+        // Its sauce would answer for the food: "chicken in black bean sauce" shares two words with a jar that keeps 540 days.
+        let alone = estimate(fresh.food.joined(separator: " "), category: category)
+        // What it's joined to may be food too, and keep less long: "ham and pineapple pizza" isn't a week's ham.
+        return fresh.isJoined ? [alone, estimate(name.nameKey, category: category)].compactMap { $0 }.min() : alone
+    }
+
+    private func estimate(_ named: String, category: String) -> Int? {
+        let raw = Self.aliased(IngredientWordMatcher.words(in: Self.phraseAliased(named)))
         let asked = Set(raw.compactMap { Self.qualifiers[$0] })
         let query = raw.filter { !Self.stopWords.contains($0) && Self.qualifiers[$0] == nil }.map(EnglishPlural.singular)
         guard let head = query.last else { return fallback[category] }
