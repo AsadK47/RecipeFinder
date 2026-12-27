@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Recipes you delete stay deleted · 8390af5c
+- For you: the app now double-checks which built-in recipes it has already given you, so the ones you delete stay gone, and Reset still brings the full collection back.
+- Behind the build: four new checks failed on the old code before passing on the new, and two reviews tested the change against new installs, repaired libraries and Reset.
+
 ## 2026-12-27 · Tinned fish finds its shelf · 649749ca
 - For you: "tuna in spring water", "anchovies in olive oil" and "sardines in tomato sauce" now sit with the tins in Groceries, and tuna in water or brine gets a use-by date to match a tin.
 - Behind the build: 15 checks failed on the old code before passing on the new, and two reviews made sure fish marked fresh or smoked stays with the seafood.
