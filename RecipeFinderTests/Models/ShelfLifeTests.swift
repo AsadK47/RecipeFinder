@@ -118,7 +118,9 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: "Tuna In Olive Oil", category: "Seafood") == 3)
     }
 
-    @Test("Other food in the tins aisle keeps its own date", arguments: [("Artichokes In Oil", 3), ("Coconut Milk", 7)])
+    @Test("Other food in the tins aisle keeps its own date", arguments: [
+        ("Artichokes In Oil", 3), ("Coconut Milk", 7), ("Fresh Tuna In Olive Oil", 3), ("Salmon In Olive Oil", 3),
+    ])
     func otherFoodWithTheTinsKeepsItsDate(name: String, days: Int) {
         #expect(shelfLife.days(name: name, category: "Canned & Jarred") == days)
     }
