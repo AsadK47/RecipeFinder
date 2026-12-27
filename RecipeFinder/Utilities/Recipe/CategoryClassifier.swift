@@ -477,8 +477,8 @@ enum CategoryClassifier {
     /// Aisles of fresh meat and fish, which keep for days whatever they're sold in.
     static let freshMeatAndFishAisles: Set<String> = ["Meat", "Poultry", "Seafood"]
 
-    /// Aisles `freshFoodInPacking` can answer: the meat and fish, and those of eggs, soft cheese, tofu and the vegetables before them.
-    static let freshFoodInPackingAisles = freshMeatAndFishAisles.union(["Dairy & Eggs", "Legumes & Pulses", "Produce", "Vegetables", "Fruits", "Herbs & Fresh Spices"])
+    /// Aisles `freshFoodInPacking` can answer: the meat and fish, and those of eggs, soft cheese, tofu and the vegetables or bread before them.
+    static let freshFoodInPackingAisles = freshMeatAndFishAisles.union(["Bakery", "Dairy & Eggs", "Legumes & Pulses", "Produce", "Vegetables", "Fruits", "Herbs & Fresh Spices"])
 
     /// The "cod" of "cod in hot sauce" or "cod with hot sauce" and its aisle: what fresh meat or fish comes in or with isn't
     /// what's bought, and a sauce's year isn't how long it keeps. nil for a bake ("steak in ale pie"), and for a line that says
