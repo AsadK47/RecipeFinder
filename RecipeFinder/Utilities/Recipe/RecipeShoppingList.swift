@@ -445,8 +445,20 @@ enum GarlicClove {
     /// "Garlic" for "peeled garlic cloves" or a weight of "whole garlic"; nil for any other food or kind, and for "1 whole
     /// garlic", which is a head.
     static func name(of ingredient: Ingredient) -> String? {
-        guard !ingredient.unit.trimmed.isEmpty || saysClove(ingredient), isFresh(ingredient) else { return nil }
-        return "Garlic"
+        let measured = ingredient.unit.trimmed.isEmpty ? saysClove(ingredient) : isFreshUnit(ingredient.unit)
+        return measured && isFresh(ingredient) ? "Garlic" : nil
+    }
+
+    /// Not "1 jar" or "1 bag": that's cloves already peeled.
+    private static func isFreshUnit(_ unit: String) -> Bool {
+        let unitKey = RecipeShoppingList.canonicalUnitKey(unit)
+        return unitKey == "inch" || SpoonfulCover.garlicUnits.contains(unitKey) || UnitConversion.getUnitType(unitKey) != .none
+    }
+
+    /// `kitchenKeys` (`sameFoodKey`) with garlic among them when "Garlic Cloves" is at home. One way only: "Garlic Cloves" to
+    /// buy may be frozen or roasted ones, whose kind the name drops, and garlic at home must not hide those.
+    static func withGarlic(_ kitchenKeys: Set<String>) -> Set<String> {
+        kitchenKeys.isDisjoint(with: ["garlic clove", "garlic cloves"]) ? kitchenKeys : kitchenKeys.union(["garlic"])
     }
 
     /// Whether the food itself is cloves, not a note beside it ("garlic (about 3 cloves)").
@@ -504,12 +516,12 @@ enum SpoonfulCover {
     ]
 
     private static let garlic = "garlic"
-    private static let garlicUnits: Set<String> = ["clove", "head", "heads", "bulb", "bulbs"]
+    static let garlicUnits: Set<String> = ["clove", "head", "heads", "bulb", "bulbs"]
     /// What a recipe may say of ordinary garlic beside `samePurchaseWords`: its size, how it's cut, "(about 3 cloves)", "per bowl".
     private static let sameGarlicWords: Set<String> = samePurchaseWords.union([
         "fresh", "large", "medium", "whole", "peeled", "crushed", "minced", "pressed", "smashed", "grated", "halved",
         "thinly", "very", "and", "or", "about", "clove", "cloves", "per", "bowl", "unpeeled", "slivered", "mashed", "bashed", "in", "half",
-        "of", "big", "fat",
+        "of", "big", "fat", "skin", "on", "left", "g",
     ])
     /// What may stand in the name itself: "garlic and cloves" is the spice too.
     private static let garlicNameWords = sameGarlicWords.union([garlic]).subtracting(["and", "or", "in", "per", "bowl", "about"])

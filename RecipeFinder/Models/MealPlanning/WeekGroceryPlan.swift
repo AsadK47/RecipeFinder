@@ -21,7 +21,7 @@ struct WeekGroceryPlan: Equatable {
     /// (`SpoonfulCover`) this plan adds or the list has; a line asks for at most
     /// `ShoppingListModel.maxQuantity(unit:)`, what `ShoppingListManager.addItem` can hold, so a big week can't leave a line the list can never cover.
     init(summary: WeekShoppingSummary, kitchenNames: [String], listItems: [ShoppingListModel] = []) {
-        let inKitchen = Set(kitchenNames.map { IngredientNormalizer.sameFoodKey($0) })
+        let inKitchen = GarlicClove.withGarlic(Set(kitchenNames.map { IngredientNormalizer.sameFoodKey($0) }))
         let toBuy = summary.items.filter { !inKitchen.contains(IngredientNormalizer.sameFoodKey($0.name)) }
         // Each food in the smaller unit of a pair (kg and g), beside the larger one if a recipe uses it.
         var needed: [String: (item: WeekShoppingSummary.Item, unit: String, factor: Int)] = [:]
