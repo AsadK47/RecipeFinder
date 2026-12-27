@@ -146,6 +146,24 @@ struct ShelfLifeTests {
         #expect(days <= 3)
     }
 
+    @Test("Fish and meat the aisles didn't know never keep as long as their sauce", arguments: [
+        "Plaice With Parsley Sauce", "Hake In Hot Sauce", "Kippers In Butter", "Gravadlax With Mustard Sauce", "Basa In Black Bean Sauce",
+        "Scampi With Tartare Sauce", "Burgers With Hot Sauce", "Kebabs In Hot Sauce", "Ribs In BBQ Sauce", "Kidneys In Tomato Sauce",
+        "Haggis With Whisky Sauce", "Meat Balls In Tomato Sauce",
+    ])
+    func onceUnknownFishAndMeatKeepForDays(name: String) throws {
+        let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
+        #expect(days <= 3)
+    }
+
+    @Test("Tinned kippers keep their year", arguments: [
+        "Tinned Kippers", "Kippers In Oil", "Kipper Fillets In Brine", "Kippers In Tomato Sauce", "Kippers With Tomato Sauce",
+    ])
+    func tinnedKippersKeepForMonths(name: String) throws {
+        let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
+        #expect(days >= 180)
+    }
+
     @Test("Meat named before poultry or fish takes their shorter date and aisle", arguments: [
         ("Ham And Chicken", "Poultry"), ("Ham & Turkey", "Poultry"), ("Steak And Prawns", "Seafood"), ("Pork With Anchovies", "Seafood"),
         ("Bacon And Chicken With Hot Sauce", "Poultry"), ("Bacon And Chicken In Hot Sauce", "Poultry"),

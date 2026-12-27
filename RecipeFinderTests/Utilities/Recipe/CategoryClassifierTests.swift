@@ -563,6 +563,32 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("Fish and meat the aisles didn't know file with the fish and meat, whatever they come with", arguments: [
+        ("Plaice", "Seafood"), ("Plaice With Parsley Sauce", "Seafood"), ("Hake In Hot Sauce", "Seafood"), ("Kippers", "Seafood"),
+        ("Kippers In Butter", "Seafood"), ("Gravadlax With Mustard Sauce", "Seafood"), ("Gravlax & Dill Sauce", "Seafood"),
+        ("Basa Fillets", "Seafood"), ("Sea Bream In Hot Sauce", "Seafood"), ("Swordfish Steaks With Pesto", "Seafood"),
+        ("Scampi With Tartare Sauce", "Seafood"), ("Burgers", "Meat"), ("Beefburgers With Hot Sauce", "Meat"),
+        ("Burgers With Cheese", "Meat"), ("Kebabs In Hot Sauce", "Meat"), ("BBQ Ribs In BBQ Sauce", "Meat"), ("Spare Ribs", "Meat"),
+        ("Kidneys In Tomato Sauce", "Meat"), ("Haggis With Whisky Sauce", "Meat"), ("Meat Balls In Tomato Sauce", "Meat"),
+        ("Ribs And Chicken In Hot Sauce", "Poultry"), ("Burgers (Beef)", "Meat"),
+    ])
+    func fishAndMeatOnceUnknownHaveAnAisle(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("A food that only borrows a meat's word keeps its aisle", arguments: [
+        ("Celery Ribs", "Produce"), ("Celery Ribs With Hummus", "Produce"), ("Kidney Beans", "Legumes & Pulses"),
+        ("Kidney Beans In Tomato Sauce", "Sauces & Condiments"), ("Burger Buns", "Bakery"), ("Burger Sauce", "Sauces & Condiments"),
+        ("Burger Relish", "Sauces & Condiments"), ("Burger Cheese", "Dairy & Eggs"), ("Kebab Skewers", "Other"),
+        ("Chicken Burgers", "Poultry"), ("Mushroom Burgers", "Produce"), ("Steak And Kidney Pie", "Bakery"),
+        ("Veggie Burgers", "Other"), ("Vegan Kebabs", "Other"), ("Vegetarian Haggis", "Other"), ("Meat-Free Burgers", "Other"),
+        ("Plant-Based Burgers", "Other"), ("Tinned Kippers", "Canned & Jarred"), ("Kippers In Tomato Sauce", "Canned & Jarred"),
+        ("Kippers With Tomato Sauce", "Sauces & Condiments"), ("Haggis In A Can", "Other"),
+    ])
+    func borrowedMeatWordsKeepTheirAisle(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("A tin, a bake or a food that isn't fresh keeps its aisle beside a sauce", arguments: [
         ("Sardines In Tomato Sauce", "Canned & Jarred"), ("Canned Salmon In Tomato Sauce", "Canned & Jarred"),
         ("Frozen Prawns In Tomato Sauce", "Frozen"), ("Beef In Ale Pie", "Bakery"), ("Sausage In A Bun", "Bakery"),
