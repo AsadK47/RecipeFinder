@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Food in oil lists as the food · a1067931
+- For you: recipe lines like "white anchovy fillets in vegetable oil" and "feta in extra virgin olive oil" now go on your Groceries list as the anchovies and the feta, with fresh fish at the fish counter.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews compared old and new names on hundreds of recipe lines.
+
 ## 2026-12-27 · Fish packed in oil, on the right shelf · 84930090
 - For you: recipe lines like "anchovies, packed in oil", "oil-packed tuna" and "tuna (in spring water)" now list with the tins in Groceries, and fish marked fresh, chilled or for frying stays at the fish counter.
 - Behind the build: 26 example lines failed on the old code before passing on the new, and two reviews caught three ways fresh fish could have been taken for a tin.
