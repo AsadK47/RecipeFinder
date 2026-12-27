@@ -625,9 +625,9 @@ enum CategoryClassifier {
     private static func isPlainFood(_ words: [String], from aisles: Set<String>) -> Bool {
         guard let match = mostSpecificMatch(in: words) else { return false }
         guard aisles.contains(match.category) else { return false }
-        // "Smoked almonds" and "sesame seeds" are still the nuts and seeds; "lentil soup" isn't lentils.
+        // "Smoked almonds" and "cashew nuts" are still the nuts and seeds; "lentil soup" isn't lentils.
         let namesDryFood = dryFoodAisles.contains(match.category)
-            && (words.last == "seeds" || IngredientWordMatcher.matches(textWords: words.suffix(1), keyword: lastWord(of: match.keyword)))
+            && (dryFoodForms.contains(words.last ?? "") || IngredientWordMatcher.matches(textWords: words.suffix(1), keyword: lastWord(of: match.keyword)))
         return match.length == words.count || namesDryFood
     }
 
@@ -652,6 +652,7 @@ enum CategoryClassifier {
     ]
     /// The "walnuts" of "brie with walnuts" too. Not beside tofu, whose date `foodsBesideChilledTofu` already keeps short in any aisle.
     private static let dryFoodAisles: Set<String> = ["Baking Supplies", "Grains & Pasta", "Legumes & Pulses", "Nuts & Seeds"]
+    private static let dryFoodForms: Set<String> = ["flakes", "halves", "nuts", "pieces", "seeds"]
 
     private static let longLifePacks = ["can", "tin", "jar", "pouch", "long life"]
 
