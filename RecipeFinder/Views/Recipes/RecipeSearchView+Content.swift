@@ -7,13 +7,40 @@ extension RecipeSearchView {
             searchText: $filters.searchText,
             isSearchFocused: $isSearchFocused,
             onToggleFilters: { showFilters.toggle() },
-            onAdd: {
-                hasSeenAddRecipeTip = true
-                onAddRecipe()
-            },
-            showsAddTip: !hasSeenAddRecipeTip,
+            onAdd: startAddingRecipe,
+            // An empty library has its own Add a recipe button, so the tip would say it twice.
+            showsAddTip: !hasSeenAddRecipeTip && (isLoading || !recipes.isEmpty),
             onDismissAddTip: { hasSeenAddRecipeTip = true }
         )
+    }
+
+    /// Nothing in the library: whatever is typed or picked, a recipe is what fills the list (SHIP_BAR F11).
+    var emptyLibrary: some View {
+        ScrollView {
+            EmptyStateView(
+                icon: "fork.knife",
+                title: "No recipes yet",
+                message: "Add a recipe and it appears here",
+                actionTitle: RecipePicker.EmptyAction.addRecipe.title,
+                actionIcon: RecipePicker.EmptyAction.addRecipe.icon,
+                onAction: addFirstRecipe,
+                actionIdentifier: "recipes.empty.addRecipe"
+            )
+        }
+    }
+
+    /// Search and filters go first, or they could hide the recipe about to be added. Sort and Fits you are the cook's
+    /// standing choices, so they stay.
+    private func addFirstRecipe() {
+        isSearchFocused = false
+        filters = RecipeFilterCriteria(sortOrder: filters.sortOrder, fitsYouOnly: filters.fitsYouOnly)
+        selectedCollectionID = nil
+        startAddingRecipe()
+    }
+
+    private func startAddingRecipe() {
+        hasSeenAddRecipeTip = true
+        onAddRecipe()
     }
 
     var activeFiltersSection: some View {
