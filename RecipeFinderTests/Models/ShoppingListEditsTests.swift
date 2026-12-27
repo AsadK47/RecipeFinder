@@ -449,6 +449,8 @@ import Foundation
         ("avocado oil mayonnaise", "avocado oil", "ml", "Avocado Oil"),
         ("cheese, soft", "cheese", "g", "Cheese"),
         ("garlic, dried", "garlic", "clove", "Garlic"),
+        ("garlic, minced", "garlic, smoked (or 3 plain cloves)", "clove", "Garlic"),
+        ("garlic, dried (or 3 cloves, crushed)", "garlic", "clove", "Garlic"),
         // A bunch is fresh, so it covers a spoonful only when the recipe means the leaf.
         ("coriander, for the marinade", "coriander, roughly torn", "bunch", "Coriander"),
         ("coriander, ground", "coriander", "bunch", "Coriander"),
@@ -513,6 +515,8 @@ import Foundation
         ("garlic, minced (about 3 cloves)", "fresh garlic, for the marinade", "clove", "Garlic"),
         ("minced garlic", "garlic, crushed (8–12)", "clove", "Garlic"),
         ("garlic, minced", "garlic, minced, per bowl", "clove", "Garlic"),
+        ("garlic, minced", "garlic (or 1 tsp garlic powder)", "clove", "Garlic"),
+        ("garlic (or 1 tsp garlic powder)", "garlic, crushed (or 1 tsp dried garlic), for the sauce", "clove", "Garlic"),
         ("coriander, finely chopped", "coriander, large, roughly torn, stems removed", "bunch", "Coriander"),
         ("fresh coriander, to serve", "fresh coriander, small (36g)", "bunch", "Coriander"),
         ("coriander, to garnish", "coriander", "bunch", "Coriander"), ("fresh mint", "mint", "bunch", "Mint"),

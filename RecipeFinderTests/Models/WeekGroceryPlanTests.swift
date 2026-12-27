@@ -383,15 +383,24 @@ struct WeekGroceryPlanTests {
         }
     }
 
-    /// "garlic (or 1 tsp garlic powder)" names a kind; the ordinary cloves it adds up with still cover the spoonful.
+    /// "garlic, smoked" names a kind; the ordinary cloves it adds up with still cover the spoonful.
     @Test("A spoonful is covered when only some of the amount names another kind, whatever comes first", arguments: [
-        ["garlic, minced", "garlic (or 1 tsp garlic powder)"], ["garlic (or 1 tsp garlic powder)", "garlic, minced"],
+        ["garlic, minced", "garlic, smoked"], ["garlic, smoked", "garlic, minced"],
     ])
     func anOrdinaryAmountCoversASpoonfulBesideAnotherKind(cloves: [String]) {
         let lines = [Ingredient(baseQuantity: 1, unit: "tsp", name: "garlic, minced")]
             + cloves.map { Ingredient(baseQuantity: 3, unit: "clove", name: $0) }
         for ingredients in [lines, lines.reversed()] {
             #expect(planned(ingredients).candidates == [line("Garlic", 6, "clove")])
+        }
+    }
+
+    @Test("Cloves the recipe would swap for powder cover a spoonful of garlic on their own")
+    func clovesWithASwapCoverASpoonful() {
+        let lines = [Ingredient(baseQuantity: 1, unit: "tsp", name: "garlic, minced"),
+                     Ingredient(baseQuantity: 3, unit: "clove", name: "garlic (or 1 tsp garlic powder)")]
+        for ingredients in [lines, lines.reversed()] {
+            #expect(planned(ingredients).candidates == [line("Garlic", 3, "clove")])
         }
     }
 
