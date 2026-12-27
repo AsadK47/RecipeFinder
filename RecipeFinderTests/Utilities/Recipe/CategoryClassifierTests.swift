@@ -546,7 +546,7 @@ struct CategoryClassifierSpecificityTests {
         ("Chicken In Thai Red Curry Paste", "Poultry"), ("Bone In Chicken In Hot Sauce", "Poultry"),
         ("Chicken And Mushrooms In White Sauce", "Poultry"), ("Salmon In Cream Cheese", "Seafood"),
         ("Beef In Black Pepper", "Meat"), ("Beef In Chicken Stock", "Meat"), ("Pork In Brown Sugar", "Meat"),
-        ("Lamb In Red Wine Vinegar", "Meat"), ("Ham In Honey", "Meat"),
+        ("Lamb In Red Wine Vinegar", "Meat"), ("Ham In Honey", "Meat"), ("Salmon In Olive Oil (Jar)", "Seafood"),
     ])
     func freshFoodInASauceKeepsItsAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -556,6 +556,10 @@ struct CategoryClassifierSpecificityTests {
         ("Sardines In Tomato Sauce", "Canned & Jarred"), ("Canned Salmon In Tomato Sauce", "Canned & Jarred"),
         ("Frozen Prawns In Tomato Sauce", "Frozen"), ("Beef In Ale Pie", "Bakery"), ("Sausage In A Bun", "Bakery"),
         ("Baked Beans And Sausages In Tomato Sauce", "Sauces & Condiments"), ("Bone In Chicken", "Poultry"),
+        ("Beans And Sausages In Tomato Sauce", "Sauces & Condiments"), ("Pork And Beans In Tomato Sauce", "Sauces & Condiments"),
+        ("Sardines In Hot Tomato Sauce", "Canned & Jarred"), ("Sardines In Tomato Sauce And Basil", "Canned & Jarred"),
+        ("Mackerel Fillets In Spicy Tomato Sauce", "Canned & Jarred"), ("Sardines In A Tomato Sauce", "Canned & Jarred"),
+        ("Herring In Mustard Sauce (Jar)", "Sauces & Condiments"), ("Cod In Hot Sauce, Long Life", "Sauces & Condiments"),
         ("Baked Beans In Tomato Sauce", "Sauces & Condiments"), ("Peanuts In Sea Salt", "Dried Spices & Seasonings"),
         ("Chicken Stock In Sea Salt", "Dried Spices & Seasonings"), ("Hot Sauce", "Sauces & Condiments"),
     ])

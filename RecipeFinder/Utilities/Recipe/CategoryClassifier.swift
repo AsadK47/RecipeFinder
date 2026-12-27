@@ -377,7 +377,7 @@ enum CategoryClassifier {
             let soldAs = soldAsWords(of: normalized)
             if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
             if isPickledJar(foodClause(of: normalized)) || isTinnedFish(normalized) { return "Canned & Jarred" }
-            if let fresh = freshFoodInPacking(foodWords) { return fresh.aisle }
+            if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
             // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
             let best = mostSpecificMatch(in: foodWords)
             if let lastWord = foodWords.last, let best, best.length > 1,
@@ -452,15 +452,24 @@ enum CategoryClassifier {
     static let freshMeatAndFishAisles: Set<String> = ["Meat", "Poultry", "Seafood"]
 
     /// The "cod" of "cod in hot sauce" and its aisle: what fresh meat or fish comes in isn't what's bought, and a sauce's year
-    /// isn't how long it keeps. nil for a bake ("steak in ale pie") and baked beans with sausages, which are a tin.
-    static func freshFoodInPacking(_ words: [String]) -> (food: [String], aisle: String)? {
+    /// isn't how long it keeps. nil for a bake ("steak in ale pie"), and for a line that says it's a jar, or names a dish sold in tins.
+    static func freshFoodInPacking(_ line: String) -> (food: [String], aisle: String)? {
+        let lineWords = IngredientWordMatcher.words(in: line), words = IngredientWordMatcher.words(in: foodClause(of: line))
+        func says(_ keywords: [String], in words: [String]) -> Bool {
+            keywords.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
+        }
         // The last "in", so "bone in chicken in hot sauce" keeps its chicken.
         guard let last = words.last, let opener = words.lastIndex(of: "in") else { return nil }
         let food = Array(words[..<opener])
         guard let aisle = mostSpecificCategory(in: food), freshMeatAndFishAisles.contains(aisle),
-              !namesBake(last), !IngredientWordMatcher.matches(textWords: food, keyword: "baked bean") else { return nil }
+              !namesBake(last), !says(tinnedBeanDishes, in: food),
+              // A jar in oil is still the fish or meat, never one of the oils.
+              last == "oil" || !says(longLifePacks, in: lineWords) else { return nil }
         return (food, aisle)
     }
+
+    private static let longLifePacks = ["can", "tin", "jar", "pouch", "long life"]
+    private static let tinnedBeanDishes = ["baked bean", "beans and sausage", "pork and bean"]
 
     private static func namesBake(_ word: String) -> Bool {
         (lastWordRules + categorizationRules).contains { aisle, keywords in
@@ -543,7 +552,9 @@ enum CategoryClassifier {
     }
 
     private static func namesPacking(_ words: [String]) -> Bool {
-        SoldInTins.packingWords.isSuperset(of: words)
+        // "Hot tomato sauce" is still the tin's own; "hot oil" is the cook's pan.
+        let known = words.contains("tomato") && words.contains("sauce") ? SoldInTins.packingWords.union(tomatoSauceWords) : SoldInTins.packingWords
+        return known.isSuperset(of: words)
             && fishPacking.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
     }
 
@@ -568,6 +579,7 @@ enum CategoryClassifier {
     private static let tinnedFishCuts: Set<String> = ["chunk", "fillet", "flake", "piece"]
     /// One of these has to be there: "in sauce" or "in extra light" names no packing.
     private static let fishPacking = ["oil", "water", "brine", "juice", "tomato sauce"]
+    private static let tomatoSauceWords: Set<String> = ["a", "hot", "spicy", "rich", "chilli", "chili", "basil", "with"]
     /// All a line may say beside the fish, with its size: "(135g cans), drained".
     private static let tinnedFishNotes: Set<String> = [
         "can", "tin", "jar", "g", "oz", "drained", "undrained", "rinsed", "flaked", "finely", "roughly", "chopped", "minced", "mashed", "and", "about",

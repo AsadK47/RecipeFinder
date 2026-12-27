@@ -123,12 +123,30 @@ struct ShelfLifeTests {
         ("Mussels In White Wine Sauce", "Mussels"), ("Smoked Mackerel In Black Bean Sauce", "Smoked Mackerel"),
         ("Chicken In Black Bean Sauce", "Chicken"), ("Chicken Thighs In Thai Red Curry Paste", "Chicken Thighs"),
         ("Bone In Chicken In Hot Sauce", "Bone In Chicken"), ("Beef Mince In Tomato Sauce", "Beef Mince"),
-        ("Pork In Brown Sugar", "Pork"), ("Beef In Black Pepper", "Beef"),
+        ("Pork In Brown Sugar", "Pork"), ("Beef In Black Pepper", "Beef"), ("Salami In Oil (For Bread)", "Salami"),
+        ("Mackerel Steaks In Hot Tomato Sauce", "Mackerel"),
     ])
     func freshFoodInASauceKeepsForDays(name: String, food: String) throws {
         let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
         #expect(days == shelfLife.days(name: food, category: CategoryClassifier.categorize(food)))
         #expect(days <= 14)
+    }
+
+    @Test("A tin, jar or pouch of fish or meat in a sauce keeps for months", arguments: [
+        "Sardines In Hot Tomato Sauce", "Sardines In Tomato Sauce And Basil", "Herring In Mustard Sauce (Jar)",
+        "Jar Of Herring In Mustard Sauce", "Cod In Hot Sauce, Long Life", "Chicken Soup In A Can", "Chicken Soup In A Pouch",
+        "Beans And Sausages In Tomato Sauce", "Pork And Beans In Tomato Sauce",
+    ])
+    func packagedFoodInASauceKeepsForMonths(name: String) throws {
+        let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
+        #expect(days >= 180)
+    }
+
+    @Test("Frozen food in a sauce gets no use-by guess, though the cook files it as fresh", arguments: [
+        ("Chicken In Hot Sauce (Frozen)", "Poultry"), ("Cod In Hot Sauce, Frozen", "Seafood"), ("Prawns In Frozen Sauce", "Seafood"),
+    ])
+    func frozenFoodInASauceGetsNoDate(name: String, category: String) {
+        #expect(shelfLife.days(name: name, category: category) == nil)
     }
 
     @Test("Other food in the tins aisle keeps its own date", arguments: [
