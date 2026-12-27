@@ -296,6 +296,8 @@ struct ShelfLifeTests {
         "Mascarpone With Nutella", "Rice And Eggs With Cashews", "Eggs With Peanuts", "Paneer With Lentils", "Feta With Chickpeas",
         "Feta And Chickpeas", "Eggs With Black Beans", "Eggs With Cocoa Powder",
         "Halloumi And Sesame Seeds", "Brie & Smoked Almonds", "Eggs And Baked Beans", "Paneer And Cooked Lentils",
+        "Feta And Cashew Nuts", "Brie & Pecan Nuts", "Brie & Walnut Halves", "Feta And Walnut Pieces", "Feta And Almond Flakes",
+        "Eggs And Smooth Peanut Butter",
     ])
     func eggsAndSoftCheeseKeepTheirDateWithCupboardFood(name: String) throws {
         let aisle = CategoryClassifier.categorize(name)
