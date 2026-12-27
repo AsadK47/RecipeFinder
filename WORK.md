@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-27 16:35 Inbox 🟡 Garlic (b), a spoonful beside cloves of another kind lists Garlic twice: `agent/garlic-once-in-the-plan`.
 - ✅ builder agent 2026-12-27 15:35 Inbox 🟡 Canned food (nn), eggs, soft cheese and bean curd keep the sauce's date: `agent/eggs-and-bean-sauce` **landed** 77b384fc (green 52133226444; BACKLOG Log). Leftover `agent/eggs-and-bean-sauce`.
 - ✅ builder agent 2026-12-27 14:35 Inbox 🟡 Canned food (tt), tofu with an unlisted word after it keeps the aisle's date: `agent/tofu-any-word-after` **landed** f80f6dde (green 52125310499; BACKLOG Log). Leftover `agent/tofu-any-word-after`.
 - ✅ builder agent 2026-12-27 13:35 Inbox 🟡 Canned food (qq), tofu filed under another aisle keeps that aisle's date: `agent/tofu-in-any-aisle` **landed** 17f41b31 (green 52118302601; BACKLOG Log). Leftover `agent/tofu-in-any-aisle`.
@@ -432,6 +433,11 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Garlic once in the plan** (2026-12-27): adding up two amounts now names a kind only when both do; one "garlic (or 1 tsp garlic powder)" had
+  turned every clove in the plan into another kind. Spoonfuls keep the old rule (either one). Rejected: reading "(or …)" as a note, because
+  it would change every food. **Pre-mortem:** (1) a spoonful of another kind goes missing → `anotherKindNeverCoversASpoonful`,
+  `aSpoonfulOfAnotherKindListsApart`; (2) the result depends on the order of the meals → `anOrdinaryAmountCoversASpoonfulBesideAnotherKind`
+  runs both; (3) other bundled plans change → every affected pair of bundled recipes compared on old and new code.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
