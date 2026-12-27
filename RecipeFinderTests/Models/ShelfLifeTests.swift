@@ -185,6 +185,51 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= days)
     }
 
+    @Test("Eggs joined to a sauce, and soft cheese named as cheese, never keep as long as the sauce", arguments: [
+        ("Eggs And Black Bean Sauce", 21), ("Eggs & Black Bean Sauce", 21), ("Eggs And Tomato Sauce With Basil", 21),
+        ("Eggs And Thai Curry Paste", 21), ("Eggs Beaten With Water", 21), ("Eggs Whisked With Soy Sauce", 21),
+        ("Mozzarella Cheese In Tomato Sauce", 7), ("Halloumi Cheese With Honey", 7), ("Paneer Cheese In Curry Sauce", 7),
+        ("Mozzarella Cheese Slices With Tomato Sauce", 7),
+    ])
+    func eggsAndSoftCheeseKeepTheirOwnDate(name: String, atMost: Int) throws {
+        let aisle = CategoryClassifier.categorize(name)
+        #expect(aisle == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= atMost)
+    }
+
+    @Test("Vegetables named before eggs or soft cheese in a sauce keep for days", arguments: [
+        "Spinach And Paneer In Curry Sauce", "Spinach & Paneer With Curry Sauce", "Peas And Paneer In Curry Sauce",
+        "Potatoes And Paneer In Curry Sauce", "Spinach And Paneer Cheese In Curry Sauce", "Onions And Eggs In Soy Sauce",
+    ])
+    func vegetablesWithChilledFoodInASauceKeepForDays(name: String) throws {
+        let aisle = CategoryClassifier.categorize(name)
+        #expect(aisle == "Produce")
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 7)
+    }
+
+    @Test("A sauce that names eggs, cheese or vegetables, and food sold to keep, still keep for months", arguments: [
+        "Pickled Eggs And Black Bean Sauce", "Egg & Tomato Sauce", "Mozzarella Cheese & Tomato Pasta Sauce", "Spinach And Paneer Curry Sauce",
+        "Spinach And Paneer In Curry Sauce (Jar)", "Tinned Spinach And Paneer In Curry Sauce", "Egg Noodles And Black Bean Sauce",
+        "Dried Mushrooms And Eggs In Soy Sauce", "Spinach And Pickled Eggs In Hot Sauce",
+    ])
+    func saucesNamedAfterChilledFoodKeepForMonths(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
+    }
+
+    @Test("Bean curd is tofu", arguments: [
+        "Bean Curd", "Firm Bean Curd", "Bean Curd Puffs", "Bean Curd In Black Bean Sauce", "Bean Curd With Hot Sauce", "Bean Curd And Rice",
+    ])
+    func beanCurdKeepsAWeek(name: String) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 7)
+    }
+
+    @Test("Bean curd sold dried or fermented, and its sauce, keep for months", arguments: [
+        "Dried Bean Curd", "Fermented Bean Curd", "Red Bean Curd", "Bean Curd Sheets", "Bean Curd Sticks", "Bean Curd Skin", "Bean Curd Sauce",
+    ])
+    func beanCurdSoldToKeepKeepsForMonths(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
+    }
+
     @Test("Tofu keeps a week, whatever kind it is", arguments: [
         "Firm Tofu", "Extra-Firm Tofu", "Silken Tofu", "Smoked Tofu", "Marinated Tofu Pieces", "Tofu Puffs", "Tofu, Medium Firm",
         "Block Firm Or Extra-Firm Tofu", "Tofu 280g", "Tofu With Rice", "Tofu With Kidney Beans", "Lentils And Tofu",
