@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Garlic cloves on one row · cf5c26e5
+- For you: when an imported recipe says "3 garlic cloves" and another says "3 cloves garlic", Groceries now adds them up on a single Garlic row, and garlic cloves you have At home count for both.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught garlic at home hiding frozen garlic cloves before it shipped.
+
 ## 2026-12-27 · Cheese and eggs with nuts or beans keep their own date · 81562ad3
 - For you: "brie with walnuts", "halloumi and sesame seeds", "feta with chickpeas" and "eggs with peanut butter" now sit with the dairy and eggs in Groceries and get about a week At home, so "Use soon" reminds you in time.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "feta and cashew nuts" still getting six months before it shipped.
