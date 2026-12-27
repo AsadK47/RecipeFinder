@@ -505,12 +505,12 @@ private enum GarlicSwap {
         let kinds = #"garlic\s+(?:powder|granules|flakes|paste|pur[ée]e|salt)|(?:dried|granulated|powdered|minced|lazy)\s+garlic"#
         return #"or\s+(?:(?:\#(amounts))\s+)*(?:\#(kinds))\b"#
     }()
-    /// Up to the next note or the next food, which is one more thing to buy ("or garlic paste and ginger").
-    private static let rest = #"(?:(?!\s(?:and|or|plus|with)\b|\s*[&+/])[^,;()\[\]])*"#
+    /// What may go with the swap. Closed on purpose: any other word may be a food to buy ("or garlic paste and ginger").
+    private static let note = #"(?:\s+(?:instead|to\s+taste|for\s+the\s+\w+|if\s+(?:needed|preferred|using|you\s+\w+))(?=\s*(?:[,;()\[\]]|$)))?"#
     /// The whole bracket, or the swap and a bracket of its own ("minced garlic (from a jar)"). Each gap is read from its start alone, so
     /// a damaged name with thousands of spaces doesn't stall a list.
-    private static let pattern = #"(?<!\s)\s*[(\[]\s*"# + swap + #"[^()\[\]]*[)\]]"#
-        + #"|(?<![\s,;/])[\s,;/]+(?:and\s?/\s?)?"# + swap + rest + #"(?:\([^()]*\))?"#
+    private static let pattern = #"(?<!\s)\s*[(\[]\s*"# + swap + note + #"\s*[)\]]"#
+        + #"|(?<![\s,;/])[\s,;/]+(?:and\s?/\s?)?"# + swap + note + #"(?:\s*\([^()]*\))?"#
 
     /// `ingredient` without its swaps; as it is when no garlic comes before one ("onion powder or garlic powder"), or a dried one,
     /// whose "dried" the buy name drops.
