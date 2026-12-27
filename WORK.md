@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-27 19:35 Inbox 🟡 Canned food (yy), ricotta, feta, brie and cooked eggs in or with a sauce keep the sauce's date: `agent/soft-cheese-in-sauce`.
 - ✅ builder agent 2026-12-27 18:35 Inbox 🟡 Garlic (h), garlic by the inch or by weight lists beside cloves: `agent/garlic-by-weight` **landed** e20d2ffd (green 52154681988 attempt 2; BACKLOG Log). Leftover `agent/garlic-by-weight`.
 - ✅ builder agent 2026-12-27 17:35 Inbox 🟡 Garlic (e), cloves with "(or 1 tsp garlic powder)" list Garlic twice beside a spoonful: `agent/garlic-or-powder` **landed** eaa96cdb (green 52146896802; BACKLOG Log). Leftover `agent/garlic-or-powder`.
 - ✅ builder agent 2026-12-27 16:35 Inbox 🟡 Garlic (b), a spoonful beside cloves of another kind lists Garlic twice: `agent/garlic-once-in-the-plan` **landed** acbefa92 (green 52140660817; BACKLOG Log). Leftover `agent/garlic-once-in-the-plan`.
