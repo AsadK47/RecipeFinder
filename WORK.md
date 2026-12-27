@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-27 13:35 Inbox 🟡 Canned food (qq), tofu filed under another aisle keeps that aisle's date: `agent/tofu-in-any-aisle`.
 - ✅ builder agent 2026-12-27 12:35 Inbox 🟡 Canned food (oo), "Firm Tofu" gets 180 days: `agent/firm-tofu-use-by` **landed** c0a2e1f3 (green 52110493166; BACKLOG Log). Leftover `agent/firm-tofu-use-by`.
 - ✅ builder agent 2026-12-27 11:35 Inbox 🟡 Canned food (jj), eggs, mozzarella and tofu take the sauce's use-by: `agent/eggs-and-tofu-with-sauce` **landed** eb731b48 (green 52105149616; BACKLOG Log). Leftover `agent/eggs-and-tofu-with-sauce`.
 - ✅ builder agent 2026-12-27 10:35 Inbox 🟡 Canned food (ee), fish and meat no keyword knows take the sauce's use-by: `agent/unlisted-food-with-sauce` **landed** 3fbf01e7 (green 52097122266; BACKLOG Log). Leftover `agent/unlisted-food-with-sauce`.
