@@ -456,13 +456,13 @@ enum CategoryClassifier {
     /// it's a jar, or names a dish sold in tins.
     static func freshFoodInPacking(_ line: String) -> (food: [String], aisle: String, isJoined: Bool)? {
         func words(_ text: String) -> [String] {
-            IngredientWordMatcher.words(in: text.replacingOccurrences(of: "[&+]", with: " and ", options: .regularExpression))
+            IngredientWordMatcher.words(in: text.replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression))
         }
         let lineWords = words(line), foodWords = words(foodClause(of: line))
         func says(_ keywords: [String], in words: [String]) -> Bool {
             keywords.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
         }
-        guard let last = foodWords.last, !namesBake(last), !says(tinnedBeanDishes, in: foodWords),
+        guard let last = foodWords.last, !namesBake(last), !isTinnedBeans(foodWords),
               // A jar in oil is still the fish or meat, never one of the oils.
               last == "oil" || !says(longLifePacks, in: lineWords) else { return nil }
         // The last "in", so "bone in chicken in hot sauce" keeps its chicken; then the first "with" or "and" that has fresh
@@ -473,15 +473,28 @@ enum CategoryClassifier {
             guard let aisle = mostSpecificCategory(in: food), freshMeatAndFishAisles.contains(aisle) else { continue }
             // "Sardines with tomato sauce" is as likely the tin.
             if foodWords[end] == "with", namesTinnedFish((food, Array(foodWords[(end + 1)...]))) { return nil }
-            return (food, aisle, foodWords[end] != "in")
+            guard foodWords[end] != "in" else { return (food, aisle, false) }
+            // "Ham and chicken with hot sauce" is chicken too, which keeps less long than ham.
+            let together = ([foodWords.count] + joins.reversed()).lazy
+                .compactMap { mostSpecificCategory(in: Array(foodWords[..<$0])) }
+                .first { freshMeatAndFishAisles.contains($0) }
+            return (food, together ?? aisle, true)
         }
         return nil
     }
 
     private static let longLifePacks = ["can", "tin", "jar", "pouch", "long life"]
-    private static let tinnedBeanDishes = [
-        "baked bean", "beans and sausage", "beans with sausage", "sausage and bean", "sausage with bean", "pork and bean",
-    ]
+
+    /// "Pork and beans in tomato sauce" is a tin; "cod in tomato sauce with baked beans" and "sausages with beans in white wine" aren't.
+    private static func isTinnedBeans(_ words: [String]) -> Bool {
+        guard let opener = words.lastIndex(of: "in") else { return false }
+        let dish = Array(words[..<opener])
+        return tinnedBeanDishes.contains { IngredientWordMatcher.matches(textWords: dish, keyword: $0) }
+            || (words[opener...].contains("tomato") && sausageAndBeans.isSuperset(of: dish.map(EnglishPlural.singular)) && dish.count > 1)
+    }
+
+    private static let tinnedBeanDishes = ["baked bean", "beans and sausage", "pork and bean"]
+    private static let sausageAndBeans: Set<String> = ["sausage", "bean", "and", "with"]
 
     private static func namesBake(_ word: String) -> Bool {
         (lastWordRules + categorizationRules).contains { aisle, keywords in

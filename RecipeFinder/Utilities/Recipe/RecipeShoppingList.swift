@@ -266,7 +266,7 @@ enum SoldInTins {
     /// What leads to another food in a name, or says there's no tin ("not canned").
     private static let otherFoodOpeners: Set<String> = ["and", "or", "with", "plus", "in", "not"]
     /// "And" said with a sign, but not the slash of "1/2".
-    fileprivate static let andSigns = #"[&+]|(?<!\d)/|/(?!\d)"#
+    static let andSigns = #"[&+]|(?<!\d)/|/(?!\d)"#
     /// How the food in a tin is cut, said before the tin or beside it ("tomatoes, chopped, canned").
     private static let cutWords = FreshCut.words.union(["peeled", "crushed", "flaked"]).subtracting(["optional"])
     /// What a note after the name may say of a tin ("sweetcorn, tinned and drained").
