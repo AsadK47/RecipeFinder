@@ -512,6 +512,7 @@ import Foundation
         ("garlic, minced, heaped, for the tarka", "garlic, large, peeled and minced", "clove", "Garlic"),
         ("garlic, minced (about 3 cloves)", "fresh garlic, for the marinade", "clove", "Garlic"),
         ("minced garlic", "garlic, crushed (8–12)", "clove", "Garlic"),
+        ("garlic, minced", "garlic, minced, per bowl", "clove", "Garlic"),
         ("coriander, finely chopped", "coriander, large, roughly torn, stems removed", "bunch", "Coriander"),
         ("fresh coriander, to serve", "fresh coriander, small (36g)", "bunch", "Coriander"),
         ("coriander, to garnish", "coriander", "bunch", "Coriander"), ("fresh mint", "mint", "bunch", "Mint"),
