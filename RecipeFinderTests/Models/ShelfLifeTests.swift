@@ -226,25 +226,26 @@ struct ShelfLifeTests {
     }
 
     @Test("Ricotta, feta, brie, camembert and mascarpone keep as the cheese in or with a sauce", arguments: [
-        ("Ricotta In Tomato Sauce", 14), ("Ricotta Cheese With Honey", 14), ("Feta With Honey", 7), ("Feta Cubes With Olive Oil", 7),
-        ("Feta In Water", 7), ("Baked Feta With Honey", 7), ("Brie With Honey", 7), ("Camembert With Cranberry Sauce", 7),
-        ("Mascarpone With Honey", 7),
+        "Ricotta In Tomato Sauce", "Ricotta Cheese With Honey", "Feta With Honey", "Feta Cubes With Olive Oil",
+        "Feta In Water", "Baked Feta With Honey", "Brie With Honey", "Camembert With Cranberry Sauce",
+        "Mascarpone With Honey",
     ])
-    func softCheeseKeepsItsOwnDate(name: String, atMost: Int) throws {
+    func softCheeseKeepsItsOwnDate(name: String) throws {
         let aisle = CategoryClassifier.categorize(name)
         #expect(aisle == "Dairy & Eggs")
-        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= atMost)
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 7)
     }
 
     @Test("Eggs and soft cheese keep their date however they're cooked or cut", arguments: [
-        ("Eggs Poached In Tomato Sauce", 21), ("Eggs Scrambled With Soy Sauce", 21), ("Eggs Mixed With Water", 21),
-        ("Eggs Fried With Soy Sauce", 21), ("Eggs Baked In Tomato Sauce", 21), ("Eggs Boiled In Soy Sauce", 21),
-        ("Feta Crumbled With Honey", 7), ("Halloumi Grilled With Honey", 7),
+        "Eggs Poached In Tomato Sauce", "Eggs Scrambled With Soy Sauce", "Eggs Mixed With Water",
+        "Eggs Fried With Soy Sauce", "Eggs Baked In Tomato Sauce", "Eggs Boiled In Soy Sauce",
+        "Eggs Simmered In Tomato Sauce", "Eggs Marinated In Soy Sauce", "Feta Crumbled With Honey",
+        "Halloumi Grilled With Honey", "Mozzarella Torn With Olive Oil", "Brie Wedges With Honey",
     ])
-    func cookedEggsAndCheeseKeepTheirOwnDate(name: String, atMost: Int) throws {
+    func cookedEggsAndCheeseKeepTheirOwnDate(name: String) throws {
         let aisle = CategoryClassifier.categorize(name)
         #expect(aisle == "Dairy & Eggs")
-        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= atMost)
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 7)
     }
 
     @Test("Rice or pasta named before eggs or soft cheese in a sauce keeps no longer than those", arguments: [
@@ -253,7 +254,7 @@ struct ShelfLifeTests {
     func grainsWithChilledFoodInASauceKeepForDays(name: String) throws {
         let aisle = CategoryClassifier.categorize(name)
         #expect(aisle == "Dairy & Eggs")
-        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 21)
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 7)
     }
 
     @Test("Bread named before soft cheese or eggs keeps for days, not as long as the honey or oil", arguments: [
@@ -264,12 +265,20 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: "Bakery")) <= 7)
     }
 
-    @Test("Soft cheese and cooked eggs in oil keep their aisle and its short date", arguments: [
-        "Feta In Olive Oil", "Feta Cubes In Olive Oil", "Ricotta In Olive Oil", "Eggs Fried In Olive Oil",
+    @Test("Soft cheese and cooked eggs in oil keep three days, or a week when their name says more", arguments: [
+        ("Ricotta In Olive Oil", 3), ("Feta Cubes In Olive Oil", 3), ("Eggs Fried In Olive Oil", 3), ("Eggs Boiled In Olive Oil", 7),
+        ("Egg Whites Fried In Olive Oil", 7), ("Smoked Feta In Olive Oil", 7),
     ])
-    func chilledFoodInOilKeepsItsAisle(name: String) {
-        #expect(CategoryClassifier.categorize(name) == "Oils & Fats")
-        #expect(shelfLife.days(name: name, category: "Oils & Fats") == 3)
+    func chilledFoodInOilKeepsForDays(name: String, atMost: Int) throws {
+        let aisle = CategoryClassifier.categorize(name)
+        #expect(aisle == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= atMost)
+    }
+
+    @Test("Feta in olive oil keeps the oils' aisle and three days")
+    func fetaInOilKeepsItsAisle() {
+        #expect(CategoryClassifier.categorize("Feta In Olive Oil") == "Oils & Fats")
+        #expect(shelfLife.days(name: "Feta In Olive Oil", category: "Oils & Fats") == 3)
     }
 
     @Test("Sauces named after soft cheese, and jars of it, keep for months", arguments: [
