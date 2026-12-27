@@ -498,20 +498,29 @@ enum GarlicClove {
 private enum GarlicSwap {
     /// Closed on purpose: in "garlic or ginger" the second is another food, and either may be the one to buy.
     private static let swap: String = {
-        let amount = #"(?:[\d½¼¾⅓⅔⅛]\S*|tspn|(?:tsp|tbsp|teaspoon|tablespoon|gram|pinch|dash)(?:s|es)?\.?|g|a|an|of|about|use|level|heaped|scant|jarred)"#
-        let garlic = #"(?:garlic\s+(?:powder|granules|paste|pur[ée]e|salt)|(?:dried|granulated|powdered|minced)\s+garlic)\b"#
-        return #"or\s+(?:\#(amount)\s+)*\#(garlic)"#
+        let amounts = [
+            #"[\d½¼¾⅓⅔⅛]\S*"#, #"\([^()]*\)"#, "one", "two", "half", "tspn", #"(?:tsp|tbsp|teaspoon|tablespoon|gram|pinch|dash)(?:es|s)?\.?"#,
+            "g", "ml", "a", "an", "of", "about", "use", "equivalent", "level", "heaped", "heaping", "rounded", "scant", "small", "big", "jarred",
+        ].joined(separator: "|")
+        let kinds = #"garlic\s+(?:powder|granules|flakes|paste|pur[ée]e|salt)|(?:dried|granulated|powdered|minced|lazy)\s+garlic"#
+        return #"or\s+(?:(?:\#(amounts))\s+)*(?:\#(kinds))\b"#
     }()
-    /// The whole bracket, or up to the next note, with a bracket of its own ("minced garlic (from a jar)").
-    private static let pattern = #"\s*[(\[]\s*"# + swap + #"[^()\[\]]*[)\]]|[\s,;/]+"# + swap + #"[^,;()\[\]]*(?:\([^()]*\))?"#
+    /// Up to the next note or the next food, which is one more thing to buy ("or garlic paste and ginger").
+    private static let rest = #"(?:(?!\s(?:and|or|plus|with)\b|\s*[&+/])[^,;()\[\]])*"#
+    /// The whole bracket, or the swap and a bracket of its own ("minced garlic (from a jar)"). Each gap is read from its start alone, so
+    /// a damaged name with thousands of spaces doesn't stall a list.
+    private static let pattern = #"(?<!\s)\s*[(\[]\s*"# + swap + #"[^()\[\]]*[)\]]"#
+        + #"|(?<![\s,;/])[\s,;/]+(?:and\s?/\s?)?"# + swap + rest + #"(?:\([^()]*\))?"#
 
-    /// `ingredient` without its swaps; as it is when no garlic comes before one ("onion powder or garlic powder").
+    /// `ingredient` without its swaps; as it is when no garlic comes before one ("onion powder or garlic powder"), or a dried one,
+    /// whose "dried" the buy name drops.
     static func removed(from ingredient: Ingredient) -> Ingredient {
         let name = ingredient.writtenName
         // First, because every food comes through here and few name garlic.
         guard name.range(of: "garlic", options: .caseInsensitive) != nil,
               let first = name.range(of: pattern, options: [.regularExpression, .caseInsensitive]),
-              IngredientWordMatcher.words(in: String(name[..<first.lowerBound])).contains("garlic") else { return ingredient }
+              case let before = IngredientWordMatcher.words(in: String(name[..<first.lowerBound])),
+              before.contains("garlic"), !before.contains("dried") else { return ingredient }
         let bought = name.replacingOccurrences(of: pattern, with: "", options: [.regularExpression, .caseInsensitive])
         return Ingredient(id: ingredient.id, baseQuantity: ingredient.baseQuantity, unit: ingredient.unit, name: bought,
                           section: ingredient.section)

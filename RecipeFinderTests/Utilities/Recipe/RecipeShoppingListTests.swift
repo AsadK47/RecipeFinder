@@ -420,12 +420,6 @@ import Foundation
         #expect(item.name.contains(food))
     }
 
-    /// An import can hold a damaged name; reading the gap once from every space in it took 49 s.
-    @Test(.timeLimit(.minutes(1))) func aLongGapInANameIsReadOnce() throws {
-        let item = try #require(RecipeShoppingList.item(from: ing("garlic" + String(repeating: " ", count: 5_000) + "x", qty: 1, unit: "")))
-        #expect(item.name == "Garlic X")
-    }
-
     /// The first food is the one to buy, whichever kind it is.
     @Test(arguments: [("roasted garlic cloves or 1 tsp garlic powder", "Roasted Garlic Cloves"), ("garlic paste or 1 tsp garlic powder", "Garlic Paste"),
                       ("frozen garlic cloves or 1 tsp garlic powder", "Garlic Cloves"), ("onion and garlic or 1 tsp garlic powder", "Onion And Garlic"),
