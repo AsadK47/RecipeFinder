@@ -189,13 +189,14 @@ struct ShelfLifeTests {
         "Firm Tofu", "Extra-Firm Tofu", "Silken Tofu", "Smoked Tofu", "Marinated Tofu Pieces", "Tofu Puffs", "Tofu, Medium Firm",
         "Block Firm Or Extra-Firm Tofu", "Tofu 280g", "Tofu With Rice", "Tofu With Kidney Beans", "Lentils And Tofu",
         "Tofu With Dried Mushrooms", "Firm Tofu And A Can Of Chickpeas", "Smoked Tofu With UHT Coconut Milk",
+        "Tofu In Cubes", "Firm Tofu Cut In Large Cubes", "Firm Tofu In Slices", "Firm Tofu, Drained And Sliced",
     ])
     func everyKindOfTofuKeepsAWeek(name: String) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 7)
     }
 
     @Test("Tofu with a food that keeps less long takes that food's date", arguments: [
-        ("Tofu With Spinach", 3), ("Spinach & Tofu", 3), ("Smoked Tofu And Edamame", 4), ("Firm Tofu With Prawns", 1),
+        ("Tofu With Spinach", 3), ("Spinach & Tofu", 3), ("Tofu With Rice And Spinach", 3), ("Smoked Tofu And Edamame", 4), ("Firm Tofu With Prawns", 1),
     ])
     func tofuTakesTheShorterDate(name: String, days: Int) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
@@ -203,8 +204,8 @@ struct ShelfLifeTests {
 
     @Test("Tofu sold to keep, and mixes made for tofu, keep for months", arguments: [
         "UHT Silken Tofu", "Silken Tofu, Long Life", "Silken Tofu (Shelf Stable)", "Dried Tofu", "Freeze-Dried Tofu", "Fermented Tofu",
-        "Preserved Tofu", "Tofu Powder", "Jar Of Tofu", "Smoked Tofu (Jar)", "Smoked Tofu In A Jar", "Tinned Tofu",
-        "Tofu Seasoning", "Tofu Marinade", "Tofu Scramble Mix",
+        "Preserved Tofu", "Tofu Powder", "Jar Of Tofu", "Smoked Tofu (Jar)", "Smoked Tofu In A Jar", "Smoked Tofu In A Jar 200g", "Tinned Tofu",
+        "Silken Tofu In Water (Long Life)", "Tofu Seasoning", "Tofu Marinade 200g", "Tofu Scramble Mix",
     ])
     func tofuSoldToKeepKeepsForMonths(name: String) throws {
         let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
