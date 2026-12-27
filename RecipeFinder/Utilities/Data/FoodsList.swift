@@ -259,6 +259,7 @@ struct FoodsList {
         "mangetout":        "Snow Peas",
         "mange tout":       "Snow Peas",
         "sweetcorn":        "Corn",
+        "garlic clove":     "Garlic",
         // Legumes
         "garbanzo beans":   "Chickpeas",
         "garbanzo":         "Chickpeas",
