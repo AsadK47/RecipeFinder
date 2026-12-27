@@ -243,6 +243,21 @@ struct RecipeStoreBundledAdditionsTests {
         #expect(seeded == nil)
     }
 
+    @Test("with only the bundled flag lost, recipes the cook deleted stay deleted")
+    func lostBundledFlagSeedsNothing() async throws {
+        let storage = try seededBeforeTheRecord()
+        let deleted = makeRecipe(name: "Bundled Dal")
+        RecipeStore.recordOfferedBundledIDs([deleted.id], in: storage)
+        storage.removeObject(forKey: "bundledRecipesSeeded_v1")
+
+        let seeded = await RecipeStore(persistence: PersistenceController(inMemory: true)).seedIfNeeded(
+            existing: [makeRecipe(name: "Nan's Pie")], storage: storage, isSyncing: false, bundled: { [deleted] }
+        )
+
+        #expect(seeded == nil)
+        #expect(storage.bool(forKey: "bundledRecipesSeeded_v1"))
+    }
+
     @Test("a Reset seeds in full, whatever a pass still running recorded or iCloud brought back")
     func resetSeedsInFull() async throws {
         let storage = try TestFixtures.storage()

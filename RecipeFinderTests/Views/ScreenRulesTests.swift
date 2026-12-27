@@ -449,6 +449,13 @@ struct ScreenRulesTests {
         let button = try #require(reset.firstRange(of: #"PrimaryButton("Reset to default""#))
         let buttonCall = reset[button.lowerBound...].prefix(400)
         #expect(!buttonCall.contains("resetToDefault()"), "Reset to default should ask first, not reset on tap")
+        // Asked for after the wipe (which would clear it) and before the load that reads it; without it a pass still
+        // running could record the bundle as offered and leave the library empty.
+        let wipe = try #require(reset.firstRange(of: "LocalStore.shared.clearAll("))
+        let fullSeed = try #require(reset.firstRange(of: "RecipeStore.requestFullSeed(in: .shared)"))
+        let load = try #require(reset.firstRange(of: "recipeStore.load()"))
+        #expect(wipe.lowerBound < fullSeed.lowerBound && fullSeed.lowerBound < load.lowerBound,
+                "Reset should wipe, ask for a full seed, then load")
     }
 
     @Test("About links the open-source licence")

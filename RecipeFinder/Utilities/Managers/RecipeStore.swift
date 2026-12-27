@@ -508,11 +508,11 @@ final class RecipeStore: RecipeStoring {
             let catalog = await Task.detached(priority: .userInitiated) { bundled() }.value
             let existingIDs = Set(existing.map(\.id))
             catalogIDs = Set(catalog.map(\.id))
-            // Flag and record both lost: a library already holding a built-in was seeded before, so the missing ones
+            // Flag and record both lost: a library already holding a bundled recipe was seeded before, so the missing ones
             // were deleted. The additions pass still offers the 20 breakfasts of 14 Dec 2026. A recovered file or a
             // Reset seeds in full.
             if !reseed, !existingIDs.isDisjoint(with: catalogIDs) {
-                Self.logger.info("Seed records missing but the library holds built-ins; not seeding again")
+                Self.logger.info("Seed records missing but the library holds bundled recipes; not seeding again")
                 storage.set(true, forKey: startersKey)
                 bundledAdditionsChecked = false
                 return await seedBundledAdditions(
@@ -532,7 +532,7 @@ final class RecipeStore: RecipeStoring {
                 storage.set(false, forKey: bundledKey)
                 bundledAdditionsChecked = false
             }
-            // The retry seeds in full too, even if iCloud has brought back a built-in by then.
+            // The retry offers the whole bundle too, even if iCloud has brought back a bundled recipe by then.
             if reseed { Self.requestFullSeed(in: storage) }
             return nil
         }
