@@ -290,6 +290,37 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
     }
 
+    @Test("Eggs and soft cheese keep their own date with nuts, seeds, pulses, noodles or cocoa", arguments: [
+        "Eggs With Walnuts", "Brie With Walnuts", "Brie And Walnuts", "Ricotta With Pistachios", "Camembert With Pecans",
+        "Feta & Pine Nuts", "Paneer With Cashews", "Halloumi With Sesame Seeds", "Halloumi In Sesame Seeds", "Eggs With Tahini",
+        "Mascarpone With Nutella", "Rice And Eggs With Cashews", "Eggs With Peanuts", "Paneer With Lentils", "Feta With Chickpeas",
+        "Feta And Chickpeas", "Eggs With Black Beans", "Eggs With Cocoa Powder",
+    ])
+    func eggsAndSoftCheeseKeepTheirDateWithCupboardFood(name: String) throws {
+        let aisle = CategoryClassifier.categorize(name)
+        #expect(aisle == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 7)
+    }
+
+    @Test("Eggs with noodles keep as long as eggs, not noodles")
+    func eggsWithNoodlesKeepAsEggs() throws {
+        #expect(try #require(shelfLife.days(name: "Eggs With Noodles", category: "Dairy & Eggs")) <= 21)
+    }
+
+    @Test("Vegetables named before soft cheese with nuts keep for days")
+    func vegetablesWithCheeseAndNutsKeepForDays() throws {
+        #expect(CategoryClassifier.categorize("Spinach And Feta With Pine Nuts") == "Produce")
+        #expect(try #require(shelfLife.days(name: "Spinach And Feta With Pine Nuts", category: "Produce")) <= 7)
+    }
+
+    @Test("Eggs sold to keep, jars, and food named after eggs or cheese still keep for months beside nuts or pulses", arguments: [
+        "Pickled Eggs With Walnuts", "Dried Egg With Walnuts", "Brie With Walnuts (Jar)", "Egg Noodles With Sesame Seeds",
+        "Mozzarella & Walnut Pesto",
+    ])
+    func foodSoldToKeepWithNutsKeepsForMonths(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
+    }
+
     @Test("Bean curd is tofu", arguments: [
         "Bean Curd", "Firm Bean Curd", "Bean Curd Puffs", "Bean Curd In Black Bean Sauce", "Bean Curd With Hot Sauce", "Bean Curd And Rice",
         "Beancurd", "Bean-Curd In Black Bean Sauce", "Bean Curds", "Soybean Curd",
