@@ -444,26 +444,40 @@ enum CategoryClassifier {
     private static let pickledFoods: Set<String> = ["gherkin", "cornichon"]
 
     /// "Tuna in spring water" and "anchovy fillets in olive oil" are a tin or a jar without saying so. Every list is closed,
-    /// because a tin keeps a year: "tuna steaks", "smoked mackerel", "salmon in olive oil" and "mackerel in soy sauce" may be fresh.
+    /// because a tin keeps a year: "tuna steaks", "smoked mackerel", "salmon in olive oil" and "sardines in water, fresh" don't.
     private static func isTinnedFish(_ line: String) -> Bool {
-        let food = foodClause(of: withoutLeadingSize(line))
-        let words = IngredientWordMatcher.words(in: food)
-        guard !food.contains(where: { "&+/".contains($0) }), let opener = words.firstIndex(of: "in") else { return false }
-        let named = words[..<opener].map(EnglishPlural.singular), packing = words[(opener + 1)...]
-        guard let fish = named.lastIndex(where: tinnedFish.contains) else { return false }
-        return wordsBeforeTinnedFish.isSuperset(of: named[..<fish])
-            && tinnedFishCuts.isSuperset(of: named[(fish + 1)...])
-            && !fishPacking.isDisjoint(with: packing) && SoldInTins.packingWords.isSuperset(of: packing)
+        var parts = withoutNotes(line).split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
+        guard let fish = parts.firstIndex(where: namesTinnedFish) else { return false }
+        parts.remove(at: fish)
+        return parts.joined().allSatisfy { word in
+            tinnedFishNotes.contains(EnglishPlural.singular(word)) || word.contains(where: \.isNumber)
+        }
     }
 
-    private static let tinnedFish: Set<String> = ["anchovy", "herring", "mackerel", "pilchard", "sardine", "tuna"]
+    private static func namesTinnedFish(_ words: [String]) -> Bool {
+        guard let opener = words.firstIndex(of: "in") else { return false }
+        let named = words[..<opener].map(EnglishPlural.singular), packing = Array(words[(opener + 1)...])
+        guard let fish = named.firstIndex(where: tinnedFish.contains) else { return false }
+        return wordsBeforeTinnedFish.isSuperset(of: named[..<fish])
+            && tinnedFishCuts.isSuperset(of: named[(fish + 1)...])
+            && SoldInTins.packingWords.isSuperset(of: packing)
+            && fishPacking.contains { IngredientWordMatcher.matches(textWords: packing, keyword: $0) }
+    }
+
+    /// Not herring, which is as often sold chilled in brine.
+    private static let tinnedFish: Set<String> = ["anchovy", "mackerel", "pilchard", "sardine", "tuna"]
+    /// Not "white": white anchovies are sold chilled.
     private static let wordsBeforeTinnedFish: Set<String> = [
-        "albacore", "skipjack", "yellowfin", "light", "white", "solid", "chunk", "skinless", "boneless", "good", "quality",
+        "albacore", "skipjack", "yellowfin", "light", "solid", "chunk", "skinless", "boneless", "and",
     ]
     /// Not "steak": tuna steaks are as often fresh.
     private static let tinnedFishCuts: Set<String> = ["chunk", "fillet", "flake", "piece", "packed"]
     /// One of these has to be there: "in sauce" or "in extra light" names no packing.
-    private static let fishPacking: Set<String> = ["oil", "water", "brine", "tomato", "juice", "juices"]
+    private static let fishPacking = ["oil", "water", "brine", "juice", "tomato sauce"]
+    /// All a line may say beside the fish, with its size: "(135g cans), drained".
+    private static let tinnedFishNotes: Set<String> = [
+        "can", "tin", "jar", "g", "oz", "drained", "undrained", "rinsed", "flaked", "finely", "chopped", "and",
+    ]
 
     /// `categorize`, but food counted in tins is Canned & Jarred: a recipe line keeps "can" in its unit, not its name.
     static func categorize(_ itemName: String, unit: String) -> String {
@@ -480,16 +494,12 @@ enum CategoryClassifier {
     /// The food without its size or what it's packed in, neither of which is the food: "(400g) tuna in olive oil" → "tuna",
     /// "tomatoes and their juice" → "tomatoes", "water-packed artichokes" → "artichokes".
     static func foodInTin(_ line: String) -> String {
-        var food = foodClause(of: withoutLeadingSize(line))
+        let unsized = line.replacingOccurrences(of: #"^\s*(\([^)]*\)\s*)+"#, with: "", options: .regularExpression)
+        var food = foodClause(of: unsized)
         for marker in [" in ", " with ", " and their ", " & their ", " and its ", " & its "] {
             if let range = food.range(of: marker) { food = String(food[..<range.lowerBound]) }
         }
         return food.replacingOccurrences(of: #"\b(water|oil|juice)[- ]packed\b"#, with: "", options: .regularExpression).trimmed
-    }
-
-    /// "(400g) (drained) tuna" → "tuna".
-    private static func withoutLeadingSize(_ line: String) -> String {
-        line.replacingOccurrences(of: #"^\s*(\([^)]*\)\s*)+"#, with: "", options: .regularExpression)
     }
 
     /// "Goose Island ale", "Coke Zero" and "gin and tonic", but not "stewed steak and ale" or "Pepsi baked beans".

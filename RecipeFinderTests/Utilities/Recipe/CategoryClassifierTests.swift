@@ -484,7 +484,10 @@ struct CategoryClassifierSpecificityTests {
         "Tuna In Spring Water", "tuna in spring water, drained", "Tuna Chunks In Brine", "Tuna In Olive Oil",
         "Anchovies In Olive Oil", "anchovy fillets in oil", "Sardines In Tomato Sauce", "Mackerel Fillets In Sunflower Oil",
         "(400g) tuna in water", "Skinless Boneless Sardines In Extra Virgin Olive Oil", "Pilchards In Tomato Sauce",
-        "Tuna In Water Or Oil", "Anchovies Packed In Oil", "sardines in their own juice", "Tuna In Its Own Juices",
+        "Tuna In Water Or Oil", "Skinless & Boneless Sardines In Olive Oil", "Yellowfin Tuna In Olive Oil",
+        "Solid Light Albacore Tuna In Water", "Chunk Light Tuna In Water", "Tuna Flakes In Brine", "Tuna Pieces In Oil",
+        "tuna chunks in brine (135g cans), drained", "tuna in water (5 oz tin), flaked", "anchovies in oil, rinsed and finely chopped",
+        "Anchovies Packed In Oil", "sardines in their own juice", "Tuna In Its Own Juices",
         "Skipjack Tuna In Brine",
     ])
     func fishInItsPackingIsATin(name: String) {
@@ -500,6 +503,10 @@ struct CategoryClassifierSpecificityTests {
         ("Chicken In Tomato Sauce", "Sauces & Condiments"), ("Chicken And Tuna In Olive Oil", "Oils & Fats"),
         ("Tuna & Sweetcorn In Brine", "Seafood"), ("Frozen Tuna In Water", "Frozen"), ("Tuna Pasta In Tomato Sauce", "Sauces & Condiments"),
         ("Mackerel In Extra Light", "Seafood"), ("Whole Mackerel In Oil", "Seafood"),
+        ("sardines in water, fresh", "Seafood"), ("(fresh) sardines in water", "Seafood"), ("(smoked) mackerel in water", "Seafood"),
+        ("mackerel fillets in water, poached", "Seafood"), ("mackerel fillets in oil, skin on", "Seafood"),
+        ("tuna in brine, chilled", "Seafood"), ("White Anchovies In Oil And Brine", "Seafood"), ("Herring In Brine", "Seafood"),
+        ("Mackerel In Tomato", "Seafood"), ("Tuna Loin In Oil", "Seafood"),
     ])
     func freshFishKeepsItsAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
