@@ -265,7 +265,7 @@ struct ShelfLifeTests {
     }
 
     @Test("Sauces named after soft cheese, and jars of it, keep for months", arguments: [
-        "Ricotta & Tomato Sauce", "Ricotta & Spinach Pasta Sauce", "Mascarpone & Tomato Pasta Sauce", "Ricotta In Tomato Sauce (Jar)",
+        "Ricotta & Tomato Sauce", "Mascarpone And Tomato Sauce", "Ricotta & Spinach Pasta Sauce", "Mascarpone & Tomato Pasta Sauce", "Ricotta In Tomato Sauce (Jar)",
         "Rice Noodles And Egg Noodles In Soy Sauce", "Rice Vinegar And Eggs In Soy Sauce",
     ])
     func saucesNamedAfterSoftCheeseKeepForMonths(name: String) throws {
