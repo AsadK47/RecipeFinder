@@ -237,7 +237,7 @@ struct ShelfLifeTests {
     @Test("Tofu keeps a week whatever cut, finish or coating its name ends with", arguments: [
         "Sesame Tofu Strips", "Sesame Tofu Nuggets", "Honey Tofu Bites", "Black Pepper Tofu Steaks", "Sesame Tofu Marinated",
         "Sesame Tofu Extra Firm", "Tofu Sesame", "Firm Tofu Or Canned Chickpeas", "Tofu Marinated In Soy Sauce",
-        "Tofu Topped With Sesame Seeds",
+        "Tofu Topped With Sesame Seeds", "Tofu Five Spice", "Canned Chickpeas Or Tofu",
     ])
     func tofuWithAnyWordAfterItKeepsAWeek(name: String) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 7)
