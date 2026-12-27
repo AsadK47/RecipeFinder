@@ -156,6 +156,15 @@ struct ShelfLifeTests {
         #expect(days <= 3)
     }
 
+    @Test("Burgers, kebabs and meat balls named with poultry or fish take its shorter date", arguments: [
+        ("Burgers (Chicken)", "Poultry"), ("Burgers, Turkey", "Poultry"), ("Kebabs (Prawn)", "Seafood"),
+        ("Turkey Meat Balls", "Poultry"), ("Chicken Meat Balls In Tomato Sauce", "Poultry"),
+    ])
+    func burgersOfPoultryOrFishKeepTheirDate(name: String, aisle: String) {
+        #expect(CategoryClassifier.categorize(name) == aisle)
+        #expect(shelfLife.days(name: name, category: aisle) == 1)
+    }
+
     @Test("Tinned kippers keep their year", arguments: [
         "Tinned Kippers", "Kippers In Oil", "Kipper Fillets In Brine", "Kippers In Tomato Sauce", "Kippers With Tomato Sauce",
     ])

@@ -571,6 +571,9 @@ struct CategoryClassifierSpecificityTests {
         ("Burgers With Cheese", "Meat"), ("Kebabs In Hot Sauce", "Meat"), ("BBQ Ribs In BBQ Sauce", "Meat"), ("Spare Ribs", "Meat"),
         ("Kidneys In Tomato Sauce", "Meat"), ("Haggis With Whisky Sauce", "Meat"), ("Meat Balls In Tomato Sauce", "Meat"),
         ("Ribs And Chicken In Hot Sauce", "Poultry"), ("Burgers (Beef)", "Meat"),
+        ("Coley", "Seafood"), ("Langoustines", "Seafood"), ("Skate Wings", "Seafood"), ("Sprats", "Seafood"), ("Turbot", "Seafood"),
+        ("Whitebait", "Seafood"), ("Whiting", "Seafood"), ("Hamburgers", "Meat"), ("Burgers And Hot Sauce", "Meat"),
+        ("Haggis And Whisky Sauce", "Meat"),
     ])
     func fishAndMeatOnceUnknownHaveAnAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
@@ -584,7 +587,10 @@ struct CategoryClassifierSpecificityTests {
         ("Veggie Burgers", "Other"), ("Vegan Kebabs", "Other"), ("Vegetarian Haggis", "Other"), ("Meat-Free Burgers", "Other"),
         ("Plant-Based Burgers", "Other"), ("Tinned Kippers", "Canned & Jarred"), ("Kippers In Tomato Sauce", "Canned & Jarred"),
         ("Kippers With Tomato Sauce", "Sauces & Condiments"), ("Haggis In A Can", "Other"),
-        ("Red Kidney", "Other"), ("Burgers, Vegan", "Other"),
+        ("Red Kidney", "Other"), ("Burgers, Vegan", "Other"), ("Meatless Burgers", "Other"),
+        ("Quorn Burgers", "Other"), ("Vegetable Burgers", "Other"), ("Falafel Burgers", "Other"), ("Fruit Kebabs", "Other"),
+        ("Burgers (Bean)", "Legumes & Pulses"), ("Ribs, Celery", "Produce"), ("Kidney And Black Beans", "Legumes & Pulses"),
+        ("Burger And Sandwich Sauce", "Sauces & Condiments"), ("Burger & Sandwich Cheese", "Dairy & Eggs"),
     ])
     func borrowedMeatWordsKeepTheirAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
