@@ -525,10 +525,10 @@ struct CategoryClassifierSpecificityTests {
         ("Marinated Anchovies In Oil", "Seafood"), ("Smoked Mackerel In Oil", "Seafood"),
         ("Salmon In Olive Oil", "Seafood"), ("White Anchovies In Vegetable Oil", "Seafood"),
         ("Tuna In Olive Oil (Chilled)", "Seafood"), ("Bone In Cod In Olive Oil", "Seafood"), ("Olive Oil", "Oils & Fats"),
-        ("Feta In Olive Oil", "Oils & Fats"), ("Fish Sauce In Olive Oil", "Oils & Fats"), ("Prawns In Brine", "Seafood"), ("Mackerel In Soy Sauce", "Sauces & Condiments"),
-        ("Tuna In Sauce", "Sauces & Condiments"), ("Mackerel In Ginger And Water", "Seafood"),
-        ("Chicken In Tomato Sauce", "Sauces & Condiments"), ("Chicken And Tuna In Olive Oil", "Oils & Fats"),
-        ("Tuna & Sweetcorn In Brine", "Seafood"), ("Frozen Tuna In Water", "Frozen"), ("Tuna Pasta In Tomato Sauce", "Sauces & Condiments"),
+        ("Feta In Olive Oil", "Oils & Fats"), ("Fish Sauce In Olive Oil", "Oils & Fats"), ("Prawns In Brine", "Seafood"), ("Mackerel In Soy Sauce", "Seafood"),
+        ("Tuna In Sauce", "Seafood"), ("Mackerel In Ginger And Water", "Seafood"),
+        ("Chicken In Tomato Sauce", "Poultry"), ("Chicken And Tuna In Olive Oil", "Poultry"),
+        ("Tuna & Sweetcorn In Brine", "Seafood"), ("Frozen Tuna In Water", "Frozen"), ("Tuna Pasta In Tomato Sauce", "Seafood"),
         ("Mackerel In Extra Light", "Seafood"), ("Whole Mackerel In Oil", "Seafood"),
         ("sardines in water, fresh", "Seafood"), ("(fresh) sardines in water", "Seafood"), ("(smoked) mackerel in water", "Seafood"),
         ("mackerel fillets in water, poached", "Seafood"), ("mackerel fillets in oil, skin on", "Seafood"),
@@ -536,6 +536,30 @@ struct CategoryClassifierSpecificityTests {
         ("Mackerel In Tomato", "Seafood"), ("Tuna Loin In Oil", "Seafood"),
     ])
     func freshFishKeepsItsAisle(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("Fresh fish or meat in a sauce, salt or stock files as the food, not what it's in", arguments: [
+        ("Cod In Hot Sauce", "Seafood"), ("Prawns In Tomato Sauce", "Seafood"), ("Salmon In Sea Salt", "Seafood"),
+        ("Cod Fillets In Butter Sauce", "Seafood"), ("Mussels In White Wine Sauce", "Seafood"),
+        ("Chicken In Black Bean Sauce", "Poultry"), ("Chicken In Coconut Milk", "Poultry"),
+        ("Chicken In Thai Red Curry Paste", "Poultry"), ("Bone In Chicken In Hot Sauce", "Poultry"),
+        ("Chicken And Mushrooms In White Sauce", "Poultry"), ("Salmon In Cream Cheese", "Seafood"),
+        ("Beef In Black Pepper", "Meat"), ("Beef In Chicken Stock", "Meat"), ("Pork In Brown Sugar", "Meat"),
+        ("Lamb In Red Wine Vinegar", "Meat"), ("Ham In Honey", "Meat"),
+    ])
+    func freshFoodInASauceKeepsItsAisle(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("A tin, a bake or a food that isn't fresh keeps its aisle beside a sauce", arguments: [
+        ("Sardines In Tomato Sauce", "Canned & Jarred"), ("Canned Salmon In Tomato Sauce", "Canned & Jarred"),
+        ("Frozen Prawns In Tomato Sauce", "Frozen"), ("Beef In Ale Pie", "Bakery"), ("Sausage In A Bun", "Bakery"),
+        ("Baked Beans And Sausages In Tomato Sauce", "Sauces & Condiments"), ("Bone In Chicken", "Poultry"),
+        ("Baked Beans In Tomato Sauce", "Sauces & Condiments"), ("Peanuts In Sea Salt", "Dried Spices & Seasonings"),
+        ("Chicken Stock In Sea Salt", "Dried Spices & Seasonings"), ("Hot Sauce", "Sauces & Condiments"),
+    ])
+    func otherFoodInASauceKeepsItsAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 }

@@ -106,8 +106,8 @@ struct ShelfLifeTests {
     }
 
     @Test("Fish that may be fresh never gets a tin's year", arguments: [
-        ("Tuna", 1), ("Mackerel Fillets", 1), ("Fresh Sardines In Olive Oil", 3), ("Tuna Steaks In Olive Oil", 3),
-        ("Salmon In Olive Oil", 3), ("Tuna In Brine, Chilled", 1),
+        ("Tuna", 1), ("Mackerel Fillets", 1), ("Fresh Sardines In Olive Oil", 1), ("Tuna Steaks In Olive Oil", 1),
+        ("Salmon In Olive Oil", 1), ("Tuna In Brine, Chilled", 1),
     ])
     func freshFishKeepsForDays(name: String, days: Int) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
@@ -115,7 +115,20 @@ struct ShelfLifeTests {
 
     @Test("Fish in oil the cook keeps with the seafood stays short")
     func fishInOilMovedToSeafoodStaysShort() {
-        #expect(shelfLife.days(name: "Tuna In Olive Oil", category: "Seafood") == 3)
+        #expect(shelfLife.days(name: "Tuna In Olive Oil", category: "Seafood") == 1)
+    }
+
+    @Test("Fresh fish or meat in a sauce keeps as long as the food, never as long as the sauce", arguments: [
+        ("Cod In Hot Sauce", "Cod"), ("Prawns In Tomato Sauce", "Prawns"), ("Salmon In Sea Salt", "Salmon"),
+        ("Mussels In White Wine Sauce", "Mussels"), ("Smoked Mackerel In Black Bean Sauce", "Smoked Mackerel"),
+        ("Chicken In Black Bean Sauce", "Chicken"), ("Chicken Thighs In Thai Red Curry Paste", "Chicken Thighs"),
+        ("Bone In Chicken In Hot Sauce", "Bone In Chicken"), ("Beef Mince In Tomato Sauce", "Beef Mince"),
+        ("Pork In Brown Sugar", "Pork"), ("Beef In Black Pepper", "Beef"),
+    ])
+    func freshFoodInASauceKeepsForDays(name: String, food: String) throws {
+        let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
+        #expect(days == shelfLife.days(name: food, category: CategoryClassifier.categorize(food)))
+        #expect(days <= 14)
     }
 
     @Test("Other food in the tins aisle keeps its own date", arguments: [
