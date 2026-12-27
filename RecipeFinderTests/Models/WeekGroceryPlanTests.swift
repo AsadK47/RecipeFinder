@@ -404,6 +404,20 @@ struct WeekGroceryPlanTests {
         }
     }
 
+    @Test("Garlic by weight or by the inch is one row with cloves and spoonfuls of it")
+    func garlicByWeightOrLengthIsOneRow() {
+        let lines = [Ingredient(baseQuantity: 1, unit: "tsp", name: "garlic, minced"),
+                     Ingredient(baseQuantity: 14.2, unit: "g", name: "garlic, cut into small triangles"),
+                     Ingredient(baseQuantity: 2, unit: "inch", name: "garlic"),
+                     Ingredient(baseQuantity: 4, unit: "cloves", name: "garlic, crushed")]
+        for ingredients in [lines, lines.reversed()] {
+            #expect(planned(ingredients).candidates.map { "\($0.name) \($0.quantity)" } == ["Garlic 9"])
+        }
+        for amount in lines[1...2] {
+            #expect(planned([lines[0], amount]).candidates.map(\.unit) == ["clove"])
+        }
+    }
+
     @Test("A spoonful stays to buy when all of the amount names another kind, or the spoonful does", arguments: [
         (["sugar"], ["sugar, brown", "sugar, brown"]), (["sugar, brown"], ["sugar", "sugar"]),
         (["sugar", "sugar, brown"], ["sugar", "sugar"]), (["sugar, brown", "sugar"], ["sugar", "sugar"]),

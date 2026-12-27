@@ -342,6 +342,53 @@ import Foundation
         #expect(item.unit == "cups")
     }
 
+    // Typed and apart from `@Test`: a table of tuples inline can time out the type checker (AGENT_LESSONS 83).
+    private typealias GarlicCase = (amount: Double, unit: String, name: String, cloves: Int)
+    nonisolated private static let garlicByWeightOrLength: [GarlicCase] = [
+        (14.2, "g", "garlic, cut into small triangles", 3), (250, "g", "garlic, minced", 50), (5, "grams", "Garlic", 1),
+        (2, "g", "garlic", 1), (11, "g", "fresh garlic, peeled", 2), (12, "g", "minced garlic", 3),
+        (1, "oz", "garlic, crushed", 6), (0.1, "kg", "garlic, whole", 20), (0.25, "lb", "garlic, finely chopped", 23),
+        (15, "g", "garlic (or 1 tsp garlic powder)", 3), (15, "g", "garlic, sliced, to serve", 3),
+        (2, "inch", "garlic", 2), (1, "inches", "garlic, grated", 1), (0.5, "inch", "garlic", 1),
+    ]
+
+    /// Garlic is bought by the head and cooked by the clove, about 5 g (`NutritionDatabase`) and an inch long.
+    @Test(arguments: garlicByWeightOrLength)
+    private func garlicByWeightOrLengthIsCountedInCloves(_ garlic: GarlicCase) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(garlic.name, qty: garlic.amount, unit: garlic.unit)))
+        #expect(item.name == "Garlic")
+        #expect(item.quantity == garlic.cloves)
+        #expect(item.unit == "clove")
+        #expect(!item.isCupboardMeasure)
+        #expect(!item.namesItsKind)
+    }
+
+    /// 25 g for 11 of 5 servings is 55.00000000000001 g, which is still 11 cloves.
+    @Test func weighedGarlicFollowsTheServings() throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("garlic", qty: 25, unit: "g"), scaleFactor: 11.0 / 5))
+        #expect(item.quantity == 11)
+        #expect(item.unit == "clove")
+    }
+
+    /// Another kind, a jar, a frozen bag or a second food isn't cloves off a fresh head.
+    @Test(arguments: ["garlic powder", "garlic granules", "garlic, dried", "smoked garlic", "garlic, smoked", "black garlic",
+                      "garlic, pickled", "frozen garlic", "garlic, frozen, chopped", "garlic, thawed", "garlic, drained",
+                      "jarred garlic", "garlic paste", "ginger garlic paste", "garlic butter", "garlic bread", "garlic chives",
+                      "wild garlic", "garlic and ginger", "garlic, ginger", "garlic sauce", "cloves", "ginger"])
+    func otherWeighedGarlicKeepsItsWeight(name: String) throws {
+        for unit in ["g", "inch"] {
+            let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 200, unit: unit)))
+            #expect(item.quantity == 200)
+            #expect(item.unit == unit)
+        }
+    }
+
+    @Test func cupsOfGarlicStayCups() throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("garlic, peeled", qty: 2, unit: "cup")))
+        #expect(item.quantity == 2)
+        #expect(item.unit == "cup")
+    }
+
     /// A size alone isn't another thing to buy.
     @Test(arguments: [("medium onion, diced", "Onion"), ("Small Onions", "Onions"), ("small to medium yellow onion", "Yellow Onion"),
                       ("large red onion, cut into 2 cm squares", "Red Onion"), ("medium tomatoes, chopped", "Tomatoes"),

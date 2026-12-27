@@ -572,6 +572,19 @@ import Foundation
         #expect(lines(collection) == ["Red Bell Pepper 3 "])
     }
 
+    @Test("Garlic by weight, by the inch, by the clove and by the spoon is one line, from the recipe page and a collection")
+    func weighedGarlicAddsUpWithCloves() throws {
+        let ingredients = [(14.2, "g"), (2, "inch"), (3, "clove"), (1, "tbsp")].map { amount, unit in
+            Ingredient(baseQuantity: amount, unit: unit, name: "garlic")
+        }
+        let page = try makeList([])
+        _ = RecipeShoppingList.add(ingredients, scaleFactor: 1, to: page)
+        #expect(lines(page) == ["Garlic 8 clove"])
+        let collection = try makeList([])
+        collection.addIngredients(from: ingredients.map { TestFixtures.recipe(ingredients: [$0]) })
+        #expect(lines(collection) == ["Garlic 8 clove"])
+    }
+
     @Test("A handful of a fresh herb covers a spoonful of its leaf, from the recipe page and a collection")
     func aHandfulCoversASpoonfulOfTheLeaf() throws {
         let ingredients = [Ingredient(baseQuantity: 1, unit: "tbsp", name: "coriander, finely chopped"),
