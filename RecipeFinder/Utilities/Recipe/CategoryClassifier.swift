@@ -395,7 +395,7 @@ enum CategoryClassifier {
                     ?? (saysDriedChilli(foodWords, in: normalized) ? "Dried Spices & Seasonings" : "Produce")
             }
             // The food's own words, then the rest of the line ("besan (gram flour)", "skinless, boneless chicken").
-            return best?.category ?? meatNamedLastAisle(foodWords, in: lineWords) ?? mostSpecificCategory(in: lineWords) ?? "Other"
+            return best?.category ?? mostSpecificCategory(in: lineWords) ?? meatNamedLastAisle(foodWords, in: lineWords) ?? "Other"
         }
     }
 
@@ -407,8 +407,15 @@ enum CategoryClassifier {
         return "Meat"
     }
 
+    /// The "burger" of "burger and sandwich sauce" or the "kidney" of "kidney and black beans": bought as food they'd be plural.
+    private static func isHalfAName(_ food: [String]) -> Bool {
+        guard let last = food.last, last != "haggis" else { return false }
+        return EnglishPlural.singular(last) == last
+    }
+
     private static let meatNamedLast: Set<String> = ["beefburger", "burger", "haggis", "hamburger", "kebab", "kidney", "rib"]
-    private static let notMeatWords = ["vegan", "vegetarian", "veggie", "meatless", "meat free", "plant based", "red kidney"]
+    private static let notMeatWords = ["vegan", "vegetarian", "veggie", "meatless", "meat free", "plant based", "quorn",
+                                       "vegetable", "falafel", "fruit", "chard", "red kidney"]
 
     /// Whether the keyword that won names a chilli: "serrano" does, and so does the "pepper" of "serrano pepper".
     private static func namesChilli(_ keyword: String, in words: [String]) -> Bool {
@@ -483,7 +490,8 @@ enum CategoryClassifier {
         let joins = foodWords.indices.filter { ["with", "and"].contains(foodWords[$0]) }
         for end in [foodWords.lastIndex(of: "in")].compactMap({ $0 }) + joins {
             let food = Array(foodWords[..<end])
-            guard let aisle = mostSpecificCategory(in: food) ?? meatNamedLastAisle(food, in: food),
+            guard let aisle = mostSpecificCategory(in: food)
+                    ?? (foodWords[end] == "and" && isHalfAName(food) ? nil : meatNamedLastAisle(food, in: food)),
                   freshMeatAndFishAisles.contains(aisle) else { continue }
             // "Sardines with tomato sauce" is as likely the tin.
             if foodWords[end] == "with", namesTinnedFish((food, Array(foodWords[(end + 1)...]))) { return nil }
@@ -734,6 +742,8 @@ enum CategoryClassifier {
 
     private static func countsAsOneWord(_ keyword: String) -> Bool {
         driedChillies.contains(keyword) || driedHerbs.contains(keyword)
+            // "Turkey meat balls" are turkey, as "turkey meatballs" are.
+            || keyword == "meat ball"
     }
 
     private static func mostSpecificMatch(in itemWords: [String]) -> (category: String, keyword: String, length: Int)? {
