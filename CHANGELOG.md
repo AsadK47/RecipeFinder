@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Garlic, milk and flour on one row · acbefa92
+- For you: when one planned recipe needs garlic by the clove and another by the spoon, "From your plan" in Groceries now shows a single Garlic row for more of your meals. Milk, flour, sugar and oil get the same tidy-up.
+- Behind the build: the new checks failed on the old code before passing on the new, and every pair of built-in recipes the change could touch was compared before and after.
+
 ## 2026-12-27 · Eggs, mozzarella and bean curd keep their own date · 77b384fc
 - For you: "eggs and black bean sauce", "mozzarella cheese in tomato sauce", "spinach and paneer in curry sauce" and bean curd now sit with the fresh food in Groceries and get the food's own use-by date At home, so "Use soon" reminds you in time.
 - Behind the build: the new checks failed on the old code before passing on the new, and about 6,000 made-up food names were compared before and after to catch any date that grew longer.
