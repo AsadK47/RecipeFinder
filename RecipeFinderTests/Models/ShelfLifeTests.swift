@@ -146,6 +146,15 @@ struct ShelfLifeTests {
         #expect(days <= 3)
     }
 
+    @Test("Meat named before poultry or fish takes their shorter date and aisle", arguments: [
+        ("Ham And Chicken", "Poultry"), ("Ham & Turkey", "Poultry"), ("Steak And Prawns", "Seafood"), ("Pork With Anchovies", "Seafood"),
+        ("Bacon And Chicken With Hot Sauce", "Poultry"), ("Bacon And Chicken In Hot Sauce", "Poultry"),
+    ])
+    func meatWithPoultryOrFishKeepsTheirDate(name: String, aisle: String) {
+        #expect(CategoryClassifier.categorize(name) == aisle)
+        #expect(shelfLife.days(name: name, category: aisle) == 1)
+    }
+
     @Test("Beans beside fresh fish or meat don't make it a tin", arguments: [
         "Cod In Tomato Sauce With Baked Beans", "Chicken In Hot Sauce And Baked Beans", "Chicken With Sausage And Beans In Tomato Sauce",
         "Fresh Sausages With Beans In Tomato Sauce", "Sausage And Bean Salad In Hot Sauce", "Sausages With Beans In White Wine",
@@ -167,7 +176,8 @@ struct ShelfLifeTests {
         "Sardines In Hot Tomato Sauce", "Sardines In Tomato Sauce And Basil", "Herring In Mustard Sauce (Jar)",
         "Jar Of Herring In Mustard Sauce", "Cod In Hot Sauce, Long Life", "Chicken Soup In A Can", "Chicken Soup In A Pouch",
         "Beans And Sausages In Tomato Sauce", "Pork And Beans In Tomato Sauce", "Sausages And Beans In Tomato Sauce",
-        "Sausages With Beans In Tomato Sauce", "Sardines With Tomato Sauce", "Chicken With Hot Sauce (Jar)",
+        "Sausages With Beans In Tomato Sauce", "Beans With Sausages In Tomato Sauce", "Baked Beans And Bacon In Tomato Sauce",
+        "Sardines With Tomato Sauce", "Chicken With Hot Sauce (Jar)",
     ])
     func packagedFoodInASauceKeepsForMonths(name: String) throws {
         let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
