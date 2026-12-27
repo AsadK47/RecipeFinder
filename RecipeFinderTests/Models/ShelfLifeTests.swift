@@ -228,7 +228,8 @@ struct ShelfLifeTests {
     @Test("Ricotta, feta, brie, camembert and mascarpone keep as the cheese in or with a sauce", arguments: [
         "Ricotta In Tomato Sauce", "Ricotta Cheese With Honey", "Feta With Honey", "Feta Cubes With Olive Oil",
         "Feta In Water", "Baked Feta With Honey", "Brie With Honey", "Camembert With Cranberry Sauce",
-        "Mascarpone With Honey",
+        "Mascarpone With Honey", "Feta With Olive Oil", "Ricotta And Honey", "Ricotta And Spinach In Tomato Sauce",
+        "Mascarpone And Mushrooms In Garlic Sauce", "Ricotta And Pasta With Tomato Sauce",
     ])
     func softCheeseKeepsItsOwnDate(name: String) throws {
         let aisle = CategoryClassifier.categorize(name)
