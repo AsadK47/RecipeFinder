@@ -596,6 +596,29 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("Eggs, soft cheese and tofu file as the food, whatever they come in or with", arguments: [
+        ("Eggs In Hot Sauce", "Dairy & Eggs"), ("Eggs With Hot Sauce", "Dairy & Eggs"), ("Eggs & Soy Sauce", "Dairy & Eggs"),
+        ("Mozzarella In Pesto", "Dairy & Eggs"), ("Mozzarella In Water", "Dairy & Eggs"), ("Burrata With Olive Oil", "Dairy & Eggs"),
+        ("Halloumi With Sweet Chilli Sauce", "Dairy & Eggs"), ("Paneer In Curry Paste", "Dairy & Eggs"),
+        ("Tofu In Black Bean Sauce", "Legumes & Pulses"), ("Tofu With Hot Sauce", "Legumes & Pulses"),
+        ("Tofu + Soy Sauce", "Legumes & Pulses"),
+    ])
+    func eggsCheeseAndTofuFileAsTheFood(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
+    @Test("Food that only starts with eggs, cheese or tofu, or comes with fresh food, keeps its aisle", arguments: [
+        ("Egg Noodles With Soy Sauce", "Sauces & Condiments"), ("Egg Fried Rice With Soy Sauce", "Sauces & Condiments"),
+        ("Egg And Mustard Dressing", "Dairy & Eggs"), ("Egg & Tomato Sauce", "Sauces & Condiments"),
+        ("Pickled Eggs In Vinegar", "Dairy & Eggs"), ("Fermented Tofu In Chilli Oil", "Oils & Fats"),
+        ("Eggs And Bacon", "Meat"), ("Eggs With Chicken In Hot Sauce", "Poultry"), ("Mozzarella And Tomatoes", "Produce"),
+        ("Butter With Sea Salt", "Dried Spices & Seasonings"), ("Cream Cheese With Sweet Chilli Sauce", "Sauces & Condiments"),
+        ("Long Life Milk", "Dairy & Eggs"), ("Frozen Tofu In Hot Sauce", "Frozen"), ("Tinned Tofu In Soy Sauce", "Canned & Jarred"),
+    ])
+    func foodNamedAfterEggsCheeseOrTofuKeepsItsAisle(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("A tin, a bake or a food that isn't fresh keeps its aisle beside a sauce", arguments: [
         ("Sardines In Tomato Sauce", "Canned & Jarred"), ("Canned Salmon In Tomato Sauce", "Canned & Jarred"),
         ("Frozen Prawns In Tomato Sauce", "Frozen"), ("Beef In Ale Pie", "Bakery"), ("Sausage In A Bun", "Bakery"),

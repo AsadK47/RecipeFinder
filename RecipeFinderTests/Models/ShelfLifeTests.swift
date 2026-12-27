@@ -156,6 +156,26 @@ struct ShelfLifeTests {
         #expect(days <= 3)
     }
 
+    @Test("Eggs, soft cheese and tofu never keep as long as their sauce, oil or water", arguments: [
+        "Eggs In Hot Sauce", "Eggs With Hot Sauce", "Eggs & Soy Sauce", "Boiled Eggs In Soy Sauce", "Eggs In Tomato Sauce And Chorizo",
+        "Mozzarella In Pesto", "Mozzarella Balls In Olive Oil", "Mozzarella In Water", "Mozzarella With Tomato Sauce",
+        "Tofu In Black Bean Sauce", "Tofu With Hot Sauce", "Tofu And Soy Sauce", "Tofu With Satay Sauce", "Tofu Puffs In Curry Paste",
+        "Smoked Tofu In Teriyaki Sauce", "Tofu And Mushrooms In Black Bean Sauce", "Burrata With Pesto", "Paneer In Curry Paste", "Egg Yolks In Soy Sauce", "Egg Whites With Hot Sauce",
+        "Halloumi With Sweet Chilli Sauce",
+    ])
+    func eggsCheeseAndTofuKeepAsTheFood(name: String) throws {
+        let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
+        #expect(days <= 7)
+    }
+
+    @Test("Eggs, cheese and tofu sold to keep, and other dairy, keep their date beside a sauce", arguments: [
+        ("Pickled Eggs In Hot Sauce", 365), ("Fermented Tofu In Hot Sauce", 365), ("Tofu In Soy Sauce (Jar)", 180), ("Butter With Sea Salt", 360),
+        ("Eggs", 21), ("Tofu", 7), ("Mozzarella", 7), ("Cream Cheese", 14), ("Butter", 30),
+    ])
+    func foodSoldToKeepKeepsItsDate(name: String, days: Int) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= days)
+    }
+
     @Test("Burgers, kebabs and meat balls named with poultry or fish take its shorter date", arguments: [
         ("Burgers (Chicken)", "Poultry"), ("Burgers, Turkey", "Poultry"), ("Kebabs (Prawn)", "Seafood"),
         ("Turkey Meat Balls", "Poultry"), ("Chicken Meat Balls In Tomato Sauce", "Poultry"),
