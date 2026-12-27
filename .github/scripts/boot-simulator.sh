@@ -23,6 +23,9 @@ echo "SIM_CACHE_HIT=${HIT:-false}" >> "$GITHUB_ENV"
 # HomeKit or location in the app). Job 156008987885 (56ec5ad5, 2026-12-20): Test cut at 660 s, load 317, modelcatalogd
 # 130-144 % (Apple Intelligence model catalogue). The app's import asks SystemLanguageModel for availability and falls
 # back to manual review when unavailable; the UI shards' import tests run with it booted out.
+# PosterBoard (wallpaper) starts 16 poster extensions at every boot. Without it the load at the end of "Host settle" was
+# 9 to 24 in 6 boot-only jobs, against 77 to 324 with it (52034827633, 2026-12-27). It lowers the load; it does not save
+# every host: UI shard 160920379783 still died in prepare. Counts: docs/DECISIONS.md "A boot without the wallpaper".
 # Tried and dropped 2026-12-26: cloudd, managedassetsd, ind, financed and familycircled, busiest in 13 stalled jobs. With
 # them out 6 of 14 jobs still died; the two that left a log were held by generativeexperiencesd, then by wallpaper extensions.
 quiet() {
@@ -35,7 +38,7 @@ quiet() {
            jetpackassetd promotedcontentd maild rapportd \
            locationd geod sharingd identityservicesd proactiveeventtrackerd facetimemessagestored corespeechd \
            sirittsd findmylocated axassetsd ScreenTimeSettingsAgent calaccessd \
-           syncdefaultsd homed routined modelcatalogd) || true
+           syncdefaultsd homed routined modelcatalogd PosterBoard) || true
   echo "Quieting: $(echo $labels)"
   for L in $labels; do
     ( for D in user/foreground system; do

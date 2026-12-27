@@ -117,6 +117,33 @@ class FreshDeviceTests(unittest.TestCase):
         self.assertEqual(self.calls(HIT="false"), ["boot 0", "bootstatus 0", "bootout 1"])
 
 
+class WallpaperTests(unittest.TestCase):
+    """PosterBoard starts 16 wallpaper extensions at every boot (probe 52032548503, 2026-12-27)."""
+
+    def test_the_wallpaper_service_is_booted_out(self):
+        tmp = tempfile.mkdtemp()
+        bindir = os.path.join(tmp, "bin")
+        os.makedirs(bindir)
+        log = os.path.join(tmp, "bootouts")
+        xcrun = """#!/usr/bin/env bash
+case "$5" in
+  list) printf 'PID\\tStatus\\tLabel\\n1\\t0\\tcom.apple.PosterBoard\\n2\\t0\\tcom.apple.SpringBoard\\n' ;;
+  bootout) echo "$6" >> "$BOOTOUTS" ;;
+esac
+"""
+        for name, text in {"xcrun": xcrun, "sysctl": "#!/usr/bin/env bash\necho '{ 1.00 1.00 1.00 }'\n"}.items():
+            with open(os.path.join(bindir, name), "w") as f:
+                f.write(text)
+            os.chmod(os.path.join(bindir, name), 0o755)
+        env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], SIM=SIM, HIT="true", BOOTOUTS=log,
+                   SIM_DIR=os.path.join(tmp, "nodevice"), GITHUB_ENV=os.path.join(tmp, "github_env"), SETTLE_LIMIT="0")
+        result = subprocess.run(["bash", SCRIPT], cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue(os.path.exists(log), "Nothing was booted out: " + result.stdout)
+        with open(log) as f:
+            self.assertEqual(sorted(f.read().split()), ["system/com.apple.PosterBoard", "user/foreground/com.apple.PosterBoard"])
+
+
 class OverloadedHostTests(unittest.TestCase):
     """13 of the 123 test jobs of 2026-12-24 to 26 left "Host settle" at load 230 to 441 and never started a test."""
 
