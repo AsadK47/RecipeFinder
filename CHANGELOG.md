@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Eggs, mozzarella and bean curd keep their own date · 77b384fc
+- For you: "eggs and black bean sauce", "mozzarella cheese in tomato sauce", "spinach and paneer in curry sauce" and bean curd now sit with the fresh food in Groceries and get the food's own use-by date At home, so "Use soon" reminds you in time.
+- Behind the build: the new checks failed on the old code before passing on the new, and about 6,000 made-up food names were compared before and after to catch any date that grew longer.
+
 ## 2026-12-27 · Tofu strips, bites and steaks keep tofu's date · f80f6dde
 - For you: sesame tofu strips, honey tofu bites, marinated tofu and more now get tofu's own use-by date At home, about a week, so "Use soon" reminds you in time.
 - Behind the build: the new checks failed on the old code before passing on the new, and a review caught "tofu with canned or cooked chickpeas" getting a tin's date before it shipped.
