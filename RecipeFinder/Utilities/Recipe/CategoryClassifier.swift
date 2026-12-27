@@ -451,20 +451,42 @@ enum CategoryClassifier {
     static func tinnedFishName(in line: String) -> String? {
         guard let tin = tinnedFish(in: line) else { return nil }
         let packing = tin.packing.filter { !["drained", "undrained", "rinsed"].contains($0) }
-        return (tin.fish + ["in"] + packing).joined(separator: " ").capitalized
+        // A buy name drops these, so "skinless sardines (in oil)" adds up with "skinless sardines in oil".
+        let fish = tin.fish.filter { !["skinless", "boneless", "and"].contains($0) }
+        return (fish + ["in"] + packing).joined(separator: " ").capitalized
     }
+
+    /// "Tuna" for a buy name of "Tuna In Oil" whose line says the fish is fresh or cooked ("tuna in oil, chilled"); else nil.
+    static func freshFishName(for buyName: String, in line: String) -> String? {
+        guard let tin = tinnedFish(in: buyName), saysFreshOrCooked(line) else { return nil }
+        return tin.fish.joined(separator: " ").capitalized
+    }
+
+    private static func saysFreshOrCooked(_ line: String) -> Bool {
+        !freshOrCookedWords.isDisjoint(with: IngredientWordMatcher.words(in: line))
+    }
+
+    /// Read from the whole line, because its notes ("for frying", "if fresh") are cut before the fish is looked for.
+    private static let freshOrCookedWords: Set<String> = [
+        "fresh", "freshly", "raw", "chilled", "sushi", "sashimi", "smoked", "marinated", "cooked", "cooking", "fried", "frying",
+        "seared", "searing", "grilled", "grilling", "roasted", "roasting", "baked", "baking", "poached", "poaching", "barbecued",
+        "skin", "gutted", "steak", "steaks",
+    ]
 
     private typealias FishTin = (fish: [String], packing: [String])
 
     private static func tinnedFish(in line: String) -> FishTin? {
-        var parts = withoutNotes(line.lowercased()).split { ",()".contains($0) }
+        guard !saysFreshOrCooked(line) else { return nil }
+        let written = line.lowercased().trimmed, unnoted = withoutNotes(written)
+        var parts = unnoted.split { ",()".contains($0) }
             .map { withoutSize(IngredientWordMatcher.words(in: String($0))) }
         let tin: FishTin
         if let whole = parts.firstIndex(where: { splitAtPacking($0).map(namesTinnedFish) == true }),
            let split = splitAtPacking(parts[whole]) {
             tin = split
             parts.remove(at: whole)
-        } else if let fish = parts.firstIndex(where: namesFishSoldInTins),
+        } else if unnoted == written, // "In olive oil for brushing" is the cook's oil.
+                  let fish = parts.firstIndex(where: namesFishSoldInTins),
                   let note = parts.firstIndex(where: { splitAtPacking($0).map { $0.fish.isEmpty && namesPacking($0.packing) } == true }),
                   let split = splitAtPacking(parts[note]) {
             tin = (parts[fish], split.packing)
@@ -504,11 +526,16 @@ enum CategoryClassifier {
             && fishPacking.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
     }
 
-    /// "tuna" for "145g tuna" and "145 g tuna".
+    /// "tuna" for "145g tuna" and "5.3 oz tuna". A length stays, because "2cm tuna chunks" are cut from fresh fish.
     private static func withoutSize(_ words: [String]) -> [String] {
-        guard words.first?.contains(where: \.isNumber) == true else { return words }
-        return Array(words.drop { $0.contains(where: \.isNumber) || ["g", "oz"].contains($0) })
+        let unsized = words.drop { $0.allSatisfy(\.isNumber) }
+        guard let first = unsized.first else { return words }
+        let unit = String(first.drop(while: \.isNumber))
+        let hasNumber = unsized.count < words.count || unit != first
+        return hasNumber && weightUnits.contains(EnglishPlural.singular(unit)) ? Array(unsized.dropFirst()) : words
     }
+
+    private static let weightUnits: Set<String> = ["g", "gram", "kg", "oz", "ounce", "lb"]
 
     /// Not herring, which is as often sold chilled in brine.
     private static let tinnedFish: Set<String> = ["anchovy", "kipper", "mackerel", "pilchard", "sardine", "sprat", "tuna"]
@@ -522,7 +549,7 @@ enum CategoryClassifier {
     private static let fishPacking = ["oil", "water", "brine", "juice", "tomato sauce"]
     /// All a line may say beside the fish, with its size: "(135g cans), drained".
     private static let tinnedFishNotes: Set<String> = [
-        "can", "tin", "jar", "g", "oz", "drained", "undrained", "rinsed", "flaked", "finely", "chopped", "and", "about",
+        "can", "tin", "jar", "g", "oz", "drained", "undrained", "rinsed", "flaked", "finely", "roughly", "chopped", "minced", "mashed", "and", "about",
     ]
 
     /// `categorize`, but food counted in tins is Canned & Jarred: a recipe line keeps "can" in its unit, not its name.

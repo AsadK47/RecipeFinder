@@ -291,11 +291,12 @@ enum SoldInTins {
     }
 
     /// "Tuna In Oil" for "tuna (packed in oil)", whose buy name drops the note, and for "oil-packed tuna", so the two add up.
-    /// nil when the buy name says "in oil" already, for fish that may be fresh, or when it's counted in cans.
+    /// "Tuna" for "tuna in oil, chilled". nil when the buy name is right already, or when it's counted in cans.
     static func packedFishName(of ingredient: Ingredient) -> String? {
+        guard RecipeShoppingList.canonicalUnitKey(ingredient.unit) != "can" else { return nil }
         let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
-        guard RecipeShoppingList.canonicalUnitKey(ingredient.unit) != "can",
-              !CategoryClassifier.isTinnedFish(plain) || IngredientWordMatcher.words(in: plain).contains("packed") else { return nil }
+        if let fresh = CategoryClassifier.freshFishName(for: plain, in: ingredient.name) { return fresh }
+        guard !CategoryClassifier.isTinnedFish(plain) || IngredientWordMatcher.words(in: plain).contains("packed") else { return nil }
         return CategoryClassifier.tinnedFishName(in: ingredient.name)
     }
 
