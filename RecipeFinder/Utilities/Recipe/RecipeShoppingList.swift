@@ -467,9 +467,13 @@ enum SpoonfulCover {
             return !(FreshHerb.isBunchOrHandful(unit)
                 ? FreshHerb.saysNoOtherKind(written, than: name) : FreshHerb.saysLeaf(written, of: name))
         }
-        let kept = IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written).lowercased())
+        let isGarlic = IngredientNormalizer.strictFoodKey(name) == garlic
+        // "garlic (or 1 tsp garlic powder)" is ordinary garlic: the bracket is what to use without it.
+        let bought = isGarlic ? written.replacingOccurrences(of: #"\(\s*or\b[^)]*\)?"#, with: "", options: [.regularExpression, .caseInsensitive])
+            : written
+        let kept = IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(bought).lowercased())
         let dropped = Set(kept).subtracting(IngredientWordMatcher.words(in: name.lowercased()))
-        if IngredientNormalizer.strictFoodKey(name) == garlic {
+        if isGarlic {
             return !dropped.allSatisfy { sameGarlicWords.contains($0) || $0.allSatisfy(\.isNumber) }
         }
         return !dropped.isSubset(of: samePurchaseWords) || saysKind(written)
