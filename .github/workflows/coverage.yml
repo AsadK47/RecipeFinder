@@ -1,61 +1,52 @@
 name: Coverage
 
-# Nightly line coverage from the unit tests, published to the "coverage" release as a text file agents can read.
-# Its own workflow: a coverage build can't reuse the Build & Test cache (it compiles from scratch, ~7 min), which
-# would push Build & Test past its 10-minute target. Not a gate; Build & Test runs every test.
-
+# THROWAWAY probe on agent/still-wallpaper-probe, never lands. Boots the cached simulator with no build and lists what
+# draws its wallpaper. In coverage.yml because Build & Test ignores that path.
 permissions:
-  contents: write   # publish coverage.txt to the "coverage" release
-
+  contents: read
 on:
-  schedule:
-    - cron: '30 3 * * *'
-  workflow_dispatch:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
+  push:
+    branches: [ 'agent/still-wallpaper-probe' ]
 jobs:
-  coverage:
-    runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
-    timeout-minutes: 45
-
+  look:
+    runs-on: xcode-27
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          fetch-depth: 0
-
-      - uses: ./.github/actions/prepare
-        timeout-minutes: 35   # under the job's 45 so a stall keeps its log
-        with:
-          coverage: 'YES'
-
-      - name: Test
-        env:
-          NSUnbufferedIO: 'YES'
+      - uses: ./.github/actions/select-xcode
+      - name: Pick simulator
         run: |
-          set -o pipefail
-          xcodebuild test-without-building -scheme RecipeFinder -destination "id=$SIM" -destination-timeout 300 -derivedDataPath DerivedData \
-            -resultBundlePath TestResults.xcresult -collect-test-diagnostics never -enableCodeCoverage YES \
-            -skip-testing:RecipeFinderUITests | tee -a xcodebuild.log
-
-      - name: Publish coverage
-        if: always() && hashFiles('TestResults.xcresult/**') != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
+          SIM=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | test("^iPhone"))][0].udid // empty')
+          XCODE=$(/usr/libexec/PlistBuddy -c 'Print :ProductBuildVersion' "$(xcode-select -p)/../version.plist")
+          RUNTIME=$(xcrun simctl list devices available -j | jq -r --arg u "$SIM" '.devices | to_entries[] | select(any(.value[]; .udid == $u)) | .key' | sed 's/.*SimRuntime\.//')
+          RB=$(xcrun simctl list runtimes -j | jq -r --arg r "$RUNTIME" '.runtimes[] | select(.identifier | endswith($r)) | .buildversion')
+          { echo "SIM=$SIM"; echo "SIM_DIR=$HOME/Library/Developer/CoreSimulator/Devices/$SIM"; echo "SIM_KEY=simulator-$XCODE-$RB-$SIM-v1"; } >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: simcache
+        with:
+          path: ${{ env.SIM_DIR }}
+          key: ${{ env.SIM_KEY }}
+      - name: Wallpaper store before the boot
+        timeout-minutes: 3
         run: |
-          {
-            echo "Coverage for ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7} ($(date -u +%F)), unit tests"
-            xcrun xccov view --report --only-targets TestResults.xcresult
-            echo
-            echo "App files, lowest coverage first:"
-            xcrun xccov view --report --json TestResults.xcresult \
-              | jq -r '.targets[] | select(.name == "RecipeFinder.app") | .files
-                       | sort_by(.lineCoverage)[] | "\(.lineCoverage * 100 | floor)%\t\(.executableLines)\t\(.path | sub(".*/RecipeFinder/"; ""))"'
-          } > coverage.txt
-          head -5 coverage.txt >> "$GITHUB_STEP_SUMMARY"
-          [ "$GITHUB_REF_NAME" = "main" ] || exit 0   # branch runs show it in the summary only
-          gh release view coverage >/dev/null 2>&1 || \
-            gh release create coverage --title "Test coverage" --notes "Nightly line coverage." --latest=false
-          gh release upload coverage coverage.txt --clobber
+          cd "$SIM_DIR/data"
+          find . \( -iname '*poster*' -o -iname '*wallpaper*' \) -not -path '*/Caches/*' 2>/dev/null | awk 'length < 260' | head -150
+          echo "== sizes"; du -sh Library/SpringBoard 2>/dev/null
+          for d in $(find Containers/Data -maxdepth 3 -name .com.apple.mobile_container_manager.metadata.plist 2>/dev/null); do
+            id=$(/usr/libexec/PlistBuddy -c 'Print :MCMMetadataIdentifier' "$d" 2>/dev/null)
+            case "$id" in *[Pp]oster*|*[Ww]allpaper*) echo "$id $(du -sh "$(dirname "$d")")"; find "$(dirname "$d")" -maxdepth 9 | head -80;; esac
+          done
+          echo "== runtime"; RT=$(xcrun simctl list runtimes -j | jq -r '.runtimes[]|.runtimeRoot' | head -1); echo "$RT"
+          find "$RT/System/Library/LaunchDaemons" "$RT/System/Library/LaunchAgents" "$RT/System/Library/NanoLaunchDaemons" 2>/dev/null | grep -i 'poster\|wallp'
+          find "$RT" -maxdepth 7 -iname '*poster*' 2>/dev/null | head -40
+      - name: Boot
+        env: { HIT: "${{ steps.simcache.outputs.cache-hit == 'true' }}" }
+        timeout-minutes: 12
+        run: .github/scripts/boot-simulator.sh & P=$!; for i in $(seq 1 30); do sleep 20; kill -0 $P 2>/dev/null || break; echo "-- $(date -u +%T) $(sysctl -n vm.loadavg)"; ps -Ao pcpu,cputime,comm -r | sed 's#/.*/##' | head -9; done; wait $P
+      - name: What draws the wallpaper
+        if: always()
+        timeout-minutes: 3
+        run: |
+          xcrun simctl spawn "$SIM" launchctl list | grep -i 'poster\|wallp\|springboard'
+          ps -Ao pid,ppid,pcpu,cputime,comm | grep -i 'poster\|wallp' | grep -v grep
+          echo "== CPU time so far"; ps -Ao cputime,comm | sed 's#/.*RuntimeRoot/.*/#sim:#' | sort -r | head -30
