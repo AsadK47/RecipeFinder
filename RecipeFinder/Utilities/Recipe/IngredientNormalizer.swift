@@ -183,13 +183,30 @@ struct IngredientNormalizer {
         }
 
         // Whole-word fallback: match a key only as a run of whole words, so "hot saucepan" isn't conflated with "hot sauce".
-        let normalizedWords = IngredientWordMatcher.words(in: normalized)
+        let normalizedWords = withoutPacking(IngredientWordMatcher.words(in: normalized))
         for entry in sortedNormalizationEntries
         where IngredientWordMatcher.matches(textWords: normalizedWords, keyword: entry.key) {
             return entry.value
         }
 
         return normalized.capitalized
+    }
+
+    /// What food is packed or cooked in, so the "in" of "bone in chicken thigh fillets" isn't read as packing.
+    private static let packings: [String] = normalizationMap.keys.filter { key in
+        ["oil", "sauce", "salt", "milk"].contains { key.hasSuffix(" " + $0) }
+    }
+
+    /// "white anchovy fillets" for "white anchovy fillets in vegetable oil": the oil after "in" isn't what's bought.
+    /// `words` as they are when no packing follows an "in", or no food comes before it.
+    private static func withoutPacking(_ words: [String]) -> [String] {
+        // The last such "in", so "bone in chicken in vegetable oil" keeps its chicken.
+        let opener = words.indices.last { index in
+            guard index > 0, words[index] == "in" else { return false }
+            let rest = Array(words[index...])
+            return packings.contains { IngredientWordMatcher.matches(textWords: rest, keyword: "in " + $0) }
+        }
+        return opener.map { Array(words[..<$0]) } ?? words
     }
 
     /// Unit spellings that are also words inside food names ("cinnamon stick", "small tin evaporated milk", "Greek fetta

@@ -154,6 +154,7 @@ struct IngredientNormalizerTests {
         (input: "artichokes in extra-virgin olive oil",         expected: "Artichokes In Extra-Virgin Olive Oil"),
         (input: "mackerel in hot sauce",                        expected: "Mackerel In Hot Sauce"),
         (input: "tofu in light and dark soy sauce",             expected: "Tofu In Light And Dark Soy Sauce"),
+        (input: "prawns in full fat coconut milk",              expected: "Prawns In Full Fat Coconut Milk"),
         (input: "peanuts roasted in sea salt",                  expected: "Peanuts Roasted In Sea Salt"),
         (input: "salmon fillet in coconut oil",                 expected: "Salmon"),
         (input: "minced garlic in vegetable oil",               expected: "Garlic"),

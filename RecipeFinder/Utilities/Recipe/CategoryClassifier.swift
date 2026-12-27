@@ -377,6 +377,7 @@ enum CategoryClassifier {
             let soldAs = soldAsWords(of: normalized)
             if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
             if isPickledJar(foodClause(of: normalized)) || isTinnedFish(normalized) { return "Canned & Jarred" }
+            if isFishInOil(foodWords) { return "Seafood" }
             // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
             let best = mostSpecificMatch(in: foodWords)
             if let lastWord = foodWords.last, let best, best.length > 1,
@@ -446,6 +447,12 @@ enum CategoryClassifier {
     /// "Tuna in spring water" and "anchovy fillets in olive oil" are a tin or a jar without saying so. Every list is closed,
     /// because a tin keeps a year: "tuna steaks", "smoked mackerel", "salmon in olive oil" and "sardines in water, fresh" don't.
     static func isTinnedFish(_ line: String) -> Bool { tinnedFish(in: line) != nil }
+
+    /// "White anchovies in olive oil": no tin, but still the fish to buy, not the oil.
+    private static func isFishInOil(_ words: [String]) -> Bool {
+        guard words.last == "oil", let opener = words.lastIndex(of: "in") else { return false }
+        return mostSpecificCategory(in: Array(words[..<opener])) == "Seafood"
+    }
 
     /// "Anchovy Fillets In Oil" for "anchovy fillets, packed in oil" or "oil-packed anchovy fillets"; nil for anything else.
     static func tinnedFishName(in line: String) -> String? {
