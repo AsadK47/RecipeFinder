@@ -267,8 +267,16 @@ enum SoldInTins {
     private static let otherFoodOpeners: Set<String> = ["and", "or", "with", "plus", "in", "not"]
     /// "And" said with a sign, but not the slash of "1/2".
     fileprivate static let andSigns = #"[&+]|(?<!\d)/|/(?!\d)"#
+    /// How the food in a tin is cut, said before the tin or beside it ("tomatoes, chopped, canned").
+    private static let cutWords = FreshCut.words.union(["peeled", "crushed", "flaked"]).subtracting(otherForms)
     /// What a note after the name may say of a tin ("sweetcorn, tinned and drained").
-    private static let noteWords: Set<String> = tinWords.union(["and", "drained", "undrained", "rinsed"])
+    private static let noteWords: Set<String> = tinWords.union(cutWords).union(["drained", "undrained", "rinsed"])
+        .subtracting(["in", "into", "or"])
+    /// What food comes in a tin with, after "in" ("canned in its own juice").
+    private static let packingWords: Set<String> = [
+        "its", "their", "own", "natural", "light", "extra", "virgin", "olive", "sunflower", "vegetable", "oil", "spring", "salted",
+        "water", "brine", "juice", "juices", "syrup", "tomato", "sauce", "or", "and", "drained", "undrained", "rinsed",
+    ]
 
     /// "Canned Whole Tomatoes" for "canned whole tomatoes, drained"; nil for any other food, for "fresh or canned", or
     /// when it's counted in cans, which says so already. "Canned" for a note's "tinned" too; "tinned tomatoes" already
@@ -277,8 +285,13 @@ enum SoldInTins {
         guard RecipeShoppingList.canonicalUnitKey(ingredient.unit) != "can",
               !tinWords.isDisjoint(with: IngredientWordMatcher.words(in: ingredient.name)) else { return nil }
         let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
-        guard !plain.isEmpty, comesInATin(plain, in: ingredient.name), wrongAisles.contains(CategoryClassifier.categorize(plain)) else { return nil }
+        guard !plain.isEmpty, comesInATin(plain, in: ingredient.name), filesInAWrongAisle(plain) else { return nil }
         return "Canned \(plain)"
+    }
+
+    /// The food decides, too, not only what it's packed in: "Tuna In Olive Oil" would file with the oils.
+    private static func filesInAWrongAisle(_ plain: String) -> Bool {
+        [plain, CategoryClassifier.foodInTin(plain.lowercased())].contains { wrongAisles.contains(CategoryClassifier.categorize($0)) }
     }
 
     /// Whether the food's name in `line`, or the note after it, says `buyName` is in a tin. In "beef mince and canned
@@ -293,8 +306,17 @@ enum SoldInTins {
             guard let opener = afterTin.firstIndex(where: otherFoodOpeners.contains) else { return true }
             return !Set(afterTin[..<opener]).isDisjoint(with: IngredientWordMatcher.words(in: buyName))
         }
-        return parts.count > 1 && noteWords.isSuperset(of: parts[1]) && !tinWords.isDisjoint(with: parts[1])
-            && otherForms.isDisjoint(with: parts.joined()) && otherFoodOpeners.isDisjoint(with: food)
+        let notes = parts.dropFirst()
+        guard otherForms.isDisjoint(with: parts.joined()), otherFoodOpeners.isDisjoint(with: withoutPacking(food)),
+              let tin = notes.firstIndex(where: { !tinWords.isDisjoint(with: $0) }) else { return false }
+        let note = withoutPacking(notes[tin])
+        return notes[..<tin].allSatisfy(cutWords.isSuperset) && noteWords.isSuperset(of: note) && !tinWords.isDisjoint(with: note)
+    }
+
+    /// "canned" for "canned in its own juice"; `words` as they are when another food may follow the "in".
+    private static func withoutPacking(_ words: [String]) -> ArraySlice<String> {
+        guard let opener = words.firstIndex(of: "in"), packingWords.isSuperset(of: words[(opener + 1)...]) else { return words[...] }
+        return words[..<opener]
     }
 }
 

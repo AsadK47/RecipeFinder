@@ -457,7 +457,7 @@ enum CategoryClassifier {
 
     /// The food without its size or what it's packed in, neither of which is the food: "(400g) tuna in olive oil" → "tuna",
     /// "tomatoes and their juice" → "tomatoes", "water-packed artichokes" → "artichokes".
-    private static func foodInTin(_ line: String) -> String {
+    static func foodInTin(_ line: String) -> String {
         let unsized = line.replacingOccurrences(of: #"^\s*(\([^)]*\)\s*)+"#, with: "", options: .regularExpression)
         var food = foodClause(of: unsized)
         for marker in [" in ", " with ", " and their ", " & their ", " and its ", " & its "] {
