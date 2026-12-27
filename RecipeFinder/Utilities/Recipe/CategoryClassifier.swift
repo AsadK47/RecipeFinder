@@ -529,7 +529,8 @@ enum CategoryClassifier {
         return ([first.keyword] + chilled.food, first.category, true)
     }
 
-    /// Whether the "and" at `index` joins a food to another. The one of "M&S brie" or "Marks & Spencer brie" is in the shop's name.
+    /// Whether the "and" at `index` joins a food to another. In "M&S brie" or "free range & organic eggs" no
+    /// food comes before it, so the cheese or eggs after it are read. A word no keyword knows ("crackers") only makes the date shorter.
     private static func isAndAfterFood(_ index: Int, in words: [String]) -> Bool {
         words[index] == "and" && mostSpecificMatch(in: Array(words[..<index])) != nil
     }

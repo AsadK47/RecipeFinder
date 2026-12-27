@@ -294,6 +294,14 @@ struct ShelfLifeTests {
         #expect(days <= 21)
     }
 
+    @Test("Words before an \"and\" that name no food don't hide the eggs or cheese", arguments: [
+        "Free Range & Organic Eggs With Walnuts", "Crackers And Brie With Walnuts",
+    ])
+    func wordsThatNameNoFoodKeepTheFoodsDate(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(shelfLife.days(name: name, category: "Dairy & Eggs") == 7)
+    }
+
     @Test("A shop's name with an \"and\" doesn't hide the vegetables before the cheese")
     func shopNameBeforeVegetablesAndCheeseKeepsForDays() throws {
         let name = "M&S Spinach & Paneer In Curry Sauce"
