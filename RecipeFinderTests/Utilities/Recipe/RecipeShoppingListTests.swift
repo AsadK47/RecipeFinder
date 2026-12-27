@@ -384,7 +384,8 @@ import Foundation
                       "or 1-2 tsp granulated garlic", "OR 1 TSP GARLIC POWDER", "or 1tsp garlic powder", ", crushed or 1 tsp garlic powder",
                       "or 1 tsp garlic powder, crushed", ", crushed (or 1 tsp garlic paste)", "or 1 tsp dried garlic", "/ or 1 tsp garlic powder",
                       "or use 1 tsp garlic powder", "or 1 tsp garlic powder, or 1 tsp garlic granules", "or 1 teaspoon jarred minced garlic",
-                      "or 2 tsp minced garlic (from a jar)", "(3 cloves or 1 tsp garlic powder)", "or  1\u{00A0}tsp garlic powder"])
+                      "or 2 tsp minced garlic (from a jar)", "(3 cloves or 1 tsp garlic powder)", "or 1 tsp garlic powder instead", "or 1 tsp garlic powder for the rub",
+                      "or 1 tsp garlic powder if you prefer", "or 1 tsp garlic salt to taste, crushed", "[or two tsp garlic powder instead]", "or  1\u{00A0}tsp garlic powder"])
     func garlicWithASwapIsListedAsGarlic(swap: String) throws {
         for (unit, name) in [("", "garlic cloves"), ("clove", "garlic"), ("clove", "garlic, minced")] {
             let item = try #require(RecipeShoppingList.item(from: ing("\(name) \(swap)", qty: 3, unit: unit)))
@@ -414,7 +415,10 @@ import Foundation
                       ("garlic or granulated garlic and onion powder", "Onion Powder"), ("garlic cloves or garlic paste plus ginger", "Ginger"),
                       ("garlic cloves or garlic paste & ginger", "Ginger"), ("garlic cloves or garlic paste + ginger", "Ginger"),
                       ("garlic cloves or garlic paste/ginger", "Ginger"), ("garlic cloves or garlic paste with ginger", "Ginger"),
-                      ("garlic cloves or 1 tsp garlic powder and 1 onion", "Onion"), ("garlic cloves or garlic paste or shallots", "Shallots")])
+                      ("garlic cloves or 1 tsp garlic powder and 1 onion", "Onion"), ("garlic cloves or garlic paste or shallots", "Shallots"),
+                      ("garlic cloves or garlic paste - 1 onion", "Onion"), ("garlic or garlic salt chicken wings", "Chicken Wings"),
+                      ("garlic or lazy garlic bread", "Bread"), ("garlic or garlic paste then ginger", "Ginger"),
+                      ("garlic or garlic paste for the ginger and rice", "Rice"), ("garlic [or garlic paste and ginger]", "Ginger")])
     func aFoodAfterTheSwapStaysOnTheLine(name: String, food: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 3, unit: "")))
         #expect(item.name.contains(food))
