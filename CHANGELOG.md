@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Fish packed in oil, on the right shelf · 84930090
+- For you: recipe lines like "anchovies, packed in oil", "oil-packed tuna" and "tuna (in spring water)" now list with the tins in Groceries, and fish marked fresh, chilled or for frying stays at the fish counter.
+- Behind the build: 26 example lines failed on the old code before passing on the new, and two reviews caught three ways fresh fish could have been taken for a tin.
+
 ## 2026-12-27 · Tinned fish keeps like a tin · 5b176583
 - For you: tuna, anchovies, sardines and mackerel in oil now get a use-by date to match a tin when you put them away, so "Use soon" points you to the food that needs eating first.
 - Behind the build: three checks failed on the old code before passing on the new, and two reviews had us add one more so other jars keep their own dates.
