@@ -204,7 +204,15 @@ import Foundation
                       ("tuna, canned in water or oil", "Canned Tuna"), ("tuna, canned in water and drained", "Canned Tuna"),
                       ("tuna in olive oil, canned", "Canned Tuna In Olive Oil"), ("pineapple (canned in its own juice)", "Canned Pineapple"),
                       ("tomatoes, canned whole", "Canned Tomatoes"), ("tomatoes, canned and chopped", "Canned Tomatoes"),
-                      ("tomatoes, chopped, canned", "Canned Tomatoes"), ("peaches, cut in half, canned in light syrup", "Canned Peaches")])
+                      ("tomatoes, chopped, canned", "Canned Tomatoes"), ("peaches, cut in half, canned in light syrup", "Canned Peaches"),
+                      ("pineapple, canned in heavy syrup", "Canned Pineapple"), ("peaches, canned in fruit juice", "Canned Peaches"),
+                      ("sardines, canned in soybean oil", "Canned Sardines"), ("tuna, canned in extra virgin olive oil", "Canned Tuna"),
+                      ("tuna, canned in sunflower or vegetable oil", "Canned Tuna"), ("tuna, canned in salted spring water", "Canned Tuna"),
+                      ("salmon, canned in brine, drained", "Canned Salmon"), ("mackerel, canned in tomato sauce", "Canned Mackerel"),
+                      ("tomatoes, canned in their natural juices", "Canned Tomatoes"), ("tomatoes, canned in juice, undrained", "Canned Tomatoes"),
+                      ("tomatoes, crushed, tinned", "Canned Tomatoes"), ("tomatoes, peeled, canned, drained", "Canned Tomatoes"),
+                      ("tuna, flaked, canned in water and rinsed", "Canned Tuna"),
+                      ("canned lentil soup with ham", "Canned Lentil Soup With Ham")])
     func cannedFoodIsNamedCannedWhateverItsPackedIn(written: String, listed: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 200, unit: "g")))
         #expect(item.name == listed)
@@ -217,7 +225,11 @@ import Foundation
                       ("tuna, not canned in oil", "Tuna"), ("tomatoes, fresh, not canned", "Tomatoes"),
                       ("prawns in garlic, canned tomatoes", "Prawns In Garlic"), ("tomatoes, roasted, with canned beans", "Tomatoes"),
                       ("chickpeas, canned in water", "Chickpeas"), ("canned chickpeas in water", "Chickpeas In Water"),
-                      ("tuna in olive oil", "Tuna In Olive Oil")])
+                      ("tuna in olive oil", "Tuna In Olive Oil"), ("tomatoes, chopped (canned optional)", "Tomatoes"),
+                      ("onions, diced, canned, chopped tomatoes", "Onions"), ("chicken, diced, canned (tomatoes)", "Chicken"),
+                      ("mushrooms, chopped or canned", "Mushrooms"), ("beef and carrots, canned", "Beef And Carrots"),
+                      ("tomatoes, roasted, canned", "Tomatoes"), ("beef, canned in red wine", "Beef"),
+                      ("tuna in salad, canned", "Tuna In Salad")])
     func aTinNamedInANoteIsNotAlwaysTheFoods(written: String, listed: String) throws {
         #expect(try #require(RecipeShoppingList.item(from: ing(written, qty: 200, unit: "g"))).name == listed)
     }

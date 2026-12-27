@@ -268,14 +268,15 @@ enum SoldInTins {
     /// "And" said with a sign, but not the slash of "1/2".
     fileprivate static let andSigns = #"[&+]|(?<!\d)/|/(?!\d)"#
     /// How the food in a tin is cut, said before the tin or beside it ("tomatoes, chopped, canned").
-    private static let cutWords = FreshCut.words.union(["peeled", "crushed", "flaked"]).subtracting(otherForms)
+    private static let cutWords = FreshCut.words.union(["peeled", "crushed", "flaked"]).subtracting(["optional"])
     /// What a note after the name may say of a tin ("sweetcorn, tinned and drained").
     private static let noteWords: Set<String> = tinWords.union(cutWords).union(["drained", "undrained", "rinsed"])
         .subtracting(["in", "into", "or"])
     /// What food comes in a tin with, after "in" ("canned in its own juice").
     private static let packingWords: Set<String> = [
-        "its", "their", "own", "natural", "light", "extra", "virgin", "olive", "sunflower", "vegetable", "oil", "spring", "salted",
-        "water", "brine", "juice", "juices", "syrup", "tomato", "sauce", "or", "and", "drained", "undrained", "rinsed",
+        "its", "their", "own", "natural", "light", "heavy", "extra", "virgin",
+        "olive", "sunflower", "vegetable", "soybean", "oil", "spring", "salted",
+        "water", "brine", "fruit", "juice", "juices", "syrup", "tomato", "sauce", "or", "and", "drained", "undrained", "rinsed",
     ]
 
     /// "Canned Whole Tomatoes" for "canned whole tomatoes, drained"; nil for any other food, for "fresh or canned", or
@@ -309,8 +310,10 @@ enum SoldInTins {
         let notes = parts.dropFirst()
         guard otherForms.isDisjoint(with: parts.joined()), otherFoodOpeners.isDisjoint(with: withoutPacking(food)),
               let tin = notes.firstIndex(where: { !tinWords.isDisjoint(with: $0) }) else { return false }
-        let note = withoutPacking(notes[tin])
-        return notes[..<tin].allSatisfy(cutWords.isSuperset) && noteWords.isSuperset(of: note) && !tinWords.isDisjoint(with: note)
+        // Later in the line, the tin may be another food's ("onions, diced, canned, chopped tomatoes"), so every note has to fit.
+        let saysOnlyThisFood = tin == notes.startIndex
+            || notes[..<tin].allSatisfy(cutWords.isSuperset) && notes[(tin + 1)...].allSatisfy(noteWords.isSuperset)
+        return saysOnlyThisFood && noteWords.isSuperset(of: withoutPacking(notes[tin]))
     }
 
     /// "canned" for "canned in its own juice"; `words` as they are when another food may follow the "in".
