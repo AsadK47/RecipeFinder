@@ -290,9 +290,10 @@ enum CategoryClassifier {
     private static let spellingVariants = [("chilli", "chili"), ("chillies", "chilies"), ("yoghurt", "yogurt"),
                                            ("jalapeno", "jalapeño"), ("jalapenos", "jalapeños")]
 
-    /// "Firm tofu" for "firm bean curd". Not red bean curd, which is fermented, nor the sheets, sticks and skins, which are dried.
+    /// "Firm tofu" for "firm bean curd". Not red or stinky bean curd, which is fermented, nor the sheets, sticks,
+    /// skins, knots and rolls, which are dried.
     static func namingBeanCurdTofu(_ line: String) -> String {
-        line.replacingOccurrences(of: #"(?<!\bred )\bbean curd\b(?! (sheet|stick|skin)s?\b)"#, with: "tofu", options: [.regularExpression, .caseInsensitive])
+        line.replacingOccurrences(of: #"(?<!\b(red|stinky)[\s-]{1,2})\b(soy)?bean[\s-]*curds?\b(?![\s-]+(sheet|stick|skin|knot|roll)s?\b)"#, with: "tofu", options: [.regularExpression, .caseInsensitive])
     }
 
     /// The last word names the food, whatever comes before it: "peanut butter cookies" are a bake, "red pepper paste" a paste.
@@ -518,8 +519,10 @@ enum CategoryClassifier {
     /// The "spinach" of "spinach and paneer in curry sauce", in its own aisle, as "spinach and paneer" is. Both foods are
     /// returned, because either may keep less long.
     private static func freshFoodBeforeChilled(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
-        guard let and = words.firstIndex(of: "and"), !isSoldToKeep(Array(words[..<and])),
+        guard let and = words.firstIndex(of: "and"), !isSoldToKeep(Array(words[..<and])), let last = words[..<and].last,
               let first = mostSpecificMatch(in: Array(words[..<and])), freshAisles.contains(first.category),
+              // "Tomato ketchup" and "garlic granules" aren't the vegetable.
+              last == "leaves" || IngredientWordMatcher.matches(textWords: [last], keyword: lastWord(of: first.keyword)),
               let chilled = chilledFoodInPacking(Array(words[(and + 1)...])) else { return nil }
         return ([first.keyword] + chilled.food, first.category, true)
     }
@@ -537,7 +540,7 @@ enum CategoryClassifier {
                 || EnglishPlural.singular(last) == match.keyword else { return nil }
         var packing = Array(words[(end + 1)...])
         // "Eggs and black bean sauce" is both: a sauce named after them would say "egg".
-        let isEggsAndSauce = last == "eggs" && (packing.contains("sauce") || packing.contains("paste"))
+        let isEggsAndSauce = ["eggs", "yolks", "whites"].contains(last) && (packing.contains("sauce") || packing.contains("paste"))
         if words[end] == "and", !isEggsAndSauce, !isPlainCondiment(packing) {
             // "Mozzarella & tomato pasta sauce" is the sauce, but "tofu and mushrooms in black bean sauce" isn't.
             guard let opener = packing.firstIndex(where: { ["in", "with"].contains($0) }) else { return nil }
