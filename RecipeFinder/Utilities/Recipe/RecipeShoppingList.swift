@@ -273,7 +273,7 @@ enum SoldInTins {
     private static let noteWords: Set<String> = tinWords.union(cutWords).union(["drained", "undrained", "rinsed"])
         .subtracting(["in", "into", "or"])
     /// What food comes in a tin with, after "in" ("canned in its own juice").
-    private static let packingWords: Set<String> = [
+    static let packingWords: Set<String> = [
         "its", "their", "own", "natural", "light", "heavy", "extra", "virgin",
         "olive", "sunflower", "vegetable", "soybean", "oil", "spring", "salted",
         "water", "brine", "fruit", "juice", "juices", "syrup", "tomato", "sauce", "or", "and", "drained", "undrained", "rinsed",

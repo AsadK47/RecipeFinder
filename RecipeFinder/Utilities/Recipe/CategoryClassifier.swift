@@ -376,7 +376,7 @@ enum CategoryClassifier {
             // How it's sold decides first: in the food's name or a part that says only that ("prawns, frozen, peeled").
             let soldAs = soldAsWords(of: normalized)
             if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
-            if isPickledJar(foodClause(of: normalized)) { return "Canned & Jarred" }
+            if isPickledJar(foodClause(of: normalized)) || isTinnedFish(normalized) { return "Canned & Jarred" }
             // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
             let best = mostSpecificMatch(in: foodWords)
             if let lastWord = foodWords.last, let best, best.length > 1,
@@ -443,6 +443,28 @@ enum CategoryClassifier {
     /// Vegetables sold pickled that no fresh keyword knows.
     private static let pickledFoods: Set<String> = ["gherkin", "cornichon"]
 
+    /// "Tuna in spring water" and "anchovy fillets in olive oil" are a tin or a jar without saying so. Every list is closed,
+    /// because a tin keeps a year: "tuna steaks", "smoked mackerel", "salmon in olive oil" and "mackerel in soy sauce" may be fresh.
+    private static func isTinnedFish(_ line: String) -> Bool {
+        let food = foodClause(of: withoutLeadingSize(line))
+        let words = IngredientWordMatcher.words(in: food)
+        guard !food.contains(where: { "&+/".contains($0) }), let opener = words.firstIndex(of: "in") else { return false }
+        let named = words[..<opener].map(EnglishPlural.singular), packing = words[(opener + 1)...]
+        guard let fish = named.lastIndex(where: tinnedFish.contains) else { return false }
+        return wordsBeforeTinnedFish.isSuperset(of: named[..<fish])
+            && tinnedFishCuts.isSuperset(of: named[(fish + 1)...])
+            && !fishPacking.isDisjoint(with: packing) && SoldInTins.packingWords.isSuperset(of: packing)
+    }
+
+    private static let tinnedFish: Set<String> = ["anchovy", "herring", "mackerel", "pilchard", "sardine", "tuna"]
+    private static let wordsBeforeTinnedFish: Set<String> = [
+        "albacore", "skipjack", "yellowfin", "light", "white", "solid", "chunk", "skinless", "boneless", "good", "quality",
+    ]
+    /// Not "steak": tuna steaks are as often fresh.
+    private static let tinnedFishCuts: Set<String> = ["chunk", "fillet", "flake", "piece", "packed"]
+    /// One of these has to be there: "in sauce" or "in extra light" names no packing.
+    private static let fishPacking: Set<String> = ["oil", "water", "brine", "tomato", "juice", "juices"]
+
     /// `categorize`, but food counted in tins is Canned & Jarred: a recipe line keeps "can" in its unit, not its name.
     static func categorize(_ itemName: String, unit: String) -> String {
         guard RecipeShoppingList.canonicalUnitKey(unit) == "can" else { return categorize(itemName) }
@@ -458,12 +480,16 @@ enum CategoryClassifier {
     /// The food without its size or what it's packed in, neither of which is the food: "(400g) tuna in olive oil" → "tuna",
     /// "tomatoes and their juice" → "tomatoes", "water-packed artichokes" → "artichokes".
     static func foodInTin(_ line: String) -> String {
-        let unsized = line.replacingOccurrences(of: #"^\s*(\([^)]*\)\s*)+"#, with: "", options: .regularExpression)
-        var food = foodClause(of: unsized)
+        var food = foodClause(of: withoutLeadingSize(line))
         for marker in [" in ", " with ", " and their ", " & their ", " and its ", " & its "] {
             if let range = food.range(of: marker) { food = String(food[..<range.lowerBound]) }
         }
         return food.replacingOccurrences(of: #"\b(water|oil|juice)[- ]packed\b"#, with: "", options: .regularExpression).trimmed
+    }
+
+    /// "(400g) (drained) tuna" → "tuna".
+    private static func withoutLeadingSize(_ line: String) -> String {
+        line.replacingOccurrences(of: #"^\s*(\([^)]*\)\s*)+"#, with: "", options: .regularExpression)
     }
 
     /// "Goose Island ale", "Coke Zero" and "gin and tonic", but not "stewed steak and ale" or "Pepsi baked beans".
