@@ -196,33 +196,6 @@ import Foundation
     }
 
     /// What the food is packed in, or how it's cut, is no reason to list it as fresh, or with the oils and the drinks.
-    @Test("Fish keeps what it's packed in, so it lists with the tins", arguments: [
-        ("anchovies, packed in oil", "Anchovies In Oil"), ("anchovy fillets (in olive oil), drained", "Anchovy Fillets In Olive Oil"),
-        ("tuna (in spring water)", "Tuna In Spring Water"), ("oil-packed tuna", "Tuna In Oil"),
-        ("tuna (in water drained)", "Tuna In Water"), ("145g oil-packed anchovies, chopped", "Anchovies In Oil"),
-        ("sardines in canola oil", "Sardines In Canola Oil"), ("sardines in vegetable oil", "Sardines In Vegetable Oil"),
-        ("tuna chunks in brine, drained", "Tuna Chunks In Brine"), ("anchovies packed in oil", "Anchovies In Oil"),
-        ("skinless & boneless sardines in olive oil", "Sardines In Olive Oil"),
-    ])
-    func packedFishListsWithTheTins(line: String, name: String) throws {
-        let item = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: 145, unit: "g", name: line)))
-        #expect(item.name == name)
-        #expect(CategoryClassifier.categorize(item.name) == "Canned & Jarred")
-    }
-
-    @Test("Fish that isn't a tin keeps its plain name", arguments: [
-        ("tuna (packed in oil), seared", "Tuna"), ("fresh tuna, packed in oil", "Tuna"), ("tuna, marinated in oil", "Tuna"),
-        ("tuna", "Tuna"), ("tuna, canned in water", "Canned Tuna"),
-    ])
-    func fishBesideItsOilKeepsItsName(line: String, name: String) {
-        #expect(RecipeShoppingList.item(from: Ingredient(baseQuantity: 145, unit: "g", name: line))?.name == name)
-    }
-
-    @Test("Fish counted in cans says so already, so its name stays plain")
-    func packedFishByTheCanKeepsItsName() {
-        #expect(RecipeShoppingList.item(from: Ingredient(baseQuantity: 2, unit: "can", name: "tuna (in spring water)"))?.name == "Tuna")
-    }
-
     @Test(arguments: [("canned tuna in olive oil", "Canned Tuna In Olive Oil"), ("canned pineapple in juice", "Canned Pineapple In Juice"),
                       ("canned whole tomatoes in juice", "Canned Whole Tomatoes In Juice"),
                       ("canned tomatoes with their juices", "Canned Tomatoes With Their Juices"),
@@ -244,6 +217,38 @@ import Foundation
         let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 200, unit: "g")))
         #expect(item.name == listed)
         #expect(CategoryClassifier.categorize(item.name, unit: item.unit) == "Canned & Jarred")
+    }
+
+    @Test("Fish keeps what it's packed in, so it lists with the tins", arguments: [
+        ("anchovies, packed in oil", "Anchovies In Oil"), ("anchovy fillets (in olive oil), drained", "Anchovy Fillets In Olive Oil"),
+        ("tuna (in spring water)", "Tuna In Spring Water"), ("oil-packed tuna", "Tuna In Oil"),
+        ("tuna (in water drained)", "Tuna In Water"), ("145g oil-packed anchovies, chopped", "Anchovies In Oil"),
+        ("sardines in canola oil", "Sardines In Canola Oil"), ("sardines in vegetable oil", "Sardines In Vegetable Oil"),
+        ("tuna chunks in brine, drained", "Tuna Chunks In Brine"), ("anchovies packed in oil", "Anchovies In Oil"),
+        ("skinless & boneless sardines in olive oil", "Sardines In Olive Oil"),
+        ("skinless and boneless sardines (in olive oil)", "Sardines In Olive Oil"),
+        ("oil-packed anchovy fillets, minced", "Anchovy Fillets In Oil"), ("Tuna (In Water, Rinsed)", "Tuna In Water"),
+    ])
+    func packedFishListsWithTheTins(line: String, name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: 145, unit: "g", name: line)))
+        #expect(item.name == name)
+        #expect(CategoryClassifier.categorize(item.name) == "Canned & Jarred")
+    }
+
+    @Test("Fish that isn't a tin keeps its plain name", arguments: [
+        ("tuna (packed in oil), seared", "Tuna"), ("fresh tuna, packed in oil", "Tuna"), ("tuna, marinated in oil", "Tuna"),
+        ("tuna", "Tuna"), ("tuna, canned in water", "Canned Tuna"), ("oil-packed tuna, chilled", "Tuna"),
+        ("fresh oil-packed tuna", "Tuna"), ("fresh sardines in rapeseed oil", "Sardines"), ("fresh sprats in oil", "Sprats"),
+        ("mackerel fillets in oil, skin on", "Mackerel Fillets"),
+        ("tuna in olive oil, chilled", "Tuna"), ("sardines, in oil for frying", "Sardines"),
+    ])
+    func fishBesideItsOilKeepsItsName(line: String, name: String) {
+        #expect(RecipeShoppingList.item(from: Ingredient(baseQuantity: 145, unit: "g", name: line))?.name == name)
+    }
+
+    @Test("Fish counted in cans says so already, so its name stays plain")
+    func packedFishByTheCanKeepsItsName() {
+        #expect(RecipeShoppingList.item(from: Ingredient(baseQuantity: 2, unit: "can", name: "tuna (in spring water)"))?.name == "Tuna")
     }
 
     /// The tin is another food's, fresh does too, or the plain name has its own aisle.

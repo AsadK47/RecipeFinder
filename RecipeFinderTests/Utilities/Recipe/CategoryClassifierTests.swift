@@ -499,6 +499,7 @@ struct CategoryClassifierSpecificityTests {
         "tuna (in spring water)", "tuna, in brine, drained", "tuna (about 200g), packed in water",
         "oil-packed tuna", "oil packed anchovy fillets, chopped", "olive oil-packed tuna", "145g oil-packed tuna",
         "145g tuna in brine", "145 g tuna in spring water", "12 oz tuna, in water",
+        "5 ounce tuna in oil", "145 grams tuna in oil", "5.3 oz tuna in water", "water-packed tuna", "brine-packed sardines",
         "Tuna In Rapeseed Oil", "sardines in canola oil", "Sprats In Oil", "Kippers In Oil", "kipper fillets in brine",
     ])
     func fishPackedInOilOrWaterIsATin(name: String) {
@@ -509,7 +510,10 @@ struct CategoryClassifierSpecificityTests {
         "tuna, packed in ice", "tuna (packed in oil), seared", "fresh tuna, packed in oil", "tuna steaks (in oil)",
         "smoked mackerel, in oil", "tuna, marinated in oil", "sardines, fried in oil", "oil-packed tuna steaks",
         "water-packed salmon", "oil-packed tuna, chilled", "tuna, packed", "145g tuna", "sprats", "kippers",
-        "3 day old tuna in water", "tuna, in water chestnuts",
+        "3 day old tuna in water", "tuna, in water chestnuts", "sardines, in oil for frying", "tuna, in olive oil for searing",
+        "tuna (packed in water) for searing, fresh", "sardines, in oil if fresh", "sardines in oil for frying",
+        "2cm tuna chunks, in olive oil", "1inch tuna pieces, in olive oil", "2 kg mackerel, skin on, in oil",
+        "tuna, grilled, in oil", "tuna, marinated, packed in oil",
     ])
     func fishBesideItsOilIsNotATin(name: String) {
         #expect(CategoryClassifier.categorize(name) != "Canned & Jarred")
