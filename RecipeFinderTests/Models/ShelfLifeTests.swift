@@ -185,6 +185,37 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= days)
     }
 
+    @Test("Tofu keeps a week, whatever kind it is", arguments: [
+        "Firm Tofu", "Extra-Firm Tofu", "Silken Tofu", "Smoked Tofu", "Marinated Tofu Pieces", "Tofu Puffs", "Tofu, Medium Firm",
+        "Block Firm Or Extra-Firm Tofu", "Tofu 280g", "Tofu With Rice", "Tofu With Kidney Beans", "Lentils And Tofu",
+        "Tofu With Dried Mushrooms", "Firm Tofu And A Can Of Chickpeas", "Smoked Tofu With UHT Coconut Milk",
+    ])
+    func everyKindOfTofuKeepsAWeek(name: String) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 7)
+    }
+
+    @Test("Tofu with a food that keeps less long takes that food's date", arguments: [
+        ("Tofu With Spinach", 3), ("Spinach & Tofu", 3), ("Smoked Tofu And Edamame", 4), ("Firm Tofu With Prawns", 1),
+    ])
+    func tofuTakesTheShorterDate(name: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
+    }
+
+    @Test("Tofu sold to keep, and mixes made for tofu, keep for months", arguments: [
+        "UHT Silken Tofu", "Silken Tofu, Long Life", "Silken Tofu (Shelf Stable)", "Dried Tofu", "Freeze-Dried Tofu", "Fermented Tofu",
+        "Preserved Tofu", "Tofu Powder", "Jar Of Tofu", "Smoked Tofu (Jar)", "Smoked Tofu In A Jar", "Tinned Tofu",
+        "Tofu Seasoning", "Tofu Marinade", "Tofu Scramble Mix",
+    ])
+    func tofuSoldToKeepKeepsForMonths(name: String) throws {
+        let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
+        #expect(days >= 180)
+    }
+
+    @Test("Frozen tofu of any kind gets no date", arguments: ["Frozen Firm Tofu", "Smoked Tofu, Frozen"])
+    func frozenTofuGetsNoDate(name: String) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == nil)
+    }
+
     @Test("Burgers, kebabs and meat balls named with poultry or fish take its shorter date", arguments: [
         ("Burgers (Chicken)", "Poultry"), ("Burgers, Turkey", "Poultry"), ("Kebabs (Prawn)", "Seafood"),
         ("Turkey Meat Balls", "Poultry"), ("Chicken Meat Balls In Tomato Sauce", "Poultry"),
