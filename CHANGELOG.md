@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Dried sage, dill and tarragon on the spice shelf · e9d564e5
+- For you: dried sage, dill, tarragon and dried green chillies now list by name with the dried spices in Groceries, so you pick up the jar your recipe asks for.
+- Behind the build: 12 checks failed on the old code before passing on the new, and two reviews compared every built-in ingredient line before and after.
+
 ## 2026-12-26 · Clear kitchen clears the lot · 20d66236
 - For you: clearing your kitchen now also takes any use-by dates left in Use soon after their food had gone, along with their reminders, so you start fresh.
 - Behind the build: four new checks failed on the old code before passing on the new, and two reviews made sure items you track with a note stay put.

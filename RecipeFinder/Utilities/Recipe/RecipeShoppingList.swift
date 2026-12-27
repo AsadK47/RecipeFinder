@@ -201,24 +201,29 @@ enum FreshHerb {
 /// Closed on purpose, with no oregano or Kashmiri chilli: recipes write the plain name for the dried one, so naming it
 /// would list it twice. A plain "thyme" may be either, so it stays apart from the dried.
 enum SoldDried {
-    private static let herbs: Set<String> = ["basil", "mint", "parsley", "rosemary", "thyme"]
-    private static let chillies: Set<String> = ["chilli", "chillies", "chili", "chilies"]
+    private static let herbs: Set<String> = ["basil", "dill", "mint", "parsley", "rosemary", "sage", "tarragon", "thyme"]
+    /// Words that say how a dried herb is cut, not which one: "dried parsley flakes" and "dried parsley" are the same jar.
+    private static let cutWords: Set<String> = ["leaf", "leaves", "flakes", "weed", "crushed", "rubbed"]
+    private static let chillies: Set<String> = ["chilli", "chillies", "chili", "chilies", "chile", "chiles"]
+    private static let chilliColours: Set<String> = ["red", "green"]
     /// What a note after the name may say of a dried herb ("rosemary, dried and crushed").
-    private static let noteWords: Set<String> = ["dried", "and", "crushed"]
+    private static let noteWords: Set<String> = cutWords.union(["dried", "and"])
 
     /// "Dried Basil" for "dried basil leaves, crushed"; nil for any other food, or when it may be fresh.
     static func name(of ingredient: Ingredient) -> String? {
         let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard let written = parts.first else { return nil }
-        let food = written.filter { !["dried", "leaf", "leaves"].contains($0) }
-        guard let last = food.last else { return nil }
-        let isHerb = food.count == 1 && herbs.contains(last)
-        guard isHerb || (chillies.contains(last) && food.dropLast().allSatisfy { $0 == "red" }) else { return nil }
+        let undried = written.filter { $0 != "dried" }
+        let herb = undried.filter { !cutWords.contains($0) }
+        let isHerb = herb.count == 1 && herbs.isSuperset(of: herb)
+        // Read with its cut, so "dried chilli flakes" isn't one: flakes are another jar than whole ones.
+        let isChilli = undried.last.map(chillies.contains) == true && chilliColours.isSuperset(of: undried.dropLast())
+        guard isHerb || isChilli else { return nil }
         // A bunch "washed, dried" is fresh, so only a spoonful or no amount counts as dried by a note.
         let isDriedByNote = parts.count > 1 && parts[1].first == "dried" && noteWords.isSuperset(of: parts[1])
             && RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
         guard written.contains("dried") || isDriedByNote else { return nil }
-        return "Dried " + food.joined(separator: " ").capitalized
+        return "Dried " + herb.joined(separator: " ").capitalized
     }
 }
 
