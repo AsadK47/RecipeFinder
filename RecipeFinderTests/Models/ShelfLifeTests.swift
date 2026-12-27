@@ -225,6 +225,53 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
     }
 
+    @Test("Ricotta, feta, brie, camembert and mascarpone keep as the cheese in or with a sauce", arguments: [
+        ("Ricotta In Tomato Sauce", 14), ("Ricotta Cheese With Honey", 14), ("Feta With Honey", 7), ("Feta Cubes With Olive Oil", 7),
+        ("Feta In Water", 7), ("Baked Feta With Honey", 7), ("Brie With Honey", 7), ("Camembert With Cranberry Sauce", 7),
+        ("Mascarpone With Honey", 7),
+    ])
+    func softCheeseKeepsItsOwnDate(name: String, atMost: Int) throws {
+        let aisle = CategoryClassifier.categorize(name)
+        #expect(aisle == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= atMost)
+    }
+
+    @Test("Eggs and soft cheese keep their date however they're cooked or cut", arguments: [
+        ("Eggs Poached In Tomato Sauce", 21), ("Eggs Scrambled With Soy Sauce", 21), ("Eggs Mixed With Water", 21),
+        ("Eggs Fried With Soy Sauce", 21), ("Eggs Baked In Tomato Sauce", 21), ("Eggs Boiled In Soy Sauce", 21),
+        ("Feta Crumbled With Honey", 7), ("Halloumi Grilled With Honey", 7),
+    ])
+    func cookedEggsAndCheeseKeepTheirOwnDate(name: String, atMost: Int) throws {
+        let aisle = CategoryClassifier.categorize(name)
+        #expect(aisle == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= atMost)
+    }
+
+    @Test("Rice or pasta named before eggs or soft cheese in a sauce keeps no longer than those", arguments: [
+        "Rice And Paneer In Curry Sauce", "Rice & Eggs In Soy Sauce", "Pasta And Ricotta In Tomato Sauce", "Basmati Rice And Paneer With Curry Sauce",
+    ])
+    func grainsWithChilledFoodInASauceKeepForDays(name: String) throws {
+        let aisle = CategoryClassifier.categorize(name)
+        #expect(aisle == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 21)
+    }
+
+    @Test("Soft cheese and cooked eggs in oil keep their aisle and its short date", arguments: [
+        "Feta In Olive Oil", "Feta Cubes In Olive Oil", "Ricotta In Olive Oil", "Eggs Fried In Olive Oil",
+    ])
+    func chilledFoodInOilKeepsItsAisle(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Oils & Fats")
+        #expect(shelfLife.days(name: name, category: "Oils & Fats") == 3)
+    }
+
+    @Test("Sauces named after soft cheese, and jars of it, keep for months", arguments: [
+        "Ricotta & Tomato Sauce", "Ricotta & Spinach Pasta Sauce", "Mascarpone & Tomato Pasta Sauce", "Ricotta In Tomato Sauce (Jar)",
+        "Rice Noodles And Egg Noodles In Soy Sauce", "Rice Vinegar And Eggs In Soy Sauce",
+    ])
+    func saucesNamedAfterSoftCheeseKeepForMonths(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
+    }
+
     @Test("Bean curd is tofu", arguments: [
         "Bean Curd", "Firm Bean Curd", "Bean Curd Puffs", "Bean Curd In Black Bean Sauce", "Bean Curd With Hot Sauce", "Bean Curd And Rice",
         "Beancurd", "Bean-Curd In Black Bean Sauce", "Bean Curds", "Soybean Curd",
