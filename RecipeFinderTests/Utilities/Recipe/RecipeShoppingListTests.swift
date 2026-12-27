@@ -418,10 +418,15 @@ import Foundation
 
     /// Rounded to the nearest, as "1¼ cloves" of "garlic" is; a weight goes up to the next clove.
     @Test func partOfAGarlicCloveRoundsAsClovesDo() throws {
-        for (amount, unit, name) in [(4.2, "", "garlic cloves"), (4.4, "clove", "garlic")] {
+        for (amount, unit, name) in [(4.4, "", "garlic cloves"), (4.4, "clove", "garlic")] {
             let item = try #require(RecipeShoppingList.item(from: ing(name, qty: amount, unit: unit)))
             #expect(item == .init(name: "Garlic", quantity: 4, unit: "clove"))
         }
+    }
+
+    @Test func aHeadOfGarlicClovesIsAHeadOfGarlic() throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("garlic cloves", qty: 2, unit: "head")))
+        #expect(item == .init(name: "Garlic", quantity: 2, unit: "head"))
     }
 
     @Test(arguments: ["garlic, peeled", "garlic cloves, peeled"])

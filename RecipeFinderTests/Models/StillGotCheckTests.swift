@@ -90,6 +90,14 @@ struct StillGotCheckTests {
         #expect(result.first?.needs == [need("Garlic", 3, "clove")])
     }
 
+    @Test("Doesn't ask about garlic when tracked garlic cloves cover it")
+    func trackedGarlicClovesAnswerForGarlic() {
+        let result = StillGotCheck(summary: summary([need("Garlic", 3, "clove")]), kitchenItems: [atHome("Garlic", "Vegetables", daysAgo: 60)],
+                                   inventoryNames: ["Garlic Cloves"], now: now, calendar: calendar)
+
+        #expect(result.questions.isEmpty)
+    }
+
     @Test("Asks the day after it's been At home longer than it keeps (ShelfLife)", arguments: [
         ("Spinach", "Vegetables"), ("Milk", "Dairy & Eggs"), ("Chicken", "Poultry"), ("Coriander", "Herbs & Fresh Spices"),
     ])
