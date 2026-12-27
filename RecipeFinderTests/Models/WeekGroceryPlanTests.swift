@@ -413,8 +413,22 @@ struct WeekGroceryPlanTests {
         for ingredients in [lines, lines.reversed()] {
             #expect(planned(ingredients).candidates == [line("Garlic", 11, "clove")])
         }
-        let summary = WeekShoppingSummary(items: [line("Garlic", 11, "clove")], mealsCovered: 1, missingRecipeNames: [])
-        #expect(WeekGroceryPlan(summary: summary, kitchenNames: ["Garlic Cloves"]).candidates.isEmpty)
+        for atHome in ["Garlic Cloves", "garlic clove"] {
+            let plan = planned(lines, atHome: [atHome])
+            #expect(plan.candidates.isEmpty)
+            #expect(plan.skippedInKitchen == 1)
+        }
+    }
+
+    /// Listed as "Garlic Cloves": the buy name drops "frozen", so nothing else tells them from fresh garlic.
+    @Test("Garlic at home doesn't hide cloves of another kind, nor a jar of them", arguments: [
+        (3, "", "frozen garlic cloves"), (100, "g", "frozen garlic cloves"), (3, "", "garlic cloves, drained"),
+        (3, "", "dried garlic cloves"), (3, "", "garlic cloves, roasted"), (1, "jar", "garlic cloves"),
+    ])
+    func garlicAtHomeDoesNotHideOtherCloves(amount: Double, unit: String, name: String) {
+        let ingredient = Ingredient(baseQuantity: amount, unit: unit, name: name)
+        #expect(planned([ingredient], atHome: ["Garlic"]).candidates.count == 1)
+        #expect(planned([ingredient, Ingredient(baseQuantity: 2, unit: "", name: "garlic")]).candidates.count == 2)
     }
 
     @Test("Garlic by weight or by the inch is one row with cloves and spoonfuls of it")
@@ -442,13 +456,13 @@ struct WeekGroceryPlanTests {
     }
 
     /// The plan for one dinner per ingredient, in that order.
-    private func planned(_ ingredients: [Ingredient]) -> WeekGroceryPlan {
+    private func planned(_ ingredients: [Ingredient], atHome: [String] = []) -> WeekGroceryPlan {
         let recipes = ingredients.map { TestFixtures.recipe(ingredients: [$0]) }
         let meals = recipes.map {
             MealPlanModel(recipeId: $0.id, recipeName: $0.name, date: Date(timeIntervalSince1970: 0), mealTime: .dinner,
                           servings: $0.baseServings, isCompleted: false)
         }
-        return WeekGroceryPlan(summary: WeekShoppingSummary(meals: meals, recipes: recipes), kitchenNames: [])
+        return WeekGroceryPlan(summary: WeekShoppingSummary(meals: meals, recipes: recipes), kitchenNames: atHome)
     }
 
     @Test("A spoonful is covered by a weight or volume of the food on the list, to buy or bought", arguments: [false, true])

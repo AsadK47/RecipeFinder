@@ -81,6 +81,15 @@ struct StillGotCheckTests {
         #expect(result.questions.map(\.item.name) == ["Zucchini"], "Zucchini → \(category)")
     }
 
+    /// They cover the plan's garlic, so without asking, old ones would keep it off the list for good.
+    @Test("Asks about garlic cloves at home when the plan needs garlic")
+    func garlicClovesAtHomeAreAskedAbout() {
+        let result = check([need("Garlic", 3, "clove")], [atHome("Garlic Cloves", "Vegetables", daysAgo: 60)])
+
+        #expect(result.questions.map(\.item.name) == ["Garlic Cloves"])
+        #expect(result.first?.needs == [need("Garlic", 3, "clove")])
+    }
+
     @Test("Asks the day after it's been At home longer than it keeps (ShelfLife)", arguments: [
         ("Spinach", "Vegetables"), ("Milk", "Dairy & Eggs"), ("Chicken", "Poultry"), ("Coriander", "Herbs & Fresh Spices"),
     ])

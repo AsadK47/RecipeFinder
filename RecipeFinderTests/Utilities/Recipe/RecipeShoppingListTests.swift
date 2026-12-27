@@ -371,7 +371,8 @@ import Foundation
     /// "3 garlic cloves" is imported with no unit; the bundled recipes write "3 cloves" of "garlic".
     @Test(arguments: ["garlic cloves", "garlic cloves, crushed", "garlic clove, minced", "large garlic cloves", "fat garlic cloves, sliced",
                       "peeled garlic cloves", "whole garlic cloves, peeled", "minced garlic cloves", "fresh garlic cloves", "big garlic clove",
-                      "garlic cloves, peeled and bashed, for the marinade", "cloves of garlic"])
+                      "garlic cloves, peeled and bashed, for the marinade", "cloves of garlic", "garlic cloves, skin on",
+                      "garlic cloves, left whole", "garlic cloves (about 15 g)"])
     func garlicNamedByTheCloveIsCountedInCloves(name: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 3, unit: "")))
         #expect(item == .init(name: "Garlic", quantity: 3, unit: "clove"))
@@ -406,7 +407,7 @@ import Foundation
                       "garlic, pickled", "frozen garlic", "garlic, frozen, chopped", "garlic, thawed", "garlic, drained",
                       "jarred garlic", "garlic paste", "ginger garlic paste", "garlic butter", "garlic bread", "garlic chives",
                       "wild garlic", "garlic and ginger", "garlic, ginger", "frozen garlic cloves", "black garlic cloves", "garlic cloves, drained",
-                      "garlic cloves in oil", "garlic and cloves", "garlic sauce", "garlic in oil", "garlic, in brine", "cloves", "ginger"])
+                      "garlic cloves in oil", "garlic and cloves", "garlic or cloves", "whole cloves", "whole cloves, garlic", "garlic sauce", "garlic in oil", "garlic, in brine", "cloves", "ginger"])
     func otherWeighedGarlicKeepsItsWeight(name: String) throws {
         for unit in ["g", "inch"] {
             let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 200, unit: unit)))
@@ -415,8 +416,18 @@ import Foundation
         }
     }
 
-    @Test func cupsOfGarlicStayCups() throws {
-        let item = try #require(RecipeShoppingList.item(from: ing("garlic, peeled", qty: 2, unit: "cup")))
+    /// Rounded to the nearest, as "1¼ cloves" of "garlic" is; a weight goes up to the next clove.
+    @Test func partOfAGarlicCloveRoundsAsClovesDo() throws {
+        for (amount, unit, name) in [(4.2, "", "garlic cloves"), (4.4, "clove", "garlic")] {
+            let item = try #require(RecipeShoppingList.item(from: ing(name, qty: amount, unit: unit)))
+            #expect(item == .init(name: "Garlic", quantity: 4, unit: "clove"))
+        }
+    }
+
+    @Test(arguments: ["garlic, peeled", "garlic cloves, peeled"])
+    func cupsOfGarlicStayCups(name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: "cup")))
+        #expect(item.name == "Garlic")
         #expect(item.quantity == 2)
         #expect(item.unit == "cup")
     }
