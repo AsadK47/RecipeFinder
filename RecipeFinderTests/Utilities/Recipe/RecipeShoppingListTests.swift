@@ -352,6 +352,9 @@ import Foundation
         (15, "g", "garlic, unpeeled", 3), (15, "g", "garlic, slivered", 3), (15, "g", "garlic, mashed", 3),
         (15, "g", "garlic, bashed", 3), (15, "g", "garlic (cut in half)", 3),
         (2, "inch", "garlic", 2), (1, "inches", "garlic, grated", 1), (0.5, "inch", "garlic", 1),
+        (30, "g", "garlic cloves", 6), (30, "g", "garlic cloves, crushed", 6), (5, "g", "garlic clove", 1),
+        (30, "g", "peeled garlic cloves", 6), (30, "g", "whole garlic", 6), (30, "g", "cloves of garlic", 6),
+        (30, "g", "cloves garlic", 6), (30, "g", "whole garlic cloves, unpeeled", 6),
     ]
 
     /// Garlic is bought by the head and cooked by the clove, about 5 g (`NutritionDatabase`) and an inch long.
@@ -365,6 +368,33 @@ import Foundation
         #expect(!item.namesItsKind)
     }
 
+    /// "3 garlic cloves" is imported with no unit; the bundled recipes write "3 cloves" of "garlic".
+    @Test(arguments: ["garlic cloves", "garlic cloves, crushed", "garlic clove, minced", "large garlic cloves", "fat garlic cloves, sliced",
+                      "peeled garlic cloves", "whole garlic cloves, peeled", "minced garlic cloves", "fresh garlic cloves", "big garlic clove",
+                      "garlic cloves, peeled and bashed, for the marinade", "cloves of garlic"])
+    func garlicNamedByTheCloveIsCountedInCloves(name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 3, unit: "")))
+        #expect(item == .init(name: "Garlic", quantity: 3, unit: "clove"))
+    }
+
+    @Test func aSpoonfulOfGarlicClovesIsListedAsGarlic() throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("garlic cloves, minced", qty: 1, unit: "tbsp")))
+        #expect(item == .init(name: "Garlic", quantity: 1, unit: "", isCupboardMeasure: true))
+    }
+
+    /// A head, a jar, a frozen bag, another kind or the spice keeps its own name and count.
+    @Test(arguments: [("whole garlic", "Whole Garlic"), ("garlic", "Garlic"), ("garlic bulb", "Garlic Bulb"), ("head garlic", "Head Garlic"),
+                      ("garlic (about 3 cloves)", "Garlic"), ("black garlic cloves", "Black Garlic Cloves"),
+                      ("garlic cloves, pickled", "Pickled Garlic Cloves"), ("roasted garlic cloves", "Roasted Garlic Cloves"),
+                      ("frozen garlic cloves", "Garlic Cloves"), ("garlic cloves, drained", "Garlic Cloves"),
+                      ("garlic cloves and ginger", "Garlic And Ginger"), ("garlic and cloves", "Garlic And Cloves"), ("cloves", "Cloves")])
+    func otherCountedGarlicKeepsItsName(name: String, listed: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 3, unit: "")))
+        #expect(item.name == listed)
+        #expect(item.quantity == 3)
+        #expect(item.unit.isEmpty)
+    }
+
     @Test func weighedGarlicFollowsTheServings() throws {
         let item = try #require(RecipeShoppingList.item(from: ing("garlic", qty: 25, unit: "g"), scaleFactor: 11.0 / 5))
         #expect(item.quantity == 11)
@@ -375,7 +405,8 @@ import Foundation
     @Test(arguments: ["garlic powder", "garlic granules", "garlic, dried", "smoked garlic", "garlic, smoked", "black garlic",
                       "garlic, pickled", "frozen garlic", "garlic, frozen, chopped", "garlic, thawed", "garlic, drained",
                       "jarred garlic", "garlic paste", "ginger garlic paste", "garlic butter", "garlic bread", "garlic chives",
-                      "wild garlic", "garlic and ginger", "garlic, ginger", "garlic sauce", "garlic in oil", "garlic, in brine", "cloves", "ginger"])
+                      "wild garlic", "garlic and ginger", "garlic, ginger", "frozen garlic cloves", "black garlic cloves", "garlic cloves, drained",
+                      "garlic cloves in oil", "garlic and cloves", "garlic sauce", "garlic in oil", "garlic, in brine", "cloves", "ginger"])
     func otherWeighedGarlicKeepsItsWeight(name: String) throws {
         for unit in ["g", "inch"] {
             let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 200, unit: unit)))

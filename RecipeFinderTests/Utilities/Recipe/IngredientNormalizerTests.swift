@@ -218,6 +218,7 @@ struct IngredientNormalizerTests {
         ("spring onions", "Green Onions"), ("Chickpea", "Chickpeas"), ("garbanzo", "chickpea"),
         ("snow pea", "Snow Peas"), ("2 bay leaves", "Bay Leaf"), ("pandan leaf", "Pandan Leaves"),
         ("egg", "Eggs"), ("2 large eggs", "Large Egg"), ("chicken breasts", "Chicken Breast"), ("carrots", "Medium Carrot"),
+        ("garlic", "Garlic Cloves"), ("garlic clove", "Garlic"),
     ])
     func sameFoodKeyFoldsNames(recipe: String, kitchen: String) {
         #expect(IngredientNormalizer.sameFoodKey(recipe) == IngredientNormalizer.sameFoodKey(kitchen))
@@ -228,7 +229,7 @@ struct IngredientNormalizerTests {
         ("Peppers", "Pepper"), ("mince", "beef mince"), ("Cloves", "Clove"),
         ("Sea salt and vinegar crisps", "Salt"), ("Hot sauce and fish sauce", "Fish Sauce"),
         ("Smoked salmon fillet", "Salmon"), ("Dark soy sauce", "Light soy sauce"), ("Dark soy sauce", "Soy sauce"),
-        ("Basil leaves", "Basil"), ("Bay leaves", "Curry leaves"),
+        ("Basil leaves", "Basil"), ("Black garlic cloves", "Garlic"), ("Bay leaves", "Curry leaves"),
     ])
     func sameFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.sameFoodKey(lhs) != IngredientNormalizer.sameFoodKey(rhs))

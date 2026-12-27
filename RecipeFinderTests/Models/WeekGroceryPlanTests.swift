@@ -404,6 +404,19 @@ struct WeekGroceryPlanTests {
         }
     }
 
+    @Test("Garlic cloves counted or weighed are one row with cloves and spoonfuls of garlic, and garlic cloves at home cover them")
+    func garlicNamedByTheCloveIsOneRow() {
+        let lines = [Ingredient(baseQuantity: 1, unit: "tsp", name: "garlic, minced"),
+                     Ingredient(baseQuantity: 2, unit: "", name: "garlic cloves, crushed"),
+                     Ingredient(baseQuantity: 30, unit: "g", name: "peeled garlic cloves"),
+                     Ingredient(baseQuantity: 3, unit: "clove", name: "garlic")]
+        for ingredients in [lines, lines.reversed()] {
+            #expect(planned(ingredients).candidates == [line("Garlic", 11, "clove")])
+        }
+        let summary = WeekShoppingSummary(items: [line("Garlic", 11, "clove")], mealsCovered: 1, missingRecipeNames: [])
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: ["Garlic Cloves"]).candidates.isEmpty)
+    }
+
     @Test("Garlic by weight or by the inch is one row with cloves and spoonfuls of it")
     func garlicByWeightOrLengthIsOneRow() {
         let lines = [Ingredient(baseQuantity: 1, unit: "tsp", name: "garlic, minced"),
