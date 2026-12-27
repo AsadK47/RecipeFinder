@@ -146,6 +146,13 @@ struct ShelfLifeTests {
         #expect(days <= 3)
     }
 
+    @Test("Meat joined to another food never keeps longer than the two together", arguments: [
+        "Ham And Pineapple Pizza", "Bacon And Beans", "Ham & Pease Pudding",
+    ])
+    func joinedFoodKeepsTheShorterDate(name: String) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 3)
+    }
+
     @Test("A tin, jar or pouch of fish or meat in a sauce keeps for months", arguments: [
         "Sardines In Hot Tomato Sauce", "Sardines In Tomato Sauce And Basil", "Herring In Mustard Sauce (Jar)",
         "Jar Of Herring In Mustard Sauce", "Cod In Hot Sauce, Long Life", "Chicken Soup In A Can", "Chicken Soup In A Pouch",
