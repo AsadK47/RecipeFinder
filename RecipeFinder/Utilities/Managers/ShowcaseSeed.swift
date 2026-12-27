@@ -91,9 +91,10 @@ extension RecipeStore {
         shopping.clearAllItems()
         // The same add as Groceries' "From your plan" card (`KitchenShoppingView.addPlanNeeds`), so no card is left.
         let kitchen = KitchenInventoryManager.shared
+        let tracked = UseByDate.inventoryAtHome(items: kitchen.items, inventory: kitchen.inventoryItems, now: now)
         WeekGroceryPlan(
             summary: planner.weekShoppingSummary(forWeekStarting: now, recipes: library),
-            kitchenNames: kitchen.items.map(\.name) + kitchen.inventoryItems.map(\.name),
+            kitchenNames: kitchen.items.map(\.name) + tracked.map(\.name),
             listItems: shopping.items
         ).add(to: shopping, at: nil)
         for index in 0..<min(ShowcaseSeed.tickedGroceries, shopping.items.count) {

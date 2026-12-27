@@ -16,8 +16,8 @@ struct ShoppingSectionsView: View {
 
     /// Lowercased kitchen item names so each shopping row can flag "you already have this".
     private var kitchenNameSet: Set<String> {
-        Set(kitchen.items.map { $0.name.lowercased() })
-            .union(kitchen.inventoryItems.map { $0.name.lowercased() })
+        let tracked = UseByDate.inventoryAtHome(items: kitchen.items, inventory: kitchen.inventoryItems, now: Date())
+        return Set((kitchen.items.map(\.name) + tracked.map(\.name)).map { $0.lowercased() })
     }
 
     private func grouped(_ items: [ShoppingListModel]) -> [(key: String, value: [ShoppingListModel])] {
@@ -65,10 +65,11 @@ struct ShoppingSectionsView: View {
 
     @ViewBuilder
     private func rowList(_ items: [ShoppingListModel]) -> some View {
+        let atHome = kitchenNameSet
         ForEach(items) { item in
             ShoppingListItemRow(
                 item: item,
-                isInKitchen: kitchenNameSet.contains(item.name.lowercased()),
+                isInKitchen: atHome.contains(item.name.lowercased()),
                 onToggle: {
                     if let index = manager.items.firstIndex(where: { $0.id == item.id }) {
                         manager.toggleItem(at: index)

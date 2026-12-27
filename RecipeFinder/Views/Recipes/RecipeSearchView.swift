@@ -156,6 +156,8 @@ struct RecipeSearchView: View {
         return Group {
             if isLoading && recipes.isEmpty {
                 RecipeListSkeleton()
+            } else if recipes.isEmpty {
+                emptyLibrary
             } else if current.isEmpty, hiddenByFitsYou > 0 {
                 // Fits you hid them: say so, and one button shows them without losing the search.
                 RecipeEmptyStateView(

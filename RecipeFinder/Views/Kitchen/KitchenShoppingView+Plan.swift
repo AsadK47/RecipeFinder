@@ -7,13 +7,13 @@ extension KitchenShoppingView {
     func refreshPlanNeeds() {
         let now = Date()
         let summary = mealPlanning.weekShoppingSummary(forWeekStarting: now, recipes: recipeStore.recipes)
+        let tracked = UseByDate.inventoryAtHome(items: kitchen.items, inventory: kitchen.inventoryItems, now: now).map(\.name)
         planNeeds = WeekGroceryPlan(
             summary: summary,
-            kitchenNames: kitchen.items.map(\.name) + kitchen.inventoryItems.map(\.name),
+            kitchenNames: kitchen.items.map(\.name) + tracked,
             listItems: shopping.items
         )
-        stillGot = StillGotCheck(summary: summary, kitchenItems: kitchen.items,
-                                 inventoryNames: kitchen.inventoryItems.map(\.name), now: now)
+        stillGot = StillGotCheck(summary: summary, kitchenItems: kitchen.items, inventoryNames: tracked, now: now)
     }
 
     func addPlanNeeds() {

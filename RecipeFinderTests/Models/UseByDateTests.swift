@@ -274,6 +274,70 @@ struct UseByDateTests {
         #expect(rows.last?.label == "Use by Sat")
     }
 
+    // MARK: What counts as At home
+
+    private func countedAtHome(_ items: [KitchenItem], _ inventory: [KitchenInventoryModel]) -> [UUID] {
+        UseByDate.inventoryAtHome(items: items, inventory: inventory, now: now, calendar: calendar).map(\.id)
+    }
+
+    @Test("A set date whose food has gone doesn't count as food while it shows nowhere", arguments: [nil, 4, 40])
+    func aDateWithNoFoodIsNotFood(expires: Int?) {
+        let rice = atHome("Rice", "Grains & Pasta", added: 0)
+        #expect(countedAtHome([rice], [tracked("Cream", expires: expires)]).isEmpty)
+    }
+
+    @Test("An old backup's undated amount with nothing At home shows nowhere, so it doesn't count")
+    func anUndatedAmountIsNotFood() {
+        let flour = KitchenInventoryModel(name: "Flour", category: .baking, quantity: 500, unit: "g")
+        #expect(countedAtHome([], [flour]).isEmpty)
+    }
+
+    @Test("A date in Use soon counts, as it's on screen", arguments: [3, 0, -2])
+    func aDateInUseSoonCounts(expires: Int) {
+        let cream = tracked("Cream", expires: expires)
+        #expect(countedAtHome([], [cream]) == [cream.id])
+    }
+
+    @Test("A date set for food At home counts, No date included", arguments: [nil, 40])
+    func aDateBesideItsFoodCounts(expires: Int?) {
+        let cream = tracked("double  cream ", expires: expires)
+        #expect(countedAtHome([atHome("Double Cream", "Dairy & Eggs", added: -1)], [cream]) == [cream.id])
+    }
+
+    @Test("A row tracked with a note, restock level or low stock counts, whatever its date")
+    func aTrackedRowCounts() {
+        let rows = [
+            KitchenInventoryModel(name: "Milk", category: .dairy, quantity: 1, unit: "", expiryDate: day(40), notes: "Oat for Sam"),
+            KitchenInventoryModel(name: "Rice", category: .grains, quantity: 2, unit: "kg", minimumQuantity: 1),
+            KitchenInventoryModel(name: "Tea", category: .beverages, quantity: 1, unit: "", isLowStock: true),
+        ]
+        #expect(countedAtHome([], rows) == rows.map(\.id))
+    }
+
+    @Test("The plan asks for a food whose date alone is left, until that date is in Use soon")
+    func thePlanAsksForFoodThatHasGone() {
+        let line = WeekShoppingSummary.Item(name: "Cream", quantity: 1, unit: "")
+        let summary = WeekShoppingSummary(items: [line], mealsCovered: 1, missingRecipeNames: [])
+        let toBuy = { (expires: Int) in
+            let rows = UseByDate.inventoryAtHome(
+                items: [], inventory: [self.tracked("Cream", expires: expires)], now: self.now, calendar: self.calendar)
+            return WeekGroceryPlan(summary: summary, kitchenNames: rows.map(\.name)).candidates.map(\.name)
+        }
+        #expect(toBuy(10) == ["Cream"])
+        #expect(toBuy(2).isEmpty)
+    }
+
+    @Test("Still got it? is asked though a date under its other name was left behind")
+    func aLeftoverDateDoesNotHideTheQuestion() {
+        let eggs = atHome("Eggs", "Dairy & Eggs", added: -30)
+        let left = tracked("Egg", expires: 40)
+        let need = WeekShoppingSummary.Item(name: "Eggs", quantity: 1, unit: "")
+        let rows = UseByDate.inventoryAtHome(items: [eggs], inventory: [left], now: now, calendar: calendar)
+        let check = StillGotCheck(summary: WeekShoppingSummary(items: [need], mealsCovered: 1, missingRecipeNames: []),
+                                  kitchenItems: [eggs], inventoryNames: rows.map(\.name), now: now, calendar: calendar)
+        #expect(check.first?.item.id == eggs.id)
+    }
+
     private func sample(_ name: String, _ unit: String, _ category: IngredientCategory, _ place: StorageLocation,
                         expires offset: Int) -> KitchenInventoryModel {
         KitchenInventoryModel(name: name, category: category, quantity: 1, unit: unit, storageLocation: place,
