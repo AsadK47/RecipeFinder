@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-27 08:35 Inbox 🟡 Canned food (u), fresh fish or meat in a sauce or salt gets a long use-by: `agent/food-in-sauce-use-by`.
 - ✅ builder agent 2026-12-27 07:35 Inbox 🟡 Canned food (l), food in vegetable oil listed as the oil: `agent/food-in-named-oil` **landed** a1067931 (green 52077090085; BACKLOG Log). Leftover `agent/food-in-named-oil`.
 - ✅ builder agent 2026-12-27 06:35 Inbox 🟡 Canned food (k) + (m), fish packed in oil or water filed as fresh: `agent/fish-packed-in-oil` **landed** 84930090 (green 52072758035; BACKLOG Log). Leftover `agent/fish-packed-in-oil`.
 - ✅ builder agent 2026-12-27 05:35 Inbox 🟡 Canned food (j), a tin of fish in olive oil gets a 3-day use-by: `agent/tinned-fish-use-by` **landed** 5b176583 (green 52064516735; BACKLOG Log). Leftover `agent/tinned-fish-use-by`.
