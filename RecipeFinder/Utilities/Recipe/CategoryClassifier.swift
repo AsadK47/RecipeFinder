@@ -515,7 +515,7 @@ enum CategoryClassifier {
         guard words.contains(where: chilledFoods.contains),
               let end = words.firstIndex(where: { ["in", "with", "and"].contains($0) }) else { return nil }
         let food = words[..<end].filter { !$0.contains(where: \.isNumber) }
-        guard let last = food.last, soldToKeepWords.isDisjoint(with: food), !food.joined(separator: " ").contains("shelf stable"),
+        guard let last = food.last, !isSoldToKeep(food),
               let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
               // "Egg fried rice" is rice and "tofu dressing" a dressing.
               lastWord(of: match.keyword) == last || chilledFoodForms.contains(EnglishPlural.singular(last))
@@ -537,7 +537,7 @@ enum CategoryClassifier {
     /// ("dried tofu", "smoked tofu (jar)") or the line is a mix made for it ("tofu seasoning").
     static func foodsBesideChilledTofu(_ line: String) -> [String]? {
         let signs = line.replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression)
-        let words = IngredientWordMatcher.words(in: signs)
+        let words = IngredientWordMatcher.words(in: signs).filter { !$0.contains(where: \.isNumber) }
         let parts = words.split { ["in", "with", "and"].contains($0) }.map(Array.init)
         guard let tofu = parts.firstIndex(where: { $0.contains("tofu") }) else { return nil }
         func saysPack(_ words: [String]) -> Bool {
@@ -545,9 +545,15 @@ enum CategoryClassifier {
         }
         let named = parts[tofu]
         // A pack named last is the tofu's ("smoked tofu in soy sauce (jar)"); one before that is another food's ("and a can of beans").
-        guard soldToKeepWords.isDisjoint(with: named), !named.joined(separator: " ").contains("shelf stable"), !saysPack(named),
-              !saysPack(words.suffix(1)), !mixWords.contains(named.last ?? "") else { return nil }
-        return parts.indices.filter { $0 != tofu }.map { parts[$0].joined(separator: " ") }
+        let endsWithPack = saysPack(words.suffix(1)) || words.suffix(2) == ["long", "life"]
+        guard !isSoldToKeep(named), !saysPack(named), !endsWithPack,
+              !mixWords.contains(named.last ?? "") else { return nil }
+        // The "cubes" of "tofu in cubes" is no food, and would get fresh food's three days.
+        return parts.indices.filter { $0 != tofu && mostSpecificMatch(in: parts[$0]) != nil }.map { parts[$0].joined(separator: " ") }
+    }
+
+    private static func isSoldToKeep(_ food: [String]) -> Bool {
+        !soldToKeepWords.isDisjoint(with: food) || food.joined(separator: " ").contains("shelf stable")
     }
 
     private static let mixWords: Set<String> = ["marinade", "mix", "seasoning"]
