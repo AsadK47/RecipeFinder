@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-27 14:35 Inbox 🟡 Canned food (tt), tofu with an unlisted word after it keeps the aisle's date: `agent/tofu-any-word-after`, waiting on CI and 2 reviewers.
 - ✅ builder agent 2026-12-27 13:35 Inbox 🟡 Canned food (qq), tofu filed under another aisle keeps that aisle's date: `agent/tofu-in-any-aisle` **landed** 17f41b31 (green 52118302601; BACKLOG Log). Leftover `agent/tofu-in-any-aisle`.
 - ✅ builder agent 2026-12-27 12:35 Inbox 🟡 Canned food (oo), "Firm Tofu" gets 180 days: `agent/firm-tofu-use-by` **landed** c0a2e1f3 (green 52110493166; BACKLOG Log). Leftover `agent/firm-tofu-use-by`.
 - ✅ builder agent 2026-12-27 11:35 Inbox 🟡 Canned food (jj), eggs, mozzarella and tofu take the sauce's use-by: `agent/eggs-and-tofu-with-sauce` **landed** eb731b48 (green 52105149616; BACKLOG Log). Leftover `agent/eggs-and-tofu-with-sauce`.
@@ -428,6 +429,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Tofu, any word after it** (2026-12-27): lists the cupboard foods named after tofu instead of tofu's cuts, so a word nobody listed gives a short date, not a long one. Pre-mortem: (1) a sauce or cracker gets 7 days → `cupboardFoodWithAnyWordAfterTofuKeepsForMonths`; (2) tinned or dried tofu strips get 7 → same test; (3) "or" makes a tin's year reach fresh tofu → "Firm Tofu Or Canned Chickpeas" in `tofuWithAnyWordAfterItKeepsAWeek`. "Rice Noodles, Tofu" left at 180: the name stops at its first comma.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
