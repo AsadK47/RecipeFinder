@@ -383,6 +383,39 @@ struct WeekGroceryPlanTests {
         }
     }
 
+    /// "garlic, minced, per bowl" names a kind; the ordinary cloves it adds up with still cover the spoonful.
+    @Test("A spoonful is covered when only some of the amount names another kind, whatever comes first", arguments: [
+        ["garlic, minced", "garlic, minced, per bowl"], ["garlic, minced, per bowl", "garlic, minced"],
+        ["garlic, minced", "garlic (or 1 tsp garlic powder)"],
+    ])
+    func anOrdinaryAmountCoversASpoonfulBesideAnotherKind(cloves: [String]) {
+        let lines = [Ingredient(baseQuantity: 1, unit: "tsp", name: "garlic, minced")]
+            + cloves.map { Ingredient(baseQuantity: 3, unit: "clove", name: $0) }
+        for ingredients in [lines, lines.reversed()] {
+            #expect(planned(ingredients).candidates == [line("Garlic", 6, "clove")])
+        }
+    }
+
+    @Test("A spoonful stays to buy when all of the amount names another kind, or the spoonful does", arguments: [
+        (["sugar"], ["sugar, brown", "sugar, brown"]), (["sugar, brown"], ["sugar", "sugar"]),
+        (["sugar", "sugar, brown"], ["sugar", "sugar"]),
+    ] as [([String], [String])])
+    func anotherKindNeverCoversASpoonful(spoonfuls: [String], amounts: [String]) {
+        let ingredients = spoonfuls.map { Ingredient(baseQuantity: 1, unit: "tbsp", name: $0) }
+            + amounts.map { Ingredient(baseQuantity: 100, unit: "g", name: $0) }
+        #expect(planned(ingredients).candidates == [line("Sugar", 1, ""), line("Sugar", 200, "g")])
+    }
+
+    /// The plan for one dinner per ingredient, in that order.
+    private func planned(_ ingredients: [Ingredient]) -> WeekGroceryPlan {
+        let recipes = ingredients.map { TestFixtures.recipe(ingredients: [$0]) }
+        let meals = recipes.map {
+            MealPlanModel(recipeId: $0.id, recipeName: $0.name, date: Date(timeIntervalSince1970: 0), mealTime: .dinner,
+                          servings: $0.baseServings, isCompleted: false)
+        }
+        return WeekGroceryPlan(summary: WeekShoppingSummary(meals: meals, recipes: recipes), kitchenNames: [])
+    }
+
     @Test("A spoonful is covered by a weight or volume of the food on the list, to buy or bought", arguments: [false, true])
     func aSpoonfulIsCoveredByTheList(isTicked: Bool) {
         let summary = WeekShoppingSummary(items: [spoonful("Olive Oil")], mealsCovered: 1, missingRecipeNames: [])
