@@ -469,7 +469,7 @@ enum SpoonfulCover {
         }
         let isGarlic = IngredientNormalizer.strictFoodKey(name) == garlic
         // "garlic (or 1 tsp garlic powder)" is ordinary garlic: the bracket is what to use without it.
-        let bought = isGarlic ? written.replacingOccurrences(of: #"\(\s*or\b[^)]*\)?"#, with: "", options: [.regularExpression, .caseInsensitive])
+        let bought = isGarlic ? written.replacingOccurrences(of: #"\(\s*or\b[^)]*\)"#, with: "", options: [.regularExpression, .caseInsensitive])
             : written
         let kept = IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(bought).lowercased())
         let dropped = Set(kept).subtracting(IngredientWordMatcher.words(in: name.lowercased()))
