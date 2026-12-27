@@ -53,7 +53,7 @@ enum CategoryClassifier {
             "tenderloin", "ground beef", "chuck", "brisket", "short rib", "oxtail",
             "flank", "skirt steak", "rump", "topside", "mince", "minced beef",
             "pork", "bacon", "ham", "pork chop", "pork belly", "pancetta", "prosciutto",
-            "sausage", "meatball", "liver", "chorizo", "salami", "pepperoni", "guanciale",
+            "sausage", "meatball", "meat ball", "liver", "chorizo", "salami", "pepperoni", "guanciale",
             "pork loin", "pork shoulder", "ground pork", "italian sausage",
             "gammon", "pork mince",
             "lamb", "mutton", "lamb chop", "lamb shank", "rack of lamb",
@@ -75,7 +75,9 @@ enum CategoryClassifier {
             "sardine", "anchovy", "snapper", "catfish", "monkfish",
             "shrimp", "prawn", "lobster", "crab", "crayfish", "crawfish",
             "scallop", "mussel", "clam", "oyster", "squid", "octopus", "calamari",
-            "caviar", "roe", "fish eggs", "fishcake", "fish cake", "seafood"
+            "caviar", "roe", "fish eggs", "fishcake", "fish cake", "seafood",
+            "basa", "bream", "coley", "gravadlax", "gravlax", "hake", "kipper", "langoustine", "plaice",
+            "scampi", "skate", "sprat", "swordfish", "turbot", "whitebait", "whiting"
         ],
         
         "Vegetables": [
@@ -393,9 +395,20 @@ enum CategoryClassifier {
                     ?? (saysDriedChilli(foodWords, in: normalized) ? "Dried Spices & Seasonings" : "Produce")
             }
             // The food's own words, then the rest of the line ("besan (gram flour)", "skinless, boneless chicken").
-            return best?.category ?? mostSpecificCategory(in: lineWords) ?? "Other"
+            return best?.category ?? meatNamedLastAisle(foodWords, in: lineWords) ?? mostSpecificCategory(in: lineWords) ?? "Other"
         }
     }
+
+    /// "Burgers" and "spare ribs" are meat when nothing else in the name has an aisle. Read only as the last word, because
+    /// "burger relish", "kebab skewers" and "kidney beans" aren't.
+    private static func meatNamedLastAisle(_ food: [String], in line: [String]) -> String? {
+        guard let last = food.last, meatNamedLast.contains(EnglishPlural.singular(last)),
+              !notMeatWords.contains(where: { IngredientWordMatcher.matches(textWords: line, keyword: $0) }) else { return nil }
+        return "Meat"
+    }
+
+    private static let meatNamedLast: Set<String> = ["beefburger", "burger", "haggis", "hamburger", "kebab", "kidney", "rib"]
+    private static let notMeatWords = ["vegan", "vegetarian", "veggie", "meatless", "meat free", "plant based", "red kidney"]
 
     /// Whether the keyword that won names a chilli: "serrano" does, and so does the "pepper" of "serrano pepper".
     private static func namesChilli(_ keyword: String, in words: [String]) -> Bool {
@@ -470,7 +483,8 @@ enum CategoryClassifier {
         let joins = foodWords.indices.filter { ["with", "and"].contains(foodWords[$0]) }
         for end in [foodWords.lastIndex(of: "in")].compactMap({ $0 }) + joins {
             let food = Array(foodWords[..<end])
-            guard let aisle = mostSpecificCategory(in: food), freshMeatAndFishAisles.contains(aisle) else { continue }
+            guard let aisle = mostSpecificCategory(in: food) ?? meatNamedLastAisle(food, in: food),
+                  freshMeatAndFishAisles.contains(aisle) else { continue }
             // "Sardines with tomato sauce" is as likely the tin.
             if foodWords[end] == "with", namesTinnedFish((food, Array(foodWords[(end + 1)...]))) { return nil }
             guard foodWords[end] != "in" else { return (food, aisle, false) }

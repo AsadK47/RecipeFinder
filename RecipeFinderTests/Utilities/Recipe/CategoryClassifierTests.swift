@@ -584,6 +584,7 @@ struct CategoryClassifierSpecificityTests {
         ("Veggie Burgers", "Other"), ("Vegan Kebabs", "Other"), ("Vegetarian Haggis", "Other"), ("Meat-Free Burgers", "Other"),
         ("Plant-Based Burgers", "Other"), ("Tinned Kippers", "Canned & Jarred"), ("Kippers In Tomato Sauce", "Canned & Jarred"),
         ("Kippers With Tomato Sauce", "Sauces & Condiments"), ("Haggis In A Can", "Other"),
+        ("Red Kidney", "Other"), ("Burgers, Vegan", "Other"),
     ])
     func borrowedMeatWordsKeepTheirAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
