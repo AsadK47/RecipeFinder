@@ -453,10 +453,10 @@ enum SpoonfulCover {
 
     private static let garlic = "garlic"
     private static let garlicUnits: Set<String> = ["clove", "head", "heads", "bulb", "bulbs"]
-    /// What a recipe may say of ordinary garlic beside `samePurchaseWords`: its size, how it's cut, "(about 3 cloves)".
+    /// What a recipe may say of ordinary garlic beside `samePurchaseWords`: its size, how it's cut, "(about 3 cloves)", "per bowl".
     private static let sameGarlicWords: Set<String> = samePurchaseWords.union([
         "fresh", "large", "medium", "whole", "peeled", "crushed", "minced", "pressed", "smashed", "grated", "halved",
-        "thinly", "very", "and", "or", "about", "clove", "cloves",
+        "thinly", "very", "and", "or", "about", "clove", "cloves", "per", "bowl",
     ])
 
     /// Whether `written` says which kind to buy: a kind word, or more than how it's prepared or used is missing from
