@@ -189,6 +189,7 @@ struct ShelfLifeTests {
         "Firm Tofu", "Extra-Firm Tofu", "Silken Tofu", "Smoked Tofu", "Marinated Tofu Pieces", "Tofu Puffs", "Tofu, Medium Firm",
         "Block Firm Or Extra-Firm Tofu", "Tofu 280g", "Tofu With Rice", "Tofu With Kidney Beans", "Lentils And Tofu",
         "Tofu With Dried Mushrooms", "Firm Tofu And A Can Of Chickpeas", "Smoked Tofu With UHT Coconut Milk",
+        "Firm Tofu, Tinned Chickpeas", "Firm Tofu (Or Tinned Chickpeas)", "Tofu, Canned Tomatoes", "Tofu, Jarred Peppers",
         "Tofu In Cubes", "Firm Tofu Cut In Large Cubes", "Firm Tofu In Slices", "Firm Tofu, Drained And Sliced",
     ])
     func everyKindOfTofuKeepsAWeek(name: String) {
