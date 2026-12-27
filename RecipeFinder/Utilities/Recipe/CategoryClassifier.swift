@@ -624,7 +624,11 @@ enum CategoryClassifier {
     /// "Soy sauce", "pesto" or "walnuts" with nothing more to its name.
     private static func isPlainFood(_ words: [String], from aisles: Set<String>) -> Bool {
         guard let match = mostSpecificMatch(in: words) else { return false }
-        return aisles.contains(match.category) && match.length == words.count
+        guard aisles.contains(match.category) else { return false }
+        // "Smoked almonds" and "sesame seeds" are still the nuts and seeds; "lentil soup" isn't lentils.
+        let namesDryFood = dryFoodAisles.contains(match.category)
+            && (words.last == "seeds" || IngredientWordMatcher.matches(textWords: words.suffix(1), keyword: lastWord(of: match.keyword)))
+        return match.length == words.count || namesDryFood
     }
 
     /// "Black bean sauce" is a sauce, though its beans would win.
