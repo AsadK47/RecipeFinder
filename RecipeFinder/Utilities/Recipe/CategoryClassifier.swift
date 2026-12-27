@@ -377,7 +377,7 @@ enum CategoryClassifier {
             let soldAs = soldAsWords(of: normalized)
             if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
             if isPickledJar(foodClause(of: normalized)) || isTinnedFish(normalized) { return "Canned & Jarred" }
-            if isFishInOil(foodWords) { return "Seafood" }
+            if let fresh = freshFoodInPacking(foodWords) { return fresh.aisle }
             // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
             let best = mostSpecificMatch(in: foodWords)
             if let lastWord = foodWords.last, let best, best.length > 1,
@@ -448,10 +448,24 @@ enum CategoryClassifier {
     /// because a tin keeps a year: "tuna steaks", "smoked mackerel", "salmon in olive oil" and "sardines in water, fresh" don't.
     static func isTinnedFish(_ line: String) -> Bool { tinnedFish(in: line) != nil }
 
-    /// "White anchovies in olive oil": no tin, but still the fish to buy, not the oil.
-    private static func isFishInOil(_ words: [String]) -> Bool {
-        guard words.last == "oil", let opener = words.lastIndex(of: "in") else { return false }
-        return mostSpecificCategory(in: Array(words[..<opener])) == "Seafood"
+    /// Aisles of fresh meat and fish, which keep for days whatever they're sold in.
+    static let freshMeatAndFishAisles: Set<String> = ["Meat", "Poultry", "Seafood"]
+
+    /// The "cod" of "cod in hot sauce" and its aisle: what fresh meat or fish comes in isn't what's bought, and a sauce's year
+    /// isn't how long it keeps. nil for a bake ("steak in ale pie") and baked beans with sausages, which are a tin.
+    static func freshFoodInPacking(_ words: [String]) -> (food: [String], aisle: String)? {
+        // The last "in", so "bone in chicken in hot sauce" keeps its chicken.
+        guard let last = words.last, let opener = words.lastIndex(of: "in") else { return nil }
+        let food = Array(words[..<opener])
+        guard let aisle = mostSpecificCategory(in: food), freshMeatAndFishAisles.contains(aisle),
+              !namesBake(last), !IngredientWordMatcher.matches(textWords: food, keyword: "baked bean") else { return nil }
+        return (food, aisle)
+    }
+
+    private static func namesBake(_ word: String) -> Bool {
+        (lastWordRules + categorizationRules).contains { aisle, keywords in
+            aisle == "Bakery" && keywords.contains { IngredientWordMatcher.matches(textWords: [word], keyword: $0) }
+        }
     }
 
     /// "Anchovy Fillets In Oil" for "anchovy fillets, packed in oil" or "oil-packed anchovy fillets"; nil for anything else.

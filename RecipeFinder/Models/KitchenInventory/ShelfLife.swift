@@ -77,7 +77,13 @@ struct ShelfLife: Sendable {
     }
 
     private func compute(name: String, category: String) -> Int? {
-        let raw = Self.aliased(IngredientWordMatcher.words(in: Self.phraseAliased(name.nameKey)))
+        var named = name.nameKey
+        // Its sauce would answer for the food: "chicken in black bean sauce" shares two words with a jar that keeps 540 days.
+        if CategoryClassifier.freshMeatAndFishAisles.contains(category),
+           let fresh = CategoryClassifier.freshFoodInPacking(IngredientWordMatcher.words(in: CategoryClassifier.foodClause(of: named))) {
+            named = fresh.food.joined(separator: " ")
+        }
+        let raw = Self.aliased(IngredientWordMatcher.words(in: Self.phraseAliased(named)))
         if category == "Frozen" || raw.contains("frozen") { return nil }
         // The words after "in" are its packing: "tuna in olive oil" would borrow marinated vegetables' three days. The aisle
         // has to agree, so fish the cook keeps with the seafood stays short.
