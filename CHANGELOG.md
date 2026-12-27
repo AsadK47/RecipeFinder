@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Tins on the tins shelf, whatever they're packed in · 930d4a65
+- For you: recipe lines like "tuna, canned in water", "canned pineapple in juice" and "tomatoes, canned and chopped" now list by name with the tins in Groceries, so you head straight to the right aisle.
+- Behind the build: 15 checks failed on the old code before passing on the new, and two reviews caught a line where the tin belonged to another food.
+
 ## 2026-12-27 · Your plan asks for what's really gone · 12d0142c
 - For you: when you share a kitchen across your devices, Groceries now asks for a food your plan needs even if its old use-by date is still saved, so dinner has everything it needs.
 - Behind the build: four new checks failed on the old rule before passing on the new, and two reviews made sure food you track with a note still counts as at home.
