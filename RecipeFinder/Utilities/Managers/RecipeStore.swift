@@ -426,7 +426,7 @@ final class RecipeStore: RecipeStoring {
     #endif
 
     /// One-time seeding: starters for an empty library, plus the bundled collection (once, even for existing
-    /// libraries — ids already present are skipped); after that, bundled recipes added since (`seedBundledAdditions`).
+    /// libraries that hold none of it); after that, bundled recipes added since (`seedBundledAdditions`).
     /// Returns the refetched library, or nil if nothing was seeded.
     /// Flags are set before awaiting so a concurrent load doesn't seed twice, and reset if the save fails so the
     /// next launch retries instead of stranding the user with an empty library.
@@ -447,9 +447,9 @@ final class RecipeStore: RecipeStoring {
         // refills a fresh file — seeding fixed ids there would export recipes the cook deleted back to every
         // device. Signed out, nothing refills it, so it seeds; while CloudKit can't say, it waits a launch.
         let fileKey = "seededStoreFileID"
+        var reseed = false
         if let file = persistence.storeFileID {
             let recorded = storage.string(forKey: fileKey)
-            var reseed = false
             var adopt = recorded != file
             if let recorded, recorded != file {
                 if !(isSyncing ?? persistence.isSyncing) {
@@ -472,6 +472,13 @@ final class RecipeStore: RecipeStoring {
             }
             if adopt { storage.set(file, forKey: fileKey) }
         }
+        // The offer record is only written after a seed, so it stands in for a flag that was lost; seeding again
+        // would bring back every built-in the cook deleted.
+        if !storage.bool(forKey: bundledKey), Self.offeredBundledIDs(in: storage) != nil {
+            Self.logger.info("Seed flag missing but the offer record is there; not seeding again")
+            storage.set(true, forKey: startersKey)
+            storage.set(true, forKey: bundledKey)
+        }
         let seedStarters = existing.isEmpty && !storage.bool(forKey: startersKey)
         let seedBundled = !storage.bool(forKey: bundledKey)
         guard seedStarters || seedBundled else {
@@ -493,8 +500,19 @@ final class RecipeStore: RecipeStoring {
             // Decode the bundled JSON off the main actor — it's a few hundred recipes.
             let catalog = await Task.detached(priority: .userInitiated) { bundled() }.value
             let existingIDs = Set(existing.map(\.id))
-            toSeed += catalog.filter { !existingIDs.contains($0.id) }
             catalogIDs = Set(catalog.map(\.id))
+            // Flag and record both lost: a library already holding a built-in was seeded before, so the missing ones
+            // were deleted. The additions pass still offers what was bundled since. A recovered file seeds in full.
+            if !reseed, !existingIDs.isDisjoint(with: catalogIDs) {
+                Self.logger.info("Seed records missing but the library holds built-ins; not seeding again")
+                storage.set(true, forKey: startersKey)
+                bundledAdditionsChecked = false
+                return await seedBundledAdditions(
+                    existing: existing, storage: storage, isSyncing: isSyncing ?? persistence.isSyncing,
+                    libraryIsWhole: libraryIsWhole ?? holdsWholeLibrary, hasICloudAccount: hasICloudAccount, bundled: bundled
+                )
+            }
+            toSeed += catalog.filter { !existingIDs.contains($0.id) }
         }
         guard !toSeed.isEmpty else {
             if !catalogIDs.isEmpty { Self.recordOfferedBundledIDs(catalogIDs, in: storage) }

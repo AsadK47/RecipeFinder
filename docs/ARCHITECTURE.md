@@ -204,6 +204,7 @@ text / OCR / PDF ──► RecipeTextImportRouter ──► interpreter or TextR
 - `SeedRecipeProvider` holds starter recipes with fixed UUIDs. `RecipeStore.seedIfNeeded` seeds starters into an
   empty library and the bundled collection once per store file (flags `seedRecipesLoaded`, `bundledRecipesSeeded_v1`,
   tied to `seededStoreFileID`: a fresh file after `attemptStoreRecovery` seeds again).
+  A lost flag doesn't seed again while the offer record below, or a built-in in the library, shows it was seeded.
   Recipes added to the bundle later reach existing installs through `seedBundledAdditions` (RecipeStore+BundledAdditions):
   ids never offered to the install (LocalStore `offeredBundledRecipeIDs`) are seeded once, so a deleted one stays
   deleted; with sync on it waits for a whole library. Adding a bundled recipe needs no flag or version bump.
