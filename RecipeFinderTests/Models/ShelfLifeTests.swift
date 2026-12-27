@@ -212,6 +212,31 @@ struct ShelfLifeTests {
         #expect(days >= 180)
     }
 
+    @Test("Tofu keeps a week when a flavour or a food beside it picks its aisle", arguments: [
+        "Sesame Tofu", "Sesame Tofu Pieces", "Black Pepper Tofu", "Pepper Tofu Cubes, Drained", "Smoked Paprika Tofu", "Salt And Pepper Tofu",
+        "Honey Tofu", "Soy Sauce Tofu", "Tofu With Sesame Seeds", "Sesame Seeds & Tofu", "Tofu Block In Sesame Seeds",
+        "Firm Tofu And Fresh Coriander", "Firm Tofu With Tinned Chickpeas", "Firm Tofu And Rice Noodles", "Tofu And Peanut Sauce",
+    ])
+    func tofuInAnyAisleKeepsAWeek(name: String) {
+        let aisle = CategoryClassifier.categorize(name)
+        #expect(aisle != "Legumes & Pulses")
+        #expect(shelfLife.days(name: name, category: aisle) == 7)
+    }
+
+    @Test("Sauces and seasonings named after tofu, and flavoured tofu sold to keep, keep for months", arguments: [
+        "Tofu Sauce", "Mapo Tofu Sauce", "Mapo Tofu Paste", "Stir Fry Sauce For Tofu", "Sesame Seeds For Tofu", "Tofu & Sesame Oil Dressing",
+        "Tofu And Black Pepper Seasoning", "Salt And Pepper Tofu Seasoning", "Sesame Tofu (UHT)", "Dried Sesame Tofu", "Sesame Tofu (Jar)",
+    ])
+    func cupboardFoodNamedAfterTofuKeepsForMonths(name: String) throws {
+        let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
+        #expect(days >= 180)
+    }
+
+    @Test("Tofu bought by the can keeps the tin's year")
+    func tofuByTheCanKeepsForMonths() {
+        #expect(shelfLife.days(name: "Fried Tofu", category: "Canned & Jarred") == 360)
+    }
+
     @Test("Frozen tofu of any kind gets no date", arguments: ["Frozen Firm Tofu", "Smoked Tofu, Frozen"])
     func frozenTofuGetsNoDate(name: String) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == nil)
