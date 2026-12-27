@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-27 · A tin is a tin whatever it's packed in (930d4a65)
+`SoldInTins` asks for the aisle of the food as well as of the whole name, because "Tuna In Olive Oil" files with the oils. A note may say how the food is cut and, after "in", what it's packed in; both lists are closed, since "beef, canned in red wine" and "chicken, in canned tomato sauce" are something else. When a cut comes before the tin ("tomatoes, chopped, canned") every later note has to fit too, or the tin is the next food's. The name keeps the packing when the recipe names it there ("Canned Tuna In Olive Oil") and drops it from a note ("Canned Tuna"), so those two list apart (accepted). Rejected: treating fish "in olive oil" with no "canned" as a tin in the same change; it needs its own closed list.
+
 ## 2026-12-27 · A date alone isn't food (12d0142c)
 One rule, `UseByDate.inventoryAtHome`, says which inventory rows count as food for the plan's card, "Still got the …?" and To buy's "In kitchen". A date-only row counts beside its food or while it is in Use soon, where the cook sees it. Rejected: never counting it (the plan would ask for cream that Use soon still shows); deleting it as it syncs in (its food may be the next row to arrive). Pre-mortem: (1) a food At home is asked for again → `aDateBesideItsFoodCounts`; (2) a row the cook tracks stops counting → `aTrackedRowCounts`; (3) the App Store seed leaves a plan card → it uses the same rule. Accepted: an old backup's undated "Rice, 2 kg" with no food At home stops counting too, because it shows nowhere.
 
