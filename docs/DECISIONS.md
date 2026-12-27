@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-27 · A date alone isn't food (12d0142c)
+One rule, `UseByDate.inventoryAtHome`, says which inventory rows count as food for the plan's card, "Still got the …?" and To buy's "In kitchen". A date-only row counts beside its food or while it is in Use soon, where the cook sees it. Rejected: never counting it (the plan would ask for cream that Use soon still shows); deleting it as it syncs in (its food may be the next row to arrive). Pre-mortem: (1) a food At home is asked for again → `aDateBesideItsFoodCounts`; (2) a row the cook tracks stops counting → `aTrackedRowCounts`; (3) the App Store seed leaves a plan card → it uses the same rule. Accepted: an old backup's undated "Rice, 2 kg" with no food At home stops counting too, because it shows nowhere.
+
 ## 2026-12-27 · Recipes with an empty library offers Add a recipe (665eabe0)
 an empty library shows "No recipes yet" and Add a recipe, whatever is typed or picked, as a collection's picker does. Rejected: Clear search there, which leaves the list as empty as before. Pre-mortem: (1) it shows for a moment at launch, before the library loads → the `isLoading` skeleton comes first; (2) it covers a search that found nothing → it reads the library, not the results, and `testCaptureRecipesFitsYou` still finds Show all; (3) the button opens nothing → `testCaptureRecipesEmptyLibrary` waits for the add sheet. After review: the button clears the search, filters and collection first, because they could hide the recipe about to be added; Sort and Fits you stay (a recipe Fits you hides is named in the toast). The tip for "+" hides on this screen, where it would repeat the button.
 
