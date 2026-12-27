@@ -445,38 +445,84 @@ enum CategoryClassifier {
 
     /// "Tuna in spring water" and "anchovy fillets in olive oil" are a tin or a jar without saying so. Every list is closed,
     /// because a tin keeps a year: "tuna steaks", "smoked mackerel", "salmon in olive oil" and "sardines in water, fresh" don't.
-    static func isTinnedFish(_ line: String) -> Bool {
-        var parts = withoutNotes(line).split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
-        guard let fish = parts.firstIndex(where: namesTinnedFish) else { return false }
-        parts.remove(at: fish)
-        return parts.joined().allSatisfy { word in
-            tinnedFishNotes.contains(EnglishPlural.singular(word)) || word.contains(where: \.isNumber)
-        }
+    static func isTinnedFish(_ line: String) -> Bool { tinnedFish(in: line) != nil }
+
+    /// "Anchovy Fillets In Oil" for "anchovy fillets, packed in oil" or "oil-packed anchovy fillets"; nil for anything else.
+    static func tinnedFishName(in line: String) -> String? {
+        guard let tin = tinnedFish(in: line) else { return nil }
+        let packing = tin.packing.filter { !["drained", "undrained", "rinsed"].contains($0) }
+        return (tin.fish + ["in"] + packing).joined(separator: " ").capitalized
     }
 
-    private static func namesTinnedFish(_ words: [String]) -> Bool {
-        guard let opener = words.firstIndex(of: "in") else { return false }
-        let named = words[..<opener].map(EnglishPlural.singular), packing = Array(words[(opener + 1)...])
+    private typealias FishTin = (fish: [String], packing: [String])
+
+    private static func tinnedFish(in line: String) -> FishTin? {
+        var parts = withoutNotes(line.lowercased()).split { ",()".contains($0) }
+            .map { withoutSize(IngredientWordMatcher.words(in: String($0))) }
+        let tin: FishTin
+        if let whole = parts.firstIndex(where: { splitAtPacking($0).map(namesTinnedFish) == true }),
+           let split = splitAtPacking(parts[whole]) {
+            tin = split
+            parts.remove(at: whole)
+        } else if let fish = parts.firstIndex(where: namesFishSoldInTins),
+                  let note = parts.firstIndex(where: { splitAtPacking($0).map { $0.fish.isEmpty && namesPacking($0.packing) } == true }),
+                  let split = splitAtPacking(parts[note]) {
+            tin = (parts[fish], split.packing)
+            for index in [fish, note].sorted(by: >) { parts.remove(at: index) }
+        } else {
+            return nil
+        }
+        let saysNothingElse = parts.joined().allSatisfy { word in
+            tinnedFishNotes.contains(EnglishPlural.singular(word)) || word.contains(where: \.isNumber)
+        }
+        return saysNothingElse ? tin : nil
+    }
+
+    /// The fish and what it's packed in, for "tuna packed in oil" and "oil-packed tuna"; no fish for a note's "packed in oil".
+    private static func splitAtPacking(_ words: [String]) -> FishTin? {
+        if let opener = words.firstIndex(of: "in") {
+            let named = words[..<opener]
+            return (Array(named.last == "packed" ? named.dropLast() : named), Array(words[(opener + 1)...]))
+        }
+        guard let packed = words.firstIndex(of: "packed"), packed > 0, ["oil", "water", "brine"].contains(words[packed - 1]) else { return nil }
+        let packing = words[..<packed].reversed().prefix(while: SoldInTins.packingWords.contains).reversed()
+        return (Array(words[..<(packed - packing.count)] + words[(packed + 1)...]), Array(packing))
+    }
+
+    private static func namesTinnedFish(_ tin: FishTin) -> Bool {
+        namesFishSoldInTins(tin.fish) && namesPacking(tin.packing)
+    }
+
+    private static func namesFishSoldInTins(_ words: [String]) -> Bool {
+        let named = words.map(EnglishPlural.singular)
         guard let fish = named.firstIndex(where: tinnedFish.contains) else { return false }
-        return wordsBeforeTinnedFish.isSuperset(of: named[..<fish])
-            && tinnedFishCuts.isSuperset(of: named[(fish + 1)...])
-            && SoldInTins.packingWords.isSuperset(of: packing)
-            && fishPacking.contains { IngredientWordMatcher.matches(textWords: packing, keyword: $0) }
+        return wordsBeforeTinnedFish.isSuperset(of: named[..<fish]) && tinnedFishCuts.isSuperset(of: named[(fish + 1)...])
+    }
+
+    private static func namesPacking(_ words: [String]) -> Bool {
+        SoldInTins.packingWords.isSuperset(of: words)
+            && fishPacking.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
+    }
+
+    /// "tuna" for "145g tuna" and "145 g tuna".
+    private static func withoutSize(_ words: [String]) -> [String] {
+        guard words.first?.contains(where: \.isNumber) == true else { return words }
+        return Array(words.drop { $0.contains(where: \.isNumber) || ["g", "oz"].contains($0) })
     }
 
     /// Not herring, which is as often sold chilled in brine.
-    private static let tinnedFish: Set<String> = ["anchovy", "mackerel", "pilchard", "sardine", "tuna"]
+    private static let tinnedFish: Set<String> = ["anchovy", "kipper", "mackerel", "pilchard", "sardine", "sprat", "tuna"]
     /// Not "white": white anchovies are sold chilled.
     private static let wordsBeforeTinnedFish: Set<String> = [
         "albacore", "skipjack", "yellowfin", "light", "solid", "chunk", "skinless", "boneless", "and",
     ]
     /// Not "steak": tuna steaks are as often fresh.
-    private static let tinnedFishCuts: Set<String> = ["chunk", "fillet", "flake", "piece", "packed"]
+    private static let tinnedFishCuts: Set<String> = ["chunk", "fillet", "flake", "piece"]
     /// One of these has to be there: "in sauce" or "in extra light" names no packing.
     private static let fishPacking = ["oil", "water", "brine", "juice", "tomato sauce"]
     /// All a line may say beside the fish, with its size: "(135g cans), drained".
     private static let tinnedFishNotes: Set<String> = [
-        "can", "tin", "jar", "g", "oz", "drained", "undrained", "rinsed", "flaked", "finely", "chopped", "and",
+        "can", "tin", "jar", "g", "oz", "drained", "undrained", "rinsed", "flaked", "finely", "chopped", "and", "about",
     ]
 
     /// `categorize`, but food counted in tins is Canned & Jarred: a recipe line keeps "can" in its unit, not its name.

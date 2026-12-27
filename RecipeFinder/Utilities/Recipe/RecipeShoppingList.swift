@@ -38,7 +38,7 @@ enum RecipeShoppingList {
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
     static func item(from ingredient: Ingredient, scaleFactor: Double = 1) -> Line? {
         let buyName = SoldPickled.name(of: ingredient) ?? SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
-            ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
+            ?? SoldInTins.packedFishName(of: ingredient) ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
         // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.
         let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
         guard !name.isEmpty else { return nil }
@@ -275,7 +275,7 @@ enum SoldInTins {
     /// What food comes in a tin with, after "in" ("canned in its own juice"). `CategoryClassifier` reads fish with no "canned" by it too.
     static let packingWords: Set<String> = [
         "its", "their", "own", "natural", "light", "heavy", "extra", "virgin",
-        "olive", "sunflower", "vegetable", "soybean", "oil", "spring", "salted",
+        "olive", "sunflower", "vegetable", "soybean", "rapeseed", "canola", "oil", "spring", "salted",
         "water", "brine", "fruit", "juice", "juices", "syrup", "tomato", "sauce", "or", "and", "drained", "undrained", "rinsed",
     ]
 
@@ -288,6 +288,15 @@ enum SoldInTins {
         let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
         guard !plain.isEmpty, comesInATin(plain, in: ingredient.name), filesInAWrongAisle(plain) else { return nil }
         return "Canned \(plain)"
+    }
+
+    /// "Tuna In Oil" for "tuna (packed in oil)", whose buy name drops the note, and for "oil-packed tuna", so the two add up.
+    /// nil when the buy name says "in oil" already, for fish that may be fresh, or when it's counted in cans.
+    static func packedFishName(of ingredient: Ingredient) -> String? {
+        let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
+        guard RecipeShoppingList.canonicalUnitKey(ingredient.unit) != "can",
+              !CategoryClassifier.isTinnedFish(plain) || IngredientWordMatcher.words(in: plain).contains("packed") else { return nil }
+        return CategoryClassifier.tinnedFishName(in: ingredient.name)
     }
 
     /// The food decides, too, not only what it's packed in: "Tuna In Olive Oil" would file with the oils.
