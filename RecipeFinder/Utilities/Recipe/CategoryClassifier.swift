@@ -519,7 +519,7 @@ enum CategoryClassifier {
     /// The "spinach" of "spinach and paneer in curry sauce", in its own aisle, as "spinach and paneer" is. Both foods are
     /// returned, because either may keep less long. A grain ("rice", "pasta", "flour") goes with the cheese or eggs, as "rice and paneer" does.
     private static func foodBeforeChilled(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
-        guard let and = words.firstIndex(of: "and"), !isSoldToKeep(Array(words[..<and])), let last = words[..<and].last,
+        guard let and = words.indices.first(where: { isAndAfterFood($0, in: words) }), !isSoldToKeep(Array(words[..<and])), let last = words[..<and].last,
               let first = mostSpecificMatch(in: Array(words[..<and])),
               freshAisles.contains(first.category) || first.category == "Grains & Pasta",
               // "Tomato ketchup" and "garlic granules" aren't the vegetable.
@@ -529,10 +529,15 @@ enum CategoryClassifier {
         return ([first.keyword] + chilled.food, first.category, true)
     }
 
+    /// Whether the "and" at `index` joins a food to another. The one of "M&S brie" or "Marks & Spencer brie" is in the shop's name.
+    private static func isAndAfterFood(_ index: Int, in words: [String]) -> Bool {
+        words[index] == "and" && mostSpecificMatch(in: Array(words[..<index])) != nil
+    }
+
     /// The "tofu" of "tofu in black bean sauce": eggs, soft cheese and tofu keep for days or weeks, so a cupboard food they come
     /// in or with never answers for them. nil when the line files as fresh food anyway ("tofu with garlic sauce and prawns").
     private static func chilledFoodInPacking(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
-        guard let end = words.firstIndex(where: { ["in", "with", "and"].contains($0) }) else { return nil }
+        guard let end = words.indices.first(where: { ["in", "with"].contains(words[$0]) || isAndAfterFood($0, in: words) }) else { return nil }
         // "Mozzarella cheese" is mozzarella, though "cheese" would win.
         let food = words[..<end].filter { !$0.contains(where: \.isNumber) && $0 != "cheese" }
         guard let last = food.last, !isSoldToKeep(food),
