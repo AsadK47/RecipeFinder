@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-27 15:35 Inbox 🟡 Canned food (nn) + "Bean Curd" of (rr), eggs, soft cheese and bean curd with a sauce keep the sauce's date: `agent/eggs-and-bean-sauce`. Pre-mortem: (1) a sauce or jar named after eggs or cheese gets a few days → `saucesNamedAfterChilledFoodKeepForMonths`; (2) dried or fermented bean curd gets a week → `beanCurdSoldToKeepKeepsForMonths`; (3) a date gets longer → 6,292 made-up names on old and new code.
 - ✅ builder agent 2026-12-27 14:35 Inbox 🟡 Canned food (tt), tofu with an unlisted word after it keeps the aisle's date: `agent/tofu-any-word-after` **landed** f80f6dde (green 52125310499; BACKLOG Log). Leftover `agent/tofu-any-word-after`.
 - ✅ builder agent 2026-12-27 13:35 Inbox 🟡 Canned food (qq), tofu filed under another aisle keeps that aisle's date: `agent/tofu-in-any-aisle` **landed** 17f41b31 (green 52118302601; BACKLOG Log). Leftover `agent/tofu-in-any-aisle`.
 - ✅ builder agent 2026-12-27 12:35 Inbox 🟡 Canned food (oo), "Firm Tofu" gets 180 days: `agent/firm-tofu-use-by` **landed** c0a2e1f3 (green 52110493166; BACKLOG Log). Leftover `agent/firm-tofu-use-by`.
