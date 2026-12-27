@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-27 03:35 Inbox 🟡 Canned food, fish named by its packing ("tuna in spring water", "anchovies in olive oil", "sardines in tomato sauce") files as fresh, oils or sauces: `agent/fish-in-oil`. Pre-mortem: (1) fresh fish gets a tin's long date → `freshFishKeepsItsAisle`; (2) the name or food key changes and splits lists → `RecipeShoppingListTests` "Tuna In Olive Oil" row; (3) other bundled foods move → `BundledAisleSnapshotTests`.
 - ✅ builder agent 2026-12-27 01:35 Inbox 🟡 Canned food (e) + (f), tins packed in water, oil or juice: `agent/tins-in-water` **landed** 930d4a65 (green 52044346104; BACKLOG Log). Leftover `agent/tins-in-water`.
 - ✅ builder agent 2026-12-26 23:35 Inbox 🟡 Clear kitchen (a), a set date with no food hides that food from the plan: `agent/date-without-food` **landed** 12d0142c (green 52041147656; BACKLOG Log). Leftovers `agent/date-without-food`, `-red`.
 - ✅ builder agent 2026-12-26 22:35 Inbox 🟡 Sentence case (e), Recipes with an empty library had no button: `agent/recipes-empty-library` **landed** 665eabe0 (green 52038149926, red 52019230197 att 2 + 52019441648 att 2, shots 52019443513; BACKLOG Log). Leftovers `agent/recipes-empty-library`, `-red`, `-red2`.
