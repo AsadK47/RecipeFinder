@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-27 01:35 Inbox 🟡 Canned food (e) + (f), tins packed in water, oil or juice file as fresh or under Oils & Fats: `agent/tins-in-water`.
 - ✅ builder agent 2026-12-26 19:35 Inbox 🟡 `testGroceriesRowSwipesPinAndDelete`, its last step: `agent/row-swipe-above-tab-bar-2` **landed** 0b03c51c (green 52033183647, UI 52020373600, proof 52010194773; BACKLOG Log). Leftovers `agent/row-swipe-above-tab-bar`, `-2`, `-red`, `-proof`, `-proof2`.
 - ✅ builder agent 2026-12-26 21:35 Inbox 🟡 Dried herbs (f), dried sage, dill and tarragon listed as fresh: `agent/dried-sage-dill-tarragon` **landed** e9d564e5 (green 52026440554; BACKLOG Log). Leftover `agent/dried-sage-dill-tarragon`.
 - ✅ builder agent 2026-12-26 20:35 Inbox 🟡 CI: a host still overloaded after "Host settle" (e), its logging half: `agent/settle-load-trace` **landed** 5b9fcca5 (green 52015309961 att 2; BACKLOG Log). Leftover `agent/settle-load-trace`.
