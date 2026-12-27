@@ -170,6 +170,69 @@ struct RecipeStoreBundledAdditionsTests {
         #expect(ids.filter { $0 == added.id }.count == 1)
     }
 
+    // MARK: - Lost seed flags
+
+    private func emptyStorage() throws -> LocalStore {
+        LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
+    }
+
+    @Test("with the seed flags lost but the offer record kept, deleted recipes and starters stay deleted")
+    func offerRecordOutlivesLostFlags() async throws {
+        let storage = try emptyStorage()
+        let persistence = PersistenceController(inMemory: true)
+        let deleted = makeRecipe(name: "Bundled Dal")
+        RecipeStore.recordOfferedBundledIDs([deleted.id], in: storage)
+
+        let seeded = await RecipeStore(persistence: persistence)
+            .seedIfNeeded(existing: [], storage: storage, isSyncing: false, bundled: { [deleted] })
+
+        #expect(seeded == nil)
+        #expect(await persistence.fetchRecipesAsync().isEmpty)
+        #expect(storage.bool(forKey: "seedRecipesLoaded"))
+        #expect(storage.bool(forKey: "bundledRecipesSeeded_v1"))
+    }
+
+    @Test("with every seed record lost, a library holding a built-in was seeded, so a missing one was deleted")
+    func libraryShowsItWasSeeded() async throws {
+        let storage = try emptyStorage()
+        let persistence = PersistenceController(inMemory: true)
+        let kept = makeRecipe(name: "Bundled Dal")
+        let deleted = makeRecipe(name: "Bundled Kedgeree")
+        #expect(await persistence.seedRecipes([kept]))
+
+        let seeded = await RecipeStore(persistence: persistence)
+            .seedIfNeeded(existing: [kept], storage: storage, isSyncing: false, bundled: { [kept, deleted] })
+
+        #expect(seeded == nil)
+        #expect(await persistence.fetchRecipesAsync().map(\.id) == [kept.id])
+        #expect(RecipeStore.offeredBundledIDs(in: storage) == [kept.id, deleted.id])
+        #expect(storage.bool(forKey: "bundledRecipesSeeded_v1"))
+    }
+
+    @Test("with every seed record lost, a library from before 14 Dec still gets the added breakfasts")
+    func lostFlagsStillGetTheAddedBreakfasts() async throws {
+        let kept = makeRecipe(name: "Bundled Dal")
+        let deleted = makeRecipe(name: "Bundled Kedgeree")
+        let added = makeRecipe(id: Self.shakshuka, name: "Shakshuka")
+
+        let seeded = await RecipeStore(persistence: PersistenceController(inMemory: true)).seedIfNeeded(
+            existing: [kept], storage: try emptyStorage(), isSyncing: false, bundled: { [kept, deleted, added] }
+        )
+
+        #expect(seeded?.map(\.id) == [added.id])
+    }
+
+    @Test("a library with none of the built-ins gets them all")
+    func libraryWithoutBuiltInsIsSeeded() async throws {
+        let bundled = makeRecipe(name: "Bundled Dal")
+
+        let seeded = await RecipeStore(persistence: PersistenceController(inMemory: true)).seedIfNeeded(
+            existing: [makeRecipe(name: "Nan's Pie")], storage: try emptyStorage(), isSyncing: false, bundled: { [bundled] }
+        )
+
+        #expect(seeded?.map(\.id) == [bundled.id])
+    }
+
     @Test("the pass runs once per launch")
     func runsOncePerLaunch() async throws {
         let storage = try seededBeforeTheRecord()
