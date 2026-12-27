@@ -81,7 +81,7 @@ struct ShelfLife: Sendable {
         // The words after "in" are its packing: "tuna in olive oil" would borrow marinated vegetables' three days. The aisle
         // has to agree, so fish the cook keeps with the seafood stays short.
         if category == "Canned & Jarred", CategoryClassifier.isTinnedFish(name.nameKey) { return fallback[category] }
-        guard CategoryClassifier.freshMeatAndFishAisles.contains(category),
+        guard CategoryClassifier.freshFoodInPackingAisles.contains(category),
               let fresh = CategoryClassifier.freshFoodInPacking(name.nameKey) else { return estimate(name.nameKey, category: category) }
         // Its sauce would answer for the food: "chicken in black bean sauce" shares two words with a jar that keeps 540 days.
         let alone = estimate(fresh.food.joined(separator: " "), category: category)

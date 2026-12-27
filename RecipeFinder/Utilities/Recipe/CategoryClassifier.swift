@@ -471,6 +471,9 @@ enum CategoryClassifier {
     /// Aisles of fresh meat and fish, which keep for days whatever they're sold in.
     static let freshMeatAndFishAisles: Set<String> = ["Meat", "Poultry", "Seafood"]
 
+    /// Aisles `freshFoodInPacking` can answer: the meat and fish, and those of eggs, soft cheese and tofu.
+    static let freshFoodInPackingAisles = freshMeatAndFishAisles.union(["Dairy & Eggs", "Legumes & Pulses"])
+
     /// The "cod" of "cod in hot sauce" or "cod with hot sauce" and its aisle: what fresh meat or fish comes in or with isn't
     /// what's bought, and a sauce's year isn't how long it keeps. nil for a bake ("steak in ale pie"), and for a line that says
     /// it's a jar, or names a dish sold in tins.
@@ -502,8 +505,38 @@ enum CategoryClassifier {
                 .first { freshMeatAndFishAisles.contains($0) }
             return (food, together ?? aisle, true)
         }
+        return chilledFoodInPacking(foodWords)
+    }
+
+    /// The "tofu" of "tofu in black bean sauce": eggs, soft cheese and tofu keep for days or weeks, so what they come in or
+    /// with answers for them only when it's fresh food too ("mozzarella and tomatoes").
+    private static func chilledFoodInPacking(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
+        // Asked before the aisles are searched, because that's slow and few names have one.
+        guard words.contains(where: chilledFoods.contains), soldToKeepWords.isDisjoint(with: words) else { return nil }
+        for end in words.indices where ["in", "with", "and"].contains(words[end]) {
+            let food = Array(words[..<end])
+            guard let last = food.last, let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
+                  // "Egg fried rice" is rice, and the "egg" of "egg & tomato sauce" is half a name.
+                  mostSpecificCategory(in: [last]).map({ $0 == match.category }) ?? true,
+                  words[end] != "and" || last != "egg",
+                  isFromTheCupboard(Array(words[(end + 1)...])) else { continue }
+            return ([match.keyword], match.category, true)
+        }
         return nil
     }
+
+    /// "Black bean sauce" is a sauce, though its beans would win.
+    private static func isFromTheCupboard(_ words: [String]) -> Bool {
+        guard !words.contains("sauce"), !words.contains("paste"), let aisle = mostSpecificCategory(in: words) else { return true }
+        return cupboardAisles.contains(aisle)
+    }
+
+    private static let chilledFoods: Set<String> = ["burrata", "egg", "eggs", "egg white", "egg yolk", "halloumi", "mozzarella", "paneer", "tofu"]
+    private static let soldToKeepWords: Set<String> = ["dried", "fermented", "pickled", "powder", "powdered", "preserved"]
+    /// Aisles of what a food comes in or with, whose dates run to months.
+    private static let cupboardAisles: Set<String> = [
+        "Beverages", "Canned & Jarred", "Dried Spices & Seasonings", "Oils & Fats", "Sauces & Condiments", "Sweeteners",
+    ]
 
     private static let longLifePacks = ["can", "tin", "jar", "pouch", "long life"]
 
