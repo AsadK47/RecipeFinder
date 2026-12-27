@@ -73,7 +73,9 @@ struct ShelfLife: Sendable {
     /// Cautious days `name` keeps at home; nil when nothing matches and its category has no typical figure, or it's
     /// frozen — by name or aisle (no use-by guess for the freezer).
     func days(name: String, category: String) -> Int? {
-        cache.value(for: name.nameKey + "|" + category) { _ in compute(name: name, category: category) }
+        cache.value(for: name.nameKey + "|" + category) { _ in
+            compute(name: CategoryClassifier.namingBeanCurdTofu(name), category: category)
+        }
     }
 
     private func compute(name: String, category: String) -> Int? {

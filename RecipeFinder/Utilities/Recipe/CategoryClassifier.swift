@@ -290,6 +290,11 @@ enum CategoryClassifier {
     private static let spellingVariants = [("chilli", "chili"), ("chillies", "chilies"), ("yoghurt", "yogurt"),
                                            ("jalapeno", "jalapeño"), ("jalapenos", "jalapeños")]
 
+    /// "Firm tofu" for "firm bean curd". Not red bean curd, which is fermented, nor the sheets, sticks and skins, which are dried.
+    static func namingBeanCurdTofu(_ line: String) -> String {
+        line.replacingOccurrences(of: #"(?<!\bred )\bbean curd\b(?! (sheet|stick|skin)s?\b)"#, with: "tofu", options: [.regularExpression, .caseInsensitive])
+    }
+
     /// The last word names the food, whatever comes before it: "peanut butter cookies" are a bake, "red pepper paste" a paste.
     private static let lastWordRules: [(String, [String])] = [
         ("Bakery",                    ["bread", "cake", "cookie", "bun", "muffin"]),
@@ -364,7 +369,7 @@ enum CategoryClassifier {
         let lowercased = itemName.lowercased().trimmed
 
         return categoryCache.value(for: lowercased) { raw in
-            let normalized = spellingVariants.reduce(raw) { text, pair in
+            let normalized = spellingVariants.reduce(namingBeanCurdTofu(raw)) { text, pair in
                 text.replacingOccurrences(of: "\\b\(pair.0)\\b", with: pair.1, options: .regularExpression)
             }
             // Whole-word match so "graham" isn't Meat via "ham"
@@ -471,8 +476,8 @@ enum CategoryClassifier {
     /// Aisles of fresh meat and fish, which keep for days whatever they're sold in.
     static let freshMeatAndFishAisles: Set<String> = ["Meat", "Poultry", "Seafood"]
 
-    /// Aisles `freshFoodInPacking` can answer: the meat and fish, and those of eggs, soft cheese and tofu.
-    static let freshFoodInPackingAisles = freshMeatAndFishAisles.union(["Dairy & Eggs", "Legumes & Pulses"])
+    /// Aisles `freshFoodInPacking` can answer: the meat and fish, and those of eggs, soft cheese, tofu and the vegetables before them.
+    static let freshFoodInPackingAisles = freshMeatAndFishAisles.union(["Dairy & Eggs", "Legumes & Pulses", "Produce", "Vegetables", "Fruits", "Herbs & Fresh Spices"])
 
     /// The "cod" of "cod in hot sauce" or "cod with hot sauce" and its aisle: what fresh meat or fish comes in or with isn't
     /// what's bought, and a sauce's year isn't how long it keeps. nil for a bake ("steak in ale pie"), and for a line that says
@@ -505,23 +510,35 @@ enum CategoryClassifier {
                 .first { freshMeatAndFishAisles.contains($0) }
             return (food, together ?? aisle, true)
         }
-        return chilledFoodInPacking(foodWords)
+        // Asked before the aisles are searched, because that's slow and few names have one.
+        guard foodWords.contains(where: chilledFoods.contains) else { return nil }
+        return chilledFoodInPacking(foodWords) ?? freshFoodBeforeChilled(foodWords)
+    }
+
+    /// The "spinach" of "spinach and paneer in curry sauce", in its own aisle, as "spinach and paneer" is. Both foods are
+    /// returned, because either may keep less long.
+    private static func freshFoodBeforeChilled(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
+        guard let and = words.firstIndex(of: "and"), !isSoldToKeep(Array(words[..<and])),
+              let first = mostSpecificMatch(in: Array(words[..<and])), freshAisles.contains(first.category),
+              let chilled = chilledFoodInPacking(Array(words[(and + 1)...])) else { return nil }
+        return ([first.keyword] + chilled.food, first.category, true)
     }
 
     /// The "tofu" of "tofu in black bean sauce": eggs, soft cheese and tofu keep for days or weeks, so a cupboard food they come
     /// in or with never answers for them. nil when the line files as fresh food anyway ("tofu with garlic sauce and prawns").
     private static func chilledFoodInPacking(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
-        // Asked before the aisles are searched, because that's slow and few names have one.
-        guard words.contains(where: chilledFoods.contains),
-              let end = words.firstIndex(where: { ["in", "with", "and"].contains($0) }) else { return nil }
-        let food = words[..<end].filter { !$0.contains(where: \.isNumber) }
+        guard let end = words.firstIndex(where: { ["in", "with", "and"].contains($0) }) else { return nil }
+        // "Mozzarella cheese" is mozzarella, though "cheese" would win.
+        let food = words[..<end].filter { !$0.contains(where: \.isNumber) && $0 != "cheese" }
         guard let last = food.last, !isSoldToKeep(food),
               let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
               // "Egg fried rice" is rice and "tofu dressing" a dressing.
               lastWord(of: match.keyword) == last || chilledFoodForms.contains(EnglishPlural.singular(last))
                 || EnglishPlural.singular(last) == match.keyword else { return nil }
         var packing = Array(words[(end + 1)...])
-        if words[end] == "and", !isPlainCondiment(packing) {
+        // "Eggs and black bean sauce" is both: a sauce named after them would say "egg".
+        let isEggsAndSauce = last == "eggs" && (packing.contains("sauce") || packing.contains("paste"))
+        if words[end] == "and", !isEggsAndSauce, !isPlainCondiment(packing) {
             // "Mozzarella & tomato pasta sauce" is the sauce, but "tofu and mushrooms in black bean sauce" isn't.
             guard let opener = packing.firstIndex(where: { ["in", "with"].contains($0) }) else { return nil }
             packing.removeFirst(opener + 1)
@@ -602,7 +619,7 @@ enum CategoryClassifier {
     }
 
     private static let chilledFoods: Set<String> = ["burrata", "egg", "eggs", "egg white", "egg yolk", "halloumi", "mozzarella", "paneer", "tofu"]
-    private static let chilledFoodForms: Set<String> = ["ball", "block", "chunk", "cube", "pearl", "piece", "puff", "slice", "stick", "white", "yolk"]
+    private static let chilledFoodForms: Set<String> = ["ball", "beaten", "block", "chunk", "cube", "pearl", "piece", "puff", "slice", "stick", "whisked", "white", "yolk"]
     private static let soldToKeepWords: Set<String> = ["dried", "fermented", "pickled", "powder", "powdered", "preserved", "uht"]
     /// Aisles whose food keeps for days, so a line filed there already has a short date.
     private static let freshAisles = freshMeatAndFishAisles.union(["Bakery", "Herbs & Fresh Spices", "Produce"])
