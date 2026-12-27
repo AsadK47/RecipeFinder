@@ -97,6 +97,27 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: "Tinned tomatoes", category: "Canned & Jarred") == 360)
     }
 
+    @Test("Fish named by what it's packed in keeps as long as a tin, not three days", arguments: [
+        "Tuna In Olive Oil", "Anchovies In Olive Oil", "Mackerel Fillets In Oil", "Sardines In Tomato Sauce",
+        "Tuna In Spring Water", "Tuna Chunks In Brine", "Anchovy Fillets In Oil, Drained",
+    ])
+    func tinnedFishKeepsAsATin(name: String) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 360)
+    }
+
+    @Test("Fish that may be fresh never gets a tin's year", arguments: [
+        ("Tuna", 1), ("Mackerel Fillets", 1), ("Fresh Sardines In Olive Oil", 3), ("Tuna Steaks In Olive Oil", 3),
+        ("Salmon In Olive Oil", 3), ("Tuna In Brine, Chilled", 1),
+    ])
+    func freshFishKeepsForDays(name: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
+    }
+
+    @Test("Fish in oil the cook keeps with the seafood stays short")
+    func fishInOilMovedToSeafoodStaysShort() {
+        #expect(shelfLife.days(name: "Tuna In Olive Oil", category: "Seafood") == 3)
+    }
+
     @Test("A pickled food put away keeps as long as a jar, not three days", arguments: ["Pickled Onions", "Pickled Garlic"])
     func pickledKeepsAsAJar(name: String) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 360)
