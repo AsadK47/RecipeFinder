@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Cheese and eggs with nuts or beans keep their own date · 81562ad3
+- For you: "brie with walnuts", "halloumi and sesame seeds", "feta with chickpeas" and "eggs with peanut butter" now sit with the dairy and eggs in Groceries and get about a week At home, so "Use soon" reminds you in time.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "feta and cashew nuts" still getting six months before it shipped.
+
 ## 2026-12-27 · Ricotta, feta, brie and cooked eggs keep their own date · 17cdcc15
 - For you: "ricotta in tomato sauce", "feta with honey", "brie with honey" and "eggs poached in tomato sauce" now sit with the dairy and eggs in Groceries and get about a week At home, so "Use soon" reminds you in time.
 - Behind the build: the new checks failed on the old code before passing on the new, and a review caught boiled eggs in olive oil still getting a year before it shipped.
