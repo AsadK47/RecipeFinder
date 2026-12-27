@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Plaice, burgers and ribs find their aisle · 3fbf01e7
+- For you: plaice, hake, kippers, scampi, burgers, kebabs, ribs and more now sit with the fresh fish and meat in Groceries, with or without a sauce, and get the food's own use-by date At home, so "Use soon" reminds you in time.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews made sure chicken burgers and turkey meat balls keep the shorter date of the poultry.
+
 ## 2026-12-27 · Fresh food with a sauce keeps its own date · 6eab9a92
 - For you: "chicken with hot sauce", "cod & tomato sauce" and "meatballs in tomato sauce" now sit with the fresh meat and fish in Groceries and get the food's own use-by date At home, so "Use soon" reminds you in time.
 - Behind the build: the new checks failed on the old code before passing on the new, and about 19,000 made-up food names were compared before and after to catch any date that grew longer.
