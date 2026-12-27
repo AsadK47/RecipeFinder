@@ -9,8 +9,15 @@ on:
     branches: [ 'agent/still-wallpaper-probe' ]
 jobs:
   look:
+    name: ${{ matrix.arm }} ${{ matrix.n }}
     runs-on: xcode-27
-    timeout-minutes: 25
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        n: [1, 2, 3, 4, 5, 6]
+        arm: [control, noposter]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: ./.github/actions/select-xcode
@@ -26,27 +33,36 @@ jobs:
         with:
           path: ${{ env.SIM_DIR }}
           key: ${{ env.SIM_KEY }}
-      - name: Wallpaper store before the boot
-        timeout-minutes: 3
-        run: |
-          cd "$SIM_DIR/data"
-          find . \( -iname '*poster*' -o -iname '*wallpaper*' \) -not -path '*/Caches/*' 2>/dev/null | awk 'length < 260' | head -150
-          echo "== sizes"; du -sh Library/SpringBoard 2>/dev/null
-          for d in $(find Containers/Data -maxdepth 3 -name .com.apple.mobile_container_manager.metadata.plist 2>/dev/null); do
-            id=$(/usr/libexec/PlistBuddy -c 'Print :MCMMetadataIdentifier' "$d" 2>/dev/null)
-            case "$id" in *[Pp]oster*|*[Ww]allpaper*) echo "$id $(du -sh "$(dirname "$d")")"; find "$(dirname "$d")" -maxdepth 9 | head -80;; esac
-          done
-          echo "== runtime"; RT=$(xcrun simctl list runtimes -j | jq -r '.runtimes[]|.runtimeRoot' | head -1); echo "$RT"
-          find "$RT/System/Library/LaunchDaemons" "$RT/System/Library/LaunchAgents" "$RT/System/Library/NanoLaunchDaemons" 2>/dev/null | grep -i 'poster\|wallp'
-          find "$RT" -maxdepth 7 -iname '*poster*' 2>/dev/null | head -40
       - name: Boot
-        env: { HIT: "${{ steps.simcache.outputs.cache-hit == 'true' }}" }
-        timeout-minutes: 12
-        run: .github/scripts/boot-simulator.sh & P=$!; for i in $(seq 1 30); do sleep 20; kill -0 $P 2>/dev/null || break; echo "-- $(date -u +%T) $(sysctl -n vm.loadavg)"; ps -Ao pcpu,cputime,comm -r | sed 's#/.*/##' | head -9; done; wait $P
-      - name: What draws the wallpaper
-        if: always()
-        timeout-minutes: 3
+        env: { HIT: "${{ steps.simcache.outputs.cache-hit == 'true' }}", ARM: "${{ matrix.arm }}" }
+        timeout-minutes: 14
         run: |
-          xcrun simctl spawn "$SIM" launchctl list | grep -i 'poster\|wallp\|springboard'
-          ps -Ao pid,ppid,pcpu,cputime,comm | grep -i 'poster\|wallp' | grep -v grep
-          echo "== CPU time so far"; ps -Ao cputime,comm | sed 's#/.*RuntimeRoot/.*/#sim:#' | sort -r | head -30
+          if [ "$ARM" = noposter ]; then
+            sed -i '' 's/syncdefaultsd homed routined modelcatalogd)/syncdefaultsd homed routined modelcatalogd PosterBoard)/' .github/scripts/boot-simulator.sh
+            grep -c 'modelcatalogd PosterBoard)' .github/scripts/boot-simulator.sh
+          fi
+          .github/scripts/boot-simulator.sh
+      - name: CPU time
+        if: always()
+        timeout-minutes: 2
+        env: { ARM: "${{ matrix.arm }}" }
+        run: |
+          ps -Ao cputime,comm > cpu.txt
+          grep 'RuntimeRoot\|CoreSimulator/Devices' cpu.txt | sed 's#/.*/##' | sort -r | head -25
+          echo "posters running: $(grep -ci 'RuntimeRoot.*poster' cpu.txt)"
+          top=$(grep 'RuntimeRoot\|CoreSimulator/Devices' cpu.txt | sed 's#/.*/##' | sort -r | head -5 | awk '{print $2"="$1}' | tr '\n' ' ')
+          echo "::notice title=arm $ARM::load $(sysctl -n vm.loadavg); posters $(grep -ci 'RuntimeRoot.*poster' cpu.txt); $top"
+      - name: Two looks at the screen
+        if: always()
+        timeout-minutes: 4
+        run: |
+          .github/scripts/within.sh 100 "look 1" -- xcrun simctl io "$SIM" screenshot 1.png || true
+          sleep 3
+          .github/scripts/within.sh 100 "look 2" -- xcrun simctl io "$SIM" screenshot 2.png || true
+          xcrun simctl spawn "$SIM" launchctl list | grep -i 'UIKitApplication\|poster' || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        timeout-minutes: 2
+        with:
+          name: look-${{ matrix.arm }}-${{ matrix.n }}
+          path: "*.png"
