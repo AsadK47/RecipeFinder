@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Every kind of tofu keeps its own date · c0a2e1f3
+- For you: firm, silken, smoked and marinated tofu now get tofu's own use-by date At home, about a week, so "Use soon" reminds you in time.
+- Behind the build: the new checks failed on the old code before passing on the new, and a second review caught "tofu in cubes" getting too short a date before it shipped.
+
 ## 2026-12-27 · Eggs, soft cheese and tofu keep their own date · eb731b48
 - For you: "tofu in black bean sauce", "eggs with hot sauce" and "mozzarella with tomato sauce" now sit with the tofu, eggs and cheese in Groceries and get the food's own use-by date At home, so "Use soon" reminds you in time.
 - Behind the build: the new checks failed on the old code before passing on the new, and about 17,000 made-up food names were compared before and after to catch any date that grew longer.
