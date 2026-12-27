@@ -238,6 +238,7 @@ struct ShelfLifeTests {
         "Sesame Tofu Strips", "Sesame Tofu Nuggets", "Honey Tofu Bites", "Black Pepper Tofu Steaks", "Sesame Tofu Marinated",
         "Sesame Tofu Extra Firm", "Tofu Sesame", "Firm Tofu Or Canned Chickpeas", "Tofu Marinated In Soy Sauce",
         "Tofu Topped With Sesame Seeds", "Tofu Five Spice", "Canned Chickpeas Or Tofu",
+        "Firm Tofu With Canned Or Cooked Chickpeas", "Firm Tofu, Or With Rice", "Firm Tofu, Tinned Or Cooked Chickpeas",
     ])
     func tofuWithAnyWordAfterItKeepsAWeek(name: String) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 7)
@@ -246,6 +247,7 @@ struct ShelfLifeTests {
     @Test("Cupboard food named after tofu keeps for months, whatever words follow", arguments: [
         "Sesame Tofu Crackers", "Tofu Sesame Dressing", "Tofu Stir Fry Sauce", "Honey Tofu Glaze", "Sesame Tofu Sauce Sachets",
         "Black Pepper Tofu Seasoning Packet", "Sesame Tofu Strips (Jar)", "Tinned Sesame Tofu Strips", "Dried Sesame Tofu Strips",
+        "Canned Or Jarred Tofu", "Sesame Tofu, Canned Or Jarred",
     ])
     func cupboardFoodWithAnyWordAfterTofuKeepsForMonths(name: String) throws {
         let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
