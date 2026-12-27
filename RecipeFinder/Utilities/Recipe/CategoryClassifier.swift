@@ -543,8 +543,9 @@ enum CategoryClassifier {
         var packing = Array(words[(end + 1)...])
         // Plain "feta in olive oil" files with the oils, where it already gets three days.
         if words[end] == "in", packing.last == "oil", food == ["feta"] { return nil }
-        // "Ricotta & tomato sauce" is as likely the jar.
-        if words[end] == "and", packing.last == "sauce", pastaSauceCheeses.contains(match.keyword) { return nil }
+        // "Ricotta & tomato sauce" is as likely the jar, but "ricotta and spinach in tomato sauce" isn't.
+        if words[end] == "and", packing.last == "sauce", !packing.contains("in"), !packing.contains("with"),
+           pastaSauceCheeses.contains(match.keyword) { return nil }
         // "Eggs and black bean sauce" is both: a sauce named after them would say "egg".
         let isEggsAndSauce = ["eggs", "yolks", "whites"].contains(last) && (packing.contains("sauce") || packing.contains("paste"))
         if words[end] == "and", !isEggsAndSauce, !isPlainCondiment(packing) {
@@ -636,7 +637,7 @@ enum CategoryClassifier {
         "ricotta", "tofu",
     ]
     private static let pastaSauceCheeses: Set<String> = ["mascarpone", "ricotta"]
-    private static let chilledFoodForms: Set<String> = ["ball", "beaten", "block", "chunk", "cube", "pearl", "piece", "puff", "slice", "stick", "wedge", "whisked", "white", "yolk"]
+    private static let chilledFoodForms: Set<String> = ["ball", "beaten", "block", "chunk", "cube", "pearl", "piece", "puff", "slice", "stick", "wedge", "white", "yolk"]
     private static let soldToKeepWords: Set<String> = ["dried", "fermented", "pickled", "powder", "powdered", "preserved", "uht"]
     /// Aisles whose food keeps for days, so a line filed there already has a short date.
     private static let freshAisles = freshMeatAndFishAisles.union(["Bakery", "Herbs & Fresh Spices", "Produce"])
