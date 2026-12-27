@@ -13,12 +13,11 @@ struct WeekShoppingSummary: Equatable {
         var namesItsKind = false
 
         /// This and `other`, the same food in the same unit, as one thing to buy: counts add up, and a spoonful is
-        /// covered by that count. Spoonfuls name a kind if either does, so that kind is never covered; an amount does only
-        /// if both do, because the ordinary part of it still covers a spoonful.
+        /// covered by that count. Two spoonfuls name a kind if either does, so it still gets a line; two amounts only if
+        /// both do, because the ordinary part of them still covers a spoonful.
         func combined(with other: Item) -> Item {
             guard isCupboardMeasure == other.isCupboardMeasure else {
-                let amount = isCupboardMeasure ? other : self
-                return Item(name: name, quantity: amount.quantity, unit: unit, namesItsKind: amount.namesItsKind)
+                return Item(name: name, quantity: isCupboardMeasure ? other.quantity : quantity, unit: unit)
             }
             if isCupboardMeasure {
                 return Item(name: name, quantity: quantity, unit: unit, isCupboardMeasure: true,
