@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-27 02:35 Inbox 🟡 `loadRefreshesStaleStarters`, a lost seed flag brings deleted built-ins back: `agent/lost-seed-flag`, `-red`. Pre-mortem: (1) a new or pre-bundle install gets no built-ins → `libraryWithoutBuiltInsIsSeeded`, `RecipeStoreTests` brand-new library; (2) a recovered store stays empty → `RecipeStoreTests` recovery tests; (3) an old install misses the 20 breakfasts → `lostFlagsStillGetTheAddedBreakfasts`.
 - ✅ builder agent 2026-12-26 23:35 Inbox 🟡 Clear kitchen (a), a set date with no food hides that food from the plan: `agent/date-without-food` **landed** 12d0142c (green 52041147656; BACKLOG Log). Leftovers `agent/date-without-food`, `-red`.
 - ✅ builder agent 2026-12-26 22:35 Inbox 🟡 Sentence case (e), Recipes with an empty library had no button: `agent/recipes-empty-library` **landed** 665eabe0 (green 52038149926, red 52019230197 att 2 + 52019441648 att 2, shots 52019443513; BACKLOG Log). Leftovers `agent/recipes-empty-library`, `-red`, `-red2`.
 - ✅ builder agent 2026-12-26 19:35 Inbox 🟡 `testGroceriesRowSwipesPinAndDelete`, its last step: `agent/row-swipe-above-tab-bar-2` **landed** 0b03c51c (green 52033183647, UI 52020373600, proof 52010194773; BACKLOG Log). Leftovers `agent/row-swipe-above-tab-bar`, `-2`, `-red`, `-proof`, `-proof2`.
