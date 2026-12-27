@@ -515,7 +515,7 @@ enum CategoryClassifier {
         guard words.contains(where: chilledFoods.contains),
               let end = words.firstIndex(where: { ["in", "with", "and"].contains($0) }) else { return nil }
         let food = words[..<end].filter { !$0.contains(where: \.isNumber) }
-        guard let last = food.last, soldToKeepWords.isDisjoint(with: food),
+        guard let last = food.last, soldToKeepWords.isDisjoint(with: food), !food.joined(separator: " ").contains("shelf stable"),
               let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
               // "Egg fried rice" is rice and "tofu dressing" a dressing.
               lastWord(of: match.keyword) == last || chilledFoodForms.contains(EnglishPlural.singular(last))
@@ -546,8 +546,8 @@ enum CategoryClassifier {
     }
 
     private static let chilledFoods: Set<String> = ["burrata", "egg", "eggs", "egg white", "egg yolk", "halloumi", "mozzarella", "paneer", "tofu"]
-    private static let chilledFoodForms: Set<String> = ["ball", "block", "cube", "pearl", "piece", "puff", "slice", "stick", "white", "yolk"]
-    private static let soldToKeepWords: Set<String> = ["dried", "fermented", "pickled", "powder", "powdered", "preserved"]
+    private static let chilledFoodForms: Set<String> = ["ball", "block", "chunk", "cube", "pearl", "piece", "puff", "slice", "stick", "white", "yolk"]
+    private static let soldToKeepWords: Set<String> = ["dried", "fermented", "pickled", "powder", "powdered", "preserved", "uht"]
     /// Aisles whose food keeps for days, so a line filed there already has a short date.
     private static let freshAisles = freshMeatAndFishAisles.union(["Bakery", "Herbs & Fresh Spices", "Produce"])
     /// Aisles of what a food comes in or with, whose dates run to months.
@@ -555,7 +555,7 @@ enum CategoryClassifier {
         "Beverages", "Canned & Jarred", "Dried Spices & Seasonings", "Oils & Fats", "Sauces & Condiments", "Sweeteners",
     ]
 
-    private static let longLifePacks = ["can", "tin", "jar", "pouch", "long life", "shelf stable", "uht"]
+    private static let longLifePacks = ["can", "tin", "jar", "pouch", "long life"]
 
     /// "Pork and beans in tomato sauce" is a tin; "cod in tomato sauce with baked beans" and "sausages with beans in white wine" aren't.
     private static func isTinnedBeans(_ words: [String]) -> Bool {
