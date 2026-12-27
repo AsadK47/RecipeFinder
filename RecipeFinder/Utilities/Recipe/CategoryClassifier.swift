@@ -538,7 +538,7 @@ enum CategoryClassifier {
     static func foodsBesideChilledTofu(_ line: String) -> [String]? {
         let signs = line.replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression)
         let words = IngredientWordMatcher.words(in: signs).filter { !$0.contains(where: \.isNumber) }
-        let parts = words.split { ["in", "with", "and"].contains($0) }.map(Array.init)
+        let parts = words.split { ["in", "with", "and", "or"].contains($0) }.map(Array.init)
         guard let tofu = parts.firstIndex(where: { $0.contains("tofu") }) else { return nil }
         func saysPack(_ words: [String]) -> Bool {
             longLifePacks.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
@@ -556,19 +556,20 @@ enum CategoryClassifier {
     /// another food's.
     private static func saysTinnedTofu(_ line: String) -> Bool {
         line.split { ",()".contains($0) }
-            .flatMap { IngredientWordMatcher.words(in: String($0)).split { ["in", "with", "and"].contains($0) } }
+            .flatMap { IngredientWordMatcher.words(in: String($0)).split { ["in", "with", "and", "or"].contains($0) } }
             .contains { !tinnedWords.isDisjoint(with: $0) && ($0.contains("tofu") || tinnedWords.isSuperset(of: $0)) }
     }
 
-    /// Whether tofu is the food, whatever aisle its flavour picks: "sesame tofu" and "rice noodles and tofu", but not "tofu
-    /// sauce", "stir fry sauce for tofu" or "tofu & sesame dressing".
+    /// Whether tofu is the food, whatever aisle its flavour picks: "sesame tofu strips" and "rice noodles and tofu", but not "tofu
+    /// sauce", "stir fry sauce for tofu" or "tofu & sesame dressing". The words listed are the cupboard foods, not tofu's cuts, so
+    /// one nobody thought of gives a date that's too short, never too long.
     static func namesTofu(_ line: String) -> Bool {
         guard line.contains("tofu") else { return false }
         let signs = foodClause(of: line).replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression)
         let words = IngredientWordMatcher.words(in: signs).filter { !$0.contains(where: \.isNumber) }
         guard let tofu = words.firstIndex(of: "tofu") else { return false }
         let named = words[(tofu + 1)...].prefix { !["in", "with"].contains($0) }
-        return named.prefix { $0 != "and" }.allSatisfy { chilledFoodForms.contains(EnglishPlural.singular($0)) }
+        return !named.prefix { !["and", "or"].contains($0) }.contains { namedAfterTofuWords.contains(EnglishPlural.singular($0)) }
             && !mixWords.contains(named.last ?? "") && named.last != "dressing"
     }
 
@@ -578,6 +579,10 @@ enum CategoryClassifier {
 
     private static let tinnedWords: Set<String> = ["canned", "jarred", "tinned"]
     private static let mixWords: Set<String> = ["marinade", "mix", "seasoning"]
+    /// Cupboard foods flavoured with tofu, or made for it.
+    private static let namedAfterTofuWords = mixWords.union([
+        "broth", "chip", "coating", "cracker", "crisp", "dressing", "glaze", "paste", "rub", "sauce", "soup", "stock",
+    ])
 
     /// "Soy sauce" or "pesto" with nothing more to its name.
     private static func isPlainCondiment(_ words: [String]) -> Bool {
