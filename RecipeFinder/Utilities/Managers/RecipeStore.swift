@@ -135,6 +135,8 @@ final class RecipeStore: RecipeStoring {
         let generation = loadGeneration
         Task {
             var fetched = await persistence.fetchRecipesAsync()
+            // A Reset during the fetch started a newer load; seeding from this one's old library would use up its flags.
+            guard generation == loadGeneration else { return }
             let whole = Self.loadReadsWholeLibrary(
                 holdsWholeLibrary: holdsWholeLibrary, generation: generation,
                 catchUp: catchUp.map { ($0.generation, $0.succeeded) }
@@ -528,10 +530,10 @@ final class RecipeStore: RecipeStoring {
             if seedStarters { storage.set(false, forKey: startersKey) }
             if seedBundled {
                 storage.set(false, forKey: bundledKey)
-                // A pass that began before a Reset may have written one; it would stop the retry.
-                storage.removeObject(forKey: Self.offeredBundledIDsKey)
                 bundledAdditionsChecked = false
             }
+            // The retry seeds in full too, even if iCloud has brought back a built-in by then.
+            if reseed { Self.requestFullSeed(in: storage) }
             return nil
         }
         if !catalogIDs.isEmpty { Self.recordOfferedBundledIDs(catalogIDs, in: storage) }

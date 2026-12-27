@@ -266,6 +266,25 @@ struct RecipeStoreBundledAdditionsTests {
         #expect(relaunched == nil)
     }
 
+    @Test("a Reset whose seed fails to save still seeds in full next time")
+    func failedResetSeedIsRetriedInFull() async throws {
+        let storage = try TestFixtures.storage()
+        let broughtBack = makeRecipe(name: "Bundled Dal")
+        let missing = makeRecipe(name: "Bundled Kedgeree")
+        RecipeStore.requestFullSeed(in: storage)
+        // A store that never opens refuses the save.
+        let unopened = PersistenceController(inMemory: true, loadStores: { _, _ in })
+        let failed = await RecipeStore(persistence: unopened)
+            .seedIfNeeded(existing: [], storage: storage, isSyncing: false, bundled: { [broughtBack, missing] })
+        #expect(failed == nil)
+
+        let retried = await RecipeStore(persistence: PersistenceController(inMemory: true)).seedIfNeeded(
+            existing: [broughtBack], storage: storage, isSyncing: false, bundled: { [broughtBack, missing] }
+        )
+
+        #expect(retried?.map(\.id) == [missing.id])
+    }
+
     @Test("the pass runs once per launch")
     func runsOncePerLaunch() async throws {
         let storage = try seededBeforeTheRecord()
