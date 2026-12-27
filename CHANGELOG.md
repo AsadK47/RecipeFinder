@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Garlic with a swap on one row · eaa96cdb
+- For you: when a recipe says "garlic (or 1 tsp garlic powder)", its cloves now cover the spoonful of garlic another planned recipe needs, so "From your plan" in Groceries shows a single Garlic row.
+- Behind the build: the new checks failed on the old code before passing on the new, and every pair of the 352 built-in recipes was compared before and after.
+
 ## 2026-12-27 · Garlic, milk and flour on one row · acbefa92
 - For you: when one planned recipe needs garlic by the clove and another by the spoon, "From your plan" in Groceries now shows a single Garlic row for more of your meals. Milk, flour, sugar and oil get the same tidy-up.
 - Behind the build: the new checks failed on the old code before passing on the new, and every pair of built-in recipes the change could touch was compared before and after.
