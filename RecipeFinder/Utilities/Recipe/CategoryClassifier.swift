@@ -574,7 +574,7 @@ enum CategoryClassifier {
         let words = IngredientWordMatcher.words(in: signs).filter { !$0.contains(where: \.isNumber) }
         guard let tofu = words.firstIndex(of: "tofu") else { return false }
         let named = words[(tofu + 1)...].prefix { !["in", "with"].contains($0) }
-        return !named.prefix { !["and", "or"].contains($0) }.contains { namedAfterTofuWords.contains(EnglishPlural.singular($0)) }
+        return !named.prefix { !["and", "or"].contains($0) }.contains { !namedAfterTofuWords.isDisjoint(with: [$0, EnglishPlural.singular($0)]) }
             && !mixWords.contains(named.last ?? "") && named.last != "dressing"
     }
 
@@ -584,9 +584,9 @@ enum CategoryClassifier {
 
     private static let tinnedWords: Set<String> = ["canned", "jarred", "tinned"]
     private static let mixWords: Set<String> = ["marinade", "mix", "seasoning"]
-    /// Cupboard foods flavoured with tofu, or made for it.
+    /// Cupboard foods flavoured with tofu, or made for it. "Crisps" and "chips" only, since "honey tofu, extra crisp" is tofu.
     private static let namedAfterTofuWords = mixWords.union([
-        "broth", "chip", "coating", "cracker", "crisp", "dressing", "glaze", "paste", "rub", "sauce", "soup", "stock",
+        "broth", "chips", "coating", "cracker", "crisps", "dressing", "glaze", "paste", "rub", "sauce", "soup", "stock",
     ])
 
     /// "Soy sauce" or "pesto" with nothing more to its name.
