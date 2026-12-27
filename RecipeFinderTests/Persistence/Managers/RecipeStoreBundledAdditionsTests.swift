@@ -172,13 +172,9 @@ struct RecipeStoreBundledAdditionsTests {
 
     // MARK: - Lost seed flags
 
-    private func emptyStorage() throws -> LocalStore {
-        LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
-    }
-
     @Test("with the seed flags lost but the offer record kept, deleted recipes and starters stay deleted")
     func offerRecordOutlivesLostFlags() async throws {
-        let storage = try emptyStorage()
+        let storage = try TestFixtures.storage()
         let persistence = PersistenceController(inMemory: true)
         let deleted = makeRecipe(name: "Bundled Dal")
         RecipeStore.recordOfferedBundledIDs([deleted.id], in: storage)
@@ -194,7 +190,7 @@ struct RecipeStoreBundledAdditionsTests {
 
     @Test("with every seed record lost, a library holding a built-in was seeded, so a missing one was deleted")
     func libraryShowsItWasSeeded() async throws {
-        let storage = try emptyStorage()
+        let storage = try TestFixtures.storage()
         let persistence = PersistenceController(inMemory: true)
         let kept = makeRecipe(name: "Bundled Dal")
         let deleted = makeRecipe(name: "Bundled Kedgeree")
@@ -207,6 +203,7 @@ struct RecipeStoreBundledAdditionsTests {
         #expect(await persistence.fetchRecipesAsync().map(\.id) == [kept.id])
         #expect(RecipeStore.offeredBundledIDs(in: storage) == [kept.id, deleted.id])
         #expect(storage.bool(forKey: "bundledRecipesSeeded_v1"))
+        #expect(storage.bool(forKey: "seedRecipesLoaded"))
     }
 
     @Test("with every seed record lost, a library from before 14 Dec still gets the added breakfasts")
@@ -216,7 +213,7 @@ struct RecipeStoreBundledAdditionsTests {
         let added = makeRecipe(id: Self.shakshuka, name: "Shakshuka")
 
         let seeded = await RecipeStore(persistence: PersistenceController(inMemory: true)).seedIfNeeded(
-            existing: [kept], storage: try emptyStorage(), isSyncing: false, bundled: { [kept, deleted, added] }
+            existing: [kept], storage: try TestFixtures.storage(), isSyncing: false, bundled: { [kept, deleted, added] }
         )
 
         #expect(seeded?.map(\.id) == [added.id])
@@ -227,10 +224,46 @@ struct RecipeStoreBundledAdditionsTests {
         let bundled = makeRecipe(name: "Bundled Dal")
 
         let seeded = await RecipeStore(persistence: PersistenceController(inMemory: true)).seedIfNeeded(
-            existing: [makeRecipe(name: "Nan's Pie")], storage: try emptyStorage(), isSyncing: false, bundled: { [bundled] }
+            existing: [makeRecipe(name: "Nan's Pie")], storage: try TestFixtures.storage(), isSyncing: false, bundled: { [bundled] }
         )
 
         #expect(seeded?.map(\.id) == [bundled.id])
+    }
+
+    @Test("with only the starters flag lost, starters the cook deleted stay deleted")
+    func lostStartersFlagSeedsNothing() async throws {
+        let storage = try seededBeforeTheRecord()
+        let deleted = makeRecipe(name: "Bundled Dal")
+        RecipeStore.recordOfferedBundledIDs([deleted.id], in: storage)
+        storage.removeObject(forKey: "seedRecipesLoaded")
+
+        let seeded = await RecipeStore(persistence: PersistenceController(inMemory: true))
+            .seedIfNeeded(existing: [], storage: storage, isSyncing: false, bundled: { [deleted] })
+
+        #expect(seeded == nil)
+    }
+
+    @Test("a Reset seeds in full, whatever a pass still running recorded or iCloud brought back")
+    func resetSeedsInFull() async throws {
+        let storage = try TestFixtures.storage()
+        let persistence = PersistenceController(inMemory: true)
+        let broughtBack = makeRecipe(name: "Bundled Dal")
+        let missing = makeRecipe(name: "Bundled Kedgeree")
+        #expect(await persistence.seedRecipes([broughtBack]))
+        RecipeStore.recordOfferedBundledIDs([broughtBack.id, missing.id], in: storage)
+        RecipeStore.requestFullSeed(in: storage)
+
+        let seeded = await RecipeStore(persistence: persistence).seedIfNeeded(
+            existing: [broughtBack], storage: storage, isSyncing: false, bundled: { [broughtBack, missing] }
+        )
+        #expect(Set(seeded?.map(\.id) ?? []) == [broughtBack.id, missing.id])
+
+        // Asked for once: a recipe deleted after the Reset stays deleted.
+        persistence.deleteRecipe(withId: missing.id)
+        let relaunched = await RecipeStore(persistence: persistence).seedIfNeeded(
+            existing: [broughtBack], storage: storage, isSyncing: false, bundled: { [broughtBack, missing] }
+        )
+        #expect(relaunched == nil)
     }
 
     @Test("the pass runs once per launch")

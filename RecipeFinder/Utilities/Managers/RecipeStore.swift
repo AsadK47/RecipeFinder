@@ -465,17 +465,22 @@ final class RecipeStore: RecipeStoring {
                     }
                 }
             }
-            if reseed {
-                storage.set(false, forKey: startersKey)
-                storage.set(false, forKey: bundledKey)
-                storage.removeObject(forKey: Self.offeredBundledIDsKey)
-            }
             if adopt { storage.set(file, forKey: fileKey) }
+        }
+        if storage.bool(forKey: Self.seedInFullKey) {
+            reseed = true
+            storage.removeObject(forKey: Self.seedInFullKey)
+        }
+        if reseed {
+            storage.set(false, forKey: startersKey)
+            storage.set(false, forKey: bundledKey)
+            storage.removeObject(forKey: Self.offeredBundledIDsKey)
         }
         // The offer record is only written after a seed, so it stands in for a flag that was lost; seeding again
         // would bring back every built-in the cook deleted.
-        if !storage.bool(forKey: bundledKey), Self.offeredBundledIDs(in: storage) != nil {
-            Self.logger.info("Seed flag missing but the offer record is there; not seeding again")
+        if !storage.bool(forKey: startersKey) || !storage.bool(forKey: bundledKey),
+           Self.offeredBundledIDs(in: storage) != nil {
+            Self.logger.info("A seed flag is missing but the offer record is there; not seeding again")
             storage.set(true, forKey: startersKey)
             storage.set(true, forKey: bundledKey)
         }
@@ -502,7 +507,8 @@ final class RecipeStore: RecipeStoring {
             let existingIDs = Set(existing.map(\.id))
             catalogIDs = Set(catalog.map(\.id))
             // Flag and record both lost: a library already holding a built-in was seeded before, so the missing ones
-            // were deleted. The additions pass still offers what was bundled since. A recovered file seeds in full.
+            // were deleted. The additions pass still offers the 20 breakfasts of 14 Dec 2026. A recovered file or a
+            // Reset seeds in full.
             if !reseed, !existingIDs.isDisjoint(with: catalogIDs) {
                 Self.logger.info("Seed records missing but the library holds built-ins; not seeding again")
                 storage.set(true, forKey: startersKey)
@@ -522,6 +528,8 @@ final class RecipeStore: RecipeStoring {
             if seedStarters { storage.set(false, forKey: startersKey) }
             if seedBundled {
                 storage.set(false, forKey: bundledKey)
+                // A pass that began before a Reset may have written one; it would stop the retry.
+                storage.removeObject(forKey: Self.offeredBundledIDsKey)
                 bundledAdditionsChecked = false
             }
             return nil

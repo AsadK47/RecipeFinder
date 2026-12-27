@@ -8,6 +8,13 @@ extension RecipeStore {
     /// seeded before it existed (`BundledRecipeCatalog.offeredBeforeRecord`). Cleared by Reset and a store-file reseed.
     static let offeredBundledIDsKey = "offeredBundledRecipeIDs"
 
+    /// Set by Reset: the next load seeds everything, whatever the library or a pass still running says was seeded.
+    static let seedInFullKey = "seedInFullAfterReset"
+
+    static func requestFullSeed(in storage: LocalStore) {
+        storage.set(true, forKey: seedInFullKey)
+    }
+
     static func recordOfferedBundledIDs(_ ids: Set<UUID>, in storage: LocalStore) {
         storage.setEncodable(ids.map(\.uuidString).sorted(), forKey: offeredBundledIDsKey)
     }

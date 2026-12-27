@@ -99,8 +99,9 @@ struct ResetSettingsView: View {
         LocalStore.shared.clearPreferences()
         NotificationManager.shared.syncGroceriesReminder(isOn: false, time: "10:00")
 
-        // Seed flags were cleared above, so this re-seeds the starters + bundled collection a fresh install gets and
-        // refreshes the visible list (previously the list kept showing the deleted recipes).
+        // Re-seeds the starters + bundled collection a fresh install gets and refreshes the visible list (previously
+        // the list kept showing the deleted recipes).
+        RecipeStore.requestFullSeed(in: .shared)
         recipeStore.load()
 
         // Refresh in-memory managers so the UI reflects the reset immediately.
