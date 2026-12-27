@@ -493,6 +493,7 @@ import Foundation
         ("fresh parsley, chopped", "dried parsley", "bunch", "Parsley", "Dried Parsley"),
         // Neither has a unit once listed: one line of "Mint" would leave the cook without the other.
         ("dried mint", "mint, to garnish", "", "Dried Mint", "Mint"),
+        ("dill weed, dried", "fresh dill", "bunch", "Dried Dill", "Dill"),
     ])
     func aDriedHerbListsBesideTheFreshOne(
         spoonful: String, amount: String, unit: String, listed: String, other: String

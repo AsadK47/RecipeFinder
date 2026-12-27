@@ -121,7 +121,13 @@ import Foundation
                       ("dried red chillies", "", "Dried Red Chillies"), ("dried chillies, optional", "", "Dried Chillies"),
                       ("whole dried red chillies", "", "Whole Dried Red Chillies"),
                       ("red chilli, dried", "tsp", "Dried Red Chilli"), ("dried red chili", "", "Dried Red Chili"),
-                      ("dried chilies", "", "Dried Chilies"), ("dried mint leaf", "tsp", "Dried Mint")])
+                      ("dried chilies", "", "Dried Chilies"), ("dried mint leaf", "tsp", "Dried Mint"),
+                      ("dried sage", "tsp", "Dried Sage"), ("dried dill", "tbsp", "Dried Dill"),
+                      ("dill weed, dried", "tsp", "Dried Dill"), ("dried tarragon", "tsp", "Dried Tarragon"),
+                      ("dried rubbed sage", "tsp", "Dried Sage"), ("crushed dried sage leaves", "tsp", "Dried Sage"),
+                      ("dried crushed rosemary", "tsp", "Dried Rosemary"), ("dried parsley flakes", "tbsp", "Dried Parsley"),
+                      ("dried green chillies", "", "Dried Green Chillies"), ("dried chiles", "", "Dried Chiles"),
+                      ("dried red chile", "", "Dried Red Chile"), ("sage, dried and rubbed", "tsp", "Dried Sage")])
     func driedHerbsAndChilliesAreNamedDried(written: String, unit: String, listed: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 1, unit: unit)))
         #expect(item.name == listed)
@@ -136,7 +142,11 @@ import Foundation
                       ("red chillies", "", "Red Chillies"), ("red chillies, washed and dried", "", "Red Chillies"),
                       ("dried cranberries", "g", "Cranberries"),
                       ("basil, crushed", "tsp", "Basil"), ("parsley, dried and chopped", "tbsp", "Parsley"),
-                      ("dried kashmiri chillies", "", "Kashmiri Chillies")])
+                      ("dried kashmiri chillies", "", "Kashmiri Chillies"),
+                      ("fresh sage, chopped", "tbsp", "Sage"), ("dill", "tsp", "Dill"), ("fresh or dried dill", "tsp", "Dill"),
+                      ("dill, washed and dried", "cup", "Dill"), ("dried sage and onion stuffing", "g", "Sage And Onion Stuffing"),
+                      ("green chillies", "", "Green Chillies"), ("dried chilli flakes", "tsp", "Chilli Flakes"),
+                      ("dried leaves", "", "Leaves")])
     func everythingElseKeepsItsName(written: String, unit: String, listed: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 1, unit: unit)))
         #expect(item.name == listed)
