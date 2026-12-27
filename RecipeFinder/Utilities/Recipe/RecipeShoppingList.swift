@@ -272,8 +272,8 @@ enum SoldInTins {
     /// What a note after the name may say of a tin ("sweetcorn, tinned and drained").
     private static let noteWords: Set<String> = tinWords.union(cutWords).union(["drained", "undrained", "rinsed"])
         .subtracting(["in", "into", "or"])
-    /// What food comes in a tin with, after "in" ("canned in its own juice").
-    private static let packingWords: Set<String> = [
+    /// What food comes in a tin with, after "in" ("canned in its own juice"). `CategoryClassifier` reads fish with no "canned" by it too.
+    static let packingWords: Set<String> = [
         "its", "their", "own", "natural", "light", "heavy", "extra", "virgin",
         "olive", "sunflower", "vegetable", "soybean", "oil", "spring", "salted",
         "water", "brine", "fruit", "juice", "juices", "syrup", "tomato", "sauce", "or", "and", "drained", "undrained", "rinsed",

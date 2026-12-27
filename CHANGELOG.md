@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Tinned fish finds its shelf · 649749ca
+- For you: "tuna in spring water", "anchovies in olive oil" and "sardines in tomato sauce" now sit with the tins in Groceries, and tuna in water or brine gets a use-by date to match a tin.
+- Behind the build: 15 checks failed on the old code before passing on the new, and two reviews made sure fish marked fresh or smoked stays with the seafood.
+
 ## 2026-12-27 · Tins on the tins shelf, whatever they're packed in · 930d4a65
 - For you: recipe lines like "tuna, canned in water", "canned pineapple in juice" and "tomatoes, canned and chopped" now list by name with the tins in Groceries, so you head straight to the right aisle.
 - Behind the build: 15 checks failed on the old code before passing on the new, and two reviews caught a line where the tin belonged to another food.
