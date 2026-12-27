@@ -383,7 +383,8 @@ import Foundation
                       "or ½ teaspoon of garlic powder", "or 1/4 tsp. garlic granules", "or 1 tspn garlic powder", "or garlic powder",
                       "or 1-2 tsp granulated garlic", "OR 1 TSP GARLIC POWDER", "or 1tsp garlic powder", ", crushed or 1 tsp garlic powder",
                       "or 1 tsp garlic powder, crushed", ", crushed (or 1 tsp garlic paste)", "or 1 tsp dried garlic", "/ or 1 tsp garlic powder",
-                      "or use 1 tsp garlic powder", "or 1 tsp garlic powder, or 1 tsp garlic granules", "or 1 teaspoon jarred minced garlic"])
+                      "or use 1 tsp garlic powder", "or 1 tsp garlic powder, or 1 tsp garlic granules", "or 1 teaspoon jarred minced garlic",
+                      "or 2 tsp minced garlic (from a jar)", "(3 cloves or 1 tsp garlic powder)", "or  1\u{00A0}tsp garlic powder"])
     func garlicWithASwapIsListedAsGarlic(swap: String) throws {
         for (unit, name) in [("", "garlic cloves"), ("clove", "garlic"), ("clove", "garlic, minced")] {
             let item = try #require(RecipeShoppingList.item(from: ing("\(name) \(swap)", qty: 3, unit: unit)))
