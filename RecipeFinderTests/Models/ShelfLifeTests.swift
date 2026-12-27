@@ -146,6 +146,16 @@ struct ShelfLifeTests {
         #expect(days <= 3)
     }
 
+    @Test("Beans beside fresh fish or meat don't make it a tin", arguments: [
+        "Cod In Tomato Sauce With Baked Beans", "Chicken In Hot Sauce And Baked Beans", "Chicken With Sausage And Beans In Tomato Sauce",
+        "Fresh Sausages With Beans In Tomato Sauce", "Sausage And Bean Salad In Hot Sauce", "Sausages With Beans In White Wine",
+        "Chicken / Hot Sauce",
+    ])
+    func fishOrMeatWithBeansKeepsForDays(name: String) throws {
+        let days = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)))
+        #expect(days <= 3)
+    }
+
     @Test("Meat joined to another food never keeps longer than the two together", arguments: [
         "Ham And Pineapple Pizza", "Bacon And Beans", "Ham & Pease Pudding",
     ])
