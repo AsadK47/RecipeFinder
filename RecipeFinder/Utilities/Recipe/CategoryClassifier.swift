@@ -546,16 +546,29 @@ enum CategoryClassifier {
         let named = parts[tofu]
         // A pack named last is the tofu's ("smoked tofu in soy sauce (jar)"); one before that is another food's ("and a can of beans").
         let endsWithPack = saysPack(words.suffix(1)) || words.suffix(2) == ["long", "life"]
-        guard !isSoldToKeep(named), !saysPack(named), !endsWithPack,
+        guard !isSoldToKeep(named), tinnedWords.isDisjoint(with: named), !saysPack(named), !endsWithPack,
               !mixWords.contains(named.last ?? "") else { return nil }
         // The "cubes" of "tofu in cubes" is no food, and would get fresh food's three days.
         return parts.indices.filter { $0 != tofu && mostSpecificMatch(in: parts[$0]) != nil }.map { parts[$0].joined(separator: " ") }
+    }
+
+    /// Whether tofu is the food, whatever aisle its flavour picks: "sesame tofu" and "rice noodles and tofu", but not "tofu
+    /// sauce", "stir fry sauce for tofu" or "tofu & sesame dressing".
+    static func namesTofu(_ line: String) -> Bool {
+        guard line.contains("tofu") else { return false }
+        let signs = foodClause(of: line).replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression)
+        let words = IngredientWordMatcher.words(in: signs).filter { !$0.contains(where: \.isNumber) }
+        guard let tofu = words.firstIndex(of: "tofu"), !words[..<tofu].contains("for") else { return false }
+        let named = words[(tofu + 1)...].prefix { !["in", "with"].contains($0) }
+        return named.prefix { $0 != "and" }.allSatisfy { chilledFoodForms.contains(EnglishPlural.singular($0)) }
+            && !mixWords.contains(named.last ?? "") && named.last != "dressing"
     }
 
     private static func isSoldToKeep(_ food: [String]) -> Bool {
         !soldToKeepWords.isDisjoint(with: food) || food.joined(separator: " ").contains("shelf stable")
     }
 
+    private static let tinnedWords: Set<String> = ["canned", "jarred", "tinned"]
     private static let mixWords: Set<String> = ["marinade", "mix", "seasoning"]
 
     /// "Soy sauce" or "pesto" with nothing more to its name.

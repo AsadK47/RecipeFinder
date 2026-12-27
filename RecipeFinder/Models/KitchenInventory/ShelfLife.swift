@@ -79,10 +79,17 @@ struct ShelfLife: Sendable {
     private func compute(name: String, category: String) -> Int? {
         if category == "Frozen" || IngredientWordMatcher.words(in: name.nameKey).contains("frozen") { return nil }
         let days = unfrozenDays(name: name, category: category)
-        // FoodKeeper lists plain "Tofu", so "firm tofu" would get the dried pulses' months.
-        guard category == "Legumes & Pulses", let others = CategoryClassifier.foodsBesideChilledTofu(name.nameKey) else { return days }
+        // FoodKeeper lists plain "Tofu", so "firm tofu" would get the dried pulses' months and "sesame tofu" the seeds'.
+        guard let days, isTofu(name, category: category),
+              let others = CategoryClassifier.foodsBesideChilledTofu(name.nameKey) else { return days }
         let besides = others.map { estimate($0, category: CategoryClassifier.categorize($0)) }
         return ([days, estimate("tofu", category: category)] + besides).compactMap { $0 }.min()
+    }
+
+    private func isTofu(_ name: String, category: String) -> Bool {
+        guard category != "Legumes & Pulses" else { return true }
+        // Filed with the tins though its name doesn't say so, it was bought by the can.
+        return CategoryClassifier.namesTofu(name.nameKey) && (category != "Canned & Jarred" || CategoryClassifier.categorize(name) == category)
     }
 
     private func unfrozenDays(name: String, category: String) -> Int? {
