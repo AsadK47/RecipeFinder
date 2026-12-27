@@ -404,6 +404,18 @@ struct WeekGroceryPlanTests {
         }
     }
 
+    @Test("Garlic cloves or powder add up with garlic, and garlic powder at home doesn't cover them")
+    func garlicOrPowderIsOneRowWithGarlic() {
+        let lines = [Ingredient(baseQuantity: 1, unit: "tsp", name: "garlic, minced"),
+                     Ingredient(baseQuantity: 3, unit: "", name: "garlic cloves or 1 tsp garlic powder"),
+                     Ingredient(baseQuantity: 2, unit: "clove", name: "garlic, or 1 tsp garlic powder")]
+        for ingredients in [lines, lines.reversed()] {
+            #expect(planned(ingredients).candidates == [line("Garlic", 5, "clove")])
+        }
+        #expect(planned(lines, atHome: ["Garlic"]).candidates.isEmpty)
+        #expect(planned(lines, atHome: ["Garlic Powder"]).candidates == [line("Garlic", 5, "clove")])
+    }
+
     @Test("Garlic cloves counted or weighed are one row with cloves and spoonfuls of garlic, and garlic cloves at home cover them")
     func garlicNamedByTheCloveIsOneRow() {
         let lines = [Ingredient(baseQuantity: 1, unit: "tsp", name: "garlic, minced"),

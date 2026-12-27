@@ -378,6 +378,33 @@ import Foundation
         #expect(item == .init(name: "Garlic", quantity: 3, unit: "clove"))
     }
 
+    /// Powder is what to use without garlic, so the garlic is what's bought.
+    @Test(arguments: ["or 1 tsp garlic powder", ", or 1 tsp garlic powder", "[or 1 tsp garlic powder]", "(or 1 tsp garlic powder)",
+                      "or ½ teaspoon of garlic powder", "or 1/4 tsp. garlic granules", "or 1 tspn garlic powder", "or garlic powder",
+                      "or 1-2 tsp granulated garlic", "OR 1 TSP GARLIC POWDER", "or 1tsp garlic powder", ", crushed or 1 tsp garlic powder",
+                      "or 1 tsp garlic powder, crushed", ", crushed (or 1 tsp garlic paste)", "or 1 tsp dried garlic", "/ or 1 tsp garlic powder",
+                      "or use 1 tsp garlic powder", "or 1 tsp garlic powder, or 1 tsp garlic granules", "or 1 teaspoon jarred minced garlic"])
+    func garlicWithASwapIsListedAsGarlic(swap: String) throws {
+        for (unit, name) in [("", "garlic cloves"), ("clove", "garlic"), ("clove", "garlic, minced")] {
+            let item = try #require(RecipeShoppingList.item(from: ing("\(name) \(swap)", qty: 3, unit: unit)))
+            #expect(item == .init(name: "Garlic", quantity: 3, unit: "clove"))
+        }
+    }
+
+    /// The first food is the one to buy, whichever kind it is.
+    @Test(arguments: [("roasted garlic cloves or 1 tsp garlic powder", "Roasted Garlic Cloves"), ("garlic paste or 1 tsp garlic powder", "Garlic Paste"),
+                      ("frozen garlic cloves or 1 tsp garlic powder", "Garlic Cloves"), ("onion and garlic or 1 tsp garlic powder", "Onion And Garlic"),
+                      ("garlic powder or 3 garlic cloves", "Garlic Powder"), ("garlic powder or garlic granules", "Garlic Powder"),
+                      ("garlic powder", "Garlic Powder"), ("onion powder or garlic powder", "Garlic Powder"),
+                      ("fresh or dried garlic", "Garlic"), ("garlic or onion powder", "Onion Powder"),
+                      ("garlic or ginger", "Garlic Or Ginger"), ("garlic bread or garlic butter", "Garlic Bread Or Garlic Butter")])
+    func otherSwapsKeepTheirName(name: String, listed: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 3, unit: "")))
+        #expect(item.name == listed)
+        #expect(item.quantity == 3)
+        #expect(item.unit.isEmpty)
+    }
+
     @Test func aSpoonfulOfGarlicClovesIsListedAsGarlic() throws {
         let item = try #require(RecipeShoppingList.item(from: ing("garlic cloves, minced", qty: 1, unit: "tbsp")))
         #expect(item == .init(name: "Garlic", quantity: 1, unit: "", isCupboardMeasure: true))
