@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-27 20:35 Inbox 🟡 Canned food (bbb), eggs and soft cheese with nuts, seeds or pulses get 180 to 1,825 days: `agent/cheese-with-nuts`.
 - ✅ builder agent 2026-12-27 19:35 Inbox 🟡 Canned food (yy), ricotta, feta, brie and cooked eggs in or with a sauce keep the sauce's date: `agent/soft-cheese-in-sauce` **landed** 17cdcc15 (green 52163894709; BACKLOG Log). Leftover `agent/soft-cheese-in-sauce`.
 - ✅ builder agent 2026-12-27 18:35 Inbox 🟡 Garlic (h), garlic by the inch or by weight lists beside cloves: `agent/garlic-by-weight` **landed** e20d2ffd (green 52154681988 attempt 2; BACKLOG Log). Leftover `agent/garlic-by-weight`.
 - ✅ builder agent 2026-12-27 17:35 Inbox 🟡 Garlic (e), cloves with "(or 1 tsp garlic powder)" list Garlic twice beside a spoonful: `agent/garlic-or-powder` **landed** eaa96cdb (green 52146896802; BACKLOG Log). Leftover `agent/garlic-or-powder`.
@@ -441,6 +442,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 **First:** the wedged host — annotations now land (29343abd): on the next red/cancelled run read `gh api repos/AsadK47/RecipeFinder/check-runs/<job>/annotations` for the last prepare stage + `slow` warnings, and quiet whatever sim daemon tops them (whack-a-mole so far: locationd, then axassetsd). Old text: Two jobs on 2026-12-18 hung past every step cap with logs lost: main 50192088242 (prepare 45 min, cap 22 never fired) and UI shard 2 of dispatch 50193994082 (log upload + post-checkout hung past the 48-min job cap). Branch unit runs settle at load 54 after 302 s (cap hit), so first read the next main run's "Quieting:"/"Host settle:" lines; if a run wedges again, the only surviving evidence is the step timeline (`gh api …/jobs`). Idea to test: a background `within.sh`-style watchdog started in prepare that prints load + busiest processes every 60 s via `::notice::` annotations (annotations survive a lost log). Still waiting: `agent/recently-deleted-v2` on website privacy.html 7.2/9.1.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Cheese with nuts (2026-12-27 20:35), pre-mortem:** (1) a jar or pickled egg beside nuts gets a week → `foodSoldToKeepWithNutsKeepsForMonths`; (2) a name keeps longer than before → old-against-new sweep, 0 of 2,356 made-up names longer; (3) a bundled ingredient changes aisle → 0 of 3,687 moved, `BundledAisleSnapshotTests`. Tofu is left out: its dates are already short in any aisle, and three existing tests expect its aisles.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
