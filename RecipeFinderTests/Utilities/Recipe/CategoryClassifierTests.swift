@@ -494,6 +494,27 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == "Canned & Jarred")
     }
 
+    @Test("Fish packed in oil or water is a tin however the line says it", arguments: [
+        "anchovies, packed in oil", "anchovy fillets, packed in olive oil, drained", "anchovy fillets (in oil)",
+        "tuna (in spring water)", "tuna, in brine, drained", "tuna (about 200g), packed in water",
+        "oil-packed tuna", "oil packed anchovy fillets, chopped", "olive oil-packed tuna", "145g oil-packed tuna",
+        "145g tuna in brine", "145 g tuna in spring water", "12 oz tuna, in water",
+        "Tuna In Rapeseed Oil", "sardines in canola oil", "Sprats In Oil", "Kippers In Oil", "kipper fillets in brine",
+    ])
+    func fishPackedInOilOrWaterIsATin(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Canned & Jarred")
+    }
+
+    @Test("Fish cooked, marinated or sold fresh isn't a tin, wherever the line names its oil", arguments: [
+        "tuna, packed in ice", "tuna (packed in oil), seared", "fresh tuna, packed in oil", "tuna steaks (in oil)",
+        "smoked mackerel, in oil", "tuna, marinated in oil", "sardines, fried in oil", "oil-packed tuna steaks",
+        "water-packed salmon", "oil-packed tuna, chilled", "tuna, packed", "145g tuna", "sprats", "kippers",
+        "3 day old tuna in water", "tuna, in water chestnuts",
+    ])
+    func fishBesideItsOilIsNotATin(name: String) {
+        #expect(CategoryClassifier.categorize(name) != "Canned & Jarred")
+    }
+
     /// A tin keeps a year, so fish that may be fresh, or cooked in the sauce, never counts as one.
     @Test("Fish that may be fresh keeps its aisle", arguments: [
         ("Tuna", "Seafood"), ("Tuna Steaks In Olive Oil", "Oils & Fats"), ("Fresh Sardines In Olive Oil", "Oils & Fats"),
