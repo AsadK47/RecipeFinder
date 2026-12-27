@@ -397,7 +397,7 @@ struct WeekGroceryPlanTests {
 
     @Test("A spoonful stays to buy when all of the amount names another kind, or the spoonful does", arguments: [
         (["sugar"], ["sugar, brown", "sugar, brown"]), (["sugar, brown"], ["sugar", "sugar"]),
-        (["sugar", "sugar, brown"], ["sugar", "sugar"]),
+        (["sugar", "sugar, brown"], ["sugar", "sugar"]), (["sugar, brown", "sugar"], ["sugar", "sugar"]),
     ] as [([String], [String])])
     func anotherKindNeverCoversASpoonful(spoonfuls: [String], amounts: [String]) {
         let ingredients = spoonfuls.map { Ingredient(baseQuantity: 1, unit: "tbsp", name: $0) }
