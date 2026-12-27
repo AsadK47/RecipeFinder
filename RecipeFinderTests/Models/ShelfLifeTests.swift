@@ -256,6 +256,14 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 21)
     }
 
+    @Test("Bread named before soft cheese or eggs keeps for days, not as long as the honey or oil", arguments: [
+        "Bread And Brie With Honey", "Bread And Brie With Olive Oil", "Bread And Eggs With Black Bean Sauce",
+    ])
+    func breadWithChilledFoodKeepsForDays(name: String) throws {
+        #expect(CategoryClassifier.categorize(name) == "Bakery")
+        #expect(try #require(shelfLife.days(name: name, category: "Bakery")) <= 7)
+    }
+
     @Test("Soft cheese and cooked eggs in oil keep their aisle and its short date", arguments: [
         "Feta In Olive Oil", "Feta Cubes In Olive Oil", "Ricotta In Olive Oil", "Eggs Fried In Olive Oil",
     ])
