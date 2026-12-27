@@ -552,6 +552,17 @@ struct CategoryClassifierSpecificityTests {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 
+    @Test("Fresh fish or meat with something files as the food, not what's with it", arguments: [
+        ("Chicken With Hot Sauce", "Poultry"), ("Chicken & Hot Sauce", "Poultry"), ("Chicken And Hot Sauce", "Poultry"),
+        ("Chicken + Hot Sauce", "Poultry"), ("Beef With Black Pepper", "Meat"), ("Salmon With Brown Rice", "Seafood"),
+        ("Salt And Pepper Chicken With Hot Sauce", "Poultry"), ("Chicken And Green Beans In White Sauce", "Poultry"),
+        ("Meatballs", "Meat"), ("Meatballs In Tomato Sauce", "Meat"), ("Lamb's Liver", "Meat"), ("Chicken Livers", "Poultry"),
+        ("Fishcakes", "Seafood"), ("Fish Cakes", "Seafood"),
+    ])
+    func freshFoodWithSomethingKeepsItsAisle(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
+
     @Test("A tin, a bake or a food that isn't fresh keeps its aisle beside a sauce", arguments: [
         ("Sardines In Tomato Sauce", "Canned & Jarred"), ("Canned Salmon In Tomato Sauce", "Canned & Jarred"),
         ("Frozen Prawns In Tomato Sauce", "Frozen"), ("Beef In Ale Pie", "Bakery"), ("Sausage In A Bun", "Bakery"),
@@ -562,6 +573,10 @@ struct CategoryClassifierSpecificityTests {
         ("Herring In Mustard Sauce (Jar)", "Sauces & Condiments"), ("Cod In Hot Sauce, Long Life", "Sauces & Condiments"),
         ("Baked Beans In Tomato Sauce", "Sauces & Condiments"), ("Peanuts In Sea Salt", "Dried Spices & Seasonings"),
         ("Chicken Stock In Sea Salt", "Dried Spices & Seasonings"), ("Hot Sauce", "Sauces & Condiments"),
+        ("Chicken And Mushroom Pie", "Bakery"), ("Tomato Sauce With Beef", "Sauces & Condiments"),
+        ("Sausages And Beans In Tomato Sauce", "Sauces & Condiments"), ("Sardines With Tomato Sauce", "Sauces & Condiments"),
+        ("Chicken Stock With Sea Salt", "Dried Spices & Seasonings"), ("Chicken With Hot Sauce (Jar)", "Sauces & Condiments"),
+        ("Salt And Pepper", "Dried Spices & Seasonings"), ("Frozen Chicken With Hot Sauce", "Frozen"),
     ])
     func otherFoodInASauceKeepsItsAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
