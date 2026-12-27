@@ -295,6 +295,7 @@ struct ShelfLifeTests {
         "Feta & Pine Nuts", "Paneer With Cashews", "Halloumi With Sesame Seeds", "Halloumi In Sesame Seeds", "Eggs With Tahini",
         "Mascarpone With Nutella", "Rice And Eggs With Cashews", "Eggs With Peanuts", "Paneer With Lentils", "Feta With Chickpeas",
         "Feta And Chickpeas", "Eggs With Black Beans", "Eggs With Cocoa Powder",
+        "Halloumi And Sesame Seeds", "Brie & Smoked Almonds", "Eggs And Baked Beans", "Paneer And Cooked Lentils",
     ])
     func eggsAndSoftCheeseKeepTheirDateWithCupboardFood(name: String) throws {
         let aisle = CategoryClassifier.categorize(name)
@@ -315,7 +316,7 @@ struct ShelfLifeTests {
 
     @Test("Eggs sold to keep, jars, and food named after eggs or cheese still keep for months beside nuts or pulses", arguments: [
         "Pickled Eggs With Walnuts", "Dried Egg With Walnuts", "Brie With Walnuts (Jar)", "Egg Noodles With Sesame Seeds",
-        "Mozzarella & Walnut Pesto",
+        "Mozzarella & Walnut Pesto", "Mozzarella & Lentil Soup",
     ])
     func foodSoldToKeepWithNutsKeepsForMonths(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
