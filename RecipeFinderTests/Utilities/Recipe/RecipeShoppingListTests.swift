@@ -392,12 +392,46 @@ import Foundation
         }
     }
 
+    @Test(arguments: ["1 tsp", "2 tsps", "1 tbsp", "2 tbsp.", "1 teaspoon", "2 tablespoons", "1 gram", "3 g", "5 ml", "a pinch of", "2 pinches", "a dash of",
+                      "an equivalent", "about 1 tsp", "1 level tsp", "1 heaped tsp", "1 heaping teaspoon", "1 rounded tsp", "a scant tsp",
+                      "a small pinch", "a big pinch", "one teaspoon", "half a teaspoon", "1 tsp (3 g)"])
+    func aSwapIsReadWhateverItsAmount(amount: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("garlic cloves or \(amount) garlic powder", qty: 3, unit: "")))
+        #expect(item == .init(name: "Garlic", quantity: 3, unit: "clove"))
+    }
+
+    @Test(arguments: ["garlic powder", "garlic granules", "garlic flakes", "garlic paste", "garlic purée", "garlic puree", "garlic salt",
+                      "dried garlic", "granulated garlic", "powdered garlic", "minced garlic", "lazy garlic"])
+    func aSwapIsReadWhateverItsKind(kind: String) throws {
+        for joiner in [" or", ", or", "; or", " and/or", " and / or"] {
+            let item = try #require(RecipeShoppingList.item(from: ing("garlic cloves\(joiner) \(kind)", qty: 3, unit: "")))
+            #expect(item == .init(name: "Garlic", quantity: 3, unit: "clove"))
+        }
+    }
+
+    /// Dropping it with the swap would leave it off the list.
+    @Test(arguments: [("garlic cloves or 1 tbsp garlic paste and 1 inch ginger", "Ginger"), ("garlic or garlic salt and pepper", "Pepper"),
+                      ("garlic or granulated garlic and onion powder", "Onion Powder"), ("garlic cloves or garlic paste plus ginger", "Ginger"),
+                      ("garlic cloves or garlic paste & ginger", "Ginger"), ("garlic cloves or garlic paste + ginger", "Ginger"),
+                      ("garlic cloves or garlic paste/ginger", "Ginger"), ("garlic cloves or garlic paste with ginger", "Ginger"),
+                      ("garlic cloves or 1 tsp garlic powder and 1 onion", "Onion"), ("garlic cloves or garlic paste or shallots", "Shallots")])
+    func aFoodAfterTheSwapStaysOnTheLine(name: String, food: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 3, unit: "")))
+        #expect(item.name.contains(food))
+    }
+
+    /// An import can hold a damaged name; reading the gap once from every space in it took 49 s.
+    @Test(.timeLimit(.minutes(1))) func aLongGapInANameIsReadOnce() throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("garlic" + String(repeating: " ", count: 5_000) + "x", qty: 1, unit: "")))
+        #expect(item.name == "Garlic X")
+    }
+
     /// The first food is the one to buy, whichever kind it is.
     @Test(arguments: [("roasted garlic cloves or 1 tsp garlic powder", "Roasted Garlic Cloves"), ("garlic paste or 1 tsp garlic powder", "Garlic Paste"),
                       ("frozen garlic cloves or 1 tsp garlic powder", "Garlic Cloves"), ("onion and garlic or 1 tsp garlic powder", "Onion And Garlic"),
                       ("garlic powder or 3 garlic cloves", "Garlic Powder"), ("garlic powder or garlic granules", "Garlic Powder"),
                       ("garlic powder", "Garlic Powder"), ("onion powder or garlic powder", "Garlic Powder"),
-                      ("fresh or dried garlic", "Garlic"), ("garlic or onion powder", "Onion Powder"),
+                      ("fresh or dried garlic", "Garlic"), ("dried garlic or garlic powder", "Garlic Powder"), ("garlic or onion powder", "Onion Powder"),
                       ("garlic or ginger", "Garlic Or Ginger"), ("garlic bread or garlic butter", "Garlic Bread Or Garlic Butter")])
     func otherSwapsKeepTheirName(name: String, listed: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 3, unit: "")))
