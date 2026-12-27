@@ -79,6 +79,9 @@ struct ShelfLife: Sendable {
     private func compute(name: String, category: String) -> Int? {
         let raw = Self.aliased(IngredientWordMatcher.words(in: Self.phraseAliased(name.nameKey)))
         if category == "Frozen" || raw.contains("frozen") { return nil }
+        // The words after "in" are its packing: "tuna in olive oil" would borrow marinated vegetables' three days. The aisle
+        // has to agree, so fish the cook keeps with the seafood stays short.
+        if category == "Canned & Jarred", CategoryClassifier.isTinnedFish(name.nameKey) { return fallback[category] }
         let asked = Set(raw.compactMap { Self.qualifiers[$0] })
         let query = raw.filter { !Self.stopWords.contains($0) && Self.qualifiers[$0] == nil }.map(EnglishPlural.singular)
         guard let head = query.last else { return fallback[category] }

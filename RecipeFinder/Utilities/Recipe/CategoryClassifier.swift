@@ -445,7 +445,7 @@ enum CategoryClassifier {
 
     /// "Tuna in spring water" and "anchovy fillets in olive oil" are a tin or a jar without saying so. Every list is closed,
     /// because a tin keeps a year: "tuna steaks", "smoked mackerel", "salmon in olive oil" and "sardines in water, fresh" don't.
-    private static func isTinnedFish(_ line: String) -> Bool {
+    static func isTinnedFish(_ line: String) -> Bool {
         var parts = withoutNotes(line).split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard let fish = parts.firstIndex(where: namesTinnedFish) else { return false }
         parts.remove(at: fish)
