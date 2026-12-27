@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-27 11:35 Inbox 🟡 Canned food (jj), eggs, mozzarella and tofu in or with a sauce take its use-by: `agent/eggs-and-tofu-with-sauce`.
 - ✅ builder agent 2026-12-27 10:35 Inbox 🟡 Canned food (ee), fish and meat no keyword knows take the sauce's use-by: `agent/unlisted-food-with-sauce` **landed** 3fbf01e7 (green 52097122266; BACKLOG Log). Leftover `agent/unlisted-food-with-sauce`.
 - ✅ builder agent 2026-12-27 09:35 Inbox 🟡 Canned food (z) + (aa), food with a sauce gets the sauce's use-by: `agent/food-with-sauce-use-by` **landed** 6eab9a92 (green 52091832880; BACKLOG Log). Leftover `agent/food-with-sauce-use-by`.
 - ✅ builder agent 2026-12-27 08:35 Inbox 🟡 Canned food (u), fresh fish or meat in a sauce gets a long use-by: `agent/food-in-sauce-use-by` **landed** 5a481357 (green 52085103592; BACKLOG Log). Leftover `agent/food-in-sauce-use-by`.
