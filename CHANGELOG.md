@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-27 · Tinned fish keeps like a tin · 5b176583
+- For you: tuna, anchovies, sardines and mackerel in oil now get a use-by date to match a tin when you put them away, so "Use soon" points you to the food that needs eating first.
+- Behind the build: three checks failed on the old code before passing on the new, and two reviews had us add one more so other jars keep their own dates.
+
 ## 2026-12-27 · Recipes you delete stay deleted · 8390af5c
 - For you: the app now double-checks which built-in recipes it has already given you, so the ones you delete stay gone, and Reset still brings the full collection back.
 - Behind the build: four new checks failed on the old code before passing on the new, and two reviews tested the change against new installs, repaired libraries and Reset.
