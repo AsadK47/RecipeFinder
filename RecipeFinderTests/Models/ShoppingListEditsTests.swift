@@ -450,6 +450,9 @@ import Foundation
         ("cheese, soft", "cheese", "g", "Cheese"),
         ("garlic, dried", "garlic", "clove", "Garlic"),
         ("garlic, minced", "garlic, smoked (or 3 plain cloves)", "clove", "Garlic"),
+        ("garlic, minced", "garlic (or plain), smoked", "clove", "Garlic"),
+        ("garlic, minced", "garlic (smoked or plain)", "clove", "Garlic"),
+        ("garlic, minced", "garlic (or fresh, dried", "clove", "Garlic"),
         ("garlic, dried (or 3 cloves, crushed)", "garlic", "clove", "Garlic"),
         // A bunch is fresh, so it covers a spoonful only when the recipe means the leaf.
         ("coriander, for the marinade", "coriander, roughly torn", "bunch", "Coriander"),
