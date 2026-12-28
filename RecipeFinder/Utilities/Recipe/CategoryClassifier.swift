@@ -680,7 +680,7 @@ enum CategoryClassifier {
     /// Cupboard foods named after eggs or cheese that no keyword knows by themselves: "egg tagliatelle", "feta wafers". Not "chips",
     /// since "halloumi chips" are the cheese.
     private static let namedAfterChilledWords = namedAfterTofuWords.subtracting(["chips"]).union([
-        "biscuit", "crouton", "fettucine", "lasagne", "masala", "mayo", "mayonnaise", "oatcake", "pappardelle", "popcorn", "replacer",
+        "biscuit", "crouton", "fettucine", "lasagne", "masala", "oatcake", "pappardelle", "popcorn", "replacer",
         "tagliatelle", "vermicelli", "wafer",
     ])
     private static let soldToKeepWords: Set<String> = ["dried", "fermented", "pickled", "powder", "powdered", "preserved", "uht"]
