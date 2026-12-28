@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Garlic stays on the list when a recipe offers powder too · e6311d6d
+- For you: when a recipe says "3 garlic cloves or 1 tsp garlic powder", Groceries now lists the garlic, in cloves, and adds it up with the garlic from your other recipes.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "or garlic paste and ginger" losing its ginger before it shipped.
+
 ## 2026-12-27 · Garlic cloves on one row · cf5c26e5
 - For you: when an imported recipe says "3 garlic cloves" and another says "3 cloves garlic", Groceries now adds them up on a single Garlic row, and garlic cloves you have At home count for both.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught garlic at home hiding frozen garlic cloves before it shipped.
