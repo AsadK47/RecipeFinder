@@ -9,8 +9,9 @@ enum SeasoningLine {
     /// sold ground, so they pass the word on and don't take it: "Ground Paprika" would list beside "Paprika".
     private enum Kind { case herb, spice, soldGround, other }
     private typealias Lead = (kind: Kind, word: String)
-    /// `count` is how many the line says of a food bought by the piece ("salt, pepper, 2 bay leaves"), nil when it doesn't.
-    typealias Food = (name: String, count: Double?)
+    /// `count` is how many the line says of a food bought by the piece ("salt, pepper, 2 bay leaves"), nil when it doesn't; `unit` is what
+    /// it counts in ("bunch", "g"), empty for pieces.
+    typealias Food = (name: String, count: Double?, unit: String)
 
     private static let foods: [(phrase: [String], kind: Kind)] = {
         let listed: [(Kind, [String])] = [
@@ -36,22 +37,29 @@ enum SeasoningLine {
     ]
     private static let garlic = "garlic"
     /// Not seasonings, but often in a line of them: "lemon, salt and pepper". "White onion" is a word and an onion.
-    private static let onions = ["", "red ", "brown ", "yellow ", "spring "].flatMap { ["\($0)onion", "\($0)onions"] }
+    private static let onionKinds = ["red", "brown", "yellow", "spring", "green"]
+    private static let onions = ([""] + onionKinds.map { "\($0) " }).flatMap { ["\($0)onion", "\($0)onions"] }
     private static let onionWords: Set<String> = ["onion", "onions"]
     private static let produce = onions + ["lemon", "lemons", "lime", "limes"]
     /// Bought by the piece, so a number beside them is how many. Any other counted food may be the vegetable: "salt, paprika, 1 pepper".
     private static let counted = Set(([garlic, "bay leaf", "bay leaves"] + produce).map { IngredientWordMatcher.words(in: $0) })
+    private static let measured = Set(produce.map { IngredientWordMatcher.words(in: $0) })
+    private static let produceUnits = ["bunch": "bunch", "bunches": "bunch", "g": "g", "kg": "kg", "oz": "oz", "lb": "lbs", "lbs": "lbs"]
     private static let sizes: Set<String> = ["small", "medium", "large", "extra"]
     /// "Garlic and onion powder" is two powders; with a comma ("garlic, onion powder") or a cut ("minced garlic and onion powder") the garlic is fresh.
     private static let sharedPowder =
         #"(?<!\b(?:fresh|minced|crushed|chopped|sliced|grated|peeled) )\b(garlic|onion|chill?i)\s*(?:\band\b|[&+])\s*(?!\1)(garlic|onion|chill?i) (powder|granules|salt)\b"#
     private static let sharedJuice = #"\b(lemon|lime)\s*(?:\band\b|[&+])\s*(?!\1)(lemon|lime) (juice)\b"#
+    /// The juice or zest of a number of lemons is that many to buy; with no number ("juice of lemon") it may be bottled.
+    private static let fruitForJuice =
+        #"\b(?:(?:the|freshly|finely|grated|squeezed) )*(?:juice|zest)(?: ?(?:and|&|\+) ?(?:(?:grated|squeezed) )?(?:juice|zest))? of (?=(?:an?|\d*[\#(NumberText.fractionGlyphString)]?) (?:\w+ )?(?:lemons?|limes?)\b)"#
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
     private static let countingWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
     private static let dried = "dried", ground = "ground"
     /// A note between commas on the food before it ("black pepper, freshly ground"). Not "dried" or "ground" alone: they say which to buy.
-    private static let noteWords: Set<String> = ["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted"]
+    private static let noteWords: Set<String> = ["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted",
+                                                 "thinly", "sliced", "diced", "peeled", "halved", "quartered", "minced", "grated", "juiced"]
     private static let joiners: Set<String> = ["and", "plus"]
 
     private static func listedName(_ food: String) -> String? {
@@ -66,10 +74,11 @@ enum SeasoningLine {
         let unnoted = withAmountsAsOneWord(SaltAndPepper.withoutUse(lowercased))
             .replacingOccurrences(of: sharedPowder, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: sharedJuice, with: "$1 $3 and $2 $3", options: .regularExpression)
+            .replacingOccurrences(of: fruitForJuice, with: "", options: .regularExpression)
         let line = unnoted.replacingOccurrences(of: "[,;&+]", with: " and ", options: .regularExpression)
         // A slash is "or" as often as "and".
         guard line.range(of: #"[a-z)]\s*/"#, options: .regularExpression) == nil else { return nil }
-        let parts = withBothPeppers(IngredientWordMatcher.words(in: line).split { joiners.contains($0) }.map { Array($0) })
+        let parts = withBothOnions(withBothPeppers(IngredientWordMatcher.words(in: line).split { joiners.contains($0) }.map { Array($0) }))
         guard parts.count > 1 else { return nil }
         // "Garlic, cloves" is the garlic, not the spice.
         guard !parts.contains(where: { $0.contains(garlic) && dryGarlicWords.isDisjoint(with: $0) }) || !parts.contains(where: isBareCloves) else { return nil }
@@ -82,7 +91,7 @@ enum SeasoningLine {
         for part in parts where !noteWords.isSuperset(of: part) && part != ["freshly", ground] {
             guard let food = food(in: part, after: lead), let name = listedName(food.written) else { return nil }
             lead = food.lead ?? lead
-            if names.insert(IngredientNormalizer.sameFoodKey(name)).inserted { seasonings.append((food.written, food.count)) }
+            if names.insert(IngredientNormalizer.sameFoodKey(name)).inserted { seasonings.append((food.written, food.count, food.unit)) }
         }
         return seasonings.count > 2 || (seasonings.count == 2 && areApart(seasonings.map(\.name), in: unnoted)) ? seasonings : nil
     }
@@ -105,12 +114,37 @@ enum SeasoningLine {
         }
     }
 
+    /// `parts` with "onion" after a kind that leaves it to the next: "1 red and 1 white onion".
+    private static func withBothOnions(_ parts: [[String]]) -> [[String]] {
+        func kind(_ part: [String]) -> [String] { part.filter { !sizes.contains($0) && number($0) == nil } }
+        return zip(parts, parts.dropFirst() + [[]]).map { part, next in
+            let own = kind(part), nexts = kind(next)
+            guard own.count == 1, nexts.count == 2, onionWords.contains(nexts[1]),
+                  [own[0], nexts[0]].allSatisfy({ $0 == "white" || onionKinds.contains($0) }) else { return part }
+            return part + ["onion"]
+        }
+    }
+
+    /// How much `words` say of a food bought by the piece: "2", or "200g", "200 g" and "a bunch of" when it `isMeasured` too; nil for anything else.
+    private static func amount(_ words: [String], isMeasured: Bool) -> (count: Double, unit: String)? {
+        if words.count == 1, let count = number(words[0]) { return (count, "") }
+        guard isMeasured else { return nil }
+        var said = words.filter { $0 != "of" }
+        // "200g" is a number and its unit.
+        if said.count == 1, let start = said[0].firstIndex(where: \.isLetter), start != said[0].startIndex {
+            said = [String(said[0][..<start]), String(said[0][start...])]
+        }
+        guard let unit = said.last.flatMap({ produceUnits[$0] }) else { return nil }
+        if said.count == 1 { return unit == "bunch" ? (1, unit) : nil }
+        return said.count == 2 ? number(said[0]).map { ($0, unit) } : nil
+    }
+
     /// "Cloves" or "2 cloves", with nothing to say they're the spice.
     private static func isBareCloves(_ part: [String]) -> Bool {
         part.contains { $0.hasPrefix("clove") } && part.allSatisfy { cloveWords.contains($0) || $0.first?.isNumber == true }
     }
 
-    private static func food(in part: [String], after lead: Lead?) -> (written: String, count: Double?, lead: Lead?)? {
+    private static func food(in part: [String], after lead: Lead?) -> (written: String, count: Double?, unit: String, lead: Lead?)? {
         for (phrase, kind) in foods where phrase != ["cloves"] || !part.contains(garlic) {
             guard let start = part.indices.first(where: { Array(part[$0...].prefix(phrase.count)) == phrase }) else { continue }
             var others = Array(part[..<start] + part[(start + phrase.count)...])
@@ -120,22 +154,20 @@ enum SeasoningLine {
             guard !(isInCloves && isInHeads) else { return nil }
             if phrase == [garlic] { others.removeAll(where: cloveWords.contains) }
             if isInHeads { others.removeAll { $0 == "whole" || GarlicClove.headWords.contains($0) } }
-            var count: Double?
+            var said: (count: Double, unit: String)?
             if counted.contains(phrase) {
-                others.removeAll(where: sizes.contains)
-                let amounts = others.filter { !describingWords.contains($0) }
-                if amounts.count == 1, let number = number(amounts[0]) {
-                    count = number
-                    others.removeAll { $0 == amounts[0] }
-                }
+                // A whole garlic is a head, not a clove.
+                others.removeAll { sizes.contains($0) || ($0 == "whole" && phrase != [garlic]) }
+                said = amount(others.filter { !describingWords.contains($0) }, isMeasured: measured.contains(phrase))
+                if said != nil { others.removeAll { !describingWords.contains($0) } }
             }
             if phrase == ["salt"] {
                 guard SaltAndPepper.isSalt(others) else { return nil }
-                return ("Salt", nil, nil)
+                return ("Salt", nil, "", nil)
             }
             if phrase == ["pepper"] || phrase == ["peppercorns"] {
                 guard let name = SaltAndPepper.pepper(phrase[0], described: others) else { return nil }
-                return (name, nil, nil)
+                return (name, nil, "", nil)
             }
             guard SaltAndPepper.isSeasoning(others[...], described: describingWords, mayCount: false), !others.contains(where: isWeight) else { return nil }
             // After the food it may be of them all: "basil, oregano and thyme (dried)".
@@ -149,7 +181,7 @@ enum SeasoningLine {
             }
             // Fresh ginger is a root to buy, not a seasoning.
             guard phrase != ["ginger"] || word == ground else { return nil }
-            return (words.joined(separator: " "), count, kind == .other ? nil : word.map { (kind == .soldGround ? .spice : kind, $0) })
+            return (words.joined(separator: " "), said?.count, said?.unit ?? "", kind == .other ? nil : word.map { (kind == .soldGround ? .spice : kind, $0) })
         }
         return nil
     }
@@ -159,10 +191,11 @@ enum SeasoningLine {
     private static func withAmountsAsOneWord(_ line: String) -> String {
         let glyphs = NumberText.fractionGlyphString
         var line = NumberText.plain(line)
-        // The split would read ".5 onion" as five; "0.3" is two words, so no count.
+        // The split would read ".5 onion" as five and "1.5" as two numbers; "0.3" stays two words, so no count.
         if line.contains(".") {
             for (decimal, glyph) in [("5", "½"), ("25", "¼"), ("75", "¾")] {
-                line = line.replacingOccurrences(of: #"(?<![\w.])\.\#(decimal)(?!\d)"#, with: glyph, options: .regularExpression)
+                line = line.replacingOccurrences(of: #"(?<![\w.,])0?\.\#(decimal)(?!\d|\.\d)"#, with: glyph, options: .regularExpression)
+                    .replacingOccurrences(of: #"(?<![\w.,])(\d+)\.\#(decimal)(?!\d|\.\d)"#, with: "$1\(glyph)", options: .regularExpression)
             }
             line = line.replacingOccurrences(of: #"(?<![\w.])\.(?=\d)"#, with: "0.", options: .regularExpression)
         }

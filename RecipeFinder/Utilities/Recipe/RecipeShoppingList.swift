@@ -51,7 +51,7 @@ enum RecipeShoppingList {
               !(isCounted && foods.first?.name == "Black Pepper" && !written.name.localizedCaseInsensitiveContains("black")) else { return nil }
         return foods.enumerated().compactMap { index, food in
             let hasLinesAmount = index == 0 && (written.baseQuantity > 0 || food.count == nil)
-            return item(from: Ingredient(baseQuantity: hasLinesAmount ? written.baseQuantity : food.count ?? 0, unit: hasLinesAmount ? written.unit : "", name: food.name),
+            return item(from: Ingredient(baseQuantity: hasLinesAmount ? written.baseQuantity : food.count ?? 0, unit: hasLinesAmount ? written.unit : food.unit, name: food.name),
                         scaleFactor: scaleFactor)
         }
     }

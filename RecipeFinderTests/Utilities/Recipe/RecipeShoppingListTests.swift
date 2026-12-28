@@ -846,7 +846,7 @@ import Foundation
         "salt, paprika and 1 pepper", "salt, paprika and red pepper", "salt, pepper and 100g sugar", "salt, pepper, paprika seasoning",
         "ginger, salt, pepper and oil", "fresh/dried basil, oregano and thyme", "cumin, ground, coriander, salt", "basil, oregano and thyme, dried", "basil, oregano and thyme (dried)", "salt, paprika/cumin and pepper",
         "salt and paprika", "salt, salt", "salt, pepper and garlic bread", "salt, pepper and garlic paste", "salt, pepper and roasted garlic",
-        "salt, pepper and 1 head of garlic cloves", "salt, pepper and 1.5 garlic cloves", "salt, pepper and 1-2-3 garlic cloves", "salt, pepper and 1-1.5 garlic cloves", "salt, pepper and 3/16 garlic clove", "salt, pepper and 1.5-2 garlic cloves", "salt, pepper, 11/2 garlic cloves", "salt, pepper and tone garlic cloves", "salt, pepper and 1-2 peppers", "salt, garlic, cloves and pepper", "salt, garlic, 2 cloves, pepper", "garlic and paprika",
+        "salt, pepper and 1 head of garlic cloves", "salt, pepper and 1-2-3 garlic cloves", "salt, pepper and 3/16 garlic clove", "salt, pepper, 11/2 garlic cloves", "salt, pepper and tone garlic cloves", "salt, pepper and 1-2 peppers", "salt, garlic, cloves and pepper", "salt, garlic, 2 cloves, pepper", "garlic and paprika",
         "salt, white and red pepper, paprika", "salt, black and red pepper, paprika", "butter, garlic nan, coriander", "salt, pepper, 2 cloves of paprika", "salt, pepper and 0x10 garlic cloves", "salt, black and paprika", "salt, pepper and 100g garlic",
     ])
     func aLineWithAnotherFoodIsntSplit(line: String) {
@@ -1030,6 +1030,8 @@ import Foundation
         ("salt, 0.5 lemon", ["Salt 1", "Lemon 1"]),
         ("salt, 10.5 limes", ["Salt 1", "Limes 11"]),
         ("salt, pepper, 1.5 garlic cloves", ["Salt 1", "Black Pepper 1", "Garlic 2clove"]),
+        ("salt, pepper and 1-1.5 garlic cloves", ["Salt 1", "Black Pepper 1", "Garlic 2clove"]),
+        ("salt, pepper and 1.5-2 garlic cloves", ["Salt 1", "Black Pepper 1", "Garlic 2clove"]),
         ("salt, pepper, 1 whole lemon", ["Salt 1", "Black Pepper 1", "Lemon 1"]),
         ("salt, pepper and juice of 1 lemon", ["Salt 1", "Black Pepper 1", "Lemon 1"]),
         ("olive oil, juice of 2 large lemons, salt", ["Olive Oil 1", "Lemons 2", "Salt 1"]),
