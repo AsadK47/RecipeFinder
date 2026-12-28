@@ -1,0 +1,201 @@
+import CoreData
+import Foundation
+import os
+import Testing
+@testable import RecipeFinder
+
+/// A library that couldn't be read is not an empty one: what was on screen stays, and with nothing read yet the
+/// screens say so (`couldNotReadLibrary`) instead of "No recipes yet".
+@MainActor
+@Suite("RecipeStore unread library")
+struct RecipeStoreUnreadLibraryTests {
+
+    /// Stands in for Core Data's read: fails the reads `failing` picks (counted from 1), else reads the store.
+    private final class Reads: Sendable {
+        private struct State {
+            var count = 0
+            var failing: @Sendable (Int) -> Bool
+        }
+        private let state: OSAllocatedUnfairLock<State>
+
+        init(failing: @escaping @Sendable (Int) -> Bool) {
+            state = OSAllocatedUnfairLock(initialState: State(failing: failing))
+        }
+
+        var count: Int { state.withLock { $0.count } }
+
+        func fail(_ failing: @escaping @Sendable (Int) -> Bool) {
+            state.withLock { $0.failing = failing }
+        }
+
+        func read(
+            _ context: NSManagedObjectContext, _ request: NSFetchRequest<NSManagedObject>
+        ) throws -> [NSManagedObject] {
+            let fails = state.withLock { state in
+                state.count += 1
+                return state.failing(state.count)
+            }
+            if fails { throw CocoaError(.fileReadUnknown) }
+            return try context.fetch(request)
+        }
+    }
+
+    private func makeRecipe(name: String = "Fish Pie") -> RecipeModel {
+        TestFixtures.recipe(name: name, ingredients: [Ingredient(baseQuantity: 1, unit: "cup", name: "rice")])
+    }
+
+    private func freshStorage() throws -> LocalStore {
+        LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
+    }
+
+    /// An install whose one-time launch passes already ran.
+    private func settledStorage() throws -> LocalStore {
+        let storage = try freshStorage()
+        for key in ["seedRecipesLoaded", "bundledRecipesSeeded_v1", "legacySampleFlagsRepaired_v1",
+                    "duplicateSampleCopiesRemoved_v1"] {
+            storage.set(true, forKey: key)
+        }
+        storage.set(BundledRecipeCatalog.sampleRefreshVersion, forKey: "bundledSampleRefreshVersion")
+        RecipeStore.recordOfferedBundledIDs(Set(BundledRecipeCatalog.load().map(\.id)), in: storage)
+        return storage
+    }
+
+    /// Polls until `done` holds; bounded, so a hang fails instead of stalling.
+    private func wait(until done: () -> Bool) async throws {
+        for _ in 0..<2000 where !done() {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    @Test("a refresh that can't read the library keeps the recipes on screen")
+    func failedRefreshKeepsRecipes() async throws {
+        let reads = Reads { _ in true }
+        let store = RecipeStore(
+            persistence: PersistenceController(inMemory: true, readRows: reads.read), storage: try settledStorage()
+        )
+        let recipe = makeRecipe()
+        #expect(store.add(recipe))
+
+        await store.refresh()
+
+        #expect(reads.count == 1)
+        #expect(store.recipes.map(\.id) == [recipe.id])
+    }
+
+    @Test("a refresh that reads an emptied library shows it empty")
+    func readEmptyLibraryIsEmpty() async throws {
+        let store = RecipeStore(persistence: PersistenceController(inMemory: true), storage: try settledStorage())
+        store.recipes = [makeRecipe()]
+
+        await store.refresh()
+
+        #expect(store.recipes.isEmpty)
+    }
+
+    @Test("a reload that can't read the library keeps the recipes on screen")
+    func failedReloadKeepsRecipes() async throws {
+        let reads = Reads { _ in false }
+        let persistence = PersistenceController(inMemory: true, readRows: reads.read)
+        let recipe = makeRecipe()
+        #expect(persistence.saveRecipeModel(recipe))
+        let store = RecipeStore(persistence: persistence, storage: try settledStorage())
+        store.load()
+        try await wait { !store.isLoading }
+        #expect(store.recipes.map(\.id) == [recipe.id])
+
+        let readBefore = reads.count
+        reads.fail { _ in true }
+        store.load()
+        // The first try and its 5 retries, then a moment for the last one to land.
+        try await wait { reads.count >= readBefore + 6 }
+        try await Task.sleep(for: .milliseconds(300))
+
+        #expect(reads.count == readBefore + 6)
+        #expect(store.recipes.map(\.id) == [recipe.id])
+        #expect(!store.couldNotReadLibrary)
+    }
+
+    @Test("a launch whose first reads fail tries again and shows the recipes")
+    func launchRetriesAFailedRead() async throws {
+        let reads = Reads { $0 <= 2 }
+        let persistence = PersistenceController(inMemory: true, readRows: reads.read)
+        let recipe = makeRecipe()
+        #expect(persistence.saveRecipeModel(recipe))
+        let store = RecipeStore(persistence: persistence, storage: try settledStorage())
+
+        store.load()
+        try await wait { !store.isLoading }
+
+        #expect(store.recipes.map(\.id) == [recipe.id])
+        #expect(!store.couldNotReadLibrary)
+    }
+
+    @Test("a launch that never reads the library says so, seeds nothing, and loads once a read works")
+    func unreadLibraryIsNotEmpty() async throws {
+        let reads = Reads { _ in true }
+        let persistence = PersistenceController(inMemory: true, readRows: reads.read)
+        let recipe = makeRecipe()
+        #expect(persistence.saveRecipeModel(recipe))
+        let storage = try settledStorage()
+        // Seeding is due, and an unread library must not count as an empty one.
+        storage.removeObject(forKey: RecipeStore.offeredBundledIDsKey)
+        storage.set(false, forKey: "seedRecipesLoaded")
+        let store = RecipeStore(persistence: persistence, storage: storage)
+
+        store.load()
+        try await wait { store.couldNotReadLibrary || !store.isLoading }
+
+        #expect(store.couldNotReadLibrary)
+        #expect(store.isLoading)
+        #expect(!store.holdsWholeLibrary)
+        #expect(!storage.bool(forKey: "seedRecipesLoaded"))
+        #expect(persistence.fetchRecipeCount() == 1)
+
+        reads.fail { _ in false }
+        store.load()
+        #expect(!store.couldNotReadLibrary)
+        try await wait { !store.isLoading }
+        #expect(store.recipes.contains { $0.id == recipe.id })
+        #expect(!store.couldNotReadLibrary)
+    }
+
+    @Test("a store that never opens says so instead of loading for ever")
+    func unopenedStoreSaysSo() async throws {
+        let store = RecipeStore(
+            persistence: PersistenceController(inMemory: true, loadStores: { _, _ in }), storage: try settledStorage()
+        )
+
+        store.load()
+        #expect(!store.couldNotReadLibrary)
+        try await wait { store.couldNotReadLibrary }
+
+        #expect(store.couldNotReadLibrary)
+        #expect(store.recipes.isEmpty)
+    }
+
+    @Test("recipes seeded on first launch show even when reading them back fails")
+    func seededRecipesShowWhenReadBackFails() async throws {
+        let reads = Reads { _ in true }
+        let bundled = makeRecipe(name: "Bundled Dal")
+        let seeded = await RecipeStore(persistence: PersistenceController(inMemory: true, readRows: reads.read))
+            .seedIfNeeded(existing: [], storage: try freshStorage(), isSyncing: false, bundled: { [bundled] })
+
+        #expect(reads.count == 1)
+        #expect(Set(seeded?.map(\.id) ?? []) == Set(SeedRecipeProvider.recipes.map(\.id) + [bundled.id]))
+    }
+
+    @Test("a recipe bundled later shows beside the library even when reading it back fails")
+    func seededAdditionShowsWhenReadBackFails() async throws {
+        let storage = try freshStorage()
+        storage.set(true, forKey: "seedRecipesLoaded")
+        storage.set(true, forKey: "bundledRecipesSeeded_v1")
+        let mine = makeRecipe(), later = makeRecipe(name: "Bundled Kedgeree")
+        RecipeStore.recordOfferedBundledIDs([], in: storage)
+        let reads = Reads { _ in true }
+
+        let seeded = await RecipeStore(persistence: PersistenceController(inMemory: true, readRows: reads.read))
+            .seedIfNeeded(existing: [mine], storage: storage, isSyncing: false, bundled: { [later] })
+
+        #expect(Set(seeded?.map(\.id) ?? []) == [mine.id, later.id])
+    }
+}
