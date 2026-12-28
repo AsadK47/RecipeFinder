@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-28 · A restore saves all its recipes or none (8616ca6d)
+`mergeRecipes` writes on the main context and saves once, as the other lists do, so a disk that fills part-way can't leave part of a backup. It rolls back before it reads too: a recipe whose own save failed is still in the context and would pass for stored. Rejected: a background context, because the main one shows its changes later than the reload that follows; rolling back inside `saveRecipe` and `updateRecipe`, which changes every edit (Inbox 🟡 (d)). **Pre-mortem:** (1) half a backup is left behind → `restore_savesEveryRecipeTogether`; (2) the cook retries and nothing is written → `restore_thatCantSave_saysSoAndChangesNothing_thenWorksWithSpaceAgain`; (3) a damaged row is doubled → `restore_ontoADamagedRow_doesNotDoubleIt`. Missed by it, found in review: the earlier failed save → `restore_writesARecipeWhoseOwnSaveFailedEarlier`.
+
 ## 2026-12-28 · A backup needs a library that was read (0c991d3c)
 `wholeLibrary()` throws where `fetchRecipes()` returns `[]`, and backup uses only the first; Siri's two intents keep `fetchRecipes()`, since an empty answer there loses nothing. Recipes are restored before every other list, so a throw leaves them all untouched. One message serves export and restore. Rejected: retrying as `RecipeStore` does, because the cook is on the screen and can press again. **Pre-mortem:** (1) an empty library can no longer be backed up → `export_ofAnEmptyLibrary_stillMakesABackup`; (2) groceries are merged before the recipes throw → `restore_ontoAnUnreadLibrary_changesNothing`; (3) the message never reaches the screen → `testCaptureExportOfUnreadLibrary`.
 

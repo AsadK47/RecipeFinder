@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · A restore brings back every recipe, or tells you · 8616ca6d
+- For you: Import backup now saves all the recipes in your file together, and if your iPhone is out of space it tells you, keeps your library as it was, and lets you try again.
+- Behind the build: three new checks failed on the old code before passing on the new, and two reviews caught a recipe that had failed to save earlier being skipped before it shipped.
+
 ## 2026-12-28 · Backups wait until your recipes are loaded · 0c991d3c
 - For you: if your iPhone can't read your recipes for a moment, Export backup and Import backup now stop, tell you, and leave your library as it is, so you can try again with everything safe.
 - Behind the build: new checks showed the old code saving an empty backup and replacing a rating and notes, then passed on the new code, and two reviews read the change before it shipped.
