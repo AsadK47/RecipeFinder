@@ -822,7 +822,7 @@ import Foundation
         "black pepper, freshly ground", "paprika, smoked paprika", "cumin, cumin seeds", "olive oil, plus extra", "olive oil, plus extra olive oil",
         "basil, dried basil", "butter, or olive oil", "salt, or soy sauce", "salt & paprika, to taste", "salt and paprika, optional",
         "garlic powder and butter, melted", "salt & paprika; to taste",
-        "salt + paprika, salt", "salt and paprika; to taste", "smoked paprika, paprika", "bay leaf, bay leaves", "salt, vinegar", "salt, paprika crisps", "salt, garlic", "paprika, 1 pepper", "salt, 100g sugar",
+        "salt + paprika, salt", "salt and paprika; to taste", "smoked paprika, paprika", "bay leaf, bay leaves", "salt, vinegar", "salt, paprika crisps", "salt, garlic bread", "garlic, cloves", "garlic, cloves, minced", "cloves, garlic", "garlic, minced", "garlic, garlic powder", "salt, garlic butter", "paprika, 1 pepper", "salt, 100g sugar",
     ])
     func oneSeasoningSaidTwiceIsntSplit(line: String) throws {
         let ingredient = ing(line, qty: 1, unit: "tbsp")
@@ -845,10 +845,52 @@ import Foundation
         "salt, pepper and paprika or cayenne", "olive oil, butter or vegetable oil, salt", "salt, pepper and chicken", "salt, pepper and 1 onion",
         "salt, paprika and 1 pepper", "salt, paprika and red pepper", "salt, pepper and 100g sugar", "salt, pepper, paprika seasoning",
         "ginger, salt, pepper and oil", "fresh/dried basil, oregano and thyme", "cumin, ground, coriander, salt", "basil, oregano and thyme, dried", "basil, oregano and thyme (dried)", "salt, paprika/cumin and pepper",
-        "salt and paprika", "salt, salt", "salt, pepper and garlic",
+        "salt and paprika", "salt, salt", "salt, pepper and garlic bread", "salt, pepper and garlic paste", "salt, pepper and roasted garlic",
+        "salt, pepper and 1 head of garlic", "salt, pepper and 2-3 garlic cloves", "salt, garlic, cloves and pepper", "salt, garlic, 2 cloves, pepper", "garlic and paprika",
+        "salt, white and red pepper, paprika", "salt, black and paprika", "salt, pepper and 100g garlic",
     ])
     func aLineWithAnotherFoodIsntSplit(line: String) {
         #expect(SeasoningLine.seasonings(in: line) == nil)
+    }
+
+    // MARK: - Garlic, counted bay leaves and both peppers among seasonings
+
+    @Test("Garlic and bay leaves among seasonings are listed, by the number the line gives", arguments: [
+        ("salt, pepper and garlic", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
+        ("salt, garlic", ["Salt 1", "Garlic 1"]),
+        ("olive oil, garlic, salt", ["Olive Oil 1", "Garlic 1", "Salt 1"]),
+        ("salt, pepper and minced garlic", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
+        ("salt, pepper, 2 garlic cloves", ["Salt 1", "Black Pepper 1", "Garlic 2"]),
+        ("salt, pepper, 3 cloves of garlic, crushed", ["Salt 1", "Black Pepper 1", "Garlic 3"]),
+        ("salt, pepper and a clove of garlic", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
+        ("olive oil, 2 large garlic cloves", ["Olive Oil 1", "Garlic 2"]),
+        ("salt, pepper, garlic (2 cloves)", ["Salt 1", "Black Pepper 1", "Garlic 2"]),
+        ("salt, pepper, 1/2 tsp garlic", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
+        ("salt, garlic, ground cloves", ["Salt 1", "Garlic 1", "Ground Cloves 1"]),
+    ])
+    func garlicAmongSeasoningsIsListed(line: String, foods: [String]) {
+        #expect(listed(line) == foods)
+    }
+
+    @Test("Bay leaves among seasonings list as they do alone", arguments: [("salt, pepper, 2 bay leaves", 2.0), ("salt, pepper, 1 bay leaf", 1), ("salt, pepper, 3 dried bay leaves", 3)])
+    func countedBayLeavesAreListed(line: String, count: Double) {
+        let alone = line.contains("dried") ? "dried bay leaves" : count == 1 ? "bay leaf" : "bay leaves"
+        #expect(listed(line) == ["Salt 1", "Black Pepper 1"] + listed(alone, qty: count))
+    }
+
+    @Test("A number in the line scales with the recipe, and the first food keeps the line's own amount")
+    func aCountedSeasoningScales() {
+        #expect(RecipeShoppingList.items(from: ing("salt, pepper, 2 garlic cloves", qty: 1, unit: "tsp"), scaleFactor: 2).map(\.quantity) == [1, 1, 4])
+        #expect(listed("garlic cloves, salt and pepper", qty: 3) == ["Garlic 3", "Salt 1", "Black Pepper 1"])
+        #expect(listed("garlic, salt and pepper", qty: 3, unit: "cloves") == listed("garlic", qty: 3, unit: "cloves") + ["Salt 1", "Black Pepper 1"])
+    }
+
+    @Test("Black and white pepper among seasonings are both listed", arguments: [
+        ("salt, black and white pepper, and paprika", ["Salt 1", "Black Pepper 1", "White Pepper 1", "Paprika 1"]),
+        ("salt, freshly ground white and black pepper, garlic powder", ["Salt 1", "White Pepper 1", "Black Pepper 1", "Garlic Powder 1"]),
+    ])
+    func bothPeppersAmongSeasoningsAreListed(line: String, foods: [String]) {
+        #expect(listed(line) == foods)
     }
 
     @Test func aLineWithNoNameListsNothing() {

@@ -9,6 +9,8 @@ enum SeasoningLine {
     /// sold ground, so they pass the word on and don't take it: "Ground Paprika" would list beside "Paprika".
     private enum Kind { case herb, spice, soldGround, other }
     private typealias Lead = (kind: Kind, word: String)
+    /// `count` is how many the line says of a food bought by the piece ("salt, pepper, 2 bay leaves"), nil when it doesn't.
+    typealias Food = (name: String, count: Double?)
 
     private static let foods: [(phrase: [String], kind: Kind)] = {
         let listed: [(Kind, [String])] = [
@@ -20,7 +22,7 @@ enum SeasoningLine {
                       "chilli powder", "chili powder", "chilli flakes", "chili flakes", "red pepper flakes", "garlic salt",
                       "garam masala", "curry powder", "mixed herbs", "mixed spice", "italian seasoning", "msg",
                       "oil", "olive oil", "vegetable oil", "sunflower oil", "rapeseed oil", "canola oil", "sesame oil", "butter",
-                      "sugar", "brown sugar", "caster sugar", "soy sauce", "lemon juice", "lime juice"]),
+                      "sugar", "brown sugar", "caster sugar", "soy sauce", "lemon juice", "lime juice", garlic]),
         ]
         // Longest first, so "garlic salt" isn't salt.
         return listed.flatMap { kind, names in names.map { (IngredientWordMatcher.words(in: $0), kind) } }
@@ -30,7 +32,13 @@ enum SeasoningLine {
     private static let describingWords: Set<String> = [
         dried, ground, "fresh", "freshly", "finely", "roughly", "chopped", "crushed", "smoked", "sweet", "hot", "mild", "extra", "virgin",
         "light", "dark", "soft", "granulated", "white", "unsalted", "salted", "melted", "toasted",
+        "minced", "peeled", "sliced", "grated",
     ]
+    private static let garlic = "garlic"
+    /// Bought by the piece, so a number beside them is how many. Any other counted food may be the vegetable: "salt, paprika, 1 pepper".
+    private static let counted: Set<[String]> = [[garlic], ["bay", "leaf"], ["bay", "leaves"]]
+    private static let sizes: Set<String> = ["small", "medium", "large"]
+    private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
     private static let dried = "dried", ground = "ground"
     /// A note between commas on the food before it ("black pepper, freshly ground"). Not "dried" or "ground" alone: they say which to buy.
     private static let noteWords: Set<String> = ["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted"]
@@ -41,7 +49,7 @@ enum SeasoningLine {
     }
 
     /// Each food by its own words ("light soy sauce"): three or more, or two with a comma between them; nil for any other line.
-    static func seasonings(in written: String) -> [String]? {
+    static func seasonings(in written: String) -> [Food]? {
         // First, because every food comes through here and few name several.
         let lowercased = written.lowercased()
         guard lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
@@ -49,17 +57,19 @@ enum SeasoningLine {
         let line = unnoted.replacingOccurrences(of: "[,;&+]", with: " and ", options: .regularExpression)
         // A slash is "or" as often as "and".
         guard line.range(of: #"[a-z)]\s*/"#, options: .regularExpression) == nil else { return nil }
-        let parts = IngredientWordMatcher.words(in: line).split { joiners.contains($0) }.map { Array($0) }
+        let parts = withBothPeppers(IngredientWordMatcher.words(in: line).split { joiners.contains($0) }.map { Array($0) })
         guard parts.count > 1 else { return nil }
+        // "Garlic, cloves" is the garlic, not the spice.
+        guard !parts.contains(where: { $0.contains(garlic) }) || !parts.contains(where: isBareCloves) else { return nil }
 
-        var names: Set<String> = [], seasonings: [String] = []
+        var names: Set<String> = [], seasonings: [Food] = []
         var lead: Lead?
         for part in parts where !noteWords.isSuperset(of: part) && part != ["freshly", ground] {
             guard let food = food(in: part, after: lead), let name = listedName(food.written) else { return nil }
             lead = food.lead ?? lead
-            if names.insert(IngredientNormalizer.sameFoodKey(name)).inserted { seasonings.append(food.written) }
+            if names.insert(IngredientNormalizer.sameFoodKey(name)).inserted { seasonings.append((food.written, food.count)) }
         }
-        return seasonings.count > 2 || (seasonings.count == 2 && areApart(seasonings, in: unnoted)) ? seasonings : nil
+        return seasonings.count > 2 || (seasonings.count == 2 && areApart(seasonings.map(\.name), in: unnoted)) ? seasonings : nil
     }
 
     /// Whether two foods are two things to buy. Joined by "and" alone they may be the flavours of one, and a buy name keeps both; one that
@@ -72,17 +82,40 @@ enum SeasoningLine {
             && !words[0].isSubset(of: words[1]) && !words[1].isSubset(of: words[0])
     }
 
-    private static func food(in part: [String], after lead: Lead?) -> (written: String, lead: Lead?)? {
-        for (phrase, kind) in foods {
+    /// `parts` with "pepper" after a kind that leaves it to the next: "black and white pepper".
+    private static func withBothPeppers(_ parts: [[String]]) -> [[String]] {
+        zip(parts, parts.dropFirst() + [[]]).map { part, next in
+            guard SaltAndPepper.isKindAlone(part), let pepper = next.last, SaltAndPepper.isKindAlone(next.dropLast()), ["pepper", "peppercorns"].contains(pepper) else { return part }
+            return part + [pepper]
+        }
+    }
+
+    /// "Cloves" or "2 cloves", with nothing to say they're the spice.
+    private static func isBareCloves(_ part: [String]) -> Bool {
+        part.contains { $0.hasPrefix("clove") } && part.allSatisfy { cloveWords.contains($0) || $0.first?.isNumber == true }
+    }
+
+    private static func food(in part: [String], after lead: Lead?) -> (written: String, count: Double?, lead: Lead?)? {
+        for (phrase, kind) in foods where phrase != ["cloves"] || !part.contains(garlic) {
             guard let start = part.indices.first(where: { Array(part[$0...].prefix(phrase.count)) == phrase }) else { continue }
-            let others = Array(part[..<start] + part[(start + phrase.count)...])
+            var others = Array(part[..<start] + part[(start + phrase.count)...])
+            if phrase == [garlic] { others.removeAll(where: cloveWords.contains) }
+            var count: Double?
+            if counted.contains(phrase) {
+                others.removeAll(where: sizes.contains)
+                let amounts = others.filter { !describingWords.contains($0) }
+                if amounts.count == 1, let number = amounts[0] == "a" ? 1 : Double(amounts[0]) {
+                    count = number
+                    others.removeAll { $0 == amounts[0] }
+                }
+            }
             if phrase == ["salt"] {
                 guard SaltAndPepper.isSalt(others) else { return nil }
-                return ("Salt", nil)
+                return ("Salt", nil, nil)
             }
             if phrase == ["pepper"] || phrase == ["peppercorns"] {
                 guard let name = SaltAndPepper.pepper(phrase[0], described: others) else { return nil }
-                return (name, nil)
+                return (name, nil, nil)
             }
             guard SaltAndPepper.isSeasoning(others[...], described: describingWords, mayCount: false), !others.contains(where: isWeight) else { return nil }
             // After the food it may be of them all: "basil, oregano and thyme (dried)".
@@ -96,7 +129,7 @@ enum SeasoningLine {
             }
             // Fresh ginger is a root to buy, not a seasoning.
             guard phrase != ["ginger"] || word == ground else { return nil }
-            return (words.joined(separator: " "), kind == .other ? nil : word.map { (kind == .soldGround ? .spice : kind, $0) })
+            return (words.joined(separator: " "), count, kind == .other ? nil : word.map { (kind == .soldGround ? .spice : kind, $0) })
         }
         return nil
     }

@@ -60,6 +60,11 @@ enum SaltAndPepper {
         return "\(words.contains("white") ? "white" : "black") \(name)".capitalized
     }
 
+    /// "Black" or "freshly ground white", which leaves its pepper to the words after it.
+    static func isKindAlone(_ words: some Collection<String>) -> Bool {
+        pepperWords.isSuperset(of: words) && (words.contains("black") || words.contains("white"))
+    }
+
     static func isSalt(_ words: [String]) -> Bool { isSeasoning(words[...], described: saltWords, mayCount: false) }
 
     /// `line` without its use ("to taste"), its salt flakes as salt.

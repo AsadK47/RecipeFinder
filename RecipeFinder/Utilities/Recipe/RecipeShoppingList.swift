@@ -35,7 +35,7 @@ enum RecipeShoppingList {
     typealias Amount = (quantity: Int, unit: String, isCupboardMeasure: Bool)
 
     /// The grocery lines for `written`: one of each when it names salt and pepper together, whatever its amount; each of the
-    /// seasonings `SeasoningLine` finds, the amount going to the first; none when it has no usable name.
+    /// seasonings `SeasoningLine` finds, the amount going to the first and any number beside another to that one; none when it has no usable name.
     static func items(from written: Ingredient, scaleFactor: Double = 1) -> [Line] {
         linesApart(from: written, scaleFactor: scaleFactor) ?? [written].compactMap { item(from: $0, scaleFactor: scaleFactor) }
     }
@@ -48,9 +48,11 @@ enum RecipeShoppingList {
         // "2 pepper, salt and paprika": a pepper by count, size or weight is the vegetable unless it says black.
         let isCounted = written.baseQuantity > 0 && !cupboardUnits.contains(canonicalUnitKey(written.unit))
         guard let foods = SeasoningLine.seasonings(in: written.name),
-              !(isCounted && foods.first == "Black Pepper" && !written.name.localizedCaseInsensitiveContains("black")) else { return nil }
+              !(isCounted && foods.first?.name == "Black Pepper" && !written.name.localizedCaseInsensitiveContains("black")) else { return nil }
         return foods.enumerated().compactMap { index, food in
-            item(from: Ingredient(baseQuantity: index == 0 ? written.baseQuantity : 0, unit: index == 0 ? written.unit : "", name: food), scaleFactor: scaleFactor)
+            let hasLinesAmount = index == 0 && (written.baseQuantity > 0 || food.count == nil)
+            return item(from: Ingredient(baseQuantity: hasLinesAmount ? written.baseQuantity : food.count ?? 0, unit: hasLinesAmount ? written.unit : "", name: food.name),
+                        scaleFactor: scaleFactor)
         }
     }
 
