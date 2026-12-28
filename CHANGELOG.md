@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Honey cheddar keeps its own date · b73b42c2
+- For you: "honey cheddar", "black pepper parmesan", "stilton with honey" and "cream cheese with sweet chilli sauce" now sit with the dairy and eggs in Groceries and get about a week At home, so "Use soon" reminds you in time.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "honey cheddar & scrambled eggs" getting a year before it shipped.
+
 ## 2026-12-28 · Salt and pepper both make the list · 73e9f728
 - For you: when a recipe says "salt and freshly ground black pepper", Groceries now lists Salt and Black Pepper, one row each, and adds them up with your other recipes.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "salt and 1 small pepper" turning into black pepper before it shipped.
