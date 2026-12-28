@@ -53,13 +53,17 @@ enum SeasoningLine {
     /// The juice or zest of a number of lemons is that many to buy; with no number ("juice of lemon") it may be bottled.
     private static let fruitForJuice =
         #"\b(?:(?:the|freshly|finely|grated|squeezed) )*(?:juice|zest)(?: ?(?:and|&|\+) ?(?:(?:grated|squeezed) )?(?:juice|zest))? of (?=(?:an?|\d*[\#(NumberText.fractionGlyphString)]?) (?:\w+ )?(?:lemons?|limes?)\b)"#
+    /// How much juice the fruit gives, which says nothing of what to buy: "juice of 1 lemon (about 3 tbsp)".
+    private static let juiceMeasure =
+        #"[,(]\s*(?:(?:about|approximately|approx\.?|roughly|around)\s*)?(?:[\d\#(NumberText.fractionGlyphString)][^\s(),]*?\s*(?:tbsp|tablespoons?|tsp|teaspoons?|ml|cups?))?\)?\s*(?=,|$)"#
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
     private static let countingWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
     private static let dried = "dried", ground = "ground"
     /// A note between commas on the food before it ("black pepper, freshly ground"). Not "dried" or "ground" alone: they say which to buy.
     private static let noteWords: Set<String> = ["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted",
-                                                 "thinly", "sliced", "diced", "peeled", "halved", "quartered", "minced", "grated", "juiced"]
+                                                 "thinly", "sliced", "diced", "peeled", "halved", "quartered", "minced", "grated", "juiced",
+                                                 "squeezed", "strained"]
     /// Cuts of the vegetable, not of peppercorns: "pepper, sliced".
     private static let vegetableCuts: Set<String> = ["sliced", "diced", "halved", "quartered", "peeled", "minced"]
     private static let joiners: Set<String> = ["and", "plus"]
@@ -76,10 +80,11 @@ enum SeasoningLine {
         let lowercased = written.lowercased()
         let opensWithJuice = opensWithJuice(lowercased)
         guard opensWithJuice || lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
-        let unnoted = withAmountsAsOneWord(SaltAndPepper.withoutUse(lowercased))
+        var unnoted = withAmountsAsOneWord(SaltAndPepper.withoutUse(lowercased))
             .replacingOccurrences(of: sharedPowder, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: sharedJuice, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: fruitForJuice, with: "", options: .regularExpression)
+        if opensWithJuice { unnoted = unnoted.replacingOccurrences(of: juiceMeasure, with: "", options: .regularExpression) }
         let line = unnoted.replacingOccurrences(of: "[,;&+]", with: " and ", options: .regularExpression)
         // A slash is "or" as often as "and".
         guard line.range(of: #"[a-z)]\s*/"#, options: .regularExpression) == nil else { return nil }
