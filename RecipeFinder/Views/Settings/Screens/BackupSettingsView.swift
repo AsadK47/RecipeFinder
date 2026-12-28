@@ -99,7 +99,7 @@ struct BackupSettingsView: View {
             // Re-fetch so the merged recipes appear in the library immediately.
             recipeStore.load()
 
-            showBackupMessage("Backup restored. New recipes and items were added to your library.", isError: false)
+            showBackupMessage("Backup restored. Anything your library was missing has been added.", isError: false)
             HapticManager.shared.success()
         } catch let error as BackupError {
             showBackupMessage(error.errorDescription ?? "That backup couldn't be restored.", isError: true)

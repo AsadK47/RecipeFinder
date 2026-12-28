@@ -12,7 +12,7 @@ extension PersistenceController: RecipeBackupStore {}
 /// The recipes read from the store, and how many more it holds that can't be read.
 struct WholeLibrary {
     var recipes: [RecipeModel]
-    var unreadableCount = 0
+    var unreadableCount: Int
 }
 
 /// A backup file's bytes, and how many recipes couldn't be read to go in it.
@@ -21,7 +21,16 @@ struct BackupExport {
     let recipesLeftOut: Int
 
     /// What the cook reads once the file is saved.
-    var savedMessage: String { "Backup saved." }
+    var savedMessage: String {
+        switch recipesLeftOut {
+        case 0:
+            "Backup saved."
+        case 1:
+            "Backup saved, but 1 recipe couldn't be read and isn't in it. Keep any older backup: importing it can bring that recipe back."
+        default:
+            "Backup saved, but \(recipesLeftOut) recipes couldn't be read and aren't in it. Keep any older backup: importing it can bring those recipes back."
+        }
+    }
 }
 
 /// Assembles a `BackupArchive` from every store and restores one via each store's `merge(_:)` seam; restore is non-destructive (unions by identity, never overwrites/deletes).

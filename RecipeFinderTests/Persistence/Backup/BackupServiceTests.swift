@@ -11,7 +11,7 @@ import Foundation
     final class InMemoryRecipeStore: RecipeBackupStore {
         var recipes: [RecipeModel]
         init(_ recipes: [RecipeModel] = []) { self.recipes = recipes }
-        func wholeLibrary() -> WholeLibrary { WholeLibrary(recipes: recipes) }
+        func wholeLibrary() -> WholeLibrary { WholeLibrary(recipes: recipes, unreadableCount: 0) }
         private(set) var unreadableAmounts: Set<UUID> = []
         func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID>) {
             self.unreadableAmounts = unreadableAmounts
@@ -528,6 +528,7 @@ import Foundation
             #expect(recipe.notes == "Less salt")
             #expect(recipe.rating == 5)
             #expect(recipe.cookCount == 5)
+            #expect(recipe.photoNames == ["soup.jpg"])
         }
     }
 
@@ -546,6 +547,24 @@ import Foundation
         let stored = try #require(persistence.fetchRecipe(withId: shipped.id))
         #expect(stored.instructions == ["Old step"])
         #expect(stored.ingredients.map(\.name) == ["onion"])
+    }
+
+    /// The backup may hold the amounts the cook changed, so today's don't stand in for them.
+    @Test func restore_ontoADamagedBuiltInTheCookEdited_takesTheBackupsIngredients() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let shipped = try #require(BundledRecipeCatalog.load().first)
+        let edited = TestFixtures.recipe(
+            id: shipped.id, name: shipped.name, instructions: shipped.instructions, notes: "Less salt", isSampleRecipe: true)
+        #expect(persistence.saveRecipeModel(edited))
+        try Self.alterRows(of: shipped.id, in: persistence, Damage.ingredientsDamaged.apply)
+        let older = TestFixtures.recipe(
+            id: shipped.id, name: shipped.name, ingredients: [Self.onion], instructions: ["Old step"], isSampleRecipe: true)
+
+        try persistence.mergeRecipes([older])
+
+        let stored = try #require(persistence.fetchRecipe(withId: shipped.id))
+        #expect(stored.ingredients.map(\.name) == ["onion"])
+        #expect(stored.notes == "Less salt")
     }
 
     /// A recipe of the same name must not stop the cook's own one being repaired.

@@ -14,14 +14,25 @@ extension PersistenceController {
         }
     }
 
-    /// Every recipe whose row decodes. Throws `BackupError.unreadLibrary` when the read itself fails: a backup of none, or a restore
-    /// that takes the cook's recipes for missing, would lose them.
+    /// Every recipe that can be read, and how many can't. Throws `BackupError.unreadLibrary` when the read itself fails:
+    /// a backup of none, or a restore that takes the cook's recipes for missing, would lose them.
     func wholeLibrary() throws -> WholeLibrary {
+        let rows = try libraryRows()
+        return WholeLibrary(recipes: rows.recipes, unreadableCount: rows.damaged.count)
+    }
+
+    /// The store's rows by recipe id, the recipes read from them, and the recipes no row of which can be read. One
+    /// without an id counts as a recipe of its own.
+    struct LibraryRows {
+        var byID: [UUID: [NSManagedObject]] = [:]
+        var recipes: [RecipeModel] = []
+        var damaged: [NSManagedObject] = []
+    }
+
+    func libraryRows() throws -> LibraryRows {
         guard ensureStoreIsReady() else { throw BackupError.unreadLibrary }
 
-        let context = container.viewContext
         let fetchRequest = NSFetchRequest<NSManagedObject>(entityName: Entity.recipe)
-        
         fetchRequest.sortDescriptors = [
             NSSortDescriptor(
                 key: RecipeKey.name,
@@ -30,14 +41,32 @@ extension PersistenceController {
             )
         ]
 
+        let rows: [NSManagedObject]
         do {
-            let results = try readRows(context, fetchRequest)
-            persistenceLogger.debug("✅ Fetched \(results.count) recipes from database")
-            return WholeLibrary(recipes: results.compactMap(Self.mapToRecipeModel))
+            rows = try readRows(container.viewContext, fetchRequest)
         } catch {
             persistenceLogger.error("❌ Failed to fetch recipes: \(error.localizedDescription)")
             throw BackupError.unreadLibrary
         }
+        persistenceLogger.debug("✅ Fetched \(rows.count) recipes from database")
+
+        var library = LibraryRows()
+        var unreadable: [NSManagedObject] = []
+        for row in rows {
+            if let id = row.value(forKey: RecipeKey.id) as? UUID { library.byID[id, default: []].append(row) }
+            if let recipe = Self.mapToRecipeModel(row) {
+                library.recipes.append(recipe)
+            } else {
+                unreadable.append(row)
+            }
+        }
+        // With iCloud sync on a recipe can have a second row for a while: it counts once, and not when one can be read.
+        var seen = Set(library.recipes.map(\.id))
+        library.damaged = unreadable.filter { row in
+            guard let id = row.value(forKey: RecipeKey.id) as? UUID else { return true }
+            return seen.insert(id).inserted
+        }
+        return library
     }
 
     /// The whole library, or nil when it couldn't be read, which is not an empty one. Fetches and decodes on a
@@ -117,59 +146,85 @@ extension PersistenceController {
     }
     
     nonisolated static func mapToRecipeModel(_ object: NSManagedObject) -> RecipeModel? {
-        guard 
+        guard
             let id = object.value(forKey: RecipeKey.id) as? UUID,
             let name = object.value(forKey: RecipeKey.name) as? String,
-            let ingredientsData = object.value(forKey: RecipeKey.ingredients) as? Data
+            let ingredients = readableIngredients(of: object)
         else {
             persistenceLogger.debug("⚠️ Skipping recipe with missing required fields")
             return nil
         }
-        
-        let ingredients: [Ingredient]
+        return model(of: object, id: id, name: name, ingredients: ingredients)
+    }
+
+    /// A row `mapToRecipeModel` can't read, made whole: what it still holds is kept, the rest comes from `backup`, the
+    /// same recipe in a backup file. The backup's ingredients bring the servings their amounts are for.
+    nonisolated static func repairedModel(of object: NSManagedObject, from backup: RecipeModel) -> RecipeModel {
+        let ingredients = readableIngredients(of: object)
+        var repaired = model(
+            of: object, id: backup.id, name: object.value(forKey: RecipeKey.name) as? String ?? backup.name,
+            ingredients: ingredients ?? backup.ingredients,
+            servings: ingredients == nil ? backup.baseServings : nil, backup: backup)
+        if ingredients == nil { repaired.currentServings = backup.currentServings }
+        return repaired
+    }
+
+    /// Nil when the row has none or they don't decode.
+    nonisolated private static func readableIngredients(of object: NSManagedObject) -> [Ingredient]? {
+        guard let data = object.value(forKey: RecipeKey.ingredients) as? Data else { return nil }
         do {
-            ingredients = try JSONDecoder().decode([Ingredient].self, from: ingredientsData)
+            return try JSONDecoder().decode([Ingredient].self, from: data)
         } catch {
-            persistenceLogger.error("❌ Failed to decode ingredients for '\(name)': \(error.localizedDescription)")
+            persistenceLogger.error("❌ Failed to decode a recipe's ingredients: \(error.localizedDescription)")
             return nil
         }
-        
-        let category = object.value(forKey: RecipeKey.category) as? String ?? "Uncategorized"
-        let difficulty = object.value(forKey: RecipeKey.difficulty) as? String ?? "Unknown"
-        let prepTime = object.value(forKey: RecipeKey.prepTime) as? String ?? "Unknown"
-        let cookingTime = object.value(forKey: RecipeKey.cookingTime) as? String ?? "Unknown"
-        let baseServings = object.value(forKey: RecipeKey.baseServings) as? Int ?? 1
+    }
+
+    /// The row's fields as a recipe; one it lacks comes from `backup`, or else its default.
+    /// Photos stay the row's own: backups don't carry the files. `servings` replaces the row's when the ingredients
+    /// aren't the row's own.
+    nonisolated private static func model(
+        of object: NSManagedObject, id: UUID, name: String, ingredients: [Ingredient],
+        servings: Int? = nil, backup: RecipeModel? = nil
+    ) -> RecipeModel {
+        let category = object.value(forKey: RecipeKey.category) as? String ?? backup?.category ?? "Uncategorized"
+        let difficulty = object.value(forKey: RecipeKey.difficulty) as? String ?? backup?.difficulty ?? "Unknown"
+        let prepTime = object.value(forKey: RecipeKey.prepTime) as? String ?? backup?.prepTime ?? "Unknown"
+        let cookingTime = object.value(forKey: RecipeKey.cookingTime) as? String ?? backup?.cookingTime ?? "Unknown"
+        let baseServings = servings ?? object.value(forKey: RecipeKey.baseServings) as? Int ?? 1
         // 0 is the model's default for a row that never had servings chosen, not a recipe for nobody.
         let savedServings = object.value(forKey: RecipeKey.currentServings) as? Int ?? 0
         let currentServings = savedServings > 0 ? savedServings : baseServings
-        let prePrepInstructions = object.value(forKey: RecipeKey.prePrepInstructions) as? [String] ?? []
-        let instructions = object.value(forKey: RecipeKey.instructions) as? [String] ?? []
-        let notes = object.value(forKey: RecipeKey.notes) as? String ?? ""
+        let prePrepInstructions = object.value(forKey: RecipeKey.prePrepInstructions) as? [String] ?? backup?.prePrepInstructions ?? []
+        let instructions = object.value(forKey: RecipeKey.instructions) as? [String] ?? backup?.instructions ?? []
+        let notes = object.value(forKey: RecipeKey.notes) as? String ?? backup?.notes ?? ""
         let imageName = object.value(forKey: RecipeKey.imageName) as? String
         let isFavorite = object.value(forKey: RecipeKey.isFavorite) as? Bool ?? false
         let isSampleRecipe = object.value(forKey: RecipeKey.isSampleRecipe) as? Bool ?? false
         let tags = (object.value(forKey: RecipeKey.tags) as? [String]) ?? []
         // Unreadable dietary data still loads the recipe (no flags) — a lost recipe is worse than lost tags.
         let dietaryInfo: DietaryInfo = {
-            guard let data = object.value(forKey: RecipeKey.dietaryInfo) as? Data else { return DietaryInfo() }
+            guard let data = object.value(forKey: RecipeKey.dietaryInfo) as? Data else {
+                return backup?.dietaryInfo ?? DietaryInfo()
+            }
             do {
                 return try JSONDecoder().decode(DietaryInfo.self, from: data)
             } catch {
                 persistenceLogger.error("❌ Failed to decode dietary info for '\(name)': \(error.localizedDescription)")
-                return DietaryInfo()
+                return backup?.dietaryInfo ?? DietaryInfo()
             }
         }()
         let cookCount    = object.value(forKey: RecipeKey.cookCount)    as? Int ?? 0
         let lastCookedAt = object.value(forKey: RecipeKey.lastCookedAt) as? Date
         let rating       = object.value(forKey: RecipeKey.rating)       as? Int ?? 0
         let photoNames   = (object.value(forKey: RecipeKey.photoNames)  as? [String]) ?? []
-        let sourceText   =  object.value(forKey: RecipeKey.sourceText)  as? String
+        let sourceText   =  object.value(forKey: RecipeKey.sourceText)  as? String ?? backup?.sourceText
         // Imports before 86c9682 stored a course ("Dinner") as the cuisine, and before owner #40 a diet or occasion
         // ("Vegetarian", "Christmas"): read it as none, so it leaves the cuisine filter and Globetrotter without a write.
         // Imports only (they keep their source text): such a word typed on a recipe made in the editor stays; one typed
         // on an import reads as none too, accepted (the word lists hold no real cuisine).
         let cuisine      = (object.value(forKey: RecipeKey.cuisine)     as? String)
-            .flatMap { sourceText != nil && RecipeParser.isNonCuisineOnly($0) ? nil : $0 }
+            .flatMap { sourceText != nil && RecipeParser.isNonCuisineOnly($0) ? nil : $0 } ?? backup?.cuisine
 
         return RecipeModel(
             id: id,
