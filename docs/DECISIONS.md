@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-28 · A shop's name before the cheese is no food (fe4e2233)
+an "and" joins two foods when a food comes before it, so the one in "M&S" or "Marks & Spencer" is skipped; no list of shops to keep. **Pre-mortem:** (1) a jar or sauce from the shop loses its months → `shopNameWithAnAndKeepsTheCupboardDate`; (2) vegetables before the cheese are lost → `shopNameBeforeVegetablesAndCheeseKeepsForDays`; (3) a bundled recipe's food moves → old-against-new dump (0 of 2,194 names got a longer date).
+
 ## 2026-12-28 · Garlic, not the powder to use without it (e6311d6d)
 "3 garlic cloves or 1 tsp garlic powder" listed Garlic Powder 3. `GarlicSwap` takes the swap out before `RecipeShoppingList.item` names the food, when garlic comes before it. The swaps, their amounts and the notes that may go with them are closed lists: a tail read "up to the next comma", then "up to the next and/or/plus", lost a second food twice in review. "Dried garlic or garlic powder" stays Garlic Powder, because the buy name drops "dried" and garlic At home would hide it. **Pre-mortem:** (1) powder that is the first choice turns into garlic → `otherSwapsKeepTheirName`; (2) garlic powder At home hides the garlic → `garlicOrPowderIsOneRowWithGarlic`; (3) a bundled recipe's name moves → 7,225 lines on old and new code, 1 change, in the history. Rejected: reading "garlic or ginger" the same way (another food); changing `SpoonfulCover.namesItsKind`'s bracket rule, which collections still need.
 

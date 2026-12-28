@@ -282,6 +282,41 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: "Feta In Olive Oil", category: "Oils & Fats") == 3)
     }
 
+    @Test("A shop's name with an \"and\" doesn't hide the cheese or eggs", arguments: ["M&S", "M & S", "M and S", "Marks & Spencer"], [
+        "Brie With Walnuts", "Brie & Walnuts", "Halloumi & Sesame Seeds", "Halloumi With Sweet Chilli Sauce", "Ricotta In Tomato Sauce",
+        "Eggs With Walnuts", "Eggs And Black Bean Sauce",
+    ])
+    func shopNameWithAnAndKeepsTheFoodsDate(shop: String, food: String) throws {
+        let name = "\(shop) \(food)"
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        let days = try #require(shelfLife.days(name: name, category: "Dairy & Eggs"))
+        #expect(days == shelfLife.days(name: food, category: "Dairy & Eggs"))
+        #expect(days <= 21)
+    }
+
+    @Test("Words before an \"and\" that name no food don't hide the eggs or cheese", arguments: [
+        "Free Range & Organic Eggs With Walnuts", "Crackers And Brie With Walnuts",
+    ])
+    func wordsThatNameNoFoodKeepTheFoodsDate(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(shelfLife.days(name: name, category: "Dairy & Eggs") == 7)
+    }
+
+    @Test("A shop's name with an \"and\" doesn't hide the vegetables before the cheese")
+    func shopNameBeforeVegetablesAndCheeseKeepsForDays() throws {
+        let name = "M&S Spinach & Paneer In Curry Sauce"
+        #expect(CategoryClassifier.categorize(name) == "Produce")
+        #expect(try #require(shelfLife.days(name: name, category: "Produce")) <= 7)
+    }
+
+    @Test("A shop's name doesn't shorten a sauce, a jar or cheese sold to keep", arguments: [
+        "M&S Ricotta & Tomato Sauce", "M&S Egg & Tomato Sauce", "M&S Brie With Walnuts (Jar)", "M&S Pickled Eggs With Walnuts",
+        "M&S Walnuts", "M&S Tomato & Mascarpone Sauce", "M&S Egg Noodles With Sesame Seeds",
+    ])
+    func shopNameWithAnAndKeepsTheCupboardDate(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
+    }
+
     @Test("Sauces named after soft cheese, and jars of it, keep for months", arguments: [
         "Ricotta & Tomato Sauce", "Mascarpone And Tomato Sauce", "Ricotta & Spinach Pasta Sauce", "Mascarpone & Tomato Pasta Sauce", "Ricotta In Tomato Sauce (Jar)",
         "Rice Noodles And Egg Noodles In Soy Sauce", "Rice Vinegar And Eggs In Soy Sauce",
