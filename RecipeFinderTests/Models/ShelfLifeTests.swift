@@ -324,6 +324,39 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
     }
 
+    @Test("One flavour with no \"and\" doesn't hide the cheese or eggs", arguments: [
+        "Honey", "Black Pepper", "Sesame", "Peppercorn", "Salt 'n' Pepper",
+    ], [
+        "Halloumi", "Halloumi Slices", "Feta Cheese", "Paneer", "Eggs", "Mozzarella Balls", "Halloumi With Walnuts", "Paneer In Curry Sauce",
+        "Eggs With Sweet Chilli Sauce",
+    ])
+    func oneFlavourKeepsTheFoodsDate(flavour: String, food: String) throws {
+        let name = "\(flavour) \(food)"
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
+    }
+
+    @Test("Cheese and eggs cut or packed another way keep their own date", arguments: [
+        "Salt & Pepper", "Honey",
+    ], [
+        "Halloumi Fries", "Halloumi Bites", "Halloumi Strips", "Halloumi Skewers", "Halloumi Burgers", "Halloumi 2 Pack", "Halloumi 2 x 200g",
+        "Eggs Large", "Eggs Medium", "Feta Crumbles", "Brie Wheel", "Camembert Round", "Halloumi Fries With Chilli Sauce",
+    ])
+    func cutOrPackKeepsTheFoodsDate(flavour: String, food: String) throws {
+        let name = "\(flavour) \(food)"
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
+    }
+
+    @Test("A cupboard food made for eggs or cheese, without them or named after them keeps its months", arguments: [
+        "Black Pepper For Eggs", "Salt And Pepper For Eggs", "Honey For Halloumi", "Rice Noodles Without Egg", "Soy Sauce Or Eggs",
+        "Honey Egg Noodles", "Black Pepper Egg Noodles", "Honey Pickled Eggs", "Honey Halloumi (Jar)", "Black Pepper Halloumi Seasoning",
+        "Sesame Egg Crackers",
+    ])
+    func cupboardFoodThatNamesChilledFoodKeepsItsMonths(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
+    }
+
     @Test("Flavoured cheese and eggs keep a week when cooked, sold by weight or beside another food", arguments: [
         "Salt & Pepper Boiled Eggs", "Salt & Pepper Halloumi 225g", "Salt & Pepper Feta And Olives",
     ])
