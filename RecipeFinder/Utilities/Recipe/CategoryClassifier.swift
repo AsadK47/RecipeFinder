@@ -535,9 +535,9 @@ enum CategoryClassifier {
     private static func flavouredChilledFood(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
         guard let chilled = words.firstIndex(where: chilledFoods.contains) else { return nil }
         let before = Array(words[..<chilled])
-        // Beside an "and", an "or" is a choice of flavour or number ("olive oil and 1 or 2 eggs"), so the eggs are still bought.
-        let notFlavour = before.contains("and") ? packingOpeners : packingOpeners.union(["or", "without"])
-        guard let last = before.last, last != "and", notFlavour.isDisjoint(with: before), !isSoldToKeep(before) else { return nil }
+        // Only as the last word: "honey or black pepper halloumi" and "made without wheat scotch eggs" are still the cheese and eggs.
+        guard let last = before.last, last != "and", before.contains("and") || !["or", "without"].contains(last),
+              !before.contains("in"), !before.contains("with"), !isSoldToKeep(before) else { return nil }
         // "Tomato and basil brie with walnuts" files as fresh food anyway, with a date as short.
         if words.last != "sauce", words.last != "paste",
            let aisle = mostSpecificCategory(in: words), freshAisles.contains(aisle) { return nil }
@@ -679,7 +679,6 @@ enum CategoryClassifier {
         "ball", "beaten", "bite", "block", "burger", "chunk", "crumble", "cube", "fry", "large", "medium", "pack", "pearl", "piece", "puff",
         "round", "skewer", "slice", "small", "stick", "strip", "wedge", "wheel", "white", "yolk",
     ]
-    private static let packingOpeners: Set<String> = ["in", "with"]
     private static let soldToKeepWords: Set<String> = ["dried", "fermented", "pickled", "powder", "powdered", "preserved", "uht"]
     /// Aisles whose food keeps for days, so a line filed there already has a short date.
     private static let freshAisles = freshMeatAndFishAisles.union(["Bakery", "Herbs & Fresh Spices", "Produce"])
