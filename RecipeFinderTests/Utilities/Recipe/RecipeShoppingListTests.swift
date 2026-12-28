@@ -383,7 +383,7 @@ import Foundation
                       "cloves of garlic peeled and sliced", "plump garlic cloves", "juicy garlic cloves", "organic garlic cloves",
                       "medium-sized garlic cloves", "good-sized garlic cloves, crushed", "x garlic cloves", "garlic cloves, germ removed",
                       "garlic cloves, thickly sliced", "garlic cloves, coarsely chopped", "garlic cloves, trimmed", "freshly minced garlic cloves",
-                      "garlic cloves or bulbs"])
+                      "garlic cloves or bulbs", "garlic cloves peeled & chopped"])
     func garlicClovesWordedAnotherWayAreCountedInCloves(name: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 3, unit: "")))
         #expect(item == .init(name: "Garlic", quantity: 3, unit: "clove"))
@@ -472,6 +472,8 @@ import Foundation
                       ("garlic bulb, roasted", "Garlic Bulb"), ("black garlic bulb", "Black Garlic Bulb"), ("bulb fennel", "Bulb Fennel"),
                       ("garlic cloves and whole cloves", "Garlic And Whole Cloves"), ("garlic and whole cloves", "Garlic And Whole Cloves"),
                       ("cloves and garlic", "Cloves And Garlic"), ("garlic bulb and cloves", "Garlic Bulb And Cloves"),
+                      ("garlic bulb & whole cloves", "Garlic Bulb & Whole Cloves"), ("garlic bulb/cloves", "Garlic Bulb/Cloves"),
+                      ("garlic bulb + cloves", "Garlic Bulb + Cloves"), ("garlic & cloves", "Garlic & Cloves"),
                       ("garlic (about 3 cloves)", "Garlic"), ("black garlic cloves", "Black Garlic Cloves"),
                       ("garlic cloves, pickled", "Pickled Garlic Cloves"), ("roasted garlic cloves", "Roasted Garlic Cloves"),
                       ("frozen garlic cloves", "Garlic Cloves"), ("garlic cloves, drained", "Garlic Cloves"),
