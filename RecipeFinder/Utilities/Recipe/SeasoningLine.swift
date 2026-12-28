@@ -56,8 +56,10 @@ enum SeasoningLine {
     /// Left where a juice stood, so a fruit to juice is told from a fruit beside it; the split into words drops it.
     private static let juiceMark: Character = "•"
     /// How much a food gives, which says nothing of what to buy: "juice of 1 lemon (about 3 tbsp)". The import may leave its "about" alone.
+    /// Not after a pepper, where a spoonful tells the seasoning from the vegetable.
+    private static let measure = #"[\d\#(NumberText.fractionGlyphString)][^\s(),]*?\s*(?:tbsp|tablespoons?|tsp|teaspoons?|ml|cups?)\b\.?"#
     private static let measureNote =
-        #"[,(]\s*(?=[a\d\#(NumberText.fractionGlyphString)r])(?:(?:about|approximately|approx\.?|roughly|around)\s*)?(?:[\d\#(NumberText.fractionGlyphString)][^\s(),]*?\s*(?:tbsp|tablespoons?|tsp|teaspoons?|ml|cups?)\.?)?\)?\s*(?=[,;&+]|\b(?:and|plus)\b|$)"#
+        #"(?<!\bpepper)(?<!\bpepper )[,(]\s*(?:(?:about|approximately|approx\.?|roughly|around)\b\.?(?:\s*\#(measure))?|\#(measure))\)?\s*(?=[,;&+]|\b(?:and|plus)\b|$)"#
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
     private static let countingWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
