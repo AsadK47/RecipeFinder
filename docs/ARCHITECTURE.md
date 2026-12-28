@@ -201,6 +201,8 @@ text / OCR / PDF ──► RecipeTextImportRouter ──► interpreter or TextR
 - `recipes_seed_history.json` (from `tools/seed-history.py`) lets the sample refresh tell untouched old copies from
   edited ones; bump `BundledRecipeCatalog.sampleRefreshVersion` when shipped fixes should reach existing installs
   (`historyChangeBumpsRefreshVersion` pins the seed and history files' hashes to the version, so a changed seed or regenerated history fails until all move).
+- `readLibrary()` returns nil when the library can't be read; `RecipeStore` retries, keeps what is shown, and sets `couldNotReadLibrary`
+  (`UnreadLibraryView`). An unread library is never seeded.
 - `SeedRecipeProvider` holds starter recipes with fixed UUIDs. `RecipeStore.seedIfNeeded` seeds starters into an
   empty library and the bundled collection once per store file (flags `seedRecipesLoaded`, `bundledRecipesSeeded_v1`,
   tied to `seededStoreFileID`: a fresh file after `attemptStoreRecovery` seeds again).
