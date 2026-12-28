@@ -41,45 +41,45 @@ import Foundation
 
     // MARK: - mergeRecipes duplicate detection
 
-    @Test func mergeRecipes_withSameId_doesNotDuplicate() {
+    @Test func mergeRecipes_withSameId_doesNotDuplicate() throws {
         let controller = PersistenceController(inMemory: true)
         let id = UUID()
         controller.saveRecipeModel(recipe("Soup", id: id))
 
-        controller.mergeRecipes([recipe("Soup Renamed", id: id)])
+        try controller.mergeRecipes([recipe("Soup Renamed", id: id)])
 
         let all = controller.fetchRecipes()
         #expect(all.count == 1)
         #expect(all.first?.name == "Soup")   // original preserved
     }
 
-    @Test func mergeRecipes_withSameName_doesNotDuplicate() {
+    @Test func mergeRecipes_withSameName_doesNotDuplicate() throws {
         let controller = PersistenceController(inMemory: true)
         controller.saveRecipeModel(recipe("Chicken Soup"))
 
         // Different UUID but same normalised name — should be suppressed.
-        controller.mergeRecipes([recipe("  chicken soup  ")])
+        try controller.mergeRecipes([recipe("  chicken soup  ")])
 
         #expect(controller.fetchRecipes().count == 1)
         #expect(controller.fetchRecipes().first?.name == "Chicken Soup")
     }
 
-    @Test func mergeRecipes_withGenuinelyNewRecipes_addsAll() {
+    @Test func mergeRecipes_withGenuinelyNewRecipes_addsAll() throws {
         let controller = PersistenceController(inMemory: true)
         controller.saveRecipeModel(recipe("Soup"))
 
-        controller.mergeRecipes([recipe("Stew"), recipe("Pie")])
+        try controller.mergeRecipes([recipe("Stew"), recipe("Pie")])
 
         #expect(controller.fetchRecipes().count == 3)
     }
 
-    @Test func mergeRecipes_doesNotModifyExistingRecipeFields() {
+    @Test func mergeRecipes_doesNotModifyExistingRecipeFields() throws {
         let controller = PersistenceController(inMemory: true)
         let id = UUID()
         controller.saveRecipeModel(recipe("Lasagne", id: id))
 
         // Same id with a different name: merge must leave the existing record alone.
-        controller.mergeRecipes([recipe("Lasagne Updated", id: id)])
+        try controller.mergeRecipes([recipe("Lasagne Updated", id: id)])
 
         let fetched = controller.fetchRecipes().first { $0.id == id }
         #expect(fetched?.name == "Lasagne")
@@ -94,18 +94,18 @@ import Foundation
         var backup = starter
         backup.ingredients[line] = good.withAmount(0, unit: good.unit)
 
-        func amountAfterRestore(unreadable: Set<UUID>) -> Double? {
+        func amountAfterRestore(unreadable: Set<UUID>) throws -> Double? {
             let controller = PersistenceController(inMemory: true)
             controller.saveRecipeModel(starter)
-            controller.mergeRecipes([backup], unreadableAmounts: unreadable)
+            try controller.mergeRecipes([backup], unreadableAmounts: unreadable)
             return controller.fetchRecipes().first { $0.id == starter.id }?.ingredients[line].baseQuantity
         }
 
-        #expect(amountAfterRestore(unreadable: [good.id]) == good.baseQuantity)
-        #expect(amountAfterRestore(unreadable: []) == 0)
+        #expect(try amountAfterRestore(unreadable: [good.id]) == good.baseQuantity)
+        #expect(try amountAfterRestore(unreadable: []) == 0)
     }
 
-    @Test func mergeRecipes_withSameId_restoresCooksFavouriteAndRating() {
+    @Test func mergeRecipes_withSameId_restoresCooksFavouriteAndRating() throws {
         let controller = PersistenceController(inMemory: true)
         let id = UUID()
         controller.saveRecipeModel(recipe("Soup", id: id))
@@ -114,7 +114,7 @@ import Foundation
         backup.isFavorite = true
         backup.rating = 4
 
-        controller.mergeRecipes([backup])
+        try controller.mergeRecipes([backup])
 
         let fetched = controller.fetchRecipes().first { $0.id == id }
         #expect(fetched?.cookCount == 3)
@@ -123,10 +123,10 @@ import Foundation
         #expect(controller.fetchRecipes().count == 1)
     }
 
-    @Test func mergeRecipes_intoEmptyStore_savesAll() {
+    @Test func mergeRecipes_intoEmptyStore_savesAll() throws {
         let controller = PersistenceController(inMemory: true)
 
-        controller.mergeRecipes([recipe("A"), recipe("B"), recipe("C")])
+        try controller.mergeRecipes([recipe("A"), recipe("B"), recipe("C")])
 
         #expect(controller.fetchRecipes().count == 3)
     }

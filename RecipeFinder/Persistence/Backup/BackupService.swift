@@ -3,8 +3,8 @@ import Foundation
 /// Recipe-store surface `BackupService` needs; a protocol so tests can use an in-memory fake instead of the disk-backed Core Data singleton.
 @MainActor
 protocol RecipeBackupStore {
-    func fetchRecipes() -> [RecipeModel]
-    func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID>)
+    func wholeLibrary() throws -> [RecipeModel]
+    func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID>) throws
 }
 
 extension PersistenceController: RecipeBackupStore {}
@@ -38,10 +38,10 @@ struct BackupService {
         self.streak = streak
     }
 
-    /// A complete snapshot of the library.
-    func makeArchive() -> BackupArchive {
+    /// A complete snapshot of the library; throws when its recipes can't be read.
+    func makeArchive() throws -> BackupArchive {
         BackupArchive(
-            recipes: recipeStore.fetchRecipes(),
+            recipes: try recipeStore.wholeLibrary(),
             shoppingList: shopping.items,
             kitchenItems: kitchen.items,
             kitchenInventory: kitchen.inventoryItems,
@@ -52,9 +52,10 @@ struct BackupService {
         )
     }
 
-    /// Merge an archive into the current library, non-destructively.
-    func restore(_ archive: BackupArchive, unreadableAmounts: Set<UUID> = []) {
-        recipeStore.mergeRecipes(archive.recipes, unreadableAmounts: unreadableAmounts)
+    /// Merge an archive into the current library, non-destructively. Recipes go first: when the library can't be read
+    /// they throw, and nothing else has changed.
+    func restore(_ archive: BackupArchive, unreadableAmounts: Set<UUID> = []) throws {
+        try recipeStore.mergeRecipes(archive.recipes, unreadableAmounts: unreadableAmounts)
         shopping.merge(archive.shoppingList)
         kitchen.merge(items: archive.kitchenItems, inventory: archive.kitchenInventory)
         mealPlans.merge(archive.mealPlans)
@@ -67,12 +68,12 @@ struct BackupService {
 
     /// Encodes the current library to backup-file bytes.
     func exportData() throws -> Data {
-        try BackupCodec.encode(makeArchive())
+        try BackupCodec.encode(try makeArchive())
     }
 
     /// Decodes backup-file bytes (enforcing the schema-version guard) and restores them.
     func importData(_ data: Data) throws {
         let archive = try BackupCodec.decode(data)
-        restore(archive, unreadableAmounts: try BackupCodec.unreadableAmounts(in: data))
+        try restore(archive, unreadableAmounts: try BackupCodec.unreadableAmounts(in: data))
     }
 }

@@ -83,7 +83,7 @@ struct BackupSettingsView: View {
                 exportDocument = BackupDocument(data: try BackupService().exportData())
                 isExporting = true
             } catch {
-                showBackupMessage("Couldn't create the backup.", isError: true)
+                showBackupMessage((error as? BackupError)?.errorDescription ?? "Couldn't create the backup.", isError: true)
             }
         }
     }

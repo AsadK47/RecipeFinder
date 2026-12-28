@@ -37,8 +37,9 @@ extension PersistenceController {
 
     /// Non-destructive restore: saves new recipes per `BackupMerge.mergedRecipesWithAdditions` (dedupes by id AND
     /// normalized name so re-imports don't duplicate) and restores user state (`BackupMerge.restoredUserState`) onto existing ones.
-    func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID> = []) {
-        let existing = fetchRecipes()
+    /// Throws before any write when the library can't be read: every recipe would pass for new.
+    func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID> = []) throws {
+        let existing = try wholeLibrary()
         let added = BackupMerge.mergedRecipesWithAdditions(existing: existing, incoming: incoming).added
         let shipped = Dictionary(
             (SeedRecipeProvider.recipes + BundledRecipeCatalog.load()).map { ($0.id, $0) },

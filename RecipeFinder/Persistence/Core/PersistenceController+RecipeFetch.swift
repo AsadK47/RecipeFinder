@@ -4,9 +4,21 @@ import Foundation
 /// Recipe fetch/count queries and managed-object → model mapping.
 extension PersistenceController {
 
+    /// Every recipe, or none when the library couldn't be read; whoever must tell the two apart asks `wholeLibrary()`.
     func fetchRecipes() -> [RecipeModel] {
-        guard ensureStoreIsReady() else { return [] }
-        
+        do {
+            return try wholeLibrary()
+        } catch {
+            // `wholeLibrary()` logged why.
+            return []
+        }
+    }
+
+    /// Every recipe. Throws `BackupError.unreadLibrary` when they couldn't be read: a backup of none, or a restore
+    /// that takes the cook's recipes for missing, would lose them.
+    func wholeLibrary() throws -> [RecipeModel] {
+        guard ensureStoreIsReady() else { throw BackupError.unreadLibrary }
+
         let context = container.viewContext
         let fetchRequest = NSFetchRequest<NSManagedObject>(entityName: Entity.recipe)
         
@@ -24,7 +36,7 @@ extension PersistenceController {
             return results.compactMap(Self.mapToRecipeModel)
         } catch {
             persistenceLogger.error("❌ Failed to fetch recipes: \(error.localizedDescription)")
-            return []
+            throw BackupError.unreadLibrary
         }
     }
 

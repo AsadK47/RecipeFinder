@@ -10,7 +10,7 @@ import Foundation
     final class InMemoryRecipeStore: RecipeBackupStore {
         var recipes: [RecipeModel]
         init(_ recipes: [RecipeModel] = []) { self.recipes = recipes }
-        func fetchRecipes() -> [RecipeModel] { recipes }
+        func wholeLibrary() -> [RecipeModel] { recipes }
         private(set) var unreadableAmounts: Set<UUID> = []
         func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID>) {
             self.unreadableAmounts = unreadableAmounts
@@ -76,11 +76,11 @@ import Foundation
 
     // MARK: - makeArchive
 
-    @Test func makeArchive_gathersEveryStore() {
+    @Test func makeArchive_gathersEveryStore() throws {
         let h = Self.makeHarness()
         Self.seed(h)
 
-        let archive = h.service.makeArchive()
+        let archive = try h.service.makeArchive()
 
         #expect(archive.recipes.contains { $0.name == "Soup" })
         #expect(archive.shoppingList.contains { $0.name == "Milk" })
@@ -94,13 +94,13 @@ import Foundation
 
     // MARK: - restore round-trip
 
-    @Test func restore_intoEmptyLibrary_bringsEverythingBack() {
+    @Test func restore_intoEmptyLibrary_bringsEverythingBack() throws {
         let source = Self.makeHarness()
         Self.seed(source)
-        let archive = source.service.makeArchive()
+        let archive = try source.service.makeArchive()
 
         let dest = Self.makeHarness()
-        dest.service.restore(archive)
+        try dest.service.restore(archive)
 
         #expect(dest.recipeStore.recipes.contains { $0.name == "Soup" })
         #expect(dest.shopping.items.contains { $0.name == "Milk" })
@@ -111,42 +111,42 @@ import Foundation
         #expect(dest.collections.collections.contains { $0.name == "Weeknight Dinners" })
     }
 
-    @Test func restore_collections_nonDestructive_keepsExistingAndAddsNew() {
+    @Test func restore_collections_nonDestructive_keepsExistingAndAddsNew() throws {
         let source = Self.makeHarness()
         source.collections.createCollection(name: "From Backup")
-        let archive = source.service.makeArchive()
+        let archive = try source.service.makeArchive()
 
         let dest = Self.makeHarness()
         dest.collections.createCollection(name: "Local Collection")
-        dest.service.restore(archive)
+        try dest.service.restore(archive)
 
         #expect(dest.collections.collections.contains { $0.name == "Local Collection" })
         #expect(dest.collections.collections.contains { $0.name == "From Backup" })
     }
 
-    @Test func restore_collections_preservesRecipeMembership() {
+    @Test func restore_collections_preservesRecipeMembership() throws {
         let recipeID = UUID()
         let source = Self.makeHarness()
         source.collections.createCollection(name: "Pasta Night")
         source.collections.add(recipeID: recipeID, to: source.collections.collections[0])
-        let archive = source.service.makeArchive()
+        let archive = try source.service.makeArchive()
 
         let dest = Self.makeHarness()
-        dest.service.restore(archive)
+        try dest.service.restore(archive)
 
         let restored = dest.collections.collections.first { $0.name == "Pasta Night" }
         #expect(restored != nil)
         #expect(restored?.contains(recipeID) == true)
     }
 
-    @Test func restore_isNonDestructive_keepsExistingWork() {
+    @Test func restore_isNonDestructive_keepsExistingWork() throws {
         let source = Self.makeHarness()
         source.shopping.addItem(name: "From Backup")
-        let archive = source.service.makeArchive()
+        let archive = try source.service.makeArchive()
 
         let dest = Self.makeHarness()
         dest.shopping.addItem(name: "Local Work")
-        dest.service.restore(archive)
+        try dest.service.restore(archive)
 
         #expect(dest.shopping.items.contains { $0.name == "Local Work" })
         #expect(dest.shopping.items.contains { $0.name == "From Backup" })
@@ -224,7 +224,7 @@ import Foundation
     func export_ofAnUnreadLibrary_makesNoBackup(unread: Unread) throws {
         let library = try BackupGoldenContractTests.Library(persistence: unread.persistence)
 
-        #expect(throws: (any Error).self) { try library.service.exportData() }
+        #expect(throws: BackupError.unreadLibrary) { try library.service.exportData() }
     }
 
     /// It used to take every recipe in the file for a new one and write the older copy over the cook's.
@@ -242,7 +242,7 @@ import Foundation
         ))
         let library = try BackupGoldenContractTests.Library(persistence: persistence)
 
-        #expect(throws: (any Error).self) { try library.service.importData(backup) }
+        #expect(throws: BackupError.unreadLibrary) { try library.service.importData(backup) }
 
         let stored = try #require(persistence.fetchRecipe(withId: mine.id))
         #expect(stored.rating == 5)

@@ -74,6 +74,8 @@ enum BackupError: LocalizedError, Equatable {
     /// Archive written by a newer app version than this one understands.
     case unsupportedSchemaVersion(found: Int, supported: Int)
     case corruptedData
+    /// The recipes on this device couldn't be read, so an export would miss them and a restore could overwrite them.
+    case unreadLibrary
 
     var errorDescription: String? {
         switch self {
@@ -81,6 +83,8 @@ enum BackupError: LocalizedError, Equatable {
             return "This backup was made with a newer version of RecipeFinder (format \(found); this app supports up to \(supported)). Update the app and try again."
         case .corruptedData:
             return "This file isn't a valid RecipeFinder backup, or it's damaged."
+        case .unreadLibrary:
+            return "Couldn't load your recipes, so the backup stopped and your library is as it was. Close RecipeFinder, open it again and try once more."
         }
     }
 }

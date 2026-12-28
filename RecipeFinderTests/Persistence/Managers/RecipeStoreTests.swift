@@ -379,11 +379,11 @@ struct RecipeStoreTests {
     }
 
     @Test("backup includes the library's recipes")
-    func backupIncludesRecipes() {
+    func backupIncludesRecipes() throws {
         let persistence = PersistenceController(inMemory: true)
         #expect(persistence.saveRecipeModel(makeRecipe(name: "Toast")))
 
-        let archive = BackupService(recipeStore: persistence).makeArchive()
+        let archive = try BackupService(recipeStore: persistence).makeArchive()
         #expect(archive.recipes.map(\.name) == ["Toast"])
     }
 
