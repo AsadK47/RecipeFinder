@@ -132,7 +132,8 @@ struct RecipeStoreUnreadLibraryTests {
         let persistence = PersistenceController(inMemory: true, readRows: reads.read)
         let recipe = makeRecipe()
         #expect(persistence.saveRecipeModel(recipe))
-        let store = RecipeStore(persistence: persistence, storage: settledStorage(), scheduleRetry: Self.atOnce)
+        // The app's own 0.5 s wait between tries.
+        let store = RecipeStore(persistence: persistence, storage: settledStorage())
 
         store.load()
         try await wait { !store.isLoading }

@@ -453,9 +453,12 @@ struct ScreenRulesTests {
         // running could record the bundle as offered and leave the library empty.
         let wipe = try #require(reset.firstRange(of: "LocalStore.shared.clearAll("))
         let fullSeed = try #require(reset.firstRange(of: "RecipeStore.requestFullSeed(in: .shared)"))
-        let load = try #require(reset.firstRange(of: "recipeStore.load()"))
-        #expect(wipe.lowerBound < fullSeed.lowerBound && fullSeed.lowerBound < load.lowerBound,
-                "Reset should wipe, ask for a full seed, then load")
+        // Erased: the recipes on screen go too. Not erased (the store wouldn't delete): they stay.
+        for call in ["if recipesErased { recipeStore.loadAfterErase() }", "recipeStore.load()"] {
+            let load = try #require(reset.firstRange(of: call))
+            #expect(wipe.lowerBound < fullSeed.lowerBound && fullSeed.lowerBound < load.lowerBound,
+                    "Reset should wipe, ask for a full seed, then load")
+        }
     }
 
     @Test("About links the open-source licence")
