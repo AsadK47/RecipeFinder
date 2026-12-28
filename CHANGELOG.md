@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Onions and lemons make the list · 94bb750b
+- For you: when a recipe says "salt, pepper and 1 onion" or "lemon, salt and pepper" in one line, Groceries now lists each food, with the right number of onions, lemons and limes.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught ".5 tsp salt" hiding the foods beside it before it shipped.
+
 ## 2026-12-28 · Garlic counted the way recipes write it · 4ce9c67b
 - For you: when a recipe says "salt, pepper, 2-3 garlic cloves", "half a garlic clove", "one bay leaf" or "a head of garlic" in one line, Groceries now lists each food with the right number.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "one half garlic clove" being read as one and a half before it shipped.
