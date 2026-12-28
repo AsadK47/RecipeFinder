@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Honey halloumi keeps its own date · 0d3f9e7e
+- For you: "honey halloumi", "black pepper halloumi", "sesame paneer" and "salt & pepper halloumi fries" now sit with the dairy and eggs in Groceries and get about a week At home, so "Use soon" reminds you in time.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "olive oil and 1 or 2 eggs" getting a year before it shipped.
+
 ## 2026-12-28 · Your recipes stay on screen if loading stumbles · 2175856d
 - For you: if your iPhone can't read your recipes for a moment, RecipeFinder now tries again by itself, keeps the recipes you were looking at, and offers a "Try again" button when it needs you.
 - Behind the build: seven of the new checks failed on the old code before passing on the new, and two reviews caught erased recipes staying on screen after a Reset before it shipped.
