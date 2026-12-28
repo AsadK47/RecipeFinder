@@ -130,6 +130,24 @@ struct RecipeStoreUnreadLibraryTests {
         #expect(!store.couldNotReadLibrary)
     }
 
+    @Test("a retry stands down once a newer load has started")
+    func retryStandsDownForANewerLoad() async throws {
+        let reads = Reads { $0 == 1 }
+        let store = RecipeStore(
+            persistence: PersistenceController(inMemory: true, readRows: reads.read), storage: try settledStorage()
+        )
+        store.load()
+        try await wait { reads.count == 1 }
+        try await Task.sleep(for: .milliseconds(100))
+
+        store.load()
+        try await wait { !store.isLoading }
+        // Longer than the 0.5 s a retry waits.
+        try await Task.sleep(for: .milliseconds(1000))
+
+        #expect(reads.count == 2)
+    }
+
     @Test("a launch that never reads the library says so, seeds nothing, and loads once a read works")
     func unreadLibraryIsNotEmpty() async throws {
         let reads = Reads { _ in true }

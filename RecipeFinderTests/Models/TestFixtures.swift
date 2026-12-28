@@ -89,3 +89,10 @@ enum TestFixtures {
         }
     }
 }
+
+extension PersistenceController {
+    /// The stored library, empty when it can't be read; the app tells the two apart (`readLibrary`).
+    func fetchRecipesAsync() async -> [RecipeModel] {
+        await readLibrary() ?? []
+    }
+}

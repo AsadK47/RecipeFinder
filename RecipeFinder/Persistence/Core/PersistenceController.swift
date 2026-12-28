@@ -49,6 +49,12 @@ final class PersistenceController {
     typealias RowReader = @Sendable (
         NSManagedObjectContext, NSFetchRequest<NSManagedObject>
     ) throws -> [NSManagedObject]
+    nonisolated static let fetchRows: RowReader = { context, request in
+        #if DEBUG
+        if LaunchArgument.unreadLibrary.isPassed() { throw CocoaError(.fileReadUnknown) }
+        #endif
+        return try context.fetch(request)
+    }
 
     /// The open store file's identifier; a fresh file (recovery, reinstall) gets a new one.
     var storeFileID: String? {
@@ -108,7 +114,7 @@ final class PersistenceController {
         notificationCenter: NotificationCenter = .default,
         syncOnWhenOpenedLate: (@MainActor () -> Bool)? = nil,
         loadStores: @escaping StoreLoader = { $0.loadPersistentStores(completionHandler: $1) },
-        readRows: @escaping RowReader = { try $0.fetch($1) }
+        readRows: @escaping RowReader = PersistenceController.fetchRows
     ) {
         self.loadStores = loadStores
         self.readRows = readRows
