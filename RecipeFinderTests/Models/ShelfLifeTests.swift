@@ -313,6 +313,25 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 21)
     }
 
+    @Test("A flavour or brand with an \"and\" doesn't hide cheese or eggs named last", arguments: [
+        "Salt & Pepper", "Salt and Pepper", "Honey & Mustard", "Honey & Co", "Lemon & Black Pepper", "M&S Salt & Pepper",
+    ], [
+        "Halloumi", "Halloumi Slices", "Mozzarella Balls", "Feta Cheese", "Paneer", "Eggs", "Scotch Eggs", "Halloumi, Sliced",
+    ])
+    func flavourWithAnAndKeepsTheDateOfFoodNamedLast(flavour: String, food: String) throws {
+        let name = "\(flavour) \(food)"
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
+    }
+
+    @Test("Cupboard food with an \"and\" before eggs or cheese keeps its months when it's what is bought", arguments: [
+        "Rice Vinegar And Eggs", "Rice Vinegar And 2 Eggs", "Olive Oil & Feta", "Salt & Pepper Egg Noodles", "Salt & Pepper Pickled Eggs",
+        "Salt & Pepper Dried Egg", "Salt & Pepper Halloumi (Jar)", "Salt & Pepper Egg Fried Rice", "Salt & Pepper Halloumi Seasoning",
+    ])
+    func cupboardFoodBeforeChilledFoodNamedLastKeepsItsMonths(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
+    }
+
     @Test("Herbs before a flavoured cheese keep their short date", arguments: [
         "Spinach & Basil Brie With Walnuts", "Tomato & Basil Brie With Walnuts",
     ])
