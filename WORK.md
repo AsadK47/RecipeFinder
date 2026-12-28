@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-28 04:35 Inbox 🟡 Canned food (rrr) + (uuu), "Honey Halloumi", "Black Pepper Halloumi" and "Salt & Pepper Halloumi Fries" get 360 days: `agent/one-flavour-cheese`.
 - ✅ builder agent 2026-12-28 02:35 Inbox 🟡 Canned food (qqq), plain "Salt & Pepper Halloumi" and "Salt & Pepper Eggs" get 360 days: `agent/flavoured-halloumi-alone` **landed** 3f796b52 (green 52212030316 attempt 2; BACKLOG Log). Leftover `agent/flavoured-halloumi-alone`.
 - ✅ builder agent 2026-12-28 01:35 Inbox 🟡 Canned food (mmm), "Salt & Pepper Halloumi With Sweet Chilli Sauce" gets 365 days: `agent/flavour-and-cheese` **landed** 0aa9b63d (green 52204938346; BACKLOG Log). Leftover `agent/flavour-and-cheese`.
 - ✅ builder agent 2026-12-28 00:35 Inbox 🟡 Garlic (o), cloves worded another way and bulbs list beside Garlic: `agent/garlic-cloves-wording` **landed** df20f0e9 (green 52200847368; BACKLOG Log). Leftover `agent/garlic-cloves-wording`.
