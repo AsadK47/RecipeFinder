@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Garlic counted the way recipes write it · 4ce9c67b
+- For you: when a recipe says "salt, pepper, 2-3 garlic cloves", "half a garlic clove", "one bay leaf" or "a head of garlic" in one line, Groceries now lists each food with the right number.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "one half garlic clove" being read as one and a half before it shipped.
+
 ## 2026-12-28 · Garlic makes the list too · c08bb226
 - For you: when a recipe says "salt, pepper and 2 garlic cloves" or "salt, pepper, 2 bay leaves" in one line, Groceries now lists each one, with the right number of cloves and leaves.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught ground cloves going missing beside garlic powder before it shipped.
