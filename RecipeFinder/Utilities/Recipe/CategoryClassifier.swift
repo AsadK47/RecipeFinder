@@ -529,8 +529,8 @@ enum CategoryClassifier {
         return ([first.keyword] + chilled.food, first.category, true)
     }
 
-    /// The "halloumi" of "salt and pepper halloumi with chilli sauce" or "Honey & Co halloumi with walnuts": a word between the
-    /// "and" and the cheese or eggs makes what's before them a flavour or a brand. "Tomato ketchup and eggs in soy sauce" has none.
+    /// The "halloumi" of "salt and pepper halloumi", "salt and pepper halloumi with chilli sauce" or "Honey & Co halloumi with walnuts":
+    /// a word between the "and" and the cheese or eggs makes what's before them a flavour or a brand. "Tomato ketchup and eggs" has none.
     private static func flavouredChilledFood(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
         guard let chilled = words.firstIndex(where: chilledFoods.contains) else { return nil }
         let before = Array(words[..<chilled])
@@ -539,7 +539,25 @@ enum CategoryClassifier {
         // "Tomato and basil brie with walnuts" files as fresh food anyway, with a date as short.
         if words.last != "sauce", words.last != "paste",
            let aisle = mostSpecificCategory(in: words), freshAisles.contains(aisle) { return nil }
-        return chilledFoodInPacking(Array(words[chilled...]))
+        let named = Array(words[chilled...])
+        guard named.contains(where: ["in", "with", "and"].contains) else {
+            // Tofu is dated by `foodsBesideChilledTofu` in any aisle.
+            guard let match = chilledFoodNamed(named), match.keyword != "tofu" else { return nil }
+            return ([match.keyword], match.category, true)
+        }
+        return chilledFoodInPacking(named)
+    }
+
+    /// The "egg" of "egg whites" or "mozzarella" of "mozzarella cheese balls"; nil for "egg noodles" and "dried egg".
+    private static func chilledFoodNamed(_ words: [String]) -> (keyword: String, category: String, words: [String])? {
+        // "Mozzarella cheese" is mozzarella, though "cheese" would win.
+        let food = words.filter { !$0.contains(where: \.isNumber) && $0 != "cheese" }
+        guard let last = food.last, !isSoldToKeep(food),
+              let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
+              // "Egg fried rice" is rice and "tofu dressing" a dressing.
+              lastWord(of: match.keyword) == last || chilledFoodForms.contains(EnglishPlural.singular(last)) || isCookedOrCut(last)
+                || EnglishPlural.singular(last) == match.keyword else { return nil }
+        return (match.keyword, match.category, food)
     }
 
     /// Whether the "and" at `index` joins a food to another. In "M&S brie" or "free range & organic eggs" no
@@ -552,16 +570,10 @@ enum CategoryClassifier {
     /// in or with never answers for them. nil when the line files as fresh food anyway ("tofu with garlic sauce and prawns").
     private static func chilledFoodInPacking(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
         guard let end = words.indices.first(where: { ["in", "with"].contains(words[$0]) || isAndAfterFood($0, in: words) }) else { return nil }
-        // "Mozzarella cheese" is mozzarella, though "cheese" would win.
-        let food = words[..<end].filter { !$0.contains(where: \.isNumber) && $0 != "cheese" }
-        guard let last = food.last, !isSoldToKeep(food),
-              let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
-              // "Egg fried rice" is rice and "tofu dressing" a dressing.
-              lastWord(of: match.keyword) == last || chilledFoodForms.contains(EnglishPlural.singular(last)) || isCookedOrCut(last)
-                || EnglishPlural.singular(last) == match.keyword else { return nil }
+        guard let match = chilledFoodNamed(Array(words[..<end])), let last = match.words.last else { return nil }
         var packing = Array(words[(end + 1)...])
         // Plain "feta in olive oil" files with the oils, where it already gets three days.
-        if words[end] == "in", packing.last == "oil", food == ["feta"] { return nil }
+        if words[end] == "in", packing.last == "oil", match.words == ["feta"] { return nil }
         // "Ricotta & tomato sauce" is as likely the jar, but "ricotta and spinach in tomato sauce" isn't.
         if words[end] == "and", packing.last == "sauce", !packing.contains("in"), !packing.contains("with"),
            pastaSauceCheeses.contains(match.keyword) { return nil }

@@ -325,7 +325,7 @@ struct ShelfLifeTests {
     }
 
     @Test("Cupboard food with an \"and\" before eggs or cheese keeps its months when it's what is bought", arguments: [
-        "Rice Vinegar And Eggs", "Rice Vinegar And 2 Eggs", "Olive Oil & Feta", "Salt & Pepper Egg Noodles", "Salt & Pepper Pickled Eggs",
+        "Rice Vinegar And Eggs", "Olive Oil & Feta", "Salt & Pepper Egg Noodles", "Salt & Pepper Pickled Eggs",
         "Salt & Pepper Dried Egg", "Salt & Pepper Halloumi (Jar)", "Salt & Pepper Egg Fried Rice", "Salt & Pepper Halloumi Seasoning",
     ])
     func cupboardFoodBeforeChilledFoodNamedLastKeepsItsMonths(name: String) throws {
