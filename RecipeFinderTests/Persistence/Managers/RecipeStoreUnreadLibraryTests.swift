@@ -71,7 +71,8 @@ struct RecipeStoreUnreadLibraryTests {
     func failedRefreshKeepsRecipes() async throws {
         let reads = Reads { _ in true }
         let store = RecipeStore(
-            persistence: PersistenceController(inMemory: true, readRows: reads.read), storage: try settledStorage()
+            persistence: PersistenceController(inMemory: true, readRows: reads.read), storage: try settledStorage(),
+            retryDelay: 0.05
         )
         let recipe = makeRecipe()
         #expect(store.add(recipe))
@@ -84,7 +85,7 @@ struct RecipeStoreUnreadLibraryTests {
 
     @Test("a refresh that reads an emptied library shows it empty")
     func readEmptyLibraryIsEmpty() async throws {
-        let store = RecipeStore(persistence: PersistenceController(inMemory: true), storage: try settledStorage())
+        let store = RecipeStore(persistence: PersistenceController(inMemory: true), storage: try settledStorage(), retryDelay: 0.05)
         store.recipes = [makeRecipe()]
 
         await store.refresh()
@@ -98,7 +99,7 @@ struct RecipeStoreUnreadLibraryTests {
         let persistence = PersistenceController(inMemory: true, readRows: reads.read)
         let recipe = makeRecipe()
         #expect(persistence.saveRecipeModel(recipe))
-        let store = RecipeStore(persistence: persistence, storage: try settledStorage())
+        let store = RecipeStore(persistence: persistence, storage: try settledStorage(), retryDelay: 0.05)
         store.load()
         try await wait { !store.isLoading }
         #expect(store.recipes.map(\.id) == [recipe.id])
@@ -121,7 +122,7 @@ struct RecipeStoreUnreadLibraryTests {
         let persistence = PersistenceController(inMemory: true, readRows: reads.read)
         let recipe = makeRecipe()
         #expect(persistence.saveRecipeModel(recipe))
-        let store = RecipeStore(persistence: persistence, storage: try settledStorage())
+        let store = RecipeStore(persistence: persistence, storage: try settledStorage(), retryDelay: 0.05)
 
         store.load()
         try await wait { !store.isLoading }
@@ -134,7 +135,8 @@ struct RecipeStoreUnreadLibraryTests {
     func retryStandsDownForANewerLoad() async throws {
         let reads = Reads { $0 == 1 }
         let store = RecipeStore(
-            persistence: PersistenceController(inMemory: true, readRows: reads.read), storage: try settledStorage()
+            persistence: PersistenceController(inMemory: true, readRows: reads.read), storage: try settledStorage(),
+            retryDelay: 2
         )
         store.load()
         try await wait { reads.count == 1 }
@@ -142,8 +144,8 @@ struct RecipeStoreUnreadLibraryTests {
 
         store.load()
         try await wait { !store.isLoading }
-        // Longer than the 0.5 s a retry waits.
-        try await Task.sleep(for: .milliseconds(1000))
+        // Longer than the 2 s a retry waits.
+        try await Task.sleep(for: .milliseconds(2500))
 
         #expect(reads.count == 2)
     }
@@ -158,7 +160,7 @@ struct RecipeStoreUnreadLibraryTests {
         // Seeding is due, and an unread library must not count as an empty one.
         storage.removeObject(forKey: RecipeStore.offeredBundledIDsKey)
         storage.set(false, forKey: "seedRecipesLoaded")
-        let store = RecipeStore(persistence: persistence, storage: storage)
+        let store = RecipeStore(persistence: persistence, storage: storage, retryDelay: 0.05)
 
         store.load()
         try await wait { store.couldNotReadLibrary || !store.isLoading }
@@ -180,7 +182,8 @@ struct RecipeStoreUnreadLibraryTests {
     @Test("a store that never opens says so instead of loading for ever")
     func unopenedStoreSaysSo() async throws {
         let store = RecipeStore(
-            persistence: PersistenceController(inMemory: true, loadStores: { _, _ in }), storage: try settledStorage()
+            persistence: PersistenceController(inMemory: true, loadStores: { _, _ in }), storage: try settledStorage(),
+            retryDelay: 0.05
         )
 
         store.load()
@@ -215,5 +218,65 @@ struct RecipeStoreUnreadLibraryTests {
             .seedIfNeeded(existing: [mine], storage: storage, isSyncing: false, bundled: { [later] })
 
         #expect(Set(seeded?.map(\.id) ?? []) == [mine.id, later.id])
+    }
+
+    @Test("recipes erased by a Reset leave the screen even when the library can't be read")
+    func erasedRecipesLeaveTheScreen() async throws {
+        let reads = Reads { _ in false }
+        let persistence = PersistenceController(inMemory: true, readRows: reads.read)
+        #expect(persistence.saveRecipeModel(makeRecipe()))
+        let store = RecipeStore(persistence: persistence, storage: try settledStorage(), retryDelay: 0.05)
+        store.load()
+        try await wait { !store.isLoading }
+        #expect(store.recipes.count == 1)
+
+        #expect(persistence.deleteAllRecipes())
+        reads.fail { _ in true }
+        store.loadAfterErase()
+        #expect(store.recipes.isEmpty)
+        #expect(store.isLoading)
+        try await wait { store.couldNotReadLibrary }
+
+        #expect(store.couldNotReadLibrary)
+        #expect(store.recipes.isEmpty)
+    }
+
+    @Test("an empty library whose reload can't be read says so, because recipes may have arrived")
+    func emptyLibraryThatFailsToReloadSaysSo() async throws {
+        let reads = Reads { _ in false }
+        let store = RecipeStore(
+            persistence: PersistenceController(inMemory: true, readRows: reads.read), storage: try settledStorage(),
+            retryDelay: 0.05
+        )
+        store.load()
+        try await wait { !store.isLoading }
+        store.recipes = []
+
+        reads.fail { _ in true }
+        store.load()
+        try await wait { store.couldNotReadLibrary }
+
+        #expect(store.couldNotReadLibrary)
+    }
+
+    @Test("a recipe added to an unread library doesn't pass for the whole of it, and a refresh that works does")
+    func addingToAnUnreadLibraryKeepsSayingSo() async throws {
+        let reads = Reads { _ in true }
+        let persistence = PersistenceController(inMemory: true, readRows: reads.read)
+        let stored = makeRecipe(), added = makeRecipe(name: "Lentil Soup")
+        #expect(persistence.saveRecipeModel(stored))
+        let store = RecipeStore(persistence: persistence, storage: try settledStorage(), retryDelay: 0.05)
+        store.load()
+        try await wait { store.couldNotReadLibrary }
+
+        #expect(store.add(added))
+        #expect(store.couldNotReadLibrary)
+
+        reads.fail { _ in false }
+        await store.refresh()
+        try await wait { !store.isLoading }
+        #expect(!store.couldNotReadLibrary)
+        #expect(Set(store.recipes.map(\.id)) == [stored.id, added.id])
+        #expect(store.holdsWholeLibrary)
     }
 }

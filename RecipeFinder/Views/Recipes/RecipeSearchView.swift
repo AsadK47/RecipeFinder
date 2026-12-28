@@ -154,7 +154,7 @@ struct RecipeSearchView: View {
         // Read the maintained cache directly (no filtering/hashing in `body`); updateFilterCache() keeps it current via onChange + onAppear.
         let current = cachedFilteredRecipes
         return Group {
-            if recipeStore.couldNotReadLibrary, recipes.isEmpty {
+            if recipeStore.couldNotReadLibrary {
                 UnreadLibraryView(onTryAgain: { recipeStore.load() }, actionIdentifier: "recipes.tryAgain")
             } else if isLoading && recipes.isEmpty {
                 RecipeListSkeleton()

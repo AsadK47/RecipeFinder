@@ -102,7 +102,7 @@ struct ResetSettingsView: View {
         // Re-seeds the starters + bundled collection a fresh install gets and refreshes the visible list (previously
         // the list kept showing the deleted recipes).
         RecipeStore.requestFullSeed(in: .shared)
-        recipeStore.load()
+        if recipesErased { recipeStore.loadAfterErase() } else { recipeStore.load() }
 
         // Refresh in-memory managers so the UI reflects the reset immediately.
         ShoppingListManager.shared.removeAllShoppingData()

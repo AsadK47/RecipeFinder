@@ -5,7 +5,8 @@ import SwiftUI
 protocol RecipeStoring: AnyObject, Observable {
     var recipes: [RecipeModel] { get set }
     var isLoading: Bool { get }
-    /// Loading gave up before the library was ever read: say so and offer `load()`, never "No recipes yet".
+    /// Loading gave up with no recipes to show: say so and offer `load()`, never "No recipes yet". Stays true while a
+    /// recipe is added, until the library is read.
     var couldNotReadLibrary: Bool { get }
     /// `recipes` is the whole library: loaded, and no iCloud import can still add recipes to it.
     var holdsWholeLibrary: Bool { get }
@@ -18,6 +19,8 @@ protocol RecipeStoring: AnyObject, Observable {
     /// Recipes on the cook's plan (set by the app root from `MealPlanningManaging.plannedRecipeIDs`): never hidden.
     var plannedRecipeIDs: Set<UUID> { get set }
     func load()
+    /// Reset erased the stored recipes: lets go of the ones on screen before loading what replaces them.
+    func loadAfterErase()
     func refresh() async
     @discardableResult func save(_ recipe: RecipeModel) -> Bool
     /// A save from the recipe editor: a built-in saved here counts as the cook's own (`PicturelessRecipes`).
@@ -85,6 +88,8 @@ final class RecipeStore: RecipeStoring {
     @ObservationIgnored let imageLocalizer: RecipeImageLocalizer
     /// The launch passes' one-time flags and versions (seeding, legacy repair, dedupe, sample refresh, erased photos).
     @ObservationIgnored private let storage: LocalStore
+    /// Seconds between tries of a load that couldn't read the library.
+    @ObservationIgnored private let retryDelay: TimeInterval
     /// Latest queued picture download; each waits for the one before.
     @ObservationIgnored var imageLocalization: Task<Void, Never>?
     /// Web pictures already tried this launch.
@@ -105,9 +110,11 @@ final class RecipeStore: RecipeStoring {
         persistence: PersistenceController = .shared,
         imageStore: RecipeImageStore = RecipeImageStore(),
         imageLocalizer: RecipeImageLocalizer = RecipeImageLocalizer(),
-        storage: LocalStore = .shared
+        storage: LocalStore = .shared,
+        retryDelay: TimeInterval = 0.5
     ) {
         self.persistence = persistence
+        self.retryDelay = retryDelay
         self.storage = storage
         self.imageStore = imageStore
         self.imageLocalizer = imageLocalizer
@@ -124,16 +131,22 @@ final class RecipeStore: RecipeStoring {
         loadRecipes(retryAttempt: 0)
     }
 
-    /// Tries a load that couldn't read the library again, 5 times 0.5 s apart. After that the recipes on screen stay,
-    /// or the screens say it couldn't be read if none ever were.
+    func loadAfterErase() {
+        recipes = []
+        isLoading = true
+        load()
+    }
+
+    /// Tries a load that couldn't read the library again, 5 times `retryDelay` apart. After that the recipes on screen
+    /// stay, or with none the screens say it couldn't be read.
     private func retryLoad(after attempt: Int) {
         guard attempt < 5 else {
             Self.logger.error("❌ The library couldn't be read after \(attempt) retries")
-            couldNotReadLibrary = isLoading
+            couldNotReadLibrary = isLoading || recipes.isEmpty
             return
         }
         let generation = loadGeneration
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + retryDelay) { [weak self] in
             // A newer load has read the library meanwhile, or is seeding it; trying again would discard its result.
             guard let self, self.loadGeneration == generation else { return }
             self.loadRecipes(retryAttempt: attempt + 1)
@@ -602,6 +615,8 @@ final class RecipeStore: RecipeStoring {
         #else
         recipes = fetched
         #endif
+        // Readable again: the launch passes the failed load never reached are still due.
+        if couldNotReadLibrary { load() }
     }
 
     /// Persists a change and upserts it into the in-memory library so observers update; returns false (state untouched) on failure.

@@ -35,7 +35,7 @@ struct DiscoverView: View {
 
                 VStack(spacing: 0) {
                     ScreenTitleHeader("Discover")
-                    if recipeStore.couldNotReadLibrary, recipeStore.browsableRecipes.isEmpty {
+                    if recipeStore.couldNotReadLibrary {
                         UnreadLibraryView(onTryAgain: { recipeStore.load() }, actionIdentifier: "discover.tryAgain")
                     } else if recipeStore.browsableRecipes.isEmpty, !recipeStore.isLoading {
                         emptyLibrary
