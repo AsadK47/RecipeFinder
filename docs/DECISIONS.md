@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-28 · The week plan's suite runs on Linux with the real kitchen (36262ccb)
+`KitchenInventoryManager` is copied whole, not stubbed, so what counts as At home and what Put away merges are the app's own rules; its store, iCloud, reminders and `UseSoon` are stand-ins, and the suite reads none of them. The stand-in `MirroredSnapshot` asks for `Codable & Equatable` as the real one does, or a type the app can't save would pass. A suite is looked for under its display name, read from its file, so a renamed suite needs no second edit. Rejected: copying `UseSoon`, which brings in recipe matching for one number. **Pre-mortem:** (1) a stand-in hides a broken rule → planted faults, each failing its own tests; (2) the suite quietly stops running → `test_fails_when_a_list_suite_never_ran`; (3) a renamed file breaks the script unseen → `test_every_file_it_copies_is_in_the_repo`.
+
 ## 2026-12-28 · The files every run reads have a size cap (4dbf2aa3)
 Without its Log, BACKLOG.md was 172 KB, so the owner's 160 KB could not be met by rotating the Log alone: the 21 Inbox lines listing edges of landed work (54 KB) went to `docs/INBOX-EDGES.md` unchanged, with their titles left in the Inbox because user-visible ones block launch. The Log keeps 3 days at most and fewer over 140 KB, since 3 days of hourly runs is 102 KB. Days count from today, not from the newest line, so one mistyped date can't empty it. WORK.md is pruned by hand: what is still open needs judgement. Rejected: cutting struck-out letters from the lines (14 KB saved, and the history of each edge lost). A full split of BACKLOG.md stays parked for the owner.
 

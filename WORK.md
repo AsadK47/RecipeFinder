@@ -16,11 +16,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+**Done 2026-12-28 (18:35 run):** `python3 tools/aisle-snapshot.py` also runs `WeekGroceryPlanTests`, landed 36262ccb (no app code, so no TestFlight build). c08bb226's Build & Test 52348673130 and TestFlight 52348673201 are green on main. Next: a user-visible 🟡 from `docs/INBOX-EDGES.md`, Seasoning lines first (`grep -n '^- 🟡 Seasoning' docs/INBOX-EDGES.md`, its open letters); red test first, own branch, run the script before the push. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too.
+
 **Done 2026-12-28 (17:35 run):** WORK.md and BACKLOG.md are under their caps, landed 4dbf2aa3 (no app code). Run `python3 tools/handoff-size.py --rotate` before each docs commit. For c08bb226 main's Build & Test 52348673130 and TestFlight 52348673201 were still running at 17:45: check them. Next: Inbox 🟡 Grocery suites on Linux (a), `WeekGroceryPlanTests` before a push; user-visible 🟡 are in `docs/INBOX-EDGES.md`. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too.
 
 **Done 2026-12-28 (16:35 run):** garlic, counted bay leaves and both peppers in a line of seasonings list in Groceries, landed c08bb226. Check main's Build & Test and TestFlight for the push (3b67f559's are both green). Next: Inbox 🧹 *WORK.md and BACKLOG.md are over their size* (every run reads both), then Inbox 🟡 Grocery suites on Linux (a), `WeekGroceryPlanTests` before a push. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too. Owner #31, #43 and Batch H (5) stand as under In progress.
-
-**Done 2026-12-28 (15:35 run):** `python3 tools/aisle-snapshot.py` also runs the three grocery list suites before a push, landed 99974afe (no app code, so no TestFlight build). For 3b67f559 main's Build & Test 52326631027 is green; check its TestFlight 52326630981, still running at landing. Next: what's left of Inbox 🟡 Seasoning lines (g), a line with a food not on `SeasoningLine.foods` ("salt, pepper and garlic" lists Salt alone); red test first, own branch, and run the script before the push. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too. Owner #31, #43 and Batch H (5) stand as under In progress.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
