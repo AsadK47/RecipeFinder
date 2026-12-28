@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Runs BundledAisleSnapshotTests on Linux, so a changed buy name or aisle shows before the push (AGENT_LESSONS 100, 110).
+"""Runs the grocery list's suites on Linux, so a changed buy name, aisle or list rule shows before the push (AGENT_LESSONS 100, 110, 118).
 
-Copies the app's pure-Swift grocery files, the suite, the seed and the committed snapshot into a Swift package kept in
+They are BundledAisleSnapshotTests and LIST_SUITES below.
+Copies the app's grocery files, the suites, the seed and the committed snapshot into a Swift package kept in
 ~/.cache/recipefinder, with stand-ins (tools/aisle-snapshot/) for what Linux lacks, and runs `swift test` there.
-Exit 0: nothing moved. Exit 1: the moved lines are printed. Exit 2: the suite didn't build, or failed another way.
+Exit 0: every suite passed. Exit 1: only the snapshot moved, its lines are printed. Exit 2: a suite didn't build, or another test failed.
 Swift: $SWIFT, else `swift` on the PATH, else 6.0.3 is downloaded once (784 MB) to ~/.cache/recipefinder.
-CI still decides. On a Mac, run the suite in Xcode instead.
+CI still decides. On a Mac, run the suites in Xcode instead.
 Run from anywhere: python3 tools/aisle-snapshot.py [--accept]   (--accept writes the moved lines to the repo's snapshot)
 """
 import argparse, hashlib, os, re, shutil, subprocess, sys
@@ -24,13 +25,18 @@ TSV = "RecipeFinderTests/Fixtures/AisleCorpus/bundled-aisles.tsv"
 APP_FILES = [f"RecipeFinder/{name}.swift" for name in (
     "Models/DietaryInfo/DietaryInfo",
     "Models/MealPlanning/MealPlanModel",
+    "Models/MealPlanning/WeekGroceryPlan",
     "Models/MealPlanning/WeekShoppingSummary",
     "Models/Recipe/Ingredient",
     "Models/Recipe/IngredientDescriptors",
     "Models/Recipe/IngredientNameFormatter",
     "Models/Recipe/RecipeDietaryInfo",
+    "Models/ShoppingList/AisleOrder",
+    "Models/ShoppingList/ShopTrip",
     "Models/ShoppingList/ShoppingListEdits",
     "Models/ShoppingList/ShoppingListModel",
+    "Persistence/Managers/ShoppingListManager",
+    "Utilities/Data/Constants",
     "Utilities/Data/FoodsList",
     "Utilities/Helpers/AppLogger",
     "Utilities/Helpers/BackupAmountDecoding",
@@ -45,14 +51,19 @@ APP_FILES = [f"RecipeFinder/{name}.swift" for name in (
     "Utilities/Recipe/RecipeShoppingList",
     "Utilities/Recipe/SaltAndPepper",
     "Utilities/Recipe/SeasoningLine",
+    "Utilities/Recipe/ShoppingListGrouping",
     "Utilities/Recipe/UnitConversion",
 )]
 # Kept at their repo paths: the suite finds the seed and the snapshot from its own #filePath.
 TEST_FILES = [
+    "RecipeFinderTests/Models/ShoppingListEditsTests.swift",
+    "RecipeFinderTests/Persistence/ShoppingListFromRecipeTests.swift",
     "RecipeFinderTests/Utilities/Recipe/BundledAisleSnapshotTests.swift",
+    "RecipeFinderTests/Utilities/Recipe/RecipeShoppingListTests.swift",
     "RecipeFinder/RecipeSeed/recipes_seed.json",
     TSV,
 ]
+LIST_SUITES = [Path(f).stem for f in TEST_FILES if f.endswith("Tests.swift") and "Snapshot" not in f]
 
 
 def lay_out(package):
@@ -72,15 +83,17 @@ def lay_out(package):
 
 
 def verdict(code, output):
-    """("same", []), ("moved", the moved lines) or ("broken", the errors, or the last lines when none is named)."""
-    issues = [line.strip() for line in output.splitlines() if " recorded an issue at " in line]
-    moved = re.search(r"AISLE-SNAPSHOT-BEGIN\n(.*?)\n[^\n]*AISLE-SNAPSHOT-END", output, re.S)
+    """("same", []), ("moved", the moved lines) or ("broken", what failed, or the last lines when nothing is named)."""
+    issues = [line.strip() for line in output.splitlines() if re.search(r" recorded an issue (at|with \d+ arguments?) ", line)]
+    found = re.search(r"AISLE-SNAPSHOT-BEGIN\n(.*?)\n[^\n]*AISLE-SNAPSHOT-END", output, re.S)
+    moved = [line[line.index(line.strip()):] for line in found.group(1).splitlines()] if found else []
     if moved and len(issues) == 1:  # another issue (a seed cut short) means the new lines can't be trusted
-        return "moved", [line[line.index(line.strip()):] for line in moved.group(1).splitlines()]
-    if code == 0 and re.search(r'"every bundled ingredient lands in the committed aisle" passed', output):
+        return "moved", moved
+    passed = ['Test "every bundled ingredient lands in the committed aisle"', *(f"Suite {name}" for name in LIST_SUITES)]
+    if code == 0 and all(f"{name} passed after " in output for name in passed):
         return "same", []
     errors = dict.fromkeys(line.strip() for line in output.splitlines() if re.search(r"^\S.*\berror: ", line))
-    return "broken", list(errors) or issues or output.splitlines()[-20:]
+    return "broken", list(errors) or issues + moved or output.splitlines()[-20:]
 
 
 def find_swift():
@@ -116,7 +129,7 @@ def main():
     parser.add_argument("--accept", action="store_true", help="write the moved lines to the repo's snapshot")
     accept = parser.parse_args().accept
     if sys.platform != "linux":
-        print("On a Mac, run BundledAisleSnapshotTests in Xcode.", file=sys.stderr)
+        print(f"On a Mac, run BundledAisleSnapshotTests and {', '.join(LIST_SUITES)} in Xcode.", file=sys.stderr)
         return 2
     package = CACHE / f"aisle-snapshot-{hashlib.sha256(str(ROOT).encode()).hexdigest()[:8]}"  # one per checkout
     try:
@@ -124,17 +137,17 @@ def main():
         lay_out(package)
         run = subprocess.run([swift, "test"], cwd=package, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     except (OSError, subprocess.CalledProcessError) as error:
-        print(f"The suite didn't run: {error}", file=sys.stderr)
+        print(f"The suites didn't run: {error}", file=sys.stderr)
         return 2
     result, lines = verdict(run.returncode, run.stdout)
     if result == "same":
-        print("Nothing moved: every bundled ingredient has the buy name and aisle in the snapshot.")
+        print("Nothing moved: every bundled ingredient has the buy name and aisle in the snapshot, and the list suites passed.")
         if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", TSV], cwd=ROOT).returncode:
             print(f"But {TSV} isn't committed: CI sees the old one until it is.")
         return 0
     print("\n".join(lines))
     if result == "broken":
-        print("The suite didn't pass, see above. A type not found: add its file to APP_FILES, or a stand-in to Stubs.swift.", file=sys.stderr)
+        print("The suites didn't pass, see above. A type not found: add its file to APP_FILES, or a stand-in to a Stubs.swift.", file=sys.stderr)
         return 2
     if accept:
         shutil.copyfile(package / TSV, ROOT / TSV)

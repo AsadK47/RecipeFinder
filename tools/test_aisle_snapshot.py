@@ -8,7 +8,10 @@ spec = importlib.util.spec_from_file_location("aisle_snapshot", HERE / "aisle-sn
 snapshot = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(snapshot)
 
-PASSED = '✔ Test "every bundled ingredient lands in the committed aisle" passed after 1.2 seconds.\n'
+SUITES = "".join(f"✔ Suite {name} passed after 1.2 seconds.\n" for name in snapshot.LIST_SUITES)
+PASSED = SUITES + '✔ Test "every bundled ingredient lands in the committed aisle" passed after 1.2 seconds.\n'
+FAILED = ('✘ Test "A collection keeps a clause" recorded an issue with 1 argument name → "Butter" at '
+          "ShoppingListEditsTests.swift:391:9: Expectation failed: names == [name]")
 MOVED = """✘ Test "every bundled ingredient lands in the committed aisle" recorded an issue at Bundled.swift:141:25: Issue recorded
 ↳ 1 bundled ingredient line(s) changed aisle
 AISLE-SNAPSHOT-BEGIN
@@ -22,6 +25,10 @@ class Files(unittest.TestCase):
     def test_every_file_it_copies_is_in_the_repo(self):
         missing = [f for f in [*snapshot.APP_FILES, *snapshot.TEST_FILES] if not (snapshot.ROOT / f).is_file()]
         self.assertEqual(missing, [], "moved or renamed: update the lists in tools/aisle-snapshot.py")
+
+    def test_the_list_suites_are_the_ones_it_copies(self):
+        self.assertEqual(snapshot.LIST_SUITES,
+                         ["ShoppingListEditsTests", "ShoppingListFromRecipeTests", "RecipeShoppingListTests"])
 
     def test_no_two_app_files_share_a_name(self):
         names = [Path(f).name for f in snapshot.APP_FILES] + ["Stubs.swift"]
@@ -68,6 +75,18 @@ class Verdict(unittest.TestCase):
         small = '✘ Test "every bundled ingredient lands in the committed aisle" recorded an issue at Bundled.swift:117:9: Expectation failed: (fresh.count → 80) > 1_000'
         self.assertEqual(snapshot.verdict(1, small + "\n" + MOVED)[0], "broken")
         self.assertIn(small, snapshot.verdict(1, small + "\n" + MOVED)[1])
+
+    def test_names_a_failed_case_of_a_list_suite(self):
+        self.assertEqual(snapshot.verdict(1, PASSED + FAILED + "\n"), ("broken", [FAILED]))
+
+    def test_a_move_beside_a_failed_list_test_shows_both_and_is_not_accepted(self):
+        self.assertEqual(snapshot.verdict(1, FAILED + "\n" + MOVED),
+                         ("broken", [FAILED, MOVED.splitlines()[0],
+                                     "- zest\tZest\tOther\tOther", "+ zest\tZest\tProduce\tProduce"]))
+
+    def test_fails_when_a_list_suite_never_ran(self):
+        for name in snapshot.LIST_SUITES:
+            self.assertEqual(snapshot.verdict(0, PASSED.replace(f"Suite {name} ", "Suite Other "))[0], "broken", name)
 
     def test_a_build_error_is_shown_once_each(self):
         error = "A.swift:1:2: error: cannot find 'Foo' in scope\n"
