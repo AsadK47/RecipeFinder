@@ -296,11 +296,11 @@ import Foundation
     @Test("A collection lists each seasoning of one line, as the recipe page does", arguments: [
         ("Olive oil, salt and pepper", ["Olive Oil", "Salt", "Black Pepper"]), ("Salt, paprika", ["Salt", "Paprika"]),
     ])
-    func aCollectionListsSeasoningsApart(name: String, foods: Set<String>) throws {
+    func aCollectionListsSeasoningsApart(name: String, foods: [String]) throws {
         let list = try makeList([])
         let recipe = TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 0, unit: "", name: name)])
         #expect(list.addIngredients(from: recipe) == .init(added: foods.count))
-        #expect(Set(list.items.map(\.name)) == foods)
+        #expect(Set(list.items.map(\.name)) == Set(foods))
     }
 
     /// The page lists the vegetable alone; as written, the oil stays in sight.
