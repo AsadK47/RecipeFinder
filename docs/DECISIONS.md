@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-28 · Garlic worded another way, and bulbs as heads (df20f0e9)
+Still a closed list of words, because a kind ("roasted", "green") must keep its own row. "and" or "or" may stand in the name only outside garlic and its cloves or bulb ("peeled and chopped"), and any sign ("&", ";", " - ") counts as one, so the spice in "garlic bulb & cloves" stays. A bulb is listed as a "head", the unit garlic already had. "12 garlic bulb cloves" may be cloves or heads, so it stays as written; only "head of garlic cloves" is a head. Accepted: a "Garlic Bulb 1" line saved before the update no longer counts toward the plan, so its card asks once more. **Pre-mortem:** (1) the spice is taken for garlic → `otherCountedGarlicKeepsItsName`; (2) a roasted or black bulb at home hides fresh garlic → `garlicWordedAnotherWayIsOneRow`; (3) a bundled recipe's line moves → `BundledAisleSnapshotTests` (3 did, as meant).
+
 ## 2026-12-28 · A shop's name before the cheese is no food (fe4e2233)
 an "and" joins two foods when a food comes before it, so the one in "M&S" or "Marks & Spencer" is skipped; no list of shops to keep. **Pre-mortem:** (1) a jar or sauce from the shop loses its months → `shopNameWithAnAndKeepsTheCupboardDate`; (2) vegetables before the cheese are lost → `shopNameBeforeVegetablesAndCheeseKeepsForDays`; (3) a bundled recipe's food moves → old-against-new dump (0 of 2,194 names got a longer date).
 

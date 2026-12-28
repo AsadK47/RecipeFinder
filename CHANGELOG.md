@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Garlic on one row, however a recipe words it · df20f0e9
+- For you: "3 plump garlic cloves", "garlic cloves peeled and finely chopped" and "2 x garlic cloves" now add up with the rest of your garlic in Groceries, and "1 garlic bulb" lists as Garlic, 1 head.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "garlic bulb & cloves" losing its cloves before it shipped.
+
 ## 2026-12-28 · Cheese and eggs keep their own date under a shop's name · fe4e2233
 - For you: "M&S brie with walnuts" and "Marks & Spencer halloumi with sweet chilli sauce" now sit with the dairy and eggs in Groceries and get about a week At home, so "Use soon" reminds you in time.
 - Behind the build: the new checks failed on the old code before passing on the new, and thousands of food names were compared on both to confirm every date stayed the same or got more cautious.
