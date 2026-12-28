@@ -19,7 +19,6 @@ struct MealPlanningView: View {
     @State var dayScrollTarget: Date?
     /// Today as of the last look, so coming back after midnight moves a planner left on "today" to the new day.
     @State private var lastToday: Date = Date()
-    @Environment(\.scenePhase) private var scenePhase
     @State var selectedMealTimes: Set<MealTime> = []
     @State var mealPlanSheet: MealPlanSheet?
     /// The picker's empty library asked for the add-recipe flow (F11): opened once the picker has fully closed, since
@@ -134,20 +133,12 @@ struct MealPlanningView: View {
                 existing: [], selected: selectedMealTimes, minuteOfDay: minuteOfDay)
             updateUseSoonLines()
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
-                rollOverToToday()
-                updateUseSoonLines()
-            }
-        }
-        // Left open in the foreground across midnight: today moves on as it does on return (Inbox 🟡 2026-12-15).
+        // Back after midnight, or left open across it: today moves on (Inbox 🟡 2026-12-15).
         // The planner stays mounted under the Plan deck, so this covers a deck open at midnight too. Keep
         // `updateUseSoonLines()`: its new day keys redraw the `Date()`-derived highlight when the cook's day stays.
-        .task {
-            for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in () }) {
-                rollOverToToday()
-                updateUseSoonLines()
-            }
+        .onReturnOrNewDay {
+            rollOverToToday()
+            updateUseSoonLines()
         }
         .onChange(of: mode) { _, newMode in switchMode(to: newMode) }
         .onChange(of: weekRequest.wrappedValue, initial: true) { _, date in
