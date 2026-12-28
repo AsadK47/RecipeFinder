@@ -307,17 +307,48 @@ import Foundation
         #expect(library.shopping.items.map(\.name) == ["Milk"])
     }
 
-    /// One save, so a disk that fills up part-way can't leave part of the backup behind.
+    /// One save, so a disk that fills up part-way can't leave part of the backup behind. Asks the recipe store alone:
+    /// a grocery save would carry recipes left pending along with it.
     @Test func restore_savesEveryRecipeTogether() throws {
         let saves = LimitedSaves()
         let (persistence, soup, backup) = try Self.soupLibrary(saves: saves)
-        let library = try BackupGoldenContractTests.Library(persistence: persistence)
         saves.remaining = 1
 
-        try library.service.importData(backup)
+        try persistence.mergeRecipes(try BackupCodec.decode(backup).recipes)
 
+        #expect(persistence.container.viewContext.hasChanges == false)
         #expect(persistence.fetchRecipes().map(\.name) == ["Pie", "Soup", "Stew"])
         #expect(persistence.fetchRecipe(withId: soup)?.rating == 4)
+    }
+
+    /// A recipe that couldn't be saved earlier used to pass for stored, so the restore left it out.
+    @Test func restore_writesARecipeWhoseOwnSaveFailedEarlier() throws {
+        let saves = LimitedSaves()
+        let persistence = PersistenceController(inMemory: true, saveChanges: saves.save)
+        let soup = Self.recipe("Soup")
+        saves.remaining = 0
+        #expect(persistence.saveRecipeModel(soup) == false)
+        saves.remaining = .max
+
+        try persistence.mergeRecipes([soup])
+
+        #expect(persistence.container.viewContext.hasChanges == false)
+        #expect(persistence.fetchRecipes().map(\.name) == ["Soup"])
+    }
+
+    @Test func restore_ontoADamagedRow_doesNotDoubleIt() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let soup = Self.recipe("Soup")
+        #expect(persistence.saveRecipeModel(soup))
+        let context = persistence.container.viewContext
+        let row = try #require(try context.fetch(NSFetchRequest<NSManagedObject>(entityName: "Recipe")).first)
+        row.setValue(Data("damaged".utf8), forKey: "ingredients")
+        try context.save()
+
+        try persistence.mergeRecipes([soup])
+
+        #expect(persistence.fetchRecipeCount() == 1)
+        #expect(persistence.fetchRecipes().map(\.id) == [soup.id])
     }
 
     @Test func export_ofAnEmptyLibrary_stillMakesABackup() throws {
