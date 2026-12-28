@@ -14,7 +14,7 @@ extension PersistenceController {
         }
     }
 
-    /// Every recipe. Throws `BackupError.unreadLibrary` when they couldn't be read: a backup of none, or a restore
+    /// Every recipe whose row decodes. Throws `BackupError.unreadLibrary` when the read itself fails: a backup of none, or a restore
     /// that takes the cook's recipes for missing, would lose them.
     func wholeLibrary() throws -> [RecipeModel] {
         guard ensureStoreIsReady() else { throw BackupError.unreadLibrary }

@@ -1196,6 +1196,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         row.tap()
         let export = app.buttons["Export backup"]
         XCTAssertTrue(export.waitForExistence(timeout: 5), "Backup & restore should offer Export backup.")
+        checkpoint(app, "before Export backup")
 
         export.tap()
         let problem = app.alerts["Backup problem"]
@@ -1204,7 +1205,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         snap(app, "86-backup-unread-library")
         guard found else { return XCTFail("An unread library should stop the export and say so.") }
         XCTAssertTrue(
-            problem.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Couldn't load your recipes")).firstMatch.exists,
+            problem.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Couldn't load your recipes")).firstMatch.exists,
             "The alert should say the recipes couldn't be loaded."
         )
     }

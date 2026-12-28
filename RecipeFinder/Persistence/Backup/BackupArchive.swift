@@ -84,7 +84,7 @@ enum BackupError: LocalizedError, Equatable {
         case .corruptedData:
             return "This file isn't a valid RecipeFinder backup, or it's damaged."
         case .unreadLibrary:
-            return "Couldn't load your recipes, so the backup stopped and your library is as it was. Close RecipeFinder, open it again and try once more."
+            return "Couldn't load your recipes, so nothing was saved or changed. Close RecipeFinder, open it again and try once more."
         }
     }
 }

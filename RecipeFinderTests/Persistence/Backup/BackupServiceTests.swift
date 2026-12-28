@@ -251,6 +251,17 @@ import Foundation
         #expect(library.shopping.items.isEmpty)
     }
 
+    @Test func restore_ontoAStoreThatNeverOpened_changesNothing() throws {
+        let backup = try BackupCodec.encode(BackupArchive(
+            recipes: [Self.recipe("Stew")], shoppingList: [ShoppingListModel(name: "Milk")]
+        ))
+        let library = try BackupGoldenContractTests.Library(persistence: Unread.storeNeverOpened.persistence)
+
+        #expect(throws: BackupError.unreadLibrary) { try library.service.importData(backup) }
+
+        #expect(library.shopping.items.isEmpty)
+    }
+
     @Test func export_ofAnEmptyLibrary_stillMakesABackup() throws {
         let library = try BackupGoldenContractTests.Library(persistence: PersistenceController(inMemory: true))
 
