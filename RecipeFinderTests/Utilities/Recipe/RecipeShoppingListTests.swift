@@ -847,7 +847,7 @@ import Foundation
         "ginger, salt, pepper and oil", "fresh/dried basil, oregano and thyme", "cumin, ground, coriander, salt", "basil, oregano and thyme, dried", "basil, oregano and thyme (dried)", "salt, paprika/cumin and pepper",
         "salt and paprika", "salt, salt", "salt, pepper and garlic bread", "salt, pepper and garlic paste", "salt, pepper and roasted garlic",
         "salt, pepper and 1 head of garlic", "salt, pepper and 2-3 garlic cloves", "salt, garlic, cloves and pepper", "salt, garlic, 2 cloves, pepper", "garlic and paprika",
-        "salt, white and red pepper, paprika", "salt, black and paprika", "salt, pepper and 100g garlic",
+        "salt, white and red pepper, paprika", "salt, black and red pepper, paprika", "butter, garlic nan, coriander", "salt, pepper, 2 cloves of paprika", "salt, pepper and 0x10 garlic cloves", "salt, black and paprika", "salt, pepper and 100g garlic",
     ])
     func aLineWithAnotherFoodIsntSplit(line: String) {
         #expect(SeasoningLine.seasonings(in: line) == nil)
@@ -860,16 +860,40 @@ import Foundation
         ("salt, garlic", ["Salt 1", "Garlic 1"]),
         ("olive oil, garlic, salt", ["Olive Oil 1", "Garlic 1", "Salt 1"]),
         ("salt, pepper and minced garlic", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
-        ("salt, pepper, 2 garlic cloves", ["Salt 1", "Black Pepper 1", "Garlic 2"]),
-        ("salt, pepper, 3 cloves of garlic, crushed", ["Salt 1", "Black Pepper 1", "Garlic 3"]),
-        ("salt, pepper and a clove of garlic", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
-        ("olive oil, 2 large garlic cloves", ["Olive Oil 1", "Garlic 2"]),
-        ("salt, pepper, garlic (2 cloves)", ["Salt 1", "Black Pepper 1", "Garlic 2"]),
+        ("salt, pepper, 2 garlic cloves", ["Salt 1", "Black Pepper 1", "Garlic 2clove"]),
+        ("salt, pepper, 3 cloves of garlic, crushed", ["Salt 1", "Black Pepper 1", "Garlic 3clove"]),
+        ("salt, pepper and a clove of garlic", ["Salt 1", "Black Pepper 1", "Garlic 1clove"]),
+        ("olive oil, 2 large garlic cloves", ["Olive Oil 1", "Garlic 2clove"]),
+        ("salt, pepper, 2 crushed garlic cloves", ["Salt 1", "Black Pepper 1", "Garlic 2clove"]),
+        ("2 garlic cloves, salt, pepper", ["Garlic 2clove", "Salt 1", "Black Pepper 1"]),
+        ("salt, pepper, 2 garlic", ["Salt 1", "Black Pepper 1", "Garlic 2"]),
+        ("salt, cloves, cinnamon", ["Salt 1", "Cloves 1", "Cinnamon 1"]),
+        ("salt, pepper, garlic (2 cloves)", ["Salt 1", "Black Pepper 1", "Garlic 2clove"]),
         ("salt, pepper, 1/2 tsp garlic", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
         ("salt, garlic, ground cloves", ["Salt 1", "Garlic 1", "Ground Cloves 1"]),
+        ("salt, pepper, 2 small garlic cloves, peeled and sliced", ["Salt 1", "Black Pepper 1", "Garlic 2clove"]),
+        ("salt, pepper, 2 medium peeled garlic cloves", ["Salt 1", "Black Pepper 1", "Garlic 2clove"]),
+        ("salt, pepper and grated garlic", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
+        ("salt, pepper and sliced garlic", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
     ])
     func garlicAmongSeasoningsIsListed(line: String, foods: [String]) {
         #expect(listed(line) == foods)
+    }
+
+    @Test("Cloves beside garlic powder, granules or salt are the spice", arguments: ["garlic powder", "garlic granules", "garlic salt"])
+    func clovesBesideDryGarlicAreTheSpice(garlic: String) {
+        #expect(listed("\(garlic), cloves, cinnamon") == listed(garlic) + ["Cloves 1", "Cinnamon 1"])
+    }
+
+    @Test("\"Garlic and onion powder\" is two powders, and with a comma the garlic is fresh", arguments: [
+        ("salt, garlic and onion powder", ["Salt 1", "Garlic Powder 1", "Onion Powder 1"]),
+        ("onion & garlic granules, salt", ["Onion Granules 1", "Garlic Granules 1", "Salt 1"]),
+        ("salt, garlic and chilli powder", ["Salt 1", "Garlic Powder 1", "Chilli Powder 1"]),
+        ("salt, garlic, onion powder", ["Salt 1", "Garlic 1", "Onion Powder 1"]),
+        ("salt, garlic and garlic powder", ["Salt 1", "Garlic 1", "Garlic Powder 1"]),
+    ])
+    func garlicAndOnionPowderIsTwoPowders(line: String, foods: [String]) {
+        #expect(listed(line) == foods.map { $0.replacingOccurrences(of: " 1", with: "") }.flatMap { listed($0) })
     }
 
     @Test("Bay leaves among seasonings list as they do alone", arguments: [("salt, pepper, 2 bay leaves", 2.0), ("salt, pepper, 1 bay leaf", 1), ("salt, pepper, 3 dried bay leaves", 3)])
@@ -881,7 +905,7 @@ import Foundation
     @Test("A number in the line scales with the recipe, and the first food keeps the line's own amount")
     func aCountedSeasoningScales() {
         #expect(RecipeShoppingList.items(from: ing("salt, pepper, 2 garlic cloves", qty: 1, unit: "tsp"), scaleFactor: 2).map(\.quantity) == [1, 1, 4])
-        #expect(listed("garlic cloves, salt and pepper", qty: 3) == ["Garlic 3", "Salt 1", "Black Pepper 1"])
+        #expect(listed("garlic cloves, salt and pepper", qty: 3) == ["Garlic 3clove", "Salt 1", "Black Pepper 1"])
         #expect(listed("garlic, salt and pepper", qty: 3, unit: "cloves") == listed("garlic", qty: 3, unit: "cloves") + ["Salt 1", "Black Pepper 1"])
     }
 
