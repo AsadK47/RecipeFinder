@@ -5,7 +5,7 @@ struct BackupSettingsView: View {
     @Environment(\.recipeStore) private var recipeStore
     @State private var isExporting = false
     @State private var isImporting = false
-    @State private var exportDocument: BackupDocument?
+    @State private var export: BackupExport?
     @State private var backupMessage: String?
     @State private var backupMessageIsError = false
     @State private var isPreparingBackup = false
@@ -50,14 +50,14 @@ struct BackupSettingsView: View {
         .errorAlert(backupMessageIsError ? "Backup problem" : "Done", message: $backupMessage)
         .fileExporter(
             isPresented: $isExporting,
-            document: exportDocument,
+            document: export.map { BackupDocument(data: $0.data) },
             contentType: BackupDocument.backupType,
             defaultFilename: BackupCodec.defaultFilename()
         ) { result in
             if case .failure = result {
                 showBackupMessage("Couldn't save the backup.", isError: true)
-            } else {
-                showBackupMessage("Backup saved.", isError: false)
+            } else if let export {
+                showBackupMessage(export.savedMessage, isError: export.recipesLeftOut > 0)
             }
         }
         .fileImporter(
@@ -80,7 +80,7 @@ struct BackupSettingsView: View {
             await Task.yield()
             defer { isPreparingBackup = false }
             do {
-                exportDocument = BackupDocument(data: try BackupService().exportData())
+                export = try BackupService().exportData()
                 isExporting = true
             } catch {
                 showBackupMessage((error as? BackupError)?.errorDescription ?? "Couldn't create the backup.", isError: true)

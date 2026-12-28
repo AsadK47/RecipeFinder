@@ -7,7 +7,7 @@ extension PersistenceController {
     /// Every recipe, or none when the library couldn't be read; whoever must tell the two apart asks `wholeLibrary()`.
     func fetchRecipes() -> [RecipeModel] {
         do {
-            return try wholeLibrary()
+            return try wholeLibrary().recipes
         } catch {
             // `wholeLibrary()` logged why.
             return []
@@ -16,7 +16,7 @@ extension PersistenceController {
 
     /// Every recipe whose row decodes. Throws `BackupError.unreadLibrary` when the read itself fails: a backup of none, or a restore
     /// that takes the cook's recipes for missing, would lose them.
-    func wholeLibrary() throws -> [RecipeModel] {
+    func wholeLibrary() throws -> WholeLibrary {
         guard ensureStoreIsReady() else { throw BackupError.unreadLibrary }
 
         let context = container.viewContext
@@ -33,7 +33,7 @@ extension PersistenceController {
         do {
             let results = try readRows(context, fetchRequest)
             persistenceLogger.debug("✅ Fetched \(results.count) recipes from database")
-            return results.compactMap(Self.mapToRecipeModel)
+            return WholeLibrary(recipes: results.compactMap(Self.mapToRecipeModel))
         } catch {
             persistenceLogger.error("❌ Failed to fetch recipes: \(error.localizedDescription)")
             throw BackupError.unreadLibrary

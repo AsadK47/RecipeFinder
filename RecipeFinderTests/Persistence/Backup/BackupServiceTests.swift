@@ -11,7 +11,7 @@ import Foundation
     final class InMemoryRecipeStore: RecipeBackupStore {
         var recipes: [RecipeModel]
         init(_ recipes: [RecipeModel] = []) { self.recipes = recipes }
-        func wholeLibrary() -> [RecipeModel] { recipes }
+        func wholeLibrary() -> WholeLibrary { WholeLibrary(recipes: recipes) }
         private(set) var unreadableAmounts: Set<UUID> = []
         func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID>) {
             self.unreadableAmounts = unreadableAmounts
@@ -158,7 +158,7 @@ import Foundation
     @Test func exportImport_dataRoundTrip() throws {
         let source = Self.makeHarness()
         Self.seed(source)
-        let data = try source.service.exportData()
+        let data = try source.service.exportData().data
 
         let dest = Self.makeHarness()
         try dest.service.importData(data)
@@ -197,7 +197,7 @@ import Foundation
         let week2 = week1.addingTimeInterval(7 * 86_400)
         source.streak.recordCook(on: week1)
         source.streak.recordCook(on: week2)
-        let data = try source.service.exportData()
+        let data = try source.service.exportData().data
 
         let dest = Self.makeHarness()
         dest.streak.recordCook(on: week2)
@@ -354,7 +354,7 @@ import Foundation
     @Test func export_ofAnEmptyLibrary_stillMakesABackup() throws {
         let library = try BackupGoldenContractTests.Library(persistence: PersistenceController(inMemory: true))
 
-        let archive = try BackupCodec.decode(try library.service.exportData())
+        let archive = try BackupCodec.decode(try library.service.exportData().data)
 
         #expect(archive.recipes.isEmpty)
     }

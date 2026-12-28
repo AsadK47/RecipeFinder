@@ -42,7 +42,7 @@ extension PersistenceController {
     func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID> = []) throws {
         // A recipe whose own save failed is still in the context: it would pass for stored and be left out.
         container.viewContext.rollback()
-        let existing = try wholeLibrary()
+        let existing = try wholeLibrary().recipes
         let added = BackupMerge.mergedRecipesWithAdditions(existing: existing, incoming: incoming).added
         let shipped = Dictionary(
             (SeedRecipeProvider.recipes + BundledRecipeCatalog.load()).map { ($0.id, $0) },

@@ -3,11 +3,26 @@ import Foundation
 /// Recipe-store surface `BackupService` needs; a protocol so tests can use an in-memory fake instead of the disk-backed Core Data singleton.
 @MainActor
 protocol RecipeBackupStore {
-    func wholeLibrary() throws -> [RecipeModel]
+    func wholeLibrary() throws -> WholeLibrary
     func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID>) throws
 }
 
 extension PersistenceController: RecipeBackupStore {}
+
+/// The recipes read from the store, and how many more it holds that can't be read.
+struct WholeLibrary {
+    var recipes: [RecipeModel]
+    var unreadableCount = 0
+}
+
+/// A backup file's bytes, and how many recipes couldn't be read to go in it.
+struct BackupExport {
+    let data: Data
+    let recipesLeftOut: Int
+
+    /// What the cook reads once the file is saved.
+    var savedMessage: String { "Backup saved." }
+}
 
 /// Assembles a `BackupArchive` from every store and restores one via each store's `merge(_:)` seam; restore is non-destructive (unions by identity, never overwrites/deletes).
 @MainActor
@@ -40,8 +55,12 @@ struct BackupService {
 
     /// A complete snapshot of the library; throws when its recipes can't be read.
     func makeArchive() throws -> BackupArchive {
+        archive(of: try recipeStore.wholeLibrary().recipes)
+    }
+
+    private func archive(of recipes: [RecipeModel]) -> BackupArchive {
         BackupArchive(
-            recipes: try recipeStore.wholeLibrary(),
+            recipes: recipes,
             shoppingList: shopping.items,
             kitchenItems: kitchen.items,
             kitchenInventory: kitchen.inventoryItems,
@@ -67,8 +86,10 @@ struct BackupService {
     // MARK: - File-facing convenience
 
     /// Encodes the current library to backup-file bytes.
-    func exportData() throws -> Data {
-        try BackupCodec.encode(try makeArchive())
+    func exportData() throws -> BackupExport {
+        let library = try recipeStore.wholeLibrary()
+        return BackupExport(
+            data: try BackupCodec.encode(archive(of: library.recipes)), recipesLeftOut: library.unreadableCount)
     }
 
     /// Decodes backup-file bytes (enforcing the schema-version guard) and restores them.

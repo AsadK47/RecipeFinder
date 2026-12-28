@@ -70,7 +70,7 @@ import Foundation
     private static func restoreAndRelaunch(_ data: Data) throws -> Data {
         let persistence = PersistenceController(inMemory: true)
         try Library(persistence: persistence).service.importData(data)
-        return try Library(persistence: persistence).service.exportData()
+        return try Library(persistence: persistence).service.exportData().data
     }
 
     // MARK: - JSON helpers
