@@ -19,6 +19,9 @@ struct WholeLibrary {
 struct BackupExport {
     let data: Data
     let recipesLeftOut: Int
+    let collectionListsLeftOut: Int
+
+    var isComplete: Bool { recipesLeftOut == 0 }
 
     /// What the cook reads once the file is saved.
     var savedMessage: String {
@@ -98,7 +101,8 @@ struct BackupService {
     func exportData() throws -> BackupExport {
         let library = try recipeStore.wholeLibrary()
         return BackupExport(
-            data: try BackupCodec.encode(archive(of: library.recipes)), recipesLeftOut: library.unreadableCount)
+            data: try BackupCodec.encode(archive(of: library.recipes)), recipesLeftOut: library.unreadableCount,
+            collectionListsLeftOut: collections.unreadableListCount)
     }
 
     /// Decodes backup-file bytes (enforcing the schema-version guard) and restores them.

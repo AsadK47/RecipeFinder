@@ -40,6 +40,8 @@ final class CollectionManager: CollectionManaging {
 
     private(set) var collections: [RecipeCollection] = []
 
+    var unreadableListCount: Int { 0 }
+
     private init() {
         let store = CoreDataCollectionStore(persistence: .shared)
         self.mirror = CollectionManager.makeMirror(storage: .shared, store: store)

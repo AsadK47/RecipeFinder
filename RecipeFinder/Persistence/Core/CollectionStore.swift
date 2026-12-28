@@ -8,6 +8,8 @@ private let collectionStoreLogger = AppLogger.logger(category: "CollectionStore"
 protocol CollectionStoring: StoreFileIdentifying {
     /// Every stored collection, in list order.
     func fetchCollections() throws -> [RecipeCollection]
+    /// Collections whose recipe list the store holds but can't read; `fetchCollections` returns them without recipes.
+    var unreadableListIDs: Set<UUID> { get }
     /// Makes the store hold exactly these collections, in this order.
     func replaceCollections(with collections: [RecipeCollection]) throws
 }
@@ -30,6 +32,7 @@ final class CoreDataCollectionStore: CollectionStoring {
     static let entityName = "CollectionEntity"
 
     private let persistence: PersistenceController
+    private(set) var unreadableListIDs: Set<UUID> = []
 
     var storeFileID: String? { persistence.storeFileID }
 

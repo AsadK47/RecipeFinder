@@ -11,6 +11,7 @@ final class InMemoryCollectionStore: CollectionStoring {
     var failReads = false
     /// Accepts writes but silently keeps nothing, so the re-read check is what catches it.
     var dropWrites = false
+    var unreadableListIDs: Set<UUID> = []
 
     init(_ collections: [RecipeCollection] = []) { self.collections = collections }
 
@@ -369,5 +370,103 @@ final class InMemoryCollectionStore: CollectionStoring {
         #expect(fetched.map(\.name) == ["Soups", "Baking"])
         #expect(fetched.first?.recipeIDs.isEmpty == true)
         #expect(fetched.last == baking)
+    }
+
+    // MARK: - A recipe list that can't be read
+
+    /// A real store holding both collections, with the recipe list of Soups replaced by `damage`.
+    private func damagedStore(_ damage: Data?) throws -> (store: CoreDataCollectionStore, context: NSManagedObjectContext) {
+        let persistence = PersistenceController(inMemory: true)
+        let store = CoreDataCollectionStore(persistence: persistence)
+        try store.replaceCollections(with: both)
+        let context = persistence.container.viewContext
+        try row(of: soups, in: context).setValue(damage, forKey: "recipeIDs")
+        try context.save()
+        return (store, context)
+    }
+
+    private func row(of collection: RecipeCollection, in context: NSManagedObjectContext) throws -> NSManagedObject {
+        let request = NSFetchRequest<NSManagedObject>(entityName: CoreDataCollectionStore.entityName)
+        request.predicate = NSPredicate(format: "id == %@", collection.id as CVarArg)
+        return try #require(try context.fetch(request).first)
+    }
+
+    nonisolated private static let damages: [Data?] = [Data("not json".utf8), nil]
+
+    /// With sync on the store wins over the kept copy, so the emptied collection was written over the good copy.
+    @Test(arguments: [true, false], damages)
+    func anUnreadableRecipeListComesFromTheKeptCopy(syncOn: Bool, damage: Data?) throws {
+        let (store, context) = try damagedStore(damage)
+        writeBlob(both)
+        storage.set(true, forKey: MirroredSnapshot<RecipeCollection>.flagKey(for: blobKey))
+        storage.set(syncOn, forKey: SyncPreference.key)
+
+        let sut = manager(store)
+        #expect(sut.collections == both)
+        #expect(keptCopy() == both)
+
+        // The next change of any collection writes the list back to the store.
+        sut.rename(baking, to: "Cakes")
+        let data = try #require(try row(of: soups, in: context).value(forKey: "recipeIDs") as? Data)
+        #expect(try JSONDecoder().decode([UUID].self, from: data) == soups.recipeIDs)
+    }
+
+    /// Nothing on this device can repair it, but a later save must not store it as empty, here or on other devices.
+    @Test(arguments: [true, false])
+    func savingAnotherCollectionLeavesAnUnreadableListAsItIs(syncOn: Bool) throws {
+        let damage = Data("not json".utf8)
+        let (store, context) = try damagedStore(damage)
+        storage.set(syncOn, forKey: SyncPreference.key)
+
+        let sut = manager(store)
+        sut.rename(baking, to: "Cakes")
+
+        #expect(try store.fetchCollections().map(\.name) == ["Soups", "Cakes"])
+        #expect(try row(of: soups, in: context).value(forKey: "recipeIDs") as? Data == damage)
+    }
+
+    @Test func aRecipeAddedToACollectionWithAnUnreadableListIsKept() throws {
+        let (store, _) = try damagedStore(Data("not json".utf8))
+        let sut = manager(store)
+        let recipe = UUID()
+        sut.add(recipeID: recipe, to: soups)
+        #expect(manager(store).collection(withID: soups.id)?.recipeIDs == [recipe])
+        #expect(sut.unreadableListCount == 0)
+    }
+
+    @Test(arguments: damages)
+    func aRestoreBringsAnUnreadableListBack(damage: Data?) throws {
+        let (store, _) = try damagedStore(damage)
+        let sut = manager(store)
+        #expect(sut.unreadableListCount == 1)
+
+        sut.merge(both)
+
+        #expect(sut.collections == both)
+        #expect(sut.unreadableListCount == 0)
+        #expect(manager(store).collections == both)
+    }
+
+    /// The backup's copy fills the list alone: the name and colour here are the cook's latest.
+    @Test func aRestoreOntoAnUnreadableListKeepsTheNameAndColour() throws {
+        let (store, _) = try damagedStore(Data("not json".utf8))
+        let sut = manager(store)
+        var older = soups
+        older.name = "Old soups"
+        older.colorName = .red
+        sut.merge([older])
+        #expect(sut.collections == both)
+    }
+
+    /// A collection the cook emptied reads fine, so a backup doesn't fill it again.
+    @Test func aRestoreLeavesACollectionTheCookEmptied() throws {
+        let store = CoreDataCollectionStore(persistence: PersistenceController(inMemory: true))
+        var emptied = soups
+        emptied.recipeIDs = []
+        try store.replaceCollections(with: [emptied])
+        let sut = manager(store)
+        #expect(sut.unreadableListCount == 0)
+        sut.merge([soups])
+        #expect(sut.collections == [emptied])
     }
 }
