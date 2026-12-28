@@ -142,21 +142,7 @@ extension PersistenceController {
                 return false
             }
 
-            let parameters = RecipeSaveParameters(from: recipe)
-            for managedRecipe in rows {
-                // cookCount/lastCookedAt normally untouched — recordCook(_:) owns them, preserving cook history across edits.
-                // Restore is the exception: it writes the merged history from a backup.
-                let cookCount = managedRecipe.value(forKey: RecipeKey.cookCount)
-                let lastCookedAt = managedRecipe.value(forKey: RecipeKey.lastCookedAt)
-                guard Self.populate(managedRecipe, from: parameters) else { return false }
-                if !includingCookHistory {
-                    managedRecipe.setValue(cookCount, forKey: RecipeKey.cookCount)
-                    managedRecipe.setValue(lastCookedAt, forKey: RecipeKey.lastCookedAt)
-                }
-                // A removed hero photo stays nil (populate stores a new recipe's missing photo as "").
-                managedRecipe.setValue(recipe.imageName, forKey: RecipeKey.imageName)
-            }
-
+            guard Self.rewrite(rows, with: recipe, includingCookHistory: includingCookHistory) else { return false }
             try saveChanges(context)
             persistenceLogger.debug("✅ Recipe '\(recipe.name)' updated successfully")
             return true
@@ -166,6 +152,25 @@ extension PersistenceController {
         }
     }
     
+    /// Writes `recipe` onto its stored rows without saving; false when it can't be encoded.
+    static func rewrite(_ rows: [NSManagedObject], with recipe: RecipeModel, includingCookHistory: Bool) -> Bool {
+        let parameters = RecipeSaveParameters(from: recipe)
+        for managedRecipe in rows {
+            // cookCount/lastCookedAt normally untouched — recordCook(_:) owns them, preserving cook history across edits.
+            // Restore is the exception: it writes the merged history from a backup.
+            let cookCount = managedRecipe.value(forKey: RecipeKey.cookCount)
+            let lastCookedAt = managedRecipe.value(forKey: RecipeKey.lastCookedAt)
+            guard populate(managedRecipe, from: parameters) else { return false }
+            if !includingCookHistory {
+                managedRecipe.setValue(cookCount, forKey: RecipeKey.cookCount)
+                managedRecipe.setValue(lastCookedAt, forKey: RecipeKey.lastCookedAt)
+            }
+            // A removed hero photo stays nil (populate stores a new recipe's missing photo as "").
+            managedRecipe.setValue(recipe.imageName, forKey: RecipeKey.imageName)
+        }
+        return true
+    }
+
     /// Recipe lookup by id. `nonisolated static` so it can be built inside a `performBackgroundTask` closure without
     /// touching the @MainActor instance.
     nonisolated static func recipeIdPredicate(_ id: UUID) -> NSPredicate {

@@ -38,6 +38,7 @@ extension PersistenceController {
     /// Non-destructive restore: saves new recipes per `BackupMerge.mergedRecipesWithAdditions` (dedupes by id AND
     /// normalized name so re-imports don't duplicate) and restores user state (`BackupMerge.restoredUserState`) onto existing ones.
     /// Throws before any write when the library can't be read: every recipe would pass for new.
+    /// Throws `BackupError.unsavedRecipes` when they can't be saved, and then none of them are.
     func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID> = []) throws {
         let existing = try wholeLibrary()
         let added = BackupMerge.mergedRecipesWithAdditions(existing: existing, incoming: incoming).added
@@ -56,11 +57,37 @@ extension PersistenceController {
         // the explicitly-restored badges (BackupService.restore calls that straight after this).
         BadgeManager.shared.isBulkImporting = true
         defer { BadgeManager.shared.isBulkImporting = false }
-        for recipe in added {
-            saveRecipeModel(recipe)
+        try saveTogether(added: added, restored: restored)
+        if !added.isEmpty {
+            BadgeManager.shared.checkAndUnlockBadges(recipeCount: fetchCollectedRecipeCount())
         }
-        for recipe in restored {
-            updateRecipe(recipe, includingCookHistory: true)
+    }
+
+    /// Writes a restore's recipes in one save, or rolls them all back: part of a backup must not pass for the whole.
+    private func saveTogether(added: [RecipeModel], restored: [RecipeModel]) throws {
+        guard !added.isEmpty || !restored.isEmpty else { return }
+        let context = container.viewContext
+        do {
+            let request = NSFetchRequest<NSManagedObject>(entityName: Entity.recipe)
+            let rows = Dictionary(grouping: try readRows(context, request)) { $0.value(forKey: RecipeKey.id) as? UUID }
+            for recipe in added {
+                // A row that wouldn't decode passes for missing; it is rewritten, never doubled.
+                if let stored = rows[recipe.id] {
+                    guard Self.rewrite(stored, with: recipe, includingCookHistory: false) else { throw BackupError.unsavedRecipes }
+                } else {
+                    let row = NSEntityDescription.insertNewObject(forEntityName: Entity.recipe, into: context)
+                    guard Self.populate(row, from: RecipeSaveParameters(from: recipe)) else { throw BackupError.unsavedRecipes }
+                }
+            }
+            for recipe in restored {
+                guard let stored = rows[recipe.id],
+                      Self.rewrite(stored, with: recipe, includingCookHistory: true) else { throw BackupError.unsavedRecipes }
+            }
+            try saveChanges(context)
+        } catch {
+            context.rollback()
+            persistenceLogger.error("❌ Failed to save a backup's recipes: \(error.localizedDescription)")
+            throw BackupError.unsavedRecipes
         }
     }
 }
