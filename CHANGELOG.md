@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Salt & pepper halloumi keeps its own date · 3f796b52
+- For you: "salt & pepper halloumi", "honey & mustard halloumi" and "salt & pepper eggs" now sit with the dairy and eggs in Groceries and get about a week At home, so "Use soon" reminds you in time.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews compared thousands of food names to confirm every date stayed the same or got more cautious.
+
 ## 2026-12-28 · Flavoured cheese and eggs keep their own date · 0aa9b63d
 - For you: "salt & pepper halloumi with sweet chilli sauce", "chilli & lime paneer in curry sauce" and "Honey & Co feta with walnuts" now sit with the dairy and eggs in Groceries and get about a week At home, so "Use soon" reminds you in time.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews compared thousands of food names and led to extra checks for crackers, honey and spice pastes.
