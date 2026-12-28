@@ -34,18 +34,21 @@ enum RecipeShoppingList {
     typealias Line = WeekShoppingSummary.Item
     typealias Amount = (quantity: Int, unit: String, isCupboardMeasure: Bool)
 
-    /// The grocery lines for `written`: one of each when it names salt and pepper together, whatever its amount; each of several
-    /// seasonings (`SeasoningLine`), the amount going to the first; none when it has no usable name.
+    /// The grocery lines for `written`: one of each when it names salt and pepper together, whatever its amount; each of the
+    /// seasonings `SeasoningLine` finds, the amount going to the first; none when it has no usable name.
     static func items(from written: Ingredient, scaleFactor: Double = 1) -> [Line] {
+        linesApart(from: written, scaleFactor: scaleFactor) ?? [written].compactMap { item(from: $0, scaleFactor: scaleFactor) }
+    }
+
+    /// The lines of an ingredient that names several things to buy; nil when it's one.
+    static func linesApart(from written: Ingredient, scaleFactor: Double = 1) -> [Line]? {
         if let pair = SaltAndPepper.names(in: written.name) {
             return pair.compactMap { item(from: Ingredient(baseQuantity: 0, unit: "", name: $0)) }
         }
-        // "2 pepper, salt and paprika": a counted pepper is the vegetable unless it says black.
-        let isCounted = written.baseQuantity > 0 && written.unit.trimmed.isEmpty
+        // "2 pepper, salt and paprika": a pepper by count, size or weight is the vegetable unless it says black.
+        let isCounted = written.baseQuantity > 0 && !cupboardUnits.contains(canonicalUnitKey(written.unit))
         guard let foods = SeasoningLine.seasonings(in: written.name),
-              !(isCounted && foods.first == "Black Pepper" && !written.name.localizedCaseInsensitiveContains("black")) else {
-            return [written].compactMap { item(from: $0, scaleFactor: scaleFactor) }
-        }
+              !(isCounted && foods.first == "Black Pepper" && !written.name.localizedCaseInsensitiveContains("black")) else { return nil }
         return foods.enumerated().compactMap { index, food in
             item(from: Ingredient(baseQuantity: index == 0 ? written.baseQuantity : 0, unit: index == 0 ? written.unit : "", name: food), scaleFactor: scaleFactor)
         }

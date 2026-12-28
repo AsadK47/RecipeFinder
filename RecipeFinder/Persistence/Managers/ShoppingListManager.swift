@@ -172,7 +172,7 @@ final class ShoppingListManager: ShoppingListManaging {
     /// Adds a recipe's ingredients, merging duplicates by name, in the amounts the recipe page adds at its saved servings.
     /// Names stay as written but for a closing note ("Salt, to taste"), a bunch of a fresh herb (`FreshHerb.name`) and a size
     /// that doesn't matter (`withoutSize`), so one food is one line: the page's shorter buy names can drop a food ("Salt, garlic powder").
-    /// Salt and pepper, or several seasonings, in one line are one each, as on the page (`SeasoningLine`).
+    /// A line that names several things to buy lists each, as on the page (`RecipeShoppingList.linesApart`).
     @discardableResult
     func addIngredients(from recipe: RecipeModel) -> RecipeShoppingList.AddResult {
         RecipeShoppingList.add([Self.groceryLines(of: recipe)], to: self).first ?? RecipeShoppingList.AddResult()
@@ -180,9 +180,7 @@ final class ShoppingListManager: ShoppingListManaging {
 
     private static func groceryLines(of recipe: RecipeModel) -> [RecipeShoppingList.Line] {
         recipe.ingredients.filter { !$0.name.trimmed.isEmpty }.flatMap { ingredient -> [RecipeShoppingList.Line] in
-            if SeasoningLine.names(in: ingredient.name) != nil {
-                return RecipeShoppingList.items(from: ingredient, scaleFactor: recipe.scaleFactor)
-            }
+            if let apart = RecipeShoppingList.linesApart(from: ingredient, scaleFactor: recipe.scaleFactor) { return apart }
             let amount = RecipeShoppingList.amount(of: ingredient, scaleFactor: recipe.scaleFactor)
             let name = FreshHerb.name(of: ingredient) ?? IngredientNormalizer.withoutSize(IngredientNameFormatter.withoutUseNotes(ingredient.name), count: ingredient.baseQuantity)
             return [.init(name: name, quantity: amount.quantity,

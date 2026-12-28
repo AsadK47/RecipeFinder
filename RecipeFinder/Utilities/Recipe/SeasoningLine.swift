@@ -36,11 +36,6 @@ enum SeasoningLine {
     private static let noteWords: Set<String> = ["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted"]
     private static let joiners: Set<String> = ["and", "plus"]
 
-    /// What `written` names to buy when it's salt and pepper, or other seasonings and nothing else; nil for anything else.
-    static func names(in written: String) -> [String]? {
-        SaltAndPepper.names(in: written) ?? seasonings(in: written)?.compactMap(listedName)
-    }
-
     private static func listedName(_ food: String) -> String? {
         RecipeShoppingList.item(from: Ingredient(baseQuantity: 0, unit: "", name: food))?.name
     }
@@ -62,7 +57,7 @@ enum SeasoningLine {
         for part in parts where !noteWords.isSuperset(of: part) && part != ["freshly", ground] {
             guard let food = food(in: part, after: lead), let name = listedName(food.written) else { return nil }
             lead = food.lead ?? lead
-            if names.insert(name).inserted { seasonings.append(food.written) }
+            if names.insert(IngredientNormalizer.sameFoodKey(name)).inserted { seasonings.append(food.written) }
         }
         return seasonings.count > 2 || (seasonings.count == 2 && areApart(seasonings, in: unnoted)) ? seasonings : nil
     }
@@ -72,7 +67,7 @@ enum SeasoningLine {
     private static func areApart(_ two: [String], in line: String) -> Bool {
         let opening = line.prefix { !",;".contains($0) }
         let words = two.map { Set(IngredientWordMatcher.words(in: $0.lowercased())) }
-        return opening.count < line.count && !opening.contains(where: "&+".contains)
+        return !opening.contains(where: "&+".contains)
             && joiners.isDisjoint(with: IngredientWordMatcher.words(in: String(opening)))
             && !words[0].isSubset(of: words[1]) && !words[1].isSubset(of: words[0])
     }
@@ -92,7 +87,8 @@ enum SeasoningLine {
             guard SaltAndPepper.isSeasoning(others[...], described: describingWords, mayCount: false), !others.contains(where: isWeight) else { return nil }
             // After the food it may be of them all: "basil, oregano and thyme (dried)".
             guard !part[start...].contains(dried) else { return nil }
-            var words = part.filter { describingWords.contains($0) || phrase.contains($0) }
+            // The kind first, as a line of its own says it: "butter (unsalted)" is Unsalted Butter.
+            var words = others.filter(describingWords.contains) + phrase
             var word = [dried, ground, "fresh"].first(where: others.contains)
             if word == nil, let lead, lead.kind == kind {
                 word = lead.word
