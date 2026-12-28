@@ -1047,6 +1047,8 @@ import Foundation
         ("salt, the juice of 1 lemon", ["Salt 1", "Lemon 1"]),
         ("salt, freshly squeezed juice of 2 limes", ["Salt 1", "Limes 2"]),
         ("salt, zest of 1 lemon, juice of 3 lemons", ["Salt 1", "Lemon 3"]),
+        ("salt, zest of 3 lemons, juice of 1 lemon", ["Salt 1", "Lemons 3"]),
+        ("salt, 1 onion, 200g onion", ["Salt 1", "Onion 1"]),
         ("salt, 2 lb onions", ["Salt 1", "Onions 2lbs"]),
         ("salt, 3 lbs onions", ["Salt 1", "Onions 3lbs"]),
         ("salt, 8 oz onions", ["Salt 1", "Onions 8oz"]),
@@ -1060,6 +1062,7 @@ import Foundation
     @Test("An amount before the line's first food stays with the food it measures", arguments: [
         ("juice of 4 lemons, olive oil, salt", 2, "tbsp", ["Lemons 4", "Olive Oil 1", "Salt 1"]),
         ("juice of 2 lemons, salt", 60, "ml", ["Lemons 2", "Salt 1"]),
+        ("freshly squeezed juice of 2 lemons, salt", 60, "ml", ["Lemons 2", "Salt 1"]),
         ("finely grated zest of 1 lemon, juice of 2 lemons, salt", 0, "", ["Lemon 2", "Salt 1"]),
         ("red and 1 white onion, salt", 1, "", ["Red Onion 1", "White Onion 1", "Salt 1"]),
         ("olive oil, red and white onion", 2, "tbsp", ["Olive Oil 1", "Red Onion 1", "White Onion 1"]),
