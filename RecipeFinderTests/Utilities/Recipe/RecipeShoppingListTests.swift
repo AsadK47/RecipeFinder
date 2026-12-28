@@ -378,6 +378,29 @@ import Foundation
         #expect(item == .init(name: "Garlic", quantity: 3, unit: "clove"))
     }
 
+    /// How an imported recipe may word them: how they look, how they're cut with no comma before it, "2 x".
+    @Test(arguments: ["garlic cloves peeled and finely chopped", "garlic cloves minced or grated", "peeled and crushed garlic cloves",
+                      "cloves of garlic peeled and sliced", "plump garlic cloves", "juicy garlic cloves", "organic garlic cloves",
+                      "medium-sized garlic cloves", "good-sized garlic cloves, crushed", "x garlic cloves", "garlic cloves, germ removed",
+                      "garlic cloves, thickly sliced", "garlic cloves, coarsely chopped", "garlic cloves, trimmed", "freshly minced garlic cloves"])
+    func garlicClovesWordedAnotherWayAreCountedInCloves(name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 3, unit: "")))
+        #expect(item == .init(name: "Garlic", quantity: 3, unit: "clove"))
+    }
+
+    @Test(arguments: ["garlic bulb", "garlic bulbs", "bulb garlic", "bulb of garlic", "head garlic", "head of garlic", "garlic heads",
+                      "whole head of garlic", "whole garlic bulb", "large head of garlic", "garlic head, halved", "organic garlic bulb",
+                      "garlic bulb, cloves separated and peeled", "garlic bulb (about 10 cloves)", "head of garlic cloves"])
+    func aBulbOfGarlicIsAHeadOfGarlic(name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: "")))
+        #expect(item == .init(name: "Garlic", quantity: 2, unit: "head"))
+    }
+
+    @Test func halfAHeadOfGarlicIsOneToBuy() throws {
+        let item = try #require(RecipeShoppingList.item(from: ing("head of garlic", qty: 0.5, unit: "")))
+        #expect(item == .init(name: "Garlic", quantity: 1, unit: "head"))
+    }
+
     /// Powder is what to use without garlic, so the garlic is what's bought.
     @Test(arguments: ["or 1 tsp garlic powder", ", or 1 tsp garlic powder", "[or 1 tsp garlic powder]", "(or 1 tsp garlic powder)",
                       "or ½ teaspoon of garlic powder", "or 1/4 tsp. garlic granules", "or 1 tspn garlic powder", "or garlic powder",
@@ -443,8 +466,11 @@ import Foundation
         #expect(item == .init(name: "Garlic", quantity: 1, unit: "", isCupboardMeasure: true))
     }
 
-    /// A head, a jar, a frozen bag, another kind or the spice keeps its own name and count.
-    @Test(arguments: [("whole garlic", "Whole Garlic"), ("garlic", "Garlic"), ("garlic bulb", "Garlic Bulb"), ("head garlic", "Head Garlic"),
+    /// A jar, a frozen bag, another kind or the spice keeps its own name and count.
+    @Test(arguments: [("whole garlic", "Whole Garlic"), ("garlic", "Garlic"), ("roasted garlic bulb", "Roasted Garlic Bulb"),
+                      ("garlic bulb, roasted", "Garlic Bulb"), ("black garlic bulb", "Black Garlic Bulb"), ("bulb fennel", "Bulb Fennel"),
+                      ("garlic cloves and whole cloves", "Garlic Cloves And Whole Cloves"), ("garlic and whole cloves", "Garlic And Whole Cloves"),
+                      ("cloves and garlic", "Cloves And Garlic"), ("garlic bulb and cloves", "Garlic Bulb And Cloves"),
                       ("garlic (about 3 cloves)", "Garlic"), ("black garlic cloves", "Black Garlic Cloves"),
                       ("garlic cloves, pickled", "Pickled Garlic Cloves"), ("roasted garlic cloves", "Roasted Garlic Cloves"),
                       ("frozen garlic cloves", "Garlic Cloves"), ("garlic cloves, drained", "Garlic Cloves"),

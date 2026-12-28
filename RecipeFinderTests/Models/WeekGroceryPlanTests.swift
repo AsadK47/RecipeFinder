@@ -432,6 +432,21 @@ struct WeekGroceryPlanTests {
         }
     }
 
+    @Test("Garlic worded another way covers a spoonful of garlic, and a bulb or peeled cloves at home cover garlic")
+    func garlicWordedAnotherWayIsOneRow() {
+        let spoonful = Ingredient(baseQuantity: 1, unit: "tsp", name: "garlic, minced")
+        let cloves = [Ingredient(baseQuantity: 3, unit: "clove", name: "garlic, thickly sliced"),
+                      Ingredient(baseQuantity: 2, unit: "", name: "plump garlic cloves peeled and chopped")]
+        #expect(planned([spoonful] + cloves).candidates == [line("Garlic", 5, "clove")])
+        #expect(planned([spoonful, Ingredient(baseQuantity: 1, unit: "", name: "garlic bulb")]).candidates == [line("Garlic", 1, "head")])
+        for atHome in ["Garlic Bulb", "Head of garlic", "Peeled Garlic Cloves", "Whole Garlic", "Large garlic cloves"] {
+            #expect(planned(cloves, atHome: [atHome]).candidates.isEmpty)
+        }
+        for atHome in ["Roasted Garlic Bulb", "Black Garlic Cloves", "Garlic Bread", "Garlic Powder", "Cloves", "Whole Cloves"] {
+            #expect(planned(cloves, atHome: [atHome]).candidates == [line("Garlic", 5, "clove")])
+        }
+    }
+
     /// Listed as "Garlic Cloves": the buy name drops "frozen", so nothing else tells them from fresh garlic.
     @Test("Garlic at home doesn't hide cloves of another kind, nor a jar of them", arguments: [
         (3, "", "frozen garlic cloves"), (100, "g", "frozen garlic cloves"), (3, "", "garlic cloves, drained"),
