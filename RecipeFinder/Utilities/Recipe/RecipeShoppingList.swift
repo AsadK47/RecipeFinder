@@ -575,7 +575,9 @@ enum SpoonfulCover {
 
     /// Whether `ingredient` is plain garlic, however it's cut: not smoked, dried or pickled, nor a paste.
     static func isOrdinaryGarlic(_ ingredient: Ingredient) -> Bool {
-        let words = IngredientWordMatcher.words(in: ingredient.mainIngredientName)
+        // The signs join foods too, and splitting into words would drop them.
+        let name = ingredient.mainIngredientName.replacingOccurrences(of: "[&+/]", with: " and ", options: .regularExpression)
+        let words = IngredientWordMatcher.words(in: name)
         return words.filter { $0 == garlic }.count == 1 && garlicNameWords.isSuperset(of: words) && !joinsCloves(words)
             && !namesItsKind(ingredient.name, unit: ingredient.unit, listedAs: garlic)
     }
