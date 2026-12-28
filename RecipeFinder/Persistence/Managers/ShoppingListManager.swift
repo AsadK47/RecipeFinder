@@ -171,19 +171,23 @@ final class ShoppingListManager: ShoppingListManaging {
 
     /// Adds a recipe's ingredients, merging duplicates by name, in the amounts the recipe page adds at its saved servings.
     /// Names stay as written but for a closing note ("Salt, to taste"), a bunch of a fresh herb (`FreshHerb.name`) and a size
-    /// that doesn't matter (`withoutSize`), so one food is one line: the page's shorter buy names can drop a food ("Salt and ground black pepper").
+    /// that doesn't matter (`withoutSize`), so one food is one line: the page's shorter buy names can drop a food ("Dried basil, oregano and thyme").
+    /// Salt and pepper in one line are two, as on the page (`SaltAndPepper`).
     @discardableResult
     func addIngredients(from recipe: RecipeModel) -> RecipeShoppingList.AddResult {
         RecipeShoppingList.add([Self.groceryLines(of: recipe)], to: self).first ?? RecipeShoppingList.AddResult()
     }
 
     private static func groceryLines(of recipe: RecipeModel) -> [RecipeShoppingList.Line] {
-        recipe.ingredients.filter { !$0.name.trimmed.isEmpty }.map { ingredient in
+        recipe.ingredients.filter { !$0.name.trimmed.isEmpty }.flatMap { ingredient -> [RecipeShoppingList.Line] in
+            if SaltAndPepper.names(in: ingredient.name) != nil {
+                return RecipeShoppingList.items(from: ingredient, scaleFactor: recipe.scaleFactor)
+            }
             let amount = RecipeShoppingList.amount(of: ingredient, scaleFactor: recipe.scaleFactor)
             let name = FreshHerb.name(of: ingredient) ?? IngredientNormalizer.withoutSize(IngredientNameFormatter.withoutUseNotes(ingredient.name), count: ingredient.baseQuantity)
-            return .init(name: name, quantity: amount.quantity,
-                         unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,
-                         namesItsKind: SpoonfulCover.namesItsKind(ingredient.name, unit: ingredient.unit, listedAs: name))
+            return [.init(name: name, quantity: amount.quantity,
+                          unit: amount.unit, isCupboardMeasure: amount.isCupboardMeasure,
+                          namesItsKind: SpoonfulCover.namesItsKind(ingredient.name, unit: ingredient.unit, listedAs: name))]
         }
     }
 

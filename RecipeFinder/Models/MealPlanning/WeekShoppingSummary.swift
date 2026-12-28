@@ -68,8 +68,7 @@ extension WeekShoppingSummary {
 
             // Buy for the servings planned for this meal, not the recipe's base servings.
             let scaleFactor = recipe.baseServings > 0 ? Double(meal.servings) / Double(recipe.baseServings) : 1
-            for ingredient in recipe.ingredients {
-                guard let line = RecipeShoppingList.item(from: ingredient, scaleFactor: scaleFactor) else { continue }
+            for line in recipe.ingredients.flatMap({ RecipeShoppingList.items(from: $0, scaleFactor: scaleFactor) }) {
                 let key = Key(name: line.name, unit: line.unit)
                 if let first = needed[key] {
                     needed[key] = first.combined(with: line)

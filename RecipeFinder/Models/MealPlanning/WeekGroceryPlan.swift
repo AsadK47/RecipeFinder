@@ -21,7 +21,9 @@ struct WeekGroceryPlan: Equatable {
     /// (`SpoonfulCover`) this plan adds or the list has; a line asks for at most
     /// `ShoppingListModel.maxQuantity(unit:)`, what `ShoppingListManager.addItem` can hold, so a big week can't leave a line the list can never cover.
     init(summary: WeekShoppingSummary, kitchenNames: [String], listItems: [ShoppingListModel] = []) {
-        let inKitchen = GarlicClove.withGarlic(Set(kitchenNames.map { IngredientNormalizer.sameFoodKey($0) }))
+        // A "Salt And Pepper" row from before the two were listed apart still counts as both, here and on the list.
+        let atHome = kitchenNames.flatMap { SaltAndPepper.names(in: $0) ?? [$0] }
+        let inKitchen = GarlicClove.withGarlic(Set(atHome.map { IngredientNormalizer.sameFoodKey($0) }))
         let toBuy = summary.items.filter { !inKitchen.contains(IngredientNormalizer.sameFoodKey($0.name)) }
         // Each food in the smaller unit of a pair (kg and g), beside the larger one if a recipe uses it.
         var needed: [String: (item: WeekShoppingSummary.Item, unit: String, factor: Int)] = [:]
@@ -41,7 +43,9 @@ struct WeekGroceryPlan: Equatable {
         }
         var onList: [String: Int] = [:]
         for item in listItems {
-            onList[Self.key(name: item.name, unit: item.unit), default: 0] += RecipeShoppingList.inSmallerUnit(item.quantity, unit: item.unit).quantity
+            for name in SaltAndPepper.names(in: item.name) ?? [item.name] {
+                onList[Self.key(name: name, unit: item.unit), default: 0] += RecipeShoppingList.inSmallerUnit(item.quantity, unit: item.unit).quantity
+            }
         }
         let missing: [WeekShoppingSummary.Item] = order.compactMap { key in
             guard let (item, unit, factor) = needed[key] else { return nil }

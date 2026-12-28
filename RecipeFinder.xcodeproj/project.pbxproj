@@ -318,6 +318,7 @@
 		DA05FA5A6454D7CF2B131DDD /* PlanWeekBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F528D5EBD941CBCE19E35243 /* PlanWeekBar.swift */; };
 		FF8102AB94A261A15F050A05 /* PlanDayStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 360C091C7460CC853C8AD821 /* PlanDayStrip.swift */; };
 		F3B7D8FC3070007600991908 /* RecipeShoppingList.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D8FB3070007600991908 /* RecipeShoppingList.swift */; };
+		A5C1E7D13101005B00D42810 /* SaltAndPepper.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C1E7D03101005B00D42810 /* SaltAndPepper.swift */; };
 		F3B7D8FE3070009200991908 /* RecipeShoppingListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D8FD3070009200991908 /* RecipeShoppingListTests.swift */; };
 		F3B7D9013070054400991908 /* CookingStreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D9003070054400991908 /* CookingStreak.swift */; };
 		F3B7D9033070055100991908 /* CookingStreakManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D9023070055100991908 /* CookingStreakManager.swift */; };
@@ -1049,6 +1050,7 @@
 		F528D5EBD941CBCE19E35243 /* PlanWeekBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanWeekBar.swift; sourceTree = "<group>"; };
 		360C091C7460CC853C8AD821 /* PlanDayStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanDayStrip.swift; sourceTree = "<group>"; };
 		F3B7D8FB3070007600991908 /* RecipeShoppingList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeShoppingList.swift; sourceTree = "<group>"; };
+		A5C1E7D03101005B00D42810 /* SaltAndPepper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaltAndPepper.swift; sourceTree = "<group>"; };
 		F3B7D8FD3070009200991908 /* RecipeShoppingListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeShoppingListTests.swift; sourceTree = "<group>"; };
 		F3B7D9003070054400991908 /* CookingStreak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStreak.swift; sourceTree = "<group>"; };
 		F3B7D9023070055100991908 /* CookingStreakManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStreakManager.swift; sourceTree = "<group>"; };
@@ -2001,6 +2003,7 @@
 				A1F0E0C1D2B3A4F5E6D7C802 /* SharedFileOpen.swift */,
 				F3FF62EF305C24460008B191 /* RecipeTransferItem.swift */,
 				F3B7D8FB3070007600991908 /* RecipeShoppingList.swift */,
+				A5C1E7D03101005B00D42810 /* SaltAndPepper.swift */,
 				F3B7D9243079DCA300991908 /* RecipeImportStore.swift */,
 				F3AEF8A4309A3AD200A9C5E0 /* BundledRecipeCatalog.swift */,
 				F3AEF8B0309A3AD200A9C5E0 /* DietaryInference.swift */,
@@ -3025,6 +3028,7 @@
 				F3FF62EC305C1F2A0008B191 /* MadeItSheet.swift in Sources */,
 				0D6B74B281D3428DA335FF9B /* PhotoLoadMessage.swift in Sources */,
 				F3B7D8FC3070007600991908 /* RecipeShoppingList.swift in Sources */,
+				A5C1E7D13101005B00D42810 /* SaltAndPepper.swift in Sources */,
 				F3E9D1BC30457DE4008BF231 /* PersistenceController+Database.swift in Sources */,
 				0941BE84B024D313914B4BB7 /* StoreBackup.swift in Sources */,
 				192C09692D9ACC566FEAED3E /* CloudSyncStore.swift in Sources */,
