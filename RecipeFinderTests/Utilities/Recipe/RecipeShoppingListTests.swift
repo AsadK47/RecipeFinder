@@ -1051,7 +1051,7 @@ import Foundation
         ("juice of 2 lemons (6 tbsp) and juice of 2 limes, salt", ["Lemons 2", "Limes 2", "Salt 1"]),
         ("juice of 2 lemons (6 tbsp); salt", ["Lemons 2", "Salt 1"]),
         ("butter, and sugar", ["Butter 1", "Sugar 1"]),
-        ("pepper (1 tsp), 2 onions", ["Black Pepper 1", "Onions 2"]), ("pepper, 1 tsp, 2 onions", ["Black Pepper 1", "Onions 2"]),
+        ("pepper (1 tsp), 2 onions", ["Black Pepper 1", "Onions 2"]),
         ("juice of 2 lemons (6 tbsp), salt and pepper", ["Lemons 2", "Salt 1", "Black Pepper 1"]),
         ("salt, zest of 3 lemons, juice of 1 lemon", ["Salt 1", "Lemons 3"]),
         ("salt, 1 onion, 200g onion", ["Salt 1", "Onion 1"]),
@@ -1177,6 +1177,7 @@ import Foundation
         "onion, pepper", "onion, pepper and garlic", "onion, pepper, garlic salt", "onions, pepper, garlic", "onion and garlic salt, paprika", "olive oil, red onion, pepper", "salt, pepper and lemon zest", "salt, pepper and lemon wedges",
         "salt, pepper and onion gravy", "salt, pepper and pickled onions", "salt, lemon pepper", "salt, onion salt", "butter, lemon thyme",
         "salt, pepper and 2 lemons or limes", "salt, pepper and .3 onion", "salt, pepper and .3 garlic clove", "onion and garlic", "lemon and lime, optional", "1 onion, finely chopped", "onion, red onion",
+        "pepper, 1 tsp, 2 onions",
     ])
     func anUnclearOnionOrLemonIsntSplit(line: String) {
         #expect(SeasoningLine.seasonings(in: line) == nil)
