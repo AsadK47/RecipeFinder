@@ -336,10 +336,11 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
     }
 
-    @Test("An \"or\" or \"without\" beside an \"and\" doesn't hide the cheese or eggs", arguments: [
+    @Test("An \"or\" or \"without\" among the flavours doesn't hide the cheese or eggs", arguments: [
         "Olive Oil And 1 Or 2 Eggs", "Salt & Pepper 2 Or 3 Eggs", "Salt & Pepper Or Honey Halloumi", "M&S Made Without Wheat Scotch Eggs",
+        "Honey Or Black Pepper Halloumi", "Honey And/Or Halloumi",
     ])
-    func choiceBesideAnAndKeepsTheFoodsDate(name: String) throws {
+    func choiceOfFlavourKeepsTheFoodsDate(name: String) throws {
         #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
         #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
     }
@@ -348,7 +349,7 @@ struct ShelfLifeTests {
         "Salt & Pepper", "Honey",
     ], [
         "Halloumi Fries", "Halloumi Bites", "Halloumi Strips", "Halloumi Skewers", "Halloumi Burgers", "Halloumi 2 Pack", "Halloumi 2 x 200g",
-        "Eggs Large", "Eggs Medium", "Feta Crumbles", "Brie Wheel", "Camembert Round", "Halloumi Fries With Chilli Sauce",
+        "Eggs Large", "Eggs Medium", "Eggs Small", "Feta Crumbles", "Brie Wheel", "Camembert Round", "Halloumi Fries With Chilli Sauce",
     ])
     func cutOrPackKeepsTheFoodsDate(flavour: String, food: String) throws {
         let name = "\(flavour) \(food)"
