@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Flavoured cheese keeps its date in any shape · e122d8cc
+- For you: "honey halloumi kebabs", "honey halloumi nuggets" and "black pepper eggs free range" now sit with the dairy and eggs in Groceries and get about a week At home, so "Use soon" reminds you in time.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "honey halloumi pesto marinated" getting a year before it shipped.
+
 ## 2026-12-28 · A backup can bring a damaged recipe back · 07d656f1
 - For you: if a recipe on your iPhone can't be read, Export backup now tells you, and importing an older backup brings that recipe back with the notes, rating, photos and cook history your iPhone still has.
 - Behind the build: eight new checks failed on the old code before passing on the new, and two reviews caught a recipe stored twice losing part of its details before it shipped.
