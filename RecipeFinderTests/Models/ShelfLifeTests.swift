@@ -357,6 +357,27 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
     }
 
+    @Test("Any word for the cut, size or pack after cheese or eggs keeps their own date", arguments: [
+        "Honey Halloumi Kebabs", "Honey Halloumi Nuggets", "Honey Halloumi Dippers", "Honey Halloumi Portions", "Honey Halloumi Log",
+        "Honey Halloumi Steaks", "Honey Halloumi Mini", "Honey Halloumi Light", "Honey Halloumi Reduced Fat", "Honey Halloumi Multipack",
+        "Honey Halloumi Family Size", "Honey Halloumi Pack Of 2", "Honey Halloumi 2 X 200 g", "Honey Halloumi Chips", "Honey Eggs Dozen",
+        "Black Pepper Eggs Free Range", "Hot Honey Whipped Feta Dip", "Salt & Pepper Halloumi Kebabs", "Honey Halloumi Kebabs With Chilli Sauce",
+    ])
+    func anyCutOrPackKeepsTheFoodsDate(name: String) throws {
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
+    }
+
+    @Test("A cupboard food named after cheese or eggs keeps its months, whatever its pack", arguments: [
+        "Black Pepper Egg Noodles Family Size", "Honey Egg Noodle Nests", "Black Pepper Egg Pasta Multipack", "Black Pepper Egg Replacer",
+        "Black Pepper Halloumi Rub", "Black Pepper Halloumi Coating", "Black Pepper Feta Crackers Mini",
+        "Honey Feta Dressing", "Black Pepper Paneer Seasoning Mix", "Sesame Egg Crisps Multipack",
+        "Black Pepper Egg Mayonnaise", "Black Pepper Egg Mayo", "Sesame Egg Biscuits", "Black Pepper Feta Popcorn", "Black Pepper Paneer Masala",
+    ])
+    func cupboardFoodNamedAfterChilledFoodKeepsItsMonths(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
+    }
+
     @Test("A cupboard food made for eggs or cheese, without them or named after them keeps its months", arguments: [
         "Black Pepper For Eggs", "Salt And Pepper For Eggs", "Honey For Halloumi", "Rice Noodles Without Egg", "Soy Sauce Or Eggs",
         "Honey Egg Noodles", "Black Pepper Egg Noodles", "Honey Pickled Eggs", "Honey Halloumi (Jar)", "Black Pepper Halloumi Seasoning",
