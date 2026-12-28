@@ -1013,6 +1013,7 @@ import Foundation
     @Test("A number of onions in the line scales with the recipe")
     func aCountedOnionScales() {
         #expect(RecipeShoppingList.items(from: ing("salt, pepper, half an onion", qty: 0, unit: ""), scaleFactor: 4).map(\.quantity) == [1, 1, 2])
+        #expect(RecipeShoppingList.items(from: ing("salt, .25 onion, .75 lemon", qty: 0, unit: ""), scaleFactor: 8).map(\.quantity) == [1, 2, 6])
         #expect(RecipeShoppingList.items(from: ing("onion, salt and pepper", qty: 1, unit: ""), scaleFactor: 3).map(\.quantity) == [3, 1, 1])
     }
 
