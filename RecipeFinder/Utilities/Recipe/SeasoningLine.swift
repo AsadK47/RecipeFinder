@@ -43,7 +43,7 @@ enum SeasoningLine {
         #"(?<!\b(?:fresh|minced|crushed|chopped|sliced|grated|peeled) )\b(garlic|onion|chill?i)\s*(?:\band\b|[&+])\s*(?!\1)(garlic|onion|chill?i) (powder|granules)\b"#
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
-    private static let countingWords = ["one", "two", "three", "four", "five", "six"]
+    private static let countingWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
     private static let dried = "dried", ground = "ground"
     /// A note between commas on the food before it ("black pepper, freshly ground"). Not "dried" or "ground" alone: they say which to buy.
     private static let noteWords: Set<String> = ["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted"]
@@ -145,25 +145,33 @@ enum SeasoningLine {
         return nil
     }
 
-    /// `line` with each amount as one word, so it survives the split into words: "1 1/2" and "1-1/2" as "1½", "two" as "2", and a range as the
-    /// most it says, as `IngredientLineParser` reads one.
+    /// `line` with each amount as one word, so it survives the split into words: "1 1/2" and "one and a half" as "1½", "two" as "2", and a
+    /// range as the most it says ("2-3" as `IngredientLineParser` reads one, "2 or 3" too).
     private static func withAmountsAsOneWord(_ line: String) -> String {
-        var line = NumberText.plain(line).replacingOccurrences(of: #"\bhalf(?: an?)?\b"#, with: "½", options: .regularExpression)
-        for (index, word) in countingWords.enumerated() where line.contains(word) {
-            line = line.replacingOccurrences(of: #"\b\#(word)\b"#, with: String(index + 1), options: .regularExpression)
-        }
-        // Most lines have a comma and no number ("garlic, minced"): skip the slower rewriting.
-        guard line.contains(where: \.isNumber) else { return line }
+        let glyphs = NumberText.fractionGlyphString
+        var line = NumberText.plain(line)
+        // Before the words, or "one/two" would be a half.
         if line.contains("/") {
             for fraction in NumberText.fractions {
                 line = line.replacingOccurrences(of: #"(?<![\d/.,])\#(fraction.top)/\#(fraction.bottom)(?![\d/])"#, with: String(fraction.glyph),
                                                  options: .regularExpression)
             }
         }
-        let number = #"(?:\d+[\#(NumberText.fractionGlyphString)]?|[\#(NumberText.fractionGlyphString)])"#
+        for (index, word) in countingWords.enumerated() where line.contains(word) {
+            line = line.replacingOccurrences(of: #"\b\#(word)\b"#, with: String(index + 1), options: .regularExpression)
+        }
+        if line.contains("half") {
+            line = line.replacingOccurrences(of: #"(?<=\d) and a half\b"#, with: "½", options: .regularExpression)
+                .replacingOccurrences(of: #"\bhalf\b"#, with: "½", options: .regularExpression)
+        }
+        // Most lines have a comma and no number ("garlic, minced"): skip the slower rewriting.
+        guard line.contains(where: \.isNumber) else { return line }
+        let number = #"(?:\d+[\#(glyphs)]?|[\#(glyphs)])"#
         return NumberText.joiningDashedFractions(line)
-            .replacingOccurrences(of: #"(\d) +(?=[\#(NumberText.fractionGlyphString)])"#, with: "$1", options: .regularExpression)
-            .replacingOccurrences(of: #"(?<![\w.,/-])\#(number)\s*(?:[-–—]|\bto\b|\bor\b)\s*(?=\#(number)(?![\d.,/-]))"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"(\d) +(?=[\#(glyphs)])"#, with: "$1", options: .regularExpression)
+            .replacingOccurrences(of: #"([\#(glyphs)])(?: of)? an?\b"#, with: "$1", options: .regularExpression)
+            .replacingOccurrences(of: #"(?<![\w./-]|\d,)\#(number)\s*(?:[-–—]|\bto\b|\bor\b)\s*(?=\#(number)(?!\d|[.,/-]\d))"#, with: "",
+                                  options: .regularExpression)
     }
 
     /// 1.5 for "1½", 1 for "a"; nil for a word that isn't a number alone.
