@@ -986,7 +986,7 @@ import Foundation
     }
 
     @Test("An onion or lemon in the line lists as it does alone, whatever its kind", arguments: [
-        "onion", "red onion", "white onion", "brown onions", "yellow onion", "spring onions", "lemon", "lemons", "lime", "limes", "chopped onion", "sliced lemon",
+        "onion", "red onion", "white onion", "brown onions", "yellow onion", "spring onions", "green onions", "lemon", "lemons", "lime", "limes", "chopped onion", "sliced lemon",
     ])
     func produceListsAsItDoesAlone(food: String) {
         #expect(listed("salt, pepper, 2 \(food)") == ["Salt 1", "Black Pepper 1"] + listed(food, qty: 2))
@@ -1017,10 +1017,61 @@ import Foundation
         #expect(RecipeShoppingList.items(from: ing("onion, salt and pepper", qty: 1, unit: ""), scaleFactor: 3).map(\.quantity) == [3, 1, 1])
     }
 
+    @Test("Onions, lemons and limes are listed by a bunch, a weight, a decimal or the fruit a juice comes from", arguments: [
+        ("salt, pepper, 1 bunch spring onions", ["Salt 1", "Black Pepper 1", "Spring Onions 1bunch"]),
+        ("salt, pepper, a small bunch of spring onions", ["Salt 1", "Black Pepper 1", "Spring Onions 1bunch"]),
+        ("salt, bunch of spring onions", ["Salt 1", "Spring Onions 1bunch"]),
+        ("salt, 2 bunches green onions", ["Salt 1", "Green Onions 2bunch"]),
+        ("salt, green onions", ["Salt 1", "Green Onions 1"]),
+        ("salt, pepper, 200g onions", ["Salt 1", "Black Pepper 1", "Onions 200g"]),
+        ("salt, pepper, 200 g red onions, sliced", ["Salt 1", "Black Pepper 1", "Red Onions 200g"]),
+        ("salt, 1.5kg onions", ["Salt 1", "Onions 1500g"]),
+        ("salt, 1.5 lemons", ["Salt 1", "Lemons 2"]),
+        ("salt, 0.5 lemon", ["Salt 1", "Lemon 1"]),
+        ("salt, 10.5 limes", ["Salt 1", "Limes 11"]),
+        ("salt, pepper, 1.5 garlic cloves", ["Salt 1", "Black Pepper 1", "Garlic 2clove"]),
+        ("salt, pepper, 1 whole lemon", ["Salt 1", "Black Pepper 1", "Lemon 1"]),
+        ("salt, pepper and juice of 1 lemon", ["Salt 1", "Black Pepper 1", "Lemon 1"]),
+        ("olive oil, juice of 2 large lemons, salt", ["Olive Oil 1", "Lemons 2", "Salt 1"]),
+        ("salt, juice of half a lime", ["Salt 1", "Lime 1"]),
+        ("salt, pepper, zest and juice of 2 limes", ["Salt 1", "Black Pepper 1", "Limes 2"]),
+        ("salt, grated zest of 1 lemon, juice of 1 lemon", ["Salt 1", "Lemon 1"]),
+        ("salt, 1 red and 1 white onion", ["Salt 1", "Red Onion 1", "White Onion 1"]),
+        ("salt, 2 large red and 1 brown onion", ["Salt 1", "Red Onion 2", "Brown Onion 1"]),
+        ("lemon, sliced, salt", ["Lemon 1", "Salt 1"]),
+        ("onion, peeled and thinly sliced, salt, pepper", ["Onion 1", "Salt 1", "Black Pepper 1"]),
+        ("salt, garlic, minced, onion, diced", ["Salt 1", "Garlic 1", "Onion 1"]),
+    ])
+    func produceIsListedHoweverItsMeasured(line: String, foods: [String]) {
+        #expect(listed(line) == foods)
+    }
+
+    @Test("A bunch, a weight and a juice's lemons scale with the recipe")
+    func measuredProduceScales() {
+        let lines = RecipeShoppingList.items(from: ing("salt, 1 bunch spring onions, 200g onions, juice of 1 lemon", qty: 0, unit: ""), scaleFactor: 3)
+        #expect(lines.map(\.quantity) == [1, 3, 600, 3])
+        #expect(lines.map(\.unit) == ["", "bunch", "g", ""])
+    }
+
+    @Test("Weighed onions add up with a line of their own")
+    func weighedOnionListsAsItDoesAlone() {
+        #expect(listed("salt, 200g onions") == ["Salt 1"] + listed("onions", qty: 200, unit: "g"))
+        #expect(listed("salt, 1 bunch spring onions") == ["Salt 1"] + listed("spring onions", qty: 1, unit: "bunch"))
+    }
+
+    @Test("An amount, juice or colour that isn't clear lists as before", arguments: [
+        "salt, pepper and juice of lemon", "salt, juice of 1 orange", "salt, juice of 2 lemons or limes", "salt, red or white onion", "salt, 1 red, garlic",
+        "salt, pepper and 1 whole garlic", "salt, 200g 2 onions", "salt, 100g garlic", "salt, 1.3 lemons", "salt, 1 bunch basil", "lemon, juiced and zested",
+        "onion, peeled, sliced", "salt, pepper and lemon juice of 1 kind",
+    ])
+    func anUnclearMeasureIsntSplit(line: String) {
+        #expect(SeasoningLine.seasonings(in: line) == nil)
+    }
+
     /// "Pepper" beside an onion and no salt may be the vegetable; the rest are other foods, flavours or a part of the fruit.
     @Test("A line where the onion or lemon isn't clearly one to buy lists as before", arguments: [
-        "onion, pepper", "onion, pepper and garlic", "onion, pepper, garlic salt", "onions, pepper, garlic", "onion and garlic salt, paprika", "olive oil, red onion, pepper", "salt, pepper and lemon zest", "salt, pepper and juice of 1 lemon", "salt, pepper and lemon wedges",
-        "salt, pepper and onion gravy", "salt, pepper and pickled onions", "salt, lemon pepper", "salt, onion salt", "butter, lemon thyme", "salt, pepper and 100g onion",
+        "onion, pepper", "onion, pepper and garlic", "onion, pepper, garlic salt", "onions, pepper, garlic", "onion and garlic salt, paprika", "olive oil, red onion, pepper", "salt, pepper and lemon zest", "salt, pepper and lemon wedges",
+        "salt, pepper and onion gravy", "salt, pepper and pickled onions", "salt, lemon pepper", "salt, onion salt", "butter, lemon thyme",
         "salt, pepper and 2 lemons or limes", "salt, pepper and .3 onion", "salt, pepper and .3 garlic clove", "onion and garlic", "lemon and lime, optional", "1 onion, finely chopped", "onion, red onion",
     ])
     func anUnclearOnionOrLemonIsntSplit(line: String) {
