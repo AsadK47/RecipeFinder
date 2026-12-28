@@ -172,7 +172,7 @@ final class ShoppingListManager: ShoppingListManaging {
     /// Adds a recipe's ingredients, merging duplicates by name, in the amounts the recipe page adds at its saved servings.
     /// Names stay as written but for a closing note ("Salt, to taste"), a bunch of a fresh herb (`FreshHerb.name`) and a size
     /// that doesn't matter (`withoutSize`), so one food is one line: the page's shorter buy names can drop a food ("Salt, garlic powder").
-    /// Salt and pepper, or three seasonings or more, in one line are one each, as on the page (`SeasoningLine`).
+    /// Salt and pepper, or several seasonings, in one line are one each, as on the page (`SeasoningLine`).
     @discardableResult
     func addIngredients(from recipe: RecipeModel) -> RecipeShoppingList.AddResult {
         RecipeShoppingList.add([Self.groceryLines(of: recipe)], to: self).first ?? RecipeShoppingList.AddResult()

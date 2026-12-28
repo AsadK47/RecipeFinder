@@ -1,6 +1,6 @@
 import Foundation
 
-/// "Olive oil, salt and pepper" is one line in a recipe and three things to buy. A buy name keeps the first alone.
+/// "Olive oil, salt and pepper" is one line in a recipe and three things to buy, "salt, paprika" two. A buy name keeps the first alone.
 /// Closed on purpose: a word that isn't listed may be a food to buy, or make the rest its flavours ("salt, pepper and
 /// lemon crisps"), so such a line stays as it was. For a recipe's lines alone: what's at home as "Butter, Garlic Powder &
 /// Parsley" is one flavoured butter, and would hide the plain butter a plan needs.
@@ -36,7 +36,7 @@ enum SeasoningLine {
     private static let noteWords: Set<String> = ["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted"]
     private static let joiners: Set<String> = ["and", "plus"]
 
-    /// What `written` names to buy when it's salt and pepper, or three seasonings or more and nothing else; nil for anything else.
+    /// What `written` names to buy when it's salt and pepper, or other seasonings and nothing else; nil for anything else.
     static func names(in written: String) -> [String]? {
         SaltAndPepper.names(in: written) ?? seasonings(in: written)?.compactMap(listedName)
     }
@@ -45,17 +45,17 @@ enum SeasoningLine {
         RecipeShoppingList.item(from: Ingredient(baseQuantity: 0, unit: "", name: food))?.name
     }
 
-    /// Each food by its own words ("light soy sauce"), three or more; nil for salt and pepper alone, or any other line.
+    /// Each food by its own words ("light soy sauce"): three or more, or two with a comma between them; nil for any other line.
     static func seasonings(in written: String) -> [String]? {
-        // First, because every food comes through here and few name three.
+        // First, because every food comes through here and few name several.
         let lowercased = written.lowercased()
         guard lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
-        let line = SaltAndPepper.withoutUse(lowercased)
-            .replacingOccurrences(of: "[,;&+]", with: " and ", options: .regularExpression)
+        let unnoted = SaltAndPepper.withoutUse(lowercased)
+        let line = unnoted.replacingOccurrences(of: "[,;&+]", with: " and ", options: .regularExpression)
         // A slash is "or" as often as "and".
         guard line.range(of: #"[a-z)]\s*/"#, options: .regularExpression) == nil else { return nil }
         let parts = IngredientWordMatcher.words(in: line).split { joiners.contains($0) }.map { Array($0) }
-        guard parts.count > 2 else { return nil }
+        guard parts.count > 1 else { return nil }
 
         var names: Set<String> = [], seasonings: [String] = []
         var lead: Lead?
@@ -64,7 +64,17 @@ enum SeasoningLine {
             lead = food.lead ?? lead
             if names.insert(name).inserted { seasonings.append(food.written) }
         }
-        return seasonings.count > 2 ? seasonings : nil
+        return seasonings.count > 2 || (seasonings.count == 2 && areApart(seasonings, in: unnoted)) ? seasonings : nil
+    }
+
+    /// Whether two foods are two things to buy. Joined by "and" alone they may be the flavours of one, and a buy name keeps both; one that
+    /// holds all the other's words says which to buy ("oil, vegetable oil").
+    private static func areApart(_ two: [String], in line: String) -> Bool {
+        let opening = line.prefix { !",;".contains($0) }
+        let words = two.map { Set(IngredientWordMatcher.words(in: $0.lowercased())) }
+        return opening.count < line.count && !opening.contains(where: "&+".contains)
+            && joiners.isDisjoint(with: IngredientWordMatcher.words(in: String(opening)))
+            && !words[0].isSubset(of: words[1]) && !words[1].isSubset(of: words[0])
     }
 
     private static func food(in part: [String], after lead: Lead?) -> (written: String, lead: Lead?)? {
