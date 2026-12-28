@@ -1051,7 +1051,8 @@ import Foundation
         ("juice of 2 lemons (6 tbsp) and juice of 2 limes, salt", ["Lemons 2", "Limes 2", "Salt 1"]),
         ("juice of 2 lemons (6 tbsp); salt", ["Lemons 2", "Salt 1"]),
         ("butter, and sugar", ["Butter 1", "Sugar 1"]),
-        ("pepper (1 tsp), 2 onions", ["Black Pepper 1", "Onions 2"]),
+        ("pepper (1 tsp), 2 onions", ["Black Pepper 1", "Onions 2"]), ("pepper, 1 tsp, 2 onions", ["Black Pepper 1", "Onions 2"]),
+        ("juice of 2 lemons (6 tbsp), salt and pepper", ["Lemons 2", "Salt 1", "Black Pepper 1"]),
         ("salt, zest of 3 lemons, juice of 1 lemon", ["Salt 1", "Lemons 3"]),
         ("salt, 1 onion, 200g onion", ["Salt 1", "Onion 1"]),
         ("salt, 2 lb onions", ["Salt 1", "Onions 2lbs"]),
@@ -1089,6 +1090,7 @@ import Foundation
 
     @Test("A pepper cut like a vegetable isn't black pepper", arguments: [
         "pepper, sliced, garlic, minced", "pepper, diced, olive oil", "pepper, halved, butter", "paprika, pepper, thinly sliced, butter",
+        "pepper, chopped (1 cup), salt", "pepper, roughly chopped, 1 cup, salt", "pepper  (1 cup), salt, garlic", "salt, pepper, chopped (1 cup)",
     ])
     func aCutPepperIsntTheSeasoning(line: String) {
         #expect(SeasoningLine.seasonings(in: line) == nil)
@@ -1139,6 +1141,7 @@ import Foundation
         ("juice of 2 lemons (6 tbsp.)", ["Lemons 2"]), ("juice of 1 lemon, approx. 2 tablespoons", ["Lemon 1"]), ("zest of 1 lime, roughly 1 tsp", ["Lime 1"]),
         ("zest of 1 unwaxed lemon", ["Lemon 1"]), ("juice of 2 large organic lemons", ["Lemons 2"]), ("juice from 1 lemon", ["Lemon 1"]),
         ("fresh juice of 1 lemon", ["Lemon 1"]), ("juice and finely grated zest of 1 lemon", ["Lemon 1"]),
+        ("juice and freshly grated zest of 1 lemon", ["Lemon 1"]), ("juice of 1 lemon, approximately 9 teaspoons", ["Lemon 1"]), ("juice of 1 lemon (around 40ml)", ["Lemon 1"]),
         ("zest of 1 lemon, juice of 2 lemons", ["Lemon 2"]), ("zest of 1 lemon and juice of 1 lemon", ["Lemon 1"]),
     ])
     func juiceOfAFruitListsTheFruit(line: String, foods: [String]) {
