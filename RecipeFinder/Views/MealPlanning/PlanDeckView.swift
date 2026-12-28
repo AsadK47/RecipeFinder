@@ -16,7 +16,6 @@ struct PlanDeckView: View {
     @State private var exitEdge: Edge? = .trailing
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.scenePhase) private var scenePhase
 
     private static let swipeThreshold: CGFloat = 110
 
@@ -49,14 +48,7 @@ struct PlanDeckView: View {
         .accessibilityAddTraits(.isModal)
         .accessibilityIdentifier("planDeck")
         // Left open across midnight: the night on screen is over, so move to tonight (Inbox 🟡 2026-12-13).
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { dropPastNights() }
-        }
-        .task {
-            for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in () }) {
-                dropPastNights()
-            }
-        }
+        .onReturnOrNewDay(perform: dropPastNights)
     }
 
     private func dropPastNights() {

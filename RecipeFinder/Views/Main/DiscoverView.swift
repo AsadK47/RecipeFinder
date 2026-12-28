@@ -10,7 +10,6 @@ struct DiscoverView: View {
     @Environment(\.recipeStore) private var recipeStore
     @Environment(\.mealPlanning) private var mealPlanning
     @Environment(\.kitchen) private var kitchen
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.foodPreferences) private var foodPreferences
 
     /// Pushes the recipe with cooking mode already up, so finishing lands on its detail (Made it, rating).
@@ -82,16 +81,8 @@ struct DiscoverView: View {
             showsEverything = false
             updateFeed()
         }
-        // Back after midnight: tonight is a new day's dinner.
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { refreshTonight() }
-        }
-        // Left open across midnight (or the clock/time zone changes the day): yesterday's dinner mustn't linger (#35).
-        .task {
-            for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in () }) {
-                refreshTonight()
-            }
-        }
+        // Back after midnight, left open across it, or the clock changes the day: yesterday's dinner mustn't linger (#35).
+        .onReturnOrNewDay(perform: refreshTonight)
     }
 
     private var scroll: some View {
