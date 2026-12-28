@@ -19,7 +19,7 @@ extension PersistenceController {
         ]
 
         do {
-            let results = try context.fetch(fetchRequest)
+            let results = try readRows(context, fetchRequest)
             persistenceLogger.debug("✅ Fetched \(results.count) recipes from database")
             return results.compactMap(Self.mapToRecipeModel)
         } catch {
@@ -32,6 +32,7 @@ extension PersistenceController {
     func fetchRecipesAsync() async -> [RecipeModel] {
         guard ensureStoreIsReady() else { return [] }
         let container = self.container
+        let readRows = self.readRows
         return await withCheckedContinuation { continuation in
             container.performBackgroundTask { context in
                 let request = NSFetchRequest<NSManagedObject>(entityName: Entity.recipe)
@@ -43,7 +44,7 @@ extension PersistenceController {
                     )
                 ]
                 do {
-                    let results = try context.fetch(request)
+                    let results = try readRows(context, request)
                     continuation.resume(returning: results.compactMap(Self.mapToRecipeModel))
                 } catch {
                     persistenceLogger.error("❌ Async recipe fetch failed: \(error.localizedDescription)")

@@ -58,6 +58,8 @@ final class RecipeStore: RecipeStoring {
     @ObservationIgnored private var editedSampleIDs: Set<UUID> = []
     static let editedSampleIDsKey = "editedSampleIDs"
     private(set) var isLoading = true
+    /// Loading gave up before the library was ever read: the screens offer Try again, not "No recipes yet".
+    private(set) var couldNotReadLibrary = false
     var holdsWholeLibrary: Bool {
         Self.holdsWholeLibrary(
             loaded: !isLoading && persistence.isStoreLoaded,
