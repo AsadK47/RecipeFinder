@@ -531,12 +531,12 @@ enum CategoryClassifier {
 
     /// The "halloumi" of "honey halloumi", "salt and pepper halloumi with chilli sauce" or "Honey & Co halloumi with walnuts": what's
     /// before the cheese or eggs is a flavour or a brand, unless a joining word says it's a food of its own ("tomato ketchup and eggs",
-    /// "masala for paneer", "noodles without egg").
+    /// "noodles without egg").
     private static func flavouredChilledFood(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
         guard let chilled = words.firstIndex(where: chilledFoods.contains) else { return nil }
         let before = Array(words[..<chilled])
         // Beside an "and", an "or" is a choice of flavour or number ("olive oil and 1 or 2 eggs"), so the eggs are still bought.
-        let notFlavour = before.contains("and") ? packingOpeners : packingOpeners.union(["for", "or", "without"])
+        let notFlavour = before.contains("and") ? packingOpeners : packingOpeners.union(["or", "without"])
         guard let last = before.last, last != "and", notFlavour.isDisjoint(with: before), !isSoldToKeep(before) else { return nil }
         // "Tomato and basil brie with walnuts" files as fresh food anyway, with a date as short.
         if words.last != "sauce", words.last != "paste",
