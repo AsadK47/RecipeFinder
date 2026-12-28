@@ -22,7 +22,7 @@ enum SeasoningLine {
                       "chilli powder", "chili powder", "chilli flakes", "chili flakes", "red pepper flakes", "garlic salt",
                       "garam masala", "curry powder", "mixed herbs", "mixed spice", "italian seasoning", "msg",
                       "oil", "olive oil", "vegetable oil", "sunflower oil", "rapeseed oil", "canola oil", "sesame oil", "butter",
-                      "sugar", "brown sugar", "caster sugar", "soy sauce", "lemon juice", "lime juice", garlic]),
+                      "sugar", "brown sugar", "caster sugar", "soy sauce", "lemon juice", "lime juice", garlic] + produce),
         ]
         // Longest first, so "garlic salt" isn't salt.
         return listed.flatMap { kind, names in names.map { (IngredientWordMatcher.words(in: $0), kind) } }
@@ -35,8 +35,11 @@ enum SeasoningLine {
         "minced", "peeled", "sliced", "grated",
     ]
     private static let garlic = "garlic"
+    /// Not seasonings, but often in a line of them: "lemon, salt and pepper". "White onion" is a word and an onion.
+    private static let onions = ["", "red ", "brown ", "yellow ", "spring "].flatMap { ["\($0)onion", "\($0)onions"] }
+    private static let produce = onions + ["lemon", "lemons", "lime", "limes"]
     /// Bought by the piece, so a number beside them is how many. Any other counted food may be the vegetable: "salt, paprika, 1 pepper".
-    private static let counted: Set<[String]> = [[garlic], ["bay", "leaf"], ["bay", "leaves"]]
+    private static let counted = Set(([garlic, "bay leaf", "bay leaves"] + produce).map { IngredientWordMatcher.words(in: $0) })
     private static let sizes: Set<String> = ["small", "medium", "large"]
     /// "Garlic and onion powder" is two powders; with a comma ("garlic, onion powder") or a cut ("minced garlic and onion powder") the garlic is fresh.
     private static let sharedPowder =
@@ -63,10 +66,15 @@ enum SeasoningLine {
         let line = unnoted.replacingOccurrences(of: "[,;&+]", with: " and ", options: .regularExpression)
         // A slash is "or" as often as "and".
         guard line.range(of: #"[a-z)]\s*/"#, options: .regularExpression) == nil else { return nil }
+        // The split would read ".5 onion" as five.
+        guard line.range(of: #"(?<!\d)\.\d"#, options: .regularExpression) == nil else { return nil }
         let parts = withBothPeppers(IngredientWordMatcher.words(in: line).split { joiners.contains($0) }.map { Array($0) })
         guard parts.count > 1 else { return nil }
         // "Garlic, cloves" is the garlic, not the spice.
         guard !parts.contains(where: { $0.contains(garlic) && dryGarlicWords.isDisjoint(with: $0) }) || !parts.contains(where: isBareCloves) else { return nil }
+        // "Onion, pepper and garlic": without salt, the pepper may be the vegetable.
+        guard !parts.contains(["pepper"]) || parts.contains(where: { $0.contains("salt") && !$0.contains(garlic) })
+                || !parts.contains(where: { $0.contains("onion") || $0.contains("onions") }) else { return nil }
 
         var names: Set<String> = [], seasonings: [Food] = []
         var lead: Lead?
@@ -173,14 +181,14 @@ enum SeasoningLine {
         return NumberText.joiningDashedFractions(line)
             .replacingOccurrences(of: #"(\d) +(?=[\#(glyphs)])"#, with: "$1", options: .regularExpression)
             // For the counted foods alone: "1/2 of a pepper" may be the vegetable.
-            .replacingOccurrences(of: #"([\#(glyphs)])(?: of)? an?(?= (?:\w+ )?(?:garlic|cloves?|heads?|bulbs?|bay)\b)"#, with: "$1", options: .regularExpression)
+            .replacingOccurrences(of: #"([\#(glyphs)])(?: of)? an?(?= (?:\w+ )?(?:garlic|cloves?|heads?|bulbs?|bay|onions?|lemons?|limes?)\b)"#, with: "$1", options: .regularExpression)
             .replacingOccurrences(of: #"(?<![\w./-]|\d,)\#(number)\s*(?:[-–—]|\bto\b|\bor\b)\s*(?=\#(number)(?!\d|[.,/-]\d))"#, with: "",
                                   options: .regularExpression)
     }
 
-    /// 1.5 for "1½", 1 for "a"; nil for a word that isn't a number alone.
+    /// 1.5 for "1½", 1 for "a" and "an"; nil for a word that isn't a number alone.
     private static func number(_ word: String) -> Double? {
-        if word == "a" { return 1 }
+        if word == "a" || word == "an" { return 1 }
         guard let last = word.last, let part = NumberText.fractionValues[last] else { return Int(word).map(Double.init) }
         return word.count == 1 ? part : Int(word.dropLast()).map { Double($0) + part }
     }

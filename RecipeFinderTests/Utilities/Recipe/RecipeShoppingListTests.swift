@@ -713,7 +713,7 @@ import Foundation
     @Test("A line with more than salt and pepper lists as one food", arguments: [
         "salt and pepper chicken", "salt & pepper halloumi", "salt and pepper crisps", "salt and pepper seasoning", "salt and red pepper",
         "salt and bell pepper", "salt and peppers", "salt and pepper to taste paprika", "salt and cayenne pepper", "salt or pepper",
-        "salt and black or white pepper", "garlic salt and pepper", "unsalted butter and pepper", "salt and vinegar", "lemon, salt and pepper",
+        "salt and black or white pepper", "garlic salt and pepper", "unsalted butter and pepper", "salt and vinegar", "lemon zest, salt and pepper",
         "salt and pink peppercorns", "salt", "black pepper", "lemon pepper salt",
         "pepper flakes and salt", "salt and pepper flakes", "salt and pepper to season the chicken", "salt and pepper mix",
         "salted butter and pepper", "salt and pepper with paprika", "salt pepper",
@@ -965,14 +965,14 @@ import Foundation
         ("lemon, salt and pepper", ["Lemon 1", "Salt 1", "Black Pepper 1"]),
         ("salt, pepper and 1 onion", ["Salt 1", "Black Pepper 1", "Onion 1"]),
         ("salt, pepper and an onion", ["Salt 1", "Black Pepper 1", "Onion 1"]),
-        ("salt, pepper and two onions", ["Salt 1", "Black Pepper 1", "Onion 2"]),
+        ("salt, pepper and two onions", ["Salt 1", "Black Pepper 1", "Onions 2"]),
         ("salt, pepper and half an onion", ["Salt 1", "Black Pepper 1", "Onion 1"]),
         ("salt, pepper, 1/2 of a red onion", ["Salt 1", "Black Pepper 1", "Red Onion 1"]),
-        ("salt, pepper, 2 large onions, finely chopped", ["Salt 1", "Black Pepper 1", "Onion 2"]),
-        ("olive oil, 2-3 lemons", ["Olive Oil 1", "Lemon 3"]),
-        ("2 limes, salt", ["Lime 2", "Salt 1"]),
+        ("salt, pepper, 2 large onions, finely chopped", ["Salt 1", "Black Pepper 1", "Onions 2"]),
+        ("olive oil, 2-3 lemons", ["Olive Oil 1", "Lemons 3"]),
+        ("2 limes, salt", ["Limes 2", "Salt 1"]),
         ("onion, garlic, salt", ["Onion 1", "Garlic 1", "Salt 1"]),
-        ("salt, pepper, 4 spring onions", ["Salt 1", "Black Pepper 1", "Spring Onion 4"]),
+        ("salt, pepper, 4 spring onions", ["Salt 1", "Black Pepper 1", "Spring Onions 4"]),
         ("onion, black pepper", ["Onion 1", "Black Pepper 1"]),
     ])
     func produceAmongSeasoningsIsListed(line: String, foods: [String]) {
@@ -995,7 +995,7 @@ import Foundation
 
     /// "Pepper" beside an onion and no salt may be the vegetable; the rest are other foods, flavours or a part of the fruit.
     @Test("A line where the onion or lemon isn't clearly one to buy lists as before", arguments: [
-        "onion, pepper", "onion, pepper and garlic", "olive oil, red onion, pepper", "salt, pepper and lemon zest", "salt, pepper and juice of 1 lemon", "salt, pepper and lemon wedges",
+        "onion, pepper", "onion, pepper and garlic", "onion, pepper, garlic salt", "olive oil, red onion, pepper", "salt, pepper and lemon zest", "salt, pepper and juice of 1 lemon", "salt, pepper and lemon wedges",
         "salt, pepper and onion gravy", "salt, pepper and pickled onions", "salt, lemon pepper", "salt, onion salt", "butter, lemon thyme", "salt, pepper and 100g onion",
         "salt, pepper and 2 lemons or limes", "salt, pepper and .5 onion", "salt, pepper and .5 garlic clove", "onion and garlic", "lemon and lime, optional", "1 onion, finely chopped", "onion, red onion",
     ])
