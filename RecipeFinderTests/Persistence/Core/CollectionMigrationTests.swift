@@ -8,6 +8,7 @@ import Foundation
 final class InMemoryCollectionStore: CollectionStoring {
     var collections: [RecipeCollection]
     var failWrites = false
+    var failNextReplace = false
     var failReads = false
     /// Accepts writes but silently keeps nothing, so the re-read check is what catches it.
     var dropWrites = false
@@ -21,8 +22,17 @@ final class InMemoryCollectionStore: CollectionStoring {
     }
 
     func replaceCollections(with replacement: [RecipeCollection]) throws {
-        if failWrites { throw CollectionStoreError.storeUnavailable }
+        if failWrites || failNextReplace {
+            failNextReplace = false
+            throw CollectionStoreError.storeUnavailable
+        }
         if !dropWrites { collections = replacement }
+    }
+
+    func repairUnreadableLists(from source: [RecipeCollection]) throws {
+        if failWrites { throw CollectionStoreError.storeUnavailable }
+        collections = BackupMerge.fillingLists(unreadableListIDs, in: collections, from: source)
+        unreadableListIDs.subtract(source.filter { !$0.recipeIDs.isEmpty }.map(\.id))
     }
 }
 
@@ -460,6 +470,45 @@ final class InMemoryCollectionStore: CollectionStoring {
         store.failWrites = false
         store.collections[1].name = "Cakes"   // renamed on another device
         #expect(manager(store).collections.map(\.name) == ["Soups", "Cakes"])
+    }
+
+    /// When a load can't use the store, the app runs on the kept copy, which may lack another device's collections.
+    @Test func aRepairAfterAFailedLoadKeepsCollectionsTheKeptCopyLacks() {
+        var damaged = soups
+        damaged.recipeIDs = []
+        let store = InMemoryCollectionStore([damaged, baking])
+        store.unreadableListIDs = [soups.id]
+        store.failNextReplace = true
+        writeBlob([soups])
+        storage.set(true, forKey: SyncPreference.key)
+        // One rename keeps the kept copy different from the store, so the load has to write.
+        store.collections[0].name = "Old soups"
+
+        #expect(manager(store).collections == [soups])
+
+        #expect(!store.failNextReplace)
+        #expect(store.collections.map(\.id) == [soups.id, baking.id])
+        #expect(store.collections.map(\.recipeIDs) == [soups.recipeIDs, baking.recipeIDs])
+    }
+
+    /// iCloud duplicates can both be damaged: both are repaired where they are.
+    @Test func aRepairUpdatesRowsInPlace() throws {
+        let (store, context) = try damagedStore(Data("not json".utf8))
+        let entity = try #require(NSEntityDescription.entity(forEntityName: CoreDataCollectionStore.entityName, in: context))
+        let second = NSManagedObject(entity: entity, insertInto: context)
+        second.setValue(soups.id, forKey: "id")
+        second.setValue(Int32(5), forKey: "sortOrder")
+        try context.save()
+        let request = NSFetchRequest<NSManagedObject>(entityName: CoreDataCollectionStore.entityName)
+        let rowsBefore = Set(try context.fetch(request).map(\.objectID))
+        #expect(try store.fetchCollections().count == 3)
+
+        try store.repairUnreadableLists(from: [soups])
+
+        #expect(Set(try context.fetch(request).map(\.objectID)) == rowsBefore)
+        #expect(!context.hasChanges)
+        #expect(store.unreadableListIDs.isEmpty)
+        #expect(try store.fetchCollections().map(\.recipeIDs) == [soups.recipeIDs, baking.recipeIDs, soups.recipeIDs])
     }
 
     /// Nothing on this device can repair it, but a later save must not store it as empty, here or on other devices.

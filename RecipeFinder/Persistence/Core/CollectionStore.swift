@@ -13,6 +13,9 @@ protocol CollectionStoring: StoreFileIdentifying {
     /// Makes the store hold exactly these collections, in this order. An unreadable list stays as it is until there
     /// are recipes to put in its place.
     func replaceCollections(with collections: [RecipeCollection]) throws
+    /// Writes the recipe lists of `collections` over the unreadable ones and touches nothing else, so it's safe with a
+    /// list that lacks some of the store's collections.
+    func repairUnreadableLists(from collections: [RecipeCollection]) throws
 }
 
 enum CollectionStoreError: LocalizedError {
@@ -111,6 +114,24 @@ final class CoreDataCollectionStore: CollectionStoring {
             context.rollback()
             throw error
         }
+    }
+
+    func repairUnreadableLists(from collections: [RecipeCollection]) throws {
+        let context = try readyContext()
+        let decoder = JSONDecoder()
+        let encoder = JSONEncoder()
+        do {
+            for row in try fetchRows(in: context) where Self.recipeIDs(in: row, decoder: decoder) == nil {
+                guard let id = row.value(forKey: "id") as? UUID,
+                      let match = collections.first(where: { $0.id == id }), !match.recipeIDs.isEmpty else { continue }
+                row.setValue(try encoder.encode(match.recipeIDs), forKey: "recipeIDs")
+            }
+            if context.hasChanges { try context.save() }
+        } catch {
+            context.rollback()
+            throw error
+        }
+        unreadableListIDs.subtract(collections.filter { !$0.recipeIDs.isEmpty }.map(\.id))
     }
 
     /// Returns the collections whose unreadable list was left as it is.

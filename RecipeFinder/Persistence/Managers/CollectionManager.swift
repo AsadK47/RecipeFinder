@@ -87,9 +87,9 @@ final class CollectionManager: CollectionManaging {
         let filledIn = collections.contains { !$0.recipeIDs.isEmpty && store.unreadableListIDs.contains($0.id) }
         guard filledIn else { return }
         do {
-            // Not through `mirror`: a failed save there would mark the whole kept copy as newer than the store, and it
-            // would undo other devices' edits. The next load tries again.
-            try store.replaceCollections(with: collections)
+            // Lists alone, not a save: `collections` may be the kept copy, which can lack other devices' collections
+            // and edits. If it fails, the next load tries again.
+            try store.repairUnreadableLists(from: collections)
         } catch {
             logger.error("❌ Couldn't store a repaired recipe list: \(error.localizedDescription)")
         }
