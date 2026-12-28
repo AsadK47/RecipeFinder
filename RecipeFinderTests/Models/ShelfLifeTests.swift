@@ -324,6 +324,14 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
     }
 
+    @Test("Flavoured cheese and eggs keep a week when cooked, sold by weight or beside another food", arguments: [
+        "Salt & Pepper Boiled Eggs", "Salt & Pepper Halloumi 225g", "Salt & Pepper Feta And Olives",
+    ])
+    func flavouredFoodCookedWeighedOrJoinedKeepsAWeek(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(shelfLife.days(name: name, category: "Dairy & Eggs") == 7)
+    }
+
     @Test("Cupboard food with an \"and\" before eggs or cheese keeps its months when it's what is bought", arguments: [
         "Rice Vinegar And Eggs", "Olive Oil & Feta", "Salt & Pepper Egg Noodles", "Salt & Pepper Pickled Eggs",
         "Salt & Pepper Dried Egg", "Salt & Pepper Halloumi (Jar)", "Salt & Pepper Egg Fried Rice", "Salt & Pepper Halloumi Seasoning",
