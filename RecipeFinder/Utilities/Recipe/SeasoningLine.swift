@@ -68,12 +68,14 @@ enum SeasoningLine {
         RecipeShoppingList.item(from: Ingredient(baseQuantity: 0, unit: "", name: food))?.name
     }
 
-    /// Each food by its own words ("light soy sauce"): three or more, or two with a comma between them; nil for any other line.
+    /// Each food by its own words ("light soy sauce"): three or more, two with a comma between them, or the one fruit of a juice
+    /// ("juice of 1 lemon"); nil for any other line.
     /// `hasAmount` when the recipe gives the line an amount of its own.
     static func seasonings(in written: String, hasAmount: Bool = false) -> [Food]? {
         // First, because every food comes through here and few name several.
         let lowercased = written.lowercased()
-        guard lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
+        let opensWithJuice = opensWithJuice(lowercased)
+        guard opensWithJuice || lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
         let unnoted = withAmountsAsOneWord(SaltAndPepper.withoutUse(lowercased))
             .replacingOccurrences(of: sharedPowder, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: sharedJuice, with: "$1 $3 and $2 $3", options: .regularExpression)
@@ -82,7 +84,7 @@ enum SeasoningLine {
         // A slash is "or" as often as "and".
         guard line.range(of: #"[a-z)]\s*/"#, options: .regularExpression) == nil else { return nil }
         let parts = withBothOnions(withBothPeppers(IngredientWordMatcher.words(in: line).split { joiners.contains($0) }.map { Array($0) }), hasAmount: hasAmount)
-        guard parts.count > 1 else { return nil }
+        guard parts.count > 1 || opensWithJuice else { return nil }
         // "Garlic, cloves" is the garlic, not the spice.
         guard !parts.contains(where: { $0.contains(garlic) && dryGarlicWords.isDisjoint(with: $0) }) || !parts.contains(where: isBareCloves) else { return nil }
         // The cut alone, or it's the next food's: "pepper, sliced lemon".
@@ -105,12 +107,15 @@ enum SeasoningLine {
             // The zest of one lemon and the juice of two come from two.
             if let first = seasonings[place].count, let count = food.count, seasonings[place].unit == food.unit { seasonings[place].count = max(first, count) }
         }
+        if seasonings.count == 1 { return opensWithJuice ? seasonings : nil }
         return seasonings.count > 2 || (seasonings.count == 2 && areApart(seasonings.map(\.name), in: unnoted)) ? seasonings : nil
     }
 
     /// Whether `written` starts with the juice or zest of a fruit, so an amount before it ("60 ml juice of 2 lemons") isn't the fruit's.
     static func opensWithJuice(_ written: String) -> Bool {
-        written.range(of: #"^\s*(?:(?:the|freshly|finely|grated|squeezed) )*(?:juice|zest)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+        // The search is slow, and every food comes through here.
+        guard ["juice", "zest"].contains(where: { written.localizedCaseInsensitiveContains($0) }) else { return false }
+        return written.range(of: #"^\s*(?:(?:the|freshly|finely|grated|squeezed) )*(?:juice|zest)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// Whether two foods are two things to buy. Joined by "and" alone they may be the flavours of one, and a buy name keeps both; one that

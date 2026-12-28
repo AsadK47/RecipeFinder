@@ -40,7 +40,7 @@ enum RecipeShoppingList {
         linesApart(from: written, scaleFactor: scaleFactor) ?? [written].compactMap { item(from: $0, scaleFactor: scaleFactor) }
     }
 
-    /// The lines of an ingredient that names several things to buy; nil when it's one.
+    /// The lines of an ingredient that names several things to buy, or the fruit a juice comes from; nil when it's one to list as written.
     static func linesApart(from written: Ingredient, scaleFactor: Double = 1) -> [Line]? {
         if let pair = SaltAndPepper.names(in: written.name) {
             return pair.compactMap { item(from: Ingredient(baseQuantity: 0, unit: "", name: $0)) }
