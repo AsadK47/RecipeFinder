@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Backups wait until your recipes are loaded · 0c991d3c
+- For you: if your iPhone can't read your recipes for a moment, Export backup and Import backup now stop, tell you, and leave your library as it is, so you can try again with everything safe.
+- Behind the build: new checks showed the old code saving an empty backup and replacing a rating and notes, then passed on the new code, and two reviews read the change before it shipped.
+
 ## 2026-12-28 · Honey halloumi keeps its own date · 0d3f9e7e
 - For you: "honey halloumi", "black pepper halloumi", "sesame paneer" and "salt & pepper halloumi fries" now sit with the dairy and eggs in Groceries and get about a week At home, so "Use soon" reminds you in time.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "olive oil and 1 or 2 eggs" getting a year before it shipped.
