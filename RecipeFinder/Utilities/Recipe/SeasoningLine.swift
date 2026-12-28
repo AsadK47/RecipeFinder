@@ -37,13 +37,15 @@ enum SeasoningLine {
     private static let garlic = "garlic"
     /// Not seasonings, but often in a line of them: "lemon, salt and pepper". "White onion" is a word and an onion.
     private static let onions = ["", "red ", "brown ", "yellow ", "spring "].flatMap { ["\($0)onion", "\($0)onions"] }
+    private static let onionWords: Set<String> = ["onion", "onions"]
     private static let produce = onions + ["lemon", "lemons", "lime", "limes"]
     /// Bought by the piece, so a number beside them is how many. Any other counted food may be the vegetable: "salt, paprika, 1 pepper".
     private static let counted = Set(([garlic, "bay leaf", "bay leaves"] + produce).map { IngredientWordMatcher.words(in: $0) })
-    private static let sizes: Set<String> = ["small", "medium", "large"]
+    private static let sizes: Set<String> = ["small", "medium", "large", "extra"]
     /// "Garlic and onion powder" is two powders; with a comma ("garlic, onion powder") or a cut ("minced garlic and onion powder") the garlic is fresh.
     private static let sharedPowder =
-        #"(?<!\b(?:fresh|minced|crushed|chopped|sliced|grated|peeled) )\b(garlic|onion|chill?i)\s*(?:\band\b|[&+])\s*(?!\1)(garlic|onion|chill?i) (powder|granules)\b"#
+        #"(?<!\b(?:fresh|minced|crushed|chopped|sliced|grated|peeled) )\b(garlic|onion|chill?i)\s*(?:\band\b|[&+])\s*(?!\1)(garlic|onion|chill?i) (powder|granules|salt)\b"#
+    private static let sharedJuice = #"\b(lemon|lime)\s*(?:\band\b|[&+])\s*(?!\1)(lemon|lime) (juice)\b"#
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
     private static let countingWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
@@ -63,18 +65,17 @@ enum SeasoningLine {
         guard lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
         let unnoted = withAmountsAsOneWord(SaltAndPepper.withoutUse(lowercased))
             .replacingOccurrences(of: sharedPowder, with: "$1 $3 and $2 $3", options: .regularExpression)
+            .replacingOccurrences(of: sharedJuice, with: "$1 $3 and $2 $3", options: .regularExpression)
         let line = unnoted.replacingOccurrences(of: "[,;&+]", with: " and ", options: .regularExpression)
         // A slash is "or" as often as "and".
         guard line.range(of: #"[a-z)]\s*/"#, options: .regularExpression) == nil else { return nil }
-        // The split would read ".5 onion" as five.
-        guard line.range(of: #"(?<!\d)\.\d"#, options: .regularExpression) == nil else { return nil }
         let parts = withBothPeppers(IngredientWordMatcher.words(in: line).split { joiners.contains($0) }.map { Array($0) })
         guard parts.count > 1 else { return nil }
         // "Garlic, cloves" is the garlic, not the spice.
         guard !parts.contains(where: { $0.contains(garlic) && dryGarlicWords.isDisjoint(with: $0) }) || !parts.contains(where: isBareCloves) else { return nil }
         // "Onion, pepper and garlic": without salt, the pepper may be the vegetable.
         guard !parts.contains(["pepper"]) || parts.contains(where: { $0.contains("salt") && !$0.contains(garlic) })
-                || !parts.contains(where: { $0.contains("onion") || $0.contains("onions") }) else { return nil }
+                || !parts.contains(where: { !onionWords.isDisjoint(with: $0) && dryGarlicWords.isDisjoint(with: $0) }) else { return nil }
 
         var names: Set<String> = [], seasonings: [Food] = []
         var lead: Lead?
@@ -158,6 +159,13 @@ enum SeasoningLine {
     private static func withAmountsAsOneWord(_ line: String) -> String {
         let glyphs = NumberText.fractionGlyphString
         var line = NumberText.plain(line)
+        // The split would read ".5 onion" as five; "0.3" is two words, so no count.
+        if line.contains(".") {
+            for (decimal, glyph) in [("5", "½"), ("25", "¼"), ("75", "¾")] {
+                line = line.replacingOccurrences(of: #"(?<![\w.])\.\#(decimal)(?!\d)"#, with: glyph, options: .regularExpression)
+            }
+            line = line.replacingOccurrences(of: #"(?<![\w.])\.(?=\d)"#, with: "0.", options: .regularExpression)
+        }
         // Before the words, or "one/two" would be a half.
         if line.contains("/") {
             for fraction in NumberText.fractions {
@@ -181,7 +189,7 @@ enum SeasoningLine {
         return NumberText.joiningDashedFractions(line)
             .replacingOccurrences(of: #"(\d) +(?=[\#(glyphs)])"#, with: "$1", options: .regularExpression)
             // For the counted foods alone: "1/2 of a pepper" may be the vegetable.
-            .replacingOccurrences(of: #"([\#(glyphs)])(?: of)? an?(?= (?:\w+ )?(?:garlic|cloves?|heads?|bulbs?|bay|onions?|lemons?|limes?)\b)"#, with: "$1", options: .regularExpression)
+            .replacingOccurrences(of: #"([\#(glyphs)])(?: of)? an?(?= (?:\w+ ){0,2}(?:garlic|cloves?|heads?|bulbs?|bay|onions?|lemons?|limes?)\b)"#, with: "$1", options: .regularExpression)
             .replacingOccurrences(of: #"(?<![\w./-]|\d,)\#(number)\s*(?:[-–—]|\bto\b|\bor\b)\s*(?=\#(number)(?!\d|[.,/-]\d))"#, with: "",
                                   options: .regularExpression)
     }

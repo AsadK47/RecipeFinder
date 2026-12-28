@@ -974,6 +974,12 @@ import Foundation
         ("onion, garlic, salt", ["Onion 1", "Garlic 1", "Salt 1"]),
         ("salt, pepper, 4 spring onions", ["Salt 1", "Black Pepper 1", "Spring Onions 4"]),
         ("onion, black pepper", ["Onion 1", "Black Pepper 1"]),
+        ("sea salt, onion, pepper", ["Salt 1", "Onion 1", "Black Pepper 1"]),
+        ("salt, half a lemon, half a lime", ["Salt 1", "Lemon 1", "Lime 1"]),
+        ("salt, half a large red onion", ["Salt 1", "Red Onion 1"]),
+        ("salt, pepper, 1 extra-large onion", ["Salt 1", "Black Pepper 1", "Onion 1"]),
+        ("salt, pepper and .5 onion", ["Salt 1", "Black Pepper 1", "Onion 1"]),
+        ("lemon and lime juice, salt", ["Lemon Juice 1", "Lime Juice 1", "Salt 1"]),
     ])
     func produceAmongSeasoningsIsListed(line: String, foods: [String]) {
         #expect(listed(line) == foods)
@@ -987,6 +993,23 @@ import Foundation
         #expect(listed("\(food), salt and pepper", qty: 2) == listed(food, qty: 2) + ["Salt 1", "Black Pepper 1"])
     }
 
+    @Test("A pepper beside onion powder is the seasoning", arguments: [
+        ("onion powder, garlic powder, pepper", ["Onion Powder 1", "Garlic Powder 1", "Black Pepper 1"]),
+        ("garlic and onion granules, pepper, paprika", ["Garlic Granules 1", "Onion Granules 1", "Black Pepper 1", "Paprika 1"]),
+    ])
+    func pepperBesideOnionPowderIsTheSeasoning(line: String, foods: [String]) {
+        #expect(listed(line) == foods)
+    }
+
+    @Test("A decimal amount doesn't lose the foods beside it", arguments: [
+        ("olive oil, .5 tsp salt, .25 tsp pepper", ["Olive Oil 1", "Salt 1", "Black Pepper 1"]),
+        (".3 tsp salt, pepper, 1.5 tsp paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),
+        ("salt, pepper, .5 garlic clove", ["Salt 1", "Black Pepper 1", "Garlic 1clove"]),
+    ])
+    func aDecimalKeepsEachFood(line: String, foods: [String]) {
+        #expect(listed(line) == foods)
+    }
+
     @Test("A number of onions in the line scales with the recipe")
     func aCountedOnionScales() {
         #expect(RecipeShoppingList.items(from: ing("salt, pepper, half an onion", qty: 0, unit: ""), scaleFactor: 4).map(\.quantity) == [1, 1, 2])
@@ -995,9 +1018,9 @@ import Foundation
 
     /// "Pepper" beside an onion and no salt may be the vegetable; the rest are other foods, flavours or a part of the fruit.
     @Test("A line where the onion or lemon isn't clearly one to buy lists as before", arguments: [
-        "onion, pepper", "onion, pepper and garlic", "onion, pepper, garlic salt", "olive oil, red onion, pepper", "salt, pepper and lemon zest", "salt, pepper and juice of 1 lemon", "salt, pepper and lemon wedges",
+        "onion, pepper", "onion, pepper and garlic", "onion, pepper, garlic salt", "onions, pepper, garlic", "onion and garlic salt, paprika", "olive oil, red onion, pepper", "salt, pepper and lemon zest", "salt, pepper and juice of 1 lemon", "salt, pepper and lemon wedges",
         "salt, pepper and onion gravy", "salt, pepper and pickled onions", "salt, lemon pepper", "salt, onion salt", "butter, lemon thyme", "salt, pepper and 100g onion",
-        "salt, pepper and 2 lemons or limes", "salt, pepper and .5 onion", "salt, pepper and .5 garlic clove", "onion and garlic", "lemon and lime, optional", "1 onion, finely chopped", "onion, red onion",
+        "salt, pepper and 2 lemons or limes", "salt, pepper and .3 onion", "salt, pepper and .3 garlic clove", "onion and garlic", "lemon and lime, optional", "1 onion, finely chopped", "onion, red onion",
     ])
     func anUnclearOnionOrLemonIsntSplit(line: String) {
         #expect(SeasoningLine.seasonings(in: line) == nil)
