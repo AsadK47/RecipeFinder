@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Garlic makes the list too · c08bb226
+- For you: when a recipe says "salt, pepper and 2 garlic cloves" or "salt, pepper, 2 bay leaves" in one line, Groceries now lists each one, with the right number of cloves and leaves.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught ground cloves going missing beside garlic powder before it shipped.
+
 ## 2026-12-28 · Two seasonings, two rows · 3b67f559
 - For you: when a recipe says "salt, paprika" or "butter, plus extra virgin olive oil" in one line, Groceries now lists both, each on its own row.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "2 large pepper, olive oil" turning into black pepper before it shipped.
