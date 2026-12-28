@@ -546,6 +546,8 @@ enum CategoryClassifier {
         guard named.contains(where: ["in", "with", "and"].contains) else {
             // Tofu is dated by `foodsBesideChilledTofu` in any aisle.
             guard let match = chilledFoodNamed(named), match.keyword != "tofu" else { return nil }
+            // "Grated" and "vegan" are no flavour, and the whole name has the better date.
+            if keepingCheeses.contains(match.keyword), mostSpecificMatch(in: before) == nil { return nil }
             return ([match.keyword], match.category, true)
         }
         return chilledFoodInPacking(named)
@@ -562,7 +564,9 @@ enum CategoryClassifier {
         guard !isSoldToKeep(food), let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
               let named = food.indices.last(where: { endsChilledFood($0, in: food) }),
               // A cut or a cooking word last says the rest is a flavour: "halloumi popcorn bites", "mozzarella pesto marinated".
-              food.last.map(isCookedOrCut) == true || !food[(named + 1)...].contains(where: namesCupboardFood) else { return nil }
+              food.last.map(isCookedOrCut) == true || !food[(named + 1)...].contains(where: {
+                  namesCupboardFood($0) || (keepingCheeses.contains(match.keyword) && cheeseSnackWords.contains(EnglishPlural.singular($0)))
+              }) else { return nil }
         return (match.keyword, match.category, food)
     }
 
@@ -689,14 +693,18 @@ enum CategoryClassifier {
         return aisles.contains(aisle)
     }
 
-    private static let chilledFoods: Set<String> = [
-        "brie", "burrata", "camembert", "cheddar", "cottage cheese", "cream cheese", "egg", "eggs", "egg white", "egg yolk", "feta", "fontina",
-        "goat cheese", "gorgonzola", "gouda", "gruyère", "halloumi", "havarti", "labneh", "mascarpone", "mozzarella", "paneer", "parmesan",
-        "pecorino", "provolone", "ricotta", "roquefort", "stilton", "tofu",
+    private static let chilledFoods: Set<String> = keepingCheeses.union([
+        "brie", "burrata", "camembert", "egg", "eggs", "egg white", "egg yolk", "feta", "halloumi", "mascarpone", "mozzarella", "paneer",
+        "ricotta", "tofu",
+    ])
+    /// Cheeses that flavour snacks and sauces, and whose plain name ("grated parmesan", "vegan cheddar") already has a date.
+    private static let keepingCheeses: Set<String> = [
+        "cheddar", "cottage cheese", "cream cheese", "fontina", "goat cheese", "gorgonzola", "gouda", "gruyère", "havarti", "labneh",
+        "parmesan", "pecorino", "provolone", "roquefort", "stilton",
     ]
-    private static let pastaSauceCheeses: Set<String> = [
-        "cheddar", "cream cheese", "goat cheese", "gorgonzola", "mascarpone", "parmesan", "pecorino", "ricotta", "roquefort", "stilton",
-    ]
+    private static let pastaSauceCheeses = keepingCheeses.union(["mascarpone", "ricotta"])
+    /// After a `keepingCheeses` cheese alone: "cheddar twists" are a snack, but "halloumi straws" are the cheese.
+    private static let cheeseSnackWords: Set<String> = ["curl", "risotto", "savoury", "shortbread", "straw", "twist"]
     /// Not sizes or packs, which say nothing of the food: "egg noodles medium", "egg pasta 2 pack".
     private static let chilledFoodCuts: Set<String> = [
         "ball", "bite", "block", "burger", "chunk", "crumble", "cube", "fry", "pearl", "piece", "puff", "round", "skewer", "slice", "stick",
@@ -705,9 +713,9 @@ enum CategoryClassifier {
     /// Cupboard foods named after eggs or cheese that no keyword knows by themselves: "egg tagliatelle", "feta wafers". Not "chips",
     /// since "halloumi chips" are the cheese.
     private static let namedAfterChilledWords = namedAfterTofuWords.subtracting(["chips"]).union([
-        "biscuit", "breadstick", "cannelloni", "crispbread", "crouton", "curl", "fettucine", "gravy", "kit", "lasagne", "masala", "nest", "nuts", "oatcake",
-        "pappardelle", "passata", "popcorn", "pretzel", "replacer", "risotto", "savoury", "shortbread", "spaetzle", "straw", "tagliatelle",
-        "tagliolini", "twist", "vermicelli", "vinaigrette", "wafer",
+        "biscuit", "breadstick", "cannelloni", "crispbread", "crouton", "fettucine", "gravy", "kit", "lasagne", "masala", "nest", "oatcake",
+        "pappardelle", "passata", "popcorn", "pretzel", "replacer", "spaetzle", "tagliatelle", "tagliolini", "vermicelli",
+        "vinaigrette", "wafer",
     ])
     private static let soldToKeepWords: Set<String> = ["dried", "fermented", "pickled", "powder", "powdered", "preserved", "uht"]
     /// Aisles whose food keeps for days, so a line filed there already has a short date.

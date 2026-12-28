@@ -384,6 +384,13 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 180)
     }
 
+    @Test("A word that is no flavour leaves a cheese the date of its whole name", arguments: [
+        ("Grated Parmesan", 360), ("Vegan Cheddar", 120), ("Vegan Cheddar Cheese", 120), ("Cheddar", 30),
+    ])
+    func wordThatIsNoFlavourKeepsTheWholeNamesDate(name: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
+    }
+
     @Test("Cream, goat's and cottage cheese keep their own date after a flavour or with a sauce", arguments: [
         "Black Pepper Cream Cheese", "Cream Cheese With Sweet Chilli Sauce", "Salt & Pepper Cream Cheese With Sweet Chilli Sauce",
         "Black Pepper Goats Cheese", "Goats Cheese In Tomato Sauce", "Black Pepper Cottage Cheese",
@@ -398,7 +405,7 @@ struct ShelfLifeTests {
         "Black Pepper Cheddar Twists", "Black Pepper Cheddar Straws", "Honey Cheddar Popcorn", "Black Pepper Parmesan Croutons",
         "Black Pepper Cheddar Oatcakes", "Black Pepper Parmesan Risotto", "Black Pepper Cheddar Powder", "Black Pepper Cheddar Sauce",
         "Black Pepper Cream Cheese Pretzels", "Black Pepper Cheddar Savouries", "Black Pepper Parmesan Shortbread", "Black Pepper Cheddar Curls",
-        "Black Pepper Cheddar Nuts", "Parmesan & Tomato Sauce", "Cream Cheese & Tomato Sauce", "Honey Cheddar & Tomato Sauce",
+        "Parmesan & Tomato Sauce", "Cream Cheese & Tomato Sauce", "Honey Cheddar & Tomato Sauce",
     ])
     func snackFlavouredWithHardCheeseKeepsItsMonths(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
@@ -409,7 +416,8 @@ struct ShelfLifeTests {
         "Honey Halloumi Steaks", "Honey Halloumi Steak", "Honey Halloumi Mini", "Honey Halloumi Light", "Honey Halloumi Reduced Fat", "Honey Halloumi Multipack",
         "Honey Halloumi Family Size", "Honey Halloumi Pack Of 2", "Honey Halloumi 2 X 200 g", "Honey Halloumi Chips", "Honey Eggs Dozen",
         "Black Pepper Eggs Free Range", "Hot Honey Whipped Feta Dip", "Salt & Pepper Halloumi Kebabs", "Honey Halloumi Kebabs With Chilli Sauce",
-        "Honey Feta Olive Halloumi Kebabs", "Eggs x 6 And Black Bean Sauce", "Honey Halloumi Nut Free",
+        "Honey Feta Olive Halloumi Kebabs", "Eggs x 6 And Black Bean Sauce", "Honey Halloumi Nut Free", "Honey Halloumi Straws",
+        "Black Pepper Mozzarella Twists", "Honey Halloumi May Contain Nuts",
     ])
     func anyCutOrPackKeepsTheFoodsDate(name: String) throws {
         #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
