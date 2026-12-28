@@ -56,6 +56,10 @@ final class PersistenceController {
         return try context.fetch(request)
     }
 
+    /// Saves a recipe write; tests stand in for a full disk.
+    let saveChanges: ContextSaver
+    typealias ContextSaver = @MainActor (NSManagedObjectContext) throws -> Void
+
     /// The open store file's identifier; a fresh file (recovery, reinstall) gets a new one.
     var storeFileID: String? {
         isStoreLoaded ? container.persistentStoreCoordinator.persistentStores.first?.identifier : nil
@@ -105,6 +109,7 @@ final class PersistenceController {
     /// `syncOnWhenOpenedLate`: the sync switch, applied again before a late open (`openLateIfUnlocked`).
     /// `loadStores`: opens the stores; tests pass a stand-in for CloudKit.
     /// `readRows`: reads the library's rows; tests pass one that fails.
+    /// `saveChanges`: saves a recipe write; tests pass one that fails.
     init(
         inMemory: Bool = false,
         storeURL: URL? = nil,
@@ -114,10 +119,12 @@ final class PersistenceController {
         notificationCenter: NotificationCenter = .default,
         syncOnWhenOpenedLate: (@MainActor () -> Bool)? = nil,
         loadStores: @escaping StoreLoader = { $0.loadPersistentStores(completionHandler: $1) },
-        readRows: @escaping RowReader = PersistenceController.fetchRows
+        readRows: @escaping RowReader = PersistenceController.fetchRows,
+        saveChanges: @escaping ContextSaver = { try $0.save() }
     ) {
         self.loadStores = loadStores
         self.readRows = readRows
+        self.saveChanges = saveChanges
         self.isProtectedDataAvailable = isProtectedDataAvailable
         self.syncOnWhenOpenedLate = inMemory ? nil : syncOnWhenOpenedLate
         self.notificationCenter = notificationCenter

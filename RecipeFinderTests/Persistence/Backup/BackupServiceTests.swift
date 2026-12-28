@@ -1,4 +1,5 @@
 import Testing
+import CoreData
 import Foundation
 @testable import RecipeFinder
 
@@ -256,6 +257,67 @@ import Foundation
         #expect(throws: BackupError.unreadLibrary) { try library.service.importData(backup) }
 
         #expect(library.shopping.items.isEmpty)
+    }
+
+    // MARK: - A restore that can't save
+
+    /// Lets `remaining` saves through, then fails like a full disk.
+    @MainActor final class LimitedSaves {
+        var remaining = Int.max
+
+        func save(_ context: NSManagedObjectContext) throws {
+            guard remaining > 0 else { throw CocoaError(.fileWriteOutOfSpace) }
+            remaining -= 1
+            try context.save()
+        }
+    }
+
+    /// A library holding an unrated Soup, and a backup with the same Soup rated 4, two more recipes and a grocery.
+    private static func soupLibrary(saves: LimitedSaves) throws -> (persistence: PersistenceController, soup: UUID, backup: Data) {
+        let persistence = PersistenceController(inMemory: true, saveChanges: saves.save)
+        let soup = Self.recipe("Soup")
+        #expect(persistence.saveRecipeModel(soup))
+        let backup = try BackupCodec.encode(BackupArchive(
+            recipes: [TestFixtures.recipe(id: soup.id, name: "Soup", rating: 4), Self.recipe("Stew"), Self.recipe("Pie")],
+            shoppingList: [ShoppingListModel(name: "Milk")]
+        ))
+        return (persistence, soup.id, backup)
+    }
+
+    /// It used to say "Backup restored" with the recipes missing.
+    @Test func restore_thatCantSave_saysSoAndChangesNothing_thenWorksWithSpaceAgain() throws {
+        let saves = LimitedSaves()
+        let (persistence, soup, backup) = try Self.soupLibrary(saves: saves)
+        let library = try BackupGoldenContractTests.Library(persistence: persistence)
+        saves.remaining = 0
+
+        #expect(throws: BackupError.unsavedRecipes) { try library.service.importData(backup) }
+
+        #expect(persistence.fetchRecipes().map(\.name) == ["Soup"])
+        #expect(persistence.fetchRecipe(withId: soup)?.rating == 0)
+        #expect(library.shopping.items.isEmpty)
+        // Nothing half-restored is left to ride along with the next save.
+        #expect(persistence.container.viewContext.hasChanges == false)
+
+        saves.remaining = .max
+        try library.service.importData(backup)
+
+        #expect(persistence.fetchRecipes().map(\.name) == ["Pie", "Soup", "Stew"])
+        #expect(persistence.fetchRecipe(withId: soup)?.rating == 4)
+        #expect(library.shopping.items.map(\.name) == ["Milk"])
+    }
+
+    /// One save, so a disk that fills up part-way can't leave part of the backup behind.
+    @Test func restore_savesEveryRecipeTogether() throws {
+        let saves = LimitedSaves()
+        let (persistence, soup, backup) = try Self.soupLibrary(saves: saves)
+        let library = try BackupGoldenContractTests.Library(persistence: persistence)
+        saves.remaining = 1
+
+        try library.service.importData(backup)
+
+        #expect(persistence.fetchRecipes().map(\.name) == ["Pie", "Soup", "Stew"])
+        #expect(persistence.fetchRecipe(withId: soup)?.rating == 4)
     }
 
     @Test func export_ofAnEmptyLibrary_stillMakesABackup() throws {

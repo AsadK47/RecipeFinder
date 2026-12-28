@@ -76,6 +76,8 @@ enum BackupError: LocalizedError, Equatable {
     case corruptedData
     /// The recipes on this device couldn't be read, so an export would miss them and a restore could overwrite them.
     case unreadLibrary
+    /// The backup's recipes couldn't be written (a full disk), so none of them were.
+    case unsavedRecipes
 
     var errorDescription: String? {
         switch self {
@@ -85,6 +87,8 @@ enum BackupError: LocalizedError, Equatable {
             return "This file isn't a valid RecipeFinder backup, or it's damaged."
         case .unreadLibrary:
             return "Couldn't load your recipes, so nothing was saved or changed. Close RecipeFinder, open it again and try once more."
+        case .unsavedRecipes:
+            return "Couldn't save the recipes in this backup, so your library is as it was. Keep the file, make sure your device has free space and try again."
         }
     }
 }

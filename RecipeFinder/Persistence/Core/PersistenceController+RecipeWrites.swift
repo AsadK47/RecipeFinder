@@ -25,7 +25,7 @@ extension PersistenceController {
         guard Self.populate(recipe, from: parameters) else { return false }
 
         do {
-            try context.save()
+            try saveChanges(context)
             persistenceLogger.debug("✅ Recipe '\(parameters.name)' saved successfully")
 
             BadgeManager.shared.checkAndUnlockBadges(recipeCount: fetchCollectedRecipeCount())
@@ -157,7 +157,7 @@ extension PersistenceController {
                 managedRecipe.setValue(recipe.imageName, forKey: RecipeKey.imageName)
             }
 
-            try context.save()
+            try saveChanges(context)
             persistenceLogger.debug("✅ Recipe '\(recipe.name)' updated successfully")
             return true
         } catch {
