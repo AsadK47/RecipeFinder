@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Juice of a lemon means a lemon · d43051ab
+- For you: when a recipe says "juice of 1 lemon" or "zest of 2 limes", Groceries now lists the lemons or limes to buy, with the right number.
+- Behind the build: the new checks failed on the old code before passing on the new, and reviews caught "juice of 2 lemons (6 tbsp.)" listing one lemon before it shipped.
+
 ## 2026-12-28 · Bunches, weights and squeezed lemons · 6cda3331
 - For you: when a recipe says "salt, pepper, juice of 1 lemon", "salt, 1 bunch spring onions" or "salt, 200g onions" in one line, Groceries now lists each food, with the right number, bunch or weight.
 - Behind the build: the new checks failed on the old code before passing on the new, and reviews caught a kilo of red and white onions being counted wrongly before it shipped.
