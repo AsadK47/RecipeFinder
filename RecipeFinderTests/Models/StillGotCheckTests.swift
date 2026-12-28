@@ -90,6 +90,14 @@ struct StillGotCheckTests {
         #expect(result.first?.needs == [need("Garlic", 3, "clove")])
     }
 
+    /// It covers both in the plan, so without asking, an old one would keep them off the list for good.
+    @Test("Asks about a \"Salt And Pepper\" row when the plan needs either", arguments: ["Salt", "Black Pepper"])
+    func anOldSaltAndPepperRowIsAskedAbout(name: String) {
+        let result = check([need(name)], [atHome("Salt And Pepper", "Dried Spices & Seasonings", daysAgo: 4_000)])
+
+        #expect(result.first?.needs == [need(name)])
+    }
+
     @Test("Doesn't ask about garlic when tracked garlic cloves cover it")
     func trackedGarlicClovesAnswerForGarlic() {
         let result = StillGotCheck(summary: summary([need("Garlic", 3, "clove")]), kitchenItems: [atHome("Garlic", "Vegetables", daysAgo: 60)],

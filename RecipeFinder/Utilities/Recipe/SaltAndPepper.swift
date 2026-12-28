@@ -6,24 +6,28 @@ enum SaltAndPepper {
     /// How a recipe says which salt; in this pair any salt will do, so it lists as "Salt".
     private static let saltWords: Set<String> = [
         "sea", "kosher", "flaky", "flaked", "table", "rock", "himalayan", "pink", "maldon", "cooking", "fine", "finely", "ground", "coarse",
+        "freshly", "celtic", "iodised", "iodized", "diamond", "crystal",
     ]
     /// How a recipe says which pepper. Closed on purpose: "red", "cayenne" and "bell" pepper are other foods.
     private static let pepperWords: Set<String> = [
-        "freshly", "fresh", "ground", "cracked", "milled", "crushed", "coarsely", "finely", "coarse", "fine", "black", "white",
+        "freshly", "fresh", "ground", "cracked", "milled", "crushed", "coarsely", "finely", "coarse", "fine", "grated", "whole",
+        "black", "white",
     ]
     private static let peppers: Set<String> = ["pepper", "peppercorns"]
     /// How much of either ("and 1/2 tsp pepper", "and a pinch of pepper").
-    private static let amountWords: Set<String> = [
-        "a", "of", "few", "some", "little", "good", "generous", "big", "small", "pinch", "pinches", "grind", "grinds", "twist", "twists",
+    private static let measures: Set<String> = [
+        "some", "of", "little", "few", "pinch", "pinches", "dash", "dashes", "grind", "grinds", "twist", "twists",
         "tsp", "teaspoon", "teaspoons", "tbsp", "tablespoon", "tablespoons",
     ]
+    /// Said with a measure, as a number is. Without one it's the vegetable: "salt and 1 small pepper".
+    private static let countWords: Set<String> = ["a", "good", "generous", "big", "large", "small"]
     /// Its use where no comma sets it apart ("salt and pepper to taste"). Closed on purpose: any other word may be a food to
     /// buy ("and garlic powder"), or make the two its flavour ("salt and pepper crisps").
-    private static let useNote = #"\b(?:to taste|to season|for seasoning|as needed|as required|optional|each)\b"#
+    private static let useNote = #"\b(?:to taste|to season|to serve|for seasoning|for serving|as needed|as required|as desired|if desired|optional|each)\b"#
     private static let and = "and"
     private static let joiners: Set<String> = [and, "n", "plus"]
 
-    /// ["Salt", "Black Pepper"] when `written` names both and no other food, the pepper by its kind; nil for anything else.
+    /// ["Salt", "Black Pepper"] when `written` names both and no other food, the pepper by its kind (or both kinds); nil for anything else.
     static func names(in written: String) -> [String]? {
         // First, because every food comes through here and few name both.
         let lowercased = written.lowercased()
@@ -36,25 +40,38 @@ enum SaltAndPepper {
         // A note on the pepper may follow it: "black pepper, freshly ground, and salt".
         let isSaltFirst = salt < pepper
         let described = isSaltFirst ? (before: saltWords, between: pepperWords, after: pepperWords)
-            : (before: pepperWords, between: pepperWords.union(saltWords), after: [])
+            : (before: pepperWords.union([and]), between: pepperWords.union(saltWords), after: [])
+        // Peppercorns may be counted: they're never the vegetable.
+        let mayCount = words[pepper] == "peppercorns"
         guard !joiners.isDisjoint(with: between),
-              before.allSatisfy({ described.before.contains($0) || isAmount($0) }),
-              between.allSatisfy({ described.between.contains($0) || isAmount($0) || joiners.contains($0) }),
-              after.allSatisfy({ described.after.contains($0) || $0 == and }) else { return nil }
-        let kind = words.contains("white") ? "White" : "Black"
-        return ["Salt", "\(kind) \(words[pepper].capitalized)"]
+              isSeasoning(before, described: described.before, mayCount: mayCount),
+              isSeasoning(between, described: described.between.union(joiners), mayCount: mayCount),
+              isSeasoning(after, described: described.after.union([and]), mayCount: mayCount) else { return nil }
+        let kinds = ["black", "white"].filter(words.contains)
+        return ["Salt"] + (kinds.isEmpty ? ["black"] : kinds).map { "\($0) \(words[pepper])".capitalized }
     }
 
-    /// The words of `line` without its use; a sign or a comma reads as "and".
+    /// The foods `name` stands for at home or on the list: a "Salt And Pepper" row from before they were listed apart is both.
+    static func foods(in name: String) -> [String] { names(in: name) ?? [name] }
+
+    /// The words of `line` without its use; a sign, comma or semicolon reads as "and".
     private static func words(in line: String) -> [String] {
         let food = IngredientNameFormatter.withoutUseNotes(line)
             .replacingOccurrences(of: useNote, with: " ", options: .regularExpression)
             .replacingOccurrences(of: "salt flakes", with: "salt")
-            .replacingOccurrences(of: SoldInTins.andSigns + "|,", with: " \(and) ", options: .regularExpression)
+            .replacingOccurrences(of: SoldInTins.andSigns + "|[,;]", with: " \(and) ", options: .regularExpression)
         return IngredientWordMatcher.words(in: food)
     }
 
-    private static func isAmount(_ word: String) -> Bool {
-        amountWords.contains(word) || word.first?.isNumber == true
+    /// Whether `words` say only which salt or pepper, and how much of it.
+    private static func isSeasoning(_ words: ArraySlice<String>, described: Set<String>, mayCount: Bool) -> Bool {
+        let amount = words.filter { !described.contains($0) }
+        return amount.isEmpty || (mayCount || amount.contains(where: isMeasure))
+            && amount.allSatisfy { isMeasure($0) || countWords.contains($0) || $0.first?.isNumber == true }
+    }
+
+    /// "tsp", or a number with its unit ("1tsp").
+    private static func isMeasure(_ word: String) -> Bool {
+        measures.contains(word) || (word.first?.isNumber == true && word.last?.isLetter == true)
     }
 }

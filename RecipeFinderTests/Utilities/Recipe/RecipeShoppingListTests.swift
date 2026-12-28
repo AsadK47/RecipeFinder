@@ -679,27 +679,38 @@ import Foundation
         "salt to taste and black pepper", "salt, to taste & black pepper", "salt and 1/2 tsp black pepper", "salt and a pinch of pepper",
         "each salt and pepper", "salt and pepper, as needed", "salt and pepper for seasoning", "salt and pepper, to taste, optional",
         "salt and black pepper, freshly ground", "black pepper, freshly ground, and salt", "sea salt flakes and pepper", "pepper and salt flakes",
-        "salt and pepper to season",
+        "salt and pepper to season", "salt and freshly ground black pepper to serve", "salt and pepper, as desired",
+        "salt and freshly ground black pepper (1/2 tsp each)", "salt (1 tsp) and pepper (1/2 tsp)", "salt and pepper, a pinch of each",
+        "black pepper and sea salt", "salt plus pepper", "a large pinch of salt and pepper", "some salt and pepper", "1tsp salt and pepper",
+        "salt; pepper", "freshly ground salt and pepper", "salt and pepper, if desired",
+        "fine sea salt and freshly grated black pepper", "celtic sea salt and black pepper",
     ])
     func saltAndPepperListsBoth(line: String) {
-        #expect(Set(listed(line)) == ["Salt 1", "Black Pepper 1"])
+        #expect(listed(line) == ["Salt 1", "Black Pepper 1"])
     }
 
     @Test("Salt and pepper keeps the kind of pepper", arguments: [
         ("salt and white pepper", "White Pepper 1"), ("sea salt and ground white pepper, to taste", "White Pepper 1"),
-        ("salt and black peppercorns", "Black Peppercorns 1"),
+        ("salt and black peppercorns", "Black Peppercorns 1"), ("salt and 10 black peppercorns", "Black Peppercorns 1"),
     ])
     func saltAndPepperKeepsTheKindOfPepper(line: String, pepper: String) {
         #expect(listed(line) == ["Salt 1", pepper])
     }
 
-    @Test("A spoonful or a pinch of salt and pepper is one of each", arguments: ["tsp", "pinch", "tbsp"])
-    func aSpoonfulOfSaltAndPepperIsOneOfEach(unit: String) {
+    @Test("Salt with both kinds of pepper lists all three", arguments: [
+        "salt and freshly ground black and white pepper", "salt, white and black pepper", "black and white pepper, and salt",
+    ])
+    func saltWithBothPeppersListsAllThree(line: String) {
+        #expect(listed(line) == ["Salt 1", "Black Pepper 1", "White Pepper 1"])
+    }
+
+    @Test("Any amount of salt and pepper is one of each", arguments: ["tsp", "pinch", "tbsp", "g", ""])
+    func anyAmountOfSaltAndPepperIsOneOfEach(unit: String) {
         #expect(listed("salt and pepper", qty: 2, unit: unit) == ["Salt 1", "Black Pepper 1"])
     }
 
     /// Another food in the line would be lost by a split, and food named after the two isn't seasoning.
-    @Test("A line with more than salt and pepper stays whole", arguments: [
+    @Test("A line with more than salt and pepper lists as one food", arguments: [
         "salt and pepper chicken", "salt & pepper halloumi", "salt and pepper crisps", "salt and pepper seasoning", "salt and red pepper",
         "salt and bell pepper", "salt and peppers", "salt and pepper, garlic powder", "salt, pepper and garlic powder",
         "salt and pepper to taste and paprika", "salt and pepper to taste paprika", "salt and cayenne pepper", "salt or pepper",
@@ -707,8 +718,9 @@ import Foundation
         "salt and pink peppercorns", "salt", "black pepper", "lemon pepper salt",
         "pepper flakes and salt", "salt and pepper flakes", "salt and pepper to season the chicken", "salt and pepper mix",
         "salted butter and pepper", "salt and pepper with paprika", "salt pepper",
+        "salt and 1 small pepper", "salt and 1 pepper", "salt and a small pepper, finely sliced", "1 small pepper and salt",
     ])
-    func aLineWithMoreThanSaltAndPepperStaysWhole(line: String) throws {
+    func aLineWithMoreThanSaltAndPepperIsntSplit(line: String) throws {
         let ingredient = ing(line, qty: 1, unit: "")
         let whole = try #require(RecipeShoppingList.item(from: ingredient))
         #expect(RecipeShoppingList.items(from: ingredient) == [whole])

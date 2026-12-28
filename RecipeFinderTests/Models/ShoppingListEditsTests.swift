@@ -291,10 +291,13 @@ import Foundation
         let recipe = TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 0, unit: "", name: name)])
         #expect(list.addIngredients(from: recipe) == .init(added: 2))
         #expect(Set(list.items.map(\.name)) == ["Salt", "Black Pepper"])
+    }
 
-        let page = try makeList([])
-        #expect(RecipeShoppingList.add(recipe.ingredients, scaleFactor: 1, to: page) == .init(added: 2))
-        #expect(Set(page.items.map(\.name)) == ["Salt", "Black Pepper"])
+    @Test("The recipe page adds salt and pepper as two")
+    func thePageAddsSaltAndPepperAsTwo() throws {
+        let list = try makeList([])
+        #expect(addFromRecipe([("Salt and freshly ground black pepper", 1)], to: list) == .init(added: 2))
+        #expect(Set(list.items.map(\.name)) == ["Salt", "Black Pepper"])
     }
 
     /// The names a collection of one-ingredient recipes lists.

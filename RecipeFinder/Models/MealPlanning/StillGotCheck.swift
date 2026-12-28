@@ -60,7 +60,7 @@ struct StillGotCheck: Equatable {
     /// asked about — "No" couldn't take it off.
     init(summary: WeekShoppingSummary, kitchenItems: [KitchenItem], inventoryNames: [String] = [], now: Date,
          calendar: Calendar = .current, shelfLife: ShelfLife = .shared) {
-        let tracked = GarlicClove.withGarlic(Set(inventoryNames.map { IngredientNormalizer.sameFoodKey($0) }))
+        let tracked = GarlicClove.withGarlic(Self.foodKeys(of: inventoryNames))
         var needsByName: [String: [WeekShoppingSummary.Item]] = [:]
         for need in summary.items {
             needsByName[IngredientNormalizer.sameFoodKey(need.name), default: []].append(need)
@@ -69,10 +69,11 @@ struct StillGotCheck: Equatable {
         let asked: [(question: Question, overdue: Int)] = kitchenItems.compactMap { item in
             // Undated (stored before put-away dates were kept): unknown isn't old, so it isn't asked.
             guard item.dateAdded > Self.undated,
-                  let keeps = shelfLife.days(name: item.name, category: item.category),
-                  !tracked.contains(IngredientNormalizer.sameFoodKey(item.name)) else { return nil }
+                  let keeps = shelfLife.days(name: item.name, category: item.category) else { return nil }
+            let foods = Self.foodKeys(of: [item.name])
+            guard !foods.isSubset(of: tracked) else { return nil }
             // Every need this item covers in `WeekGroceryPlan`, so nothing stays off the list unasked.
-            let needs = GarlicClove.withGarlic([IngredientNormalizer.sameFoodKey(item.name)]).sorted()
+            let needs = GarlicClove.withGarlic(foods).sorted()
                 .flatMap { needsByName[$0] ?? [] }
             guard !needs.isEmpty else { return nil }
             let added = calendar.startOfDay(for: item.dateAdded)
@@ -83,6 +84,10 @@ struct StillGotCheck: Equatable {
         questions = asked
             .sorted { $0.overdue != $1.overdue ? $0.overdue > $1.overdue : $0.question.item.name < $1.question.item.name }
             .map(\.question)
+    }
+
+    private static func foodKeys(of names: [String]) -> Set<String> {
+        Set(names.flatMap(SaltAndPepper.foods(in:)).map { IngredientNormalizer.sameFoodKey($0) })
     }
 
     /// What `KitchenItem` decodes a missing put-away date as.
