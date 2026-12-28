@@ -320,9 +320,10 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 3)
     }
 
-    @Test("Herbs before a flavoured cheese in a sauce don't take the sauce's date")
-    func herbsBeforeFlavouredCheeseInSauceKeepForDays() throws {
-        let name = "Tomato & Basil Brie In Hot Sauce"
+    @Test("Herbs before a flavoured cheese in a sauce or paste don't take its date", arguments: [
+        "Tomato & Basil Brie In Hot Sauce", "Tomato & Basil Brie With Harissa Paste",
+    ])
+    func herbsBeforeFlavouredCheeseInSauceKeepForDays(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 7)
     }
 
@@ -330,6 +331,7 @@ struct ShelfLifeTests {
         "Tomato Ketchup And Eggs In Soy Sauce", "Rice Vinegar And Eggs In Soy Sauce", "Olive Oil & Feta With Honey",
         "Salt & Pepper Egg Noodles With Sesame Seeds", "Salt & Pepper Pickled Eggs With Walnuts", "Honey & Mustard Halloumi With Walnuts (Jar)",
         "Salt & Pepper Egg Fried Rice With Soy Sauce", "Salt & Pepper Cashews With Honey",
+        "Salt & Pepper Crackers With Brie And Honey", "Walnuts & Almonds In Honey And Smoked Brie With Honey",
     ])
     func cupboardFoodWithAnAndKeepsItsMonths(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
