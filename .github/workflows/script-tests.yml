@@ -86,5 +86,5 @@ jobs:
         run: python3 tools/app-store-check.py
       - name: CHANGELOG parses for the website
         run: python3 tools/website-behind-the-build.py --check
-      - name: WORK.md and BACKLOG.md stay short enough to read whole (Kaizen f)
+      - name: WORK.md and BACKLOG.md stay under their size caps (Kaizen f)
         run: python3 tools/handoff-size.py

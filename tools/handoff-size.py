@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Keep the two files every agent run reads, WORK.md and BACKLOG.md, short enough to read whole.
+"""Keep the two files every agent run reads, WORK.md and BACKLOG.md, under a set size.
 
 Run from the repo root:
   python3 tools/handoff-size.py            exit 1 and one line per file over its cap (Script tests)
   python3 tools/handoff-size.py --rotate   move old BACKLOG Log lines, unchanged, to their week in docs/LOG.md
 
---rotate keeps the last 3 days of Log lines, and fewer (oldest first, never under KEEP_LINES) while BACKLOG.md is
-over ROTATE_TO. It never edits or drops a line. WORK.md is pruned by hand: what to keep there needs judgement.
+--rotate moves Log lines older than 3 days, and newer ones (oldest first) while BACKLOG.md is over ROTATE_TO, but
+always leaves KEEP_LINES. It never edits or drops a line. WORK.md is pruned by hand: what to keep there needs judgement.
 """
 import datetime, os, re, sys
 
@@ -46,25 +46,31 @@ def split_log(backlog):
     for line in lines[first:]:
         match = ENTRY.match(line)
         if match:
-            entries.append((datetime.date.fromisoformat(match.group(1)), line))
+            try:
+                day = datetime.date.fromisoformat(match.group(1))
+            except ValueError as error:
+                raise ValueError(f"BACKLOG.md Log line has no such date: {line[:60].rstrip()}") from error
+            entries.append((day, line))
         else:
             entries[-1] = (entries[-1][0], entries[-1][1] + line)
     return "".join(lines[:first]), entries
 
 
-def rotate(backlog, log, limit=ROTATE_TO):
+def rotate(backlog, log, today, limit=ROTATE_TO):
     """(new BACKLOG.md, new docs/LOG.md, lines moved)."""
     head, entries = split_log(backlog)
     if not entries:
         return backlog, log, 0
     # A last entry with no newline would run into the next heading once moved.
     entries = [(day, text if text.endswith("\n") else text + "\n") for day, text in entries]
-    oldest_kept = max(day for day, _ in entries) - datetime.timedelta(days=KEEP_DAYS - 1)
-    keep = [entry for entry in entries if entry[0] >= oldest_kept]
-    moved = [entry for entry in entries if entry[0] < oldest_kept]
+    # Counted from today, not from the newest line: one mistyped future date would age every other line at once.
+    oldest_kept = today - datetime.timedelta(days=KEEP_DAYS - 1)
+    keep, moved = list(entries), []
     total = size(head) + sum(size(text) for _, text in keep)
-    while total > limit and len(keep) > KEEP_LINES:
+    while len(keep) > KEEP_LINES:
         last = min(range(len(keep)), key=lambda i: (keep[i][0], -i))   # the oldest day, lowest in the list
+        if total <= limit and keep[last][0] >= oldest_kept:
+            break
         total -= size(keep[last][1])
         moved.append(keep.pop(last))
     order = {id(entry): i for i, entry in enumerate(entries)}
@@ -99,7 +105,8 @@ def read(name):
 
 def main(args):
     if args == ["--rotate"]:
-        backlog, log, moved = rotate(read("BACKLOG.md"), read("docs/LOG.md"))
+        backlog, log, moved = rotate(read("BACKLOG.md"), read("docs/LOG.md"),
+                                     datetime.datetime.now(datetime.timezone.utc).date())
         if moved:
             # LOG.md first: a stop in between leaves a line twice, never lost.
             for name, text in (("docs/LOG.md", log), ("BACKLOG.md", backlog)):
