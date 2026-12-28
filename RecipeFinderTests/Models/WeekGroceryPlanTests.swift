@@ -679,20 +679,15 @@ struct WeekGroceryPlanTests {
         #expect(plan.candidates.isEmpty)
     }
 
-    /// Collections listed such a line as one food.
-    @Test("A row of several seasonings from before still counts as each, at home or on the list")
-    func anOldRowOfSeasoningsCoversEach() {
-        let herbs = [Ingredient(baseQuantity: 0, unit: "", name: "dried basil, oregano and thyme")]
-        let summary = WeekShoppingSummary(items: herbs.flatMap { RecipeShoppingList.items(from: $0) }, mealsCovered: 1, missingRecipeNames: [])
-        let row = "Dried Basil, Oregano And Thyme"
-        #expect(planned(herbs).candidates.count == 3)
-        #expect(planned(herbs, atHome: [row]).candidates.isEmpty)
-        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [], listItems: [listItem(row, 1)]).candidates.isEmpty)
-    }
-
     @Test("Food named after salt and pepper at home is neither")
     func saltAndPepperCrispsCoverNeither() {
         let plan = planned(Self.saltAndPepper, atHome: ["Salt And Pepper Crisps", "Salt & Pepper Halloumi"])
         #expect(plan.candidates.map(\.name) == ["Salt", "Black Pepper"])
+    }
+
+    @Test("Food flavoured with seasonings at home doesn't hide the plain food")
+    func flavouredButterAtHomeLeavesTheButter() {
+        let butter = [Ingredient(baseQuantity: 250, unit: "g", name: "butter")]
+        #expect(planned(butter, atHome: ["Butter, Garlic Powder & Parsley"]).candidates.map(\.name) == ["Butter"])
     }
 }

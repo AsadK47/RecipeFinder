@@ -98,13 +98,6 @@ struct StillGotCheckTests {
         #expect(result.first?.needs == [need(name)])
     }
 
-    @Test("Asks about an old row of several seasonings when the plan needs one")
-    func anOldRowOfSeasoningsIsAskedAbout() {
-        let result = check([need("Paprika")], [atHome("Salt, Pepper, Paprika", "Dried Spices & Seasonings", daysAgo: 4_000)])
-
-        #expect(result.first?.needs == [need("Paprika")])
-    }
-
     @Test("Doesn't ask about garlic when tracked garlic cloves cover it")
     func trackedGarlicClovesAnswerForGarlic() {
         let result = StillGotCheck(summary: summary([need("Garlic", 3, "clove")]), kitchenItems: [atHome("Garlic", "Vegetables", daysAgo: 60)],

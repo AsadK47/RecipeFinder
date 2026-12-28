@@ -22,7 +22,7 @@ struct WeekGroceryPlan: Equatable {
     /// `ShoppingListModel.maxQuantity(unit:)`, what `ShoppingListManager.addItem` can hold, so a big week can't leave a line the list can never cover.
     init(summary: WeekShoppingSummary, kitchenNames: [String], listItems: [ShoppingListModel] = []) {
         // A "Salt And Pepper" row from before the two were listed apart still counts as both, here and on the list.
-        let atHome = kitchenNames.flatMap(SeasoningLine.foods(in:))
+        let atHome = kitchenNames.flatMap(SaltAndPepper.foods(in:))
         let inKitchen = GarlicClove.withGarlic(Set(atHome.map { IngredientNormalizer.sameFoodKey($0) }))
         let toBuy = summary.items.filter { !inKitchen.contains(IngredientNormalizer.sameFoodKey($0.name)) }
         // Each food in the smaller unit of a pair (kg and g), beside the larger one if a recipe uses it.
@@ -43,7 +43,7 @@ struct WeekGroceryPlan: Equatable {
         }
         var onList: [String: Int] = [:]
         for item in listItems {
-            for name in SeasoningLine.foods(in: item.name) {
+            for name in SaltAndPepper.foods(in: item.name) {
                 onList[Self.key(name: name, unit: item.unit), default: 0] += RecipeShoppingList.inSmallerUnit(item.quantity, unit: item.unit).quantity
             }
         }

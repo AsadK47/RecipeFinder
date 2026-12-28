@@ -738,6 +738,10 @@ import Foundation
         ("salt, white pepper + sugar", ["Salt 1", "White Pepper 1", "Sugar 1"]),
         ("1/2 tsp salt, 1/4 tsp pepper and a pinch of cayenne pepper", ["Salt 1", "Black Pepper 1", "Cayenne 1"]),
         ("paprika, garlic powder, onion powder and salt (1/2 tsp each)", ["Paprika 1", "Garlic Powder 1", "Onion Powder 1", "Salt 1"]),
+        ("sea salt flakes, black pepper, olive oil", ["Salt 1", "Black Pepper 1", "Olive Oil 1"]),
+        ("salt; pepper; paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),
+        ("salt plus pepper plus 1tbsp paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),
+        ("unsalted butter, melted, salt and pepper", ["Unsalted Butter 1", "Salt 1", "Black Pepper 1"]),
         ("salt, salt, pepper and paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),
     ])
     func aLineOfSeasoningsListsEach(line: String, foods: [String]) {
@@ -746,9 +750,15 @@ import Foundation
 
     @Test("\"Dried\" and \"ground\" hold for the herbs or spices that follow", arguments: [
         ("dried basil, oregano and thyme", ["dried basil", "dried oregano", "dried thyme"]),
-        ("dried thyme, salt and basil", ["dried thyme", "salt", "basil"]),
+        ("dried thyme, salt and basil", ["dried thyme", "salt", "dried basil"]),
+        ("dried bay leaves, thyme and oregano", ["dried bay leaves", "dried thyme", "dried oregano"]),
+        ("dried basil, thyme and bay leaves", ["dried basil", "dried thyme", "bay leaves"]),
+        ("fresh thyme, dried basil and parsley", ["fresh thyme", "dried basil", "dried parsley"]),
+        ("dried thyme, cumin and coriander", ["dried thyme", "cumin", "coriander"]),
+        ("ground turmeric, cumin and coriander", ["ground turmeric", "ground cumin", "ground coriander"]),
+        ("ground cumin, fennel seeds and mustard seeds", ["ground cumin", "fennel seeds", "mustard seeds"]),
         ("ground cumin, coriander and turmeric", ["ground cumin", "ground coriander", "turmeric"]),
-        ("ground cumin, smoked paprika and coriander", ["ground cumin", "smoked paprika", "coriander"]),
+        ("ground cumin, smoked paprika and coriander", ["ground cumin", "smoked paprika", "ground coriander"]),
         ("ground cinnamon, ginger and nutmeg", ["ground cinnamon", "ground ginger", "ground nutmeg"]),
     ])
     func aKindHoldsForTheFoodsThatFollow(line: String, apart: [String]) {
@@ -758,8 +768,25 @@ import Foundation
 
     @Test("The first food keeps the line's amount, the others are one each")
     func theFirstSeasoningKeepsTheAmount() {
-        #expect(listed("butter, salt and pepper", qty: 50, unit: "g") == ["Butter 50g", "Salt 1", "Black Pepper 1"])
+        let butter = ing("butter, salt and pepper", qty: 50, unit: "g")
+        #expect(listed(butter.name, qty: 50, unit: "g") == ["Butter 50g", "Salt 1", "Black Pepper 1"])
+        #expect(RecipeShoppingList.items(from: butter, scaleFactor: 2).map(\.quantity) == [100, 1, 1])
         #expect(listed("salt, pepper and paprika", qty: 2, unit: "tsp") == ["Salt 1", "Black Pepper 1", "Paprika 1"])
+    }
+
+    @Test("A counted pepper before other seasonings is the vegetable")
+    func aCountedPepperIsTheVegetable() {
+        #expect(listed("pepper, salt and paprika", qty: 2) == ["Pepper 2"])
+        #expect(listed("fresh pepper, salt and butter", qty: 1) == listed("fresh pepper", qty: 1))
+        #expect(listed("pepper, salt and paprika", qty: 2, unit: "tsp") == ["Black Pepper 1", "Salt 1", "Paprika 1"])
+    }
+
+    /// Without it, a plan with 100 ml of any soy sauce would cover the light one.
+    @Test("A food keeps the kind its line names", arguments: ["light soy sauce, sugar and salt", "salt, sugar and light soy sauce"])
+    func aSeasoningKeepsItsKind(line: String) throws {
+        let apart = try #require(RecipeShoppingList.item(from: ing("light soy sauce", qty: 2, unit: "tbsp")))
+        #expect(apart.namesItsKind)
+        #expect(RecipeShoppingList.items(from: ing(line, qty: 2, unit: "tbsp")).contains(apart))
     }
 
     /// A split would lose the other food, or buy the flavours of one.
@@ -767,8 +794,8 @@ import Foundation
         "salt, pepper and lemon crisps", "olive oil, salt and pepper crisps", "basil, oregano and thyme sauce", "lemon, salt and pepper",
         "salt, pepper and paprika or cayenne", "olive oil, butter or vegetable oil, salt", "salt, pepper and chicken", "salt, pepper and 1 onion",
         "salt, paprika and 1 pepper", "salt, paprika and red pepper", "salt, pepper and 100g sugar", "salt, pepper, paprika seasoning",
-        "ginger, salt and pepper", "basil, oregano and thyme, dried", "salt, paprika/cumin and pepper", "salt, pepper",
-        "salt and paprika", "salt, pepper and garlic",
+        "ginger, salt, pepper and oil", "fresh/dried basil, oregano and thyme", "cumin, ground, coriander, salt", "basil, oregano and thyme, dried", "basil, oregano and thyme (dried)", "salt, paprika/cumin and pepper", "salt, pepper",
+        "salt and paprika", "salt, salt and paprika", "salt, pepper and garlic",
     ])
     func aLineWithAnotherFoodIsntSplit(line: String) throws {
         #expect(SeasoningLine.names(in: line) == SaltAndPepper.names(in: line))

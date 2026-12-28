@@ -2,21 +2,23 @@ import Foundation
 
 /// "Olive oil, salt and pepper" is one line in a recipe and three things to buy. A buy name keeps the first alone.
 /// Closed on purpose: a word that isn't listed may be a food to buy, or make the rest its flavours ("salt, pepper and
-/// lemon crisps"), so such a line stays as it was.
+/// lemon crisps"), so such a line stays as it was. For a recipe's lines alone: what's at home as "Butter, Garlic Powder &
+/// Parsley" is one flavoured butter, and would hide the plain butter a plan needs.
 enum SeasoningLine {
     /// A word before the first of a kind holds for those that follow: "dried basil, oregano and thyme". Paprika and turmeric are only
-    /// sold ground, so they're no spice here: "Ground Paprika" would list beside "Paprika".
-    private enum Kind { case herb, spice, other }
+    /// sold ground, so they pass the word on and don't take it: "Ground Paprika" would list beside "Paprika".
+    private enum Kind { case herb, spice, soldGround, other }
     private typealias Lead = (kind: Kind, word: String)
 
     private static let foods: [(phrase: [String], kind: Kind)] = {
         let listed: [(Kind, [String])] = [
-            (.herb, ["oregano", "basil", "thyme", "rosemary", "sage", "parsley", "dill", "tarragon", "marjoram", "mint"]),
-            (.spice, ["cumin", "cumin seeds", "cinnamon", "nutmeg", "cardamom", "allspice", "cloves", "coriander", "ginger",
-                      "coriander seeds", "fennel seeds", "mustard seeds"]),
-            (.other, ["salt", "pepper", "peppercorns", "paprika", "turmeric", "cayenne", "cayenne pepper", "garlic powder", "garlic granules", "onion powder", "onion granules",
-                      "mustard powder", "chilli powder", "chili powder", "chilli flakes", "chili flakes", "red pepper flakes", "garlic salt",
-                      "garam masala", "curry powder", "mixed herbs", "mixed spice", "italian seasoning", "bay leaf", "bay leaves", "msg",
+            (.herb, ["oregano", "basil", "thyme", "rosemary", "sage", "parsley", "dill", "tarragon", "marjoram", "mint", "bay leaf", "bay leaves"]),
+            (.spice, ["cumin", "cumin seeds", "cinnamon", "nutmeg", "cardamom", "allspice", "cloves", "coriander", "ginger"]),
+            (.soldGround, ["paprika", "turmeric"]),
+            (.other, ["salt", "pepper", "peppercorns", "coriander seeds", "fennel seeds", "mustard seeds", "cayenne",
+                      "cayenne pepper", "garlic powder", "garlic granules", "onion powder", "onion granules", "mustard powder",
+                      "chilli powder", "chili powder", "chilli flakes", "chili flakes", "red pepper flakes", "garlic salt",
+                      "garam masala", "curry powder", "mixed herbs", "mixed spice", "italian seasoning", "msg",
                       "oil", "olive oil", "vegetable oil", "sunflower oil", "rapeseed oil", "canola oil", "sesame oil", "butter",
                       "sugar", "brown sugar", "caster sugar", "soy sauce", "lemon juice", "lime juice"]),
         ]
@@ -30,39 +32,42 @@ enum SeasoningLine {
         "light", "dark", "soft", "granulated", "white", "unsalted", "salted", "melted", "toasted",
     ]
     private static let dried = "dried", ground = "ground"
-    /// A note between commas on the food before it ("black pepper, freshly ground"). Not "dried": it may be of them all.
-    private static let noteWords: Set<String> = ["freshly", ground, "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted"]
+    /// A note between commas on the food before it ("black pepper, freshly ground"). Not "dried" or "ground" alone: they say which to buy.
+    private static let noteWords: Set<String> = ["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted"]
     private static let joiners: Set<String> = ["and", "plus"]
 
     /// What `written` names to buy when it's salt and pepper, or three seasonings or more and nothing else; nil for anything else.
     static func names(in written: String) -> [String]? {
-        SaltAndPepper.names(in: written) ?? seasonings(in: written)
+        SaltAndPepper.names(in: written) ?? seasonings(in: written)?.compactMap(listedName)
     }
 
-    /// The foods `name` stands for at home or on the list: a "Salt And Pepper" row from before they were listed apart is both.
-    static func foods(in name: String) -> [String] { names(in: name) ?? [name] }
+    private static func listedName(_ food: String) -> String? {
+        RecipeShoppingList.item(from: Ingredient(baseQuantity: 0, unit: "", name: food))?.name
+    }
 
-    private static func seasonings(in written: String) -> [String]? {
+    /// Each food by its own words ("light soy sauce"), three or more; nil for salt and pepper alone, or any other line.
+    static func seasonings(in written: String) -> [String]? {
         // First, because every food comes through here and few name three.
-        guard written.contains(where: ",;&+".contains) || written.localizedCaseInsensitiveContains(" and ") else { return nil }
-        let line = SaltAndPepper.withoutUse(written.lowercased())
+        let lowercased = written.lowercased()
+        guard lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
+        let line = SaltAndPepper.withoutUse(lowercased)
             .replacingOccurrences(of: "[,;&+]", with: " and ", options: .regularExpression)
         // A slash is "or" as often as "and".
         guard line.range(of: #"[a-z)]\s*/"#, options: .regularExpression) == nil else { return nil }
         let parts = IngredientWordMatcher.words(in: line).split { joiners.contains($0) }.map { Array($0) }
         guard parts.count > 2 else { return nil }
 
-        var names: [String] = []
+        var names: Set<String> = [], seasonings: [String] = []
         var lead: Lead?
-        for part in parts where !noteWords.isSuperset(of: part) {
-            guard let food = food(in: part, after: lead) else { return nil }
-            lead = food.lead
-            if !names.contains(food.name) { names.append(food.name) }
+        for part in parts where !noteWords.isSuperset(of: part) && part != ["freshly", ground] {
+            guard let food = food(in: part, after: lead), let name = listedName(food.written) else { return nil }
+            lead = food.lead ?? lead
+            if names.insert(name).inserted { seasonings.append(food.written) }
         }
-        return names.count > 2 ? names : nil
+        return seasonings.count > 2 ? seasonings : nil
     }
 
-    private static func food(in part: [String], after lead: Lead?) -> (name: String, lead: Lead?)? {
+    private static func food(in part: [String], after lead: Lead?) -> (written: String, lead: Lead?)? {
         for (phrase, kind) in foods {
             guard let start = part.indices.first(where: { Array(part[$0...].prefix(phrase.count)) == phrase }) else { continue }
             let others = Array(part[..<start] + part[(start + phrase.count)...])
@@ -75,16 +80,17 @@ enum SeasoningLine {
                 return (name, nil)
             }
             guard SaltAndPepper.isSeasoning(others[...], described: describingWords, mayCount: false), !others.contains(where: isWeight) else { return nil }
+            // After the food it may be of them all: "basil, oregano and thyme (dried)".
+            guard !part[start...].contains(dried) else { return nil }
             var words = part.filter { describingWords.contains($0) || phrase.contains($0) }
             var word = [dried, ground, "fresh"].first(where: others.contains)
-            if word == nil, let lead, lead.kind == kind, kind != .other {
+            if word == nil, let lead, lead.kind == kind {
                 word = lead.word
                 words.insert(lead.word, at: 0)
             }
             // Fresh ginger is a root to buy, not a seasoning.
             guard phrase != ["ginger"] || word == ground else { return nil }
-            guard let name = RecipeShoppingList.item(from: Ingredient(baseQuantity: 0, unit: "", name: words.joined(separator: " ")))?.name else { return nil }
-            return (name, word.map { (kind, $0) })
+            return (words.joined(separator: " "), kind == .other ? nil : word.map { (kind == .soldGround ? .spice : kind, $0) })
         }
         return nil
     }
