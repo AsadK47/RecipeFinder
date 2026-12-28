@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-28 07:35 Inbox 🔴 A damaged recipe is left out of a backup without a word: `agent/backup-damaged-recipe`.
 - ✅ builder agent 2026-12-28 06:35 Inbox 🔴 A restore that can't save still says "Backup restored": `agent/restore-failed-save` **landed** 8616ca6d (green 52241224531, red 52241227734; BACKLOG Log). Leftovers `agent/restore-failed-save`, `-red`.
 - ✅ builder agent 2026-12-28 05:35 Inbox 🔴 A failed read can lose recipes through a backup: `agent/backup-unread-library` **landed** 0c991d3c (green 52233476124, red 52233480271; BACKLOG Log). Leftovers `agent/backup-unread-library`, `-red`.
 - ✅ builder agent 2026-12-28 04:35 Inbox 🟡 Canned food (rrr) + (uuu), "Honey Halloumi", "Black Pepper Halloumi" and "Salt & Pepper Halloumi Fries" get 360 days: `agent/one-flavour-cheese` **landed** 0d3f9e7e (green 52228522503; BACKLOG Log). Leftover `agent/one-flavour-cheese`.
