@@ -230,13 +230,9 @@ import Foundation
     /// It used to take every recipe in the file for a new one and write the older copy over the cook's.
     @Test func restore_ontoAnUnreadLibrary_changesNothing() throws {
         let persistence = Unread.readFails.persistence
-        var mine = Self.recipe("Soup")
-        mine.rating = 5
-        mine.notes = "Less salt"
+        let mine = TestFixtures.recipe(name: "Soup", notes: "Less salt", rating: 5)
         #expect(persistence.saveRecipeModel(mine))
-        var older = mine
-        older.rating = 2
-        older.notes = ""
+        let older = TestFixtures.recipe(id: mine.id, name: "Soup", rating: 2)
         let backup = try BackupCodec.encode(BackupArchive(
             recipes: [older, Self.recipe("Stew")], shoppingList: [ShoppingListModel(name: "Milk")]
         ))
