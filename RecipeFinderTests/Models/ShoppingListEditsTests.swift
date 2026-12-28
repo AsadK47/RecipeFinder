@@ -296,6 +296,7 @@ import Foundation
     @Test("A collection lists each seasoning of one line, as the recipe page does", arguments: [
         ("Olive oil, salt and pepper", ["Olive Oil", "Salt", "Black Pepper"]), ("Salt, paprika", ["Salt", "Paprika"]),
         ("Butter, plus extra virgin olive oil", ["Butter", "Olive Oil"]), ("Mint, basil, chopped", ["Mint", "Basil"]),
+        ("Juice of 2 lemons", ["Lemons"]),
     ])
     func aCollectionListsSeasoningsApart(name: String, foods: [String]) throws {
         let list = try makeList([])

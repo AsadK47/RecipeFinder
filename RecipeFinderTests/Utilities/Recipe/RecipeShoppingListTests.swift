@@ -1123,6 +1123,38 @@ import Foundation
         #expect(SeasoningLine.seasonings(in: line) == nil)
     }
 
+    @Test("The juice or zest of a number of lemons or limes, a line of its own, lists the fruit", arguments: [
+        ("juice of 1 lemon", ["Lemon 1"]), ("Juice of 2 Limes", ["Limes 2"]), ("juice of a lemon", ["Lemon 1"]),
+        ("juice of 1/2 lemon", ["Lemon 1"]), ("juice of half a lime", ["Lime 1"]), ("juice of two lemons", ["Lemons 2"]),
+        ("juice of 1-2 lemons", ["Lemons 2"]), ("juice of 1 large lemon", ["Lemon 1"]), ("the juice of 1½ limes", ["Limes 2"]),
+        ("zest of 1 lemon", ["Lemon 1"]), ("finely grated zest of 2 lemons", ["Lemons 2"]), ("zest and juice of 1 lime", ["Lime 1"]),
+        ("freshly squeezed juice of 1 lemon, to taste", ["Lemon 1"]), ("juice of 1 lemon, optional", ["Lemon 1"]),
+        ("zest of 1 lemon, juice of 2 lemons", ["Lemon 2"]), ("zest of 1 lemon and juice of 1 lemon", ["Lemon 1"]),
+    ])
+    func juiceOfAFruitListsTheFruit(line: String, foods: [String]) {
+        #expect(listed(line) == foods)
+    }
+
+    @Test("A measure of the juice isn't a number of lemons")
+    func aMeasureOfJuiceKeepsTheFruitsNumber() {
+        #expect(listed("juice of 2 lemons", qty: 60, unit: "ml") == ["Lemons 2"])
+        #expect(listed("juice of 1 lemon", qty: 2, unit: "tbsp") == ["Lemon 1"])
+    }
+
+    @Test("The fruit a juice comes from scales before it rounds")
+    func juiceOfAFruitScales() {
+        #expect(RecipeShoppingList.items(from: ing("juice of half a lemon", qty: 0, unit: ""), scaleFactor: 4).map(\.quantity) == [2])
+        #expect(RecipeShoppingList.items(from: ing("juice of 2 lemons", qty: 60, unit: "ml"), scaleFactor: 3).map(\.quantity) == [6])
+    }
+
+    @Test("A juice with no number, another fruit or a choice lists as before", arguments: [
+        "juice of lemon", "juice of 1 orange", "juice of 1 lemon or lime", "juice of 1 lemon or 2 limes", "juice of 1 lemon and 1 lime",
+        "lemon juice", "lemon zest", "juice", "1 lemon", "lemon, juiced", "juice of 1 lemon thyme", "juice of 1 tin pineapple", "juice of 1 preserved lemon",
+    ])
+    func anUnclearJuiceListsAsBefore(line: String) {
+        #expect(RecipeShoppingList.linesApart(from: ing(line, qty: 0, unit: "")) == nil)
+    }
+
     /// "Pepper" beside an onion and no salt may be the vegetable; the rest are other foods, flavours or a part of the fruit.
     @Test("A line where the onion or lemon isn't clearly one to buy lists as before", arguments: [
         "onion, pepper", "onion, pepper and garlic", "onion, pepper, garlic salt", "onions, pepper, garlic", "onion and garlic salt, paprika", "olive oil, red onion, pepper", "salt, pepper and lemon zest", "salt, pepper and lemon wedges",
