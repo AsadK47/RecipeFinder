@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Flavoured cheese and eggs keep their own date · 0aa9b63d
+- For you: "salt & pepper halloumi with sweet chilli sauce", "chilli & lime paneer in curry sauce" and "Honey & Co feta with walnuts" now sit with the dairy and eggs in Groceries and get about a week At home, so "Use soon" reminds you in time.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews compared thousands of food names and led to extra checks for crackers, honey and spice pastes.
+
 ## 2026-12-28 · Garlic on one row, however a recipe words it · df20f0e9
 - For you: "3 plump garlic cloves", "garlic cloves peeled and finely chopped" and "2 x garlic cloves" now add up with the rest of your garlic in Groceries, and "1 garlic bulb" lists as Garlic, 1 head.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught "garlic bulb & cloves" losing its cloves before it shipped.
