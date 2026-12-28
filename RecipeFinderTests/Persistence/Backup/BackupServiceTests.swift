@@ -434,7 +434,7 @@ import Foundation
 
         #expect(persistence.fetchRecipeCount() == 1)
         let stored = try #require(persistence.fetchRecipe(withId: soup.id))
-        #expect(stored.ingredients.map(\.name) == ["onion"])
+        #expect(stored.ingredients.map(\.name) == ["Onion"])
         #expect(stored.baseServings == 2)
         #expect(stored.currentServings == 6)
         #expect(stored.name == "Soup")
@@ -459,7 +459,7 @@ import Foundation
 
         let stored = try #require(persistence.fetchRecipe(withId: soup.id))
         #expect(stored.name == "Old Soup")
-        #expect(stored.ingredients.map(\.name) == ["leek"])
+        #expect(stored.ingredients.map(\.name) == ["Leek"])
         #expect(stored.baseServings == 4)
         #expect(stored.currentServings == 8)
         #expect(stored.instructions == ["My step"])
@@ -524,7 +524,7 @@ import Foundation
         #expect(stored.count == 2)
         for recipe in stored {
             #expect(recipe.name == "Soup")
-            #expect(recipe.ingredients.map(\.name) == ["leek"])
+            #expect(recipe.ingredients.map(\.name) == ["Leek"])
             #expect(recipe.notes == "Less salt")
             #expect(recipe.rating == 5)
             #expect(recipe.cookCount == 5)
@@ -546,7 +546,7 @@ import Foundation
 
         let stored = try #require(persistence.fetchRecipe(withId: shipped.id))
         #expect(stored.instructions == ["Old step"])
-        #expect(stored.ingredients.map(\.name) == ["onion"])
+        #expect(stored.ingredients.map(\.name) == ["Onion"])
     }
 
     /// The backup may hold the amounts the cook changed, so today's don't stand in for them.
@@ -563,7 +563,7 @@ import Foundation
         try persistence.mergeRecipes([older])
 
         let stored = try #require(persistence.fetchRecipe(withId: shipped.id))
-        #expect(stored.ingredients.map(\.name) == ["onion"])
+        #expect(stored.ingredients.map(\.name) == ["Onion"])
         #expect(stored.notes == "Less salt")
     }
 
