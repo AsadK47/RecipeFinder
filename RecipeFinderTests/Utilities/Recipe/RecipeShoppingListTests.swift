@@ -841,12 +841,12 @@ import Foundation
 
     /// A split would lose the other food, or buy the flavours of one.
     @Test("A line with a food that isn't a seasoning lists as before", arguments: [
-        "salt, pepper and lemon crisps", "olive oil, salt and pepper crisps", "basil, oregano and thyme sauce", "lemon, salt and pepper",
-        "salt, pepper and paprika or cayenne", "olive oil, butter or vegetable oil, salt", "salt, pepper and chicken", "salt, pepper and 1 onion",
+        "salt, pepper and lemon crisps", "olive oil, salt and pepper crisps", "basil, oregano and thyme sauce",
+        "salt, pepper and paprika or cayenne", "olive oil, butter or vegetable oil, salt", "salt, pepper and chicken",
         "salt, paprika and 1 pepper", "salt, paprika and red pepper", "salt, pepper and 100g sugar", "salt, pepper, paprika seasoning",
         "ginger, salt, pepper and oil", "fresh/dried basil, oregano and thyme", "cumin, ground, coriander, salt", "basil, oregano and thyme, dried", "basil, oregano and thyme (dried)", "salt, paprika/cumin and pepper",
         "salt and paprika", "salt, salt", "salt, pepper and garlic bread", "salt, pepper and garlic paste", "salt, pepper and roasted garlic",
-        "salt, pepper and 1 head of garlic cloves", "salt, pepper and 1.5 garlic cloves", "salt, pepper and 1-2-3 garlic cloves", "salt, pepper and 1-1.5 garlic cloves", "salt, pepper and 3/16 garlic clove", "salt, pepper and 1.5-2 garlic cloves", "salt, pepper, 11/2 garlic cloves", "salt, pepper and tone garlic cloves", "salt, pepper and two onions", "salt, pepper and half an onion", "salt, pepper and 1-2 peppers", "salt, garlic, cloves and pepper", "salt, garlic, 2 cloves, pepper", "garlic and paprika",
+        "salt, pepper and 1 head of garlic cloves", "salt, pepper and 1.5 garlic cloves", "salt, pepper and 1-2-3 garlic cloves", "salt, pepper and 1-1.5 garlic cloves", "salt, pepper and 3/16 garlic clove", "salt, pepper and 1.5-2 garlic cloves", "salt, pepper, 11/2 garlic cloves", "salt, pepper and tone garlic cloves", "salt, pepper and 1-2 peppers", "salt, garlic, cloves and pepper", "salt, garlic, 2 cloves, pepper", "garlic and paprika",
         "salt, white and red pepper, paprika", "salt, black and red pepper, paprika", "butter, garlic nan, coriander", "salt, pepper, 2 cloves of paprika", "salt, pepper and 0x10 garlic cloves", "salt, black and paprika", "salt, pepper and 100g garlic",
     ])
     func aLineWithAnotherFoodIsntSplit(line: String) {
@@ -957,6 +957,50 @@ import Foundation
     ])
     func bothPeppersAmongSeasoningsAreListed(line: String, foods: [String]) {
         #expect(listed(line) == foods)
+    }
+
+    // MARK: - Onions, lemons and limes among seasonings
+
+    @Test("Onions, lemons and limes among seasonings are listed, by the number the line gives", arguments: [
+        ("lemon, salt and pepper", ["Lemon 1", "Salt 1", "Black Pepper 1"]),
+        ("salt, pepper and 1 onion", ["Salt 1", "Black Pepper 1", "Onion 1"]),
+        ("salt, pepper and an onion", ["Salt 1", "Black Pepper 1", "Onion 1"]),
+        ("salt, pepper and two onions", ["Salt 1", "Black Pepper 1", "Onion 2"]),
+        ("salt, pepper and half an onion", ["Salt 1", "Black Pepper 1", "Onion 1"]),
+        ("salt, pepper, 1/2 of a red onion", ["Salt 1", "Black Pepper 1", "Red Onion 1"]),
+        ("salt, pepper, 2 large onions, finely chopped", ["Salt 1", "Black Pepper 1", "Onion 2"]),
+        ("olive oil, 2-3 lemons", ["Olive Oil 1", "Lemon 3"]),
+        ("2 limes, salt", ["Lime 2", "Salt 1"]),
+        ("onion, garlic, salt", ["Onion 1", "Garlic 1", "Salt 1"]),
+        ("salt, pepper, 4 spring onions", ["Salt 1", "Black Pepper 1", "Spring Onion 4"]),
+        ("onion, black pepper", ["Onion 1", "Black Pepper 1"]),
+    ])
+    func produceAmongSeasoningsIsListed(line: String, foods: [String]) {
+        #expect(listed(line) == foods)
+    }
+
+    @Test("An onion or lemon in the line lists as it does alone, whatever its kind", arguments: [
+        "onion", "red onion", "white onion", "brown onions", "yellow onion", "spring onions", "lemon", "lemons", "lime", "limes", "chopped onion", "sliced lemon",
+    ])
+    func produceListsAsItDoesAlone(food: String) {
+        #expect(listed("salt, pepper, 2 \(food)") == ["Salt 1", "Black Pepper 1"] + listed(food, qty: 2))
+        #expect(listed("\(food), salt and pepper", qty: 2) == listed(food, qty: 2) + ["Salt 1", "Black Pepper 1"])
+    }
+
+    @Test("A number of onions in the line scales with the recipe")
+    func aCountedOnionScales() {
+        #expect(RecipeShoppingList.items(from: ing("salt, pepper, half an onion", qty: 0, unit: ""), scaleFactor: 4).map(\.quantity) == [1, 1, 2])
+        #expect(RecipeShoppingList.items(from: ing("onion, salt and pepper", qty: 1, unit: ""), scaleFactor: 3).map(\.quantity) == [3, 1, 1])
+    }
+
+    /// "Pepper" beside an onion and no salt may be the vegetable; the rest are other foods, flavours or a part of the fruit.
+    @Test("A line where the onion or lemon isn't clearly one to buy lists as before", arguments: [
+        "onion, pepper", "onion, pepper and garlic", "olive oil, red onion, pepper", "salt, pepper and lemon zest", "salt, pepper and juice of 1 lemon", "salt, pepper and lemon wedges",
+        "salt, pepper and onion gravy", "salt, pepper and pickled onions", "salt, lemon pepper", "salt, onion salt", "butter, lemon thyme", "salt, pepper and 100g onion",
+        "salt, pepper and 2 lemons or limes", "salt, pepper and .5 onion", "salt, pepper and .5 garlic clove", "onion and garlic", "lemon and lime, optional", "1 onion, finely chopped", "onion, red onion",
+    ])
+    func anUnclearOnionOrLemonIsntSplit(line: String) {
+        #expect(SeasoningLine.seasonings(in: line) == nil)
     }
 
     @Test func aLineWithNoNameListsNothing() {
