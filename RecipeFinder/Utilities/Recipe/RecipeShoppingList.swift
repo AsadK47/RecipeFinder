@@ -470,12 +470,14 @@ enum GarlicClove {
         return hasGarlic ? kitchenKeys.union(["garlic"]) : kitchenKeys
     }
 
-    /// What the food itself is counted in, by the word that comes first ("head of garlic cloves" is a head); nil when only a note
-    /// beside it says ("garlic (about 3 cloves)").
+    /// What the food itself is counted in; nil when only a note beside it says ("garlic (about 3 cloves)"), or when it may be
+    /// either: "12 garlic bulb cloves" aren't 12 heads. "Head of garlic cloves" is a head.
     private static func countedUnit(of ingredient: Ingredient) -> String? {
-        IngredientWordMatcher.words(in: ingredient.mainIngredientName).lazy
-            .compactMap { cloveWords.contains($0) ? unit : headWords.contains($0) ? head : nil }
-            .first
+        let words = IngredientWordMatcher.words(in: ingredient.mainIngredientName)
+        let saysClove = !cloveWords.isDisjoint(with: words)
+        guard let headIndex = words.firstIndex(where: headWords.contains) else { return saysClove ? unit : nil }
+        let isHead = !saysClove || words[(headIndex + 1)...].first == "of"
+        return isHead ? head : nil
     }
 
     /// `FreshCut.words` is nil for a jar or a frozen bag, which `isOrdinaryGarlic` can't see.
@@ -575,17 +577,18 @@ enum SpoonfulCover {
 
     /// Whether `ingredient` is plain garlic, however it's cut: not smoked, dried or pickled, nor a paste.
     static func isOrdinaryGarlic(_ ingredient: Ingredient) -> Bool {
-        // The signs join foods too, and splitting into words would drop them.
-        let name = ingredient.mainIngredientName.replacingOccurrences(of: "[&+/]", with: " and ", options: .regularExpression)
+        // A sign joins foods too ("garlic bulb & cloves", "garlic bulb; cloves"), and splitting into words would drop it.
+        let name = ingredient.mainIngredientName
+            .replacingOccurrences(of: #"[^\p{L}\p{N}\s,.'’()\[\]-]|\s-\s"#, with: " and ", options: .regularExpression)
         let words = IngredientWordMatcher.words(in: name)
         return words.filter { $0 == garlic }.count == 1 && garlicNameWords.isSuperset(of: words) && !joinsCloves(words)
             && !namesItsKind(ingredient.name, unit: ingredient.unit, listedAs: garlic)
     }
 
-    /// Whether an "and" or "or" stands between garlic and cloves: "garlic and cloves" is the spice too, "garlic cloves peeled and
-    /// chopped" isn't.
+    /// Whether an "and" or "or" stands between garlic and its cloves or bulb: "garlic and cloves" is the spice too, "garlic cloves
+    /// peeled and chopped" isn't.
     private static func joinsCloves(_ words: [String]) -> Bool {
-        let parts = GarlicClove.cloveWords.union([garlic])
+        let parts = GarlicClove.cloveWords.union(GarlicClove.headWords).union([garlic])
         guard let first = words.firstIndex(where: parts.contains), let last = words.lastIndex(where: parts.contains) else { return false }
         return !Set(words[first...last]).isDisjoint(with: ["and", "or"])
     }
