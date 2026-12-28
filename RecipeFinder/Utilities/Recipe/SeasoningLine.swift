@@ -153,9 +153,12 @@ enum SeasoningLine {
         // Before the words, or "one/two" would be a half.
         if line.contains("/") {
             for fraction in NumberText.fractions {
-                line = line.replacingOccurrences(of: #"(?<![\d/.,])\#(fraction.top)/\#(fraction.bottom)(?![\d/])"#, with: String(fraction.glyph),
+                line = line.replacingOccurrences(of: #"(?<![\d/.])\#(fraction.top)/\#(fraction.bottom)(?![\d/])"#, with: String(fraction.glyph),
                                                  options: .regularExpression)
             }
+        }
+        if line.contains("half") {
+            line = line.replacingOccurrences(of: #"\b(?:one|1)[ -]half\b"#, with: "½", options: .regularExpression)
         }
         for (index, word) in countingWords.enumerated() where line.contains(word) {
             line = line.replacingOccurrences(of: #"\b\#(word)\b"#, with: String(index + 1), options: .regularExpression)
@@ -169,7 +172,8 @@ enum SeasoningLine {
         let number = #"(?:\d+[\#(glyphs)]?|[\#(glyphs)])"#
         return NumberText.joiningDashedFractions(line)
             .replacingOccurrences(of: #"(\d) +(?=[\#(glyphs)])"#, with: "$1", options: .regularExpression)
-            .replacingOccurrences(of: #"([\#(glyphs)])(?: of)? an?\b"#, with: "$1", options: .regularExpression)
+            // For the counted foods alone: "1/2 of a pepper" may be the vegetable.
+            .replacingOccurrences(of: #"([\#(glyphs)])(?: of)? an?(?= (?:\w+ )?(?:garlic|cloves?|heads?|bulbs?|bay)\b)"#, with: "$1", options: .regularExpression)
             .replacingOccurrences(of: #"(?<![\w./-]|\d,)\#(number)\s*(?:[-–—]|\bto\b|\bor\b)\s*(?=\#(number)(?!\d|[.,/-]\d))"#, with: "",
                                   options: .regularExpression)
     }

@@ -890,6 +890,8 @@ import Foundation
         ("two or three garlic cloves", "Garlic 3clove"), ("½-1 garlic clove", "Garlic 1clove"), ("garlic (2-3 cloves)", "Garlic 3clove"),
         ("four garlic cloves", "Garlic 4clove"), ("five garlic cloves", "Garlic 5clove"), ("ten garlic cloves", "Garlic 10clove"),
         ("1/2 a garlic clove", "Garlic 1clove"), ("one and a half garlic cloves", "Garlic 2clove"), ("half of a head of garlic", "Garlic 1head"),
+        ("one half garlic clove", "Garlic 1clove"), ("half an garlic clove", "Garlic 1clove"), ("1/3 garlic clove", "Garlic 1clove"),
+        ("1½-2 garlic cloves", "Garlic 2clove"), ("2—3 garlic cloves", "Garlic 3clove"),
         ("garlic cloves 2-3", "Garlic 3clove"), ("2 or 3 garlic cloves", "Garlic 3clove"),
         ("one bay leaf", "Bay Leaf 1"), ("1-2 bay leaves", "Bay Leaves 2"), ("two dried bay leaves", "Bay Leaves 2"),
         ("1 head of garlic", "Garlic 1head"), ("a head of garlic", "Garlic 1head"), ("2 garlic bulbs", "Garlic 2head"),
@@ -901,15 +903,17 @@ import Foundation
         #expect(listed("olive oil, \(food)") == ["Olive Oil 1", row])
     }
 
-    @Test("A range beside a comma is read, with or without a space", arguments: [
+    @Test("An amount beside a comma or an \"and\" stays with its own food", arguments: [
         ("salt, bay leaves 1-2, pepper", ["Salt 1", "Bay Leaves 2", "Black Pepper 1"]), ("salt,2-3 garlic cloves,pepper", ["Salt 1", "Garlic 3clove", "Black Pepper 1"]),
+        ("salt,pepper,1/2 garlic clove", ["Salt 1", "Black Pepper 1", "Garlic 1clove"]),
+        ("salt, garlic and a half tsp paprika", ["Salt 1", "Garlic 1", "Paprika 1"]),
         ("salt, one/two garlic cloves, pepper", ["Salt 1"]), ("salt, garlic, 2 and ½ tsp paprika", ["Salt 1"]),
     ])
-    func aRangeBesideACommaIsRead(line: String, foods: [String]) {
+    func anAmountStaysWithItsFood(line: String, foods: [String]) {
         #expect(listed(line) == foods)
     }
 
-    @Test("A fraction or a head in the line scales before it's rounded", arguments: [("½ garlic clove", 4.0, 2, "clove"), ("1½ bay leaves", 2, 3, ""), ("half a head of garlic", 4, 2, "head")])
+    @Test("A fraction or a head in the line scales before it's rounded", arguments: [("½ garlic clove", 4.0, 2, "clove"), ("one half garlic clove", 4, 2, "clove"), ("one-half garlic clove", 4, 2, "clove"), ("1½ bay leaves", 2, 3, ""), ("half a head of garlic", 4, 2, "head")])
     func aWrittenAmountScalesBeforeRounding(food: String, factor: Double, quantity: Int, unit: String) throws {
         let last = try #require(RecipeShoppingList.items(from: ing("salt, pepper, \(food)", qty: 0, unit: ""), scaleFactor: factor).last)
         #expect(last.quantity == quantity)
