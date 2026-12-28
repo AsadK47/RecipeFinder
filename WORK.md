@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-28 17:35 Inbox 🧹 WORK.md and BACKLOG.md over their size: `agent/handoff-size`, docs + tools, Script tests alone; reviews next.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -17,17 +16,13 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+**Done 2026-12-28 (17:35 run):** WORK.md and BACKLOG.md are under their caps, landed 4dbf2aa3 (no app code). Run `python3 tools/handoff-size.py --rotate` before each docs commit. For c08bb226 main's Build & Test 52348673130 and TestFlight 52348673201 were still running at 17:45: check them. Next: Inbox 🟡 Grocery suites on Linux (a), `WeekGroceryPlanTests` before a push; user-visible 🟡 are in `docs/INBOX-EDGES.md`. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too.
+
 **Done 2026-12-28 (16:35 run):** garlic, counted bay leaves and both peppers in a line of seasonings list in Groceries, landed c08bb226. Check main's Build & Test and TestFlight for the push (3b67f559's are both green). Next: Inbox 🧹 *WORK.md and BACKLOG.md are over their size* (every run reads both), then Inbox 🟡 Grocery suites on Linux (a), `WeekGroceryPlanTests` before a push. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too. Owner #31, #43 and Batch H (5) stand as under In progress.
 
 **Done 2026-12-28 (15:35 run):** `python3 tools/aisle-snapshot.py` also runs the three grocery list suites before a push, landed 99974afe (no app code, so no TestFlight build). For 3b67f559 main's Build & Test 52326631027 is green; check its TestFlight 52326630981, still running at landing. Next: what's left of Inbox 🟡 Seasoning lines (g), a line with a food not on `SeasoningLine.foods` ("salt, pepper and garlic" lists Salt alone); red test first, own branch, and run the script before the push. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too. Owner #31, #43 and Batch H (5) stand as under In progress.
 
-**Done 2026-12-28 (14:35 run):** two seasonings with a comma each list in Groceries, landed 3b67f559. Main's Build & Test 52326631027 and TestFlight 52326630981 (attempt 2; attempt 1 never got a runner) are green. Next: Inbox 🟡 *Aisle snapshot: ShoppingListEditsTests on Linux* (2 CI runs lost today), then what's left of Seasoning lines (g), a line with a food not on `SeasoningLine.foods` ("salt, pepper and garlic" lists Salt alone); red test first, own branch. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too. Owner #31, #43 and Batch H (5) stand as under In progress.
-
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Handoff size** (`agent/handoff-size`, 2026-12-28): pre-mortem: (1) an open thread or lettered edge is lost in the
-  move → every `- ` line of BACKLOG.md and LOG.md compared before and after, and `test_no_line_is_lost_or_changed`;
-  (2) a run never finds the moved edges, which block launch as user-visible 🟡 → the Inbox line names each title and
-  the grep; (3) the files grow back → `tools/handoff-size.py` fails Script tests on every push that touches them.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
