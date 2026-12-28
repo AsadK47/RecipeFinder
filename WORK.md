@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-28 01:35 Inbox 🟡 Canned food (mmm), "Salt & Pepper Halloumi With Sweet Chilli Sauce" gets 365 days: `agent/flavour-and-cheese`.
 - ✅ builder agent 2026-12-28 00:35 Inbox 🟡 Garlic (o), cloves worded another way and bulbs list beside Garlic: `agent/garlic-cloves-wording` **landed** df20f0e9 (green 52200847368; BACKLOG Log). Leftover `agent/garlic-cloves-wording`.
 - ✅ builder agent 2026-12-27 23:35 Inbox 🟡 Canned food (ggg), "M&S Brie With Walnuts" gets 360 days: `agent/brand-and-cheese` **landed** fe4e2233 (green 52195406911; BACKLOG Log). Leftover `agent/brand-and-cheese`.
 - ✅ builder agent 2026-12-27 22:35 Inbox 🟡 Garlic (n) + (i), garlic lost beside "or 1 tsp garlic powder": `agent/garlic-or-powder-by-the-clove` **landed** e6311d6d (green 52189993631; BACKLOG Log). Leftover `agent/garlic-or-powder-by-the-clove`.
