@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · Bunches, weights and squeezed lemons · 6cda3331
+- For you: when a recipe says "salt, pepper, juice of 1 lemon", "salt, 1 bunch spring onions" or "salt, 200g onions" in one line, Groceries now lists each food, with the right number, bunch or weight.
+- Behind the build: the new checks failed on the old code before passing on the new, and reviews caught a kilo of red and white onions being counted wrongly before it shipped.
+
 ## 2026-12-28 · Onions and lemons make the list · 94bb750b
 - For you: when a recipe says "salt, pepper and 1 onion" or "lemon, salt and pepper" in one line, Groceries now lists each food, with the right number of onions, lemons and limes.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught ".5 tsp salt" hiding the foods beside it before it shipped.
