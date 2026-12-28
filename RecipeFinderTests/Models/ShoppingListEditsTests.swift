@@ -293,12 +293,14 @@ import Foundation
         #expect(Set(list.items.map(\.name)) == ["Salt", "Black Pepper"])
     }
 
-    @Test("A collection lists each of three seasonings in one line, as the recipe page does")
-    func aCollectionListsSeasoningsApart() throws {
+    @Test("A collection lists each seasoning of one line, as the recipe page does", arguments: [
+        ("Olive oil, salt and pepper", ["Olive Oil", "Salt", "Black Pepper"]), ("Salt, paprika", ["Salt", "Paprika"]),
+    ])
+    func aCollectionListsSeasoningsApart(name: String, foods: Set<String>) throws {
         let list = try makeList([])
-        let recipe = TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 0, unit: "", name: "Olive oil, salt and pepper")])
-        #expect(list.addIngredients(from: recipe) == .init(added: 3))
-        #expect(Set(list.items.map(\.name)) == ["Olive Oil", "Salt", "Black Pepper"])
+        let recipe = TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 0, unit: "", name: name)])
+        #expect(list.addIngredients(from: recipe) == .init(added: foods.count))
+        #expect(Set(list.items.map(\.name)) == foods)
     }
 
     @Test("The recipe page adds salt and pepper as two")

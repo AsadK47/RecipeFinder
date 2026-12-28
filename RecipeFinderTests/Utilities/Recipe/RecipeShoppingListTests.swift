@@ -781,6 +781,46 @@ import Foundation
         #expect(listed("pepper, salt and paprika", qty: 2, unit: "tsp") == ["Black Pepper 1", "Salt 1", "Paprika 1"])
     }
 
+    // MARK: - Two seasonings with a comma between them
+
+    @Test("Two seasonings with a comma between them are two things to buy", arguments: [
+        ("salt, paprika", ["Salt 1", "Paprika 1"]),
+        ("Salt; paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, and paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, plus paprika, to taste", ["Salt 1", "Paprika 1"]),
+        ("salt, salt and paprika", ["Salt 1", "Paprika 1"]),
+        ("salt to taste, a pinch of cayenne pepper", ["Salt 1", "Cayenne 1"]),
+        ("olive oil, sea salt", ["Olive Oil 1", "Salt 1"]),
+        ("black pepper, freshly ground, olive oil", ["Black Pepper 1", "Olive Oil 1"]),
+        ("butter, melted and salt", ["Butter 1", "Salt 1"]),
+        ("garlic powder, salt", ["Garlic Powder 1", "Salt 1"]),
+        ("cinnamon, sugar", ["Cinnamon 1", "Sugar 1"]),
+    ])
+    func twoSeasoningsWithACommaListBoth(line: String, foods: [String]) {
+        #expect(listed(line) == foods)
+    }
+
+    @Test("Of two seasonings, the first keeps the line's amount and \"dried\" holds for the second")
+    func twoSeasoningsKeepAmountAndKind() {
+        #expect(listed("butter, salt", qty: 50, unit: "g") == ["Butter 50g", "Salt 1"])
+        #expect(listed("dried basil, oregano") == listed("dried basil") + listed("dried oregano"))
+        #expect(listed("pepper, paprika", qty: 2) == ["Pepper 2"])
+    }
+
+    /// The second words say which of the first to buy, or both are the flavours of one food.
+    @Test("One seasoning said twice, or two joined without a comma, lists as before", arguments: [
+        "butter, unsalted", "butter, melted", "butter, unsalted butter", "oil, vegetable oil", "sugar, brown sugar", "soy sauce, light soy sauce",
+        "black pepper, freshly ground", "paprika, smoked paprika", "cumin, cumin seeds", "olive oil, plus extra", "olive oil, plus extra olive oil",
+        "basil, dried basil", "butter, or olive oil", "salt, or soy sauce", "salt & paprika, to taste", "salt and paprika, optional",
+        "garlic powder and butter, melted", "salt, vinegar", "salt, paprika crisps", "salt, garlic", "paprika, 1 pepper", "salt, 100g sugar",
+    ])
+    func oneSeasoningSaidTwiceIsntSplit(line: String) throws {
+        let ingredient = ing(line, qty: 1, unit: "tbsp")
+        let whole = try #require(RecipeShoppingList.item(from: ingredient))
+        #expect(SeasoningLine.names(in: line) == nil)
+        #expect(RecipeShoppingList.items(from: ingredient) == [whole])
+    }
+
     /// Without it, a plan with 100 ml of any soy sauce would cover the light one.
     @Test("A food keeps the kind its line names", arguments: ["light soy sauce, sugar and salt", "salt, sugar and light soy sauce"])
     func aSeasoningKeepsItsKind(line: String) throws {
@@ -795,7 +835,7 @@ import Foundation
         "salt, pepper and paprika or cayenne", "olive oil, butter or vegetable oil, salt", "salt, pepper and chicken", "salt, pepper and 1 onion",
         "salt, paprika and 1 pepper", "salt, paprika and red pepper", "salt, pepper and 100g sugar", "salt, pepper, paprika seasoning",
         "ginger, salt, pepper and oil", "fresh/dried basil, oregano and thyme", "cumin, ground, coriander, salt", "basil, oregano and thyme, dried", "basil, oregano and thyme (dried)", "salt, paprika/cumin and pepper", "salt, pepper",
-        "salt and paprika", "salt, salt and paprika", "salt, pepper and garlic",
+        "salt and paprika", "salt, salt", "salt, pepper and garlic",
     ])
     func aLineWithAnotherFoodIsntSplit(line: String) throws {
         #expect(SeasoningLine.names(in: line) == SaltAndPepper.names(in: line))
