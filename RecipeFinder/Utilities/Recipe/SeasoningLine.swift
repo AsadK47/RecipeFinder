@@ -43,6 +43,7 @@ enum SeasoningLine {
         #"(?<!\b(?:fresh|minced|crushed|chopped|sliced|grated|peeled) )\b(garlic|onion|chill?i)\s*(?:\band\b|[&+])\s*(?!\1)(garlic|onion|chill?i) (powder|granules)\b"#
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
+    private static let countingWords = ["one", "two", "three", "four", "five", "six"]
     private static let dried = "dried", ground = "ground"
     /// A note between commas on the food before it ("black pepper, freshly ground"). Not "dried" or "ground" alone: they say which to buy.
     private static let noteWords: Set<String> = ["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted"]
@@ -57,7 +58,7 @@ enum SeasoningLine {
         // First, because every food comes through here and few name several.
         let lowercased = written.lowercased()
         guard lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
-        let unnoted = SaltAndPepper.withoutUse(lowercased)
+        let unnoted = withAmountsAsOneWord(SaltAndPepper.withoutUse(lowercased))
             .replacingOccurrences(of: sharedPowder, with: "$1 $3 and $2 $3", options: .regularExpression)
         let line = unnoted.replacingOccurrences(of: "[,;&+]", with: " and ", options: .regularExpression)
         // A slash is "or" as often as "and".
@@ -105,14 +106,17 @@ enum SeasoningLine {
             guard let start = part.indices.first(where: { Array(part[$0...].prefix(phrase.count)) == phrase }) else { continue }
             var others = Array(part[..<start] + part[(start + phrase.count)...])
             // Cloves stay cloves, to add up with another recipe's: "Garlic 2 clove", not "Garlic 2".
-            let isInCloves = phrase == [garlic] && part.contains { $0 == "clove" || $0 == "cloves" }
+            let isInCloves = phrase == [garlic] && !GarlicClove.cloveWords.isDisjoint(with: part)
+            let isInHeads = phrase == [garlic] && !GarlicClove.headWords.isDisjoint(with: part)
+            guard !(isInCloves && isInHeads) else { return nil }
             if phrase == [garlic] { others.removeAll(where: cloveWords.contains) }
+            if isInHeads { others.removeAll { $0 == "whole" || GarlicClove.headWords.contains($0) } }
             var count: Double?
             if counted.contains(phrase) {
                 others.removeAll(where: sizes.contains)
                 let amounts = others.filter { !describingWords.contains($0) }
-                if amounts.count == 1, let number = amounts[0] == "a" ? 1 : Int(amounts[0]) {
-                    count = Double(number)
+                if amounts.count == 1, let number = number(amounts[0]) {
+                    count = number
                     others.removeAll { $0 == amounts[0] }
                 }
             }
@@ -128,7 +132,7 @@ enum SeasoningLine {
             // After the food it may be of them all: "basil, oregano and thyme (dried)".
             guard !part[start...].contains(dried) else { return nil }
             // The kind first, as a line of its own says it: "butter (unsalted)" is Unsalted Butter.
-            var words = others.filter(describingWords.contains) + phrase + (isInCloves ? ["cloves"] : [])
+            var words = others.filter(describingWords.contains) + phrase + (isInCloves ? ["cloves"] : isInHeads ? ["head"] : [])
             var word = [dried, ground, "fresh"].first(where: others.contains)
             if word == nil, let lead, lead.kind == kind {
                 word = lead.word
@@ -139,6 +143,34 @@ enum SeasoningLine {
             return (words.joined(separator: " "), count, kind == .other ? nil : word.map { (kind == .soldGround ? .spice : kind, $0) })
         }
         return nil
+    }
+
+    /// `line` with each amount as one word, so it survives the split into words: "1 1/2" and "1-1/2" as "1½", "two" as "2", and a range as the
+    /// most it says, as `IngredientLineParser` reads one.
+    private static func withAmountsAsOneWord(_ line: String) -> String {
+        var line = NumberText.plain(line).replacingOccurrences(of: #"\bhalf(?: an?)?\b"#, with: "½", options: .regularExpression)
+        for (index, word) in countingWords.enumerated() where line.contains(word) {
+            line = line.replacingOccurrences(of: #"\b\#(word)\b"#, with: String(index + 1), options: .regularExpression)
+        }
+        // Most lines have a comma and no number ("garlic, minced"): skip the slower rewriting.
+        guard line.contains(where: \.isNumber) else { return line }
+        if line.contains("/") {
+            for fraction in NumberText.fractions {
+                line = line.replacingOccurrences(of: #"(?<![\d/.,])\#(fraction.top)/\#(fraction.bottom)(?![\d/])"#, with: String(fraction.glyph),
+                                                 options: .regularExpression)
+            }
+        }
+        let number = #"(?:\d+[\#(NumberText.fractionGlyphString)]?|[\#(NumberText.fractionGlyphString)])"#
+        return NumberText.joiningDashedFractions(line)
+            .replacingOccurrences(of: #"(\d) +(?=[\#(NumberText.fractionGlyphString)])"#, with: "$1", options: .regularExpression)
+            .replacingOccurrences(of: #"(?<![\w.,/-])\#(number)\s*(?:[-–—]|\bto\b|\bor\b)\s*(?=\#(number)(?![\d.,/-]))"#, with: "", options: .regularExpression)
+    }
+
+    /// 1.5 for "1½", 1 for "a"; nil for a word that isn't a number alone.
+    private static func number(_ word: String) -> Double? {
+        if word == "a" { return 1 }
+        guard let last = word.last, let part = NumberText.fractionValues[last] else { return Int(word).map(Double.init) }
+        return word.count == 1 ? part : Int(word.dropLast()).map { Double($0) + part }
     }
 
     /// "100g", more than one of it to buy, unlike "1tsp".

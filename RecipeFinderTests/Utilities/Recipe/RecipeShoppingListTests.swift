@@ -888,7 +888,7 @@ import Foundation
         ("two garlic cloves", "Garlic 2clove"), ("three cloves of garlic, crushed", "Garlic 3clove"), ("Six garlic cloves", "Garlic 6clove"),
         ("2-3 garlic cloves", "Garlic 3clove"), ("2 – 3 garlic cloves", "Garlic 3clove"), ("2 to 3 garlic cloves", "Garlic 3clove"),
         ("two or three garlic cloves", "Garlic 3clove"), ("½-1 garlic clove", "Garlic 1clove"), ("garlic (2-3 cloves)", "Garlic 3clove"),
-        ("one bay leaf", "Bay Leaves 1"), ("1-2 bay leaves", "Bay Leaves 2"), ("two dried bay leaves", "Dried Bay Leaves 2"),
+        ("one bay leaf", "Bay Leaf 1"), ("1-2 bay leaves", "Bay Leaves 2"), ("two dried bay leaves", "Bay Leaves 2"),
         ("1 head of garlic", "Garlic 1head"), ("a head of garlic", "Garlic 1head"), ("2 garlic bulbs", "Garlic 2head"),
         ("a whole head of garlic", "Garlic 1head"), ("1 large garlic bulb, peeled", "Garlic 1head"), ("half a head of garlic", "Garlic 1head"),
         ("one teaspoon of paprika", "Paprika 1"), ("1-2 tsp paprika", "Paprika 1"), ("½ tsp paprika", "Paprika 1"),
