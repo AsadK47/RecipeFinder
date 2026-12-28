@@ -70,7 +70,7 @@ final class CoreDataKitchenStore: KitchenStoring {
 
 /// Reads and writes the store alone: no kept copy, no iCloud.
 @MainActor
-final class MirroredSnapshot<Value> {
+final class MirroredSnapshot<Value: Codable & Equatable> {
     struct SyncRules {
         struct SameThing {
             let key: (Value) -> AnyHashable
