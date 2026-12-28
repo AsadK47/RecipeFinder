@@ -59,9 +59,11 @@ final class CoreDataCollectionStore: CollectionStoring {
         unreadableListIDs = []
         let context = try readyContext()
         let decoder = JSONDecoder()
-        return try fetchRows(in: context).compactMap { row in
+        let rows = try fetchRows(in: context)
+        let readable = Self.readableLists(in: rows, decoder: decoder)
+        return rows.compactMap { row in
             guard let id = row.value(forKey: "id") as? UUID else { return nil }
-            let recipeIDs = Self.recipeIDs(in: row, decoder: decoder)
+            let recipeIDs = Self.recipeIDs(in: row, decoder: decoder) ?? readable[id]
             if recipeIDs == nil { unreadableListIDs.insert(id) }
             return RecipeCollection(
                 id: id,
@@ -85,6 +87,16 @@ final class CoreDataCollectionStore: CollectionStoring {
         }
     }
 
+    /// iCloud sync can leave two rows of one collection: the first readable list, even an empty one, is the collection's.
+    private static func readableLists(in rows: [NSManagedObject], decoder: JSONDecoder) -> [UUID: [UUID]] {
+        var lists: [UUID: [UUID]] = [:]
+        for row in rows {
+            guard let id = row.value(forKey: "id") as? UUID, lists[id] == nil else { continue }
+            lists[id] = recipeIDs(in: row, decoder: decoder)
+        }
+        return lists
+    }
+
     func replaceCollections(with collections: [RecipeCollection]) throws {
         let context = try readyContext()
         guard let entity = NSEntityDescription.entity(forEntityName: Self.entityName, in: context) else {
@@ -106,7 +118,9 @@ final class CoreDataCollectionStore: CollectionStoring {
         _ collections: [RecipeCollection], entity: NSEntityDescription, in context: NSManagedObjectContext
     ) throws -> Set<UUID> {
         var rowsByID: [UUID: NSManagedObject] = [:]
-        for row in try fetchRows(in: context) {
+        let rows = try fetchRows(in: context)
+        let readable = Self.readableLists(in: rows, decoder: JSONDecoder())
+        for row in rows {
             // Rows without an id, or a second row with the same id, can't be matched to a collection.
             if let id = row.value(forKey: "id") as? UUID, rowsByID[id] == nil {
                 rowsByID[id] = row
@@ -115,7 +129,6 @@ final class CoreDataCollectionStore: CollectionStoring {
             }
         }
         let encoder = JSONEncoder()
-        let decoder = JSONDecoder()
         var stillUnreadable = Set<UUID>()
         for (index, collection) in collections.enumerated() {
             let storedRow = rowsByID.removeValue(forKey: collection.id)
@@ -123,7 +136,7 @@ final class CoreDataCollectionStore: CollectionStoring {
             row.setIfChanged(collection.id as NSUUID, forKey: "id")
             row.setIfChanged(collection.name as NSString, forKey: "name")
             row.setIfChanged(collection.colorName.rawValue as NSString, forKey: "colorName")
-            if let storedRow, collection.recipeIDs.isEmpty, Self.recipeIDs(in: storedRow, decoder: decoder) == nil {
+            if storedRow != nil, collection.recipeIDs.isEmpty, readable[collection.id] == nil {
                 // Written as empty, the loss would look like the cook's own edit, here and on their other devices.
                 stillUnreadable.insert(collection.id)
             } else {

@@ -19,23 +19,23 @@ struct WholeLibrary {
 struct BackupExport {
     let data: Data
     let recipesLeftOut: Int
-    /// Collections that are in the file without their recipe list.
-    let collectionListsLeftOut: Int
+    /// Collections whose recipe list couldn't be read. In the file they would be empty, and a restore of that would
+    /// stop an older backup bringing the list back.
+    let collectionsLeftOut: Int
 
-    var isComplete: Bool { recipesLeftOut + collectionListsLeftOut == 0 }
+    var isComplete: Bool { recipesLeftOut + collectionsLeftOut == 0 }
 
     /// What the cook reads once the file is saved.
     var savedMessage: String {
         let recipes = recipesLeftOut == 1 ? "1 recipe" : "\(recipesLeftOut) recipes"
-        let lists = collectionListsLeftOut == 1
-            ? "the recipe list of 1 collection" : "the recipe lists of \(collectionListsLeftOut) collections"
-        return switch (recipesLeftOut, collectionListsLeftOut) {
+        let groups = collectionsLeftOut == 1 ? "1 collection" : "\(collectionsLeftOut) collections"
+        return switch (recipesLeftOut, collectionsLeftOut) {
         case (0, 0): "Backup saved."
         case (1, 0): Self.message(missing: recipes, "isn't", bringsBack: "that recipe")
         case (_, 0): Self.message(missing: recipes, "aren't", bringsBack: "those recipes")
-        case (0, 1): Self.message(missing: lists, "isn't", bringsBack: "that list")
-        case (0, _): Self.message(missing: lists, "aren't", bringsBack: "those lists")
-        default: Self.message(missing: "\(recipes) and \(lists)", "aren't", bringsBack: "them")
+        case (0, 1): Self.message(missing: groups, "isn't", bringsBack: "that collection")
+        case (0, _): Self.message(missing: groups, "aren't", bringsBack: "those collections")
+        default: Self.message(missing: "\(recipes) and \(groups)", "aren't", bringsBack: "them")
         }
     }
 
@@ -87,7 +87,7 @@ struct BackupService {
             kitchenInventory: kitchen.inventoryItems,
             mealPlans: mealPlans.mealPlans,
             badges: badges.unlockedBadges,
-            collections: collections.collections,
+            collections: collections.readable.collections,
             cookDates: streak.recordedCookDates
         )
     }
@@ -111,7 +111,7 @@ struct BackupService {
         let library = try recipeStore.wholeLibrary()
         return BackupExport(
             data: try BackupCodec.encode(archive(of: library.recipes)), recipesLeftOut: library.unreadableCount,
-            collectionListsLeftOut: collections.unreadableListCount)
+            collectionsLeftOut: collections.readable.unreadableCount)
     }
 
     /// Decodes backup-file bytes (enforcing the schema-version guard) and restores them.

@@ -408,21 +408,58 @@ final class InMemoryCollectionStore: CollectionStoring {
         #expect(try JSONDecoder().decode([UUID].self, from: data) == soups.recipeIDs)
     }
 
-    /// iCloud sync can leave two rows of one collection; the readable one holds the list.
-    @Test func anUnreadableRecipeListComesFromTheCollectionsOtherRow() throws {
+    /// iCloud sync can leave two rows of one collection; the readable one holds the list, even when it's empty and the
+    /// kept copy isn't: the cook may have emptied it on another device.
+    @Test(arguments: [true, false])
+    func anUnreadableRecipeListComesFromTheCollectionsOtherRow(emptied: Bool) throws {
         let (store, context) = try damagedStore(Data("not json".utf8))
+        writeBlob(both)
+        let recipes: [UUID] = emptied ? [] : [UUID()]
         let entity = try #require(NSEntityDescription.entity(forEntityName: CoreDataCollectionStore.entityName, in: context))
         let second = NSManagedObject(entity: entity, insertInto: context)
         second.setValue(soups.id, forKey: "id")
-        second.setValue(soups.name, forKey: "name")
-        second.setValue(try JSONEncoder().encode(soups.recipeIDs), forKey: "recipeIDs")
+        second.setValue(try JSONEncoder().encode(recipes), forKey: "recipeIDs")
         second.setValue(Int32(5), forKey: "sortOrder")
         try context.save()
+        storage.set(true, forKey: MirroredSnapshot<RecipeCollection>.flagKey(for: blobKey))
         storage.set(true, forKey: SyncPreference.key)
 
-        _ = manager(store)
+        let sut = manager(store)
+        #expect(sut.collection(withID: soups.id)?.recipeIDs == recipes)
+        #expect(sut.readable.unreadableCount == 0)
 
-        #expect(try store.fetchCollections().map(\.recipeIDs) == [soups.recipeIDs, baking.recipeIDs])
+        sut.rename(baking, to: "Cakes")   // a save folds the two rows into one
+        #expect(try store.fetchCollections().map(\.recipeIDs) == [recipes, baking.recipeIDs])
+        #expect(store.unreadableListIDs.isEmpty)
+    }
+
+    /// Once repaired, the list is the cook's again: emptying it isn't damage.
+    @Test func aRepairedCollectionTheCookEmptiesStaysEmpty() throws {
+        let (store, _) = try damagedStore(Data("not json".utf8))
+        writeBlob(both)
+        let sut = manager(store)
+        for recipe in soups.recipeIDs { sut.remove(recipeID: recipe, from: soups) }
+        #expect(sut.readable.unreadableCount == 0)
+
+        sut.merge([soups])
+
+        #expect(sut.collection(withID: soups.id)?.recipeIDs.isEmpty == true)
+    }
+
+    /// Marking the kept copy as newer would let it undo another device's later edits.
+    @Test func aRepairThatCantBeSavedDoesNotOutrankTheStore() {
+        let store = InMemoryCollectionStore([soups, baking])
+        writeBlob(both)
+        storage.set(true, forKey: MirroredSnapshot<RecipeCollection>.flagKey(for: blobKey))
+        storage.set(true, forKey: SyncPreference.key)
+        store.collections[0].recipeIDs = []
+        store.unreadableListIDs = [soups.id]
+        store.failWrites = true
+        #expect(manager(store).collections == both)
+
+        store.failWrites = false
+        store.collections[1].name = "Cakes"   // renamed on another device
+        #expect(manager(store).collections.map(\.name) == ["Soups", "Cakes"])
     }
 
     /// Nothing on this device can repair it, but a later save must not store it as empty, here or on other devices.
@@ -445,19 +482,19 @@ final class InMemoryCollectionStore: CollectionStoring {
         let recipe = UUID()
         sut.add(recipeID: recipe, to: soups)
         #expect(manager(store).collection(withID: soups.id)?.recipeIDs == [recipe])
-        #expect(sut.unreadableListCount == 0)
+        #expect(sut.readable.unreadableCount == 0)
     }
 
     @Test(arguments: damages)
     func aRestoreBringsAnUnreadableListBack(damage: Data?) throws {
         let (store, _) = try damagedStore(damage)
         let sut = manager(store)
-        #expect(sut.unreadableListCount == 1)
+        #expect(sut.readable.unreadableCount == 1)
 
         sut.merge(both)
 
         #expect(sut.collections == both)
-        #expect(sut.unreadableListCount == 0)
+        #expect(sut.readable.unreadableCount == 0)
         #expect(manager(store).collections == both)
     }
 
@@ -479,7 +516,7 @@ final class InMemoryCollectionStore: CollectionStoring {
         emptied.recipeIDs = []
         try store.replaceCollections(with: [emptied])
         let sut = manager(store)
-        #expect(sut.unreadableListCount == 0)
+        #expect(sut.readable.unreadableCount == 0)
         sut.merge([soups])
         #expect(sut.collections == [emptied])
     }

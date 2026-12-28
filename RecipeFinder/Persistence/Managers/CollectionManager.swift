@@ -61,11 +61,9 @@ final class CollectionManager: CollectionManaging {
             fetch: {
                 let stored = try store.fetchCollections()
                 guard !store.unreadableListIDs.isEmpty else { return stored }
-                // With sync on the store wins over the kept copy, which would lose the list there too. A second row
-                // of the same collection (a sync duplicate) is newer than the copy, so it's asked first.
+                // With sync on the store wins over the kept copy, which would lose the list there too.
                 let kept = storage.decodable([RecipeCollection].self, forKey: blobKey) ?? []
-                return BackupMerge.fillingLists(
-                    store.unreadableListIDs, in: stored, from: stored.filter { !$0.recipeIDs.isEmpty } + kept)
+                return BackupMerge.fillingLists(store.unreadableListIDs, in: stored, from: kept)
             },
             replace: { try store.replaceCollections(with: $0) },
             sync: .iCloudRules(storage: storage, store: store, id: { $0.id })
@@ -87,7 +85,14 @@ final class CollectionManager: CollectionManaging {
         collections = mirror.load()
         // A list filled in while loading goes back to the store now, while there is still a copy to fill it from.
         let filledIn = collections.contains { !$0.recipeIDs.isEmpty && store.unreadableListIDs.contains($0.id) }
-        if filledIn { mirror.save(collections) }
+        guard filledIn else { return }
+        do {
+            // Not through `mirror`: a failed save there would mark the whole kept copy as newer than the store, and it
+            // would undo other devices' edits. The next load tries again.
+            try store.replaceCollections(with: collections)
+        } catch {
+            logger.error("❌ Couldn't store a repaired recipe list: \(error.localizedDescription)")
+        }
     }
 
     private func saveCollections(_ updated: [RecipeCollection]) {
@@ -188,9 +193,10 @@ final class CollectionManager: CollectionManaging {
 
     // MARK: - Backup
 
-    /// Collections shown without recipes because their list can't be read.
-    var unreadableListCount: Int {
-        collections.filter { $0.recipeIDs.isEmpty && store.unreadableListIDs.contains($0.id) }.count
+    /// The collections whose recipe list can be read, and how many are shown empty because theirs can't.
+    var readable: (collections: [RecipeCollection], unreadableCount: Int) {
+        let readable = collections.filter { !$0.recipeIDs.isEmpty || !store.unreadableListIDs.contains($0.id) }
+        return (readable, collections.count - readable.count)
     }
 
     func merge(_ incoming: [RecipeCollection]) {

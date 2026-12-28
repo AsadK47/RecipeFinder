@@ -420,30 +420,32 @@ import Foundation
         (3, "Backup saved, but 3 recipes couldn't be read and aren't in it. Keep any older backup: importing it can bring those recipes back.")
     ])
     func savedMessage_saysHowManyWereLeftOut(leftOut: Int, message: String) {
-        let export = BackupExport(data: Data(), recipesLeftOut: leftOut, collectionListsLeftOut: 0)
+        let export = BackupExport(data: Data(), recipesLeftOut: leftOut, collectionsLeftOut: 0)
         #expect(export.savedMessage == message)
         #expect(export.isComplete == (leftOut == 0))
     }
 
     @Test(arguments: [
-        (0, 1, "Backup saved, but the recipe list of 1 collection couldn't be read and isn't in it. Keep any older backup: importing it can bring that list back."),
-        (0, 3, "Backup saved, but the recipe lists of 3 collections couldn't be read and aren't in it. Keep any older backup: importing it can bring those lists back."),
-        (2, 1, "Backup saved, but 2 recipes and the recipe list of 1 collection couldn't be read and aren't in it. Keep any older backup: importing it can bring them back.")
+        (0, 1, "Backup saved, but 1 collection couldn't be read and isn't in it. Keep any older backup: importing it can bring that collection back."),
+        (0, 3, "Backup saved, but 3 collections couldn't be read and aren't in it. Keep any older backup: importing it can bring those collections back."),
+        (2, 1, "Backup saved, but 2 recipes and 1 collection couldn't be read and aren't in it. Keep any older backup: importing it can bring them back.")
     ])
-    func savedMessage_saysWhichListsWereLeftOut(recipes: Int, lists: Int, message: String) {
-        let export = BackupExport(data: Data(), recipesLeftOut: recipes, collectionListsLeftOut: lists)
+    func savedMessage_countsCollectionsLeftOut(recipes: Int, collections: Int, message: String) {
+        let export = BackupExport(data: Data(), recipesLeftOut: recipes, collectionsLeftOut: collections)
         #expect(export.savedMessage == message)
         #expect(!export.isComplete)
     }
 
-    @Test func export_countsACollectionWhoseRecipeListItCantRead() throws {
+    /// Exported empty, it would be restored as empty, and an older backup could no longer bring its recipes back.
+    @Test func export_leavesOutACollectionWhoseRecipeListItCantRead() throws {
         let soups = RecipeCollection(name: "Soups")
         let store = InMemoryCollectionStore([soups, RecipeCollection(name: "Baking")])
         store.unreadableListIDs = [soups.id]
 
         let export = try Self.makeHarness(collectionStore: store).service.exportData()
 
-        #expect(export.collectionListsLeftOut == 1)
+        #expect(try BackupCodec.decode(export.data).collections.map(\.name) == ["Baking"])
+        #expect(export.collectionsLeftOut == 1)
         #expect(export.recipesLeftOut == 0)
     }
 
