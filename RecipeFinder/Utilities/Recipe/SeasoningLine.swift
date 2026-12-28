@@ -60,8 +60,8 @@ enum SeasoningLine {
     /// A note between commas on the food before it ("black pepper, freshly ground"). Not "dried" or "ground" alone: they say which to buy.
     private static let noteWords: Set<String> = ["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted",
                                                  "thinly", "sliced", "diced", "peeled", "halved", "quartered", "minced", "grated", "juiced"]
-    /// Cut as the vegetable is, not peppercorns: "pepper, thinly sliced".
-    private static let cutPepper = #"(?:^|[,;&+]|\b(?:and|plus))\s*pepper\s*,\s*(?:\w+ly )?(?:chopped|sliced|diced|halved|quartered|peeled|minced)\b"#
+    /// Cuts of the vegetable, not of peppercorns: "pepper, sliced".
+    private static let vegetableCuts: Set<String> = ["sliced", "diced", "halved", "quartered", "peeled", "minced"]
     private static let joiners: Set<String> = ["and", "plus"]
 
     private static func listedName(_ food: String) -> String? {
@@ -85,8 +85,8 @@ enum SeasoningLine {
         guard parts.count > 1 else { return nil }
         // "Garlic, cloves" is the garlic, not the spice.
         guard !parts.contains(where: { $0.contains(garlic) && dryGarlicWords.isDisjoint(with: $0) }) || !parts.contains(where: isBareCloves) else { return nil }
-        // As written, because a cut at the line's end is gone by now.
-        guard !parts.contains(["pepper"]) || lowercased.range(of: cutPepper, options: .regularExpression) == nil else { return nil }
+        // The cut alone, or it's the next food's: "pepper, sliced lemon".
+        guard !zip(parts, parts.dropFirst()).contains(where: { $0 == ["pepper"] && noteWords.isSuperset(of: $1) && !vegetableCuts.isDisjoint(with: $1) }) else { return nil }
         // "Onion, pepper and garlic": without salt, the pepper may be the vegetable.
         guard !parts.contains(["pepper"]) || parts.contains(where: { $0.contains("salt") && !$0.contains(garlic) })
                 || !parts.contains(where: { !onionWords.isDisjoint(with: $0) && dryGarlicWords.isDisjoint(with: $0) }) else { return nil }

@@ -1083,10 +1083,22 @@ import Foundation
     }
 
     @Test("A pepper cut like a vegetable isn't black pepper", arguments: [
-        "pepper, sliced, garlic, minced", "pepper, diced, olive oil", "pepper, halved, butter", "pepper, finely chopped, salt", "salt, paprika, pepper, thinly sliced",
+        "pepper, sliced, garlic, minced", "pepper, diced, olive oil", "pepper, halved, butter", "paprika, pepper, thinly sliced, butter",
     ])
     func aCutPepperIsntTheSeasoning(line: String) {
         #expect(SeasoningLine.seasonings(in: line) == nil)
+    }
+
+    @Test("A cut that belongs to the food after the pepper keeps every food", arguments: [
+        ("salt, pepper, chopped parsley", ["Salt 1", "Black Pepper 1", "Parsley 1"]),
+        ("salt and pepper, chopped parsley", ["Salt 1", "Black Pepper 1", "Parsley 1"]),
+        ("salt, pepper, minced garlic", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
+        ("salt, pepper, chopped onion", ["Salt 1", "Black Pepper 1", "Onion 1"]),
+        ("salt, pepper, peeled garlic cloves", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
+        ("salt, garlic, pepper, thinly sliced", ["Salt 1", "Garlic 1", "Black Pepper 1"]),
+    ])
+    func aCutAfterPepperKeepsEachFood(line: String, foods: [String]) {
+        #expect(listed(line) == foods)
     }
 
     @Test("A bunch, a weight and a juice's lemons scale with the recipe")
