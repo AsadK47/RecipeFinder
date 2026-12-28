@@ -336,19 +336,245 @@ import Foundation
         #expect(persistence.fetchRecipes().map(\.name) == ["Soup"])
     }
 
+    // MARK: - A recipe that can't be read
+
+    /// What makes a stored recipe unreadable.
+    enum Damage: CaseIterable {
+        case ingredientsDamaged, ingredientsMissing, nameMissing
+
+        func apply(to row: NSManagedObject) {
+            switch self {
+            case .ingredientsDamaged: row.setValue(Data("damaged".utf8), forKey: "ingredients")
+            case .ingredientsMissing: row.setValue(nil, forKey: "ingredients")
+            case .nameMissing: row.setValue(nil, forKey: "name")
+            }
+        }
+    }
+
+    /// Changes the stored rows of `id`, as damage on disk would.
+    private static func alterRows(
+        of id: UUID, in persistence: PersistenceController, _ change: (NSManagedObject) -> Void
+    ) throws {
+        let context = persistence.container.viewContext
+        let request = NSFetchRequest<NSManagedObject>(entityName: "Recipe")
+        request.predicate = PersistenceController.recipeIdPredicate(id)
+        let rows = try context.fetch(request)
+        try #require(!rows.isEmpty)
+        rows.forEach(change)
+        try context.save()
+    }
+
+    private static let leek = Ingredient(baseQuantity: 3, unit: "", name: "leek")
+    private static let onion = Ingredient(baseQuantity: 1, unit: "", name: "onion")
+
+    /// The cook's own Soup.
+    private static func cooksSoup() -> RecipeModel {
+        TestFixtures.recipe(
+            name: "Soup", baseServings: 4, currentServings: 8, ingredients: [leek], instructions: ["My step"],
+            notes: "Less salt", tags: ["Mine"], cookCount: 3, lastCookedAt: Date(timeIntervalSince1970: 2_000),
+            rating: 5, photoNames: ["soup.jpg"])
+    }
+
+    /// The same Soup as an older backup holds it.
+    private static func olderSoup(_ id: UUID) -> RecipeModel {
+        TestFixtures.recipe(
+            id: id, name: "Old Soup", category: "Starter", difficulty: "Expert", prepTime: "1 hour", cookingTime: "2 hours",
+            baseServings: 2, currentServings: 6, ingredients: [onion], prePrepInstructions: ["Old prep"], instructions: ["Old step"],
+            notes: "Old note", isFavorite: true, tags: ["Old"], dietaryInfo: DietaryInfo(isVegan: true), cookCount: 5,
+            lastCookedAt: Date(timeIntervalSince1970: 1_000), rating: 2, cuisine: "French", sourceText: "Old page")
+    }
+
+    /// It used to say "Backup saved." with the recipe missing.
+    @Test(arguments: Damage.allCases)
+    func export_countsARecipeItCantRead(damage: Damage) throws {
+        let persistence = PersistenceController(inMemory: true)
+        let soup = Self.cooksSoup()
+        #expect(persistence.saveRecipeModel(soup))
+        #expect(persistence.saveRecipeModel(Self.recipe("Stew")))
+        try Self.alterRows(of: soup.id, in: persistence, damage.apply)
+
+        let export = try BackupGoldenContractTests.Library(persistence: persistence).service.exportData()
+
+        #expect(try BackupCodec.decode(export.data).recipes.map(\.name) == ["Stew"])
+        #expect(export.recipesLeftOut == 1)
+    }
+
+    /// With iCloud sync on, a recipe can have a second row for a while: a readable one means nothing is left out.
+    @Test(arguments: [true, false])
+    func export_countsARecipeWithTwoRowsOnce(hasAReadableRow: Bool) throws {
+        let persistence = PersistenceController(inMemory: true)
+        let soup = Self.cooksSoup()
+        #expect(persistence.saveRecipeModel(soup))
+        try Self.alterRows(of: soup.id, in: persistence, Damage.ingredientsDamaged.apply)
+        #expect(persistence.saveRecipe(parameters: .init(from: soup)))
+        if !hasAReadableRow { try Self.alterRows(of: soup.id, in: persistence, Damage.ingredientsDamaged.apply) }
+
+        #expect(try persistence.wholeLibrary().unreadableCount == (hasAReadableRow ? 0 : 1))
+    }
+
+    @Test(arguments: [
+        (0, "Backup saved."),
+        (1, "Backup saved, but 1 recipe couldn't be read and isn't in it. Keep any older backup: importing it can bring that recipe back."),
+        (3, "Backup saved, but 3 recipes couldn't be read and aren't in it. Keep any older backup: importing it can bring those recipes back.")
+    ])
+    func savedMessage_saysHowManyWereLeftOut(leftOut: Int, message: String) {
+        #expect(BackupExport(data: Data(), recipesLeftOut: leftOut).savedMessage == message)
+    }
+
+    /// It used to write the backup's older notes, rating, tags and steps over the cook's. The amounts are the
+    /// backup's, so the servings they are for come with them.
+    @Test(arguments: [Damage.ingredientsDamaged, .ingredientsMissing])
+    func restore_ontoDamagedIngredients_takesOnlyThoseFromTheBackup(damage: Damage) throws {
+        let persistence = PersistenceController(inMemory: true)
+        let soup = Self.cooksSoup()
+        #expect(persistence.saveRecipeModel(soup))
+        try Self.alterRows(of: soup.id, in: persistence, damage.apply)
+
+        try persistence.mergeRecipes([Self.olderSoup(soup.id)])
+
+        #expect(persistence.fetchRecipeCount() == 1)
+        let stored = try #require(persistence.fetchRecipe(withId: soup.id))
+        #expect(stored.ingredients.map(\.name) == ["onion"])
+        #expect(stored.baseServings == 2)
+        #expect(stored.currentServings == 6)
+        #expect(stored.name == "Soup")
+        #expect(stored.instructions == ["My step"])
+        #expect(stored.notes == "Less salt")
+        #expect(stored.photoNames == ["soup.jpg"])
+        // User state merges as it does for any stored recipe.
+        #expect(stored.rating == 5)
+        #expect(stored.tags == ["Mine", "Old"])
+        #expect(stored.isFavorite)
+        #expect(stored.cookCount == 5)
+        #expect(stored.lastCookedAt == Date(timeIntervalSince1970: 2_000))
+    }
+
+    @Test func restore_ontoAMissingName_takesOnlyTheNameFromTheBackup() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let soup = Self.cooksSoup()
+        #expect(persistence.saveRecipeModel(soup))
+        try Self.alterRows(of: soup.id, in: persistence, Damage.nameMissing.apply)
+
+        try persistence.mergeRecipes([Self.olderSoup(soup.id)])
+
+        let stored = try #require(persistence.fetchRecipe(withId: soup.id))
+        #expect(stored.name == "Old Soup")
+        #expect(stored.ingredients.map(\.name) == ["leek"])
+        #expect(stored.baseServings == 4)
+        #expect(stored.currentServings == 8)
+        #expect(stored.instructions == ["My step"])
+        #expect(stored.notes == "Less salt")
+    }
+
+    @Test func restore_ontoADamagedRow_fillsWhatElseIsMissingFromTheBackup() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let soup = Self.cooksSoup()
+        #expect(persistence.saveRecipeModel(soup))
+        try Self.alterRows(of: soup.id, in: persistence) { row in
+            Damage.ingredientsDamaged.apply(to: row)
+            for key in ["category", "difficulty", "prepTime", "cookingTime", "prePrepInstructions", "instructions", "notes", "dietaryInfo"] {
+                row.setValue(nil, forKey: key)
+            }
+        }
+
+        try persistence.mergeRecipes([Self.olderSoup(soup.id)])
+
+        let stored = try #require(persistence.fetchRecipe(withId: soup.id))
+        #expect(stored.category == "Starter")
+        #expect(stored.difficulty == "Expert")
+        #expect(stored.prepTime == "1 hour")
+        #expect(stored.cookingTime == "2 hours")
+        #expect(stored.prePrepInstructions == ["Old prep"])
+        #expect(stored.dietaryInfo.isVegan)
+        #expect(stored.instructions == ["Old step"])
+        #expect(stored.notes == "Old note")
+        #expect(stored.cuisine == "French")
+        #expect(stored.sourceText == "Old page")
+        #expect(stored.rating == 5)
+    }
+
+    /// The backup adds nothing to the recipe's state, and the repair is still written.
     @Test func restore_ontoADamagedRow_doesNotDoubleIt() throws {
         let persistence = PersistenceController(inMemory: true)
-        let soup = Self.recipe("Soup")
+        let soup = Self.cooksSoup()
         #expect(persistence.saveRecipeModel(soup))
-        let context = persistence.container.viewContext
-        let row = try #require(try context.fetch(NSFetchRequest<NSManagedObject>(entityName: "Recipe")).first)
-        row.setValue(Data("damaged".utf8), forKey: "ingredients")
-        try context.save()
+        try Self.alterRows(of: soup.id, in: persistence, Damage.ingredientsDamaged.apply)
 
         try persistence.mergeRecipes([soup])
 
         #expect(persistence.fetchRecipeCount() == 1)
         #expect(persistence.fetchRecipes().map(\.id) == [soup.id])
+    }
+
+    /// With iCloud sync on, two rows of one recipe can both be damaged: what either still holds is kept.
+    @Test func restore_ontoTwoDamagedRows_keepsWhatEitherHolds() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let soup = Self.cooksSoup()
+        let bare = TestFixtures.recipe(id: soup.id, name: "Soup", instructions: ["My step"], notes: "Less salt")
+        #expect(persistence.saveRecipeModel(soup))
+        try Self.alterRows(of: soup.id, in: persistence, Damage.nameMissing.apply)
+        #expect(persistence.saveRecipe(parameters: .init(from: bare)))
+        try Self.alterRows(of: soup.id, in: persistence) { row in
+            if row.value(forKey: "name") != nil { Damage.ingredientsDamaged.apply(to: row) }
+        }
+
+        try persistence.mergeRecipes([Self.olderSoup(soup.id)])
+
+        let stored = persistence.fetchRecipes()
+        #expect(stored.count == 2)
+        for recipe in stored {
+            #expect(recipe.name == "Soup")
+            #expect(recipe.ingredients.map(\.name) == ["leek"])
+            #expect(recipe.notes == "Less salt")
+            #expect(recipe.rating == 5)
+            #expect(recipe.cookCount == 5)
+        }
+    }
+
+    /// Today's steps beside an older version's ingredients would pass for the cook's edit and never be refreshed.
+    @Test func restore_ontoADamagedBuiltIn_neverMixesTwoVersions() throws {
+        let persistence = PersistenceController(inMemory: true)
+        var shipped = try #require(BundledRecipeCatalog.load().first)
+        shipped.isSampleRecipe = true
+        #expect(persistence.saveRecipeModel(shipped))
+        try Self.alterRows(of: shipped.id, in: persistence, Damage.ingredientsDamaged.apply)
+        let older = TestFixtures.recipe(
+            id: shipped.id, name: shipped.name, ingredients: [Self.onion], instructions: ["Old step"], isSampleRecipe: true)
+
+        try persistence.mergeRecipes([older])
+
+        let stored = try #require(persistence.fetchRecipe(withId: shipped.id))
+        #expect(stored.instructions == ["Old step"])
+        #expect(stored.ingredients.map(\.name) == ["onion"])
+    }
+
+    /// A recipe of the same name must not stop the cook's own one being repaired.
+    @Test func restore_repairsADamagedRowBesideARecipeOfTheSameName() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let soup = Self.cooksSoup()
+        #expect(persistence.saveRecipeModel(soup))
+        try Self.alterRows(of: soup.id, in: persistence, Damage.ingredientsDamaged.apply)
+        #expect(persistence.saveRecipeModel(Self.recipe("Old Soup")))
+
+        try persistence.mergeRecipes([Self.olderSoup(soup.id)])
+
+        #expect(persistence.fetchRecipes().map(\.name) == ["Old Soup", "Soup"])
+    }
+
+    @Test func restore_leavesADamagedRowTheBackupDoesNotHold() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let soup = Self.cooksSoup()
+        #expect(persistence.saveRecipeModel(soup))
+        try Self.alterRows(of: soup.id, in: persistence, Damage.ingredientsDamaged.apply)
+
+        try persistence.mergeRecipes([Self.recipe("Stew")])
+
+        #expect(persistence.fetchRecipes().map(\.name) == ["Stew"])
+        #expect(persistence.fetchRecipeCount() == 2)
+        try Self.alterRows(of: soup.id, in: persistence) { row in
+            #expect(row.value(forKey: "notes") as? String == "Less salt")
+            #expect(row.value(forKey: "ingredients") as? Data == Data("damaged".utf8))
+        }
     }
 
     @Test func export_ofAnEmptyLibrary_stillMakesABackup() throws {
