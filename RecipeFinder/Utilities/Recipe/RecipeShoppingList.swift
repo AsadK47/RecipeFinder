@@ -51,7 +51,7 @@ enum RecipeShoppingList {
 
     /// The amount to buy: a cupboard measure as one, part of a bulk unit in its smaller unit, handfuls of a fresh herb in
     /// bunches, weighed bell peppers and cups of onion or carrot as whole ones, garlic by weight, length or
-    /// the clove in cloves, the rest to the nearest whole.
+    /// the clove in cloves and bulbs in heads, the rest to the nearest whole.
     static func amount(of ingredient: Ingredient, scaleFactor: Double = 1) -> Amount {
         let unitKey = canonicalUnitKey(ingredient.unit)
         // No amount and no unit is "salt, to taste" or a garnish: as with a spoonful, one is enough.
@@ -67,8 +67,8 @@ enum RecipeShoppingList {
         if let vegetables = CutVegetable.count(filling: amount, unitKey: unitKey, of: ingredient.name) {
             return (quantity: vegetables, unit: "", isCupboardMeasure: false)
         }
-        if let cloves = GarlicClove.count(in: amount, unitKey: unitKey, of: ingredient) {
-            return (quantity: cloves, unit: GarlicClove.unit, isCupboardMeasure: false)
+        if let garlic = GarlicClove.count(in: amount, unitKey: unitKey, of: ingredient) {
+            return (quantity: garlic.quantity, unit: garlic.unit, isCupboardMeasure: false)
         }
         if amount != amount.rounded(), let smaller = smallerUnit[unitKey] {
             return (quantity: ShoppingListModel.wholeQuantity(amount * Double(smaller.factor), unit: smaller.unit), unit: smaller.unit,
@@ -437,16 +437,21 @@ enum BellPepper {
 /// cloves") is counted in them too: one thing to buy.
 enum GarlicClove {
     static let unit = "clove"
-    private static let cloveWords: Set<String> = ["clove", "cloves"]
+    /// A whole bulb, called a head as `FreshHerb.bunch` is a bunch: one spelling, so they add up.
+    private static let head = "head"
+    static let cloveWords: Set<String> = ["clove", "cloves"]
+    static let headWords: Set<String> = ["head", "heads", "bulb", "bulbs"]
+    /// What fresh garlic at home may be called. Closed on purpose, as `withGarlic` says.
+    private static let homeWords = cloveWords.union(headWords).union(["garlic", "of", "whole", "peeled", "fresh", "large"])
     /// One clove in `NutritionDatabase`.
     private static let grams = 5.0
     /// A little over a whole one still takes no extra.
     private static let spare = 0.25
 
-    /// "Garlic" for "peeled garlic cloves" or a weight of "whole garlic"; nil for any other food or kind, and for "1 whole
-    /// garlic", which is a head.
+    /// "Garlic" for "peeled garlic cloves", "garlic bulb" or a weight of "whole garlic"; nil for any other food or kind, and for
+    /// "1 whole garlic", which doesn't say it's a head.
     static func name(of ingredient: Ingredient) -> String? {
-        let measured = ingredient.unit.trimmed.isEmpty ? saysClove(ingredient) : isFreshUnit(ingredient.unit)
+        let measured = ingredient.unit.trimmed.isEmpty ? countedUnit(of: ingredient) != nil : isFreshUnit(ingredient.unit)
         return measured && isFresh(ingredient) ? "Garlic" : nil
     }
 
@@ -456,15 +461,21 @@ enum GarlicClove {
         return unitKey == "inch" || SpoonfulCover.garlicUnits.contains(unitKey) || UnitConversion.getUnitType(unitKey) != .none
     }
 
-    /// `kitchenKeys` (`sameFoodKey`) with garlic among them when "Garlic Cloves" is at home. One way only: "Garlic Cloves" to
+    /// `kitchenKeys` (`sameFoodKey`) with garlic among them when "Garlic Cloves" or "Garlic Bulb" is at home. One way only: "Garlic Cloves" to
     /// buy may be frozen or roasted ones, whose kind the name drops, and garlic at home must not hide those.
     static func withGarlic(_ kitchenKeys: Set<String>) -> Set<String> {
-        kitchenKeys.isDisjoint(with: ["garlic clove", "garlic cloves"]) ? kitchenKeys : kitchenKeys.union(["garlic"])
+        let hasGarlic = kitchenKeys.contains { key in
+            key.contains("garlic") && homeWords.isSuperset(of: IngredientWordMatcher.words(in: key))
+        }
+        return hasGarlic ? kitchenKeys.union(["garlic"]) : kitchenKeys
     }
 
-    /// Whether the food itself is cloves, not a note beside it ("garlic (about 3 cloves)").
-    private static func saysClove(_ ingredient: Ingredient) -> Bool {
-        !cloveWords.isDisjoint(with: IngredientWordMatcher.words(in: ingredient.mainIngredientName))
+    /// What the food itself is counted in, by the word that comes first ("head of garlic cloves" is a head); nil when only a note
+    /// beside it says ("garlic (about 3 cloves)").
+    private static func countedUnit(of ingredient: Ingredient) -> String? {
+        IngredientWordMatcher.words(in: ingredient.mainIngredientName).lazy
+            .compactMap { cloveWords.contains($0) ? unit : headWords.contains($0) ? head : nil }
+            .first
     }
 
     /// `FreshCut.words` is nil for a jar or a frozen bag, which `isOrdinaryGarlic` can't see.
@@ -474,22 +485,22 @@ enum GarlicClove {
             && FreshCut.words(of: ingredient.name) != nil && SpoonfulCover.isOrdinaryGarlic(ingredient)
     }
 
-    /// Cloves in `amount`, never below one; nil when it isn't ordinary fresh garlic, or not by weight, the inch or the clove. A clove
-    /// is about an inch long. The hair off keeps a scaled 6.2500001 g at one clove.
-    static func count(in amount: Double, unitKey: String, of ingredient: Ingredient) -> Int? {
+    /// Cloves in `amount`, or heads when that's what it counts, never below one; nil when it isn't ordinary fresh garlic, or not
+    /// by weight, the inch, the clove or the head. A clove is about an inch long. The hair off keeps a scaled 6.2500001 g at one clove.
+    static func count(in amount: Double, unitKey: String, of ingredient: Ingredient) -> (quantity: Int, unit: String)? {
         guard isFresh(ingredient) else { return nil }
         let cloves: Double
         if UnitConversion.getUnitType(unitKey) == .weight {
             cloves = UnitConversion.convertWeight(value: amount, from: unitKey, to: "g") / grams
         } else if unitKey == "inch" {
             cloves = amount
-        } else if ingredient.unit.trimmed.isEmpty, saysClove(ingredient) {
-            // Cloves already, so they round as "3 cloves" of "garlic" do.
-            return ShoppingListModel.wholeQuantity(amount, unit: unit)
+        } else if ingredient.unit.trimmed.isEmpty, let counted = countedUnit(of: ingredient) {
+            // Counted already, so they round as "3 cloves" of "garlic" do.
+            return (ShoppingListModel.wholeQuantity(amount, unit: counted), counted)
         } else {
             return nil
         }
-        return ShoppingListModel.wholeQuantity((cloves - spare - 0.001).rounded(.up), unit: unit)
+        return (ShoppingListModel.wholeQuantity((cloves - spare - 0.001).rounded(.up), unit: unit), unit)
     }
 }
 
@@ -551,21 +562,30 @@ enum SpoonfulCover {
     ]
 
     private static let garlic = "garlic"
-    static let garlicUnits: Set<String> = ["clove", "head", "heads", "bulb", "bulbs"]
+    static let garlicUnits = GarlicClove.headWords.union([GarlicClove.unit])
     /// What a recipe may say of ordinary garlic beside `samePurchaseWords`: its size, how it's cut, "(about 3 cloves)", "per bowl".
     private static let sameGarlicWords: Set<String> = samePurchaseWords.union([
         "fresh", "large", "medium", "whole", "peeled", "crushed", "minced", "pressed", "smashed", "grated", "halved",
         "thinly", "very", "and", "or", "about", "clove", "cloves", "per", "bowl", "unpeeled", "slivered", "mashed", "bashed", "in", "half",
-        "of", "big", "fat", "skin", "on", "left", "g",
-    ])
-    /// What may stand in the name itself: "garlic and cloves" is the spice too.
-    private static let garlicNameWords = sameGarlicWords.union([garlic]).subtracting(["and", "or", "in", "per", "bowl", "about"])
+        "of", "big", "fat", "skin", "on", "left", "g", "plump", "juicy", "organic", "good", "sized", "thickly", "coarsely", "freshly",
+        "germ", "removed", "trimmed", "separated", "x",
+    ]).union(GarlicClove.headWords)
+    /// What may stand in the name itself.
+    private static let garlicNameWords = sameGarlicWords.union([garlic]).subtracting(["in", "per", "bowl", "about"])
 
     /// Whether `ingredient` is plain garlic, however it's cut: not smoked, dried or pickled, nor a paste.
     static func isOrdinaryGarlic(_ ingredient: Ingredient) -> Bool {
         let words = IngredientWordMatcher.words(in: ingredient.mainIngredientName)
-        return words.filter { $0 == garlic }.count == 1 && garlicNameWords.isSuperset(of: words)
+        return words.filter { $0 == garlic }.count == 1 && garlicNameWords.isSuperset(of: words) && !joinsCloves(words)
             && !namesItsKind(ingredient.name, unit: ingredient.unit, listedAs: garlic)
+    }
+
+    /// Whether an "and" or "or" stands between garlic and cloves: "garlic and cloves" is the spice too, "garlic cloves peeled and
+    /// chopped" isn't.
+    private static func joinsCloves(_ words: [String]) -> Bool {
+        let parts = GarlicClove.cloveWords.union([garlic])
+        guard let first = words.firstIndex(where: parts.contains), let last = words.lastIndex(where: parts.contains) else { return false }
+        return !Set(words[first...last]).isDisjoint(with: ["and", "or"])
     }
 
     /// Whether `written` says which kind to buy: a kind word, or more than how it's prepared or used is missing from
