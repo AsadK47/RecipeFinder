@@ -76,7 +76,7 @@ Run verification fastest-first; stop and fix at the first failure before proceed
 If the task looks like it will exceed ~60% of the context window, run this checklist now — not when context is nearly full.
 
 ## Session handoff
-Write **`WORK.md`** (repo root) **before context pressure builds** — not after. The Decisions section captures *why* key choices were made (options rejected, tradeoffs); compaction preserves code but silently drops this reasoning, and the next session will "fix" deliberate decisions without it. When an item lands, move its Decisions entry (newest first) to `docs/DECISIONS.md` — the durable record — and drop its In progress line, so WORK.md stays a short handoff.
+Write **`WORK.md`** (repo root) **before context pressure builds** — not after. The Decisions section captures *why* key choices were made (options rejected, tradeoffs); compaction preserves code but silently drops this reasoning, and the next session will "fix" deliberate decisions without it. When an item lands, move its Decisions entry (newest first) to `docs/DECISIONS.md` — the durable record — and drop its In progress line, so WORK.md stays a short handoff (20 KB cap: `tools/handoff-size.py`).
 
 ## Harness decay
 When a new failure class appears or a convention changes, update the relevant section in the same commit — stale documentation is worse than none.

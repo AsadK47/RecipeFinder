@@ -13,6 +13,8 @@ on:
       - '.github/scripts/*.sh'
       - '.github/actions/**'   # test_prepare_stage_marks.py reads the prepare action
       - 'CHANGELOG.md'
+      - 'WORK.md'
+      - 'BACKLOG.md'
       - 'docs/APP-STORE.md'
       - '.github/workflows/*.yml'
       - 'tools/screen-surfaces-allowlist.txt'
@@ -27,6 +29,8 @@ on:
       - '.github/scripts/*.sh'
       - '.github/actions/**'   # test_prepare_stage_marks.py reads the prepare action
       - 'CHANGELOG.md'
+      - 'WORK.md'
+      - 'BACKLOG.md'
       - 'docs/APP-STORE.md'
       - '.github/workflows/*.yml'
       - 'tools/screen-surfaces-allowlist.txt'
@@ -82,3 +86,5 @@ jobs:
         run: python3 tools/app-store-check.py
       - name: CHANGELOG parses for the website
         run: python3 tools/website-behind-the-build.py --check
+      - name: WORK.md and BACKLOG.md stay short enough to read whole (Kaizen f)
+        run: python3 tools/handoff-size.py

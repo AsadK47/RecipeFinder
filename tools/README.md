@@ -11,6 +11,7 @@ Helper scripts that sit outside the app. Run from the repo root. None ship in th
 | `seed-history.py` | Rebuilds `recipes_seed_history.json` from git history so edited built-in recipes update on installs | Python 3, full git history (stops on a shallow clone) |
 | `audit-missing-amounts.py` | Lists built-in recipes with missing amounts or times (exit 1 if any; `--list` for all) | Python 3 |
 | `aisle-snapshot.py` | Runs `BundledAisleSnapshotTests`, `ShoppingListEditsTests`, `ShoppingListFromRecipeTests` and `RecipeShoppingListTests` on Linux and prints failed cases and the bundled ingredients whose buy name or aisle moved; `--accept` writes them to the snapshot (`aisle-snapshot/` holds its package) | Linux x86-64; downloads Swift 6.0.3 once (784 MB) |
+| `handoff-size.py` | Fails when `WORK.md` is over 20 KB or `BACKLOG.md` over 160 KB; `--rotate` moves old BACKLOG Log lines to their week in `docs/LOG.md` | Python 3 |
 | `import-corpus/` | Fetches and labels sample recipe pages to test the importer | Python 3, network |
 | `recipe-review/` | Briefs for agent reviews of the built-in recipe set | — |
 | `seed-images/` | Older image fetcher for built-in recipes (superseded by RecipeArt) | Python 3, network |
