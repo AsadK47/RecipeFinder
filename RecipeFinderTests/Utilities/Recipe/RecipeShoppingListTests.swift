@@ -846,7 +846,7 @@ import Foundation
         "salt, paprika and 1 pepper", "salt, paprika and red pepper", "salt, pepper and 100g sugar", "salt, pepper, paprika seasoning",
         "ginger, salt, pepper and oil", "fresh/dried basil, oregano and thyme", "cumin, ground, coriander, salt", "basil, oregano and thyme, dried", "basil, oregano and thyme (dried)", "salt, paprika/cumin and pepper",
         "salt and paprika", "salt, salt", "salt, pepper and garlic bread", "salt, pepper and garlic paste", "salt, pepper and roasted garlic",
-        "salt, pepper and 1 head of garlic", "salt, pepper and 2-3 garlic cloves", "salt, garlic, cloves and pepper", "salt, garlic, 2 cloves, pepper", "garlic and paprika",
+        "salt, pepper and 1 head of garlic cloves", "salt, pepper and 1.5 garlic cloves", "salt, pepper and two onions", "salt, pepper and half an onion", "salt, pepper and 1-2 peppers", "salt, garlic, cloves and pepper", "salt, garlic, 2 cloves, pepper", "garlic and paprika",
         "salt, white and red pepper, paprika", "salt, black and red pepper, paprika", "butter, garlic nan, coriander", "salt, pepper, 2 cloves of paprika", "salt, pepper and 0x10 garlic cloves", "salt, black and paprika", "salt, pepper and 100g garlic",
     ])
     func aLineWithAnotherFoodIsntSplit(line: String) {
@@ -878,6 +878,31 @@ import Foundation
     ])
     func garlicAmongSeasoningsIsListed(line: String, foods: [String]) {
         #expect(listed(line) == foods)
+    }
+
+    /// The most of a range, as a line of its own reads it (`IngredientLineParser`).
+    @Test("Garlic and bay leaves count in fractions, words and ranges, and garlic in heads", arguments: [
+        ("½ garlic clove", "Garlic 1clove"), ("1/2 garlic clove", "Garlic 1clove"), ("half a garlic clove", "Garlic 1clove"),
+        ("1½ garlic cloves", "Garlic 2clove"), ("1 1/2 garlic cloves", "Garlic 2clove"), ("1-1/2 garlic cloves", "Garlic 2clove"),
+        ("2\u{00A0}½ garlic cloves", "Garlic 3clove"), ("1⁄2 garlic clove", "Garlic 1clove"),
+        ("two garlic cloves", "Garlic 2clove"), ("three cloves of garlic, crushed", "Garlic 3clove"), ("Six garlic cloves", "Garlic 6clove"),
+        ("2-3 garlic cloves", "Garlic 3clove"), ("2 – 3 garlic cloves", "Garlic 3clove"), ("2 to 3 garlic cloves", "Garlic 3clove"),
+        ("two or three garlic cloves", "Garlic 3clove"), ("½-1 garlic clove", "Garlic 1clove"), ("garlic (2-3 cloves)", "Garlic 3clove"),
+        ("one bay leaf", "Bay Leaves 1"), ("1-2 bay leaves", "Bay Leaves 2"), ("two dried bay leaves", "Dried Bay Leaves 2"),
+        ("1 head of garlic", "Garlic 1head"), ("a head of garlic", "Garlic 1head"), ("2 garlic bulbs", "Garlic 2head"),
+        ("a whole head of garlic", "Garlic 1head"), ("1 large garlic bulb, peeled", "Garlic 1head"), ("half a head of garlic", "Garlic 1head"),
+        ("one teaspoon of paprika", "Paprika 1"), ("1-2 tsp paprika", "Paprika 1"), ("½ tsp paprika", "Paprika 1"),
+    ])
+    func amountsHoweverWrittenAreRead(food: String, row: String) {
+        #expect(listed("salt, pepper, \(food)") == ["Salt 1", "Black Pepper 1", row])
+        #expect(listed("olive oil, \(food)") == ["Olive Oil 1", row])
+    }
+
+    @Test("A fraction or a head in the line scales before it's rounded", arguments: [("½ garlic clove", 4.0, 2, "clove"), ("1½ bay leaves", 2, 3, ""), ("half a head of garlic", 4, 2, "head")])
+    func aWrittenAmountScalesBeforeRounding(food: String, factor: Double, quantity: Int, unit: String) throws {
+        let last = try #require(RecipeShoppingList.items(from: ing("salt, pepper, \(food)", qty: 0, unit: ""), scaleFactor: factor).last)
+        #expect(last.quantity == quantity)
+        #expect(last.unit == unit)
     }
 
     @Test("Cloves beside garlic powder, granules or salt are the spice", arguments: ["garlic powder", "garlic granules", "garlic salt"])
