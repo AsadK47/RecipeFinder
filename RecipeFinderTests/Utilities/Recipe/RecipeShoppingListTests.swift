@@ -383,7 +383,7 @@ import Foundation
                       "cloves of garlic peeled and sliced", "plump garlic cloves", "juicy garlic cloves", "organic garlic cloves",
                       "medium-sized garlic cloves", "good-sized garlic cloves, crushed", "x garlic cloves", "garlic cloves, germ removed",
                       "garlic cloves, thickly sliced", "garlic cloves, coarsely chopped", "garlic cloves, trimmed", "freshly minced garlic cloves",
-                      "garlic cloves or bulbs", "garlic cloves peeled & chopped"])
+                      "garlic cloves peeled & chopped", "garlic cloves - minced"])
     func garlicClovesWordedAnotherWayAreCountedInCloves(name: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 3, unit: "")))
         #expect(item == .init(name: "Garlic", quantity: 3, unit: "clove"))
@@ -395,6 +395,13 @@ import Foundation
     func aBulbOfGarlicIsAHeadOfGarlic(name: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 2, unit: "")))
         #expect(item == .init(name: "Garlic", quantity: 2, unit: "head"))
+    }
+
+    /// Twelve cloves or twelve heads: as written is safer than either.
+    @Test(arguments: ["garlic bulb cloves", "bulb garlic cloves", "head garlic cloves", "garlic head cloves"])
+    func clovesNamedWithABulbAreNotHeads(name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 12, unit: "")))
+        #expect(item == .init(name: name.capitalized, quantity: 12, unit: ""))
     }
 
     @Test func halfAHeadOfGarlicIsOneToBuy() throws {
@@ -474,6 +481,9 @@ import Foundation
                       ("cloves and garlic", "Cloves And Garlic"), ("garlic bulb and cloves", "Garlic Bulb And Cloves"),
                       ("garlic bulb & whole cloves", "Garlic Bulb & Whole Cloves"), ("garlic bulb/cloves", "Garlic Bulb/Cloves"),
                       ("garlic bulb + cloves", "Garlic Bulb + Cloves"), ("garlic & cloves", "Garlic & Cloves"),
+                      ("garlic bulb; cloves", "Garlic Bulb; Cloves"), ("garlic bulb – whole cloves", "Garlic Bulb – Whole Cloves"),
+                      ("garlic bulb - cloves", "Garlic Bulb - Cloves"), ("garlic bulb • cloves", "Garlic Bulb • Cloves"),
+                      ("garlic bulb | cloves", "Garlic Bulb | Cloves"), ("large bulbs and garlic", "Large Bulbs And Garlic"),
                       ("garlic (about 3 cloves)", "Garlic"), ("black garlic cloves", "Black Garlic Cloves"),
                       ("garlic cloves, pickled", "Pickled Garlic Cloves"), ("roasted garlic cloves", "Roasted Garlic Cloves"),
                       ("frozen garlic cloves", "Garlic Cloves"), ("garlic cloves, drained", "Garlic Cloves"),

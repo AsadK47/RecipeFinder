@@ -439,10 +439,10 @@ struct WeekGroceryPlanTests {
                       Ingredient(baseQuantity: 2, unit: "", name: "plump garlic cloves peeled and chopped")]
         #expect(planned([spoonful] + cloves).candidates == [line("Garlic", 5, "clove")])
         #expect(planned([spoonful, Ingredient(baseQuantity: 1, unit: "", name: "garlic bulb")]).candidates == [line("Garlic", 1, "head")])
-        for atHome in ["Garlic Bulb", "Head of garlic", "Peeled Garlic Cloves", "Whole Garlic", "Large garlic cloves"] {
+        for atHome in ["Garlic Bulb", "Head of garlic", "Peeled Garlic Cloves", "Whole Garlic", "Large garlic cloves", "Fresh Garlic"] {
             #expect(planned(cloves, atHome: [atHome]).candidates.isEmpty)
         }
-        for atHome in ["Roasted Garlic Bulb", "Black Garlic Cloves", "Garlic Bread", "Garlic Powder", "Cloves", "Whole Cloves"] {
+        for atHome in ["Roasted Garlic Bulb", "Black Garlic Cloves", "Garlic Bread", "Garlic Powder", "Frozen Garlic Bulbs", "Garlic And Cloves", "Cloves", "Whole Cloves"] {
             #expect(planned(cloves, atHome: [atHome]).candidates == [line("Garlic", 5, "clove")])
         }
     }
