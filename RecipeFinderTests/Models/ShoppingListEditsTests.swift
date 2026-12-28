@@ -303,6 +303,14 @@ import Foundation
         #expect(Set(list.items.map(\.name)) == foods)
     }
 
+    /// The page lists the vegetable alone; as written, the oil stays in sight.
+    @Test("A collection keeps a counted pepper and the seasoning after it as written")
+    func aCollectionKeepsACountedPepperAsWritten() throws {
+        let list = try makeList([])
+        list.addIngredients(from: [TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 2, unit: "", name: "Pepper, Olive Oil")])])
+        #expect(list.items.map(\.name) == ["Pepper, Olive Oil"])
+    }
+
     @Test("The recipe page adds salt and pepper as two")
     func thePageAddsSaltAndPepperAsTwo() throws {
         let list = try makeList([])

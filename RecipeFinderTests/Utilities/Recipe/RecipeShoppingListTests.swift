@@ -795,6 +795,9 @@ import Foundation
         ("butter, melted and salt", ["Butter 1", "Salt 1"]),
         ("garlic powder, salt", ["Garlic Powder 1", "Salt 1"]),
         ("cinnamon, sugar", ["Cinnamon 1", "Sugar 1"]),
+        ("butter (unsalted), salt", ["Unsalted Butter 1", "Salt 1"]),
+        ("salt, olive oil (extra virgin)", ["Salt 1", "Olive Oil 1"]),
+        ("parsley (chopped), butter", ["Parsley 1", "Butter 1"]),
     ])
     func twoSeasoningsWithACommaListBoth(line: String, foods: [String]) {
         #expect(listed(line) == foods)
@@ -804,7 +807,13 @@ import Foundation
     func twoSeasoningsKeepAmountAndKind() {
         #expect(listed("butter, salt", qty: 50, unit: "g") == ["Butter 50g", "Salt 1"])
         #expect(listed("dried basil, oregano") == listed("dried basil") + listed("dried oregano"))
-        #expect(listed("pepper, paprika", qty: 2) == ["Pepper 2"])
+    }
+
+    @Test("A pepper by size or weight before another seasoning is the vegetable", arguments: ["", "large", "g", "cup"])
+    func aMeasuredPepperIsTheVegetable(unit: String) {
+        #expect(listed("pepper, olive oil", qty: 2, unit: unit) == listed("pepper", qty: 2, unit: unit))
+        #expect(listed("black pepper, olive oil", qty: 2, unit: unit).count == 2)
+        #expect(listed("pepper, olive oil", qty: 2, unit: "tsp") == ["Black Pepper 1", "Olive Oil 1"])
     }
 
     /// The second words say which of the first to buy, or both are the flavours of one food.
@@ -812,12 +821,13 @@ import Foundation
         "butter, unsalted", "butter, melted", "butter, unsalted butter", "oil, vegetable oil", "sugar, brown sugar", "soy sauce, light soy sauce",
         "black pepper, freshly ground", "paprika, smoked paprika", "cumin, cumin seeds", "olive oil, plus extra", "olive oil, plus extra olive oil",
         "basil, dried basil", "butter, or olive oil", "salt, or soy sauce", "salt & paprika, to taste", "salt and paprika, optional",
-        "garlic powder and butter, melted", "salt, vinegar", "salt, paprika crisps", "salt, garlic", "paprika, 1 pepper", "salt, 100g sugar",
+        "garlic powder and butter, melted", "salt & paprika; to taste",
+        "salt + paprika, salt", "salt and paprika; to taste", "smoked paprika, paprika", "bay leaf, bay leaves", "salt, vinegar", "salt, paprika crisps", "salt, garlic", "paprika, 1 pepper", "salt, 100g sugar",
     ])
     func oneSeasoningSaidTwiceIsntSplit(line: String) throws {
         let ingredient = ing(line, qty: 1, unit: "tbsp")
         let whole = try #require(RecipeShoppingList.item(from: ingredient))
-        #expect(SeasoningLine.names(in: line) == nil)
+        #expect(SeasoningLine.seasonings(in: line) == nil)
         #expect(RecipeShoppingList.items(from: ingredient) == [whole])
     }
 
@@ -834,11 +844,11 @@ import Foundation
         "salt, pepper and lemon crisps", "olive oil, salt and pepper crisps", "basil, oregano and thyme sauce", "lemon, salt and pepper",
         "salt, pepper and paprika or cayenne", "olive oil, butter or vegetable oil, salt", "salt, pepper and chicken", "salt, pepper and 1 onion",
         "salt, paprika and 1 pepper", "salt, paprika and red pepper", "salt, pepper and 100g sugar", "salt, pepper, paprika seasoning",
-        "ginger, salt, pepper and oil", "fresh/dried basil, oregano and thyme", "cumin, ground, coriander, salt", "basil, oregano and thyme, dried", "basil, oregano and thyme (dried)", "salt, paprika/cumin and pepper", "salt, pepper",
+        "ginger, salt, pepper and oil", "fresh/dried basil, oregano and thyme", "cumin, ground, coriander, salt", "basil, oregano and thyme, dried", "basil, oregano and thyme (dried)", "salt, paprika/cumin and pepper",
         "salt and paprika", "salt, salt", "salt, pepper and garlic",
     ])
-    func aLineWithAnotherFoodIsntSplit(line: String) throws {
-        #expect(SeasoningLine.names(in: line) == SaltAndPepper.names(in: line))
+    func aLineWithAnotherFoodIsntSplit(line: String) {
+        #expect(SeasoningLine.seasonings(in: line) == nil)
     }
 
     @Test func aLineWithNoNameListsNothing() {
