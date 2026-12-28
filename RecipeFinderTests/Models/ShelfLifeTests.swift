@@ -373,6 +373,8 @@ struct ShelfLifeTests {
         "Black Pepper Halloumi Rub", "Black Pepper Halloumi Coating", "Black Pepper Feta Crackers Mini",
         "Honey Feta Dressing", "Black Pepper Paneer Seasoning Mix", "Sesame Egg Crisps Multipack",
         "Black Pepper Egg Mayonnaise", "Black Pepper Egg Mayo", "Sesame Egg Biscuits", "Black Pepper Feta Popcorn", "Black Pepper Paneer Masala",
+        "Black Pepper Egg Tagliatelle Nests", "Black Pepper Egg Lasagne Sheets", "Black Pepper Egg Vermicelli", "Black Pepper Egg Pappardelle",
+        "Black Pepper Egg Fettucine", "Black Pepper Feta Wafers", "Black Pepper Feta Croutons", "Black Pepper Feta Oatcakes",
     ])
     func cupboardFoodNamedAfterChilledFoodKeepsItsMonths(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)

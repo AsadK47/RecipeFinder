@@ -552,14 +552,20 @@ enum CategoryClassifier {
 
     /// The "egg" of "egg whites" or "mozzarella" of "mozzarella cheese balls"; nil for "egg noodles" and "dried egg".
     private static func chilledFoodNamed(_ words: [String]) -> (keyword: String, category: String, words: [String])? {
-        // "Mozzarella cheese" is mozzarella, though "cheese" would win. The "x" is that of "2 x 200g".
-        let food = words.filter { !$0.contains(where: \.isNumber) && !["cheese", "x"].contains($0) }
-        guard let last = food.last, !isSoldToKeep(food),
-              let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
-              // "Egg fried rice" is rice and "tofu dressing" a dressing.
-              lastWord(of: match.keyword) == last || chilledFoodForms.contains(EnglishPlural.singular(last)) || isCookedOrCut(last)
-                || EnglishPlural.singular(last) == match.keyword else { return nil }
+        // "Mozzarella cheese" is mozzarella, though "cheese" would win, and "halloumi steaks" aren't meat. The "x" is that of "2 x 200g".
+        let food = words.filter { !$0.contains(where: \.isNumber) && !["cheese", "steak", "steaks", "x"].contains($0) }
+        guard !isSoldToKeep(food), let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
+              let named = food.lastIndex(where: { chilledFoods.contains($0) || chilledFoods.contains(EnglishPlural.singular($0)) }),
+              !food[(named + 1)...].contains(where: namesCupboardFood) else { return nil }
         return (match.keyword, match.category, food)
+    }
+
+    /// The "rice" of "egg fried rice" or the "dressing" of "feta dressing". What isn't one is a cut, a size or a pack ("kebabs",
+    /// "family size"), so a word nobody thought of gives a date that's too short, never too long.
+    private static func namesCupboardFood(_ word: String) -> Bool {
+        if !namedAfterChilledWords.isDisjoint(with: [word, EnglishPlural.singular(word)]) { return true }
+        guard let aisle = mostSpecificCategory(in: [word]) else { return false }
+        return cupboardAisles.contains(aisle) || dryFoodAisles.contains(aisle)
     }
 
     /// Whether the "and" at `index` joins a food to another. In "M&S brie" or "free range & organic eggs" no
@@ -639,10 +645,6 @@ enum CategoryClassifier {
             && !mixWords.contains(named.last ?? "") && named.last != "dressing"
     }
 
-    /// The "poached" of "eggs poached in tomato sauce". Read by its ending, so a word nobody thought of gives a short date;
-    /// `isSoldToKeep` is asked first, for "dried" and "pickled".
-    private static func isCookedOrCut(_ word: String) -> Bool { word.hasSuffix("ed") || word == "torn" }
-
     private static func isSoldToKeep(_ food: [String]) -> Bool {
         !soldToKeepWords.isDisjoint(with: food) || food.joined(separator: " ").contains("shelf stable")
     }
@@ -675,10 +677,12 @@ enum CategoryClassifier {
         "ricotta", "tofu",
     ]
     private static let pastaSauceCheeses: Set<String> = ["mascarpone", "ricotta"]
-    private static let chilledFoodForms: Set<String> = [
-        "ball", "beaten", "bite", "block", "burger", "chunk", "crumble", "cube", "fry", "large", "medium", "pack", "pearl", "piece", "puff",
-        "round", "skewer", "slice", "small", "stick", "strip", "wedge", "wheel", "white", "yolk",
-    ]
+    /// Cupboard foods named after eggs or cheese that no keyword knows by themselves: "egg tagliatelle", "feta wafers". Not "chips",
+    /// since "halloumi chips" are the cheese.
+    private static let namedAfterChilledWords = namedAfterTofuWords.subtracting(["chips"]).union([
+        "biscuit", "crouton", "fettucine", "lasagne", "masala", "mayo", "mayonnaise", "oatcake", "pappardelle", "popcorn", "replacer",
+        "tagliatelle", "vermicelli", "wafer",
+    ])
     private static let soldToKeepWords: Set<String> = ["dried", "fermented", "pickled", "powder", "powdered", "preserved", "uht"]
     /// Aisles whose food keeps for days, so a line filed there already has a short date.
     private static let freshAisles = freshMeatAndFishAisles.union(["Bakery", "Herbs & Fresh Spices", "Produce"])
