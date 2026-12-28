@@ -313,6 +313,19 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 21)
     }
 
+    @Test("Herbs before a flavoured cheese keep their short date", arguments: [
+        "Spinach & Basil Brie With Walnuts", "Tomato & Basil Brie With Walnuts",
+    ])
+    func herbsBeforeFlavouredCheeseKeepTheirDate(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 3)
+    }
+
+    @Test("Herbs before a flavoured cheese in a sauce don't take the sauce's date")
+    func herbsBeforeFlavouredCheeseInSauceKeepForDays() throws {
+        let name = "Tomato & Basil Brie In Hot Sauce"
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 7)
+    }
+
     @Test("A sauce, oil or vinegar joined to eggs or cheese keeps its months", arguments: [
         "Tomato Ketchup And Eggs In Soy Sauce", "Rice Vinegar And Eggs In Soy Sauce", "Olive Oil & Feta With Honey",
         "Salt & Pepper Egg Noodles With Sesame Seeds", "Salt & Pepper Pickled Eggs With Walnuts", "Honey & Mustard Halloumi With Walnuts (Jar)",

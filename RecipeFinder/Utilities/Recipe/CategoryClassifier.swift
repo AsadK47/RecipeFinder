@@ -513,7 +513,7 @@ enum CategoryClassifier {
         }
         // Asked before the aisles are searched, because that's slow and few names have one.
         guard foodWords.contains(where: chilledFoods.contains) else { return nil }
-        return chilledFoodInPacking(foodWords) ?? foodBeforeChilled(foodWords)
+        return chilledFoodInPacking(foodWords) ?? foodBeforeChilled(foodWords) ?? flavouredChilledFood(foodWords)
     }
 
     /// The "spinach" of "spinach and paneer in curry sauce", in its own aisle, as "spinach and paneer" is. Both foods are
@@ -527,6 +527,19 @@ enum CategoryClassifier {
               let chilled = chilledFoodInPacking(Array(words[(and + 1)...])) else { return nil }
         guard freshAisles.contains(first.category) else { return chilled }
         return ([first.keyword] + chilled.food, first.category, true)
+    }
+
+    /// The "halloumi" of "salt and pepper halloumi with chilli sauce" or "Honey & Co halloumi with walnuts": a word between the
+    /// "and" and the cheese or eggs makes what's before them a flavour or a brand. "Tomato ketchup and eggs in soy sauce" has none.
+    private static func flavouredChilledFood(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
+        guard let chilled = words.firstIndex(where: chilledFoods.contains) else { return nil }
+        let before = Array(words[..<chilled])
+        guard before.contains("and"), before.last != "and", !before.contains("in"), !before.contains("with"),
+              !isSoldToKeep(before) else { return nil }
+        // "Tomato and basil brie with walnuts" files as fresh food anyway, with a date as short.
+        if words.last != "sauce", words.last != "paste",
+           let aisle = mostSpecificCategory(in: words), freshAisles.contains(aisle) { return nil }
+        return chilledFoodInPacking(Array(words[chilled...]))
     }
 
     /// Whether the "and" at `index` joins a food to another. In "M&S brie" or "free range & organic eggs" no
