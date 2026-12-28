@@ -8,7 +8,10 @@ private let collectionStoreLogger = AppLogger.logger(category: "CollectionStore"
 protocol CollectionStoring: StoreFileIdentifying {
     /// Every stored collection, in list order.
     func fetchCollections() throws -> [RecipeCollection]
-    /// Makes the store hold exactly these collections, in this order.
+    /// Collections whose recipe list the store holds but can't read; `fetchCollections` returns them without recipes.
+    var unreadableListIDs: Set<UUID> { get }
+    /// Makes the store hold exactly these collections, in this order. An unreadable list stays as it is until there
+    /// are recipes to put in its place.
     func replaceCollections(with collections: [RecipeCollection]) throws
 }
 
@@ -30,6 +33,7 @@ final class CoreDataCollectionStore: CollectionStoring {
     static let entityName = "CollectionEntity"
 
     private let persistence: PersistenceController
+    private(set) var unreadableListIDs: Set<UUID> = []
 
     var storeFileID: String? { persistence.storeFileID }
 
@@ -52,28 +56,32 @@ final class CoreDataCollectionStore: CollectionStoring {
     }
 
     func fetchCollections() throws -> [RecipeCollection] {
+        unreadableListIDs = []
         let context = try readyContext()
         let decoder = JSONDecoder()
         return try fetchRows(in: context).compactMap { row in
             guard let id = row.value(forKey: "id") as? UUID else { return nil }
+            let recipeIDs = Self.recipeIDs(in: row, decoder: decoder)
+            if recipeIDs == nil { unreadableListIDs.insert(id) }
             return RecipeCollection(
                 id: id,
                 name: row.value(forKey: "name") as? String ?? "",
                 colorName: (row.value(forKey: "colorName") as? String).flatMap(CollectionColor.init(rawValue:)) ?? .blue,
-                recipeIDs: Self.recipeIDs(in: row, decoder: decoder),
+                recipeIDs: recipeIDs ?? [],
                 createdAt: row.value(forKey: "createdAt") as? Date ?? .distantPast
             )
         }
     }
 
-    /// One unreadable row keeps its name and loses its members rather than failing every collection.
-    private static func recipeIDs(in row: NSManagedObject, decoder: JSONDecoder) -> [UUID] {
-        guard let data = row.value(forKey: "recipeIDs") as? Data else { return [] }
+    /// Nil when the list is damaged or missing (an empty collection is saved as an empty list), so one bad row keeps
+    /// its name rather than failing every collection.
+    private static func recipeIDs(in row: NSManagedObject, decoder: JSONDecoder) -> [UUID]? {
+        guard let data = row.value(forKey: "recipeIDs") as? Data else { return nil }
         do {
             return try decoder.decode([UUID].self, from: data)
         } catch {
             collectionStoreLogger.error("❌ Unreadable recipe list in a collection row: \(error.localizedDescription)")
-            return []
+            return nil
         }
     }
 
@@ -83,8 +91,9 @@ final class CoreDataCollectionStore: CollectionStoring {
             throw CollectionStoreError.storeUnavailable
         }
         do {
-            try apply(collections, entity: entity, in: context)
+            let stillUnreadable = try apply(collections, entity: entity, in: context)
             if context.hasChanges { try context.save() }
+            unreadableListIDs = stillUnreadable
         } catch {
             // Rolled back so half-applied rows don't ride along with the next unrelated save.
             context.rollback()
@@ -92,9 +101,10 @@ final class CoreDataCollectionStore: CollectionStoring {
         }
     }
 
+    /// Returns the collections whose unreadable list was left as it is.
     private func apply(
         _ collections: [RecipeCollection], entity: NSEntityDescription, in context: NSManagedObjectContext
-    ) throws {
+    ) throws -> Set<UUID> {
         var rowsByID: [UUID: NSManagedObject] = [:]
         for row in try fetchRows(in: context) {
             // Rows without an id, or a second row with the same id, can't be matched to a collection.
@@ -105,16 +115,25 @@ final class CoreDataCollectionStore: CollectionStoring {
             }
         }
         let encoder = JSONEncoder()
+        let decoder = JSONDecoder()
+        var stillUnreadable = Set<UUID>()
         for (index, collection) in collections.enumerated() {
-            let row = rowsByID.removeValue(forKey: collection.id) ?? NSManagedObject(entity: entity, insertInto: context)
+            let storedRow = rowsByID.removeValue(forKey: collection.id)
+            let row = storedRow ?? NSManagedObject(entity: entity, insertInto: context)
             row.setIfChanged(collection.id as NSUUID, forKey: "id")
             row.setIfChanged(collection.name as NSString, forKey: "name")
             row.setIfChanged(collection.colorName.rawValue as NSString, forKey: "colorName")
-            row.setIfChanged(try encoder.encode(collection.recipeIDs) as NSData, forKey: "recipeIDs")
+            if let storedRow, collection.recipeIDs.isEmpty, Self.recipeIDs(in: storedRow, decoder: decoder) == nil {
+                // Written as empty, the loss would look like the cook's own edit, here and on their other devices.
+                stillUnreadable.insert(collection.id)
+            } else {
+                row.setIfChanged(try encoder.encode(collection.recipeIDs) as NSData, forKey: "recipeIDs")
+            }
             row.setIfChanged(collection.createdAt as NSDate, forKey: "createdAt")
             row.setIfChanged(NSNumber(value: Int32(clamping: index)), forKey: "sortOrder")
         }
         for leftover in rowsByID.values { context.delete(leftover) }
+        return stillUnreadable
     }
 }
 

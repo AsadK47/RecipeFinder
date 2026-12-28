@@ -57,7 +57,7 @@ struct BackupSettingsView: View {
             if case .failure = result {
                 showBackupMessage("Couldn't save the backup.", isError: true)
             } else if let export {
-                showBackupMessage(export.savedMessage, isError: export.recipesLeftOut > 0)
+                showBackupMessage(export.savedMessage, isError: !export.isComplete)
             }
         }
         .fileImporter(

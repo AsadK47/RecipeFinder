@@ -15,21 +15,33 @@ struct WholeLibrary {
     var unreadableCount: Int
 }
 
-/// A backup file's bytes, and how many recipes couldn't be read to go in it.
+/// A backup file's bytes, and what couldn't be read to go in it.
 struct BackupExport {
     let data: Data
     let recipesLeftOut: Int
+    /// Collections that are in the file without their recipe list.
+    let collectionListsLeftOut: Int
+
+    var isComplete: Bool { recipesLeftOut + collectionListsLeftOut == 0 }
 
     /// What the cook reads once the file is saved.
     var savedMessage: String {
-        switch recipesLeftOut {
-        case 0:
-            "Backup saved."
-        case 1:
-            "Backup saved, but 1 recipe couldn't be read and isn't in it. Keep any older backup: importing it can bring that recipe back."
-        default:
-            "Backup saved, but \(recipesLeftOut) recipes couldn't be read and aren't in it. Keep any older backup: importing it can bring those recipes back."
+        let recipes = recipesLeftOut == 1 ? "1 recipe" : "\(recipesLeftOut) recipes"
+        let lists = collectionListsLeftOut == 1
+            ? "the recipe list of 1 collection" : "the recipe lists of \(collectionListsLeftOut) collections"
+        return switch (recipesLeftOut, collectionListsLeftOut) {
+        case (0, 0): "Backup saved."
+        case (1, 0): Self.message(missing: recipes, "isn't", bringsBack: "that recipe")
+        case (_, 0): Self.message(missing: recipes, "aren't", bringsBack: "those recipes")
+        case (0, 1): Self.message(missing: lists, "isn't", bringsBack: "that list")
+        case (0, _): Self.message(missing: lists, "aren't", bringsBack: "those lists")
+        default: Self.message(missing: "\(recipes) and \(lists)", "aren't", bringsBack: "them")
         }
+    }
+
+    private static func message(missing: String, _ verb: String, bringsBack: String) -> String {
+        "Backup saved, but \(missing) couldn't be read and \(verb) in it. "
+            + "Keep any older backup: importing it can bring \(bringsBack) back."
     }
 }
 
@@ -98,7 +110,8 @@ struct BackupService {
     func exportData() throws -> BackupExport {
         let library = try recipeStore.wholeLibrary()
         return BackupExport(
-            data: try BackupCodec.encode(archive(of: library.recipes)), recipesLeftOut: library.unreadableCount)
+            data: try BackupCodec.encode(archive(of: library.recipes)), recipesLeftOut: library.unreadableCount,
+            collectionListsLeftOut: collections.unreadableListCount)
     }
 
     /// Decodes backup-file bytes (enforcing the schema-version guard) and restores them.

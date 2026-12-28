@@ -37,24 +37,36 @@ final class CollectionManager: CollectionManaging {
 
     /// Collections live in `CollectionEntity` rows; the old `LocalStore` blob is kept current for one release.
     @ObservationIgnored private let mirror: MirroredSnapshot<RecipeCollection>
+    @ObservationIgnored private let store: any CollectionStoring
 
     private(set) var collections: [RecipeCollection] = []
 
     private init() {
         let store = CoreDataCollectionStore(persistence: .shared)
+        self.store = store
         self.mirror = CollectionManager.makeMirror(storage: .shared, store: store)
         loadCollections()
     }
 
     init(storage: LocalStore, collectionStore: any CollectionStoring) {
+        self.store = collectionStore
         self.mirror = CollectionManager.makeMirror(storage: storage, store: collectionStore)
         loadCollections()
     }
 
     private static func makeMirror(storage: LocalStore, store: any CollectionStoring) -> MirroredSnapshot<RecipeCollection> {
-        MirroredSnapshot(
-            blobKey: Constants.UserDefaultsKeys.collections, storage: storage,
-            fetch: { try store.fetchCollections() },
+        let blobKey = Constants.UserDefaultsKeys.collections
+        return MirroredSnapshot(
+            blobKey: blobKey, storage: storage,
+            fetch: {
+                let stored = try store.fetchCollections()
+                guard !store.unreadableListIDs.isEmpty else { return stored }
+                // With sync on the store wins over the kept copy, which would lose the list there too. A second row
+                // of the same collection (a sync duplicate) is newer than the copy, so it's asked first.
+                let kept = storage.decodable([RecipeCollection].self, forKey: blobKey) ?? []
+                return BackupMerge.fillingLists(
+                    store.unreadableListIDs, in: stored, from: stored.filter { !$0.recipeIDs.isEmpty } + kept)
+            },
             replace: { try store.replaceCollections(with: $0) },
             sync: .iCloudRules(storage: storage, store: store, id: { $0.id })
         )
@@ -73,6 +85,9 @@ final class CollectionManager: CollectionManaging {
 
     private func loadCollections() {
         collections = mirror.load()
+        // A list filled in while loading goes back to the store now, while there is still a copy to fill it from.
+        let filledIn = collections.contains { !$0.recipeIDs.isEmpty && store.unreadableListIDs.contains($0.id) }
+        if filledIn { mirror.save(collections) }
     }
 
     private func saveCollections(_ updated: [RecipeCollection]) {
@@ -173,7 +188,13 @@ final class CollectionManager: CollectionManaging {
 
     // MARK: - Backup
 
+    /// Collections shown without recipes because their list can't be read.
+    var unreadableListCount: Int {
+        collections.filter { $0.recipeIDs.isEmpty && store.unreadableListIDs.contains($0.id) }.count
+    }
+
     func merge(_ incoming: [RecipeCollection]) {
-        saveCollections(BackupMerge.merged(existing: collections, incoming: incoming))
+        let existing = BackupMerge.fillingLists(store.unreadableListIDs, in: collections, from: incoming)
+        saveCollections(BackupMerge.merged(existing: existing, incoming: incoming))
     }
 }

@@ -19,6 +19,20 @@ enum BackupMerge {
         return (existing + added, added)
     }
 
+    /// Collections whose recipe list can't be read (`unreadable`) take it from `source`; name, colour and any list
+    /// that holds recipes stay as they are.
+    static func fillingLists(
+        _ unreadable: Set<UUID>, in collections: [RecipeCollection], from source: [RecipeCollection]
+    ) -> [RecipeCollection] {
+        collections.map { collection in
+            guard unreadable.contains(collection.id), collection.recipeIDs.isEmpty,
+                  let match = source.first(where: { $0.id == collection.id }) else { return collection }
+            var filled = collection
+            filled.recipeIDs = match.recipeIDs
+            return filled
+        }
+    }
+
     /// Dedupe by id AND normalized name — re-imports often get a fresh UUID, so id-only would create visible duplicates.
     static func mergedRecipes(existing: [RecipeModel], incoming: [RecipeModel]) -> [RecipeModel] {
         mergedRecipesWithAdditions(existing: existing, incoming: incoming).merged
