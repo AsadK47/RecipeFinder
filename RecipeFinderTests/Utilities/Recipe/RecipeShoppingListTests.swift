@@ -1129,6 +1129,8 @@ import Foundation
         ("juice of 1-2 lemons", ["Lemons 2"]), ("juice of 1 large lemon", ["Lemon 1"]), ("the juice of 1½ limes", ["Limes 2"]),
         ("zest of 1 lemon", ["Lemon 1"]), ("finely grated zest of 2 lemons", ["Lemons 2"]), ("zest and juice of 1 lime", ["Lime 1"]),
         ("freshly squeezed juice of 1 lemon, to taste", ["Lemon 1"]), ("juice of 1 lemon, optional", ["Lemon 1"]),
+        ("juice of 1 lemon, strained", ["Lemon 1"]), ("juice of 2 lemons, freshly squeezed", ["Lemons 2"]),
+        ("juice of 1 lemon (about 3 tbsp)", ["Lemon 1"]), ("juice of 1 lemon, about 1/4 cup", ["Lemon 1"]), ("juice of 2 limes (60ml), strained", ["Limes 2"]),
         ("zest of 1 lemon, juice of 2 lemons", ["Lemon 2"]), ("zest of 1 lemon and juice of 1 lemon", ["Lemon 1"]),
     ])
     func juiceOfAFruitListsTheFruit(line: String, foods: [String]) {
@@ -1139,6 +1141,8 @@ import Foundation
     func aMeasureOfJuiceKeepsTheFruitsNumber() {
         #expect(listed("juice of 2 lemons", qty: 60, unit: "ml") == ["Lemons 2"])
         #expect(listed("juice of 1 lemon", qty: 2, unit: "tbsp") == ["Lemon 1"])
+        // What the import leaves of "juice of 1 lemon, about 45ml".
+        #expect(listed("juice of 1 lemon, about", qty: 45, unit: "ml") == ["Lemon 1"])
     }
 
     @Test("The fruit a juice comes from scales before it rounds")
