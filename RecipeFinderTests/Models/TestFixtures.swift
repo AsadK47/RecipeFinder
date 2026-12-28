@@ -96,3 +96,26 @@ extension PersistenceController {
         await readLibrary() ?? []
     }
 }
+
+/// Defaults that live in memory, for a test whose outcome turns on a stored flag. The simulator now and then refuses
+/// a suite's write ("Couldn't write values for keys … Path not accessible", 1,048 times in Build & Test 52218823952),
+/// and the flag then reads as never set. Overrides every accessor `LocalStore` uses.
+final class InMemoryDefaults: UserDefaults, @unchecked Sendable {
+    private let lock = NSLock()
+    private var values: [String: Any] = [:]
+
+    override func object(forKey defaultName: String) -> Any? { lock.withLock { values[defaultName] } }
+    override func string(forKey defaultName: String) -> String? { object(forKey: defaultName) as? String }
+    override func data(forKey defaultName: String) -> Data? { object(forKey: defaultName) as? Data }
+    override func array(forKey defaultName: String) -> [Any]? { object(forKey: defaultName) as? [Any] }
+    override func bool(forKey defaultName: String) -> Bool { object(forKey: defaultName) as? Bool ?? false }
+    override func integer(forKey defaultName: String) -> Int { object(forKey: defaultName) as? Int ?? 0 }
+    override func double(forKey defaultName: String) -> Double { object(forKey: defaultName) as? Double ?? 0 }
+    override func dictionaryRepresentation() -> [String: Any] { lock.withLock { values } }
+
+    override func set(_ value: Any?, forKey defaultName: String) { lock.withLock { values[defaultName] = value } }
+    override func set(_ value: Bool, forKey defaultName: String) { set(value as Any?, forKey: defaultName) }
+    override func set(_ value: Int, forKey defaultName: String) { set(value as Any?, forKey: defaultName) }
+    override func set(_ value: Double, forKey defaultName: String) { set(value as Any?, forKey: defaultName) }
+    override func removeObject(forKey defaultName: String) { lock.withLock { values[defaultName] = nil } }
+}

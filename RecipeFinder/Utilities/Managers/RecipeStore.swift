@@ -88,8 +88,9 @@ final class RecipeStore: RecipeStoring {
     @ObservationIgnored let imageLocalizer: RecipeImageLocalizer
     /// The launch passes' one-time flags and versions (seeding, legacy repair, dedupe, sample refresh, erased photos).
     @ObservationIgnored private let storage: LocalStore
-    /// Seconds between tries of a load that couldn't read the library.
-    @ObservationIgnored private let retryDelay: TimeInterval
+    /// Runs the next try of a load that couldn't read the library, 0.5 s later; tests run it when they choose.
+    @ObservationIgnored private let scheduleRetry: RetryScheduler
+    typealias RetryScheduler = @MainActor (@escaping @MainActor () -> Void) -> Void
     /// Latest queued picture download; each waits for the one before.
     @ObservationIgnored var imageLocalization: Task<Void, Never>?
     /// Web pictures already tried this launch.
@@ -111,10 +112,12 @@ final class RecipeStore: RecipeStoring {
         imageStore: RecipeImageStore = RecipeImageStore(),
         imageLocalizer: RecipeImageLocalizer = RecipeImageLocalizer(),
         storage: LocalStore = .shared,
-        retryDelay: TimeInterval = 0.5
+        scheduleRetry: @escaping RetryScheduler = { retry in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { MainActor.assumeIsolated { retry() } }
+        }
     ) {
         self.persistence = persistence
-        self.retryDelay = retryDelay
+        self.scheduleRetry = scheduleRetry
         self.storage = storage
         self.imageStore = imageStore
         self.imageLocalizer = imageLocalizer
@@ -137,8 +140,8 @@ final class RecipeStore: RecipeStoring {
         load()
     }
 
-    /// Tries a load that couldn't read the library again, 5 times `retryDelay` apart. After that the recipes on screen
-    /// stay, or with none the screens say it couldn't be read.
+    /// Tries a load that couldn't read the library again, up to 5 times (`scheduleRetry`). After that the recipes on
+    /// screen stay, or with none the screens say it couldn't be read.
     private func retryLoad(after attempt: Int) {
         guard attempt < 5 else {
             Self.logger.error("❌ The library couldn't be read after \(attempt) retries")
@@ -146,7 +149,7 @@ final class RecipeStore: RecipeStoring {
             return
         }
         let generation = loadGeneration
-        DispatchQueue.main.asyncAfter(deadline: .now() + retryDelay) { [weak self] in
+        scheduleRetry { [weak self] in
             // A newer load has read the library meanwhile, or is seeding it; trying again would discard its result.
             guard let self, self.loadGeneration == generation else { return }
             self.loadRecipes(retryAttempt: attempt + 1)
