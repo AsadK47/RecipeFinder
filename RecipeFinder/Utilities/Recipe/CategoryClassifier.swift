@@ -529,13 +529,13 @@ enum CategoryClassifier {
         return ([first.keyword] + chilled.food, first.category, true)
     }
 
-    /// The "halloumi" of "salt and pepper halloumi", "salt and pepper halloumi with chilli sauce" or "Honey & Co halloumi with walnuts":
-    /// a word between the "and" and the cheese or eggs makes what's before them a flavour or a brand. "Tomato ketchup and eggs" has none.
+    /// The "halloumi" of "honey halloumi", "salt and pepper halloumi with chilli sauce" or "Honey & Co halloumi with walnuts": what's
+    /// before the cheese or eggs is a flavour or a brand, unless a joining word comes last ("tomato ketchup and eggs") or the food is
+    /// made for them or without them ("noodles without egg").
     private static func flavouredChilledFood(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
         guard let chilled = words.firstIndex(where: chilledFoods.contains) else { return nil }
         let before = Array(words[..<chilled])
-        guard before.contains("and"), before.last != "and", !before.contains("in"), !before.contains("with"),
-              !isSoldToKeep(before) else { return nil }
+        guard let last = before.last, last != "and", notFlavourWords.isDisjoint(with: before), !isSoldToKeep(before) else { return nil }
         // "Tomato and basil brie with walnuts" files as fresh food anyway, with a date as short.
         if words.last != "sauce", words.last != "paste",
            let aisle = mostSpecificCategory(in: words), freshAisles.contains(aisle) { return nil }
@@ -550,8 +550,8 @@ enum CategoryClassifier {
 
     /// The "egg" of "egg whites" or "mozzarella" of "mozzarella cheese balls"; nil for "egg noodles" and "dried egg".
     private static func chilledFoodNamed(_ words: [String]) -> (keyword: String, category: String, words: [String])? {
-        // "Mozzarella cheese" is mozzarella, though "cheese" would win.
-        let food = words.filter { !$0.contains(where: \.isNumber) && $0 != "cheese" }
+        // "Mozzarella cheese" is mozzarella, though "cheese" would win. The "x" is that of "2 x 200g".
+        let food = words.filter { !$0.contains(where: \.isNumber) && !["cheese", "x"].contains($0) }
         guard let last = food.last, !isSoldToKeep(food),
               let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
               // "Egg fried rice" is rice and "tofu dressing" a dressing.
@@ -673,7 +673,12 @@ enum CategoryClassifier {
         "ricotta", "tofu",
     ]
     private static let pastaSauceCheeses: Set<String> = ["mascarpone", "ricotta"]
-    private static let chilledFoodForms: Set<String> = ["ball", "beaten", "block", "chunk", "cube", "pearl", "piece", "puff", "slice", "stick", "wedge", "white", "yolk"]
+    private static let chilledFoodForms: Set<String> = [
+        "ball", "beaten", "bite", "block", "burger", "chunk", "crumble", "cube", "fry", "large", "medium", "pack", "pearl", "piece", "puff",
+        "round", "skewer", "slice", "small", "stick", "strip", "wedge", "wheel", "white", "yolk",
+    ]
+    /// Words that keep what's before cheese or eggs from being their flavour: "masala for paneer", "noodles without egg".
+    private static let notFlavourWords: Set<String> = ["for", "in", "or", "with", "without"]
     private static let soldToKeepWords: Set<String> = ["dried", "fermented", "pickled", "powder", "powdered", "preserved", "uht"]
     /// Aisles whose food keeps for days, so a line filed there already has a short date.
     private static let freshAisles = freshMeatAndFishAisles.union(["Bakery", "Herbs & Fresh Spices", "Produce"])
