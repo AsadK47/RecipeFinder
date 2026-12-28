@@ -404,11 +404,25 @@ final class InMemoryCollectionStore: CollectionStoring {
         let sut = manager(store)
         #expect(sut.collections == both)
         #expect(keptCopy() == both)
-
-        // The next change of any collection writes the list back to the store.
-        sut.rename(baking, to: "Cakes")
         let data = try #require(try row(of: soups, in: context).value(forKey: "recipeIDs") as? Data)
         #expect(try JSONDecoder().decode([UUID].self, from: data) == soups.recipeIDs)
+    }
+
+    /// iCloud sync can leave two rows of one collection; the readable one holds the list.
+    @Test func anUnreadableRecipeListComesFromTheCollectionsOtherRow() throws {
+        let (store, context) = try damagedStore(Data("not json".utf8))
+        let entity = try #require(NSEntityDescription.entity(forEntityName: CoreDataCollectionStore.entityName, in: context))
+        let second = NSManagedObject(entity: entity, insertInto: context)
+        second.setValue(soups.id, forKey: "id")
+        second.setValue(soups.name, forKey: "name")
+        second.setValue(try JSONEncoder().encode(soups.recipeIDs), forKey: "recipeIDs")
+        second.setValue(Int32(5), forKey: "sortOrder")
+        try context.save()
+        storage.set(true, forKey: SyncPreference.key)
+
+        _ = manager(store)
+
+        #expect(try store.fetchCollections().map(\.recipeIDs) == [soups.recipeIDs, baking.recipeIDs])
     }
 
     /// Nothing on this device can repair it, but a later save must not store it as empty, here or on other devices.
