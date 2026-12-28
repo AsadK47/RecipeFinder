@@ -87,7 +87,7 @@ struct StillGotCheck: Equatable {
     }
 
     private static func foodKeys(of names: [String]) -> Set<String> {
-        Set(names.flatMap(SaltAndPepper.foods(in:)).map { IngredientNormalizer.sameFoodKey($0) })
+        Set(names.flatMap(SeasoningLine.foods(in:)).map { IngredientNormalizer.sameFoodKey($0) })
     }
 
     /// What `KitchenItem` decodes a missing put-away date as.

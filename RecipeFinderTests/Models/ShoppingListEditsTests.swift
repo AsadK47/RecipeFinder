@@ -274,7 +274,7 @@ import Foundation
         #expect(pageLine.unit == listedUnit)
     }
 
-    /// The recipe page's shorter buy names can drop a food ("Dried Basil, Oregano And Thyme" → "Dried Basil").
+    /// The recipe page's shorter buy names can drop a food ("Salt, Garlic Powder" → "Salt").
     @Test("A collection lists every food a line names, as written", arguments: ["Salt And Garlic Powder", "Light Soy Sauce"])
     func aCollectionKeepsNamesAsWritten(name: String) throws {
         let list = try makeList([])
@@ -291,6 +291,14 @@ import Foundation
         let recipe = TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 0, unit: "", name: name)])
         #expect(list.addIngredients(from: recipe) == .init(added: 2))
         #expect(Set(list.items.map(\.name)) == ["Salt", "Black Pepper"])
+    }
+
+    @Test("A collection lists each of three seasonings in one line, as the recipe page does")
+    func aCollectionListsSeasoningsApart() throws {
+        let list = try makeList([])
+        let recipe = TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 0, unit: "", name: "Olive oil, salt and pepper")])
+        #expect(list.addIngredients(from: recipe) == .init(added: 3))
+        #expect(Set(list.items.map(\.name)) == ["Olive Oil", "Salt", "Black Pepper"])
     }
 
     @Test("The recipe page adds salt and pepper as two")

@@ -51,20 +51,29 @@ enum SaltAndPepper {
         return ["Salt"] + (kinds.isEmpty ? ["black"] : kinds).map { "\($0) \(words[pepper])".capitalized }
     }
 
-    /// The foods `name` stands for at home or on the list: a "Salt And Pepper" row from before they were listed apart is both.
-    static func foods(in name: String) -> [String] { names(in: name) ?? [name] }
+    /// "Black Pepper" for a bare "pepper" beside other seasonings, when `words` say only its kind and how much of it.
+    static func pepper(_ name: String, described words: [String]) -> String? {
+        guard isSeasoning(words[...], described: pepperWords, mayCount: name == "peppercorns") else { return nil }
+        return "\(words.contains("white") ? "white" : "black") \(name)".capitalized
+    }
+
+    static func isSalt(_ words: [String]) -> Bool { isSeasoning(words[...], described: saltWords, mayCount: false) }
+
+    /// `line` without its use ("to taste").
+    static func withoutUse(_ line: String) -> String {
+        IngredientNameFormatter.withoutUseNotes(line).replacingOccurrences(of: useNote, with: " ", options: .regularExpression)
+    }
 
     /// The words of `line` without its use; a sign, comma or semicolon reads as "and".
     private static func words(in line: String) -> [String] {
-        let food = IngredientNameFormatter.withoutUseNotes(line)
-            .replacingOccurrences(of: useNote, with: " ", options: .regularExpression)
+        let food = withoutUse(line)
             .replacingOccurrences(of: "salt flakes", with: "salt")
             .replacingOccurrences(of: SoldInTins.andSigns + "|[,;]", with: " \(and) ", options: .regularExpression)
         return IngredientWordMatcher.words(in: food)
     }
 
-    /// Whether `words` say only which salt or pepper, and how much of it.
-    private static func isSeasoning(_ words: ArraySlice<String>, described: Set<String>, mayCount: Bool) -> Bool {
+    /// Whether `words` say only which salt or pepper (`described`), and how much of it.
+    static func isSeasoning(_ words: ArraySlice<String>, described: Set<String>, mayCount: Bool) -> Bool {
         let amount = words.filter { !described.contains($0) }
         return amount.isEmpty || (mayCount || amount.contains(where: isMeasure))
             && amount.allSatisfy { isMeasure($0) || countWords.contains($0) || $0.first?.isNumber == true }

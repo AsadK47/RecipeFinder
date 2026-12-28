@@ -712,8 +712,7 @@ import Foundation
     /// Another food in the line would be lost by a split, and food named after the two isn't seasoning.
     @Test("A line with more than salt and pepper lists as one food", arguments: [
         "salt and pepper chicken", "salt & pepper halloumi", "salt and pepper crisps", "salt and pepper seasoning", "salt and red pepper",
-        "salt and bell pepper", "salt and peppers", "salt and pepper, garlic powder", "salt, pepper and garlic powder",
-        "salt and pepper to taste and paprika", "salt and pepper to taste paprika", "salt and cayenne pepper", "salt or pepper",
+        "salt and bell pepper", "salt and peppers", "salt and pepper to taste paprika", "salt and cayenne pepper", "salt or pepper",
         "salt and black or white pepper", "garlic salt and pepper", "unsalted butter and pepper", "salt and vinegar", "lemon, salt and pepper",
         "salt and pink peppercorns", "salt", "black pepper", "lemon pepper salt",
         "pepper flakes and salt", "salt and pepper flakes", "salt and pepper to season the chicken", "salt and pepper mix",
@@ -724,6 +723,55 @@ import Foundation
         let ingredient = ing(line, qty: 1, unit: "")
         let whole = try #require(RecipeShoppingList.item(from: ingredient))
         #expect(RecipeShoppingList.items(from: ingredient) == [whole])
+    }
+
+    // MARK: - Three seasonings or more in one line, each a thing to buy
+
+    @Test("A line naming three seasonings or more lists each", arguments: [
+        ("salt, pepper and garlic powder", ["Salt 1", "Black Pepper 1", "Garlic Powder 1"]),
+        ("salt and pepper, garlic powder", ["Salt 1", "Black Pepper 1", "Garlic Powder 1"]),
+        ("salt, pepper, paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),
+        ("salt and pepper to taste and paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),
+        ("Olive oil, salt and pepper", ["Olive Oil 1", "Salt 1", "Black Pepper 1"]),
+        ("olive oil, sea salt & freshly ground black pepper, to taste", ["Olive Oil 1", "Salt 1", "Black Pepper 1"]),
+        ("salt, black pepper, freshly ground, and paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),
+        ("salt, white pepper + sugar", ["Salt 1", "White Pepper 1", "Sugar 1"]),
+        ("1/2 tsp salt, 1/4 tsp pepper and a pinch of cayenne pepper", ["Salt 1", "Black Pepper 1", "Cayenne 1"]),
+        ("paprika, garlic powder, onion powder and salt (1/2 tsp each)", ["Paprika 1", "Garlic Powder 1", "Onion Powder 1", "Salt 1"]),
+        ("salt, salt, pepper and paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),
+    ])
+    func aLineOfSeasoningsListsEach(line: String, foods: [String]) {
+        #expect(listed(line) == foods)
+    }
+
+    @Test("\"Dried\" and \"ground\" hold for the herbs or spices that follow", arguments: [
+        ("dried basil, oregano and thyme", ["dried basil", "dried oregano", "dried thyme"]),
+        ("dried thyme, salt and basil", ["dried thyme", "salt", "basil"]),
+        ("ground cumin, coriander and turmeric", ["ground cumin", "ground coriander", "turmeric"]),
+        ("ground cumin, smoked paprika and coriander", ["ground cumin", "smoked paprika", "coriander"]),
+        ("ground cinnamon, ginger and nutmeg", ["ground cinnamon", "ground ginger", "ground nutmeg"]),
+    ])
+    func aKindHoldsForTheFoodsThatFollow(line: String, apart: [String]) {
+        #expect(listed(line) == apart.flatMap { listed($0) })
+        #expect(listed(line).count == 3)
+    }
+
+    @Test("The first food keeps the line's amount, the others are one each")
+    func theFirstSeasoningKeepsTheAmount() {
+        #expect(listed("butter, salt and pepper", qty: 50, unit: "g") == ["Butter 50g", "Salt 1", "Black Pepper 1"])
+        #expect(listed("salt, pepper and paprika", qty: 2, unit: "tsp") == ["Salt 1", "Black Pepper 1", "Paprika 1"])
+    }
+
+    /// A split would lose the other food, or buy the flavours of one.
+    @Test("A line with a food that isn't a seasoning lists as before", arguments: [
+        "salt, pepper and lemon crisps", "olive oil, salt and pepper crisps", "basil, oregano and thyme sauce", "lemon, salt and pepper",
+        "salt, pepper and paprika or cayenne", "olive oil, butter or vegetable oil, salt", "salt, pepper and chicken", "salt, pepper and 1 onion",
+        "salt, paprika and 1 pepper", "salt, paprika and red pepper", "salt, pepper and 100g sugar", "salt, pepper, paprika seasoning",
+        "ginger, salt and pepper", "basil, oregano and thyme, dried", "salt, paprika/cumin and pepper", "salt, pepper",
+        "salt and paprika", "salt, pepper and garlic",
+    ])
+    func aLineWithAnotherFoodIsntSplit(line: String) throws {
+        #expect(SeasoningLine.names(in: line) == SaltAndPepper.names(in: line))
     }
 
     @Test func aLineWithNoNameListsNothing() {

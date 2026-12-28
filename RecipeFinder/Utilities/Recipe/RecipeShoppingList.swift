@@ -34,12 +34,18 @@ enum RecipeShoppingList {
     typealias Line = WeekShoppingSummary.Item
     typealias Amount = (quantity: Int, unit: String, isCupboardMeasure: Bool)
 
-    /// The grocery lines for `written`: one of each when it names salt and pepper together, whatever its amount, none when it has no usable name.
+    /// The grocery lines for `written`: one of each when it names salt and pepper together, whatever its amount; each of three seasonings
+    /// or more, the amount going to the first; none when it has no usable name.
     static func items(from written: Ingredient, scaleFactor: Double = 1) -> [Line] {
-        guard let names = SaltAndPepper.names(in: written.name) else {
+        guard let names = SeasoningLine.names(in: written.name) else {
             return [written].compactMap { item(from: $0, scaleFactor: scaleFactor) }
         }
-        return names.compactMap { item(from: Ingredient(baseQuantity: 0, unit: "", name: $0)) }
+        let keepsAmount = SaltAndPepper.names(in: written.name) == nil
+        return names.enumerated().compactMap { index, name in
+            let hasAmount = keepsAmount && index == 0
+            return item(from: Ingredient(baseQuantity: hasAmount ? written.baseQuantity : 0, unit: hasAmount ? written.unit : "", name: name),
+                        scaleFactor: scaleFactor)
+        }
     }
 
     /// One food's grocery line: normalized buy-name, whole-number quantity (1 to the most a line holds) and unit, for the recipe scaled by

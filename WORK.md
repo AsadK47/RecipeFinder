@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-28 11:35 Inbox 🟡 Seasoning lines (a), a line naming three seasonings or more lists each (`agent/three-seasonings`). Pre-mortem: (1) a flavour or note is split ("salt, pepper and lemon crisps") → `aLineWithAnotherFoodIsntSplit`; (2) an old "Dried Basil, Oregano And Thyme" row At home stops counting → plan and Still got? tests; (3) a bundled line changes that shouldn't → old-against-new dump and `BundledAisleSnapshotTests`.
 - ✅ builder agent 2026-12-28 10:35 Groceries: "salt and freshly ground black pepper" listed the pepper alone: `agent/salt-and-pepper` **landed** 73e9f728 (green 52279860634; BACKLOG Log). Leftover `agent/salt-and-pepper`.
 - ✅ builder agent 2026-12-28 09:35 Inbox 🟡 Canned food (aaaa), first slice, "Honey Cheddar" and flavoured cream cheese get 360 days: `agent/flavoured-cheddar` **landed** b73b42c2 (green 52285798415; BACKLOG Log). Leftover `agent/flavoured-cheddar`.
 - ✅ builder agent 2026-12-28 08:35 Inbox 🟡 Canned food (yyy), "Honey Halloumi Kebabs" and other cuts and packs get 360 days: `agent/cheese-any-shape` **landed** e122d8cc (green 52261943422 at f6d756bb; BACKLOG Log). Leftover `agent/cheese-any-shape`.
