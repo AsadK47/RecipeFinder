@@ -39,15 +39,17 @@ import Foundation
     @MainActor
     struct Library {
         let service: BackupService
+        let shopping: ShoppingListManager
 
         init(persistence: PersistenceController) throws {
             let storage = LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
             let badges = BadgeManager(storage: storage, badgeStore: CoreDataEarnedBadgeStore(persistence: persistence))
+            shopping = ShoppingListManager(
+                storage: storage, shoppingListStore: CoreDataShoppingListStore(persistence: persistence),
+                badgeManager: badges)
             service = BackupService(
                 recipeStore: persistence,
-                shopping: ShoppingListManager(
-                    storage: storage, shoppingListStore: CoreDataShoppingListStore(persistence: persistence),
-                    badgeManager: badges),
+                shopping: shopping,
                 kitchen: TestManagers.kitchen(
                     storage: storage, kitchenStore: CoreDataKitchenStore(persistence: persistence)),
                 mealPlans: TestManagers.mealPlanning(

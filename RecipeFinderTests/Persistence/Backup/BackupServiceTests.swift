@@ -204,4 +204,58 @@ import Foundation
 
         #expect(dest.streak.recordedCookDates == [week1, week2])
     }
+
+    // MARK: - A library that can't be read
+
+    /// Why reading the library fails.
+    enum Unread: CaseIterable {
+        case readFails, storeNeverOpened
+
+        @MainActor var persistence: PersistenceController {
+            switch self {
+            case .readFails: PersistenceController(inMemory: true, readRows: { _, _ in throw CocoaError(.fileReadUnknown) })
+            case .storeNeverOpened: PersistenceController(inMemory: true, loadStores: { _, _ in })
+            }
+        }
+    }
+
+    /// It used to write a backup with 0 recipes and say "Backup saved".
+    @Test(arguments: Unread.allCases)
+    func export_ofAnUnreadLibrary_makesNoBackup(unread: Unread) throws {
+        let library = try BackupGoldenContractTests.Library(persistence: unread.persistence)
+
+        #expect(throws: (any Error).self) { try library.service.exportData() }
+    }
+
+    /// It used to take every recipe in the file for a new one and write the older copy over the cook's.
+    @Test func restore_ontoAnUnreadLibrary_changesNothing() throws {
+        let persistence = Unread.readFails.persistence
+        var mine = Self.recipe("Soup")
+        mine.rating = 5
+        mine.notes = "Less salt"
+        #expect(persistence.saveRecipeModel(mine))
+        var older = mine
+        older.rating = 2
+        older.notes = ""
+        let backup = try BackupCodec.encode(BackupArchive(
+            recipes: [older, Self.recipe("Stew")], shoppingList: [ShoppingListModel(name: "Milk")]
+        ))
+        let library = try BackupGoldenContractTests.Library(persistence: persistence)
+
+        #expect(throws: (any Error).self) { try library.service.importData(backup) }
+
+        let stored = try #require(persistence.fetchRecipe(withId: mine.id))
+        #expect(stored.rating == 5)
+        #expect(stored.notes == "Less salt")
+        #expect(persistence.fetchRecipeCount() == 1)
+        #expect(library.shopping.items.isEmpty)
+    }
+
+    @Test func export_ofAnEmptyLibrary_stillMakesABackup() throws {
+        let library = try BackupGoldenContractTests.Library(persistence: PersistenceController(inMemory: true))
+
+        let archive = try BackupCodec.decode(try library.service.exportData())
+
+        #expect(archive.recipes.isEmpty)
+    }
 }

@@ -1182,6 +1182,33 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(onRecipes.waitForExistence(timeout: 20), "Try again should come back when loading fails again.")
     }
 
+    /// Export backup with a library that can't be read says so and opens no save sheet: the file would hold 0 recipes.
+    @MainActor
+    func testCaptureExportOfUnreadLibrary() {
+        let app = XCUIApplication()
+        app.launchArguments += LaunchArgument.list(.uiTesting, .light, .unreadLibrary)
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        openSettings(app)
+        let row = app.staticTexts["Backup & restore"].firstMatch
+        for _ in 0..<4 where !row.isHittable { app.swipeUp() }
+        checkpoint(app, "before Backup & restore")
+        row.tap()
+        let export = app.buttons["Export backup"]
+        XCTAssertTrue(export.waitForExistence(timeout: 5), "Backup & restore should offer Export backup.")
+
+        export.tap()
+        let problem = app.alerts["Backup problem"]
+        let found = problem.waitForExistence(timeout: 10)
+        settle()
+        snap(app, "86-backup-unread-library")
+        guard found else { return XCTFail("An unread library should stop the export and say so.") }
+        XCTAssertTrue(
+            problem.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Couldn't load your recipes")).firstMatch.exists,
+            "The alert should say the recipes couldn't be loaded."
+        )
+    }
+
     /// 4 pt in from the top of a 44 pt control, above the pill it draws: a tap in the middle would pass on the pill alone.
     @MainActor
     private func tapNearTop(_ element: XCUIElement) {
