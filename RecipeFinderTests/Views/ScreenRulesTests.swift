@@ -372,6 +372,18 @@ struct ScreenRulesTests {
         #expect(CircleMenuButton(accessibilityLabel: "More options") { EmptyView() }.icon == "ellipsis")
     }
 
+    // MARK: - SHIP_BAR F10: dates that stay true
+
+    /// Each screen that works out "tonight", the next seven days or a use-by and keeps the answer.
+    @Test("A screen that keeps today's answer looks again on return and on a new day", arguments: [
+        "Views/Main/DiscoverView.swift", "Views/MealPlanning/MealPlanningView.swift", "Views/MealPlanning/PlanDeckView.swift",
+        "Views/Kitchen/KitchenShoppingView.swift",
+    ])
+    func aScreenKeepingTodayLooksAgain(path: String) throws {
+        let url = try #require(try Self.swiftFiles(in: [path]).first)
+        #expect(try Self.codeLines(of: url).contains { $0.1.contains(".onReturnOrNewDay") })
+    }
+
     // MARK: - Settings audit (owner 2026-12-10: every row earns its place)
 
     /// The Settings tab's root, outside its debug-only rows.
