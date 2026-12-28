@@ -47,13 +47,19 @@ enum RecipeShoppingList {
         }
         // "2 pepper, salt and paprika": a pepper by count, size or weight is the vegetable unless it says black.
         let isCounted = written.baseQuantity > 0 && !cupboardUnits.contains(canonicalUnitKey(written.unit))
-        guard let foods = SeasoningLine.seasonings(in: written.name),
+        guard let foods = SeasoningLine.seasonings(in: written.name, hasAmount: written.baseQuantity > 0),
               !(isCounted && foods.first?.name == "Black Pepper" && !written.name.localizedCaseInsensitiveContains("black")) else { return nil }
         return foods.enumerated().compactMap { index, food in
-            let hasLinesAmount = index == 0 && (written.baseQuantity > 0 || food.count == nil)
-            return item(from: Ingredient(baseQuantity: hasLinesAmount ? written.baseQuantity : food.count ?? 0, unit: hasLinesAmount ? written.unit : food.unit, name: food.name),
-                        scaleFactor: scaleFactor)
+            let amount = index == 0 ? firstAmount(of: food, in: written) : (food.count ?? 0, food.unit)
+            return item(from: Ingredient(baseQuantity: amount.0, unit: amount.1, name: food.name), scaleFactor: scaleFactor)
         }
+    }
+
+    /// The line's own amount, unless the food's words say how much: "60 ml juice of 2 lemons" is 2 lemons, "2 200g onions" 400 g.
+    private static func firstAmount(of food: SeasoningLine.Food, in written: Ingredient) -> (Double, String) {
+        guard let count = food.count else { return (written.baseQuantity, written.unit) }
+        if written.baseQuantity == 0 || SeasoningLine.opensWithJuice(written.name) { return (count, food.unit) }
+        return written.unit.isEmpty && !food.unit.isEmpty ? (written.baseQuantity * count, food.unit) : (written.baseQuantity, written.unit)
     }
 
     /// One food's grocery line: normalized buy-name, whole-number quantity (1 to the most a line holds) and unit, for the recipe scaled by
