@@ -45,17 +45,19 @@ enum SeasoningLine {
     private static let counted = Set(([garlic, "bay leaf", "bay leaves"] + produce).map { IngredientWordMatcher.words(in: $0) })
     private static let measured = Set(produce.map { IngredientWordMatcher.words(in: $0) })
     private static let produceUnits = ["bunch": "bunch", "bunches": "bunch", "g": "g", "kg": "kg", "oz": "oz", "lb": "lbs", "lbs": "lbs"]
-    private static let sizes: Set<String> = ["small", "medium", "large", "extra"]
+    private static let sizes: Set<String> = ["small", "medium", "large", "extra", "unwaxed", "organic"]
     /// "Garlic and onion powder" is two powders; with a comma ("garlic, onion powder") or a cut ("minced garlic and onion powder") the garlic is fresh.
     private static let sharedPowder =
         #"(?<!\b(?:fresh|minced|crushed|chopped|sliced|grated|peeled) )\b(garlic|onion|chill?i)\s*(?:\band\b|[&+])\s*(?!\1)(garlic|onion|chill?i) (powder|granules|salt)\b"#
     private static let sharedJuice = #"\b(lemon|lime)\s*(?:\band\b|[&+])\s*(?!\1)(lemon|lime) (juice)\b"#
     /// The juice or zest of a number of lemons is that many to buy; with no number ("juice of lemon") it may be bottled.
     private static let fruitForJuice =
-        #"\b(?:(?:the|freshly|finely|grated|squeezed) )*(?:juice|zest)(?: ?(?:and|&|\+) ?(?:(?:grated|squeezed) )?(?:juice|zest))? of (?=(?:an?|\d*[\#(NumberText.fractionGlyphString)]?) (?:\w+ )?(?:lemons?|limes?)\b)"#
+        #"\b(?:(?:the|fresh|freshly|finely|grated|squeezed) )*(?:juice|zest)(?: ?(?:and|&|\+) ?(?:(?:finely|grated|freshly|squeezed) )*(?:juice|zest))? (?:of|from) (?=(?:an?|\d*[\#(NumberText.fractionGlyphString)]?) (?:\w+ ){0,2}(?:lemons?|limes?)\b)"#
+    /// Left where a juice stood, so a fruit to juice is told from a fruit beside it; the split into words drops it.
+    private static let juiceMark: Character = "•"
     /// How much juice the fruit gives, which says nothing of what to buy: "juice of 1 lemon (about 3 tbsp)".
     private static let juiceMeasure =
-        #"[,(]\s*(?:(?:about|approximately|approx\.?|roughly|around)\s*)?(?:[\d\#(NumberText.fractionGlyphString)][^\s(),]*?\s*(?:tbsp|tablespoons?|tsp|teaspoons?|ml|cups?))?\)?\s*(?=,|$)"#
+        #"[,(]\s*(?:(?:about|approximately|approx\.?|roughly|around)\s*)?(?:[\d\#(NumberText.fractionGlyphString)][^\s(),]*?\s*(?:tbsp|tablespoons?|tsp|teaspoons?|ml|cups?)\.?)?\)?\s*(?=,|$)"#
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
     private static let countingWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
@@ -83,7 +85,7 @@ enum SeasoningLine {
         var unnoted = withAmountsAsOneWord(SaltAndPepper.withoutUse(lowercased))
             .replacingOccurrences(of: sharedPowder, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: sharedJuice, with: "$1 $3 and $2 $3", options: .regularExpression)
-            .replacingOccurrences(of: fruitForJuice, with: "", options: .regularExpression)
+            .replacingOccurrences(of: fruitForJuice, with: " \(juiceMark) ", options: .regularExpression)
         if opensWithJuice { unnoted = unnoted.replacingOccurrences(of: juiceMeasure, with: "", options: .regularExpression) }
         let line = unnoted.replacingOccurrences(of: "[,;&+]", with: " and ", options: .regularExpression)
         // A slash is "or" as often as "and".
@@ -112,15 +114,21 @@ enum SeasoningLine {
             // The zest of one lemon and the juice of two come from two.
             if let first = seasonings[place].count, let count = food.count, seasonings[place].unit == food.unit { seasonings[place].count = max(first, count) }
         }
-        if seasonings.count == 1 { return opensWithJuice ? seasonings : nil }
+        if seasonings.count == 1 {
+            // Without a number, or beside a fruit that isn't juiced ("plus 1 lime, quartered"), the line as written says more.
+            let fruits = parts.filter { !noteWords.isSuperset(of: $0) }.count
+            guard opensWithJuice, seasonings[0].count != nil, !seasonings[0].name.contains(dried),
+                  unnoted.filter({ $0 == juiceMark }).count == fruits else { return nil }
+            return seasonings
+        }
         return seasonings.count > 2 || (seasonings.count == 2 && areApart(seasonings.map(\.name), in: unnoted)) ? seasonings : nil
     }
 
     /// Whether `written` starts with the juice or zest of a fruit, so an amount before it ("60 ml juice of 2 lemons") isn't the fruit's.
     static func opensWithJuice(_ written: String) -> Bool {
         // The search is slow, and every food comes through here.
-        guard ["juice", "zest"].contains(where: { written.localizedCaseInsensitiveContains($0) }) else { return false }
-        return written.range(of: #"^\s*(?:(?:the|freshly|finely|grated|squeezed) )*(?:juice|zest)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+        guard ["juice", "zest"].contains(where: { written.lowercased().contains($0) }) else { return false }
+        return written.range(of: #"^\s*(?:(?:the|fresh|freshly|finely|grated|squeezed) )*(?:juice|zest)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// Whether two foods are two things to buy. Joined by "and" alone they may be the flavours of one, and a buy name keeps both; one that
