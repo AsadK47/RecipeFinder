@@ -8,7 +8,7 @@ spec = importlib.util.spec_from_file_location("aisle_snapshot", HERE / "aisle-sn
 snapshot = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(snapshot)
 
-SUITES = "".join(f"✔ Suite {name} passed after 1.2 seconds.\n" for name in snapshot.LIST_SUITES)
+SUITES = "".join(f"✔ Suite {shown} passed after 1.2 seconds.\n" for shown in snapshot.LIST_SUITES.values())
 PASSED = SUITES + '✔ Test "every bundled ingredient lands in the committed aisle" passed after 1.2 seconds.\n'
 FAILED = ('✘ Test "A collection keeps a clause" recorded an issue with 1 argument name → "Butter" at '
           "ShoppingListEditsTests.swift:391:9: Expectation failed: names == [name]")
@@ -27,8 +27,19 @@ class Files(unittest.TestCase):
         self.assertEqual(missing, [], "moved or renamed: update the lists in tools/aisle-snapshot.py")
 
     def test_the_list_suites_are_the_ones_it_copies(self):
-        self.assertEqual(snapshot.LIST_SUITES,
-                         ["ShoppingListEditsTests", "ShoppingListFromRecipeTests", "RecipeShoppingListTests"])
+        self.assertEqual(list(snapshot.LIST_SUITES), ["WeekGroceryPlanTests", "ShoppingListEditsTests",
+                                                      "ShoppingListFromRecipeTests", "RecipeShoppingListTests"])
+
+    def test_a_suite_is_looked_for_under_the_name_its_run_prints(self):
+        self.assertEqual(snapshot.LIST_SUITES["WeekGroceryPlanTests"], '"WeekGroceryPlan"')
+        self.assertEqual(snapshot.LIST_SUITES["RecipeShoppingListTests"], "RecipeShoppingListTests")
+        for source, shown in {
+            '@Suite("Week plan")\nstruct PlanTests {': '"Week plan"',
+            '@MainActor\n@Suite("Week plan", .serialized)\n@MainActor\nfinal class PlanTests {': '"Week plan"',
+            '@Suite("Other")\nstruct OtherTests {}\n\nstruct PlanTests {': "PlanTests",
+            '@Suite(.serialized)\nstruct PlanTests {': "PlanTests",
+        }.items():
+            self.assertEqual(snapshot.shown_name("PlanTests", source), shown, source)
 
     def test_no_two_app_files_share_a_name(self):
         names = [Path(f).name for f in snapshot.APP_FILES] + ["Stubs.swift"]
@@ -85,8 +96,8 @@ class Verdict(unittest.TestCase):
                                      "- zest\tZest\tOther\tOther", "+ zest\tZest\tProduce\tProduce"]))
 
     def test_fails_when_a_list_suite_never_ran(self):
-        for name in snapshot.LIST_SUITES:
-            self.assertEqual(snapshot.verdict(0, PASSED.replace(f"Suite {name} ", "Suite Other "))[0], "broken", name)
+        for name, shown in snapshot.LIST_SUITES.items():
+            self.assertEqual(snapshot.verdict(0, PASSED.replace(f"Suite {shown} ", "Suite Other "))[0], "broken", name)
 
     def test_a_thrown_error_doesnt_hide_the_other_failures(self):
         thrown = '✘ Test "One" recorded an issue at A.swift:1:2: Caught error: Boom()'

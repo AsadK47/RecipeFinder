@@ -14,7 +14,7 @@ struct RecipeModel: Identifiable {
     var scaleFactor: Double { baseServings > 0 ? Double(currentServings) / Double(baseServings) : 1 }
 }
 
-// MARK: - What `ShoppingListManager` saves to and calls on
+// MARK: - What `ShoppingListManager` and `KitchenInventoryManager` save to and call on
 
 /// Keeps its values in memory.
 final class LocalStore: @unchecked Sendable {
@@ -24,10 +24,20 @@ final class LocalStore: @unchecked Sendable {
 
     func data(forKey key: String) -> Data? { lock.withLock { values[key] } }
     func set(_ value: Data?, forKey key: String) { lock.withLock { values[key] = value } }
+    func bool(forKey key: String) -> Bool { decodable(Bool.self, forKey: key) ?? false }
+    func set(_ value: Bool, forKey key: String) { setEncodable(value, forKey: key) }
     func setEncodable<T: Encodable>(_ value: T, forKey key: String) { set(try? JSONEncoder().encode(value), forKey: key) }
     func decodable<T: Decodable>(_ type: T.Type, forKey key: String) -> T? {
         data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
     }
+}
+
+@MainActor
+protocol KitchenStoring: AnyObject {
+    func fetchItems() throws -> [KitchenItem]
+    func replaceItems(with items: [KitchenItem]) throws
+    func fetchInventory() throws -> [KitchenInventoryModel]
+    func replaceInventory(with items: [KitchenInventoryModel]) throws
 }
 
 @MainActor
@@ -50,6 +60,14 @@ final class CoreDataShoppingListStore: ShoppingListStoring {
     func replaceStores(with stores: [String]) {}
 }
 
+final class CoreDataKitchenStore: KitchenStoring {
+    init(persistence: PersistenceController) {}
+    func fetchItems() -> [KitchenItem] { [] }
+    func replaceItems(with items: [KitchenItem]) {}
+    func fetchInventory() -> [KitchenInventoryModel] { [] }
+    func replaceInventory(with items: [KitchenInventoryModel]) {}
+}
+
 /// Reads and writes the store alone: no kept copy, no iCloud.
 @MainActor
 final class MirroredSnapshot<Value> {
@@ -61,10 +79,11 @@ final class MirroredSnapshot<Value> {
         }
 
         static func iCloudRules<ID: Hashable>(
-            storage: LocalStore, store: any ShoppingListStoring, id: (Value) -> ID, sameThing: SameThing? = nil
+            storage: LocalStore, store: AnyObject, id: (Value) -> ID, sameThing: SameThing? = nil
         ) -> SyncRules { SyncRules() }
     }
 
+    let isUnreadable = false
     private let fetch: () throws -> [Value]
     private let replace: ([Value]) throws -> Void
 
@@ -83,7 +102,7 @@ final class MirroredSnapshot<Value> {
 
 /// The rule of the real `BackupMerge.merged`, which shares its file with recipes and badges. A change there shows in CI alone.
 enum BackupMerge {
-    static func merged(existing: [ShoppingListModel], incoming: [ShoppingListModel]) -> [ShoppingListModel] {
+    static func merged<T: Identifiable>(existing: [T], incoming: [T]) -> [T] {
         var seen = Set(existing.map(\.id))
         return existing + incoming.filter { seen.insert($0.id).inserted }
     }
@@ -96,9 +115,26 @@ final class BadgeManager {
     func unlockBadge(_ badge: Badge) {}
 }
 
+/// The window of the real `UseSoon`, which shares its file with recipe matching. No suite here reads either value.
+enum UseSoon {
+    static let windowDays = 3
+    static func whenLabel(daysLeft: Int, day: Date, calendar: Calendar) -> String { "" }
+}
+
+struct PendingNotification {}
+
+/// Sets no reminder, and says they aren't allowed.
 @MainActor
-protocol KitchenInventoryManaging: AnyObject {
-    func putAway(_ names: [String])
+final class NotificationManager {
+    enum Authorization { case notDetermined, denied, authorized }
+    static let shared = NotificationManager()
+    func authorizationStatus() async -> Authorization { .denied }
+    func pendingNotifications() async -> [PendingNotification] { [] }
+    func scheduleExpiryNotification(for item: KitchenInventoryModel) {}
+    func scheduleExpiryNotifications(for items: [KitchenInventoryModel]) {}
+    func syncExpiryNotification(for item: KitchenInventoryModel) {}
+    func matchExpiryNotifications(to items: [KitchenInventoryModel], leftAlone: Set<UUID>, pending: [PendingNotification]) {}
+    func cancelExpiryNotification(for itemId: UUID) {}
 }
 
 @MainActor
@@ -108,6 +144,7 @@ final class HapticManager {
     func medium() {}
     func rigid() {}
     func success() {}
+    func warning() {}
     func error() {}
     func selection() {}
     func celebrate() {}

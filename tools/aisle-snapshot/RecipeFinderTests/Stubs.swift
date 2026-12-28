@@ -32,6 +32,21 @@ final class InMemoryShoppingListStore: ShoppingListStoring {
     func replaceStores(with replacement: [String]) { stores = replacement }
 }
 
+final class InMemoryKitchenStore: KitchenStoring {
+    private var items: [KitchenItem]
+    private var inventory: [KitchenInventoryModel]
+
+    init(_ items: [KitchenItem] = [], inventory: [KitchenInventoryModel] = []) {
+        self.items = items
+        self.inventory = inventory
+    }
+
+    func fetchItems() -> [KitchenItem] { items }
+    func replaceItems(with replacement: [KitchenItem]) { items = replacement }
+    func fetchInventory() -> [KitchenInventoryModel] { inventory }
+    func replaceInventory(with replacement: [KitchenInventoryModel]) { inventory = replacement }
+}
+
 final class InMemoryEarnedBadgeStore {}
 
 extension BadgeManager {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs the grocery list's suites on Linux, so a changed buy name, aisle or list rule shows before the push (AGENT_LESSONS 100, 110, 118).
 
-They are BundledAisleSnapshotTests and LIST_SUITES below; the week plan's own rules (WeekGroceryPlanTests) are checked in CI alone.
+They are BundledAisleSnapshotTests and LIST_SUITES below.
 Copies the app's grocery files, the suites, the seed and the committed snapshot into a Swift package kept in
 ~/.cache/recipefinder, with stand-ins (tools/aisle-snapshot/) for what Linux lacks, and runs `swift test` there.
 Exit 0: every suite passed. Exit 1: only the snapshot moved, its lines are printed. Exit 2: a suite didn't build, or another test failed.
@@ -24,6 +24,11 @@ TSV = "RecipeFinderTests/Fixtures/AisleCorpus/bundled-aisles.tsv"
 # A build error naming a type that isn't found: add the file that declares it here.
 APP_FILES = [f"RecipeFinder/{name}.swift" for name in (
     "Models/DietaryInfo/DietaryInfo",
+    "Models/KitchenInventory/KitchenInventoryModel",
+    "Models/KitchenInventory/KitchenItem",
+    "Models/KitchenInventory/SetUseBy",
+    "Models/KitchenInventory/ShelfLife",
+    "Models/KitchenInventory/UseByDate",
     "Models/MealPlanning/MealPlanModel",
     "Models/MealPlanning/WeekGroceryPlan",
     "Models/MealPlanning/WeekShoppingSummary",
@@ -35,6 +40,8 @@ APP_FILES = [f"RecipeFinder/{name}.swift" for name in (
     "Models/ShoppingList/ShopTrip",
     "Models/ShoppingList/ShoppingListEdits",
     "Models/ShoppingList/ShoppingListModel",
+    "Persistence/Managers/KitchenInventoryManager",
+    "Persistence/Managers/KitchenInventoryManaging",
     "Persistence/Managers/ShoppingListManager",
     "Utilities/Data/Constants",
     "Utilities/Data/FoodsList",
@@ -56,6 +63,7 @@ APP_FILES = [f"RecipeFinder/{name}.swift" for name in (
 )]
 # Kept at their repo paths: the suite finds the seed and the snapshot from its own #filePath.
 TEST_FILES = [
+    "RecipeFinderTests/Models/WeekGroceryPlanTests.swift",
     "RecipeFinderTests/Models/ShoppingListEditsTests.swift",
     "RecipeFinderTests/Persistence/ShoppingListFromRecipeTests.swift",
     "RecipeFinderTests/Utilities/Recipe/BundledAisleSnapshotTests.swift",
@@ -63,7 +71,21 @@ TEST_FILES = [
     "RecipeFinder/RecipeSeed/recipes_seed.json",
     TSV,
 ]
-LIST_SUITES = [Path(f).stem for f in TEST_FILES if f.endswith("Tests.swift") and "Snapshot" not in f]
+
+
+def shown_name(suite, source):
+    """How `swift test` prints a suite: its quoted display name if `source` gives it one, else its type's name."""
+    named = re.search(rf'@Suite\(("[^"\n]*")[^\n]*\)\s+(?:@\w+\s+)*(?:final\s+)?(?:struct|class|enum|actor)\s+{suite}\b', source)
+    return named.group(1) if named else suite
+
+
+def list_suites():
+    """Each list suite's type, with the name its run prints. A file that has moved is reported by `lay_out`."""
+    files = [ROOT / f for f in TEST_FILES if f.endswith("Tests.swift") and "Snapshot" not in f]
+    return {f.stem: shown_name(f.stem, f.read_text() if f.is_file() else "") for f in files}
+
+
+LIST_SUITES = list_suites()
 
 
 def lay_out(package):
@@ -89,7 +111,7 @@ def verdict(code, output):
     errors = [line for line in lines if re.search(r"\berror: ", line) and line not in issues]
     found = re.search(r"AISLE-SNAPSHOT-BEGIN\n(.*?)\n[^\n]*AISLE-SNAPSHOT-END", output, re.S)
     moved = [line[line.index(line.strip()):] for line in found.group(1).splitlines()] if found else []
-    lists_passed = all(f"Suite {name} passed after " in output for name in LIST_SUITES)
+    lists_passed = all(f"Suite {shown} passed after " in output for shown in LIST_SUITES.values())
     # Another issue (a seed cut short) or a crash means the new lines can't be trusted.
     if moved and len(issues) == 1 and not errors and lists_passed:
         return "moved", moved
