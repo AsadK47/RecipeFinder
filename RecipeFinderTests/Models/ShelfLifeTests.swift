@@ -336,6 +336,14 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
     }
 
+    @Test("An \"or\" or \"without\" beside an \"and\" doesn't hide the cheese or eggs", arguments: [
+        "Olive Oil And 1 Or 2 Eggs", "Salt & Pepper 2 Or 3 Eggs", "Salt & Pepper Or Honey Halloumi", "M&S Made Without Wheat Scotch Eggs",
+    ])
+    func choiceBesideAnAndKeepsTheFoodsDate(name: String) throws {
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
+    }
+
     @Test("Cheese and eggs cut or packed another way keep their own date", arguments: [
         "Salt & Pepper", "Honey",
     ], [
