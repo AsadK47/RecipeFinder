@@ -302,6 +302,26 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: name, category: "Dairy & Eggs") == 7)
     }
 
+    @Test("A flavour or brand with an \"and\" doesn't hide the cheese or eggs", arguments: [
+        "Salt & Pepper", "Salt and Pepper", "Chilli & Lime", "Honey & Mustard", "Honey & Co", "Garlic & Herb", "Lemon & Black Pepper",
+        "M&S Salt & Pepper",
+    ], [
+        "Halloumi With Sweet Chilli Sauce", "Paneer In Curry Sauce", "Feta With Walnuts", "Eggs With Walnuts", "Mozzarella In Tomato Sauce",
+    ])
+    func flavourWithAnAndKeepsTheFoodsDate(flavour: String, food: String) throws {
+        let name = "\(flavour) \(food)"
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 21)
+    }
+
+    @Test("A sauce, oil or vinegar joined to eggs or cheese keeps its months", arguments: [
+        "Tomato Ketchup And Eggs In Soy Sauce", "Rice Vinegar And Eggs In Soy Sauce", "Olive Oil & Feta With Honey",
+        "Salt & Pepper Egg Noodles With Sesame Seeds", "Salt & Pepper Pickled Eggs With Walnuts", "Honey & Mustard Halloumi With Walnuts (Jar)",
+        "Salt & Pepper Egg Fried Rice With Soy Sauce", "Salt & Pepper Cashews With Honey",
+    ])
+    func cupboardFoodWithAnAndKeepsItsMonths(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
+    }
+
     @Test("A shop's name with an \"and\" doesn't hide the vegetables before the cheese")
     func shopNameBeforeVegetablesAndCheeseKeepsForDays() throws {
         let name = "M&S Spinach & Paneer In Curry Sauce"
