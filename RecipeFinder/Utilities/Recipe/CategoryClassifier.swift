@@ -533,8 +533,12 @@ enum CategoryClassifier {
     /// before the cheese or eggs is a flavour or a brand, unless a joining word says it's a food of its own ("tomato ketchup and eggs",
     /// "noodles without egg").
     private static func flavouredChilledFood(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
-        guard let end = words.indices.first(where: { endsChilledFood($0, in: words) }) else { return nil }
-        let chilled = words[end] == "cheese" ? end - 1 : end
+        // Each in turn, because a cheese may be the flavour too: "honey cheddar and scrambled eggs".
+        words.indices.lazy.filter { endsChilledFood($0, in: words) }
+            .compactMap { flavouredChilledFood(words, at: words[$0] == "cheese" ? $0 - 1 : $0) }.first
+    }
+
+    private static func flavouredChilledFood(_ words: [String], at chilled: Int) -> (food: [String], aisle: String, isJoined: Bool)? {
         let before = Array(words[..<chilled])
         // Only as the last word: "honey or black pepper halloumi" and "made without wheat scotch eggs" are still the cheese and eggs.
         guard let last = before.last, last != "and", before.contains("and") || !["or", "without"].contains(last),
@@ -704,7 +708,7 @@ enum CategoryClassifier {
     ]
     private static let pastaSauceCheeses = keepingCheeses.union(["mascarpone", "ricotta"])
     /// After a `keepingCheeses` cheese alone: "cheddar twists" are a snack, but "halloumi straws" are the cheese.
-    private static let cheeseSnackWords: Set<String> = ["curl", "risotto", "savoury", "shortbread", "straw", "twist"]
+    private static let cheeseSnackWords: Set<String> = ["breadcrumb", "chip", "crostini", "curl", "nacho", "risotto", "savoury", "shortbread", "straw", "toast", "twist"]
     /// Not sizes or packs, which say nothing of the food: "egg noodles medium", "egg pasta 2 pack".
     private static let chilledFoodCuts: Set<String> = [
         "ball", "bite", "block", "burger", "chunk", "crumble", "cube", "fry", "pearl", "piece", "puff", "round", "skewer", "slice", "stick",
