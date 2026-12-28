@@ -37,7 +37,8 @@ fix is behaviour-preserving: characterisation tests first, refactor in its own c
    `fix(<scope>)` commit, `python3 tools/churn-alarm.py` — a scope it names gets a cases table + tests first (AGENT_LESSONS 43; Script tests fails a 3rd untested fix).
    A 🐞 that is a bad import: add `RecipeFinderTests/Fixtures/ImportRegressions/<slug>.txt` + `.expected.json` first
    (red in `ImportRegressionFixtureTests`), then fix the parser (green).
-5. No Xcode in the cloud container: CI is the compiler (pure-Swift files also run there first, AGENT_LESSONS 85). Push the branch, then check the "Build & Test" run
+5. No Xcode in the cloud container: CI is the compiler (pure-Swift files also run there first, AGENT_LESSONS 85). A change to
+   grocery names or aisles runs `python3 tools/aisle-snapshot.py` before each push. Push the branch, then check the "Build & Test" run
    for that commit with the GitHub tools; on failure read the job log, fix, push, re-check. Give up after 4 failed
    attempts — log what broke and leave the branch unmerged. A push runs no UI tests: for a new or changed UI test,
    dispatch Build & Test on the branch (and its `-red` branch) and read the UI shards (AGENT_LESSONS 65). Docs-only branches (`*.md`, `tools/`, CI scripts) don't

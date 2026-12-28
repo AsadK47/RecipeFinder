@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Runs BundledAisleSnapshotTests on Linux, so a changed buy name or aisle shows before the push (AGENT_LESSONS 100, 110).
+
+Copies the app's pure-Swift grocery files, the suite, the seed and the committed snapshot into a Swift package kept in
+~/.cache/recipefinder, with stand-ins (tools/aisle-snapshot/) for what Linux lacks, and runs `swift test` there.
+Exit 0: nothing moved. Exit 1: the moved lines are printed. Exit 2: the suite didn't build or run.
+Swift: $SWIFT, else `swift` on the PATH, else 6.0.3 is downloaded once (784 MB) to ~/.cache/recipefinder.
+CI still decides. On a Mac, run the suite in Xcode instead.
+Run from anywhere: python3 tools/aisle-snapshot.py [--accept]   (--accept writes the moved lines to the repo's snapshot)
+"""
+import argparse, hashlib, os, re, shutil, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TEMPLATE = ROOT / "tools" / "aisle-snapshot"
+CACHE = Path.home() / ".cache" / "recipefinder"
+
+SWIFT_NAME = "swift-6.0.3-RELEASE"
+SWIFT_URL = f"https://download.swift.org/swift-6.0.3-release/ubuntu2404/{SWIFT_NAME}/{SWIFT_NAME}-ubuntu24.04.tar.gz"
+SWIFT_SHA256 = "33e923609f6d89ee455af0a017ae4941ce16878c4940882cbf6a1656de294e8b"
+
+TSV = "RecipeFinderTests/Fixtures/AisleCorpus/bundled-aisles.tsv"
+# A build error naming a type that isn't found: add the file that declares it here.
+APP_FILES = [f"RecipeFinder/{name}.swift" for name in (
+    "Models/DietaryInfo/DietaryInfo",
+    "Models/MealPlanning/MealPlanModel",
+    "Models/MealPlanning/WeekShoppingSummary",
+    "Models/Recipe/Ingredient",
+    "Models/Recipe/IngredientDescriptors",
+    "Models/Recipe/IngredientNameFormatter",
+    "Models/Recipe/RecipeDietaryInfo",
+    "Models/ShoppingList/ShoppingListEdits",
+    "Models/ShoppingList/ShoppingListModel",
+    "Utilities/Data/FoodsList",
+    "Utilities/Helpers/AppLogger",
+    "Utilities/Helpers/BackupAmountDecoding",
+    "Utilities/Helpers/MemoCache",
+    "Utilities/Helpers/String+Trimming",
+    "Utilities/Recipe/CategoryClassifier",
+    "Utilities/Recipe/DietaryInference",
+    "Utilities/Recipe/EnglishPlural",
+    "Utilities/Recipe/IngredientAutocompleteEngine",
+    "Utilities/Recipe/IngredientNormalizer",
+    "Utilities/Recipe/IngredientWordMatcher",
+    "Utilities/Recipe/RecipeShoppingList",
+    "Utilities/Recipe/SaltAndPepper",
+    "Utilities/Recipe/SeasoningLine",
+    "Utilities/Recipe/UnitConversion",
+)]
+# Kept at their repo paths: the suite finds the seed and the snapshot from its own #filePath.
+TEST_FILES = [
+    "RecipeFinderTests/Utilities/Recipe/BundledAisleSnapshotTests.swift",
+    "RecipeFinder/RecipeSeed/recipes_seed.json",
+    TSV,
+]
+
+
+def lay_out(package):
+    """Makes `package` hold the current files and no others, writing only what changed so Swift rebuilds only that."""
+    wanted = {str(f.relative_to(TEMPLATE)): f for f in TEMPLATE.rglob("*") if f.is_file()}
+    wanted |= {f"Sources/RecipeFinder/{Path(f).name}": ROOT / f for f in APP_FILES}
+    wanted |= {f: ROOT / f for f in TEST_FILES}
+    for folder in ("Sources", "RecipeFinder", "RecipeFinderTests"):
+        for old in (package / folder).rglob("*"):
+            if old.is_file() and str(old.relative_to(package)) not in wanted:
+                old.unlink()
+    for name, source in wanted.items():
+        target, content = package / name, source.read_bytes()
+        if not target.is_file() or target.read_bytes() != content:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+
+
+def verdict(code, output):
+    """("same", []), ("moved", the moved lines) or ("broken", the errors, or the last lines when none is named)."""
+    moved = re.search(r"AISLE-SNAPSHOT-BEGIN\n(.*?)\n[^\n]*AISLE-SNAPSHOT-END", output, re.S)
+    if moved:
+        return "moved", [line[line.index(line.strip()):] for line in moved.group(1).splitlines()]
+    if code == 0 and re.search(r'"every bundled ingredient lands in the committed aisle" passed', output):
+        return "same", []
+    errors = dict.fromkeys(line.strip() for line in output.splitlines() if re.search(r"^\S.*\berror: ", line))
+    return "broken", list(errors) or output.splitlines()[-20:]
+
+
+def find_swift():
+    named = os.environ.get("SWIFT") or shutil.which("swift")
+    if named:
+        return named
+    home = CACHE / SWIFT_NAME
+    if not (home / "usr/bin/swift").is_file():
+        install_swift(home)
+    return str(home / "usr/bin/swift")
+
+
+def install_swift(home):
+    print(f"Downloading {SWIFT_NAME} (784 MB, once)…", flush=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    archive, unpacked = CACHE / f"{SWIFT_NAME}.tar.gz", CACHE / f"{SWIFT_NAME}.partial"
+    try:
+        subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", archive, SWIFT_URL], check=True)
+        with open(archive, "rb") as file:
+            found = hashlib.file_digest(file, "sha256").hexdigest()
+        if found != SWIFT_SHA256:
+            raise OSError(f"{SWIFT_URL} has SHA-256 {found}, not {SWIFT_SHA256}: not unpacked")
+        shutil.rmtree(unpacked, ignore_errors=True)
+        unpacked.mkdir()
+        subprocess.run(["tar", "xzf", archive, "-C", unpacked, "--strip-components=1"], check=True)
+        unpacked.rename(home)
+    finally:
+        archive.unlink(missing_ok=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--accept", action="store_true", help="write the moved lines to the repo's snapshot")
+    accept = parser.parse_args().accept
+    if sys.platform != "linux":
+        print("On a Mac, run BundledAisleSnapshotTests in Xcode.", file=sys.stderr)
+        return 2
+    package = CACHE / f"aisle-snapshot-{hashlib.sha256(str(ROOT).encode()).hexdigest()[:8]}"  # one per checkout
+    try:
+        swift = find_swift()
+        lay_out(package)
+        run = subprocess.run([swift, "test"], cwd=package, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"The suite didn't run: {error}", file=sys.stderr)
+        return 2
+    result, lines = verdict(run.returncode, run.stdout)
+    if result == "same":
+        print("Nothing moved: every bundled ingredient has its committed buy name and aisle.")
+        return 0
+    print("\n".join(lines))
+    if result == "broken":
+        print("The suite didn't build or run (a type not found: add its file to APP_FILES).", file=sys.stderr)
+        return 2
+    if accept:
+        shutil.copyfile(package / TSV, ROOT / TSV)
+        print(f"Written to {TSV}: read the git diff, then commit it with the change.")
+    else:
+        print("Meant? Run again with --accept, then commit the snapshot with the change.")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
