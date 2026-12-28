@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · A collection gets its recipes back · f26f67de
+- For you: if a collection's list of recipes gets damaged, the app now puts it back from its own spare copy or from a backup you import, and Export backup tells you when a collection couldn't be read.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught a repair that could have removed collections from your other devices before it shipped.
+
 ## 2026-12-28 · Every seasoning in the line makes the list · 45178313
 - For you: when a recipe says "olive oil, salt and pepper" or "dried basil, oregano and thyme" in one line, Groceries now lists each of them on its own row.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught a garlic and parsley butter At home hiding the plain butter a plan needs before it shipped.

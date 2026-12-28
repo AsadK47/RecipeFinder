@@ -101,7 +101,8 @@ doc links to them rather than repeating them:
 Recipes are read/written directly through `PersistenceController+RecipeFetch` / `+RecipeWrites` (single writes) / `+RecipeBatchWrites` (seed, merge-restore), with the field mapping in `+RecipeSaveParameters`. Every other list
 goes through **`MirroredSnapshot<Value>`**: rows live in Core Data entities, and a JSON "kept copy" of the whole
 list stays in `LocalStore` as a fallback. The kept copy is written first; if the store can't be read the manager
-runs on the kept copy. `CookingStreakManager` uses the older one-shot `LegacyBlobMigration` instead.
+runs on the kept copy. A collection whose recipe list can't be read takes it from the kept copy, with sync on too
+(`CollectionStoring.repairUnreadableLists`). `CookingStreakManager` uses the older one-shot `LegacyBlobMigration` instead.
 
 ## iCloud sync
 
