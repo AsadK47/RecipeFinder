@@ -3,6 +3,8 @@ import SwiftUI
 /// Groceries' *At home* side: what's in the kitchen, by category. It powers Tonight's
 /// kitchen picks, Use it up and Discover's "Uses what you have", so it sits one tap from the shopping list rather than behind a menu.
 struct KitchenAtHomeView: View {
+    /// Start of today, from Groceries: a new day redraws the use-by labels.
+    let today: Date
     @Binding var collapsed: Set<String>
     let onAddIngredient: () -> Void
 
@@ -29,7 +31,7 @@ struct KitchenAtHomeView: View {
             .accessibilityIdentifier("groceries.atHome")
         } else {
             List {
-                KitchenSectionsView(collapsedCategories: $collapsed, editingUseBy: $editingUseBy)
+                KitchenSectionsView(today: today, collapsedCategories: $collapsed, editingUseBy: $editingUseBy)
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)

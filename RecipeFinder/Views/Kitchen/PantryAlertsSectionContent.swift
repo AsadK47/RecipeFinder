@@ -5,6 +5,7 @@ import SwiftUI
 /// (design pass 2026-11-28). Past the date a row asks "still good?" instead of a standing "Expired". Tap a row to change
 /// its date. Hidden when nothing needs using. Each item appears once. Remove is on each row's ⋯ as well as the swipe (F4).
 struct PantryAlertsSectionContent: View {
+    let today: Date
     let manager: any KitchenInventoryManaging
     @Binding var collapsed: Set<String>
     let onEdit: (UseByRequest) -> Void
@@ -12,7 +13,7 @@ struct PantryAlertsSectionContent: View {
     static let title = "Use soon"
 
     private var rows: [UseByRow] {
-        UseByDate.rows(items: manager.items, inventory: manager.inventoryItems, now: Date())
+        UseByDate.rows(items: manager.items, inventory: manager.inventoryItems, now: today)
     }
 
     var body: some View {

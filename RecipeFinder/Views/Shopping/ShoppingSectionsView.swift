@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Shopping list as bare `List` `Section`s (no own `List`/title) so Groceries hosts it in one scroll; row actions go straight to `ShoppingListManager.shared`.
 struct ShoppingSectionsView: View {
+    /// Start of today, from Groceries: a new day redraws the "In kitchen" tags.
+    let today: Date
     @Binding var collapsedCategories: Set<String>
     /// Store being shopped at; nil shows every item.
     let store: String?
@@ -16,7 +18,7 @@ struct ShoppingSectionsView: View {
 
     /// Lowercased kitchen item names so each shopping row can flag "you already have this".
     private var kitchenNameSet: Set<String> {
-        let tracked = UseByDate.inventoryAtHome(items: kitchen.items, inventory: kitchen.inventoryItems, now: Date())
+        let tracked = UseByDate.inventoryAtHome(items: kitchen.items, inventory: kitchen.inventoryItems, now: today)
         return Set((kitchen.items.map(\.name) + tracked.map(\.name)).map { $0.lowercased() })
     }
 

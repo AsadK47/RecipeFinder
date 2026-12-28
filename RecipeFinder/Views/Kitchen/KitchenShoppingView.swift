@@ -25,6 +25,8 @@ struct KitchenShoppingView: View {
     @State private var assigningStore: GroceryStoreSelection?
     @State private var shopMode: ShopModeRequest?
     @State private var editingAmount: ShoppingAmountRequest?
+    /// Start of the day the cards and use-by labels are worked out for; a new one redraws the rows below. Refreshed with `planNeeds`.
+    @State var today = Calendar.current.startOfDay(for: Date())
     /// What the next seven days of plans still need; refreshed on data change, not in `body`.
     @State var planNeeds = WeekGroceryPlan.empty
     /// "Still got the coriander?" questions for what the plan counts on At home; refreshed with `planNeeds`.
@@ -93,6 +95,7 @@ struct KitchenShoppingView: View {
             .appNavigationChrome()
         }
         .onAppear(perform: refreshPlanNeeds)
+        .onReturnOrNewDay(perform: refreshPlanNeeds)
         .onChange(of: searchText, initial: true) { suggestions = GrocerySuggestions.make(query: searchText) }
         .onChange(of: shopping.items) { refreshPlanNeeds() }
         .onChange(of: kitchen.items) { refreshPlanNeeds() }
@@ -138,7 +141,7 @@ struct KitchenShoppingView: View {
                 onAdd: addItemFromSearch
             )
         } else if mode == .atHome {
-            KitchenAtHomeView(collapsed: $kitchenCollapsed, onAddIngredient: { showAddIngredient = true })
+            KitchenAtHomeView(today: today, collapsed: $kitchenCollapsed, onAddIngredient: { showAddIngredient = true })
         } else if shopping.items.isEmpty {
             emptyScreen(emptyMessage)
         } else if let activeStore, visibleItems.isEmpty {
@@ -190,6 +193,7 @@ struct KitchenShoppingView: View {
                     .listRowBackground(Color.clear)
             }
             ShoppingSectionsView(
+                today: today,
                 collapsedCategories: $shoppingCollapsed,
                 store: activeStore,
                 onManageStores: { showManageStores = true },
@@ -263,7 +267,7 @@ struct KitchenShoppingView: View {
             )
         case .atHome:
             AtHomeMenu(
-                offersClear: UseByDate.offersClear(items: kitchen.items, inventory: kitchen.inventoryItems, now: Date()),
+                offersClear: UseByDate.offersClear(items: kitchen.items, inventory: kitchen.inventoryItems, now: today),
                 onAddIngredient: { showAddIngredient = true },
                 onQuickAdd: { showKitchenQuickAdd = true },
                 onClear: { showClearKitchen = true }
