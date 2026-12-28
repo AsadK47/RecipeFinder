@@ -1131,6 +1131,9 @@ import Foundation
         ("freshly squeezed juice of 1 lemon, to taste", ["Lemon 1"]), ("juice of 1 lemon, optional", ["Lemon 1"]),
         ("juice of 1 lemon, strained", ["Lemon 1"]), ("juice of 2 lemons, freshly squeezed", ["Lemons 2"]),
         ("juice of 1 lemon (about 3 tbsp)", ["Lemon 1"]), ("juice of 1 lemon, about 1/4 cup", ["Lemon 1"]), ("juice of 2 limes (60ml), strained", ["Limes 2"]),
+        ("juice of 2 lemons (6 tbsp.)", ["Lemons 2"]), ("juice of 1 lemon, approx. 2 tablespoons", ["Lemon 1"]), ("zest of 1 lime, roughly 1 tsp", ["Lime 1"]),
+        ("zest of 1 unwaxed lemon", ["Lemon 1"]), ("juice of 2 large organic lemons", ["Lemons 2"]), ("juice from 1 lemon", ["Lemon 1"]),
+        ("fresh juice of 1 lemon", ["Lemon 1"]), ("juice and finely grated zest of 1 lemon", ["Lemon 1"]),
         ("zest of 1 lemon, juice of 2 lemons", ["Lemon 2"]), ("zest of 1 lemon and juice of 1 lemon", ["Lemon 1"]),
     ])
     func juiceOfAFruitListsTheFruit(line: String, foods: [String]) {
@@ -1154,6 +1157,8 @@ import Foundation
     @Test("A juice with no number, another fruit or a choice lists as before", arguments: [
         "juice of lemon", "juice of 1 orange", "juice of 1 lemon or lime", "juice of 1 lemon or 2 limes", "juice of 1 lemon and 1 lime",
         "lemon juice", "lemon zest", "juice", "1 lemon", "lemon, juiced", "juice of 1 lemon thyme", "juice of 1 tin pineapple", "juice of 1 preserved lemon",
+        "juice of 2 lemons [6 tbsp]", "juice of 2 lemons (2 tbsp) (30 ml)", "juice of a few lemons", "juice of 2 dried limes",
+        "juice of 2 limes, plus 1 lime, quartered", "juice of 1 lemon, 1 lemon, sliced",
     ])
     func anUnclearJuiceListsAsBefore(line: String) {
         #expect(RecipeShoppingList.linesApart(from: ing(line, qty: 0, unit: "")) == nil)
