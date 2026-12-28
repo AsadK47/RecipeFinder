@@ -555,7 +555,7 @@ enum CategoryClassifier {
         // "Mozzarella cheese" is mozzarella, though "cheese" would win, and "halloumi steaks" aren't meat. The "x" is that of "2 x 200g".
         let food = words.filter { !$0.contains(where: \.isNumber) && !["cheese", "steak", "steaks", "x"].contains($0) }
         guard !isSoldToKeep(food), let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
-              let named = food.lastIndex(where: { chilledFoods.contains($0) || chilledFoods.contains(EnglishPlural.singular($0)) }),
+              let named = food.lastIndex(where: chilledFoods.contains),
               // A cut or a cooking word last says the rest is a flavour: "halloumi popcorn bites", "mozzarella pesto marinated".
               food.last.map(isCookedOrCut) == true || !food[(named + 1)...].contains(where: namesCupboardFood) else { return nil }
         return (match.keyword, match.category, food)

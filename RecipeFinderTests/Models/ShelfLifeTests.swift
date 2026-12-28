@@ -359,9 +359,10 @@ struct ShelfLifeTests {
 
     @Test("Any word for the cut, size or pack after cheese or eggs keeps their own date", arguments: [
         "Honey Halloumi Kebabs", "Honey Halloumi Nuggets", "Honey Halloumi Dippers", "Honey Halloumi Portions", "Honey Halloumi Log",
-        "Honey Halloumi Steaks", "Honey Halloumi Mini", "Honey Halloumi Light", "Honey Halloumi Reduced Fat", "Honey Halloumi Multipack",
+        "Honey Halloumi Steaks", "Honey Halloumi Steak", "Honey Halloumi Mini", "Honey Halloumi Light", "Honey Halloumi Reduced Fat", "Honey Halloumi Multipack",
         "Honey Halloumi Family Size", "Honey Halloumi Pack Of 2", "Honey Halloumi 2 X 200 g", "Honey Halloumi Chips", "Honey Eggs Dozen",
         "Black Pepper Eggs Free Range", "Hot Honey Whipped Feta Dip", "Salt & Pepper Halloumi Kebabs", "Honey Halloumi Kebabs With Chilli Sauce",
+        "Honey Feta Olive Halloumi Kebabs", "Eggs x 6 And Black Bean Sauce",
     ])
     func anyCutOrPackKeepsTheFoodsDate(name: String) throws {
         #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
@@ -371,6 +372,7 @@ struct ShelfLifeTests {
     @Test("Cheese flavoured after its name keeps its own date when a cut or a cooking word comes last", arguments: [
         "Honey Halloumi Pesto Marinated", "Honey Halloumi Mustard Glazed", "Honey Halloumi Popcorn Bites", "Black Pepper Paneer Masala Cubes",
         "Honey Halloumi Sriracha Fries", "Halloumi Pesto Marinated With Walnuts", "Paneer Masala Cubes With Chilli Sauce", "Honey Mozzarella Pesto Torn",
+        "Honey Halloumi Olive Skewers", "Halloumi Olive Skewers With Chilli Sauce", "Walnut Feta Quinoa Burgers",
     ])
     func flavourBeforeTheCutKeepsTheFoodsDate(name: String) throws {
         #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
@@ -387,6 +389,7 @@ struct ShelfLifeTests {
         "Black Pepper Egg Noodles Medium", "Black Pepper Egg Nests", "Black Pepper Egg Tagliolini", "Black Pepper Egg Spaetzle",
         "Black Pepper Egg Cannelloni", "Black Pepper Feta Breadsticks", "Black Pepper Feta Crispbread", "Black Pepper Feta Pretzels",
         "Black Pepper Feta Vinaigrette", "Black Pepper Mozzarella Passata", "Black Pepper Paneer Gravy", "Black Pepper Paneer Curry Kit",
+        "Black Pepper Halloumi Marinade", "Black Pepper Halloumi Glaze", "Black Pepper Feta Soup",
     ])
     func cupboardFoodNamedAfterChilledFoodKeepsItsMonths(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
