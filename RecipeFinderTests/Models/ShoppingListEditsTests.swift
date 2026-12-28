@@ -295,6 +295,7 @@ import Foundation
 
     @Test("A collection lists each seasoning of one line, as the recipe page does", arguments: [
         ("Olive oil, salt and pepper", ["Olive Oil", "Salt", "Black Pepper"]), ("Salt, paprika", ["Salt", "Paprika"]),
+        ("Butter, plus extra virgin olive oil", ["Butter", "Olive Oil"]), ("Mint, basil, chopped", ["Mint", "Basil"]),
     ])
     func aCollectionListsSeasoningsApart(name: String, foods: [String]) throws {
         let list = try makeList([])
@@ -370,7 +371,7 @@ import Foundation
         "Frozen, chopped", "Soy sauce, low-sodium", "Peas, fresh-frozen", "Basil, fresh",
         "Peas, frozen", "Prawns, cooked", "Chicken thighs, boneless", "Chicken thighs, skinless", "Chicken thighs, bone-in",
         "Chicken thighs, skin-on", "Cocoa powder, unsweetened", "Beef, minced", "Coconut, shredded",
-        "Butter, plus extra virgin olive oil", "Flour, plus more cornflour", "Milk, if vegan use oat milk",
+        "Flour, plus more cornflour", "Milk, if vegan use oat milk",
         "Juice, from 2 lemons",
         "Milk, if dairy-free substitute oat milk", "Soy sauce, if coeliac tamari",
         "Butter, for vegan version choose coconut oil", "Flour, for gluten-free use cornflour", "Milk, to thin use oat milk",
@@ -494,7 +495,7 @@ import Foundation
         ("coriander, for the marinade", "coriander, roughly torn", "bunch", "Coriander"),
         ("coriander, ground", "coriander", "bunch", "Coriander"),
         ("parsley, frozen, chopped", "parsley", "bunch", "Parsley"),
-        ("coriander, whole, to serve", "coriander", "bunch", "Coriander"), ("mint, basil, chopped", "mint", "bunch", "Mint"),
+        ("coriander, whole, to serve", "coriander", "bunch", "Coriander"), ("mint, chives, chopped", "mint", "bunch", "Mint"),
         ("coriander, crushed, to serve", "coriander", "bunch", "Coriander"),
         ("coriander, for the chopped salad", "coriander", "bunch", "Coriander"),
         ("coriander, for the fresh salsa", "coriander", "bunch", "Coriander"),
