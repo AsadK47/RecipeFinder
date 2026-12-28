@@ -1,7 +1,7 @@
 import Foundation
 
-// The copied files name these types; the real ones need SwiftUI, UIKit or Core Data. No grocery rule lives here:
-// what a line is called, how it adds up and where it files is all the app's own code.
+// The copied files name these types; the real ones need SwiftUI, UIKit or Core Data. What a line is called,
+// how it adds up and where it files is all the app's own code; saving, iCloud and restoring a backup are checked in CI.
 
 struct RecipeModel: Identifiable {
     let id: UUID
@@ -81,9 +81,11 @@ final class MirroredSnapshot<Value> {
     func removeAll() { try? replace([]) }
 }
 
+/// The rule of the real `BackupMerge.merged`, which shares its file with recipes and badges. A change there shows in CI alone.
 enum BackupMerge {
     static func merged(existing: [ShoppingListModel], incoming: [ShoppingListModel]) -> [ShoppingListModel] {
-        existing + incoming.filter { item in !existing.contains { $0.id == item.id } }
+        var seen = Set(existing.map(\.id))
+        return existing + incoming.filter { seen.insert($0.id).inserted }
     }
 }
 

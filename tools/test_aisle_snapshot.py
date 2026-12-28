@@ -12,7 +12,7 @@ SUITES = "".join(f"✔ Suite {name} passed after 1.2 seconds.\n" for name in sna
 PASSED = SUITES + '✔ Test "every bundled ingredient lands in the committed aisle" passed after 1.2 seconds.\n'
 FAILED = ('✘ Test "A collection keeps a clause" recorded an issue with 1 argument name → "Butter" at '
           "ShoppingListEditsTests.swift:391:9: Expectation failed: names == [name]")
-MOVED = """✘ Test "every bundled ingredient lands in the committed aisle" recorded an issue at Bundled.swift:141:25: Issue recorded
+MOVED = SUITES + """✘ Test "every bundled ingredient lands in the committed aisle" recorded an issue at Bundled.swift:141:25: Issue recorded
 ↳ 1 bundled ingredient line(s) changed aisle
 AISLE-SNAPSHOT-BEGIN
 - zest\tZest\tOther\tOther
@@ -81,12 +81,23 @@ class Verdict(unittest.TestCase):
 
     def test_a_move_beside_a_failed_list_test_shows_both_and_is_not_accepted(self):
         self.assertEqual(snapshot.verdict(1, FAILED + "\n" + MOVED),
-                         ("broken", [FAILED, MOVED.splitlines()[0],
+                         ("broken", [FAILED, MOVED.removeprefix(SUITES).splitlines()[0],
                                      "- zest\tZest\tOther\tOther", "+ zest\tZest\tProduce\tProduce"]))
 
     def test_fails_when_a_list_suite_never_ran(self):
         for name in snapshot.LIST_SUITES:
             self.assertEqual(snapshot.verdict(0, PASSED.replace(f"Suite {name} ", "Suite Other "))[0], "broken", name)
+
+    def test_a_thrown_error_doesnt_hide_the_other_failures(self):
+        thrown = '✘ Test "One" recorded an issue at A.swift:1:2: Caught error: Boom()'
+        passing = '◇ Passing 1 argument line → "error: none" to "Two"'
+        self.assertEqual(snapshot.verdict(1, "\n".join([passing, thrown, FAILED])), ("broken", [thrown, FAILED]))
+
+    def test_a_move_beside_a_crash_or_a_suite_that_never_ran_is_broken(self):
+        crash = "A.swift:86: Fatal error: Index out of range"
+        result, lines = snapshot.verdict(1, MOVED + crash + "\n")
+        self.assertEqual((result, crash in lines), ("broken", True))
+        self.assertEqual(snapshot.verdict(1, MOVED.removeprefix(SUITES))[0], "broken")
 
     def test_a_build_error_is_shown_once_each(self):
         error = "A.swift:1:2: error: cannot find 'Foo' in scope\n"

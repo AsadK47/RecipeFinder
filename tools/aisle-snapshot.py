@@ -84,16 +84,18 @@ def lay_out(package):
 
 def verdict(code, output):
     """("same", []), ("moved", the moved lines) or ("broken", what failed, or the last lines when nothing is named)."""
-    issues = [line.strip() for line in output.splitlines() if re.search(r" recorded an issue (at|with \d+ arguments?) ", line)]
+    lines = [line.strip() for line in output.splitlines() if not line.startswith(("◇", "✔", "↳", " "))]
+    issues = [line for line in lines if re.search(r" recorded an issue (at|with \d+ arguments?) ", line)]
+    errors = [line for line in lines if re.search(r"\berror: ", line) and line not in issues]
     found = re.search(r"AISLE-SNAPSHOT-BEGIN\n(.*?)\n[^\n]*AISLE-SNAPSHOT-END", output, re.S)
     moved = [line[line.index(line.strip()):] for line in found.group(1).splitlines()] if found else []
-    if moved and len(issues) == 1:  # another issue (a seed cut short) means the new lines can't be trusted
+    lists_passed = all(f"Suite {name} passed after " in output for name in LIST_SUITES)
+    # Another issue (a seed cut short) or a crash means the new lines can't be trusted.
+    if moved and len(issues) == 1 and not errors and lists_passed:
         return "moved", moved
-    passed = ['Test "every bundled ingredient lands in the committed aisle"', *(f"Suite {name}" for name in LIST_SUITES)]
-    if code == 0 and all(f"{name} passed after " in output for name in passed):
+    if code == 0 and lists_passed and '"every bundled ingredient lands in the committed aisle" passed after ' in output:
         return "same", []
-    errors = dict.fromkeys(line.strip() for line in output.splitlines() if re.search(r"^\S.*\berror: ", line))
-    return "broken", list(errors) or issues + moved or output.splitlines()[-20:]
+    return "broken", list(dict.fromkeys(errors + issues)) + moved or output.splitlines()[-20:]
 
 
 def find_swift():
