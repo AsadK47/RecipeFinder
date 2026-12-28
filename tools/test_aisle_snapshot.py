@@ -1,5 +1,5 @@
 """Tests for tools/aisle-snapshot.py: what it copies, and how it reads the test run. No Swift needed."""
-import contextlib, importlib.util, io, os, sys, tempfile, unittest
+import contextlib, importlib.util, io, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -64,6 +64,11 @@ class Verdict(unittest.TestCase):
         self.assertEqual(snapshot.verdict(1, MOVED),
                          ("moved", ["- zest\tZest\tOther\tOther", "+ zest\tZest\tProduce\tProduce"]))
 
+    def test_a_move_beside_another_issue_is_broken(self):
+        small = '✘ Test "every bundled ingredient lands in the committed aisle" recorded an issue at Bundled.swift:117:9: Expectation failed: (fresh.count → 80) > 1_000'
+        self.assertEqual(snapshot.verdict(1, small + "\n" + MOVED)[0], "broken")
+        self.assertIn(small, snapshot.verdict(1, small + "\n" + MOVED)[1])
+
     def test_a_build_error_is_shown_once_each(self):
         error = "A.swift:1:2: error: cannot find 'Foo' in scope\n"
         self.assertEqual(snapshot.verdict(1, error * 3 + "Compiling\n"), ("broken", [error.strip()]))
@@ -99,6 +104,63 @@ class ExitCode(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertIn("SHA-256", errors)
             self.assertEqual([f.name for f in Path(folder).iterdir()], ["swift.tar.gz"])
+
+
+class Runs(unittest.TestCase):
+    """`main` against a made-up repo and a made-up `swift test`, which rewrites its own snapshot as the suite does."""
+
+    def run_main(self, *arguments, code, output, edited=False):
+        with tempfile.TemporaryDirectory() as folder, contextlib.ExitStack() as stack:
+            repo, cache = Path(folder) / "repo", Path(folder) / "cache"
+            tsv = repo / snapshot.TSV
+            tsv.parent.mkdir(parents=True)
+            tsv.write_text("committed")
+            for command in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@example.com",
+                                                          "-c", "commit.gpgsign=false", "commit", "-qm", "t"]):
+                subprocess.run(["git", *command], cwd=repo, check=True)
+            if edited:
+                tsv.write_text("edited")
+            real_run = subprocess.run
+
+            def run(command, **options):
+                if command != ["swift", "test"]:
+                    return real_run(command, **options)
+                self.assertEqual(options["cwd"].parent, cache)
+                (options["cwd"] / snapshot.TSV).write_text("fresh")
+                return subprocess.CompletedProcess(command, code, stdout=output)
+
+            for name, value in {"ROOT": repo, "CACHE": cache, "APP_FILES": [], "TEST_FILES": [snapshot.TSV],
+                                "find_swift": lambda: "swift"}.items():
+                stack.enter_context(mock.patch.object(snapshot, name, value))
+            stack.enter_context(mock.patch.object(sys, "platform", "linux"))
+            stack.enter_context(mock.patch.object(sys, "argv", ["aisle-snapshot.py", *arguments]))
+            stack.enter_context(mock.patch.object(subprocess, "run", run))
+            shown = stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            stack.enter_context(contextlib.redirect_stderr(shown))
+            return snapshot.main(), shown.getvalue(), tsv.read_text()
+
+    def test_nothing_moved(self):
+        code, shown, tsv = self.run_main("--accept", code=0, output=PASSED)
+        self.assertEqual((code, tsv), (0, "committed"))
+        self.assertNotIn("isn't committed", shown)
+
+    def test_nothing_moved_against_a_snapshot_still_to_commit(self):
+        code, shown, _ = self.run_main(code=0, output=PASSED, edited=True)
+        self.assertEqual(code, 0)
+        self.assertIn("isn't committed", shown)
+
+    def test_a_move_is_shown_and_the_snapshot_left_alone(self):
+        code, shown, tsv = self.run_main(code=1, output=MOVED)
+        self.assertEqual((code, tsv), (1, "committed"))
+        self.assertIn("+ zest", shown)
+
+    def test_accept_writes_the_move(self):
+        code, _, tsv = self.run_main("--accept", code=1, output=MOVED)
+        self.assertEqual((code, tsv), (1, "fresh"))
+
+    def test_accept_writes_nothing_when_the_run_is_broken(self):
+        code, _, tsv = self.run_main("--accept", code=1, output="A.swift:1:2: error: no\n")
+        self.assertEqual((code, tsv), (2, "committed"))
 
 
 if __name__ == "__main__":

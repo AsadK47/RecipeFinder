@@ -3,7 +3,7 @@
 
 Copies the app's pure-Swift grocery files, the suite, the seed and the committed snapshot into a Swift package kept in
 ~/.cache/recipefinder, with stand-ins (tools/aisle-snapshot/) for what Linux lacks, and runs `swift test` there.
-Exit 0: nothing moved. Exit 1: the moved lines are printed. Exit 2: the suite didn't build or run.
+Exit 0: nothing moved. Exit 1: the moved lines are printed. Exit 2: the suite didn't build, or failed another way.
 Swift: $SWIFT, else `swift` on the PATH, else 6.0.3 is downloaded once (784 MB) to ~/.cache/recipefinder.
 CI still decides. On a Mac, run the suite in Xcode instead.
 Run from anywhere: python3 tools/aisle-snapshot.py [--accept]   (--accept writes the moved lines to the repo's snapshot)
@@ -73,13 +73,14 @@ def lay_out(package):
 
 def verdict(code, output):
     """("same", []), ("moved", the moved lines) or ("broken", the errors, or the last lines when none is named)."""
+    issues = [line.strip() for line in output.splitlines() if " recorded an issue at " in line]
     moved = re.search(r"AISLE-SNAPSHOT-BEGIN\n(.*?)\n[^\n]*AISLE-SNAPSHOT-END", output, re.S)
-    if moved:
+    if moved and len(issues) == 1:  # another issue (a seed cut short) means the new lines can't be trusted
         return "moved", [line[line.index(line.strip()):] for line in moved.group(1).splitlines()]
     if code == 0 and re.search(r'"every bundled ingredient lands in the committed aisle" passed', output):
         return "same", []
     errors = dict.fromkeys(line.strip() for line in output.splitlines() if re.search(r"^\S.*\berror: ", line))
-    return "broken", list(errors) or output.splitlines()[-20:]
+    return "broken", list(errors) or issues or output.splitlines()[-20:]
 
 
 def find_swift():
@@ -127,11 +128,13 @@ def main():
         return 2
     result, lines = verdict(run.returncode, run.stdout)
     if result == "same":
-        print("Nothing moved: every bundled ingredient has its committed buy name and aisle.")
+        print("Nothing moved: every bundled ingredient has the buy name and aisle in the snapshot.")
+        if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", TSV], cwd=ROOT).returncode:
+            print(f"But {TSV} isn't committed: CI sees the old one until it is.")
         return 0
     print("\n".join(lines))
     if result == "broken":
-        print("The suite didn't build or run (a type not found: add its file to APP_FILES).", file=sys.stderr)
+        print("The suite didn't pass, see above. A type not found: add its file to APP_FILES, or a stand-in to Stubs.swift.", file=sys.stderr)
         return 2
     if accept:
         shutil.copyfile(package / TSV, ROOT / TSV)
