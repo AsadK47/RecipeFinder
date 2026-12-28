@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-28 13:35 Inbox 🟡 Aisle snapshot before the push: `agent/aisle-snapshot-local`.
 - ✅ builder agent 2026-12-28 12:35 Inbox 🟡 Backup (b), a collection whose recipe list can't be read is saved, synced and restored as empty: `agent/collection-unread-list` **landed** f26f67de (green 52297593129, red 52296765179; BACKLOG Log). Leftovers `agent/collection-unread-list`, `-red`.
 - ✅ builder agent 2026-12-28 11:35 Inbox 🟡 Seasoning lines (a), a line naming three seasonings or more kept the first: `agent/three-seasonings` **landed** 45178313 (green 52293209802, red 52289990432 on the aisle snapshot; BACKLOG Log). Leftover `agent/three-seasonings`.
 - ✅ builder agent 2026-12-28 10:35 Groceries: "salt and freshly ground black pepper" listed the pepper alone: `agent/salt-and-pepper` **landed** 73e9f728 (green 52279860634; BACKLOG Log). Leftover `agent/salt-and-pepper`.
