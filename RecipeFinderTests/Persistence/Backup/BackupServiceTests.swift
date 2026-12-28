@@ -30,7 +30,9 @@ import Foundation
         let streak: CookingStreakManager
     }
 
-    private static func makeHarness(recipes: [RecipeModel] = []) -> Harness {
+    private static func makeHarness(
+        recipes: [RecipeModel] = [], collectionStore: InMemoryCollectionStore = InMemoryCollectionStore()
+    ) -> Harness {
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
         let storage = LocalStore(userDefaults: defaults)
 
@@ -39,7 +41,7 @@ import Foundation
         let kitchen = TestManagers.kitchen(storage: storage)
         let mealPlans = TestManagers.mealPlanning(storage: storage, mealPlanStore: InMemoryMealPlanStore())
         let badges = BadgeManager(storage: storage, badgeStore: InMemoryEarnedBadgeStore())
-        let collections = CollectionManager(storage: storage, collectionStore: InMemoryCollectionStore())
+        let collections = CollectionManager(storage: storage, collectionStore: collectionStore)
         let streak = CookingStreakManager(
             storage: storage, cookDateStore: InMemoryCookDateStore(),
             reminders: CookingStreakManagerTests.FakeStreakReminderScheduler()
@@ -418,7 +420,31 @@ import Foundation
         (3, "Backup saved, but 3 recipes couldn't be read and aren't in it. Keep any older backup: importing it can bring those recipes back.")
     ])
     func savedMessage_saysHowManyWereLeftOut(leftOut: Int, message: String) {
-        #expect(BackupExport(data: Data(), recipesLeftOut: leftOut).savedMessage == message)
+        let export = BackupExport(data: Data(), recipesLeftOut: leftOut, collectionListsLeftOut: 0)
+        #expect(export.savedMessage == message)
+        #expect(export.isComplete == (leftOut == 0))
+    }
+
+    @Test(arguments: [
+        (0, 1, "Backup saved, but the recipe list of 1 collection couldn't be read and isn't in it. Keep any older backup: importing it can bring that list back."),
+        (0, 3, "Backup saved, but the recipe lists of 3 collections couldn't be read and aren't in it. Keep any older backup: importing it can bring those lists back."),
+        (2, 1, "Backup saved, but 2 recipes and the recipe list of 1 collection couldn't be read and aren't in it. Keep any older backup: importing it can bring them back.")
+    ])
+    func savedMessage_saysWhichListsWereLeftOut(recipes: Int, lists: Int, message: String) {
+        let export = BackupExport(data: Data(), recipesLeftOut: recipes, collectionListsLeftOut: lists)
+        #expect(export.savedMessage == message)
+        #expect(!export.isComplete)
+    }
+
+    @Test func export_countsACollectionWhoseRecipeListItCantRead() throws {
+        let soups = RecipeCollection(name: "Soups")
+        let store = InMemoryCollectionStore([soups, RecipeCollection(name: "Baking")])
+        store.unreadableListIDs = [soups.id]
+
+        let export = try Self.makeHarness(collectionStore: store).service.exportData()
+
+        #expect(export.collectionListsLeftOut == 1)
+        #expect(export.recipesLeftOut == 0)
     }
 
     /// It used to write the backup's older notes, rating, tags and steps over the cook's. The amounts are the
