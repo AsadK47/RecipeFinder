@@ -556,12 +556,13 @@ enum CategoryClassifier {
         let food = words.filter { !$0.contains(where: \.isNumber) && !["cheese", "steak", "steaks", "x"].contains($0) }
         guard !isSoldToKeep(food), let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
               let named = food.lastIndex(where: { chilledFoods.contains($0) || chilledFoods.contains(EnglishPlural.singular($0)) }),
-              !food[(named + 1)...].contains(where: namesCupboardFood) else { return nil }
+              // A cut or a cooking word last says the rest is a flavour: "halloumi popcorn bites", "mozzarella pesto marinated".
+              food.last.map(isCookedOrCut) == true || !food[(named + 1)...].contains(where: namesCupboardFood) else { return nil }
         return (match.keyword, match.category, food)
     }
 
-    /// The "rice" of "egg fried rice" or the "dressing" of "feta dressing". What isn't one is a cut, a size or a pack ("kebabs",
-    /// "family size"), so a word nobody thought of gives a date that's too short, never too long.
+    /// The "rice" of "egg fried rice" or the "dressing" of "feta dressing". What isn't one is read as a cut, a size or a pack
+    /// ("kebabs", "family size"), so a word on no list gives the cheese's or eggs' short date.
     private static func namesCupboardFood(_ word: String) -> Bool {
         if !namedAfterChilledWords.isDisjoint(with: [word, EnglishPlural.singular(word)]) { return true }
         guard let aisle = mostSpecificCategory(in: [word]) else { return false }
@@ -645,6 +646,11 @@ enum CategoryClassifier {
             && !mixWords.contains(named.last ?? "") && named.last != "dressing"
     }
 
+    /// The "bites" of "halloumi bites" or the "poached" of "eggs poached in tomato sauce". `isSoldToKeep` is asked first, for "dried".
+    private static func isCookedOrCut(_ word: String) -> Bool {
+        word.hasSuffix("ed") || word == "torn" || chilledFoodCuts.contains(EnglishPlural.singular(word))
+    }
+
     private static func isSoldToKeep(_ food: [String]) -> Bool {
         !soldToKeepWords.isDisjoint(with: food) || food.joined(separator: " ").contains("shelf stable")
     }
@@ -677,11 +683,16 @@ enum CategoryClassifier {
         "ricotta", "tofu",
     ]
     private static let pastaSauceCheeses: Set<String> = ["mascarpone", "ricotta"]
+    /// Not sizes or packs, which say nothing of the food: "egg noodles medium", "egg pasta 2 pack".
+    private static let chilledFoodCuts: Set<String> = [
+        "ball", "bite", "block", "burger", "chunk", "crumble", "cube", "fry", "pearl", "piece", "puff", "round", "skewer", "slice", "stick",
+        "strip", "wedge", "wheel",
+    ]
     /// Cupboard foods named after eggs or cheese that no keyword knows by themselves: "egg tagliatelle", "feta wafers". Not "chips",
     /// since "halloumi chips" are the cheese.
     private static let namedAfterChilledWords = namedAfterTofuWords.subtracting(["chips"]).union([
-        "biscuit", "crouton", "fettucine", "lasagne", "masala", "oatcake", "pappardelle", "popcorn", "replacer",
-        "tagliatelle", "vermicelli", "wafer",
+        "biscuit", "breadstick", "cannelloni", "crispbread", "crouton", "fettucine", "gravy", "kit", "lasagne", "masala", "nest", "oatcake",
+        "pappardelle", "passata", "popcorn", "pretzel", "replacer", "spaetzle", "tagliatelle", "tagliolini", "vermicelli", "vinaigrette", "wafer",
     ])
     private static let soldToKeepWords: Set<String> = ["dried", "fermented", "pickled", "powder", "powdered", "preserved", "uht"]
     /// Aisles whose food keeps for days, so a line filed there already has a short date.

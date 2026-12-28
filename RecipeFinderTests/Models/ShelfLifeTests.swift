@@ -368,6 +368,15 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
     }
 
+    @Test("Cheese flavoured after its name keeps its own date when a cut or a cooking word comes last", arguments: [
+        "Honey Halloumi Pesto Marinated", "Honey Halloumi Mustard Glazed", "Honey Halloumi Popcorn Bites", "Black Pepper Paneer Masala Cubes",
+        "Honey Halloumi Sriracha Fries", "Halloumi Pesto Marinated With Walnuts", "Paneer Masala Cubes With Chilli Sauce", "Honey Mozzarella Pesto Torn",
+    ])
+    func flavourBeforeTheCutKeepsTheFoodsDate(name: String) throws {
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 7)
+    }
+
     @Test("A cupboard food named after cheese or eggs keeps its months, whatever its pack", arguments: [
         "Black Pepper Egg Noodles Family Size", "Honey Egg Noodle Nests", "Black Pepper Egg Pasta Multipack", "Black Pepper Egg Replacer",
         "Black Pepper Halloumi Rub", "Black Pepper Halloumi Coating", "Black Pepper Feta Crackers Mini",
@@ -375,6 +384,9 @@ struct ShelfLifeTests {
         "Black Pepper Egg Mayonnaise", "Sesame Egg Biscuits", "Black Pepper Feta Popcorn", "Black Pepper Paneer Masala",
         "Black Pepper Egg Tagliatelle Nests", "Black Pepper Egg Lasagne Sheets", "Black Pepper Egg Vermicelli", "Black Pepper Egg Pappardelle",
         "Black Pepper Egg Fettucine", "Black Pepper Feta Wafers", "Black Pepper Feta Croutons", "Black Pepper Feta Oatcakes",
+        "Black Pepper Egg Noodles Medium", "Black Pepper Egg Nests", "Black Pepper Egg Tagliolini", "Black Pepper Egg Spaetzle",
+        "Black Pepper Egg Cannelloni", "Black Pepper Feta Breadsticks", "Black Pepper Feta Crispbread", "Black Pepper Feta Pretzels",
+        "Black Pepper Feta Vinaigrette", "Black Pepper Mozzarella Passata", "Black Pepper Paneer Gravy", "Black Pepper Paneer Curry Kit",
     ])
     func cupboardFoodNamedAfterChilledFoodKeepsItsMonths(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
