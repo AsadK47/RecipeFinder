@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-28 · A backup can bring a damaged recipe back · 07d656f1
+- For you: if a recipe on your iPhone can't be read, Export backup now tells you, and importing an older backup brings that recipe back with the notes, rating, photos and cook history your iPhone still has.
+- Behind the build: eight new checks failed on the old code before passing on the new, and two reviews caught a recipe stored twice losing part of its details before it shipped.
+
 ## 2026-12-28 · A restore brings back every recipe, or tells you · 8616ca6d
 - For you: Import backup now saves all the recipes in your file together, and if your iPhone is out of space it tells you, keeps your library as it was, and lets you try again.
 - Behind the build: three new checks failed on the old code before passing on the new, and two reviews caught a recipe that had failed to save earlier being skipped before it shipped.
