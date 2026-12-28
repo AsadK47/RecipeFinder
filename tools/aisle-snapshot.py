@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs the grocery list's suites on Linux, so a changed buy name, aisle or list rule shows before the push (AGENT_LESSONS 100, 110, 118).
 
-They are BundledAisleSnapshotTests and LIST_SUITES below.
+They are BundledAisleSnapshotTests and LIST_SUITES below; the week plan's own rules (WeekGroceryPlanTests) are checked in CI alone.
 Copies the app's grocery files, the suites, the seed and the committed snapshot into a Swift package kept in
 ~/.cache/recipefinder, with stand-ins (tools/aisle-snapshot/) for what Linux lacks, and runs `swift test` there.
 Exit 0: every suite passed. Exit 1: only the snapshot moved, its lines are printed. Exit 2: a suite didn't build, or another test failed.
