@@ -384,6 +384,18 @@ struct ScreenRulesTests {
         #expect(try Self.codeLines(of: url).contains { $0.1.contains(".onReturnOrNewDay") })
     }
 
+    /// A row that asks the clock itself isn't redrawn when only the day changes: SwiftUI redraws it when what it's given does.
+    @Test("What a screen says about today is drawn from its last look", arguments: [
+        ("Views/Kitchen/KitchenShoppingView+Plan.swift", "today = now"), ("Views/Kitchen/KitchenSectionsView.swift", "now: today)"),
+        ("Views/Kitchen/PantryAlertsSectionContent.swift", "now: today)"), ("Views/Shopping/ShoppingSectionsView.swift", "now: today)"),
+        ("Views/MealPlanning/MealPlanningView+Sections.swift", "let now = lastToday"),
+        ("Views/MealPlanning/MealPlanningView+Actions.swift", "let now = lastToday"),
+    ])
+    func todayIsDrawnFromTheLastLook(path: String, code: String) throws {
+        let url = try #require(try Self.swiftFiles(in: [path]).first)
+        #expect(try Self.codeLines(of: url).contains { $0.1.contains(code) })
+    }
+
     // MARK: - Settings audit (owner 2026-12-10: every row earns its place)
 
     /// The Settings tab's root, outside its debug-only rows.

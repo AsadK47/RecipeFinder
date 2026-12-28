@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Shopping list as bare `List` `Section`s (no own `List`/title) so Groceries hosts it in one scroll; row actions go straight to `ShoppingListManager.shared`.
 struct ShoppingSectionsView: View {
-    /// Start of today, from Groceries: a new day redraws the "In kitchen" tags.
+    /// From Groceries: a new day redraws the "In kitchen" tags.
     let today: Date
     @Binding var collapsedCategories: Set<String>
     /// Store being shopped at; nil shows every item.

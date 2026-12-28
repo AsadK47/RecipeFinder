@@ -17,8 +17,9 @@ struct MealPlanningView: View {
     @State var dayOpen = false
     /// Set by a tapped day row, so the scroll view brings that day's meals into view once they're drawn.
     @State var dayScrollTarget: Date?
-    /// Today as of the last look, so coming back after midnight moves a planner left on "today" to the new day.
-    @State private var lastToday: Date = Date()
+    /// Today as of the last look, so coming back after midnight moves a planner left on "today" to the new day. The strip and
+    /// the month draw from it, so a new day redraws them.
+    @State var lastToday: Date = Date()
     @State var selectedMealTimes: Set<MealTime> = []
     @State var mealPlanSheet: MealPlanSheet?
     /// The picker's empty library asked for the add-recipe flow (F11): opened once the picker has fully closed, since
@@ -134,8 +135,7 @@ struct MealPlanningView: View {
             updateUseSoonLines()
         }
         // Back after midnight, or left open across it: today moves on (Inbox 🟡 2026-12-15).
-        // The planner stays mounted under the Plan deck, so this covers a deck open at midnight too. Keep
-        // `updateUseSoonLines()`: its new day keys redraw the `Date()`-derived highlight when the cook's day stays.
+        // The planner stays mounted under the Plan deck, so this covers a deck open at midnight too.
         .onReturnOrNewDay {
             rollOverToToday()
             updateUseSoonLines()

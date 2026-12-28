@@ -56,7 +56,7 @@ extension MealPlanningView {
     /// The week as a day strip over the picked day's meals (owner 2026-12-07, option A): every meal shows on its day
     /// with no tap. Past days show only what was cooked (`shownPlans`).
     var weekDaySection: some View {
-        let now = Date()
+        let now = lastToday
         let isPast = Calendar.current.startOfDay(for: selectedDate) < Calendar.current.startOfDay(for: now)
         return VStack(spacing: AppTheme.spacing12) {
             PlanDayStrip(

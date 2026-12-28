@@ -168,7 +168,7 @@ extension MealPlanningView {
 
     /// The month's nights and shown plans by day, read in one pass over the month (Performance).
     var monthModel: (nights: [Date: WeekDinners.Night], plans: [Date: [MealPlanModel]]) {
-        let now = Date()
+        let now = lastToday
         let calendar = Calendar.current
         let byDay = shownMonth.compactMap { $0 }.map { (date: $0, plans: shownPlans(for: $0)) }
         let nights = WeekDinners.nights(week: byDay.map(\.date), plans: byDay.flatMap(\.plans), recipes: recipes, today: now)

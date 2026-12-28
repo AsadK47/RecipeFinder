@@ -6,7 +6,7 @@ extension KitchenShoppingView {
     /// The next seven days from today (`weekShoppingSummary` counts seven days from the given start).
     func refreshPlanNeeds() {
         let now = Date()
-        today = Calendar.current.startOfDay(for: now)
+        today = now
         let summary = mealPlanning.weekShoppingSummary(forWeekStarting: now, recipes: recipeStore.recipes)
         let tracked = UseByDate.inventoryAtHome(items: kitchen.items, inventory: kitchen.inventoryItems, now: now).map(\.name)
         planNeeds = WeekGroceryPlan(

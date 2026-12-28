@@ -25,8 +25,8 @@ struct KitchenShoppingView: View {
     @State private var assigningStore: GroceryStoreSelection?
     @State private var shopMode: ShopModeRequest?
     @State private var editingAmount: ShoppingAmountRequest?
-    /// Start of the day the cards and use-by labels are worked out for; a new one redraws the rows below. Refreshed with `planNeeds`.
-    @State var today = Calendar.current.startOfDay(for: Date())
+    /// When the cards and use-by labels were last worked out; a new one redraws the rows below. Refreshed with `planNeeds`.
+    @State var today = Date()
     /// What the next seven days of plans still need; refreshed on data change, not in `body`.
     @State var planNeeds = WeekGroceryPlan.empty
     /// "Still got the coriander?" questions for what the plan counts on At home; refreshed with `planNeeds`.
