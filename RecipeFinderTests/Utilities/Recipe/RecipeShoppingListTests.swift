@@ -888,6 +888,8 @@ import Foundation
     @Test("\"Garlic and onion powder\" is two powders, and with a comma the garlic is fresh", arguments: [
         ("salt, garlic and onion powder", ["Salt 1", "Garlic Powder 1", "Onion Powder 1"]),
         ("onion & garlic granules, salt", ["Onion Granules 1", "Garlic Granules 1", "Salt 1"]),
+        ("salt, minced garlic and onion powder", ["Salt 1", "Minced Garlic 1", "Onion Powder 1"]),
+        ("salt, fresh garlic and onion powder", ["Salt 1", "Fresh Garlic 1", "Onion Powder 1"]),
         ("salt, garlic and chilli powder", ["Salt 1", "Garlic Powder 1", "Chilli Powder 1"]),
         ("salt, garlic, onion powder", ["Salt 1", "Garlic 1", "Onion Powder 1"]),
         ("salt, garlic and garlic powder", ["Salt 1", "Garlic 1", "Garlic Powder 1"]),

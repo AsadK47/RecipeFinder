@@ -38,8 +38,9 @@ enum SeasoningLine {
     /// Bought by the piece, so a number beside them is how many. Any other counted food may be the vegetable: "salt, paprika, 1 pepper".
     private static let counted: Set<[String]> = [[garlic], ["bay", "leaf"], ["bay", "leaves"]]
     private static let sizes: Set<String> = ["small", "medium", "large"]
-    /// "Garlic and onion powder" is two powders; with a comma, "garlic, onion powder", the garlic is fresh.
-    private static let sharedPowder = #"\b(garlic|onion|chill?i)\s*(?:\band\b|[&+])\s*(?!\1)(garlic|onion|chill?i) (powder|granules)\b"#
+    /// "Garlic and onion powder" is two powders; with a comma ("garlic, onion powder") or a cut ("minced garlic and onion powder") the garlic is fresh.
+    private static let sharedPowder =
+        #"(?<!\b(?:fresh|minced|crushed|chopped|sliced|grated|peeled) )\b(garlic|onion|chill?i)\s*(?:\band\b|[&+])\s*(?!\1)(garlic|onion|chill?i) (powder|granules)\b"#
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
     private static let dried = "dried", ground = "ground"
