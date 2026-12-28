@@ -4,7 +4,7 @@ import Foundation
 
 /// Kaizen (b) corpus snapshot: every distinct ingredient name in the bundled recipes (`recipes_seed.json`), filed the
 /// way groceries file it, committed as `Fixtures/AisleCorpus/bundled-aisles.tsv`. Columns: seed name, the buy name
-/// "Add to Groceries" files (`RecipeShoppingList.item`), that line's aisle, and the aisle of the raw name
+/// "Add to Groceries" files (`RecipeShoppingList.items`; "Salt + Black Pepper" when it's two), that line's aisle, and the aisle of the raw name
 /// (`ShoppingListManager.addIngredients`) — both through `CategoryClassifier.normalizedCategory`, as `addItem` does.
 /// Any classifier or normaliser edit that moves a bundled ingredient fails here with the moved lines, so a keyword
 /// fix for one food can't quietly re-file 30 others (Baking Soda → Beverages, plurals folded four ways).
@@ -27,10 +27,11 @@ struct BundledAisleSnapshotTests {
     /// How groceries file one seed name: buy name, its aisle, and the raw name's aisle ("-" when there's no buy line).
     static func groceryColumns(_ seedName: String) -> [String] {
         let ingredient = Ingredient(baseQuantity: 1, unit: "", name: seedName)
-        let buyName = RecipeShoppingList.item(from: ingredient)?.name.trimmed
-        let buyAisle = buyName.map { CategoryClassifier.normalizedCategory(nil, for: $0) } ?? "-"
+        let buyNames = RecipeShoppingList.items(from: ingredient).map(\.name.trimmed)
+        let buyAisles = buyNames.map { CategoryClassifier.normalizedCategory(nil, for: $0) }
         let rawAisle = CategoryClassifier.normalizedCategory(nil, for: ingredient.name.trimmed)
-        return [buyName ?? "-", buyAisle, rawAisle]
+        func column(_ values: [String]) -> String { values.isEmpty ? "-" : values.joined(separator: " + ") }
+        return [column(buyNames), column(buyAisles), rawAisle]
     }
 
     /// Lines only in `committed` ("- ") or only in `fresh` ("+ "), keyed by name so a move reads as one pair.

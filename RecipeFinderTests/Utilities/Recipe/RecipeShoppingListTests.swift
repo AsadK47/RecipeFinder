@@ -664,4 +664,57 @@ import Foundation
     func aNoteIsNotListedAsTheFood(name: String) throws {
         #expect(try #require(RecipeShoppingList.item(from: ing(name, qty: 200, unit: "g"))).name == name)
     }
+
+    // MARK: - Salt and pepper: one line, two things to buy
+
+    private func listed(_ name: String, qty: Double = 0, unit: String = "") -> [String] {
+        RecipeShoppingList.items(from: ing(name, qty: qty, unit: unit)).map { "\($0.name) \($0.quantity)\($0.unit)" }
+    }
+
+    @Test("A line of salt and pepper lists both, however it's worded", arguments: [
+        "salt and pepper", "Salt & pepper", "salt/pepper", "salt + pepper", "salt, pepper", "salt 'n' pepper", "pepper and salt",
+        "salt and pepper, to taste", "Salt and pepper to taste", "salt and pepper (to taste)", "salt & pepper, for the breadcrumbs",
+        "salt and freshly ground black pepper", "sea salt and freshly-ground black pepper", "fine sea salt and black pepper",
+        "kosher salt and freshly cracked black pepper, to taste", "flaky sea salt and pepper", "Salt, freshly ground black pepper",
+        "salt to taste and black pepper", "salt, to taste & black pepper", "salt and 1/2 tsp black pepper", "salt and a pinch of pepper",
+        "each salt and pepper", "salt and pepper, as needed", "salt and pepper for seasoning", "salt and pepper, to taste, optional",
+        "salt and black pepper, freshly ground", "black pepper, freshly ground, and salt", "sea salt flakes and pepper", "pepper and salt flakes",
+        "salt and pepper to season",
+    ])
+    func saltAndPepperListsBoth(line: String) {
+        #expect(Set(listed(line)) == ["Salt 1", "Black Pepper 1"])
+    }
+
+    @Test("Salt and pepper keeps the kind of pepper", arguments: [
+        ("salt and white pepper", "White Pepper 1"), ("sea salt and ground white pepper, to taste", "White Pepper 1"),
+        ("salt and black peppercorns", "Black Peppercorns 1"),
+    ])
+    func saltAndPepperKeepsTheKindOfPepper(line: String, pepper: String) {
+        #expect(listed(line) == ["Salt 1", pepper])
+    }
+
+    @Test("A spoonful or a pinch of salt and pepper is one of each", arguments: ["tsp", "pinch", "tbsp"])
+    func aSpoonfulOfSaltAndPepperIsOneOfEach(unit: String) {
+        #expect(listed("salt and pepper", qty: 2, unit: unit) == ["Salt 1", "Black Pepper 1"])
+    }
+
+    /// Another food in the line would be lost by a split, and food named after the two isn't seasoning.
+    @Test("A line with more than salt and pepper stays whole", arguments: [
+        "salt and pepper chicken", "salt & pepper halloumi", "salt and pepper crisps", "salt and pepper seasoning", "salt and red pepper",
+        "salt and bell pepper", "salt and peppers", "salt and pepper, garlic powder", "salt, pepper and garlic powder",
+        "salt and pepper to taste and paprika", "salt and pepper to taste paprika", "salt and cayenne pepper", "salt or pepper",
+        "salt and black or white pepper", "garlic salt and pepper", "unsalted butter and pepper", "salt and vinegar", "lemon, salt and pepper",
+        "salt and pink peppercorns", "salt", "black pepper", "lemon pepper salt",
+        "pepper flakes and salt", "salt and pepper flakes", "salt and pepper to season the chicken", "salt and pepper mix",
+        "salted butter and pepper", "salt and pepper with paprika", "salt pepper",
+    ])
+    func aLineWithMoreThanSaltAndPepperStaysWhole(line: String) throws {
+        let ingredient = ing(line, qty: 1, unit: "")
+        let whole = try #require(RecipeShoppingList.item(from: ingredient))
+        #expect(RecipeShoppingList.items(from: ingredient) == [whole])
+    }
+
+    @Test func aLineWithNoNameListsNothing() {
+        #expect(RecipeShoppingList.items(from: ing(" ", qty: 1, unit: "")).isEmpty)
+    }
 }

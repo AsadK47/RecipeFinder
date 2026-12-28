@@ -650,4 +650,34 @@ struct WeekGroceryPlanTests {
         #expect(plan.candidates.isEmpty)
         #expect(plan.skippedOnList == 1)
     }
+
+    private static let saltAndPepper = [
+        "salt and pepper, to taste", "salt and freshly ground black pepper", "sea salt and black pepper", "salt", "black pepper, freshly ground",
+    ].map { Ingredient(baseQuantity: 0, unit: "", name: $0) }
+
+    @Test("Recipes that name salt and pepper together or apart ask for one of each")
+    func saltAndPepperIsOneOfEach() {
+        #expect(planned(Self.saltAndPepper).candidates == [line("Salt", 1), line("Black Pepper", 1)])
+        #expect(planned(Self.saltAndPepper, atHome: ["Salt"]).candidates == [line("Black Pepper", 1)])
+    }
+
+    @Test("A \"Salt And Pepper\" row from before still counts as both, on the list or at home")
+    func anOldSaltAndPepperRowCoversBoth() {
+        let atHome = planned(Self.saltAndPepper, atHome: ["Salt And Pepper"])
+        #expect(atHome.candidates.isEmpty)
+        #expect(atHome.skippedInKitchen == 2)
+
+        let summary = WeekShoppingSummary(items: [spoonful("Salt"), spoonful("Black Pepper")], mealsCovered: 1, missingRecipeNames: [])
+        for isTicked in [false, true] {
+            let plan = WeekGroceryPlan(
+                summary: summary, kitchenNames: [], listItems: [listItem("Salt And Pepper", 1, checked: isTicked)])
+            #expect(plan.candidates.isEmpty)
+        }
+    }
+
+    @Test("Food named after salt and pepper at home is neither")
+    func saltAndPepperCrispsCoverNeither() {
+        let plan = planned(Self.saltAndPepper, atHome: ["Salt And Pepper Crisps", "Salt & Pepper Halloumi"])
+        #expect(plan.candidates.map(\.name) == ["Salt", "Black Pepper"])
+    }
 }

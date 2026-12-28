@@ -274,12 +274,27 @@ import Foundation
         #expect(pageLine.unit == listedUnit)
     }
 
-    /// The recipe page's shorter buy names can drop a food ("Salt And Ground Black Pepper" → "Black Pepper").
-    @Test("A collection lists every food a line names, as written", arguments: ["Salt And Ground Black Pepper", "Light Soy Sauce"])
+    /// The recipe page's shorter buy names can drop a food ("Dried Basil, Oregano And Thyme" → "Dried Basil").
+    @Test("A collection lists every food a line names, as written", arguments: ["Salt And Garlic Powder", "Light Soy Sauce"])
     func aCollectionKeepsNamesAsWritten(name: String) throws {
         let list = try makeList([])
         list.addIngredients(from: [TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 1, unit: "tsp", name: name)])])
         #expect(list.items.map(\.name) == [name])
+    }
+
+    @Test("A collection lists salt and pepper as the recipe page does, one of each", arguments: [
+        "Salt And Ground Black Pepper", "Salt, black pepper", "Salt, to taste and black pepper", "Salt, to taste & black pepper",
+        "Salt and pepper, to taste",
+    ])
+    func aCollectionListsSaltAndPepperApart(name: String) throws {
+        let list = try makeList([])
+        let recipe = TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 0, unit: "", name: name)])
+        #expect(list.addIngredients(from: recipe) == .init(added: 2))
+        #expect(Set(list.items.map(\.name)) == ["Salt", "Black Pepper"])
+
+        let page = try makeList([])
+        #expect(RecipeShoppingList.add(recipe.ingredients, scaleFactor: 1, to: page) == .init(added: 2))
+        #expect(Set(page.items.map(\.name)) == ["Salt", "Black Pepper"])
     }
 
     /// The names a collection of one-ingredient recipes lists.
@@ -327,16 +342,16 @@ import Foundation
 
     /// A clause can name another food or which kind to buy; losing it would send the cook home with the wrong thing.
     @Test("A collection keeps a clause that says what to buy", arguments: [
-        "Butter, or ghee", "Salt, black pepper", "Soy sauce, not dark", "Soy sauce, dark", "Tomatoes, canned",
+        "Butter, or ghee", "Soy sauce, not dark", "Soy sauce, dark", "Tomatoes, canned",
         "Rosemary, dried and crushed", "Butter, unsalted", "Chicken thighs, bone-in and skin-on", "Tuna, in water",
         "Peaches, without added sugar", "Chicken, with skin", "Flour, plus cornflour", "Dates, pitted",
         "Skinless, boneless chicken thighs", "Kombu (2 pieces, rinsed)", "Garlic, minced (about 3 cloves)",
-        "Frozen, chopped", "Salt and ground black pepper", "Soy sauce, low-sodium", "Peas, fresh-frozen", "Basil, fresh",
+        "Frozen, chopped", "Soy sauce, low-sodium", "Peas, fresh-frozen", "Basil, fresh",
         "Peas, frozen", "Prawns, cooked", "Chicken thighs, boneless", "Chicken thighs, skinless", "Chicken thighs, bone-in",
         "Chicken thighs, skin-on", "Cocoa powder, unsweetened", "Beef, minced", "Coconut, shredded",
         "Butter, plus extra virgin olive oil", "Flour, plus more cornflour", "Milk, if vegan use oat milk",
-        "Salt, to taste and black pepper", "Juice, from 2 lemons",
-        "Milk, if dairy-free substitute oat milk", "Soy sauce, if coeliac tamari", "Salt, to taste & black pepper",
+        "Juice, from 2 lemons",
+        "Milk, if dairy-free substitute oat milk", "Soy sauce, if coeliac tamari",
         "Butter, for vegan version choose coconut oil", "Flour, for gluten-free use cornflour", "Milk, to thin use oat milk",
         "Dark chocolate, at least 70% cocoa", "Beef mince, under 5% fat", "White wine, dry", "Salmon, as fillets",
         "Butter, for greasing or oil", "Butter, for greasing and flour", "Butter, plus extra for frying or oil",

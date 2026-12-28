@@ -3,6 +3,7 @@
 Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECISIONS.md` (pruned 2026-12-13).
 
 ## In progress (open threads only)
+- 🚧 builder agent 2026-12-28 10:35 (found by running the bundled recipes; `agent/flavoured-cheddar` is live in the 09:35 session) Groceries: "salt and freshly ground black pepper" lists Black Pepper alone, "sea salt and black pepper" Salt alone, "salt and pepper" a row of its own (22 of 352 bundled recipes): `agent/salt-and-pepper`. Pre-mortem: (1) crisps, halloumi or a third seasoning is split or lost → `aLineWithMoreThanSaltAndPepperStaysWhole`; (2) an old "Salt And Pepper" row on the list or At home stops counting → `anOldSaltAndPepperRowCoversBoth`; (3) another bundled line changes → old-against-new dump and `BundledAisleSnapshotTests`.
 - ✅ builder agent 2026-12-28 08:35 Inbox 🟡 Canned food (yyy), "Honey Halloumi Kebabs" and other cuts and packs get 360 days: `agent/cheese-any-shape` **landed** e122d8cc (green 52261943422 at f6d756bb; BACKLOG Log). Leftover `agent/cheese-any-shape`.
 - ✅ builder agent 2026-12-28 07:35 Inbox 🔴 A damaged recipe is left out of a backup without a word: `agent/backup-damaged-recipe` **landed** 07d656f1 (green 52253220333, red 52249981089; BACKLOG Log). Leftovers `agent/backup-damaged-recipe`, `-red`.
 - ✅ builder agent 2026-12-28 06:35 Inbox 🔴 A restore that can't save still says "Backup restored": `agent/restore-failed-save` **landed** 8616ca6d (green 52241224531, red 52241227734; BACKLOG Log). Leftovers `agent/restore-failed-save`, `-red`.
