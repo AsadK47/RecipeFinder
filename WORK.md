@@ -4,6 +4,7 @@ Short handoff only: done work lives in BACKLOG Log, `docs/LOG.md` and `docs/DECI
 
 ## In progress (open threads only)
 - ✅ builder agent 2026-12-28 10:35 Groceries: "salt and freshly ground black pepper" listed the pepper alone: `agent/salt-and-pepper` **landed** 73e9f728 (green 52279860634; BACKLOG Log). Leftover `agent/salt-and-pepper`.
+- 🚧 builder agent 2026-12-28 09:35 Inbox 🟡 Canned food (aaaa), first slice: cheddar, other named cheeses and cream cheese after a flavour or beside a cupboard food get 360 days (`agent/flavoured-cheddar`). Pre-mortem: (1) cheddar crackers, twists or crisps lose their months → cupboard rows; (2) parmesan or a bundled line changes aisle → bundled-line sweep + `BundledAisleSnapshotTests`; (3) "cream cheese" loses its "cheese" and dates as cream → cream cheese rows.
 - ✅ builder agent 2026-12-28 08:35 Inbox 🟡 Canned food (yyy), "Honey Halloumi Kebabs" and other cuts and packs get 360 days: `agent/cheese-any-shape` **landed** e122d8cc (green 52261943422 at f6d756bb; BACKLOG Log). Leftover `agent/cheese-any-shape`.
 - ✅ builder agent 2026-12-28 07:35 Inbox 🔴 A damaged recipe is left out of a backup without a word: `agent/backup-damaged-recipe` **landed** 07d656f1 (green 52253220333, red 52249981089; BACKLOG Log). Leftovers `agent/backup-damaged-recipe`, `-red`.
 - ✅ builder agent 2026-12-28 06:35 Inbox 🔴 A restore that can't save still says "Backup restored": `agent/restore-failed-save` **landed** 8616ca6d (green 52241224531, red 52241227734; BACKLOG Log). Leftovers `agent/restore-failed-save`, `-red`.

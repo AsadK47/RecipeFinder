@@ -357,6 +357,52 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 21)
     }
 
+    @Test("A flavour doesn't hide a hard, blue or strained cheese", arguments: [
+        "Honey", "Black Pepper", "Salt & Pepper", "Honey & Mustard",
+    ], [
+        "Cheddar", "Cheddar Cheese", "Cheddar Slices", "Cheddar 200g", "Stilton", "Gouda", "Gorgonzola", "Roquefort", "Havarti", "Fontina",
+        "Provolone", "Pecorino", "Gruyère", "Labneh",
+    ])
+    func flavouredHardCheeseKeepsItsDate(flavour: String, food: String) throws {
+        let name = "\(flavour) \(food)"
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 30)
+    }
+
+    @Test("Hard, blue and strained cheese with a cupboard food keeps its own date", arguments: [
+        "Cheddar With Walnuts", "Cheddar And Walnuts", "Stilton With Honey", "Labneh With Honey", "Salt And Pepper Cheddar With Walnuts",
+        "M&S Stilton With Walnuts", "Gouda With Sesame Seeds",
+    ])
+    func hardCheeseWithCupboardFoodKeepsItsDate(name: String) throws {
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 30)
+    }
+
+    @Test("Parmesan keeps no longer flavoured than plain", arguments: ["Black Pepper Parmesan", "Parmesan With Black Pepper"])
+    func flavouredParmesanKeepsItsDate(name: String) throws {
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 180)
+    }
+
+    @Test("Cream, goat's and cottage cheese keep their own date after a flavour or with a sauce", arguments: [
+        "Black Pepper Cream Cheese", "Cream Cheese With Sweet Chilli Sauce", "Salt & Pepper Cream Cheese With Sweet Chilli Sauce",
+        "Black Pepper Cream Cheese Bagel", "Black Pepper Goats Cheese", "Goats Cheese In Tomato Sauce", "Black Pepper Cottage Cheese",
+    ])
+    func creamCheeseKeepsItsDate(name: String) throws {
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(try #require(shelfLife.days(name: name, category: "Dairy & Eggs")) <= 14)
+    }
+
+    @Test("Snacks and sauces flavoured with a hard cheese keep their months", arguments: [
+        "Honey Cheddar Crackers", "Salt And Vinegar Cheddar Crisps", "Cheddar And Black Pepper Crisps", "Black Pepper Cheddar Biscuits",
+        "Black Pepper Cheddar Twists", "Black Pepper Cheddar Straws", "Honey Cheddar Popcorn", "Black Pepper Parmesan Croutons",
+        "Black Pepper Cheddar Oatcakes", "Black Pepper Parmesan Risotto", "Black Pepper Cheddar Powder", "Black Pepper Cheddar Sauce",
+        "Black Pepper Cream Cheese Pretzels",
+    ])
+    func snackFlavouredWithHardCheeseKeepsItsMonths(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)
+    }
+
     @Test("Any word for the cut, size or pack after cheese or eggs keeps their own date", arguments: [
         "Honey Halloumi Kebabs", "Honey Halloumi Nuggets", "Honey Halloumi Dippers", "Honey Halloumi Portions", "Honey Halloumi Log",
         "Honey Halloumi Steaks", "Honey Halloumi Steak", "Honey Halloumi Mini", "Honey Halloumi Light", "Honey Halloumi Reduced Fat", "Honey Halloumi Multipack",
