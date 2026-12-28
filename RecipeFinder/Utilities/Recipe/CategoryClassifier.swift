@@ -705,7 +705,7 @@ enum CategoryClassifier {
     /// Cupboard foods named after eggs or cheese that no keyword knows by themselves: "egg tagliatelle", "feta wafers". Not "chips",
     /// since "halloumi chips" are the cheese.
     private static let namedAfterChilledWords = namedAfterTofuWords.subtracting(["chips"]).union([
-        "biscuit", "breadstick", "cannelloni", "crispbread", "crouton", "curl", "fettucine", "gravy", "kit", "lasagne", "masala", "nest", "nut", "oatcake",
+        "biscuit", "breadstick", "cannelloni", "crispbread", "crouton", "curl", "fettucine", "gravy", "kit", "lasagne", "masala", "nest", "nuts", "oatcake",
         "pappardelle", "passata", "popcorn", "pretzel", "replacer", "risotto", "savoury", "shortbread", "spaetzle", "straw", "tagliatelle",
         "tagliolini", "twist", "vermicelli", "vinaigrette", "wafer",
     ])

@@ -409,7 +409,7 @@ struct ShelfLifeTests {
         "Honey Halloumi Steaks", "Honey Halloumi Steak", "Honey Halloumi Mini", "Honey Halloumi Light", "Honey Halloumi Reduced Fat", "Honey Halloumi Multipack",
         "Honey Halloumi Family Size", "Honey Halloumi Pack Of 2", "Honey Halloumi 2 X 200 g", "Honey Halloumi Chips", "Honey Eggs Dozen",
         "Black Pepper Eggs Free Range", "Hot Honey Whipped Feta Dip", "Salt & Pepper Halloumi Kebabs", "Honey Halloumi Kebabs With Chilli Sauce",
-        "Honey Feta Olive Halloumi Kebabs", "Eggs x 6 And Black Bean Sauce",
+        "Honey Feta Olive Halloumi Kebabs", "Eggs x 6 And Black Bean Sauce", "Honey Halloumi Nut Free",
     ])
     func anyCutOrPackKeepsTheFoodsDate(name: String) throws {
         #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
