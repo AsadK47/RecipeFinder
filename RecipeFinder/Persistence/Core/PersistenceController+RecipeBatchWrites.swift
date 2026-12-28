@@ -40,6 +40,8 @@ extension PersistenceController {
     /// Throws before any write when the library can't be read: every recipe would pass for new.
     /// Throws `BackupError.unsavedRecipes` when they can't be saved, and then none of them are.
     func mergeRecipes(_ incoming: [RecipeModel], unreadableAmounts: Set<UUID> = []) throws {
+        // A recipe whose own save failed is still in the context: it would pass for stored and be left out.
+        container.viewContext.rollback()
         let existing = try wholeLibrary()
         let added = BackupMerge.mergedRecipesWithAdditions(existing: existing, incoming: incoming).added
         let shipped = Dictionary(
