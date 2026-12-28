@@ -512,7 +512,7 @@ enum CategoryClassifier {
             return (food, together ?? aisle, true)
         }
         // Asked before the aisles are searched, because that's slow and few names have one.
-        guard foodWords.contains(where: chilledFoods.contains) else { return nil }
+        guard foodWords.indices.contains(where: { endsChilledFood($0, in: foodWords) }) else { return nil }
         return chilledFoodInPacking(foodWords) ?? foodBeforeChilled(foodWords) ?? flavouredChilledFood(foodWords)
     }
 
@@ -533,7 +533,8 @@ enum CategoryClassifier {
     /// before the cheese or eggs is a flavour or a brand, unless a joining word says it's a food of its own ("tomato ketchup and eggs",
     /// "noodles without egg").
     private static func flavouredChilledFood(_ words: [String]) -> (food: [String], aisle: String, isJoined: Bool)? {
-        guard let chilled = words.firstIndex(where: chilledFoods.contains) else { return nil }
+        guard let end = words.indices.first(where: { endsChilledFood($0, in: words) }) else { return nil }
+        let chilled = words[end] == "cheese" ? end - 1 : end
         let before = Array(words[..<chilled])
         // Only as the last word: "honey or black pepper halloumi" and "made without wheat scotch eggs" are still the cheese and eggs.
         guard let last = before.last, last != "and", before.contains("and") || !["or", "without"].contains(last),
@@ -553,12 +554,22 @@ enum CategoryClassifier {
     /// The "egg" of "egg whites" or "mozzarella" of "mozzarella cheese balls"; nil for "egg noodles" and "dried egg".
     private static func chilledFoodNamed(_ words: [String]) -> (keyword: String, category: String, words: [String])? {
         // "Mozzarella cheese" is mozzarella, though "cheese" would win, and "halloumi steaks" aren't meat. The "x" is that of "2 x 200g".
-        let food = words.filter { !$0.contains(where: \.isNumber) && !["cheese", "steak", "steaks", "x"].contains($0) }
+        let food = words.indices.filter { index in
+            let word = words[index]
+            return !word.contains(where: \.isNumber) && !["steak", "steaks", "x"].contains(word)
+                && (word != "cheese" || endsChilledFood(index, in: words))
+        }.map { words[$0] }
         guard !isSoldToKeep(food), let match = mostSpecificMatch(in: food), chilledFoods.contains(match.keyword),
-              let named = food.lastIndex(where: chilledFoods.contains),
+              let named = food.indices.last(where: { endsChilledFood($0, in: food) }),
               // A cut or a cooking word last says the rest is a flavour: "halloumi popcorn bites", "mozzarella pesto marinated".
               food.last.map(isCookedOrCut) == true || !food[(named + 1)...].contains(where: namesCupboardFood) else { return nil }
         return (match.keyword, match.category, food)
+    }
+
+    /// Whether the word at `index` ends a chilled food's name: "halloumi", "eggs", or the "cheese" of "cream cheese".
+    private static func endsChilledFood(_ index: Int, in words: [String]) -> Bool {
+        chilledFoods.contains(words[index])
+            || (words[index] == "cheese" && index > 0 && chilledFoods.contains("\(EnglishPlural.singular(words[index - 1])) cheese"))
     }
 
     /// The "rice" of "egg fried rice" or the "dressing" of "feta dressing". What isn't one is read as a cut, a size or a pack
@@ -679,10 +690,13 @@ enum CategoryClassifier {
     }
 
     private static let chilledFoods: Set<String> = [
-        "brie", "burrata", "camembert", "egg", "eggs", "egg white", "egg yolk", "feta", "halloumi", "mascarpone", "mozzarella", "paneer",
-        "ricotta", "tofu",
+        "brie", "burrata", "camembert", "cheddar", "cottage cheese", "cream cheese", "egg", "eggs", "egg white", "egg yolk", "feta", "fontina",
+        "goat cheese", "gorgonzola", "gouda", "gruyère", "halloumi", "havarti", "labneh", "mascarpone", "mozzarella", "paneer", "parmesan",
+        "pecorino", "provolone", "ricotta", "roquefort", "stilton", "tofu",
     ]
-    private static let pastaSauceCheeses: Set<String> = ["mascarpone", "ricotta"]
+    private static let pastaSauceCheeses: Set<String> = [
+        "cheddar", "cream cheese", "goat cheese", "gorgonzola", "mascarpone", "parmesan", "pecorino", "ricotta", "roquefort", "stilton",
+    ]
     /// Not sizes or packs, which say nothing of the food: "egg noodles medium", "egg pasta 2 pack".
     private static let chilledFoodCuts: Set<String> = [
         "ball", "bite", "block", "burger", "chunk", "crumble", "cube", "fry", "pearl", "piece", "puff", "round", "skewer", "slice", "stick",
@@ -691,8 +705,9 @@ enum CategoryClassifier {
     /// Cupboard foods named after eggs or cheese that no keyword knows by themselves: "egg tagliatelle", "feta wafers". Not "chips",
     /// since "halloumi chips" are the cheese.
     private static let namedAfterChilledWords = namedAfterTofuWords.subtracting(["chips"]).union([
-        "biscuit", "breadstick", "cannelloni", "crispbread", "crouton", "fettucine", "gravy", "kit", "lasagne", "masala", "nest", "oatcake",
-        "pappardelle", "passata", "popcorn", "pretzel", "replacer", "spaetzle", "tagliatelle", "tagliolini", "vermicelli", "vinaigrette", "wafer",
+        "biscuit", "breadstick", "cannelloni", "crispbread", "crouton", "curl", "fettucine", "gravy", "kit", "lasagne", "masala", "nest", "nut", "oatcake",
+        "pappardelle", "passata", "popcorn", "pretzel", "replacer", "risotto", "savoury", "shortbread", "spaetzle", "straw", "tagliatelle",
+        "tagliolini", "twist", "vermicelli", "vinaigrette", "wafer",
     ])
     private static let soldToKeepWords: Set<String> = ["dried", "fermented", "pickled", "powder", "powdered", "preserved", "uht"]
     /// Aisles whose food keeps for days, so a line filed there already has a short date.

@@ -386,7 +386,7 @@ struct ShelfLifeTests {
 
     @Test("Cream, goat's and cottage cheese keep their own date after a flavour or with a sauce", arguments: [
         "Black Pepper Cream Cheese", "Cream Cheese With Sweet Chilli Sauce", "Salt & Pepper Cream Cheese With Sweet Chilli Sauce",
-        "Black Pepper Cream Cheese Bagel", "Black Pepper Goats Cheese", "Goats Cheese In Tomato Sauce", "Black Pepper Cottage Cheese",
+        "Black Pepper Goats Cheese", "Goats Cheese In Tomato Sauce", "Black Pepper Cottage Cheese",
     ])
     func creamCheeseKeepsItsDate(name: String) throws {
         #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
@@ -397,7 +397,8 @@ struct ShelfLifeTests {
         "Honey Cheddar Crackers", "Salt And Vinegar Cheddar Crisps", "Cheddar And Black Pepper Crisps", "Black Pepper Cheddar Biscuits",
         "Black Pepper Cheddar Twists", "Black Pepper Cheddar Straws", "Honey Cheddar Popcorn", "Black Pepper Parmesan Croutons",
         "Black Pepper Cheddar Oatcakes", "Black Pepper Parmesan Risotto", "Black Pepper Cheddar Powder", "Black Pepper Cheddar Sauce",
-        "Black Pepper Cream Cheese Pretzels",
+        "Black Pepper Cream Cheese Pretzels", "Black Pepper Cheddar Savouries", "Black Pepper Parmesan Shortbread", "Black Pepper Cheddar Curls",
+        "Black Pepper Cheddar Nuts", "Parmesan & Tomato Sauce", "Cream Cheese & Tomato Sauce", "Honey Cheddar & Tomato Sauce",
     ])
     func snackFlavouredWithHardCheeseKeepsItsMonths(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) >= 180)

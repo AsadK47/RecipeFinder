@@ -599,7 +599,8 @@ struct CategoryClassifierSpecificityTests {
     @Test("Eggs, soft cheese and tofu file as the food, whatever they come in or with", arguments: [
         ("Eggs In Hot Sauce", "Dairy & Eggs"), ("Eggs With Hot Sauce", "Dairy & Eggs"), ("Eggs & Soy Sauce", "Dairy & Eggs"),
         ("Mozzarella In Pesto", "Dairy & Eggs"), ("Mozzarella In Water", "Dairy & Eggs"), ("Burrata With Olive Oil", "Dairy & Eggs"),
-        ("Halloumi With Sweet Chilli Sauce", "Dairy & Eggs"), ("Paneer In Curry Paste", "Dairy & Eggs"),
+        ("Halloumi With Sweet Chilli Sauce", "Dairy & Eggs"), ("Cream Cheese With Sweet Chilli Sauce", "Dairy & Eggs"),
+        ("Paneer In Curry Paste", "Dairy & Eggs"),
         ("Tofu In Black Bean Sauce", "Legumes & Pulses"), ("Tofu With Hot Sauce", "Legumes & Pulses"),
         ("Tofu + Soy Sauce", "Legumes & Pulses"),
     ])
@@ -615,7 +616,7 @@ struct CategoryClassifierSpecificityTests {
         ("Tofu & Vegetable Stir Fry Sauce", "Sauces & Condiments"), ("Egg Tagliatelle With Tomato Sauce", "Sauces & Condiments"),
         ("Tofu Dressing With Soy Sauce", "Sauces & Condiments"), ("Noodles With Tofu In Soy Sauce", "Sauces & Condiments"),
         ("Eggs And Bacon", "Meat"), ("Eggs With Chicken In Hot Sauce", "Poultry"), ("Mozzarella And Tomatoes", "Produce"),
-        ("Butter With Sea Salt", "Dried Spices & Seasonings"), ("Cream Cheese With Sweet Chilli Sauce", "Sauces & Condiments"),
+        ("Butter With Sea Salt", "Dried Spices & Seasonings"),
         ("Long Life Milk", "Dairy & Eggs"), ("Frozen Tofu In Hot Sauce", "Frozen"), ("Tinned Tofu In Soy Sauce", "Canned & Jarred"),
     ])
     func foodNamedAfterEggsCheeseOrTofuKeepsItsAisle(name: String, expected: String) {
