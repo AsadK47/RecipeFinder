@@ -19,7 +19,7 @@ extension PersistenceController {
         ]
 
         do {
-            let results = try context.fetch(fetchRequest)
+            let results = try readRows(context, fetchRequest)
             persistenceLogger.debug("✅ Fetched \(results.count) recipes from database")
             return results.compactMap(Self.mapToRecipeModel)
         } catch {
@@ -28,10 +28,12 @@ extension PersistenceController {
         }
     }
 
-    /// Off-main-thread fetch + per-recipe JSON decode on a background context; use for view loads so large libraries don't freeze the UI.
-    func fetchRecipesAsync() async -> [RecipeModel] {
-        guard ensureStoreIsReady() else { return [] }
+    /// The whole library, or nil when it couldn't be read, which is not an empty one. Fetches and decodes on a
+    /// background context, so large libraries don't freeze the UI.
+    func readLibrary() async -> [RecipeModel]? {
+        guard ensureStoreIsReady() else { return nil }
         let container = self.container
+        let readRows = self.readRows
         return await withCheckedContinuation { continuation in
             container.performBackgroundTask { context in
                 let request = NSFetchRequest<NSManagedObject>(entityName: Entity.recipe)
@@ -43,11 +45,11 @@ extension PersistenceController {
                     )
                 ]
                 do {
-                    let results = try context.fetch(request)
+                    let results = try readRows(context, request)
                     continuation.resume(returning: results.compactMap(Self.mapToRecipeModel))
                 } catch {
-                    persistenceLogger.error("❌ Async recipe fetch failed: \(error.localizedDescription)")
-                    continuation.resume(returning: [])
+                    persistenceLogger.error("❌ Library read failed: \(error.localizedDescription)")
+                    continuation.resume(returning: nil)
                 }
             }
         }

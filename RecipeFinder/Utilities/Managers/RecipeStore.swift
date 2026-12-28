@@ -5,6 +5,9 @@ import SwiftUI
 protocol RecipeStoring: AnyObject, Observable {
     var recipes: [RecipeModel] { get set }
     var isLoading: Bool { get }
+    /// Loading gave up with no recipes to show: say so and offer `load()`, never "No recipes yet". Stays true while a
+    /// recipe is added, until the library is read.
+    var couldNotReadLibrary: Bool { get }
     /// `recipes` is the whole library: loaded, and no iCloud import can still add recipes to it.
     var holdsWholeLibrary: Bool { get }
     /// `recipes` without the untouched built-ins that have no picture: what Discover, Recipes, search and Plan show.
@@ -16,6 +19,8 @@ protocol RecipeStoring: AnyObject, Observable {
     /// Recipes on the cook's plan (set by the app root from `MealPlanningManaging.plannedRecipeIDs`): never hidden.
     var plannedRecipeIDs: Set<UUID> { get set }
     func load()
+    /// Reset erased the stored recipes: lets go of the ones on screen before loading what replaces them.
+    func loadAfterErase()
     func refresh() async
     @discardableResult func save(_ recipe: RecipeModel) -> Bool
     /// A save from the recipe editor: a built-in saved here counts as the cook's own (`PicturelessRecipes`).
@@ -58,6 +63,7 @@ final class RecipeStore: RecipeStoring {
     @ObservationIgnored private var editedSampleIDs: Set<UUID> = []
     static let editedSampleIDsKey = "editedSampleIDs"
     private(set) var isLoading = true
+    private(set) var couldNotReadLibrary = false
     var holdsWholeLibrary: Bool {
         Self.holdsWholeLibrary(
             loaded: !isLoading && persistence.isStoreLoaded,
@@ -82,6 +88,9 @@ final class RecipeStore: RecipeStoring {
     @ObservationIgnored let imageLocalizer: RecipeImageLocalizer
     /// The launch passes' one-time flags and versions (seeding, legacy repair, dedupe, sample refresh, erased photos).
     @ObservationIgnored private let storage: LocalStore
+    /// Runs the next try of a load that couldn't read the library, 0.5 s later; tests run it when they choose.
+    @ObservationIgnored private let scheduleRetry: RetryScheduler
+    typealias RetryScheduler = @MainActor (@escaping @MainActor () -> Void) -> Void
     /// Latest queued picture download; each waits for the one before.
     @ObservationIgnored var imageLocalization: Task<Void, Never>?
     /// Web pictures already tried this launch.
@@ -102,9 +111,13 @@ final class RecipeStore: RecipeStoring {
         persistence: PersistenceController = .shared,
         imageStore: RecipeImageStore = RecipeImageStore(),
         imageLocalizer: RecipeImageLocalizer = RecipeImageLocalizer(),
-        storage: LocalStore = .shared
+        storage: LocalStore = .shared,
+        scheduleRetry: @escaping RetryScheduler = { retry in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { MainActor.assumeIsolated { retry() } }
+        }
     ) {
         self.persistence = persistence
+        self.scheduleRetry = scheduleRetry
         self.storage = storage
         self.imageStore = imageStore
         self.imageLocalizer = imageLocalizer
@@ -117,26 +130,45 @@ final class RecipeStore: RecipeStoring {
     func load() {
         // Re-read so a Reset (which clears the stored ids, then loads) starts from none.
         editedSampleIDs = Self.storedEditedSampleIDs(in: storage)
+        couldNotReadLibrary = false
         loadRecipes(retryAttempt: 0)
+    }
+
+    func loadAfterErase() {
+        recipes = []
+        isLoading = true
+        load()
+    }
+
+    /// Tries a load that couldn't read the library again, up to 5 times (`scheduleRetry`). After that the recipes on
+    /// screen stay, or with none the screens say it couldn't be read.
+    private func retryLoad(after attempt: Int) {
+        guard attempt < 5 else {
+            Self.logger.error("❌ The library couldn't be read after \(attempt) retries")
+            couldNotReadLibrary = isLoading || recipes.isEmpty
+            return
+        }
+        let generation = loadGeneration
+        scheduleRetry { [weak self] in
+            // A newer load has read the library meanwhile, or is seeding it; trying again would discard its result.
+            guard let self, self.loadGeneration == generation else { return }
+            self.loadRecipes(retryAttempt: attempt + 1)
+        }
     }
 
     private func loadRecipes(retryAttempt: Int) {
         // Corrupted-store recovery reloads the store late, so retry — one early empty fetch shouldn't strand the user with a blank list.
-        guard persistence.isStoreLoaded else {
-            guard retryAttempt < 5 else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-                self?.loadRecipes(retryAttempt: retryAttempt + 1)
-            }
-            return
-        }
+        guard persistence.isStoreLoaded else { return retryLoad(after: retryAttempt) }
 
         // Fetch off the main thread so a large library doesn't freeze the UI.
         loadGeneration += 1
         let generation = loadGeneration
         Task {
-            var fetched = await persistence.fetchRecipesAsync()
+            let read = await persistence.readLibrary()
             // A Reset during the fetch started a newer load; seeding from this one's old library would use up its flags.
             guard generation == loadGeneration else { return }
+            // Seeding an unread library as if it were empty would use up the flags too.
+            guard var fetched = read else { return retryLoad(after: retryAttempt) }
             let whole = Self.loadReadsWholeLibrary(
                 holdsWholeLibrary: holdsWholeLibrary, generation: generation,
                 catchUp: catchUp.map { ($0.generation, $0.succeeded) }
@@ -157,7 +189,7 @@ final class RecipeStore: RecipeStoring {
             guard generation == loadGeneration else { return }
             // With iCloud sync on, another device's built-in recipes arrive with the same ids as this one's.
             if await persistence.mergeSyncedRecipeCopies(of: RecipeCopyMerge.repeatedIDs(in: fetched)) {
-                fetched = await persistence.fetchRecipesAsync()
+                fetched = await persistence.readLibrary() ?? fetched
             }
             // The merge runs off the main thread, so a newer load may have started meanwhile.
             guard generation == loadGeneration else { return }
@@ -176,6 +208,7 @@ final class RecipeStore: RecipeStoring {
             recipes = refreshed
             #endif
             isLoading = false
+            couldNotReadLibrary = false
             if let catchUp, generation >= catchUp.generation {
                 isImportingFromICloud = false
                 if catchUp.succeeded { hasCaughtUpWithICloud = true }
@@ -537,7 +570,12 @@ final class RecipeStore: RecipeStoring {
             return nil
         }
         if !catalogIDs.isEmpty { Self.recordOfferedBundledIDs(catalogIDs, in: storage) }
-        return await persistence.fetchRecipesAsync()
+        return await library(existing, adding: toSeed)
+    }
+
+    /// The library just after `seeded` was saved; when it can't be read back, what it must hold now.
+    func library(_ existing: [RecipeModel], adding seeded: [RecipeModel]) async -> [RecipeModel] {
+        await persistence.readLibrary() ?? existing + seeded.map(Self.asStored)
     }
 
     /// With sync off the store is the whole library; with it on, only once a load after a successful iCloud import
@@ -571,14 +609,17 @@ final class RecipeStore: RecipeStoring {
         }
     }
 
-    /// Awaitable reload from the store (used by pull-to-refresh and post-write syncs).
+    /// Awaitable reload from the store (used by pull-to-refresh and post-write syncs). A failed read keeps the
+    /// recipes on screen.
     func refresh() async {
-        let fetched = await persistence.fetchRecipesAsync()
+        guard let fetched = await persistence.readLibrary() else { return }
         #if DEBUG
         recipes = Self.libraryForUITesting(fetched, arguments: ProcessInfo.processInfo.arguments)
         #else
         recipes = fetched
         #endif
+        // Readable again: the launch passes the failed load never reached are still due.
+        if couldNotReadLibrary { load() }
     }
 
     /// Persists a change and upserts it into the in-memory library so observers update; returns false (state untouched) on failure.

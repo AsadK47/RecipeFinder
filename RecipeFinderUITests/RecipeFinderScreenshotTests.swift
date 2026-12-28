@@ -1154,6 +1154,34 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertNotEqual(field.value as? String, "pie", "The search should be cleared, or it could hide the new recipe.")
     }
 
+    /// A library that can't be read: Discover and Recipes say so and offer Try again, never "No recipes yet" (F3, F11).
+    @MainActor
+    func testCaptureUnreadLibrary() {
+        let app = XCUIApplication()
+        app.launchArguments += LaunchArgument.list(.uiTesting, .light, .unreadLibrary)
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+
+        // Loading tries for 2.5 s before it says so.
+        let onDiscover = app.buttons["discover.tryAgain"]
+        let found = onDiscover.waitForExistence(timeout: 20)
+        settle()
+        snap(app, "84-discover-unread-library")
+        XCTAssertTrue(found, "Discover should offer Try again when the library can't be read.")
+
+        tab(app, "Recipes", shot: nil)
+        let onRecipes = app.buttons["recipes.tryAgain"]
+        guard onRecipes.waitForExistence(timeout: 10) else {
+            return XCTFail("Recipes should offer Try again when the library can't be read.")
+        }
+        settle()
+        snap(app, "85-recipes-unread-library")
+        XCTAssertFalse(app.staticTexts["No recipes yet"].exists, "An unread library isn't an empty one.")
+        assertVisibleChange(app, "Try again loads again", .disappears(onRecipes)) { onRecipes.tap() }
+        XCTAssertTrue(onRecipes.waitForExistence(timeout: 20), "Try again should come back when loading fails again.")
+    }
+
     /// 4 pt in from the top of a 44 pt control, above the pill it draws: a tap in the middle would pass on the pill alone.
     @MainActor
     private func tapNearTop(_ element: XCUIElement) {

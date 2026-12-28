@@ -430,7 +430,7 @@ struct RecipeStoreTests {
     func loadRefreshesStaleStarters() async throws {
         let persistence = PersistenceController(inMemory: true)
         _ = try await storedOldGreekSalad(in: persistence)
-        let storage = LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
+        let storage = LocalStore(userDefaults: InMemoryDefaults())
         // The other launch passes already ran on this install; only the refresh is due.
         for key in ["seedRecipesLoaded", "bundledRecipesSeeded_v1", "legacySampleFlagsRepaired_v1",
                     "duplicateSampleCopiesRemoved_v1"] {

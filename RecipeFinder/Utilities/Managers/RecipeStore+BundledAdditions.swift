@@ -61,6 +61,6 @@ extension RecipeStore {
         }
         Self.recordOfferedBundledIDs(offered.union(catalogIDs), in: storage)
         Self.logger.info("Seeded \(toSeed.count) newly bundled recipes")
-        return await persistence.fetchRecipesAsync()
+        return await library(existing, adding: toSeed)
     }
 }

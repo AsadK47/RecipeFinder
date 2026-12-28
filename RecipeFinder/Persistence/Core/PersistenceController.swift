@@ -44,6 +44,17 @@ final class PersistenceController {
     typealias StoreLoader = @MainActor (
         NSPersistentContainer, @escaping (NSPersistentStoreDescription, (any Error)?) -> Void
     ) -> Void
+    /// Reads the library's rows; tests stand in for a read that fails.
+    let readRows: RowReader
+    typealias RowReader = @Sendable (
+        NSManagedObjectContext, NSFetchRequest<NSManagedObject>
+    ) throws -> [NSManagedObject]
+    nonisolated static let fetchRows: RowReader = { context, request in
+        #if DEBUG
+        if LaunchArgument.unreadLibrary.isPassed() { throw CocoaError(.fileReadUnknown) }
+        #endif
+        return try context.fetch(request)
+    }
 
     /// The open store file's identifier; a fresh file (recovery, reinstall) gets a new one.
     var storeFileID: String? {
@@ -93,6 +104,7 @@ final class PersistenceController {
     /// `protectedDataDidBecomeAvailable` arrives — injected so tests can lock and unlock.
     /// `syncOnWhenOpenedLate`: the sync switch, applied again before a late open (`openLateIfUnlocked`).
     /// `loadStores`: opens the stores; tests pass a stand-in for CloudKit.
+    /// `readRows`: reads the library's rows; tests pass one that fails.
     init(
         inMemory: Bool = false,
         storeURL: URL? = nil,
@@ -101,9 +113,11 @@ final class PersistenceController {
         isProtectedDataAvailable: @escaping @MainActor () -> Bool = { true },
         notificationCenter: NotificationCenter = .default,
         syncOnWhenOpenedLate: (@MainActor () -> Bool)? = nil,
-        loadStores: @escaping StoreLoader = { $0.loadPersistentStores(completionHandler: $1) }
+        loadStores: @escaping StoreLoader = { $0.loadPersistentStores(completionHandler: $1) },
+        readRows: @escaping RowReader = PersistenceController.fetchRows
     ) {
         self.loadStores = loadStores
+        self.readRows = readRows
         self.isProtectedDataAvailable = isProtectedDataAvailable
         self.syncOnWhenOpenedLate = inMemory ? nil : syncOnWhenOpenedLate
         self.notificationCenter = notificationCenter
