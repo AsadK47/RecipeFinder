@@ -1227,8 +1227,8 @@ import Foundation
         #expect(RecipeShoppingList.items(from: ing("about 2 onions", qty: 5, unit: "")).map(\.quantity) == [5])
     }
 
-    /// The same imports lifted a measured amount and left its "about" at the front of the name.
-    @Test("A saved name that kept the about of its amount lists its food", arguments: [
+    /// Typed, or Xcode gives up on the list's type.
+    private static let namesKeepingAbout: [(name: String, quantity: Double, unit: String, foods: [String])] = [
         ("about flour", 200, "g", ["Flour 200g"]), ("~ flour", 200, "g", ["Flour 200g"]), ("approx. paprika", 1, "tsp", ["Paprika 1"]),
         ("roughly red onions", 200, "g", ["Red Onions 200g"]), ("about garlic, minced", 3, "clove", ["Garlic 3clove"]),
         ("about 2- chopped tomatoes", 3, "can", ["Tomatoes 3can"]), ("about 2 to flour", 3, "cup", ["Flour 3cup"]),
@@ -1239,7 +1239,10 @@ import Foundation
         ("about 70% dark chocolate", 100, "g", ["About 70% Dark Chocolate 100g"]),
         ("about 5-spice powder", 200, "g", ["About 5-Spice Powder 200g"]),
         ("about 5 spice powder", 200, "g", ["About 5 Spice Powder 200g"]),
-    ])
+    ]
+
+    /// The same imports lifted a measured amount and left its "about" at the front of the name.
+    @Test("A saved name that kept the about of its amount lists its food", arguments: namesKeepingAbout)
     func aSavedNameDropsTheAboutOfItsAmount(name: String, quantity: Double, unit: String, foods: [String]) {
         #expect(listed(name, qty: quantity, unit: unit) == foods)
     }
