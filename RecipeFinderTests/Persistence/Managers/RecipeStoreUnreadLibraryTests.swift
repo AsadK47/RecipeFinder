@@ -271,6 +271,12 @@ struct RecipeStoreUnreadLibraryTests {
         try await wait { store.couldNotReadLibrary }
 
         #expect(store.couldNotReadLibrary)
+
+        // Try again is loading again, not back to the empty library it was before.
+        store.load()
+        #expect(store.reading == .loading)
+        try await wait { store.couldNotReadLibrary }
+        #expect(store.reading == .unread)
     }
 
     @Test("a recipe added to an unread library doesn't pass for the whole of it, and a refresh that works does")
