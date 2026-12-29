@@ -77,7 +77,8 @@ enum RecipeShoppingList {
     static func item(from written: Ingredient, scaleFactor: Double = 1) -> Line? {
         let ingredient = GarlicSwap.removed(from: readingAbout(written))
         let buyName = SoldPickled.name(of: ingredient) ?? SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
-            ?? SoldInTins.packedFishName(of: ingredient) ?? GarlicClove.name(of: ingredient) ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
+            ?? SoldInTins.packedFishName(of: ingredient) ?? GarlicClove.name(of: ingredient)
+            ?? SoldMinced.name(of: ingredient) ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
         // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.
         let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
         guard !name.isEmpty else { return nil }
@@ -268,6 +269,35 @@ enum SoldDried {
             && RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
         guard written.contains("dried") || isDriedByNote else { return nil }
         return "Dried " + herb.joined(separator: " ").capitalized
+    }
+}
+
+/// Meat sold ready minced, another thing to buy than the cut. It lists as "Ground Beef", the catalogue's name for it.
+/// Here and not in `extractMainName`, whose words the kitchen matches on: "minced beef" at home would meet "minced chicken".
+enum SoldMinced {
+    private static let minced = "minced"
+    /// Closed on purpose: the cook minces prawns, anchovies, bacon and a chicken breast.
+    private static let meats: Set<String> = [
+        "beef", "pork", "lamb", "chicken", "turkey", "veal", "venison", "bison", "duck", "goat", "mutton", "rabbit", "meat",
+    ]
+    private static let joiners: Set<String> = ["and", "or"]
+    /// What else may stand before the meat: "lean minced beef" is listed as mince already.
+    private static let otherWords = IngredientDescriptors.degrees.union(["fresh", "frozen", "raw", "lean", "extra"])
+
+    /// "Ground Beef" for "minced beef" and "beef, finely minced"; nil for any other food.
+    static func name(of ingredient: Ingredient) -> String? {
+        let parts = ingredient.name.lowercased().split { ",()".contains($0) }
+            .map { $0.split { $0.isWhitespace || "-–".contains($0) }.map(String.init) }
+        guard let written = parts.first else { return nil }
+        let food = written.filter { $0 != minced && !otherWords.contains($0) }
+        let foodWords = food.flatMap { $0.split { "/&".contains($0) }.map(String.init) }
+        guard let first = foodWords.first, let last = foodWords.last, meats.contains(first), meats.contains(last),
+              meats.union(joiners).isSuperset(of: foodWords) else { return nil }
+        let isMincedByNote = parts.dropFirst().contains { note in
+            note.contains(minced) && note.allSatisfy { $0 == minced || otherWords.contains($0) }
+        }
+        guard written.contains(minced) || isMincedByNote else { return nil }
+        return "Ground " + food.joined(separator: " ").capitalized
     }
 }
 

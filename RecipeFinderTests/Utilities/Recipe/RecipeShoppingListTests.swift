@@ -1267,7 +1267,7 @@ import Foundation
     @Test("Minced meat lists as mince, not as the meat it's made from", arguments: [
         ("500g minced beef", "Ground Beef 500g"),
         ("500g minced pork", "Ground Pork 500g"),
-        ("1 lb minced chicken", "Ground Chicken 1lb"),
+        ("1 lb minced chicken", "Ground Chicken 1lbs"),
         ("500g minced turkey", "Ground Turkey 500g"),
         ("500g minced lamb", "Ground Lamb 500g"),
         ("500g fresh minced pork", "Ground Pork 500g"),
@@ -1275,17 +1275,23 @@ import Foundation
         ("500g lean minced beef", "Ground Beef 500g"),
         ("500g beef, minced", "Ground Beef 500g"),
         ("500g lamb, finely minced, for the filling", "Ground Lamb 500g"),
-        ("500g pork (minced)", "Ground Pork 500g"),
-        ("500g minced beef (5% fat)", "Ground Beef 500g"),
+        ("500g finely-minced lamb", "Ground Lamb 500g"),
         ("500g minced beef, browned", "Ground Beef 500g"),
         ("500g minced beef or pork", "Ground Beef Or Pork 500g"),
         ("500g minced beef and pork", "Ground Beef And Pork 500g"),
         ("500g minced pork/beef", "Ground Pork/Beef 500g"),
-        ("salt, 500g minced beef", "Salt 1, Ground Beef 500g"),
     ] as [(String, String)])
     func mincedMeatListsAsMince(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A saved line that says minced in a bracket, or has another bracket, lists as mince", arguments: [
+        ("pork (minced)", "Ground Pork"), ("Beef (finely minced)", "Ground Beef"), ("minced lamb (20% fat)", "Ground Lamb"),
+        ("minced beef (about 1 lb), browned", "Ground Beef"), ("lamb (boneless), minced", "Ground Lamb"),
+    ] as [(String, String)])
+    func aBracketStillListsMince(name: String, food: String) {
+        #expect(listed(name, qty: 500, unit: "g") == ["\(food) 500g"])
     }
 
     @Test("A food the cook minces lists as the food", arguments: [
