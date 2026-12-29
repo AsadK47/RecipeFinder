@@ -21,14 +21,14 @@ enum PlanDay {
     struct Meal: Equatable, Identifiable {
         let mealTime: MealTime
         let plan: MealPlanModel?
-        /// The dish behind `plan`; nil when free or the recipe was deleted.
+        /// The dish behind `plan`; nil when free, the recipe was deleted or the library isn't read yet.
         let recipe: RecipeModel?
         var id: MealTime { mealTime }
         /// "Breakfast · Porridge", or "Breakfast" while free.
         var label: String { plan.map { "\(mealTime.rawValue) · \($0.recipeName)" } ?? mealTime.rawValue }
     }
 
-    /// What a planned meal's long-press menu offers, in menu order (and its VoiceOver hint, `hint(for:isPast:)`).
+    /// What a planned meal's long-press menu offers, in menu order (and its VoiceOver hint, `hint(for:isPast:reading:)`).
     enum Action: Equatable {
         case cook, move, repeatWeekly, stopRepeating, remind, editReminder, removeReminder, takeOff, takeOffAndStop
     }
@@ -110,9 +110,18 @@ enum PlanDay {
         return actions
     }
 
-    /// VoiceOver hint naming the long-press actions (`actions(for:isPast:)`).
-    static func hint(for meal: Meal, isPast: Bool) -> String {
-        let opens = meal.recipe == nil ? "This recipe is no longer in your library." : "Opens the recipe."
+    /// VoiceOver hint naming the long-press actions (`actions(for:isPast:)`). A missing dish is gone only from a library
+    /// that has been read.
+    static func hint(for meal: Meal, isPast: Bool, reading: LibraryReading) -> String {
+        let opens = if meal.recipe != nil {
+            "Opens the recipe."
+        } else {
+            switch reading {
+            case .loading: "Your recipes are still loading."
+            case .unread: "Your recipes couldn't be loaded."
+            case .read: "This recipe is no longer in your library."
+            }
+        }
         let phrases = actions(for: meal, isPast: isPast).map(phrase)
         guard !phrases.isEmpty else { return opens }
         return "\(opens) Use actions to \(joined(phrases, with: "or"))."

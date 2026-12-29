@@ -11,6 +11,8 @@ struct PlanDayView: View {
     let isPast: Bool
     /// Dinner first, then the day's other meals (`PlanDay.meals`).
     let meals: [PlanDay.Meal]
+    /// A planned meal with no recipe says why (`PlanDay.hint`).
+    let reading: LibraryReading
     let onOpen: (RecipeModel) -> Void
     let onCook: (RecipeModel) -> Void
     /// A free meal's Add: the recipe picker for that meal.
@@ -100,7 +102,7 @@ struct PlanDayView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(meal.label + (isPast ? ", cooked" : ""))
                 .accessibilityValue(dinnerTitle)
-                .accessibilityHint(PlanDay.hint(for: meal, isPast: isPast))
+                .accessibilityHint(PlanDay.hint(for: meal, isPast: isPast, reading: reading))
                 .accessibilityAddTraits(meal.recipe == nil ? [] : .isButton)
                 .accessibilityActions { menuItems(meal, plan: plan) }
                 .accessibilityIdentifier("plan.meal.Dinner")
@@ -221,7 +223,7 @@ struct PlanDayView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(meal.label + (isPast ? ", cooked" : ""))
-        .accessibilityHint(PlanDay.hint(for: meal, isPast: isPast))
+        .accessibilityHint(PlanDay.hint(for: meal, isPast: isPast, reading: reading))
         .accessibilityAddTraits(meal.recipe == nil ? [] : .isButton)
         .accessibilityActions { menuItems(meal, plan: plan) }
         .accessibilityIdentifier("plan.meal.\(meal.mealTime.rawValue)")

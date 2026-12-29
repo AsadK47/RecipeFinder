@@ -9,6 +9,10 @@ enum PlanWeek {
     enum Action: Equatable {
         /// A night from tonight on has no dinner: "Fill the week for me" deals the deck (Plan my week) for them.
         case fillTheWeek
+        /// The same button waiting: the deck needs the recipes, and they're still loading.
+        case waitForRecipes
+        /// The recipes couldn't be read, so there's nothing to deal and planned meals have no picture: load them again.
+        case tryAgain
         /// Every night ahead has a dinner, or the week has gone: nothing to fill.
         case none
     }
@@ -97,13 +101,18 @@ enum PlanWeek {
     }
 
     /// The main button for `weeksFromNow`'s `nights`: Fill the week for me shows exactly when the deck has a night to
-    /// deal (`PlanDeck.emptyDinnerDays`, which counts a weekly dinner's night as taken before its copy exists).
+    /// deal (`PlanDeck.emptyDinnerDays`, which counts a weekly dinner's night as taken before its copy exists) and the
+    /// library is read: a deck built before that has no dish, and would say every one had been dealt.
     static func action(
-        weeksFromNow offset: Int, nights: [Date], plans: [MealPlanModel], today: Date, calendar: Calendar = .current
+        weeksFromNow offset: Int, nights: [Date], plans: [MealPlanModel], reading: LibraryReading, today: Date,
+        calendar: Calendar = .current
     ) -> Action {
+        // Any week, full or gone: its planned meals can't open either.
+        if reading == .unread { return .tryAgain }
         guard offset >= 0 else { return .none }
         let empty = PlanDeck.emptyDinnerDays(week: nights, plans: plans, today: today, calendar: calendar)
-        return empty.isEmpty ? .none : .fillTheWeek
+        if empty.isEmpty { return .none }
+        return reading == .loading ? .waitForRecipes : .fillTheWeek
     }
 
     private static func month(_ offset: Int, today: Date, calendar: Calendar) -> Date? {

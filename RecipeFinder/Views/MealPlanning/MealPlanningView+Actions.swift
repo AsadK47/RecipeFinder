@@ -118,7 +118,8 @@ extension MealPlanningView {
     /// Weekly dinners count for nights not yet filled with their copies, so the deck never opens on a full week.
     var weekAction: PlanWeek.Action {
         PlanWeek.action(weeksFromNow: weeksFromNow, nights: shownNights,
-                        plans: shownPlansAll + mealPlanningManager.recurringMealPlans, today: Date())
+                        plans: shownPlansAll + mealPlanningManager.recurringMealPlans,
+                        reading: recipeStore.reading, today: Date())
     }
 
     func openPlanDeck() {
