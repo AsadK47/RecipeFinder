@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Groceries keeps up with the day · 594b27d7
+- For you: open the app in the morning and Groceries is already on today: "Use tomorrow" has become "Use today", and the cards for your plan and your kitchen follow the new day.
+- Behind the build: the new checks failed with the refresh switched off before passing with it on, and a review caught Plan's week strip relying on a refresh we had tidied away.
+
 ## 2026-12-28 · Juice of a lemon means a lemon · d43051ab
 - For you: when a recipe says "juice of 1 lemon" or "zest of 2 limes", Groceries now lists the lemons or limes to buy, with the right number.
 - Behind the build: the new checks failed on the old code before passing on the new, and reviews caught "juice of 2 lemons (6 tbsp.)" listing one lemon before it shipped.
