@@ -247,16 +247,19 @@ enum FreshHerb {
 }
 
 /// A pack says how many to buy, not which food: the import leaves "bag of frozen peas" as the name of "1 bag of frozen peas".
-/// Tins aren't here: `SoldInTins` reads them, and the import counts in them.
+/// Tins aren't here (`SoldInTins`), nor jars, pouches and cartons: they say how the food is kept, and without the word fresh olives
+/// at home would cover a jar of them, and the jar would get the fresh ones' use-by.
 enum SoldInPacks {
     /// Each spelling with the one it's counted in, so "bag" and "bags" add up.
     private static let packs = Dictionary(uniqueKeysWithValues: [
-        "bag", "bottle", "box", "carton", "jar", "pack", "packet", "pot", "pouch", "punnet", "sachet", "tub",
+        "bag", "bottle", "box", "pack", "packet", "pot", "punnet", "sachet", "tub",
     ].flatMap { pack in [(pack, pack), (UnitConversion.countUnitPlurals[pack] ?? pack + "s", pack)] })
-    /// Foods whose name opens with a pack word. "Pot of noodles" is a pot of them, so an "of" says otherwise.
-    private static let foodNames = #"packs?\s+cho[iy]|bottle\s+gourds?|pots?\s+(?:barley|noodles?|roasts?|stickers?|pies?)"#
+    /// Foods and tools whose name opens with a pack word. "Pot of noodles" is a pot of them, so an "of" says otherwise.
+    private static let foodNames = #"packs?\s+cho[iy]|bottle\s+(?:gourds?|openers?|masala)|box\s+graters?|pots?\s+(?:barley|noodles?|roasts?|stickers?|pies?|cheese|liquor|holders?|au)"#
     /// What may follow a pack and not be its food: "bag or 200g spinach", "pack each of".
-    private static let notFoods = "or|and|each|per|plus|to|for|in|with|size"
+    private static let notFoods = "or|and|each|per|plus|to|for|in|with|from|size|about|approx|approximately|x|containing|weighing|full of|six|eight|ten|twelve"
+    /// Nobody measures a pack by the spoon or cup: "2 tbsp bottle masala" is a spice mix.
+    private static let packSizeUnits: Set<String> = ["g", "kg", "oz", "lbs", "ml", "cl", "dl", "l"]
 
     private static let opening: NSRegularExpression? = {
         let words = packs.keys.sorted().joined(separator: "|")
@@ -265,16 +268,18 @@ enum SoldInPacks {
             + #")\s++(?:of\s++)?+(?:\([^)]*\)\s*+)?+(?!(?:"# + notFoods + #")\b)(?=\p{L})"#, options: .caseInsensitive)
     }()
 
-    /// 2 bags of "frozen peas" for 2 of "bags of frozen peas", and 500 g of them for 500 g of "bag frozen peas"; any other line as it is.
+    /// 2 bags of "frozen peas" for 2 of "bags of frozen peas", and 500 g of them for 500 g of "bag frozen peas"; "8 pack
+    /// burger buns" are 8 buns. Any other line as it is.
     static func counted(_ ingredient: Ingredient) -> Ingredient {
         let name = ingredient.writtenName
         let hasNoUnit = ingredient.unit.trimmed.isEmpty
-        guard hasNoUnit || [.weight, .volume].contains(UnitConversion.getUnitType(ingredient.unit)),
+        guard hasNoUnit || packSizeUnits.contains(RecipeShoppingList.canonicalUnitKey(ingredient.unit)),
               let match = opening?.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)),
               let whole = Range(match.range, in: name), let word = Range(match.range(at: 1), in: name),
               let pack = packs[name[word].lowercased()] else { return ingredient }
         let food = ingredient.renamed(String(name[whole.upperBound...]))
-        return hasNoUnit && ingredient.baseQuantity > 0 ? food.withAmount(ingredient.baseQuantity, unit: pack) : food
+        let isPackOfMany = ingredient.baseQuantity > 1 && name[word].lowercased() == "pack"
+        return hasNoUnit && ingredient.baseQuantity > 0 && !isPackOfMany ? food.withAmount(ingredient.baseQuantity, unit: pack) : food
     }
 }
 

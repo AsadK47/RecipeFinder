@@ -1435,7 +1435,7 @@ import Foundation
     }
 
     /// The pack is how many to buy, not part of the food's name.
-    @Test("A line counted in bags, jars or boxes lists the food in that many", arguments: [
+    @Test("A line counted in bags, boxes or packs lists the food in that many", arguments: [
         ("1 bag frozen peas", "Frozen Peas 1bag"),
         ("1 bag of frozen peas", "Frozen Peas 1bag"),
         ("2 bags frozen peas", "Frozen Peas 2bag"),
@@ -1448,20 +1448,24 @@ import Foundation
         ("1 pack bacon", "Bacon 1pack"),
         ("2 packs of puff pastry", "Puff Pastry 2pack"),
         ("2 boxes shortcrust pastry", "Shortcrust Pastry 2box"),
-        ("1 jar passata", "Passata 1jar"),
-        ("1 jar of pickled onions", "Pickled Onions 1jar"),
         ("1 punnet strawberries", "Strawberries 1punnet"),
         ("1 tub cream cheese", "Cream Cheese 1tub"),
-        ("1 carton coconut milk", "Coconut Milk 1carton"),
         ("1 bottle red wine", "Red Wine 1bottle"),
         ("1 pot double cream", "Double Cream 1pot"),
+        ("1 pot full-fat yoghurt", "Full-Fat Yoghurt 1pot"),
+        ("1 pot full fat yoghurt", "Full Fat Yoghurt 1pot"),
         ("2 sachets yeast", "Yeast 2sachet"),
-        ("2 pouches cooked rice", "Rice 2pouch"),
         ("1 pack noodles", "Noodles 1pack"),
         ("2 bags of noodles", "Noodles 2bag"),
         ("1 pot of noodles", "Noodles 1pot"),
+        ("1 medium bag salad", "Salad 1bag"),
+        ("1 big bag of ice", "Ice 1bag"),
+        // A pack of eight, not eight packs.
+        ("8 pack burger buns", "Burger Buns 8"),
+        ("12 pack eggs", "Eggs 12"),
         // The weight says how much, so the pack isn't needed.
         ("500g bag frozen peas", "Frozen Peas 500g"),
+        ("300ml pot double cream", "Double Cream 300ml"),
         ("2 x 400g bags frozen peas", "Frozen Peas 800g"),
         ("1 400g packet spaghetti", "Spaghetti 400g"),
         // No amount: one is enough.
@@ -1472,12 +1476,33 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("A saved line's bracket after the pack is its size")
+    func aSavedPackKeepsNoSize() {
+        #expect(listed("bag (500g) frozen peas", qty: 2) == ["Frozen Peas 2bag"])
+    }
+
     @Test("A pack word that's part of the food, or stands with no food, stays", arguments: [
         ("2 tea bags", "Tea Bags 2"),
         ("1 pack choi", "Pack Choi 1"),
         ("1 bottle gourd", "Bottle Gourd 1"),
         ("200g pot barley", "Pot Barley 200g"),
         ("2 pot noodles", "Pot Noodles 2"),
+        ("1 pot roast", "Pot Roast 1"),
+        ("8 pot stickers", "Pot Stickers 8"),
+        ("1 pot pie", "Pot Pie 1"),
+        ("1 box grater", "Box Grater 1"),
+        ("1 pack each of peas and beans", "Pack Each Of Peas And Beans 1"),
+        ("1 bag full of spinach", "Bag Full Of Spinach 1"),
+        ("1 box of six eggs", "Box Of Six Eggs 1"),
+        // Nobody measures a pack by the spoon or cup.
+        ("2 tbsp bottle masala", "Bottle Masala 1"),
+        ("2 cups pot liquor", "Pot Liquor 2cup"),
+        // These say how it's kept: a jar of olives isn't the fresh ones at home, and lasts a year.
+        ("1 jar of olives", "Jar Of Olives 1"),
+        ("200g jar garlic", "Jar Garlic 200g"),
+        ("450g jar bell peppers", "Jar Bell Peppers 450g"),
+        ("1 pouch tuna", "Pouch Tuna 1"),
+        ("1 carton orange juice", "Carton Orange Juice 1"),
         ("1 jar", "Jar 1"),
         ("1 bag or 200g spinach", "Bag Or 200G Spinach 1"),
         ("2 bagels", "Bagels 2"),
