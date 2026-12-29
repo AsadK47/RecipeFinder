@@ -1170,6 +1170,39 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
     }
 
+    @Test("An amount that's about right, or said in two measures, stays with its food", arguments: [
+        ("salt, about 1 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, approx. 1 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, approximately 1 to 2 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, roughly 200g onions", ["Salt 1", "Onions 200g"]),
+        ("salt, about 2 onions", ["Salt 1", "Onions 2"]),
+        ("salt, about half an onion", ["Salt 1", "Onion 1"]),
+        ("salt, about 3 cloves garlic", ["Salt 1", "Garlic 3clove"]),
+        ("salt, juice of about 2 lemons", ["Salt 1", "Lemons 2"]),
+        ("salt, 1 tsp/5 ml paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, 1/2 tsp / 2.5ml paprika, pepper", ["Salt 1", "Paprika 1", "Black Pepper 1"]),
+        ("salt, 1-2 tsp/5-10 ml paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, about 1 tbsp/15 ml olive oil", ["Salt 1", "Olive Oil 1"]),
+        ("salt, 200g/7oz onions", ["Salt 1", "Onions 200g"]),
+        ("salt, 1.3kg/3lb onions", ["Salt 1", "Onions 1300g"]),
+        // The first food's own amount.
+        ("butter, about 60g melted, salt", ["Butter 60g", "Salt 1"]),
+        ("butter, 60g/2oz melted, salt", ["Butter 60g", "Salt 1"]),
+        ("olive oil, 2 tbsp/30 ml, salt", ["Olive Oil 1", "Salt 1"]),
+        ("salt, 1 tsp/5 ml to taste, pepper", ["Salt 1", "Black Pepper 1"]),
+        // One food.
+        ("about 2 onions", ["Onions 2"]),
+        ("about 1 tsp paprika", ["Paprika 1"]),
+        ("approx 200g flour", ["Flour 200g"]),
+        ("paprika 1 tsp/5 ml", ["Paprika 1"]),
+        // A slash between foods is still "or".
+        ("salt, 1 tbsp olive oil/butter", ["Salt 1"]),
+    ])
+    func anApproximateOrDoubledAmountStaysWithItsFood(line: String, foods: [String]) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
+    }
+
     @Test("Half a bunch and a decimal weight scale before they round")
     func writtenWeightsScale() {
         let lines = RecipeShoppingList.items(from: ing("salt, half a bunch of spring onions, 1.3kg onions", qty: 0, unit: ""), scaleFactor: 4)

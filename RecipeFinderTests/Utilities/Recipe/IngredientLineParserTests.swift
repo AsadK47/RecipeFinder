@@ -53,6 +53,25 @@ import Foundation
         #expect(p.name == name)
     }
 
+    @Test("\"About\" and a second measure are dropped from around the amount", arguments: [
+        ("about 2 onions", 2.0, "", "onions"), ("About 1 tsp paprika", 1, "tsp", "paprika"), ("approx. 200g flour", 200, "g", "flour"),
+        ("approximately 1 1/2 cups milk", 1.5, "cup", "milk"), ("roughly ½ cup sugar", 0.5, "cup", "sugar"), ("around 2-3 carrots", 3, "", "carrots"),
+        ("~200 g flour", 200, "g", "flour"), ("▢ about 2 x 400g tins tomatoes", 800, "g", "tins tomatoes"),
+        ("ca. 200 g Mehl", 200, "g", "Mehl"), ("environ 200 g de farine", 200, "g", "farine"),
+        ("flour, about 200g", 200, "g", "flour"), ("butter, about 60g melted", 60, "g", "butter, melted"),
+        ("paprika 1 tsp/5 ml", 1, "tsp", "paprika"), ("olive oil 2 tbsp/30 ml, warmed", 2, "tbsp", "olive oil , warmed"),
+        ("1 tsp/2½ ml salt", 1, "tsp", "salt"), ("1-2 tsp/5-10 ml salt", 2, "tsp", "salt"),
+        // Not an amount after it, or another word.
+        ("about a handful of basil", 0, "", "about a handful of basil"), ("roughly chopped parsley", 0, "", "roughly chopped parsley"),
+        ("2 salmon fillets, about 150g each", 2, "", "salmon fillets, about 150g each"),
+    ])
+    func approximateAndDoubledAmounts(input: String, quantity: Double, unit: String, name: String) {
+        let p = IngredientLineParser.parse(input)
+        #expect(p.quantity == quantity)
+        #expect(p.unit == unit)
+        #expect(p.name == name)
+    }
+
     // Builder 2026-11-29: "8 cloves" (the spice) read as 8 × clove with no name, so the ingredients box dropped it.
     @Test("A unit word with nothing after it is the name", arguments: [
         ("8 cloves", 8.0, "8", "cloves"),
