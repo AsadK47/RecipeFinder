@@ -320,6 +320,17 @@ import Foundation
         #expect(Set(list.items.map(\.name)) == ["Salt", "Black Pepper"])
     }
 
+    @Test("A collection reads the amount a saved line still opens with, and adds it up with a counted one")
+    func aCollectionReadsASavedApproximateAmount() throws {
+        let list = try makeList([])
+        list.addIngredients(from: [
+            TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 0, unit: "", name: "about 2 onions")]),
+            TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 3, unit: "", name: "onions")]),
+        ])
+        #expect(list.items.map(\.name) == ["Onions"])
+        #expect(list.items.map(\.quantity) == [5])
+    }
+
     /// The names a collection of one-ingredient recipes lists.
     private func collectionNames(_ foods: [String]) throws -> [String] {
         let list = try makeList([])

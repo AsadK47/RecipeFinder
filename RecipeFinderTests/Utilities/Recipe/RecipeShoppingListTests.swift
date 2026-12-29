@@ -1205,6 +1205,26 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
     }
 
+    /// Recipes saved before the import read "about" keep the whole line as their food's name, with no amount.
+    @Test("A saved line that still opens with about lists its food and amount", arguments: [
+        ("about 2 onions", ["Onions 2"]), ("About 2 Onions", ["Onions 2"]), ("approx. 3 eggs", ["Eggs 3"]), ("~2 carrots", ["Carrots 2"]),
+        ("roughly 2-3 tomatoes", ["Tomatoes 3"]), ("about 1/2 cucumber", ["Cucumber 1"]), ("about 1½ cucumbers", ["Cucumbers 2"]),
+        ("about 2 onions, salt", ["Onions 2", "Salt 1"]),
+        // Which food, or what size: not how many.
+        ("about 70% dark chocolate", ["About 70% Dark Chocolate 1"]),
+    ])
+    func aSavedApproximateAmountIsRead(name: String, foods: [String]) {
+        #expect(listed(name) == foods)
+    }
+
+    @Test("A saved line that opens with about scales, and keeps an amount it already has")
+    func aSavedApproximateAmountScales() {
+        let onions = RecipeShoppingList.items(from: ing("about 2 onions", qty: 0, unit: ""), scaleFactor: 3)
+        #expect(onions.map(\.name) == ["Onions"])
+        #expect(onions.map(\.quantity) == [6])
+        #expect(RecipeShoppingList.items(from: ing("about 2 onions", qty: 5, unit: "")).map(\.quantity) == [5])
+    }
+
     @Test("Half a kilo written .5 kg lists as half a kilo", arguments: [
         (".5 kg flour", ["Flour 500g"]), ("about .5 kg flour", ["Flour 500g"]), ("flour .5kg", ["Flour 500g"]),
         ("salt, .5 kg onions", ["Salt 1", "Onions 500g"]), ("salt, .5 tsp paprika", ["Salt 1", "Paprika 1"]),
