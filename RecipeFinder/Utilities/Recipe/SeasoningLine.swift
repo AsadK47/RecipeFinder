@@ -48,7 +48,7 @@ enum SeasoningLine {
     private static let counted = Set(([garlic, "bay leaf", "bay leaves"] + produce).map { IngredientWordMatcher.words(in: $0) })
     /// What each food is bought in besides pieces and spoonfuls, by canonical token: "grams" and "pound" count too.
     private static let units: [[String]: Set<String>] = {
-        let listed = [(produce, produceUnits), (staples + herbs, measuredUnits)]
+        let listed = [(produce, produceUnits), (staples + herbs + ["coriander"], measuredUnits)]
         return Dictionary(listed.flatMap { names, units in names.map { (IngredientWordMatcher.words(in: $0), units) } }, uniquingKeysWith: { first, _ in first })
     }()
     private static let produceUnits: Set<String> = ["bunch", "g", "kg", "oz", "lbs"]
@@ -136,7 +136,7 @@ enum SeasoningLine {
                 seasonings.append((food.written, food.count, food.unit, food.leads))
                 continue
             }
-            // "1 tsp sugar, 100g sugar" is 100 g to buy.
+            // "Salt, 1 tsp sugar, 100g sugar" is 100 g to buy.
             if seasonings[place].count == nil, food.count != nil { (seasonings[place].count, seasonings[place].unit, seasonings[place].leads) = (food.count, food.unit, false) }
             // The zest of one lemon and the juice of two come from two.
             if let first = seasonings[place].count, let count = food.count, seasonings[place].unit == food.unit { seasonings[place].count = max(first, count) }
@@ -157,7 +157,8 @@ enum SeasoningLine {
         guard opening.contains(where: ",;&+".contains) || !joiners.isDisjoint(with: IngredientWordMatcher.words(in: opening)),
               let foods = seasonings(in: written) else { return false }
         // An amount alone in its clause measures the food before it: "butter, 2 cups, 100g sugar".
-        let isAlone = opening.last { !$0.isWhitespace }.map(",;".contains) == true && following.first { !$0.isWhitespace }.map(",;".contains) == true
+        let isAlone = opening.last { !$0.isWhitespace }.map(",;".contains) == true
+            && following.range(of: #"^[\s.]*(?:[,;&+–—-]|(?:and|plus)\b)"#, options: [.regularExpression, .caseInsensitive]) != nil
         if !isAlone, foods.dropFirst().contains(where: { $0.count != nil && !$0.unit.isEmpty }) { return true }
         // Past the start of a range ("salt, 1 to"), nothing may stand between the joiner and the amount.
         let clause = opening.split(omittingEmptySubsequences: false) { ",;&+".contains($0) }.last ?? ""
@@ -281,7 +282,8 @@ enum SeasoningLine {
             // The kind first, as a line of its own says it: "butter (unsalted)" is Unsalted Butter.
             var words = others.filter(describingWords.contains) + phrase + (isInCloves ? ["cloves"] : isInHeads ? ["head"] : [])
             var word = [dried, ground, "fresh"].first(where: others.contains)
-            if word == nil, let lead, lead.kind == kind {
+            // "Dried thyme, 1 bunch mint": what has a bunch or weight of its own isn't the jar.
+            if word == nil, said == nil, let lead, lead.kind == kind {
                 word = lead.word
                 words.insert(lead.word, at: 0)
             }

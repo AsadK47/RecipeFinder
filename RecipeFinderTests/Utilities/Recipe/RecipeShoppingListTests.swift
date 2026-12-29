@@ -1154,6 +1154,17 @@ import Foundation
         ("200g butter, 100g sugar", ["Butter 200g", "Sugar 100g"]),
         ("butter 200g, sugar 100g", ["Butter 200g", "Sugar 100g"]),
         ("salt, 1 tsp sugar, 100g sugar", ["Salt 1", "Sugar 100g"]),
+        ("salt, 2 dl olive oil", ["Salt 1", "Olive Oil 2dl"]),
+        ("salt, 5 cl lime juice", ["Salt 1", "Lime Juice 5cl"]),
+        ("salt, half a stick of butter", ["Salt 1", "Butter 1stick"]),
+        ("salt, 1 bunch coriander", ["Salt 1", "Coriander 1bunch"]),
+        ("ground cumin, 1 bunch coriander, salt", ["Ground Cumin 1", "Coriander 1bunch", "Salt 1"]),
+        ("butter, 2 cups & 100g sugar, salt", ["Butter 2cup", "Sugar 100g", "Salt 1"]),
+        ("butter, 2 cups and 100g sugar, salt", ["Butter 2cup", "Sugar 100g", "Salt 1"]),
+        ("olive oil, 60 ml + 100g sugar, salt", ["Olive Oil 60ml", "Sugar 100g", "Salt 1"]),
+        ("butter, 2 cups., 100g sugar", ["Butter 2cup", "Sugar 100g"]),
+        ("dried thyme, 1 bunch mint, salt", ["Dried Thyme 1", "Mint 1bunch", "Salt 1"]),
+        ("dried thyme, 1 tsp mint, salt", ["Dried Thyme 1", "Dried Mint 1", "Salt 1"]),
     ] as [(String, [String])])
     func aLaterFoodKeepsItsMeasure(line: String, foods: [String]) {
         let parsed = IngredientLineParser.parse(line)
