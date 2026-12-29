@@ -27,6 +27,11 @@ struct IngredientAmountGapsTests {
         #expect(!ingredient("flour", 300).isMissingAmount)
     }
 
+    @Test("A saved line that says its amount after about is not a gap", arguments: ["about 2 onions", "approx. 200g flour"])
+    func savedAboutLineIsNotMissing(name: String) {
+        #expect(!ingredient(name, 0).isMissingAmount)
+    }
+
     @Test("Mostly missing when at least half the ingredients lack a needed amount")
     func mostlyMissingThreshold() {
         let half = [ingredient("flour", 0), ingredient("sugar", 100)]

@@ -318,6 +318,44 @@ struct IngredientLineTextTests {
         #expect(IngredientLineText.editorLine(for: ingredient) == expected)
     }
 
+    // MARK: - A saved line that keeps its amount in the name
+
+    /// Imports before 2026-12-28 kept "about 2 onions" whole as the name, with no amount. Typed, or Xcode gives up on the list's type.
+    private static let savedAboutLines: [(name: String, scale: Double, line: String)] = [
+        ("about 2 onions", 3, "6 Onions"), ("About 2 onions, sliced", 2, "4 Onions, sliced"), ("~2 carrots", 0.5, "1 Carrots"),
+        ("approx. 3 eggs", 2, "6 Eggs"), ("about 200g flour", 2, "400 g Flour"), ("roughly 2-3 tomatoes", 2, "6 Tomatoes"),
+        ("about 1½ cucumbers", 2, "3 Cucumbers"), ("about 1 and 1/2 onions", 2, "3 Onions"), ("about 3 or so onions", 2, "6 Onions"),
+        // The note in brackets is the cook's: it stays.
+        ("about 2 onions (red), sliced", 3, "6 Onions, sliced (red)"), ("about 2 (14 oz) cans tomatoes", 2, "4 can Tomatoes (14 oz)"),
+        // At the recipe's own servings the line reads as saved.
+        ("about 2 onions", 1, "About 2 onions"), ("about 2 onions (red), sliced", 1, "About 2 onions (red), sliced"),
+        // A number that says which food, or its size, isn't how many.
+        ("about 80/20 ground beef", 3, "About 80/20 ground beef"), ("about 12in baguette", 3, "About 12in baguette"),
+        ("about 70% dark chocolate", 3, "About 70% dark chocolate"), ("about 5cm piece ginger", 3, "About 5cm piece ginger"),
+        ("roughly chopped parsley", 3, "Roughly chopped parsley"), ("onions, about 2", 3, "Onions, about 2"), ("about 2", 3, "About 2"),
+    ]
+
+    @Test("A saved line that opens with about scales as Groceries does", arguments: savedAboutLines)
+    func savedAboutLineScales(name: String, scale: Double, line: String) {
+        let saved = Ingredient(baseQuantity: 0, unit: "", name: name)
+        #expect(IngredientLineText.line(for: saved, scaleFactor: scale, system: .metric) == line)
+    }
+
+    @Test("A saved line that has its own amount keeps its name when it scales")
+    func savedAboutLineWithAnAmount() {
+        let saved = Ingredient(baseQuantity: 2, unit: "tbsp", name: "around the world spice mix")
+        #expect(IngredientLineText.line(for: saved, scaleFactor: 2, system: .metric) == "4 tbsp Around the world spice mix")
+    }
+
+    @Test("The recipe row shows the scaled food without its old amount, and keeps its id")
+    func shownIngredientDropsTheOldAmount() {
+        let saved = Ingredient(baseQuantity: 0, unit: "", name: "about 2 onions, sliced")
+        let shown = IngredientLineText.shown(saved, scaleFactor: 3)
+        #expect(shown.displayParts.name == "Onions")
+        #expect(shown.displayParts.note == "sliced")
+        #expect(shown.id == saved.id)
+    }
+
     @Test("The amount-estimate prompt reads the written amount")
     func estimatePromptAmount() throws {
         let request = try #require(AmountEstimateRequest(recipeName: "Soup", servings: 2, ingredients: [
