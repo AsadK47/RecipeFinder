@@ -164,7 +164,7 @@ import Foundation
 
     @Test func anEmptyNightAheadOffersFillTheWeek() {
         let soup = recipe("Soup")
-        #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: [plan(soup, on: 0)], today: now,
+        #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: [plan(soup, on: 0)], reading: .read, today: now,
                                 calendar: cal) == .fillTheWeek)
     }
 
@@ -173,27 +173,47 @@ import Foundation
     @Test func aFullWeekAheadOffersNothing() {
         let soup = recipe("Soup")
         let plans = [plan(soup, on: 0), plan(soup, on: 1)]
-        #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: plans, today: now, calendar: cal) == .none)
+        #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: plans, reading: .read, today: now, calendar: cal) == .none)
     }
 
     @Test func aWeeklyDinnerFillsItsNight() {
         let soup = recipe("Soup")
         // Sunday's dinner repeats from last Sunday; its copy isn't made yet, but the night is still taken.
         let plans = [plan(soup, on: 0), plan(soup, on: -6, recurring: true)]
-        #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: plans, today: now, calendar: cal) == .none)
+        #expect(PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: plans, reading: .read, today: now, calendar: cal) == .none)
     }
 
     @Test func lastWeekOffersNothing() {
-        #expect(PlanWeek.action(weeksFromNow: -1, nights: nights(-1), plans: [], today: now, calendar: cal) == .none)
+        #expect(PlanWeek.action(weeksFromNow: -1, nights: nights(-1), plans: [], reading: .read, today: now, calendar: cal) == .none)
     }
 
     @Test func aFullWeekLaterOffersNothing() {
         let soup = recipe("Soup")
         let plans = (2...8).map { plan(soup, on: $0) }
-        #expect(PlanWeek.action(weeksFromNow: 1, nights: nights(1), plans: plans, today: now, calendar: cal) == .none)
+        #expect(PlanWeek.action(weeksFromNow: 1, nights: nights(1), plans: plans, reading: .read, today: now, calendar: cal) == .none)
     }
 
     @Test func anEmptyNightNextWeekOffersFillTheWeek() {
-        #expect(PlanWeek.action(weeksFromNow: 1, nights: nights(1), plans: [], today: now, calendar: cal) == .fillTheWeek)
+        #expect(PlanWeek.action(weeksFromNow: 1, nights: nights(1), plans: [], reading: .read, today: now, calendar: cal) == .fillTheWeek)
+    }
+
+    /// Before the library is read the deck has no dish to deal, and would open on "That's every dish for now".
+    @Test func aWeekWaitsForTheRecipesToLoad() {
+        let soup = recipe("Soup")
+        let full = [plan(soup, on: 0), plan(soup, on: 1)]
+        let action = { (plans: [MealPlanModel]) in
+            PlanWeek.action(weeksFromNow: 0, nights: nights(), plans: plans, reading: .loading, today: now, calendar: cal)
+        }
+        #expect(action([]) == .waitForRecipes)
+        #expect(action(full) == .none)
+    }
+
+    @Test("An unread library offers Try again on any week", arguments: [-1, 0, 1])
+    func anUnreadLibraryOffersTryAgain(week: Int) {
+        let soup = recipe("Soup")
+        for plans in [[], (0...8).map { plan(soup, on: $0) }] {
+            #expect(PlanWeek.action(weeksFromNow: week, nights: nights(week), plans: plans, reading: .unread, today: now,
+                                    calendar: cal) == .tryAgain)
+        }
     }
 }

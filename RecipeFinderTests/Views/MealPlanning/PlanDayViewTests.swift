@@ -18,10 +18,11 @@ import ViewInspector
     }
 
     private func view(_ plans: [MealPlanModel], recipes: [RecipeModel] = [], isPast: Bool = false,
-                      box: Box = Box()) -> PlanDayView {
+                      reading: LibraryReading = .read, box: Box = Box()) -> PlanDayView {
         PlanDayView(
             dinnerTitle: "Saturday's dinner", isPast: isPast,
             meals: PlanDay.meals(on: date, plans: plans, recipes: recipes, isPast: isPast),
+            reading: reading,
             onOpen: { _ in }, onCook: { _ in }, onAdd: { box.added = $0 }, onMoveTo: { _ in },
             onToggleRecurring: { _ in }, onEditReminder: { _ in }, onRemoveReminder: { _ in }, onTakeOff: { _ in }
         )
@@ -51,5 +52,31 @@ import ViewInspector
         #expect((try? inspected.find(viewWithAccessibilityIdentifier: "plan.add.Dinner")) == nil)
         #expect((try? inspected.find(viewWithAccessibilityIdentifier: "plan.add.Breakfast")) == nil)
         _ = try inspected.find(text: "No dinner")
+    }
+
+    @Test("Every planned meal says the recipes are still loading, not gone", arguments: [MealTime.dinner, .breakfast])
+    func aMealBeforeItsRecipeLoadsIsNotGone(mealTime: MealTime) throws {
+        let plan = MealPlanModel(recipeId: UUID(), recipeName: "Porridge", date: date, mealTime: mealTime)
+        let meal = try view([plan], reading: .loading).inspect()
+            .find(viewWithAccessibilityIdentifier: "plan.meal.\(mealTime.rawValue)")
+        #expect(try meal.accessibilityHint().string().hasPrefix("Your recipes are still loading."))
+    }
+
+    // MARK: - The week's button
+
+    @Test func anUnreadLibraryLoadsAgainFromPlan() throws {
+        var tapped: [String] = []
+        let action = PlanMainAction(action: .tryAgain, onFill: { tapped.append("fill") }, onTryAgain: { tapped.append("load") })
+        _ = try action.inspect().find(text: "Couldn't load your recipes")
+        try action.inspect().find(button: "Try again").tap()
+        #expect(tapped == ["load"])
+    }
+
+    @Test func fillTheWeekWaitsWhileRecipesLoad() throws {
+        let button = { (action: PlanWeek.Action) in
+            try PlanMainAction(action: action, onFill: {}, onTryAgain: {}).inspect().find(ViewType.Button.self)
+        }
+        #expect(try button(.waitForRecipes).isDisabled())
+        #expect(try !button(.fillTheWeek).isDisabled())
     }
 }

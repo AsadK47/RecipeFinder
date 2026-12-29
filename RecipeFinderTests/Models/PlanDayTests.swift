@@ -219,15 +219,28 @@ import Foundation
                 .first { $0.mealTime == plan.mealTime } ?? PlanDay.Meal(mealTime: .dinner, plan: nil, recipe: nil)
         }
 
-        #expect(PlanDay.hint(for: meal(plan(pasta, on: day(3)), [pasta]), isPast: true) == "Opens the recipe.")
-        #expect(PlanDay.hint(for: meal(plan(pasta, on: day(3)), [pasta]), isPast: false)
+        #expect(PlanDay.hint(for: meal(plan(pasta, on: day(3)), [pasta]), isPast: true, reading: .read) == "Opens the recipe.")
+        #expect(PlanDay.hint(for: meal(plan(pasta, on: day(3)), [pasta]), isPast: false, reading: .read)
                 == "Opens the recipe. Use actions to cook it, move it, repeat it weekly, set a reminder or take it off the plan.")
-        #expect(PlanDay.hint(for: meal(weekly, [curry]), isPast: false)
+        #expect(PlanDay.hint(for: meal(weekly, [curry]), isPast: false, reading: .read)
                 == "Opens the recipe. Use actions to cook it, stop it repeating, set a reminder or take it off and stop it repeating.")
-        #expect(PlanDay.hint(for: meal(reminded, [pasta]), isPast: false)
+        #expect(PlanDay.hint(for: meal(reminded, [pasta]), isPast: false, reading: .read)
                 == "Opens the recipe. Use actions to cook it, repeat it weekly, change its reminder, remove its reminder or take it off the plan.")
-        #expect(PlanDay.hint(for: meal(plan(pasta, on: day(3)), []), isPast: false)
+        #expect(PlanDay.hint(for: meal(plan(pasta, on: day(3)), []), isPast: false, reading: .read)
                 == "This recipe is no longer in your library. Use actions to move it, repeat it weekly, set a reminder or take it off the plan.")
+    }
+
+    /// A missing recipe is only gone once the library has been read.
+    @Test("A planned meal with no recipe yet says why", arguments: [
+        (LibraryReading.loading, "Your recipes are still loading."), (.unread, "Your recipes couldn't be loaded."),
+        (.read, "This recipe is no longer in your library.")
+    ])
+    func hintSaysWhyTheRecipeIsMissing(reading: LibraryReading, hint: String) {
+        let pasta = recipe("Pasta")
+        let missing = PlanDay.Meal(mealTime: .dinner, plan: plan(pasta, on: day(3)), recipe: nil)
+        let found = PlanDay.Meal(mealTime: .dinner, plan: plan(pasta, on: day(3)), recipe: pasta)
+        #expect(PlanDay.hint(for: missing, isPast: true, reading: reading) == hint)
+        #expect(PlanDay.hint(for: found, isPast: true, reading: reading) == "Opens the recipe.")
     }
 
     @Test func onlyOneOffDinnersAheadMove() {
