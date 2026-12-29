@@ -330,6 +330,9 @@ struct IngredientLineTextTests {
         ("about 2 onions (red (big)), sliced", 3, "6 Onions, sliced (red (big))"), ("about 2 onions (red", 3, "6 Onions (red"),
         ("about 200g or so flour", 3, "600 g Flour"), ("about 1 and 1/2kg beef", 2, "3 kg Beef"),
         ("about 2 to 3 tbsp stock", 2, "6 tbsp Stock"), ("about 2 onions, or so", 3, "6 Onions"),
+        // How big to cut it, or how thick, is the same for any amount.
+        ("about 500g chicken thighs, cut into 1-inch pieces", 2, "1000 g Chicken thighs, cut into 1-inch pieces"),
+        ("about 2 steaks (2.5 cm thick)", 2, "4 Steaks (2.5 cm thick)"), ("about 4 8 inch tortillas", 2, "About 4 8 inch tortillas"),
         // At the recipe's own servings the line reads as saved.
         ("about 2 onions", 1, "About 2 onions"), ("about 2 onions (red), sliced", 1, "About 2 onions (red), sliced"),
         // A number that says which food, or its size, isn't how many.
@@ -337,6 +340,7 @@ struct IngredientLineTextTests {
         ("about 93/7 ground beef", 3, "About 93/7 ground beef"), ("about 12 inch baguette", 3, "About 12 inch baguette"),
         ("about 6 inches flour tortillas", 3, "About 6 inches flour tortillas"), ("about 6-8 inch tortillas", 3, "About 6-8 inch tortillas"),
         ("about 4 8in tortillas", 3, "About 4 8in tortillas"), ("about 12 16/20 prawns", 3, "About 12 16/20 prawns"),
+        ("about 1 1/2 to 2 cups stock", 3, "About 1 1/2 to 2 cups stock"), ("about 180 degree water", 3, "About 180 degree water"),
         ("about 5 spice powder", 3, "About 5 spice powder"), ("about 12 month aged cheddar", 3, "About 12 month aged cheddar"),
         // A second number the scaling would leave behind: the whole line stays, so the two never disagree.
         ("about 1 or 2 onions", 3, "About 1 or 2 onions"), ("about 1 and a half cups milk", 3, "About 1 and a half cups milk"),
