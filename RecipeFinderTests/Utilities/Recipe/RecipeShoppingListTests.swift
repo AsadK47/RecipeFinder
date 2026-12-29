@@ -1212,6 +1212,8 @@ import Foundation
         ("about 2 onions, salt", ["Onions 2", "Salt 1"]),
         // Which food, or what size: not how many.
         ("about 70% dark chocolate", ["About 70% Dark Chocolate 1"]),
+        // No food left to list: the line stays as saved.
+        ("about 2", ["About 2 1"]), ("about 2 (onions)", ["About 2 (Onions) 1"]),
     ])
     func aSavedApproximateAmountIsRead(name: String, foods: [String]) {
         #expect(listed(name) == foods)
@@ -1233,13 +1235,14 @@ import Foundation
         ("about onions, salt", 200, "g", ["Onions 200g", "Salt 1"]),
         // Which food, or how it's cut: not the amount's "about".
         ("about 70% dark chocolate", 100, "g", ["About 70% Dark Chocolate 100g"]),
+        ("about 5-spice powder", 200, "g", ["About 5-Spice Powder 200g"]),
     ])
     func aSavedNameDropsTheAboutOfItsAmount(name: String, quantity: Double, unit: String, foods: [String]) {
         #expect(listed(name, qty: quantity, unit: unit) == foods)
     }
 
     @Test("A cut that opens with roughly isn't an amount", arguments: [
-        "roughly chopped parsley", "roughly torn basil", "Roughly cut carrots", "roughly mashed potatoes",
+        "roughly chopped parsley", "roughly torn basil", "Roughly cut carrots", "roughly chop parsley", "roughly mashed potatoes",
     ])
     func aRoughCutIsKept(name: String) {
         let saved = ing(name, qty: 200, unit: "g")

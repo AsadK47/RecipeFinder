@@ -326,9 +326,10 @@ import Foundation
         list.addIngredients(from: [
             TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 0, unit: "", name: "about 2 onions")]),
             TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 3, unit: "", name: "onions")]),
+            TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 200, unit: "g", name: "about flour")]),
         ])
-        #expect(list.items.map(\.name) == ["Onions"])
-        #expect(list.items.map(\.quantity) == [5])
+        #expect(list.items.map(\.name) == ["Onions", "Flour"])
+        #expect(list.items.map(\.quantity) == [5, 200])
     }
 
     /// The names a collection of one-ingredient recipes lists.
