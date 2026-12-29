@@ -104,6 +104,8 @@ struct ShelfLifeTests {
         ("Raisins", 180), ("Golden Sultanas", 180), ("Prunes", 180), ("Mixed Dried Berries", 180), ("Dried Mushrooms And Raisins", 180),
         ("Dried Apricots, Chopped", 180), ("Apples (Dried)", 180), ("Pitted Prunes", 180), ("Large Dried Shiitake Mushrooms", 365),
         ("Raisins And Dried Apples", 180), ("500 g Raisins", 180), ("Soft Dried Apricots", 180),
+        ("Dried Whole Apricots", 180), ("Dried Red Cranberries", 180), ("Dried Extra Large Mushrooms", 365), ("Natural Dried Apricots", 180),
+        ("Apricots Dried", 180), ("Mushrooms Dried", 365), ("Dried Cranberries Or Raisins", 180), ("Dried Apricots And Plain Raisins", 180),
         ("Dried Porcini", 365), ("Dried Shiitake Mushrooms", 365), ("Dried Wild Mushrooms", 365), ("Dried Mushrooms", 365),
     ] as [(String, Int)])
     func driedFruitAndMushroomsKeepForMonths(name: String, days: Int) {
@@ -130,7 +132,8 @@ struct ShelfLifeTests {
         "Dried Porcini And Mushrooms", "Raisins & Apples", "Apples & Pears, Dried", "Apples/Pears, Dried", "Strawberries, Sliced, Dried",
         "Mushrooms, Sliced, Dried", "Mushrooms Washed & Dried", "Figs (Dried Or Fresh)",
         "Half-Dried Figs", "Mushrooms Sliced And Dried", "Mushrooms, Sliced & Dried", "Strawberries & Dried", "Apples, Dried Pears",
-        "Fresh Apricots And Dried Cranberries", "Mushrooms And Dried Mushrooms", "Semi-Dried Mushrooms", "Dried Apples With Strawberries",
+        "Fresh Apricots And Dried Cranberries", "Mushrooms And Dried Mushrooms", "Semi-Dried Mushrooms", "Dried Apples With Strawberries", "Strawberries (& Dried)",
+        "Mushrooms Sliced Dried", "Mushrooms & Dried", "Dried Figs Or Strawberries",
     ])
     func maybeFreshBesideDriedKeepsForDays(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 7)
