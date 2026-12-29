@@ -218,6 +218,16 @@ struct TextRecipeParserDecimalTests {
         #expect(result?.instructions == ["Mix everything into a dough.", "Roll it out until it is", ".5 cm thick."])
     }
 
+    @Test("A line whose stray dot comes before a step number or a size stays in the method", arguments: [
+        ".1 Preheat the oven to 180C.", ".25 inch thick and cut into rounds.", ".5 centimetres wide.", ".5 hours before baking."
+    ])
+    func aLeadingPointInAStep(step: String) {
+        let result = TextRecipeParser.parse("Banana Bread\n200 g flour\n2 bananas\nMash and bake.\n\(step)")
+
+        #expect(result?.ingredients == ["200 g flour", "2 bananas"])
+        #expect(result?.instructions == ["Mash and bake.", step])
+    }
+
     @Test("Decimal amounts aren't stripped as numbered-list markers")
     func decimalAmountsSurvive() {
         let text = """
