@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Minced beef lists as mince · 00bc5f6a
+- For you: a line such as "500g minced beef" or "500g lamb, minced" now goes on Groceries as Ground Beef or Ground Lamb, so you buy the right thing.
+- Behind the build: we compared the old and new code on 4,659 lines, and two reviews caught cooked chicken listed as raw mince and mince at home matching ground cinnamon before it shipped.
+
 ## 2026-12-29 · Finely chopped onion adds up with onions · 01c4f58f
 - For you: a line such as "1 finely chopped onion", "100g roughly chopped walnuts" or "2 lightly beaten eggs" now goes on Groceries as the food itself, so it adds up with your other recipes.
 - Behind the build: we compared the old and new code on more than 19,000 lines, and two reviews caught "finely minced beef" turning into plain beef before it shipped.
