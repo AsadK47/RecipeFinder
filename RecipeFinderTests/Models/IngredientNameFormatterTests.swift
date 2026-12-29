@@ -61,6 +61,10 @@ struct IngredientNameFormatterTests {
         ("freshly ground black pepper", "Freshly Ground Black Pepper"),
         ("freshly squeezed lemon juice", "Freshly Squeezed Lemon Juice"),
         ("very cold water", "Very Cold Water"),
+        ("finely - chopped onion", "Onion"),
+        ("finely sliced/smoked salmon", "Finely Sliced/Smoked Salmon"),
+        ("fresh-frozen peas", "Fresh-Frozen Peas"),
+        ("finely minced beef", "Finely Minced Beef"),
     ])
     func howFinelyIsNotTheName(input: String, expected: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)

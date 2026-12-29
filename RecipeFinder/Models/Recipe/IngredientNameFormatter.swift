@@ -418,8 +418,7 @@ struct IngredientNameFormatter {
         for index in words.indices {
             let parts = plainWord(words[index]).split(whereSeparator: { "/&-–".contains($0) }).map(String.init)
             let rest = parts.drop(while: IngredientDescriptors.degrees.contains)
-            // A bare "-" has no parts and says nothing of the food.
-            guard !parts.isEmpty, index > words.startIndex || rest.count < parts.count else { return nil }
+            guard index > words.startIndex || rest.count < parts.count else { return nil }
             guard !rest.isEmpty else { continue }
             let food = words[(index + 1)...].joined(separator: " ")
             return rest.allSatisfy { isDescriptorOrJoiner($0) && !isSold(food, as: $0) } ? index + 1 : nil
