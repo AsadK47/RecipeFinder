@@ -1185,6 +1185,8 @@ import Foundation
         ("salt, about 1 tbsp/15 ml olive oil", ["Salt 1", "Olive Oil 1"]),
         ("salt, 200g/7oz onions", ["Salt 1", "Onions 200g"]),
         ("salt, 1.3kg/3lb onions", ["Salt 1", "Onions 1300g"]),
+        ("salt, 1.3kg/2lb 14oz onions", ["Salt 1", "Onions 1300g"]),
+        ("salt, 200g/about 7oz onions", ["Salt 1", "Onions 200g"]),
         // The first food's own amount.
         ("butter, about 60g melted, salt", ["Butter 60g", "Salt 1"]),
         ("butter, 60g/2oz melted, salt", ["Butter 60g", "Salt 1"]),

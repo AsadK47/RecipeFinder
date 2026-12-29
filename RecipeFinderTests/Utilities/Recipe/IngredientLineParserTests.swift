@@ -61,8 +61,13 @@ import Foundation
         ("flour, about 200g", 200, "g", "flour"), ("butter, about 60g melted", 60, "g", "butter, melted"),
         ("paprika 1 tsp/5 ml", 1, "tsp", "paprika"), ("olive oil 2 tbsp/30 ml, warmed", 2, "tbsp", "olive oil , warmed"),
         ("1 tsp/2½ ml salt", 1, "tsp", "salt"), ("1-2 tsp/5-10 ml salt", 2, "tsp", "salt"),
+        ("About 2 onions", 2, "", "onions"), ("onions 500g/1lb 2oz", 500, "g", "onions"), ("500g/1lb 2oz onions", 500, "g", "onions"),
+        ("paprika 1 tsp/5ml/5g", 1, "tsp", "paprika"), ("1 tsp/2,5 ml paprika", 1, "tsp", "paprika"), ("1 cup/about 200g sugar", 1, "cup", "sugar"),
         // Not an amount after it, or another word.
         ("about a handful of basil", 0, "", "about a handful of basil"), ("about 70% dark chocolate", 0, "", "about 70% dark chocolate"),
+        ("about 70 percent dark chocolate", 0, "", "about 70 percent dark chocolate"), ("about 1½% milk", 0, "", "about 1 1/2 % milk"),
+        ("about 5 to 10% fat mince", 0, "", "about 5 to 10% fat mince"), ("about 5cm piece ginger", 0, "", "about 5cm piece ginger"),
+        ("milk 200ml/200g yoghurt", 200, "ml", "milk /200g yoghurt"),  // two foods, not one amount twice
         ("roughly chopped parsley", 0, "", "roughly chopped parsley"),
         ("2 salmon fillets, about 150g each", 2, "", "salmon fillets, about 150g each"),
     ])
