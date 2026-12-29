@@ -114,12 +114,8 @@ enum IngredientLineParser {
             quantityText = formatted(packSize * Double(packCount))
         }
 
-        // 8. Name = remainder (keep commas/prep notes); drop a leading "of" ("de", "di", "d'" in FR/ES/IT/PT).
-        var name = afterUnit.trimmingCharacters(in: .whitespaces)
-        name = name.replacingOccurrences(of: #"^of\s+"#, with: "", options: [.regularExpression, .caseInsensitive])
-        // Lower-case only, so brands keep their words: "De Cecco spaghetti", "d'Anjou pears".
-        name = name.replacingOccurrences(of: #"^(?:de|di)\s+(?=\p{Ll})|^d['’](?=\p{Ll})"#, with: "", options: .regularExpression)
-        name = name.trimmingCharacters(in: .whitespaces)
+        // 8. Name = remainder (keep commas/prep notes); drop a leading "of".
+        var name = withoutOf(afterUnit.trimmingCharacters(in: .whitespaces))
 
         // Name-first fallback: lines like "Minced chicken 500g", "Butter: 60g", "Sugar 3tsp" have no
         // LEADING amount, so lift the first embedded "<number><unit>" out and keep the rest as the name.
@@ -164,10 +160,25 @@ enum IngredientLineParser {
     /// "flour" for a saved "about flour", and "tomatoes" for "about 2- tomatoes": the same imports lifted a measured amount and left what
     /// stood before it. "Roughly chopped" is a cut, and a number that no range follows says which food, as in "5-spice".
     static func withoutAbout(_ name: String) -> String {
+        // Compiled once: every measured food on a list comes through here.
+        guard let match = leftAboutRegex?.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)),
+              let left = Range(match.range, in: name) else { return name }
+        return withoutOf(String(name[left.upperBound...]))
+    }
+
+    private static let leftAboutRegex: NSRegularExpression? = {
         let cut = #"roughly\s+(?:\p{L}{2,}ed|cut|chop|torn|broken|ground)\b"#
-        let lowerOfARange = #"(?:\d+\s*(?:[-–—](?!\p{L})|(?:to|or)\b)\s*)?"#
-        return name.replacingOccurrences(of: #"^\s*(?!"# + cut + ")" + NumberText.about + #"\s*"# + lowerOfARange + #"(?=\p{L})"#, with: "",
-                                         options: [.regularExpression, .caseInsensitive])
+        let lowerOfARange = #"(?:\d[\d./]*\s*(?:[-–—](?!\p{L})|(?:to|or)\b)\s*)?"#
+        return try? NSRegularExpression(pattern: #"^\s*(?!"# + cut + ")" + NumberText.about + #"\s*"# + lowerOfARange + #"(?=\p{L})"#,
+                                        options: .caseInsensitive)
+    }()
+
+    /// The food after an amount, without the "of" that joined them ("de", "di", "d'" in FR/ES/IT/PT).
+    private static func withoutOf(_ name: String) -> String {
+        name.replacingOccurrences(of: #"^of\s+"#, with: "", options: [.regularExpression, .caseInsensitive])
+            // Lower-case only, so brands keep their words: "De Cecco spaghetti", "d'Anjou pears".
+            .replacingOccurrences(of: #"^(?:de|di)\s+(?=\p{Ll})|^d['’](?=\p{Ll})"#, with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
     }
 
     /// "400g tins", "8 oz packages": a measured pack, for the count-before-pack rule in step 4b.
