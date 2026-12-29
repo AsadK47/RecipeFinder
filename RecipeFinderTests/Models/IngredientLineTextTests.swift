@@ -327,10 +327,14 @@ struct IngredientLineTextTests {
         ("about 1½ cucumbers", 2, "3 Cucumbers"), ("about 1 and 1/2 onions", 2, "3 Onions"), ("about 3 or so onions", 2, "6 Onions"),
         // The note in brackets is the cook's: it stays.
         ("about 2 onions (red), sliced", 3, "6 Onions, sliced (red)"), ("about 2 (14 oz) cans tomatoes", 2, "4 can Tomatoes (14 oz)"),
+        ("about 2 onions (red (big)), sliced", 3, "6 Onions, sliced (red (big))"), ("about 2 onions (red", 3, "6 Onions (red"),
+        ("about 200g or so flour", 3, "600 g Flour"), ("about 1 and 1/2kg beef", 2, "3 kg Beef"), ("about 1 inch piece ginger", 2, "2 inch Piece ginger"),
         // At the recipe's own servings the line reads as saved.
         ("about 2 onions", 1, "About 2 onions"), ("about 2 onions (red), sliced", 1, "About 2 onions (red), sliced"),
         // A number that says which food, or its size, isn't how many.
         ("about 80/20 ground beef", 3, "About 80/20 ground beef"), ("about 12in baguette", 3, "About 12in baguette"),
+        ("about 93/7 ground beef", 3, "About 93/7 ground beef"), ("about 12 inch baguette", 3, "About 12 inch baguette"),
+        ("about 6 inches flour tortillas", 3, "About 6 inches flour tortillas"),
         ("about 70% dark chocolate", 3, "About 70% dark chocolate"), ("about 5cm piece ginger", 3, "About 5cm piece ginger"),
         ("roughly chopped parsley", 3, "Roughly chopped parsley"), ("onions, about 2", 3, "Onions, about 2"), ("about 2", 3, "About 2"),
     ]
