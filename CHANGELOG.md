@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · "1 or 2 onions" means enough onions · 79816d58
+- For you: type or import "1 or 2 onions", "100-150g flour" or "1-1½ cups milk" and the larger amount is used, so Groceries lists 2 onions, 150 g of flour and enough milk.
+- Behind the build: we compared the old and new code on more than 39,000 lines, and reviews caught "2 - 7g sachets yeast" losing its 2 before it shipped.
+
 ## 2026-12-29 · Saved "about 2 onions" scales with the servings · 1933dc1d
 - For you: change the servings on a recipe you imported earlier and lines such as "about 2 onions" now change with it on the recipe page, while cooking and in Add to groceries, and "1 and 1/2 cups" imports as one and a half.
 - Behind the build: the new checks failed on the old code before passing on the new, and reviews caught "about 93/7 ground beef" turning into 40 of them before it shipped.
