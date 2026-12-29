@@ -2370,7 +2370,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     }
 
     /// Plan my week shows while the shown week has an empty night ahead; earlier tests (and runs on a reused simulator)
-    /// can fill them, so step "›" up to four times, as a cook would. True once the button is there.
+    /// can fill them, so step "›" up to four times, as a cook would. True once the button is there and can be tapped.
     @MainActor
     private func reachPlanMyWeek(_ app: XCUIApplication) -> Bool {
         let open = app.buttons["plan.planMyWeek"]
@@ -2381,7 +2381,10 @@ final class RecipeFinderScreenshotTests: XCTestCase {
             next.tap()
             settle(0.5)
         }
-        return open.waitForExistence(timeout: 3)
+        guard open.waitForExistence(timeout: 3) else { return false }
+        // It waits, disabled, while the recipes load.
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: open)
+        return XCTWaiter().wait(for: [enabled], timeout: 10) == .completed
     }
 
     /// Shop mode at the end of a list many screens long (the showcase week): the last row sits clear of Done. A short

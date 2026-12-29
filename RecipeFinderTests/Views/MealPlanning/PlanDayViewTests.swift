@@ -78,5 +78,18 @@ import ViewInspector
         }
         #expect(try button(.waitForRecipes).isDisabled())
         #expect(try !button(.fillTheWeek).isDisabled())
+        #expect(try button(.tryingAgain).isDisabled())
+        #expect(try !button(.tryAgain).isDisabled())
+    }
+
+    /// The spinner hides the title, so the name comes from the label.
+    @Test("A waiting button keeps its name for VoiceOver", arguments: [
+        (PlanWeek.Action.waitForRecipes, "plan.planMyWeek", "Fill the week for me"),
+        (.tryingAgain, "plan.tryingAgain", "Try again")
+    ])
+    func aWaitingButtonKeepsItsName(action: PlanWeek.Action, id: String, name: String) throws {
+        let button = try PlanMainAction(action: action, onFill: {}, onTryAgain: {}).inspect()
+            .find(viewWithAccessibilityIdentifier: id)
+        #expect(try button.accessibilityLabel().string() == name)
     }
 }

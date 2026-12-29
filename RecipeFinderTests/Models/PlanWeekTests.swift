@@ -216,4 +216,23 @@ import Foundation
                                     calendar: cal) == .tryAgain)
         }
     }
+
+    /// Try again keeps its place while it loads, on a full or past week too, and only until that load ends.
+    @Test("Try again shows it's loading on any week", arguments: [-1, 0, 1])
+    func tryAgainShowsItsLoading(week: Int) {
+        let soup = recipe("Soup")
+        let full = (0...13).map { plan(soup, on: $0) }
+        let action = { (reading: LibraryReading) in
+            PlanWeek.action(weeksFromNow: week, nights: nights(week), plans: full, reading: reading, triedAgain: true,
+                            today: now, calendar: cal)
+        }
+        #expect(action(.loading) == .tryingAgain)
+        #expect(action(.unread) == .tryAgain)
+        #expect(action(.read) == .none)
+    }
+
+    @Test func onlyTryAgainShowsInMonth() {
+        let shown: [PlanWeek.Action] = [.fillTheWeek, .waitForRecipes, .tryAgain, .tryingAgain, .none].filter(\.loadsRecipes)
+        #expect(shown == [.tryAgain, .tryingAgain])
+    }
 }
