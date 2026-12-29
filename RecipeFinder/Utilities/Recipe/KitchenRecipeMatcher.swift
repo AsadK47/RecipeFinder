@@ -47,7 +47,8 @@ enum KitchenRecipeMatcher {
     }
 
     /// Whole words worth matching on (≥3 chars to drop filler like "of"), singularised so "egg" matches "eggs".
-    /// "Leaf" names a form, not a food: "bay leaf" in the kitchen is no "mint leaves" for the recipe.
+    /// "Leaf" names a form, not a food: "bay leaf" in the kitchen is no "mint leaves" for the recipe,
+    /// and "ground lamb" no "ground cinnamon".
     fileprivate static func words(_ term: String) -> Set<String> {
         Set(
             term.split(separator: " ")
@@ -58,7 +59,7 @@ enum KitchenRecipeMatcher {
         ).subtracting(formWords)
     }
 
-    private static let formWords: Set<String> = ["leaf"]
+    private static let formWords: Set<String> = ["leaf", "ground"]
 
     /// One-word UK/US names folded to the catalogue's word ("aubergine" → "eggplant", "garbanzo" → "chickpea"), so the
     /// catalogue's US names in the kitchen meet the UK names in recipes. Only one word to one word: a multi-word name
