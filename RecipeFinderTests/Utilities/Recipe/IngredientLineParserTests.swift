@@ -424,6 +424,26 @@ import Foundation
         #expect(p.name == name, "name for \(input)")
     }
 
+    @Test("A bracket that says how the food is sold stays in the name, and any other is dropped", arguments: [
+        ("1 cup peas (frozen)", 1.0, "cup", "peas (frozen)"),
+        ("200g frozen peas (or fresh)", 200.0, "g", "frozen peas (or fresh)"),
+        ("peas (frozen) - 200g", 200.0, "g", "peas (frozen)"),
+        ("1 cup (about 150g) (Frozen) peas", 1.0, "cup", "Frozen peas"),
+        ("500g beef (minced) (20% fat)", 500.0, "g", "beef (minced)"),
+        ("1 (dried) tbsp basil", 1.0, "tbsp", "basil"),
+        ("200g chicken (frozen) breasts", 200.0, "g", "chicken breasts"),
+        ("3 cloves (minced)", 3.0, "", "cloves"),
+        ("1 onion (chopped)", 1.0, "", "onion"),
+        ("200g peas (not frozen)", 200.0, "g", "peas"),
+        ("200g peas (thawed if frozen)", 200.0, "g", "peas"),
+    ] as [(String, Double, String, String)])
+    func bracketThatSaysHowItsSold(input: String, quantity: Double, unit: String, name: String) {
+        let p = IngredientLineParser.parse(input)
+        #expect(p.quantity == quantity, "\(input) → \(p)")
+        #expect(p.unit == unit, "\(input) → \(p)")
+        #expect(p.name == name, "\(input) → \(p)")
+    }
+
     @Test("A mixed number joined by and is one amount", arguments: ["1 and 1/2 cups flour", "1 & 1/2 cups flour", "1 And ½ cups flour", "1 and 1/2cups flour"])
     func mixedNumberWithAnd(line: String) {
         let parsed = IngredientLineParser.parse(line)

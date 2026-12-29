@@ -1390,6 +1390,46 @@ import Foundation
         #expect(listed(name, qty: 100, unit: "g") == ["\(food) 100g"])
     }
 
+    @Test("An imported line that says how the food is sold in a bracket lists so", arguments: [
+        ("1 cup peas (frozen)", "Frozen Peas 1cup"),
+        ("200g peas (Frozen, thawed)", "Frozen Peas 200g"),
+        ("200g spinach (frozen), chopped", "Frozen Spinach 200g"),
+        ("peas (frozen) 200g", "Frozen Peas 200g"),
+        ("1 cup (frozen) peas", "Frozen Peas 1cup"),
+        ("2 (frozen) bananas", "Frozen Bananas 2"),
+        ("50g porcini (dried)", "Dried Porcini 50g"),
+        ("100g (dried) apricots", "Dried Apricots 100g"),
+        ("1 tbsp thyme (dried)", "Dried Thyme 1"),
+        ("400g tomatoes (canned)", "Canned Tomatoes 400g"),
+        ("400g tomatoes (tinned, drained)", "Canned Tomatoes 400g"),
+        ("500g beef (minced)", "Ground Beef 500g"),
+        ("200g onions (pickled)", "Pickled Onions 200g"),
+    ] as [(String, String)])
+    func anImportedBracketSaysHowItsSold(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("An imported bracket that allows fresh, or says nothing of what to buy, lists the plain food", arguments: [
+        ("200g frozen peas (or fresh)", "Peas 200g"),
+        ("200g frozen peas (fresh or frozen)", "Peas 200g"),
+        ("50g dried figs (or fresh)", "Figs 50g"),
+        ("200g peas (fresh or frozen)", "Peas 200g"),
+        ("200g (fresh or frozen) peas", "Peas 200g"),
+        ("200g peas (not frozen)", "Peas 200g"),
+        ("200g chicken (frozen) breasts", "Chicken Breasts 200g"),
+        ("100g butter (frozen)", "Butter 100g"),
+        ("200g raspberries (I used frozen)", "Raspberries 200g"),
+        ("1 (14 oz) can chickpeas", "Chickpeas 1can"),
+        ("3 garlic cloves (minced)", "Garlic 3clove"),
+        ("salt, thyme (dried), pepper", "Salt 1, Thyme 1, Black Pepper 1"),
+        ("basil, oregano and thyme (dried)", "Basil 1, Oregano 1, Thyme 1"),
+    ] as [(String, String)])
+    func anImportedBracketThatAllowsFreshKeepsThePlainName(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     @Test("Frozen food goes to the freezer aisle", arguments: ["frozen spinach", "chopped frozen berries", "prawns, frozen, peeled"])
     func frozenFoodIsInTheFreezerAisle(name: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 200, unit: "g")))
