@@ -1233,16 +1233,19 @@ import Foundation
         ("roughly red onions", 200, "g", ["Red Onions 200g"]), ("about garlic, minced", 3, "clove", ["Garlic 3clove"]),
         ("about 2- chopped tomatoes", 3, "can", ["Tomatoes 3can"]), ("about 2 to flour", 3, "cup", ["Flour 3cup"]),
         ("about onions, salt", 200, "g", ["Onions 200g", "Salt 1"]),
+        ("about of flour", 200, "g", ["Flour 200g"]), ("environ de farine", 200, "g", ["Farine 200g"]), ("About of garlic", 3, "clove", ["Garlic 3clove"]),
+        ("about 1.5- potatoes", 2, "kg", ["Potatoes 2kg"]), ("about 1/2 or flour", 1, "cup", ["Flour 1cup"]),
         // Which food, or how it's cut: not the amount's "about".
         ("about 70% dark chocolate", 100, "g", ["About 70% Dark Chocolate 100g"]),
         ("about 5-spice powder", 200, "g", ["About 5-Spice Powder 200g"]),
+        ("about 5 spice powder", 200, "g", ["About 5 Spice Powder 200g"]),
     ])
     func aSavedNameDropsTheAboutOfItsAmount(name: String, quantity: Double, unit: String, foods: [String]) {
         #expect(listed(name, qty: quantity, unit: unit) == foods)
     }
 
     @Test("A cut that opens with roughly isn't an amount", arguments: [
-        "roughly chopped parsley", "roughly torn basil", "Roughly cut carrots", "roughly chop parsley", "roughly mashed potatoes",
+        "roughly chopped parsley", "roughly torn basil", "Roughly cut carrots", "roughly chop parsley", "roughly broken pasta", "bread, about stale", "roughly mashed potatoes",
     ])
     func aRoughCutIsKept(name: String) {
         let saved = ing(name, qty: 200, unit: "g")
