@@ -65,6 +65,14 @@ struct WeekShoppingWeeklyMealsTests {
         #expect(sut.weekShoppingSummary(forWeekStarting: now, recipes: [cooked]).mealsCovered == 0)
     }
 
+    @Test("A dish cooked today and planned again for tonight is shopped for")
+    func aDishPlannedAgainAfterCookingIsShoppedFor() throws {
+        var cooked = recipe
+        cooked.lastCookedAt = now
+        let sut = try manager(InMemoryMealPlanStore([dinner(on: 0)]))
+        #expect(sut.weekShoppingSummary(forWeekStarting: now, recipes: [cooked]).mealsCovered == 1)
+    }
+
     @Test("A past dinner that isn't weekly isn't shopped for")
     func aPastOneOffIsNotShoppedFor() throws {
         #expect(try grams([dinner(on: -7)]) == 0)

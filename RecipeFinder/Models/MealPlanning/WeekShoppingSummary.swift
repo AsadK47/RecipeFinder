@@ -56,7 +56,7 @@ extension WeekShoppingSummary {
         var mealsCovered = 0
         var missingRecipeNames: [String] = []
 
-        for meal in meals where !meal.wasCooked(in: recipes) {
+        for meal in meals where !meal.isCompleted {
             guard let recipe = meal.recipe(in: recipes) else {
                 if !missingRecipeNames.contains(meal.recipeName) {
                     missingRecipeNames.append(meal.recipeName)

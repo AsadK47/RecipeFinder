@@ -427,8 +427,10 @@ final class MealPlanningManager: MealPlanningManaging {
     /// What the uncooked meals in the seven days from `startDate` need from the shop. A weekly meal counts before its copy
     /// is stored (`propagateRecurring` fills a week only when Discover or Plan shows it); nothing is stored here either.
     func weekShoppingSummary(forWeekStarting startDate: Date, recipes: [RecipeModel]) -> WeekShoppingSummary {
-        let meals = mealPlansForWeek(starting: startDate).meals + weeklyCopiesToCome(forWeekStarting: startDate)
-        return WeekShoppingSummary(meals: meals, recipes: recipes)
+        // Made it ticks stored plans only, so a copy still to come asks its recipe whether tonight's was cooked. A stored
+        // plan doesn't: a dish cooked at lunch and planned again for tonight still needs its ingredients.
+        let toCome = weeklyCopiesToCome(forWeekStarting: startDate).filter { !$0.wasCooked(in: recipes) }
+        return WeekShoppingSummary(meals: mealPlansForWeek(starting: startDate).meals + toCome, recipes: recipes)
     }
 
     var recurringMealPlans: [MealPlanModel] { mealPlans.filter(\.isRecurring) }
