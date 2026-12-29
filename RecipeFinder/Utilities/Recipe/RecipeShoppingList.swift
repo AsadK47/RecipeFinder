@@ -42,7 +42,7 @@ enum RecipeShoppingList {
 
     /// The lines of an ingredient that names several things to buy, or the fruit a juice comes from; nil when it's one to list as written.
     static func linesApart(from saved: Ingredient, scaleFactor: Double = 1) -> [Line]? {
-        let written = readingAbout(saved)
+        let written = readingAsBought(saved)
         if let pair = SaltAndPepper.names(in: written.name) {
             return pair.compactMap { item(from: Ingredient(baseQuantity: 0, unit: "", name: $0)) }
         }
@@ -54,6 +54,11 @@ enum RecipeShoppingList {
             let amount = index == 0 ? firstAmount(of: food, in: written) : (food.count ?? 0, food.unit)
             return item(from: Ingredient(baseQuantity: amount.0, unit: amount.1, name: food.name), scaleFactor: scaleFactor)
         }
+    }
+
+    /// `saved` read as something to buy: without the "about" of its amount, and counted in the pack its name opens with.
+    static func readingAsBought(_ saved: Ingredient) -> Ingredient {
+        SoldInPacks.counted(readingAbout(saved))
     }
 
     /// `saved` as the import reads its line now, when an older one left the "about" of its amount in the name: "about 2 onions" with no
@@ -75,7 +80,7 @@ enum RecipeShoppingList {
     /// One food's grocery line: normalized buy-name, whole-number quantity (1 to the most a line holds) and unit, for the recipe scaled by
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
     static func item(from written: Ingredient, scaleFactor: Double = 1) -> Line? {
-        let ingredient = GarlicSwap.removed(from: readingAbout(written))
+        let ingredient = GarlicSwap.removed(from: readingAsBought(written))
         let plainName = SoldPickled.name(of: ingredient) ?? SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
             ?? SoldInTins.packedFishName(of: ingredient) ?? GarlicClove.name(of: ingredient)
             ?? SoldMinced.name(of: ingredient) ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
@@ -238,6 +243,38 @@ enum FreshHerb {
 
     private static func goesWithABunch(_ word: String, of herb: String) -> Bool {
         word == herb.nameKey || leafWords.contains(word) || otherWords.contains(word) || word.first?.isNumber == true
+    }
+}
+
+/// A pack says how many to buy, not which food: the import leaves "bag of frozen peas" as the name of "1 bag of frozen peas".
+/// Tins aren't here: `SoldInTins` reads them, and the import counts in them.
+enum SoldInPacks {
+    /// Each spelling with the one it's counted in, so "bag" and "bags" add up.
+    private static let packs = Dictionary(uniqueKeysWithValues: [
+        "bag", "bottle", "box", "carton", "jar", "pack", "packet", "pot", "pouch", "punnet", "sachet", "tub",
+    ].flatMap { pack in [(pack, pack), (UnitConversion.countUnitPlurals[pack] ?? pack + "s", pack)] })
+    /// Foods whose name opens with a pack word. "Pot of noodles" is a pot of them, so an "of" says otherwise.
+    private static let foodNames = #"packs?\s+cho[iy]|bottle\s+gourds?|pots?\s+(?:barley|noodles?|roasts?|stickers?|pies?)"#
+    /// What may follow a pack and not be its food: "bag or 200g spinach", "pack each of".
+    private static let notFoods = "or|and|each|per|plus|to|for|in|with|size"
+
+    private static let opening: NSRegularExpression? = {
+        let words = packs.keys.sorted().joined(separator: "|")
+        // "++" and "?+" never give back what they read, or the "of" would be taken for the food.
+        return try? NSRegularExpression(pattern: #"^\s*(?:(?:small|medium|large|big)\s+)?(?!(?:"# + foodNames + #")\b)("# + words
+            + #")\s++(?:of\s++)?+(?:\([^)]*\)\s*+)?+(?!(?:"# + notFoods + #")\b)(?=\p{L})"#, options: .caseInsensitive)
+    }()
+
+    /// 2 bags of "frozen peas" for 2 of "bags of frozen peas", and 500 g of them for 500 g of "bag frozen peas"; any other line as it is.
+    static func counted(_ ingredient: Ingredient) -> Ingredient {
+        let name = ingredient.writtenName
+        let hasNoUnit = ingredient.unit.trimmed.isEmpty
+        guard hasNoUnit || [.weight, .volume].contains(UnitConversion.getUnitType(ingredient.unit)),
+              let match = opening?.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)),
+              let whole = Range(match.range, in: name), let word = Range(match.range(at: 1), in: name),
+              let pack = packs[name[word].lowercased()] else { return ingredient }
+        let food = ingredient.renamed(String(name[whole.upperBound...]))
+        return hasNoUnit && ingredient.baseQuantity > 0 ? food.withAmount(ingredient.baseQuantity, unit: pack) : food
     }
 }
 

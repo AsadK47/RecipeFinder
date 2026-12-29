@@ -75,6 +75,7 @@ struct UnitConversion {
         "stick": "sticks", "can": "cans", "tin": "tins", "package": "packages", "packet": "packets", "bunch": "bunches",
         "sprig": "sprigs", "handful": "handfuls", "inch": "inches", "jar": "jars", "box": "boxes", "bag": "bags",
         "bottle": "bottles", "head": "heads", "stalk": "stalks", "leaf": "leaves", "fillet": "fillets",
+        "pack": "packs", "pot": "pots", "pouch": "pouches", "punnet": "punnets", "sachet": "sachets", "tub": "tubs", "carton": "cartons",
     ]
 
     /// Singular for each plural in `countUnitPlurals` ("cups" → "cup", "leaves" → "leaf").
