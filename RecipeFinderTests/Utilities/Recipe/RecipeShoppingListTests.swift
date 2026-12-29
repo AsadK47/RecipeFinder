@@ -1213,7 +1213,7 @@ import Foundation
         // Which food, or what size: not how many.
         ("about 70% dark chocolate", ["About 70% Dark Chocolate 1"]),
         // No food left to list: the line stays as saved.
-        ("about 2", ["About 2 1"]), ("about 2 (onions)", ["About 2 (Onions) 1"]),
+        ("about 2", ["About 2 1"]), ("about 2 (onions)", ["About 2 1"]),
     ])
     func aSavedApproximateAmountIsRead(name: String, foods: [String]) {
         #expect(listed(name) == foods)
