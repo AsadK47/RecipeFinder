@@ -163,15 +163,31 @@ enum IngredientLineParser {
         let about = #"^\s*"# + NumberText.about
         let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
         // A long name takes seconds to read, and no ingredient is one.
-        guard name.count <= 300, name.range(of: about, options: options) != nil,
-              name.range(of: about + #"\s*"# + numberNamingTheFood, options: options) == nil else { return nil }
-        let parsed = parse(name.replacingOccurrences(of: #"\s+or\s+so\b"#, with: "", options: options))
+        guard name.count <= 300, let opening = name.range(of: about + #"\s*"#, options: options),
+              !numberNamesTheFood(name[opening.upperBound...]) else { return nil }
+        let parsed = parse(name.replacingOccurrences(of: #",?\s+or\s+so\b"#, with: "", options: options))
         guard parsed.quantity > 0, !parsed.name.isEmpty, parsed.name.range(of: about, options: options) == nil else { return nil }
         return parsed
     }
 
-    /// "80/20 ground beef" and "12 inch baguette" say which to buy, not how many; an inch piece of ginger is how much.
-    private static let numberNamingTheFood = #"(?:\d{2,}/\d+\s|\d+\s*[-–]?\s*in(?:ch(?:es)?)?\b(?!\s+(?:piece|knob|length|of)\b))"#
+    /// "80/20 ground beef" and "12in baguette" say which to buy, not how many; "15/16 oz" is an amount.
+    private static func numberNamesTheFood(_ text: Substring) -> Bool {
+        if text.range(of: #"^\d+\s*in\b(?!-)"#, options: [.regularExpression, .caseInsensitive]) != nil { return true }
+        guard let ratio = text.range(of: #"^\d{2,}/\d+(?=\s)"#, options: .regularExpression) else { return false }
+        return parseQuantity(String(text[ratio])) > 1
+    }
+
+    /// Whether a saved "about 2 onions" can show another amount: one amount, then a food with no other number, so nothing left in the
+    /// line disagrees with it. "About 1 or 2 onions", "about 1 lb 2 oz carrots" and "about 12 inch baguette" can't.
+    static func scalesAfterAbout(_ name: String) -> Bool {
+        normaliseUnicodeFractions(name).range(of: scalableAboutPattern, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    private static let scalableAboutPattern: String = {
+        let number = #"(?:\d+\s+(?:(?:and|&)\s+)?\d/\d{1,2}|\d/\d{1,2}|\d+(?:[.,]\d+)?)(?![\d/])"#
+        let another = #"(?!\s*[-–]?\s*(?:or\b(?!\s+so\b)|and\b|&|to\b|in\b|inch(?:es)?\b|spice\b|(?:day|week|month|year|hour|minute)s?\b))"#
+        return #"^\s*"# + NumberText.about + #"\s*"# + number + #"(?:\s*(?:[-–—]|to\b)\s*"# + number + ")?" + another + #"\D*$"#
+    }()
 
     /// "flour" for a saved "about flour", and "tomatoes" for "about 2- tomatoes": the same imports lifted a measured amount and left what
     /// stood before it. "Roughly chopped" is a cut, and a number that no range follows says which food, as in "5-spice".

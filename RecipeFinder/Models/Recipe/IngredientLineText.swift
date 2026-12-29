@@ -23,9 +23,9 @@ enum IngredientLineText {
     }
 
     /// `ingredient` as a line scaled by `scaleFactor` shows it: "about 2 onions", saved with no amount, is 2 onions to scale, as in
-    /// Groceries. At the recipe's own servings the line stays as saved. Its notes in brackets, which the reading drops, go last.
+    /// Groceries. At the recipe's own servings, or with a second number in it, the line stays as saved. Its notes in brackets, which the reading drops, go last.
     static func shown(_ ingredient: Ingredient, scaleFactor: Double) -> Ingredient {
-        guard scaleFactor != 1, ingredient.withAmountAfterAbout != nil else { return ingredient }
+        guard scaleFactor != 1, ingredient.withAmountAfterAbout != nil, IngredientLineParser.scalesAfterAbout(ingredient.writtenName) else { return ingredient }
         let (line, notes) = withoutNotes(ingredient.writtenName)
         guard let read = ingredient.renamed(line).withAmountAfterAbout else { return ingredient }
         return read.renamed(([read.writtenName] + notes).joined(separator: " "))
