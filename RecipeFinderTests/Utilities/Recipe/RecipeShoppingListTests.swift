@@ -1135,6 +1135,8 @@ import Foundation
         ("salt 1 tsp, paprika", 1, "tsp"), ("salt, 1 tsp, paprika", 1, "tsp"), ("butter, 60g melted, salt", 60, "g"), ("garlic, 3 cloves crushed, salt", 3, "clove"),
         ("olive oil 2-3 tbsp, 1 tsp salt", 3, "tbsp"), ("parsley, 1 bunch chopped and salt", 1, "bunch"),
         ("olive oil, 2 tbsp to serve, salt", 2, "tbsp"), ("salt, 1 tsp to taste, pepper", 1, "tsp"), ("Salt, 1 tsp Optional, pepper", 1, "tsp"),
+        ("garlic, 3 cloves garlic, salt", 3, "clove"), ("olive oil, 1 tbsp extra virgin olive oil, salt", 1, "tbsp"),
+        ("salt and pepper - 1 tsp freshly ground, 2 onions, salt", 1, "tsp"),
         // Not split as written, so moving the amount would lose the later food from Groceries.
         ("butter, 1 cup sugar, salt", 1, "cup"), ("butter, 100g sugar", 100, "g"), ("salt, 1 bunch parsley", 1, "bunch"), ("salt and 1 tsp paprika", 1, "tsp"),
     ])
@@ -1149,6 +1151,8 @@ import Foundation
         ("salt, ½ tsp ground cumin, pepper", ["Salt 1", "Ground Cumin 1", "Black Pepper 1"]),
         ("salt, 1-2 tsp paprika", ["Salt 1", "Paprika 1"]),
         ("salt, 1 to 2 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, 1 or 2 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, 1 tsp garlic salt, pepper", ["Salt 1", "Garlic Salt 1", "Black Pepper 1"]),
         ("salt, 1 tsp. paprika", ["Salt 1", "Paprika 1"]),
         ("salt, 1 tsp paprika, 2 onions", ["Salt 1", "Paprika 1", "Onions 2"]),
         ("salt, pepper and 1 tsp paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),

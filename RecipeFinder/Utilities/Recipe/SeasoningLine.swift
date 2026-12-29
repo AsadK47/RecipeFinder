@@ -139,15 +139,18 @@ enum SeasoningLine {
         if foods.dropFirst().contains(where: { $0.count != nil && !$0.unit.isEmpty }) { return true }
         // Past the start of a range ("salt, 1 to"), nothing may stand between the joiner and the amount.
         let clause = opening.split(omittingEmptySubsequences: false) { ",;&+".contains($0) }.last ?? ""
-        let last = IngredientWordMatcher.words(in: String(clause)).last { $0 != "to" && $0.first?.isNumber != true }
-        return (last.map(joiners.contains) ?? true) && namesFood(following)
+        let last = IngredientWordMatcher.words(in: String(clause)).last { !["to", "or"].contains($0) && $0.first?.isNumber != true }
+        return (last.map(joiners.contains) ?? true) && namesFood(following, besides: foods[0].name)
     }
 
-    /// Whether the words before the next joiner are a food, not a use ("to serve") or a note on the one before: every part of a line that's split is one or the other.
-    private static func namesFood(_ following: String) -> Bool {
+    /// Whether the words before the next joiner are a food other than `first` ("garlic, 3 cloves garlic, salt"), not a use ("to serve") or
+    /// a note on the one before: every part of a line that's split is one of these.
+    private static func namesFood(_ following: String, besides first: String) -> Bool {
         let clause = SaltAndPepper.withoutUse(following.lowercased().prefix { !",;&+".contains($0) }.description)
-        let words = IngredientWordMatcher.words(in: clause).prefix { !joiners.contains($0) }
-        return !noteWords.isSuperset(of: words)
+        let words = Array(IngredientWordMatcher.words(in: clause).prefix { !joiners.contains($0) })
+        guard !noteWords.isSuperset(of: words) else { return false }
+        let keys = [food(in: words, after: nil)?.written, first].map { $0.flatMap(listedName).map(IngredientNormalizer.sameFoodKey) }
+        return keys[0] != keys[1]
     }
 
     /// Whether `written` starts with the juice or zest of a fruit, so an amount before it ("60 ml juice of 2 lemons") isn't the fruit's.
