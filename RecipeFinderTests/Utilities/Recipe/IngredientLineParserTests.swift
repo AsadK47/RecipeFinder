@@ -84,9 +84,14 @@ import Foundation
         ("flour .5 kg", 0.5, "0.5", "kg", "flour"), ("Flour, about .5kg", 0.5, "0.5", "kg", "Flour"), ("butter: .5 cup", 0.5, "0.5", "cup", "butter"),
         (".5-.75 cup milk", 0.75, "0.75", "cup", "milk"), ("2 x .5 l bottles cola", 1, "1", "l", "bottles cola"), (".5 kg/1 lb flour", 0.5, "0.5", "kg", "flour"),
         ("٫٥ kg flour", 0.5, "0.5", "kg", "flour"), ("salt, .5 tsp paprika", 0, "", "", "salt, 0.5 tsp paprika"),
+        ("flour,.5kg", 0.5, "0.5", "kg", "flour"), ("butter,.25 cup", 0.25, "0.25", "cup", "butter"),
         // Not a missing zero.
         ("1.5 kg flour", 1.5, "1.5", "kg", "flour"), ("flour 1.5 kg", 1.5, "1.5", "kg", "flour"), ("1 tbsp.5 spice", 1, "1", "", "tbsp.5 spice"),
-        ("spaghetti no.5 500g", 500, "500", "g", "spaghetti no.5"), ("1 .5 kg flour", 1, "1", "", ".5 kg flour")
+        ("spaghetti no.5 500g", 500, "500", "g", "spaghetti no.5"), ("1 .5 kg flour", 1, "1", "", ".5 kg flour"),
+        ("1  .5 kg flour", 1, "1", "", ".5 kg flour"),
+        // Dots that lead to the amount, or strayed beside it.
+        ("Flour . . . .500g", 500, "500", "g", "Flour . . . ."), ("Flour ….5 kg", 5, "5", "kg", "Flour …."), (".200 g flour", 200, "200", "g", ". flour"),
+        ("milk .500ml", 500, "500", "ml", "milk ."), (".125 kg flour", 0.125, "0.125", "kg", "flour")
     ])
     func aPointWithNoDigitBeforeIt(input: String, quantity: Double, quantityText: String, unit: String, name: String) {
         let p = IngredientLineParser.parse(input)
