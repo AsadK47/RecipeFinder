@@ -1207,7 +1207,8 @@ import Foundation
 
     /// Recipes saved before the import read "about" keep the whole line as their food's name, with no amount. Typed, or Xcode gives up on
     /// the list's type.
-    private static let namesHoldingTheirAmount: [(name: String, foods: [String])] = [
+
+    @Test("A saved line that still opens with about lists its food and amount", arguments: [
         ("about 2 onions", ["Onions 2"]), ("About 2 Onions", ["Onions 2"]), ("approx. 3 eggs", ["Eggs 3"]), ("~2 carrots", ["Carrots 2"]),
         ("roughly 2-3 tomatoes", ["Tomatoes 3"]), ("about 1/2 cucumber", ["Cucumber 1"]), ("about 1½ cucumbers", ["Cucumbers 2"]),
         ("about 2 onions, salt", ["Onions 2", "Salt 1"]),
@@ -1219,9 +1220,7 @@ import Foundation
         ("about 80/20 ground beef", ["About 80/20 Ground Beef 1"]), ("about 12 in baguette", ["About 12 In Baguette 1"]),
         // No food left to list: the line stays as saved.
         ("about 2", ["About 2 1"]), ("about 2 (onions)", ["About 2 1"]),
-    ]
-
-    @Test("A saved line that still opens with about lists its food and amount", arguments: namesHoldingTheirAmount)
+    ] as [(name: String, foods: [String])])
     func aSavedApproximateAmountIsRead(name: String, foods: [String]) {
         #expect(listed(name) == foods)
     }
@@ -1235,7 +1234,9 @@ import Foundation
     }
 
     /// Typed, or Xcode gives up on the list's type.
-    private static let namesKeepingAbout: [(name: String, quantity: Double, unit: String, foods: [String])] = [
+
+    /// The same imports lifted a measured amount and left its "about" at the front of the name.
+    @Test("A saved name that kept the about of its amount lists its food", arguments: [
         ("about flour", 200, "g", ["Flour 200g"]), ("~ flour", 200, "g", ["Flour 200g"]), ("approx. paprika", 1, "tsp", ["Paprika 1"]),
         ("roughly red onions", 200, "g", ["Red Onions 200g"]), ("about garlic, minced", 3, "clove", ["Garlic 3clove"]),
         ("about 2- chopped tomatoes", 3, "can", ["Tomatoes 3can"]), ("about 2 to flour", 3, "cup", ["Flour 3cup"]),
@@ -1246,10 +1247,7 @@ import Foundation
         ("about 70% dark chocolate", 100, "g", ["About 70% Dark Chocolate 100g"]),
         ("about 5-spice powder", 200, "g", ["About 5-Spice Powder 200g"]),
         ("about 5 spice powder", 200, "g", ["About 5 Spice Powder 200g"]),
-    ]
-
-    /// The same imports lifted a measured amount and left its "about" at the front of the name.
-    @Test("A saved name that kept the about of its amount lists its food", arguments: namesKeepingAbout)
+    ] as [(name: String, quantity: Double, unit: String, foods: [String])])
     func aSavedNameDropsTheAboutOfItsAmount(name: String, quantity: Double, unit: String, foods: [String]) {
         #expect(listed(name, qty: quantity, unit: unit) == foods)
     }

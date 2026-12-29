@@ -98,7 +98,9 @@ struct IngredientLineTextTests {
     }
 
     // Typed, or the compiler gives up on the mixed rows (CI 51277794136).
-    private static let tinyShares: [(Double, String, String, MeasurementSystem, String)] = [
+
+    // Bug 2026-12-23: ¼ tsp for 6 set to 1 serving read "0.04 tsp", ½ cup for 26 "0.02 cup" and ¼ onion "0.04".
+    @Test("A share too small for its spoon or cup reads in one a cook has", arguments: [
         (0.0417, "tsp", "salt", .metric, "1 pinch"),
         (0.0417, "Teaspoons", "salt", .imperial, "1 pinch"),
         (0.0417, "tsp", "vanilla extract", .metric, "1 pinch"),
@@ -114,10 +116,7 @@ struct IngredientLineTextTests {
         (0.1, "cup", "cabbage", .metric, "⅛ cup"),
         (0.06, "cup", "cabbage", .metric, "1 tbsp"),
         (0.125, "cup", "cabbage", .metric, "⅛ cup")
-    ]
-
-    // Bug 2026-12-23: ¼ tsp for 6 set to 1 serving read "0.04 tsp", ½ cup for 26 "0.02 cup" and ¼ onion "0.04".
-    @Test("A share too small for its spoon or cup reads in one a cook has", arguments: tinyShares)
+    ] as [(Double, String, String, MeasurementSystem, String)])
     func tinySharesReadInSpoons(quantity: Double, unit: String, name: String, system: MeasurementSystem, expected: String) {
         #expect(shown(quantity, unit, name, system) == expected)
     }
