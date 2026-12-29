@@ -1434,6 +1434,60 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    /// The pack is how many to buy, not part of the food's name.
+    @Test("A line counted in bags, jars or boxes lists the food in that many", arguments: [
+        ("1 bag frozen peas", "Frozen Peas 1bag"),
+        ("1 bag of frozen peas", "Frozen Peas 1bag"),
+        ("2 bags frozen peas", "Frozen Peas 2bag"),
+        ("1 (500g) bag frozen peas", "Frozen Peas 1bag"),
+        ("1 bag peas, frozen", "Frozen Peas 1bag"),
+        ("1/2 bag frozen peas", "Frozen Peas 1bag"),
+        ("1 small bag spinach", "Spinach 1bag"),
+        ("1 large bag of frozen chips", "Frozen Chips 1bag"),
+        ("1 packet dried apricots", "Dried Apricots 1packet"),
+        ("1 pack bacon", "Bacon 1pack"),
+        ("2 packs of puff pastry", "Puff Pastry 2pack"),
+        ("2 boxes shortcrust pastry", "Shortcrust Pastry 2box"),
+        ("1 jar passata", "Passata 1jar"),
+        ("1 jar of pickled onions", "Pickled Onions 1jar"),
+        ("1 punnet strawberries", "Strawberries 1punnet"),
+        ("1 tub cream cheese", "Cream Cheese 1tub"),
+        ("1 carton coconut milk", "Coconut Milk 1carton"),
+        ("1 bottle red wine", "Red Wine 1bottle"),
+        ("1 pot double cream", "Double Cream 1pot"),
+        ("2 sachets yeast", "Yeast 2sachet"),
+        ("2 pouches cooked rice", "Rice 2pouch"),
+        ("1 pack noodles", "Noodles 1pack"),
+        ("2 bags of noodles", "Noodles 2bag"),
+        ("1 pot of noodles", "Noodles 1pot"),
+        // The weight says how much, so the pack isn't needed.
+        ("500g bag frozen peas", "Frozen Peas 500g"),
+        ("2 x 400g bags frozen peas", "Frozen Peas 800g"),
+        ("1 400g packet spaghetti", "Spaghetti 400g"),
+        // No amount: one is enough.
+        ("box of shortcrust pastry", "Shortcrust Pastry 1"),
+    ] as [(String, String)])
+    func aPackCountsTheFood(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A pack word that's part of the food, or stands with no food, stays", arguments: [
+        ("2 tea bags", "Tea Bags 2"),
+        ("1 pack choi", "Pack Choi 1"),
+        ("1 bottle gourd", "Bottle Gourd 1"),
+        ("200g pot barley", "Pot Barley 200g"),
+        ("2 pot noodles", "Pot Noodles 2"),
+        ("1 jar", "Jar 1"),
+        ("1 bag or 200g spinach", "Bag Or 200G Spinach 1"),
+        ("2 bagels", "Bagels 2"),
+        ("1 jarred pepper", "Jarred Pepper 1"),
+    ] as [(String, String)])
+    func aPackWordInTheFoodStays(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     @Test("Frozen food goes to the freezer aisle", arguments: ["frozen spinach", "chopped frozen berries", "prawns, frozen, peeled"])
     func frozenFoodIsInTheFreezerAisle(name: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 200, unit: "g")))

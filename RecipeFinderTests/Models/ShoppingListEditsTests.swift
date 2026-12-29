@@ -332,6 +332,18 @@ import Foundation
         #expect(list.items.map(\.quantity) == [5, 200])
     }
 
+    @Test("A collection counts a food in its packs, and one bag and two bags are three")
+    func aCollectionCountsPacks() throws {
+        let list = try makeList([])
+        list.addIngredients(from: [
+            TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 1, unit: "", name: "bag of frozen peas")]),
+            TestFixtures.recipe(ingredients: [Ingredient(baseQuantity: 2, unit: "", name: "bags frozen peas")]),
+        ])
+        #expect(list.items.map(\.name) == ["Frozen Peas"])
+        #expect(list.items.map(\.quantity) == [3])
+        #expect(list.items.map(\.unit) == ["bag"])
+    }
+
     /// The names a collection of one-ingredient recipes lists.
     private func collectionNames(_ foods: [String]) throws -> [String] {
         let list = try makeList([])
