@@ -91,9 +91,12 @@ import Foundation
         ("1  .5 kg flour", 1, "1", "", ".5 kg flour"),
         // Dots that lead to the amount, or strayed beside it.
         ("Flour . . . .500g", 500, "500", "g", "Flour . . . ."), ("Flour ….5 kg", 5, "5", "kg", "Flour …."), (".200 g flour", 200, "200", "g", ". flour"),
-        ("milk .500ml", 500, "500", "ml", "milk ."), (".125 kg flour", 0.125, "0.125", "kg", "flour"),
+        ("milk .500ml", 500, "500", "ml", "milk ."), (". .5 kg flour", 5, "5", "kg", ". . flour"), (".125 kg flour", 0.125, "0.125", "kg", "flour"),
         (".500 gr flour", 500, "500", "g", ". flour"), ("milk .500 millilitres", 500, "500", "ml", "milk ."), (".1000 g flour", 1000, "1000", "g", ". flour"),
         (".250 gramos harina", 250, "250", "g", ". harina"), (".25 g saffron", 0.25, "0.25", "g", "saffron"), (".125 l milk", 0.125, "0.125", "l", "milk"),
+        (".1/2 cup sugar", 0.5, "1/2", "cup", ". sugar"), (".1½ cups flour", 1.5, "1 1/2", "cup", ". flour"), (".2 x 400g tins tomatoes", 400, "400", "g", ".2 x tins tomatoes"),
+        // A full stop that ends a word isn't a dot leader.
+        ("approx. .5 cup sugar", 0.5, "0.5", "cup", "sugar"), ("ca. .25 l Milch", 0.25, "0.25", "l", "Milch"),
         // A size or a percentage says which food, not how much.
         (".5cm piece ginger", 0, "", "", ".5cm piece ginger"), (".5 per cent fat milk 200 ml", 200, "200", "ml", ".5 per cent fat milk"),
         (".5 % fat milk 200 ml", 200, "200", "ml", ".5 % fat milk"), (".5 inch piece ginger", 0.5, "0.5", "inch", "piece ginger")
