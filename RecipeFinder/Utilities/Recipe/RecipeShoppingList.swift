@@ -41,7 +41,8 @@ enum RecipeShoppingList {
     }
 
     /// The lines of an ingredient that names several things to buy, or the fruit a juice comes from; nil when it's one to list as written.
-    static func linesApart(from written: Ingredient, scaleFactor: Double = 1) -> [Line]? {
+    static func linesApart(from saved: Ingredient, scaleFactor: Double = 1) -> [Line]? {
+        let written = readingAbout(saved)
         if let pair = SaltAndPepper.names(in: written.name) {
             return pair.compactMap { item(from: Ingredient(baseQuantity: 0, unit: "", name: $0)) }
         }
@@ -55,6 +56,13 @@ enum RecipeShoppingList {
         }
     }
 
+    /// `saved` with the amount its name opens with, when it has none of its own (`IngredientLineParser.amountAfterAbout`).
+    static func readingAbout(_ saved: Ingredient) -> Ingredient {
+        guard saved.baseQuantity == 0, saved.unit.trimmed.isEmpty,
+              let read = IngredientLineParser.amountAfterAbout(in: saved.writtenName) else { return saved }
+        return Ingredient(id: saved.id, baseQuantity: read.quantity, unit: read.unit, name: read.name, section: saved.section)
+    }
+
     /// The line's own amount, unless the food's words say how much: "60 ml juice of 2 lemons" is 2 lemons, "2 200g onions" 400 g. A weight after the food is what they come to: "2 onions (1 pound)" is 2 onions.
     private static func firstAmount(of food: SeasoningLine.Food, in written: Ingredient) -> (Double, String) {
         guard let count = food.count else { return (written.baseQuantity, written.unit) }
@@ -65,7 +73,7 @@ enum RecipeShoppingList {
     /// One food's grocery line: normalized buy-name, whole-number quantity (1 to the most a line holds) and unit, for the recipe scaled by
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
     static func item(from written: Ingredient, scaleFactor: Double = 1) -> Line? {
-        let ingredient = GarlicSwap.removed(from: written)
+        let ingredient = GarlicSwap.removed(from: readingAbout(written))
         let buyName = SoldPickled.name(of: ingredient) ?? SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
             ?? SoldInTins.packedFishName(of: ingredient) ?? GarlicClove.name(of: ingredient) ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
         // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.

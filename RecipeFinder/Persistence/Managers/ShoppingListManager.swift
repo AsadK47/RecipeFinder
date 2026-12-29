@@ -179,7 +179,8 @@ final class ShoppingListManager: ShoppingListManaging {
     }
 
     private static func groceryLines(of recipe: RecipeModel) -> [RecipeShoppingList.Line] {
-        recipe.ingredients.filter { !$0.name.trimmed.isEmpty }.flatMap { ingredient -> [RecipeShoppingList.Line] in
+        recipe.ingredients.filter { !$0.name.trimmed.isEmpty }.flatMap { saved -> [RecipeShoppingList.Line] in
+            let ingredient = RecipeShoppingList.readingAbout(saved)
             if let apart = RecipeShoppingList.linesApart(from: ingredient, scaleFactor: recipe.scaleFactor) { return apart }
             let amount = RecipeShoppingList.amount(of: ingredient, scaleFactor: recipe.scaleFactor)
             let name = FreshHerb.name(of: ingredient) ?? IngredientNormalizer.withoutSize(IngredientNameFormatter.withoutUseNotes(ingredient.name), count: ingredient.baseQuantity)

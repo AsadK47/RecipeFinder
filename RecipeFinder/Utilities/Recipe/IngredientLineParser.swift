@@ -151,6 +151,16 @@ enum IngredientLineParser {
         )
     }
 
+    /// The amount and food of a saved name that opens "about 2 onions": imports once kept that whole line as the name, with no amount.
+    /// nil for any other name, and when the number says which food or its size ("about 70% dark chocolate").
+    static func amountAfterAbout(in name: String) -> Parsed? {
+        let about = #"^\s*"# + NumberText.about
+        guard name.range(of: about, options: [.regularExpression, .caseInsensitive]) != nil,
+              case let parsed = parse(name), parsed.quantity > 0,
+              parsed.name.range(of: about, options: [.regularExpression, .caseInsensitive]) == nil else { return nil }
+        return parsed
+    }
+
     /// "400g tins", "8 oz packages": a measured pack, for the count-before-pack rule in step 4b.
     private static let packSizePattern =
         #"\d+(?:\.\d+)?\s*(?:g|grams?|kg|ml|l|oz|lbs?)\.?\s+(?:tins?|cans?|jars?|packs?|packets?|packages?|pots?|tubs?|cartons?|bottles?|bags?|box(?:es)?|sachets?|blocks?|bars?)(?!\p{L})"#
