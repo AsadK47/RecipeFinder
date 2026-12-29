@@ -200,6 +200,22 @@ final class TextRecipeParserTests: XCTestCase {
 
 @Suite("TextRecipeParser decimals")
 struct TextRecipeParserDecimalTests {
+    @Test("An amount with no digit before its point is an ingredient in a recipe pasted without headings")
+    func aLeadingPointIsAnAmount() {
+        let text = """
+        Flatbreads
+        .5 kg flour
+        - .25 tsp salt
+        200ml water
+        Mix everything into a dough.
+        """
+
+        let result = TextRecipeParser.parse(text)
+
+        #expect(result?.ingredients == [".5 kg flour", ".25 tsp salt", "200ml water"])
+        #expect(result?.instructions == ["Mix everything into a dough."])
+    }
+
     @Test("Decimal amounts aren't stripped as numbered-list markers")
     func decimalAmountsSurvive() {
         let text = """

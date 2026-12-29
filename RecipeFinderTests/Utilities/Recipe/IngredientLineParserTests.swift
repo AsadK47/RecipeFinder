@@ -78,6 +78,24 @@ import Foundation
         #expect(p.name == name)
     }
 
+    @Test("An amount written with no digit before its point is less than one", arguments: [
+        (".5 kg flour", 0.5, "0.5", "kg", "flour"), (".5kg flour", 0.5, "0.5", "kg", "flour"), (".25 tsp salt", 0.25, "0.25", "tsp", "salt"),
+        ("about .5 kg flour", 0.5, "0.5", "kg", "flour"), ("▢ .75 cup sugar", 0.75, "0.75", "cup", "sugar"), (".5 onion", 0.5, "0.5", "", "onion"),
+        ("flour .5 kg", 0.5, "0.5", "kg", "flour"), ("Flour, about .5kg", 0.5, "0.5", "kg", "Flour"), ("butter: .5 cup", 0.5, "0.5", "cup", "butter"),
+        (".5-.75 cup milk", 0.75, "0.75", "cup", "milk"), ("2 x .5 l bottles cola", 1, "1", "l", "bottles cola"), (".5 kg/1 lb flour", 0.5, "0.5", "kg", "flour"),
+        ("٫٥ kg flour", 0.5, "0.5", "kg", "flour"), ("salt, .5 tsp paprika", 0, "", "", "salt, 0.5 tsp paprika"),
+        // Not a missing zero.
+        ("1.5 kg flour", 1.5, "1.5", "kg", "flour"), ("flour 1.5 kg", 1.5, "1.5", "kg", "flour"), ("1 tbsp.5 spice", 1, "1", "", "tbsp.5 spice"),
+        ("spaghetti no.5 500g", 500, "500", "g", "spaghetti no.5"), ("1 .5 kg flour", 1, "1", "", ".5 kg flour")
+    ])
+    func aPointWithNoDigitBeforeIt(input: String, quantity: Double, quantityText: String, unit: String, name: String) {
+        let p = IngredientLineParser.parse(input)
+        #expect(p.quantity == quantity)
+        #expect(p.quantityText == quantityText)
+        #expect(p.unit == unit)
+        #expect(p.name == name)
+    }
+
     // Builder 2026-11-29: "8 cloves" (the spice) read as 8 × clove with no name, so the ingredients box dropped it.
     @Test("A unit word with nothing after it is the name", arguments: [
         ("8 cloves", 8.0, "8", "cloves"),
