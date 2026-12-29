@@ -52,11 +52,11 @@ enum SeasoningLine {
         return Dictionary(listed.flatMap { names, units in names.map { (IngredientWordMatcher.words(in: $0), units) } }, uniquingKeysWith: { first, _ in first })
     }()
     private static let produceUnits: Set<String> = ["bunch", "g", "kg", "oz", "lbs"]
-    private static let measuredUnits = produceUnits.union(["cup", "ml", "cl", "dl", "l", "stick", "handful", "sprig"])
+    private static let measuredUnits = produceUnits.union(["cup", "ml", "cl", "dl", "l", "pt", "qt", "gal", "stick", "handful", "sprig"])
     /// One when no number says how many: "large bunch spring onions".
     private static let unitsOfOne: Set<String> = ["bunch", "handful"]
     private static let weightWords = #"(?:g|gr|grams?|grammes?|kg|kilos?|kilograms?|oz|ounces?|lbs?|pounds?)"#
-    private static let volumeWords = #"(?:cups?|ml|millilit(?:er|re)s?|cl|dl|l|lit(?:er|re)s?)"#
+    private static let volumeWords = #"(?:cups?|ml|millilit(?:er|re)s?|cl|dl|l|lit(?:er|re)s?|pints?|quarts?|gallons?)"#
     /// Stands for the point of "1.3kg", which the split into words would drop; a letter, so it stays.
     private static let decimalMark: Character = "ː"
     private static let sizes: Set<String> = ["small", "medium", "large", "extra", "unwaxed", "organic"]

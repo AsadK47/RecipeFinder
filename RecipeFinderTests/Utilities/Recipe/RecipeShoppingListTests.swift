@@ -1163,6 +1163,13 @@ import Foundation
         ("butter, 2 cups and 100g sugar, salt", ["Butter 2cup", "Sugar 100g", "Salt 1"]),
         ("olive oil, 60 ml + 100g sugar, salt", ["Olive Oil 60ml", "Sugar 100g", "Salt 1"]),
         ("butter, 2 cups., 100g sugar", ["Butter 2cup", "Sugar 100g"]),
+        ("salt, 50 ml or 60 ml olive oil", ["Salt 1", "Olive Oil 60ml"]),
+        ("salt, 1.3-2kg onions", ["Salt 1", "Onions 2kg"]),
+        ("salt, 200g-300g onions", ["Salt 1", "Onions 300g"]),
+        ("salt, 1 quart vegetable oil", ["Salt 1", "Vegetable Oil 1qt"]),
+        ("salt, half a pint of olive oil", ["Salt 1", "Olive Oil 1pt"]),
+        ("salt, pepper, handful parsley", ["Salt 1", "Black Pepper 1", "Parsley 1bunch"]),
+        ("salt, half a handful of parsley", ["Salt 1", "Parsley 1bunch"]),
         ("dried thyme, 1 bunch mint, salt", ["Dried Thyme 1", "Mint 1bunch", "Salt 1"]),
         ("dried thyme, 1 tsp mint, salt", ["Dried Thyme 1", "Dried Mint 1", "Salt 1"]),
     ] as [(String, [String])])

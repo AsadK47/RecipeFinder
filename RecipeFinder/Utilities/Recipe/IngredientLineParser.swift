@@ -298,7 +298,10 @@ enum IngredientLineParser {
             .replacingOccurrences(of: alternateMeasurePattern + (foodFollows ? "" : #"(?=\s*(?:$|[,;]))"#), with: " ",
                                   options: [.regularExpression, .caseInsensitive])
         // "Salt, 1.3kg onions" isn't 1.3 kg of salt; "olive oil 2 tbsp, 200g onions" is 2 tbsp of oil.
-        guard !SeasoningLine.measuresLaterFood(in: text, after: before, before: after) else { return nil }
+        if SeasoningLine.measuresLaterFood(in: text, after: before, before: after) {
+            // "Salt, 1.3-2kg onions" lists its onions only once the range is one amount.
+            return text != line && SeasoningLine.seasonings(in: line) == nil ? ("", "", text) : nil
+        }
         var name = (before + " " + after)
             .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
             .trimmingCharacters(in: CharacterSet(charactersIn: " ,:;-"))
