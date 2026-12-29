@@ -221,7 +221,9 @@ enum IngredientLineParser {
 
     /// "400g tins", "8 oz packages": a measured pack, for the count-before-pack rule in step 4b.
     static let packSizePattern =
-        #"\d+(?:\.\d+)?\s*(?:g|grams?|kg|ml|l|oz|lbs?)\.?\s+(?:tins?|cans?|jars?|packs?|packets?|packages?|pots?|tubs?|cartons?|bottles?|bags?|box(?:es)?|sachets?|blocks?|bars?)(?!\p{L})"#
+        #"\d+(?:\.\d+)?\s*(?:g|grams?|kg|ml|l|oz|lbs?)\.?\s+"# + packWords
+
+    static let packWords = #"(?:tins?|cans?|jars?|packs?|packets?|packages?|pots?|tubs?|cartons?|bottles?|bags?|box(?:es)?|sachets?|blocks?|bars?)(?!\p{L})"#
 
     /// "1,250 g" → "1250 g", "12,500" → "12500", "1,250.5" → "1250.5": 1–3 digits (not 0) then 3-digit comma groups
     /// are thousands. Left for the decimal-comma rule: "1,5", "1,25", "0,250", and one group before a kg / l / lb

@@ -27,13 +27,13 @@ enum AmountRange {
         // "4 - 6oz fillets", "2 - 7g sachets" and "3 - 25g chocolate bars" are a count and a size; "100 - 150g" and "1 - 1½ lb" are ranges.
         let isSpacedDash = joiner.first?.isWhitespace == true && joiner.contains(where: "-–—".contains)
         if isSpacedDash, let upperUnit, lowerUnit == nil, lower == lower.rounded(), upper == upper.rounded(),
-           ["oz", "lbs"].contains(upperUnit) || (["g", "ml"].contains(upperUnit) && (upper > lower * 3 || opensWithPack(line[end...]))) { return line }
+           ["oz", "lbs"].contains(upperUnit) || (["g", "ml"].contains(upperUnit) && (upper > lower * 3 || namesPack(line[end...]))) { return line }
         return line.replacingCharacters(in: start..<end, with: "")
     }
 
-    /// "10g sachets": a measured pack.
-    private static func opensWithPack(_ text: Substring) -> Bool {
-        text.range(of: "^" + IngredientLineParser.packSizePattern, options: [.regularExpression, .caseInsensitive]) != nil
+    /// "7g sachets yeast" and "7g yeast sachets".
+    private static func namesPack(_ text: Substring) -> Bool {
+        text.range(of: #"\b"# + IngredientLineParser.packWords, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     private static func canonical(_ unit: String) -> String {
@@ -64,7 +64,7 @@ enum AmountRange {
         let joiner = "(" + dash + #"|\s+(?:to|or|bis|oder|ou|à|a|o)\s+)"#
         let size = #"(?:inch(?:es)?\b|in\b|["”″]|[cm]ms?\b|(?:centi|milli)met)"#
         // The number ends here, and isn't a size, a percentage or a pack: "4 or 6 inch tortillas", "1 or 2% milk", "2 - 8-ounce packages".
-        let ends = #"(?!\d|,|[./]\d|\s*[-–—]\s*\d|[-–—]\p{L}|\s+(?:(?:and|&)\s+)?\d+/\d|\s*%|\s*per ?cent\b|\s*"# + size
+        let ends = #"(?!\d|[.,;:/]|\s*[-–—]\s*\d|[-–—]\p{L}|\s+(?:and|&)\s+\d+/\d|\s+(?!"# + IngredientLineParser.packSizePattern + #")\d|\s*%|\s*per ?cent\b|\s*"# + size
             + #"|\s*[x×]\s*[\d./]+[\s-]*"# + size + ")"
         return try? NSRegularExpression(pattern: before + number + "(?:" + measure + ")?" + joiner + number + ends + unit(measure),
                                         options: .caseInsensitive)
