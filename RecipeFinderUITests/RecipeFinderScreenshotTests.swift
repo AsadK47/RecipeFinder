@@ -1182,6 +1182,76 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(onRecipes.waitForExistence(timeout: 20), "Try again should come back when loading fails again.")
     }
 
+    /// The same unread library where recipes are picked or collected: Plan's picker, a collection and its picker offer
+    /// Try again, never "No recipes" (F3, F11).
+    @MainActor
+    func testCaptureUnreadLibraryInPickers() {
+        let app = XCUIApplication()
+        app.launchArguments += LaunchArgument.list(.uiTesting, .light, .unreadLibrary)
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        // Loading tries for 2.5 s before it says so.
+        XCTAssertTrue(app.buttons["discover.tryAgain"].waitForExistence(timeout: 20), "The library should be unread.")
+
+        tab(app, "Plan", shot: nil)
+        // A free dinner: step through the days, a week on every 7.
+        let add = app.buttons["plan.add.Dinner"], next = app.buttons["plan.next"]
+        for attempt in 0..<28 where !add.waitForExistence(timeout: 1) {
+            if attempt > 0, attempt % 7 == 0, next.exists { next.tap() }
+            let cell = app.buttons["plan.day.\(attempt % 7)"]
+            if cell.exists { cell.tap() }
+        }
+        checkpoint(app, "before Pick dinner")
+        add.tap()
+        checkUnreadLibrary(app, tryAgain: "mealPicker.tryAgain", shot: "87-plan-picker-unread-library")
+        app.buttons["Cancel"].firstMatch.tap()
+
+        tab(app, "Recipes", shot: nil)
+        app.buttons["recipes.filter"].tap()
+        let collections = app.buttons["filters.collections"]
+        XCTAssertTrue(collections.waitForExistence(timeout: 5), "Filters should lead to all collections.")
+        collections.tap()
+        // An earlier run on this simulator may have made it already.
+        let name = "Unread"
+        let card = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        if !card.waitForExistence(timeout: 3) {
+            app.buttons.matching(NSPredicate(format: "label == 'Create collection' OR label == 'New collection'")).firstMatch.tap()
+            let field = app.textFields["Collection name"]
+            XCTAssertTrue(field.waitForExistence(timeout: 5), "New collection should ask for a name.")
+            field.tap()
+            field.typeText(name)
+            let create = app.buttons["Create"]
+            assertVisibleChange(app, "Create closes the new-collection sheet", .disappears(create)) { create.tap() }
+        }
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "The collection should be listed.")
+        card.tap()
+        checkUnreadLibrary(app, tryAgain: "collection.tryAgain", shot: "88-collection-unread-library")
+
+        app.buttons["Add recipes"].firstMatch.tap()
+        checkUnreadLibrary(app, tryAgain: "collectionPicker.tryAgain", shot: "89-collection-picker-unread-library")
+    }
+
+    /// The screen in front says the library couldn't be read, and Try again loads again before it comes back.
+    @MainActor
+    private func checkUnreadLibrary(_ app: XCUIApplication, tryAgain id: String, shot: String) {
+        let tryAgain = app.buttons[id]
+        let found = tryAgain.waitForExistence(timeout: 10)
+        settle()
+        snap(app, shot)
+        XCTAssertFalse(
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'No recipes'")).firstMatch.exists,
+            "\(shot): an unread library isn't an empty one."
+        )
+        guard found else { return XCTFail("\(shot) should offer Try again.") }
+        assertVisibleChange(app, "\(shot): Try again loads again", .disappears(tryAgain)) { tryAgain.tap() }
+        XCTAssertFalse(
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'No recipes'")).firstMatch.exists,
+            "\(shot): a library still loading isn't an empty one."
+        )
+        XCTAssertTrue(tryAgain.waitForExistence(timeout: 20), "\(shot): Try again should come back when loading fails again.")
+    }
+
     /// Export backup with a library that can't be read says so and opens no save sheet: the file would hold 0 recipes.
     @MainActor
     func testCaptureExportOfUnreadLibrary() {
