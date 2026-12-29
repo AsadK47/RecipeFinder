@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Dried fruit and mushrooms keep for months · 1e36b2db
+- For you: dried apples, figs, porcini and the like At home now get a use-by of about six months to a year, and so do raisins, sultanas and prunes, so Kitchen reminds you at the right time.
+- Behind the build: the figures come from USDA FoodKeeper, and two reviews caught fresh strawberries beside dried cranberries getting the dried fruit's six months before it shipped.
+
 ## 2026-12-29 · Frozen peas list in the freezer aisle · f33ada75
 - For you: "frozen peas" or "chopped frozen spinach" now goes on Groceries as Frozen Peas or Frozen Spinach in the freezer aisle, and "chopped dried apricots" as Dried Apricots, so you buy the right thing.
 - Behind the build: the new checks failed on the old code first, and two reviews caught "beef, partially frozen" listed as frozen beef and washed mushrooms listed as dried before it shipped.
