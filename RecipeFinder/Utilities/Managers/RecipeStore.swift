@@ -30,6 +30,19 @@ protocol RecipeStoring: AnyObject, Observable {
     func sync(_ recipe: RecipeModel)
 }
 
+/// How far reading the library has got, for a screen that would otherwise call it empty.
+enum LibraryReading: Equatable {
+    case loading, unread, read
+}
+
+extension RecipeStoring {
+    /// Unread wins over a recipe added meanwhile, which would pass for the whole library.
+    var reading: LibraryReading {
+        if couldNotReadLibrary { return .unread }
+        return isLoading ? .loading : .read
+    }
+}
+
 private struct RecipeStoreKey: EnvironmentKey {
     // SwiftUI reads environment defaults on the main actor, so assumeIsolated is safe; the app shares one instance.
     static var defaultValue: any RecipeStoring {

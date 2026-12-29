@@ -293,4 +293,25 @@ struct RecipeStoreUnreadLibraryTests {
         #expect(Set(store.recipes.map(\.id)) == [stored.id, added.id])
         #expect(store.holdsWholeLibrary)
     }
+
+    @Test("a library is read once a load lands: loading before it and after Try again, unread when loading gives up")
+    func readingFollowsTheLoad() async throws {
+        let reads = Reads { _ in true }
+        let persistence = PersistenceController(inMemory: true, readRows: reads.read)
+        #expect(persistence.saveRecipeModel(makeRecipe()))
+        let store = RecipeStore(persistence: persistence, storage: settledStorage(), scheduleRetry: Self.atOnce)
+        #expect(store.reading == .loading)
+
+        store.load()
+        try await wait { store.couldNotReadLibrary }
+        #expect(store.reading == .unread)
+        #expect(store.add(makeRecipe(name: "Lentil Soup")))
+        #expect(store.reading == .unread)
+
+        reads.fail { _ in false }
+        store.load()
+        #expect(store.reading == .loading)
+        try await wait { !store.isLoading }
+        #expect(store.reading == .read)
+    }
 }

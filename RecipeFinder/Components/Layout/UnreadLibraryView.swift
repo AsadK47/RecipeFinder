@@ -20,3 +20,19 @@ struct UnreadLibraryView: View {
         }
     }
 }
+
+/// Wraps what a screen shows of the library, its empty state included, so "No recipes" is said once the library has
+/// been read: before that it shows the list loading, or `UnreadLibraryView`.
+struct LibraryContent<Content: View>: View {
+    @Environment(\.recipeStore) private var recipeStore
+    let tryAgainIdentifier: String
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        switch recipeStore.reading {
+        case .loading: RecipeListSkeleton()
+        case .unread: UnreadLibraryView(onTryAgain: { recipeStore.load() }, actionIdentifier: tryAgainIdentifier)
+        case .read: content()
+        }
+    }
+}
