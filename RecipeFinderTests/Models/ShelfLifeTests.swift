@@ -99,19 +99,38 @@ struct ShelfLifeTests {
 
     @Test("Dried fruit and mushrooms keep for months, whichever kind they are", arguments: [
         ("Dried Apples", 180), ("Dried Blueberries", 180), ("Dried Pineapple", 180), ("Dried Mango", 180), ("Dried Mixed Fruit", 180),
-        ("Dried Apple Rings", 180), ("Dried Cherries And Cranberries", 180), ("Chopped Dried Figs", 180), ("Pears, Dried", 180),
+        ("Dried Apple Rings", 180), ("Dried Cherries And Dried Cranberries", 180), ("Chopped Dried Figs", 180), ("Pears, Dried", 180),
         ("Dried Sour Cherries", 180), ("Dried Apples 100g", 180), ("Dried Apricots", 180), ("Dried Plums", 180),
-        ("Raisins", 180), ("Golden Sultanas", 180), ("Prunes", 180), ("Mixed Dried Berries", 180), ("Dried Mushrooms And Cranberries", 180),
+        ("Raisins", 180), ("Golden Sultanas", 180), ("Prunes", 180), ("Mixed Dried Berries", 180), ("Dried Mushrooms And Raisins", 180),
+        ("Dried Apricots, Chopped", 180), ("Apples (Dried)", 180), ("Pitted Prunes", 180), ("Large Dried Shiitake Mushrooms", 365),
+        ("Raisins And Dried Apples", 180), ("500 g Raisins", 180), ("Soft Dried Apricots", 180),
         ("Dried Porcini", 365), ("Dried Shiitake Mushrooms", 365), ("Dried Wild Mushrooms", 365), ("Dried Mushrooms", 365),
     ] as [(String, Int)])
     func driedFruitAndMushroomsKeepForMonths(name: String, days: Int) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
     }
 
+    @Test("Each fruit the cook may buy dried keeps six months", arguments: [
+        "Bananas", "Berries", "Coconut", "Currants", "Dates", "Mangoes", "Papaya", "Peaches", "Raspberries", "Strawberries",
+        "Banana Chips", "Mango Slices", "Pineapple Chunks", "Apple Pieces", "Pear Halves",
+    ])
+    func eachDriedFruitKeepsSixMonths(fruit: String) {
+        #expect(shelfLife.days(name: "Dried \(fruit)", category: "Produce") == 180)
+    }
+
+    @Test("Each mushroom the cook may buy dried keeps a year", arguments: ["Ceps", "Chanterelles", "Morels"])
+    func eachDriedMushroomKeepsAYear(mushroom: String) {
+        #expect(shelfLife.days(name: "Dried \(mushroom)", category: "Produce") == 365)
+    }
+
     @Test("Fruit and mushrooms that may be fresh keep for days beside the word dried", arguments: [
         "Fresh Or Dried Figs", "Apples And Dried Pears", "Dried Apples And Fresh Pears", "Blueberries, Washed And Dried",
         "Mushrooms, Dried Well", "Spinach And Dried Cranberries", "Semi-Dried Figs", "Dried Mushrooms And Chicken", "Chicken With Dried Apples",
-        "Raisins And Apples", "Apples And Pears, Dried", "Raisin Bread",
+        "Raisins And Apples", "Apples And Pears, Dried", "Raisin Bread", "Dried Cranberries And Strawberries", "Dried Apricots, Strawberries",
+        "Dried Porcini And Mushrooms", "Raisins & Apples", "Apples & Pears, Dried", "Apples/Pears, Dried", "Strawberries, Sliced, Dried",
+        "Mushrooms, Sliced, Dried", "Mushrooms Washed & Dried", "Figs (Dried Or Fresh)",
+        "Half-Dried Figs", "Mushrooms Sliced And Dried", "Mushrooms, Sliced & Dried", "Strawberries & Dried", "Apples, Dried Pears",
+        "Fresh Apricots And Dried Cranberries", "Mushrooms And Dried Mushrooms", "Semi-Dried Mushrooms", "Dried Apples With Strawberries",
     ])
     func maybeFreshBesideDriedKeepsForDays(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 7)
