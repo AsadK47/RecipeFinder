@@ -19,7 +19,7 @@ struct RecipeSelectionSheet: View {
     @State private var searchText = ""
     /// Rebuilt when the search or library changes, not on every draw (Performance).
     @State private var sections: [RecipePicker.Section] = []
-    /// False until the first build, so the empty state can't flash before the recipes are read.
+    /// False until the first build, so the empty state can't flash before the sections are built.
     @State private var loaded = false
 
     init(mealTime: MealTime = .dinner, day: Date, onSelect: @escaping (RecipeModel, MealTime) -> Void,

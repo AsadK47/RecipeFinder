@@ -143,6 +143,8 @@ final class RecipeStore: RecipeStoring {
     func load() {
         // Re-read so a Reset (which clears the stored ids, then loads) starts from none.
         editedSampleIDs = Self.storedEditedSampleIDs(in: storage)
+        // Unread after an empty load: until this one lands the screens show loading, not "No recipes".
+        if couldNotReadLibrary { isLoading = true }
         couldNotReadLibrary = false
         loadRecipes(retryAttempt: 0)
     }
