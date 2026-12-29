@@ -78,6 +78,37 @@ import Foundation
         #expect(p.name == name)
     }
 
+    @Test("A range is its largest amount, and none of it is left in the name", arguments: [
+        ("1 or 2 onions", 2.0, "", "onions"), ("1 or 2 tbsp sugar", 2, "tbsp", "sugar"), ("2 OR 3 cloves garlic", 3, "clove", "garlic"),
+        ("0.5 or 1 kg flour", 1, "kg", "flour"), (".5 to 1g saffron", 1, "g", "saffron"), ("½ or 1 tsp chilli", 1, "tsp", "chilli"),
+        ("1-2kg potatoes", 2, "kg", "potatoes"), ("100-150g flour", 150, "g", "flour"), ("100 - 150g flour", 150, "g", "flour"),
+        ("1 to 2kg potatoes", 2, "kg", "potatoes"), ("1–2tbsp oil", 2, "tbsp", "oil"),
+        ("1-1½ cups milk", 1.5, "cup", "milk"), ("1 to 1 1/2 cups milk", 1.5, "cup", "milk"), ("1½-2 cups milk", 2, "cup", "milk"),
+        ("1 1/2 - 2 cups milk", 2, "cup", "milk"), ("1 and 1/2 to 2 cups milk", 2, "cup", "milk"), ("1 to 1 and 1/2 cups milk", 1.5, "cup", "milk"),
+        ("100g-150g flour", 150, "g", "flour"), ("100 g to 150 grams flour", 150, "g", "flour"), ("1 cup or 2 cups milk", 2, "cup", "milk"),
+        ("1,5-2 kg Kartoffeln", 2, "kg", "Kartoffeln"), ("1,000-1,500 g beef", 1500, "g", "beef"),
+        ("1 or 2 x 400g tins tomatoes", 800, "g", "tins tomatoes"), ("1-2 x 400g tins tomatoes", 800, "g", "tins tomatoes"),
+        ("1 or 2 400g tins tomatoes", 800, "g", "tins tomatoes"), ("about 1 or 2 onions", 2, "", "onions"),
+        ("2 oder 3 Zwiebeln", 3, "", "Zwiebeln"), ("2 bis 3 EL Öl", 3, "tbsp", "Öl"), ("2 à 3 oignons", 3, "", "oignons"),
+        ("2 ou 3 oignons", 3, "", "oignons"), ("2 o 3 cebollas", 3, "", "cebollas"), ("100 a 150 g de harina", 150, "g", "harina"),
+        // After the food.
+        ("flour, 1-2 cups", 2, "cup", "flour"), ("flour, about 1-2 cups", 2, "cup", "flour"), ("flour 100-150g", 150, "g", "flour"),
+        ("flour 100g-150g", 150, "g", "flour"), ("sugar 1 to 2 tbsp", 2, "tbsp", "sugar"), ("sugar 1 or 2 tbsp", 2, "tbsp", "sugar"),
+        ("butter 1/2-1 cup", 1, "cup", "butter"), ("milk 1-1½ cups", 1.5, "cup", "milk"), ("salt, 1-2 tsp paprika", 0, "", "salt, 1-2 tsp paprika"),
+        // Two measures of one amount, a size, a percentage, a pack or a number in the food's name: not a range.
+        ("1 cup or 125g flour", 1, "cup", "or 125g flour"), ("1 or 2% milk", 1, "", "or 2% milk"), ("2-3cm piece ginger", 0, "", "2-3cm piece ginger"),
+        ("4 or 6 inch tortillas", 4, "", "or 6 inch tortillas"), ("2 - 400g tins tomatoes", 2, "", "- 400g tins tomatoes"),
+        ("4 - 6oz salmon fillets", 4, "", "- 6oz salmon fillets"), ("Flour type 55 - 200g", 200, "g", "Flour type 55"), ("Flour 00-500g", 500, "g", "Flour 00"),
+        ("1-1/2 cups milk", 1.5, "cup", "milk"), ("2 large or 3 small onions", 2, "", "large or 3 small onions"),
+        ("2 chicken breasts, 100-150g each", 2, "", "chicken breasts, 100-150g each"),
+    ] as [(String, Double, String, String)])
+    func aRangeIsItsLargestAmount(input: String, quantity: Double, unit: String, name: String) {
+        let p = IngredientLineParser.parse(input)
+        #expect(p.quantity == quantity)
+        #expect(p.unit == unit)
+        #expect(p.name == name)
+    }
+
     @Test("An amount written with no digit before its point is less than one", arguments: [
         (".5 kg flour", 0.5, "0.5", "kg", "flour"), (".5kg flour", 0.5, "0.5", "kg", "flour"), (".25 tsp salt", 0.25, "0.25", "tsp", "salt"),
         ("about .5 kg flour", 0.5, "0.5", "kg", "flour"), ("▢ .75 cup sugar", 0.75, "0.75", "cup", "sugar"), (".5 onion", 0.5, "0.5", "", "onion"),
