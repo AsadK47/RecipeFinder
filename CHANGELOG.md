@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Packed brown sugar adds up with brown sugar · 07367019
+- For you: a line such as "1 cup packed brown sugar", "1 cup lightly packed basil leaves" or "100g slightly softened butter" now goes on Groceries as the food itself, so it adds up with your other recipes.
+- Behind the build: we checked 700 packed lines against the same lines without the packing and all matched, and a review caught packed dried basil listed as fresh before it shipped.
+
 ## 2026-12-29 · Honey, packed sugar and fresh leaves keep their own amount · b6834e0a
 - For you: type or import a line such as "salt, 1/4 cup honey", "salt, 1 cup packed brown sugar" or "salt, 1 cup fresh basil leaves" and Groceries lists each food with its own amount.
 - Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught fresh leaves listed as dried before it shipped.
