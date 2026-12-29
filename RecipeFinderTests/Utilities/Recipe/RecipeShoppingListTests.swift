@@ -1131,12 +1131,35 @@ import Foundation
     @Test("The first food keeps an amount written after it, whatever the later foods weigh", arguments: [
         ("olive oil 2 tbsp, 200g onions", 2.0, "tbsp"), ("butter 2 tbsp and 200g onions, salt", 2, "tbsp"), ("onions 200g, lemons 300g", 200, "g"),
         ("garlic 3 cloves, 1 bunch spring onions", 3, "clove"), ("salt 1 tsp, 2 onions", 1, "tsp"), ("onions 200g, salt, 2 lemons", 200, "g"),
-        ("garlic 2, 200g onions", 0, ""), ("salt and 200g onions, pepper", 0, ""), ("salt, 1 tsp paprika, 2 onions", 1, "tsp"),
+        ("garlic 2, 200g onions", 0, ""), ("salt and 200g onions, pepper", 0, ""),
+        ("salt 1 tsp, paprika", 1, "tsp"), ("salt, 1 tsp, paprika", 1, "tsp"), ("butter, 60g melted, salt", 60, "g"), ("garlic, 3 cloves crushed, salt", 3, "clove"),
+        ("olive oil 2-3 tbsp, 1 tsp salt", 3, "tbsp"), ("parsley, 1 bunch chopped and salt", 1, "bunch"),
     ])
     func theFirstFoodKeepsItsTrailingAmount(line: String, quantity: Double, unit: String) {
         let parsed = IngredientLineParser.parse(line)
         #expect(parsed.quantity == quantity)
         #expect(parsed.unit == unit)
+    }
+
+    @Test("A spoonful, pinch or clove in the middle of a line stays with the food after it", arguments: [
+        ("salt, 1 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, ½ tsp ground cumin, pepper", ["Salt 1", "Ground Cumin 1", "Black Pepper 1"]),
+        ("salt, 1-2 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, 1 to 2 tsp paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, 1 tsp. paprika", ["Salt 1", "Paprika 1"]),
+        ("salt, 1 tsp paprika, 2 onions", ["Salt 1", "Paprika 1", "Onions 2"]),
+        ("salt, pepper and 1 tsp paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),
+        ("salt, 1 pinch nutmeg", ["Salt 1", "Nutmeg 1"]),
+        ("salt, 1 tsp pepper", ["Salt 1", "Black Pepper 1"]),
+        ("salt, 3 cloves garlic", ["Salt 1", "Garlic 3clove"]),
+        ("salt, 3 cloves garlic, crushed", ["Salt 1", "Garlic 3clove"]),
+        ("butter, 1 cup sugar, 1 tsp cinnamon", ["Butter 1", "Sugar 1", "Cinnamon 1"]),
+    ])
+    func aLaterSpoonfulIsntTheFirstFoods(line: String, foods: [String]) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(parsed.quantity == 0)
+        #expect(parsed.unit == "")
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
     }
 
     @Test("Half a bunch and a decimal weight scale before they round")
