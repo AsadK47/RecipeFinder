@@ -507,7 +507,6 @@ import Foundation
         // A bunch is fresh, so it covers a spoonful only when the recipe means the leaf.
         ("coriander, for the marinade", "coriander, roughly torn", "bunch", "Coriander"),
         ("coriander, ground", "coriander", "bunch", "Coriander"),
-        ("parsley, frozen, chopped", "parsley", "bunch", "Parsley"),
         ("coriander, whole, to serve", "coriander", "bunch", "Coriander"), ("mint, chives, chopped", "mint", "bunch", "Mint"),
         ("coriander, crushed, to serve", "coriander", "bunch", "Coriander"),
         ("coriander, for the chopped salad", "coriander", "bunch", "Coriander"),
@@ -542,13 +541,14 @@ import Foundation
         #expect(list.items.map(\.quantity) == [5, 1])
     }
 
-    @Test("A spoonful of a dried herb lists by its own name beside the fresh one", arguments: [
+    @Test("A spoonful of a dried or frozen herb lists by its own name beside the fresh one", arguments: [
         ("dried mint", "mint", "g", "Dried Mint", "Mint"), ("dried mint, to garnish", "mint", "bunch", "Dried Mint", "Mint"),
         ("dried parsley", "fresh parsley", "cup", "Dried Parsley", "Parsley"),
         ("fresh parsley, chopped", "dried parsley", "bunch", "Parsley", "Dried Parsley"),
         // Neither has a unit once listed: one line of "Mint" would leave the cook without the other.
         ("dried mint", "mint, to garnish", "", "Dried Mint", "Mint"),
         ("dill weed, dried", "fresh dill", "bunch", "Dried Dill", "Dill"),
+        ("parsley, frozen, chopped", "parsley", "bunch", "Frozen Parsley", "Parsley"),
     ])
     func aDriedHerbListsBesideTheFreshOne(
         spoonful: String, amount: String, unit: String, listed: String, other: String

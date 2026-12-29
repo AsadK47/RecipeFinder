@@ -645,7 +645,7 @@ dried basil	Dried Basil	Dried Spices & Seasonings	Dried Spices & Seasonings
 dried bay leaf, for the broth	Bay Leaf	Herbs & Fresh Spices	Herbs & Fresh Spices
 dried bay leaf, for the pulao	Bay Leaf	Herbs & Fresh Spices	Herbs & Fresh Spices
 dried chillies, optional	Dried Chillies	Dried Spices & Seasonings	Dried Spices & Seasonings
-dried cranberries	Cranberries	Produce	Produce
+dried cranberries	Dried Cranberries	Produce	Produce
 dried fenugreek leaves (kasuri methi), crushed	Fenugreek Leaves	Dried Spices & Seasonings	Dried Spices & Seasonings
 dried fenugreek leaves (methi), crushed, optional	Fenugreek Leaves	Dried Spices & Seasonings	Dried Spices & Seasonings
 dried kashmiri chillies	Kashmiri Chillies	Dried Spices & Seasonings	Dried Spices & Seasonings
@@ -666,15 +666,15 @@ dried parsley, optional	Dried Parsley	Dried Spices & Seasonings	Dried Spices & S
 dried red chillies	Dried Red Chillies	Dried Spices & Seasonings	Dried Spices & Seasonings
 dried red dates (jujube)	Red Dates	Produce	Produce
 dried rosemary	Dried Rosemary	Dried Spices & Seasonings	Dried Spices & Seasonings
-dried shiitake mushrooms	Shiitake Mushrooms	Produce	Produce
-dried shiitake mushrooms, optional	Shiitake Mushrooms	Produce	Produce
-dried shiitake mushrooms, soaked and finely chopped, soaking liquid reserved	Shiitake Mushrooms	Produce	Produce
-dried shiitake mushrooms, soaked, soaking water reserved	Shiitake Mushrooms	Produce	Produce
+dried shiitake mushrooms	Dried Shiitake Mushrooms	Produce	Produce
+dried shiitake mushrooms, optional	Dried Shiitake Mushrooms	Produce	Produce
+dried shiitake mushrooms, soaked and finely chopped, soaking liquid reserved	Dried Shiitake Mushrooms	Produce	Produce
+dried shiitake mushrooms, soaked, soaking water reserved	Dried Shiitake Mushrooms	Produce	Produce
 dried thin flat rice noodles	Thin Flat Rice Noodles	Grains & Pasta	Grains & Pasta
 dried thin rice vermicelli noodles	Thin Rice Vermicelli Noodles	Grains & Pasta	Grains & Pasta
 dried thyme	Dried Thyme	Dried Spices & Seasonings	Dried Spices & Seasonings
 dried thyme or oregano	Thyme Or Oregano	Herbs & Fresh Spices	Dried Spices & Seasonings
-dried wood ear mushrooms	Wood Ear Mushrooms	Produce	Produce
+dried wood ear mushrooms	Dried Wood Ear Mushrooms	Produce	Produce
 drop green food colouring	Drop Green Food Colouring	Other	Other
 drop red food colouring	Drop Red Food Colouring	Other	Other
 drops green liquid food colouring	Drops Green Liquid Food Colouring	Other	Other
@@ -843,17 +843,17 @@ freshly squeezed lemon juice	Freshly Squeezed Lemon Juice	Produce	Produce
 freshly squeezed lemon juice, optional	Freshly Squeezed Lemon Juice	Produce	Produce
 freshly squeezed lime juice	Freshly Squeezed Lime Juice	Produce	Produce
 freshly squeezed lime or lemon juice, or to taste	Freshly Squeezed Lime Or Lemon Juice	Produce	Produce
-frozen blueberries	Blueberries	Produce	Frozen
-frozen corn and peas	Corn And Peas	Produce	Frozen
-frozen corn, rinsed, optional	Corn	Produce	Frozen
-frozen king prawns, defrosted	King Prawns	Seafood	Frozen
-frozen mango chunks	Mango Chunks	Produce	Frozen
-frozen onion masala	Onion Masala	Produce	Frozen
-frozen peas	Peas	Produce	Frozen
-frozen peeled deveined shrimp, thawed	Shrimp	Seafood	Frozen
-frozen sesame glutinous rice balls (tang yuan)	Sesame Glutinous Rice Balls	Nuts & Seeds	Frozen
-frozen sweet peas	Sweet Peas	Produce	Frozen
-frozen udon noodle cakes	Udon Noodle Cakes	Bakery	Frozen
+frozen blueberries	Frozen Blueberries	Frozen	Frozen
+frozen corn and peas	Frozen Corn And Peas	Frozen	Frozen
+frozen corn, rinsed, optional	Frozen Corn	Frozen	Frozen
+frozen king prawns, defrosted	Frozen King Prawns	Frozen	Frozen
+frozen mango chunks	Frozen Mango Chunks	Frozen	Frozen
+frozen onion masala	Frozen Onion Masala	Frozen	Frozen
+frozen peas	Frozen Peas	Frozen	Frozen
+frozen peeled deveined shrimp, thawed	Frozen Shrimp	Frozen	Frozen
+frozen sesame glutinous rice balls (tang yuan)	Frozen Sesame Glutinous Rice Balls	Frozen	Frozen
+frozen sweet peas	Frozen Sweet Peas	Frozen	Frozen
+frozen udon noodle cakes	Frozen Udon Noodle Cakes	Frozen	Frozen
 full-fat canned coconut milk	Coconut Milk	Canned & Jarred	Canned & Jarred
 full-fat coconut milk	Coconut Milk	Canned & Jarred	Canned & Jarred
 full-fat coconut milk (13.5 oz)	Coconut Milk	Canned & Jarred	Canned & Jarred
@@ -1476,7 +1476,7 @@ minced lamb or beef	Ground Lamb Or Beef	Meat	Meat
 minced pork	Ground Pork	Meat	Meat
 mini bell peppers	Mini Bell Peppers	Produce	Produce
 mini chocolate chips	Mini Chocolate Chips	Other	Other
-mini corn on the cob, husks and silk removed, frozen	Mini Corn On The Cob	Produce	Frozen
+mini corn on the cob, husks and silk removed, frozen	Frozen Mini Corn On The Cob	Frozen	Frozen
 mini semi-sweet chocolate chips	Mini Semi-Sweet Chocolate Chips	Other	Other
 mint	Mint	Herbs & Fresh Spices	Herbs & Fresh Spices
 mint chutney, optional	Mint Chutney	Herbs & Fresh Spices	Herbs & Fresh Spices
@@ -1734,7 +1734,7 @@ powdered sugar, for dusting	Powdered Sugar	Sweeteners	Sweeteners
 powdered sugar, for the filling	Powdered Sugar	Sweeteners	Sweeteners
 powdered sugar, for the skin	Powdered Sugar	Sweeteners	Sweeteners
 powdered sugar, optional	Powdered Sugar	Sweeteners	Sweeteners
-prawns, frozen, peeled	Prawns	Seafood	Frozen
+prawns, frozen, peeled	Frozen Prawns	Frozen	Frozen
 prepared chili oil	Prepared Chili Oil	Oils & Fats	Oils & Fats
 preserved lemon	Preserved Lemon	Produce	Produce
 probiotic capsules, totalling 40-50 billion cultures	Probiotic Capsules	Other	Other
@@ -2116,7 +2116,7 @@ spring onions, sliced	Spring Onions	Produce	Produce
 spring onions, sliced, green and white parts separated	Spring Onions	Produce	Produce
 spring onions, thinly sliced	Spring Onions	Produce	Produce
 spring roll wrappers (8.5 inch sheets)	Spring Roll Wrappers	Other	Other
-squid, frozen, sliced into rings	Squid	Seafood	Frozen
+squid, frozen, sliced into rings	Frozen Squid	Frozen	Frozen
 sri lankan curry powder, for the curry spices	Sri Lankan Curry Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
 sri lankan roasted curry powder	Sri Lankan Roasted Curry Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
 sriracha	Sriracha	Sauces & Condiments	Sauces & Condiments

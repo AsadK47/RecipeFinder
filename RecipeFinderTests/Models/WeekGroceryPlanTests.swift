@@ -50,7 +50,7 @@ struct WeekGroceryPlanTests {
     }
 
     @Test("Frozen and dried food put away covers the recipe it was bought for, and the fresh food doesn't", arguments: [
-        ("chopped frozen spinach", "Frozen Spinach", "Spinach"), ("frozen prawns", "Frozen Shrimp", "Prawns"),
+        ("chopped frozen spinach", "Frozen Spinach", "Spinach"), ("frozen sweetcorn", "Frozen Corn", "Corn"),
         ("chopped dried apricots", "Dried Apricots", "Apricots"),
     ])
     func frozenAndDriedFoodAtHome(written: String, bought: String, fresh: String) throws {
@@ -458,7 +458,7 @@ struct WeekGroceryPlanTests {
         }
     }
 
-    /// Listed as "Garlic Cloves": the buy name drops "frozen", so nothing else tells them from fresh garlic.
+    /// Dried and drained cloves are listed as "Garlic Cloves", so nothing else tells them from fresh garlic.
     @Test("Garlic at home doesn't hide cloves of another kind, nor a jar of them", arguments: [
         (3, "", "frozen garlic cloves"), (100, "g", "frozen garlic cloves"), (3, "", "garlic cloves, drained"),
         (3, "", "dried garlic cloves"), (3, "", "garlic cloves, roasted"), (1, "jar", "garlic cloves"),

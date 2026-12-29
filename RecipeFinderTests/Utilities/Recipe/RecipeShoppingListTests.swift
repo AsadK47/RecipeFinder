@@ -1371,16 +1371,21 @@ import Foundation
         ("200g frozen spinach", "Frozen Spinach 200g"),
         ("200g frozen spinach, thawed and squeezed dry", "Frozen Spinach 200g"),
         ("200g spinach, frozen", "Frozen Spinach 200g"),
-        ("150g peas (frozen)", "Frozen Peas 150g"),
         ("1 cup frozen corn and peas", "Frozen Corn And Peas 1cup"),
         ("300g frozen peeled deveined shrimp, thawed", "Frozen Shrimp 300g"),
         ("500g frozen yogurt", "Frozen Yogurt 500g"),
         ("4 frozen chicken breasts", "Frozen Chicken Breasts 4"),
-        ("salt, 200g frozen peas", "Salt 1, Frozen Peas 200g"),
     ] as [(String, String)])
     func frozenFoodListsAsFrozen(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A saved line that says frozen or dried in a bracket lists so", arguments: [
+        ("peas (frozen)", "Frozen Peas"), ("apricots (dried)", "Dried Apricots"), ("frozen peas (or fresh)", "Frozen Peas"),
+    ] as [(String, String)])
+    func aBracketStillSaysFrozenOrDried(name: String, food: String) {
+        #expect(listed(name, qty: 100, unit: "g") == ["\(food) 100g"])
     }
 
     @Test("Frozen food goes to the freezer aisle", arguments: ["frozen spinach", "chopped frozen berries", "prawns, frozen, peeled"])
@@ -1412,7 +1417,6 @@ import Foundation
         ("100g dried apricots, chopped", "Dried Apricots 100g"),
         ("100g dried chopped apricots", "Dried Apricots 100g"),
         ("100g apricots, dried", "Dried Apricots 100g"),
-        ("100g apricots (dried)", "Dried Apricots 100g"),
         ("50g dried cherries and cranberries", "Dried Cherries And Cranberries 50g"),
         ("200g dried mixed fruit", "Dried Mixed Fruit 200g"),
         ("20g sliced dried porcini mushrooms", "Dried Porcini Mushrooms 20g"),

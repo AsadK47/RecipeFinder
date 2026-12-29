@@ -76,9 +76,10 @@ enum RecipeShoppingList {
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
     static func item(from written: Ingredient, scaleFactor: Double = 1) -> Line? {
         let ingredient = GarlicSwap.removed(from: readingAbout(written))
-        let buyName = SoldPickled.name(of: ingredient) ?? SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
+        let plainName = SoldPickled.name(of: ingredient) ?? SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
             ?? SoldInTins.packedFishName(of: ingredient) ?? GarlicClove.name(of: ingredient)
             ?? SoldMinced.name(of: ingredient) ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
+        let buyName = SoldFrozen.name(of: ingredient, plainName: plainName) ?? plainName
         // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.
         let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
         guard !name.isEmpty else { return nil }
@@ -240,8 +241,30 @@ enum FreshHerb {
     }
 }
 
-/// Herbs and chillies sold fresh and dried, on two shelves: the dried one keeps the "dried" that a buy name drops.
-/// Closed on purpose, with no oregano or Kashmiri chilli: recipes write the plain name for the dried one, so naming it
+/// Frozen food is a bag in the freezer aisle, another thing to buy than the fresh: it keeps the "frozen" that a buy name
+/// drops, as the catalogue's "Frozen Peas" does.
+enum SoldFrozen {
+    private static let frozen = "frozen"
+    /// Said beside "frozen", another kind will do, or it isn't frozen at all.
+    private static let otherKinds: Set<String> = ["fresh", "canned", "tinned", "or", "not"]
+    /// Butter is frozen by the cook, to grate into pastry.
+    private static let neverSoldFrozen: Set<String> = ["Oils & Fats"]
+
+    /// "Frozen Spinach" for "chopped frozen spinach", whose `plainName` is "Spinach"; nil when it isn't bought frozen, or
+    /// already says so.
+    static func name(of ingredient: Ingredient, plainName: String) -> String? {
+        let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
+        // Only the part that says so is read: in "frozen peas (or fresh)" the bracket is a swap.
+        guard !plainName.isEmpty, let saying = parts.first(where: { $0.contains(frozen) }), otherKinds.isDisjoint(with: saying),
+              !IngredientWordMatcher.words(in: plainName).contains(frozen),
+              CategoryClassifier.categorize(ingredient.name) == "Frozen",
+              !neverSoldFrozen.contains(CategoryClassifier.categorize(plainName)) else { return nil }
+        return "Frozen \(plainName)"
+    }
+}
+
+/// Herbs, chillies, fruit and mushrooms sold fresh and dried, on two shelves: the dried one keeps the "dried" that a buy name
+/// drops. Closed on purpose, with no oregano or Kashmiri chilli: recipes write the plain name for the dried one, so naming it
 /// would list it twice. A plain "thyme" may be either, so it stays apart from the dried.
 enum SoldDried {
     private static let herbs: Set<String> = ["basil", "dill", "mint", "parsley", "rosemary", "sage", "tarragon", "thyme"]
@@ -254,10 +277,29 @@ enum SoldDried {
     /// What a note after the name may say of a dried herb ("rosemary, dried and crushed").
     private static let noteWords: Set<String> = cutWords.union(["dried", "and"])
 
+    /// Singular. Without dates, currants or goji berries: they're sold dried, so their plain name is the dried one.
+    private static let fruitAndMushrooms: Set<String> = [
+        "apple", "apricot", "banana", "blueberry", "cherry", "cranberry", "fig", "fruit", "mango", "peach", "pear", "pineapple",
+        "raspberry", "strawberry", "mushroom", "porcini", "shiitake",
+    ]
+
+    /// "Dried Apricots" for "chopped dried apricots" and "apricots, dried"; nil for any other food, or when it may be fresh
+    /// ("fresh or dried figs", "blueberries, washed and dried").
+    private static func fruitOrMushroomName(_ parts: [[String]], of ingredient: Ingredient) -> String? {
+        guard let written = parts.first, let last = written.last, fruitAndMushrooms.contains(EnglishPlural.singular(last)),
+              !written.contains("fresh"), !written.contains("or") else { return nil }
+        let note = parts.dropFirst().first ?? []
+        let isDriedByNote = note.first == "dried" && prepWords.union(["dried", "and"]).isSuperset(of: note)
+        guard written.first(where: { !prepWords.contains($0) }) == "dried" || isDriedByNote else { return nil }
+        let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
+        return plain.hasPrefix("Dried ") ? plain : "Dried \(plain)"
+    }
+
     /// "Dried Basil" for "dried basil leaves, crushed"; nil for any other food, or when it may be fresh.
     static func name(of ingredient: Ingredient) -> String? {
         let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard let written = parts.first else { return nil }
+        if let name = fruitOrMushroomName(parts, of: ingredient) { return name }
         let undried = written.filter { $0 != "dried" && !prepWords.contains($0) }
         let herb = undried.filter { !cutWords.contains($0) }
         let isHerb = herb.count == 1 && herbs.isSuperset(of: herb)
