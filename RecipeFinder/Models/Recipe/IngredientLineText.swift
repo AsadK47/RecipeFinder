@@ -87,7 +87,7 @@ enum IngredientLineText {
 
     /// One line of the editor's ingredient box, which the editor parses back on save: the stored amount, unit and name
     /// as written, so the save no longer Title-Cases the name (it used to save "Salt And Pepper, To Taste"). The parser
-    /// still drops brackets, canonicalises units and reads a leading number in the name, so a save keeps the stored
+    /// still drops most brackets, canonicalises units and reads a leading number in the name, so a save keeps the stored
     /// ingredient for every line left untouched (`RecipeWizardBuilder.makeIngredients(from:keeping:)`).
     static func editorLine(for ingredient: Ingredient) -> String {
         let unit = ingredient.unit.trimmingCharacters(in: .whitespaces)

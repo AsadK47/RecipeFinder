@@ -105,7 +105,7 @@ enum RecipeWizardBuilder {
     }
 
     /// Like `makeIngredients(from:)`, but a row still reading as the editor first showed it keeps its stored
-    /// ingredient exactly (id, amount, unit, name; group taken from the row): the line parser drops brackets,
+    /// ingredient exactly (id, amount, unit, name; group taken from the row): the line parser drops most brackets,
     /// canonicalises units and lifts numbers out of names, so re-reading an untouched line rewrote it.
     static func makeIngredients(
         from items: [RecipeWizardView.IngredientItem], keeping stored: [Ingredient]
