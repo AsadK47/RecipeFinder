@@ -385,8 +385,8 @@ struct IngredientNameFormatter {
             words = words.drop { word in
                 word.split(whereSeparator: { "/&".contains($0) }).allSatisfy { isDescriptorOrJoiner(String($0)) }
             }
-            guard let packingEnd = endOfPacking(in: words) else { break }
-            words = words[packingEnd...]
+            guard let next = endOfPacking(in: words) ?? endOfDescribedPrep(in: words) else { break }
+            words = words[next...]
         } while !words.isEmpty
         return words.joined(separator: " ")
     }
@@ -403,6 +403,19 @@ struct IngredientNameFormatter {
         let next = words[(last + 1)...].first.map(plainWord) ?? ""
         guard !["in", "with", "down"].contains(next), UnitConversion.unitSynonyms[UnitConversion.canonicalUnit(next)] == nil else { return nil }
         return last + 1
+    }
+
+    /// Where "very finely chopped" or "roughly-chopped" ends when `words` open with it. Nil when what follows the "finely" isn't a
+    /// descriptor: "finely ground almonds", "lightly salted butter".
+    private static func endOfDescribedPrep(in words: ArraySlice<String>) -> Int? {
+        for index in words.indices {
+            let parts = plainWord(words[index]).split(whereSeparator: { "/&-–".contains($0) }).map(String.init)
+            let rest = parts.drop(while: IngredientDescriptors.degrees.contains)
+            // A bare "-" has no parts and says nothing of the food.
+            guard !parts.isEmpty, index > words.startIndex || rest.count < parts.count else { return nil }
+            if !rest.isEmpty { return rest.allSatisfy(isDescriptorOrJoiner) ? index + 1 : nil }
+        }
+        return nil
     }
 
     private static func isDescriptorOrJoiner(_ word: String) -> Bool {

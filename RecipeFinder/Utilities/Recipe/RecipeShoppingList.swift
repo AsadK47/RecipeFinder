@@ -179,9 +179,9 @@ enum FreshHerb {
     ]
     /// What else a recipe may say of a fresh bunch: how much of it, how it's prepared. Not "whole": that may be the seed.
     private static let otherWords = Set([
-        "large", "medium", "small", "picked", "removed", "included", "washed", "trimmed", "and", "roughly", "coarsely",
-        "finely", "very", "sliced", "snipped", "minced", "divided", "optional", "tender",
-    ]).union(IngredientDescriptors.packing)
+        "large", "medium", "small", "picked", "removed", "included", "washed", "trimmed", "and",
+        "sliced", "snipped", "minced", "divided", "optional", "tender",
+    ]).union(IngredientDescriptors.packing).union(IngredientDescriptors.degrees)
     /// How a recipe names the leaves and stems a bunch comes with.
     private static let partWords: Set<String> = ["leaf", "leaves", "stem", "stems", "stalk", "stalks", "tender", "and"]
     /// What joins a use to the herb ("to serve", "for the garnish").
@@ -246,6 +246,8 @@ enum SoldDried {
     private static let herbs: Set<String> = ["basil", "dill", "mint", "parsley", "rosemary", "sage", "tarragon", "thyme"]
     /// Words that say how a dried herb is cut, not which one: "dried parsley flakes" and "dried parsley" are the same jar.
     private static let cutWords: Set<String> = ["leaf", "leaves", "flakes", "weed", "crushed", "rubbed"]
+    /// Said before the name, these are the cook's work, whichever jar it is: "finely chopped dried rosemary".
+    private static let prepWords = IngredientDescriptors.packing.union(IngredientDescriptors.degrees).union(IngredientDescriptors.cuts)
     private static let chillies: Set<String> = ["chilli", "chillies", "chili", "chilies", "chile", "chiles"]
     private static let chilliColours: Set<String> = ["red", "green"]
     /// What a note after the name may say of a dried herb ("rosemary, dried and crushed").
@@ -255,7 +257,7 @@ enum SoldDried {
     static func name(of ingredient: Ingredient) -> String? {
         let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard let written = parts.first else { return nil }
-        let undried = written.filter { $0 != "dried" && !IngredientDescriptors.packing.contains($0) }
+        let undried = written.filter { $0 != "dried" && !prepWords.contains($0) }
         let herb = undried.filter { !cutWords.contains($0) }
         let isHerb = herb.count == 1 && herbs.isSuperset(of: herb)
         // Read with its cut, so "dried chilli flakes" isn't one: flakes are another jar than whole ones.
@@ -378,12 +380,12 @@ enum SoldInTins {
 /// How a recipe says a vegetable sold whole is cut.
 private enum FreshCut {
     /// Closed on purpose: "roasted" is a jar, "frozen" a bag, and any other food is one more thing to buy.
-    static let words: Set<String> = [
+    static let words = Set([
         "fresh", "whole", "and", "or", "chopped", "diced", "sliced", "cubed", "julienned", "halved", "quartered", "cut",
-        "into", "in", "half", "very", "roughly", "finely", "thinly", "thin", "thick", "lengthways", "lengthwise", "strips",
+        "into", "in", "half", "thin", "thick", "lengthways", "lengthwise", "strips",
         "slices", "squares", "cubes", "chunks", "pieces", "rings", "cm", "inch", "trimmed", "washed", "removed", "divided",
         "optional",
-    ]
+    ]).union(IngredientDescriptors.degrees)
     /// A jar or a frozen bag. `withoutUseNotes` drops these, so they're read from the line as written.
     private static let keptWords: Set<String> = ["drained", "undrained", "jarred", "rinsed", "thawed", "defrosted"]
 
@@ -596,9 +598,9 @@ enum SpoonfulCover {
     /// Words a buy name may drop and still be the same food ("butter, melted", "extra virgin olive oil").
     private static let samePurchaseWords = Set([
         "extra", "virgin", "melted", "at", "room", "temperature", "cold", "chilled", "warm",
-        "warmed", "lukewarm", "cubed", "diced", "chopped", "roughly", "finely", "sliced", "cut", "into", "pieces", "small",
+        "warmed", "lukewarm", "cubed", "diced", "chopped", "sliced", "cut", "into", "pieces", "small",
         "sifted", "divided", "optional", "heaped", "whisked", "beaten",
-    ]).union(IngredientDescriptors.packing)
+    ]).union(IngredientDescriptors.packing).union(IngredientDescriptors.degrees)
 
     private static let garlic = "garlic"
     static let garlicUnits = GarlicClove.headWords.union([GarlicClove.unit])

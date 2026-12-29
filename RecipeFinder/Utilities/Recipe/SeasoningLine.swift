@@ -36,11 +36,11 @@ enum SeasoningLine {
             .sorted { $0.0.count > $1.0.count }
     }()
     /// Which of the food it is or how it's cut; kept, for the buy name to read as it does in a line alone.
-    private static let describingWords: Set<String> = [
-        dried, ground, "fresh", "freshly", "finely", "roughly", "chopped", "crushed", "smoked", "sweet", "hot", "mild", "extra", "virgin",
+    private static let describingWords = Set([
+        dried, ground, "fresh", "chopped", "crushed", "smoked", "sweet", "hot", "mild", "extra", "virgin",
         "light", "dark", "soft", "granulated", "white", "unsalted", "salted", "melted", "toasted",
-        "minced", "peeled", "sliced", "grated", "lightly",
-    ]
+        "minced", "peeled", "sliced", "grated",
+    ]).union(IngredientDescriptors.degrees)
     private static let garlic = "garlic"
     /// Not seasonings, but often in a line of them: "lemon, salt and pepper". "White onion" is a word and an onion.
     private static let onionKinds = ["red", "brown", "yellow", "spring", "green"]
