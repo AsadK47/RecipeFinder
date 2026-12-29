@@ -528,4 +528,14 @@ struct StepIngredientMatcherTests {
             in: list, scaleFactor: 2, system: .metric)
         #expect(shown == ["200 g \(list[0].displayName)", list[1].displayName])
     }
+
+    @MainActor
+    @Test("A saved about line drops its old amount once scaled, whether or not the step sets its own")
+    func savedAboutLines() {
+        let onions = [Ingredient(baseQuantity: 0, unit: "", name: "about 2 onions")]
+        let shown = CookingStepIngredients.lines(
+            for: [.init(index: 0, stepGivesAmount: false), .init(index: 0, stepGivesAmount: true)],
+            in: onions, scaleFactor: 3, system: .metric)
+        #expect(shown == ["6 Onions", "Onions"])
+    }
 }

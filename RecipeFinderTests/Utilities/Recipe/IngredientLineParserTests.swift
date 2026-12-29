@@ -379,6 +379,14 @@ import Foundation
         #expect(p.name == name, "name for \(input)")
     }
 
+    @Test("A mixed number joined by and is one amount", arguments: ["1 and 1/2 cups flour", "1 & 1/2 cups flour", "1 And ½ cups flour"])
+    func mixedNumberWithAnd(line: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(parsed.quantity == 1.5)
+        #expect(parsed.unit == "cup")
+        #expect(parsed.name == "flour")
+    }
+
     @Test("A bare name with no quantity or unit is preserved")
     func bareName() {
         let p = IngredientLineParser.parse("freshly ground pepper")

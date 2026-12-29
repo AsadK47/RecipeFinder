@@ -1213,7 +1213,7 @@ import Foundation
         ("about 3 or so onions", ["Onions 3"]), ("about 1 and 1/2 onions", ["Onions 2"]),
         // Which food, or what size: not how many.
         ("about 70% dark chocolate", ["About 70% Dark Chocolate 1"]),
-        ("about 80/20 ground beef", ["About 80/20 Ground Beef 1"]), ("about 12in baguette", ["About 12in Baguette 1"]),
+        ("about 80/20 ground beef", ["About 80/20 Ground Beef 1"]), ("about 12 in baguette", ["About 12 In Baguette 1"]),
         // No food left to list: the line stays as saved.
         ("about 2", ["About 2 1"]), ("about 2 (onions)", ["About 2 1"]),
     ])
