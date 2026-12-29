@@ -43,8 +43,9 @@ struct AmountEstimateRequest: Equatable, Sendable {
 
     private static func amountText(_ ingredient: Ingredient) -> String {
         if ingredient.isMissingAmount { return "MISSING" }
-        guard ingredient.baseQuantity > 0 else { return "no amount needed" }
-        return IngredientLineText.text(IngredientLineText.writtenAmount(for: ingredient))
+        let read = ingredient.withAmountAfterAbout ?? ingredient
+        guard read.baseQuantity > 0 else { return "no amount needed" }
+        return IngredientLineText.text(IngredientLineText.writtenAmount(for: read))
     }
 }
 

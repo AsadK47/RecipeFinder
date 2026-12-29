@@ -25,12 +25,28 @@ enum IngredientLineText {
     /// `ingredient` as a line scaled by `scaleFactor` shows it: "about 2 onions", saved with no amount, is 2 onions to scale, as in
     /// Groceries. At the recipe's own servings the line stays as saved. Its notes in brackets, which the reading drops, go last.
     static func shown(_ ingredient: Ingredient, scaleFactor: Double) -> Ingredient {
-        guard scaleFactor != 1, let read = ingredient.withAmountAfterAbout else { return ingredient }
-        let written = ingredient.writtenName
-        let notes = written.matches(of: /\([^)]*\)/).map { String($0.output) }
-        // Taking out "(red)" leaves "onions , sliced".
-        let name = read.writtenName.replacingOccurrences(of: " ,", with: ",")
-        return read.renamed(([name] + notes).joined(separator: " "))
+        guard scaleFactor != 1, ingredient.withAmountAfterAbout != nil else { return ingredient }
+        let (line, notes) = withoutNotes(ingredient.writtenName)
+        guard let read = ingredient.renamed(line).withAmountAfterAbout else { return ingredient }
+        return read.renamed(([read.writtenName] + notes).joined(separator: " "))
+    }
+
+    /// The text outside brackets, and each bracket whole: "onions (red (big)), sliced" is "onions, sliced" and "(red (big))".
+    private static func withoutNotes(_ text: String) -> (line: String, notes: [String]) {
+        var (line, note, notes, depth) = ("", "", [String](), 0)
+        for character in text {
+            if character == "(" { depth += 1 }
+            if depth > 0 { note.append(character) } else { line.append(character) }
+            guard character == ")", depth > 0 else { continue }
+            depth -= 1
+            if depth == 0 {
+                notes.append(note)
+                note = ""
+            }
+        }
+        // Never closed: it stays where it was, at the end of the line.
+        line += note
+        return (line.replacingOccurrences(of: " ,", with: ","), notes)
     }
 
     /// The number as text, or nil when there's nothing to show, so no line ever reads "0 kg".

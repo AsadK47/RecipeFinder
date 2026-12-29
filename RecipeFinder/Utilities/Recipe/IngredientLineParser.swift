@@ -59,7 +59,7 @@ enum IngredientLineParser {
         working = working.replacingOccurrences(of: #"^(\d+),(\d+)"#, with: "$1.$2", options: .regularExpression)
 
         // 4b2. "1 and 1/2 cups" is 1½ too.
-        working = working.replacingOccurrences(of: #"^(\d{1,2})\s+(?:and|&)\s+(\d+/\d+)(?=\s)"#, with: "$1 $2", options: [.regularExpression, .caseInsensitive])
+        working = working.replacingOccurrences(of: #"^(\d{1,2})\s+(?:and|&)\s+(\d+/\d+)(?=[\s\p{L}])"#, with: "$1 $2 ", options: [.regularExpression, .caseInsensitive])
 
         // 4c. US hyphenated mixed number "1-1/2 teaspoons" is 1½, not the range 1 to ½.
         working = working.replacingOccurrences(of: #"^(\d{1,2})-(\d+/\d+)(?=\s|$)"#, with: "$1 $2", options: .regularExpression)
@@ -153,15 +153,25 @@ enum IngredientLineParser {
     /// The amount and food of a saved name that opens "about 2 onions": imports once kept that whole line as the name, with no amount.
     /// nil for any other name, when it leaves no food, and when the number says which food or its size ("about 70% dark chocolate").
     static func amountAfterAbout(in name: String) -> Parsed? {
+        // Remembered: every row of a recipe asks each time it draws.
+        amountsAfterAbout.value(for: name, compute: readingAmountAfterAbout)
+    }
+
+    private static let amountsAfterAbout = MemoCache<String, Parsed?>(maxSize: 500)
+
+    private static func readingAmountAfterAbout(in name: String) -> Parsed? {
         let about = #"^\s*"# + NumberText.about
+        let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
         // A long name takes seconds to read, and no ingredient is one.
-        guard name.count <= 300, name.range(of: about, options: [.regularExpression, .caseInsensitive]) != nil,
-              // "About 80/20 ground beef" and "about 12in baguette" say which, not how many.
-              name.range(of: about + #"\s*(?:\d{2,}/\d{2,}\s|\d+\s*in\b)"#, options: [.regularExpression, .caseInsensitive]) == nil,
-              case let parsed = parse(name.replacingOccurrences(of: #"(?<=\d)\s+or\s+so\b"#, with: "", options: [.regularExpression, .caseInsensitive])), parsed.quantity > 0, !parsed.name.isEmpty,
-              parsed.name.range(of: about, options: [.regularExpression, .caseInsensitive]) == nil else { return nil }
+        guard name.count <= 300, name.range(of: about, options: options) != nil,
+              name.range(of: about + #"\s*"# + numberNamingTheFood, options: options) == nil else { return nil }
+        let parsed = parse(name.replacingOccurrences(of: #"\s+or\s+so\b"#, with: "", options: options))
+        guard parsed.quantity > 0, !parsed.name.isEmpty, parsed.name.range(of: about, options: options) == nil else { return nil }
         return parsed
     }
+
+    /// "80/20 ground beef" and "12 inch baguette" say which to buy, not how many; an inch piece of ginger is how much.
+    private static let numberNamingTheFood = #"(?:\d{2,}/\d+\s|\d+\s*[-–]?\s*in(?:ch(?:es)?)?\b(?!\s+(?:piece|knob|length|of)\b))"#
 
     /// "flour" for a saved "about flour", and "tomatoes" for "about 2- tomatoes": the same imports lifted a measured amount and left what
     /// stood before it. "Roughly chopped" is a cut, and a number that no range follows says which food, as in "5-spice".
