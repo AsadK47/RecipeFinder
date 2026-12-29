@@ -62,7 +62,8 @@ import Foundation
         ("paprika 1 tsp/5 ml", 1, "tsp", "paprika"), ("olive oil 2 tbsp/30 ml, warmed", 2, "tbsp", "olive oil , warmed"),
         ("1 tsp/2½ ml salt", 1, "tsp", "salt"), ("1-2 tsp/5-10 ml salt", 2, "tsp", "salt"),
         // Not an amount after it, or another word.
-        ("about a handful of basil", 0, "", "about a handful of basil"), ("roughly chopped parsley", 0, "", "roughly chopped parsley"),
+        ("about a handful of basil", 0, "", "about a handful of basil"), ("about 70% dark chocolate", 0, "", "about 70% dark chocolate"),
+        ("roughly chopped parsley", 0, "", "roughly chopped parsley"),
         ("2 salmon fillets, about 150g each", 2, "", "salmon fillets, about 150g each"),
     ])
     func approximateAndDoubledAmounts(input: String, quantity: Double, unit: String, name: String) {

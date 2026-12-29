@@ -83,6 +83,11 @@ enum NumberText {
     static let fractionGlyphString = String(fractions.map(\.glyph))
     static let fractionGlyphs = Set(fractionGlyphString)
 
+    /// "About" in the other languages an import reads: "ca. 30 Min.", "environ 200 g", "cerca de 40 minutos". For a regex.
+    static let foreignAbout = #"(?:(?:ca|circa|etwa|ungefähr|environ|env|aprox|aproximadamente|unos|unas|cerca[ \t]+de)\b\.?)"#
+    /// "About", "approx." or "~" before an ingredient's amount; only a regex that finds the amount beside it may drop it.
+    static let about = #"(?<![\p{L}\d])(?:(?:about|approximately|approx|roughly|around)\b\.?|[~≈]|"# + foreignAbout + ")"
+
     /// A dash between a digit and a glyph joins a mixed number ("1-½" → "1½"): a glyph is below any whole number,
     /// so it is never a range. The one dash rule for timers, recipe times and ingredient amounts. `acrossSpaces` also
     /// joins "1 – ½": only for a field that is one duration (a recipe time) — in step or ingredient text a spaced dash

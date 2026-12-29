@@ -32,6 +32,9 @@ enum IngredientLineParser {
 
         working = working.trimmingCharacters(in: .whitespaces)
 
+        // 2b. "About 2 onions" is 2 onions; "about 70% dark chocolate" says which to buy.
+        working = working.replacingOccurrences(of: "^" + NumberText.about + #"\s*(?=[./]?\d)(?![\d.,–-]+\s*%)"#, with: "", options: [.regularExpression, .caseInsensitive])
+
         // 3. OCR fix: Vision reads a leading "1" as "I" ("I tablespoon ...").
         working = working.replacingOccurrences(of: #"^I(?=\s)"#, with: "1", options: .regularExpression)
 
@@ -180,8 +183,12 @@ enum IngredientLineParser {
             .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
         let unit = UnitConversion.unitSynonyms[rawUnit] ?? rawUnit
 
+        // "Flour, about 200g" and "paprika 1 tsp/5 ml" keep neither the "about" nor the second measure in the name.
         let before = ns.substring(to: m.range.location)
+            .replacingOccurrences(of: NumberText.about + #"\s*(?=(?:\d+\s*(?:[-–—]|to\b|or\b)\s*)?$)"#, with: "", options: [.regularExpression, .caseInsensitive])
         let after = ns.substring(from: m.range.location + m.range.length)
+            .replacingOccurrences(of: #"^\.?(?=\s*/)"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: alternateMeasurePattern, with: " ", options: [.regularExpression, .caseInsensitive])
         // "Salt, 1.3kg onions" isn't 1.3 kg of salt; "olive oil 2 tbsp, 200g onions" is 2 tbsp of oil.
         guard !SeasoningLine.measuresLaterFood(in: text, after: before, before: after) else { return nil }
         var name = (before + " " + after)
@@ -277,8 +284,9 @@ enum IngredientLineParser {
     /// ("l" vs "lemon") — or by "/" when a second measure follows ("225g/8oz").
     private static let unitPattern = "^(\(unitAlternatives))\\.?(?:\\s+|$|(?=/))"
 
-    /// "/8oz " or "/ 30 ml " right after the first unit: the same amount in another system.
-    private static let alternateMeasurePattern = "^\\s*/\\s*[\\d./]+\\s*(?:\(unitAlternatives))\\.?(?:\\s+|$)"
+    /// "/8oz ", "/ 30 ml " or "/5-10 ml" right after the first unit: the same amount in another system.
+    private static let alternateMeasurePattern =
+        #"^\s*/\s*[\d./]+(?:\s+\d+/\d+|\s*[-–—]\s*[\d./]+)?\s*(?:"# + unitAlternatives + #")\.?(?:\s+|$|(?=[,;]))"#
 
     // MARK: - Unicode fractions
 

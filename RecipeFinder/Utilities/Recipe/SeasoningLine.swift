@@ -65,6 +65,13 @@ enum SeasoningLine {
     private static let measure = #"[\d\#(NumberText.fractionGlyphString)][^\s(),]*?\s*(?:tbsp|tablespoons?|tsp|teaspoons?|ml|cups?)\b\.?"#
     private static let measureNote =
         #"(?<!\bpepper\b[^;&+]{0,40})[,(]\s*(?:(?:about|approximately|approx\.?|roughly|around)\b\.?(?:\s*\#(measure))?|\#(measure))\)?\s*(?=[,;&+]|\b(?:and|plus)\b|$)"#
+    /// "Salt, about 1 tsp paprika": how sure the amount is says nothing of the food.
+    private static let aboutAmount = NumberText.about + #"\s*(?=\.?\d|[\#(NumberText.fractionGlyphString)])"#
+    /// "1 tsp/5 ml" and "200g / 7oz": one amount in two measures, told from a slash between foods by the units on both sides.
+    private static let doubledMeasure: String = {
+        let measure = #"[\d\#(NumberText.fractionGlyphString)][\d\#(NumberText.fractionGlyphString)\#(decimalMark).,–-]*\s*(?:tbsp|tablespoons?|tsp|teaspoons?|ml|cups?|fl oz|\#(weightWords))\b\.?"#
+        return "(" + measure + #")\s*/\s*"# + measure
+    }()
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
     private static let countingWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
@@ -90,6 +97,8 @@ enum SeasoningLine {
         let opensWithJuice = opensWithJuice(lowercased)
         guard opensWithJuice || lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
         let unnoted = withAmountsAsOneWord(SaltAndPepper.withoutUse(lowercased))
+            .replacingOccurrences(of: aboutAmount, with: "", options: .regularExpression)
+            .replacingOccurrences(of: doubledMeasure, with: "$1", options: .regularExpression)
             .replacingOccurrences(of: sharedPowder, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: sharedJuice, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: fruitForJuice, with: " \(juiceMark) ", options: .regularExpression)

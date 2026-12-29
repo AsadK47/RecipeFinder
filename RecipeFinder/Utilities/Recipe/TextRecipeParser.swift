@@ -466,8 +466,7 @@ enum TextRecipeParser {
     private static let foreignRangeWord = #"[ \t]+(?:bis|à|a|oder|ou|o)[ \t]+"#
 
     /// "About" before a time: "ca. 30 Min.", "environ 1 h", "cerca de 40 minutos".
-    private static let foreignAbout =
-        #"(?:(?:ca|circa|etwa|ungefähr|environ|env|aprox|aproximadamente|unos|unas|cerca[ \t]+de)\b\.?[ \t]*+)"#
+    private static let foreignAbout = "(?:" + NumberText.foreignAbout + #"[ \t]*+)"#
 
     /// A clock short enough to be a duration: from 9:00 up it is more likely a time of day ("18:00 h").
     private static let clock = #"0?[0-8]:[0-5]\d(?::[0-5]\d)?(?!\d)"#
