@@ -1205,10 +1205,25 @@ import Foundation
         ("dried thyme, basil leaves", ["Dried Thyme 1", "Basil Leaves 1"]),
         ("dried basil leaves, oregano, salt", ["Dried Basil 1", "Oregano 1", "Salt 1"]),
         ("dried thyme, bay leaves, salt", ["Dried Thyme 1", "Bay Leaves 1", "Salt 1"]),
+        ("100g butter, softened, 100g sugar, salt", ["Butter 100g", "Sugar 100g", "Salt 1"]),
+        ("salt, 1 cup loosely packed basil leaves", ["Salt 1", "Basil Leaves 1cup"]),
+        ("salt, 1 cup tightly packed basil leaves", ["Salt 1", "Basil Leaves 1cup"]),
+        ("salt, 1 cup brown sugar, firmly packed", ["Salt 1", "Brown Sugar 1cup"]),
+        ("salt, 1 cup brown sugar, loosely packed", ["Salt 1", "Brown Sugar 1cup"]),
+        ("salt, 1 cup brown sugar, tightly packed", ["Salt 1", "Brown Sugar 1cup"]),
     ] as [(String, [String])])
     func aDescribedLaterFoodKeepsItsMeasure(line: String, foods: [String]) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
+    }
+
+    @Test("The leaves of any herb are a food of their own", arguments: [
+        "oregano", "basil", "thyme", "rosemary", "sage", "parsley", "dill", "tarragon", "marjoram", "mint", "coriander",
+    ])
+    func herbLeavesKeepTheirMeasure(herb: String) {
+        let parsed = IngredientLineParser.parse("salt, 1 cup \(herb) leaves")
+        #expect(SeasoningLine.seasonings(in: parsed.name)?.last?.name == "\(herb) leaves")
+        #expect(SeasoningLine.seasonings(in: parsed.name)?.last?.unit == "cup")
     }
 
     @Test("A food that only holds one of these words lists as before", arguments: [
