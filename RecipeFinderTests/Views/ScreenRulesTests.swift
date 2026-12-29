@@ -396,6 +396,15 @@ struct ScreenRulesTests {
         #expect(try Self.codeLines(of: url).contains { $0.1.contains(code) })
     }
 
+    /// Groceries' cards are worked out from the plan, so a plan arriving from iCloud while it's open has to redraw them.
+    @Test("Groceries looks again when the plan changes under it")
+    func groceriesFollowsThePlan() throws {
+        let url = try #require(try Self.swiftFiles(in: ["Views/Kitchen/KitchenShoppingView.swift"]).first)
+        #expect(try Self.codeLines(of: url).contains {
+            $0.1.contains(".onChange(of: mealPlanning.weekShoppingPlans(from: today)) { refreshPlanNeeds() }")
+        })
+    }
+
     // MARK: - Settings audit (owner 2026-12-10: every row earns its place)
 
     /// The Settings tab's root, outside its debug-only rows.
