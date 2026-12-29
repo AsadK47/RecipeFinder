@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Saved recipes with "about 2 onions" list 2 onions · c9955733
+- For you: recipes you imported earlier with amounts such as "about 2 onions" or "about 200g flour" now add 2 onions and 200 g of flour to Groceries.
+- Behind the build: we replayed 3,078 lines through the older import to see what it had saved, which showed the flour case, and reviews caught "5-spice powder" losing its 5 before it shipped.
+
 ## 2026-12-29 · ".5 kg" is half a kilo · 063f7838
 - For you: type or import ".5 kg flour" or ".25 tsp salt" and the amount is read as half a kilo and a quarter of a teaspoon, so Groceries lists 500 g of flour.
 - Behind the build: we compared the old and new code on 30,192 lines, and reviews caught ".500 g flour" shrinking to half a gram before it shipped.
