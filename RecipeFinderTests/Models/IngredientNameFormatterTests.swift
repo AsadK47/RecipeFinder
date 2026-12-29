@@ -48,6 +48,24 @@ struct IngredientNameFormatterTests {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
     }
 
+    @Test("How finely a food is cut isn't its name", arguments: [
+        ("finely chopped onion", "Onion"),
+        ("very finely chopped fresh parsley", "Parsley"),
+        ("Roughly-chopped walnuts", "Walnuts"),
+        ("thinly sliced/diced carrots", "Carrots"),
+        ("peeled and coarsely grated ginger", "Ginger"),
+        ("fresh, finely chopped basil", "Basil"),
+        ("lightly beaten eggs", "Eggs"),
+        ("lightly salted butter", "Lightly Salted Butter"),
+        ("finely ground almonds", "Finely Ground Almonds"),
+        ("freshly ground black pepper", "Freshly Ground Black Pepper"),
+        ("freshly squeezed lemon juice", "Freshly Squeezed Lemon Juice"),
+        ("very cold water", "Very Cold Water"),
+    ])
+    func howFinelyIsNotTheName(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
     /// Groceries lists a name with no food as written ("Frozen, thawed"), so a note must not stand in for one.
     @Test("A note left after the descriptors is not the food", arguments: [
         "frozen, thawed", "canned, drained and rinsed", "fresh, to taste", "boneless, cut into chunks",

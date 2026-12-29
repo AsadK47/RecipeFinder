@@ -1264,6 +1264,42 @@ import Foundation
         #expect(!line.namesItsKind)
     }
 
+    @Test("A food lists without how finely it's cut", arguments: [
+        ("1 finely chopped onion", "Onion 1"),
+        ("2 very thinly sliced red onions", "Red Onions 2"),
+        ("1 cup coarsely chopped onion", "Onion 1"),
+        ("1 cup thickly sliced carrots", "Carrots 2"),
+        ("240g thickly sliced red bell pepper", "Red Bell Pepper 2"),
+        ("100g roughly chopped walnuts", "Walnuts 100g"),
+        ("50g freshly grated parmesan", "Parmesan 50g"),
+        ("2 lightly beaten eggs", "Eggs 2"),
+        ("1 bunch freshly chopped coriander", "Coriander 1bunch"),
+        ("1 cup finely chopped dried rosemary", "Dried Rosemary 1cup"),
+        ("1 tbsp chopped dried parsley", "Dried Parsley 1"),
+        ("2 thinly sliced dried red chillies", "Dried Red Chillies 2"),
+        ("2 finely chopped garlic cloves", "Garlic 2clove"),
+        ("salt, thinly sliced onion", "Salt 1, Onion 1"),
+        ("salt, 100g coarsely grated butter", "Salt 1, Butter 100g"),
+        ("salt, very finely chopped garlic, pepper", "Salt 1, Garlic 1, Black Pepper 1"),
+        ("100g finely ground almonds", "Finely Ground Almonds 100g"),
+        ("100g lightly salted butter", "Lightly Salted Butter 100g"),
+    ] as [(String, String)])
+    func aDescribedCutListsAsTheFood(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A cup of a cut food covers a spoonful of it, and a cut herb is the fresh leaf", arguments: [
+        "finely", "very finely", "roughly", "coarsely", "thinly", "thickly", "freshly", "lightly",
+    ])
+    func aDescribedCutIsTheOrdinaryKind(degree: String) throws {
+        let butter = try #require(RecipeShoppingList.item(from: ing("\(degree) chopped butter", qty: 1, unit: "cup")))
+        #expect(SpoonfulCover.foods(in: [butter]) == ["butter"])
+        let herb = try #require(RecipeShoppingList.item(from: ing("\(degree) chopped coriander", qty: 1, unit: "tbsp")))
+        #expect(herb.name == "Coriander")
+        #expect(!herb.namesItsKind)
+    }
+
     @Test("The leaves of any herb are a food of their own", arguments: [
         "oregano", "basil", "thyme", "rosemary", "sage", "parsley", "dill", "tarragon", "marjoram", "mint", "coriander",
     ])
