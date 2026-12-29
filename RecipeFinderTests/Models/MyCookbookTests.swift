@@ -417,4 +417,16 @@ struct BritishDateTests {
         #expect(range.hasSuffix(ends))
         #expect(range.contains("–"))
     }
+
+    /// The two years pushed Plan's "Month" button onto a second line in the week of 28 December; a week's days and
+    /// months already say which days it means.
+    @Test("a week across New Year reads like any other week", arguments: [
+        (BritishDateTests.usDate(2025, 12, 29), BritishDateTests.usDate(2026, 1, 4), "29 Dec\u{2009}–\u{2009}4 Jan"),
+        (BritishDateTests.usDate(2026, 12, 28), BritishDateTests.usDate(2027, 1, 3), "28 Dec\u{2009}–\u{2009}3 Jan"),
+        (BritishDateTests.usDate(2027, 12, 27), BritishDateTests.usDate(2028, 1, 2), "27 Dec\u{2009}–\u{2009}2 Jan"),
+    ])
+    func newYearRange(first: Date, last: Date, expected: String) {
+        #expect(BritishDate.range(first, last, calendar: Self.american) == expected)
+        #expect(BritishDate.range(last, first, calendar: Self.american) == expected)
+    }
 }
