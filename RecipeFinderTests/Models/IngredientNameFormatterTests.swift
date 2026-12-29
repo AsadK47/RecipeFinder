@@ -30,6 +30,21 @@ struct IngredientNameFormatterTests {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
     }
 
+    @Test("How a food fills its cup isn't its name", arguments: [
+        ("packed brown sugar", "Brown Sugar"),
+        ("1 cup firmly packed brown sugar", "Brown Sugar"),
+        ("lightly-packed fresh mint leaves", "Mint Leaves"),
+        ("packed and chopped parsley", "Parsley"),
+        ("slightly softened butter", "Butter"),
+        ("lightly salted butter", "Lightly Salted Butter"),
+        ("oil-packed tuna", "Oil-Packed Tuna"),
+        ("packed in oil", "Packed In Oil"),
+        ("packed cup basil leaves", "Packed Cup Basil Leaves"),
+    ])
+    func packingIsNotTheName(input: String, expected: String) {
+        #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)
+    }
+
     /// Groceries lists a name with no food as written ("Frozen, thawed"), so a note must not stand in for one.
     @Test("A note left after the descriptors is not the food", arguments: [
         "frozen, thawed", "canned, drained and rinsed", "fresh, to taste", "boneless, cut into chunks",

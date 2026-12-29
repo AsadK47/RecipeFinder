@@ -1217,6 +1217,38 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
     }
 
+    @Test("A food on a line of its own lists without how it fills its cup", arguments: [
+        ("1 cup packed brown sugar", "Brown Sugar 1cup"),
+        ("1 cup firmly packed light brown sugar", "Light Brown Sugar 1cup"),
+        ("1 cup tightly packed dark brown sugar", "Dark Brown Sugar 1cup"),
+        ("1 cup well packed brown sugar", "Brown Sugar 1cup"),
+        ("1 cup well-packed brown sugar", "Brown Sugar 1cup"),
+        ("1 cup (packed) brown sugar", "Brown Sugar 1cup"),
+        ("1 cup lightly packed basil leaves", "Basil Leaves 1cup"),
+        ("1 cup loosely packed fresh basil leaves", "Basil Leaves 1cup"),
+        ("1 cup fresh, lightly packed basil leaves", "Basil Leaves 1cup"),
+        ("1 cup packed chopped parsley", "Parsley 1cup"),
+        ("100g lightly softened butter", "Butter 100g"),
+        ("100g slightly softened unsalted butter", "Unsalted Butter 100g"),
+        ("salt, 1 cup well packed brown sugar", "Salt 1, Brown Sugar 1cup"),
+        ("100g lightly salted butter", "Lightly Salted Butter 100g"),
+        ("100g oil-packed tuna", "Tuna In Oil 100g"),
+        ("100g packed in water, tuna", "Tuna In Water 100g"),
+    ] as [(String, String)])
+    func aPackedFoodListsAsTheFood(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A cup of a packed food covers a spoonful of it", arguments: [
+        "packed brown sugar", "firmly packed brown sugar", "tightly packed brown sugar", "loosely packed brown sugar",
+        "well packed brown sugar", "brown sugar, firmly packed",
+    ])
+    func aPackedFoodCoversASpoonful(name: String) throws {
+        let line = try #require(RecipeShoppingList.item(from: ing(name, qty: 1, unit: "cup")))
+        #expect(SpoonfulCover.foods(in: [line]) == ["brown sugar"])
+    }
+
     @Test("The leaves of any herb are a food of their own", arguments: [
         "oregano", "basil", "thyme", "rosemary", "sage", "parsley", "dill", "tarragon", "marjoram", "mint", "coriander",
     ])
