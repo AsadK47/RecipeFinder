@@ -1065,6 +1065,48 @@ import Foundation
         #expect(listed(line) == foods)
     }
 
+    @Test("A weight in words or decimals, or half a bunch, keeps every food in the line", arguments: [
+        ("salt, 1.3kg onions", ["Salt 1", "Onions 1300g"]),
+        ("salt, 1.3 kg red onions, sliced", ["Salt 1", "Red Onions 1300g"]),
+        ("salt, .3kg onions", ["Salt 1", "Onions 300g"]),
+        ("salt, 1-1.3kg onions", ["Salt 1", "Onions 1300g"]),
+        ("salt, 200 grams onions", ["Salt 1", "Onions 200g"]),
+        ("salt, 200 grams of onions", ["Salt 1", "Onions 200g"]),
+        ("salt, pepper, 200grams onions", ["Salt 1", "Black Pepper 1", "Onions 200g"]),
+        ("salt, 2 kilos onions", ["Salt 1", "Onions 2kg"]),
+        ("salt, 1 pound onions", ["Salt 1", "Onions 1lbs"]),
+        ("salt, a pound of lemons", ["Salt 1", "Lemons 1lbs"]),
+        ("salt, half a pound of red onions", ["Salt 1", "Red Onions 8oz"]),
+        ("salt, 8 ounces onions", ["Salt 1", "Onions 8oz"]),
+        ("salt, half a bunch of spring onions", ["Salt 1", "Spring Onions 1bunch"]),
+        ("salt, 1/2 of a small bunch of spring onions", ["Salt 1", "Spring Onions 1bunch"]),
+        ("salt, 2.0 lemons", ["Salt 1", "Lemons 2"]),
+        ("salt, 2.0kg onions", ["Salt 1", "Onions 2kg"]),
+        ("salt, 200g red and 100g white onion", ["Salt 1", "Red Onion 200g", "White Onion 100g"]),
+        ("salt, 200 grams red and 1.3 kg white onions", ["Salt 1", "Red Onion 200g", "White Onions 1300g"]),
+        ("salt, 1.3kg red and 200 g white onions", ["Salt 1", "Red Onion 1300g", "White Onions 200g"]),
+        ("salt, 200g red and 1 white onion", ["Salt 1", "Red Onion 200g", "White Onion 1"]),
+    ])
+    func aWeightHoweverWrittenKeepsEachFood(line: String, foods: [String]) {
+        #expect(listed(line) == foods)
+    }
+
+    @Test("A weight or bunch that isn't clear, or is of another food, lists as before", arguments: [
+        "salt, 200g red and white onions", "salt, 1.3 onions", "salt, 1.3kg butter", "salt, half a pound of butter",
+        "salt, half a bunch of basil", "salt, 200 grams garlic", "salt, 1.3kg 2 onions", "salt, 1.3-2kg onions", "salt, 1.2.3kg onions", "salt, 1.200 g onions", "salt, 1.000 g onions",
+        "salt, 1 cup onions", "salt, 200 grams lemon juice", "salt, grams onions",
+    ])
+    func anUnclearWeightIsntSplit(line: String) {
+        #expect(SeasoningLine.seasonings(in: line) == nil)
+    }
+
+    @Test("Half a bunch and a decimal weight scale before they round")
+    func writtenWeightsScale() {
+        let lines = RecipeShoppingList.items(from: ing("salt, half a bunch of spring onions, 1.3kg onions", qty: 0, unit: ""), scaleFactor: 4)
+        #expect(lines.map(\.quantity) == [1, 2, 5200])
+        #expect(lines.map(\.unit) == ["", "bunch", "g"])
+    }
+
     @Test("An amount before the line's first food stays with the food it measures", arguments: [
         ("juice of 4 lemons, olive oil, salt", 2, "tbsp", ["Lemons 4", "Olive Oil 1", "Salt 1"]),
         ("juice of 2 lemons, salt", 60, "ml", ["Lemons 2", "Salt 1"]),
@@ -1076,6 +1118,7 @@ import Foundation
         ("200g onions, salt", 2, "", ["Onions 400g", "Salt 1"]),
         ("onions, salt", 200, "g", ["Onions 200g", "Salt 1"]),
         ("onion, halved, salt", 3, "", ["Onion 3", "Salt 1"]),
+        ("red and 100g white onion, salt", 200, "g", ["Red Onion 200g", "White Onion 100g", "Salt 1"]),
     ])
     func theLinesAmountStaysWithItsFood(line: String, qty: Double, unit: String, foods: [String]) {
         #expect(listed(line, qty: qty, unit: unit) == foods)
