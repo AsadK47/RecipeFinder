@@ -259,6 +259,16 @@ struct OtherAppImportTests {
         #expect(plan.summary == "Imported 2 recipes, skipped 2 duplicates.")
     }
 
+    @Test("A recipe saved before imports kept a bracket is still a duplicate")
+    func dedupeIgnoresBrackets() {
+        let existing = RecipeModel(name: "Soup", category: "Main", difficulty: "Easy", prepTime: "", cookingTime: "", baseServings: 4,
+                                   ingredients: [Ingredient(baseQuantity: 200, unit: "g", name: "peas"), Ingredient(baseQuantity: 1, unit: "", name: "corn , warmed")],
+                                   prePrepInstructions: [], instructions: ["Cook"], notes: "")
+        let plan = OtherAppImportPlanner.plan([sample("Soup", ["200g peas (frozen)", "1 corn (canned), warmed"])], existing: [existing], source: "Mela")
+        #expect(plan.recipes.isEmpty)
+        #expect(plan.skippedDuplicates == 1)
+    }
+
     @Test("Embedded photos travel with their recipe")
     func photos() {
         var withPhoto = sample("Cake")

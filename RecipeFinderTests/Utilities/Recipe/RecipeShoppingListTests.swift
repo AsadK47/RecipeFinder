@@ -1422,6 +1422,10 @@ import Foundation
         ("200g raspberries (I used frozen)", "Raspberries 200g"),
         ("1 (14 oz) can chickpeas", "Chickpeas 1can"),
         ("3 garlic cloves (minced)", "Garlic 3clove"),
+        ("200g bell pepper (minced)", "Bell Pepper 2"),
+        ("1 cup onion (fresh or frozen)", "Onion 1"),
+        ("50g garlic (fresh or frozen)", "Garlic 10clove"),
+        ("2 handfuls basil (or dried)", "Basil 1bunch"),
         ("salt, thyme (dried), pepper", "Salt 1, Thyme 1, Black Pepper 1"),
         ("basil, oregano and thyme (dried)", "Basil 1, Oregano 1, Thyme 1"),
     ] as [(String, String)])

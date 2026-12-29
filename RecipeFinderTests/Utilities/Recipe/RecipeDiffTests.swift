@@ -53,6 +53,14 @@ import Foundation
         #expect(diff.changed.contains(.ingredients))
     }
 
+    /// Imports once dropped every bracket, so the same page now reads a little differently from the saved recipe.
+    @Test func aBracketAloneIsNotAChange() {
+        let stored = recipe(ingredients: [ingredient("peas", qty: 200, unit: "g"), ingredient("corn , warmed")])
+        let upstream = recipe(ingredients: [ingredient("peas (frozen)", qty: 200, unit: "g"), ingredient("corn (canned), warmed")])
+        #expect(!RecipeDiff.compute(stored: stored, upstream: upstream).hasChanges)
+        #expect(RecipeDiff.compute(stored: stored, upstream: recipe(ingredients: [ingredient("beans (frozen)", qty: 200, unit: "g"), ingredient("corn, warmed")])).hasChanges)
+    }
+
     @Test func sameIngredientContentNotFlaggedChanged() {
         // New UUIDs but identical content — should NOT appear in the changeset.
         let a = Ingredient(baseQuantity: 1, unit: "cup", name: "flour")

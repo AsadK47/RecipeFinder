@@ -436,6 +436,20 @@ import Foundation
         ("1 onion (chopped)", 1.0, "", "onion"),
         ("200g peas (not frozen)", 200.0, "g", "peas"),
         ("200g peas (thawed if frozen)", 200.0, "g", "peas"),
+        ("200g peas (fresh or frozen)", 200.0, "g", "peas"),
+        ("1 cup onion (or canned)", 1.0, "cup", "onion"),
+        ("200g bell pepper (minced)", 200.0, "g", "bell pepper"),
+        ("½ cup (dried) cranberries", 0.5, "cup", "dried cranberries"),
+        ("10 oz. (frozen) spinach", 10.0, "oz", "frozen spinach"),
+        ("(frozen) peas", 0.0, "", "frozen peas"),
+        ("1 cup of (frozen) peas", 1.0, "cup", "frozen peas"),
+        ("1 cup (frozen) of peas", 1.0, "cup", "peas"),
+        ("1 cup cherries (frozen & thawed)", 1.0, "cup", "cherries (frozen & thawed)"),
+        ("1 cup frozen peas (fresh/frozen)", 1.0, "cup", "frozen peas (fresh/frozen)"),
+        ("400g corn (canned, drained and rinsed); warmed", 400.0, "g", "corn (canned, drained and rinsed); warmed"),
+        ("1 cup spinach (chopped, frozen, defrosted)", 1.0, "cup", "spinach (chopped, frozen, defrosted)"),
+        ("500g beef (finely minced)", 500.0, "g", "beef (finely minced)"),
+        ("(frozen)", 0.0, "", ""),
     ] as [(String, Double, String, String)])
     func bracketThatSaysHowItsSold(input: String, quantity: Double, unit: String, name: String) {
         let p = IngredientLineParser.parse(input)
