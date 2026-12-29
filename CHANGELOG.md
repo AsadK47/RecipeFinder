@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Finely chopped onion adds up with onions · 01c4f58f
+- For you: a line such as "1 finely chopped onion", "100g roughly chopped walnuts" or "2 lightly beaten eggs" now goes on Groceries as the food itself, so it adds up with your other recipes.
+- Behind the build: we compared the old and new code on more than 19,000 lines, and two reviews caught "finely minced beef" turning into plain beef before it shipped.
+
 ## 2026-12-29 · Packed brown sugar adds up with brown sugar · 07367019
 - For you: a line such as "1 cup packed brown sugar", "1 cup lightly packed basil leaves" or "100g slightly softened butter" now goes on Groceries as the food itself, so it adds up with your other recipes.
 - Behind the build: we checked 700 packed lines against the same lines without the packing and all matched, and a review caught packed dried basil listed as fresh before it shipped.
