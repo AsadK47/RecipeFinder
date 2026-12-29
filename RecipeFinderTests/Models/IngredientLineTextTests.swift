@@ -364,9 +364,11 @@ struct IngredientLineTextTests {
     func estimatePromptAmount() throws {
         let request = try #require(AmountEstimateRequest(recipeName: "Soup", servings: 2, ingredients: [
             Ingredient(baseQuantity: 0, unit: "", name: "plain flour"),
-            Ingredient(baseQuantity: 2, unit: "cup", name: "milk")
+            Ingredient(baseQuantity: 2, unit: "cup", name: "milk"),
+            Ingredient(baseQuantity: 0, unit: "", name: "about 200g butter")
         ], steps: []))
         #expect(request.prompt.contains("2. Milk — 2 cups"))
+        #expect(request.prompt.contains("3. About 200g butter — 200 g"))
     }
 
     // MARK: - Saving an edit keeps untouched lines exactly (bug 2026-11-28: "egg (large)" → "egg", "tins" → "can")
