@@ -1196,6 +1196,17 @@ final class RecipeFinderScreenshotTests: XCTestCase {
 
         tab(app, "Plan", shot: nil)
         checkUnreadLibrary(app, tryAgain: "plan.tryAgain", shot: "90-plan-unread-library")
+        // The button keeps its place, spinning, on every week and in Month.
+        let mode = app.buttons["plan.mode"], tryAgain = app.buttons["plan.tryAgain"]
+        mode.tap()
+        XCTAssertTrue(tryAgain.waitForExistence(timeout: 5), "Month should offer Try again too.")
+        for _ in 0..<4 where !tryAgain.isHittable { app.swipeUp() }
+        settle()
+        snap(app, "91-plan-month-unread-library")
+        assertVisibleChange(app, "Plan's Try again spins in place", .appears(app.buttons["plan.tryingAgain"])) { tryAgain.tap() }
+        XCTAssertTrue(tryAgain.waitForExistence(timeout: 20), "Try again should come back in Month when loading fails again.")
+        for _ in 0..<4 where !mode.isHittable { app.swipeDown() }
+        mode.tap()
         // A free dinner: step through the days, a week on every 7.
         let add = app.buttons["plan.add.Dinner"], next = app.buttons["plan.next"]
         for attempt in 0..<28 where !add.waitForExistence(timeout: 1) {
