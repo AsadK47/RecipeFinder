@@ -326,15 +326,22 @@ struct IngredientLineTextTests {
         ("approx. 3 eggs", 2, "6 Eggs"), ("about 200g flour", 2, "400 g Flour"), ("roughly 2-3 tomatoes", 2, "6 Tomatoes"),
         ("about 1½ cucumbers", 2, "3 Cucumbers"), ("about 1 and 1/2 onions", 2, "3 Onions"), ("about 3 or so onions", 2, "6 Onions"),
         // The note in brackets is the cook's: it stays.
-        ("about 2 onions (red), sliced", 3, "6 Onions, sliced (red)"), ("about 2 (14 oz) cans tomatoes", 2, "4 can Tomatoes (14 oz)"),
+        ("about 2 onions (red), sliced", 3, "6 Onions, sliced (red)"),
         ("about 2 onions (red (big)), sliced", 3, "6 Onions, sliced (red (big))"), ("about 2 onions (red", 3, "6 Onions (red"),
-        ("about 200g or so flour", 3, "600 g Flour"), ("about 1 and 1/2kg beef", 2, "3 kg Beef"), ("about 1 inch piece ginger", 2, "2 inch Piece ginger"),
+        ("about 200g or so flour", 3, "600 g Flour"), ("about 1 and 1/2kg beef", 2, "3 kg Beef"),
+        ("about 2 to 3 tbsp stock", 2, "6 tbsp Stock"), ("about 2 onions, or so", 3, "6 Onions"),
         // At the recipe's own servings the line reads as saved.
         ("about 2 onions", 1, "About 2 onions"), ("about 2 onions (red), sliced", 1, "About 2 onions (red), sliced"),
         // A number that says which food, or its size, isn't how many.
         ("about 80/20 ground beef", 3, "About 80/20 ground beef"), ("about 12in baguette", 3, "About 12in baguette"),
         ("about 93/7 ground beef", 3, "About 93/7 ground beef"), ("about 12 inch baguette", 3, "About 12 inch baguette"),
-        ("about 6 inches flour tortillas", 3, "About 6 inches flour tortillas"),
+        ("about 6 inches flour tortillas", 3, "About 6 inches flour tortillas"), ("about 6-8 inch tortillas", 3, "About 6-8 inch tortillas"),
+        ("about 4 8in tortillas", 3, "About 4 8in tortillas"), ("about 12 16/20 prawns", 3, "About 12 16/20 prawns"),
+        ("about 5 spice powder", 3, "About 5 spice powder"), ("about 12 month aged cheddar", 3, "About 12 month aged cheddar"),
+        // A second number the scaling would leave behind: the whole line stays, so the two never disagree.
+        ("about 1 or 2 onions", 3, "About 1 or 2 onions"), ("about 1 and a half cups milk", 3, "About 1 and a half cups milk"),
+        ("about 1 lb 2 oz carrots", 3, "About 1 lb 2 oz carrots"), ("about 1/2 cup (120 ml) milk", 3, "About 1/2 cup (120 ml) milk"),
+        ("about 2 (14 oz) cans tomatoes", 2, "About 2 (14 oz) cans tomatoes"),
         ("about 70% dark chocolate", 3, "About 70% dark chocolate"), ("about 5cm piece ginger", 3, "About 5cm piece ginger"),
         ("roughly chopped parsley", 3, "Roughly chopped parsley"), ("onions, about 2", 3, "Onions, about 2"), ("about 2", 3, "About 2"),
     ]
@@ -349,6 +356,14 @@ struct IngredientLineTextTests {
     func savedAboutLineWithAnAmount() {
         let saved = Ingredient(baseQuantity: 2, unit: "tbsp", name: "around the world spice mix")
         #expect(IngredientLineText.line(for: saved, scaleFactor: 2, system: .metric) == "4 tbsp Around the world spice mix")
+    }
+
+    @Test("A saved unit, or a name too long to be a food, keeps the line as saved")
+    func unreadableAboutLinesStay() {
+        let pinch = Ingredient(baseQuantity: 0, unit: "pinch", name: "about 2 onions")
+        #expect(IngredientLineText.shown(pinch, scaleFactor: 3).writtenName == "about 2 onions")
+        let long = "about 2 " + String(repeating: "onion ", count: 60)
+        #expect(IngredientLineText.shown(Ingredient(baseQuantity: 0, unit: "", name: long), scaleFactor: 3).writtenName == long)
     }
 
     @Test("The recipe row shows the scaled food without its old amount, and keeps its id")

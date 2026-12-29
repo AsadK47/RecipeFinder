@@ -1212,8 +1212,10 @@ import Foundation
         ("roughly 2-3 tomatoes", ["Tomatoes 3"]), ("about 1/2 cucumber", ["Cucumber 1"]), ("about 1½ cucumbers", ["Cucumbers 2"]),
         ("about 2 onions, salt", ["Onions 2", "Salt 1"]),
         ("about 3 or so onions", ["Onions 3"]), ("about 1 and 1/2 onions", ["Onions 2"]),
+        ("about 1 inch ginger", ["Ginger 1inch"]), ("about 2 in-season peaches", ["In-Season Peaches 2"]),
+        ("about 15/16 oz tomatoes", ["Tomatoes 1oz"]), ("about 11/16 cup rice", ["Rice 1cup"]),
         // Which food, or what size: not how many.
-        ("about 70% dark chocolate", ["About 70% Dark Chocolate 1"]),
+        ("about 70% dark chocolate", ["About 70% Dark Chocolate 1"]), ("about 93/7 ground beef", ["About 93/7 Ground Beef 1"]),
         ("about 80/20 ground beef", ["About 80/20 Ground Beef 1"]), ("about 12 in baguette", ["About 12 In Baguette 1"]),
         // No food left to list: the line stays as saved.
         ("about 2", ["About 2 1"]), ("about 2 (onions)", ["About 2 1"]),
