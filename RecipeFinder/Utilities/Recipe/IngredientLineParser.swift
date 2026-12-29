@@ -152,20 +152,20 @@ enum IngredientLineParser {
     }
 
     /// The amount and food of a saved name that opens "about 2 onions": imports once kept that whole line as the name, with no amount.
-    /// nil for any other name, and when the number says which food or its size ("about 70% dark chocolate").
+    /// nil for any other name, when it leaves no food, and when the number says which food or its size ("about 70% dark chocolate").
     static func amountAfterAbout(in name: String) -> Parsed? {
         let about = #"^\s*"# + NumberText.about
         guard name.range(of: about, options: [.regularExpression, .caseInsensitive]) != nil,
-              case let parsed = parse(name), parsed.quantity > 0,
+              case let parsed = parse(name), parsed.quantity > 0, !parsed.name.isEmpty,
               parsed.name.range(of: about, options: [.regularExpression, .caseInsensitive]) == nil else { return nil }
         return parsed
     }
 
     /// "flour" for a saved "about flour", and "tomatoes" for "about 2- tomatoes": the same imports lifted a measured amount and left what
-    /// stood before it. "Roughly chopped" is a cut, and a number that no range follows says which food.
+    /// stood before it. "Roughly chopped" is a cut, and a number that no range follows says which food, as in "5-spice".
     static func withoutAbout(_ name: String) -> String {
-        let cut = #"roughly\s+(?:\p{L}{2,}ed|cut|torn|broken|ground)\b"#
-        let lowerOfARange = #"(?:\d+\s*(?:[-–—]|(?:to|or)\b)\s*)?"#
+        let cut = #"roughly\s+(?:\p{L}{2,}ed|cut|chop|torn|broken|ground)\b"#
+        let lowerOfARange = #"(?:\d+\s*(?:[-–—](?!\p{L})|(?:to|or)\b)\s*)?"#
         return name.replacingOccurrences(of: #"^\s*(?!"# + cut + ")" + NumberText.about + #"\s*"# + lowerOfARange + #"(?=\p{L})"#, with: "",
                                          options: [.regularExpression, .caseInsensitive])
     }
