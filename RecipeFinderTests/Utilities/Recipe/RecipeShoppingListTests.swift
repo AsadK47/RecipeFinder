@@ -1128,6 +1128,17 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
     }
 
+    @Test("The first food keeps an amount written after it, whatever the later foods weigh", arguments: [
+        ("olive oil 2 tbsp, 200g onions", 2.0, "tbsp"), ("butter 2 tbsp and 200g onions, salt", 2, "tbsp"), ("onions 200g, lemons 300g", 200, "g"),
+        ("garlic 3 cloves, 1 bunch spring onions", 3, "clove"), ("salt 1 tsp, 2 onions", 1, "tsp"), ("onions 200g, salt, 2 lemons", 200, "g"),
+        ("garlic 2, 200g onions", 0, ""), ("salt and 200g onions, pepper", 0, ""), ("salt, 1 tsp paprika, 2 onions", 1, "tsp"),
+    ])
+    func theFirstFoodKeepsItsTrailingAmount(line: String, quantity: Double, unit: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(parsed.quantity == quantity)
+        #expect(parsed.unit == unit)
+    }
+
     @Test("Half a bunch and a decimal weight scale before they round")
     func writtenWeightsScale() {
         let lines = RecipeShoppingList.items(from: ing("salt, half a bunch of spring onions, 1.3kg onions", qty: 0, unit: ""), scaleFactor: 4)

@@ -131,9 +131,10 @@ enum SeasoningLine {
         return seasonings.count > 2 || (seasonings.count == 2 && areApart(seasonings.map(\.name), in: unnoted)) ? seasonings : nil
     }
 
-    /// Whether a food after the first has a weight or bunch of its own, which isn't the line's: "salt, 1.3kg onions".
-    static func measuresLaterFood(in written: String) -> Bool {
-        seasonings(in: written)?.dropFirst().contains { $0.count != nil && !$0.unit.isEmpty } ?? false
+    /// Whether the amount that follows `opening` in `written` is a later food's weight or bunch, not the line's: "salt, 1.3kg onions".
+    static func measuresLaterFood(in written: String, after opening: String) -> Bool {
+        guard opening.contains(where: ",;&+".contains) || !joiners.isDisjoint(with: IngredientWordMatcher.words(in: opening)) else { return false }
+        return seasonings(in: written)?.dropFirst().contains { $0.count != nil && !$0.unit.isEmpty } ?? false
     }
 
     /// Whether `written` starts with the juice or zest of a fruit, so an amount before it ("60 ml juice of 2 lemons") isn't the fruit's.

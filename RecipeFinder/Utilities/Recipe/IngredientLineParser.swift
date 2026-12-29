@@ -118,8 +118,7 @@ enum IngredientLineParser {
         // Name-first fallback: lines like "Minced chicken 500g", "Butter: 60g", "Sugar 3tsp" have no
         // LEADING amount, so lift the first embedded "<number><unit>" out and keep the rest as the name.
         // Only runs when no leading quantity/unit was found, so the common leading-amount lines are untouched.
-        // Not when the amount is a later food's: "salt, 1.3kg onions" isn't 1.3 kg of salt.
-        if quantityText.isEmpty, unit.isEmpty, !SeasoningLine.measuresLaterFood(in: working), let embedded = extractEmbeddedAmount(from: working) {
+        if quantityText.isEmpty, unit.isEmpty, let embedded = extractEmbeddedAmount(from: working) {
             return Parsed(
                 quantity: parseQuantity(embedded.quantityText),
                 quantityText: embedded.quantityText,
@@ -182,6 +181,8 @@ enum IngredientLineParser {
         let unit = UnitConversion.unitSynonyms[rawUnit] ?? rawUnit
 
         let before = ns.substring(to: m.range.location)
+        // "Salt, 1.3kg onions" isn't 1.3 kg of salt; "olive oil 2 tbsp, 200g onions" is 2 tbsp of oil.
+        guard !SeasoningLine.measuresLaterFood(in: text, after: before) else { return nil }
         let after = ns.substring(from: m.range.location + m.range.length)
         var name = (before + " " + after)
             .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
