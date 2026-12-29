@@ -107,8 +107,11 @@ struct ShelfLife: Sendable {
     }
 
     private func estimate(_ named: String, category: String) -> Int? {
-        let dried = Self.driedFoods(in: IngredientWordMatcher.words(in: named))
-        return (dried.isEmpty ? [named] : dried).compactMap { bestMatch($0, category: category) }.min()
+        let dried = Self.driedFoods(in: named)
+        guard dried.isEmpty else { return dried.compactMap { bestMatch($0, category: category) }.min() }
+        let days = bestMatch(named, category: category)
+        guard let undried = Self.undried(named), Self.freshCategories.contains(category) else { return days }
+        return [days, bestMatch(undried, category: category)].compactMap { $0 }.min()
     }
 
     private func bestMatch(_ named: String, category: String) -> Int? {
@@ -247,20 +250,44 @@ struct ShelfLife: Sendable {
     /// Dried by name, with no word that says so.
     private static let alwaysDried: Set<String> = ["prune", "raisin", "sultana"]
     /// Words beside a dried food that name no other food.
-    private static let driedFoodWords = IngredientDescriptors.cuts.union(SoldDried.pieces)
-        .union(["chips", "golden", "mixed", "organic", "sour", "sweetened", "unsweetened", "wild"])
+    private static let driedFoodWords = IngredientDescriptors.cuts.union(SoldDried.pieces).union([
+        "bag", "chips", "g", "golden", "jumbo", "kg", "large", "medium", "mixed", "organic", "pack", "pitted", "seedless", "small",
+        "soft", "sour", "stoned", "sweetened", "unsweetened", "wild",
+    ])
+    private static let driedFoodNames = fruitSoldDried.union(alwaysDried).union(mushroomsSoldDried)
 
-    /// The table's general names for the dried fruit and mushrooms `words` are: it has no dried apples or porcini, which would
-    /// keep as long as the fresh aisle's food. Empty when a word may name something else, or the food may be fresh
-    /// ("apples and dried pears", "blueberries, washed and dried").
-    private static func driedFoods(in words: [String]) -> Set<String> {
-        let named = words.filter { !driedFoodWords.contains($0) && $0.first?.isNumber != true }.map(EnglishPlural.singular)
-        let foods = Set(named).subtracting(["dried", "and"])
-        let fruit = fruitSoldDried.union(alwaysDried)
-        guard !foods.isEmpty, foods.isSubset(of: fruit.union(mushroomsSoldDried)) else { return [] }
-        let isDriedByNote = named.last == "dried" && !named.contains("and")
-        guard named.first == "dried" || isDriedByNote || foods.isSubset(of: alwaysDried) else { return [] }
-        return Set(foods.map { fruit.contains($0) ? "dried fruit" : "dried mushrooms" })
+    /// The table's general names for the dried fruit and mushrooms `name` says: it has no dried apples or porcini, which would
+    /// keep as long as the fresh aisle's food. Empty when any part may be fresh or another food: "dried cranberries and
+    /// strawberries", "apples and dried pears", "blueberries, washed and dried".
+    private static func driedFoods(in name: String) -> Set<String> {
+        func parts(_ text: String, splitBy joins: String) -> [String] {
+            text.replacingOccurrences(of: joins, with: "\n", options: [.regularExpression, .caseInsensitive])
+                .components(separatedBy: "\n").filter { !IngredientWordMatcher.words(in: $0).isEmpty }
+        }
+        // "Apples, dried", but not "mushrooms, sliced, dried" or "sliced and dried": those may be fresh ones after a wash.
+        let noted = parts(name, splitBy: "[,()]")
+        let isDriedByNote = noted.count == 2 && IngredientWordMatcher.words(in: noted[1]) == ["dried"]
+        var foods: Set<String> = []
+        for part in parts(isDriedByNote ? "dried " + noted[0] : name, splitBy: #"[,;/&+()]|\band\b"#) {
+            let named = IngredientWordMatcher.words(in: part)
+                .filter { !driedFoodWords.contains($0) && $0.first?.isNumber != true }.map(EnglishPlural.singular)
+            // A cut or an amount on its own: "dried apricots, chopped".
+            if named.isEmpty { continue }
+            let partFoods = Set(named).subtracting(["dried"])
+            guard !partFoods.isEmpty, partFoods.isSubset(of: driedFoodNames),
+                  named.first == "dried" || partFoods.isSubset(of: alwaysDried) else { return [] }
+            foods.formUnion(partFoods)
+        }
+        return Set(foods.map { mushroomsSoldDried.contains($0) ? "dried mushrooms" : "dried fruit" })
+    }
+
+    /// `name` without its "dried" when it names fruit or mushrooms that may be fresh, so "fresh apricots and dried cranberries"
+    /// doesn't keep as long as the dried ones; nil when nothing in it does, or another word says how it's kept ("mango powder").
+    private static func undried(_ name: String) -> String? {
+        let words = IngredientWordMatcher.words(in: name)
+        guard Set(words.compactMap { qualifiers[$0] }) == ["dried"],
+              words.contains(where: { driedFoodNames.contains(EnglishPlural.singular($0)) }) else { return nil }
+        return words.filter { $0 != "dried" }.joined(separator: " ")
     }
 
     // MARK: - Bundle
