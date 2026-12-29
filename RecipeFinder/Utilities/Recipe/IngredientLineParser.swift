@@ -58,6 +58,9 @@ enum IngredientLineParser {
         working = joiningThousands(working)
         working = working.replacingOccurrences(of: #"^(\d+),(\d+)"#, with: "$1.$2", options: .regularExpression)
 
+        // 4b2. "1 and 1/2 cups" is 1½ too.
+        working = working.replacingOccurrences(of: #"^(\d{1,2})\s+(?:and|&)\s+(\d+/\d+)(?=\s)"#, with: "$1 $2", options: [.regularExpression, .caseInsensitive])
+
         // 4c. US hyphenated mixed number "1-1/2 teaspoons" is 1½, not the range 1 to ½.
         working = working.replacingOccurrences(of: #"^(\d{1,2})-(\d+/\d+)(?=\s|$)"#, with: "$1 $2", options: .regularExpression)
 
@@ -151,8 +154,11 @@ enum IngredientLineParser {
     /// nil for any other name, when it leaves no food, and when the number says which food or its size ("about 70% dark chocolate").
     static func amountAfterAbout(in name: String) -> Parsed? {
         let about = #"^\s*"# + NumberText.about
-        guard name.range(of: about, options: [.regularExpression, .caseInsensitive]) != nil,
-              case let parsed = parse(name), parsed.quantity > 0, !parsed.name.isEmpty,
+        // A long name takes seconds to read, and no ingredient is one.
+        guard name.count <= 300, name.range(of: about, options: [.regularExpression, .caseInsensitive]) != nil,
+              // "About 80/20 ground beef" and "about 12in baguette" say which, not how many.
+              name.range(of: about + #"\s*(?:\d{2,}/\d{2,}\s|\d+\s*in\b)"#, options: [.regularExpression, .caseInsensitive]) == nil,
+              case let parsed = parse(name.replacingOccurrences(of: #"(?<=\d)\s+or\s+so\b"#, with: "", options: [.regularExpression, .caseInsensitive])), parsed.quantity > 0, !parsed.name.isEmpty,
               parsed.name.range(of: about, options: [.regularExpression, .caseInsensitive]) == nil else { return nil }
         return parsed
     }

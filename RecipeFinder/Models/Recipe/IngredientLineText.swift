@@ -22,6 +22,17 @@ enum IngredientLineText {
         return (quantityText(shown), measured.unit.isEmpty ? nil : displayUnit(measured.unit, quantity: shown))
     }
 
+    /// `ingredient` as a line scaled by `scaleFactor` shows it: "about 2 onions", saved with no amount, is 2 onions to scale, as in
+    /// Groceries. At the recipe's own servings the line stays as saved. Its notes in brackets, which the reading drops, go last.
+    static func shown(_ ingredient: Ingredient, scaleFactor: Double) -> Ingredient {
+        guard scaleFactor != 1, let read = ingredient.withAmountAfterAbout else { return ingredient }
+        let written = ingredient.writtenName
+        let notes = written.matches(of: /\([^)]*\)/).map { String($0.output) }
+        // Taking out "(red)" leaves "onions , sliced".
+        let name = read.writtenName.replacingOccurrences(of: " ,", with: ",")
+        return read.renamed(([name] + notes).joined(separator: " "))
+    }
+
     /// The number as text, or nil when there's nothing to show, so no line ever reads "0 kg".
     private static func quantityText(_ quantity: Double) -> String? {
         let text = quantity > 0 ? FractionFormatter.format(quantity) : "0"
@@ -41,7 +52,8 @@ enum IngredientLineText {
 
     /// The line as the recipe screen reads it (cook mode, shop sheet).
     static func line(for ingredient: Ingredient, scaleFactor: Double, system: MeasurementSystem) -> String {
-        line(amount(for: ingredient, scaleFactor: scaleFactor, system: system), name: ingredient.displayName)
+        let shown = shown(ingredient, scaleFactor: scaleFactor)
+        return line(amount(for: shown, scaleFactor: scaleFactor, system: system), name: shown.displayName)
     }
 
     /// The amount as the recipe gives it — unscaled, unconverted — for share, print, the import preview and the

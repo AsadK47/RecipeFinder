@@ -115,10 +115,17 @@ extension Ingredient {
         Ingredient(id: id, baseQuantity: baseQuantity, unit: unit, name: name, section: section)
     }
 
+    /// 2 of "onions" for a line an older import saved as "about 2 onions" with no amount; nil for any other line.
+    var withAmountAfterAbout: Ingredient? {
+        guard baseQuantity <= 0, unit.trimmed.isEmpty, let read = IngredientLineParser.amountAfterAbout(in: writtenName) else { return nil }
+        return renamed(read.name).withAmount(read.quantity, unit: read.unit)
+    }
+
     /// True when the recipe gives no amount for an ingredient that normally needs one (e.g. "flour" with no quantity).
     var isMissingAmount: Bool {
         baseQuantity <= 0
             && name.range(of: Self.amountOptionalPattern, options: [.regularExpression, .caseInsensitive]) == nil
+            && withAmountAfterAbout == nil
     }
 }
 

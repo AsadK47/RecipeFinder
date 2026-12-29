@@ -229,7 +229,7 @@ struct CookingStepIngredients: View {
             guard ingredients.indices.contains(use.index) else { return nil }
             let ingredient = ingredients[use.index]
             return use.stepGivesAmount
-                ? ingredient.displayName
+                ? IngredientLineText.shown(ingredient, scaleFactor: scaleFactor).displayName
                 : IngredientLineText.line(for: ingredient, scaleFactor: scaleFactor, system: system)
         }
     }

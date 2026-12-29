@@ -23,7 +23,8 @@ struct IngredientRowView: View {
     }
 
     var body: some View {
-        let amount = IngredientLineText.amount(for: ingredient, scaleFactor: scaleFactor, system: measurementSystem)
+        let shown = IngredientLineText.shown(ingredient, scaleFactor: scaleFactor)
+        let amount = IngredientLineText.amount(for: shown, scaleFactor: scaleFactor, system: measurementSystem)
         HStack(alignment: .center, spacing: AppTheme.spacing12) {
             // The whole row (circle, amount, name) is one tick target; amounts are edited from the pencil or by
             // long-pressing the row.
@@ -32,7 +33,7 @@ struct IngredientRowView: View {
             Button(action: { withAnimation(.easeOut(duration: 0.15)) { toggle() } }) {
                 HStack(alignment: .center, spacing: AppTheme.spacing12) {
                     tickCircle
-                    rowText(amount: amount)
+                    rowText(shown.displayParts, amount: amount)
                         .opacity(isChecked ? 0.5 : 1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -92,7 +93,7 @@ struct IngredientRowView: View {
     }
 
     @ViewBuilder
-    private func rowText(amount: (quantity: String?, unit: String?)) -> some View {
+    private func rowText(_ parts: (name: String, note: String?), amount: (quantity: String?, unit: String?)) -> some View {
         // Fixed-width amount column so names align. A line with no amount at all ("fresh coriander") drops the
         // column and runs full width as plain text — an empty column read as broken.
         if amount.quantity != nil || amount.unit != nil {
@@ -116,7 +117,6 @@ struct IngredientRowView: View {
         }
 
         VStack(alignment: .leading, spacing: AppTheme.spacing2) {
-            let parts = ingredient.displayParts
             Text(parts.name)
                 .font(.body)
                 .fontWeight(.semibold)

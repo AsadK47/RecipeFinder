@@ -62,8 +62,7 @@ enum RecipeShoppingList {
         if saved.baseQuantity > 0 {
             return saved.renamed(IngredientLineParser.withoutAbout(saved.writtenName))
         }
-        guard saved.unit.trimmed.isEmpty, let read = IngredientLineParser.amountAfterAbout(in: saved.writtenName) else { return saved }
-        return saved.renamed(read.name).withAmount(read.quantity, unit: read.unit)
+        return saved.withAmountAfterAbout ?? saved
     }
 
     /// The line's own amount, unless the food's words say how much: "60 ml juice of 2 lemons" is 2 lemons, "2 200g onions" 400 g. A weight after the food is what they come to: "2 onions (1 pound)" is 2 onions.
