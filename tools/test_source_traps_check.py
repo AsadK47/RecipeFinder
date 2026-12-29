@@ -162,5 +162,60 @@ class SourceTrapsCheckTests(unittest.TestCase):
         self.assertEqual(check.launch_argument_problems(APP, 'a.contains("-demo-xy")', {"-demo-x"}), [])
 
 
+def table(row, count, tail=""):
+    """A test whose `arguments:` list holds `count` copies of `row`, starting on line 2."""
+    rows = ",\n".join([f"        {row}"] * count)
+    return f'struct T {{\n    @Test("t (a)", arguments: [\n{rows},\n    ]{tail})\n    func f() {{}}\n}}\n'
+
+
+class UntypedTestTableTests(unittest.TestCase):
+    """The shapes Xcode gave up on: Build & Test 51277794136, 52515811236 and 52522828095 (AGENT_LESSONS 83)."""
+
+    MIXED = '("about flour, (x) [y]", 200, "g", "Flour")'
+    LISTS = '("about 2 onions", ["Onions 2", "Salt 1"])'
+
+    def found(self, text, path=TEST):
+        return check.untyped_table_problems(path, text)
+
+    def test_ten_rows_of_four_parts_with_a_number_need_a_type(self):
+        self.assertEqual(self.found(table(self.MIXED, 9)), [])
+        problems = self.found(table(self.MIXED, 10))
+        self.assertEqual(len(problems), 1)
+        self.assertTrue(problems[0].startswith(f"{TEST}:2 untyped-test-table"), problems[0])
+        self.assertIn("10 rows", problems[0])
+
+    def test_fifteen_rows_holding_lists_need_a_type(self):
+        self.assertEqual(self.found(table(self.LISTS, 14)), [])
+        self.assertEqual(len(self.found(table(self.LISTS, 15))), 1)
+
+    def test_one_row_with_a_list_or_a_number_is_enough(self):
+        rows = ['("a", "b", "c", "d")'] * 9 + ['("a", .5, "c", "d")']
+        self.assertEqual(len(self.found("@Test(arguments: [" + ", ".join(rows) + "]) func f() {}")), 1)
+        rows = ['("a", none)'] * 14 + ['("a", [])']
+        self.assertEqual(len(self.found("@Test(arguments: [" + ", ".join(rows) + "]) func f() {}")), 1)
+
+    def test_a_typed_table_passes(self):
+        self.assertEqual(self.found(table(self.LISTS, 40, " as [(String, [String])]")), [])
+        self.assertEqual(self.found('static let rows: [(String, [String])] = [' + ", ".join([self.LISTS] * 40)
+                                    + ']\n@Test("t", arguments: rows) func f() {}'), [])
+
+    def test_shapes_xcode_reads_pass(self):
+        self.assertEqual(self.found(table('("a", "b", "c", "d")', 40)), [])   # one type throughout
+        self.assertEqual(self.found(table('("a", 1, "c")', 40)), [])          # three parts
+        self.assertEqual(self.found(table('"a, b, 1"', 40)), [])              # not rows
+        self.assertEqual(self.found(table('("a", item2, "c", "d")', 40)), []) # a digit in a name isn't a number
+
+    def test_only_unit_tests_are_read(self):
+        self.assertEqual(self.found(table(self.LISTS, 40), APP), [])
+
+    def test_text_in_strings_and_comments_does_not_count(self):
+        row = '("a [1", "b") // , ["x"], 5, ("c"'
+        self.assertEqual(self.found(table(row, 40)), [])
+
+    def test_the_second_list_is_read_too(self):
+        lists = ", ".join([self.LISTS] * 15)
+        self.assertEqual(len(self.found(f'@Test("t", arguments: [1, 2], [{lists}]) func f() {{}}')), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

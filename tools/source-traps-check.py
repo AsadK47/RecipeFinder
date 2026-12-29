@@ -9,6 +9,7 @@
    string literals skipped. Excuse a file in tools/source-traps-allowlist.txt as `<path> <trap> ×<count> — <reason>`;
    the count is the file's matching lines today and may only go down.
 3. Launch switches — a UI-test launch argument ("-ui-…", "-seed-…") typed as a string outside LaunchArgument*.swift.
+4. Test tables: a long `@Test(arguments: [` list of mixed rows with no type, which Xcode can give up on.
 
 Run from the repo root: python3 tools/source-traps-check.py   (exit 1 and one line per problem)
 """
@@ -149,6 +150,63 @@ def launch_argument_problems(path, text, values=frozenset()):
             if LAUNCH_ARGUMENT_PREFIX.search(line) or (exact and exact.search(line))]
 
 
+# Xcode can give up on the type of a long list of mixed rows inside `@Test(arguments:)` ("unable to type-check this
+# expression in reasonable time"), which Linux Swift builds (AGENT_LESSONS 83). It gave up on 11 rows of 5 parts with
+# numbers, on 17 rows of 4 and on 15 rows of 2 holding lists; other tables as long do build, so this errs on the safe side.
+MIXED_ROWS, MIXED_PARTS, LIST_ROWS = 10, 4, 15
+
+
+def split_top_level(code):
+    """`code` split at the commas outside any bracket, blank pieces dropped."""
+    pieces, depth, start = [], 0, 0
+    for i, c in enumerate(code):
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif c == "," and depth == 0:
+            pieces.append(code[start:i])
+            start = i + 1
+    return [piece.strip() for piece in pieces + [code[start:]] if piece.strip()]
+
+
+def closing_bracket(code, opening):
+    """The index of the bracket that closes the one at `opening`, or None."""
+    depth = 0
+    for i in range(opening, len(code)):
+        if code[i] in "([{":
+            depth += 1
+        elif code[i] in ")]}":
+            depth -= 1
+            if depth == 0:
+                return i
+    return None
+
+
+def untyped_table_problems(path, text):
+    """One problem per long, mixed `@Test(arguments: [` list with no type, in the unit tests."""
+    if not path.startswith("RecipeFinderTests/"):
+        return []
+    problems = []
+    code = "\n".join(line for _, line in code_lines(text))
+    for test in re.finditer(r"@Test\(", code):
+        end = closing_bracket(code, test.end() - 1)
+        for argument in split_top_level(code[test.end():end]) if end else []:
+            argument = re.sub(r"^arguments:\s*", "", argument)
+            if not argument.startswith("[") or closing_bracket(argument, 0) != len(argument) - 1:
+                continue  # a name, or a list followed by its type
+            rows = [split_top_level(row[1:-1]) for row in split_top_level(argument[1:-1]) if row.startswith("(")]
+            numbers = any(re.match(r"-?\.?\d", part) for row in rows for part in row)
+            lists = any(part.startswith("[") for row in rows for part in row)
+            parts = max(map(len, rows), default=0)
+            if (len(rows) >= MIXED_ROWS and parts >= MIXED_PARTS and numbers) or (len(rows) >= LIST_ROWS and lists):
+                line = code.count("\n", 0, test.start()) + 1
+                problems.append(f"{path}:{line} untyped-test-table — {len(rows)} rows of {parts} parts with no type, which "
+                                "Xcode can give up on: end the list with `] as [(String, Double, …)]`, or move it to a "
+                                "typed `private static let` (AGENT_LESSONS 83)")
+    return problems
+
+
 def allowlist_problems(allowed, counts):
     """Allowlist lines whose count is now too high (the baseline only shrinks) or that excuse nothing."""
     problems = []
@@ -254,6 +312,7 @@ def main():
             text = f.read()
             errors.extend(trap_problems(rel, text, traps, allowed, counts))
             errors.extend(launch_argument_problems(rel, text, switches))
+            errors.extend(untyped_table_problems(rel, text))
     errors.extend(allowlist_problems(allowed, counts))
     for e in errors:
         print(f"::error::{e}" if os.environ.get("GITHUB_ACTIONS") else e)
