@@ -39,7 +39,7 @@ enum SeasoningLine {
     private static let describingWords: Set<String> = [
         dried, ground, "fresh", "freshly", "finely", "roughly", "chopped", "crushed", "smoked", "sweet", "hot", "mild", "extra", "virgin",
         "light", "dark", "soft", "granulated", "white", "unsalted", "salted", "melted", "toasted",
-        "minced", "peeled", "sliced", "grated",
+        "minced", "peeled", "sliced", "grated", "lightly",
     ]
     private static let garlic = "garlic"
     /// Not seasonings, but often in a line of them: "lemon, salt and pepper". "White onion" is a word and an onion.
@@ -93,8 +93,8 @@ enum SeasoningLine {
                                                  "thinly", "sliced", "diced", "peeled", "halved", "quartered", "minced", "grated", "juiced",
                                                  "squeezed", "strained"]).union(packingWords)
     /// Cuts of the vegetable, not of peppercorns: "pepper, sliced".
-    private static let vegetableCuts: Set<String> = ["sliced", "diced", "halved", "quartered", "peeled", "minced"]
-    /// How a measured food fills its cup or is brought to the bowl, which a line alone leaves out too: "1 cup firmly packed brown sugar".
+    private static let vegetableCuts: Set<String> = ["sliced", "diced", "halved", "quartered", "peeled", "minced", "softened"]
+    /// How a food fills its cup or is brought to the bowl, not which to buy: "1 cup firmly packed brown sugar". "Lightly salted" is.
     private static let packingWords: Set<String> = ["packed", "firmly", "tightly", "lightly", "loosely", "softened"]
     private static let joiners: Set<String> = ["and", "plus"]
 
@@ -268,7 +268,7 @@ enum SeasoningLine {
                 others.removeAll { sizes.contains($0) || ($0 == "whole" && phrase != [garlic]) }
                 said = amount(others.filter { !describingWords.contains($0) }, in: units[phrase] ?? [])
             } else if let units = units[phrase] {
-                others.removeAll(where: packingWords.contains)
+                if others.contains("packed") || others.contains("softened") { others.removeAll(where: packingWords.contains) }
                 said = amount(others.filter { !describingWords.contains($0) && !sizes.contains($0) }, in: units)
                 // "2 sugar" doesn't say two of what.
                 if said?.unit.isEmpty == true { said = nil }
@@ -288,8 +288,8 @@ enum SeasoningLine {
             // The kind first, as a line of its own says it: "butter (unsalted)" is Unsalted Butter.
             var words = others.filter(describingWords.contains) + phrase + (isInCloves ? ["cloves"] : isInHeads ? ["head"] : [])
             var word = [dried, ground, "fresh"].first(where: others.contains)
-            // "Dried thyme, 1 bunch mint": what has a bunch or weight of its own isn't the jar.
-            if word == nil, said == nil, let lead, lead.kind == kind {
+            // "Dried thyme, 1 bunch mint": what has a bunch or weight of its own isn't the jar, nor are "basil leaves".
+            if word == nil, said == nil, !(kind == .herb && phrase.last == "leaves" && phrase != ["bay", "leaves"]), let lead, lead.kind == kind {
                 word = lead.word
                 words.insert(lead.word, at: 0)
             }

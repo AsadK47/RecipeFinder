@@ -1200,6 +1200,11 @@ import Foundation
         ("salt, 1 cup packed mint leaves", ["Salt 1", "Mint Leaves 1cup"]),
         ("ground cumin, 1 bunch coriander leaves, salt", ["Ground Cumin 1", "Coriander 1bunch", "Salt 1"]),
         ("1/4 cup honey, 1 tsp salt", ["Honey 1cup", "Salt 1"]),
+        ("100g lightly salted butter, 50g sugar", ["Lightly Salted Butter 100g", "Sugar 50g"]),
+        ("salt, 100g lightly softened butter", ["Salt 1", "Butter 100g"]),
+        ("dried thyme, basil leaves", ["Dried Thyme 1", "Basil Leaves 1"]),
+        ("dried basil leaves, oregano, salt", ["Dried Basil 1", "Oregano 1", "Salt 1"]),
+        ("dried thyme, bay leaves, salt", ["Dried Thyme 1", "Bay Leaves 1", "Salt 1"]),
     ] as [(String, [String])])
     func aDescribedLaterFoodKeepsItsMeasure(line: String, foods: [String]) {
         let parsed = IngredientLineParser.parse(line)
@@ -1209,6 +1214,7 @@ import Foundation
     @Test("A food that only holds one of these words lists as before", arguments: [
         "salt, 100g honey mustard", "salt, 1 cup honey nut cereal", "salt, 200g honey roast ham", "salt, 1 cup mint leaves tea",
         "salt, 100g packed tuna", "salt, 100g softened cream cheese", "honey and salt", "salt, 100g golden sugar",
+        "pepper, softened, onion, salt", "pepper, lightly softened, salt",
     ])
     func aFoodNamedAfterADescribedOneIsntSplit(line: String) {
         #expect(SeasoningLine.seasonings(in: line) == nil)
