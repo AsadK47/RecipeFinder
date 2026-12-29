@@ -594,11 +594,11 @@ enum SpoonfulCover {
     private static let kindWords: Set<String> = ["dried", "fresh", "frozen", "canned", "ground", "powdered", "yeast"]
 
     /// Words a buy name may drop and still be the same food ("butter, melted", "extra virgin olive oil").
-    private static let samePurchaseWords: Set<String> = [
-        "extra", "virgin", "melted", "softened", "at", "room", "temperature", "cold", "chilled", "warm",
+    private static let samePurchaseWords = Set([
+        "extra", "virgin", "melted", "at", "room", "temperature", "cold", "chilled", "warm",
         "warmed", "lukewarm", "cubed", "diced", "chopped", "roughly", "finely", "sliced", "cut", "into", "pieces", "small",
-        "sifted", "divided", "optional", "packed", "lightly", "heaped", "whisked", "beaten",
-    ]
+        "sifted", "divided", "optional", "heaped", "whisked", "beaten",
+    ]).union(IngredientDescriptors.packing)
 
     private static let garlic = "garlic"
     static let garlicUnits = GarlicClove.headWords.union([GarlicClove.unit])

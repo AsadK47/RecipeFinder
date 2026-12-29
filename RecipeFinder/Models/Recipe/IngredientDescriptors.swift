@@ -10,4 +10,10 @@ enum IngredientDescriptors {
     /// `common` plus shredded and how it was kept — shared by name cleanup, nutrition and the importer
     /// (similar-recipe matching keeps these as food words).
     static let preparation: Set<String> = common.union(["shredded", "frozen", "canned"])
+
+    /// How a food fills its cup or is brought to the bowl, not which to buy: "1 cup firmly packed brown sugar".
+    static let packed: Set<String> = ["packed", "softened"]
+    /// Says so only beside one of `packed`: "lightly salted" butter is another product.
+    static let packingDegrees: Set<String> = ["firmly", "tightly", "lightly", "loosely", "slightly", "well"]
+    static let packing = packed.union(packingDegrees)
 }

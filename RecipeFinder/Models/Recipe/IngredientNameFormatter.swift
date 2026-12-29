@@ -380,11 +380,29 @@ struct IngredientNameFormatter {
     /// Drops the descriptors a name opens with, and whatever joins them ("fresh or dried noodles", "boneless & skinless
     /// chicken", "fresh/frozen peas").
     private static func removeLeadingPrepWords(_ text: String) -> String {
-        text.components(separatedBy: .whitespaces)
-            .drop { word in
+        var words = text.components(separatedBy: .whitespaces)[...]
+        repeat {
+            words = words.drop { word in
                 word.split(whereSeparator: { "/&".contains($0) }).allSatisfy { isDescriptorOrJoiner(String($0)) }
             }
-            .joined(separator: " ")
+            guard let packingEnd = endOfPacking(in: words) else { break }
+            words = words[packingEnd...]
+        } while !words.isEmpty
+        return words.joined(separator: " ")
+    }
+
+    /// Where "firmly packed" or "well-packed" ends when `words` open with it. Nil for "lightly salted", for "packed in oil", and
+    /// for "packed cup", whose cup would stand for the food.
+    private static func endOfPacking(in words: ArraySlice<String>) -> Int? {
+        let parts = words.prefix(while: { word in
+            IngredientDescriptors.packing.isSuperset(of: plainWord(word).split(separator: "-").map(String.init))
+        })
+        guard let last = parts.lastIndex(where: { word in
+            IngredientDescriptors.packed.contains { plainWord(word).hasSuffix($0) }
+        }) else { return nil }
+        let next = words[(last + 1)...].first.map(plainWord) ?? ""
+        guard next != "in", UnitConversion.unitSynonyms[UnitConversion.canonicalUnit(next)] == nil else { return nil }
+        return last + 1
     }
 
     private static func isDescriptorOrJoiner(_ word: String) -> Bool {

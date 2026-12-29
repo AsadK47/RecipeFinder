@@ -91,11 +91,9 @@ enum SeasoningLine {
     /// A note between commas on the food before it ("black pepper, freshly ground"). Not "dried" or "ground" alone: they say which to buy.
     private static let noteWords = Set(["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted",
                                                  "thinly", "sliced", "diced", "peeled", "halved", "quartered", "minced", "grated", "juiced",
-                                                 "squeezed", "strained"]).union(packingWords)
+                                                 "squeezed", "strained"]).union(IngredientDescriptors.packing)
     /// Cuts of the vegetable, not of peppercorns: "pepper, sliced".
     private static let vegetableCuts: Set<String> = ["sliced", "diced", "halved", "quartered", "peeled", "minced", "softened"]
-    /// How a food fills its cup or is brought to the bowl, not which to buy: "1 cup firmly packed brown sugar". "Lightly salted" is.
-    private static let packingWords: Set<String> = ["packed", "firmly", "tightly", "lightly", "loosely", "softened"]
     private static let joiners: Set<String> = ["and", "plus"]
 
     private static func listedName(_ food: String) -> String? {
@@ -268,7 +266,7 @@ enum SeasoningLine {
                 others.removeAll { sizes.contains($0) || ($0 == "whole" && phrase != [garlic]) }
                 said = amount(others.filter { !describingWords.contains($0) }, in: units[phrase] ?? [])
             } else if let units = units[phrase] {
-                if others.contains("packed") || others.contains("softened") { others.removeAll(where: packingWords.contains) }
+                if !IngredientDescriptors.packed.isDisjoint(with: others) { others.removeAll(where: IngredientDescriptors.packing.contains) }
                 said = amount(others.filter { !describingWords.contains($0) && !sizes.contains($0) }, in: units)
                 // "2 sugar" doesn't say two of what.
                 if said?.unit.isEmpty == true { said = nil }
