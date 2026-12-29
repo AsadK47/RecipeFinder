@@ -1281,6 +1281,11 @@ import Foundation
         ("salt, thinly sliced onion", "Salt 1, Onion 1"),
         ("salt, 100g coarsely grated butter", "Salt 1, Butter 100g"),
         ("salt, very finely chopped garlic, pepper", "Salt 1, Garlic 1, Black Pepper 1"),
+        ("500g finely minced beef", "Ground Beef 500g"),
+        ("500g coarsely minced turkey", "Ground Turkey 500g"),
+        ("100g finely chopped dried apricots", "Dried Apricots 100g"),
+        ("200g roughly chopped frozen spinach", "Frozen Spinach 200g"),
+        ("400g roughly chopped canned tomatoes", "Canned Tomatoes 400g"),
         ("100g finely ground almonds", "Finely Ground Almonds 100g"),
         ("100g lightly salted butter", "Lightly Salted Butter 100g"),
     ] as [(String, String)])

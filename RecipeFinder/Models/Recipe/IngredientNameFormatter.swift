@@ -385,8 +385,15 @@ struct IngredientNameFormatter {
             words = words.drop { word in
                 word.split(whereSeparator: { "/&".contains($0) }).allSatisfy { isDescriptorOrJoiner(String($0)) }
             }
-            guard let next = endOfPacking(in: words) ?? endOfDescribedPrep(in: words) else { break }
-            words = words[next...]
+            if let packingEnd = endOfPacking(in: words) {
+                words = words[packingEnd...]
+            } else if let prepEnd = endOfDescribedPrep(in: words) {
+                words = words[prepEnd...]
+                // "Finely chopped dried apricots" aren't fresh ones.
+                if let kind = words.first.map(plainWord), kind == "dried" || kind == "frozen" { break }
+            } else {
+                break
+            }
         } while !words.isEmpty
         return words.joined(separator: " ")
     }
@@ -406,14 +413,16 @@ struct IngredientNameFormatter {
     }
 
     /// Where "very finely chopped" or "roughly-chopped" ends when `words` open with it. Nil when what follows the "finely" isn't a
-    /// descriptor: "finely ground almonds", "lightly salted butter".
+    /// descriptor ("finely ground almonds", "lightly salted butter") or makes another product ("finely minced beef").
     private static func endOfDescribedPrep(in words: ArraySlice<String>) -> Int? {
         for index in words.indices {
             let parts = plainWord(words[index]).split(whereSeparator: { "/&-–".contains($0) }).map(String.init)
             let rest = parts.drop(while: IngredientDescriptors.degrees.contains)
             // A bare "-" has no parts and says nothing of the food.
             guard !parts.isEmpty, index > words.startIndex || rest.count < parts.count else { return nil }
-            if !rest.isEmpty { return rest.allSatisfy(isDescriptorOrJoiner) ? index + 1 : nil }
+            guard !rest.isEmpty else { continue }
+            let food = words[(index + 1)...].joined(separator: " ")
+            return rest.allSatisfy { isDescriptorOrJoiner($0) && !isSold(food, as: $0) } ? index + 1 : nil
         }
         return nil
     }
