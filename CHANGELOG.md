@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Frozen peas list in the freezer aisle · f33ada75
+- For you: "frozen peas" or "chopped frozen spinach" now goes on Groceries as Frozen Peas or Frozen Spinach in the freezer aisle, and "chopped dried apricots" as Dried Apricots, so you buy the right thing.
+- Behind the build: the new checks failed on the old code first, and two reviews caught "beef, partially frozen" listed as frozen beef and washed mushrooms listed as dried before it shipped.
+
 ## 2026-12-29 · Minced beef lists as mince · 00bc5f6a
 - For you: a line such as "500g minced beef" or "500g lamb, minced" now goes on Groceries as Ground Beef or Ground Lamb, so you buy the right thing.
 - Behind the build: we compared the old and new code on 4,659 lines, and two reviews caught cooked chicken listed as raw mince and mince at home matching ground cinnamon before it shipped.
