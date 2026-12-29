@@ -172,19 +172,35 @@ enum IngredientLineParser {
     }
 
     /// ".5" → "0.5". Left alone: "1.5", "no.5", "1 .5" (may be a split "1.5"), dots that lead to an amount ("flour . . .5 kg"),
-    /// sizes and percentages (".5cm piece ginger"), and ".500 g", whose dot strayed there: nobody weighs half a gram to three decimals.
+    /// sizes and percentages (".5cm piece ginger"), and a dot that strayed there: ".1/2 cup", ".2 x 400g", or ".500 g", since
+    /// nobody weighs half a gram to three decimals.
     static func addingLeadingZeros(_ text: String) -> String {
         text.replacingOccurrences(of: missingZeroPattern, with: "0.", options: [.regularExpression, .caseInsensitive])
     }
 
+    /// Whether `line` opens with an amount like ".5 kg". Needs a unit that isn't a length: ".1 Preheat the oven" and
+    /// ".5 inch thick" are lines of a method.
+    static func startsWithBarePointAmount(_ line: String) -> Bool {
+        line.range(of: barePointAmountPattern, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
     /// A number, with any range or second number, that ends as a size or percentage: "5cm", "70-80%", "5 per cent".
-    static let sizeOrPercentage = #"(?:[\d.,/\s–—-]|to\b)+(?:%|per ?cent\b|[cm]m\b)"#
+    private static let sizeOrPercentage = #"(?:[\d.,/\s–—-]|to\b)+(?:%|per ?cent\b|[cm]m\b)"#
 
     private static let missingZeroPattern: String = {
-        let wholeUnits = UnitConversion.unitSynonyms.filter { ["g", "ml"].contains($0.value) }.keys
-            .sorted().map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
-        return #"(?<![\p{L}\d./…])(?<!\d,)(?<![\d.…]\s{1,9})\.(?=\d)(?!\d{3,}\s*(?:"# + wholeUnits + #")(?!\p{L}))(?!"# + sizeOrPercentage + ")"
+        let notInANumberOrLeader = #"(?<![\p{L}\d./…])(?<!\d,)(?<![\d…]\s{1,9})(?<!(?:^|[^\p{L}])\.\s{1,9})"#
+        let strayed = #"(?!\d{3,}\s*(?:"# + spellings { ["g", "ml"].contains($0) } + #")(?!\p{L}))(?!\d+(?:\s+\d+)?\s*[./x×]\s*\d)"#
+        return notInANumberOrLeader + #"\.(?=\d)"# + strayed + "(?!" + sizeOrPercentage + ")"
     }()
+
+    private static let barePointAmountPattern =
+        #"^[-•*]?\s*\.\d+(?:\s*[-–—]\s*\d*\.?\d+)?\s*(?:"# + spellings { $0 != "inch" } + #")(?!\p{L})"#
+
+    /// Every spelling of the units `isWanted` picks by canonical name, as a regex alternation.
+    private static func spellings(where isWanted: (String) -> Bool) -> String {
+        UnitConversion.unitSynonyms.filter { isWanted($0.value) }.keys
+            .sorted().map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+    }
 
     /// First embedded "<number><unit>" in a name-first line (e.g. "flour 200g", "butter: 60g", "sugar 3tsp"),
     /// with the amount lifted out and the rest returned as the name. Requires a real unit token (so trailing
