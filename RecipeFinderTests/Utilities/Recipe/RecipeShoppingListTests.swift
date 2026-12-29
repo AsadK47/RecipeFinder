@@ -104,7 +104,7 @@ import Foundation
     }
 
     @Test(arguments: [("curry leaves, torn", "handful", "Curry Leaves"), ("Thai basil leaves", "bunch", "Thai Basil Leaves"),
-                      ("coriander leaves, frozen", "handful", "Coriander Leaves"), ("dried mint leaves", "handful", "Dried Mint"),
+                      ("coriander leaves, frozen", "handful", "Frozen Coriander Leaves"), ("dried mint leaves", "handful", "Dried Mint"),
                       ("mint leaves and coriander", "handful", "Mint Leaves And Coriander"),
                       ("coriander leaves", "cup", "Coriander Leaves"), ("mint leaves", "", "Mint Leaves")])
     func otherLeavesKeepTheirName(written: String, unit: String, listed: String) throws {
@@ -140,7 +140,7 @@ import Foundation
                       ("basil leaves, chopped", "tbsp", "Basil Leaves"), ("dried thyme or oregano", "tsp", "Thyme Or Oregano"),
                       ("dried oregano", "tsp", "Oregano"), ("dried bay leaf", "", "Bay Leaf"),
                       ("red chillies", "", "Red Chillies"), ("red chillies, washed and dried", "", "Red Chillies"),
-                      ("dried cranberries", "g", "Cranberries"),
+                      ("dried cranberries", "g", "Dried Cranberries"),
                       ("basil, crushed", "tsp", "Basil"), ("parsley, dried and chopped", "tbsp", "Parsley"),
                       ("dried kashmiri chillies", "", "Kashmiri Chillies"),
                       ("fresh sage, chopped", "tbsp", "Sage"), ("dill", "tsp", "Dill"), ("fresh or dried dill", "tsp", "Dill"),
@@ -457,7 +457,7 @@ import Foundation
 
     /// The first food is the one to buy, whichever kind it is.
     @Test(arguments: [("roasted garlic cloves or 1 tsp garlic powder", "Roasted Garlic Cloves"), ("garlic paste or 1 tsp garlic powder", "Garlic Paste"),
-                      ("frozen garlic cloves or 1 tsp garlic powder", "Garlic Cloves"), ("onion and garlic or 1 tsp garlic powder", "Onion And Garlic"),
+                      ("frozen garlic cloves or 1 tsp garlic powder", "Frozen Garlic Cloves"), ("onion and garlic or 1 tsp garlic powder", "Onion And Garlic"),
                       ("garlic powder or 3 garlic cloves", "Garlic Powder"), ("garlic powder or garlic granules", "Garlic Powder"),
                       ("garlic powder", "Garlic Powder"), ("onion powder or garlic powder", "Garlic Powder"),
                       ("fresh or dried garlic", "Garlic"), ("dried garlic or garlic powder", "Garlic Powder"), ("garlic or onion powder", "Onion Powder"),
@@ -486,7 +486,7 @@ import Foundation
                       ("garlic bulb | cloves", "Garlic Bulb | Cloves"), ("large bulbs and garlic", "Large Bulbs And Garlic"),
                       ("garlic (about 3 cloves)", "Garlic"), ("black garlic cloves", "Black Garlic Cloves"),
                       ("garlic cloves, pickled", "Pickled Garlic Cloves"), ("roasted garlic cloves", "Roasted Garlic Cloves"),
-                      ("frozen garlic cloves", "Garlic Cloves"), ("garlic cloves, drained", "Garlic Cloves"),
+                      ("frozen garlic cloves", "Frozen Garlic Cloves"), ("garlic cloves, drained", "Garlic Cloves"),
                       ("garlic cloves and ginger", "Garlic And Ginger"), ("garlic and cloves", "Garlic And Cloves"), ("cloves", "Cloves")])
     func otherCountedGarlicKeepsItsName(name: String, listed: String) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 3, unit: "")))
@@ -1291,9 +1291,10 @@ import Foundation
         "beef", "pork", "lamb", "chicken", "turkey", "veal", "venison", "bison", "duck", "goat", "mutton", "meat",
     ])
     func everyMincedMeat(meat: String) {
-        for words in ["minced", "frozen minced", "raw minced", "extra lean minced"] {
+        for words in ["minced", "raw minced", "extra lean minced"] {
             #expect(listed("\(words) \(meat)", qty: 500, unit: "g") == ["Ground \(meat.capitalized) 500g"])
         }
+        #expect(listed("frozen minced \(meat)", qty: 500, unit: "g") == ["Frozen Ground \(meat.capitalized) 500g"])
     }
 
     @Test("A saved line that says minced in a bracket, or has another bracket, lists as mince", arguments: [
@@ -1313,7 +1314,7 @@ import Foundation
         ("500g beef, sliced", "Beef 500g"),
         ("2 cups chicken, cooked, minced", "Chicken 2cup"),
         ("1 chicken, deboned, minced", "Chicken 1"),
-        ("200g chicken, frozen", "Chicken 200g"),
+        ("200g chicken, frozen", "Frozen Chicken 200g"),
         ("500g beef, lean", "Beef 500g"),
         ("500g chicken and minced pork", "Ground Pork 500g"),
         ("1 minced onion", "Onion 1"),
@@ -1362,6 +1363,79 @@ import Foundation
         let herb = try #require(RecipeShoppingList.item(from: ing("\(degree) chopped coriander", qty: 1, unit: "tbsp")))
         #expect(herb.name == "Coriander")
         #expect(!herb.namesItsKind)
+    }
+
+    @Test("Frozen food lists as frozen, however the recipe writes it", arguments: [
+        ("200g chopped frozen spinach", "Frozen Spinach 200g"),
+        ("200g frozen chopped spinach", "Frozen Spinach 200g"),
+        ("200g frozen spinach", "Frozen Spinach 200g"),
+        ("200g frozen spinach, thawed and squeezed dry", "Frozen Spinach 200g"),
+        ("200g spinach, frozen", "Frozen Spinach 200g"),
+        ("150g peas (frozen)", "Frozen Peas 150g"),
+        ("1 cup frozen corn and peas", "Frozen Corn And Peas 1cup"),
+        ("300g frozen peeled deveined shrimp, thawed", "Frozen Shrimp 300g"),
+        ("500g frozen yogurt", "Frozen Yogurt 500g"),
+        ("4 frozen chicken breasts", "Frozen Chicken Breasts 4"),
+        ("salt, 200g frozen peas", "Salt 1, Frozen Peas 200g"),
+    ] as [(String, String)])
+    func frozenFoodListsAsFrozen(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Frozen food goes to the freezer aisle", arguments: ["frozen spinach", "chopped frozen berries", "prawns, frozen, peeled"])
+    func frozenFoodIsInTheFreezerAisle(name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 200, unit: "g")))
+        #expect(CategoryClassifier.categorize(item.name) == "Frozen")
+    }
+
+    @Test("A food that may be fresh, or that the cook freezes, keeps its plain name", arguments: [
+        ("200g fresh or frozen peas", "Peas 200g"),
+        ("200g frozen or fresh peas", "Peas 200g"),
+        ("200g fresh (or frozen) peas", "Peas 200g"),
+        ("200g peas, fresh or frozen", "Peas 200g"),
+        ("200g peas (or frozen)", "Peas 200g"),
+        ("200g peas, not frozen", "Peas 200g"),
+        ("100g frozen butter, grated", "Butter 100g"),
+        ("100g butter, frozen and grated", "Butter 100g"),
+        ("200g raspberries, plus frozen ones to serve", "Raspberries 200g"),
+        ("500g vanilla ice cream", "Vanilla Ice Cream 500g"),
+    ] as [(String, String)])
+    func foodNotSoldFrozenKeepsItsName(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Dried fruit and mushrooms list as dried, however the recipe writes them", arguments: [
+        ("100g chopped dried apricots", "Dried Apricots 100g"),
+        ("100g dried apricots", "Dried Apricots 100g"),
+        ("100g dried apricots, chopped", "Dried Apricots 100g"),
+        ("100g dried chopped apricots", "Dried Apricots 100g"),
+        ("100g apricots, dried", "Dried Apricots 100g"),
+        ("100g apricots (dried)", "Dried Apricots 100g"),
+        ("50g dried cherries and cranberries", "Dried Cherries And Cranberries 50g"),
+        ("200g dried mixed fruit", "Dried Mixed Fruit 200g"),
+        ("20g sliced dried porcini mushrooms", "Dried Porcini Mushrooms 20g"),
+        ("6 dried shiitake mushrooms, soaked and finely chopped", "Dried Shiitake Mushrooms 6"),
+        ("20g dried porcini", "Dried Porcini 20g"),
+    ] as [(String, String)])
+    func driedFruitAndMushroomsListAsDried(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Fruit and mushrooms that may be fresh, or another food made of them, keep their name", arguments: [
+        ("100g fresh or dried figs", "Figs 100g"),
+        ("100g dried or fresh figs", "Figs 100g"),
+        ("200g blueberries, washed and dried", "Blueberries 200g"),
+        ("200g mushrooms, wiped, dried and sliced", "Mushrooms 200g"),
+        ("1 tsp dried mango powder", "Mango Powder 1"),
+        ("200g dried red lentils", "Red Lentils 200g"),
+        ("2 apricots", "Apricots 2"),
+    ] as [(String, String)])
+    func otherFruitKeepsItsName(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
     @Test("The leaves of any herb are a food of their own", arguments: [

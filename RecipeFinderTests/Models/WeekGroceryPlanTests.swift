@@ -49,6 +49,17 @@ struct WeekGroceryPlanTests {
         #expect(WeekGroceryPlan(summary: summary, kitchenNames: toBuy).candidates.isEmpty)
     }
 
+    @Test("Frozen and dried food put away covers the recipe it was bought for, and the fresh food doesn't", arguments: [
+        ("chopped frozen spinach", "Frozen Spinach", "Spinach"), ("frozen prawns", "Frozen Shrimp", "Prawns"),
+        ("chopped dried apricots", "Dried Apricots", "Apricots"),
+    ])
+    func frozenAndDriedFoodAtHome(written: String, bought: String, fresh: String) throws {
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: 200, unit: "g", name: written)))
+        let summary = WeekShoppingSummary(items: [line], mealsCovered: 1, missingRecipeNames: [])
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [bought]).candidates.isEmpty)
+        #expect(WeekGroceryPlan(summary: summary, kitchenNames: [fresh]).candidates.count == 1)
+    }
+
     @Test("Add button counts items, singular and plural")
     func addButtonCopy() {
         let one = WeekGroceryPlan(summary: summary(["Onion"], meals: 1), kitchenNames: [])
