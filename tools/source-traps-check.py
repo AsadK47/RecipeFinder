@@ -191,11 +191,13 @@ def untyped_table_problems(path, text):
     code = "\n".join(line for _, line in code_lines(text))
     for test in re.finditer(r"@Test\(", code):
         end = closing_bracket(code, test.end() - 1)
-        for argument in split_top_level(code[test.end():end]) if end else []:
-            argument = re.sub(r"^arguments:\s*", "", argument)
+        arguments = [re.sub(r"^arguments:\s*", "", a) for a in split_top_level(code[test.end():end])] if end else []
+        zipped = [part for a in arguments if a.startswith("zip(") for part in split_top_level(a[4:-1])]
+        for argument in arguments + zipped:
             if not argument.startswith("[") or closing_bracket(argument, 0) != len(argument) - 1:
                 continue  # a name, or a list followed by its type
-            rows = [split_top_level(row[1:-1]) for row in split_top_level(argument[1:-1]) if row.startswith("(")]
+            rows = [[re.sub(r"^\w+:\s*", "", part) for part in split_top_level(row[1:-1])]
+                    for row in split_top_level(argument[1:-1]) if row.startswith("(")]
             numbers = any(re.match(r"-?\.?\d", part) for row in rows for part in row)
             lists = any(part.startswith("[") for row in rows for part in row)
             parts = max(map(len, rows), default=0)

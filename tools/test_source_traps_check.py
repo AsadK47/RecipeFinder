@@ -1,6 +1,7 @@
 """Tests for tools/source-traps-check.py. Run from the repo root: python3 -m unittest tools/test_source_traps_check.py"""
 import importlib.util, io, os, unittest
 from contextlib import redirect_stdout
+from unittest import mock
 
 _spec = importlib.util.spec_from_file_location(
     "source_traps_check", os.path.join(os.path.dirname(os.path.abspath(__file__)), "source-traps-check.py"))
@@ -209,8 +210,35 @@ class UntypedTestTableTests(unittest.TestCase):
         self.assertEqual(self.found(table(self.LISTS, 40), APP), [])
 
     def test_text_in_strings_and_comments_does_not_count(self):
-        row = '("a [1", "b") // , ["x"], 5, ("c"'
-        self.assertEqual(self.found(table(row, 40)), [])
+        row = '("a", "b, [c], 5, (d)")'
+        rows = "\n".join([f'{row}, // , ["x"], 5, ("c"'] * 40)
+        self.assertEqual(self.found(f"@Test(arguments: [\n{rows}\n]) func f() {{}}"), [])
+
+    def test_brackets_in_strings_and_comments_hide_nothing(self):
+        rows = "\n".join(['("a ) ] [", ["b ("]), // ) ]'] * 15)
+        self.assertEqual(len(self.found(f"@Test(arguments: [\n{rows}\n]) func f() {{}}")), 1)
+
+    def test_labelled_rows_and_a_negative_number_count(self):
+        self.assertEqual(len(self.found(table('(line: "a", qty: 1, unit: "g", name: "b")', 10))), 1)
+        self.assertEqual(len(self.found(table('(line: "a", foods: ["b"])', 15))), 1)
+        self.assertEqual(len(self.found(table('("a", -1, "g", "b")', 10))), 1)
+
+    def test_a_zipped_list_is_read(self):
+        lists = ", ".join([self.LISTS] * 15)
+        self.assertEqual(len(self.found(f'@Test("t", arguments: zip([{lists}], names)) func f() {{}}')), 1)
+
+    def test_a_row_of_another_length_hides_nothing(self):
+        rows = ", ".join([self.MIXED] * 9 + ['("a", "b")'])
+        self.assertEqual(len(self.found(f"@Test(arguments: [{rows}]) func f() {{}}")), 1)
+
+    def test_every_table_in_a_file_is_reported(self):
+        self.assertEqual(len(self.found(table(self.LISTS, 15) * 2)), 2)
+
+    def test_the_script_fails_on_a_table_in_the_repo(self):
+        out = io.StringIO()
+        with mock.patch.object(check, "LIST_ROWS", 1), redirect_stdout(out):
+            self.assertEqual(check.main(), 1)
+        self.assertIn("untyped-test-table", out.getvalue())
 
     def test_the_second_list_is_read_too(self):
         lists = ", ".join([self.LISTS] * 15)
