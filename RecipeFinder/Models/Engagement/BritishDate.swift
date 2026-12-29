@@ -74,11 +74,18 @@ enum BritishDate {
         date.formatted(style(calendar).month(.wide).year())
     }
 
-    /// "23–29 Nov", "30 Nov – 6 Dec": Plan's week header, `first` and `last` both shown.
+    /// "23–29 Nov", "30 Nov – 6 Dec", "28 Dec – 3 Jan": Plan's week header, `first` and `last` both shown. The interval
+    /// style adds both years when they differ, which left no room for Plan's "Month" button, so that week joins its days
+    /// here, with the thin spaces the style puts round its dash.
     static func range(_ first: Date, _ last: Date, calendar: Calendar = .current) -> String {
+        let start = min(first, last), end = max(first, last)
+        guard calendar.isDate(start, equalTo: end, toGranularity: .year) else {
+            let day = style(calendar).day().month(.abbreviated)
+            return "\(start.formatted(day))\u{2009}–\u{2009}\(end.formatted(day))"
+        }
         let style = Date.IntervalFormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
             .day().month(.abbreviated)
-        return (min(first, last)..<max(first, last)).formatted(style)
+        return (start..<end).formatted(style)
     }
 
     private static func style(_ calendar: Calendar) -> Date.FormatStyle {
