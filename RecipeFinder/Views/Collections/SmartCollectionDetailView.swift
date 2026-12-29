@@ -17,10 +17,12 @@ struct SmartCollectionDetailView: View {
         ZStack {
             AppBackground()
 
-            if matchingRecipes.isEmpty {
-                emptyState
-            } else {
-                recipeList
+            LibraryContent(tryAgainIdentifier: "smartCollection.tryAgain") {
+                if matchingRecipes.isEmpty {
+                    emptyState
+                } else {
+                    recipeList
+                }
             }
         }
         .appNavigationTitle(smartCollection.name)

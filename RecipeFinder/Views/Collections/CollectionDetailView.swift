@@ -30,10 +30,12 @@ struct CollectionDetailView: View {
         ZStack {
             AppBackground()
 
-            if collectionRecipes.isEmpty {
-                emptyState
-            } else {
-                recipeList
+            LibraryContent(tryAgainIdentifier: "collection.tryAgain") {
+                if collectionRecipes.isEmpty {
+                    emptyState
+                } else {
+                    recipeList
+                }
             }
         }
         .appNavigationTitle(currentCollection.name)
@@ -41,7 +43,7 @@ struct CollectionDetailView: View {
             ToolbarItem(placement: .navigationBarTrailing) {
                 // Three equal 44 pt targets, no gap: the frames already space the glyphs evenly (Screen rule 2).
                 HStack(spacing: 0) {
-                    if !collectionRecipes.isEmpty {
+                    if recipeStore.reading == .read, !collectionRecipes.isEmpty {
                         Button {
                             addAllToShoppingList()
                         } label: {

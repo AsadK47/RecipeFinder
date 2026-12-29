@@ -203,7 +203,7 @@ text / OCR / PDF ──► RecipeTextImportRouter ──► interpreter or TextR
   edited ones; bump `BundledRecipeCatalog.sampleRefreshVersion` when shipped fixes should reach existing installs
   (`historyChangeBumpsRefreshVersion` pins the seed and history files' hashes to the version, so a changed seed or regenerated history fails until all move).
 - `readLibrary()` returns nil when the library can't be read; `RecipeStore` retries, keeps what is shown, and sets `couldNotReadLibrary`
-  (`UnreadLibraryView`). An unread library is never seeded. Backup reads through `wholeLibrary()`, which throws `BackupError.unreadLibrary`;
+  (`UnreadLibraryView`; Plan's picker and collections go through `LibraryContent`). An unread library is never seeded. Backup reads through `wholeLibrary()`, which throws `BackupError.unreadLibrary`;
   a restore writes its recipes in one save or throws `BackupError.unsavedRecipes` with none written. A row that can't be decoded is counted
   in `BackupExport.recipesLeftOut`, and a restore repairs it from the backup's copy (`repairedModel`).
 - `SeedRecipeProvider` holds starter recipes with fixed UUIDs. `RecipeStore.seedIfNeeded` seeds starters into an

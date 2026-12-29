@@ -45,46 +45,48 @@ struct RecipeSelectionSheet: View {
                     .accessibilityIdentifier("mealPicker.quickSnack")
             }
 
-            if !loaded {
-                Spacer()
-            } else if sections.isEmpty {
-                Spacer()
-                let action = RecipePicker.EmptyAction(search: searchText)
-                EmptyStateView(
-                    icon: "book.closed",
-                    title: "No recipes found",
-                    message: action.message,
-                    actionTitle: action.title,
-                    actionIcon: action.icon,
-                    onAction: emptyAction(action),
-                    actionIdentifier: action.identifier
-                )
-                Spacer()
-            } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: AppTheme.spacing16) {
-                        ForEach(sections) { section in
-                            Text(section.title)
-                                .font(.headline)
-                                .adaptiveForegroundColor()
-                                .accessibilityAddTraits(.isHeader)
-                            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())],
-                                      spacing: AppTheme.spacing12) {
-                                ForEach(section.recipes) { recipe in
-                                    Button {
-                                        HapticManager.shared.light()
-                                        onSelect(recipe, mealTime)
-                                    } label: {
-                                        MealPickerRecipeCard(recipe: recipe)
+            LibraryContent(tryAgainIdentifier: "mealPicker.tryAgain") {
+                if !loaded {
+                    Spacer()
+                } else if sections.isEmpty {
+                    Spacer()
+                    let action = RecipePicker.EmptyAction(search: searchText)
+                    EmptyStateView(
+                        icon: "book.closed",
+                        title: "No recipes found",
+                        message: action.message,
+                        actionTitle: action.title,
+                        actionIcon: action.icon,
+                        onAction: emptyAction(action),
+                        actionIdentifier: action.identifier
+                    )
+                    Spacer()
+                } else {
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: AppTheme.spacing16) {
+                            ForEach(sections) { section in
+                                Text(section.title)
+                                    .font(.headline)
+                                    .adaptiveForegroundColor()
+                                    .accessibilityAddTraits(.isHeader)
+                                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())],
+                                          spacing: AppTheme.spacing12) {
+                                    ForEach(section.recipes) { recipe in
+                                        Button {
+                                            HapticManager.shared.light()
+                                            onSelect(recipe, mealTime)
+                                        } label: {
+                                            MealPickerRecipeCard(recipe: recipe)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityIdentifier("mealPicker.recipe")
                                     }
-                                    .buttonStyle(.plain)
-                                    .accessibilityIdentifier("mealPicker.recipe")
                                 }
                             }
                         }
+                        .padding(.horizontal)
+                        .padding(.bottom, AppTheme.spacing100)
                     }
-                    .padding(.horizontal)
-                    .padding(.bottom, AppTheme.spacing100)
                 }
             }
         }
