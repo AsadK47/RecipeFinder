@@ -1205,6 +1205,16 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
     }
 
+    @Test("Half a kilo written .5 kg lists as half a kilo", arguments: [
+        (".5 kg flour", ["Flour 500g"]), ("about .5 kg flour", ["Flour 500g"]), ("flour .5kg", ["Flour 500g"]),
+        ("salt, .5 kg onions", ["Salt 1", "Onions 500g"]), ("salt, .5 tsp paprika", ["Salt 1", "Paprika 1"]),
+        (".5 onion", ["Onion 1"]), ("olive oil, .5 tsp salt", ["Olive Oil 1", "Salt 1"]),
+    ])
+    func anAmountWithNoDigitBeforeItsPoint(line: String, foods: [String]) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
+    }
+
     @Test("Half a bunch and a decimal weight scale before they round")
     func writtenWeightsScale() {
         let lines = RecipeShoppingList.items(from: ing("salt, half a bunch of spring onions, 1.3kg onions", qty: 0, unit: ""), scaleFactor: 4)
