@@ -41,6 +41,9 @@ enum IngredientLineParser {
         // 3. OCR fix: Vision reads a leading "1" as "I" ("I tablespoon ...").
         working = working.replacingOccurrences(of: #"^I(?=\s)"#, with: "1", options: .regularExpression)
 
+        // 3b. "1 or 2 onions" and "100-150g flour" are 2 onions and 150 g.
+        working = AmountRange.takingLargest(opening: working)
+
         // 4b. UK multipack "2 x 400g tins ..." — lift the leading "N x" off so the pack size parses; the count
         // multiplies it in step 7b (800 g), so "2 x" isn't lost.
         var packCount = 1
@@ -270,8 +273,10 @@ enum IngredientLineParser {
     /// First embedded "<number><unit>" in a name-first line (e.g. "flour 200g", "butter: 60g", "sugar 3tsp"),
     /// with the amount lifted out and the rest returned as the name. Requires a real unit token (so trailing
     /// scale artifacts like "chopped 50" or bare counts like "eggs 4 2" don't false-match).
-    private static func extractEmbeddedAmount(from text: String) -> (quantityText: String, unit: String, name: String)? {
-        guard let regex = try? NSRegularExpression(pattern: embeddedAmountPattern, options: [.caseInsensitive]) else { return nil }
+    private static func extractEmbeddedAmount(from line: String) -> (quantityText: String, unit: String, name: String)? {
+        guard let regex = try? NSRegularExpression(pattern: embeddedAmountPattern, options: [.caseInsensitive]),
+              let amount = regex.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) else { return nil }
+        let text = AmountRange.takingLargest(measured: line, by: amount.range.location)
         let ns = text as NSString
         guard let m = regex.firstMatch(in: text, options: [], range: NSRange(location: 0, length: ns.length)),
               m.numberOfRanges >= 3 else { return nil }
