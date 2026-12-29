@@ -108,6 +108,9 @@ import Foundation
         ("2 or 3 centimetre piece ginger", 2, "", "or 3 centimetre piece ginger"), ("1 or 2in piece ginger", 1, "", "or 2in piece ginger"),
         ("1 or 2\" piece ginger", 1, "", "or 2\" piece ginger"), ("1 or 2 per cent milk", 1, "", "or 2 per cent milk"),
         ("2 tbsp or 3 tsp vinegar", 2, "tbsp", "or 3 tsp vinegar"), ("butter 60g, 1-2 tbsp extra", 60, "g", "butter , 1-2 tbsp extra"),
+        ("3 - 7g yeast sachets", 3, "", "- 7g yeast sachets"), ("6 - 15g chocolate bars", 6, "", "- 15g chocolate bars"),
+        ("2 or 3 8 ounce packages cream cheese", 2, "", "or 3 8 ounce packages cream cheese"), ("1 or 2 9x13 pans", 1, "", "or 2 9x13 pans"),
+        ("1 or 2; chopped onions", 1, "", "or 2; chopped onions"),
         // Ranges all the same.
         ("1 - 1½ lb ground beef", 1.5, "lbs", "ground beef"), ("1 1/2 - 2 lb ground beef", 2, "lbs", "ground beef"), ("1 lb - 2 lb beef", 2, "lbs", "beef"),
         ("1 to 1-1/2 cups milk", 1.5, "cup", "milk"), ("1-1/2 to 2 cups flour", 2, "cup", "flour"), ("900-1,500 g beef", 1500, "g", "beef"),
