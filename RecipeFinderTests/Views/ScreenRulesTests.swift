@@ -522,6 +522,21 @@ struct ScreenRulesTests {
         }
     }
 
+    /// Recipes shows its two behind its own check, so they are left out (`RecipeSearchView.recipeContentArea`).
+    @Test("A screen that says it has no recipes first knows the library was read")
+    func noRecipesIsSaidOfAReadLibrary() throws {
+        let checked: Set = ["RecipeSearchView+Content.swift", "RecipeEmptyStateView.swift"]
+        let saying = try Self.swiftFiles(in: ["Views"]).filter { url in
+            try !checked.contains(url.lastPathComponent)
+                && Self.codeLines(of: url).contains { $0.1.contains("\"No recipes") }
+        }
+        #expect(!saying.isEmpty)
+        for url in saying {
+            let source = try String(contentsOf: url, encoding: .utf8)
+            #expect(source.contains("LibraryContent("), "\(url.lastPathComponent) calls an unread library empty")
+        }
+    }
+
     // MARK: - Helpers
 
     /// Copy a cook sees or hears. The closing quote isn't consumed, so both answers of a `? "a" : "b"` are read.
