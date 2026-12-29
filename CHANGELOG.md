@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · ".5 kg" is half a kilo · 063f7838
+- For you: type or import ".5 kg flour" or ".25 tsp salt" and the amount is read as half a kilo and a quarter of a teaspoon, so Groceries lists 500 g of flour.
+- Behind the build: we compared the old and new code on 30,192 lines, and reviews caught ".500 g flour" shrinking to half a gram before it shipped.
+
 ## 2026-12-29 · Plan waits for your recipes · 57d87d68
 - For you: Fill the week for me now waits until your recipes have loaded, and if they can't be loaded Plan says so and offers Try again in Week and Month.
 - Behind the build: the new rules failed on the old code before passing on the new, and a review caught Try again vanishing from a full week while it loaded.
