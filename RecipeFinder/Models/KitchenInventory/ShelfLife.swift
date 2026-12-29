@@ -107,6 +107,11 @@ struct ShelfLife: Sendable {
     }
 
     private func estimate(_ named: String, category: String) -> Int? {
+        let dried = Self.driedFoods(in: IngredientWordMatcher.words(in: named))
+        return (dried.isEmpty ? [named] : dried).compactMap { bestMatch($0, category: category) }.min()
+    }
+
+    private func bestMatch(_ named: String, category: String) -> Int? {
         let raw = Self.aliased(IngredientWordMatcher.words(in: Self.phraseAliased(named)))
         let asked = Set(raw.compactMap { Self.qualifiers[$0] })
         let query = raw.filter { !Self.stopWords.contains($0) && Self.qualifiers[$0] == nil }.map(EnglishPlural.singular)
@@ -232,6 +237,30 @@ struct ShelfLife: Sendable {
             guard let alias = wordAliases[word] ?? wordAliases[EnglishPlural.singular(word)] else { return [word] }
             return alias.split(separator: " ").map(String.init)
         }
+    }
+
+    // MARK: - Dried fruit and mushrooms
+
+    /// Singular. Wider than what the grocery list names as dried (`SoldDried`): a cook may type any of these.
+    private static let fruitSoldDried = SoldDried.fruit.union(["berry", "coconut", "currant", "date", "papaya", "plum"])
+    private static let mushroomsSoldDried = SoldDried.mushrooms.union(["cep", "chanterelle", "morel"])
+    /// Dried by name, with no word that says so.
+    private static let alwaysDried: Set<String> = ["prune", "raisin", "sultana"]
+    /// Words beside a dried food that name no other food.
+    private static let driedFoodWords = IngredientDescriptors.cuts.union(SoldDried.pieces)
+        .union(["chips", "golden", "mixed", "organic", "sour", "sweetened", "unsweetened", "wild"])
+
+    /// The table's general names for the dried fruit and mushrooms `words` are: it has no dried apples or porcini, which would
+    /// keep as long as the fresh aisle's food. Empty when a word may name something else, or the food may be fresh
+    /// ("apples and dried pears", "blueberries, washed and dried").
+    private static func driedFoods(in words: [String]) -> Set<String> {
+        let named = words.filter { !driedFoodWords.contains($0) && $0.first?.isNumber != true }.map(EnglishPlural.singular)
+        let foods = Set(named).subtracting(["dried", "and"])
+        let fruit = fruitSoldDried.union(alwaysDried)
+        guard !foods.isEmpty, foods.isSubset(of: fruit.union(mushroomsSoldDried)) else { return [] }
+        let isDriedByNote = named.last == "dried" && !named.contains("and")
+        guard named.first == "dried" || isDriedByNote || foods.isSubset(of: alwaysDried) else { return [] }
+        return Set(foods.map { fruit.contains($0) ? "dried fruit" : "dried mushrooms" })
     }
 
     // MARK: - Bundle

@@ -282,11 +282,13 @@ enum SoldDried {
     private static let noteWords: Set<String> = cutWords.union(["dried", "and"])
 
     /// Singular. Without dates, currants or goji berries: they're sold dried, so their plain name is the dried one.
-    private static let fruitAndMushrooms: Set<String> = [
+    static let fruit: Set<String> = [
         "apple", "apricot", "banana", "blueberry", "cherry", "cranberry", "fig", "fruit", "mango", "peach", "pear", "pineapple",
-        "raspberry", "strawberry", "mushroom", "porcini", "shiitake",
+        "raspberry", "strawberry",
     ]
-    private static let pieces: Set<String> = ["rings", "slices", "pieces", "chunks", "halves"]
+    static let mushrooms: Set<String> = ["mushroom", "porcini", "shiitake"]
+    private static let fruitAndMushrooms = fruit.union(mushrooms)
+    static let pieces: Set<String> = ["rings", "slices", "pieces", "chunks", "halves"]
 
     /// "Dried Apricots" for "chopped dried apricots" and "apricots, dried"; nil for any other food, or when it may be fresh
     /// ("fresh or dried figs", "blueberries, washed and dried").
