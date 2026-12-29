@@ -23,11 +23,17 @@ enum AmountRange {
         // "1 cup or 125g" is one amount in two measures.
         guard lowerUnit == nil || lowerUnit == upperUnit else { return line }
         let lower = value(lowerText, unit: upperUnit), upper = value(upperText, unit: upperUnit)
-        // "2 - 400g tins" and "4 - 6oz fillets" are a count and a size.
         guard lower > 0, lower < upper, upper <= lower * 10 else { return line }
+        // "4 - 6oz fillets", "2 - 7g sachets" and "3 - 25g chocolate bars" are a count and a size; "100 - 150g" and "1 - 1½ lb" are ranges.
         let isSpacedDash = joiner.first?.isWhitespace == true && joiner.contains(where: "-–—".contains)
-        if isSpacedDash, lowerUnit == nil, lower == lower.rounded(), ["oz", "lbs"].contains(upperUnit) { return line }
+        if isSpacedDash, let upperUnit, lowerUnit == nil, lower == lower.rounded(), upper == upper.rounded(),
+           ["oz", "lbs"].contains(upperUnit) || (["g", "ml"].contains(upperUnit) && (upper > lower * 3 || opensWithPack(line[end...]))) { return line }
         return line.replacingCharacters(in: start..<end, with: "")
+    }
+
+    /// "10g sachets": a measured pack.
+    private static func opensWithPack(_ text: Substring) -> Bool {
+        text.range(of: "^" + IngredientLineParser.packSizePattern, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     private static func canonical(_ unit: String) -> String {
@@ -35,29 +41,31 @@ enum AmountRange {
         return UnitConversion.unitSynonyms[key] ?? key
     }
 
-    /// 1.5 for "1 and 1/2" and "1,5"; 1500 for "1,500" of grams.
+    /// 1.5 for "1 and 1/2", "1-1/2" and "1,5"; 1500 for "1,500" of grams.
     private static func value(_ number: String, unit: String?) -> Double {
         IngredientLineParser.parseQuantity(IngredientLineParser.joiningThousands(number, unit: unit)
             .replacingOccurrences(of: ",", with: ".")
-            .replacingOccurrences(of: #"\s+(?:(?:and|&)\s+)?"#, with: " ", options: [.regularExpression, .caseInsensitive]))
+            .replacingOccurrences(of: #"\s+(?:(?:and|&)\s+)?|-"#, with: " ", options: [.regularExpression, .caseInsensitive]))
     }
 
     // MARK: - Patterns
 
     private static let openingRegex = regex(before: "^", dash: #"\s*[-–—]\s*"#, unit: { "(?:" + $0 + ")?" })
-    /// After the food a spaced dash is punctuation ("Flour type 55 - 200g"), and "00-500g" is a kind of flour.
-    private static let measuredRegex = regex(before: #"(?<![\p{L}\d.,/-])(?!0+(?![.,/\d]))"#, dash: "[-–—]", unit: { $0 })
+    /// After the food a spaced dash is punctuation ("Flour type 55 - 200g"), and "00-500g" and "Type 405-500g" are kinds of flour.
+    private static let measuredRegex = regex(before: #"(?<![\p{L}\d.,/-])(?<!\btype?\s)(?!0+(?![.,/\d]))"#, dash: "[-–—]", unit: { $0 })
 
     /// Groups: the lower number, its unit, what joins them, the upper number, its unit.
     private static func regex(before: String, dash: String, unit: (String) -> String) -> NSRegularExpression? {
-        let number = #"(\d{1,2}\s+(?:(?:and|&)\s+)?\d+/\d+|\d+/\d+|\d+(?:[.,]\d+)?)"#
+        let number = #"(\d{1,2}(?:\s+(?:(?:and|&)\s+)?|-)\d+/\d+|\d+/\d+|\d+(?:[.,]\d+)?)"#
         let spellings = UnitConversion.unitSynonyms.keys.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
             .map(NSRegularExpression.escapedPattern).joined(separator: "|")
         let measure = #"\s*("# + spellings + #")\b\.?(?!\p{L})"#
         // "To" and "or" in the languages an import reads.
         let joiner = "(" + dash + #"|\s+(?:to|or|bis|oder|ou|à|a|o)\s+)"#
-        // The number ends here, and isn't a size or a percentage: "4 or 6 inch tortillas", "1 or 2% milk".
-        let ends = #"(?![\d]|[.,/]\d|\s*[-–—]\s*\d|\s+(?:(?:and|&)\s+)?\d+/\d|\s*-?\s*(?:inch(?:es)?\b|in\b|["”″%]|per ?cent\b|[cm]m\b))"#
+        let size = #"(?:inch(?:es)?\b|in\b|["”″]|[cm]ms?\b|(?:centi|milli)met)"#
+        // The number ends here, and isn't a size, a percentage or a pack: "4 or 6 inch tortillas", "1 or 2% milk", "2 - 8-ounce packages".
+        let ends = #"(?!\d|,|[./]\d|\s*[-–—]\s*\d|[-–—]\p{L}|\s+(?:(?:and|&)\s+)?\d+/\d|\s*%|\s*per ?cent\b|\s*"# + size
+            + #"|\s*[x×]\s*[\d./]+[\s-]*"# + size + ")"
         return try? NSRegularExpression(pattern: before + number + "(?:" + measure + ")?" + joiner + number + ends + unit(measure),
                                         options: .caseInsensitive)
     }
