@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Try again in Plan and collections · 067c1295
+- For you: if your recipes can't be loaded, choosing a meal in Plan or opening a collection now says so and offers Try again, with your library safe behind it.
+- Behind the build: the new check failed on all three screens it opens before passing on the fix, and a review caught Try again flashing an empty library while it loaded.
+
 ## 2026-12-29 · "About 2 onions" means 2 onions · 45026b89
 - For you: type or import "about 2 onions", "approx 200g flour" or "paprika 1 tsp/5 ml" and the amount is read as an amount, so Groceries lists 2 onions, 200 g of flour and paprika.
 - Behind the build: we compared the old and new code on more than 17,000 lines, and reviews caught "about 70 percent dark chocolate" turning into 70 of them before it shipped.
