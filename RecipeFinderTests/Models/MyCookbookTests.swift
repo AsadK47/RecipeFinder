@@ -429,4 +429,21 @@ struct BritishDateTests {
         #expect(BritishDate.range(first, last, calendar: Self.american) == expected)
         #expect(BritishDate.range(last, first, calendar: Self.american) == expected)
     }
+
+    @Test("a week inside one month names it once")
+    func oneMonthRange() {
+        let range = BritishDate.range(Self.usDate(2026, 11, 23), Self.usDate(2026, 11, 29), calendar: Self.american)
+        #expect(range.components(separatedBy: "Nov").count == 2)
+    }
+
+    /// The year that turns is the caller's calendar's own: on an Islamic calendar 1448 starts on 16 June 2026.
+    @Test("a week across an Islamic New Year keeps that calendar's months and shows no year")
+    func islamicNewYearRange() {
+        var islamic = Calendar(identifier: .islamicUmmAlQura)
+        islamic.timeZone = Self.american.timeZone
+        let range = BritishDate.range(Self.usDate(2026, 6, 15), Self.usDate(2026, 6, 21), calendar: islamic)
+        #expect(range.hasPrefix("29 "))
+        #expect(!range.contains("144"))
+        #expect(!range.contains("Jun"))
+    }
 }
