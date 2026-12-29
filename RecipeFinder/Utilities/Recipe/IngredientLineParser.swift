@@ -184,9 +184,12 @@ enum IngredientLineParser {
     }
 
     private static let scalableAboutPattern: String = {
-        let number = #"(?:\d+\s+(?:(?:and|&)\s+)?\d/\d{1,2}|\d/\d{1,2}|\d+(?:[.,]\d+)?)(?![\d/])"#
-        let another = #"(?!\s*[-–]?\s*(?:or\b(?!\s+so\b)|and\b|&|to\b|in\b|inch(?:es)?\b|spice\b|(?:day|week|month|year|hour|minute)s?\b))"#
-        return #"^\s*"# + NumberText.about + #"\s*"# + number + #"(?:\s*(?:[-–—]|to\b)\s*"# + number + ")?" + another + #"\D*$"#
+        let mixed = #"\d+\s+(?:(?:and|&)\s+)?\d/\d{1,2}(?!\d)"#
+        let number = #"(?:\d/\d{1,2}|\d+(?:[.,]\d+)?)(?![\d/])"#
+        let another = #"(?!\s*[-–]?\s*(?:or\b(?!\s+so\b)|and\b|&|to\b|in\b|inch(?:es)?\b|spice\b|x\b|(?:degree|day|week|month|year|hour|minute)s?\b))"#
+        // After a comma or in brackets, a size is how to cut it: "cut into 1-inch pieces".
+        let food = #"[^\d,(]*(?:[,(](?:\D|\d+(?:[./]\d+)?[\s-]*(?:inch(?:es)?|[cm]m)\b)*)?$"#
+        return #"^\s*"# + NumberText.about + #"\s*"# + "(?:" + mixed + "|" + number + #"(?:\s*(?:[-–—]|to\b)\s*"# + number + ")?)" + another + food
     }()
 
     /// "flour" for a saved "about flour", and "tomatoes" for "about 2- tomatoes": the same imports lifted a measured amount and left what
