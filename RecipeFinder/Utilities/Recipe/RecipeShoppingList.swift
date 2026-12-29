@@ -278,25 +278,25 @@ enum SoldMinced {
     private static let minced = "minced"
     /// Closed on purpose: the cook minces prawns, anchovies, bacon and a chicken breast.
     private static let meats: Set<String> = [
-        "beef", "pork", "lamb", "chicken", "turkey", "veal", "venison", "bison", "duck", "goat", "mutton", "rabbit", "meat",
+        "beef", "pork", "lamb", "chicken", "turkey", "veal", "venison", "bison", "duck", "goat", "mutton", "meat",
     ]
     private static let joiners: Set<String> = ["and", "or"]
     /// What else may stand before the meat: "lean minced beef" is listed as mince already.
-    private static let otherWords = IngredientDescriptors.degrees.union(["fresh", "frozen", "raw", "lean", "extra"])
+    private static let otherWords = IngredientDescriptors.degrees.union(["fresh", "frozen", "raw", "lean", "extra", "fat"])
 
     /// "Ground Beef" for "minced beef" and "beef, finely minced"; nil for any other food.
     static func name(of ingredient: Ingredient) -> String? {
         let parts = ingredient.name.lowercased().split { ",()".contains($0) }
             .map { $0.split { $0.isWhitespace || "-–".contains($0) }.map(String.init) }
-        guard let written = parts.first else { return nil }
-        let food = written.filter { $0 != minced && !otherWords.contains($0) }
+        let words = (parts.first ?? []).filter { !otherWords.contains($0) && !$0.hasSuffix("%") }
+        let food = words.filter { $0 != minced }
         let foodWords = food.flatMap { $0.split { "/&".contains($0) }.map(String.init) }
-        guard let first = foodWords.first, let last = foodWords.last, meats.contains(first), meats.contains(last),
-              meats.union(joiners).isSuperset(of: foodWords) else { return nil }
-        let isMincedByNote = parts.dropFirst().contains { note in
-            note.contains(minced) && note.allSatisfy { $0 == minced || otherWords.contains($0) }
-        }
-        guard written.contains(minced) || isMincedByNote else { return nil }
+        guard let first = foodWords.first, meats.contains(first), meats.union(joiners).isSuperset(of: foodWords) else { return nil }
+        // Straight after the meat: "chicken, cooked, minced" is what's left of a roast.
+        let note = parts.dropFirst().first ?? []
+        let isMincedByNote = note.contains(minced) && note.allSatisfy { $0 == minced || otherWords.contains($0) }
+        // "Chicken and minced pork" isn't minced chicken.
+        guard words.first == minced || words.last == minced || isMincedByNote else { return nil }
         return "Ground " + food.joined(separator: " ").capitalized
     }
 }

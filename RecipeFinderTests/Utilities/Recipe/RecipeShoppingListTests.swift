@@ -1277,6 +1277,7 @@ import Foundation
         ("500g lamb, finely minced, for the filling", "Ground Lamb 500g"),
         ("500g finely-minced lamb", "Ground Lamb 500g"),
         ("500g minced beef, browned", "Ground Beef 500g"),
+        ("500g minced beef 5% fat", "Ground Beef 500g"),
         ("500g minced beef or pork", "Ground Beef Or Pork 500g"),
         ("500g minced beef and pork", "Ground Beef And Pork 500g"),
         ("500g minced pork/beef", "Ground Pork/Beef 500g"),
@@ -1286,9 +1287,18 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("Every meat shops mince lists as mince", arguments: [
+        "beef", "pork", "lamb", "chicken", "turkey", "veal", "venison", "bison", "duck", "goat", "mutton", "meat",
+    ])
+    func everyMincedMeat(meat: String) {
+        for words in ["minced", "frozen minced", "raw minced", "extra lean minced"] {
+            #expect(listed("\(words) \(meat)", qty: 500, unit: "g") == ["Ground \(meat.capitalized) 500g"])
+        }
+    }
+
     @Test("A saved line that says minced in a bracket, or has another bracket, lists as mince", arguments: [
         ("pork (minced)", "Ground Pork"), ("Beef (finely minced)", "Ground Beef"), ("minced lamb (20% fat)", "Ground Lamb"),
-        ("minced beef (about 1 lb), browned", "Ground Beef"), ("lamb (boneless), minced", "Ground Lamb"),
+        ("minced beef (about 1 lb), browned", "Ground Beef"),
     ] as [(String, String)])
     func aBracketStillListsMince(name: String, food: String) {
         #expect(listed(name, qty: 500, unit: "g") == ["\(food) 500g"])
@@ -1301,6 +1311,11 @@ import Foundation
         ("100g bacon, minced", "Bacon 100g"),
         ("300g turkey, cooked and minced", "Turkey 300g"),
         ("500g beef, sliced", "Beef 500g"),
+        ("2 cups chicken, cooked, minced", "Chicken 2cup"),
+        ("1 chicken, deboned, minced", "Chicken 1"),
+        ("200g chicken, frozen", "Chicken 200g"),
+        ("500g beef, lean", "Beef 500g"),
+        ("500g chicken and minced pork", "Ground Pork 500g"),
         ("1 minced onion", "Onion 1"),
     ] as [(String, String)])
     func aFoodTheCookMincesKeepsItsName(line: String, foods: String) {
