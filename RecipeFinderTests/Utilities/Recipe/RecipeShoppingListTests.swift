@@ -1178,6 +1178,42 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
     }
 
+    @Test("A later honey, syrup, sugar, butter or herb keeps its measure however it's described", arguments: [
+        ("salt, 1/4 cup honey", ["Salt 1", "Honey 1cup"]),
+        ("salt, 100g runny honey", ["Salt 1", "Runny Honey 100g"]),
+        ("salt, 100g clear honey", ["Salt 1", "Clear Honey 100g"]),
+        ("salt, 60 ml maple syrup", ["Salt 1", "Maple Syrup 60ml"]),
+        ("salt, 200g golden syrup", ["Salt 1", "Golden Syrup 200g"]),
+        ("salt, pepper and honey", ["Salt 1", "Black Pepper 1", "Honey 1"]),
+        ("salt, 1 tbsp honey", ["Salt 1", "Honey 1"]),
+        ("salt, 1 cup packed brown sugar", ["Salt 1", "Brown Sugar 1cup"]),
+        ("salt, 1 cup firmly packed light brown sugar", ["Salt 1", "Light Brown Sugar 1cup"]),
+        ("salt, 1 cup brown sugar, packed", ["Salt 1", "Brown Sugar 1cup"]),
+        ("salt, 1 cup brown sugar, lightly packed", ["Salt 1", "Brown Sugar 1cup"]),
+        ("salt, 100g golden caster sugar", ["Salt 1", "Golden Caster Sugar 100g"]),
+        ("salt, 100g icing sugar", ["Salt 1", "Icing Sugar 100g"]),
+        ("salt, 100g demerara sugar", ["Salt 1", "Demerara Sugar 100g"]),
+        ("salt, 100g dark muscovado sugar", ["Salt 1", "Dark Muscovado Sugar 100g"]),
+        ("salt, 100g softened butter", ["Salt 1", "Butter 100g"]),
+        ("salt, 100g softened unsalted butter", ["Salt 1", "Unsalted Butter 100g"]),
+        ("salt, 1 cup fresh basil leaves", ["Salt 1", "Basil Leaves 1cup"]),
+        ("salt, 1 cup packed mint leaves", ["Salt 1", "Mint Leaves 1cup"]),
+        ("ground cumin, 1 bunch coriander leaves, salt", ["Ground Cumin 1", "Coriander 1bunch", "Salt 1"]),
+        ("1/4 cup honey, 1 tsp salt", ["Honey 1cup", "Salt 1"]),
+    ] as [(String, [String])])
+    func aDescribedLaterFoodKeepsItsMeasure(line: String, foods: [String]) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
+    }
+
+    @Test("A food that only holds one of these words lists as before", arguments: [
+        "salt, 100g honey mustard", "salt, 1 cup honey nut cereal", "salt, 200g honey roast ham", "salt, 1 cup mint leaves tea",
+        "salt, 100g packed tuna", "salt, 100g softened cream cheese", "honey and salt", "salt, 100g golden sugar",
+    ])
+    func aFoodNamedAfterADescribedOneIsntSplit(line: String) {
+        #expect(SeasoningLine.seasonings(in: line) == nil)
+    }
+
     @Test("A cup of sugar later in the line scales with the recipe")
     func aLaterMeasureScales() {
         let lines = RecipeShoppingList.items(from: ing("salt, 1/2 cup sugar", qty: 0, unit: ""), scaleFactor: 4)
