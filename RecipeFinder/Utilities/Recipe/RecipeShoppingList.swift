@@ -56,11 +56,14 @@ enum RecipeShoppingList {
         }
     }
 
-    /// `saved` with the amount its name opens with, when it has none of its own (`IngredientLineParser.amountAfterAbout`).
+    /// `saved` as the import reads its line now, when an older one left the "about" of its amount in the name: "about 2 onions" with no
+    /// amount is 2 onions, 200 g of "about flour" is flour.
     static func readingAbout(_ saved: Ingredient) -> Ingredient {
-        guard saved.baseQuantity == 0, saved.unit.trimmed.isEmpty,
-              let read = IngredientLineParser.amountAfterAbout(in: saved.writtenName) else { return saved }
-        return Ingredient(id: saved.id, baseQuantity: read.quantity, unit: read.unit, name: read.name, section: saved.section)
+        if saved.baseQuantity > 0 {
+            return saved.renamed(IngredientLineParser.withoutAbout(saved.writtenName))
+        }
+        guard saved.unit.trimmed.isEmpty, let read = IngredientLineParser.amountAfterAbout(in: saved.writtenName) else { return saved }
+        return saved.renamed(read.name).withAmount(read.quantity, unit: read.unit)
     }
 
     /// The line's own amount, unless the food's words say how much: "60 ml juice of 2 lemons" is 2 lemons, "2 200g onions" 400 g. A weight after the food is what they come to: "2 onions (1 pound)" is 2 onions.
@@ -571,8 +574,7 @@ private enum GarlicSwap {
               case let before = IngredientWordMatcher.words(in: String(name[..<first.lowerBound])),
               before.contains("garlic"), !before.contains("dried") else { return ingredient }
         let bought = name.replacingOccurrences(of: pattern, with: "", options: [.regularExpression, .caseInsensitive])
-        return Ingredient(id: ingredient.id, baseQuantity: ingredient.baseQuantity, unit: ingredient.unit, name: bought,
-                          section: ingredient.section)
+        return ingredient.renamed(bought)
     }
 }
 

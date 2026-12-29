@@ -110,6 +110,11 @@ extension Ingredient {
         Ingredient(id: id, baseQuantity: quantity, unit: unit, name: _name, section: section)
     }
 
+    /// Same ingredient (id, amount and section) under another name, for a list that reads the line more plainly than it was saved.
+    func renamed(_ name: String) -> Ingredient {
+        Ingredient(id: id, baseQuantity: baseQuantity, unit: unit, name: name, section: section)
+    }
+
     /// True when the recipe gives no amount for an ingredient that normally needs one (e.g. "flour" with no quantity).
     var isMissingAmount: Bool {
         baseQuantity <= 0

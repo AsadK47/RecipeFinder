@@ -161,6 +161,15 @@ enum IngredientLineParser {
         return parsed
     }
 
+    /// "flour" for a saved "about flour", and "tomatoes" for "about 2- tomatoes": the same imports lifted a measured amount and left what
+    /// stood before it. "Roughly chopped" is a cut, and a number that no range follows says which food.
+    static func withoutAbout(_ name: String) -> String {
+        let cut = #"roughly\s+(?:\p{L}{2,}ed|cut|torn|broken|ground)\b"#
+        let lowerOfARange = #"(?:\d+\s*(?:[-–—]|(?:to|or)\b)\s*)?"#
+        return name.replacingOccurrences(of: #"^\s*(?!"# + cut + ")" + NumberText.about + #"\s*"# + lowerOfARange + #"(?=\p{L})"#, with: "",
+                                         options: [.regularExpression, .caseInsensitive])
+    }
+
     /// "400g tins", "8 oz packages": a measured pack, for the count-before-pack rule in step 4b.
     private static let packSizePattern =
         #"\d+(?:\.\d+)?\s*(?:g|grams?|kg|ml|l|oz|lbs?)\.?\s+(?:tins?|cans?|jars?|packs?|packets?|packages?|pots?|tubs?|cartons?|bottles?|bags?|box(?:es)?|sachets?|blocks?|bars?)(?!\p{L})"#
