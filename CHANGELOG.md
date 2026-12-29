@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Weights stay with their own food · 07d64fcc
+- For you: type or import a line such as "salt, 200g onions" and Groceries lists the salt and 200 g of onions, with weights like 1.3kg, "200 grams", "half a pound" and "half a bunch" all understood.
+- Behind the build: a review ran the lines through the import as well as the list, and found the weight going to the salt before it ever reached Groceries.
+
 ## 2026-12-29 · Weekly dinners reach Groceries sooner · 7cd09e2d
 - For you: the card for your plan in Groceries now counts your weekly dinners as soon as they fall in the next seven days, and follows meals you plan on another device while it's open.
 - Behind the build: the new checks failed on the old code before passing on the new, and a review caught a dish cooked at lunch and planned again for dinner losing its ingredients before it shipped.
