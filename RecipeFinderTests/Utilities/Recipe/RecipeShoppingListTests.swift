@@ -1134,6 +1134,7 @@ import Foundation
         ("garlic 2, 200g onions", 0, ""), ("salt and 200g onions, pepper", 0, ""),
         ("salt 1 tsp, paprika", 1, "tsp"), ("salt, 1 tsp, paprika", 1, "tsp"), ("butter, 60g melted, salt", 60, "g"), ("garlic, 3 cloves crushed, salt", 3, "clove"),
         ("olive oil 2-3 tbsp, 1 tsp salt", 3, "tbsp"), ("parsley, 1 bunch chopped and salt", 1, "bunch"),
+        ("olive oil, 2 tbsp to serve, salt", 2, "tbsp"), ("salt, 1 tsp to taste, pepper", 1, "tsp"), ("Salt, 1 tsp Optional, pepper", 1, "tsp"),
         // Not split as written, so moving the amount would lose the later food from Groceries.
         ("butter, 1 cup sugar, salt", 1, "cup"), ("butter, 100g sugar", 100, "g"), ("salt, 1 bunch parsley", 1, "bunch"), ("salt and 1 tsp paprika", 1, "tsp"),
     ])
@@ -1152,6 +1153,7 @@ import Foundation
         ("salt, 1 tsp paprika, 2 onions", ["Salt 1", "Paprika 1", "Onions 2"]),
         ("salt, pepper and 1 tsp paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),
         ("salt, 1 pinch nutmeg", ["Salt 1", "Nutmeg 1"]),
+        ("salt, 1 tsp paprika to taste", ["Salt 1", "Paprika 1"]),
         ("salt, 1 tsp pepper", ["Salt 1", "Black Pepper 1"]),
         ("salt, 3 cloves garlic", ["Salt 1", "Garlic 3clove"]),
         ("salt, 3 cloves garlic, crushed", ["Salt 1", "Garlic 3clove"]),

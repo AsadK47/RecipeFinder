@@ -143,9 +143,10 @@ enum SeasoningLine {
         return (last.map(joiners.contains) ?? true) && namesFood(following)
     }
 
-    /// Whether the words before the next joiner are a food, not a note on the one before: every part of a line that's split is one or the other.
+    /// Whether the words before the next joiner are a food, not a use ("to serve") or a note on the one before: every part of a line that's split is one or the other.
     private static func namesFood(_ following: String) -> Bool {
-        let words = IngredientWordMatcher.words(in: String(following.prefix { !",;&+".contains($0) })).prefix { !joiners.contains($0) }
+        let clause = SaltAndPepper.withoutUse(following.lowercased().prefix { !",;&+".contains($0) }.description)
+        let words = IngredientWordMatcher.words(in: clause).prefix { !joiners.contains($0) }
         return !noteWords.isSuperset(of: words)
     }
 
