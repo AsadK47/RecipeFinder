@@ -91,7 +91,12 @@ import Foundation
         ("1  .5 kg flour", 1, "1", "", ".5 kg flour"),
         // Dots that lead to the amount, or strayed beside it.
         ("Flour . . . .500g", 500, "500", "g", "Flour . . . ."), ("Flour ….5 kg", 5, "5", "kg", "Flour …."), (".200 g flour", 200, "200", "g", ". flour"),
-        ("milk .500ml", 500, "500", "ml", "milk ."), (".125 kg flour", 0.125, "0.125", "kg", "flour")
+        ("milk .500ml", 500, "500", "ml", "milk ."), (".125 kg flour", 0.125, "0.125", "kg", "flour"),
+        (".500 gr flour", 500, "500", "g", ". flour"), ("milk .500 millilitres", 500, "500", "ml", "milk ."), (".1000 g flour", 1000, "1000", "g", ". flour"),
+        (".250 gramos harina", 250, "250", "g", ". harina"), (".25 g saffron", 0.25, "0.25", "g", "saffron"), (".125 l milk", 0.125, "0.125", "l", "milk"),
+        // A size or a percentage says which food, not how much.
+        (".5cm piece ginger", 0, "", "", ".5cm piece ginger"), (".5-1 cm piece ginger", 0, "", "", ".5-1 cm piece ginger"),
+        (".5 % fat milk 200 ml", 200, "200", "ml", ".5 % fat milk"), (".5 inch piece ginger", 0.5, "0.5", "inch", "piece ginger")
     ])
     func aPointWithNoDigitBeforeIt(input: String, quantity: Double, quantityText: String, unit: String, name: String) {
         let p = IngredientLineParser.parse(input)
