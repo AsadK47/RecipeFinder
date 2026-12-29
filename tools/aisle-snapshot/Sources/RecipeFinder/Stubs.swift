@@ -150,3 +150,8 @@ final class HapticManager {
     func celebrate() {}
     func delete() {}
 }
+
+/// The marks `IngredientLineParser` takes off the front of a line.
+enum RecipeParser {
+    static let listMarkerCharacters = "•-*▪▫◦‣·∙●○▶►➤➥➢▢□☐◻◽◾◼"
+}
