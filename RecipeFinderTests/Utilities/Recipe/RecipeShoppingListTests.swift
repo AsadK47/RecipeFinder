@@ -1225,6 +1225,27 @@ import Foundation
         #expect(RecipeShoppingList.items(from: ing("about 2 onions", qty: 5, unit: "")).map(\.quantity) == [5])
     }
 
+    /// The same imports lifted a measured amount and left its "about" at the front of the name.
+    @Test("A saved name that kept the about of its amount lists its food", arguments: [
+        ("about flour", 200, "g", ["Flour 200g"]), ("~ flour", 200, "g", ["Flour 200g"]), ("approx. paprika", 1, "tsp", ["Paprika 1"]),
+        ("roughly red onions", 200, "g", ["Red Onions 200g"]), ("about garlic, minced", 3, "clove", ["Garlic 3clove"]),
+        ("about 2- chopped tomatoes", 3, "can", ["Tomatoes 3can"]), ("about 2 to flour", 3, "cup", ["Flour 3cup"]),
+        ("about onions, salt", 200, "g", ["Onions 200g", "Salt 1"]),
+        // Which food, or how it's cut: not the amount's "about".
+        ("about 70% dark chocolate", 100, "g", ["About 70% Dark Chocolate 100g"]),
+    ])
+    func aSavedNameDropsTheAboutOfItsAmount(name: String, quantity: Double, unit: String, foods: [String]) {
+        #expect(listed(name, qty: quantity, unit: unit) == foods)
+    }
+
+    @Test("A cut that opens with roughly isn't an amount", arguments: [
+        "roughly chopped parsley", "roughly torn basil", "Roughly cut carrots", "roughly mashed potatoes",
+    ])
+    func aRoughCutIsKept(name: String) {
+        let saved = ing(name, qty: 200, unit: "g")
+        #expect(RecipeShoppingList.readingAbout(saved).writtenName == name)
+    }
+
     @Test("Half a kilo written .5 kg lists as half a kilo", arguments: [
         (".5 kg flour", ["Flour 500g"]), ("about .5 kg flour", ["Flour 500g"]), ("flour .5kg", ["Flour 500g"]),
         ("salt, .5 kg onions", ["Salt 1", "Onions 500g"]), ("salt, .5 tsp paprika", ["Salt 1", "Paprika 1"]),
