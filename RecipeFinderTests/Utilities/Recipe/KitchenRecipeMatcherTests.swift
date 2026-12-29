@@ -132,6 +132,20 @@ struct KitchenRecipeMatcherTests {
         #expect(KitchenRecipeMatcher.ingredientMatches("bay leaves", "bay leaf"))
     }
 
+    @Test("A shared \"ground\" is no shared food: mince at home isn't a ground spice", arguments: [
+        ("ground cinnamon", "ground lamb"), ("ground almonds", "ground beef"), ("ground beef", "ground cumin"),
+    ])
+    func groundAloneDoesNotMatch(recipeTerm: String, kitchenTerm: String) {
+        #expect(!KitchenRecipeMatcher.ingredientMatches(recipeTerm, kitchenTerm))
+    }
+
+    @Test("Mince at home still meets the recipe's meat", arguments: [
+        ("lamb mince", "ground lamb"), ("beef", "ground beef"), ("ground cumin", "cumin"),
+    ])
+    func groundFoodMatchesItsFood(recipeTerm: String, kitchenTerm: String) {
+        #expect(KitchenRecipeMatcher.ingredientMatches(recipeTerm, kitchenTerm))
+    }
+
     // MARK: - UK/US names (the catalogue adds "Eggplant", bundled recipes say "aubergine")
 
     @Test("A UK name in the recipe matches its US name in the kitchen, and back", arguments: [
