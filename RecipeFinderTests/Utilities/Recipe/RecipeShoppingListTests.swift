@@ -1205,8 +1205,9 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
     }
 
-    /// Recipes saved before the import read "about" keep the whole line as their food's name, with no amount.
-    @Test("A saved line that still opens with about lists its food and amount", arguments: [
+    /// Recipes saved before the import read "about" keep the whole line as their food's name, with no amount. Typed, or Xcode gives up on
+    /// the list's type.
+    private static let namesHoldingTheirAmount: [(name: String, foods: [String])] = [
         ("about 2 onions", ["Onions 2"]), ("About 2 Onions", ["Onions 2"]), ("approx. 3 eggs", ["Eggs 3"]), ("~2 carrots", ["Carrots 2"]),
         ("roughly 2-3 tomatoes", ["Tomatoes 3"]), ("about 1/2 cucumber", ["Cucumber 1"]), ("about 1½ cucumbers", ["Cucumbers 2"]),
         ("about 2 onions, salt", ["Onions 2", "Salt 1"]),
@@ -1216,7 +1217,9 @@ import Foundation
         ("about 80/20 ground beef", ["About 80/20 Ground Beef 1"]), ("about 12 in baguette", ["About 12 In Baguette 1"]),
         // No food left to list: the line stays as saved.
         ("about 2", ["About 2 1"]), ("about 2 (onions)", ["About 2 1"]),
-    ])
+    ]
+
+    @Test("A saved line that still opens with about lists its food and amount", arguments: namesHoldingTheirAmount)
     func aSavedApproximateAmountIsRead(name: String, foods: [String]) {
         #expect(listed(name) == foods)
     }
