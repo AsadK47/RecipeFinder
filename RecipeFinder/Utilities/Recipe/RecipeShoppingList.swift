@@ -178,11 +178,10 @@ enum FreshHerb {
         "fresh", "leaf", "leaves", "stem", "stems", "stalk", "stalks", "chopped", "torn", "garnish", "garnishing", "serve", "serving",
     ]
     /// What else a recipe may say of a fresh bunch: how much of it, how it's prepared. Not "whole": that may be the seed.
-    private static let otherWords: Set<String> = [
+    private static let otherWords = Set([
         "large", "medium", "small", "picked", "removed", "included", "washed", "trimmed", "and", "roughly", "coarsely",
-        "finely", "very", "sliced", "snipped", "minced", "packed", "loosely", "lightly", "divided", "optional",
-        "tender",
-    ]
+        "finely", "very", "sliced", "snipped", "minced", "divided", "optional", "tender",
+    ]).union(IngredientDescriptors.packing)
     /// How a recipe names the leaves and stems a bunch comes with.
     private static let partWords: Set<String> = ["leaf", "leaves", "stem", "stems", "stalk", "stalks", "tender", "and"]
     /// What joins a use to the herb ("to serve", "for the garnish").
@@ -256,7 +255,7 @@ enum SoldDried {
     static func name(of ingredient: Ingredient) -> String? {
         let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard let written = parts.first else { return nil }
-        let undried = written.filter { $0 != "dried" }
+        let undried = written.filter { $0 != "dried" && !IngredientDescriptors.packing.contains($0) }
         let herb = undried.filter { !cutWords.contains($0) }
         let isHerb = herb.count == 1 && herbs.isSuperset(of: herb)
         // Read with its cut, so "dried chilli flakes" isn't one: flakes are another jar than whole ones.
@@ -388,10 +387,11 @@ private enum FreshCut {
     /// A jar or a frozen bag. `withoutUseNotes` drops these, so they're read from the line as written.
     private static let keptWords: Set<String> = ["drained", "undrained", "jarred", "rinsed", "thawed", "defrosted"]
 
-    /// The words of `written` but its use ("to serve"); nil for a jar or a frozen bag.
+    /// The words of `written` but its use ("to serve") and how it's packed; nil for a jar or a frozen bag.
     static func words(of written: String) -> [String]? {
         guard keptWords.isDisjoint(with: IngredientWordMatcher.words(in: written)) else { return nil }
         return IngredientWordMatcher.words(in: IngredientNameFormatter.withoutUseNotes(written))
+            .filter { !IngredientDescriptors.packing.contains($0) }
     }
 }
 

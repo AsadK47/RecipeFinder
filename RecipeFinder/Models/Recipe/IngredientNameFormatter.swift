@@ -391,8 +391,8 @@ struct IngredientNameFormatter {
         return words.joined(separator: " ")
     }
 
-    /// Where "firmly packed" or "well-packed" ends when `words` open with it. Nil for "lightly salted", for "packed in oil", and
-    /// for "packed cup", whose cup would stand for the food.
+    /// Where "firmly packed" or "well-packed" ends when `words` open with it. Nil for "lightly salted", and when what
+    /// follows would stand for the food: "packed in oil", "packed cup".
     private static func endOfPacking(in words: ArraySlice<String>) -> Int? {
         let parts = words.prefix(while: { word in
             IngredientDescriptors.packing.isSuperset(of: plainWord(word).split(separator: "-").map(String.init))
@@ -401,7 +401,7 @@ struct IngredientNameFormatter {
             IngredientDescriptors.packed.contains { plainWord(word).hasSuffix($0) }
         }) else { return nil }
         let next = words[(last + 1)...].first.map(plainWord) ?? ""
-        guard next != "in", UnitConversion.unitSynonyms[UnitConversion.canonicalUnit(next)] == nil else { return nil }
+        guard !["in", "with", "down"].contains(next), UnitConversion.unitSynonyms[UnitConversion.canonicalUnit(next)] == nil else { return nil }
         return last + 1
     }
 

@@ -40,6 +40,9 @@ struct IngredientNameFormatterTests {
         ("oil-packed tuna", "Oil-Packed Tuna"),
         ("packed in oil", "Packed In Oil"),
         ("packed cup basil leaves", "Packed Cup Basil Leaves"),
+        ("packed tablespoons brown sugar", "Packed Tablespoons Brown Sugar"),
+        ("packed with oil tuna", "Packed With Oil Tuna"),
+        ("packed down brown sugar", "Packed Down Brown Sugar"),
     ])
     func packingIsNotTheName(input: String, expected: String) {
         #expect(IngredientNameFormatter.extractMainName(input.capitalized) == expected)

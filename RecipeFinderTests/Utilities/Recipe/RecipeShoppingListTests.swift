@@ -1234,6 +1234,12 @@ import Foundation
         ("100g lightly salted butter", "Lightly Salted Butter 100g"),
         ("100g oil-packed tuna", "Tuna In Oil 100g"),
         ("100g packed in water, tuna", "Tuna In Water 100g"),
+        ("1 cup packed dried basil", "Dried Basil 1cup"),
+        ("1 cup lightly packed dried mint leaves", "Dried Mint 1cup"),
+        ("1 cup packed dried red chillies", "Dried Red Chillies 1cup"),
+        ("1 cup packed grated carrots", "Carrots 2"),
+        ("1 cup firmly packed chopped onions", "Onions 1"),
+        ("salt, garlic, slightly crushed", "Salt 1, Garlic 1"),
     ] as [(String, String)])
     func aPackedFoodListsAsTheFood(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -1247,6 +1253,15 @@ import Foundation
     func aPackedFoodCoversASpoonful(name: String) throws {
         let line = try #require(RecipeShoppingList.item(from: ing(name, qty: 1, unit: "cup")))
         #expect(SpoonfulCover.foods(in: [line]) == ["brown sugar"])
+    }
+
+    @Test("A cup of a fresh herb covers a spoonful of it however it's packed", arguments: [
+        "packed", "firmly packed", "tightly packed", "slightly packed", "well packed", "lightly packed", "loosely packed",
+    ])
+    func aPackedHerbIsTheOrdinaryKind(packing: String) throws {
+        let line = try #require(RecipeShoppingList.item(from: ing("\(packing) fresh coriander", qty: 1, unit: "cup")))
+        #expect(line.name == "Coriander")
+        #expect(!line.namesItsKind)
     }
 
     @Test("The leaves of any herb are a food of their own", arguments: [
