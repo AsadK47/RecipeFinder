@@ -95,7 +95,7 @@ import Foundation
         (".500 gr flour", 500, "500", "g", ". flour"), ("milk .500 millilitres", 500, "500", "ml", "milk ."), (".1000 g flour", 1000, "1000", "g", ". flour"),
         (".250 gramos harina", 250, "250", "g", ". harina"), (".25 g saffron", 0.25, "0.25", "g", "saffron"), (".125 l milk", 0.125, "0.125", "l", "milk"),
         // A size or a percentage says which food, not how much.
-        (".5cm piece ginger", 0, "", "", ".5cm piece ginger"), (".5-1 cm piece ginger", 0, "", "", ".5-1 cm piece ginger"),
+        (".5cm piece ginger", 0, "", "", ".5cm piece ginger"), (".5 per cent fat milk 200 ml", 200, "200", "ml", ".5 per cent fat milk"),
         (".5 % fat milk 200 ml", 200, "200", "ml", ".5 % fat milk"), (".5 inch piece ginger", 0.5, "0.5", "inch", "piece ginger")
     ])
     func aPointWithNoDigitBeforeIt(input: String, quantity: Double, quantityText: String, unit: String, name: String) {

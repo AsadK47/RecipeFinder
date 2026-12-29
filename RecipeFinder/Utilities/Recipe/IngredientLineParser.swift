@@ -36,7 +36,7 @@ enum IngredientLineParser {
         working = working.trimmingCharacters(in: .whitespaces)
 
         // 2b. "About 2 onions" is 2 onions; "about 70% dark chocolate" says which to buy, and "about 5cm piece ginger" its size.
-        working = working.replacingOccurrences(of: "^" + NumberText.about + #"\s*(?=[./]?\d)(?!(?:[\d.,/\s–—-]|to\b)+(?:%|per ?cent\b|[cm]m\b))"#, with: "", options: [.regularExpression, .caseInsensitive])
+        working = working.replacingOccurrences(of: "^" + NumberText.about + #"\s*(?=[./]?\d)(?!"# + sizeOrPercentage + ")", with: "", options: [.regularExpression, .caseInsensitive])
 
         // 3. OCR fix: Vision reads a leading "1" as "I" ("I tablespoon ...").
         working = working.replacingOccurrences(of: #"^I(?=\s)"#, with: "1", options: .regularExpression)
@@ -172,11 +172,19 @@ enum IngredientLineParser {
     }
 
     /// ".5" → "0.5". Left alone: "1.5", "no.5", "1 .5" (may be a split "1.5"), dots that lead to an amount ("flour . . .5 kg"),
-    /// and ".500 g", whose dot strayed there: nobody weighs half a gram to three decimals.
+    /// sizes and percentages (".5cm piece ginger"), and ".500 g", whose dot strayed there: nobody weighs half a gram to three decimals.
     static func addingLeadingZeros(_ text: String) -> String {
-        text.replacingOccurrences(of: #"(?<![\p{L}\d./…])(?<!\d,)(?<![\d.…]\s{1,9})\.(?=\d)(?!\d{3}\s*(?:g|grams?|ml)\b)"#, with: "0.",
-                                  options: [.regularExpression, .caseInsensitive])
+        text.replacingOccurrences(of: missingZeroPattern, with: "0.", options: [.regularExpression, .caseInsensitive])
     }
+
+    /// A number, with any range or second number, that ends as a size or percentage: "5cm", "70-80%", "5 per cent".
+    static let sizeOrPercentage = #"(?:[\d.,/\s–—-]|to\b)+(?:%|per ?cent\b|[cm]m\b)"#
+
+    private static let missingZeroPattern: String = {
+        let wholeUnits = UnitConversion.unitSynonyms.filter { ["g", "ml"].contains($0.value) }.keys
+            .sorted().map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+        return #"(?<![\p{L}\d./…])(?<!\d,)(?<![\d.…]\s{1,9})\.(?=\d)(?!\d{3,}\s*(?:"# + wholeUnits + #")(?!\p{L}))(?!"# + sizeOrPercentage + ")"
+    }()
 
     /// First embedded "<number><unit>" in a name-first line (e.g. "flour 200g", "butter: 60g", "sugar 3tsp"),
     /// with the amount lifted out and the rest returned as the name. Requires a real unit token (so trailing
