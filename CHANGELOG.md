@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · "About 2 onions" means 2 onions · 45026b89
+- For you: type or import "about 2 onions", "approx 200g flour" or "paprika 1 tsp/5 ml" and the amount is read as an amount, so Groceries lists 2 onions, 200 g of flour and paprika.
+- Behind the build: we compared the old and new code on more than 17,000 lines, and reviews caught "about 70 percent dark chocolate" turning into 70 of them before it shipped.
+
 ## 2026-12-29 · Spoonfuls and cloves stay with their own food · 45b59753
 - For you: type or import a line such as "salt, 3 cloves garlic" and Groceries lists the salt and 3 cloves of garlic, and "salt, 1 tsp paprika" keeps its teaspoon with the paprika.
 - Behind the build: we compared the old and new code on 26,489 lines, and reviews caught "olive oil, 2 tbsp to serve, salt" losing its 2 tbsp before it shipped.
