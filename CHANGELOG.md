@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Honey, packed sugar and fresh leaves keep their own amount · b6834e0a
+- For you: type or import a line such as "salt, 1/4 cup honey", "salt, 1 cup packed brown sugar" or "salt, 1 cup fresh basil leaves" and Groceries lists each food with its own amount.
+- Behind the build: the new checks failed on the old code before passing on the new, and two reviews caught fresh leaves listed as dried before it shipped.
+
 ## 2026-12-29 · Cups, weights and bunches stay with their own food · 681cee26
 - For you: type or import a line such as "salt, 1/2 cup sugar", "butter, 100g sugar" or "salt, 1 bunch parsley" and Groceries lists each food with its own amount.
 - Behind the build: we compared the old and new code on 9,000 lines, and a read of the changes caught a fresh bunch of mint listed as dried before it shipped.
