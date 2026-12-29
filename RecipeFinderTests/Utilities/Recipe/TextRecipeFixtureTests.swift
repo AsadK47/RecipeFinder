@@ -19,7 +19,7 @@ import Foundation
             ("Barbecue Sauce", TextRecipeFixtures.barbecueSauce, 11, 7, "In a medium saucepan, combine all the ingredients."),
             ("Margaritas", TextRecipeFixtures.margaritas, 5, 1, "Blend all ingredients throughly in blender."), // "*" footnote dropped
             ("Instant Pot Tikka Masala", TextRecipeFixtures.tikkaMasala, 16, 7, "Set the Instant Pot to sauté mode")
-        ]
+        ] as [(String, String, Int, Int, String)]
     )
     func parsesRealRecipe(
         name: String, fixture: String, ingredientCount: Int, instructionCount: Int, firstInstruction: String

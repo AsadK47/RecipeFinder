@@ -43,7 +43,7 @@ import Foundation
             ("2 x 400g tins chopped tomatoes", 800.0, "800", "g", "tins chopped tomatoes"), // multipack total
             ("3 x 0.1 l shots espresso", 0.3, "0.3", "l", "shots espresso"),       // no float noise
             ("4 x 6 inch tortillas", 6.0, "6", "inch", "tortillas")                // a size isn't multiplied
-        ]
+        ] as [(String, Double, String, String, String)]
     )
     func parses(input: String, quantity: Double, quantityText: String, unit: String, name: String) {
         let p = IngredientLineParser.parse(input)
@@ -70,7 +70,7 @@ import Foundation
         ("milk 200ml/200g yoghurt", 200, "ml", "milk /200g yoghurt"),  // two foods, not one amount twice
         ("roughly chopped parsley", 0, "", "roughly chopped parsley"),
         ("2 salmon fillets, about 150g each", 2, "", "salmon fillets, about 150g each"),
-    ])
+    ] as [(String, Double, String, String)])
     func approximateAndDoubledAmounts(input: String, quantity: Double, unit: String, name: String) {
         let p = IngredientLineParser.parse(input)
         #expect(p.quantity == quantity)
@@ -100,7 +100,7 @@ import Foundation
         // A size or a percentage says which food, not how much.
         (".5cm piece ginger", 0, "", "", ".5cm piece ginger"), (".5 per cent fat milk 200 ml", 200, "200", "ml", ".5 per cent fat milk"),
         (".5 % fat milk 200 ml", 200, "200", "ml", ".5 % fat milk"), (".5 inch piece ginger", 0.5, "0.5", "inch", "piece ginger")
-    ])
+    ] as [(String, Double, String, String, String)])
     func aPointWithNoDigitBeforeIt(input: String, quantity: Double, quantityText: String, unit: String, name: String) {
         let p = IngredientLineParser.parse(input)
         #expect(p.quantity == quantity)
@@ -183,7 +183,7 @@ import Foundation
         ("½-1 cup milk", 1.0, "cup", "milk"),                  // a glyph first is still a range → upper bound
         // 2 reviewers 2026-12-06: a spaced dash is punctuation in a line ("3 – ½ cup" from a numbered OCR list).
         ("3 – ½ cup milk", 0.5, "cup", "milk"),
-    ])
+    ] as [(String, Double, String, String)])
     func unicodeSlashesAndHyphens(input: String, quantity: Double, unit: String, name: String) {
         let p = IngredientLineParser.parse(input)
         #expect(p.quantity == quantity)
@@ -220,7 +220,7 @@ import Foundation
             ("٢ ملعقة كبيرة زيت زيتون", 2.0, "tbsp", "زيت زيتون"),       // Arabic-Indic digits
             ("١٫٥ كوب أرز", 1.5, "cup", "أرز"),                           // Arabic decimal separator
             ("۵۰۰ گرم برنج", 500.0, "", "گرم برنج")                       // Persian digits; unknown unit stays in the name
-        ]
+        ] as [(String, Double, String, String)]
     )
     func parsesForeignLines(input: String, quantity: Double, unit: String, name: String) {
         let p = IngredientLineParser.parse(input)
@@ -292,7 +292,7 @@ import Foundation
         ("1,500kg potatoes", 1.5, "1.500", "kg", "potatoes"),
         ("1,250,000 g flour", 1_250_000.0, "1250000", "g", "flour"),
         ("1,2345 g saffron", 1.2345, "1.2345", "g", "saffron")
-    ])
+    ] as [(String, Double, String, String, String)])
     func thousandsComma(input: String, quantity: Double, quantityText: String, unit: String, name: String) {
         let p = IngredientLineParser.parse(input)
         #expect(abs(p.quantity - quantity) < 1e-9, "quantity for \(input)")
@@ -370,7 +370,7 @@ import Foundation
             ("2 x 1,5 kg Kartoffeln", 3.0, "kg", "Kartoffeln"),
             ("2 x 20cm round sandwich tins", 20.0, "", "cm round sandwich tins"), // a dimension isn't multiplied
             ("2 to 3 cups broth", 3.0, "cup", "broth")                          // "to" range
-        ]
+        ] as [(String, Double, String, String)]
     )
     func corpus(input: String, quantity: Double, unit: String, name: String) {
         let p = IngredientLineParser.parse(input)

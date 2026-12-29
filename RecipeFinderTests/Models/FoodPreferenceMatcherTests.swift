@@ -67,7 +67,7 @@ struct FoodPreferenceMatcherTests {
         ("chocolate brownies", [.eggs, .milk, .cerealsWithGluten]),
         ("Thai red curry paste", [.crustaceans]),
         ("gluten-free oats or regular breadcrumbs", [.cerealsWithGluten])
-    ])
+    ] as [(String, [Allergen])])
     func lineNamesItsAllergens(line: String, expected: [Allergen]) {
         let found = FoodPreferenceMatcher.allergens(in: line)
         for allergen in expected {

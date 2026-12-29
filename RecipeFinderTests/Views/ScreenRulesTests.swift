@@ -65,7 +65,7 @@ struct ScreenRulesTests {
         ("Add Recipes", ["Recipes"]),
         ("Save to Recipes", []),
         ("* Reference intakes for an average adult", [])
-    ])
+    ] as [(String, [String])])
     func midSentenceCapitalsAreFound(copy: String, expected: [String]) throws {
         #expect(try Self.midSentenceCapitals(in: copy) == expected)
     }

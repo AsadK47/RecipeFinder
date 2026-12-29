@@ -301,7 +301,7 @@ import Foundation
                       (56.7, "g", "Red Bell Pepper", 1), (150, "g", "yellow bell pepper", 1), (151, "g", "yellow bell pepper", 2),
                       (0.5, "kg", "green bell pepper, cut into 2 cm squares", 4), (1, "lb", "orange bell pepper, diced", 4),
                       (8, "oz", "large red bell pepper, seeded and chopped", 2), (240, "g", "red bell pepper, to serve", 2),
-                      (240, "g", "red or yellow bell peppers, de-seeded, cut in half", 2)])
+                      (240, "g", "red or yellow bell peppers, de-seeded, cut in half", 2)] as [(Double, String, String, Int)])
     func weighedBellPeppersAreBoughtWhole(amount: Double, unit: String, name: String, count: Int) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: amount, unit: unit)))
         #expect(item.quantity == count)
@@ -591,7 +591,7 @@ import Foundation
                       (1.4, "cups", "carrots", 2), (1.5, "cups", "carrots, peeled and chopped", 3),
                       (2, "cups", "carrots, diced into bite-sized pieces", 3), (2, "cup", "carrots, shredded", 3),
                       (1, "cup", "medium carrots, cut into matchsticks", 2), (2, "cups", "shredded carrots", 3),
-                      (1, "cup", "peeled and grated carrot", 2), (1, "cup", "carrots cut into chunks", 2)])
+                      (1, "cup", "peeled and grated carrot", 2), (1, "cup", "carrots cut into chunks", 2)] as [(Double, String, String, Int)])
     func cupsOfCarrotAreBoughtWhole(amount: Double, unit: String, name: String, count: Int) throws {
         let item = try #require(RecipeShoppingList.item(from: ing(name, qty: amount, unit: unit)))
         #expect(item.quantity == count)
@@ -743,7 +743,7 @@ import Foundation
         ("salt plus pepper plus 1tbsp paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),
         ("unsalted butter, melted, salt and pepper", ["Unsalted Butter 1", "Salt 1", "Black Pepper 1"]),
         ("salt, salt, pepper and paprika", ["Salt 1", "Black Pepper 1", "Paprika 1"]),
-    ])
+    ] as [(String, [String])])
     func aLineOfSeasoningsListsEach(line: String, foods: [String]) {
         #expect(listed(line) == foods)
     }
@@ -875,7 +875,7 @@ import Foundation
         ("salt, pepper, 2 medium peeled garlic cloves", ["Salt 1", "Black Pepper 1", "Garlic 2clove"]),
         ("salt, pepper and grated garlic", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
         ("salt, pepper and sliced garlic", ["Salt 1", "Black Pepper 1", "Garlic 1"]),
-    ])
+    ] as [(String, [String])])
     func garlicAmongSeasoningsIsListed(line: String, foods: [String]) {
         #expect(listed(line) == foods)
     }
@@ -980,7 +980,7 @@ import Foundation
         ("salt, pepper, 1 extra-large onion", ["Salt 1", "Black Pepper 1", "Onion 1"]),
         ("salt, pepper and .5 onion", ["Salt 1", "Black Pepper 1", "Onion 1"]),
         ("lemon and lime juice, salt", ["Lemon Juice 1", "Lime Juice 1", "Salt 1"]),
-    ])
+    ] as [(String, [String])])
     func produceAmongSeasoningsIsListed(line: String, foods: [String]) {
         #expect(listed(line) == foods)
     }
@@ -1060,7 +1060,7 @@ import Foundation
         ("salt, 8 oz onions", ["Salt 1", "Onions 8oz"]),
         ("onion, peeled and thinly sliced, salt, pepper", ["Onion 1", "Salt 1", "Black Pepper 1"]),
         ("salt, garlic, minced, onion, diced", ["Salt 1", "Garlic 1", "Onion 1"]),
-    ])
+    ] as [(String, [String])])
     func produceIsListedHoweverItsMeasured(line: String, foods: [String]) {
         #expect(listed(line) == foods)
     }
@@ -1094,7 +1094,7 @@ import Foundation
         ("salt, 1.3 lbs. red onions", ["Salt 1", "Red Onions 21oz"]),
         ("salt, 1.3 ounces lemons", ["Salt 1", "Lemons 1oz"]),
         ("salt, 1.3 kilograms limes", ["Salt 1", "Limes 1300g"]),
-    ])
+    ] as [(String, [String])])
     func aWeightHoweverWrittenKeepsEachFood(line: String, foods: [String]) {
         #expect(listed(line) == foods)
     }
@@ -1162,7 +1162,7 @@ import Foundation
         ("salt, 3 cloves garlic", ["Salt 1", "Garlic 3clove"]),
         ("salt, 3 cloves garlic, crushed", ["Salt 1", "Garlic 3clove"]),
         ("salt, 1 tsp garlic and onion powder", ["Salt 1", "Garlic Powder 1", "Onion Powder 1"]),
-    ])
+    ] as [(String, [String])])
     func aLaterSpoonfulIsntTheFirstFoods(line: String, foods: [String]) {
         let parsed = IngredientLineParser.parse(line)
         #expect(parsed.quantity == 0)
@@ -1199,7 +1199,7 @@ import Foundation
         ("paprika 1 tsp/5 ml", ["Paprika 1"]),
         // A slash between foods is still "or".
         ("salt, 1 tbsp olive oil/butter", ["Salt 1"]),
-    ])
+    ] as [(String, [String])])
     func anApproximateOrDoubledAmountStaysWithItsFood(line: String, foods: [String]) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
@@ -1294,7 +1294,7 @@ import Foundation
         ("onions [450g], salt", 2, "", ["Onions 2", "Salt 1"]),
         ("8-ounce onions, salt", 2, "", ["Onions 16oz", "Salt 1"]),
         ("red and 100g white onion, salt", 200, "g", ["Red Onion 200g", "White Onion 100g", "Salt 1"]),
-    ])
+    ] as [(String, Double, String, [String])])
     func theLinesAmountStaysWithItsFood(line: String, qty: Double, unit: String, foods: [String]) {
         #expect(listed(line, qty: qty, unit: unit) == foods)
     }
@@ -1361,7 +1361,7 @@ import Foundation
         ("fresh juice of 1 lemon", ["Lemon 1"]), ("juice and finely grated zest of 1 lemon", ["Lemon 1"]),
         ("juice and freshly grated zest of 1 lemon", ["Lemon 1"]), ("juice of 1 lemon, approximately 9 teaspoons", ["Lemon 1"]), ("juice of 1 lemon (around 40ml)", ["Lemon 1"]),
         ("zest of 1 lemon, juice of 2 lemons", ["Lemon 2"]), ("zest of 1 lemon and juice of 1 lemon", ["Lemon 1"]),
-    ])
+    ] as [(String, [String])])
     func juiceOfAFruitListsTheFruit(line: String, foods: [String]) {
         #expect(listed(line) == foods)
     }

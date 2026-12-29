@@ -92,7 +92,7 @@ struct IngredientLineTextTests {
         (1, "g", .imperial, "1 g"), (0.3, "g", .imperial, "⅓ g"), (3, "g", .imperial, "3 g"),
         (0.001, "kg", .imperial, "1 g"), (28, "g", .imperial, "1 oz"), (7, "g", .imperial, "7 g"),
         (11, "g", .imperial, "11 g"), (12, "g", .imperial, "½ oz")
-    ])
+    ] as [(Double, String, MeasurementSystem, String)])
     func tinyAmountsStillRead(quantity: Double, unit: String, system: MeasurementSystem, expected: String) {
         #expect(shown(quantity, unit, "baking soda", system) == expected)
     }
@@ -190,7 +190,7 @@ struct IngredientLineTextTests {
         (0.25, "oz", .imperial, "¼ oz"), (0.75, "ounces", .imperial, "¾ oz"), (8, "oz", .imperial, "8 oz"),
         (0.1, "oz", .imperial, "⅛ oz"), (15.9, "oz", .imperial, "1 lb"), (16, "oz", .imperial, "1 lb"), (24, "oz", .imperial, "1½ lb"),
         (125, "ml", .metric, "125 ml"), (22, "ml", .metric, "22 ml"), (375, "ml", .metric, "375 ml")
-    ])
+    ] as [(Double, String, MeasurementSystem, String)])
     func writtenSystemIsKept(quantity: Double, unit: String, system: MeasurementSystem, expected: String) {
         #expect(shown(quantity, unit, "milk", system) == expected)
     }
