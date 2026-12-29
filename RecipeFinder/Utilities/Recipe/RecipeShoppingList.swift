@@ -246,7 +246,10 @@ enum FreshHerb {
 enum SoldFrozen {
     private static let frozen = "frozen"
     /// Said beside "frozen", another kind will do, or it isn't frozen at all.
-    private static let otherKinds: Set<String> = ["fresh", "canned", "tinned", "or", "not"]
+    private static let otherKinds: Set<String> = ["or", "not"]
+    /// What a note may add and still say how it's bought ("peas, frozen and thawed"). "Partially frozen", "frozen for 30
+    /// minutes" and "peeled and frozen" are the cook's work.
+    private static let noteWords: Set<String> = [frozen, "and", "or", "thawed", "defrosted", "drained", "rinsed"]
     /// Butter is frozen by the cook, to grate into pastry.
     private static let neverSoldFrozen: Set<String> = ["Oils & Fats"]
 
@@ -254,10 +257,11 @@ enum SoldFrozen {
     /// already says so.
     static func name(of ingredient: Ingredient, plainName: String) -> String? {
         let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
-        // Only the part that says so is read: in "frozen peas (or fresh)" the bracket is a swap.
-        guard !plainName.isEmpty, let saying = parts.first(where: { $0.contains(frozen) }), otherKinds.isDisjoint(with: saying),
+        // Wherever it stands, "fresh" says that will do: "frozen peas (or fresh)".
+        guard !plainName.isEmpty, let written = parts.first, !parts.joined().contains("fresh"), otherKinds.isDisjoint(with: written) else { return nil }
+        let note = parts.dropFirst().first ?? []
+        guard written.contains(frozen) || (note.first == frozen && noteWords.isSuperset(of: note)),
               !IngredientWordMatcher.words(in: plainName).contains(frozen),
-              CategoryClassifier.categorize(ingredient.name) == "Frozen",
               !neverSoldFrozen.contains(CategoryClassifier.categorize(plainName)) else { return nil }
         return "Frozen \(plainName)"
     }
@@ -282,14 +286,15 @@ enum SoldDried {
         "apple", "apricot", "banana", "blueberry", "cherry", "cranberry", "fig", "fruit", "mango", "peach", "pear", "pineapple",
         "raspberry", "strawberry", "mushroom", "porcini", "shiitake",
     ]
+    private static let pieces: Set<String> = ["rings", "slices", "pieces", "chunks", "halves"]
 
     /// "Dried Apricots" for "chopped dried apricots" and "apricots, dried"; nil for any other food, or when it may be fresh
     /// ("fresh or dried figs", "blueberries, washed and dried").
     private static func fruitOrMushroomName(_ parts: [[String]], of ingredient: Ingredient) -> String? {
-        guard let written = parts.first, let last = written.last, fruitAndMushrooms.contains(EnglishPlural.singular(last)),
-              !written.contains("fresh"), !written.contains("or") else { return nil }
-        let note = parts.dropFirst().first ?? []
-        let isDriedByNote = note.first == "dried" && prepWords.union(["dried", "and"]).isSuperset(of: note)
+        guard let written = parts.first, let last = written.last(where: { !pieces.contains($0) }), fruitAndMushrooms.contains(EnglishPlural.singular(last)),
+              !parts.joined().contains("fresh"), !written.contains("or") else { return nil }
+        // Alone: "mushrooms, dried and sliced" may be fresh ones after a wash.
+        let isDriedByNote = parts.dropFirst().first == ["dried"]
         guard written.first(where: { !prepWords.contains($0) }) == "dried" || isDriedByNote else { return nil }
         let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
         return plain.hasPrefix("Dried ") ? plain : "Dried \(plain)"
@@ -574,7 +579,7 @@ enum GarlicClove {
     }
 
     /// `kitchenKeys` (`sameFoodKey`) with garlic among them when "Garlic Cloves" or "Garlic Bulb" is at home. One way only: "Garlic Cloves" to
-    /// buy may be frozen or roasted ones, whose kind the name drops, and garlic at home must not hide those.
+    /// buy may be drained or roasted ones, whose kind the name drops, and garlic at home must not hide those.
     static func withGarlic(_ kitchenKeys: Set<String>) -> Set<String> {
         let hasGarlic = kitchenKeys.contains { key in
             key.contains("garlic") && homeWords.isSuperset(of: IngredientWordMatcher.words(in: key))

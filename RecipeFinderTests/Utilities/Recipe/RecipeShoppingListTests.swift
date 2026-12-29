@@ -1371,6 +1371,7 @@ import Foundation
         ("200g frozen spinach", "Frozen Spinach 200g"),
         ("200g frozen spinach, thawed and squeezed dry", "Frozen Spinach 200g"),
         ("200g spinach, frozen", "Frozen Spinach 200g"),
+        ("200g onion masala, frozen or thawed", "Frozen Onion Masala 200g"),
         ("1 cup frozen corn and peas", "Frozen Corn And Peas 1cup"),
         ("300g frozen peeled deveined shrimp, thawed", "Frozen Shrimp 300g"),
         ("500g frozen yogurt", "Frozen Yogurt 500g"),
@@ -1382,7 +1383,8 @@ import Foundation
     }
 
     @Test("A saved line that says frozen or dried in a bracket lists so", arguments: [
-        ("peas (frozen)", "Frozen Peas"), ("apricots (dried)", "Dried Apricots"), ("frozen peas (or fresh)", "Frozen Peas"),
+        ("peas (frozen)", "Frozen Peas"), ("apricots (dried)", "Dried Apricots"),
+        ("frozen peas (or fresh)", "Peas"), ("figs (dried or fresh)", "Figs"), ("dried (or fresh) figs", "Figs"),
     ] as [(String, String)])
     func aBracketStillSaysFrozenOrDried(name: String, food: String) {
         #expect(listed(name, qty: 100, unit: "g") == ["\(food) 100g"])
@@ -1401,6 +1403,15 @@ import Foundation
         ("200g peas, fresh or frozen", "Peas 200g"),
         ("200g peas (or frozen)", "Peas 200g"),
         ("200g peas, not frozen", "Peas 200g"),
+        ("200g frozen peas, or fresh", "Peas 200g"),
+        ("200g frozen or canned corn", "Corn 200g"),
+        ("200g peas, frozen or canned", "Peas 200g"),
+        ("200g fresh salmon, never frozen", "Salmon 200g"),
+        ("200g raspberries, don't use frozen", "Raspberries 200g"),
+        ("500g beef, partially frozen, thinly sliced", "Beef 500g"),
+        ("500g pork, frozen for 30 minutes", "Pork 500g"),
+        ("500g prawns, peeled and frozen", "Prawns 500g"),
+        ("3 bananas, sliced, frozen", "Bananas 3"),
         ("100g frozen butter, grated", "Butter 100g"),
         ("100g butter, frozen and grated", "Butter 100g"),
         ("200g raspberries, plus frozen ones to serve", "Raspberries 200g"),
@@ -1422,15 +1433,29 @@ import Foundation
         ("20g sliced dried porcini mushrooms", "Dried Porcini Mushrooms 20g"),
         ("6 dried shiitake mushrooms, soaked and finely chopped", "Dried Shiitake Mushrooms 6"),
         ("20g dried porcini", "Dried Porcini 20g"),
+        ("50g dried apple rings", "Dried Apple Rings 50g"),
+        ("50g dried pineapple chunks", "Dried Pineapple Chunks 50g"),
     ] as [(String, String)])
     func driedFruitAndMushroomsListAsDried(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("Every fruit and mushroom sold both ways lists as dried", arguments: [
+        "apples", "apricots", "bananas", "blueberries", "cherries", "cranberries", "figs", "fruit", "mango", "peaches", "pears",
+        "pineapple", "raspberries", "strawberries", "mushrooms", "porcini", "shiitake",
+    ])
+    func everyDriedFruit(fruit: String) {
+        #expect(listed("dried \(fruit)", qty: 50, unit: "g") == ["Dried \(fruit.capitalized) 50g"])
+    }
+
     @Test("Fruit and mushrooms that may be fresh, or another food made of them, keep their name", arguments: [
         ("100g fresh or dried figs", "Figs 100g"),
         ("100g dried or fresh figs", "Figs 100g"),
+        ("100g dried figs, or fresh", "Figs 100g"),
+        ("200g mushrooms, dried well", "Mushrooms 200g"),
+        ("250g mushrooms, dried and sliced", "Mushrooms 250g"),
+        ("100g dried apricots or almonds", "Apricots Or Almonds 100g"),
         ("200g blueberries, washed and dried", "Blueberries 200g"),
         ("200g mushrooms, wiped, dried and sliced", "Mushrooms 200g"),
         ("1 tsp dried mango powder", "Mango Powder 1"),
