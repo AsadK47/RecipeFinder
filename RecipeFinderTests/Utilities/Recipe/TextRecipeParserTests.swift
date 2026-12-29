@@ -208,12 +208,14 @@ struct TextRecipeParserDecimalTests {
         - .25 tsp salt
         200ml water
         Mix everything into a dough.
+        Roll it out until it is
+        .5 cm thick.
         """
 
         let result = TextRecipeParser.parse(text)
 
         #expect(result?.ingredients == [".5 kg flour", ".25 tsp salt", "200ml water"])
-        #expect(result?.instructions == ["Mix everything into a dough."])
+        #expect(result?.instructions == ["Mix everything into a dough.", "Roll it out until it is", ".5 cm thick."])
     }
 
     @Test("Decimal amounts aren't stripped as numbered-list markers")

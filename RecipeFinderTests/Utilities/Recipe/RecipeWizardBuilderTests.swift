@@ -243,7 +243,7 @@ struct RecipeWizardBuilderTests {
     }
 
     @Test("Fraction quantities parse instead of silently saving as 1", arguments: [
-        ("1/2", 0.5), ("1 1/2", 1.5), ("⅓", 1.0 / 3.0), ("0.44", 0.44), ("", 0), ("1,5", 1.5), (".5", 0.5), ("½", 0.5),
+        ("1/2", 0.5), ("1 1/2", 1.5), ("⅓", 1.0 / 3.0), ("0.44", 0.44), ("", 0), ("1,5", 1.5), (".5", 0.5), ("½", 0.5), (".½", 0.5),
     ])
     func parsesFractionQuantities(text: String, expected: Double) {
         let item = RecipeWizardView.IngredientItem(quantity: text, unit: "cup", name: "flour")
