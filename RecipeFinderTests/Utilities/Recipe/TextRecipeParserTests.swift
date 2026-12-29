@@ -215,7 +215,7 @@ struct TextRecipeParserDecimalTests {
         let result = TextRecipeParser.parse(text)
 
         #expect(result?.ingredients == [".5 kg flour", ".25 tsp salt", "200ml water"])
-        #expect(result?.instructions == ["Mix everything into a dough.", "Roll it out until it is", ".5 cm thick."])
+        #expect(result?.instructions == ["Mix everything into a dough.", "Roll it out until it is .5 cm thick."])
     }
 
     @Test("A line whose stray dot comes before a step number or a size stays in the method", arguments: [
@@ -225,7 +225,8 @@ struct TextRecipeParserDecimalTests {
         let result = TextRecipeParser.parse("Banana Bread\n200 g flour\n2 bananas\nMash and bake.\n\(step)")
 
         #expect(result?.ingredients == ["200 g flour", "2 bananas"])
-        #expect(result?.instructions == ["Mash and bake.", step])
+        // Joined to the line before it, as any wrapped line is.
+        #expect(result?.instructions == ["Mash and bake. \(step)"])
     }
 
     @Test("Decimal amounts aren't stripped as numbered-list markers")
