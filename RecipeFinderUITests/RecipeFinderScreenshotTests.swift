@@ -1182,7 +1182,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(onRecipes.waitForExistence(timeout: 20), "Try again should come back when loading fails again.")
     }
 
-    /// The same unread library where recipes are picked or collected: Plan's picker, a collection and its picker offer
+    /// The same unread library where recipes are planned, picked or collected: Plan, its picker, a collection and its picker offer
     /// Try again, never "No recipes" (F3, F11).
     @MainActor
     func testCaptureUnreadLibraryInPickers() {
@@ -1195,6 +1195,7 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["discover.tryAgain"].waitForExistence(timeout: 20), "The library should be unread.")
 
         tab(app, "Plan", shot: nil)
+        checkUnreadLibrary(app, tryAgain: "plan.tryAgain", shot: "90-plan-unread-library")
         // A free dinner: step through the days, a week on every 7.
         let add = app.buttons["plan.add.Dinner"], next = app.buttons["plan.next"]
         for attempt in 0..<28 where !add.waitForExistence(timeout: 1) {
