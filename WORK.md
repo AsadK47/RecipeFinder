@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-29 (13:35 run) Inbox 🟡 Long test tables with no type: `agent/typed-test-tables`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -17,11 +16,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+**Done 2026-12-29 (13:35 run):** Script tests fail a long test table with no type, landed bc7bb7a1..34fe5921; 1933dc1d's Build & Test 52528418310 and TestFlight 52528418234 are green on main. Check main's Build & Test for 34fe5921. Next: a 🟡 in `docs/INBOX-EDGES.md` that a cook would see (one line at a time, `grep -n '^- 🟡 Saved' docs/INBOX-EDGES.md`), red test first, claim on `main`. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too.
+
 **Done 2026-12-29 (12:35 run):** a saved "about 2 onions" scales on the recipe page, in cook mode and on the shop sheet, landed a71d97e0..1933dc1d; d64ba4eb's Build & Test 52520122457 is green on main. Check main's Build & Test and TestFlight for 1933dc1d, and TestFlight 52520122596. Next: the Inbox check for long test tables with no type, which cost a second CI cycle today (`grep -n 'Long test tables' BACKLOG.md`), then another 🟡 in `docs/INBOX-EDGES.md` that a cook would see. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too.
 
 **Done 2026-12-29 (11:35 run):** saved "about 2 onions" and "about flour" list the food and its amount, landed 44d86a31..d64ba4eb; c6104000's Build & Test 52510876632 and TestFlight 52510876534 are green on main. Check main's Build & Test and TestFlight for d64ba4eb. Next: the Inbox check for long test tables with no type (`grep -n 'Long test tables' BACKLOG.md`), or another 🟡 in `docs/INBOX-EDGES.md` that a cook would see. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too.
-
-**Done 2026-12-29 (10:35 run):** Plan waits for the library or offers Try again, landed fb58d52c..1d7151dd (main's Build & Test 52507151577 and TestFlight 52507151460 green); ".5 kg" is half a kilo, landed a71ea94c..c6104000. Check main's Build & Test and TestFlight for c6104000. Next: Seasoning lines (ccc) in `docs/INBOX-EDGES.md`, a recipe saved as "about 2 onions" still lists "About 2 Onions" (`grep -n '^- 🟡 Seasoning' docs/INBOX-EDGES.md`); or another 🟡 there that a cook would see. Red test first, starting at `IngredientLineParser.parse` (AGENT_LESSONS 121), claim on `main` (122), `python3 tools/aisle-snapshot.py` before the push. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over

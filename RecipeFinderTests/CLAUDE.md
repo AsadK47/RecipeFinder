@@ -18,7 +18,7 @@ before the fix, or on a branch with the fix reverted). If no test reproduces it,
 label the fix *unconfirmed*, and leave the issue open until the device or MetricKit confirms it — never "fixed".
 
 ## Conventions
-- Parameterise data-driven cases with `@Test(arguments: [...])`.
+- Parameterise data-driven cases with `@Test(arguments: [...])`; a long mixed list ends in its type, `] as [(String, Double)])` (`tools/source-traps-check.py` fails one without).
 - One behaviour per test. Arrange–Act–Assert. Name the behaviour, not the method.
 - Pyramid: many unit tests, targeted integration tests, small set of UI tests for critical flows.
 - UI tests: call `checkpoint(app, "…")` before each critical tap/wait (kept only on failure); no per-step screenshots. Wrap every add/delete/clear/save tap in `assertVisibleChange` (SHIP_BAR F3, 1 s); UI tests skip push CI — dispatch Build & Test on the branch before landing.
