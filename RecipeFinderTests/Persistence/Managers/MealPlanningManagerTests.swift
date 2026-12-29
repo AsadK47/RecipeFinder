@@ -951,6 +951,21 @@ struct WeeklyCopiesTests {
         #expect(MealPlanningManager.weeklyCopies(of: plans, forWeekStarting: day(0), calendar: calendar).isEmpty)
     }
 
+    /// Cairo's clocks go forward at midnight, so Friday 30 April 2027 starts at 01:00 and the nights after it at 00:00.
+    @Test func aWeekStartingOnADayWithoutMidnightDoublesNoNight() throws {
+        var cairo = Calendar(identifier: .gregorian)
+        cairo.timeZone = try #require(TimeZone(identifier: "Africa/Cairo"))
+        let friday = try #require(cairo.date(from: DateComponents(year: 2027, month: 4, day: 30, hour: 12)))
+        let lastMonday = try #require(cairo.date(from: DateComponents(year: 2027, month: 4, day: 26)))
+        let nextMonday = try #require(cairo.date(from: DateComponents(year: 2027, month: 5, day: 3)))
+        try #require(cairo.component(.hour, from: cairo.startOfDay(for: friday)) == 1)
+
+        let weekly = plan("Dal", on: lastMonday)
+        let stored = [weekly, plan("Dal", on: nextMonday)]
+        #expect(MealPlanningManager.weeklyCopies(of: stored, forWeekStarting: friday, calendar: cairo).isEmpty)
+        #expect(MealPlanningManager.weeklyCopies(of: [weekly], forWeekStarting: friday, calendar: cairo).map(\.date) == [nextMonday])
+    }
+
     @Test func oneOffsAndCopiesFromLaterWeeksAreNotTemplates() {
         // "Later" shares Wednesday with the week's empty day(2): only the `date < start` rule keeps it out.
         let plans = [plan("Once", on: day(-7), weekly: false), plan("Later", on: day(9))]

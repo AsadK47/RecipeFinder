@@ -56,6 +56,15 @@ struct WeekShoppingWeeklyMealsTests {
         #expect(try grams([dinner(on: -7, weekly: true), dinner(on: 0, weekly: true, cooked: true)]) == 0)
     }
 
+    /// Made it marks stored plans only; a copy not stored yet knows it was cooked from the recipe's last cook.
+    @Test("A weekly dinner cooked today before its copy is stored isn't shopped for")
+    func aWeeklyDinnerCookedBeforeItsCopyIsNotShoppedFor() throws {
+        var cooked = recipe
+        cooked.lastCookedAt = now
+        let sut = try manager(InMemoryMealPlanStore([dinner(on: -7, weekly: true)]))
+        #expect(sut.weekShoppingSummary(forWeekStarting: now, recipes: [cooked]).mealsCovered == 0)
+    }
+
     @Test("A past dinner that isn't weekly isn't shopped for")
     func aPastOneOffIsNotShoppedFor() throws {
         #expect(try grams([dinner(on: -7)]) == 0)
