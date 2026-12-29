@@ -822,7 +822,7 @@ import Foundation
         "black pepper, freshly ground", "paprika, smoked paprika", "cumin, cumin seeds", "olive oil, plus extra", "olive oil, plus extra olive oil",
         "basil, dried basil", "butter, or olive oil", "salt, or soy sauce", "salt & paprika, to taste", "salt and paprika, optional",
         "garlic powder and butter, melted", "salt & paprika; to taste",
-        "salt + paprika, salt", "salt and paprika; to taste", "smoked paprika, paprika", "bay leaf, bay leaves", "salt, vinegar", "salt, paprika crisps", "salt, garlic bread", "garlic, cloves", "garlic, cloves, minced", "cloves, garlic", "garlic, minced", "garlic, garlic powder", "salt, garlic butter", "paprika, 1 pepper", "salt, 100g sugar",
+        "salt + paprika, salt", "salt and paprika; to taste", "smoked paprika, paprika", "bay leaf, bay leaves", "salt, vinegar", "salt, paprika crisps", "salt, garlic bread", "garlic, cloves", "garlic, cloves, minced", "cloves, garlic", "garlic, minced", "garlic, garlic powder", "salt, garlic butter", "paprika, 1 pepper",
     ])
     func oneSeasoningSaidTwiceIsntSplit(line: String) throws {
         let ingredient = ing(line, qty: 1, unit: "tbsp")
@@ -843,7 +843,7 @@ import Foundation
     @Test("A line with a food that isn't a seasoning lists as before", arguments: [
         "salt, pepper and lemon crisps", "olive oil, salt and pepper crisps", "basil, oregano and thyme sauce",
         "salt, pepper and paprika or cayenne", "olive oil, butter or vegetable oil, salt", "salt, pepper and chicken",
-        "salt, paprika and 1 pepper", "salt, paprika and red pepper", "salt, pepper and 100g sugar", "salt, pepper, paprika seasoning",
+        "salt, paprika and 1 pepper", "salt, paprika and red pepper", "salt, pepper, paprika seasoning",
         "ginger, salt, pepper and oil", "fresh/dried basil, oregano and thyme", "cumin, ground, coriander, salt", "basil, oregano and thyme, dried", "basil, oregano and thyme (dried)", "salt, paprika/cumin and pepper",
         "salt and paprika", "salt, salt", "salt, pepper and garlic bread", "salt, pepper and garlic paste", "salt, pepper and roasted garlic",
         "salt, pepper and 1 head of garlic cloves", "salt, pepper and 1-2-3 garlic cloves", "salt, pepper and 3/16 garlic clove", "salt, pepper, 11/2 garlic cloves", "salt, pepper and tone garlic cloves", "salt, pepper and 1-2 peppers", "salt, garlic, cloves and pepper", "salt, garlic, 2 cloves, pepper", "garlic and paprika",
@@ -1100,9 +1100,9 @@ import Foundation
     }
 
     @Test("A weight or bunch that isn't clear, or is of another food, lists as before", arguments: [
-        "salt, 200g red and white onions", "salt, 1.3 onions", "salt, 1.3kg butter", "salt, half a pound of butter",
-        "salt, half a bunch of basil", "salt, 200 grams garlic", "salt, 1.3kg 2 onions", "salt, 1.3-2kg onions", "salt, 1.2.3kg onions", "salt, 1.200 g onions", "salt, 1.000 g onions",
-        "salt, 1 cup onions", "salt, 200 grams lemon juice", "salt, grams onions",
+        "salt, 200g red and white onions", "salt, 1.3 onions",
+        "salt, 200 grams garlic", "salt, 1.3kg 2 onions", "salt, 1.3-2kg onions", "salt, 1.2.3kg onions", "salt, 1.200 g onions", "salt, 1.000 g onions",
+        "salt, 1 cup onions", "salt, grams onions",
     ])
     func anUnclearWeightIsntSplit(line: String) {
         #expect(SeasoningLine.seasonings(in: line) == nil)
@@ -1128,6 +1128,53 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
     }
 
+    @Test("A weight, cup or bunch before a later sugar, butter, oil, juice or herb stays with it", arguments: [
+        ("salt, 1/2 cup sugar", ["Salt 1", "Sugar 1cup"]),
+        ("salt, 60 ml lemon juice", ["Salt 1", "Lemon Juice 60ml"]),
+        ("salt, 1 bunch parsley", ["Salt 1", "Parsley 1bunch"]),
+        ("butter, 100 g sugar, salt", ["Butter 1", "Sugar 100g", "Salt 1"]),
+        ("butter, 100g sugar", ["Butter 1", "Sugar 100g"]),
+        ("butter, 1 cup sugar, salt", ["Butter 1", "Sugar 1cup", "Salt 1"]),
+        ("salt, pepper and 100g sugar", ["Salt 1", "Black Pepper 1", "Sugar 100g"]),
+        ("salt, butter 100g", ["Salt 1", "Butter 100g"]),
+        ("salt, 1.3kg butter", ["Salt 1", "Butter 1300g"]),
+        ("salt, half a pound of butter", ["Salt 1", "Butter 8oz"]),
+        ("salt, half a cup of olive oil", ["Salt 1", "Olive Oil 1cup"]),
+        ("salt, 0.3 l sunflower oil", ["Salt 1", "Sunflower Oil 300ml"]),
+        ("salt, 1 1/2 cups light brown sugar", ["Salt 1", "Light Brown Sugar 2cup"]),
+        ("salt, 100 ml extra virgin olive oil", ["Salt 1", "Olive Oil 100ml"]),
+        ("salt, 2 sticks unsalted butter, melted", ["Salt 1", "Unsalted Butter 2stick"]),
+        ("salt, 1 large bunch fresh basil", ["Salt 1", "Basil 1bunch"]),
+        ("salt, half a bunch of basil", ["Salt 1", "Basil 1bunch"]),
+        ("salt, a handful of mint", ["Salt 1", "Mint 1bunch"]),
+        ("salt, 2 sprigs thyme", ["Salt 1", "Thyme 2sprig"]),
+        ("salt, 1 cup/200g sugar", ["Salt 1", "Sugar 1cup"]),
+        ("salt, 1-2 cups sugar", ["Salt 1", "Sugar 2cup"]),
+        ("salt, 1 tbsp sugar", ["Salt 1", "Sugar 1"]),
+        ("200g butter, 100g sugar", ["Butter 200g", "Sugar 100g"]),
+        ("butter 200g, sugar 100g", ["Butter 200g", "Sugar 100g"]),
+        ("salt, 1 tsp sugar, 100g sugar", ["Salt 1", "Sugar 100g"]),
+    ] as [(String, [String])])
+    func aLaterFoodKeepsItsMeasure(line: String, foods: [String]) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit) == foods)
+    }
+
+    @Test("A cup of sugar later in the line scales with the recipe")
+    func aLaterMeasureScales() {
+        let lines = RecipeShoppingList.items(from: ing("salt, 1/2 cup sugar", qty: 0, unit: ""), scaleFactor: 4)
+        #expect(lines.map(\.quantity) == [1, 2])
+        #expect(lines.map(\.unit) == ["", "cup"])
+    }
+
+    @Test("A number with no measure, or a food that only holds one of these words, lists as before", arguments: [
+        "salt, 2 sugar", "salt, 1 cup sugar snap peas", "salt, 400g butter beans", "salt, 1 cup mint tea", "salt, 100g butter lettuce",
+        "salt, cup sugar", "salt, 1 cup 100g sugar",
+    ])
+    func anUnclearMeasureOfAnotherFoodIsntSplit(line: String) {
+        #expect(SeasoningLine.seasonings(in: line) == nil)
+    }
+
     @Test("The first food keeps an amount written after it, whatever the later foods weigh", arguments: [
         ("olive oil 2 tbsp, 200g onions", 2.0, "tbsp"), ("butter 2 tbsp and 200g onions, salt", 2, "tbsp"), ("onions 200g, lemons 300g", 200, "g"),
         ("garlic 3 cloves, 1 bunch spring onions", 3, "clove"), ("salt 1 tsp, 2 onions", 1, "tsp"), ("onions 200g, salt, 2 lemons", 200, "g"),
@@ -1137,8 +1184,9 @@ import Foundation
         ("olive oil, 2 tbsp to serve, salt", 2, "tbsp"), ("salt, 1 tsp to taste, pepper", 1, "tsp"), ("Salt, 1 tsp Optional, pepper", 1, "tsp"),
         ("garlic, 3 cloves garlic, salt", 3, "clove"), ("olive oil, 1 tbsp extra virgin olive oil, salt", 1, "tbsp"),
         ("salt and pepper - 1 tsp freshly ground, 2 onions, salt", 1, "tsp"),
+        ("butter, 2 cups, 100g sugar", 2, "cup"), ("butter 100g, 1 cup sugar, salt", 100, "g"),
         // Not split as written, so moving the amount would lose the later food from Groceries.
-        ("butter, 1 cup sugar, salt", 1, "cup"), ("butter, 100g sugar", 100, "g"), ("salt, 1 bunch parsley", 1, "bunch"), ("salt and 1 tsp paprika", 1, "tsp"),
+        ("salt and 1 tsp paprika", 1, "tsp"), ("salt, 1/2 cup plain flour", 0.5, "cup"), ("salt, 1 cup sugar snap peas", 1, "cup"),
     ])
     func theFirstFoodKeepsItsTrailingAmount(line: String, quantity: Double, unit: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -1341,7 +1389,7 @@ import Foundation
 
     @Test("An amount, juice or colour that isn't clear lists as before", arguments: [
         "salt, pepper and juice of lemon", "salt, juice of 1 orange", "salt, juice of 2 lemons or limes", "salt, red or white onion", "salt, 1 red, garlic",
-        "salt, pepper and 1 whole garlic", "salt, 200g 2 onions", "salt, kg onions", "salt, 100g garlic", "salt, 1.3 lemons", "salt, 1 bunch basil", "lemon, juiced and zested",
+        "salt, pepper and 1 whole garlic", "salt, 200g 2 onions", "salt, kg onions", "salt, 100g garlic", "salt, 1.3 lemons", "lemon, juiced and zested",
         "onion, peeled, sliced", "salt, pepper and lemon juice of 1 kind",
     ])
     func anUnclearMeasureIsntSplit(line: String) {
