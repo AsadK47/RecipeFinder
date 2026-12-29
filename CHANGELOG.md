@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Spoonfuls and cloves stay with their own food · 45b59753
+- For you: type or import a line such as "salt, 3 cloves garlic" and Groceries lists the salt and 3 cloves of garlic, and "salt, 1 tsp paprika" keeps its teaspoon with the paprika.
+- Behind the build: we compared the old and new code on 26,489 lines, and reviews caught "olive oil, 2 tbsp to serve, salt" losing its 2 tbsp before it shipped.
+
 ## 2026-12-29 · Plan's New Year week fits on one line · ebdaf65f
 - For you: the week across New Year now reads "28 Dec – 3 Jan" at the top of Plan, with Month beside it as in every other week.
 - Behind the build: the new check failed on the old code before passing on the new, and a review added two more, one of them for a week across the Islamic New Year.
