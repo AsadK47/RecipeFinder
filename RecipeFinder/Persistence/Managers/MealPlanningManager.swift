@@ -43,6 +43,14 @@ protocol MealPlanningManaging: AnyObject, Observable {
     func rememberPassedDinner(_ recipeID: UUID)
 }
 
+extension MealPlanningManaging {
+    /// Every plan `weekShoppingSummary` depends on: the seven days from `startDate`, and the weekly meals that fill
+    /// them. A screen showing the summary watches this, so a plan arriving from iCloud reaches it.
+    func weekShoppingPlans(from startDate: Date) -> [MealPlanModel] {
+        mealPlansForWeek(starting: startDate).meals + recurringMealPlans
+    }
+}
+
 private struct MealPlanningManagingKey: EnvironmentKey {
     // SwiftUI reads environment defaults on the main actor, so assuming isolation is safe.
     static var defaultValue: any MealPlanningManaging {
@@ -316,15 +324,20 @@ final class MealPlanningManager: MealPlanningManaging {
 
     /// Materialises the latest recurring template into each empty slot of the target week (stays recurring); idempotent.
     func propagateRecurring(toWeekStarting startDate: Date) {
-        // A template whose recipe was re-imported or renamed since: its copy takes the live recipe (owner #36).
-        let newEntries = Self.weeklyCopies(of: mealPlans, forWeekStarting: startDate).map {
-            recipeLinks.following($0, relinking: true) ?? $0
-        }
+        let newEntries = weeklyCopiesToCome(forWeekStarting: startDate)
         guard !newEntries.isEmpty else { return }
         mealPlans.append(contentsOf: newEntries)
         saveMealPlans()
         // The newest copy now carries the series' weekly reminder; the copies before it drop theirs.
         syncSeriesReminders()
+    }
+
+    /// The weekly meals the seven days from `startDate` don't hold yet, worked out without storing them.
+    private func weeklyCopiesToCome(forWeekStarting startDate: Date) -> [MealPlanModel] {
+        // A template whose recipe was re-imported or renamed since: its copy takes the live recipe (owner #36).
+        Self.weeklyCopies(of: mealPlans, forWeekStarting: startDate).map {
+            recipeLinks.following($0, relinking: true) ?? $0
+        }
     }
 
     func clearOldMealPlans() {
