@@ -1264,6 +1264,44 @@ import Foundation
         #expect(!line.namesItsKind)
     }
 
+    @Test("Minced meat lists as mince, not as the meat it's made from", arguments: [
+        ("500g minced beef", "Ground Beef 500g"),
+        ("500g minced pork", "Ground Pork 500g"),
+        ("1 lb minced chicken", "Ground Chicken 1lb"),
+        ("500g minced turkey", "Ground Turkey 500g"),
+        ("500g minced lamb", "Ground Lamb 500g"),
+        ("500g fresh minced pork", "Ground Pork 500g"),
+        ("500g freshly minced lamb", "Ground Lamb 500g"),
+        ("500g lean minced beef", "Ground Beef 500g"),
+        ("500g beef, minced", "Ground Beef 500g"),
+        ("500g lamb, finely minced, for the filling", "Ground Lamb 500g"),
+        ("500g pork (minced)", "Ground Pork 500g"),
+        ("500g minced beef (5% fat)", "Ground Beef 500g"),
+        ("500g minced beef, browned", "Ground Beef 500g"),
+        ("500g minced beef or pork", "Ground Beef Or Pork 500g"),
+        ("500g minced beef and pork", "Ground Beef And Pork 500g"),
+        ("500g minced pork/beef", "Ground Pork/Beef 500g"),
+        ("salt, 500g minced beef", "Salt 1, Ground Beef 500g"),
+    ] as [(String, String)])
+    func mincedMeatListsAsMince(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A food the cook minces lists as the food", arguments: [
+        ("4 anchovies, minced", "Anchovies 4"),
+        ("200g minced prawns", "Prawns 200g"),
+        ("2 minced chicken breasts", "Chicken Breasts 2"),
+        ("100g bacon, minced", "Bacon 100g"),
+        ("300g turkey, cooked and minced", "Turkey 300g"),
+        ("500g beef, sliced", "Beef 500g"),
+        ("1 minced onion", "Onion 1"),
+    ] as [(String, String)])
+    func aFoodTheCookMincesKeepsItsName(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     @Test("A food lists without how finely it's cut", arguments: [
         ("1 finely chopped onion", "Onion 1"),
         ("2 very thinly sliced red onions", "Red Onions 2"),
