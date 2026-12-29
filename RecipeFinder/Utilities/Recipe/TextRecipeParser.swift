@@ -240,8 +240,8 @@ enum TextRecipeParser {
     }
 
     private static func looksLikeIngredient(_ line: String) -> Bool {
-        // Quantity-led ("2 cups flour", ".5 kg flour"), bulleted ("- flour"), or emoji-led ("🧄 garlic").
-        line.range(of: #"^[-•*]?\s*(\.?\d|["# + RecipeParser.unicodeFractionCharacters + "])", options: .regularExpression) != nil
+        // Quantity-led ("2 cups flour", ".5 kg flour"), bulleted ("- flour"), or emoji-led ("🧄 garlic"). ".5 cm thick" is a wrapped step.
+        line.range(of: #"^[-•*]?\s*(\d|\.(?=\d)(?!"# + IngredientLineParser.sizeOrPercentage + #")|["# + RecipeParser.unicodeFractionCharacters + "])", options: .regularExpression) != nil
             || line.range(of: #"^[-•*]\s+\S"#, options: .regularExpression) != nil
             || startsWithBullet(line)
     }
