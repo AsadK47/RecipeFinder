@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Plan waits for your recipes · 57d87d68
+- For you: Fill the week for me now waits until your recipes have loaded, and if they can't be loaded Plan says so and offers Try again in Week and Month.
+- Behind the build: the new rules failed on the old code before passing on the new, and a review caught Try again vanishing from a full week while it loaded.
+
 ## 2026-12-29 · Try again in Plan and collections · 067c1295
 - For you: if your recipes can't be loaded, choosing a meal in Plan or opening a collection now says so and offers Try again, with your library safe behind it.
 - Behind the build: the new check failed on all three screens it opens before passing on the fix, and a review caught Try again flashing an empty library while it loaded.
