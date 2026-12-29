@@ -27,6 +27,9 @@ enum IngredientLineParser {
         // 1. Unicode fractions → spaced ASCII so a glued "1½" becomes "1 1/2", not "11/2".
         var working = normaliseUnicodeFractions(String(stripped))
 
+        // 1b. ".5 kg" → "0.5 kg", or the rules below find the "5 kg" in it.
+        working = addingLeadingZeros(working)
+
         // 2. Drop parenthetical asides: "1 (14 oz) can ..." → "1  can ...".
         working = working.replacingOccurrences(of: #"\([^)]*\)"#, with: " ", options: .regularExpression)
 
@@ -166,6 +169,11 @@ enum IngredientLineParser {
         let largeUnit = ["kg", "l", "lbs"].contains(UnitConversion.unitSynonyms[word] ?? word)
         if largeUnit && number.filter({ $0 == "," }).count == 1 { return text }
         return text.replacingCharacters(in: range, with: number.replacingOccurrences(of: ",", with: ""))
+    }
+
+    /// ".5" → "0.5", at the start or after a space or sign. Left alone: "1.5", "no.5", and "1 .5", which may be a split "1.5".
+    static func addingLeadingZeros(_ text: String) -> String {
+        text.replacingOccurrences(of: #"(?<![\p{L}\d.,/])(?<!\d\s)\.(?=\d)"#, with: "0.", options: .regularExpression)
     }
 
     /// First embedded "<number><unit>" in a name-first line (e.g. "flour 200g", "butter: 60g", "sugar 3tsp"),

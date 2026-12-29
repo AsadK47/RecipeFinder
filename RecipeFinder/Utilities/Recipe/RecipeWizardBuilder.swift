@@ -136,8 +136,7 @@ enum RecipeWizardBuilder {
         let digits = NumberText.asciiDigits(text).replacingOccurrences(of: "(?<=[\\d\(NumberText.fractionGlyphString)])\\s*,\\s*$", with: "", options: .regularExpression)
         let decimalPoint = IngredientLineParser.joiningThousands(digits, unit: unit).replacingOccurrences(of: #"^(\d*),(\d+)"#, with: "$1.$2", options: .regularExpression)
         let normalised = IngredientLineParser.normaliseUnicodeFractions(decimalPoint)
-        let leadingZero = normalised.hasPrefix(".") ? "0" + normalised : normalised
-        return IngredientLineParser.parseQuantity(leadingZero)
+        return IngredientLineParser.parseQuantity(IngredientLineParser.addingLeadingZeros(normalised))
     }
 
     /// Digits, ".5", ",5" or a unicode fraction ("½") — anything else in the amount field is words ("a few").
