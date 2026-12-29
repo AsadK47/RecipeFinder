@@ -84,7 +84,9 @@ extension MealPlanningManager {
         var newEntries: [MealPlanModel] = []
 
         for dayOffset in 0..<7 {
-            guard let candidate = cal.date(byAdding: .day, value: dayOffset, to: start),
+            // Back to the start of its day: a week starting on a day whose midnight the clocks skip begins at 01:00, and
+            // 01:00 on the nights after it matched no stored plan, so each was doubled.
+            guard let candidate = cal.date(byAdding: .day, value: dayOffset, to: start).map(cal.startOfDay(for:)),
                   candidate < end else { continue }
             let targetWeekday = cal.component(.weekday, from: candidate)
 

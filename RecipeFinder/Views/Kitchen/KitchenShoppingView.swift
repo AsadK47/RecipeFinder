@@ -101,8 +101,8 @@ struct KitchenShoppingView: View {
         .onChange(of: kitchen.items) { refreshPlanNeeds() }
         .onChange(of: kitchen.inventoryItems) { refreshPlanNeeds() }
         .onChange(of: recipeStore.recipes.count) { refreshPlanNeeds() }
-        // A plan arriving from iCloud while Groceries is open. Looking stores nothing, so it can't rebuild a weekly meal
-        // taken off on another device mid-import (why Discover doesn't copy weekly meals here).
+        // A plan arriving from iCloud while Groceries is open. Refreshing stores no plan, so mid-import it can't rebuild a
+        // weekly meal taken off on another device.
         .onChange(of: mealPlanning.weekShoppingPlans(from: today)) { refreshPlanNeeds() }
         .confettiCannon(trigger: $confettiTrigger, num: AppTheme.confettiCount, radius: AppTheme.confettiRadius)
         .onChange(of: checkedCount) { oldValue, newValue in
