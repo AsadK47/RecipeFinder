@@ -15,7 +15,7 @@ extension MealPlanningView {
             case .week:
                 weekDaySection
                 // The week's one primary sits under the food, as in the mock-up (redesign slice 5).
-                PlanMainAction(action: weekAction, onFill: openPlanDeck, onTryAgain: { recipeStore.load() })
+                mainAction
             case .month:
                 let month = monthModel
                 PlanMonthView(
@@ -27,6 +27,7 @@ extension MealPlanningView {
                         dayScrollTarget = date
                     }
                 )
+                if weekAction.loadsRecipes { mainAction }
             }
 
             // Week draws its picked day itself (`weekDaySection`); Month opens a tapped day's meals here.
@@ -35,6 +36,10 @@ extension MealPlanningView {
                     .id(Self.daySectionID)
             }
         }
+    }
+
+    private var mainAction: some View {
+        PlanMainAction(action: weekAction, onFill: openPlanDeck, onTryAgain: loadRecipesAgain)
     }
 
     /// The week as a day strip over the picked day's meals (owner 2026-12-07, option A): every meal shows on its day

@@ -119,7 +119,12 @@ extension MealPlanningView {
     var weekAction: PlanWeek.Action {
         PlanWeek.action(weeksFromNow: weeksFromNow, nights: shownNights,
                         plans: shownPlansAll + mealPlanningManager.recurringMealPlans,
-                        reading: recipeStore.reading, today: Date())
+                        reading: recipeStore.reading, triedAgain: triedAgain, today: Date())
+    }
+
+    func loadRecipesAgain() {
+        triedAgain = true
+        recipeStore.load()
     }
 
     func openPlanDeck() {

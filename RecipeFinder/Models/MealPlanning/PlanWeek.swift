@@ -13,8 +13,13 @@ enum PlanWeek {
         case waitForRecipes
         /// The recipes couldn't be read, so there's nothing to deal and planned meals have no picture: load them again.
         case tryAgain
+        /// Try again was tapped and the recipes are loading: the button spins where it was, on a full week too.
+        case tryingAgain
         /// Every night ahead has a dinner, or the week has gone: nothing to fill.
         case none
+
+        /// About the library, not the week, so Month shows it too.
+        var loadsRecipes: Bool { self == .tryAgain || self == .tryingAgain }
     }
 
     /// Week or Month: the header's text button names the other one.
@@ -104,11 +109,12 @@ enum PlanWeek {
     /// deal (`PlanDeck.emptyDinnerDays`, which counts a weekly dinner's night as taken before its copy exists) and the
     /// library is read: a deck built before that has no dish, and would say every one had been dealt.
     static func action(
-        weeksFromNow offset: Int, nights: [Date], plans: [MealPlanModel], reading: LibraryReading, today: Date,
-        calendar: Calendar = .current
+        weeksFromNow offset: Int, nights: [Date], plans: [MealPlanModel], reading: LibraryReading, triedAgain: Bool = false,
+        today: Date, calendar: Calendar = .current
     ) -> Action {
         // Any week, full or gone: its planned meals can't open either.
         if reading == .unread { return .tryAgain }
+        if reading == .loading, triedAgain { return .tryingAgain }
         guard offset >= 0 else { return .none }
         let empty = PlanDeck.emptyDinnerDays(week: nights, plans: plans, today: today, calendar: calendar)
         if empty.isEmpty { return .none }

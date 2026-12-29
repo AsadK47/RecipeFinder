@@ -18,14 +18,15 @@ struct PlanMainAction: View {
                 .accessibilityHint(action == .waitForRecipes
                                    ? "Your recipes are still loading" : "Suggests a dinner for each free night")
                 .accessibilityIdentifier("plan.planMyWeek")
-        case .tryAgain:
+        case .tryAgain, .tryingAgain:
             VStack(spacing: AppTheme.spacing12) {
-                Text("Couldn't load your recipes")
+                Text(action == .tryingAgain ? "Loading your recipes" : "Couldn't load your recipes")
                     .font(.subheadline)
                     .adaptiveSecondaryForeground()
                 PrimaryButton("Try again", systemImage: "arrow.clockwise", fillWidth: true, size: .large,
-                              action: onTryAgain)
-                    .accessibilityIdentifier("plan.tryAgain")
+                              isLoading: action == .tryingAgain, action: onTryAgain)
+                    .accessibilityLabel("Try again")
+                    .accessibilityIdentifier(action == .tryingAgain ? "plan.tryingAgain" : "plan.tryAgain")
             }
         case .none:
             EmptyView()

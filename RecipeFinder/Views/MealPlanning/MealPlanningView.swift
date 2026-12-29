@@ -51,6 +51,8 @@ struct MealPlanningView: View {
     @State var reminderContext: ReminderContext?
     /// Non-nil while "Plan my week" is dealing cards.
     @State var planDeck: PlanDeck?
+    /// Try again was tapped, until that load ends (`PlanWeek.Action.tryingAgain`).
+    @State var triedAgain = false
     /// Set by a dinner photo: tap pushes its recipe page, the hold menu's Cook pushes it straight into cooking.
     @State var openedDinner: OpenedDinner?
 
@@ -165,6 +167,9 @@ struct MealPlanningView: View {
         }
         .onChange(of: foodPreferences.preferences) { _, _ in
             updateUseSoonLines()
+        }
+        .onChange(of: recipeStore.reading) { _, reading in
+            if reading != .loading { triedAgain = false }
         }
         .sheet(item: $mealPlanSheet, onDismiss: {
             guard addRecipeAfterPicker else { return }
