@@ -171,9 +171,11 @@ enum IngredientLineParser {
         return text.replacingCharacters(in: range, with: number.replacingOccurrences(of: ",", with: ""))
     }
 
-    /// ".5" → "0.5", at the start or after a space or sign. Left alone: "1.5", "no.5", and "1 .5", which may be a split "1.5".
+    /// ".5" → "0.5". Left alone: "1.5", "no.5", "1 .5" (may be a split "1.5"), dots that lead to an amount ("flour . . .5 kg"),
+    /// and ".500 g", whose dot strayed there: nobody weighs half a gram to three decimals.
     static func addingLeadingZeros(_ text: String) -> String {
-        text.replacingOccurrences(of: #"(?<![\p{L}\d.,/])(?<!\d\s)\.(?=\d)"#, with: "0.", options: .regularExpression)
+        text.replacingOccurrences(of: #"(?<![\p{L}\d./…])(?<!\d,)(?<![\d.…]\s{1,9})\.(?=\d)(?!\d{3}\s*(?:g|grams?|ml)\b)"#, with: "0.",
+                                  options: [.regularExpression, .caseInsensitive])
     }
 
     /// First embedded "<number><unit>" in a name-first line (e.g. "flour 200g", "butter: 60g", "sugar 3tsp"),
