@@ -251,8 +251,8 @@ struct ShelfLife: Sendable {
     private static let alwaysDried: Set<String> = ["prune", "raisin", "sultana"]
     /// Words beside a dried food that name no other food.
     private static let driedFoodWords = IngredientDescriptors.cuts.union(SoldDried.pieces).union([
-        "bag", "chips", "g", "golden", "jumbo", "kg", "large", "medium", "mixed", "organic", "pack", "pitted", "seedless", "small",
-        "soft", "sour", "stoned", "sweetened", "unsweetened", "wild",
+        "bag", "chips", "extra", "g", "golden", "jumbo", "kg", "large", "medium", "mixed", "natural", "organic", "pack", "pitted",
+        "plain", "red", "seedless", "small", "soft", "sour", "stoned", "sweetened", "unsweetened", "whole", "wild",
     ])
     private static let driedFoodNames = fruitSoldDried.union(alwaysDried).union(mushroomsSoldDried)
 
@@ -264,11 +264,14 @@ struct ShelfLife: Sendable {
             text.replacingOccurrences(of: joins, with: "\n", options: [.regularExpression, .caseInsensitive])
                 .components(separatedBy: "\n").filter { !IngredientWordMatcher.words(in: $0).isEmpty }
         }
-        // "Apples, dried", but not "mushrooms, sliced, dried" or "sliced and dried": those may be fresh ones after a wash.
-        let noted = parts(name, splitBy: "[,()]")
-        let isDriedByNote = noted.count == 2 && IngredientWordMatcher.words(in: noted[1]) == ["dried"]
+        // "Apples, dried" or "apples dried", but not "mushrooms, sliced, dried" or "sliced and dried": those may be fresh ones
+        // after a wash.
+        let noted = parts(name, splitBy: #"[,()]|\s+(?=dried$)"#)
+        let isDriedByNote = noted.count == 2 && noted[1].trimmingCharacters(in: .whitespaces).lowercased() == "dried"
+            && IngredientWordMatcher.words(in: noted[0]).allSatisfy { !IngredientDescriptors.cuts.contains($0) && $0 != "and" }
+            && !noted[0].hasSuffix("&")
         var foods: Set<String> = []
-        for part in parts(isDriedByNote ? "dried " + noted[0] : name, splitBy: #"[,;/&+()]|\band\b"#) {
+        for part in parts(isDriedByNote ? "dried " + noted[0] : name, splitBy: #"[,;/&+()]|\b(?:and|or)\b"#) {
             let named = IngredientWordMatcher.words(in: part)
                 .filter { !driedFoodWords.contains($0) && $0.first?.isNumber != true }.map(EnglishPlural.singular)
             // A cut or an amount on its own: "dried apricots, chopped".
