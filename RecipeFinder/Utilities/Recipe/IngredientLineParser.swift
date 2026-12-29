@@ -32,8 +32,8 @@ enum IngredientLineParser {
 
         working = working.trimmingCharacters(in: .whitespaces)
 
-        // 2b. "About 2 onions" is 2 onions; "about 70% dark chocolate" says which to buy.
-        working = working.replacingOccurrences(of: "^" + NumberText.about + #"\s*(?=[./]?\d)(?![\d.,–-]+\s*%)"#, with: "", options: [.regularExpression, .caseInsensitive])
+        // 2b. "About 2 onions" is 2 onions; "about 70% dark chocolate" says which to buy, and "about 5cm piece ginger" its size.
+        working = working.replacingOccurrences(of: "^" + NumberText.about + #"\s*(?=[./]?\d)(?!(?:[\d.,/\s–—-]|to\b)+(?:%|per ?cent\b|[cm]m\b))"#, with: "", options: [.regularExpression, .caseInsensitive])
 
         // 3. OCR fix: Vision reads a leading "1" as "I" ("I tablespoon ...").
         working = working.replacingOccurrences(of: #"^I(?=\s)"#, with: "1", options: .regularExpression)
@@ -186,9 +186,11 @@ enum IngredientLineParser {
         // "Flour, about 200g" and "paprika 1 tsp/5 ml" keep neither the "about" nor the second measure in the name.
         let before = ns.substring(to: m.range.location)
             .replacingOccurrences(of: NumberText.about + #"\s*(?=(?:\d+\s*(?:[-–—]|to\b|or\b)\s*)?$)"#, with: "", options: [.regularExpression, .caseInsensitive])
+        // With the food before the amount, one after the slash is another: "milk 200ml/200g yoghurt".
+        let foodFollows = before.range(of: #"(?:^|[,;&+])\s*(?:\d+\s*(?:[-–—]|to\b|or\b)\s*)?$"#, options: .regularExpression) != nil
         let after = ns.substring(from: m.range.location + m.range.length)
-            .replacingOccurrences(of: #"^\.?(?=\s*/)"#, with: "", options: .regularExpression)
-            .replacingOccurrences(of: alternateMeasurePattern, with: " ", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: alternateMeasurePattern + (foodFollows ? "" : #"(?=\s*(?:$|[,;]))"#), with: " ",
+                                  options: [.regularExpression, .caseInsensitive])
         // "Salt, 1.3kg onions" isn't 1.3 kg of salt; "olive oil 2 tbsp, 200g onions" is 2 tbsp of oil.
         guard !SeasoningLine.measuresLaterFood(in: text, after: before, before: after) else { return nil }
         var name = (before + " " + after)
@@ -284,9 +286,12 @@ enum IngredientLineParser {
     /// ("l" vs "lemon") — or by "/" when a second measure follows ("225g/8oz").
     private static let unitPattern = "^(\(unitAlternatives))\\.?(?:\\s+|$|(?=/))"
 
-    /// "/8oz ", "/ 30 ml " or "/5-10 ml" right after the first unit: the same amount in another system.
-    private static let alternateMeasurePattern =
-        #"^\s*/\s*[\d./]+(?:\s+\d+/\d+|\s*[-–—]\s*[\d./]+)?\s*(?:"# + unitAlternatives + #")\.?(?:\s+|$|(?=[,;]))"#
+    /// "/8oz ", "/ 5-10 ml", "/about 200g" or "/1lb 2oz" right after the first unit: the same amount in another system, once or more.
+    private static let alternateMeasurePattern = {
+        let number = #"[\d.,/]+(?:\s+\d+/\d+|\s*[-–—]\s*[\d.,/]+)?"#
+        let measure = #"\s*/\s*(?:"# + NumberText.about + #"\s*)?"# + number + #"\s*(?:"# + unitAlternatives + #")\.?(?:\s+\d+\s*(?:oz|ounces?)\b\.?)?"#
+        return #"^\.?(?:"# + measure + #")+(?:\s+|$|(?=[,;]))"#
+    }()
 
     // MARK: - Unicode fractions
 

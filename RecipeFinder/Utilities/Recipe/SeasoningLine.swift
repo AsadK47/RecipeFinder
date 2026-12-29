@@ -64,13 +64,13 @@ enum SeasoningLine {
     /// Not after a pepper, cut or not: the measure tells the seasoning from the vegetable.
     private static let measure = #"[\d\#(NumberText.fractionGlyphString)][^\s(),]*?\s*(?:tbsp|tablespoons?|tsp|teaspoons?|ml|cups?)\b\.?"#
     private static let measureNote =
-        #"(?<!\bpepper\b[^;&+]{0,40})[,(]\s*(?:(?:about|approximately|approx\.?|roughly|around)\b\.?(?:\s*\#(measure))?|\#(measure))\)?\s*(?=[,;&+]|\b(?:and|plus)\b|$)"#
+        #"(?<!\bpepper\b[^;&+]{0,40})[,(]\s*(?:\#(NumberText.about)|\#(measure))\)?\s*(?=[,;&+]|\b(?:and|plus)\b|$)"#
     /// "Salt, about 1 tsp paprika": how sure the amount is says nothing of the food.
     private static let aboutAmount = NumberText.about + #"\s*(?=\.?\d|[\#(NumberText.fractionGlyphString)])"#
     /// "1 tsp/5 ml" and "200g / 7oz": one amount in two measures, told from a slash between foods by the units on both sides.
     private static let doubledMeasure: String = {
         let measure = #"[\d\#(NumberText.fractionGlyphString)][\d\#(NumberText.fractionGlyphString)\#(decimalMark).,–-]*\s*(?:tbsp|tablespoons?|tsp|teaspoons?|ml|cups?|fl oz|\#(weightWords))\b\.?"#
-        return "(" + measure + #")\s*/\s*"# + measure
+        return "(" + measure + #")\s*/\s*"# + measure + #"(?:\s+\d+\s*(?:oz|ounces?)\b\.?)?"#
     }()
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
