@@ -156,30 +156,47 @@ enum IngredientLineParser {
     }
 
     /// The line without its brackets, except one that says how the food is sold, which decides what to buy: after the food it stays
-    /// ("peas (frozen)", "frozen peas (or fresh)"), and before it the word stays ("1 cup (frozen) peas" → "1 cup frozen peas").
+    /// ("peas (frozen)"), and before it the word stays ("1 cup (frozen) peas" → "1 cup frozen peas"). "(or fresh)" stays only
+    /// where the line says another form ("frozen peas (or fresh)"), since plain peas are fresh already.
     private static func droppingAsides(from line: String) -> String {
         guard line.contains("(") else { return line }
         let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
-        let bare = line.replacingOccurrences(of: #"\([^)]*\)"#, with: " ", options: options)
+        let bare = withoutBrackets(line)
+        let words = Set(IngredientWordMatcher.words(in: bare))
+        // Any other food is minced by the cook.
+        let forms = words.isDisjoint(with: SoldMinced.meats) ? soldAs : soldAs + ["minced"]
+        let form = "(?:" + forms.joined(separator: "|") + ")"
+        let swaps = words.isDisjoint(with: forms) ? [] : ["fresh", "or"]
+        let telling = "(?:" + (forms + swaps).joined(separator: "|") + ")"
+        let word = "(?:" + (forms + swaps + soldAsNoteWords).joined(separator: "|") + ")"
+        // No "not" or "if" among the words: "frozen peas (not fresh)" and "peas (thawed if frozen)" list right without the bracket.
+        let note = #"(?=[^)]*\b"# + telling + #"\b)\s*"# + word + #"(?:[\s,/&]+"# + word + #")*\s*"#
+        let beforeFood = #"^(\s*(?:\d[\d\s.,/–-]*(?:(?:"# + unitAlternatives + #")\.?\s+)?)?(?:of\s+)?)\(\s*("# + form + #")\s*\)\s+"#
+            + #"(?=\p{L})(?!(?:of|"# + unitAlternatives + #")\b)"#
         let kept = line
-            .replacingOccurrences(of: #"\((?!"# + soldAsNote + #"\))[^)]*\)"#, with: " ", options: options)
-            .replacingOccurrences(of: soldAsBeforeFoodPattern, with: "$1$2 ", options: options)
+            .replacingOccurrences(of: #"\((?!"# + note + #"\))[^)]*\)"#, with: " ", options: options)
+            .replacingOccurrences(of: beforeFood, with: "$1$2 ", options: options)
             // In the middle of a name it would cut the food short: "chicken (frozen) breasts".
             .replacingOccurrences(of: #"\([^)]*\)(?!\s*(?:[,;]|[-–—:]?\s*\d|$))"#, with: " ", options: options)
-        // Several foods are told apart only without brackets: "salt, thyme (dried), pepper".
-        return kept == bare || SeasoningLine.seasonings(in: bare) != nil ? bare : kept
+        // A bracket alone names no food, and several foods are told apart only without brackets: "salt, thyme (dried), pepper".
+        guard kept != bare, bare.contains(where: \.isLetter), SeasoningLine.seasonings(in: bare) == nil else { return bare }
+        return kept
     }
 
-    private static let soldAs = "(?:frozen|dried|canned|tinned|pickled|minced)"
+    /// The text with each bracket and what's in it taken out.
+    private static func withoutBrackets(_ text: String) -> String {
+        text.replacingOccurrences(of: #"\([^)]*\)"#, with: " ", options: .regularExpression)
+    }
 
-    /// What a bracket may hold and stay. Without "not" and "if": "frozen peas (not fresh)" and "peas (thawed if frozen)" list right without it.
-    private static let soldAsNote: String = {
-        let word = "(?:" + soldAs + "|fresh|or|and|finely|chopped|thawed|defrosted|drained|rinsed)"
-        return #"(?=[^)]*\b(?:"# + soldAs + #"|fresh)\b)\s*"# + word + #"(?:[\s,/]+"# + word + #")*\s*"#
-    }()
+    /// A saved name to compare with another import of the same line: imports once dropped every bracket ("corn (canned), warmed" was
+    /// saved as "corn , warmed").
+    static func comparableName(_ name: String) -> String {
+        withoutBrackets(name).replacingOccurrences(of: #"\s+(?=[,;])"#, with: "", options: .regularExpression).spacingCollapsed
+    }
 
-    private static let soldAsBeforeFoodPattern =
-        #"^((?:\d[\d\s.,/–-]*(?:(?:"# + unitAlternatives + #")\.?\s+)?)?)\(\s*("# + soldAs + #")\s*\)\s+(?=\p{L})(?!(?:"# + unitAlternatives + #")\b)"#
+    private static let soldAs = ["frozen", "dried", "canned", "tinned", "pickled"]
+    /// What a bracket may add and still say how the food is sold.
+    private static let soldAsNoteWords = ["and", "finely", "chopped", "thawed", "defrosted", "drained", "rinsed"]
 
     /// The amount and food of a saved name that opens "about 2 onions": imports once kept that whole line as the name, with no amount.
     /// nil for any other name, when it leaves no food, and when the number says which food or its size ("about 70% dark chocolate").

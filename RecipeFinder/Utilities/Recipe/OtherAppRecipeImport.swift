@@ -233,12 +233,12 @@ enum OtherAppImportPlanner {
         return Plan(recipes: recipes, skippedDuplicates: skipped, photos: photos)
     }
 
-    /// Same recipe = same name and same ingredient names, ignoring case, spacing and order.
+    /// Same recipe = same name and same ingredient names, ignoring case, spacing, order and brackets (imports once dropped them all).
     static func key(name: String, ingredients: [String]) -> String {
         func normal(_ text: String) -> String {
             text.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
         }
-        return normal(name) + "|" + ingredients.map(normal).sorted().joined(separator: "|")
+        return normal(name) + "|" + ingredients.map { normal(IngredientLineParser.comparableName($0)) }.sorted().joined(separator: "|")
     }
 
     static func makeModel(_ recipe: OtherAppRecipe, source: String, builder: RecipeImportBuilder) -> RecipeModel {

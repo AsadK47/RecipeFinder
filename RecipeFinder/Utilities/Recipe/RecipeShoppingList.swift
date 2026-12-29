@@ -326,7 +326,7 @@ enum SoldDried {
 enum SoldMinced {
     private static let minced = "minced"
     /// Closed on purpose: the cook minces prawns, anchovies, bacon and a chicken breast.
-    private static let meats: Set<String> = [
+    static let meats: Set<String> = [
         "beef", "pork", "lamb", "chicken", "turkey", "veal", "venison", "bison", "duck", "goat", "mutton", "meat",
     ]
     private static let joiners: Set<String> = ["and", "or"]

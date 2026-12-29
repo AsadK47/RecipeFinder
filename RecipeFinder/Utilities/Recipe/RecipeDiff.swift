@@ -59,10 +59,11 @@ struct RecipeDiff: Identifiable {
         return RecipeDiff(changed: changed, stored: stored, upstream: upstream)
     }
 
+    /// Brackets don't count: imports once dropped them all, so an unchanged page would open the review sheet over "peas (frozen)".
     private static func ingredientsContentEqual(_ a: [Ingredient], _ b: [Ingredient]) -> Bool {
         guard a.count == b.count else { return false }
         return zip(a, b).allSatisfy {
-            $0.baseQuantity == $1.baseQuantity && $0.unit == $1.unit && $0.name == $1.name
+            $0.baseQuantity == $1.baseQuantity && $0.unit == $1.unit && IngredientLineParser.comparableName($0.name) == IngredientLineParser.comparableName($1.name)
         }
     }
 
