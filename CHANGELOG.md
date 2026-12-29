@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · "Peas (frozen)" lists as Frozen Peas · 645d4616
+- For you: import or type a line such as "1 cup peas (frozen)", "400g tomatoes (canned)" or "500g beef (minced)" and Groceries lists Frozen Peas, Canned Tomatoes or Ground Beef, so you buy the right thing.
+- Behind the build: we compared the old and new code on 3,703 lines, and two reviews caught unchanged recipes being offered as updated before it shipped.
+
 ## 2026-12-29 · Dried fruit and mushrooms keep for months · 1e36b2db
 - For you: dried apples, figs, porcini and the like At home now get a use-by of about six months to a year, and so do raisins, sultanas and prunes, so Kitchen reminds you at the right time.
 - Behind the build: the figures come from USDA FoodKeeper, and two reviews caught fresh strawberries beside dried cranberries getting the dried fruit's six months before it shipped.
