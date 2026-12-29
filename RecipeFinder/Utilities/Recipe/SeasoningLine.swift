@@ -131,10 +131,22 @@ enum SeasoningLine {
         return seasonings.count > 2 || (seasonings.count == 2 && areApart(seasonings.map(\.name), in: unnoted)) ? seasonings : nil
     }
 
-    /// Whether the amount that follows `opening` in `written` is a later food's weight or bunch, not the line's: "salt, 1.3kg onions".
-    static func measuresLaterFood(in written: String, after opening: String) -> Bool {
-        guard opening.contains(where: ",;&+".contains) || !joiners.isDisjoint(with: IngredientWordMatcher.words(in: opening)) else { return false }
-        return seasonings(in: written)?.dropFirst().contains { $0.count != nil && !$0.unit.isEmpty } ?? false
+    /// Whether the amount between `opening` and `following` in `written` is a later food's, not the line's: "salt, 1.3kg onions",
+    /// "salt, 1 tsp paprika". Not when no food comes after it ("butter, 60g melted, salt"), nor in a line that isn't split.
+    static func measuresLaterFood(in written: String, after opening: String, before following: String) -> Bool {
+        guard opening.contains(where: ",;&+".contains) || !joiners.isDisjoint(with: IngredientWordMatcher.words(in: opening)),
+              let foods = seasonings(in: written) else { return false }
+        if foods.dropFirst().contains(where: { $0.count != nil && !$0.unit.isEmpty }) { return true }
+        // Past the start of a range ("salt, 1 to"), nothing may stand between the joiner and the amount.
+        let clause = opening.split(omittingEmptySubsequences: false) { ",;&+".contains($0) }.last ?? ""
+        let last = IngredientWordMatcher.words(in: String(clause)).last { $0 != "to" && $0.first?.isNumber != true }
+        return (last.map(joiners.contains) ?? true) && namesFood(following)
+    }
+
+    /// Whether the words before the next joiner are a food, not a note on the one before: every part of a line that's split is one or the other.
+    private static func namesFood(_ following: String) -> Bool {
+        let words = IngredientWordMatcher.words(in: String(following.prefix { !",;&+".contains($0) })).prefix { !joiners.contains($0) }
+        return !noteWords.isSuperset(of: words)
     }
 
     /// Whether `written` starts with the juice or zest of a fruit, so an amount before it ("60 ml juice of 2 lemons") isn't the fruit's.

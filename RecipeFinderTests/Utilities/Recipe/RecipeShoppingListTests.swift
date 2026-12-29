@@ -1134,6 +1134,8 @@ import Foundation
         ("garlic 2, 200g onions", 0, ""), ("salt and 200g onions, pepper", 0, ""),
         ("salt 1 tsp, paprika", 1, "tsp"), ("salt, 1 tsp, paprika", 1, "tsp"), ("butter, 60g melted, salt", 60, "g"), ("garlic, 3 cloves crushed, salt", 3, "clove"),
         ("olive oil 2-3 tbsp, 1 tsp salt", 3, "tbsp"), ("parsley, 1 bunch chopped and salt", 1, "bunch"),
+        // Not split as written, so moving the amount would lose the later food from Groceries.
+        ("butter, 1 cup sugar, salt", 1, "cup"), ("butter, 100g sugar", 100, "g"), ("salt, 1 bunch parsley", 1, "bunch"), ("salt and 1 tsp paprika", 1, "tsp"),
     ])
     func theFirstFoodKeepsItsTrailingAmount(line: String, quantity: Double, unit: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -1153,7 +1155,7 @@ import Foundation
         ("salt, 1 tsp pepper", ["Salt 1", "Black Pepper 1"]),
         ("salt, 3 cloves garlic", ["Salt 1", "Garlic 3clove"]),
         ("salt, 3 cloves garlic, crushed", ["Salt 1", "Garlic 3clove"]),
-        ("butter, 1 cup sugar, 1 tsp cinnamon", ["Butter 1", "Sugar 1", "Cinnamon 1"]),
+        ("salt, 1 tsp garlic and onion powder", ["Salt 1", "Garlic Powder 1", "Onion Powder 1"]),
     ])
     func aLaterSpoonfulIsntTheFirstFoods(line: String, foods: [String]) {
         let parsed = IngredientLineParser.parse(line)

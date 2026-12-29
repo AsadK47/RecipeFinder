@@ -181,9 +181,9 @@ enum IngredientLineParser {
         let unit = UnitConversion.unitSynonyms[rawUnit] ?? rawUnit
 
         let before = ns.substring(to: m.range.location)
-        // "Salt, 1.3kg onions" isn't 1.3 kg of salt; "olive oil 2 tbsp, 200g onions" is 2 tbsp of oil.
-        guard !SeasoningLine.measuresLaterFood(in: text, after: before) else { return nil }
         let after = ns.substring(from: m.range.location + m.range.length)
+        // "Salt, 1.3kg onions" isn't 1.3 kg of salt; "olive oil 2 tbsp, 200g onions" is 2 tbsp of oil.
+        guard !SeasoningLine.measuresLaterFood(in: text, after: before, before: after) else { return nil }
         var name = (before + " " + after)
             .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
             .trimmingCharacters(in: CharacterSet(charactersIn: " ,:;-"))
