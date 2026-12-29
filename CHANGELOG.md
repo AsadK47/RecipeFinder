@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · Saved "about 2 onions" scales with the servings · 1933dc1d
+- For you: change the servings on a recipe you imported earlier and lines such as "about 2 onions" now change with it on the recipe page, while cooking and in Add to groceries, and "1 and 1/2 cups" imports as one and a half.
+- Behind the build: the new checks failed on the old code before passing on the new, and reviews caught "about 93/7 ground beef" turning into 40 of them before it shipped.
+
 ## 2026-12-29 · Saved recipes with "about 2 onions" list 2 onions · c9955733
 - For you: recipes you imported earlier with amounts such as "about 2 onions" or "about 200g flour" now add 2 onions and 200 g of flour to Groceries.
 - Behind the build: we replayed 3,078 lines through the older import to see what it had saved, which showed the flour case, and reviews caught "5-spice powder" losing its 5 before it shipped.
