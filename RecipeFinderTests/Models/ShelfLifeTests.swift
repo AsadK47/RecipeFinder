@@ -97,6 +97,33 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: "Tinned tomatoes", category: "Canned & Jarred") == 360)
     }
 
+    @Test("Dried fruit and mushrooms keep for months, whichever kind they are", arguments: [
+        ("Dried Apples", 180), ("Dried Blueberries", 180), ("Dried Pineapple", 180), ("Dried Mango", 180), ("Dried Mixed Fruit", 180),
+        ("Dried Apple Rings", 180), ("Dried Cherries And Cranberries", 180), ("Chopped Dried Figs", 180), ("Pears, Dried", 180),
+        ("Dried Sour Cherries", 180), ("Dried Apples 100g", 180), ("Dried Apricots", 180), ("Dried Plums", 180),
+        ("Raisins", 180), ("Golden Sultanas", 180), ("Prunes", 180), ("Mixed Dried Berries", 180), ("Dried Mushrooms And Cranberries", 180),
+        ("Dried Porcini", 365), ("Dried Shiitake Mushrooms", 365), ("Dried Wild Mushrooms", 365), ("Dried Mushrooms", 365),
+    ] as [(String, Int)])
+    func driedFruitAndMushroomsKeepForMonths(name: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
+    }
+
+    @Test("Fruit and mushrooms that may be fresh keep for days beside the word dried", arguments: [
+        "Fresh Or Dried Figs", "Apples And Dried Pears", "Dried Apples And Fresh Pears", "Blueberries, Washed And Dried",
+        "Mushrooms, Dried Well", "Spinach And Dried Cranberries", "Semi-Dried Figs", "Dried Mushrooms And Chicken", "Chicken With Dried Apples",
+        "Raisins And Apples", "Apples And Pears, Dried", "Raisin Bread",
+    ])
+    func maybeFreshBesideDriedKeepsForDays(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 7)
+    }
+
+    @Test("Fresh fruit and mushrooms keep their own date", arguments: [
+        ("Apples", 28), ("Blueberries", 7), ("Pineapple", 5), ("Mushrooms", 3),
+    ])
+    func freshFruitAndMushroomsKeepTheirDate(name: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
+    }
+
     @Test("Fish named by what it's packed in keeps as long as a tin, not three days", arguments: [
         "Tuna In Olive Oil", "Anchovies In Olive Oil", "Mackerel Fillets In Oil", "Sardines In Tomato Sauce",
         "Tuna In Spring Water", "Tuna Chunks In Brine", "Anchovy Fillets In Oil, Drained",
