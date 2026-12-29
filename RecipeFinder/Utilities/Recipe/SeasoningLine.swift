@@ -15,12 +15,15 @@ enum SeasoningLine {
     typealias Food = (name: String, count: Double?, unit: String, leads: Bool)
 
     private static let herbs = ["oregano", "basil", "thyme", "rosemary", "sage", "parsley", "dill", "tarragon", "marjoram", "mint"]
+    /// Foods of their own beside the bare herb, as a line alone lists them: "Basil Leaves".
+    private static let herbLeaves = (herbs + ["coriander"]).map { "\($0) leaves" }
     /// Often the main amount of a line, so they keep a cup or a weight: "salt, 1/2 cup sugar".
     private static let staples = ["oil", "olive oil", "vegetable oil", "sunflower oil", "rapeseed oil", "canola oil", "sesame oil", "butter",
-                                  "sugar", "brown sugar", "caster sugar", "soy sauce", "lemon juice", "lime juice"]
+                                  "sugar", "brown sugar", "caster sugar", "golden caster sugar", "icing sugar", "demerara sugar", "muscovado sugar",
+                                  "honey", "runny honey", "clear honey", "maple syrup", "golden syrup", "soy sauce", "lemon juice", "lime juice"]
     private static let foods: [(phrase: [String], kind: Kind)] = {
         let listed: [(Kind, [String])] = [
-            (.herb, herbs + ["bay leaf", "bay leaves"]),
+            (.herb, herbs + herbLeaves + ["bay leaf", "bay leaves"]),
             (.spice, ["cumin", "cumin seeds", "cinnamon", "nutmeg", "cardamom", "allspice", "cloves", "coriander", "ginger"]),
             (.soldGround, ["paprika", "turmeric"]),
             (.other, ["salt", "pepper", "peppercorns", "coriander seeds", "fennel seeds", "mustard seeds", "cayenne",
@@ -48,7 +51,7 @@ enum SeasoningLine {
     private static let counted = Set(([garlic, "bay leaf", "bay leaves"] + produce).map { IngredientWordMatcher.words(in: $0) })
     /// What each food is bought in besides pieces and spoonfuls, by canonical token: "grams" and "pound" count too.
     private static let units: [[String]: Set<String>] = {
-        let listed = [(produce, produceUnits), (staples + herbs + ["coriander"], measuredUnits)]
+        let listed = [(produce, produceUnits), (staples + herbs + herbLeaves + ["coriander"], measuredUnits)]
         return Dictionary(listed.flatMap { names, units in names.map { (IngredientWordMatcher.words(in: $0), units) } }, uniquingKeysWith: { first, _ in first })
     }()
     private static let produceUnits: Set<String> = ["bunch", "g", "kg", "oz", "lbs"]
@@ -86,11 +89,13 @@ enum SeasoningLine {
     private static let countingWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
     private static let dried = "dried", ground = "ground"
     /// A note between commas on the food before it ("black pepper, freshly ground"). Not "dried" or "ground" alone: they say which to buy.
-    private static let noteWords: Set<String> = ["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted",
+    private static let noteWords = Set(["freshly", "cracked", "milled", "crushed", "coarsely", "finely", "roughly", "chopped", "melted",
                                                  "thinly", "sliced", "diced", "peeled", "halved", "quartered", "minced", "grated", "juiced",
-                                                 "squeezed", "strained"]
+                                                 "squeezed", "strained"]).union(packingWords)
     /// Cuts of the vegetable, not of peppercorns: "pepper, sliced".
     private static let vegetableCuts: Set<String> = ["sliced", "diced", "halved", "quartered", "peeled", "minced"]
+    /// How a measured food fills its cup or is brought to the bowl, which a line alone leaves out too: "1 cup firmly packed brown sugar".
+    private static let packingWords: Set<String> = ["packed", "firmly", "tightly", "lightly", "loosely", "softened"]
     private static let joiners: Set<String> = ["and", "plus"]
 
     private static func listedName(_ food: String) -> String? {
@@ -263,6 +268,7 @@ enum SeasoningLine {
                 others.removeAll { sizes.contains($0) || ($0 == "whole" && phrase != [garlic]) }
                 said = amount(others.filter { !describingWords.contains($0) }, in: units[phrase] ?? [])
             } else if let units = units[phrase] {
+                others.removeAll(where: packingWords.contains)
                 said = amount(others.filter { !describingWords.contains($0) && !sizes.contains($0) }, in: units)
                 // "2 sugar" doesn't say two of what.
                 if said?.unit.isEmpty == true { said = nil }
