@@ -10,8 +10,9 @@ enum SeasoningLine {
     private enum Kind { case herb, spice, soldGround, other }
     private typealias Lead = (kind: Kind, word: String)
     /// `count` is how many the line says of a food bought by the piece ("salt, pepper, 2 bay leaves"), nil when it doesn't; `unit` is what
-    /// it counts in ("bunch", "g"), empty for pieces.
-    typealias Food = (name: String, count: Double?, unit: String)
+    /// it counts in ("bunch", "g"), empty for pieces; `leads` when that stands before the food: "2 8-ounce onions" are 16 oz,
+    /// "2 onions (1 pound)" are 2 onions.
+    typealias Food = (name: String, count: Double?, unit: String, leads: Bool)
 
     private static let foods: [(phrase: [String], kind: Kind)] = {
         let listed: [(Kind, [String])] = [
@@ -47,8 +48,6 @@ enum SeasoningLine {
     /// What they're bought in besides pieces, by canonical token: "grams" and "pound" count too.
     private static let produceUnits: Set<String> = ["bunch", "g", "kg", "oz", "lbs"]
     private static let weightWords = #"(?:g|gr|grams?|grammes?|kg|kilos?|kilograms?|oz|ounces?|lbs?|pounds?)"#
-    /// Up to an onion, lemon or lime, past another colour: "red and 200 g white onions".
-    private static let toProduce = #"(?:\w+ ){0,5}(?:onions?|lemons?|limes?)\b"#
     /// Stands for the point of "1.3kg", which the split into words would drop; a letter, so it stays.
     private static let decimalMark: Character = "ː"
     private static let sizes: Set<String> = ["small", "medium", "large", "extra", "unwaxed", "organic"]
@@ -116,7 +115,7 @@ enum SeasoningLine {
             let key = IngredientNormalizer.sameFoodKey(name)
             guard let place = places[key] else {
                 places[key] = seasonings.count
-                seasonings.append((food.written, food.count, food.unit))
+                seasonings.append((food.written, food.count, food.unit, food.leads))
                 continue
             }
             // The zest of one lemon and the juice of two come from two.
@@ -130,6 +129,11 @@ enum SeasoningLine {
             return seasonings
         }
         return seasonings.count > 2 || (seasonings.count == 2 && areApart(seasonings.map(\.name), in: unnoted)) ? seasonings : nil
+    }
+
+    /// Whether a food after the first has a weight or bunch of its own, which isn't the line's: "salt, 1.3kg onions".
+    static func measuresLaterFood(in written: String) -> Bool {
+        seasonings(in: written)?.dropFirst().contains { $0.count != nil && !$0.unit.isEmpty } ?? false
     }
 
     /// Whether `written` starts with the juice or zest of a fruit, so an amount before it ("60 ml juice of 2 lemons") isn't the fruit's.
@@ -160,7 +164,6 @@ enum SeasoningLine {
     /// `parts` with "onion" after a kind that leaves it to the next: "1 red and 1 white onion". Not when the two share an amount
     /// ("1 kg red and white onions"): how much of each isn't said.
     private static func withBothOnions(_ parts: [[String]], hasAmount: Bool) -> [[String]] {
-        func isAmount(_ word: String) -> Bool { number(word) != nil || (word.first?.isNumber == true && amount([word], isMeasured: true) != nil) }
         func kind(_ part: [String]) -> [String] {
             let isMeasured = part.contains(where: isAmount)
             return part.filter { !sizes.contains($0) && !isAmount($0) && !(isMeasured && ($0 == "of" || produceUnit($0) != nil)) }
@@ -190,6 +193,11 @@ enum SeasoningLine {
         return said.count == 2 ? number(said[0]).map { ($0, unit) } : nil
     }
 
+    /// "2", "a" or "200g".
+    private static func isAmount(_ word: String) -> Bool {
+        number(word) != nil || (word.first?.isNumber == true && amount([word], isMeasured: true) != nil)
+    }
+
     private static func produceUnit(_ word: String) -> String? {
         let unit = RecipeShoppingList.canonicalUnitKey(word)
         return produceUnits.contains(unit) ? unit : nil
@@ -200,7 +208,7 @@ enum SeasoningLine {
         part.contains { $0.hasPrefix("clove") } && part.allSatisfy { cloveWords.contains($0) || $0.first?.isNumber == true }
     }
 
-    private static func food(in part: [String], after lead: Lead?) -> (written: String, count: Double?, unit: String, lead: Lead?)? {
+    private static func food(in part: [String], after lead: Lead?) -> (written: String, count: Double?, unit: String, leads: Bool, lead: Lead?)? {
         for (phrase, kind) in foods where phrase != ["cloves"] || !part.contains(garlic) {
             guard let start = part.indices.first(where: { Array(part[$0...].prefix(phrase.count)) == phrase }) else { continue }
             var others = Array(part[..<start] + part[(start + phrase.count)...])
@@ -219,11 +227,11 @@ enum SeasoningLine {
             }
             if phrase == ["salt"] {
                 guard SaltAndPepper.isSalt(others) else { return nil }
-                return ("Salt", nil, "", nil)
+                return ("Salt", nil, "", false, nil)
             }
             if phrase == ["pepper"] || phrase == ["peppercorns"] {
                 guard let name = SaltAndPepper.pepper(phrase[0], described: others) else { return nil }
-                return (name, nil, "", nil)
+                return (name, nil, "", false, nil)
             }
             guard SaltAndPepper.isSeasoning(others[...], described: describingWords, mayCount: false), !others.contains(where: isWeight) else { return nil }
             // After the food it may be of them all: "basil, oregano and thyme (dried)".
@@ -237,7 +245,7 @@ enum SeasoningLine {
             }
             // Fresh ginger is a root to buy, not a seasoning.
             guard phrase != ["ginger"] || word == ground else { return nil }
-            return (words.joined(separator: " "), said?.count, said?.unit ?? "", kind == .other ? nil : word.map { (kind == .soldGround ? .spice : kind, $0) })
+            return (words.joined(separator: " "), said?.count, said?.unit ?? "", !part[start...].contains(where: isAmount), kind == .other ? nil : word.map { (kind == .soldGround ? .spice : kind, $0) })
         }
         return nil
     }
@@ -256,7 +264,7 @@ enum SeasoningLine {
             line = line.replacingOccurrences(of: #"(?<![\w.])\.(?=\d)"#, with: "0.", options: .regularExpression)
                 .replacingOccurrences(of: #"(?<![\w.,])([1-9]\d*)\.00?(?!\d|\.\d)"#, with: "$1", options: .regularExpression)
                 // A weight alone: "1.3 onions" isn't clear. Two decimals at most: "1.200 g" is 1200 g on the continent.
-                .replacingOccurrences(of: #"(?<![\w.,/])(\d+)\.(\d{1,2})(?= ?\#(weightWords)\b\.? \#(toProduce))"#, with: "$1\(decimalMark)$2",
+                .replacingOccurrences(of: #"(?<![\w.,/])(\d+)\.(\d{1,2})(?= ?\#(weightWords)\b)"#, with: "$1\(decimalMark)$2",
                                       options: .regularExpression)
         }
         // Before the words, or "one/two" would be a half.
@@ -283,7 +291,7 @@ enum SeasoningLine {
             .replacingOccurrences(of: #"(\d) +(?=[\#(glyphs)])"#, with: "$1", options: .regularExpression)
             // For the counted foods alone: "1/2 of a pepper" may be the vegetable.
             .replacingOccurrences(of: #"([\#(glyphs)])(?: of)? an?(?= (?:\w+ ){0,2}(?:garlic|cloves?|heads?|bulbs?|bay|onions?|lemons?|limes?)\b)"#, with: "$1", options: .regularExpression)
-            .replacingOccurrences(of: #"([\#(glyphs)])(?: of)? an?(?= (?:\w+ )?(?:bunch|\#(weightWords)) \#(toProduce))"#, with: "$1", options: .regularExpression)
+            .replacingOccurrences(of: #"([\#(glyphs)])(?: of)? an?(?= (?:\w+ )?(?:bunch|\#(weightWords))\b)"#, with: "$1", options: .regularExpression)
             .replacingOccurrences(of: #"(?<![\w./-]|\d,)\#(number)\s*(?:[-–—]|\bto\b|\bor\b)\s*(?=\#(number)(?!\d|[.,/-]\d))"#, with: "",
                                   options: .regularExpression)
     }

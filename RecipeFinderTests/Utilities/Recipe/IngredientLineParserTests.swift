@@ -21,6 +21,8 @@ import Foundation
             ("salt to taste", 0.0, "", "", "salt to taste"),               // no fabricated 1
             ("1 (14 oz) can diced tomatoes", 1.0, "1", "can", "diced tomatoes"),
             ("1,5 dl milk", 1.5, "1.5", "dl", "milk"),                     // euro decimal
+            ("salt, 1.3kg onions", 0.0, "", "", "salt, 1.3kg onions"),     // the onions' weight, not the salt's
+            ("onions 200g, salt", 200.0, "200", "g", "onions , salt"),
             ("pinch of salt", 0.0, "", "pinch", "salt"),                   // leading "of" dropped
             // Real OCR lines from PhotoRecipe.jpeg:
             ("2 tablespoons cornflour", 2.0, "2", "tbsp", "cornflour"),

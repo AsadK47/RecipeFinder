@@ -55,11 +55,11 @@ enum RecipeShoppingList {
         }
     }
 
-    /// The line's own amount, unless the food's words say how much: "60 ml juice of 2 lemons" is 2 lemons, "2 200g onions" 400 g.
+    /// The line's own amount, unless the food's words say how much: "60 ml juice of 2 lemons" is 2 lemons, "2 200g onions" 400 g. A weight after the food is what they come to: "2 onions (1 pound)" is 2 onions.
     private static func firstAmount(of food: SeasoningLine.Food, in written: Ingredient) -> (Double, String) {
         guard let count = food.count else { return (written.baseQuantity, written.unit) }
         if written.baseQuantity == 0 || SeasoningLine.opensWithJuice(written.name) { return (count, food.unit) }
-        return written.unit.isEmpty && !food.unit.isEmpty ? (written.baseQuantity * count, food.unit) : (written.baseQuantity, written.unit)
+        return written.unit.isEmpty && !food.unit.isEmpty && food.leads ? (written.baseQuantity * count, food.unit) : (written.baseQuantity, written.unit)
     }
 
     /// One food's grocery line: normalized buy-name, whole-number quantity (1 to the most a line holds) and unit, for the recipe scaled by
