@@ -1191,7 +1191,7 @@ struct ShelfLifeTests {
     @Test("Food before its sugar, honey or syrup files as the food alone does, and keeps no longer", arguments: [
         ("Bread With Brown Sugar", "Bread"), ("Bread - Brown Sugar", "Bread"), ("Bread W/ Brown Sugar", "Bread"), ("Buns With Honey", "Buns"),
         ("Hot Cross Buns With Maple Syrup", "Hot Cross Buns"), ("Butter With Brown Sugar", "Butter"), ("Butter And Brown Sugar", "Butter"),
-        ("Butter, Brown Sugar", "Butter"), ("Oats With Honey", "Oats"), ("Flour Tortillas, Brown Sugar", "Flour Tortillas"),
+        ("Butter, Brown Sugar", "Butter"), ("Potato Waffles And Brown Sugar", "Potato Waffles"), ("Oats With Honey", "Oats"), ("Flour Tortillas, Brown Sugar", "Flour Tortillas"),
         ("Yoghurts With Brown Sugar", "Yogurts"), ("Yoghurts", "Yogurts"), ("Yogurt Topped With Brown Sugar", "Yogurt"), ("Yogurt Drizzled With Honey", "Yogurt"),
         ("Yogurt; Brown Sugar", "Yogurt"), ("Yogurt - Brown Sugar", "Yogurt"), ("Yogurt – Maple Syrup", "Yogurt"), ("Yogurt: Brown Sugar", "Yogurt"),
         ("Apples Topped With Brown Sugar", "Apples"), ("Carrots Tossed In Honey", "Carrots"), ("Coconut Milk With Brown Sugar", "Coconut Milk"),
@@ -1212,6 +1212,10 @@ struct ShelfLifeTests {
     @Test("Food with no aisle of its own doesn't borrow its sweetener's years", arguments: [
         ("Rhubarb With Brown Sugar", "Rhubarb"), ("Brioche With Brown Sugar", "Brioche"), ("Custard With Brown Sugar", "Custard"),
         ("Pancakes With Maple Syrup", "Pancakes"), ("Waffles With Golden Syrup", "Waffles"), ("Honey Pancakes With Maple Syrup", "Pancakes"),
+        ("Rhubarb And Brown Sugar", "Rhubarb"), ("Rhubarb, Brown Sugar", "Rhubarb"), ("Rhubarb - Brown Sugar", "Rhubarb"), ("Rhubarb 400g & Sugar", "Rhubarb 400g"),
+        ("Pancakes, Maple Syrup", "Pancakes"), ("Pancake, Maple Syrup", "Pancakes"), ("Waffles, Maple Syrup", "Waffles"), ("Honey Waffles And Golden Syrup", "Waffles"),
+        ("Brioche, Honey", "Brioche"), ("Custard And Sugar", "Custard"), ("Pancakes, Lemon And Sugar", "Pancakes"), ("Doughnuts And Sugar", "Doughnuts"),
+        ("Porridge, Honey", "Porridge"), ("Creme Fraiche And Sugar", "Creme Fraiche"), ("Gooseberries, Sugar", "Gooseberries"), ("Clementines - Honey", "Clementines"),
     ] as [(String, String)])
     func foodWithNoAisleKeepsNoSweetenersYears(name: String, food: String) {
         #expect(CategoryClassifier.categorize(name) == "Other")
@@ -1221,6 +1225,7 @@ struct ShelfLifeTests {
 
     @Test("A sweetener before or beside another, or with what sets it, is still the sweetener", arguments: [
         "Honey - Raw", "Thyme - Honey", "Greek Thyme - Honey", "Rosemary: Honey", "Orange - Honey", "Cherry - Honey", "Chestnut - Honey",
+        "Acacia - Honey", "Manuka, Honey", "Clementine - Honey", "Silver Spoon, Brown Sugar", "Vanilla And Sugar", "Cocoa And Sugar", "Pancake Mix, Sugar",
         "Honey: Orange Blossom", "Sugar; Brown", "Coconut: Brown Sugar", "Honey With Honeycomb", "Honeycomb With Honey",
         "Jam Sugar With Pectin", "Icing Sugar With Cornflour", "Brown Sugar With Molasses", "Erythritol With Monk Fruit", "Sweetener With Stevia", "Sweeteners With Stevia",
         "Sugar Substitute With Stevia", "Splenda With Stevia", "Canderel With Stevia", "Truvia With Stevia", "Fructose With Sugar", "Glucose With Sugar",
