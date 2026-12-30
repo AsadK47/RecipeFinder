@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Try again when a refresh fails · 5a337644
+- For you: pull down to refresh on Discover or Recipes, and if your recipes can't be read just then they stay on screen with a note and a Try again button.
+- Behind the build: a screen test makes every refresh fail on both screens, and it failed on the old behaviour before the fix went in.
+
 ## 2026-12-30 · Bread with brown sugar sits with the bread · 23ca2cd8
 - For you: food named before its sugar, honey or syrup, such as bread with brown sugar, butter and honey or yogurt topped with brown sugar, now goes in the food's own aisle on Groceries and gets the food's own use-by At home.
 - Behind the build: we compared the old and new code on 12,502 names, and two reviews caught roast potatoes being given a raw potato's 30 days before it shipped.
