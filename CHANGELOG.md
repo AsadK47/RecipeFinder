@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Owner #47 built-in recipes from the first builds · bbc5558a
+- For you: built-in recipes from the app's first builds now get their pictures and today's text, and keep your cooks, favourites, ratings, plans and collections. Any you rewrote keep your words.
+- Behind the build: we ran the old builds' recipe reader again to know exactly what they had saved, after two reviews caught early edits being overwritten before it shipped.
+
 ## 2026-12-30 · Stock cubes keep for a year, homemade pasta sauce for days · 25f764fa
 - For you: stock cubes, bouillon powder and stock granules of every flavour now sit with the sauces on Groceries and get a use-by of a year At home, and pasta sauce you made yourself gets 3 days.
 - Behind the build: we compared the old and new code on 11,284 names, and two reviews caught chicken typed beside a stock cube being given a year before it shipped.

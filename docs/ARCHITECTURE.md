@@ -202,6 +202,8 @@ text / OCR / PDF ──► RecipeTextImportRouter ──► interpreter or TextR
 - `recipes_seed_history.json` (from `tools/seed-history.py`) lets the sample refresh tell untouched old copies from
   edited ones; bump `BundledRecipeCatalog.sampleRefreshVersion` when shipped fixes should reach existing installs
   (`historyChangeBumpsRefreshVersion` pins the seed and history files' hashes to the version, so a changed seed or regenerated history fails until all move).
+- `legacy_seed_fingerprints.json` (from `tools/legacy-seed.py`) knows the text builds before 3 Nov 2026 seeded under random ids. On the first launch
+  `RecipeStore.moveLegacyBuiltIns` moves those copies to their bundled ids (`LegacyBuiltIns`), replacing text only on an exact match.
 - `readLibrary()` returns nil when the library can't be read; `RecipeStore` retries, keeps what is shown, and sets `couldNotReadLibrary`
   (`UnreadLibraryView`; Plan's picker and collections go through `LibraryContent`, Plan itself through `PlanWeek.Action`). A failed pull to refresh shows a toast with Try again (`refreshesLibrary()`). An unread library is never seeded. Backup reads through `wholeLibrary()`, which throws `BackupError.unreadLibrary`;
   a restore writes its recipes in one save or throws `BackupError.unsavedRecipes` with none written. A row that can't be decoded is counted

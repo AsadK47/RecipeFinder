@@ -26,6 +26,9 @@ A **Built-in recipe** on the device that the cook hasn't favourited, cooked, rat
 **Shipped version**:
 A past text of a **Built-in recipe** that reached TestFlight, kept in `recipes_seed_history.json`.
 
+**Legacy copy**:
+A **Built-in recipe** a build before 3 Nov 2026 saved under a random id; the first launch moves it to its bundled id.
+
 **Sample refresh**:
 The once-per-version launch pass that rewrites each **Untouched copy** matching a **Shipped version** to today's text
 (`sampleRefreshVersion`).
