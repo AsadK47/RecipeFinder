@@ -539,8 +539,8 @@ enum CategoryClassifier {
 
     /// The "carrots" of "carrots with brown sugar" or "carrots - dark brown sugar"; nil when no part is a sweetener, or nothing else is food.
     static func withoutSweetenerParts(_ line: String) -> String? {
-        // "Potatoes roasted" stays whole, because it keeps less long than potatoes.
-        let parts = partsAroundSweeteners(line).flatMap { $0.split(separator: "or") }.map { cookingWords.contains($0.last ?? "") ? $0 : withoutSweeteningWords($0) }
+        // "Potatoes roasted" and "apples topped" stay whole, because they keep less long than potatoes and apples.
+        let parts = partsAroundSweeteners(line).flatMap { $0.split(separator: "or") }
         let unsweetened = parts.filter { !endsInSweetener($0) }
         // The "organic" of "brown sugar, organic" and the "light" of "light and dark brown sugar" are no food.
         let food = unsweetened.filter { !sweetenerNotes.isSuperset(of: withoutPack($0)) }
@@ -573,10 +573,10 @@ enum CategoryClassifier {
     ]
 
     /// How a sweetener goes on food.
-    private static let sweeteningWords = cookingWords.union([
-        "coated", "covered", "drizzled", "dusted", "flavored", "flavoured", "layered", "mixed", "served", "sprinkled", "sweetened", "swirled", "tossed", "topped",
-    ])
-    private static let cookingWords: Set<String> = ["baked", "caramelised", "caramelized", "glazed", "poached", "roasted"]
+    private static let sweeteningWords: Set<String> = [
+        "baked", "caramelised", "caramelized", "coated", "covered", "drizzled", "dusted", "flavored", "flavoured", "glazed", "layered", "mixed", "poached",
+        "roasted", "served", "sprinkled", "sweetened", "swirled", "tossed", "topped",
+    ]
 
     /// Singular. Sweeteners with no keyword of their own, words that say one ("sugar substitute"), and the comb honey is sold in.
     private static let otherSweeteners: Set<String> = [
