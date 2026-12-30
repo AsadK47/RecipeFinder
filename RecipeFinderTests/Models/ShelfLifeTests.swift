@@ -1014,7 +1014,7 @@ struct ShelfLifeTests {
         ("200g pesto, made in step 2 and used in step 3", "Homemade Pesto"), ("200g pesto, used from step 1", "Homemade Pesto"),
         ("200g pesto, see recipe notes for how to do it", "Homemade Pesto"), ("200g passata, cooked tomatoes, sieved", "Homemade Passata"),
         ("200g leftover homemade pesto or bought", "Leftover Homemade Pesto Or Bought"), ("200g homemade or store-bought pesto", "Homemade Or Store-Bought Pesto"),
-        ("200g fresh pesto bought from the deli or market", "Fresh Pesto Bought From The Deli Or Market"),
+        ("200g fresh pesto bought from the deli or market", "Pesto Bought From The Deli Or Market"),
     ] as [(String, String)])
     func aMadePestoOrPassataKeepsForDays(written: String, listed: String) throws {
         let parsed = IngredientLineParser.parse(written)
