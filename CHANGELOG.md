@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Basil pesto sits with the sauces · f1fd2645
+- For you: "1 jar basil pesto" or "passata with basil" now goes on Groceries as the food with its jar beside it, sits with the sauces and gets a use-by of six months to a year At home, while fresh and homemade ones say so and keep a short date.
+- Behind the build: we compared the old and new code on 10,812 lines, and three reviews caught homemade pesto already in the kitchen being given six months before it shipped.
+
 ## 2026-12-30 · Jam and chutney keep for months · daedc408
 - For you: strawberry jam, marmalade, mango chutney, lemon curd and apple butter now sit with the sauces and get a use-by of six months to a year At home, while homemade ones say so on Groceries and keep their short date.
 - Behind the build: we compared the old and new code on 469 names, and three reviews caught fresh mango chutney being given a year's use-by before it shipped.
