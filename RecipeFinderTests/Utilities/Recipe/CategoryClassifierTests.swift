@@ -667,6 +667,8 @@ struct CategoryClassifierSpecificityTests {
         ("strawberries - raspberry jam", "Produce"), ("strawberries: jam", "Produce"), ("apple - butter", "Produce"),
         ("pears butter", "Produce"), ("mango or mango chutney", "Produce"), ("tomatoes onion chutney", "Produce"),
         ("green mango chutney", "Produce"), ("onion tomato chutney", "Produce"), ("tomato chutney", "Produce"),
+        ("tomato tamarind chutney", "Produce"), ("onion lemon chutney", "Produce"), ("red onion and tomato chutney", "Produce"),
+        ("chilli and lime chutney", "Produce"),
         ("mango chutney, see recipe", "Produce"), ("strawberry jam (recipe below)", "Produce"), ("strawberry jam, leftovers", "Produce"),
         ("strawberry jam (no-cook)", "Produce"), ("strawberry jam for scones, homemade", "Produce"),
         ("strawberry jam if homemade", "Produce"), ("mango chutney, mixed with yoghurt", "Produce"),

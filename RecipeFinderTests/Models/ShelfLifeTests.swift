@@ -936,7 +936,7 @@ struct ShelfLifeTests {
 
     @Test("A preserve the cook makes says so on the list, so it keeps for days once put away", arguments: [
         ("fresh mango chutney", "Fresh Mango Chutney"), ("mango chutney (fresh)", "Fresh Mango Chutney"),
-        ("mango chutney, freshly made", "Homemade Mango Chutney"), ("strawberry jam (homemade)", "Homemade Strawberry Jam"),
+        ("mango chutney, freshly made", "Fresh Mango Chutney"), ("strawberry jam (homemade)", "Homemade Strawberry Jam"),
         ("mango chutney (see recipe)", "Homemade Mango Chutney"), ("fresh lemon curd", "Fresh Lemon Curd"),
         ("homemade strawberry jam", "Homemade Strawberry Jam"),
     ] as [(String, String)])
@@ -948,7 +948,8 @@ struct ShelfLifeTests {
 
     @Test("An import keeps the bracket that says a preserve is made", arguments: [
         "200g lemon curd (homemade)", "2 tbsp strawberry jam (see recipe)", "4 tbsp mango chutney (fresh)", "100g apple butter (home-made)",
-        "1 jar strawberry jam (homemade)",
+        "1 jar strawberry jam (homemade)", "200g lemon curd (homemade), warmed", "200g (homemade) lemon curd", "lemon curd (homemade) 200g",
+        "200g strawberry jam (homemade) (optional)", "200g lemon curd (homemade) for the filling",
     ])
     func anImportedMadePreserveKeepsForDays(written: String) throws {
         let parsed = IngredientLineParser.parse(written)
@@ -958,7 +959,9 @@ struct ShelfLifeTests {
 
     @Test("An import still drops any other bracket after a preserve or butter", arguments: [
         ("2 tbsp strawberry jam (about 40g)", "strawberry jam"), ("50g butter (homemade)", "butter"),
-        ("2 tbsp strawberry jam (homemade or shop-bought)", "strawberry jam"),
+        ("2 tbsp strawberry jam (homemade or shop-bought)", "strawberry jam"), ("200g curd (fresh)", "curd"),
+        ("200g bean curd (fresh)", "bean curd"), ("200g cheese curd (fresh)", "cheese curd"),
+        ("2 tbsp strawberry jam (not homemade)", "strawberry jam"),
     ] as [(String, String)])
     func anImportDropsOtherBrackets(written: String, name: String) {
         #expect(IngredientLineParser.parse(written).name == name)
@@ -966,7 +969,8 @@ struct ShelfLifeTests {
 
     @Test("A bought preserve lists by its plain name", arguments: [
         "strawberry jam", "strawberry jam, warmed", "strawberry jam, plus fresh strawberries", "strawberry jam (homemade or shop-bought)",
-        "strawberry jam, for homemade scones",
+        "strawberry jam, for homemade scones", "strawberry jam (not homemade)", "strawberry jam (made in France)",
+        "strawberry jam, warmed in a pan above boiling water", "strawberry jam, plus fresh sprigs to serve",
     ])
     func aBoughtPreserveKeepsItsPlainName(written: String) throws {
         let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: 200, unit: "g", name: written)))

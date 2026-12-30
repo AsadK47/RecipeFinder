@@ -79,7 +79,7 @@ import Foundation
     }
 
     @Test("Jam the cook makes says so, and bought jam keeps its name", arguments: [
-        ("strawberry jam (homemade)", "Strawberry Jam (Homemade)"), ("mango chutney (see recipe)", "Mango Chutney (See Recipe)"),
+        ("strawberry jam (homemade)", "Homemade Strawberry Jam"), ("mango chutney (see recipe)", "Homemade Mango Chutney"),
         ("fresh mango chutney", "Fresh Mango Chutney"), ("strawberry jam", "Strawberry Jam"),
     ] as [(String, String)])
     func addIngredients_madePreserve(written: String, listed: String) {
