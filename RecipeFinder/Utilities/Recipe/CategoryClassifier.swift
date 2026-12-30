@@ -211,7 +211,7 @@ enum CategoryClassifier {
             "gochujang", "doenjang", "miso", "xo sauce",
             "ketchup", "mustard", "dijon mustard", "mayo", "mayonnaise",
             "worcestershire", "hot sauce", "tabasco", "bbq sauce",
-            "pesto", "marinara", "tomato sauce", "alfredo",
+            "pesto", "marinara", "tomato sauce", "alfredo", "passata",
             "tahini", "hummus", "harissa", "pomegranate molasses", "tamarind",
             "curry paste", "chutney", "pickle", "raita",
             "vinegar", "white vinegar", "red wine vinegar", "balsamic vinegar",
@@ -299,7 +299,7 @@ enum CategoryClassifier {
     /// The last word names the food, whatever comes before it: "peanut butter cookies" are a bake, "red pepper paste" a paste.
     private static let lastWordRules: [(String, [String])] = [
         ("Bakery",                    ["bread", "cake", "cookie", "bun", "muffin"]),
-        ("Sauces & Condiments",       ["paste", "sauce"]),
+        ("Sauces & Condiments",       ["paste", "sauce", "passata"]),
     ]
 
     /// Chillies sold dried. Each counts as one word against other keywords, because it only says which chilli: enough to

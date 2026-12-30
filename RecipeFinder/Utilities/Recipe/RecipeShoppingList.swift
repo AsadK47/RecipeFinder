@@ -247,17 +247,29 @@ enum FreshHerb {
 }
 
 /// A pack says how many to buy, not which food: the import leaves "bag of frozen peas" as the name of "1 bag of frozen peas".
-/// Tins aren't here (`SoldInTins`), nor jars, pouches and cartons: they say how the food is kept, and without the word fresh olives
-/// at home would cover a jar of them, and the jar would get the fresh ones' use-by.
+/// Tins aren't here (`SoldInTins`). A jar, pouch or carton counts only a food that's the same without it (`isTheSameWithout`).
 enum SoldInPacks {
     /// Each spelling with the one it's counted in, so "bag" and "bags" add up.
     private static let packs = Dictionary(uniqueKeysWithValues: [
-        "bag", "bottle", "box", "pack", "packet", "pot", "punnet", "sachet", "tub",
+        "bag", "bottle", "box", "carton", "jar", "pack", "packet", "pot", "pouch", "punnet", "sachet", "tub",
     ].flatMap { pack in [(pack, pack), (UnitConversion.countUnitPlurals[pack] ?? pack + "s", pack)] })
     /// Foods and tools whose name opens with a pack word. "Pot of noodles" is a pot of them, so an "of" says otherwise.
     private static let foodNames = #"packs?\s+cho[iy]|bottle\s+(?:gourds?|openers?|masala|brush(?:es)?)|box\s+(?:graters?|cutters?)|tub\s+gurnards?|pots?\s+(?:still|barley|noodles?|roasts?|stickers?|pies?|cheese|liquor|holders?|au)"#
     /// Without its pack, the food is the fresh one: tuna at home would cover a packet of it, and the packet would get a day's use-by.
     private static let freshWithoutPack = #"(?:packs?|packets?)\s[^,(]*\btuna\b|\w+\s[^,(]*\bolives\b"#
+    /// Packs that may say how the food is kept: fresh olives at home would cover a jar of them, and the jar would get their use-by.
+    private static let keepingPacks: Set<String> = ["carton", "jar", "pouch"]
+    /// Where the food is sold to keep, with or without its jar.
+    private static let cupboardAisles: Set<String> = ["Canned & Jarred", "Oils & Fats", "Sauces & Condiments", "Sweeteners"]
+    /// Last words of foods sold to keep that file by what they're made of ("strawberry jam" with the strawberries), or nowhere.
+    private static let preserves: Set<String> = ["butter", "chutney", "curd", "gherkin", "jam", "marmalade", "tahini"]
+    /// Last words of foods that file with those but are fresh, or keep for days, when nothing says how they're sold.
+    private static let shortLived: Set<String> = ["green", "olive", "white", "yolk"]
+    /// Last words of foods whose plain name has an opened carton's date: days, where a jar or pouch of them keeps for months.
+    private static let onlyInCartons: Set<String> = ["broth", "milk", "stock"]
+    /// Words that lead to another food, or to what the food is packed in, whose aisle would answer for it ("artichokes in oil").
+    private static let otherFoodOpeners: Set<String> = ["and", "or", "in", "with", "plus"]
+
     /// What may follow a pack and not be its food: "bag or 200g spinach", "pack each of".
     private static let notFoods = "or|and|each|per|plus|to|for|in|with|from|size|about|approx|approximately|x|containing|weighing|full of|two|three|four|five|six|seven|eight|nine|ten|twelve"
     /// Nobody measures a pack by the spoon or cup: "2 tbsp bottle masala" is a spice mix.
@@ -274,6 +286,16 @@ enum SoldInPacks {
             + #")\s++(?:of\s++)?+(?:\([^)\d]*\d[^)]*\)\s*+|\(([^)\d]+)\)\s*+)?+(?!(?:"# + notFoods + #")\b)(?=\p{L})"#, options: .caseInsensitive)
     }()
 
+    /// Whether `food` alone is what's in the `pack`, and keeps as long: pasta sauce for a jar of it, not peppers for a jar of those.
+    private static func isTheSameWithout(_ pack: String, _ food: String) -> Bool {
+        let name = IngredientNormalizer.normalize(IngredientNameFormatter.extractMainName(food))
+        let words = IngredientWordMatcher.words(in: name).map(EnglishPlural.singular)
+        guard let last = words.last, otherFoodOpeners.isDisjoint(with: words), !shortLived.contains(last),
+              pack == "carton" || !onlyInCartons.contains(last) else { return false }
+        let aisle = CategoryClassifier.categorize(name)
+        return preserves.contains(last) || cupboardAisles.contains(aisle) || (pack == "carton" && aisle == "Dairy & Eggs")
+    }
+
     /// 2 bags of "frozen peas" for 2 of "bags of frozen peas", and 500 g of them for 500 g of "bag frozen peas"; "8 pack
     /// burger buns" are 8 buns. Any other line as it is.
     static func counted(_ ingredient: Ingredient) -> Ingredient {
@@ -284,7 +306,9 @@ enum SoldInPacks {
               let whole = Range(match.range, in: name), let word = Range(match.range(at: 1), in: name),
               let pack = packs[name[word].lowercased()] else { return ingredient }
         let kind = Range(match.range(at: 2), in: name).map { name[$0] + " " } ?? ""
-        let food = ingredient.renamed(kind + name[whole.upperBound...])
+        let foodName = kind + name[whole.upperBound...]
+        guard !keepingPacks.contains(pack) || isTheSameWithout(pack, foodName) else { return ingredient }
+        let food = ingredient.renamed(foodName)
         let isPackOfMany = ingredient.baseQuantity >= fewestInAPack && name[word].lowercased() == "pack"
         return hasNoUnit && ingredient.baseQuantity > 0 && !isPackOfMany ? food.withAmount(ingredient.baseQuantity, unit: pack) : food
     }
@@ -716,7 +740,7 @@ enum SpoonfulCover {
     private static let measuredUnits: Set<String> = [
         "g", "kg", "oz", "lbs", "ml", "cl", "dl", "l", "cup", "fl oz", "pt", "qt", "gal",
         // Not a sachet: it holds a spoonful or two.
-        "bag", "bottle", "box", "pack", "packet", "pot", "tub",
+        "bag", "bottle", "box", "carton", "jar", "pack", "packet", "pot", "pouch", "tub",
     ]
     private static let aisles: Set<String> = [
         "Oils & Fats", "Sweeteners", "Baking Supplies", "Grains & Pasta", "Bakery", "Dairy & Eggs", "Sauces & Condiments",

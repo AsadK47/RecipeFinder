@@ -1510,6 +1510,7 @@ import Foundation
         ("1 jar mango chutney", "Mango Chutney 1jar"),
         ("1 jar peanut butter", "Peanut Butter 1jar"),
         ("1 jar tahini", "Tahini 1jar"),
+        ("1 carton chicken stock", "Chicken Stock 1carton"),
         ("1 carton double cream", "Double Cream 1carton"),
         ("2 cartons milk", "Milk 2carton"),
         ("450g jar pasta sauce", "Pasta Sauce 450g"),
@@ -1524,7 +1525,7 @@ import Foundation
     @Test("A jar, pouch or carton stays where the food alone is another thing to buy, or keeps less long", arguments: [
         "Jar Green Olives", "Jar Peppers", "Jar Roasted Red Peppers", "Jar Artichoke Hearts In Oil", "Jar Anchovies", "Jar Cherries",
         "Pouch Salmon", "Pouch Rice", "Pouch Lentils", "Jar Chickpeas", "Jar Butter Beans", "Carton Egg Whites", "Pouch Milk",
-        "Carton Strawberries", "Jar Pesto And Olives",
+        "Carton Egg Yolks", "Carton Strawberries", "Jar Pesto And Olives", "Jar Mustard Greens", "Jar Chicken Stock", "Pouch Vegetable Broth", "Pouch Coconut Milk",
     ])
     func aJarOfAnotherFoodStays(name: String) {
         #expect(listed(name.lowercased(), qty: 1) == ["\(name) 1"])
