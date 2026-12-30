@@ -81,7 +81,7 @@ struct ShelfLife: Sendable {
     private func compute(name: String, category: String) -> Int? {
         if category == "Frozen" || IngredientWordMatcher.words(in: name.nameKey).contains("frozen") { return nil }
         // "Honey glazed ham" was filed with the honey before, and would keep its year.
-        if category == "Sweeteners", let aisle = CategoryClassifier.sweetenedFreshAisle(name) {
+        if category == "Sweeteners", let aisle = CategoryClassifier.sweetenedFoodAisle(name) {
             return compute(name: name, category: aisle)
         }
         // Its fruit would answer for it: "strawberry jam" isn't the punnet's three days.
@@ -106,11 +106,12 @@ struct ShelfLife: Sendable {
         // The words after "in" are its packing: "tuna in olive oil" would borrow marinated vegetables' three days. The aisle
         // has to agree, so fish the cook keeps with the seafood stays short.
         if category == "Canned & Jarred", CategoryClassifier.isTinnedFish(name.nameKey) { return fallback[category] }
-        guard CategoryClassifier.freshFoodInPackingAisles.contains(category) else { return estimate(name.nameKey, category: category) }
-        guard let fresh = CategoryClassifier.freshFoodInPacking(name.nameKey) else {
-            // The sugar would answer for "yogurt with brown sugar" and keep it ten years.
-            return [name.nameKey, CategoryClassifier.withoutSweetenerParts(name.nameKey)]
-                .compactMap { $0.flatMap { estimate($0, category: category) } }.min()
+        guard CategoryClassifier.freshFoodInPackingAisles.contains(category),
+              let fresh = CategoryClassifier.freshFoodInPacking(name.nameKey) else {
+            let days = estimate(name.nameKey, category: category)
+            guard category != "Sweeteners", let food = CategoryClassifier.withoutSweetenerParts(name.nameKey) else { return days }
+            // The sugar would answer for "yogurt with brown sugar" and keep it ten years, or date "pancakes with maple syrup", which has no date alone.
+            return estimate(food, category: category).map { min($0, days ?? $0) }
         }
         // Its sauce would answer for the food: "chicken in black bean sauce" shares two words with a jar that keeps 540 days.
         let alone = estimate(fresh.food.joined(separator: " "), category: category)
