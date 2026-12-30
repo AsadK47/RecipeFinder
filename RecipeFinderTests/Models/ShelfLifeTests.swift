@@ -1195,6 +1195,10 @@ struct ShelfLifeTests {
         ("Yoghurts With Brown Sugar", "Yogurts"), ("Yoghurts", "Yogurts"), ("Yogurt Topped With Brown Sugar", "Yogurt"), ("Yogurt Drizzled With Honey", "Yogurt"),
         ("Yogurt; Brown Sugar", "Yogurt"), ("Yogurt - Brown Sugar", "Yogurt"), ("Yogurt – Maple Syrup", "Yogurt"), ("Yogurt: Brown Sugar", "Yogurt"),
         ("Apples Topped With Brown Sugar", "Apples"), ("Carrots Tossed In Honey", "Carrots"), ("Coconut Milk With Brown Sugar", "Coconut Milk"),
+        ("Apples - Brown Sugar", "Apples"), ("Lemon And Ginger Tea With Honey", "Lemon And Ginger Tea"), ("Butter Or Margarine With Brown Sugar", "Butter Or Margarine"),
+        ("Mint Tea With Honey", "Tea"), ("Pickled Onions With Honey", "Pickled Onions"), ("Pickled Beetroot And Honey", "Pickled Beetroot"),
+        ("Almonds Coated In Sugar", "Almonds"), ("Yogurt Flavored With Honey", "Yogurt"), ("Yogurt Swirled With Honey", "Yogurt"), ("Apples Covered In Honey", "Apples"),
+        ("Strawberries Dusted With Sugar", "Strawberries"), ("Apples Sprinkled With Sugar", "Apples"), ("Yogurt Sweetened With Honey", "Yogurt"),
     ] as [(String, String)])
     func foodBeforeItsSweetenerFilesAsTheFood(name: String, food: String) throws {
         let aisle = CategoryClassifier.categorize(food)
@@ -1216,14 +1220,28 @@ struct ShelfLifeTests {
     }
 
     @Test("A sweetener before or beside another, or with what sets it, is still the sweetener", arguments: [
-        "Honey - Raw", "Honey: Orange Blossom", "Sugar; Brown", "Coconut: Brown Sugar", "Honey With Honeycomb", "Honeycomb With Honey",
-        "Jam Sugar With Pectin", "Icing Sugar With Cornflour", "Brown Sugar With Molasses", "Erythritol With Monk Fruit", "Sweetener With Stevia", "Sugar Substitute With Stevia", "Cinnamon And Brown Sugar",
+        "Honey - Raw", "Thyme - Honey", "Greek Thyme - Honey", "Rosemary: Honey", "Orange - Honey", "Cherry - Honey", "Chestnut - Honey",
+        "Honey: Orange Blossom", "Sugar; Brown", "Coconut: Brown Sugar", "Honey With Honeycomb", "Honeycomb With Honey",
+        "Jam Sugar With Pectin", "Icing Sugar With Cornflour", "Brown Sugar With Molasses", "Erythritol With Monk Fruit", "Sweetener With Stevia", "Sweeteners With Stevia",
+        "Sugar Substitute With Stevia", "Splenda With Stevia", "Canderel With Stevia", "Truvia With Stevia", "Fructose With Sugar", "Glucose With Sugar",
+        "Dextrose With Sugar", "Sucralose With Stevia", "Xylitol With Stevia", "Allulose With Monk Fruit", "Stevia Blend With Monk Fruit", "Jaggery With Honey",
+        "Agave Nectar With Honey", "Light With Honey", "500g With Honey", "Mints With Sugar", "Cinnamon And Brown Sugar",
         "Caster And Brown Sugar", "Light And Dark Brown Sugar", "Demerara - Brown Sugar", "Rice Or Maple Syrup", "Pancake Syrup With Maple Syrup",
         "Brown Sugar And Butter",
     ])
     func aSweetenerWithAnotherStaysOne(name: String) throws {
         #expect(CategoryClassifier.categorize(name) == "Sweeteners")
         #expect(try #require(shelfLife.days(name: name, category: "Sweeteners")) >= 180)
+    }
+
+    @Test("Food cooked with its sweetener keeps for days, not as long as it does raw", arguments: [
+        "Potatoes Roasted With Brown Sugar", "Onions Roasted With Honey", "Carrots Glazed With Honey", "Apples Baked With Brown Sugar", "Pears Poached In Honey",
+        "Onions Caramelised With Brown Sugar", "Onions Caramelized With Brown Sugar",
+    ])
+    func foodCookedWithItsSweetenerKeepsForDays(name: String) throws {
+        #expect(CategoryClassifier.categorize(name) == "Produce")
+        #expect(try #require(shelfLife.days(name: name, category: "Produce")) <= 3)
+        #expect(try #require(shelfLife.days(name: name, category: "Vegetables")) <= 3)
     }
 
     @Test("Cupboard food before its sweetener isn't filed with the fresh food in its name", arguments: [
