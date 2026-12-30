@@ -1489,9 +1489,9 @@ import Foundation
         #expect(listed("bag (500g) frozen peas", qty: 2) == ["Frozen Peas 2bag"])
     }
 
-    @Test("A bracket after the pack that says how the food is sold isn't taken for its size")
+    @Test("A saved line's bracket after the pack that says how the food is sold stays with it")
     func aSavedPackKeepsItsKind() {
-        #expect(listed("bag (frozen) peas", qty: 1) == ["Bag Peas 1"])
+        #expect(listed("bag (frozen) peas", qty: 1) == ["Frozen Peas 1bag"])
     }
 
     @Test("A bottle or pack covers a spoonful of the same food, and a sachet doesn't", arguments: [
@@ -1518,7 +1518,7 @@ import Foundation
         ("1 pack each of peas and beans", "Pack Each Of Peas And Beans 1"),
         ("1 bag full of spinach", "Bag Full Of Spinach 1"),
         ("1 box of six eggs", "Box Of Six Eggs 1"),
-        ("1 pack of four salmon fillets", "Pack Of Four Salmon Fillets 1"),
+        ("1 pack of four burger buns", "Pack Of Four Burger Buns 1"),
         ("50ml pot still whiskey", "Pot Still Whiskey 50ml"),
         ("1 bottle brush", "Bottle Brush 1"),
         ("1 box cutter", "Box Cutter 1"),

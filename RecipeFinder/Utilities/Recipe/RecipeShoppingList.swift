@@ -255,17 +255,23 @@ enum SoldInPacks {
         "bag", "bottle", "box", "pack", "packet", "pot", "punnet", "sachet", "tub",
     ].flatMap { pack in [(pack, pack), (UnitConversion.countUnitPlurals[pack] ?? pack + "s", pack)] })
     /// Foods and tools whose name opens with a pack word. "Pot of noodles" is a pot of them, so an "of" says otherwise.
-    private static let foodNames = #"packs?\s+cho[iy]|bottle\s+(?:gourds?|openers?|masala)|box\s+graters?|pots?\s+(?:barley|noodles?|roasts?|stickers?|pies?|cheese|liquor|holders?|au)"#
+    private static let foodNames = #"packs?\s+cho[iy]|bottle\s+(?:gourds?|openers?|masala|brush(?:es)?)|box\s+(?:graters?|cutters?)|tub\s+gurnards?|pots?\s+(?:still|barley|noodles?|roasts?|stickers?|pies?|cheese|liquor|holders?|au)"#
+    /// Without its pack, the food is the fresh one: tuna at home would cover a packet of it, and the packet would get a day's use-by.
+    private static let freshWithoutPack = #"(?:packs?|packets?)\s[^,(]*\btuna\b|\w+\s[^,(]*\bolives\b"#
     /// What may follow a pack and not be its food: "bag or 200g spinach", "pack each of".
-    private static let notFoods = "or|and|each|per|plus|to|for|in|with|from|size|about|approx|approximately|x|containing|weighing|full of|six|eight|ten|twelve"
+    private static let notFoods = "or|and|each|per|plus|to|for|in|with|from|size|about|approx|approximately|x|containing|weighing|full of|two|three|four|five|six|seven|eight|nine|ten|twelve"
     /// Nobody measures a pack by the spoon or cup: "2 tbsp bottle masala" is a spice mix.
     private static let packSizeUnits: Set<String> = ["g", "kg", "oz", "lbs", "ml", "cl", "dl", "l"]
 
+    /// Buns and eggs come in a "4 pack" or more; "2 pack bacon" is two packs.
+    private static let fewestInAPack = 4.0
+
     private static let opening: NSRegularExpression? = {
         let words = packs.keys.sorted().joined(separator: "|")
+        // A bracket with a number is the pack's size; "(frozen)" says which food, so it's kept.
         // "++" and "?+" never give back what they read, or the "of" would be taken for the food.
-        return try? NSRegularExpression(pattern: #"^\s*(?:(?:small|medium|large|big)\s+)?(?!(?:"# + foodNames + #")\b)("# + words
-            + #")\s++(?:of\s++)?+(?:\([^)]*\)\s*+)?+(?!(?:"# + notFoods + #")\b)(?=\p{L})"#, options: .caseInsensitive)
+        return try? NSRegularExpression(pattern: #"^\s*(?:(?:small|medium|large|big)\s+)?(?!(?:"# + foodNames + #")\b|"# + freshWithoutPack + #")("# + words
+            + #")\s++(?:of\s++)?+(?:\([^)\d]*\d[^)]*\)\s*+|\(([^)\d]+)\)\s*+)?+(?!(?:"# + notFoods + #")\b)(?=\p{L})"#, options: .caseInsensitive)
     }()
 
     /// 2 bags of "frozen peas" for 2 of "bags of frozen peas", and 500 g of them for 500 g of "bag frozen peas"; "8 pack
@@ -277,8 +283,9 @@ enum SoldInPacks {
               let match = opening?.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)),
               let whole = Range(match.range, in: name), let word = Range(match.range(at: 1), in: name),
               let pack = packs[name[word].lowercased()] else { return ingredient }
-        let food = ingredient.renamed(String(name[whole.upperBound...]))
-        let isPackOfMany = ingredient.baseQuantity > 1 && name[word].lowercased() == "pack"
+        let kind = Range(match.range(at: 2), in: name).map { name[$0] + " " } ?? ""
+        let food = ingredient.renamed(kind + name[whole.upperBound...])
+        let isPackOfMany = ingredient.baseQuantity >= fewestInAPack && name[word].lowercased() == "pack"
         return hasNoUnit && ingredient.baseQuantity > 0 && !isPackOfMany ? food.withAmount(ingredient.baseQuantity, unit: pack) : food
     }
 }
@@ -708,6 +715,8 @@ private enum GarlicSwap {
 enum SpoonfulCover {
     private static let measuredUnits: Set<String> = [
         "g", "kg", "oz", "lbs", "ml", "cl", "dl", "l", "cup", "fl oz", "pt", "qt", "gal",
+        // Not a sachet: it holds a spoonful or two.
+        "bag", "bottle", "box", "pack", "packet", "pot", "tub",
     ]
     private static let aisles: Set<String> = [
         "Oils & Fats", "Sweeteners", "Baking Supplies", "Grains & Pasta", "Bakery", "Dairy & Eggs", "Sauces & Condiments",
