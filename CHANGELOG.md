@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Yogurt with brown sugar keeps like yogurt · 3a549bfb
+- For you: fresh food named with its sugar, honey or syrup, such as yogurt with brown sugar, carrots and brown sugar or crumpets with maple syrup, now gets the food's own use-by of days or weeks At home.
+- Behind the build: we compared the old and new code on 1,283 names, and two reviews caught brown sugar with a note such as "organic" losing its long date before it shipped.
+
 ## 2026-12-30 · Honey yogurt sits with the yogurt · d16e94a7
 - For you: honey yogurt, honey milk, honey roast carrot soup and honey glazed chipolatas now go in the food's own aisle on Groceries, skyr, quark, fromage frais, crumpets and pigs in blankets have an aisle too, and each gets a use-by of days At home.
 - Behind the build: we compared the old and new code on 16,709 names, and two reviews caught honey to go on crumpets being filed with the crumpets before it shipped.
