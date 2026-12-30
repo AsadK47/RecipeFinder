@@ -1207,6 +1207,8 @@ struct ShelfLifeTests {
         ("Lemon Drizzle With Sugar", "Lemon Drizzle"), ("Apple Crumble Topping With Brown Sugar", "Apple Crumble Topping"),
         ("Strawberry Shortcake With Sugar", "Strawberry Shortcake"), ("Lemon Mousse With Sugar", "Lemon Mousse"), ("Lemon Tiramisu With Sugar", "Lemon Tiramisu"),
         ("Apple Crumble Made With Brown Sugar", "Apple Crumble"), ("Apple Crumble - With Brown Sugar", "Apple Crumble"), ("Apple Crumble, With Brown Sugar", "Apple Crumble"),
+        ("Apple Crumble - Made With Brown Sugar", "Apple Crumble"), ("Apple Crumble 500g Made With Honey", "Apple Crumble"),
+        ("Apple Crumble Toppings With Brown Sugar", "Apple Crumble Toppings"),
         ("Bread - With Honey", "Bread"), ("Apple And Clementine With Honey", "Apple And Clementine"), ("Apple And Quince With Honey", "Apple And Quince"),
     ] as [(String, String)])
     func foodBeforeItsSweetenerFilesAsTheFood(name: String, food: String) throws {
@@ -1266,7 +1268,7 @@ struct ShelfLifeTests {
         "Acacia - Honey", "Manuka, Honey", "Clementine - Honey", "Silver Spoon, Brown Sugar", "Vanilla And Sugar", "Cocoa And Sugar", "Pancake Mix, Sugar",
         "Waffle & Pancake Maple Syrup", "Porridge & Toast Honey", "Rhubarb & Ginger Honey", "Rhubarb And Vanilla Sugar",
         "For The Crumble: Demerara Sugar", "For The Pancakes - Maple Syrup", "For The Custard, Caster Sugar", "Crumble: 75g Brown Sugar",
-        "Lemon Drizzle - Honey", "Topping, Brown Sugar",
+        "Lemon Drizzle - Honey", "Topping, Brown Sugar", "Coconut Sugar Made With Coconut", "Apple Honey Made With Apples", "Honey - With Lemon",
         "Honey: Orange Blossom", "Sugar; Brown", "Coconut: Brown Sugar", "Honey With Honeycomb", "Honeycomb With Honey",
         "Jam Sugar With Pectin", "Icing Sugar With Cornflour", "Brown Sugar With Molasses", "Erythritol With Monk Fruit", "Sweetener With Stevia", "Sweeteners With Stevia",
         "Sugar Substitute With Stevia", "Splenda With Stevia", "Canderel With Stevia", "Truvia With Stevia", "Fructose With Sugar", "Glucose With Sugar",
