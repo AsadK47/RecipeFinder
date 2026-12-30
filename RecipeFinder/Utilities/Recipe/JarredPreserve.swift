@@ -3,14 +3,14 @@ import Foundation
 /// Fruit and vegetables cooked down to keep in a jar: "strawberry jam", "mango chutney", "lemon curd", "apple butter". They
 /// file with the sauces and keep for months, where the fruit alone keeps for days. Every list is closed, because a wrong long
 /// date is the danger: "homemade strawberry jam", "coconut chutney" and "strawberries and raspberry jam" aren't one.
-enum FruitPreserve {
+enum JarredPreserve {
     case jam, chutney, curd, butter
 
     /// The shelf-life table's name for it: curd and fruit butter have no row there, so they take jam's, the shorter one.
     var shelfLifeName: String { self == .chutney ? "chutney" : "jam" }
 
     /// The preserves `line` names ("apricot jam or marmalade"); empty when any word of it isn't known to leave it a shop's jar.
-    static func named(in line: String) -> Set<FruitPreserve> {
+    static func named(in line: String) -> Set<JarredPreserve> {
         let parts = segments(of: line)
         guard let food = parts.first, madeWords.isDisjoint(with: food.use), parts.dropFirst().allSatisfy({ part in
             madeWords.isDisjoint(with: part.use) && part.words.allSatisfy { noteWords.contains($0) || $0.first?.isNumber == true }
@@ -64,13 +64,13 @@ enum FruitPreserve {
     }
 
     /// Read backwards: a part with no preserve of its own flavours the one after it ("lemon and lime curd").
-    private static func preserves(inFood text: String) -> Set<FruitPreserve> {
+    private static func preserves(inFood text: String) -> Set<JarredPreserve> {
         // Any sign may join two foods ("strawberries - raspberry jam"), and splitting into words would drop it.
         let parts = text.trimmingCharacters(in: .whitespaces.union(.punctuationCharacters))
             .replacingOccurrences(of: #"[^\p{L}\p{N}\s'’-]|\s-+\s|\b(?:and|or)\b"#, with: "\n", options: .regularExpression)
             .components(separatedBy: "\n").map { IngredientWordMatcher.words(in: $0) }
-        var found: Set<FruitPreserve> = []
-        var kind: FruitPreserve?
+        var found: Set<JarredPreserve> = []
+        var kind: JarredPreserve?
         var flavours: Set<String> = []
         for part in parts.reversed() {
             let own = part.last.flatMap { kinds[$0] }
@@ -128,7 +128,7 @@ enum FruitPreserve {
 
     // MARK: - Words
 
-    private static let kinds: [String: FruitPreserve] = [
+    private static let kinds: [String: JarredPreserve] = [
         "jam": .jam, "jams": .jam, "marmalade": .jam, "marmalades": .jam, "conserve": .jam, "conserves": .jam,
         "preserve": .jam, "preserves": .jam, "chutney": .chutney, "chutneys": .chutney, "curd": .curd, "butter": .butter,
     ]

@@ -675,7 +675,7 @@ struct CategoryClassifierSpecificityTests {
         ("strawberry jam, custard", "Produce"), ("lime curd (dahi)", "Produce"), ("jam and butter", "Oils & Fats"),
         ("mango chutney and curd", "Produce"),
     ] as [(String, String)])
-    func notAFruitPreserve(name: String, expected: String) {
+    func notAJarredPreserve(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
 }
