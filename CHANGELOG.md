@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · A packet of tuna stays a packet of tuna · 1bb841b5
+- For you: Groceries keeps "Packet Tuna" and "Pot Olives" apart from the fresh ones in your kitchen, and a bottle of oil or pack of butter on the list covers the spoonfuls other recipes need.
+- Behind the build: two more reviews of yesterday's change found these cases, and we compared three versions of the code on 3,966 lines.
+
 ## 2026-12-29 · A bag of frozen peas lists as Frozen Peas · 34a8d973
 - For you: a line such as "1 bag of frozen peas", "2 packs bacon" or "1 punnet strawberries" now goes on Groceries as the food with its packs beside it, so bags from several recipes add up on one line.
 - Behind the build: we compared the old and new code on 8,626 lines, and two reviews caught a jar of garlic being listed as fresh cloves before it shipped.
