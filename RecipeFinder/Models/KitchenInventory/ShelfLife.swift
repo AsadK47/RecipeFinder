@@ -81,7 +81,7 @@ struct ShelfLife: Sendable {
     private func compute(name: String, category: String) -> Int? {
         if category == "Frozen" || IngredientWordMatcher.words(in: name.nameKey).contains("frozen") { return nil }
         // "Honey glazed ham" was filed with the honey before, and would keep its year.
-        if category == "Sweeteners", case let aisle = CategoryClassifier.categorize(name), CategoryClassifier.freshMeatAndFishAisles.contains(aisle) {
+        if category == "Sweeteners", let aisle = CategoryClassifier.sweetenedFreshAisle(name) {
             return compute(name: name, category: aisle)
         }
         // Its fruit would answer for it: "strawberry jam" isn't the punnet's three days.
@@ -270,6 +270,8 @@ struct ShelfLife: Sendable {
     private static let driedFoodWords = IngredientDescriptors.cuts.union(SoldDried.pieces).union([
         "bag", "chips", "extra", "g", "golden", "jumbo", "kg", "large", "medium", "mixed", "natural", "organic", "pack", "pitted",
         "plain", "red", "seedless", "small", "soft", "sour", "stoned", "sweetened", "unsweetened", "whole", "wild",
+        // What it's sweetened with: "honey dried mango", "dried cranberries with sugar".
+        "honey", "sugar",
     ])
     private static let driedFoodNames = fruitSoldDried.union(alwaysDried).union(mushroomsSoldDried)
 
@@ -288,7 +290,7 @@ struct ShelfLife: Sendable {
             && IngredientWordMatcher.words(in: noted[0]).allSatisfy { !IngredientDescriptors.cuts.contains($0) && $0 != "and" }
             && !noted[0].hasSuffix("&")
         var foods: Set<String> = []
-        for part in parts(isDriedByNote ? "dried " + noted[0] : name, splitBy: #"[,;/&+()]|\b(?:and|or)\b"#) {
+        for part in parts(isDriedByNote ? "dried " + noted[0] : name, splitBy: #"[,;/&+()]|\b(?:and|or|with(?=\s+(?:honey|sugar)$))\b"#) {
             let named = IngredientWordMatcher.words(in: part)
                 .filter { !driedFoodWords.contains($0) && $0.first?.isNumber != true }.map(EnglishPlural.singular)
             // A cut or an amount on its own: "dried apricots, chopped".
