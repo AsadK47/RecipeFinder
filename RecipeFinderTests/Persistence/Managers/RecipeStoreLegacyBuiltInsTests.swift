@@ -38,13 +38,13 @@ struct RecipeStoreLegacyBuiltInsTests {
         id: curry.id, name: "Mum's Chickpea Curry", ingredients: TestFixtures.ingredients(["chickpeas"]),
         instructions: ["Cook it."], isSampleRecipe: true)
 
-    /// A copy as the old seeding left it: a shipped name, old text and a random id.
-    /// `legacy` as saved, so the pass knows its text.
+    /// The fingerprints of what `legacy(_:)` makes, so the pass knows its text.
     nonisolated private static let seeded = Set(["Chickpea Curry", "mum's  chickpea curry", "Mum's Chickpea Curry"].map {
         LegacySeedText.fingerprint(of: TestFixtures.recipe(
             name: $0, ingredients: TestFixtures.ingredients(["tin of chickpeas"]), instructions: ["Old method."]))
     })
 
+    /// A copy as the old seeding left it: a shipped name, old text and a random id.
     private func legacy(_ name: String = curry.name, cooks: Int = 0, last: Date? = nil) -> RecipeModel {
         TestFixtures.recipe(
             name: name, ingredients: TestFixtures.ingredients(["tin of chickpeas"]), instructions: ["Old method."],
@@ -119,6 +119,23 @@ struct RecipeStoreLegacyBuiltInsTests {
         #expect(recipe.photoNames == ["RecipeImages/first_g1.jpg", "RecipeImages/first.jpg"])
     }
 
+    @Test("cooks another device already folded in aren't counted twice, and a recipe the cook added stays theirs")
+    func foldedCooksCountOnce() async throws {
+        let install = Install()
+        let cooked = Date(timeIntervalSince1970: 1_795_000_000)
+        var bundled = Self.curry
+        bundled.cookCount = 5
+        bundled.lastCookedAt = cooked
+        bundled.isSampleRecipe = false
+        #expect(await install.persistence.seedRecipes([bundled, legacy(cooks: 2, last: cooked)]))
+
+        await move(install.store(), install)
+
+        let stored = await install.persistence.fetchRecipesAsync()
+        #expect(stored.map(\.cookCount) == [5])
+        #expect(stored.first?.isSampleRecipe == false)
+    }
+
     @Test("the cook's hero photo is kept, a web picture isn't")
     func heroOfTheCookIsKept() async throws {
         for (hero, kept) in [("RecipeImages/mine.jpg", "RecipeImages/mine.jpg"), ("https://example.com/a.jpg", "")] {
@@ -174,7 +191,23 @@ struct RecipeStoreLegacyBuiltInsTests {
             let stored = await install.persistence.fetchRecipesAsync()
             #expect(stored.map(\.id) == [Self.curry.id])
             #expect(stored.first?.instructions == ["Old method.", "Add my chutney."])
+            // Counted as edited, so it still shows when the bundled recipe has no picture.
+            #expect(install.storage.decodable([UUID].self, forKey: RecipeStore.editedSampleIDsKey) == [Self.curry.id])
         }
+    }
+
+    @Test("a diet flag or an ingredient group the cook added makes the text theirs")
+    func dietFlagOrGroupIsAnEdit() {
+        let untouched = legacy()
+        var flagged = untouched
+        flagged.dietaryInfo.isVegan = true
+        var grouped = untouched
+        grouped.ingredients = untouched.ingredients.map {
+            Ingredient(baseQuantity: $0.baseQuantity, unit: $0.unit, name: $0.writtenName, section: "For the sauce")
+        }
+        #expect(LegacySeedText.isUntouched(untouched, seeded: Self.seeded))
+        #expect(!LegacySeedText.isUntouched(flagged, seeded: Self.seeded))
+        #expect(!LegacySeedText.isUntouched(grouped, seeded: Self.seeded))
     }
 
     @Test("a copy the old repair never flagged moves while its text is untouched")
@@ -373,9 +406,15 @@ struct RecipeStoreLegacyBuiltInsTests {
         let drawn = try #require(bundled.first { BundledRecipeArt.reference(for: $0.id) != nil })
         #expect(hidden.id != favourite.id)
         let install = Install()
-        var liked = legacy(favourite.name)
+        // Today's text under a random id: shipped, so not the cook's own.
+        func copy(of recipe: RecipeModel) -> RecipeModel {
+            var copy = recipe
+            copy.id = UUID()
+            return copy
+        }
+        var liked = copy(of: favourite)
         liked.isFavorite = true
-        #expect(await install.persistence.seedRecipes([legacy(hidden.name), liked, legacy(drawn.name)]))
+        #expect(await install.persistence.seedRecipes([copy(of: hidden), liked, copy(of: drawn)]))
 
         let store = try await launch(install)
 
