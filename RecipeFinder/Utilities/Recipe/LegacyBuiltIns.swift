@@ -105,7 +105,7 @@ enum LegacyBuiltIns {
         func sum(_ counts: [Int]) -> Int {
             counts.reduce(0) { min($0 + min(max($1, 0), Int(Int32.max)), Int(Int32.max)) }
         }
-        let sameMoment = Dictionary(grouping: copies) { $0.lastCookedAt?.timeIntervalSince1970.rounded(.down) }
+        let sameMoment = Dictionary(grouping: copies) { $0.lastCookedAt?.timeIntervalSince1970 }
         return sum(sameMoment.map { cookedAt, copies in
             let counts = copies.map(\.cookCount)
             return cookedAt == nil ? sum(counts) : counts.max() ?? 0

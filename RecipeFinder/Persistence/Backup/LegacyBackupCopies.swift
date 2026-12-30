@@ -30,7 +30,7 @@ struct LegacyBackupCopies {
         let bundled = current()
         let fingerprints = seeded()
         // An unreadable bundle can't say which copies are legacy.
-        guard !bundled.isEmpty, !fingerprints.isEmpty else { return unmoved }
+        guard !bundled.isEmpty, !fingerprints.isEmpty, bundled.isEmpty else { return unmoved }
         let shippedIDs = Set((bundled + SeedRecipeProvider.recipes).map(\.id))
         let held = library.ids
         var foldable = backup.filter { recipe in
