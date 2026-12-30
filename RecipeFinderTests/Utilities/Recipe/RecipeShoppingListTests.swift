@@ -1463,11 +1463,19 @@ import Foundation
         // A pack of eight, not eight packs.
         ("8 pack burger buns", "Burger Buns 8"),
         ("12 pack eggs", "Eggs 12"),
+        ("4 pack of naan", "Naan 4"),
+        // Too few to be a pack of that many.
+        ("2 pack bacon", "Bacon 2pack"),
+        ("1.5 pack bacon", "Bacon 2pack"),
         // The weight says how much, so the pack isn't needed.
         ("500g bag frozen peas", "Frozen Peas 500g"),
         ("300ml pot double cream", "Double Cream 300ml"),
         ("2 x 400g bags frozen peas", "Frozen Peas 800g"),
         ("1 400g packet spaghetti", "Spaghetti 400g"),
+        ("2kg bag potatoes", "Potatoes 2kg"),
+        ("8 oz tub cream cheese", "Cream Cheese 8oz"),
+        ("2 lb bag carrots", "Carrots 2lbs"),
+        ("1 l bottle lemonade", "Lemonade 1l"),
         // No amount: one is enough.
         ("box of shortcrust pastry", "Shortcrust Pastry 1"),
     ] as [(String, String)])
@@ -1479,6 +1487,22 @@ import Foundation
     @Test("A saved line's bracket after the pack is its size")
     func aSavedPackKeepsNoSize() {
         #expect(listed("bag (500g) frozen peas", qty: 2) == ["Frozen Peas 2bag"])
+    }
+
+    @Test("A bracket after the pack that says how the food is sold isn't taken for its size")
+    func aSavedPackKeepsItsKind() {
+        #expect(listed("bag (frozen) peas", qty: 1) == ["Bag Peas 1"])
+    }
+
+    @Test("A bottle or pack covers a spoonful of the same food, and a sachet doesn't", arguments: [
+        ("bottle", "vegetable oil", true), ("pack", "butter", true), ("bag", "sugar", true), ("sachet", "sugar", false),
+    ] as [(String, String, Bool)])
+    func aPackCoversASpoonful(pack: String, food: String, isCovered: Bool) {
+        let bought = RecipeShoppingList.items(from: ing("\(pack) \(food)", qty: 1, unit: ""))
+        let items = bought.map {
+            ShoppingListModel(name: $0.name, quantity: $0.quantity, unit: $0.unit, category: CategoryClassifier.categorize($0.name))
+        }
+        #expect(SpoonfulCover.foods(in: items) == (isCovered ? [IngredientNormalizer.strictFoodKey(food)] : []))
     }
 
     @Test("A pack word that's part of the food, or stands with no food, stays", arguments: [
@@ -1494,9 +1518,20 @@ import Foundation
         ("1 pack each of peas and beans", "Pack Each Of Peas And Beans 1"),
         ("1 bag full of spinach", "Bag Full Of Spinach 1"),
         ("1 box of six eggs", "Box Of Six Eggs 1"),
+        ("1 pack of four salmon fillets", "Pack Of Four Salmon Fillets 1"),
+        ("50ml pot still whiskey", "Pot Still Whiskey 50ml"),
+        ("1 bottle brush", "Bottle Brush 1"),
+        ("1 box cutter", "Box Cutter 1"),
+        ("1 tub gurnard", "Tub Gurnard 1"),
+        // Tuna and olives alone are the fresh ones, which last days and would hide the packet when at home.
+        ("1 packet tuna", "Packet Tuna 1"),
+        ("1 pack of tuna", "Pack Of Tuna 1"),
+        ("1 pot olives", "Pot Olives 1"),
+        ("1 tub of green olives", "Tub Of Green Olives 1"),
         // Nobody measures a pack by the spoon or cup.
         ("2 tbsp bottle masala", "Bottle Masala 1"),
         ("2 cups pot liquor", "Pot Liquor 2cup"),
+        ("1 cup tub yoghurt", "Tub Yoghurt 1cup"),
         // These say how it's kept: a jar of olives isn't the fresh ones at home, and lasts a year.
         ("1 jar of olives", "Jar Of Olives 1"),
         ("200g jar garlic", "Jar Garlic 200g"),
