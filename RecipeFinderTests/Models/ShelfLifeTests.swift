@@ -1121,6 +1121,39 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: "Sweeteners")) <= 21, "put away under Sweeteners before")
     }
 
+    @Test("Yogurt, skyr, quark, kefir and milk flavoured with fruit, spice or nuts file with the dairy and keep a week", arguments: [
+        "Strawberry Yogurt", "strawberry yoghurt", "Peach Yogurt 500g", "Cherry Yogurts 4 x 100g", "Strawberry Yogurt Pot", "Coconut Yoghurt, to serve",
+        "Mango Skyr", "Strawberry Quark", "Strawberry Kefir", "Cherry Labneh", "Peanut Butter Fromage Frais", "Lemon Buttermilk",
+        "Cinnamon Yogurt", "Coffee Yogurt", "Hazelnut Yogurt", "Peanut Butter Yogurt", "Vanilla Bean Yogurt", "Coconut Cream Yogurt", "Mint Yogurt",
+        "Apple and Cinnamon Yogurt", "Strawberry & Banana Yogurt", "strawberry or peach yogurt", "Mango and Passionfruit Yogurt",
+        "Lemon and Ginger Yogurt", "Strawberry Yogurt with Granola", "Coconut Yogurt (dairy free)",
+        "Banana Milk", "Strawberry Milk 1 litre", "Cashew Milk", "Hazelnut Milk", "Goat Milk", "Goat's Milk Yogurt",
+    ])
+    func flavouredDairyKeepsAWeek(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(shelfLife.days(name: name, category: "Dairy & Eggs") == 7)
+    }
+
+    @Test("Food beside yogurt or milk, and food named after them, files and keeps as before", arguments: [
+        ("strawberries and yogurt", "Produce", 3), ("strawberry & yogurt", "Produce", 3), ("strawberries and vanilla yogurt", "Produce", 3),
+        ("cucumber and mint yogurt", "Herbs & Fresh Spices", 3), ("strawberries in yogurt", "Produce", 3), ("strawberry - yogurt", "Produce", 3),
+        ("chicken in yogurt", "Poultry", 1), ("chicken with mint yogurt", "Poultry", 1), ("lamb and yogurt", "Meat", 3), ("cod in milk", "Seafood", 1),
+        ("chicken and coconut yogurt", "Poultry", 1), ("chicken yogurt", "Poultry", 1),
+        ("coconut milk", "Canned & Jarred", 7), ("light coconut milk", "Canned & Jarred", 7), ("strawberry yogurt bar", "Produce", 3),
+    ] as [(String, String, Int)])
+    func foodBesideDairyKeepsItsDays(name: String, aisle: String, days: Int) {
+        #expect(CategoryClassifier.categorize(name) == aisle)
+        #expect(shelfLife.days(name: name, category: aisle) == days)
+    }
+
+    @Test("A flavoured yogurt filed by its flavour before keeps for days, not the flavour's months", arguments: [
+        ("Apple And Cinnamon Yogurt", "Dried Spices & Seasonings"), ("Peanut Butter Yogurt", "Legumes & Pulses"),
+        ("Hazelnut Yogurt", "Nuts & Seeds"), ("Coffee Yogurt", "Beverages"),
+    ])
+    func flavouredDairyFiledBeforeKeepsAWeek(name: String, category: String) {
+        #expect(shelfLife.days(name: name, category: category) == 7)
+    }
+
     @Test("Skyr, quark, fromage frais, crumpets, chipolatas and pigs in blankets have an aisle and keep for days", arguments: [
         ("Skyr", "Dairy & Eggs"), ("Quark", "Dairy & Eggs"), ("Fromage Frais", "Dairy & Eggs"), ("Crumpets", "Bakery"),
         ("Chipolatas", "Meat"), ("Pigs In Blankets", "Meat"),
