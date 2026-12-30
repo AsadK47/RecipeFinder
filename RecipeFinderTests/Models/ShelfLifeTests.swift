@@ -1102,11 +1102,36 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 21)
     }
 
+    @Test("Sweetened food whose name goes on, or whose aisle wasn't known, files with the food and keeps for days", arguments: [
+        ("Sugar Free Strawberry Yogurt", "Dairy & Eggs"), ("Honey Coconut Yogurt", "Dairy & Eggs"), ("Honey Cinnamon Milk", "Dairy & Eggs"),
+        ("Honey Yogurt 4 x 100g", "Dairy & Eggs"), ("Honey Milk 1 litre", "Dairy & Eggs"), ("Honey Milk 500 ml", "Dairy & Eggs"),
+        ("Honey Yogurt Multipack", "Dairy & Eggs"), ("Honey Skyr", "Dairy & Eggs"), ("Honey Quark", "Dairy & Eggs"),
+        ("Honey Fromage Frais", "Dairy & Eggs"), ("Maple Syrup Fromage Frais", "Dairy & Eggs"),
+        ("Honey Mango Chunks", "Produce"), ("Honey Apple Slices", "Produce"), ("Honey Mustard Coleslaw", "Produce"),
+        ("Honey Roast Carrot Soup", "Produce"), ("Honey Roast Parsnip Soup 600g", "Produce"), ("Honey Crumpets", "Bakery"),
+        ("Honey Glazed Chipolatas", "Meat"), ("Honey Glazed Pigs In Blankets", "Meat"), ("Maple Syrup Pigs In Blankets", "Meat"),
+    ] as [(String, String)])
+    func sweetenedFoodNamedAtLengthKeepsForDays(name: String, aisle: String) throws {
+        #expect(CategoryClassifier.categorize(name) == aisle)
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 21)
+        #expect(try #require(shelfLife.days(name: name, category: "Sweeteners")) <= 21, "put away under Sweeteners before")
+    }
+
+    @Test("Skyr, quark, fromage frais, crumpets, chipolatas and pigs in blankets have an aisle and keep for days", arguments: [
+        ("Skyr", "Dairy & Eggs"), ("Quark", "Dairy & Eggs"), ("Fromage Frais", "Dairy & Eggs"), ("Crumpets", "Bakery"),
+        ("Chipolatas", "Meat"), ("Pigs In Blankets", "Meat"),
+    ] as [(String, String)])
+    func chilledFoodHasAnAisle(name: String, aisle: String) throws {
+        #expect(CategoryClassifier.categorize(name) == aisle)
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 7)
+    }
+
     @Test("Honey, syrup or sugar named for a flower, a fruit or its use is still the sweetener", arguments: [
         "Honey", "Clear Honey", "Orange Blossom Honey", "Lemon Honey", "Manuka Honey", "Maple Syrup", "Pure Maple Syrup", "Coconut Sugar", "Date Molasses",
         "Brown Sugar Or Honey", "Honey Or Maple Syrup", "Orange Blossom Honey Or Sugar", "Honey, for the ham", "Honey To Glaze The Ham", "Honey With Lemon", "Sugar In Milk",
         "Honey Drizzled Over Salmon", "Honey (for the carrots)",
         "Date Or Maple Syrup", "Pomegranate Or Date Molasses", "Beet Or Cane Sugar",
+        "Honey 500 ml", "Honey 4 x 340g", "Maple Syrup 1 litre", "Sugar Cubes", "Honey Multipack",
     ])
     func aSweetenerStaysOne(name: String) throws {
         #expect(CategoryClassifier.categorize(name) == "Sweeteners")
@@ -1119,6 +1144,7 @@ struct ShelfLifeTests {
         "Honey Beef Jerky", "Honey Pork Rub", "Honey Ham Glaze", "Honey Chicken Seasoning", "Honey Roast Chicken Gravy", "Honey Rib Marinade",
         "Lemon And Honey Dressing", "Fig And Honey Crackers", "Apple And Honey Granola", "Milk And Honey Soap", "Sugar Free Orange",
         "No Added Sugar Apple And Blackcurrant Squash", "Honey Garlic Chicken Sauce",
+        "Honey Carrot Soup Mix", "Honey Coleslaw Dressing", "Sugar Free Tomato Soup", "Sugar Free Orange 1 litre", "Honey Milk Chocolate",
     ])
     func sweetenedCupboardFoodIsNotFresh(name: String) {
         #expect(!["Produce", "Meat", "Poultry", "Seafood", "Dairy & Eggs", "Herbs & Fresh Spices"].contains(CategoryClassifier.categorize(name)))
