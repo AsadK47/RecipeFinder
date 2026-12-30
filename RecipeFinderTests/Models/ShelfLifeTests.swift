@@ -1059,6 +1059,10 @@ struct ShelfLifeTests {
         ("Jar Salsa", "Sauces & Condiments", 365), ("Jars Of Salsa", "Sauces & Condiments", 365), ("Jar Chunky Tomato Salsa", "Sauces & Condiments", 365),
         ("Jar Pickles", "Sauces & Condiments", 365), ("Jar Of Dill Pickles", "Sauces & Condiments", 365),
         ("Jar Lime Pickle", "Sauces & Condiments", 365), ("Jar Mincemeat", "Sauces & Condiments", 180),
+        ("Small Jar Salsa", "Sauces & Condiments", 365), ("Crab Apple Jelly", "Sauces & Condiments", 180),
+        ("Crabapple Jelly", "Sauces & Condiments", 180), ("Cranberry Jelly", "Sauces & Condiments", 180), ("Jar Cranberry Mincemeat", "Sauces & Condiments", 180),
+        ("Jar Red Onion Salsa", "Sauces & Condiments", 365), ("Jar Mango Pickle", "Sauces & Condiments", 365), ("Large Jar Branston Pickle", "Sauces & Condiments", 365),
+        ("Double Concentrated Tomato Purée", "Sauces & Condiments", 365), ("Tomato Puree", "Sauces & Condiments", 365),
     ] as [(String, String, Int)])
     func jarsSpreadsAndSyrupsKeepForMonths(name: String, aisle: String, days: Int) {
         #expect(CategoryClassifier.categorize(name) == aisle)
@@ -1068,15 +1072,28 @@ struct ShelfLifeTests {
     @Test("Salsa, pickles and mincemeat that no jar holds, or that the cook made, never get a jar's months", arguments: [
         "Salsa", "Fresh Salsa", "Tomato Salsa", "Mango Salsa", "Pickles", "Mincemeat", "Beef Mincemeat", "Jar Beef Mincemeat", "Homemade Jar Salsa",
         "Fresh Jar Salsa", "Homemade Jar Pickles", "Jar Fridge Pickles", "Jar Tomatoes And Salsa", "Tomatoes And Jar Salsa", "Jar Mango Salsa", "Jar Salsa Verde",
-        "Homemade Mint Jelly", "Strawberry Jelly",
+        "Homemade Mint Jelly", "Strawberry Jelly", "Orange Jelly", "Jar Lamb Mincemeat", "Jar Prawn Pickle", "Jar Avocado Salsa",
     ])
-    func whatMayBeFreshKeepsForDays(name: String) {
+    func whatMayBeFreshGetsNoLongDate(name: String) {
         #expect((shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) ?? 0) <= 7)
+    }
+
+    @Test("Fresh food flavoured with syrup, treacle or yeast extract, or beside tomato purée, keeps its own days", arguments: [
+        "Treacle Cured Salmon", "Treacle Glazed Ham", "Treacle Bacon", "Golden Syrup Glazed Carrots", "Treacle And Eggs", "Golden Syrup And Milk",
+        "Chicken With Yeast Extract", "Treacle Sausages", "Carrots With Treacle", "Milk Or Golden Syrup", "Marmite Chicken", "Onions And Tomato Purée", "Tomatoes And Tomato Purée", "Tomato Purée Soup",
+        "Homemade Tomato Purée", "Homemade Tomato Puree", "Leftover Tomato Purée",
+    ])
+    func flavouredFreshFoodKeepsForDays(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 21)
     }
 
     @Test("A jar of salsa or pickles the cook made, or that's sold chilled, says so on the list", arguments: [
         ("1 jar homemade salsa", "Jar Homemade Salsa"), ("1 jar salsa (homemade)", "Homemade Jar Salsa"), ("1 jar salsa, chilled", "Fresh Jar Salsa"),
         ("1 jar fresh salsa", "Jar Fresh Salsa"), ("1 jar pickles (see recipe)", "Homemade Jar Pickles"), ("1 jar pickles, homemade", "Homemade Jar Pickles"),
+        ("1 jar pickles, chilled", "Fresh Jar Pickles"), ("1 jar pickles, refrigerated", "Fresh Jar Pickles"), ("1 jar mincemeat (homemade)", "Homemade Jar Mincemeat"),
+        ("1 jar pickles, from the deli", "Fresh Jar Pickles"),
+        ("1 jar pickles, made yesterday", "Homemade Jar Pickles"), ("200g tomato purée (homemade)", "Homemade Tomato Purée"),
+        ("200g fresh tomato purée", "Fresh Tomato Purée"), ("200g tomato puree (homemade)", "Homemade Tomato Puree"),
         ("1 jar redcurrant jelly (homemade)", "Homemade Redcurrant Jelly"),
     ] as [(String, String)])
     func aMadeJarSaysSoOnTheList(written: String, listed: String) throws {
