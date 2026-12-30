@@ -415,7 +415,11 @@ enum CategoryClassifier {
                     ?? (saysDriedChilli(foodWords, in: normalized) ? "Dried Spices & Seasonings" : "Produce")
             }
             // The food's own words, then the rest of the line ("besan (gram flour)", "skinless, boneless chicken").
-            return best?.category ?? mostSpecificCategory(in: lineWords) ?? meatNamedLastAisle(foodWords, in: lineWords) ?? "Other"
+            if let best { return best.category }
+            let lineCategory = mostSpecificCategory(in: lineWords)
+            // "Pancakes, maple syrup" is the pancakes.
+            if lineCategory == "Sweeteners", let food = foodSweetened(foodWords[...]), namesFoodWithNoAisle(food) { return "Other" }
+            return lineCategory ?? meatNamedLastAisle(foodWords, in: lineWords) ?? "Other"
         }
     }
 
@@ -465,7 +469,8 @@ enum CategoryClassifier {
         if let with = words.firstIndex(where: { ["with", "w"].contains($0) }) { return aisleOfFoodBeforeWith(words[..<with]) }
         let parts = partsAroundSweeteners(clause)
         guard let first = parts.first, let last = parts.last, endsInSweetener(last),
-              let food = foodSweetened(first), let named = food.last, let aisle = aisleNamedLast(in: food) else { return nil }
+              let food = foodSweetened(first), let named = food.last else { return nil }
+        guard let aisle = aisleNamedLast(in: food) else { return namesFoodWithNoAisle(food) ? categorize(food.joined(separator: " ")) : nil }
         // "Thyme - honey" is a honey, but "apples - honey" is apples. "Cinnamon and sugar" is mostly the sugar.
         let mayNameTheHoney = EnglishPlural.singular(named) == named && ["Produce", "Herbs & Fresh Spices", "Nuts & Seeds"].contains(aisle)
         return mayNameTheHoney && !food.contains("pickled") || aisle == "Dried Spices & Seasonings" ? nil : aisle
@@ -487,6 +492,13 @@ enum CategoryClassifier {
         let food = withoutSweeteners(Array(withoutSweeteningWords(withoutPack(words))))
         guard let named = food.last, !otherSweeteners.contains(EnglishPlural.singular(named)), !sweetenerNotes.isSuperset(of: food) else { return nil }
         return food
+    }
+
+    /// Asked of a closed list, because "acacia" of "acacia - honey" and "silver spoon" of "silver spoon, brown sugar" have no aisle either.
+    private static func namesFoodWithNoAisle(_ food: [String]) -> Bool {
+        guard let named = food.last else { return false }
+        let single = EnglishPlural.singular(named)
+        return dishesWithNoAisle.contains(single) || (single != named && fruitWithNoAisle.contains(single))
     }
 
     private static func aisleNamedLast(in food: [String]) -> String? {
@@ -582,6 +594,17 @@ enum CategoryClassifier {
     private static let otherSweeteners: Set<String> = [
         "allulose", "alternative", "blend", "canderel", "caster", "comb", "demerara", "dextrose", "erythritol", "fructose", "glucose", "granulated", "honeycomb",
         "icing", "jaggery", "muscovado", "nectar", "splenda", "substitute", "sucralose", "sweetener", "syrup", "truvia", "xylitol",
+    ]
+
+    /// Singular. Food filed under Other that no honey, syrup or sugar is named for.
+    private static let dishesWithNoAisle: Set<String> = [
+        "biscuit", "brioche", "brownie", "challah", "cheesecake", "churro", "cracker", "crepe", "crumble", "custard", "doughnut", "dumpling", "flapjack",
+        "fraiche", "fritter", "muesli", "pancake", "panettone", "pikelet", "pitta", "popcorn", "porridge", "pudding", "rhubarb", "teacake", "toast", "trifle",
+        "waffle",
+    ]
+    /// Singular. Fruit filed under Other that a honey may be named for, so only its plural is the fruit.
+    private static let fruitWithNoAisle: Set<String> = [
+        "blackcurrant", "clementine", "damson", "gooseberry", "quince", "redcurrant", "satsuma",
     ]
 
     /// Not the herbs: "sugar free mints" are sweets.
