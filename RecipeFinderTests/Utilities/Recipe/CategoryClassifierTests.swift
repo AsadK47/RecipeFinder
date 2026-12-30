@@ -684,6 +684,7 @@ struct CategoryClassifierSpecificityTests {
         "sundried tomato pesto", "green pesto", "red pesto", "genovese basil pesto", "chilli pesto", "good-quality basil pesto", "basil pesto, to serve", "pesto with basil",
         "basil passata", "passata with basil", "tomato and basil passata", "tomato passata with basil", "passata with garlic and herbs",
         "passata with basil, warmed", "smooth passata", "pesto", "tomato passata",
+        "red or green pesto", "chili pesto", "basil pestos",
     ])
     func flavouredPestoAndPassataAreCondiments(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Sauces & Condiments")
