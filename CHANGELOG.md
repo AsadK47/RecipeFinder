@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Apple crumble with brown sugar keeps like crumble · 4805b9bd
+- For you: a crumble, cheesecake, pancakes and more named for their fruit, such as apple crumble with brown sugar or banana pancakes with maple syrup, now sit with the food on Groceries and get the food's own use-by At home.
+- Behind the build: we compared the old and new code on 23,983 names, and none got a longer date.
+
 ## 2026-12-30 · Rhubarb and sugar keeps like rhubarb · c8a1ffa8
 - For you: rhubarb, pancakes, brioche, custard and more, typed with their sugar, honey or syrup after a comma, a dash or "and", now sit with the food on Groceries and get the food's own use-by At home.
 - Behind the build: we compared the old and new code on 7,236 names, and two reviews caught pancake and waffle syrup losing its place with the sweeteners before it shipped.
