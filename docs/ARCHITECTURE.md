@@ -207,7 +207,8 @@ text / OCR / PDF ──► RecipeTextImportRouter ──► interpreter or TextR
 - `readLibrary()` returns nil when the library can't be read; `RecipeStore` retries, keeps what is shown, and sets `couldNotReadLibrary`
   (`UnreadLibraryView`; Plan's picker and collections go through `LibraryContent`, Plan itself through `PlanWeek.Action`). A failed pull to refresh shows a toast with Try again (`refreshesLibrary()`). An unread library is never seeded. Backup reads through `wholeLibrary()`, which throws `BackupError.unreadLibrary`;
   a restore writes its recipes in one save or throws `BackupError.unsavedRecipes` with none written. A row that can't be decoded is counted
-  in `BackupExport.recipesLeftOut`, and a restore repairs it from the backup's copy (`repairedModel`).
+  in `BackupExport.recipesLeftOut`, and a restore repairs it from the backup's copy (`repairedModel`). Built-ins a
+  backup holds under a random id from before 3 Nov 2026 get their bundled ids first (`LegacyBackupCopies`).
 - `SeedRecipeProvider` holds starter recipes with fixed UUIDs. `RecipeStore.seedIfNeeded` seeds starters into an
   empty library and the bundled collection once per store file (flags `seedRecipesLoaded`, `bundledRecipesSeeded_v1`,
   tied to `seededStoreFileID`: a fresh file after `attemptStoreRecovery` seeds again).

@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Old backups find their built-in recipes · 21a120a6
+- For you: restore a backup from the app's early builds and its built-in recipes join the ones you have, bringing your cooks, favourites, ratings, plans and collections with them.
+- Behind the build: two reviews caught a recipe you had rewritten being dropped, and cooks being counted twice, before it shipped.
+
 ## 2026-12-30 · Owner #47 built-in recipes from the first builds · bbc5558a
 - For you: built-in recipes from the app's first builds now get their pictures and today's text, and keep your cooks, favourites, ratings, plans and collections. Any you rewrote keep your words.
 - Behind the build: we ran the old builds' recipe reader again to know exactly what they had saved, after two reviews caught early edits being overwritten before it shipped.
