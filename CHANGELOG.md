@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Jam and chutney keep for months · daedc408
+- For you: strawberry jam, marmalade, mango chutney, lemon curd and apple butter now sit with the sauces and get a use-by of six months to a year At home, while homemade ones say so on Groceries and keep their short date.
+- Behind the build: we compared the old and new code on 469 names, and three reviews caught fresh mango chutney being given a year's use-by before it shipped.
+
 ## 2026-12-30 · A jar of passata lists as Passata · 68df3c5f
 - For you: a line such as "1 jar passata", "2 jars of pesto" or "1 carton coconut milk" now goes on Groceries as the food with its jars or cartons beside it, passata sits with the sauces, and a jar of honey covers the spoonfuls other recipes need.
 - Behind the build: we compared the old and new code on 5,786 lines, and four reviews caught cases such as homemade passata being given a year's use-by before it shipped.

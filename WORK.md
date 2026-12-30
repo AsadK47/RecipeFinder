@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-30 (04:35 run) Seasoning lines (iiiii): jam, marmalade, chutney, lemon curd and apple butter file under Sauces & Condiments and keep for months, `agent/jam-keeps`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -17,11 +16,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+**Done 2026-12-30 (04:35 run):** jam, marmalade, chutney, lemon curd and apple butter file under Sauces & Condiments and keep 180 to 365 days, landed d518fa5b..daedc408. Check main's Build & Test and TestFlight for the landing commit. Next: Seasoning lines (jjjjj) in `docs/INBOX-EDGES.md`: "1 jar basil pesto" keeps its jar and files under Herbs & Fresh Spices with 3 days; red test first, claim on `main`. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+
 **Done 2026-12-30 (03:35 run):** "1 jar passata" lists Passata, 1 jar, under Sauces & Condiments, and so do pouches and cartons, landed 25b37d5c..68df3c5f. Check main's Build & Test and TestFlight for the landing commit, and that UI shard 2/4 runs (cancelled in setup in 52667472781). Next: Seasoning lines (iiiii) in `docs/INBOX-EDGES.md`: strawberry jam, chutney, marmalade and lemon curd At home get 3 days, since they file under Produce; red test first, claim on `main`. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
 **Done 2026-12-30 (00:35 run):** "1 packet tuna" and "1 pot olives" keep their pack, a bottle or pack covers a spoonful, "2 pack bacon" is 2 packs, landed f16a878c..1bb841b5. Check main's Build & Test and TestFlight for the landing commit. Next: Seasoning lines (aaaaa) in `docs/INBOX-EDGES.md`: "1 jar passata" lists Jar Passata under Other; the At home match and `ShelfLife` must know the pack first; red test first, claim on `main`. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too.
-
-**Done 2026-12-30 (23:35 run):** "1 bag of frozen peas" lists Frozen Peas, 1 bag, and so do boxes, packs, packets, pots, punnets, sachets, tubs and bottles, landed e3507045..34a8d973; 645d4616's Build & Test 52634896748 and TestFlight 52634896592 are green on main. Check main's Build & Test and TestFlight for the landing commit. The live privacy.html was read on 2026-12-29 and still has no Recently deleted or food preferences text. Next: Seasoning lines (aaaaa) in `docs/INBOX-EDGES.md`: "1 jar passata" lists Jar Passata under Other; the At home match and `ShelfLife` must know the pack first; red test first, claim on `main`. First re-check owner tickets and the 🚧 lines, on `agent/*` branches too.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
