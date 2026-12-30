@@ -7,12 +7,14 @@ import os
 import pathlib
 import re
 import sys
+import tempfile
 import unittest
 import urllib.error
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import asc  # noqa: E402
+import set_whats_new  # noqa: E402
 from set_whats_new import WAIT_SECONDS, ascii_notes, clean_notes, find_build, upsert_notes  # noqa: E402
 
 
@@ -219,19 +221,18 @@ class FindBuildTests(unittest.TestCase):
             return find_build(call, new_token, "app1", "714", sleep=self.clock.sleep, now=self.clock.time)
 
     def test_a_listed_build_is_found_at_once(self):
-        self.assertEqual(self.find(lambda now: [self.BUILD]), (self.BUILD, "t0"))
+        self.assertEqual(self.find(lambda now: [self.BUILD]), self.BUILD)
         self.assertEqual(self.clock.now, 0)
         self.assertIn("filter%5Bapp%5D=app1&filter%5Bversion%5D=714", self.polls[0][1])
 
     def test_a_build_listed_39_minutes_after_its_upload_is_found(self):
         """Build 714, run 52813417871: the old 20-minute wait gave up on it."""
-        build, _ = self.find(lambda now: [self.BUILD] if now >= 39 * 60 else [])
+        build = self.find(lambda now: [self.BUILD] if now >= 39 * 60 else [])
         self.assertEqual(build, self.BUILD)
 
-    def test_every_poll_signs_a_new_token_and_returns_the_last(self):
-        _, token = self.find(lambda now: [self.BUILD] if now >= 60 else [])
+    def test_every_poll_signs_a_new_token(self):
+        self.find(lambda now: [self.BUILD] if now >= 60 else [])
         self.assertEqual([t for _, _, t in self.polls], ["t0", "t1", "t2"])
-        self.assertEqual(token, "t2")
 
     def test_a_passing_failure_does_not_end_the_wait(self):
         """One 401 about 18 minutes in ended run 52594422297."""
@@ -240,7 +241,7 @@ class FindBuildTests(unittest.TestCase):
                     http.client.RemoteDisconnected("closed"), http.client.IncompleteRead(b"")]
         for failure in failures:
             with self.subTest(failure=repr(failure)):
-                build, _ = self.find(lambda now: failure if now < 60 else [self.BUILD])
+                build = self.find(lambda now: failure if now < 60 else [self.BUILD])
                 self.assertEqual(build, self.BUILD)
 
     def test_a_request_apple_will_never_accept_ends_the_wait(self):
@@ -251,13 +252,78 @@ class FindBuildTests(unittest.TestCase):
             self.assertEqual(len(self.polls), 1)
 
     def test_a_build_never_listed_ends_the_wait_at_its_limit(self):
-        self.assertEqual(self.find(lambda now: [])[0], None)
+        self.assertEqual(self.find(lambda now: []), None)
         self.assertEqual(self.clock.now, WAIT_SECONDS)
 
     def test_failing_to_the_end_ends_at_the_limit_and_names_the_failure(self):
-        self.assertEqual(self.find(lambda now: http_error(401))[0], None)
+        self.assertEqual(self.find(lambda now: http_error(401)), None)
         self.assertEqual(self.clock.now, WAIT_SECONDS)
         self.assertIn("401", self.out.getvalue())
+
+
+class MainTests(unittest.TestCase):
+    """The whole script against a fake App Store Connect that can refuse calls and list the build late."""
+    def run_main(self, listed_at=0, refuse=None):
+        """refuse(method, path, how many times this call was made) -> an HTTP code to fail with, or None."""
+        clock, signed, self.calls, self.written = FakeClock(), [], [], []
+
+        def make_token(*key):
+            signed.append(key)
+            return f"t{len(signed)}"
+
+        def call(method, url, token, body=None):
+            path = url.split("/v1/", 1)[1]
+            self.assertEqual(token, f"t{len(signed)}", f"{method} {path} used an old token")
+            self.calls.append((method, path))
+            code = refuse and refuse(method, path, self.calls.count((method, path)))
+            if code:
+                raise http_error(code)
+            if path.startswith("apps?"):
+                return {"data": [{"id": "app1", "attributes": {"primaryLocale": "en-GB"}}]}
+            if path.startswith("builds?"):
+                self.assertIn("filter%5Bapp%5D=app1&filter%5Bversion%5D=714", path)
+                return {"data": [{"id": "b714"}] if clock.now >= listed_at else []}
+            if method == "POST":
+                self.written.append((body["data"]["relationships"]["build"]["data"]["id"],
+                                     body["data"]["attributes"]["whatsNew"]))
+            return {"data": []}
+
+        self.clock = clock
+        with tempfile.NamedTemporaryFile("w", suffix=".txt") as notes:
+            notes.write("New: soup")
+            notes.flush()
+            env = {"ASC_KEY_ID": "k", "ASC_ISSUER_ID": "i", "ASC_KEY_PATH": "p", "BUILD_NUMBER": "714",
+                   "NOTES_FILE": notes.name}
+            with mock.patch.dict(os.environ, env), mock.patch.multiple(set_whats_new, call=call, make_token=make_token), \
+                    mock.patch("time.sleep", clock.sleep), mock.patch("time.time", clock.time), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                return set_whats_new.main()
+
+    def test_notes_are_written_to_a_build_listed_late(self):
+        self.assertEqual(self.run_main(listed_at=39 * 60), 0)
+        self.assertEqual(self.written, [("b714", "New: soup")])
+
+    def test_a_build_never_listed_fails_the_run(self):
+        self.assertEqual(self.run_main(listed_at=float("inf")), 1)
+        self.assertEqual(self.written, [])
+
+    def test_one_failure_before_or_after_the_wait_does_not_lose_the_notes(self):
+        for method, start in (("GET", "apps?"), ("GET", "builds/b714"), ("POST", "betaBuildLocalizations")):
+            for code in (401, 503):
+                with self.subTest(call=start, code=code):
+                    self.assertEqual(self.run_main(
+                        refuse=lambda m, p, n: code if m == method and p.startswith(start) and n == 1 else None), 0)
+                    self.assertEqual(self.written, [("b714", "New: soup")])
+
+    def test_a_key_apple_refuses_fails_within_two_minutes(self):
+        with self.assertRaises(urllib.error.HTTPError):
+            self.run_main(refuse=lambda m, p, n: 401)
+        self.assertLessEqual(self.clock.now, 120)
+
+    def test_a_write_apple_forbids_is_not_repeated(self):
+        with self.assertRaises(urllib.error.HTTPError):
+            self.run_main(refuse=lambda m, p, n: 403 if m == "POST" else None)
+        self.assertEqual(self.calls.count(("POST", "betaBuildLocalizations")), 1)
 
 
 class WorkflowTests(unittest.TestCase):
@@ -270,6 +336,12 @@ class WorkflowTests(unittest.TestCase):
     def test_the_notes_job_outlasts_the_wait(self):
         cap = int(re.search(r"\n    timeout-minutes: (\d+)", self.notes).group(1))
         self.assertGreaterEqual(cap * 60, WAIT_SECONDS + 5 * 60)
+
+    def test_the_notes_wait_for_this_runs_upload_and_build_number(self):
+        self.assertIn("\n    needs: upload\n", self.notes)
+        number = "BUILD_NUMBER: ${{ github.run_number }}"
+        self.assertIn(number, self.upload)
+        self.assertIn(number, self.notes)
 
     def test_only_the_upload_waits_its_turn(self):
         self.assertNotIn("\nconcurrency:", self.top)

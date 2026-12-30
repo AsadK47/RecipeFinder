@@ -21,6 +21,8 @@ from asc import API, call, make_token  # noqa: E402
 # timeout-minutes in testflight.yml has to stay longer than this.
 WAIT_SECONDS = 60 * 60
 POLL_SECONDS = 30
+TRIES = 4  # for a call outside the wait
+NETWORK_ERRORS = (OSError, http.client.HTTPException)  # HTTPError, URLError and timeouts are all OSErrors
 MAX_NOTES = 3900  # Apple's limit is 4000
 
 # App Store Connect refuses some symbols in whatsNew with 409 INVALID_TEXT ('✕' turned 5 builds red, run 46307844416
@@ -99,24 +101,40 @@ def _upsert(call_fn, build_id: str, locale: str, notes: str, token: str) -> None
         patch(locs)
 
 
-def find_build(call_fn, new_token, app_id: str, build_number: str, sleep=time.sleep, now=time.time):
-    """Poll until Apple lists the build; returns (build or None at the limit, the last token signed). A failure that can
-    pass by itself is polled again: one 401 in 18 minutes of good polls ended run 52594422297."""
+def _can_pass(error: Exception) -> bool:
+    """A failure worth another try: 401 (one in 18 minutes of good polls ended run 52594422297), 429, 5xx, no reply."""
+    return not isinstance(error, urllib.error.HTTPError) or error.code in (401, 429) or error.code >= 500
+
+
+def _retrying(work):
+    for tries_left in range(TRIES - 1, -1, -1):
+        try:
+            return work()
+        except NETWORK_ERRORS as e:
+            if not tries_left or not _can_pass(e):
+                raise
+            print(f"App Store Connect call failed ({e!r}); trying again…")
+        time.sleep(POLL_SECONDS)
+
+
+def find_build(call_fn, new_token, app_id: str, build_number: str, sleep=None, now=None):
+    """Poll until Apple lists the build; returns None at the limit."""
     build_query = urllib.parse.urlencode({"filter[app]": app_id, "filter[version]": build_number, "limit": 1})
-    deadline, token = now() + WAIT_SECONDS, None
+    sleep, now = sleep or time.sleep, now or time.time  # read here, so a test's fake clock is used
+    deadline = now() + WAIT_SECONDS
     while now() < deadline:
         token = new_token()  # tokens last 10 minutes; re-sign each poll
         try:
             found = call_fn("GET", f"{API}/builds?{build_query}", token).get("data", [])
             if found:
-                return found[0], token
+                return found[0]
             print(f"Build {build_number} not in App Store Connect yet; waiting…")
-        except (OSError, http.client.HTTPException) as e:  # HTTPError, URLError and timeouts are all OSErrors
-            if isinstance(e, urllib.error.HTTPError) and e.code not in (401, 429) and e.code < 500:
+        except NETWORK_ERRORS as e:
+            if not _can_pass(e):
                 raise
             print(f"Looking for build {build_number} failed ({e!r}); trying again…")
         sleep(POLL_SECONDS)
-    return None, token
+    return None
 
 
 def main() -> int:
@@ -124,21 +142,21 @@ def main() -> int:
     notes = open(os.environ["NOTES_FILE"], encoding="utf-8").read().strip()
     build_number = os.environ["BUILD_NUMBER"]
 
-    token = make_token(*key)
     query = urllib.parse.urlencode({"filter[bundleId]": os.environ.get("BUNDLE_ID", "com.asadkhan.recipefinder")})
-    apps = call("GET", f"{API}/apps?{query}", token).get("data", [])
+    apps = _retrying(lambda: call("GET", f"{API}/apps?{query}", make_token(*key))).get("data", [])
     if not apps:
         print("App not found in App Store Connect", file=sys.stderr)
         return 1
     app = apps[0]
     locale = app.get("attributes", {}).get("primaryLocale") or "en-GB"
 
-    build, token = find_build(call, lambda: make_token(*key), app["id"], build_number)
+    build = find_build(call, lambda: make_token(*key), app["id"], build_number)
     if build is None:
         print(f"Build {build_number} never appeared; leaving What to Test empty", file=sys.stderr)
         return 1
 
-    sent = upsert_notes(call, build["id"], locale, notes, token)
+    # Safe to repeat whole: it looks for the localization before writing.
+    sent = _retrying(lambda: upsert_notes(call, build["id"], locale, notes, make_token(*key)))
     print(f"What to Test set for build {build_number} ({locale}):\n{sent}")
     return 0
 

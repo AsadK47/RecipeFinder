@@ -43,7 +43,7 @@ jobs:
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
     timeout-minutes: 45
     # One upload at a time. Not on the whole workflow: `notes` can wait an hour for Apple, and each run writes only to
-    # its own build, so the next upload needn't wait for it.
+    # its own build, so the next upload needn't wait for it (its notes then repeat the waiting run's lines).
     concurrency:
       group: testflight
       cancel-in-progress: false
