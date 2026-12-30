@@ -23,7 +23,7 @@ enum EnglishPlural {
 
     /// Words ending in "s" that are already singular (or the same either way).
     private static let invariant: Set<String> = [
-        "series", "species", "molasses", "news", "lens", "pastis", "iris", "atlas", "pancreas", "haggis",
+        "series", "species", "molasses", "news", "lens", "pastis", "iris", "atlas", "pancreas", "haggis", "clafoutis",
     ]
 
     /// Plurals no suffix rule can fold. "-ves" is listed rather than ruled: olives, cloves and chives keep their "e".
@@ -38,6 +38,6 @@ enum EnglishPlural {
         "cookie", "brownie", "smoothie", "veggie", "calorie", "toastie", "hoagie", "rotisserie", "charcuterie",
         "patisserie", "boulangerie", "goodie", "sweetie", "quiche", "brioche", "ganache", "cloche", "niche", "cache",
         "panache", "ceviche", "pierogie", "sarnie", "tattie", "buttie", "sloe", "aloe", "shoe", "oboe", "canoe",
-        "mousse", "crevasse",
+        "mousse", "crevasse", "blondie",
     ]
 }

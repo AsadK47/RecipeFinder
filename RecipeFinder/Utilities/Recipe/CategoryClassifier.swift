@@ -478,11 +478,12 @@ enum CategoryClassifier {
     /// Food with no aisle, like pancakes, gets none, because what's "with" a sweetener isn't one. nil when it's fresh only by a word that
     /// isn't the food ("corn flakes with honey"), or is mints, which are sweets.
     private static func aisleOfFoodBeforeWith(_ words: ArraySlice<String>) -> String? {
-        guard let food = foodSweetened(words) else { return nil }
+        // "Apple crumble - with brown sugar" has its dash read as "and".
+        guard let food = foodSweetened(words.last == "and" ? words.dropLast() : words) else { return nil }
         let aisle = categorize(food.joined(separator: " "))
         guard freshFoodInPackingAisles.contains(aisle) else { return aisle }
         // "Apple crumble" is filed by its fruit, and is food all the same.
-        if food.last.map(hasNoAisle) == true { return aisle }
+        if food.last.map(namesFoodBeforeWith) == true { return aisle }
         let named = aisleNamedLast(in: food)
         return named == "Herbs & Fresh Spices" ? nil : named
     }
@@ -511,6 +512,11 @@ enum CategoryClassifier {
     private static func hasNoAisle(_ named: String) -> Bool {
         let single = EnglishPlural.singular(named)
         return dishesWithNoAisle.contains(single) || (single != named && fruitWithNoAisle.contains(single))
+    }
+
+    /// What's before "with" isn't a honey's name, so "apple and quince" is the fruit. "Apple crisps" are a packet.
+    private static func namesFoodBeforeWith(_ named: String) -> Bool {
+        hasNoAisle(named) || dishesBeforeWith.contains(named) || fruitWithNoAisle.contains(named)
     }
 
     /// "2 tbsp dark brown sugar", but not "ginger honey".
@@ -607,7 +613,7 @@ enum CategoryClassifier {
 
     /// How a sweetener goes on food.
     private static let sweeteningWords: Set<String> = [
-        "baked", "caramelised", "caramelized", "coated", "covered", "drizzled", "dusted", "flavored", "flavoured", "glazed", "layered", "mixed", "poached",
+        "baked", "caramelised", "caramelized", "coated", "covered", "drizzled", "dusted", "flavored", "flavoured", "glazed", "layered", "made", "mixed", "poached",
         "roasted", "served", "sprinkled", "sweetened", "swirled", "tossed", "topped",
     ]
 
@@ -619,10 +625,13 @@ enum CategoryClassifier {
 
     /// Singular. Food filed under Other that no honey, syrup or sugar is named for.
     private static let dishesWithNoAisle: Set<String> = [
-        "biscuit", "brioche", "brownie", "challah", "cheesecake", "churro", "cracker", "crepe", "crumble", "custard", "doughnut", "dumpling", "flapjack",
-        "fraiche", "fritter", "loaf", "macaroon", "meringue", "muesli", "pancake", "panettone", "pikelet", "pitta", "popcorn", "porridge", "pudding", "rhubarb",
-        "shortbread", "stalk", "teacake", "toast", "trifle", "waffle", "wrap",
+        "biscuit", "blondie", "brioche", "brownie", "challah", "cheesecake", "churro", "clafoutis", "cobbler", "cracker", "crepe", "crumble", "custard",
+        "doughnut", "dumpling", "flapjack", "fool", "fraiche", "fritter", "galette", "loaf", "macaroon", "meringue", "mousse", "muesli", "pancake", "panettone",
+        "parfait", "pavlova", "pikelet", "pitta", "popcorn", "porridge", "posset", "pudding", "rhubarb", "roulade", "shortbread", "shortcake", "stalk",
+        "strudel", "syllabub", "teacake", "tiramisu", "toast", "trifle", "turnover", "waffle", "wrap",
     ]
+    /// As written. Food only before "with", because "drizzle - honey" and "topping, brown sugar" say what the sweetener is for.
+    private static let dishesBeforeWith: Set<String> = ["crisp", "drizzle", "topping"]
     /// Singular. Fruit filed under Other that a honey may be named for, so only its plural is the fruit.
     private static let fruitWithNoAisle: Set<String> = [
         "blackcurrant", "clementine", "damson", "gooseberry", "passionfruit", "quince", "redcurrant", "satsuma",
