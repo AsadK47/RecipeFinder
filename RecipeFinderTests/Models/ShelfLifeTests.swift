@@ -1392,7 +1392,10 @@ struct ShelfLifeTests {
         "Beef Stock Cubes", "Beef Stock Cube", "Lamb Stock Cubes", "Chicken Stock Cubes", "Vegetable Stock Cubes", "Fish Stock Cube", "Stock Cubes",
         "Beef Stock Powder", "Beef Stock Granules", "Chicken Stock Granules", "Chicken Bouillon Powder", "Beef Bouillon Cubes", "Chicken Broth Cubes",
         "Oxo Cubes", "Beef Oxo Cubes", "Low Salt Beef Stock Cubes", "Reduced-Salt Beef Stock Cubes", "Beef Or Chicken Stock Cubes",
-        "Beef Stock Cube, Crumbled", "Beef Stock Cubes (Optional)", "2 Beef Stock Cubes", "Beef Stock Cubes 80g", "Knorr Beef Stock Cubes",
+        "Beef Stock Cube, Crumbled", "Beef Stock Cubes (Optional)", "2 Beef Stock Cubes", "Beef Stock Cubes 80g", "Knorr Beef Stock Cubes", "Halal Beef Stock Cubes",
+        "Very Low Salt Beef Stock Cubes", "Crumbled Beef Stock Cube", "Box Of Beef Stock Cubes",
+        "Pork Stock Cubes", "Ham Stock Cubes", "Turkey Stock Granules", "Veal Stock Powder", "Duck Stock Cube", "Shrimp Bouillon Cube", "Goya Chicken Bouillon Cube",
+        "Mushroom Stock Cubes", "Onion Stock Cubes", "Veggie Stock Cubes", "Beef Stock Cube, Dissolved In 500 ml Boiling Water",
     ])
     func dryStockKeepsForAYear(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Sauces & Condiments")
@@ -1410,6 +1413,13 @@ struct ShelfLifeTests {
         "Beef And Stock Cubes", "Beef & Stock Cubes", "Beef, Stock Cubes", "Chicken And Beef Stock Cubes", "Chicken Thighs, Stock Cube", "Beef Or Stock Cube",
         "Beef Stock Cubes And Chicken Thighs", "Beef Cubes", "Diced Beef Cubes", "Beef Stock", "Chicken Stock", "Fresh Beef Stock", "Fresh Beef Stock Cubes",
         "Homemade Beef Stock Cubes", "Chicken Cooked In Stock Powder", "Beef Stock Cubes, Chicken Thighs", "Beef With Stock Cubes",
+        // A comma left out.
+        "500g Chicken 1 Stock Cube", "500g Beef 2 Stock Cubes", "Chicken 2 Oxo Cubes", "Chicken x 2 Stock Cubes", "Beef: 2 Stock Cubes", "Beef * Stock Cubes",
+        "Beef Of Stock Cubes", "Chicken Knorr Stock Cube", "Chicken Beef Stock Cubes",
+        "Homemade Chicken Stock Cubes", "Homemade Vegetable Stock Cubes", "Fresh Chicken Stock Cubes", "Defrosted Vegetable Stock Cubes",
+        "Beef Or Organic Stock Cubes", "Beef Or A Stock Cube", "Beef • Stock Cubes", "Beef = Stock Cubes", "Beef. Stock Cubes", "Beef–Stock Cubes",
+        "Beef - Stock Cubes", "Beef / Stock Cubes", "Beef + Stock Cubes", "Beef; Stock Cubes", "Beef Plus Stock Cubes", "Beef N Stock Cubes",
+        "Diced Beef Stock Cubes", "Chilled Beef Stock Cubes", "Leftover Beef Stock Cubes",
     ])
     func foodBesideDryStockKeepsForDays(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 7)
@@ -1417,7 +1427,8 @@ struct ShelfLifeTests {
 
     @Test("Stock cubes the cook made say so on the list, so they keep for days", arguments: [
         ("4 beef stock cubes (homemade)", "Homemade Beef Stock Cubes"), ("4 beef stock cubes, homemade", "Homemade Beef Stock Cubes"),
-        ("4 homemade beef stock cubes", "Homemade Beef Stock Cubes"),
+        ("4 homemade beef stock cubes", "Homemade Beef Stock Cubes"), ("4 chicken stock cubes (homemade)", "Homemade Chicken Stock Cubes"),
+        ("4 beef stock cubes (chilled)", "Fresh Beef Stock Cubes"), ("4 beef stock cubes, defrosted", "Fresh Beef Stock Cubes"),
     ] as [(String, String)])
     func madeStockCubesKeepForDays(written: String, listed: String) throws {
         let parsed = IngredientLineParser.parse(written)
@@ -1439,6 +1450,11 @@ struct ShelfLifeTests {
         ("400g homemade tomato sauce", "Homemade Tomato Sauce"), ("400g tomato sauce (homemade)", "Homemade Tomato Sauce"),
         ("400g leftover spaghetti sauce", "Leftover Spaghetti Sauce"), ("400g homemade marinara sauce", "Homemade Marinara Sauce"),
         ("200g homemade pizza sauce", "Homemade Pizza Sauce"), ("400g homemade tomato pasta sauce", "Homemade Tomato Pasta Sauce"),
+        ("400g homemade arrabiata sauce", "Homemade Arrabiata Sauce"), ("400g homemade tomato and basil sauce", "Homemade Tomato And Basil Sauce"),
+        ("400g homemade ragu sauce", "Homemade Ragu Sauce"),
+        ("400g homemade arrabbiata sauce", "Homemade Arrabbiata Sauce"), ("400g homemade bolognese sauce", "Homemade Bolognese Sauce"),
+        ("400g pasta sauce (homemade tomato)", "Homemade Pasta Sauce"), ("400g pasta sauce, from step 1", "Homemade Pasta Sauce"),
+        ("400g homemade pasta sauce (own-brand if short of time)", "Homemade Pasta Sauce"), ("400g mum's own pasta sauce", "Mum's Own Pasta Sauce"), ("400g carbonara sauce (homemade)", "Homemade Carbonara Sauce"),
     ] as [(String, String)])
     func aMadePastaSauceKeepsForDays(written: String, listed: String) throws {
         let parsed = IngredientLineParser.parse(written)
@@ -1448,9 +1464,25 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: line.name, category: "Sauces & Condiments") == 3)
     }
 
+    @Test("Cooked or raw food in tomato sauce isn't said to be homemade", arguments: [
+        ("200g cooked prawns in tomato sauce", "Prawns In Tomato Sauce"), ("200g raw prawns in tomato sauce", "Raw Prawns In Tomato Sauce"),
+        ("400g baked beans in tomato sauce, cooked", "Baked Beans In Tomato Sauce"),
+    ] as [(String, String)])
+    func cookedFoodInSauceKeepsItsName(written: String, listed: String) throws {
+        let parsed = IngredientLineParser.parse(written)
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: parsed.quantity, unit: parsed.unit, name: parsed.name)))
+        #expect(line.name == listed)
+    }
+
     @Test("Pasta sauce from the shop keeps its months", arguments: [
         ("400g pasta sauce", "Pasta Sauce", 365), ("400g pasta sauce (homemade or shop-bought)", "Pasta Sauce", 365),
         ("400g pasta sauce (not homemade)", "Pasta Sauce", 365), ("400g pasta sauce, plus fresh basil", "Pasta Sauce", 365),
+        ("400g pasta sauce, see recipe notes", "Pasta Sauce", 365), ("400g pasta sauce, cooked chicken", "Pasta Sauce", 365),
+        ("400g pasta sauce, plus homemade meatballs", "Pasta Sauce", 365), ("400g pasta sauce, used in step 2", "Pasta Sauce", 365),
+        ("400g pasta sauce, plus extra for the fridge", "Pasta Sauce", 365), ("400g pasta sauce (such as Rao's Homemade)", "Pasta Sauce", 365),
+        ("400g Rao's Homemade marinara sauce", "Rao's Homemade Marinara Sauce", 365), ("400g Newman's Own marinara sauce", "Newman's Own Marinara Sauce", 365),
+        ("400g Tesco own pasta sauce", "Tesco Own Pasta Sauce", 365), ("400g home-style pasta sauce", "Home-Style Pasta Sauce", 365),
+        ("400g homemade or store-bought pasta sauce", "Homemade Or Store-Bought Pasta Sauce", 365),
         ("400g own-brand pasta sauce", "Own-Brand Pasta Sauce", 365), ("100g own label pesto", "Own Label Pesto", 180),
         ("400g tomato sauce", "Tomato Sauce", 180), ("4 tbsp soy sauce", "Soy Sauce", 1095),
     ] as [(String, String, Int)])
