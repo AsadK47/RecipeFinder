@@ -927,9 +927,51 @@ struct ShelfLifeTests {
         ("Homemade Strawberry Jam", "Produce"), ("Strawberry Jam (Homemade)", "Produce"), ("Lemon Curd", "Dairy & Eggs"),
         ("Fresh Mango Chutney", "Produce"), ("Mint Chutney", "Herbs & Fresh Spices"), ("Strawberries And Raspberry Jam", "Produce"),
         ("Strawberry Jam, fresh strawberries", "Produce"), ("Coconut Chutney", "Produce"),
+        ("Green Chutney", "Produce"), ("Tomato Chutney", "Produce"), ("Mango Chutney, mixed with yoghurt", "Produce"),
+        ("Apple - Butter", "Produce"),
     ] as [(String, String)])
     func freshPreservesKeepForDays(name: String, category: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: category)) <= 14)
+    }
+
+    @Test("A preserve the cook makes says so on the list, so it keeps for days once put away", arguments: [
+        ("fresh mango chutney", "Fresh Mango Chutney"), ("mango chutney (fresh)", "Fresh Mango Chutney"),
+        ("mango chutney, freshly made", "Homemade Mango Chutney"), ("strawberry jam (homemade)", "Homemade Strawberry Jam"),
+        ("mango chutney (see recipe)", "Homemade Mango Chutney"), ("fresh lemon curd", "Fresh Lemon Curd"),
+        ("homemade strawberry jam", "Homemade Strawberry Jam"),
+    ] as [(String, String)])
+    func aMadePreserveSaysSoOnTheList(written: String, listed: String) throws {
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: 200, unit: "g", name: written)))
+        #expect(line.name == listed)
+        #expect(try #require(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name))) <= 7)
+    }
+
+    @Test("An import keeps the bracket that says a preserve is made", arguments: [
+        "200g lemon curd (homemade)", "2 tbsp strawberry jam (see recipe)", "4 tbsp mango chutney (fresh)", "100g apple butter (home-made)",
+        "1 jar strawberry jam (homemade)",
+    ])
+    func anImportedMadePreserveKeepsForDays(written: String) throws {
+        let parsed = IngredientLineParser.parse(written)
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: parsed.quantity, unit: parsed.unit, name: parsed.name)))
+        #expect(try #require(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name))) <= 7)
+    }
+
+    @Test("An import still drops any other bracket after a preserve or butter", arguments: [
+        ("2 tbsp strawberry jam (about 40g)", "strawberry jam"), ("50g butter (homemade)", "butter"),
+        ("2 tbsp strawberry jam (homemade or shop-bought)", "strawberry jam"),
+    ] as [(String, String)])
+    func anImportDropsOtherBrackets(written: String, name: String) {
+        #expect(IngredientLineParser.parse(written).name == name)
+    }
+
+    @Test("A bought preserve lists by its plain name", arguments: [
+        "strawberry jam", "strawberry jam, warmed", "strawberry jam, plus fresh strawberries", "strawberry jam (homemade or shop-bought)",
+        "strawberry jam, for homemade scones",
+    ])
+    func aBoughtPreserveKeepsItsPlainName(written: String) throws {
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: 200, unit: "g", name: written)))
+        #expect(line.name == "Strawberry Jam")
+        #expect(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name)) == 180)
     }
 
     @Test("Frozen jam gets no date")

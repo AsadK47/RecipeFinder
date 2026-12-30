@@ -78,6 +78,16 @@ import Foundation
         #expect(manager.items.isEmpty)
     }
 
+    @Test("Jam the cook makes says so, and bought jam keeps its name", arguments: [
+        ("strawberry jam (homemade)", "Strawberry Jam (Homemade)"), ("mango chutney (see recipe)", "Mango Chutney (See Recipe)"),
+        ("fresh mango chutney", "Fresh Mango Chutney"), ("strawberry jam", "Strawberry Jam"),
+    ] as [(String, String)])
+    func addIngredients_madePreserve(written: String, listed: String) {
+        let manager = makeManager()
+        manager.addIngredients(from: recipe(ingredients: [ing(written, qty: 200, unit: "g")]))
+        #expect(manager.items.map(\.name) == [listed])
+    }
+
     // MARK: - Quantity conversion
 
     @Test func addIngredients_wholeQuantity_preserved() throws {

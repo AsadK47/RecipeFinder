@@ -648,7 +648,8 @@ struct CategoryClassifierSpecificityTests {
         "caramelised onion chutney", "red onion marmalade", "chilli jam", "tomato and chilli jam", "apple & ginger chutney",
         "strawberry or raspberry jam", "apricot jam or marmalade", "lemon curd", "lemon and lime curd", "passion fruit curd",
         "apple butter", "apricot preserves", "blackcurrant jam", "strawberry jam (optional)", "jam, plus extra to serve",
-        "strawberry jam for the filling",
+        "strawberry jam for the filling", "blood orange marmalade", "shop-bought lemon curd", "strawberry conserves",
+        "raspberry jam (about 4 tbsp)", "sweet and spicy mango chutney", "strawberry jam.",
     ])
     func fruitPreservesAreCondiments(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Sauces & Condiments")
@@ -663,6 +664,14 @@ struct CategoryClassifierSpecificityTests {
         ("lemon butter", "Produce"), ("garlic butter", "Produce"), ("peanut butter", "Legumes & Pulses"),
         ("almond butter", "Nuts & Seeds"), ("frozen strawberry jam", "Frozen"),
         ("strawberry", "Produce"), ("strawberries", "Produce"),
+        ("strawberries - raspberry jam", "Produce"), ("strawberries: jam", "Produce"), ("apple - butter", "Produce"),
+        ("pears butter", "Produce"), ("mango or mango chutney", "Produce"), ("tomatoes onion chutney", "Produce"),
+        ("green mango chutney", "Produce"), ("onion tomato chutney", "Produce"), ("tomato chutney", "Produce"),
+        ("mango chutney, see recipe", "Produce"), ("strawberry jam (recipe below)", "Produce"), ("strawberry jam, leftovers", "Produce"),
+        ("strawberry jam (no-cook)", "Produce"), ("strawberry jam for scones, homemade", "Produce"),
+        ("strawberry jam if homemade", "Produce"), ("mango chutney, mixed with yoghurt", "Produce"),
+        ("strawberry jam, custard", "Produce"), ("lime curd (dahi)", "Produce"), ("jam and butter", "Oils & Fats"),
+        ("mango chutney and curd", "Produce"),
     ] as [(String, String)])
     func notAFruitPreserve(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
