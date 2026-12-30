@@ -80,6 +80,10 @@ struct ShelfLife: Sendable {
 
     private func compute(name: String, category: String) -> Int? {
         if category == "Frozen" || IngredientWordMatcher.words(in: name.nameKey).contains("frozen") { return nil }
+        // "Honey glazed ham" was filed with the honey before, and would keep its year.
+        if category == "Sweeteners", case let aisle = CategoryClassifier.categorize(name), CategoryClassifier.freshMeatAndFishAisles.contains(aisle) {
+            return compute(name: name, category: aisle)
+        }
         // Its fruit would answer for it: "strawberry jam" isn't the punnet's three days.
         let preserves = Self.preserveCategories.contains(category) ? JarredPreserve.named(in: name) : []
         let mayBeHomemade = !preserves.isDisjoint(with: JarredPreserve.sauces) && !Self.sauceCategories.contains(category)

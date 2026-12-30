@@ -399,6 +399,7 @@ enum CategoryClassifier {
             if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
             // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
             let best = mostSpecificMatch(in: foodWords)
+            if best?.category == "Sweeteners", let flavoured = freshFoodSweetened(normalized) { return flavoured }
             if let lastWord = foodWords.last, let best, best.length > 1,
                IngredientWordMatcher.matches(textWords: [lastWord], keyword: Self.lastWord(of: best.keyword)) {
                 return best.category
@@ -414,6 +415,50 @@ enum CategoryClassifier {
             // The food's own words, then the rest of the line ("besan (gram flour)", "skinless, boneless chicken").
             return best?.category ?? mostSpecificCategory(in: lineWords) ?? meatNamedLastAisle(foodWords, in: lineWords) ?? "Other"
         }
+    }
+
+    /// The aisle of the fresh food a sweetener only flavours: "honey glazed ham", "carrots with honey", "milk or maple syrup". nil when
+    /// the sweetener is what's bought ("orange blossom honey", "honey to glaze the ham"), or the food isn't fresh ("honey nut corn flakes").
+    private static func freshFoodSweetened(_ line: String) -> String? {
+        let words = IngredientWordMatcher.words(in: foodClause(of: line).replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression))
+        // What comes after "with" or "to" goes with the food, or is what it's used on.
+        let parts = words.prefix { !sweetenerUseWords.contains($0) }.split { ["and", "or"].contains($0) }.map(Array.init)
+        guard let last = parts.last?.last, !words.contains("pickled"),
+              !longLifePacks.contains(where: { IngredientWordMatcher.matches(text: line, keyword: $0) }), !lastWordRules.contains(where: { rule in
+            rule.1.contains { IngredientWordMatcher.matches(textWords: [last], keyword: $0) }
+        }) else { return nil }
+        let unsweetened = parts.map(withoutSweeteners)
+        // No honey is named for a meat, so one anywhere is the food.
+        let named = unsweetened.flatMap { $0 }
+        // Its last word is asked too, because "black pepper sausages" are filed by their two-word pepper.
+        let aisles = [mostSpecificCategory(in: named) ?? meatNamedLastAisle(named, in: named), mostSpecificCategory(in: Array(named.suffix(1)))]
+        if let aisle = aisles.compactMap({ $0 }).first(where: freshMeatAndFishAisles.contains) { return aisle }
+        return zip(parts, unsweetened).lazy.compactMap { part, rest -> String? in
+            // "Orange blossom honey" and "date molasses" end in the sweetener they name.
+            guard let end = rest.last, end == part.last, let match = mostSpecificMatch(in: rest),
+                  match.category == "Dairy & Eggs" || freshAisles.contains(match.category),
+                  IngredientWordMatcher.matches(textWords: [end], keyword: lastWord(of: match.keyword)) else { return nil }
+            return match.category
+        }.first
+    }
+
+    private static let sweetenerUseWords: Set<String> = ["with", "in", "to", "on", "over", "from", "drizzled", "mixed", "dissolved"]
+    /// Longest first, so "brown sugar" leaves no "brown".
+    private static let sweeteners = categorizationRules.filter { $0.0 == "Sweeteners" }.flatMap { $0.1 }
+        .map { IngredientWordMatcher.words(in: $0) }.sorted { $0.count > $1.count }
+
+    private static func withoutSweeteners(_ words: [String]) -> [String] {
+        var kept: [String] = []
+        var rest = words[...]
+        while let word = rest.first {
+            if let sweetener = sweeteners.first(where: { rest.starts(with: $0) }) {
+                rest = rest.dropFirst(sweetener.count)
+            } else {
+                kept.append(word)
+                rest = rest.dropFirst()
+            }
+        }
+        return kept
     }
 
     /// "Burgers" and "spare ribs" are meat when nothing else in the name has an aisle. Read only as the last word, because
