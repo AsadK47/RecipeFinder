@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Strawberry yogurt sits with the dairy · c0801235
+- For you: yogurt, skyr, quark, kefir and milk named for their flavour, such as strawberry yogurt, apple and cinnamon yogurt or hazelnut milk, now go under Dairy & Eggs on Groceries and get a use-by of a week At home.
+- Behind the build: we compared the old and new code on 41,337 names, and two reviews caught condensed and long life milk losing their months before it shipped.
+
 ## 2026-12-30 · Apple cobbler with brown sugar keeps like cobbler · b69a0c91
 - For you: cobblers, strudels, turnovers, mousses and more named for their fruit, such as apple cobbler with brown sugar or a crumble made with honey, now sit with the food on Groceries and get the food's own use-by At home.
 - Behind the build: we compared the old and new code on 4,631 names, and a second review caught coconut sugar being filed as fresh fruit before it shipped.
