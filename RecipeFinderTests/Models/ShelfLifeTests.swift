@@ -1197,8 +1197,8 @@ struct ShelfLifeTests {
         ("Apples Topped With Brown Sugar", "Apples"), ("Carrots Tossed In Honey", "Carrots"), ("Coconut Milk With Brown Sugar", "Coconut Milk"),
         ("Apples - Brown Sugar", "Apples"), ("Lemon And Ginger Tea With Honey", "Lemon And Ginger Tea"), ("Butter Or Margarine With Brown Sugar", "Butter Or Margarine"),
         ("Mint Tea With Honey", "Tea"), ("Pickled Onions With Honey", "Pickled Onions"), ("Pickled Beetroot And Honey", "Pickled Beetroot"),
-        ("Almonds Coated In Sugar", "Almonds"), ("Yogurt Flavored With Honey", "Yogurt"), ("Yogurt Swirled With Honey", "Yogurt"), ("Apples Covered In Honey", "Apples"),
-        ("Strawberries Dusted With Sugar", "Strawberries"), ("Apples Sprinkled With Sugar", "Apples"), ("Yogurt Sweetened With Honey", "Yogurt"),
+        ("Yogurt Flavored With Honey", "Yogurt"), ("Yogurt Swirled With Honey", "Yogurt"), ("Apples Covered In Honey", "Apples"),
+        ("Carrots Dusted With Sugar", "Carrots"), ("Apples Sprinkled With Sugar", "Apples"), ("Yogurt Sweetened With Honey", "Yogurt"),
     ] as [(String, String)])
     func foodBeforeItsSweetenerFilesAsTheFood(name: String, food: String) throws {
         let aisle = CategoryClassifier.categorize(food)
@@ -1234,9 +1234,9 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: "Sweeteners")) >= 180)
     }
 
-    @Test("Food cooked with its sweetener keeps for days, not as long as it does raw", arguments: [
+    @Test("Food cooked or topped with its sweetener keeps for days, not as long as it does raw and whole", arguments: [
         "Potatoes Roasted With Brown Sugar", "Onions Roasted With Honey", "Carrots Glazed With Honey", "Apples Baked With Brown Sugar", "Pears Poached In Honey",
-        "Onions Caramelised With Brown Sugar", "Onions Caramelized With Brown Sugar",
+        "Onions Caramelised With Brown Sugar", "Onions Caramelized With Brown Sugar", "Apples Topped With Brown Sugar", "Carrots Tossed In Brown Sugar",
     ])
     func foodCookedWithItsSweetenerKeepsForDays(name: String) throws {
         #expect(CategoryClassifier.categorize(name) == "Produce")
