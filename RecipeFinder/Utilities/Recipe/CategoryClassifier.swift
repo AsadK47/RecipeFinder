@@ -556,28 +556,41 @@ enum CategoryClassifier {
     static func namesFlavouredDairy(_ line: String) -> Bool {
         let clause = IngredientWordMatcher.words(in: withSignsAsAnd(foodClause(of: line)))
         let named = withoutPack(clause.prefix { !sweetenerUseWords.contains($0) })
-        guard let last = named.last, flavouredDairy.contains(last) || flavouredDairy.contains(EnglishPlural.singular(last)),
+        guard let last = named.last, namesDairy(last),
               last != "milk" || named.dropLast().last != "coconut" else { return false }
         let parts = named.dropLast().split(omittingEmptySubsequences: false) { ["and", "or"].contains($0) }
-        // Word by word, because the honey would answer for "salmon honey yogurt".
-        let isMeat = named.contains { word in
-            !word.hasPrefix("goat") && mostSpecificCategory(in: [word]).map(freshMeatAndFishAisles.contains) == true
+        // Word by word, because the honey would answer for "salmon honey yogurt". "Curried goat yogurt" is a meat, "goat's milk yogurt" isn't.
+        let flavours = named.dropLast(), goatMilkWords: Set<String> = ["goat", "goats", "s", "milk", "organic", "whole", "skimmed", "semi", "natural"]
+        let isOtherFood = !goatMilkWords.isSuperset(of: flavours) && flavours.contains { word in
+            guard let aisle = mostSpecificCategory(in: [word]) else { return false }
+            // "Strawberries milk" is a list with no comma.
+            return freshMeatAndFishAisles.contains(aisle) || EnglishPlural.singular(word) != word
         }
-        guard !isMeat, let flavour = parts.last?.last else { return false }
+        guard !isOtherFood, let flavour = parts.last?.last else { return false }
         guard parts.count > 1 else { return true }
         return namesFlavour(flavour) && parts.dropLast().allSatisfy { $0.last.map(namesFlavourBeforeAnother) == true }
     }
 
-    /// Not the "greek" of "cucumber and greek yogurt".
+    /// Whether `aisle` is the cinnamon's, for "apple and cinnamon yogurt" filed there before. "Oat milk" the cook keeps with the drinks isn't.
+    static func isFlavouredDairy(_ name: String, filedByItsFlavourIn aisle: String) -> Bool {
+        namesFlavouredDairy(name) && mostSpecificCategory(in: IngredientWordMatcher.words(in: name).filter { !namesDairy($0) }) == aisle
+    }
+
+    private static func namesDairy(_ word: String) -> Bool {
+        flavouredDairy.contains(word) || flavouredDairy.contains(EnglishPlural.singular(word))
+    }
+
+    /// Not the "plain" of "cucumber and plain yogurt".
     private static func namesFlavour(_ word: String) -> Bool {
         flavoursWithNoAisle.contains(word) || hasNoAisle(word) || fruitWithNoAisle.contains(word) || mostSpecificCategory(in: [word]) != nil
     }
 
-    /// The "apple" of "apple and cinnamon yogurt". Bought as food fruit is plural, and a fresh vegetable or herb may be food too.
+    /// The "apple" of "apple and cinnamon yogurt". Bought as food fruit is plural, and bread, rice, hummus, an avocado, a
+    /// vegetable or herb may be food too.
     private static func namesFlavourBeforeAnother(_ word: String) -> Bool {
-        guard EnglishPlural.singular(word) == word, namesFlavour(word) else { return false }
-        guard let aisle = mostSpecificCategory(in: [word]) else { return true }
-        return !freshFoodInPackingAisles.contains(aisle) || kitchenIngredientKeywords["Fruits"]?.contains(word) == true
+        guard EnglishPlural.singular(word) == word, namesFlavour(word), word != "avocado" else { return false }
+        guard let aisle = mostSpecificCategory(in: [word]) else { return word == "rhubarb" || !hasNoAisle(word) }
+        return ["Beverages", "Dried Spices & Seasonings", "Nuts & Seeds"].contains(aisle) || kitchenIngredientKeywords["Fruits"]?.contains(word) == true
     }
 
     /// "Honey yogurt" for "honey yogurt 4 x 100g".
@@ -671,7 +684,7 @@ enum CategoryClassifier {
 
     /// Singular. Dairy sold in flavours; "frais" is fromage frais.
     private static let flavouredDairy: Set<String> = ["buttermilk", "frais", "kefir", "labneh", "milk", "quark", "skyr", "yoghurt", "yogurt"]
-    private static let flavoursWithNoAisle: Set<String> = ["caramel", "chocolate", "ginger", "toffee", "vanilla"]
+    private static let flavoursWithNoAisle: Set<String> = ["caramel", "chocolate", "fruit", "ginger", "toffee", "vanilla"]
     /// Not the herbs: "sugar free mints" are sweets.
     private static let sweetenedAisles = freshMeatAndFishAisles.union(["Bakery", "Dairy & Eggs", "Produce"])
     private static let sweetenerUseWords: Set<String> = ["with", "in", "to", "over"]

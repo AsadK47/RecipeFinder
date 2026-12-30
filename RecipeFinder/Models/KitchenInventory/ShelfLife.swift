@@ -84,9 +84,8 @@ struct ShelfLife: Sendable {
         if category == "Sweeteners", let aisle = CategoryClassifier.sweetenedFoodAisle(name) {
             return compute(name: name, category: aisle)
         }
-        // "Apple and cinnamon yogurt" was filed with the cinnamon before, and would keep its year. Under the tins, it may
-        // have been bought by the can.
-        if !["Dairy & Eggs", "Canned & Jarred"].contains(category), CategoryClassifier.namesFlavouredDairy(name) { return compute(name: name, category: "Dairy & Eggs") }
+        // "Apple and cinnamon yogurt" was filed with the cinnamon before, and would keep its year.
+        if CategoryClassifier.isFlavouredDairy(name, filedByItsFlavourIn: category), category != "Dairy & Eggs" { return compute(name: name, category: "Dairy & Eggs") }
         // Its fruit would answer for it: "strawberry jam" isn't the punnet's three days.
         let preserves = Self.preserveCategories.contains(category) ? JarredPreserve.named(in: name) : []
         let mayBeHomemade = !preserves.isDisjoint(with: JarredPreserve.sauces) && !Self.sauceCategories.contains(category)
