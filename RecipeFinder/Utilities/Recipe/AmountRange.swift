@@ -1,6 +1,6 @@
 import Foundation
 
-/// "1 or 2 onions", "100-150g flour", "1 cup to 2 cups milk": an amount written as a range is read as its largest, so there's enough to buy.
+/// "1 or 2 onions", "100-150g flour", "500g to 1kg potatoes": an amount written as a range is read as its largest, so there's enough to buy.
 enum AmountRange {
     /// `line` without the lower end of a range it opens with: "1-1½ cups milk" → "1 1/2 cups milk".
     static func takingLargest(opening line: String) -> String {
@@ -20,15 +20,26 @@ enum AmountRange {
         guard let lowerText = group(1), let joiner = group(3), let upperText = group(4),
               let start = Range(match.range(at: 1), in: line)?.lowerBound, let end = Range(match.range(at: 4), in: line)?.lowerBound else { return line }
         let lowerUnit = group(2).map(canonical), upperUnit = group(5).map(canonical)
-        // "1 cup or 125g" is one amount in two measures.
-        guard lowerUnit == nil || lowerUnit == upperUnit else { return line }
-        let lower = value(lowerText, unit: upperUnit), upper = value(upperText, unit: upperUnit)
+        // "1 cup or 125g" and "450g or 1 lb" are one amount in two measures; "500g to 1kg" is a range.
+        guard let scale = scale(from: lowerUnit ?? upperUnit, to: upperUnit) else { return line }
+        let lower = value(lowerText, unit: lowerUnit ?? upperUnit) * scale, upper = value(upperText, unit: upperUnit)
         guard lower > 0, lower < upper, upper <= lower * 10 else { return line }
         // "4 - 6oz fillets", "2 - 7g sachets" and "3 - 25g chocolate bars" are a count and a size; "100 - 150g" and "1 - 1½ lb" are ranges.
         let isSpacedDash = joiner.first?.isWhitespace == true && joiner.contains(where: "-–—".contains)
         if isSpacedDash, let upperUnit, lowerUnit == nil, lower == lower.rounded(), upper == upper.rounded(),
            ["oz", "lbs"].contains(upperUnit) || (["g", "ml"].contains(upperUnit) && (upper > lower * 3 || namesPack(line[end...]))) { return line }
         return line.replacingCharacters(in: start..<end, with: "")
+    }
+
+    /// Units a cook would write one range in. Grams with pounds, or millilitres with cups, say one amount twice.
+    private static let unitFamilies: [Set<String>] = [["g", "kg"], ["oz", "lbs"], ["ml", "cl", "dl", "l"], ["tsp", "tbsp", "cup", "fl oz", "pt", "qt", "gal"]]
+
+    /// How many of `upper` one `lower` is: 0.001 from grams to kilos, nil when the two can't make a range.
+    private static func scale(from lower: String?, to upper: String?) -> Double? {
+        guard lower != upper else { return 1 }
+        guard let lower, let upper, unitFamilies.contains(where: { $0.contains(lower) && $0.contains(upper) }) else { return nil }
+        return UnitConversion.getUnitType(lower) == .weight
+            ? UnitConversion.convertWeight(value: 1, from: lower, to: upper) : UnitConversion.convertVolume(value: 1, from: lower, to: upper)
     }
 
     /// "7g sachets yeast" and "7g yeast sachets".

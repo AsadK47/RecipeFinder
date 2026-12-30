@@ -126,7 +126,7 @@ import Foundation
     @Test("A range written in two units is its largest amount, in that amount's unit", arguments: [
         ("500g to 1kg potatoes", 1, "kg", "potatoes"), ("500g-1kg potatoes", 1, "kg", "potatoes"), ("500 g – 1 kg potatoes", 1, "kg", "potatoes"),
         ("500 grams or 1 kilo potatoes", 1, "kg", "potatoes"), ("1,500 g to 2 kg beef", 2, "kg", "beef"), ("750ml-1.5l stock", 1.5, "l", "stock"),
-        ("50 cl à 1 l de lait", 1, "l", "lait"), ("8 oz to 1 lb ground beef", 1, "lbs", "ground beef"), ("12oz-1½lb ground beef", 1.5, "lbs", "ground beef"),
+        ("50 cl à 1 l de lait", 1, "l", "lait"), ("100g to 1kg potatoes", 1, "kg", "potatoes"), ("8 oz to 1 lb ground beef", 1, "lbs", "ground beef"), ("12oz-1½lb ground beef", 1.5, "lbs", "ground beef"),
         ("1 tsp to 1 tbsp chilli flakes", 1, "tbsp", "chilli flakes"), ("2 tbsp - 1/4 cup sugar", 0.25, "cup", "sugar"),
         ("about 500g to 1kg potatoes", 1, "kg", "potatoes"), ("potatoes 500g-1kg", 1, "kg", "potatoes"), ("potatoes, 500g to 1kg", 1, "kg", "potatoes"),
         // One amount in two measures, a larger amount first, or over 10 times: not a range.
