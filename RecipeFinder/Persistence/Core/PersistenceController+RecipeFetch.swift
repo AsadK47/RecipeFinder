@@ -18,7 +18,9 @@ extension PersistenceController {
     /// a backup of none, or a restore that takes the cook's recipes for missing, would lose them.
     func wholeLibrary() throws -> WholeLibrary {
         let rows = try libraryRows()
-        return WholeLibrary(recipes: rows.recipes, unreadableCount: rows.damaged.count)
+        return WholeLibrary(
+            recipes: rows.recipes, unreadableCount: rows.damaged.count,
+            unreadableIDs: Set(rows.damaged.compactMap { $0.value(forKey: RecipeKey.id) as? UUID }))
     }
 
     /// The store's rows by recipe id, the recipes read from them, and the recipes no row of which can be read. One

@@ -85,13 +85,7 @@ enum LegacyBuiltIns {
         recipe.isSampleRecipe = stored?.isSampleRecipe ?? true
         let copiesOfIt = [stored].compactMap { $0 } + folded
         recipe.isFavorite = copiesOfIt.contains(where: \.isFavorite)
-        // Two copies last cooked at the same moment hold the same cooks: another device folded one into the other already.
-        recipe.cookCount = Dictionary(grouping: copiesOfIt, by: \.lastCookedAt)
-            .map { cookedAt, copies in
-                let counts = copies.map(\.cookCount)
-                return cookedAt == nil ? counts.reduce(0, +) : counts.max() ?? 0
-            }
-            .reduce(0, +)
+        recipe.cookCount = cooks(of: copiesOfIt)
         recipe.lastCookedAt = copiesOfIt.compactMap(\.lastCookedAt).max()
         recipe.rating = copiesOfIt.map(\.rating).max() ?? 0
         recipe.tags = RecipeTagList.shown(copiesOfIt.flatMap(\.tags))
@@ -102,6 +96,20 @@ enum LegacyBuiltIns {
         recipe.photoNames = (copiesOfIt.flatMap(\.photoNames) + heroes.dropFirst())
             .filter { $0 != heroes.first && seen.insert($0).inserted }
         return Move(recipe: recipe, legacyIDs: folded.map(\.id), keepsOwnText: ownText != nil)
+    }
+
+    /// Every cook of `copies`. Two last cooked at the same moment hold the same cooks: another device, or a restored
+    /// backup, folded one into the other already. A backup writes whole seconds, so that's the same moment here.
+    private static func cooks(of copies: [RecipeModel]) -> Int {
+        // The store holds 32 bits, and a damaged backup can give any number.
+        func sum(_ counts: [Int]) -> Int {
+            counts.reduce(0) { min($0 + min(max($1, 0), Int(Int32.max)), Int(Int32.max)) }
+        }
+        let sameMoment = Dictionary(grouping: copies) { $0.lastCookedAt?.timeIntervalSince1970.rounded(.down) }
+        return sum(sameMoment.map { cookedAt, copies in
+            let counts = copies.map(\.cookCount)
+            return cookedAt == nil ? sum(counts) : counts.max() ?? 0
+        })
     }
 }
 

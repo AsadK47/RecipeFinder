@@ -40,9 +40,10 @@ import Foundation
     struct Library {
         let service: BackupService
         let shopping: ShoppingListManager
+        let storage: LocalStore
 
         init(persistence: PersistenceController) throws {
-            let storage = LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
+            storage = LocalStore(userDefaults: try #require(UserDefaults(suiteName: UUID().uuidString)))
             let badges = BadgeManager(storage: storage, badgeStore: CoreDataEarnedBadgeStore(persistence: persistence))
             shopping = ShoppingListManager(
                 storage: storage, shoppingListStore: CoreDataShoppingListStore(persistence: persistence),
@@ -61,7 +62,8 @@ import Foundation
                     storage: storage, collectionStore: CoreDataCollectionStore(persistence: persistence)),
                 streak: CookingStreakManager(
                     storage: storage, cookDateStore: CoreDataCookDateStore(persistence: persistence),
-                    reminders: CookingStreakManagerTests.FakeStreakReminderScheduler())
+                    reminders: CookingStreakManagerTests.FakeStreakReminderScheduler()),
+                storage: storage
             )
         }
     }

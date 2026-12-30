@@ -127,7 +127,8 @@ struct RecipeStoreLegacyBuiltInsTests {
         bundled.cookCount = 5
         bundled.lastCookedAt = cooked
         bundled.isSampleRecipe = false
-        #expect(await install.persistence.seedRecipes([bundled, legacy(cooks: 2, last: cooked)]))
+        // A restored backup holds the same cook without its fraction of a second.
+        #expect(await install.persistence.seedRecipes([bundled, legacy(cooks: 2, last: cooked.addingTimeInterval(0.6))]))
 
         await move(install.store(), install)
 
@@ -425,7 +426,7 @@ struct RecipeStoreLegacyBuiltInsTests {
 
     /// As the build of 9 Oct 2026 saved it (`tools/legacy-seed.py`), under a name the bundle no longer uses, so the
     /// old repair never flagged it.
-    private func realCopy() -> RecipeModel {
+    static func realCopy() -> RecipeModel {
         TestFixtures.recipe(
             name: "Ferrero rocher milkshake", category: "Main", difficulty: "Medium",
             prepTime: "10 minutes", cookingTime: "30 minutes", baseServings: 4,
@@ -440,7 +441,7 @@ struct RecipeStoreLegacyBuiltInsTests {
 
     @Test("a launch moves a real copy the old repair never flagged")
     func launchMovesARealCopy() async throws {
-        let copy = realCopy()
+        let copy = Self.realCopy()
         #expect(BundledRecipeCatalog.loadLegacySeedFingerprints().contains(LegacySeedText.fingerprint(of: copy)))
         let install = Install()
         #expect(await install.persistence.seedRecipes([copy]))

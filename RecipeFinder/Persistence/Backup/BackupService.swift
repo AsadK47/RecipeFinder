@@ -13,6 +13,11 @@ extension PersistenceController: RecipeBackupStore {}
 struct WholeLibrary {
     var recipes: [RecipeModel]
     var unreadableCount: Int
+    /// The ids of those that can't be read, for the ones that still have one.
+    var unreadableIDs: Set<UUID> = []
+
+    /// Every id the store holds, readable or not.
+    var ids: Set<UUID> { unreadableIDs.union(recipes.map(\.id)) }
 }
 
 /// A backup file's bytes, and what couldn't be read to go in it.
@@ -55,6 +60,8 @@ struct BackupService {
     private let badges: BadgeManager
     private let collections: CollectionManager
     private let streak: CookingStreakManager
+    private let legacyCopies: LegacyBackupCopies
+    private let storage: LocalStore
 
     init(
         recipeStore: RecipeBackupStore = PersistenceController.shared,
@@ -63,7 +70,9 @@ struct BackupService {
         mealPlans: MealPlanningManager = .shared,
         badges: BadgeManager = .shared,
         collections: CollectionManager = .shared,
-        streak: CookingStreakManager = .shared
+        streak: CookingStreakManager = .shared,
+        legacyCopies: LegacyBackupCopies = LegacyBackupCopies(),
+        storage: LocalStore = .shared
     ) {
         self.recipeStore = recipeStore
         self.shopping = shopping
@@ -72,6 +81,8 @@ struct BackupService {
         self.badges = badges
         self.collections = collections
         self.streak = streak
+        self.legacyCopies = legacyCopies
+        self.storage = storage
     }
 
     /// A complete snapshot of the library; throws when its recipes can't be read.
@@ -93,15 +104,27 @@ struct BackupService {
     }
 
     /// Merge an archive into the current library, non-destructively. Recipes go first: when the library can't be read
-    /// they throw, and nothing else has changed.
-    func restore(_ archive: BackupArchive, unreadableAmounts: Set<UUID> = []) throws {
-        try recipeStore.mergeRecipes(archive.recipes, unreadableAmounts: unreadableAmounts)
-        shopping.merge(archive.shoppingList)
-        kitchen.merge(items: archive.kitchenItems, inventory: archive.kitchenInventory)
-        mealPlans.merge(archive.mealPlans)
-        badges.merge(archive.badges)
-        collections.merge(archive.collections)
-        streak.merge(cookDates: archive.cookDates)
+    /// they throw, and nothing else has changed. Built-ins the backup holds under an old random id go to their bundled
+    /// recipe (`LegacyBackupCopies`), and the plans and collections of both the backup and this device follow.
+    func restore(_ backup: BackupArchive, unreadableAmounts: Set<UUID> = []) throws {
+        let movedBefore = RecipeStore.movedRecipeIDs(in: storage)
+        let moved = legacyCopies.moved(
+            in: backup.recipes, library: try recipeStore.wholeLibrary(), movedBefore: movedBefore,
+            unreadableAmounts: unreadableAmounts)
+        try recipeStore.mergeRecipes(moved.recipes, unreadableAmounts: unreadableAmounts)
+        shopping.merge(backup.shoppingList)
+        kitchen.merge(items: backup.kitchenItems, inventory: backup.kitchenInventory)
+        mealPlans.merge(backup.mealPlans)
+        badges.merge(backup.badges)
+        collections.merge(backup.collections)
+        streak.merge(cookDates: backup.cookDates)
+        guard !moved.ids.isEmpty else { return }
+        // Kept as the launch pass keeps its own: a load follows it for lists that can't be read now or arrive later.
+        RecipeStore.recordMovedRecipeIDs(movedBefore.merging(moved.ids) { _, new in new }, in: storage)
+        _ = mealPlans.followMovedRecipes(moved.ids)
+        _ = collections.followMovedRecipes(moved.ids)
+        // A built-in without a picture hides otherwise, and the cook's text with it.
+        RecipeStore.recordEditedSampleIDs(moved.editedIDs, in: storage)
     }
 
     // MARK: - File-facing convenience

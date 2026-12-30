@@ -725,8 +725,14 @@ final class RecipeStore: RecipeStoring {
     func recordEdited(_ ids: [UUID], in storage: LocalStore) {
         guard !editedSampleIDs.isSuperset(of: ids) else { return }
         editedSampleIDs.formUnion(ids)
-        storage.setEncodable(editedSampleIDs.sorted { $0.uuidString < $1.uuidString }, forKey: Self.editedSampleIDsKey)
+        Self.recordEditedSampleIDs(ids, in: storage)
         splitPictureless()
+    }
+
+    /// Adds to the stored ids alone; a store already loaded reads them at its next `load()`.
+    static func recordEditedSampleIDs(_ ids: [UUID], in storage: LocalStore) {
+        let recorded = storedEditedSampleIDs(in: storage).union(ids)
+        storage.setEncodable(recorded.sorted { $0.uuidString < $1.uuidString }, forKey: editedSampleIDsKey)
     }
 
     private static func storedEditedSampleIDs(in storage: LocalStore) -> Set<UUID> {

@@ -596,10 +596,12 @@
 		F3E9D2113046D45B008BF231 /* BackupArchiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D2103046D45B008BF231 /* BackupArchiveTests.swift */; };
 		F3E9D2FB3046D45B008BF231 /* BackupDocumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D2FA3046D45B008BF231 /* BackupDocumentTests.swift */; };
 		F3E9D21B30470E39008BF231 /* BackupMerge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D21A30470E39008BF231 /* BackupMerge.swift */; };
+		B7A41C5E20D94F3A8E6012C2 /* LegacyBackupCopies.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7A41C5E20D94F3A8E6012C1 /* LegacyBackupCopies.swift */; };
 		F3E9D21D30470E4B008BF231 /* BackupMergeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D21C30470E4B008BF231 /* BackupMergeTests.swift */; };
 		F3E9D21F3047105C008BF231 /* ManagerMergeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D21E3047105C008BF231 /* ManagerMergeTests.swift */; };
 		F3E9D221304762BF008BF231 /* BackupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D220304762BF008BF231 /* BackupService.swift */; };
 		F3E9D223304762EE008BF231 /* BackupServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D222304762EE008BF231 /* BackupServiceTests.swift */; };
+		B7A41C5E20D94F3A8E6012C4 /* LegacyBackupCopiesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7A41C5E20D94F3A8E6012C3 /* LegacyBackupCopiesTests.swift */; };
 		F3E9DAA2304762EE008BF231 /* BackupGoldenContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9DAA1304762EE008BF231 /* BackupGoldenContractTests.swift */; };
 		F3E9D22530476397008BF231 /* BackupDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D22430476396008BF231 /* BackupDocument.swift */; };
 		F3E9D22730477D84008BF231 /* RecipeImportPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D22630477D84008BF231 /* RecipeImportPipeline.swift */; };
@@ -1333,10 +1335,12 @@
 		F3E9D2103046D45B008BF231 /* BackupArchiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupArchiveTests.swift; sourceTree = "<group>"; };
 		F3E9D2FA3046D45B008BF231 /* BackupDocumentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupDocumentTests.swift; sourceTree = "<group>"; };
 		F3E9D21A30470E39008BF231 /* BackupMerge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupMerge.swift; sourceTree = "<group>"; };
+		B7A41C5E20D94F3A8E6012C1 /* LegacyBackupCopies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyBackupCopies.swift; sourceTree = "<group>"; };
 		F3E9D21C30470E4B008BF231 /* BackupMergeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupMergeTests.swift; sourceTree = "<group>"; };
 		F3E9D21E3047105C008BF231 /* ManagerMergeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagerMergeTests.swift; sourceTree = "<group>"; };
 		F3E9D220304762BF008BF231 /* BackupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupService.swift; sourceTree = "<group>"; };
 		F3E9D222304762EE008BF231 /* BackupServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupServiceTests.swift; sourceTree = "<group>"; };
+		B7A41C5E20D94F3A8E6012C3 /* LegacyBackupCopiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyBackupCopiesTests.swift; sourceTree = "<group>"; };
 		F3E9DAA1304762EE008BF231 /* BackupGoldenContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupGoldenContractTests.swift; sourceTree = "<group>"; };
 		F3E9D22430476396008BF231 /* BackupDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupDocument.swift; sourceTree = "<group>"; };
 		F3E9D22630477D84008BF231 /* RecipeImportPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeImportPipeline.swift; sourceTree = "<group>"; };
@@ -2798,6 +2802,7 @@
 			children = (
 				F3E9D20D3046D448008BF231 /* BackupArchive.swift */,
 				F3E9D21A30470E39008BF231 /* BackupMerge.swift */,
+				B7A41C5E20D94F3A8E6012C1 /* LegacyBackupCopies.swift */,
 				F3E9D220304762BF008BF231 /* BackupService.swift */,
 				F3E9D22430476396008BF231 /* BackupDocument.swift */,
 			);
@@ -2812,6 +2817,7 @@
 				F3E9D21C30470E4B008BF231 /* BackupMergeTests.swift */,
 				F3E9D21E3047105C008BF231 /* ManagerMergeTests.swift */,
 				F3E9D222304762EE008BF231 /* BackupServiceTests.swift */,
+				B7A41C5E20D94F3A8E6012C3 /* LegacyBackupCopiesTests.swift */,
 				F3E9DAA1304762EE008BF231 /* BackupGoldenContractTests.swift */,
 			);
 			path = Backup;
@@ -3388,6 +3394,7 @@
 				8C4ED3309F16CCBE317D2F61 /* KitchenAtHomeView.swift in Sources */,
 				F3E9D274304D7C87008BF231 /* RecipeTextImportRouter.swift in Sources */,
 				F3E9D21B30470E39008BF231 /* BackupMerge.swift in Sources */,
+				B7A41C5E20D94F3A8E6012C2 /* LegacyBackupCopies.swift in Sources */,
 				9E51C3922EB3DE580064B917 /* RecipeWizardView.swift in Sources */,
 				3AC1297DFD097F090C3A66D5 /* RecipeWizardView+Form.swift in Sources */,
 				9EA778FD2EB4A4B00028F064 /* OnboardingView.swift in Sources */,
@@ -3685,6 +3692,7 @@
 				F3E9D296304FF803008BF231 /* TextRecipeFixtureTests.swift in Sources */,
 				F3AEF8D7309B754900A9C5E0 /* BundledRecipeRenderAuditTests.swift in Sources */,
 				F3E9D223304762EE008BF231 /* BackupServiceTests.swift in Sources */,
+				B7A41C5E20D94F3A8E6012C4 /* LegacyBackupCopiesTests.swift in Sources */,
 				F3E9DAA2304762EE008BF231 /* BackupGoldenContractTests.swift in Sources */,
 				F3E9D249304835AA008BF231 /* SharedTextImporterTests.swift in Sources */,
 				F3E9D292304EADA3008BF231 /* IngredientLineParserTests.swift in Sources */,

@@ -50,7 +50,7 @@ import Foundation
         let service = BackupService(
             recipeStore: recipeStore, shopping: shopping,
             kitchen: kitchen, mealPlans: mealPlans, badges: badges,
-            collections: collections, streak: streak
+            collections: collections, streak: streak, storage: storage
         )
         return Harness(service: service, recipeStore: recipeStore,
                        shopping: shopping, kitchen: kitchen, mealPlans: mealPlans,
