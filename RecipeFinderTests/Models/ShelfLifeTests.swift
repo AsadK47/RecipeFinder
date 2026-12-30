@@ -1011,6 +1011,10 @@ struct ShelfLifeTests {
         ("100g basil pesto (made earlier)", "Homemade Basil Pesto"), ("100g basil pesto (from the deli counter)", "Fresh Basil Pesto"),
         ("100g basil pesto, from the chiller cabinet", "Fresh Basil Pesto"),
         ("200g mango chutney, see note on how to make", "Homemade Mango Chutney"), ("100g basil pesto (from step 1)", "Homemade Basil Pesto"),
+        ("200g pesto, made in step 2 and used in step 3", "Homemade Pesto"), ("200g pesto, used from step 1", "Homemade Pesto"),
+        ("200g pesto, see recipe notes for how to do it", "Homemade Pesto"), ("200g passata, cooked tomatoes, sieved", "Homemade Passata"),
+        ("200g leftover homemade pesto or bought", "Leftover Homemade Pesto Or Bought"), ("200g homemade or store-bought pesto", "Homemade Or Store-Bought Pesto"),
+        ("200g fresh pesto bought from the deli or market", "Fresh Pesto Bought From The Deli Or Market"),
     ] as [(String, String)])
     func aMadePestoOrPassataKeepsForDays(written: String, listed: String) throws {
         let parsed = IngredientLineParser.parse(written)
@@ -1435,6 +1439,16 @@ struct ShelfLifeTests {
         let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: parsed.quantity, unit: parsed.unit, name: parsed.name)))
         #expect(line.name == listed)
         #expect(try #require(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name))) <= 7)
+    }
+
+    @Test("The water a stock cube is dissolved in doesn't make it fresh", arguments: [
+        ("1 beef stock cube, dissolved in freshly boiled water", "Beef Stock Cube"), ("1 chicken stock cube (in 200ml fresh boiling water)", "Chicken Stock Cube"),
+    ] as [(String, String)])
+    func aDissolvedStockCubeKeepsForAYear(written: String, listed: String) throws {
+        let parsed = IngredientLineParser.parse(written)
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: parsed.quantity, unit: parsed.unit, name: parsed.name)))
+        #expect(line.name == listed)
+        #expect(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name)) == 365)
     }
 
     @Test("Stock cubes in the freezer get no date")
