@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Honey glazed ham sits with the meat · c071f95e
+- For you: food flavoured with honey, maple syrup, molasses or sugar, such as honey glazed ham, maple syrup bacon or honey roast carrots, now goes in the food's own aisle on Groceries and gets the food's own use-by of days At home.
+- Behind the build: two reviewers ran the new code against the old, and caught sugar free mints being filed with the fresh herbs before it shipped.
+
 ## 2026-12-30 · "500g-1kg potatoes" reads as 1 kg · 78b0531d
 - For you: import or type a line such as "500g to 1kg potatoes", "8 oz to 1 lb beef" or "1 tsp to 1 tbsp chilli flakes" and the recipe takes the larger amount, so Groceries lists enough to buy.
 - Behind the build: two reviews ran about 125 lines through the old and new code, and "450g or 1 lb", one amount in two measures, stays as written.
