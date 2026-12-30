@@ -264,9 +264,15 @@ enum SoldInPacks {
     /// Last words of foods sold to keep that file by what they're made of ("strawberry jam" with the strawberries), or nowhere.
     private static let preserves: Set<String> = ["butter", "chutney", "curd", "gherkin", "jam", "marmalade", "tahini"]
     /// Last words of foods that file with those but are fresh, or keep for days, when nothing says how they're sold.
-    private static let shortLived: Set<String> = ["bean", "cheese", "green", "houmous", "hummus", "mayo", "olive", "white", "yolk"]
+    private static let shortLived: Set<String> = ["bean", "cheese", "cube", "green", "houmous", "hummus", "kalamata", "mayo", "white", "yolk"]
     /// Whole names with a date of days, though "double cream" and "chicken stock" have a carton's own.
-    private static let shortLivedNames: Set<[String]> = [["broth"], ["cream"], ["stock"], ["bean", "curd"]]
+    private static let shortLivedNames: Set<[String]> = [["broth"], ["butter"], ["cream"], ["curd"], ["duck", "fat"], ["stock"]]
+    /// Curd that is tofu or cheese, not the preserve.
+    private static let freshCurds: Set<String> = ["bean", "soybean", "soy", "soya", "tofu", "cheese"]
+    /// What's made from olives and sold to keep; any other name with an olive in it may be the fresh ones ("black olive slices").
+    private static let madeFromOlives: Set<String> = ["oil", "paste", "tapenade"]
+    /// Signs that join foods, as `otherFoodOpeners` do; splitting into words would drop them.
+    private static let joiningSigns = CharacterSet(charactersIn: "&/+")
     /// Last words of foods whose plain name has an opened carton's date: days, where a jar or pouch of them keeps for months.
     private static let onlyInCartons: Set<String> = ["broth", "milk", "stock"]
     /// Words that lead to another food, or to what the food is packed in, whose aisle would answer for it ("artichokes in oil").
@@ -290,9 +296,11 @@ enum SoldInPacks {
 
     /// Whether `food` alone is what's in the `pack`, and keeps as long: pasta sauce for a jar of it, not peppers for a jar of those.
     private static func isTheSameWithout(_ pack: String, _ food: String) -> Bool {
-        let name = IngredientNormalizer.normalize(IngredientNameFormatter.extractMainName(food))
+        let written = IngredientNameFormatter.extractMainName(food)
+        let name = IngredientNormalizer.normalize(written)
         let words = IngredientWordMatcher.words(in: name).map(EnglishPlural.singular)
-        guard let last = words.last, otherFoodOpeners.isDisjoint(with: words), !shortLived.contains(last), !shortLivedNames.contains(words),
+        guard written.rangeOfCharacter(from: joiningSigns) == nil, let last = words.last, otherFoodOpeners.isDisjoint(with: words), !shortLived.contains(last), !shortLivedNames.contains(words),
+              last != "curd" || freshCurds.isDisjoint(with: words), !words.contains("olive") || madeFromOlives.contains(last),
               pack == "carton" || !onlyInCartons.contains(last) else { return false }
         let aisle = CategoryClassifier.categorize(name)
         return preserves.contains(last) || cupboardAisles.contains(aisle) || (pack == "carton" && aisle == "Dairy & Eggs")
