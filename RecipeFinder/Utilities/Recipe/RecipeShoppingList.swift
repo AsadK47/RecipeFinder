@@ -298,6 +298,8 @@ enum SoldInPacks {
     private static func isTheSameWithout(_ pack: String, _ food: String) -> Bool {
         let written = IngredientNameFormatter.extractMainName(food)
         let name = IngredientNormalizer.normalize(written)
+        // Its "and" or "with" names a flavour: "tomato and basil passata".
+        if !JarredPreserve.named(in: name).isEmpty { return true }
         let words = IngredientWordMatcher.words(in: name).map(EnglishPlural.singular)
         // The main name drops "dried", so milk at home would cover a carton of dried milk.
         guard !IngredientWordMatcher.words(in: String(food.prefix { !",(".contains($0) })).contains("dried"), written.rangeOfCharacter(from: joiningSigns) == nil, let last = words.last, otherFoodOpeners.isDisjoint(with: words), !shortLived.contains(last), !shortLivedNames.contains(words),
