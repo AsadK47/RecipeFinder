@@ -1203,17 +1203,19 @@ final class RecipeFinderScreenshotTests: XCTestCase {
     @MainActor
     private func checkFailedRefresh(_ app: XCUIApplication, shot: String) {
         let window = app.windows.firstMatch, tryAgain = app.buttons["toast.action"]
+        // Closing a badge sheet can drag the list too, which raises the toast early.
+        XCTAssertTrue(tryAgain.waitForNonExistence(timeout: 12), "\(shot): no toast should be up before the pull.")
         checkpoint(app, "before the pull: \(shot)")
         window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
             .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
         let said = tryAgain.waitForExistence(timeout: 5)
         snap(app, shot)
         guard said else { return XCTFail("\(shot): a refresh that failed should say so.") }
-        XCTAssertTrue(app.staticTexts["Couldn't refresh your recipes"].exists, "\(shot): the toast should say what failed.")
         // The tap takes the toast away, so one there 1.5 s later is a new one.
         tryAgain.tap()
         settle()
         XCTAssertTrue(tryAgain.waitForExistence(timeout: 5), "\(shot): Try again should say so when it fails again.")
+        XCTAssertTrue(app.staticTexts["Couldn't refresh your recipes"].exists, "\(shot): the toast should say what failed.")
         XCTAssertTrue(tryAgain.waitForNonExistence(timeout: 12), "\(shot): the toast should leave by itself.")
     }
 

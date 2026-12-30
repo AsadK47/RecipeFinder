@@ -54,16 +54,25 @@ private struct LibraryRefreshModifier: ViewModifier {
             .toast($failure, icon: "exclamationmark.triangle", action: (title: "Try again", perform: tryAgain))
     }
 
-    /// Lets the toast leave first (`.appGentle`, 0.4 s): a second failure would otherwise look like a tap that did nothing.
+    /// The tap takes the toast away.
     private func tryAgain() {
         Task {
-            try? await Task.sleep(for: .milliseconds(400)) // Nothing cancels this task, so it can't throw.
+            await toastLeaves()
             await refresh()
         }
     }
 
     private func refresh() async {
-        failure = nil
-        if await !recipeStore.refresh() { failure = "Couldn't refresh your recipes" }
+        if failure != nil {
+            failure = nil
+            await toastLeaves()
+        }
+        // While the library is still loading, its load says so itself if it fails (`UnreadLibraryView`).
+        if await !recipeStore.refresh(), recipeStore.reading == .read { failure = "Couldn't refresh your recipes" }
+    }
+
+    /// `.appGentle`, 0.4 s: without the gap a second failure shows the same toast, so nothing seems to have happened.
+    private func toastLeaves() async {
+        try? await Task.sleep(for: .milliseconds(400)) // Cancelled, it goes on at once.
     }
 }

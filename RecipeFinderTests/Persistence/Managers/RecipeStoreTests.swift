@@ -95,7 +95,7 @@ struct RecipeStoreTests {
         let shown = try #require(store.recipes.first?.tags)
         #expect(shown == ["Vegan", "Date Night", "Spicy"])
         // Rows and detail read the in-memory copy, so it must match a fresh load from the store.
-        await store.refresh()
+        _ = await store.refresh()
         #expect(store.recipes.first?.tags == shown)
     }
 
@@ -393,7 +393,7 @@ struct RecipeStoreTests {
         _ = store.add(makeRecipe(name: "Alpha"))
         store.recipes = []           // simulate a stale in-memory copy
 
-        await store.refresh()
+        _ = await store.refresh()
         #expect(store.recipes.contains { $0.name == "Alpha" })
     }
 

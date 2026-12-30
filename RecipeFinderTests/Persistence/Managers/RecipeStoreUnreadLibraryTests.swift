@@ -295,7 +295,7 @@ struct RecipeStoreUnreadLibraryTests {
         #expect(store.couldNotReadLibrary)
 
         reads.fail { _ in false }
-        await store.refresh()
+        _ = await store.refresh()
         try await wait { !store.isLoading }
         #expect(!store.couldNotReadLibrary)
         #expect(Set(store.recipes.map(\.id)) == [stored.id, added.id])
