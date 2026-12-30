@@ -4,16 +4,21 @@ import Foundation
 extension RecipeStore {
     static let legacyBuiltInsMovedKey = "legacyBuiltInsRekeyed_v1"
 
-    /// Old recipe id to bundled id, written before the recipes move and cleared once plans and collections follow.
-    /// They can't join the recipes' save: with iCloud sync off their kept copy in `LocalStore` replaces rows changed
-    /// behind it. Left behind by an app killed in between, it lets the next launch finish.
+    /// Old recipe id to bundled id, written before the recipes move. Plans and collections can't join the recipes'
+    /// save: with iCloud sync off their kept copy in `LocalStore` replaces rows changed behind it. Left by an app
+    /// killed in between, it lets the next launch finish; kept for good, it catches a plan or collection that arrives
+    /// later from another device under an old id.
     static let movedRecipeIDsKey = "movedLegacyBuiltInIDs"
 
-    /// Moves each legacy copy in `library` to its bundled id and returns the library as stored afterwards. With iCloud
-    /// sync on it waits until the library is whole, like `seedBundledAdditions`: a bundled copy still on its way would
-    /// add its cooks a second time. Anything left undone (a failed save, a recipe changed meanwhile, unreadable plans)
-    /// leaves the pass unmarked, and the next load carries on.
-    /// Internal so tests can run it with an isolated `storage` and stand-in bundle data.
+    /// Set with iCloud sync on once this device has held the whole library, so the next launch can run the pass.
+    static let legacyBuiltInsDueKey = "legacyBuiltInsDue"
+
+    /// Moves each legacy copy in `library` to its bundled id and returns the library as stored afterwards. It runs
+    /// while nothing is on screen yet (`isLoading`): a recipe page open meanwhile would keep the old id, and lose the
+    /// cook's Made it. With iCloud sync on it also needs this device to have held the whole library (now or on an
+    /// earlier launch), as a bundled copy still on its way would add its cooks a second time. Anything left undone (a
+    /// failed save, a recipe changed meanwhile, unreadable plans) leaves the pass unmarked, and the next launch
+    /// carries on. Internal so tests can run it with an isolated `storage` and stand-in bundle data.
     func moveLegacyBuiltIns(
         in library: [RecipeModel],
         storage: LocalStore,
@@ -21,21 +26,35 @@ extension RecipeStore {
         libraryIsWhole: Bool,
         hasICloudAccount: @escaping @Sendable () async -> Bool? = { await CloudSyncStore.hasICloudAccount() },
         current: @escaping @Sendable () -> [RecipeModel] = { BundledRecipeCatalog.load() },
-        history: @escaping @Sendable () -> [RecipeModel] = { BundledRecipeCatalog.loadHistory() }
+        history: @escaping @Sendable () -> [RecipeModel] = { BundledRecipeCatalog.loadHistory() },
+        seeded: @escaping @Sendable () -> Set<String> = { BundledRecipeCatalog.loadLegacySeedFingerprints() }
     ) async -> [RecipeModel] {
-        guard !storage.bool(forKey: Self.legacyBuiltInsMovedKey) else { return library }
-        if isSyncing, !libraryIsWhole, await hasICloudAccount() != false { return library }
+        guard !storage.bool(forKey: Self.legacyBuiltInsMovedKey) else {
+            // A load that read the store just before the pass saved would show copies that are gone.
+            let stored = movedLegacyBuiltIns ? await persistence.readLibrary() : nil
+            let latest = stored.map(RecipeCopyMerge.oneCopyEach) ?? library
+            _ = followMovedRecipes(Self.movedRecipeIDs(in: storage).leaving(latest))
+            return latest
+        }
+        if isSyncing, !libraryIsWhole, !storage.bool(forKey: Self.legacyBuiltInsDueKey),
+           await hasICloudAccount() != false { return library }
+        guard isLoading else {
+            storage.set(true, forKey: Self.legacyBuiltInsDueKey)
+            return library
+        }
 
         let edited = editedSampleIDs
         let planned = await Task.detached(priority: .userInitiated) { () -> [LegacyBuiltIns.Move]? in
             let bundled = current()
-            // An unreadable bundle can't say which copies are legacy; try again next launch.
-            guard !bundled.isEmpty else { return nil }
-            let shipped = Set((bundled + SeedRecipeProvider.recipes).map(\.id))
-            guard !LegacyBuiltIns.candidates(in: library, shippedIDs: shipped).isEmpty else { return [] }
+            let fingerprints = seeded()
+            // An unreadable bundle can't say which copies are legacy or edited; try again next launch.
+            guard !bundled.isEmpty, !fingerprints.isEmpty else { return nil }
+            let ids = Set((bundled + SeedRecipeProvider.recipes).map(\.id))
+            guard !LegacyBuiltIns.candidates(in: library, shippedIDs: ids, seeded: fingerprints).isEmpty else { return [] }
             let earlier = history()
             guard !earlier.isEmpty else { return nil }
-            return LegacyBuiltIns.moves(library: library, current: bundled, history: earlier, edited: edited)
+            return LegacyBuiltIns.moves(
+                library: library, shipped: .init(current: bundled, history: earlier, seeded: fingerprints), edited: edited)
         }.value
         guard let moves = planned else { return library }
 
@@ -48,18 +67,17 @@ extension RecipeStore {
             for id in move.legacyIDs { movedIDs[id] = move.recipe.id }
         }
         Self.recordMovedRecipeIDs(movedIDs, in: storage)
-        recordEdited(moves.filter(\.keepsEditedText).map(\.recipe.id), in: storage)
 
         let snapshots = Dictionary(library.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        guard let written = await persistence.moveRecipes(moves, unlessChangedSince: snapshots),
-              let stored = await persistence.readLibrary() else { return library }
-        let remaining = Set(stored.map(\.id))
-        let followed = followMovedRecipes(movedIDs.filter { !remaining.contains($0.key) })
-        if followed, written == moves.count {
+        guard let written = await persistence.moveRecipes(moves, unlessChangedSince: snapshots) else { return library }
+        movedLegacyBuiltIns = true
+        // Not before the save: a bundled recipe marked edited would refuse the edited copy on the next try.
+        recordEdited(moves.filter { $0.keepsEditedText && written.contains($0.recipe.id) }.map(\.recipe.id), in: storage)
+        guard let stored = await persistence.readLibrary() else { return library }
+        if followMovedRecipes(movedIDs.leaving(stored)), written.count == moves.count {
             storage.set(true, forKey: Self.legacyBuiltInsMovedKey)
-            storage.removeObject(forKey: Self.movedRecipeIDsKey)
         }
-        Self.logger.info("Moved \(written) of \(moves.count) legacy built-in recipes to their bundled ids")
+        Self.logger.info("Moved \(written.count) of \(moves.count) legacy built-in recipes to their bundled ids")
         return RecipeCopyMerge.oneCopyEach(stored)
     }
 
@@ -69,5 +87,13 @@ extension RecipeStore {
 
     static func movedRecipeIDs(in storage: LocalStore) -> [UUID: UUID] {
         storage.decodable([UUID: UUID].self, forKey: movedRecipeIDsKey) ?? [:]
+    }
+}
+
+private extension [UUID: UUID] {
+    /// The ids to follow in `library`: the old one is gone and the new one is there.
+    func leaving(_ library: [RecipeModel]) -> [UUID: UUID] {
+        let held = Set(library.map(\.id))
+        return filter { !held.contains($0.key) && held.contains($0.value) }
     }
 }

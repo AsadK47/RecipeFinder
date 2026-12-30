@@ -37,10 +37,10 @@ extension PersistenceController {
 
     /// Writes each move's recipe under its bundled id and deletes the copies folded into it, all in one save, so no
     /// cook or photo is ever counted twice or lost in between (`LegacyBuiltIns`). A move is skipped when any of its
-    /// rows changed since the caller read `snapshots`, or a recipe still has a second row from iCloud. Returns how many
-    /// were written, or nil when the save failed and nothing changed.
-    func moveRecipes(_ moves: [LegacyBuiltIns.Move], unlessChangedSince snapshots: [UUID: RecipeModel]) async -> Int? {
-        guard !moves.isEmpty else { return 0 }
+    /// rows changed since the caller read `snapshots`, or a recipe still has a second row from iCloud. Returns the
+    /// bundled ids written, or nil when the save failed and nothing changed.
+    func moveRecipes(_ moves: [LegacyBuiltIns.Move], unlessChangedSince snapshots: [UUID: RecipeModel]) async -> Set<UUID>? {
+        guard !moves.isEmpty else { return [] }
         guard ensureStoreIsReady() else { return nil }
         let container = self.container
         return await withCheckedContinuation { continuation in
@@ -52,7 +52,7 @@ extension PersistenceController {
                     let request = NSFetchRequest<NSManagedObject>(entityName: Entity.recipe)
                     request.predicate = NSPredicate(format: "%K IN %@", RecipeKey.id, ids as NSArray)
                     let rows = Dictionary(grouping: try context.fetch(request)) { $0.value(forKey: RecipeKey.id) as? UUID }
-                    var written = 0
+                    var written: Set<UUID> = []
                     for move in moves {
                         let copies = move.legacyIDs.flatMap { rows[$0] ?? [] }
                         let existing = rows[move.recipe.id] ?? []
@@ -65,7 +65,7 @@ extension PersistenceController {
                             throw BackupError.unsavedRecipes
                         }
                         for copy in copies { context.delete(copy) }
-                        written += 1
+                        written.insert(move.recipe.id)
                     }
                     if context.hasChanges { try context.save() }
                     continuation.resume(returning: written)

@@ -9,18 +9,18 @@ import Testing
 struct RecipeStoreLegacyBuiltInsTests {
 
     /// One install: its own database, defaults, planner and collections.
-    private struct Install {
+    @MainActor private struct Install {
         let persistence = PersistenceController(inMemory: true)
         let storage = LocalStore(userDefaults: InMemoryDefaults())
         let plans: MealPlanningManager
         let collections: CollectionManager
 
-        @MainActor init(plans planned: [MealPlanModel] = [], collections grouped: [RecipeCollection] = []) {
+        init(plans planned: [MealPlanModel] = [], collections grouped: [RecipeCollection] = []) {
             plans = TestManagers.mealPlanning(storage: storage, mealPlanStore: InMemoryMealPlanStore(planned))
             collections = CollectionManager(storage: storage, collectionStore: InMemoryCollectionStore(grouped))
         }
 
-        @MainActor func store() -> RecipeStore {
+        func store() -> RecipeStore {
             RecipeStore(persistence: persistence, storage: storage, followMovedRecipes: { [plans, collections] ids in
                 let plansFollowed = plans.followMovedRecipes(ids)
                 return collections.followMovedRecipes(ids) && plansFollowed
@@ -31,14 +31,20 @@ struct RecipeStoreLegacyBuiltInsTests {
     private static let lastMonth = Date().addingTimeInterval(-30 * 86_400)
     private static let nextMonth = Date().addingTimeInterval(30 * 86_400)
 
-    private static let curry = TestFixtures.recipe(
+    nonisolated private static let curry = TestFixtures.recipe(
         name: "Chickpea Curry", ingredients: TestFixtures.ingredients(["chickpeas"]), instructions: ["Simmer gently."],
         isSampleRecipe: true)
-    private static let earlierCurry = TestFixtures.recipe(
+    nonisolated private static let earlierCurry = TestFixtures.recipe(
         id: curry.id, name: "Mum's Chickpea Curry", ingredients: TestFixtures.ingredients(["chickpeas"]),
         instructions: ["Cook it."], isSampleRecipe: true)
 
     /// A copy as the old seeding left it: a shipped name, old text and a random id.
+    /// `legacy` as saved, so the pass knows its text.
+    nonisolated private static let seeded = Set(["Chickpea Curry", "mum's  chickpea curry", "Mum's Chickpea Curry"].map {
+        LegacySeedText.fingerprint(of: TestFixtures.recipe(
+            name: $0, ingredients: TestFixtures.ingredients(["tin of chickpeas"]), instructions: ["Old method."]))
+    })
+
     private func legacy(_ name: String = curry.name, cooks: Int = 0, last: Date? = nil) -> RecipeModel {
         TestFixtures.recipe(
             name: name, ingredients: TestFixtures.ingredients(["tin of chickpeas"]), instructions: ["Old method."],
@@ -53,7 +59,7 @@ struct RecipeStoreLegacyBuiltInsTests {
         await store.moveLegacyBuiltIns(
             in: await install.persistence.fetchRecipesAsync(), storage: install.storage, isSyncing: isSyncing,
             libraryIsWhole: whole, hasICloudAccount: { account },
-            current: { [Self.curry] }, history: { [Self.earlierCurry] })
+            current: { [Self.curry] }, history: { [Self.earlierCurry] }, seeded: { Self.seeded })
     }
 
     private func isDone(_ install: Install) -> Bool {
@@ -154,12 +160,44 @@ struct RecipeStoreLegacyBuiltInsTests {
         #expect(stored.first { $0.id == copy.id }?.instructions == ["Old method."])
     }
 
+    @Test("text changed before edits were recorded, or on another device, stays under the bundled id")
+    func unrecordedEditKeepsItsText() async throws {
+        for withBundled in [false, true] {
+            let install = Install()
+            let copy = TestFixtures.recipe(
+                name: Self.curry.name, ingredients: TestFixtures.ingredients(["tin of chickpeas"]),
+                instructions: ["Old method.", "Add my chutney."], isSampleRecipe: true)
+            #expect(await install.persistence.seedRecipes(withBundled ? [Self.curry, copy] : [copy]))
+
+            await move(install.store(), install)
+
+            let stored = await install.persistence.fetchRecipesAsync()
+            #expect(stored.map(\.id) == [Self.curry.id])
+            #expect(stored.first?.instructions == ["Old method.", "Add my chutney."])
+        }
+    }
+
+    @Test("a copy the old repair never flagged moves while its text is untouched")
+    func unflaggedCopyMoves() async throws {
+        let install = Install()
+        var copy = legacy(Self.earlierCurry.name, cooks: 2)
+        copy.isSampleRecipe = false
+        #expect(await install.persistence.seedRecipes([copy]))
+
+        await move(install.store(), install)
+
+        let stored = await install.persistence.fetchRecipesAsync()
+        #expect(stored.map(\.id) == [Self.curry.id])
+        #expect(stored.first?.isSampleRecipe == true)
+        #expect(stored.first?.cookCount == 2)
+        #expect(stored.first?.instructions == ["Simmer gently."])
+    }
+
     @Test("a name never shipped, and the cook's own recipe of a shipped name, stay untouched")
     func otherRecipesStay() async throws {
         let install = Install()
         let garbled = legacy("Ingredients 2 tins")
-        var own = legacy()
-        own.isSampleRecipe = false
+        let own = TestFixtures.recipe(name: Self.curry.name, instructions: ["My way."])
         #expect(await install.persistence.seedRecipes([garbled, own]))
         let before = await install.persistence.fetchRecipesAsync()
 
@@ -193,7 +231,7 @@ struct RecipeStoreLegacyBuiltInsTests {
         #expect(install.plans.mealPlans.map(\.recipeId) == [Self.curry.id, Self.curry.id, other])
         #expect(install.collections.collections.map(\.recipeIDs) == [[other, Self.curry.id], [other]])
         #expect(install.plans.recentlyPassedDinners() == [Self.curry.id])
-        #expect(RecipeStore.movedRecipeIDs(in: install.storage).isEmpty)
+        #expect(isDone(install))
     }
 
     @Test("closed after the recipes moved but before the plans did, the next launch finishes")
@@ -208,7 +246,6 @@ struct RecipeStoreLegacyBuiltInsTests {
         await move(install.store(), install)
 
         #expect(install.plans.mealPlans.map(\.recipeId) == [Self.curry.id])
-        #expect(RecipeStore.movedRecipeIDs(in: install.storage).isEmpty)
         #expect(isDone(install))
     }
 
@@ -259,23 +296,54 @@ struct RecipeStoreLegacyBuiltInsTests {
         #expect(await install.persistence.fetchRecipesAsync().map(\.id) == [Self.curry.id])
     }
 
-    @Test("a copy cooked since the library was read is left for the next load, cooks and all")
+    @Test("while recipes are on screen the pass waits, and the next launch runs it")
+    func waitsWhileRecipesAreOnScreen() async throws {
+        let install = Install()
+        #expect(await install.persistence.seedRecipes([TestFixtures.recipe(name: "Own")]))
+        install.storage.set(true, forKey: RecipeStore.legacyBuiltInsMovedKey)
+        let open = try await launch(install)
+        install.storage.set(false, forKey: RecipeStore.legacyBuiltInsMovedKey)
+        let copy = legacy()
+        #expect(await install.persistence.seedRecipes([copy]))
+
+        await move(open, install, isSyncing: true, whole: true)
+        let waiting = Set(await install.persistence.fetchRecipesAsync().map(\.id))
+        #expect(waiting.contains(copy.id))
+
+        await move(install.store(), install, isSyncing: true, whole: false)
+        let ids = Set(await install.persistence.fetchRecipesAsync().map(\.id))
+        #expect(ids.contains(Self.curry.id) && !ids.contains(copy.id))
+    }
+
+    @Test("a collection arriving after the pass with an old id follows it on the next load")
+    func lateCollectionFollows() async throws {
+        let install = Install()
+        let copy = legacy()
+        #expect(await install.persistence.seedRecipes([copy]))
+        await move(install.store(), install)
+        install.collections.merge([RecipeCollection(name: "From the iPad", recipeIDs: [copy.id])])
+
+        await move(install.store(), install)
+
+        #expect(install.collections.collections.map(\.recipeIDs) == [[Self.curry.id]])
+    }
+
+    @Test("a copy cooked since the library was read is left for the next launch, cooks and all")
     func copyChangedMeanwhileWaits() async throws {
         let install = Install()
         let copy = legacy(cooks: 1)
         #expect(await install.persistence.seedRecipes([copy]))
         let read = await install.persistence.fetchRecipesAsync()
         await install.persistence.recordCook(withId: copy.id)
-        let store = install.store()
 
-        let shown = await store.moveLegacyBuiltIns(
+        let shown = await install.store().moveLegacyBuiltIns(
             in: read, storage: install.storage, isSyncing: false, libraryIsWhole: true,
-            current: { [Self.curry] }, history: { [Self.earlierCurry] })
+            current: { [Self.curry] }, history: { [Self.earlierCurry] }, seeded: { Self.seeded })
         #expect(shown.map(\.id) == [copy.id])
         #expect(shown.first?.cookCount == 2)
         #expect(!isDone(install))
 
-        await move(store, install)
+        await move(install.store(), install)
         #expect(await install.persistence.fetchRecipesAsync().map(\.cookCount) == [2])
         #expect(isDone(install))
     }
@@ -316,6 +384,36 @@ struct RecipeStoreLegacyBuiltInsTests {
         #expect(store.recipes.first { $0.id == favourite.id }?.isFavorite == true)
     }
 
+    /// As the build of 9 Oct 2026 saved it (`tools/legacy-seed.py`), under a name the bundle no longer uses, so the
+    /// old repair never flagged it.
+    private func realCopy() -> RecipeModel {
+        TestFixtures.recipe(
+            name: "Ferrero rocher milkshake", category: "Main", difficulty: "Medium",
+            prepTime: "10 minutes", cookingTime: "30 minutes", baseServings: 4,
+            ingredients: [
+                Ingredient(baseQuantity: 1, unit: "tbsp", name: "Nutella per person"),
+                Ingredient(baseQuantity: 1, unit: "tbsp", name: "Crunchy peanut butter per person"),
+                Ingredient(baseQuantity: 100, unit: "ml", name: "Milk per person"),
+                Ingredient(baseQuantity: 0, unit: "", name: "Vanilla ice cream 1.5 scoops per person")
+            ],
+            instructions: ["Add in Nutella, peanut butter, milk and ice cream to blender to incorporate ingredients"])
+    }
+
+    @Test("a launch moves a real copy the old repair never flagged")
+    func launchMovesARealCopy() async throws {
+        let copy = realCopy()
+        #expect(BundledRecipeCatalog.loadLegacySeedFingerprints().contains(LegacySeedText.fingerprint(of: copy)))
+        let install = Install()
+        #expect(await install.persistence.seedRecipes([copy]))
+
+        let store = try await launch(install)
+
+        let target = try #require(BundledRecipeCatalog.loadHistory().first { $0.name.nameKey == copy.name.nameKey }).id
+        #expect(store.recipes.map(\.id) == [target])
+        #expect(store.recipes.first?.isSampleRecipe == true)
+        #expect(store.recipes.first?.instructions != copy.instructions)
+    }
+
     @Test("every bundled recipe is found by each name it has shipped under")
     func everyShippedNameFindsItsRecipe() {
         let bundled = BundledRecipeCatalog.load()
@@ -324,7 +422,9 @@ struct RecipeStoreLegacyBuiltInsTests {
         for shipped in [bundled, history] {
             let copies = shipped.map { legacy($0.name) }
             let expected = Dictionary(zip(copies.map(\.id), shipped.map(\.id)), uniquingKeysWith: { first, _ in first })
-            let moves = LegacyBuiltIns.moves(library: copies, current: bundled, history: history, edited: [])
+            let seeded = Set(copies.map { LegacySeedText.fingerprint(of: $0) })
+            let moves = LegacyBuiltIns.moves(
+                library: copies, shipped: .init(current: bundled, history: history, seeded: seeded), edited: [])
             let found = Dictionary(
                 moves.flatMap { move in move.legacyIDs.map { ($0, move.recipe.id) } }, uniquingKeysWith: { first, _ in first })
             #expect(found == expected)
