@@ -457,23 +457,43 @@ enum CategoryClassifier {
         }.first
     }
 
-    /// The aisle of the "bread" of "bread with brown sugar", "bread and honey" or "bread - honey", as the food alone has it. nil when what
-    /// comes first is a sweetener too ("caster and brown sugar"), or fresh only by a word that isn't the food ("corn flakes with honey").
+    /// The aisle of the "bread" of "bread with brown sugar", "bread and honey" or "bread - honey", as the food alone has it.
     private static func aisleOfFoodBeforeSweetener(_ line: String) -> String? {
-        let parts = partsAroundSweeteners(foodClause(of: line))
-        guard let first = parts.first, let last = parts.last, parts.count > 1, !first.words.contains("or"), !endsInSweetener(first.words) else { return nil }
-        let food = Array(withoutSweeteningWords(withoutPack(first.words)))
-        guard let named = food.last, !otherSweeteners.contains(EnglishPlural.singular(named)), !sweetenerNotes.isSuperset(of: food),
-              !longLifePacks.contains(where: { IngredientWordMatcher.matches(text: line, keyword: $0) }) else { return nil }
-        let match = lastWordRules.first { rule in rule.1.contains { IngredientWordMatcher.matches(textWords: [named], keyword: $0) } }?.0
+        guard !longLifePacks.contains(where: { IngredientWordMatcher.matches(text: line, keyword: $0) }) else { return nil }
+        let clause = withSignsAsAnd(foodClause(of: line))
+        let words = IngredientWordMatcher.words(in: clause)
+        if let with = words.firstIndex(where: { ["with", "w"].contains($0) }) { return aisleOfFoodBeforeWith(words[..<with]) }
+        let parts = partsAroundSweeteners(clause)
+        guard let first = parts.first, let last = parts.last, endsInSweetener(last),
+              let food = foodSweetened(first), let named = food.last, let aisle = aisleNamedLast(in: food) else { return nil }
+        // "Thyme - honey" is a honey, but "apples - honey" is apples. "Cinnamon and sugar" is mostly the sugar.
+        let mayNameTheHoney = EnglishPlural.singular(named) == named && ["Produce", "Herbs & Fresh Spices", "Nuts & Seeds"].contains(aisle)
+        return mayNameTheHoney && !food.contains("pickled") || aisle == "Dried Spices & Seasonings" ? nil : aisle
+    }
+
+    /// Food with no aisle, like pancakes, gets none, because what's "with" a sweetener isn't one. nil when it's fresh only by a word that
+    /// isn't the food ("corn flakes with honey"), or is mints, which are sweets.
+    private static func aisleOfFoodBeforeWith(_ words: ArraySlice<String>) -> String? {
+        guard let food = foodSweetened(words) else { return nil }
+        let aisle = categorize(food.joined(separator: " "))
+        guard freshFoodInPackingAisles.contains(aisle) else { return aisle }
+        let named = aisleNamedLast(in: food)
+        return named == "Herbs & Fresh Spices" ? nil : named
+    }
+
+    /// The "yogurt" of "honey yogurt 500g topped"; nil when it's a sweetener too ("caster"), or no food ("light").
+    private static func foodSweetened(_ words: ArraySlice<String>) -> [String]? {
+        guard !endsInSweetener(words) else { return nil }
+        let food = withoutSweeteners(Array(withoutSweeteningWords(withoutPack(words))))
+        guard let named = food.last, !otherSweeteners.contains(EnglishPlural.singular(named)), !sweetenerNotes.isSuperset(of: food) else { return nil }
+        return food
+    }
+
+    private static func aisleNamedLast(in food: [String]) -> String? {
+        if isPickledJar(food.joined(separator: " ")) { return "Canned & Jarred" }
+        let last = Array(food.suffix(1))
+        return lastWordRules.first { rule in rule.1.contains { IngredientWordMatcher.matches(textWords: last, keyword: $0) } }?.0
             ?? matchNamedLast(in: food)?.category
-        // What's "with" a sweetener is never one, but "acacia - honey" is. "Cinnamon and sugar" is mostly the sugar.
-        guard first.isBeforeWith else {
-            return endsInSweetener(last.words) && !(food.count == 1 && namedForSyrup.contains(named)) && match != "Dried Spices & Seasonings" ? match : nil
-        }
-        if let match { return match }
-        let aisle = categorize(withoutSweeteners(food).joined(separator: " "))
-        return freshFoodInPackingAisles.contains(aisle) ? nil : aisle
     }
 
     /// "Honey to go on crumpets" and "maple syrup on salmon": what comes after is what it's used on, not what's bought.
@@ -519,7 +539,8 @@ enum CategoryClassifier {
 
     /// The "carrots" of "carrots with brown sugar" or "carrots - dark brown sugar"; nil when no part is a sweetener, or nothing else is food.
     static func withoutSweetenerParts(_ line: String) -> String? {
-        let parts = partsAroundSweeteners(line).flatMap { $0.words.split(separator: "or") }.map(withoutSweeteningWords)
+        // "Potatoes roasted" stays whole, because it keeps less long than potatoes.
+        let parts = partsAroundSweeteners(line).flatMap { $0.split(separator: "or") }.map { cookingWords.contains($0.last ?? "") ? $0 : withoutSweeteningWords($0) }
         let unsweetened = parts.filter { !endsInSweetener($0) }
         // The "organic" of "brown sugar, organic" and the "light" of "light and dark brown sugar" are no food.
         let food = unsweetened.filter { !sweetenerNotes.isSuperset(of: withoutPack($0)) }
@@ -527,11 +548,12 @@ enum CategoryClassifier {
     }
 
     /// "Yogurt topped" and "brown sugar" for "yogurt topped with brown sugar", split at each comma, sign and joining word but "or".
-    private static func partsAroundSweeteners(_ line: String) -> [(words: ArraySlice<String>, isBeforeWith: Bool)] {
-        let signs = line.replacingOccurrences(of: SoldInTins.andSigns + #"|[,;:()]|\s[-–—]\s"#, with: " and ", options: .regularExpression)
-        let words = IngredientWordMatcher.words(in: signs)
-        return words.split { ["and", "w"].contains($0) || sweetenerUseWords.contains($0) }
-            .map { ($0, $0.endIndex < words.endIndex && ["with", "w"].contains(words[$0.endIndex])) }
+    private static func partsAroundSweeteners(_ line: String) -> [ArraySlice<String>] {
+        IngredientWordMatcher.words(in: withSignsAsAnd(line)).split { ["and", "w"].contains($0) || sweetenerUseWords.contains($0) }
+    }
+
+    private static func withSignsAsAnd(_ line: String) -> String {
+        line.replacingOccurrences(of: SoldInTins.andSigns + #"|[,;:()]|\s[-–—]\s"#, with: " and ", options: .regularExpression)
     }
 
     /// The "yogurt" of "yogurt topped", as it's left before "with honey".
@@ -551,14 +573,15 @@ enum CategoryClassifier {
     ]
 
     /// How a sweetener goes on food.
-    private static let sweeteningWords: Set<String> = [
-        "baked", "coated", "covered", "drizzled", "dusted", "flavoured", "glazed", "mixed", "poached", "roasted", "served", "sprinkled", "sweetened", "tossed", "topped",
-    ]
+    private static let sweeteningWords = cookingWords.union([
+        "coated", "covered", "drizzled", "dusted", "flavored", "flavoured", "layered", "mixed", "served", "sprinkled", "sweetened", "swirled", "tossed", "topped",
+    ])
+    private static let cookingWords: Set<String> = ["baked", "caramelised", "caramelized", "glazed", "poached", "roasted"]
 
-    /// Singular. Sweeteners with no keyword of their own, and what's sold in honey.
+    /// Singular. Sweeteners with no keyword of their own, words that say one ("sugar substitute"), and the comb honey is sold in.
     private static let otherSweeteners: Set<String> = [
-        "allulose", "alternative", "blend", "caster", "comb", "demerara", "erythritol", "granulated", "honeycomb", "icing", "jaggery", "muscovado", "nectar",
-        "substitute", "sweetener", "syrup", "xylitol",
+        "allulose", "alternative", "blend", "canderel", "caster", "comb", "demerara", "dextrose", "erythritol", "fructose", "glucose", "granulated", "honeycomb",
+        "icing", "jaggery", "muscovado", "nectar", "splenda", "substitute", "sucralose", "sweetener", "syrup", "truvia", "xylitol",
     ]
 
     /// Not the herbs: "sugar free mints" are sweets.
