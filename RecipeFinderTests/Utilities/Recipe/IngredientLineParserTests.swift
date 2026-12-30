@@ -129,6 +129,8 @@ import Foundation
         ("50 cl à 1 l de lait", 1, "l", "lait"), ("100g to 1kg potatoes", 1, "kg", "potatoes"), ("8 oz to 1 lb ground beef", 1, "lbs", "ground beef"), ("12oz-1½lb ground beef", 1.5, "lbs", "ground beef"),
         ("1 tsp to 1 tbsp chilli flakes", 1, "tbsp", "chilli flakes"), ("2 tbsp - 1/4 cup sugar", 0.25, "cup", "sugar"),
         ("about 500g to 1kg potatoes", 1, "kg", "potatoes"), ("potatoes 500g-1kg", 1, "kg", "potatoes"), ("potatoes, 500g to 1kg", 1, "kg", "potatoes"),
+        ("2 dl to 1 l milk", 1, "l", "milk"), ("4 fl oz to 1 cup milk", 1, "cup", "milk"), ("1 cup to 1 pint stock", 1, "pt", "stock"),
+        ("1 cup to 1 quart stock", 1, "qt", "stock"), ("1 pint to 1 gallon water", 1, "gal", "water"),
         // One amount in two measures, a larger amount first, or over 10 times: not a range.
         ("450g or 1 lb beef", 450, "g", "or 1 lb beef"), ("225 ml or 1 cup milk", 225, "ml", "or 1 cup milk"), ("1 oz or 30g butter", 1, "oz", "or 30g butter"),
         ("1 tbsp or 15ml oil", 1, "tbsp", "or 15ml oil"), ("1kg or 500g potatoes", 1, "kg", "or 500g potatoes"),
