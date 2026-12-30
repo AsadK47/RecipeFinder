@@ -641,6 +641,32 @@ struct CategoryClassifierSpecificityTests {
     func otherFoodInASauceKeepsItsAisle(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
+
+    @Test("Jam, marmalade, chutney, lemon curd and apple butter are with the sauces", arguments: [
+        "strawberry jam", "raspberry jam, warmed", "good-quality apricot jam", "seedless raspberry jam", "jam", "marmalade",
+        "thick-cut orange marmalade", "Seville orange marmalade", "mango chutney", "green tomato chutney", "red onion chutney",
+        "caramelised onion chutney", "red onion marmalade", "chilli jam", "tomato and chilli jam", "apple & ginger chutney",
+        "strawberry or raspberry jam", "apricot jam or marmalade", "lemon curd", "lemon and lime curd", "passion fruit curd",
+        "apple butter", "apricot preserves", "blackcurrant jam", "strawberry jam (optional)", "jam, plus extra to serve",
+        "strawberry jam for the filling",
+    ])
+    func fruitPreservesAreCondiments(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Sauces & Condiments")
+    }
+
+    @Test("Food that only names a preserve, or is made fresh, keeps its aisle", arguments: [
+        ("strawberries and raspberry jam", "Produce"), ("lemon and marmalade", "Produce"), ("mango or chutney", "Produce"),
+        ("homemade strawberry jam", "Produce"), ("fresh mango chutney", "Produce"), ("mango chutney (fresh)", "Produce"),
+        ("strawberry jam, fresh strawberries", "Produce"), ("coconut chutney", "Produce"), ("mint chutney", "Herbs & Fresh Spices"),
+        ("chicken and mango chutney", "Poultry"), ("bacon jam", "Meat"), ("jam doughnuts", "Other"), ("jam tart", "Bakery"),
+        ("cheese curds", "Dairy & Eggs"), ("firm bean curd", "Legumes & Pulses"), ("curd", "Other"), ("butter", "Oils & Fats"),
+        ("lemon butter", "Produce"), ("garlic butter", "Produce"), ("peanut butter", "Legumes & Pulses"),
+        ("almond butter", "Nuts & Seeds"), ("frozen strawberry jam", "Frozen"),
+        ("strawberry", "Produce"), ("strawberries", "Produce"),
+    ] as [(String, String)])
+    func notAFruitPreserve(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
 }
 
 /// A recipe line keeps "can" in its unit, so the name alone ("Bamboo Shoot Strips") can't say it's a tin.

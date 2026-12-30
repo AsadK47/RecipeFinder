@@ -908,4 +908,32 @@ struct ShelfLifeTests {
         let days = try #require(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name)))
         #expect(days >= 90)
     }
+
+    @Test("Jam, marmalade, chutney, lemon curd and apple butter keep for months", arguments: [
+        ("Strawberry Jam", 180), ("Jam", 180), ("Orange Marmalade", 180), ("Lemon Curd", 180), ("Apple Butter", 180),
+        ("Apricot Jam Or Marmalade", 180), ("Raspberry Jam, warmed", 180), ("Mango Chutney", 365), ("Chutney", 365),
+        ("Apple & Ginger Chutney", 365),
+    ] as [(String, Int)])
+    func fruitPreservesKeepForMonths(name: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
+    }
+
+    @Test("Jam put away before it had its own aisle keeps for months", arguments: ["Produce", "Fruits", "Vegetables", "Other"])
+    func jamFiledWithTheFruitKeepsForMonths(category: String) {
+        #expect(shelfLife.days(name: "Strawberry Jam", category: category) == 180)
+    }
+
+    @Test("Preserves the cook made, or keeps with the dairy, keep for days", arguments: [
+        ("Homemade Strawberry Jam", "Produce"), ("Strawberry Jam (Homemade)", "Produce"), ("Lemon Curd", "Dairy & Eggs"),
+        ("Fresh Mango Chutney", "Produce"), ("Mint Chutney", "Herbs & Fresh Spices"), ("Strawberries And Raspberry Jam", "Produce"),
+        ("Strawberry Jam, fresh strawberries", "Produce"), ("Coconut Chutney", "Produce"),
+    ] as [(String, String)])
+    func freshPreservesKeepForDays(name: String, category: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: category)) <= 14)
+    }
+
+    @Test("Frozen jam gets no date")
+    func frozenJamGetsNoDate() {
+        #expect(shelfLife.days(name: "Frozen Strawberry Jam", category: "Frozen") == nil)
+    }
 }
