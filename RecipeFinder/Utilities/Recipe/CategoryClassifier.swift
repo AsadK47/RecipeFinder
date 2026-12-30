@@ -228,7 +228,7 @@ enum CategoryClassifier {
         
         "Sweeteners": [
             "sugar", "white sugar", "brown sugar", "raw sugar", "powdered sugar",
-            "honey", "maple syrup", "agave", "corn syrup", "golden syrup", "treacle", "molasses",
+            "honey", "maple syrup", "agave", "corn syrup", "molasses",
             "stevia", "monk fruit"
         ]
     ]
@@ -288,7 +288,7 @@ enum CategoryClassifier {
                                            "tart tin", "pie tin", "bread tin", "swiss roll tin", "tin foil", "baking tray", "baking paper"]
 
     /// UK and plain-keyboard spellings folded to the keyword spelling before matching.
-    private static let spellingVariants = [("chilli", "chili"), ("chillies", "chilies"), ("yoghurt", "yogurt"), ("purée", "puree"),
+    private static let spellingVariants = [("chilli", "chili"), ("chillies", "chilies"), ("yoghurt", "yogurt"),
                                            ("jalapeno", "jalapeño"), ("jalapenos", "jalapeños"),
                                            // Two foods, which would read as "tomato passata" once split into words.
                                            (#"(tomato(?:es)?)\s*[&/+;]\s*passata"#, "$1 or passata"),
@@ -372,6 +372,8 @@ enum CategoryClassifier {
                                        "almond paste", "agar"]),
         // A bare "oil" is cooking oil; the named oils above are longer and keep their own match.
         ("Oils & Fats",               ["oil"]),
+        // Last, because they flavour fresh food more often than honey does: "treacle cured salmon", "golden syrup and milk".
+        ("Sweeteners",                ["golden syrup", "treacle"]),
     ]
 
     static func categorize(_ itemName: String) -> String {
@@ -980,6 +982,7 @@ enum CategoryClassifier {
         driedChillies.contains(keyword) || driedHerbs.contains(keyword)
             // "Turkey meat balls" are turkey, as "turkey meatballs" are.
             || keyword == "meat ball"
+            || ["golden syrup", "yeast extract"].contains(keyword)
     }
 
     private static func mostSpecificMatch(in itemWords: [String]) -> (category: String, keyword: String, length: Int)? {
