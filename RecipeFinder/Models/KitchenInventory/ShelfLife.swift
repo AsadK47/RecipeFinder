@@ -80,6 +80,8 @@ struct ShelfLife: Sendable {
 
     private func compute(name: String, category: String) -> Int? {
         if category == "Frozen" || IngredientWordMatcher.words(in: name.nameKey).contains("frozen") { return nil }
+        // Its meat would answer for it, or the diced "beef cubes".
+        if DryStock.isNamed(in: name) { return bestMatch(DryStock.shelfLifeName, category: "Sauces & Condiments") }
         // "Honey glazed ham" was filed with the honey before, and would keep its year.
         if category == "Sweeteners", let aisle = CategoryClassifier.sweetenedFoodAisle(name) {
             return compute(name: name, category: aisle)

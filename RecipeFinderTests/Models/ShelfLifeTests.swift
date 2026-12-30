@@ -1415,6 +1415,17 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 7)
     }
 
+    @Test("Stock cubes the cook made say so on the list, so they keep for days", arguments: [
+        ("4 beef stock cubes (homemade)", "Homemade Beef Stock Cubes"), ("4 beef stock cubes, homemade", "Homemade Beef Stock Cubes"),
+        ("4 homemade beef stock cubes", "Homemade Beef Stock Cubes"),
+    ] as [(String, String)])
+    func madeStockCubesKeepForDays(written: String, listed: String) throws {
+        let parsed = IngredientLineParser.parse(written)
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: parsed.quantity, unit: parsed.unit, name: parsed.name)))
+        #expect(line.name == listed)
+        #expect(try #require(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name))) <= 7)
+    }
+
     @Test("Stock cubes in the freezer get no date")
     func frozenStockCubesGetNoDate() {
         #expect(shelfLife.days(name: "Beef Stock Cubes", category: "Frozen") == nil)
@@ -1440,6 +1451,7 @@ struct ShelfLifeTests {
     @Test("Pasta sauce from the shop keeps its months", arguments: [
         ("400g pasta sauce", "Pasta Sauce", 365), ("400g pasta sauce (homemade or shop-bought)", "Pasta Sauce", 365),
         ("400g pasta sauce (not homemade)", "Pasta Sauce", 365), ("400g pasta sauce, plus fresh basil", "Pasta Sauce", 365),
+        ("400g own-brand pasta sauce", "Own-Brand Pasta Sauce", 365), ("100g own label pesto", "Own Label Pesto", 180),
         ("400g tomato sauce", "Tomato Sauce", 180), ("4 tbsp soy sauce", "Soy Sauce", 1095),
     ] as [(String, String, Int)])
     func aBoughtPastaSauceKeepsForMonths(written: String, listed: String, days: Int) throws {

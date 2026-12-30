@@ -394,7 +394,7 @@ enum CategoryClassifier {
             // How it's sold decides first: in the food's name or a part that says only that ("prawns, frozen, peeled").
             let soldAs = soldAsWords(of: normalized)
             if let form = storageFormRules.first(where: { matches($0.1, in: soldAs) }) { return form.0 }
-            if !JarredPreserve.named(in: normalized).isEmpty { return "Sauces & Condiments" }
+            if !JarredPreserve.named(in: normalized).isEmpty || DryStock.isNamed(in: normalized) { return "Sauces & Condiments" }
             if isPickledJar(foodClause(of: normalized)) || isTinnedFish(normalized) { return "Canned & Jarred" }
             if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
             if saysWhatSweetenerIsFor(foodWords) { return "Sweeteners" }
