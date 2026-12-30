@@ -53,7 +53,7 @@ enum CategoryClassifier {
             "tenderloin", "ground beef", "chuck", "brisket", "short rib", "oxtail",
             "flank", "skirt steak", "rump", "topside", "mince", "minced beef",
             "pork", "bacon", "ham", "pork chop", "pork belly", "pancetta", "prosciutto",
-            "sausage", "chipolata", "pigs in blankets", "meatball", "meat ball", "liver", "chorizo", "salami", "pepperoni", "guanciale",
+            "sausage", "chipolata", "meatball", "meat ball", "liver", "chorizo", "salami", "pepperoni", "guanciale",
             "pork loin", "pork shoulder", "ground pork", "italian sausage",
             "gammon", "pork mince",
             "lamb", "mutton", "lamb chop", "lamb shank", "rack of lamb",
@@ -397,6 +397,8 @@ enum CategoryClassifier {
             if !JarredPreserve.named(in: normalized).isEmpty { return "Sauces & Condiments" }
             if isPickledJar(foodClause(of: normalized)) || isTinnedFish(normalized) { return "Canned & Jarred" }
             if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
+            if saysWhatSweetenerIsFor(foodWords) { return "Sweeteners" }
+            if namesPigsInBlankets(foodWords) { return "Meat" }
             // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
             let best = mostSpecificMatch(in: foodWords)
             if best?.category == "Sweeteners", let flavoured = freshFoodSweetened(normalized) { return flavoured }
@@ -422,8 +424,8 @@ enum CategoryClassifier {
     private static func freshFoodSweetened(_ line: String) -> String? {
         let words = IngredientWordMatcher.words(in: foodClause(of: line).replacingOccurrences(of: SoldInTins.andSigns, with: " and ", options: .regularExpression))
         // What comes after "with" or "to" goes with the food, or is what it's used on.
-        var head = words.prefix { !sweetenerUseWords.contains($0) }
-        while let end = head.last, end.first?.isNumber == true || soldByWords.contains(EnglishPlural.singular(end)) { head = head.dropLast() }
+        let named = words.prefix { !sweetenerUseWords.contains($0) }
+        let head = withoutPack(named)
         guard let last = head.last, !words.contains("pickled"), !namedForMeat.contains(EnglishPlural.singular(last)),
               !longLifePacks.contains(where: { IngredientWordMatcher.matches(text: line, keyword: $0) }),
               !lastWordRules.contains(where: { rule in
@@ -435,23 +437,50 @@ enum CategoryClassifier {
         // "Ham cure sugar" is what cures the ham.
         if endsInSweetener, words.contains("cure") || words.contains("brine") { return nil }
         // No honey is named for a meat, so one anywhere is the food.
-        let named = unsweetened.flatMap { $0 }
+        let food = unsweetened.flatMap { $0 }
         // Its last word is asked too, because "black pepper sausages" are filed by their two-word pepper.
-        let aisles = [mostSpecificCategory(in: named) ?? meatNamedLastAisle(named, in: named), mostSpecificCategory(in: Array(named.suffix(1)))]
+        let aisles = [mostSpecificCategory(in: food) ?? meatNamedLastAisle(food, in: food), mostSpecificCategory(in: Array(food.suffix(1)))]
         if let aisle = aisles.compactMap({ $0 }).first(where: freshMeatAndFishAisles.contains) { return aisle }
-        let isSugarFree = ["sugar free", "no added sugar"].contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
+        let isSugarFree = sugarFreeWords.contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
         // Filed with its vegetables, as plain "carrot soup" is. "Sugar free tomato soup" is as likely the tin.
-        if last == "coleslaw" || (last == "soup" && !isSugarFree) { return "Produce" }
+        let dish = EnglishPlural.singular(last)
+        if dish == "coleslaw" || (dish == "soup" && !isSugarFree && drySoupWords.isDisjoint(with: words)) { return "Produce" }
         // "Lemon and honey dressing" and "honey, lemon and ginger tea" are the last word's food.
-        guard endsInSweetener || matchNamedLast(in: named).map({ sweetenedAisles.contains($0.category) }) == true else { return nil }
+        guard endsInSweetener || matchNamedLast(in: food).map({ sweetenedAisles.contains($0.category) }) == true else { return nil }
         return zip(parts, unsweetened).lazy.compactMap { part, rest -> String? in
             // "Orange blossom honey" and "date molasses" end in the sweetener they name, and "date or maple syrup" is two syrups.
             guard let end = rest.last, end == part.last, !(endsInSweetener && rest.count == 1 && namedForSyrup.contains(end)),
                   let match = matchNamedLast(in: rest), sweetenedAisles.contains(match.category),
-                  // "Sugar free orange" is a drink.
-                  !isSugarFree || match.category != "Produce" else { return nil }
+                  // "Sugar free orange" and "honey and lemon 500 ml" are drinks.
+                  match.category != "Produce" || !(isSugarFree || isSoldByVolume(named)) else { return nil }
             return match.category
         }.first
+    }
+
+    /// "Honey to go on crumpets" and "maple syrup on salmon": what comes after is what it's used on, not what's bought.
+    private static func saysWhatSweetenerIsFor(_ words: [String]) -> Bool {
+        guard let use = words.firstIndex(where: { ["to", "on", "over"].contains($0) }) else { return false }
+        let bought = Array(words[..<use]), unsweetened = withoutSweeteners(bought)
+        // "Honey glazed ribs to share" is the ribs, and "ham and honey on toast" the ham.
+        return bought.last != unsweetened.last && mostSpecificMatch(in: unsweetened) == nil
+    }
+
+    /// Asked of the whole name, because "pigs in blankets crisps" and "pigs in blankets mayo" are the last word's food.
+    private static func namesPigsInBlankets(_ words: [String]) -> Bool {
+        withoutPack(words.prefix { $0 != "with" }).suffix(3).map(EnglishPlural.singular) == ["pig", "in", "blanket"]
+    }
+
+    /// "Honey yogurt" for "honey yogurt 4 x 100g".
+    private static func withoutPack(_ words: ArraySlice<String>) -> ArraySlice<String> {
+        var food = words
+        while let end = food.last, end.first?.isNumber == true || soldByWords.contains(EnglishPlural.singular(end)) { food = food.dropLast() }
+        return food
+    }
+
+    /// "500 ml" or "4 x 330ml", as a drink is sold and fruit isn't.
+    private static func isSoldByVolume(_ words: ArraySlice<String>) -> Bool {
+        guard let end = words.last else { return false }
+        return volumeUnits.contains(EnglishPlural.singular(String(end.drop(while: \.isNumber))))
     }
 
     /// The food the last word names: the "yogurt" of "strawberry yogurt", whose fruit wins the whole name, or "fromage frais".
@@ -472,10 +501,13 @@ enum CategoryClassifier {
     private static let sweetenedAisles = freshMeatAndFishAisles.union(["Bakery", "Dairy & Eggs", "Produce"])
     private static let sweetenerUseWords: Set<String> = ["with", "in", "to", "over"]
     /// Singular. What may stand after the food: "honey yogurt 500 g pot", "honey yogurt 4 x 100g", "honey mango chunks".
-    private static let soldByWords = weightUnits.union([
-        "bag", "bunch", "multipack", "pack", "pot", "punnet", "tub", "x", "l", "liter", "litre", "ml", "pint",
-        "chunk", "cube", "piece", "slice", "wedge",
+    private static let soldByWords = weightUnits.union(volumeUnits).union([
+        "bag", "bunch", "multipack", "pack", "pot", "punnet", "tub", "x", "chunk", "cube", "piece", "slice", "wedge",
     ])
+    private static let volumeUnits: Set<String> = ["l", "liter", "litre", "ml", "pint"]
+    private static let sugarFreeWords = ["sugar free", "no added sugar", "zero sugar", "low sugar", "reduced sugar", "less sugar"]
+    /// Soup that keeps for months: "honey cup a soup".
+    private static let drySoupWords: Set<String> = ["condensed", "cup", "dried", "instant"]
     /// Cupboard food that has a meat's name before it: "honey roast ham crisps".
     private static let namedForMeat: Set<String> = ["crisp", "glaze", "gravy", "jerky", "marinade", "rub", "seasoning"]
     /// Foods that syrup or sugar is made from.
