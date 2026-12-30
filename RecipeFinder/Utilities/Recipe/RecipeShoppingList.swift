@@ -264,11 +264,11 @@ enum SoldInPacks {
     /// Last words of foods sold to keep that file by what they're made of ("strawberry jam" with the strawberries), or nowhere.
     private static let preserves: Set<String> = ["butter", "chutney", "curd", "gherkin", "jam", "marmalade", "tahini"]
     /// Last words of foods that file with those but are fresh, or keep for days, when nothing says how they're sold.
-    private static let shortLived: Set<String> = ["bean", "cheese", "cube", "green", "houmous", "hummus", "kalamata", "mayo", "white", "yolk"]
+    private static let shortLived: Set<String> = ["bean", "cheese", "cube", "green", "houmous", "hummus", "kalamata", "mayo", "mayonnaise", "white", "yolk"]
     /// Whole names with a date of days, though "double cream" and "chicken stock" have a carton's own.
     private static let shortLivedNames: Set<[String]> = [["broth"], ["butter"], ["cream"], ["curd"], ["duck", "fat"], ["stock"]]
     /// Curd that is tofu or cheese, not the preserve.
-    private static let freshCurds: Set<String> = ["bean", "soybean", "soy", "soya", "tofu", "cheese"]
+    private static let freshCurds: Set<String> = ["bean", "soybean", "soy", "soya", "tofu", "cheese", "goat", "sheep", "milk", "paneer", "yogurt", "yoghurt"]
     /// What's made from olives and sold to keep; any other name with an olive in it may be the fresh ones ("black olive slices").
     private static let madeFromOlives: Set<String> = ["oil", "paste", "tapenade"]
     /// Signs that join foods, as `otherFoodOpeners` do; splitting into words would drop them.
@@ -299,7 +299,8 @@ enum SoldInPacks {
         let written = IngredientNameFormatter.extractMainName(food)
         let name = IngredientNormalizer.normalize(written)
         let words = IngredientWordMatcher.words(in: name).map(EnglishPlural.singular)
-        guard written.rangeOfCharacter(from: joiningSigns) == nil, let last = words.last, otherFoodOpeners.isDisjoint(with: words), !shortLived.contains(last), !shortLivedNames.contains(words),
+        // The main name drops "dried", so milk at home would cover a carton of dried milk.
+        guard !IngredientWordMatcher.words(in: String(food.prefix { !",(".contains($0) })).contains("dried"), written.rangeOfCharacter(from: joiningSigns) == nil, let last = words.last, otherFoodOpeners.isDisjoint(with: words), !shortLived.contains(last), !shortLivedNames.contains(words),
               last != "curd" || freshCurds.isDisjoint(with: words), !words.contains("olive") || madeFromOlives.contains(last),
               pack == "carton" || !onlyInCartons.contains(last) else { return false }
         let aisle = CategoryClassifier.categorize(name)

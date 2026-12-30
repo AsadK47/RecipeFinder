@@ -290,7 +290,10 @@ enum CategoryClassifier {
     private static let spellingVariants = [("chilli", "chili"), ("chillies", "chilies"), ("yoghurt", "yogurt"),
                                            ("jalapeno", "jalapeño"), ("jalapenos", "jalapeños"),
                                            // Two foods, which would read as "tomato passata" once split into words.
-                                           (#"(tomato(?:es)?)\s*[&/+]\s*passata"#, "$1 or passata")]
+                                           (#"(tomato(?:es)?)\s*[&/+;]\s*passata"#, "$1 or passata"),
+                                           // Beside another food, its two words would outrank that food's one.
+                                           (#"(or|and|in)\s+tomato\s+passata"#, "$1 passata"),
+                                           (#"(\w+)\s*[&/+;]\s*tomato\s+passata"#, "$1 or passata")]
 
     /// "Firm tofu" for "firm bean curd". Not red or stinky bean curd, which is fermented, nor the sheets, sticks,
     /// skins, knots and rolls, which are dried.
