@@ -82,6 +82,10 @@ struct ShelfLife: Sendable {
         if category == "Frozen" || IngredientWordMatcher.words(in: name.nameKey).contains("frozen") { return nil }
         // Its meat would answer for it, or the diced "beef cubes".
         if DryStock.isNamed(in: name) { return bestMatch(DryStock.shelfLifeName, category: "Sauces & Condiments") }
+        // Its meat would answer for it too, or nothing would and "bone broth" get the sauces' year. A tin of it keeps the tins' date.
+        if category != "Canned & Jarred", LiquidStock.isNamed(in: name) {
+            return [bestMatch(LiquidStock.shelfLifeName, category: "Sauces & Condiments"), JarredPreserve.isMadeSauce(name) ? fallback["Produce"] : nil].compactMap { $0 }.min()
+        }
         // "Honey glazed ham" was filed with the honey before, and would keep its year.
         if category == "Sweeteners", let aisle = CategoryClassifier.sweetenedFoodAisle(name) {
             return compute(name: name, category: aisle)

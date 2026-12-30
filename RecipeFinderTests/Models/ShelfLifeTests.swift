@@ -1392,6 +1392,79 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
     }
 
+    @Test("Stock and broth file with the sauces and keep for a carton's week, whatever they're made from", arguments: [
+        "Chicken Broth", "Beef Broth", "Lamb Broth", "Fish Broth", "Turkey Broth", "Chicken Stock", "Beef Stock", "Lamb Stock", "Fish Stock", "Ham Stock",
+        "Vegetable Stock", "Vegetable Broth", "Mushroom Stock", "Bone Broth", "Chicken Bone Broth", "Beef Bone Broth",
+        "Low-Sodium Chicken Broth", "Low Sodium Beef Broth", "Hot Chicken Broth", "Unsalted Chicken Stock", "500ml Chicken Broth", "Chicken Broth 500ml",
+        "Beef Or Chicken Broth", "Low Sodium Chicken Or Vegetable Broth", "Chicken Broth Or Water", "Beef Broth Or Cold Water", "Chicken Stock Or Broth",
+        "Beef Broth Or Chicken Stock", "Chicken Broth, Divided", "Chicken Broth, For The Red Sauce",
+    ])
+    func liquidStockKeepsForAWeek(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Sauces & Condiments")
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 7)
+    }
+
+    @Test("Broth put away with the meat it's named for before it had its aisle keeps for the week too", arguments: [
+        ("Chicken Broth", "Poultry"), ("Beef Broth", "Meat"), ("Fish Stock", "Seafood"),
+    ] as [(String, String)])
+    func liquidStockFiledBeforeKeepsForAWeek(name: String, category: String) {
+        #expect(shelfLife.days(name: name, category: category) == 7)
+    }
+
+    @Test("Stock and broth that's homemade, fresh or left over keeps for three days", arguments: [
+        "Homemade Chicken Broth", "Homemade Beef Broth", "Homemade Chicken Stock", "Homemade Vegetable Stock", "Homemade Lamb Stock", "Homemade Fish Stock",
+        "Homemade Stock", "Homemade Bone Broth", "Fresh Chicken Broth", "Fresh Chicken Stock", "Leftover Chicken Broth", "Chilled Chicken Stock",
+    ])
+    func madeStockKeepsForThreeDays(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Sauces & Condiments")
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 3)
+    }
+
+    @Test("Meat or fish beside its stock stays with the meat and keeps no longer than it did", arguments: [
+        ("Chicken And Broth", "Poultry"), ("Chicken Thighs In Broth", "Poultry"), ("Chicken Thighs In Chicken Broth", "Poultry"),
+        ("Chicken Broth And Chicken Thighs", "Poultry"), ("Chicken Or Broth", "Poultry"), ("Beef Or Chicken Broth Or Pork", "Poultry"),
+        ("500g Chicken 500ml Broth", "Poultry"), ("Chicken 500ml Stock", "Poultry"), ("Shredded Chicken Broth", "Poultry"), ("Beef With Broth", "Meat"),
+        ("Beef, Broth", "Meat"), ("Beef & Broth", "Meat"), ("Beef - Broth", "Meat"), ("Beef / Broth", "Meat"), ("Beef + Broth", "Meat"),
+        ("Chicken Broth, Chicken Thighs", "Poultry"), ("Beef Bones For Stock", "Meat"), ("Fish In Fish Stock", "Seafood"), ("Water Or Chicken", "Poultry"),
+    ] as [(String, String)])
+    func foodBesideLiquidStockKeepsForDays(name: String, aisle: String) throws {
+        #expect(CategoryClassifier.categorize(name) == aisle)
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 3)
+    }
+
+    @Test("Stock the cook made, or that's fresh, says so on the list and keeps for three days", arguments: [
+        ("4 cups homemade chicken broth", "Homemade Chicken Broth"), ("4 cups chicken broth (homemade)", "Homemade Chicken Broth"),
+        ("4 cups chicken broth, homemade", "Homemade Chicken Broth"), ("500ml lamb stock (homemade)", "Homemade Lamb Stock"),
+        ("500ml fish stock (see recipe)", "Homemade Fish Stock"), ("4 cups fresh chicken broth", "Fresh Chicken Broth"),
+        ("4 cups chicken stock, fresh", "Fresh Chicken Stock"),
+    ] as [(String, String)])
+    func madeStockSaysSoOnTheList(written: String, listed: String) throws {
+        let parsed = IngredientLineParser.parse(written)
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: parsed.quantity, unit: parsed.unit, name: parsed.name)))
+        #expect(line.name == listed)
+        #expect(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name)) == 3)
+    }
+
+    @Test("Stock any will do for, or that's only warmed, lists as the shop's", arguments: [
+        ("4 cups chicken broth, homemade or store-bought", "Chicken Broth"), ("500ml chicken stock, fresh or from a cube", "Chicken Stock"),
+        ("2 cups beef broth, divided", "Beef Broth"), ("500ml beef broth, warm", "Beef Broth"), ("500ml chicken broth, plus extra", "Chicken Broth"),
+    ] as [(String, String)])
+    func shopStockListsPlain(written: String, listed: String) throws {
+        let parsed = IngredientLineParser.parse(written)
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: parsed.quantity, unit: parsed.unit, name: parsed.name)))
+        #expect(line.name == listed)
+        #expect(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name)) == 7)
+    }
+
+    @Test("Broth in the freezer gets no date, and a tin of it keeps its aisle")
+    func frozenAndTinnedStock() {
+        #expect(shelfLife.days(name: "Chicken Broth", category: "Frozen") == nil)
+        #expect(CategoryClassifier.categorize("Frozen Chicken Broth") == "Frozen")
+        #expect(CategoryClassifier.categorize("Canned Chicken Broth") == "Canned & Jarred")
+        #expect(CategoryClassifier.categorize("chicken broth", unit: "can") == "Canned & Jarred")
+        #expect(shelfLife.days(name: "Lamb Broth", category: "Canned & Jarred") == 360)
+    }
+
     @Test("Stock cubes, powder and granules file with the sauces and keep for a year, whatever they're made from", arguments: [
         "Beef Stock Cubes", "Beef Stock Cube", "Lamb Stock Cubes", "Chicken Stock Cubes", "Vegetable Stock Cubes", "Fish Stock Cube", "Stock Cubes",
         "Beef Stock Powder", "Beef Stock Granules", "Chicken Stock Granules", "Chicken Bouillon Powder", "Beef Bouillon Cubes", "Chicken Broth Cubes",
