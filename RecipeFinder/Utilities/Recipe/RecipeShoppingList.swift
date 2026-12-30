@@ -304,6 +304,8 @@ enum SoldInPacks {
               last != "curd" || freshCurds.isDisjoint(with: words), !words.contains("olive") || madeFromOlives.contains(last),
               pack == "carton" || !onlyInCartons.contains(last) else { return false }
         let aisle = CategoryClassifier.categorize(name)
+        // Salted or not, it keeps for weeks outside its pack, where peanut butter keeps for months.
+        if last == "butter" && aisle == "Oils & Fats" { return false }
         return preserves.contains(last) || cupboardAisles.contains(aisle) || (pack == "carton" && aisle == "Dairy & Eggs")
     }
 

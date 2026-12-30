@@ -1508,7 +1508,7 @@ import Foundation
         ("1 carton coconut milk", "Coconut Milk 1carton"),
         ("1 jar strawberry jam", "Strawberry Jam 1jar"),
         ("1 jar mango chutney", "Mango Chutney 1jar"),
-        ("1 jar peanut butter", "Peanut Butter 1jar"),
+        ("1 jar peanut butter", "Peanut Butter 1jar"), ("1 jar almond butter", "Almond Butter 1jar"), ("1 jar cashew butter", "Cashew Butter 1jar"),
         ("1 jar lemon curd", "Lemon Curd 1jar"),
         ("1 jar gherkins", "Gherkins 1jar"),
         ("1 jar marmalade", "Marmalade 1jar"),
