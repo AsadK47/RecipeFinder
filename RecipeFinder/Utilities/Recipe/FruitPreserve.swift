@@ -22,28 +22,34 @@ enum FruitPreserve {
     /// or when a bought one will do.
     static func madeName(of ingredient: Ingredient, plainName: String) -> String? {
         guard !named(in: plainName).isEmpty else { return nil }
-        let said = segments(of: ingredient.name).enumerated().flatMap { index, part -> Set<String> in
-            // In a use, only what ends it is about the jam: "if homemade", not "for homemade scones".
-            let made = madeWords(in: part.words + part.use.suffix(1))
-            // "Plus fresh strawberries" is about the strawberries.
-            let isAnotherFood = index > 0 && made.isSubset(of: freshWords) && CategoryClassifier.mostSpecificCategory(in: part.words) != nil
-            return isAnotherFood ? [] : made
+        // In a use, only what ends it is about the jam: "if homemade", not "for homemade scones".
+        let said = segments(of: ingredient.name).enumerated().reduce(into: Set<String>()) { said, part in
+            said.formUnion(madeWords(in: part.element.words + part.element.use.suffix(1), isNote: part.offset > 0))
         }
         guard !said.isEmpty else { return nil }
         return (freshWords.isSuperset(of: said) ? "Fresh " : "Homemade ") + plainName
     }
 
-    /// Whether `note` says the cook makes the preserve that ends `food`, so an import keeps it: "200g lemon curd", "(see recipe)".
+    /// Whether `note` says the cook makes the preserve `food` names, so an import keeps it: "200g lemon curd", "(see recipe)".
     static func isMade(_ food: String, saidBy note: String) -> Bool {
         let words = IngredientWordMatcher.words(in: food)
-        guard let kind = words.last.flatMap({ kinds[$0] }),
-              kind != .butter || !butterFruit.isDisjoint(with: words) else { return false }
-        return !madeWords(in: IngredientWordMatcher.words(in: note)).isEmpty
+        let namesOne = words.contains { word in
+            switch kinds[word] {
+            case .jam, .chutney: true
+            case .curd: !curdFruit.isDisjoint(with: words)
+            case .butter: !butterFruit.isDisjoint(with: words)
+            case nil: false
+            }
+        }
+        return namesOne && !madeWords(in: IngredientWordMatcher.words(in: note), isNote: true).isEmpty
     }
 
     /// The words of `words` that say the cook makes it; none when a bought one will do.
-    private static func madeWords(in words: [String]) -> Set<String> {
-        words.contains("or") || words.contains("bought") ? [] : madeWords.intersection(words)
+    private static func madeWords(in words: [String], isNote: Bool) -> Set<String> {
+        guard Set(["or", "not", "bought"]).isDisjoint(with: words) else { return [] }
+        let made = madeWords.intersection(words)
+        // "Plus fresh strawberries" is about the strawberries.
+        return isNote && words.count > 2 && made.isSubset(of: freshWords) ? [] : made
     }
 
     // MARK: - Reading
@@ -113,7 +119,9 @@ enum FruitPreserve {
     private func isFlavoured(by flavours: Set<String>) -> Bool {
         switch self {
         case .jam: true
-        case .chutney: !flavours.isDisjoint(with: Self.fruit.union(Self.jarredVegetables))
+        case .chutney:
+            flavours.isDisjoint(with: Self.vegetables)
+                ? !flavours.isEmpty : !flavours.isDisjoint(with: Self.fruit.subtracting(Self.souringFruit))
         case .curd, .butter: !flavours.isEmpty
         }
     }
@@ -135,6 +143,8 @@ enum FruitPreserve {
     private static let vegetables: Set<String> = [
         "beetroot", "carrot", "chili", "chilli", "garlic", "ginger", "marrow", "onion", "pepper", "pumpkin", "shallot", "squash", "tomato",
     ]
+    /// These only sour a fresh chutney of onion or tomato.
+    private static let souringFruit: Set<String> = ["lemon", "lime", "tamarind"]
     /// Vegetables whose chutney is the shop's jar.
     private static let jarredVegetables: Set<String> = ["caramelised onion", "caramelized onion", "green tomato", "red onion"]
     /// Colours count only here: "green mango chutney" is raw mango, and "green chutney" herbs.
@@ -164,7 +174,7 @@ enum FruitPreserve {
 
     private static let freshWords: Set<String> = ["fresh", "freshly", "raw"]
     /// The cook makes it, so it keeps for days.
-    private static let madeWords = SoldPickled.homemadeWords.union(freshWords).union([
-        "cook", "cooked", "home", "leftover", "leftovers", "made", "own", "scratch", "uncooked",
+    private static let madeWords = freshWords.union([
+        "cook", "cooked", "home", "homemade", "leftover", "leftovers", "own", "recipe", "scratch", "see", "uncooked",
     ])
 }

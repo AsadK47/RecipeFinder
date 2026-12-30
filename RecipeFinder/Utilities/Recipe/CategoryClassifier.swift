@@ -971,7 +971,7 @@ enum CategoryClassifier {
 
     /// Most specific keyword wins: "baking soda" is Baking Supplies, not Beverages via "soda". A keyword listed
     /// under two rules goes to the earlier one, so keep each in the rule for its aisle. nil when nothing matches.
-    static func mostSpecificCategory(in itemWords: [String]) -> String? {
+    private static func mostSpecificCategory(in itemWords: [String]) -> String? {
         mostSpecificMatch(in: itemWords)?.category
     }
 

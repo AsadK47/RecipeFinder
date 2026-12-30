@@ -449,7 +449,7 @@ enum SoldPickled {
     private static func saysNoJar(_ part: [String]) -> Bool {
         part.first == "or" || !homemadeWords.isDisjoint(with: part)
     }
-    static let homemadeWords: Set<String> = ["recipe", "below", "above", "homemade"]
+    private static let homemadeWords: Set<String> = ["recipe", "below", "above", "homemade"]
 
     /// "Pickled Onions" for "onions, pickled", as "pickled onions" is listed; nil for any other food, or one the cook
     /// pickles ("sliced and pickled").

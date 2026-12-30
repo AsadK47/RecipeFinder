@@ -157,15 +157,12 @@ enum IngredientLineParser {
 
     /// The line without its brackets, except one that says how the food is sold, which decides what to buy: after the food it stays
     /// ("peas (frozen)"), and before it the word stays ("1 cup (frozen) peas" → "1 cup frozen peas"). "(or fresh)" stays only
-    /// where the line says another form ("frozen peas (or fresh)"), since plain peas are fresh already. A closing "(homemade)" stays on jam.
+    /// where the line says another form ("frozen peas (or fresh)"), since plain peas are fresh already. "(Homemade)" stays on jam (`keepingMade`).
     private static func droppingAsides(from line: String) -> String {
         guard line.contains("(") else { return line }
         let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
         let bare = withoutBrackets(line)
-        // "Lemon curd (homemade)" keeps for days, where the shop's jar keeps for months.
-        if let last = line.range(of: #"\([^)]*\)\s*$"#, options: .regularExpression), FruitPreserve.isMade(bare, saidBy: String(line[last])) {
-            return bare.trimmed + " " + line[last].trimmingCharacters(in: .whitespaces)
-        }
+        if let made = keepingMade(line, bare: bare) { return SeasoningLine.seasonings(in: bare) == nil ? made : bare }
         let words = Set(IngredientWordMatcher.words(in: bare))
         // Any other food is minced by the cook.
         let forms = words.isDisjoint(with: SoldMinced.meats) ? soldAs : soldAs + ["minced"]
@@ -185,6 +182,25 @@ enum IngredientLineParser {
         // A bracket alone names no food, and several foods are told apart only without brackets: "salt, thyme (dried), pepper".
         guard kept != bare, bare.contains(where: \.isLetter), SeasoningLine.seasonings(in: bare) == nil else { return bare }
         return kept
+    }
+
+    /// The line with only the brackets that say the cook makes its jam: "lemon curd (homemade)" keeps for days, where the shop's jar
+    /// keeps for months. Before the food the words stay without theirs. nil when none does.
+    private static func keepingMade(_ line: String, bare: String) -> String? {
+        var kept = line
+        var isMade = false
+        var searched = kept.startIndex..<kept.endIndex
+        while let bracket = kept.range(of: #"\([^)]*\)"#, options: .regularExpression, range: searched) {
+            let aside = String(kept[bracket])
+            let says = FruitPreserve.isMade(bare, saidBy: aside)
+            let opens = !FruitPreserve.isMade(String(kept[..<bracket.lowerBound]), saidBy: aside)
+            let replacement = !says ? " " : opens ? String(aside.dropFirst().dropLast()) : aside
+            isMade = isMade || says
+            let done = kept.distance(from: kept.startIndex, to: bracket.lowerBound) + replacement.count
+            kept.replaceSubrange(bracket, with: replacement)
+            searched = kept.index(kept.startIndex, offsetBy: done)..<kept.endIndex
+        }
+        return isMade ? kept : nil
     }
 
     /// The text with each bracket and what's in it taken out.
