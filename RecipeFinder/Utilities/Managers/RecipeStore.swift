@@ -74,7 +74,8 @@ final class RecipeStore: RecipeStoring {
         didSet { if plannedRecipeIDs != oldValue { splitPictureless() } }
     }
     /// Built-ins the cook has saved from the recipe editor on this device (`saveEdit`); Reset clears them.
-    @ObservationIgnored private var editedSampleIDs: Set<UUID> = []
+    /// Read by RecipeStore+LegacyBuiltIns.swift.
+    @ObservationIgnored private(set) var editedSampleIDs: Set<UUID> = []
     static let editedSampleIDsKey = "editedSampleIDs"
     private(set) var isLoading = true
     private(set) var couldNotReadLibrary = false
@@ -105,6 +106,10 @@ final class RecipeStore: RecipeStoring {
     /// Runs the next try of a load that couldn't read the library, 0.5 s later; tests run it when they choose.
     @ObservationIgnored private let scheduleRetry: RetryScheduler
     typealias RetryScheduler = @MainActor (@escaping @MainActor () -> Void) -> Void
+    /// Points plans and collections at recipes that got a new id (old id to new, `moveLegacyBuiltIns`); false when a
+    /// list couldn't be read, so it has to be asked again. Tests pass their own managers.
+    @ObservationIgnored let followMovedRecipes: MovedRecipesFollower
+    typealias MovedRecipesFollower = @MainActor ([UUID: UUID]) -> Bool
     /// Latest queued picture download; each waits for the one before.
     @ObservationIgnored var imageLocalization: Task<Void, Never>?
     /// Web pictures already tried this launch.
@@ -128,8 +133,15 @@ final class RecipeStore: RecipeStoring {
         storage: LocalStore = .shared,
         scheduleRetry: @escaping RetryScheduler = { retry in
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { MainActor.assumeIsolated { retry() } }
+        },
+        followMovedRecipes: @escaping MovedRecipesFollower = { ids in
+            guard !ids.isEmpty else { return true }
+            let plansFollowed = MealPlanningManager.shared.followMovedRecipes(ids)
+            let collectionsFollowed = CollectionManager.shared.followMovedRecipes(ids)
+            return plansFollowed && collectionsFollowed
         }
     ) {
+        self.followMovedRecipes = followMovedRecipes
         self.persistence = persistence
         self.scheduleRetry = scheduleRetry
         self.storage = storage
@@ -212,7 +224,12 @@ final class RecipeStore: RecipeStoring {
             fetched = RecipeCopyMerge.oneCopyEach(fetched)
             // Repair flags first: dedupe only removes sample copies, and legacy samples lacked the flag.
             let repaired = await repairLegacySampleFlags(in: fetched)
-            let deduped = removeDuplicateCopies(from: repaired)
+            // Before the dedupe, which would drop a legacy copy's cooks along with it.
+            let moved = await moveLegacyBuiltIns(
+                in: repaired, storage: storage, isSyncing: persistence.isSyncing, libraryIsWhole: whole)
+            // The passes below judge the store as it is now; a newer load's library wins.
+            guard generation == loadGeneration else { return }
+            let deduped = removeDuplicateCopies(from: moved)
             let refreshed = await refreshStaleSamples(in: deduped, storage: storage)
             // Decodes the bundle once, off the main thread, before the first split reads it.
             _ = await Task.detached(priority: .utility) { PicturelessRecipes.shippedWithoutArt.count }.value
@@ -698,10 +715,16 @@ final class RecipeStore: RecipeStoring {
         // The editor saves at the recipe's own servings, which clears a scale an older build saved with a photo.
         let isScaled = recipe.currentServings != recipe.baseServings
         guard persist(isScaled ? keepingSavedServings(recipe) : recipe) else { return false }
-        guard recipe.isSampleRecipe, editedSampleIDs.insert(recipe.id).inserted else { return true }
+        if recipe.isSampleRecipe { recordEdited([recipe.id], in: storage) }
+        return true
+    }
+
+    /// Remembers built-ins whose text is the cook's own.
+    func recordEdited(_ ids: [UUID], in storage: LocalStore) {
+        guard !editedSampleIDs.isSuperset(of: ids) else { return }
+        editedSampleIDs.formUnion(ids)
         storage.setEncodable(editedSampleIDs.sorted { $0.uuidString < $1.uuidString }, forKey: Self.editedSampleIDsKey)
         splitPictureless()
-        return true
     }
 
     private static func storedEditedSampleIDs(in storage: LocalStore) -> Set<UUID> {

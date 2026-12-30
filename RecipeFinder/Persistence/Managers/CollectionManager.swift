@@ -181,6 +181,19 @@ final class CollectionManager: CollectionManaging {
         saveCollections(updated)
     }
 
+    /// Collections holding a recipe that got a new id (old id to new) hold it under that one, once and in its place.
+    /// False when the collections couldn't be read, so they may still hold the old ids.
+    func followMovedRecipes(_ ids: [UUID: UUID]) -> Bool {
+        let updated = collections.map { collection in
+            var followed = collection
+            var seen = Set<UUID>()
+            followed.recipeIDs = collection.recipeIDs.map { ids[$0] ?? $0 }.filter { seen.insert($0).inserted }
+            return collection.recipeIDs.contains { ids[$0] != nil } ? followed : collection
+        }
+        if updated != collections { saveCollections(updated) }
+        return !mirror.isUnreadable
+    }
+
     /// All collections that contain the given recipe id.
     func collections(containing recipeID: UUID) -> [RecipeCollection] {
         collections.filter { $0.contains(recipeID) }

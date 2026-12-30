@@ -35,6 +35,56 @@ extension PersistenceController {
         }
     }
 
+    /// Writes each move's recipe under its bundled id and deletes the copies folded into it, all in one save, so no
+    /// cook or photo is ever counted twice or lost in between (`LegacyBuiltIns`). A move is skipped when any of its
+    /// rows changed since the caller read `snapshots`, or a recipe still has a second row from iCloud. Returns how many
+    /// were written, or nil when the save failed and nothing changed.
+    func moveRecipes(_ moves: [LegacyBuiltIns.Move], unlessChangedSince snapshots: [UUID: RecipeModel]) async -> Int? {
+        guard !moves.isEmpty else { return 0 }
+        guard ensureStoreIsReady() else { return nil }
+        let container = self.container
+        return await withCheckedContinuation { continuation in
+            container.performBackgroundTask { context in
+                // An edit saved while this pass runs stands: the save fails and the next load moves the rest.
+                context.mergePolicy = NSMergePolicy.error
+                do {
+                    let ids = moves.flatMap { [$0.recipe.id] + $0.legacyIDs }
+                    let request = NSFetchRequest<NSManagedObject>(entityName: Entity.recipe)
+                    request.predicate = NSPredicate(format: "%K IN %@", RecipeKey.id, ids as NSArray)
+                    let rows = Dictionary(grouping: try context.fetch(request)) { $0.value(forKey: RecipeKey.id) as? UUID }
+                    var written = 0
+                    for move in moves {
+                        let copies = move.legacyIDs.flatMap { rows[$0] ?? [] }
+                        let existing = rows[move.recipe.id] ?? []
+                        guard copies.count == move.legacyIDs.count,
+                              existing.count == (snapshots[move.recipe.id] == nil ? 0 : 1),
+                              (copies + existing).allSatisfy({ Self.isUnchanged($0, since: snapshots) }) else { continue }
+                        let row = existing.first
+                            ?? NSEntityDescription.insertNewObject(forEntityName: Entity.recipe, into: context)
+                        guard Self.populate(row, from: RecipeSaveParameters(from: move.recipe)) else {
+                            throw BackupError.unsavedRecipes
+                        }
+                        for copy in copies { context.delete(copy) }
+                        written += 1
+                    }
+                    if context.hasChanges { try context.save() }
+                    continuation.resume(returning: written)
+                } catch {
+                    context.rollback()
+                    persistenceLogger.error("❌ Failed to move recipes to their bundled ids: \(error.localizedDescription)")
+                    continuation.resume(returning: nil)
+                }
+            }
+        }
+    }
+
+    /// Whether a row still reads as its snapshot, cooks included.
+    nonisolated private static func isUnchanged(_ row: NSManagedObject, since snapshots: [UUID: RecipeModel]) -> Bool {
+        guard let stored = mapToRecipeModel(row), let snapshot = snapshots[stored.id] else { return false }
+        return BundledRecipeCatalog.isUnchanged(stored, since: snapshot)
+            && stored.cookCount == snapshot.cookCount && stored.lastCookedAt == snapshot.lastCookedAt
+    }
+
     /// Non-destructive restore: saves new recipes per `BackupMerge.mergedRecipesWithAdditions` (dedupes by id AND
     /// normalized name so re-imports don't duplicate) and restores user state (`BackupMerge.restoredUserState`) onto existing ones.
     /// A stored recipe that can't be read is repaired from the backup's copy of it, keeping what its row still holds.
