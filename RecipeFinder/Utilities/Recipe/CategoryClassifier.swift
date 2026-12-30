@@ -497,17 +497,26 @@ enum CategoryClassifier {
         return withoutSweeteners(words) != words && freshFoodInPackingAisles.contains(aisle) ? aisle : nil
     }
 
-    /// The "carrots" of "carrots with brown sugar" or "carrots, dark brown sugar"; nil when no part is a sweetener, or every part is.
+    /// The "carrots" of "carrots with brown sugar" or "carrots - dark brown sugar"; nil when no part is a sweetener, or nothing else is food.
     static func withoutSweetenerParts(_ line: String) -> String? {
-        let signs = line.replacingOccurrences(of: SoldInTins.andSigns + "|[,;()]", with: " and ", options: .regularExpression)
-        let parts = IngredientWordMatcher.words(in: signs).split { $0 == "and" || $0 == "or" || sweetenerUseWords.contains($0) }
-        let food = parts.filter { part in
-            // "Honey yogurt" is food, and "brown sugar 500g" isn't.
-            let named = Array(withoutPack(part))
-            return named.isEmpty || withoutSweeteners(named).last == named.last
-        }
-        return food.isEmpty || food.count == parts.count ? nil : food.map { $0.joined(separator: " ") }.joined(separator: " and ")
+        let signs = line.replacingOccurrences(of: SoldInTins.andSigns + #"|[,;:()]|\s[-–—]\s"#, with: " and ", options: .regularExpression)
+        let parts = IngredientWordMatcher.words(in: signs).split { ["and", "or", "w"].contains($0) || sweetenerUseWords.contains($0) }
+        let unsweetened = parts.filter { !endsInSweetener($0) }
+        // The "organic" of "brown sugar, organic" and the "light" of "light and dark brown sugar" are no food.
+        let food = unsweetened.filter { !sweetenerNotes.isSuperset(of: withoutPack($0)) }
+        return food.isEmpty || unsweetened.count == parts.count ? nil : food.map { $0.joined(separator: " ") }.joined(separator: " and ")
     }
+
+    /// "Dark brown sugar 500g" and "brown sugars", but not "honey yogurt".
+    private static func endsInSweetener(_ part: ArraySlice<String>) -> Bool {
+        let named = Array(withoutPack(part))
+        return [named, named.map(EnglishPlural.singular)].contains { withoutSweeteners($0).last != $0.last }
+    }
+
+    /// Words that only say which sugar, honey or syrup.
+    private static let sweetenerNotes: Set<String> = [
+        "brown", "clear", "dark", "extra", "golden", "large", "light", "natural", "organic", "plain", "pure", "raw", "runny", "set", "small", "soft", "white",
+    ]
 
     /// Not the herbs: "sugar free mints" are sweets.
     private static let sweetenedAisles = freshMeatAndFishAisles.union(["Bakery", "Dairy & Eggs", "Produce"])
