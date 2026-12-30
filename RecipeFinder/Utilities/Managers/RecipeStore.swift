@@ -630,9 +630,9 @@ final class RecipeStore: RecipeStoring {
     @discardableResult
     func refresh() async -> Bool {
         #if DEBUG
-        if LaunchArgument.failedRefresh.isPassed() { return true }
+        if LaunchArgument.failedRefresh.isPassed() { return false }
         #endif
-        guard let fetched = await persistence.readLibrary() else { return true }
+        guard let fetched = await persistence.readLibrary() else { return false }
         #if DEBUG
         recipes = Self.libraryForUITesting(fetched, arguments: ProcessInfo.processInfo.arguments)
         #else

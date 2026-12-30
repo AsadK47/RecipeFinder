@@ -113,9 +113,4 @@ extension RecipeSearchView {
             selectedCollectionID = nil
         }
     }
-
-    /// Awaitable reload so pull-to-refresh keeps its spinner up until the fetch completes.
-    func refreshRecipesAsync() async {
-        await recipeStore.refresh()
-    }
 }

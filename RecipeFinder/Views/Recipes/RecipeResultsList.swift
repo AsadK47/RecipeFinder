@@ -7,7 +7,6 @@ struct RecipeResultsList: View {
     /// `RecipeFilterCriteria.cardNotices` for the clashing recipes shown (Fits you off).
     var cardNotices: [UUID: RecipeDietNotice] = [:]
     let onRequestDelete: (RecipeModel) -> Void
-    let onRefresh: () async -> Void
 
     var body: some View {
         ScrollView {
@@ -19,7 +18,7 @@ struct RecipeResultsList: View {
             .padding(.horizontal, AppTheme.cardHorizontalPadding)
             .padding(.bottom, AppTheme.cardHorizontalPadding)
         }
-        .refreshable { await onRefresh() }
+        .refreshesLibrary()
     }
 
     private func navigationLink(for recipe: RecipeModel) -> some View {

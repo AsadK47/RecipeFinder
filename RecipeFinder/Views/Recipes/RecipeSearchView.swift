@@ -178,8 +178,7 @@ struct RecipeSearchView: View {
                 RecipeResultsList(
                     filteredRecipes: current,
                     cardNotices: cardNotices,
-                    onRequestDelete: { recipeToDelete = $0 },
-                    onRefresh: refreshRecipesAsync
+                    onRequestDelete: { recipeToDelete = $0 }
                 )
             }
         }

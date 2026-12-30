@@ -36,3 +36,34 @@ struct LibraryContent<Content: View>: View {
         }
     }
 }
+
+extension View {
+    /// Pull to refresh on a screen's recipes. When the library can't be read they stay, and a toast says so with Try again.
+    func refreshesLibrary() -> some View {
+        modifier(LibraryRefreshModifier())
+    }
+}
+
+private struct LibraryRefreshModifier: ViewModifier {
+    @Environment(\.recipeStore) private var recipeStore
+    @State private var failure: String?
+
+    func body(content: Content) -> some View {
+        content
+            .refreshable { await refresh() }
+            .toast($failure, icon: "exclamationmark.triangle", action: (title: "Try again", perform: tryAgain))
+    }
+
+    /// Lets the toast leave first (`.appGentle`, 0.4 s): a second failure would otherwise look like a tap that did nothing.
+    private func tryAgain() {
+        Task {
+            try? await Task.sleep(for: .milliseconds(400)) // Nothing cancels this task, so it can't throw.
+            await refresh()
+        }
+    }
+
+    private func refresh() async {
+        failure = nil
+        if await !recipeStore.refresh() { failure = "Couldn't refresh your recipes" }
+    }
+}

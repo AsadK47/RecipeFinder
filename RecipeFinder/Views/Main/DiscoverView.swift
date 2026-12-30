@@ -125,7 +125,7 @@ struct DiscoverView: View {
             .padding(.top, AppTheme.spacing8)
             .padding(.bottom, AppTheme.cardHorizontalPadding)
         }
-        .refreshable { await recipeStore.refresh() }
+        .refreshesLibrary()
     }
 
     /// Every recipe deleted: one invitation with one button (Screen rule 6), never a blank feed.
