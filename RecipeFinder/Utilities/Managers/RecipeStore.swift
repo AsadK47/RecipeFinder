@@ -21,7 +21,8 @@ protocol RecipeStoring: AnyObject, Observable {
     func load()
     /// Reset erased the stored recipes: lets go of the ones on screen before loading what replaces them.
     func loadAfterErase()
-    func refresh() async
+    /// Reads the library again; false when it couldn't be read, so whoever asked can say so.
+    @discardableResult func refresh() async -> Bool
     @discardableResult func save(_ recipe: RecipeModel) -> Bool
     /// A save from the recipe editor: a built-in saved here counts as the cook's own (`PicturelessRecipes`).
     @discardableResult func saveEdit(_ recipe: RecipeModel) -> Bool
@@ -626,8 +627,12 @@ final class RecipeStore: RecipeStoring {
 
     /// Awaitable reload from the store (used by pull-to-refresh and post-write syncs). A failed read keeps the
     /// recipes on screen.
-    func refresh() async {
-        guard let fetched = await persistence.readLibrary() else { return }
+    @discardableResult
+    func refresh() async -> Bool {
+        #if DEBUG
+        if LaunchArgument.failedRefresh.isPassed() { return true }
+        #endif
+        guard let fetched = await persistence.readLibrary() else { return true }
         #if DEBUG
         recipes = Self.libraryForUITesting(fetched, arguments: ProcessInfo.processInfo.arguments)
         #else
@@ -635,6 +640,7 @@ final class RecipeStore: RecipeStoring {
         #endif
         // Readable again: the launch passes the failed load never reached are still due.
         if couldNotReadLibrary { load() }
+        return true
     }
 
     /// Persists a change and upserts it into the in-memory library so observers update; returns false (state untouched) on failure.

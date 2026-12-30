@@ -537,6 +537,14 @@ struct ScreenRulesTests {
         }
     }
 
+    @Test("Pull to refresh says when it fails: every screen uses refreshesLibrary()")
+    func pullToRefreshSaysWhenItFails() throws {
+        let bare = try Self.swiftFiles(in: ["Views", "Components"])
+            .filter { try Self.codeLines(of: $0).contains { $0.1.contains(".refreshable") } }
+            .map(\.lastPathComponent)
+        #expect(bare == ["UnreadLibraryView.swift"])
+    }
+
     // MARK: - Helpers
 
     /// Copy a cook sees or hears. The closing quote isn't consumed, so both answers of a `? "a" : "b"` are read.

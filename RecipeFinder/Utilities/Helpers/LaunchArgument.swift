@@ -14,6 +14,8 @@ enum LaunchArgument: String, CaseIterable, Sendable {
     case emptyLibrary = "-ui-empty-library"
     /// Every read of the library fails (`PersistenceController.fetchRows`).
     case unreadLibrary = "-ui-unread-library"
+    /// The library loads, then every refresh of it fails (`RecipeStore.refresh`).
+    case failedRefresh = "-ui-failed-refresh"
     /// Starts with milk avoided (`FoodPreferencesManager.prepareForUITesting`).
     case avoidMilk = "-ui-avoid-milk"
     /// Starts in Dark appearance.

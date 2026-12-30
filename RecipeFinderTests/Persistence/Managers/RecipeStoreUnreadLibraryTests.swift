@@ -77,7 +77,7 @@ struct RecipeStoreUnreadLibraryTests {
         }
     }
 
-    @Test("a refresh that can't read the library keeps the recipes on screen")
+    @Test("a refresh that can't read the library keeps the recipes on screen and says it failed")
     func failedRefreshKeepsRecipes() async throws {
         let reads = Reads { _ in true }
         let store = RecipeStore(
@@ -87,8 +87,9 @@ struct RecipeStoreUnreadLibraryTests {
         let recipe = makeRecipe()
         #expect(store.add(recipe))
 
-        await store.refresh()
+        let refreshed = await store.refresh()
 
+        #expect(!refreshed)
         #expect(reads.count == 1)
         #expect(store.recipes.map(\.id) == [recipe.id])
     }
@@ -98,8 +99,9 @@ struct RecipeStoreUnreadLibraryTests {
         let store = RecipeStore(persistence: PersistenceController(inMemory: true), storage: settledStorage(), scheduleRetry: Self.atOnce)
         store.recipes = [makeRecipe()]
 
-        await store.refresh()
+        let refreshed = await store.refresh()
 
+        #expect(refreshed)
         #expect(store.recipes.isEmpty)
     }
 

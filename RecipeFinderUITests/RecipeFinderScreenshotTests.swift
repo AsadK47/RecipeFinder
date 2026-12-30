@@ -1182,6 +1182,41 @@ final class RecipeFinderScreenshotTests: XCTestCase {
         XCTAssertTrue(onRecipes.waitForExistence(timeout: 20), "Try again should come back when loading fails again.")
     }
 
+    /// A pull to refresh that fails keeps the recipes and says so with Try again, on Discover and Recipes (F3).
+    @MainActor
+    func testCaptureFailedRefresh() {
+        let app = XCUIApplication()
+        app.launchArguments += LaunchArgument.list(.uiTesting, .light, .failedRefresh)
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "App should reach the main tabs.")
+        dismissBadgeSheet(app)
+        settle()
+        checkFailedRefresh(app, shot: "92-discover-failed-refresh")
+
+        tab(app, "Recipes", shot: nil)
+        XCTAssertTrue(app.buttons["recipes.filter"].waitForExistence(timeout: 5), "Recipes should open.")
+        settle()
+        checkFailedRefresh(app, shot: "93-recipes-failed-refresh")
+    }
+
+    /// Pulls the list in front down, then taps the toast's Try again, which fails again.
+    @MainActor
+    private func checkFailedRefresh(_ app: XCUIApplication, shot: String) {
+        let window = app.windows.firstMatch, tryAgain = app.buttons["toast.action"]
+        checkpoint(app, "before the pull: \(shot)")
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+            .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        let said = tryAgain.waitForExistence(timeout: 5)
+        snap(app, shot)
+        guard said else { return XCTFail("\(shot): a refresh that failed should say so.") }
+        XCTAssertTrue(app.staticTexts["Couldn't refresh your recipes"].exists, "\(shot): the toast should say what failed.")
+        // The tap takes the toast away, so one there 1.5 s later is a new one.
+        tryAgain.tap()
+        settle()
+        XCTAssertTrue(tryAgain.waitForExistence(timeout: 5), "\(shot): Try again should say so when it fails again.")
+        XCTAssertTrue(tryAgain.waitForNonExistence(timeout: 12), "\(shot): the toast should leave by itself.")
+    }
+
     /// The same unread library where recipes are planned, picked or collected: Plan, its picker, a collection and its picker offer
     /// Try again, never "No recipes" (F3, F11).
     @MainActor
