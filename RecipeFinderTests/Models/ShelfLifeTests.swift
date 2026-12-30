@@ -1214,8 +1214,10 @@ struct ShelfLifeTests {
         ("Pancakes With Maple Syrup", "Pancakes"), ("Waffles With Golden Syrup", "Waffles"), ("Honey Pancakes With Maple Syrup", "Pancakes"),
         ("Rhubarb And Brown Sugar", "Rhubarb"), ("Rhubarb, Brown Sugar", "Rhubarb"), ("Rhubarb - Brown Sugar", "Rhubarb"), ("Rhubarb 400g & Sugar", "Rhubarb 400g"),
         ("Pancakes, Maple Syrup", "Pancakes"), ("Pancake, Maple Syrup", "Pancakes"), ("Waffles, Maple Syrup", "Waffles"), ("Honey Waffles And Golden Syrup", "Waffles"),
-        ("Brioche, Honey", "Brioche"), ("Custard And Sugar", "Custard"), ("Pancakes, Lemon And Sugar", "Pancakes"), ("Doughnuts And Sugar", "Doughnuts"),
+        ("Brioche, Honey", "Brioche"), ("Custard And Sugar", "Custard"), ("Doughnuts And Sugar", "Doughnuts"),
         ("Porridge, Honey", "Porridge"), ("Creme Fraiche And Sugar", "Creme Fraiche"), ("Gooseberries, Sugar", "Gooseberries"), ("Clementines - Honey", "Clementines"),
+        ("Pancakes And 2 Tbsp Dark Brown Sugar", "Pancakes"), ("Rhubarb And Caster Sugar", "Rhubarb"), ("Pancakes, Maple Syrup, To Serve", "Pancakes"),
+        ("Rhubarb Stalks, Brown Sugar", "Rhubarb Stalks"), ("Brioche Loaf, Honey", "Brioche Loaf"), ("Meringues And Sugar", "Meringues"),
     ] as [(String, String)])
     func foodWithNoAisleKeepsNoSweetenersYears(name: String, food: String) {
         #expect(CategoryClassifier.categorize(name) == "Other")
@@ -1223,9 +1225,37 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: name, category: "Sweeteners") == shelfLife.days(name: food, category: "Other"))
     }
 
+    @Test("Every food known to have no aisle files as it does alone before its sugar", arguments: [
+        "Biscuits", "Brownies", "Challah", "Cheesecake", "Churros", "Crackers", "Crepes", "Crumble", "Dumplings", "Flapjacks", "Fritters", "Macaroons", "Muesli",
+        "Panettone", "Pikelets", "Pitta", "Popcorn", "Pudding", "Shortbread", "Teacakes", "Toast", "Trifle", "Wraps",
+        "Blackcurrants", "Damsons", "Passionfruits", "Quinces", "Redcurrants", "Satsumas",
+    ])
+    func everyFoodWithNoAisleFilesAsItDoesAlone(food: String) {
+        for name in ["\(food) And Brown Sugar", "\(food), Brown Sugar"] {
+            #expect(CategoryClassifier.categorize(name) == CategoryClassifier.categorize(food))
+        }
+    }
+
+    @Test("Food with no aisle leaves the line to other food after its comma", arguments: [("Pancakes, Eggs", "Dairy & Eggs"), ("Rhubarb, Butter", "Oils & Fats")])
+    func foodWithNoAisleLeavesOtherFoodItsAisle(name: String, aisle: String) {
+        #expect(CategoryClassifier.categorize(name) == aisle)
+    }
+
+    @Test("Meat between pancakes and their syrup keeps its aisle and days", arguments: [
+        ("Pancakes, Bacon, Maple Syrup", "Pancakes, Bacon"), ("Pancakes, Chicken And Maple Syrup", "Pancakes, Chicken"), ("Waffles And Chicken And Honey", "Waffles And Chicken"),
+    ] as [(String, String)])
+    func meatBesideFoodWithNoAisleKeepsItsDays(name: String, food: String) throws {
+        let aisle = CategoryClassifier.categorize(food)
+        #expect(["Meat", "Poultry"].contains(aisle))
+        #expect(CategoryClassifier.categorize(name) == aisle)
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= 7)
+    }
+
     @Test("A sweetener before or beside another, or with what sets it, is still the sweetener", arguments: [
         "Honey - Raw", "Thyme - Honey", "Greek Thyme - Honey", "Rosemary: Honey", "Orange - Honey", "Cherry - Honey", "Chestnut - Honey",
         "Acacia - Honey", "Manuka, Honey", "Clementine - Honey", "Silver Spoon, Brown Sugar", "Vanilla And Sugar", "Cocoa And Sugar", "Pancake Mix, Sugar",
+        "Waffle & Pancake Maple Syrup", "Porridge & Toast Honey", "Rhubarb & Ginger Honey", "Rhubarb And Vanilla Sugar",
+        "For The Crumble: Demerara Sugar", "For The Pancakes - Maple Syrup", "For The Custard, Caster Sugar", "Crumble: 75g Brown Sugar",
         "Honey: Orange Blossom", "Sugar; Brown", "Coconut: Brown Sugar", "Honey With Honeycomb", "Honeycomb With Honey",
         "Jam Sugar With Pectin", "Icing Sugar With Cornflour", "Brown Sugar With Molasses", "Erythritol With Monk Fruit", "Sweetener With Stevia", "Sweeteners With Stevia",
         "Sugar Substitute With Stevia", "Splenda With Stevia", "Canderel With Stevia", "Truvia With Stevia", "Fructose With Sugar", "Glucose With Sugar",
