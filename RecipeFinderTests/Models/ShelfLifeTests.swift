@@ -1199,6 +1199,9 @@ struct ShelfLifeTests {
         ("Mint Tea With Honey", "Tea"), ("Pickled Onions With Honey", "Pickled Onions"), ("Pickled Beetroot And Honey", "Pickled Beetroot"),
         ("Yogurt Flavored With Honey", "Yogurt"), ("Yogurt Swirled With Honey", "Yogurt"), ("Apples Covered In Honey", "Apples"),
         ("Carrots Dusted With Sugar", "Carrots"), ("Apples Sprinkled With Sugar", "Apples"), ("Yogurt Sweetened With Honey", "Yogurt"),
+        ("Apple Crumble With Brown Sugar", "Apple Crumble"), ("Lemon Cheesecake With Brown Sugar", "Lemon Cheesecake"), ("Banana Pancakes With Maple Syrup", "Banana Pancakes"),
+        ("Apple Crumbles W/ Honey", "Apple Crumbles"), ("Blueberry Pancakes Drizzled With Honey", "Blueberry Pancakes"), ("Apple Crumble 500g With Brown Sugar", "Apple Crumble"),
+        ("Strawberries And Rhubarb With Sugar", "Strawberries And Rhubarb"), ("Apples And Gooseberries With Sugar", "Apples And Gooseberries"),
     ] as [(String, String)])
     func foodBeforeItsSweetenerFilesAsTheFood(name: String, food: String) throws {
         let aisle = CategoryClassifier.categorize(food)
@@ -1280,7 +1283,7 @@ struct ShelfLifeTests {
     }
 
     @Test("Cupboard food before its sweetener isn't filed with the fresh food in its name", arguments: [
-        "Corn Flakes With Honey", "Milk Chocolate With Honey", "Tomato Soup With Reduced Sugar",
+        "Corn Flakes With Honey", "Milk Chocolate With Honey", "Tomato Soup With Reduced Sugar", "Apple Crumble Mix With Brown Sugar", "Lemon Pancake Mix With Sugar",
         "Egg Noodles With Honey", "Cake Mix With Brown Sugar",
     ])
     func cupboardFoodBeforeItsSweetenerIsNotFresh(name: String) {
