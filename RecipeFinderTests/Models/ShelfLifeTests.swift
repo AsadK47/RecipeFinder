@@ -1125,7 +1125,7 @@ struct ShelfLifeTests {
         "Strawberry Yogurt", "strawberry yoghurt", "Peach Yogurt 500g", "Cherry Yogurts 4 x 100g", "Strawberry Yogurt Pot", "Coconut Yoghurt, to serve",
         "Mango Skyr", "Strawberry Quark", "Strawberry Kefir", "Cherry Labneh", "Peanut Butter Fromage Frais", "Lemon Buttermilk",
         "Cinnamon Yogurt", "Coffee Yogurt", "Hazelnut Yogurt", "Peanut Butter Yogurt", "Vanilla Bean Yogurt", "Coconut Cream Yogurt", "Mint Yogurt",
-        "Apple and Cinnamon Yogurt", "Strawberry & Banana Yogurt", "strawberry or peach yogurt", "Mango and Passionfruit Yogurt",
+        "Apple and Cinnamon Yogurt", "Strawberry & Banana Yogurt", "strawberry or peach yogurt", "Mango and Passionfruit Yogurt", "Mango and Passion Fruit Yogurt",
         "Lemon and Ginger Yogurt", "Strawberry Yogurt with Granola", "Coconut Yogurt (dairy free)",
         "Banana Milk", "Strawberry Milk 1 litre", "Cashew Milk", "Hazelnut Milk", "Goat Milk", "Goat's Milk Yogurt",
     ])
@@ -1139,6 +1139,10 @@ struct ShelfLifeTests {
         ("cucumber and mint yogurt", "Herbs & Fresh Spices", 3), ("strawberries in yogurt", "Produce", 3), ("strawberry - yogurt", "Produce", 3),
         ("chicken in yogurt", "Poultry", 1), ("chicken with mint yogurt", "Poultry", 1), ("lamb and yogurt", "Meat", 3), ("cod in milk", "Seafood", 1),
         ("chicken and coconut yogurt", "Poultry", 1), ("chicken yogurt", "Poultry", 1), ("salmon honey yogurt", "Seafood", 1),
+        ("lemon and plain yogurt", "Produce", 3), ("avocado and lime yogurt", "Produce", 3), ("flatbread and mint yogurt", "Herbs & Fresh Spices", 3),
+        ("pitta and mint yogurt", "Herbs & Fresh Spices", 3), ("cucumber or mint yogurt", "Herbs & Fresh Spices", 3),
+        ("cucumber and apple and mint yogurt", "Herbs & Fresh Spices", 3), ("hummus and lemon yogurt", "Produce", 3),
+        ("curried goat yogurt", "Meat", 3), ("goat curry yogurt", "Meat", 3), ("honey salmon yogurt", "Seafood", 1), ("strawberries milk", "Produce", 3),
         ("coconut milk", "Canned & Jarred", 7), ("light coconut milk", "Canned & Jarred", 7), ("strawberry yogurt bar", "Produce", 3),
     ] as [(String, String, Int)])
     func foodBesideDairyKeepsItsDays(name: String, aisle: String, days: Int) {
@@ -1148,10 +1152,18 @@ struct ShelfLifeTests {
 
     @Test("A flavoured yogurt filed by its flavour before keeps for days, not the flavour's months", arguments: [
         ("Apple And Cinnamon Yogurt", "Dried Spices & Seasonings"), ("Peanut Butter Yogurt", "Legumes & Pulses"),
-        ("Hazelnut Yogurt", "Nuts & Seeds"), ("Coffee Yogurt", "Beverages"),
+        ("Hazelnut Yogurt", "Nuts & Seeds"), ("Coffee Yogurt", "Beverages"), ("Strawberry Yogurt", "Produce"),
     ])
     func flavouredDairyFiledBeforeKeepsAWeek(name: String, category: String) {
         #expect(shelfLife.days(name: name, category: category) == 7)
+    }
+
+    @Test("Milk the cook keeps with the drinks, tins or baking keeps for months", arguments: [
+        ("Condensed Milk", "Baking Supplies"), ("Evaporated Milk", "Baking Supplies"), ("Oat Milk", "Beverages"), ("UHT Milk", "Beverages"),
+        ("Strawberry Milk", "Beverages"), ("Coconut Yogurt", "Canned & Jarred"),
+    ])
+    func milkKeptInTheCupboardKeepsForMonths(name: String, category: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: category)) >= 180)
     }
 
     @Test("Skyr, quark, fromage frais, crumpets, chipolatas and pigs in blankets have an aisle and keep for days", arguments: [
