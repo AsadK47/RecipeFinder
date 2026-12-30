@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-30 · A jar is dropped only where the food is the same without it (25b37d5c..68df3c5f)
+`SoldInPacks.isTheSameWithout` decides for jars, pouches and cartons, because the At home match and `ShelfLife` read the name alone. The food must file in a cupboard aisle or be a preserve (cartons: dairy too), and closed word lists keep the pack where the plain name is fresh or keeps for days. "Dried" keeps it, since the main name drops that word and milk at home would cover dried milk. Passata joins the sauces, but `CategoryClassifier.spellingVariants` keeps "onion and tomato passata" with the vegetables, and homemade passata there too, for its 3 days. Accepted: some jars get a shorter date than before (olive oil 360 to 180 days), and an old "Jar Honey" row is asked for once more. Not tried: comparing `ShelfLife` days with and without the pack, which could replace several lists but needs a tolerance, or olive oil would keep its jar.
+
 ## 2026-12-30 · Which packs keep their word, and what they cover (f16a878c..1bb841b5)
 Tuna in a pack or packet and olives in any pack keep the word, for the reason jars do: the plain name is the fresh food's. The list is closed (`SoldInPacks.freshWithoutPack`), so another such food needs a row. "N pack" counts pieces from 4 up (`fewestInAPack`), because "2 pack bacon" is far more often two packs. Packs count as a covering amount in `SpoonfulCover`, but a sachet holds a spoonful or two, so it doesn't. A bracket after the pack is its size when it has a number, else it belongs to the food. Rejected: covering by a row with no unit, since "Vegetable Oil 1" may itself be a spoonful.
 

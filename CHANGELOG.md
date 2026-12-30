@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · A jar of passata lists as Passata · 68df3c5f
+- For you: a line such as "1 jar passata", "2 jars of pesto" or "1 carton coconut milk" now goes on Groceries as the food with its jars or cartons beside it, passata sits with the sauces, and a jar of honey covers the spoonfuls other recipes need.
+- Behind the build: we compared the old and new code on 5,786 lines, and four reviews caught cases such as homemade passata being given a year's use-by before it shipped.
+
 ## 2026-12-30 · A packet of tuna stays a packet of tuna · 1bb841b5
 - For you: Groceries keeps "Packet Tuna" and "Pot Olives" apart from the fresh ones in your kitchen, and a bottle of oil or pack of butter on the list covers the spoonfuls other recipes need.
 - Behind the build: two more reviews of yesterday's change found these cases, and we compared three versions of the code on 3,966 lines.
