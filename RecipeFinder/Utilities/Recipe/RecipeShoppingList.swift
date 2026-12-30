@@ -497,7 +497,9 @@ enum SoldInTins {
         guard RecipeShoppingList.canonicalUnitKey(ingredient.unit) != "can",
               !tinWords.isDisjoint(with: IngredientWordMatcher.words(in: ingredient.name)) else { return nil }
         let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
-        guard !plain.isEmpty, comesInATin(plain, in: ingredient.name), filesInAWrongAisle(plain) else { return nil }
+        guard !plain.isEmpty, comesInATin(plain, in: ingredient.name),
+              // Its plain name is the carton, which keeps for days.
+              filesInAWrongAisle(plain) || LiquidStock.isNamed(in: plain) else { return nil }
         return "Canned \(plain)"
     }
 

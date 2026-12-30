@@ -1397,7 +1397,7 @@ struct ShelfLifeTests {
         "Vegetable Stock", "Vegetable Broth", "Mushroom Stock", "Bone Broth", "Chicken Bone Broth", "Beef Bone Broth",
         "Low-Sodium Chicken Broth", "Low Sodium Beef Broth", "Hot Chicken Broth", "Unsalted Chicken Stock", "500ml Chicken Broth", "Chicken Broth 500ml",
         "Beef Or Chicken Broth", "Low Sodium Chicken Or Vegetable Broth", "Chicken Broth Or Water", "Beef Broth Or Cold Water", "Chicken Stock Or Broth",
-        "Beef Broth Or Chicken Stock", "Chicken Broth, Divided", "Chicken Broth, For The Red Sauce",
+        "Beef Broth Or Chicken Stock", "500ml Beef Or Chicken Broth", "Less-Sodium Beef Broth", "Chicken Or Veg Stock", "Oxtail Broth", "Chicken Broth, Divided", "Chicken Broth, For The Red Sauce",
     ])
     func liquidStockKeepsForAWeek(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Sauces & Condiments")
@@ -1414,6 +1414,8 @@ struct ShelfLifeTests {
     @Test("Stock and broth that's homemade, fresh or left over keeps for three days", arguments: [
         "Homemade Chicken Broth", "Homemade Beef Broth", "Homemade Chicken Stock", "Homemade Vegetable Stock", "Homemade Lamb Stock", "Homemade Fish Stock",
         "Homemade Stock", "Homemade Bone Broth", "Fresh Chicken Broth", "Fresh Chicken Stock", "Leftover Chicken Broth", "Chilled Chicken Stock",
+        "Defrosted Chicken Stock", "Thawed Beef Broth", "Home Made Chicken Broth", "Home-Made Fish Stock", "Freshly Made Chicken Broth",
+        "Homemade Veg Stock", "Homemade Shellfish Stock", "Homemade Or Store-Bought Chicken Broth",
     ])
     func madeStockKeepsForThreeDays(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Sauces & Condiments")
@@ -1426,6 +1428,11 @@ struct ShelfLifeTests {
         ("500g Chicken 500ml Broth", "Poultry"), ("Chicken 500ml Stock", "Poultry"), ("Shredded Chicken Broth", "Poultry"), ("Beef With Broth", "Meat"),
         ("Beef, Broth", "Meat"), ("Beef & Broth", "Meat"), ("Beef - Broth", "Meat"), ("Beef / Broth", "Meat"), ("Beef + Broth", "Meat"),
         ("Chicken Broth, Chicken Thighs", "Poultry"), ("Beef Bones For Stock", "Meat"), ("Fish In Fish Stock", "Seafood"), ("Water Or Chicken", "Poultry"),
+        // The meat or its own stock.
+        ("500g Prawn Or 200ml Fish Stock", "Seafood"), ("500g Lamb Or 500ml Lamb Stock", "Meat"), ("500g Lamb Or Beef Broth", "Meat"),
+        ("Organic Beef Or Beef Bone Broth", "Meat"), ("Chicken Or Chicken Broth", "Poultry"), ("Leftover Turkey Or Turkey Stock", "Poultry"),
+        ("Leftover Turkey Or Vegetable Broth", "Poultry"), ("Fresh Fish Or Fish Stock", "Seafood"), ("Fresh Lamb Or Beef Broth", "Meat"),
+        ("Beef Or Bone Broth", "Meat"), ("Chicken Broth Or Chicken In Water", "Poultry"), ("Beef Or Chicken Or Broth", "Poultry"),
     ] as [(String, String)])
     func foodBesideLiquidStockKeepsForDays(name: String, aisle: String) throws {
         #expect(CategoryClassifier.categorize(name) == aisle)
@@ -1436,7 +1443,10 @@ struct ShelfLifeTests {
         ("4 cups homemade chicken broth", "Homemade Chicken Broth"), ("4 cups chicken broth (homemade)", "Homemade Chicken Broth"),
         ("4 cups chicken broth, homemade", "Homemade Chicken Broth"), ("500ml lamb stock (homemade)", "Homemade Lamb Stock"),
         ("500ml fish stock (see recipe)", "Homemade Fish Stock"), ("4 cups fresh chicken broth", "Fresh Chicken Broth"),
-        ("4 cups chicken stock, fresh", "Fresh Chicken Stock"),
+        ("4 cups chicken stock, fresh", "Fresh Chicken Stock"), ("500ml chicken stock, defrosted", "Fresh Chicken Stock"),
+        ("500ml fish stock, left over", "Homemade Fish Stock"), ("500ml chicken broth, made from the bones", "Homemade Chicken Broth"),
+        ("500ml chicken broth (made from the bones)", "Homemade Chicken Broth"), ("500ml chicken broth, reserved from poaching", "Homemade Chicken Broth"),
+        ("4 cups homemade or store-bought chicken broth", "Homemade Or Store-Bought Chicken Broth"),
     ] as [(String, String)])
     func madeStockSaysSoOnTheList(written: String, listed: String) throws {
         let parsed = IngredientLineParser.parse(written)
@@ -1448,12 +1458,42 @@ struct ShelfLifeTests {
     @Test("Stock any will do for, or that's only warmed, lists as the shop's", arguments: [
         ("4 cups chicken broth, homemade or store-bought", "Chicken Broth"), ("500ml chicken stock, fresh or from a cube", "Chicken Stock"),
         ("2 cups beef broth, divided", "Beef Broth"), ("500ml beef broth, warm", "Beef Broth"), ("500ml chicken broth, plus extra", "Chicken Broth"),
+        ("500ml chicken stock, freshly boiled", "Chicken Stock"), ("500ml chicken stock, freshly made with a stock cube", "Chicken Stock"),
+        ("4 cups store-bought chicken broth", "Store-Bought Chicken Broth"),
     ] as [(String, String)])
     func shopStockListsPlain(written: String, listed: String) throws {
         let parsed = IngredientLineParser.parse(written)
         let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: parsed.quantity, unit: parsed.unit, name: parsed.name)))
         #expect(line.name == listed)
         #expect(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name)) == 7)
+    }
+
+    @Test("Stock that says nothing else keeps its own date")
+    func plainStockKeepsItsDate() {
+        #expect(shelfLife.days(name: "Stock", category: "Sauces & Condiments") == 7)
+        #expect(shelfLife.days(name: "Broth", category: "Sauces & Condiments") == 3)
+    }
+
+    @Test("Broth that only says it was made isn't taken for the shop's", arguments: ["Made Chicken Broth", "Chicken Broth (Made)", "Made Fish Stock"])
+    func madeBrothKeepsForDays(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= 3)
+    }
+
+    @Test("Fresh stock cubes stay fresh on the list")
+    func freshStockCubesSaySo() throws {
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: 4, unit: "", name: "fresh beef stock cubes")))
+        #expect(line.name == "Fresh Beef Stock Cubes")
+    }
+
+    @Test("Broth a line says is canned lists with the tins", arguments: [
+        ("4 cups canned chicken broth", "Canned Chicken Broth"), ("1 cup chicken broth (canned)", "Canned Chicken Broth"),
+        ("1 cup canned beef broth", "Canned Beef Broth"), ("1 cup canned chicken stock", "Canned Chicken Stock"),
+    ] as [(String, String)])
+    func cannedStockSaysSoOnTheList(written: String, listed: String) throws {
+        let parsed = IngredientLineParser.parse(written)
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: parsed.quantity, unit: parsed.unit, name: parsed.name)))
+        #expect(line.name == listed)
+        #expect(CategoryClassifier.categorize(line.name) == "Canned & Jarred")
     }
 
     @Test("Broth in the freezer gets no date, and a tin of it keeps its aisle")

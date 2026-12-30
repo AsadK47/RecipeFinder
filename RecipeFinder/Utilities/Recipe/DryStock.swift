@@ -42,41 +42,61 @@ enum LiquidStock {
 
     /// Whether `line` names stock that says what it's made from, or that it's homemade, and no other food. Plain "stock" has a date and an aisle of its own.
     static func isNamed(in line: String) -> Bool {
-        guard let food = StockLine.foodWords(of: CategoryClassifier.withoutNotes(line.lowercased()), notes: noteWords) else { return false }
+        let written = CategoryClassifier.withoutNotes(line.lowercased())
+            .replacingOccurrences(of: #"\b(?:home|freshly)[\s-]made\b"#, with: "homemade", options: .regularExpression)
+        guard let food = StockLine.foodWords(of: written, notes: noteWords) else { return false }
         var saysWhich = false
-        // The meat of "beef or chicken broth" needs the next choice to be made from something too: "chicken or broth" is chicken.
-        var isOwedStock = false
+        // The "beef" of "beef or chicken broth", until the broth it's short for.
+        var shortFor: String?
         for (index, choice) in food.split(separator: "or", omittingEmptySubsequences: false).enumerated() {
-            if index > 0, !isOwedStock, choice.last == "water", choice.dropLast().allSatisfy(describingWords.contains) { continue }
+            if index > 0, shortFor == nil, choice.last == "water", choice.dropLast().allSatisfy(describingWords.contains) { continue }
             var rest = choice.drop { describingWords.contains($0) || madeWords.contains($0) || StockLine.isAmount($0) }
             let isMade = !madeWords.isDisjoint(with: choice)
-            let hasSource = rest.first.map(DryStock.madeFrom.contains) == true
-            if hasSource { rest = rest.dropFirst() }
-            if hasSource, rest.isEmpty {
-                isOwedStock = true
+            // The first words of "homemade or shop-bought chicken broth".
+            if rest.isEmpty, !choice.isEmpty, index == 0, food.last.map(stocks.contains) == true { continue }
+            let source = rest.first.flatMap { madeFrom.contains($0) ? $0 : nil }
+            if source != nil { rest = rest.dropFirst() }
+            if let source, rest.isEmpty {
+                // "500g lamb" and "leftover turkey" are the meat.
+                guard shortFor == nil, !isMade, !choice.contains(where: isWeight) else { return false }
+                shortFor = source
                 continue
             }
             let isBone = rest.first == "bone"
             if isBone { rest = rest.dropFirst() }
-            guard rest.count == 1, let stock = rest.first, stocks.contains(stock), hasSource || !isOwedStock else { return false }
-            isOwedStock = false
-            saysWhich = saysWhich || hasSource || isBone || isMade
+            guard rest.count == 1, let stock = rest.first, stocks.contains(stock) else { return false }
+            if let meat = shortFor {
+                // So is the first choice in "chicken or broth", "chicken or chicken broth" and "prawn or 200ml fish stock".
+                guard let source, source != meat, !choice.contains(where: StockLine.isAmount) else { return false }
+                shortFor = nil
+            }
+            saysWhich = saysWhich || source != nil || isBone || isMade
         }
-        return saysWhich && !isOwedStock
+        return saysWhich && shortFor == nil
     }
 
+    /// Whether `note` says the cook made the stock, in words that say nothing of a jam: "made from the bones", "reserved from poaching".
+    static func isCooksOwn(saidBy note: String) -> Bool {
+        note.range(of: #"\b(?:left over|reserved from|bones|carcass)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    private static func isWeight(_ word: String) -> Bool {
+        word == "oz" || (StockLine.isAmount(word) && (word.hasSuffix("g") || word.hasSuffix("oz") || word.hasSuffix("lb")))
+    }
+
+    private static let madeFrom = DryStock.madeFrom.union(["crab", "lobster", "mutton", "oxtail", "shellfish", "veg", "venison"])
     /// Not bouillon, which is as often the powder.
     private static let stocks: Set<String> = ["broth", "stock"]
     private static let describingWords: Set<String> = [
-        "a", "added", "best", "boiling", "brown", "carton", "clear", "cold", "dark", "fat", "free", "gluten", "good", "halal", "hot", "kallo", "knorr", "kosher",
-        "light", "low", "no", "of", "organic", "pouch", "quality", "range", "reduced", "rich", "salt", "sodium", "strong", "swanson", "unsalted", "vegan", "vegetarian", "warm",
+        "a", "added", "best", "boiling", "bought", "brown", "carton", "clear", "cold", "dark", "fat", "free", "gluten", "good", "halal", "hot", "kallo", "knorr", "kosher",
+        "less", "light", "low", "no", "of", "organic", "pouch", "quality", "range", "reduced", "rich", "salt", "shop", "sodium", "store", "strong", "swanson", "unsalted", "vegan", "vegetarian", "warm",
         // An import asks with the amount still on: "4 cups chicken broth (homemade)".
         "cartons", "cl", "cup", "cups", "l", "liter", "liters", "litre", "litres", "ml", "oz", "pint", "pints", "quart", "quarts", "tablespoon", "tablespoons",
         "tbsp", "teaspoon", "teaspoons", "tsp",
     ]
-    private static let madeWords: Set<String> = ["chilled", "defrosted", "fresh", "freshly", "home", "homemade", "leftover", "made", "thawed"]
+    private static let madeWords: Set<String> = ["chilled", "defrosted", "fresh", "freshly", "homemade", "leftover", "thawed"]
     private static let noteWords = DryStock.noteWords.union(describingWords).union(madeWords).union([
-        "as", "bought", "divided", "extra", "heated", "more", "needed", "or", "plus", "preferably", "shop", "store", "warmed",
+        "as", "divided", "extra", "heated", "more", "needed", "or", "plus", "preferably", "warmed",
     ])
 }
 

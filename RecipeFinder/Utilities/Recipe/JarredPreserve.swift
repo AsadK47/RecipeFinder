@@ -37,11 +37,13 @@ enum JarredPreserve {
     static func madeName(of ingredient: Ingredient, plainName: String) -> String? {
         // Pasta sauce that says "homemade" already has said so.
         let isShopSauce = namesPastaSauce(IngredientWordMatcher.words(in: plainName)) && !isMadeSauce(plainName)
-        guard isShopSauce || DryStock.isNamed(in: plainName) || (LiquidStock.isNamed(in: plainName) && !isMadeSauce(plainName)) || !named(in: plainName).isEmpty else { return nil }
+        let isShopStock = LiquidStock.isNamed(in: plainName) && !isMadeSauce(plainName)
+        guard isShopSauce || isShopStock || DryStock.isNamed(in: plainName) || !named(in: plainName).isEmpty else { return nil }
         // In a use, only what ends it is about the jam: "if homemade", not "for homemade scones". "See recipe notes for how to make it" is.
         let said = segments(of: ingredient.name).enumerated().reduce(into: Set<String>()) { said, part in
             said.formUnion(madeWords(in: part.element.words + part.element.use.filter { $0 == "how" } + part.element.use.suffix(1), isNote: part.offset > 0, ofSauce: namesSauce(plainName)))
         }
+        if isShopStock, LiquidStock.isCooksOwn(saidBy: ingredient.name) { return "Homemade " + plainName }
         // "Cooked prawns in tomato sauce" is about the prawns.
         let isBesideFood = isShopSauce && !["and", "in", "with"].filter(IngredientWordMatcher.words(in: plainName).contains).isEmpty
         guard !(isBesideFood ? said.subtracting(foodStateWords) : said).isEmpty else { return nil }
@@ -75,8 +77,10 @@ enum JarredPreserve {
 
     /// Whether `note` says the cook makes the preserve `food` names, so an import keeps it: "200g lemon curd", "(see recipe)".
     static func isMade(_ food: String, saidBy note: String) -> Bool {
+        let isStock = LiquidStock.isNamed(in: food)
+        if isStock, LiquidStock.isCooksOwn(saidBy: note) { return true }
         let words = IngredientWordMatcher.words(in: food)
-        let namesOne = namesPastaSauce(words) || DryStock.isNamed(in: food) || LiquidStock.isNamed(in: food) || words.contains { word in
+        let namesOne = namesPastaSauce(words) || DryStock.isNamed(in: food) || isStock || words.contains { word in
             switch kinds[word] {
             case .jam, .chutney, .pesto, .passata: true
             case .salsa, .pickle, .mincemeat: !jarWords.isDisjoint(with: words)
@@ -114,8 +118,8 @@ enum JarredPreserve {
         }
         // "Used in step 2", but not "made in step 1, used here".
         if words.contains("used"), Set(["from", "made"]).isDisjoint(with: words) { said.remove("step") }
-        // "Dissolved in freshly boiled water".
-        if words.contains("water") { said.subtract(freshWords) }
+        // "Dissolved in freshly boiled water", or stock "freshly made with a stock cube".
+        if !Set(["water", "boiled", "cube", "cubes"]).isDisjoint(with: words) { said.subtract(freshWords) }
         // "Cooked chicken" goes with a sauce, but "cooked tomatoes" are how it's made.
         if isSauce, let cooked = words.lastIndex(of: "cooked"), cooked + 1 < words.count, ["Meat", "Poultry", "Seafood", "Grains & Pasta"].contains(CategoryClassifier.categorize(words[cooked + 1])) { said.remove("cooked") }
         // "Fresh strawberries" is about those. Any word that names no food leaves it fresh: "freshly prepared".
