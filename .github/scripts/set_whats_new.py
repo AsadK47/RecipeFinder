@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Fill TestFlight's "What to Test" for the build just uploaded, so the owner sees what changed without asking.
 
-Waits for App Store Connect to register the build (it appears a few minutes after upload), then creates or updates the
-build's beta localization with the notes file. Env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, BUNDLE_ID, BUILD_NUMBER,
-NOTES_FILE. Standard library + openssl only.
+Waits for App Store Connect to register the build (minutes after upload, sometimes over 20), then creates or updates
+the build's beta localization with the notes file. Env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, BUNDLE_ID,
+BUILD_NUMBER, NOTES_FILE. Standard library + openssl only.
 """
+import http.client
 import os
 import sys
 import re
@@ -16,7 +17,9 @@ import urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asc import API, call, make_token  # noqa: E402
 
-WAIT_SECONDS = 20 * 60
+# Apple listed build 714 between 20 and 39 minutes after its upload (runs 52813417871, 52822247594). The `notes` job's
+# timeout-minutes in testflight.yml has to stay longer than this.
+WAIT_SECONDS = 60 * 60
 POLL_SECONDS = 30
 MAX_NOTES = 3900  # Apple's limit is 4000
 
@@ -96,6 +99,26 @@ def _upsert(call_fn, build_id: str, locale: str, notes: str, token: str) -> None
         patch(locs)
 
 
+def find_build(call_fn, new_token, app_id: str, build_number: str, sleep=time.sleep, now=time.time):
+    """Poll until Apple lists the build; returns (build or None at the limit, the last token signed). A failure that can
+    pass by itself is polled again: one 401 in 18 minutes of good polls ended run 52594422297."""
+    build_query = urllib.parse.urlencode({"filter[app]": app_id, "filter[version]": build_number, "limit": 1})
+    deadline, token = now() + WAIT_SECONDS, None
+    while now() < deadline:
+        token = new_token()  # tokens last 10 minutes; re-sign each poll
+        try:
+            found = call_fn("GET", f"{API}/builds?{build_query}", token).get("data", [])
+            if found:
+                return found[0], token
+            print(f"Build {build_number} not in App Store Connect yet; waiting…")
+        except (OSError, http.client.HTTPException) as e:  # HTTPError, URLError and timeouts are all OSErrors
+            if isinstance(e, urllib.error.HTTPError) and e.code not in (401, 429) and e.code < 500:
+                raise
+            print(f"Looking for build {build_number} failed ({e!r}); trying again…")
+        sleep(POLL_SECONDS)
+    return None, token
+
+
 def main() -> int:
     key = (os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"], os.environ["ASC_KEY_PATH"])
     notes = open(os.environ["NOTES_FILE"], encoding="utf-8").read().strip()
@@ -110,16 +133,7 @@ def main() -> int:
     app = apps[0]
     locale = app.get("attributes", {}).get("primaryLocale") or "en-GB"
 
-    build_query = urllib.parse.urlencode({"filter[app]": app["id"], "filter[version]": build_number, "limit": 1})
-    deadline, build = time.time() + WAIT_SECONDS, None
-    while time.time() < deadline:
-        token = make_token(*key)  # tokens last 10 minutes; re-sign each poll
-        found = call("GET", f"{API}/builds?{build_query}", token).get("data", [])
-        if found:
-            build = found[0]
-            break
-        print(f"Build {build_number} not in App Store Connect yet; waiting…")
-        time.sleep(POLL_SECONDS)
+    build, token = find_build(call, lambda: make_token(*key), app["id"], build_number)
     if build is None:
         print(f"Build {build_number} never appeared; leaving What to Test empty", file=sys.stderr)
         return 1

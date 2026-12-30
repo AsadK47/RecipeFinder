@@ -1,8 +1,11 @@
 """Tests for set_whats_new.upsert_notes and asc.call's error reporting. Run from the repo root:
 python3 -m unittest discover -s .github/scripts -p 'test_set_whats_new.py'"""
 import contextlib
+import http.client
 import io
 import os
+import pathlib
+import re
 import sys
 import unittest
 import urllib.error
@@ -10,7 +13,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import asc  # noqa: E402
-from set_whats_new import ascii_notes, clean_notes, upsert_notes  # noqa: E402
+from set_whats_new import WAIT_SECONDS, ascii_notes, clean_notes, find_build, upsert_notes  # noqa: E402
 
 
 def conflict(url="https://x/v1/betaBuildLocalizations"):
@@ -175,6 +178,106 @@ class InvalidTextTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError):
             upsert_notes(conflicted, "b1", "en-GB", "notes", "t")
         self.assertEqual(len(patches), 1)
+
+
+class FakeClock:
+    """Time that moves only when the wait sleeps, so an hour's wait runs at once."""
+    def __init__(self):
+        self.now = 0
+
+    def time(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+
+def http_error(code):
+    return urllib.error.HTTPError("https://x/v1/builds", code, "refused", {}, io.BytesIO(b"{}"))
+
+
+class FindBuildTests(unittest.TestCase):
+    BUILD = {"id": "b714", "attributes": {"version": "714"}}
+
+    def find(self, reply):
+        """Run the wait against reply(seconds since the start) -> the builds Apple lists, or an exception to raise."""
+        self.clock, self.tokens, self.polls = FakeClock(), [], []
+
+        def new_token():
+            self.tokens.append(f"t{len(self.tokens)}")
+            return self.tokens[-1]
+
+        def call(method, url, token, body=None):
+            self.polls.append((method, url, token))
+            answer = reply(self.clock.now)
+            if isinstance(answer, Exception):
+                raise answer
+            return {"data": answer}
+
+        self.out = io.StringIO()
+        with contextlib.redirect_stdout(self.out), contextlib.redirect_stderr(self.out):
+            return find_build(call, new_token, "app1", "714", sleep=self.clock.sleep, now=self.clock.time)
+
+    def test_a_listed_build_is_found_at_once(self):
+        self.assertEqual(self.find(lambda now: [self.BUILD]), (self.BUILD, "t0"))
+        self.assertEqual(self.clock.now, 0)
+        self.assertIn("filter%5Bapp%5D=app1&filter%5Bversion%5D=714", self.polls[0][1])
+
+    def test_a_build_listed_39_minutes_after_its_upload_is_found(self):
+        """Build 714, run 52813417871: the old 20-minute wait gave up on it."""
+        build, _ = self.find(lambda now: [self.BUILD] if now >= 39 * 60 else [])
+        self.assertEqual(build, self.BUILD)
+
+    def test_every_poll_signs_a_new_token_and_returns_the_last(self):
+        _, token = self.find(lambda now: [self.BUILD] if now >= 60 else [])
+        self.assertEqual([t for _, _, t in self.polls], ["t0", "t1", "t2"])
+        self.assertEqual(token, "t2")
+
+    def test_a_passing_failure_does_not_end_the_wait(self):
+        """One 401 about 18 minutes in ended run 52594422297."""
+        failures = [http_error(401), http_error(429), http_error(500), http_error(503),
+                    urllib.error.URLError("no route"), TimeoutError("read timed out"),
+                    http.client.RemoteDisconnected("closed"), http.client.IncompleteRead(b"")]
+        for failure in failures:
+            with self.subTest(failure=repr(failure)):
+                build, _ = self.find(lambda now: failure if now < 60 else [self.BUILD])
+                self.assertEqual(build, self.BUILD)
+
+    def test_a_request_apple_will_never_accept_ends_the_wait(self):
+        for code in (400, 403, 404):
+            with self.subTest(code=code), self.assertRaises(urllib.error.HTTPError) as ctx:
+                self.find(lambda now: http_error(code))
+            self.assertEqual(ctx.exception.code, code)
+            self.assertEqual(len(self.polls), 1)
+
+    def test_a_build_never_listed_ends_the_wait_at_its_limit(self):
+        self.assertEqual(self.find(lambda now: [])[0], None)
+        self.assertEqual(self.clock.now, WAIT_SECONDS)
+
+    def test_failing_to_the_end_ends_at_the_limit_and_names_the_failure(self):
+        self.assertEqual(self.find(lambda now: http_error(401))[0], None)
+        self.assertEqual(self.clock.now, WAIT_SECONDS)
+        self.assertIn("401", self.out.getvalue())
+
+
+class WorkflowTests(unittest.TestCase):
+    """testflight.yml has to leave the wait room to finish, and not hold the next upload behind it."""
+    def setUp(self):
+        text = (pathlib.Path(__file__).resolve().parents[1] / "workflows" / "testflight.yml").read_text()
+        self.top, jobs = text.split("\njobs:\n", 1)
+        self.upload, self.notes = jobs.split("\n  notes:\n", 1)
+
+    def test_the_notes_job_outlasts_the_wait(self):
+        cap = int(re.search(r"\n    timeout-minutes: (\d+)", self.notes).group(1))
+        self.assertGreaterEqual(cap * 60, WAIT_SECONDS + 5 * 60)
+
+    def test_only_the_upload_waits_its_turn(self):
+        self.assertNotIn("\nconcurrency:", self.top)
+        self.assertIn("\n    concurrency:\n      group: testflight\n      cancel-in-progress: false\n", self.upload)
+        self.assertNotIn("concurrency:", self.notes)
+
+    def test_poll_lines_are_printed_as_they_happen(self):
+        self.assertIn("run: python3 -u .github/scripts/set_whats_new.py", self.notes)
 
 
 class CallErrorTests(unittest.TestCase):

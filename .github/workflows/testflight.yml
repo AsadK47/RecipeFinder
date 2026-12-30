@@ -33,10 +33,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: testflight
-  cancel-in-progress: false
-
 env:
   SCHEME: RecipeFinder
   TEAM_ID: A6BJYF9NCW
@@ -46,6 +42,11 @@ jobs:
     name: Archive & upload
     runs-on: xcode-27   # Xcode 27 image (macOS 27); macos-26 tops out at Xcode 26.6
     timeout-minutes: 45
+    # One upload at a time. Not on the whole workflow: `notes` can wait an hour for Apple, and each run writes only to
+    # its own build, so the next upload needn't wait for it.
+    concurrency:
+      group: testflight
+      cancel-in-progress: false
 
     steps:
       - name: Checkout code
@@ -162,7 +163,7 @@ jobs:
     name: Set What to Test
     needs: upload
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 70   # longer than WAIT_SECONDS in set_whats_new.py
     permissions:
       contents: read
       actions: read
@@ -203,7 +204,7 @@ jobs:
           BUNDLE_ID: com.asadkhan.recipefinder
           BUILD_NUMBER: ${{ github.run_number }}
           NOTES_FILE: ${{ runner.temp }}/notes.txt
-        run: python3 .github/scripts/set_whats_new.py
+        run: python3 -u .github/scripts/set_whats_new.py
 
       - name: Remove API key
         if: always()
