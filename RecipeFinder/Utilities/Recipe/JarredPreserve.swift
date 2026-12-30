@@ -1,20 +1,26 @@
 import Foundation
 
 /// Food made to keep in a jar and named for its fruit, vegetable or herb: "strawberry jam", "mango chutney", "lemon curd", "apple
-/// butter", "basil pesto", "tomato and basil passata". They file with the sauces and keep for months, where the fruit alone keeps for days. Every list is closed, because a wrong long
+/// butter", "basil pesto", "tomato and basil passata", "redcurrant jelly", "jar of salsa". They file with the sauces and keep for months, where the fruit alone keeps for days. Every list is closed, because a wrong long
 /// date is the danger: "homemade strawberry jam", "coconut chutney" and "strawberries and raspberry jam" aren't one.
 enum JarredPreserve {
-    case jam, chutney, curd, butter, pesto, passata
+    case jam, jelly, chutney, curd, butter, pesto, passata, salsa, pickle, mincemeat
 
-    /// The shelf-life table's name for it: curd and fruit butter have no row there, so they take jam's, the shorter one.
+    /// The shelf-life table's name for it: curd and fruit butter have no row there, so they take jam's, the shorter one, as jelly and mincemeat do.
     var shelfLifeName: String {
         switch self {
-        case .jam, .curd, .butter: "jam"
+        case .jam, .jelly, .curd, .butter, .mincemeat: "jam"
         case .chutney: "chutney"
         case .pesto: "jarred pesto"
         case .passata: "passata"
+        // Plain "salsa" is the fresh one's four days.
+        case .salsa: "jar salsa"
+        case .pickle: "pickles"
         }
     }
+
+    /// Fresh salsa, a cook's own pickles and minced beef go by the same names, so only a line that says "jar" is the shop's.
+    private var needsItsJar: Bool { [.salsa, .pickle, .mincemeat].contains(self) }
 
     /// The preserves `line` names ("apricot jam or marmalade"); empty when any word of it isn't known to leave it a shop's jar.
     static func named(in line: String) -> Set<JarredPreserve> {
@@ -38,7 +44,10 @@ enum JarredPreserve {
     }
 
     /// Named for a flavour that says nothing of how long they keep, unlike a jam's fruit.
-    static let sauces: Set<JarredPreserve> = [.pesto, .passata]
+    static let sauces: Set<JarredPreserve> = [.pesto, .passata, .salsa]
+
+    /// Those that may be the cook's when they're filed by their flavour, or nowhere: older lists dropped the "homemade".
+    static let madeByCooks = sauces.union([.pickle])
 
     /// Whether `name` is pesto or passata that's fresh or the cook's: with no fruit in its name to say days, the shop's jar would answer.
     static func isMadeSauce(_ name: String) -> Bool {
@@ -48,7 +57,9 @@ enum JarredPreserve {
     }
 
     private static func namesSauce(_ name: String) -> Bool {
-        IngredientWordMatcher.words(in: name).compactMap { kinds[$0] }.contains(where: sauces.contains)
+        let words = IngredientWordMatcher.words(in: name)
+        // Salsa in no jar has its own fresh date.
+        return words.compactMap { kinds[$0] }.contains { sauces.contains($0) && (!$0.needsItsJar || !jarWords.isDisjoint(with: words)) }
     }
 
     /// Whether `note` says the cook makes the preserve `food` names, so an import keeps it: "200g lemon curd", "(see recipe)".
@@ -57,6 +68,8 @@ enum JarredPreserve {
         let namesOne = words.contains { word in
             switch kinds[word] {
             case .jam, .chutney, .pesto, .passata: true
+            case .salsa, .pickle, .mincemeat: !jarWords.isDisjoint(with: words)
+            case .jelly: !jellyFlavours.isDisjoint(with: words)
             case .curd: !curdFruit.isDisjoint(with: words)
             case .butter: !butterFruit.isDisjoint(with: words)
             case nil: false
@@ -125,6 +138,8 @@ enum JarredPreserve {
             }
             // A plural is the fruit itself: "strawberries and raspberry jam".
             guard let kind, named.allSatisfy(kind.allows) else { return [] }
+            // "Tomatoes and jar salsa" ends above, so the jar opens the line.
+            if kind.needsItsJar, parts.first.map({ jarWords.isDisjoint(with: $0.prefix(1)) }) != false { return [] }
             // "Tomato + basil pesto" is two foods too.
             if sauces.contains(kind), text.contains(where: { "+/;|".contains($0) }) { return [] }
             flavours.formUnion(named)
@@ -154,6 +169,10 @@ enum JarredPreserve {
         case .butter: Self.butterFruit.contains(flavour)
         case .pesto: Self.pestoFlavours.contains(flavour)
         case .passata: Self.passataFlavours.contains(flavour)
+        case .jelly: Self.jellyFlavours.contains(flavour)
+        case .salsa: Self.salsaFlavours.contains(flavour)
+        case .pickle: Self.pickleFlavours.contains(flavour)
+        case .mincemeat: Self.fruit.contains(flavour)
         }
     }
 
@@ -161,11 +180,11 @@ enum JarredPreserve {
     /// or herbs may be the fresh one made for a dosa.
     private func isFlavoured(by flavours: Set<String>) -> Bool {
         switch self {
-        case .jam, .pesto, .passata: true
+        case .jam, .pesto, .passata, .salsa, .pickle, .mincemeat: true
         case .chutney:
             flavours.isDisjoint(with: Self.vegetables)
                 ? !flavours.isEmpty : !flavours.isDisjoint(with: Self.fruit.subtracting(Self.souringFruit))
-        case .curd, .butter: !flavours.isEmpty
+        case .curd, .butter, .jelly: !flavours.isEmpty
         }
     }
 
@@ -175,6 +194,7 @@ enum JarredPreserve {
         "jam": .jam, "jams": .jam, "marmalade": .jam, "marmalades": .jam, "conserve": .jam, "conserves": .jam,
         "preserve": .jam, "preserves": .jam, "chutney": .chutney, "chutneys": .chutney, "curd": .curd, "butter": .butter,
         "pesto": .pesto, "pestos": .pesto, "passata": .passata,
+        "jelly": .jelly, "salsa": .salsa, "salsas": .salsa, "pickle": .pickle, "pickles": .pickle, "mincemeat": .mincemeat,
     ]
 
     /// Not coconut, avocado or cucumber, whose chutney is made fresh.
@@ -192,7 +212,7 @@ enum JarredPreserve {
     /// Vegetables whose chutney is the shop's jar.
     private static let jarredVegetables: Set<String> = ["caramelised onion", "caramelized onion", "green tomato", "red onion"]
     /// Colours count only here: "green mango chutney" is raw mango, and "green chutney" herbs.
-    private static let twoWordFlavours = jarredVegetables.union(["black cherry", "blood orange", "red chili", "red chilli", "red pepper", "sun dried"])
+    private static let twoWordFlavours = jarredVegetables.union(["black cherry", "blood orange", "red chili", "red chilli", "red currant", "red pepper", "sun dried"])
     /// Not mango or banana: beside those, Indian recipes mean curd, the yoghurt.
     private static let curdFruit: Set<String> = [
         "blackcurrant", "blood orange", "citrus", "clementine", "fruit", "gooseberry", "grapefruit", "lemon", "lime", "orange",
@@ -205,6 +225,14 @@ enum JarredPreserve {
     private static let pestoFlavours: Set<String> = [
         "basil", "chili", "chilli", "genovese", "green", "red", "red pepper", "sun dried", "sundried", "tomato",
     ]
+    /// Not strawberry or orange: that jelly is as likely the pudding.
+    private static let jellyFlavours: Set<String> = ["cranberry", "crabapple", "mint", "quince", "red currant", "redcurrant"]
+    /// Not mango or pineapple, whose salsa is mostly the cook's own.
+    private static let salsaFlavours: Set<String> = ["chili", "chilli", "garlic", "green", "onion", "pepper", "red", "red pepper", "tomato"]
+    private static let pickleFlavours: Set<String> = [
+        "beetroot", "branston", "chili", "chilli", "cucumber", "dill", "garlic", "gherkin", "kosher", "lemon", "lime", "mango", "onion", "red onion",
+    ]
+    private static let jarWords: Set<String> = ["jar", "jars"]
     /// Which pesto it is, so what's joined to one is another food.
     private static let colours: Set<String> = ["green", "red"]
     private static let passataFlavours: Set<String> = ["basil", "tomato"]
@@ -213,14 +241,14 @@ enum JarredPreserve {
 
     /// Words that leave it a jar from the shop.
     private static let describingWords: Set<String> = [
-        "a", "of", "jar", "good", "best", "quality", "luxury", "organic", "smooth", "chunky", "seedless", "thick", "thin", "fine",
+        "a", "of", "jar", "jars", "small", "medium", "large", "good", "best", "quality", "luxury", "organic", "smooth", "chunky", "seedless", "thick", "thin", "fine",
         "coarse", "cut", "shredded", "sweet", "mild", "hot", "spicy", "spiced", "sticky", "dark", "bitter", "seville", "morello",
         "wild", "sour", "mixed", "caramelised", "caramelized", "shop", "store", "bought",
     ]
     /// What a note may say of a shop's jar: how much, how it's warmed or thinned, that any will do.
     private static let noteWords = describingWords.union([
         "about", "approx", "approximately", "around", "heaped", "level", "g", "kg", "oz", "lb", "ml", "l", "tbsp", "tablespoon",
-        "tablespoons", "tsp", "teaspoon", "teaspoons", "cup", "cups", "jars", "plus", "extra", "more", "to", "serve", "serving",
+        "tablespoons", "tsp", "teaspoon", "teaspoons", "cup", "cups", "plus", "extra", "more", "to", "serve", "serving",
         "taste", "optional", "divided", "warm", "warmed", "heated", "melted", "sieved", "strained", "softened", "loosened",
         "stirred", "beaten", "whisked", "runny", "chopped", "finely", "roughly", "until", "with", "the", "little", "water",
         "at", "room", "temperature", "any", "your", "favourite", "favorite", "flavour", "flavor", "choice", "and",

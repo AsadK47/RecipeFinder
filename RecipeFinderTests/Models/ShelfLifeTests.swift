@@ -1075,8 +1075,8 @@ struct ShelfLifeTests {
     }
 
     @Test("A jar of salsa or pickles the cook made, or that's sold chilled, says so on the list", arguments: [
-        ("1 jar homemade salsa", "Homemade Jar Salsa"), ("1 jar salsa (homemade)", "Homemade Jar Salsa"), ("1 jar salsa, chilled", "Fresh Jar Salsa"),
-        ("1 jar fresh salsa", "Fresh Jar Salsa"), ("1 jar pickles (see recipe)", "Homemade Jar Pickles"), ("1 jar pickles, homemade", "Homemade Jar Pickles"),
+        ("1 jar homemade salsa", "Jar Homemade Salsa"), ("1 jar salsa (homemade)", "Homemade Jar Salsa"), ("1 jar salsa, chilled", "Fresh Jar Salsa"),
+        ("1 jar fresh salsa", "Jar Fresh Salsa"), ("1 jar pickles (see recipe)", "Homemade Jar Pickles"), ("1 jar pickles, homemade", "Homemade Jar Pickles"),
         ("1 jar redcurrant jelly (homemade)", "Homemade Redcurrant Jelly"),
     ] as [(String, String)])
     func aMadeJarSaysSoOnTheList(written: String, listed: String) throws {
@@ -1091,6 +1091,11 @@ struct ShelfLifeTests {
     ] as [(String, String)])
     func aJarFiledBeforeKeepsItsDate(name: String, category: String) {
         #expect((shelfLife.days(name: name, category: category) ?? 0) <= 7)
+    }
+
+    @Test("Salsa in no jar keeps FoodKeeper's days for the fresh one", arguments: [("Salsa", 4), ("Fresh Salsa", 4), ("Homemade Salsa", 5)])
+    func salsaKeepsItsOwnDays(name: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
     }
 
     @Test("Frozen jam gets no date")

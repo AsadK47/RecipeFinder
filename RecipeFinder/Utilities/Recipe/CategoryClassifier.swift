@@ -222,12 +222,13 @@ enum CategoryClassifier {
             "olive", "kalamata", "green olive", "black olive",
             "relish", "capers", "kimchi", "sauerkraut", "pickled ginger",
             "wasabi", "horseradish",
+            "marmite", "vegemite", "yeast extract",
             "coconut milk", "coconut cream"
         ],
         
         "Sweeteners": [
             "sugar", "white sugar", "brown sugar", "raw sugar", "powdered sugar",
-            "honey", "maple syrup", "agave", "corn syrup", "molasses",
+            "honey", "maple syrup", "agave", "corn syrup", "golden syrup", "treacle", "molasses",
             "stevia", "monk fruit"
         ]
     ]
@@ -287,7 +288,7 @@ enum CategoryClassifier {
                                            "tart tin", "pie tin", "bread tin", "swiss roll tin", "tin foil", "baking tray", "baking paper"]
 
     /// UK and plain-keyboard spellings folded to the keyword spelling before matching.
-    private static let spellingVariants = [("chilli", "chili"), ("chillies", "chilies"), ("yoghurt", "yogurt"),
+    private static let spellingVariants = [("chilli", "chili"), ("chillies", "chilies"), ("yoghurt", "yogurt"), ("purée", "puree"),
                                            ("jalapeno", "jalapeño"), ("jalapenos", "jalapeños"),
                                            // Two foods, which would read as "tomato passata" once split into words.
                                            (#"(tomato(?:es)?)\s*[&/+;]\s*passata"#, "$1 or passata"),
