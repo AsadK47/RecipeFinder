@@ -1528,6 +1528,9 @@ import Foundation
         ("450g jar pasta sauce", "Pasta Sauce 450g"),
         ("2 400 grams jars passata", "Passata 800g"),
         ("jar of honey", "Honey 1"),
+        ("1 jar Marmite", "Marmite 1jar"), ("1 jar yeast extract", "Yeast Extract 1jar"), ("1 jar golden syrup", "Golden Syrup 1jar"),
+        ("1 jar black treacle", "Black Treacle 1jar"), ("1 jar redcurrant jelly", "Redcurrant Jelly 1jar"), ("1 jar mint jelly", "Mint Jelly 1jar"),
+        ("1 jar tomato purée", "Tomato Purée 1jar"),
     ] as [(String, String)])
     func aJarCountsWhatOnlyComesInOne(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -1611,6 +1614,7 @@ import Foundation
         ("1 cup tub yoghurt", "Tub Yoghurt 1cup"),
         // These say how it's kept: a jar of olives isn't the fresh ones at home, and lasts a year.
         ("1 jar of olives", "Jar Of Olives 1"),
+        ("1 jar salsa", "Jar Salsa 1"), ("1 jar of pickles", "Jar Of Pickles 1"), ("1 jar mincemeat", "Jar Mincemeat 1"),
         ("200g jar garlic", "Jar Garlic 200g"),
         ("450g jar bell peppers", "Jar Bell Peppers 450g"),
         ("1 pouch tuna", "Pouch Tuna 1"),
