@@ -978,6 +978,40 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name)) == 180)
     }
 
+    @Test("Pesto and passata named with their flavour keep for months", arguments: [
+        ("Pesto", 180), ("Basil Pesto", 180), ("Tomato And Basil Pesto", 180), ("Red Pepper Pesto", 180), ("Sun-Dried Tomato Pesto", 180),
+        ("Passata", 365), ("Basil Passata", 365), ("Passata With Basil", 365), ("Tomato And Basil Passata", 365),
+    ] as [(String, Int)])
+    func pestoAndPassataKeepForMonths(name: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
+    }
+
+    @Test("Basil pesto put away with the herbs before it had its own aisle keeps for months")
+    func pestoFiledWithTheHerbsKeepsForMonths() {
+        #expect(shelfLife.days(name: "Basil Pesto", category: "Herbs & Fresh Spices") == 180)
+    }
+
+    @Test("Fresh or homemade pesto and passata say so on the list, so they keep for days", arguments: [
+        ("1 jar fresh pesto", "Fresh Pesto"), ("100g fresh basil pesto", "Fresh Basil Pesto"), ("100g pesto (homemade)", "Homemade Pesto"),
+        ("100g homemade basil pesto", "Homemade Basil Pesto"), ("4 tbsp basil pesto (see recipe)", "Homemade Basil Pesto"),
+        ("1 fresh tomato passata", "Fresh Tomato Passata"), ("400g passata (homemade)", "Homemade Passata"),
+        ("400g fresh passata with basil", "Fresh Passata With Basil"),
+    ] as [(String, String)])
+    func aMadePestoOrPassataKeepsForDays(written: String, listed: String) throws {
+        let parsed = IngredientLineParser.parse(written)
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: parsed.quantity, unit: parsed.unit, name: parsed.name)))
+        #expect(line.name == listed)
+        #expect(try #require(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name))) <= 7)
+    }
+
+    @Test("A herb or fresh food beside pesto keeps for days", arguments: [
+        ("Basil And Pesto", "Herbs & Fresh Spices"), ("Basil And Tomato Passata", "Herbs & Fresh Spices"), ("Tomatoes And Pesto", "Produce"),
+        ("Pesto", "Dairy & Eggs"), ("Onion And Tomato Passata", "Produce"), ("Tomatoes And Tomato Passata", "Produce"),
+    ] as [(String, String)])
+    func freshFoodBesidePestoKeepsForDays(name: String, category: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: category)) <= 10)
+    }
+
     @Test("Frozen jam gets no date")
     func frozenJamGetsNoDate() {
         #expect(shelfLife.days(name: "Frozen Strawberry Jam", category: "Frozen") == nil)

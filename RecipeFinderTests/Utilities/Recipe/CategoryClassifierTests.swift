@@ -678,6 +678,28 @@ struct CategoryClassifierSpecificityTests {
     func notAJarredPreserve(name: String, expected: String) {
         #expect(CategoryClassifier.categorize(name) == expected)
     }
+
+    @Test("Pesto and passata named with their flavour are with the sauces", arguments: [
+        "basil pesto", "jar basil pesto", "tomato and basil pesto", "tomato & basil pesto", "red pepper pesto", "sun-dried tomato pesto",
+        "sundried tomato pesto", "green pesto", "red pesto", "genovese basil pesto", "chilli pesto", "good-quality basil pesto", "basil pesto, to serve", "pesto with basil",
+        "basil passata", "passata with basil", "tomato and basil passata", "tomato passata with basil", "passata with garlic and herbs",
+        "passata with basil, warmed", "smooth passata", "pesto", "tomato passata",
+    ])
+    func flavouredPestoAndPassataAreCondiments(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Sauces & Condiments")
+    }
+
+    @Test("Herbs and vegetables beside pesto or passata, or in one the cook makes, keep their aisle", arguments: [
+        ("basil and pesto", "Herbs & Fresh Spices"), ("basil or pesto", "Herbs & Fresh Spices"), ("basil & pesto", "Herbs & Fresh Spices"),
+        ("basil, pesto", "Herbs & Fresh Spices"), ("basil and tomato passata", "Herbs & Fresh Spices"),
+        ("basil leaves and pesto", "Herbs & Fresh Spices"), ("homemade basil pesto", "Herbs & Fresh Spices"),
+        ("fresh basil pesto", "Herbs & Fresh Spices"), ("basil pesto (see recipe)", "Herbs & Fresh Spices"),
+        ("basil for pesto", "Herbs & Fresh Spices"), ("tomatoes and basil passata", "Herbs & Fresh Spices"), ("chicken pesto", "Poultry"),
+        ("frozen basil pesto", "Frozen"), ("tomatoes with basil pesto", "Herbs & Fresh Spices"),
+    ] as [(String, String)])
+    func notABoughtPestoOrPassata(name: String, expected: String) {
+        #expect(CategoryClassifier.categorize(name) == expected)
+    }
 }
 
 /// A recipe line keeps "can" in its unit, so the name alone ("Bamboo Shoot Strips") can't say it's a tin.
