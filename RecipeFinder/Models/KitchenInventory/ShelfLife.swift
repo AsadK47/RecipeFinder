@@ -80,6 +80,9 @@ struct ShelfLife: Sendable {
 
     private func compute(name: String, category: String) -> Int? {
         if category == "Frozen" || IngredientWordMatcher.words(in: name.nameKey).contains("frozen") { return nil }
+        // Its fruit would answer for it: "strawberry jam" isn't the punnet's three days.
+        let preserves = Self.preserveCategories.contains(category) ? FruitPreserve.named(in: name) : []
+        if !preserves.isEmpty { return preserves.compactMap { bestMatch($0.shelfLifeName, category: "Sauces & Condiments") }.min() }
         let days = unfrozenDays(name: name, category: category)
         // FoodKeeper lists plain "Tofu", so "firm tofu" would get the dried pulses' months and "sesame tofu" the seeds'.
         guard let days, isTofu(name, category: category),
@@ -179,6 +182,12 @@ struct ShelfLife: Sendable {
     /// Aisles of fresh food (`CategoryClassifier`).
     private static let freshCategories: Set<String> = [
         "Meat", "Poultry", "Seafood", "Dairy & Eggs", "Produce", "Vegetables", "Fruits", "Herbs & Fresh Spices",
+    ]
+
+    /// Where a bought jam may be filed, by its name now or with its fruit in rows from before. Not the dairy, where a cook who
+    /// makes lemon curd may keep it.
+    private static let preserveCategories: Set<String> = [
+        "Sauces & Condiments", "Canned & Jarred", "Produce", "Fruits", "Vegetables", "Other",
     ]
 
     private static let shelfStableGroups = ["Shelf Stable Foods", "Condiments, Sauces & Canned Goods"]
