@@ -194,7 +194,7 @@ enum IngredientLineParser {
             let aside = String(kept[bracket])
             let opens = !JarredPreserve.isMade(String(kept[..<bracket.lowerBound]), saidBy: aside)
             // "Basil (fresh), for the pesto" is about the basil.
-            let startsAnother = kept[bracket.upperBound...].range(of: #"^\s*(?:[^\w\s(]|(?:and|as|for|if|in|or|to|with)\b)"#, options: [.regularExpression, .caseInsensitive]) != nil
+            let startsAnother = kept[bracket.upperBound...].range(of: #"^\s*(?:[,;&/+|]|(?:and|as|for|if|in|or|to|with)\b)"#, options: [.regularExpression, .caseInsensitive]) != nil
             let says = !(opens && startsAnother) && JarredPreserve.isMade(bare, saidBy: aside)
             let replacement = !says ? " " : opens ? String(aside.dropFirst().dropLast()) : aside
             isMade = isMade || says

@@ -986,9 +986,12 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days)
     }
 
-    @Test("Pesto put away with the herbs before the list said \"homemade\" may be, so it keeps for days", arguments: ["Basil Pesto", "Passata With Basil"])
-    func pestoFiledWithTheHerbsKeepsForDays(name: String) throws {
-        #expect(try #require(shelfLife.days(name: name, category: "Herbs & Fresh Spices")) <= 7)
+    @Test("Pesto put away by its flavour before the list said \"homemade\" may be, so it keeps for days", arguments: [
+        ("Basil Pesto", "Herbs & Fresh Spices"), ("Passata With Basil", "Herbs & Fresh Spices"), ("Red Pepper Pesto", "Produce"),
+        ("Tomato Pesto", "Produce"), ("Passata With Garlic", "Produce"),
+    ] as [(String, String)])
+    func pestoFiledByItsFlavourKeepsForDays(name: String, category: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: category)) <= 7)
     }
 
     @Test("Fresh or homemade pesto and passata say so on the list, so they keep for days", arguments: [
@@ -1000,7 +1003,14 @@ struct ShelfLifeTests {
         ("100g basil pesto (homemade, not shop-bought)", "Homemade Basil Pesto"), ("100g basil pesto, fresh not jarred", "Fresh Basil Pesto"),
         ("100g basil pesto (fresh from the deli)", "Fresh Basil Pesto"), ("100g basil pesto, made with fresh basil", "Fresh Basil Pesto"),
         ("100g basil pesto, chilled", "Fresh Basil Pesto"), ("100g basil pesto (defrosted)", "Fresh Basil Pesto"),
-        ("100g basil pesto (handmade)", "Homemade Basil Pesto"), ("100g basil pesto (fresh or homemade)", "Homemade Basil Pesto"), ("100g basil pesto (from step 1)", "Homemade Basil Pesto"),
+        ("100g basil pesto (handmade)", "Homemade Basil Pesto"), ("100g basil pesto (fresh or homemade)", "Homemade Basil Pesto"),
+        ("100g basil pesto (freshly prepared)", "Fresh Basil Pesto"), ("100g basil pesto (fresh if possible)", "Fresh Basil Pesto"),
+        ("200g strawberry jam (freshly prepared)", "Fresh Strawberry Jam"), ("200g mango chutney, fresh if possible", "Fresh Mango Chutney"),
+        ("200g lemon curd (fresh, chilled)", "Fresh Lemon Curd"), ("(homemade) - strawberry jam", "Homemade - Strawberry Jam"),
+        ("100g basil pesto (not shop-bought, homemade)", "Homemade Basil Pesto"), ("100g basil pesto (hand-made)", "Homemade Basil Pesto"),
+        ("100g basil pesto (made earlier)", "Homemade Basil Pesto"), ("100g basil pesto (from the deli counter)", "Fresh Basil Pesto"),
+        ("100g basil pesto, from the chiller cabinet", "Fresh Basil Pesto"),
+        ("200g mango chutney, see note on how to make", "Homemade Mango Chutney"), ("100g basil pesto (from step 1)", "Homemade Basil Pesto"),
     ] as [(String, String)])
     func aMadePestoOrPassataKeepsForDays(written: String, listed: String) throws {
         let parsed = IngredientLineParser.parse(written)

@@ -82,7 +82,8 @@ struct ShelfLife: Sendable {
         if category == "Frozen" || IngredientWordMatcher.words(in: name.nameKey).contains("frozen") { return nil }
         // Its fruit would answer for it: "strawberry jam" isn't the punnet's three days.
         let preserves = Self.preserveCategories.contains(category) ? JarredPreserve.named(in: name) : []
-        if !preserves.isEmpty { return preserves.compactMap { bestMatch($0.shelfLifeName, category: "Sauces & Condiments") }.min() }
+        let mayBeHomemade = !preserves.isDisjoint(with: JarredPreserve.sauces) && !Self.sauceCategories.contains(category)
+        if !preserves.isEmpty, !mayBeHomemade { return preserves.compactMap { bestMatch($0.shelfLifeName, category: "Sauces & Condiments") }.min() }
         let days = [unfrozenDays(name: name, category: category), JarredPreserve.isMadeSauce(name) ? fallback["Produce"] : nil].compactMap { $0 }.min()
         // FoodKeeper lists plain "Tofu", so "firm tofu" would get the dried pulses' months and "sesame tofu" the seeds'.
         guard let days, isTofu(name, category: category),
@@ -185,10 +186,13 @@ struct ShelfLife: Sendable {
     ]
 
     /// Where a bought jam may be filed, by its name now or with its fruit in rows from before. Not the dairy, where a cook who
-    /// makes lemon curd may keep it, nor the herbs, where basil pesto was put before the list said "homemade".
+    /// makes lemon curd may keep it.
     private static let preserveCategories: Set<String> = [
         "Sauces & Condiments", "Canned & Jarred", "Produce", "Fruits", "Vegetables", "Other",
     ]
+
+    /// Where bought pesto and passata are filed: with the herbs or vegetables, they were put away before their name said "homemade".
+    private static let sauceCategories: Set<String> = ["Sauces & Condiments", "Canned & Jarred"]
 
     private static let shelfStableGroups = ["Shelf Stable Foods", "Condiments, Sauces & Canned Goods"]
 
