@@ -1178,6 +1178,8 @@ struct ShelfLifeTests {
         ("Apples (Brown Sugar)", "Apples"), ("Strawberries With 2 Tbsp Brown Sugar", "Strawberries"), ("Brown Sugar And Carrots And Brown Sugar", "Carrots"),
         ("Croissants With Maple Syrup", "Croissants"), ("Crumpets With Maple Syrup", "Crumpets"), ("Bread + Maple Syrup", "Bread"),
         ("Chicken, Brown Sugar", "Chicken"), ("Ham Or Brown Sugar", "Ham"), ("Salmon (Brown Sugar)", "Salmon"),
+        ("Honey Yogurt With Brown Sugar", "Yogurt"), ("Yogurt With Brown Sugar Pack", "Yogurt"), ("Yogurt With Brown Sugars", "Yogurt"),
+        ("Chicken W Brown Sugar", "Chicken"), ("Chicken: Brown Sugar", "Chicken"), ("Pork Chops - Brown Sugar", "Pork Chops"), ("Chicken, Organic, Brown Sugar", "Chicken"),
     ] as [(String, String)])
     func foodEndingWithItsSweetenerKeepsAsLongAsTheFood(name: String, food: String) throws {
         let aisle = CategoryClassifier.categorize(food)
@@ -1186,7 +1188,10 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= max(alone, 7))
     }
 
-    @Test("Sweetener kept in the food's aisle by the cook keeps its years", arguments: ["Brown Sugar", "Dark Brown Sugar", "Brown Sugar And Maple Syrup"])
+    @Test("Sweetener kept in the food's aisle by the cook keeps its years", arguments: [
+        "Brown Sugar", "Dark Brown Sugar", "Brown Sugar And Maple Syrup", "Brown Sugar, Organic", "Brown Sugar (Large Pack)", "Honey, Raw",
+        "Light And Dark Brown Sugar", "Light, Soft Brown Sugar", "Sugar, Brown",
+    ])
     func aSweetenerAloneKeepsItsYears(name: String) throws {
         #expect(try #require(shelfLife.days(name: name, category: "Bakery")) >= 365)
     }
