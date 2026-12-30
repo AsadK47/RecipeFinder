@@ -898,4 +898,14 @@ struct ShelfLifeTests {
     func emptyTable() {
         #expect(table([]).days(name: "Milk", category: "Dairy & Eggs") == nil)
     }
+
+    @Test("A jar listed without the word \"jar\" still keeps for months", arguments: [
+        "pasta sauce", "passata", "tomato passata", "pesto", "pickled onions", "honey", "peanut butter",
+    ])
+    func aJarListedByItsFoodKeepsForMonths(food: String) throws {
+        let line = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: 1, unit: "", name: "jar \(food)")))
+        #expect(line.unit == "jar")
+        let days = try #require(shelfLife.days(name: line.name, category: CategoryClassifier.categorize(line.name)))
+        #expect(days >= 90)
+    }
 }

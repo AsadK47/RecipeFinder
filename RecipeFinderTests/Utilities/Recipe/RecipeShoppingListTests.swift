@@ -1494,8 +1494,51 @@ import Foundation
         #expect(listed("bag (frozen) peas", qty: 1) == ["Frozen Peas 1bag"])
     }
 
+    @Test("A jar, pouch or carton of a food that's sold no other way lists the food in that many", arguments: [
+        ("1 jar passata", "Passata 1jar"),
+        ("1 jar of tomato passata", "Tomato Passata 1jar"),
+        ("2 cartons passata", "Passata 2carton"),
+        ("1 small jar pesto", "Pesto 1jar"),
+        ("2 jars of pasta sauce", "Pasta Sauce 2jar"),
+        ("1 pouch curry paste", "Curry Paste 1pouch"),
+        ("2 pouches tomato sauce", "Tomato Sauce 2pouch"),
+        ("1 jar honey", "Honey 1jar"),
+        ("1 jar coconut oil", "Coconut Oil 1jar"),
+        ("1 jar of pickled onions", "Pickled Onions 1jar"),
+        ("1 carton coconut milk", "Coconut Milk 1carton"),
+        ("1 jar strawberry jam", "Strawberry Jam 1jar"),
+        ("1 jar mango chutney", "Mango Chutney 1jar"),
+        ("1 jar peanut butter", "Peanut Butter 1jar"),
+        ("1 jar tahini", "Tahini 1jar"),
+        ("1 carton double cream", "Double Cream 1carton"),
+        ("2 cartons milk", "Milk 2carton"),
+        ("450g jar pasta sauce", "Pasta Sauce 450g"),
+        ("2 400 grams jars passata", "Passata 800g"),
+        ("jar of honey", "Honey 1"),
+    ] as [(String, String)])
+    func aJarCountsWhatOnlyComesInOne(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A jar, pouch or carton stays where the food alone is another thing to buy, or keeps less long", arguments: [
+        "Jar Green Olives", "Jar Peppers", "Jar Roasted Red Peppers", "Jar Artichoke Hearts In Oil", "Jar Anchovies", "Jar Cherries",
+        "Pouch Salmon", "Pouch Rice", "Pouch Lentils", "Jar Chickpeas", "Jar Butter Beans", "Carton Egg Whites", "Pouch Milk",
+        "Carton Strawberries", "Jar Pesto And Olives",
+    ])
+    func aJarOfAnotherFoodStays(name: String) {
+        #expect(listed(name.lowercased(), qty: 1) == ["\(name) 1"])
+    }
+
+    @Test("Passata is with the sauces", arguments: ["passata", "tomato passata", "jar passata"])
+    func passataIsWithTheSauces(name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 1, unit: "")))
+        #expect(CategoryClassifier.categorize(item.name) == "Sauces & Condiments")
+    }
+
     @Test("A bottle or pack covers a spoonful of the same food, and a sachet doesn't", arguments: [
         ("bottle", "vegetable oil", true), ("pack", "butter", true), ("bag", "sugar", true), ("sachet", "sugar", false),
+        ("jar", "honey", true), ("carton", "milk", true), ("pouch", "tomato paste", true),
     ] as [(String, String, Bool)])
     func aPackCoversASpoonful(pack: String, food: String, isCovered: Bool) {
         let bought = RecipeShoppingList.items(from: ing("\(pack) \(food)", qty: 1, unit: ""))
