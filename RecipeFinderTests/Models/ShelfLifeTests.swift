@@ -1171,6 +1171,26 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: "Sweeteners")) >= 180)
     }
 
+    @Test("Fresh food that ends with its honey, syrup or sugar keeps no longer than the food alone", arguments: [
+        ("Yogurt With Brown Sugar", "Yogurt"), ("Strawberry Yogurt With Brown Sugar", "Yogurt"), ("Yogurt With Dark Brown Sugar", "Yogurt"),
+        ("Yogurt And Brown Sugar", "Yogurt"), ("Milk Or Brown Sugar", "Milk"), ("Eggs, Brown Sugar", "Eggs"),
+        ("Carrots With Brown Sugar", "Carrots"), ("Carrots & Brown Sugar", "Carrots"), ("Carrots, Peeled, Brown Sugar", "Carrots"), ("Carrots In Brown Sugar", "Carrots"),
+        ("Apples (Brown Sugar)", "Apples"), ("Strawberries With 2 Tbsp Brown Sugar", "Strawberries"), ("Brown Sugar And Carrots And Brown Sugar", "Carrots"),
+        ("Croissants With Maple Syrup", "Croissants"), ("Crumpets With Maple Syrup", "Crumpets"), ("Bread + Maple Syrup", "Bread"),
+        ("Chicken, Brown Sugar", "Chicken"), ("Ham Or Brown Sugar", "Ham"), ("Salmon (Brown Sugar)", "Salmon"),
+    ] as [(String, String)])
+    func foodEndingWithItsSweetenerKeepsAsLongAsTheFood(name: String, food: String) throws {
+        let aisle = CategoryClassifier.categorize(food)
+        let alone = try #require(shelfLife.days(name: food, category: aisle))
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= alone)
+        #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= max(alone, 7))
+    }
+
+    @Test("Sweetener kept in the food's aisle by the cook keeps its years", arguments: ["Brown Sugar", "Dark Brown Sugar", "Brown Sugar And Maple Syrup"])
+    func aSweetenerAloneKeepsItsYears(name: String) throws {
+        #expect(try #require(shelfLife.days(name: name, category: "Bakery")) >= 365)
+    }
+
     @Test("Sweetened food put away under Sweeteners before it had its aisle gets its own days", arguments: [
         ("Honey Glazed Ham", 21), ("Maple Syrup Bacon", 21), ("Honey Garlic Chicken", 3), ("Honey Yoghurt", 7), ("Honey Roast Parsnips", 14), ("Ham With Honey", 21),
     ] as [(String, Int)])
