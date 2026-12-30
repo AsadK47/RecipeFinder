@@ -159,7 +159,7 @@ enum RecipeCopyMerge {
     }
 
     /// Whether a hero reference is the cook's own file — synced (`RecipeImages/<name>.jpg`) or a legacy absolute path.
-    private static func showsOwnPhoto(_ imageName: String?) -> Bool {
+    static func showsOwnPhoto(_ imageName: String?) -> Bool {
         guard let imageName, !imageName.isEmpty else { return false }
         return RecipePhotoSync.syncablePath(imageName) != nil || imageName.hasPrefix("/")
     }

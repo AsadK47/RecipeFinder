@@ -53,4 +53,12 @@ struct PlanDeckMemory: Codable, Equatable {
         memory.record(passed: passed, planned: planned, at: now, calendar: calendar)
         if memory != stored { memory.save(to: storage) }
     }
+
+    /// A pass on a recipe that got a new id (old id to new) counts for that id; the later of two passes stays.
+    static func followMovedRecipes(_ ids: [UUID: UUID], in storage: LocalStore) {
+        let stored = load(from: storage)
+        let followed = PlanDeckMemory(passedOn: Dictionary(
+            stored.passedOn.map { (ids[$0.key] ?? $0.key, $0.value) }, uniquingKeysWith: max))
+        if followed != stored { followed.save(to: storage) }
+    }
 }

@@ -374,6 +374,23 @@ final class MealPlanningManager: MealPlanningManaging {
         applyRecipeNames(relinking: relinkingByTitle)
     }
 
+    /// Every plan of a recipe that got a new id (old id to new) follows it, past ones too: their recipe says whether
+    /// they were cooked. So does a pass in Plan my week. False when the plans couldn't be read, so they may still
+    /// hold the old ids.
+    func followMovedRecipes(_ ids: [UUID: UUID]) -> Bool {
+        PlanDeckMemory.followMovedRecipes(ids, in: storage)
+        let followed = mealPlans.map { plan in
+            var plan = plan
+            plan.recipeId = ids[plan.recipeId] ?? plan.recipeId
+            return plan
+        }
+        if followed != mealPlans {
+            mealPlans = followed
+            saveMealPlans()
+        }
+        return !mirror.isUnreadable
+    }
+
     /// `relinking` only with the list `followRecipeNames` was just handed: a plan reloaded from iCloud can arrive
     /// before its own recipe has loaded, and the last list's title map would bind it to a same-titled dish for good
     /// (reviewer 2026-12-13). Such a plan relinks at the next `followRecipeNames`, once its recipe load lands.
