@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Apple cobbler with brown sugar keeps like cobbler · b69a0c91
+- For you: cobblers, strudels, turnovers, mousses and more named for their fruit, such as apple cobbler with brown sugar or a crumble made with honey, now sit with the food on Groceries and get the food's own use-by At home.
+- Behind the build: we compared the old and new code on 4,631 names, and a second review caught coconut sugar being filed as fresh fruit before it shipped.
+
 ## 2026-12-30 · Apple crumble with brown sugar keeps like crumble · 4805b9bd
 - For you: a crumble, cheesecake, pancakes and more named for their fruit, such as apple crumble with brown sugar or banana pancakes with maple syrup, now sit with the food on Groceries and get the food's own use-by At home.
 - Behind the build: we compared the old and new code on 23,983 names, and none got a longer date.
