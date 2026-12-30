@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Honey yogurt sits with the yogurt · d16e94a7
+- For you: honey yogurt, honey milk, honey roast carrot soup and honey glazed chipolatas now go in the food's own aisle on Groceries, skyr, quark, fromage frais, crumpets and pigs in blankets have an aisle too, and each gets a use-by of days At home.
+- Behind the build: we compared the old and new code on 16,709 names, and two reviews caught honey to go on crumpets being filed with the crumpets before it shipped.
+
 ## 2026-12-30 · Honey glazed ham sits with the meat · c071f95e
 - For you: food flavoured with honey, maple syrup, molasses or sugar, such as honey glazed ham, maple syrup bacon or honey roast carrots, now goes in the food's own aisle on Groceries and gets the food's own use-by of days At home.
 - Behind the build: two reviewers ran the new code against the old, and caught sugar free mints being filed with the fresh herbs before it shipped.
