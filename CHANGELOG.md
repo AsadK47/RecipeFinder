@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-29 · A bag of frozen peas lists as Frozen Peas · 34a8d973
+- For you: a line such as "1 bag of frozen peas", "2 packs bacon" or "1 punnet strawberries" now goes on Groceries as the food with its packs beside it, so bags from several recipes add up on one line.
+- Behind the build: we compared the old and new code on 8,626 lines, and two reviews caught a jar of garlic being listed as fresh cloves before it shipped.
+
 ## 2026-12-29 · "Peas (frozen)" lists as Frozen Peas · 645d4616
 - For you: import or type a line such as "1 cup peas (frozen)", "400g tomatoes (canned)" or "500g beef (minced)" and Groceries lists Frozen Peas, Canned Tomatoes or Ground Beef, so you buy the right thing.
 - Behind the build: we compared the old and new code on 3,703 lines, and two reviews caught unchanged recipes being offered as updated before it shipped.
