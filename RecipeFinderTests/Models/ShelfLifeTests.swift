@@ -1138,7 +1138,7 @@ struct ShelfLifeTests {
         ("strawberries and yogurt", "Produce", 3), ("strawberry & yogurt", "Produce", 3), ("strawberries and vanilla yogurt", "Produce", 3),
         ("cucumber and mint yogurt", "Herbs & Fresh Spices", 3), ("strawberries in yogurt", "Produce", 3), ("strawberry - yogurt", "Produce", 3),
         ("chicken in yogurt", "Poultry", 1), ("chicken with mint yogurt", "Poultry", 1), ("lamb and yogurt", "Meat", 3), ("cod in milk", "Seafood", 1),
-        ("chicken and coconut yogurt", "Poultry", 1), ("chicken yogurt", "Poultry", 1),
+        ("chicken and coconut yogurt", "Poultry", 1), ("chicken yogurt", "Poultry", 1), ("salmon honey yogurt", "Seafood", 1),
         ("coconut milk", "Canned & Jarred", 7), ("light coconut milk", "Canned & Jarred", 7), ("strawberry yogurt bar", "Produce", 3),
     ] as [(String, String, Int)])
     func foodBesideDairyKeepsItsDays(name: String, aisle: String, days: Int) {
