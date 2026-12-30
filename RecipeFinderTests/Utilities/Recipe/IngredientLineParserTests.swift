@@ -123,6 +123,25 @@ import Foundation
         #expect(p.name == name)
     }
 
+    @Test("A range written in two units is its largest amount, in that amount's unit", arguments: [
+        ("500g to 1kg potatoes", 1, "kg", "potatoes"), ("500g-1kg potatoes", 1, "kg", "potatoes"), ("500 g – 1 kg potatoes", 1, "kg", "potatoes"),
+        ("500 grams or 1 kilo potatoes", 1, "kg", "potatoes"), ("1,500 g to 2 kg beef", 2, "kg", "beef"), ("750ml-1.5l stock", 1.5, "l", "stock"),
+        ("50 cl à 1 l de lait", 1, "l", "lait"), ("8 oz to 1 lb ground beef", 1, "lbs", "ground beef"), ("12oz-1½lb ground beef", 1.5, "lbs", "ground beef"),
+        ("1 tsp to 1 tbsp chilli flakes", 1, "tbsp", "chilli flakes"), ("2 tbsp - 1/4 cup sugar", 0.25, "cup", "sugar"),
+        ("about 500g to 1kg potatoes", 1, "kg", "potatoes"), ("potatoes 500g-1kg", 1, "kg", "potatoes"), ("potatoes, 500g to 1kg", 1, "kg", "potatoes"),
+        // One amount in two measures, a larger amount first, or over 10 times: not a range.
+        ("450g or 1 lb beef", 450, "g", "or 1 lb beef"), ("225 ml or 1 cup milk", 225, "ml", "or 1 cup milk"), ("1 oz or 30g butter", 1, "oz", "or 30g butter"),
+        ("1 tbsp or 15ml oil", 1, "tbsp", "or 15ml oil"), ("1kg or 500g potatoes", 1, "kg", "or 500g potatoes"),
+        ("50g to 1kg potatoes", 50, "g", "to 1kg potatoes"), ("100g or 1 cup flour", 100, "g", "or 1 cup flour"),
+        ("8 oz or 1 1/4 cups milk", 8, "oz", "or 1 1/4 cups milk"),
+    ] as [(String, Double, String, String)])
+    func aRangeInTwoUnitsIsItsLargestAmount(input: String, quantity: Double, unit: String, name: String) {
+        let p = IngredientLineParser.parse(input)
+        #expect(p.quantity == quantity)
+        #expect(p.unit == unit)
+        #expect(p.name == name)
+    }
+
     @Test("An amount written with no digit before its point is less than one", arguments: [
         (".5 kg flour", 0.5, "0.5", "kg", "flour"), (".5kg flour", 0.5, "0.5", "kg", "flour"), (".25 tsp salt", 0.25, "0.25", "tsp", "salt"),
         ("about .5 kg flour", 0.5, "0.5", "kg", "flour"), ("▢ .75 cup sugar", 0.75, "0.75", "cup", "sugar"), (".5 onion", 0.5, "0.5", "", "onion"),
