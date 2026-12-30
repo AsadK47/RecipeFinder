@@ -67,7 +67,7 @@ enum LiquidStock {
             guard rest.count == 1, let stock = rest.first, stocks.contains(stock) else { return false }
             if let meat = shortFor {
                 // So is the first choice in "chicken or broth", "chicken or chicken broth" and "prawn or 200ml fish stock".
-                guard let source, source != meat, !choice.contains(where: StockLine.isAmount) else { return false }
+                guard let source, source != meat, !isMade, !choice.contains(where: StockLine.isAmount) else { return false }
                 shortFor = nil
             }
             saysWhich = saysWhich || source != nil || isBone || isMade

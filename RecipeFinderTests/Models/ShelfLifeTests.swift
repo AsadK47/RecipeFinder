@@ -1432,7 +1432,7 @@ struct ShelfLifeTests {
         ("500g Prawn Or 200ml Fish Stock", "Seafood"), ("500g Lamb Or 500ml Lamb Stock", "Meat"), ("500g Lamb Or Beef Broth", "Meat"),
         ("Organic Beef Or Beef Bone Broth", "Meat"), ("Chicken Or Chicken Broth", "Poultry"), ("Leftover Turkey Or Turkey Stock", "Poultry"),
         ("Leftover Turkey Or Vegetable Broth", "Poultry"), ("Fresh Fish Or Fish Stock", "Seafood"), ("Fresh Lamb Or Beef Broth", "Meat"),
-        ("Beef Or Bone Broth", "Meat"), ("Chicken Broth Or Chicken In Water", "Poultry"), ("Beef Or Chicken Or Broth", "Poultry"),
+        ("Beef Or Bone Broth", "Meat"), ("Shrimp Or Homemade Fish Stock", "Seafood"), ("Chicken Broth Or Chicken In Water", "Poultry"), ("Beef Or Chicken Or Broth", "Poultry"),
     ] as [(String, String)])
     func foodBesideLiquidStockKeepsForDays(name: String, aisle: String) throws {
         #expect(CategoryClassifier.categorize(name) == aisle)
