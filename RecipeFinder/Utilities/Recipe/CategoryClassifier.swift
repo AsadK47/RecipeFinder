@@ -481,6 +481,8 @@ enum CategoryClassifier {
         guard let food = foodSweetened(words) else { return nil }
         let aisle = categorize(food.joined(separator: " "))
         guard freshFoodInPackingAisles.contains(aisle) else { return aisle }
+        // "Apple crumble" is filed by its fruit, and is food all the same.
+        if food.last.map(hasNoAisle) == true { return aisle }
         let named = aisleNamedLast(in: food)
         return named == "Herbs & Fresh Spices" ? nil : named
     }
@@ -499,11 +501,16 @@ enum CategoryClassifier {
     private static func aisleOfDishBeforeSweetener(_ line: String) -> String? {
         let parts = partsAroundSweeteners(line)
         guard !line.contains(":"), !line.hasPrefix("for "), let first = parts.first, let named = foodSweetened(first)?.last else { return nil }
-        let single = EnglishPlural.singular(named), sweeteners = parts.filter(endsInSweetener)
-        guard dishesWithNoAisle.contains(single) || (single != named && fruitWithNoAisle.contains(single)),
-              !sweeteners.isEmpty, sweeteners.allSatisfy(isPlainSweetener) else { return nil }
+        let sweeteners = parts.filter(endsInSweetener)
+        guard hasNoAisle(named), !sweeteners.isEmpty, sweeteners.allSatisfy(isPlainSweetener) else { return nil }
         // "Honey waffles" would be a sweetener by itself.
         return withoutSweetenerParts(line).map { categorize(withoutSweeteners(IngredientWordMatcher.words(in: $0)).joined(separator: " ")) }
+    }
+
+    /// Whether a food's last word is known to have no aisle: "pancakes" or "gooseberries".
+    private static func hasNoAisle(_ named: String) -> Bool {
+        let single = EnglishPlural.singular(named)
+        return dishesWithNoAisle.contains(single) || (single != named && fruitWithNoAisle.contains(single))
     }
 
     /// "2 tbsp dark brown sugar", but not "ginger honey".
