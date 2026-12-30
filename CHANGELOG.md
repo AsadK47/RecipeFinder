@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Stock cubes keep for a year, homemade pasta sauce for days · 25f764fa
+- For you: stock cubes, bouillon powder and stock granules of every flavour now sit with the sauces on Groceries and get a use-by of a year At home, and pasta sauce you made yourself gets 3 days.
+- Behind the build: we compared the old and new code on 11,284 names, and two reviews caught chicken typed beside a stock cube being given a year before it shipped.
+
 ## 2026-12-30 · Strawberry yogurt sits with the dairy · c0801235
 - For you: yogurt, skyr, quark, kefir and milk named for their flavour, such as strawberry yogurt, apple and cinnamon yogurt or hazelnut milk, now go under Dairy & Eggs on Groceries and get a use-by of a week At home.
 - Behind the build: we compared the old and new code on 41,337 names, and two reviews caught condensed and long life milk losing their months before it shipped.
