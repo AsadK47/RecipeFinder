@@ -1188,6 +1188,52 @@ struct ShelfLifeTests {
         #expect(try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name))) <= max(alone, 7))
     }
 
+    @Test("Food before its sugar, honey or syrup files as the food alone does, and keeps no longer", arguments: [
+        ("Bread With Brown Sugar", "Bread"), ("Bread - Brown Sugar", "Bread"), ("Bread W/ Brown Sugar", "Bread"), ("Buns With Honey", "Buns"),
+        ("Hot Cross Buns With Maple Syrup", "Hot Cross Buns"), ("Butter With Brown Sugar", "Butter"), ("Butter And Brown Sugar", "Butter"),
+        ("Butter, Brown Sugar", "Butter"), ("Oats With Honey", "Oats"), ("Flour Tortillas, Brown Sugar", "Flour Tortillas"),
+        ("Yoghurts With Brown Sugar", "Yogurts"), ("Yoghurts", "Yogurts"), ("Yogurt Topped With Brown Sugar", "Yogurt"), ("Yogurt Drizzled With Honey", "Yogurt"),
+        ("Yogurt; Brown Sugar", "Yogurt"), ("Yogurt - Brown Sugar", "Yogurt"), ("Yogurt – Maple Syrup", "Yogurt"), ("Yogurt: Brown Sugar", "Yogurt"),
+        ("Apples Topped With Brown Sugar", "Apples"), ("Carrots Tossed In Honey", "Carrots"), ("Coconut Milk With Brown Sugar", "Coconut Milk"),
+    ] as [(String, String)])
+    func foodBeforeItsSweetenerFilesAsTheFood(name: String, food: String) throws {
+        let aisle = CategoryClassifier.categorize(food)
+        #expect(CategoryClassifier.categorize(name) == aisle)
+        let alone = try #require(shelfLife.days(name: food, category: aisle))
+        #expect(try #require(shelfLife.days(name: name, category: aisle)) <= alone)
+        // Put away under Sweeteners before it had its aisle.
+        #expect(try #require(shelfLife.days(name: name, category: "Sweeteners")) <= alone)
+    }
+
+    @Test("Food with no aisle of its own doesn't borrow its sweetener's years", arguments: [
+        ("Rhubarb With Brown Sugar", "Rhubarb"), ("Brioche With Brown Sugar", "Brioche"), ("Custard With Brown Sugar", "Custard"),
+        ("Pancakes With Maple Syrup", "Pancakes"), ("Waffles With Golden Syrup", "Waffles"), ("Honey Pancakes With Maple Syrup", "Pancakes"),
+    ] as [(String, String)])
+    func foodWithNoAisleKeepsNoSweetenersYears(name: String, food: String) {
+        #expect(CategoryClassifier.categorize(name) == "Other")
+        #expect(shelfLife.days(name: name, category: "Other") == shelfLife.days(name: food, category: "Other"))
+        #expect(shelfLife.days(name: name, category: "Sweeteners") == shelfLife.days(name: food, category: "Other"))
+    }
+
+    @Test("A sweetener before or beside another, or with what sets it, is still the sweetener", arguments: [
+        "Honey - Raw", "Honey: Orange Blossom", "Sugar; Brown", "Coconut: Brown Sugar", "Honey With Honeycomb", "Honeycomb With Honey",
+        "Jam Sugar With Pectin", "Icing Sugar With Cornflour", "Brown Sugar With Molasses", "Erythritol With Monk Fruit", "Sweetener With Stevia", "Sugar Substitute With Stevia", "Cinnamon And Brown Sugar",
+        "Caster And Brown Sugar", "Light And Dark Brown Sugar", "Demerara - Brown Sugar", "Rice Or Maple Syrup", "Pancake Syrup With Maple Syrup",
+        "Brown Sugar And Butter",
+    ])
+    func aSweetenerWithAnotherStaysOne(name: String) throws {
+        #expect(CategoryClassifier.categorize(name) == "Sweeteners")
+        #expect(try #require(shelfLife.days(name: name, category: "Sweeteners")) >= 180)
+    }
+
+    @Test("Cupboard food before its sweetener isn't filed with the fresh food in its name", arguments: [
+        "Corn Flakes With Honey", "Milk Chocolate With Honey", "Tomato Soup With Reduced Sugar",
+        "Egg Noodles With Honey", "Cake Mix With Brown Sugar",
+    ])
+    func cupboardFoodBeforeItsSweetenerIsNotFresh(name: String) {
+        #expect(!["Produce", "Meat", "Poultry", "Seafood", "Dairy & Eggs", "Herbs & Fresh Spices", "Bakery"].contains(CategoryClassifier.categorize(name)))
+    }
+
     @Test("Sweetener kept in the food's aisle by the cook keeps its years", arguments: [
         "Brown Sugar", "Dark Brown Sugar", "Brown Sugar And Maple Syrup", "Brown Sugar, Organic", "Brown Sugar (Large Pack)", "Honey, Raw",
         "Light And Dark Brown Sugar", "Light, Soft Brown Sugar", "Sugar, Brown",
