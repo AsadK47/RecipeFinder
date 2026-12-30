@@ -84,7 +84,7 @@ enum RecipeShoppingList {
         let plainName = SoldPickled.name(of: ingredient) ?? SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
             ?? SoldInTins.packedFishName(of: ingredient) ?? GarlicClove.name(of: ingredient)
             ?? SoldMinced.name(of: ingredient) ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
-        let buyName = SoldFrozen.name(of: ingredient, plainName: plainName) ?? plainName
+        let buyName = SoldFrozen.name(of: ingredient, plainName: plainName) ?? FruitPreserve.madeName(of: ingredient, plainName: plainName) ?? plainName
         // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.
         let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
         guard !name.isEmpty else { return nil }
@@ -261,7 +261,7 @@ enum SoldInPacks {
     private static let keepingPacks: Set<String> = ["carton", "jar", "pouch"]
     /// Where the food is sold to keep, with or without its jar.
     private static let cupboardAisles: Set<String> = ["Canned & Jarred", "Oils & Fats", "Sauces & Condiments", "Sweeteners"]
-    /// Last words of foods sold to keep that file by what they're made of ("strawberry jam" with the strawberries), or nowhere.
+    /// Last words of foods sold to keep that may file by what they're made of ("cashew butter" with the nuts), or nowhere.
     private static let preserves: Set<String> = ["butter", "chutney", "curd", "gherkin", "jam", "marmalade", "tahini"]
     /// Last words of foods that file with those but are fresh, or keep for days, when nothing says how they're sold.
     private static let shortLived: Set<String> = ["bean", "cheese", "cube", "green", "houmous", "hummus", "kalamata", "mayo", "mayonnaise", "white", "yolk"]
@@ -449,7 +449,7 @@ enum SoldPickled {
     private static func saysNoJar(_ part: [String]) -> Bool {
         part.first == "or" || !homemadeWords.isDisjoint(with: part)
     }
-    private static let homemadeWords: Set<String> = ["recipe", "below", "above", "homemade"]
+    static let homemadeWords: Set<String> = ["recipe", "below", "above", "homemade"]
 
     /// "Pickled Onions" for "onions, pickled", as "pickled onions" is listed; nil for any other food, or one the cook
     /// pickles ("sliced and pickled").

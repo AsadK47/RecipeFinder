@@ -3,93 +3,168 @@ import Foundation
 /// Fruit and vegetables cooked down to keep in a jar: "strawberry jam", "mango chutney", "lemon curd", "apple butter". They
 /// file with the sauces and keep for months, where the fruit alone keeps for days. Every list is closed, because a wrong long
 /// date is the danger: "homemade strawberry jam", "coconut chutney" and "strawberries and raspberry jam" aren't one.
-enum FruitPreserve: String {
+enum FruitPreserve {
     case jam, chutney, curd, butter
 
     /// The shelf-life table's name for it: curd and fruit butter have no row there, so they take jam's, the shorter one.
     var shelfLifeName: String { self == .chutney ? "chutney" : "jam" }
 
-    /// The preserves `line` names ("apricot jam or marmalade"); empty when any part of it may be another food.
+    /// The preserves `line` names ("apricot jam or marmalade"); empty when any word of it isn't known to leave it a shop's jar.
     static func named(in line: String) -> Set<FruitPreserve> {
-        let whole = CategoryClassifier.withoutNotes(line.lowercased())
-        let clause = CategoryClassifier.foodClause(of: line.lowercased())
-        let note = IngredientWordMatcher.words(in: String(whole.dropFirst(clause.count)))
-        guard freshWords.isDisjoint(with: note), CategoryClassifier.mostSpecificCategory(in: note) == nil else { return [] }
+        let parts = segments(of: line)
+        guard let food = parts.first, madeWords.isDisjoint(with: food.use), parts.dropFirst().allSatisfy({ part in
+            madeWords.isDisjoint(with: part.use) && part.words.allSatisfy { noteWords.contains($0) || $0.first?.isNumber == true }
+        }) else { return [] }
+        return preserves(inFood: food.text)
+    }
 
-        let parts = clause.replacingOccurrences(of: #"[&+/;]|\b(?:and|or)\b"#, with: "\n", options: .regularExpression)
-            .components(separatedBy: "\n").map { IngredientWordMatcher.words(in: $0) }
-        guard let last = parts.last?.last, var kind = kinds[last] else { return [] }
-
-        // Read backwards: a part with no preserve of its own flavours the one after it ("lemon and lime curd").
-        var found: Set<FruitPreserve> = []
-        var flavours: Set<String> = []
-        var isShared = false
-        for part in parts.reversed() {
-            let ownKind = part.last.flatMap { kinds[$0] }
-            if let ownKind {
-                guard found.isEmpty || kind.isFlavoured(by: flavours) else { return [] }
-                kind = ownKind
-                flavours = []
-                isShared = false
-            } else {
-                isShared = true
-            }
-            let words = (ownKind == nil ? part : Array(part.dropLast())).filter { !describingWords.contains($0) }
-            // "Strawberries and raspberry jam" is two foods, and so is "lemon and marmalade".
-            let singulars = words.map(EnglishPlural.singular)
-            guard !part.isEmpty, singulars.allSatisfy(kind.allows),
-                  !isShared || (singulars == words && !flavours.isEmpty) else { return [] }
-            flavours.formUnion(singulars)
-            found.insert(kind)
+    /// "Homemade Mango Chutney" for "mango chutney (see recipe)", whose `plainName` is the shop's jar; nil for any other food,
+    /// or when a bought one will do.
+    static func madeName(of ingredient: Ingredient, plainName: String) -> String? {
+        guard !named(in: plainName).isEmpty else { return nil }
+        let said = segments(of: ingredient.name).enumerated().flatMap { index, part -> Set<String> in
+            // In a use, only what ends it is about the jam: "if homemade", not "for homemade scones".
+            let made = madeWords(in: part.words + part.use.suffix(1))
+            // "Plus fresh strawberries" is about the strawberries.
+            let isAnotherFood = index > 0 && made.isSubset(of: freshWords) && CategoryClassifier.mostSpecificCategory(in: part.words) != nil
+            return isAnotherFood ? [] : made
         }
-        return kind.isFlavoured(by: flavours) ? found : []
+        guard !said.isEmpty else { return nil }
+        return (freshWords.isSuperset(of: said) ? "Fresh " : "Homemade ") + plainName
+    }
+
+    /// Whether `note` says the cook makes the preserve that ends `food`, so an import keeps it: "200g lemon curd", "(see recipe)".
+    static func isMade(_ food: String, saidBy note: String) -> Bool {
+        let words = IngredientWordMatcher.words(in: food)
+        guard let kind = words.last.flatMap({ kinds[$0] }),
+              kind != .butter || !butterFruit.isDisjoint(with: words) else { return false }
+        return !madeWords(in: IngredientWordMatcher.words(in: note)).isEmpty
+    }
+
+    /// The words of `words` that say the cook makes it; none when a bought one will do.
+    private static func madeWords(in words: [String]) -> Set<String> {
+        words.contains("or") || words.contains("bought") ? [] : madeWords.intersection(words)
+    }
+
+    // MARK: - Reading
+
+    /// The line's parts between commas and brackets, each with the words of its use ("for the filling") apart.
+    private static func segments(of line: String) -> [(text: String, words: [String], use: [String])] {
+        line.lowercased().split { ",()".contains($0) }.map { part in
+            let use = part.range(of: #"\b(?:for|if)\b"#, options: .regularExpression)
+            let text = String(use.map { part[..<$0.lowerBound] } ?? part)
+            return (text, IngredientWordMatcher.words(in: text), use.map { IngredientWordMatcher.words(in: String(part[$0.lowerBound...])) } ?? [])
+        }
+    }
+
+    /// Read backwards: a part with no preserve of its own flavours the one after it ("lemon and lime curd").
+    private static func preserves(inFood text: String) -> Set<FruitPreserve> {
+        // Any sign may join two foods ("strawberries - raspberry jam"), and splitting into words would drop it.
+        let parts = text.trimmingCharacters(in: .whitespaces.union(.punctuationCharacters))
+            .replacingOccurrences(of: #"[^\p{L}\p{N}\s'’-]|\s-+\s|\b(?:and|or)\b"#, with: "\n", options: .regularExpression)
+            .components(separatedBy: "\n").map { IngredientWordMatcher.words(in: $0) }
+        var found: Set<FruitPreserve> = []
+        var kind: FruitPreserve?
+        var flavours: Set<String> = []
+        for part in parts.reversed() {
+            let own = part.last.flatMap { kinds[$0] }
+            let named = Self.flavours(in: own == nil ? part : part.dropLast())
+            if let own {
+                if let kind, !kind.isFlavoured(by: flavours) { return [] }
+                kind = own
+                flavours = []
+                found.insert(own)
+            } else if part.isEmpty || flavours.isEmpty || !flavours.isDisjoint(with: named) {
+                // "Lemon and marmalade" and "mango or mango chutney" are two foods.
+                return []
+            }
+            // A plural is the fruit itself: "strawberries and raspberry jam".
+            guard let kind, named.allSatisfy(kind.allows) else { return [] }
+            flavours.formUnion(named)
+        }
+        return kind?.isFlavoured(by: flavours) == true ? found : []
+    }
+
+    /// The words of `words` that aren't only describing, a kind like "red onion" as one.
+    private static func flavours(in words: [String]) -> Set<String> {
+        var flavours: Set<String> = []
+        var rest = words[...]
+        while let word = rest.popFirst() {
+            if let next = rest.first, twoWordFlavours.contains("\(word) \(next)") {
+                flavours.insert("\(word) \(next)")
+                rest.removeFirst()
+            } else if !describingWords.contains(word) {
+                flavours.insert(word)
+            }
+        }
+        return flavours
     }
 
     private func allows(_ flavour: String) -> Bool {
         switch self {
-        case .jam, .chutney: Self.fruit.contains(flavour) || Self.vegetables.contains(flavour) || Self.accents.contains(flavour)
+        case .jam, .chutney: Self.fruit.contains(flavour) || Self.vegetables.contains(flavour) || Self.twoWordFlavours.contains(flavour)
         case .curd: Self.curdFruit.contains(flavour)
         case .butter: Self.butterFruit.contains(flavour)
         }
     }
 
-    /// Plain jam and chutney are bought as they are, but "curd" and "butter" are dairy until a fruit is named, and a chutney
-    /// of ginger or garlic alone may be a fresh one.
+    /// Plain jam is bought as it is, but "curd" and "butter" are dairy until a fruit is named, and a chutney of tomato, onion
+    /// or herbs may be the fresh one made for a dosa.
     private func isFlavoured(by flavours: Set<String>) -> Bool {
         switch self {
         case .jam: true
-        case .chutney: flavours.isEmpty || !flavours.isSubset(of: Self.accents)
+        case .chutney: !flavours.isDisjoint(with: Self.fruit.union(Self.jarredVegetables))
         case .curd, .butter: !flavours.isEmpty
         }
     }
 
+    // MARK: - Words
+
     private static let kinds: [String: FruitPreserve] = [
-        "jam": .jam, "jams": .jam, "marmalade": .jam, "marmalades": .jam, "conserve": .jam, "preserve": .jam, "preserves": .jam,
-        "chutney": .chutney, "chutneys": .chutney, "curd": .curd, "butter": .butter,
+        "jam": .jam, "jams": .jam, "marmalade": .jam, "marmalades": .jam, "conserve": .jam, "conserves": .jam,
+        "preserve": .jam, "preserves": .jam, "chutney": .chutney, "chutneys": .chutney, "curd": .curd, "butter": .butter,
     ]
 
     /// Not coconut, avocado or cucumber, whose chutney is made fresh.
     private static let fruit: Set<String> = [
         "apple", "apricot", "berry", "blackberry", "blackcurrant", "blueberry", "cherry", "clementine", "cranberry", "damson",
         "date", "elderberry", "fig", "fruit", "gooseberry", "grape", "grapefruit", "greengage", "lemon", "lime", "loganberry",
-        "mandarin", "mango", "orange", "passion", "peach", "pear", "pineapple", "plum", "quince", "raspberry", "redcurrant",
-        "rhubarb", "strawberry", "tamarind", "tangerine",
+        "mandarin", "mango", "orange", "passion", "passionfruit", "peach", "pear", "pineapple", "plum", "quince", "raspberry",
+        "redcurrant", "rhubarb", "strawberry", "tamarind", "tangerine",
     ]
-    private static let vegetables: Set<String> = ["beetroot", "carrot", "marrow", "onion", "pumpkin", "shallot", "squash", "tomato"]
-    private static let accents: Set<String> = ["chili", "chilli", "garlic", "ginger", "pepper"]
+    private static let vegetables: Set<String> = [
+        "beetroot", "carrot", "chili", "chilli", "garlic", "ginger", "marrow", "onion", "pepper", "pumpkin", "shallot", "squash", "tomato",
+    ]
+    /// Vegetables whose chutney is the shop's jar.
+    private static let jarredVegetables: Set<String> = ["caramelised onion", "caramelized onion", "green tomato", "red onion"]
+    /// Colours count only here: "green mango chutney" is raw mango, and "green chutney" herbs.
+    private static let twoWordFlavours = jarredVegetables.union(["black cherry", "blood orange", "red chili", "red chilli", "red pepper"])
     /// Not mango or banana: beside those, Indian recipes mean curd, the yoghurt.
     private static let curdFruit: Set<String> = [
-        "blackcurrant", "citrus", "clementine", "fruit", "gooseberry", "grapefruit", "lemon", "lime", "orange", "passion",
-        "raspberry", "rhubarb",
+        "blackcurrant", "blood orange", "citrus", "clementine", "fruit", "gooseberry", "grapefruit", "lemon", "lime", "orange",
+        "passion", "passionfruit", "raspberry", "rhubarb",
     ]
     /// Not lemon or lime: that butter is dairy.
     private static let butterFruit: Set<String> = ["apple", "apricot", "peach", "pear", "plum", "pumpkin", "quince"]
 
-    /// Words that leave it a jar from the shop. "Green" and "red" name no flavour, so "green chutney" is still the herbs'.
+    /// Words that leave it a jar from the shop.
     private static let describingWords: Set<String> = [
-        "a", "of", "jar", "good", "best", "quality", "organic", "smooth", "chunky", "seedless", "thick", "thin", "fine", "coarse",
-        "cut", "shredded", "sweet", "hot", "spicy", "spiced", "sticky", "dark", "bitter", "seville", "morello", "wild", "sour",
-        "mixed", "red", "black", "green", "caramelised", "caramelized",
+        "a", "of", "jar", "good", "best", "quality", "luxury", "organic", "smooth", "chunky", "seedless", "thick", "thin", "fine",
+        "coarse", "cut", "shredded", "sweet", "mild", "hot", "spicy", "spiced", "sticky", "dark", "bitter", "seville", "morello",
+        "wild", "sour", "mixed", "caramelised", "caramelized", "shop", "store", "bought",
     ]
-    private static let freshWords: Set<String> = ["fresh", "freshly", "homemade", "home", "made", "leftover"]
+    /// What a note may say of a shop's jar: how much, how it's warmed or thinned, that any will do.
+    private static let noteWords = describingWords.union([
+        "about", "approx", "approximately", "around", "heaped", "level", "g", "kg", "oz", "lb", "ml", "l", "tbsp", "tablespoon",
+        "tablespoons", "tsp", "teaspoon", "teaspoons", "cup", "cups", "jars", "plus", "extra", "more", "to", "serve", "serving",
+        "taste", "optional", "divided", "warm", "warmed", "heated", "melted", "sieved", "strained", "softened", "loosened",
+        "stirred", "beaten", "whisked", "runny", "chopped", "finely", "roughly", "until", "with", "the", "little", "water",
+        "at", "room", "temperature", "any", "your", "favourite", "favorite", "flavour", "flavor", "choice", "and",
+    ])
+
+    private static let freshWords: Set<String> = ["fresh", "freshly", "raw"]
+    /// The cook makes it, so it keeps for days.
+    private static let madeWords = SoldPickled.homemadeWords.union(freshWords).union([
+        "cook", "cooked", "home", "leftover", "leftovers", "made", "own", "scratch", "uncooked",
+    ])
 }

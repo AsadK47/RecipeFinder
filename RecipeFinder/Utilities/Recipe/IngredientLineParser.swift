@@ -157,11 +157,15 @@ enum IngredientLineParser {
 
     /// The line without its brackets, except one that says how the food is sold, which decides what to buy: after the food it stays
     /// ("peas (frozen)"), and before it the word stays ("1 cup (frozen) peas" → "1 cup frozen peas"). "(or fresh)" stays only
-    /// where the line says another form ("frozen peas (or fresh)"), since plain peas are fresh already.
+    /// where the line says another form ("frozen peas (or fresh)"), since plain peas are fresh already. A closing "(homemade)" stays on jam.
     private static func droppingAsides(from line: String) -> String {
         guard line.contains("(") else { return line }
         let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
         let bare = withoutBrackets(line)
+        // "Lemon curd (homemade)" keeps for days, where the shop's jar keeps for months.
+        if let last = line.range(of: #"\([^)]*\)\s*$"#, options: .regularExpression), FruitPreserve.isMade(bare, saidBy: String(line[last])) {
+            return bare.trimmed + " " + line[last].trimmingCharacters(in: .whitespaces)
+        }
         let words = Set(IngredientWordMatcher.words(in: bare))
         // Any other food is minced by the cook.
         let forms = words.isDisjoint(with: SoldMinced.meats) ? soldAs : soldAs + ["minced"]
