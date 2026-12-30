@@ -31,16 +31,21 @@ enum JarredPreserve {
         guard !named(in: plainName).isEmpty else { return nil }
         // In a use, only what ends it is about the jam: "if homemade", not "for homemade scones".
         let said = segments(of: ingredient.name).enumerated().reduce(into: Set<String>()) { said, part in
-            said.formUnion(madeWords(in: part.element.words + part.element.use.suffix(1), isNote: part.offset > 0))
+            said.formUnion(madeWords(in: part.element.words + part.element.use.suffix(1), isNote: part.offset > 0, ofSauce: namesSauce(plainName)))
         }
         guard !said.isEmpty else { return nil }
-        return (freshWords.isSuperset(of: said) ? "Fresh " : "Homemade ") + plainName
+        return (freshWords.union(chilledWords).isSuperset(of: said) ? "Fresh " : "Homemade ") + plainName
     }
 
     /// Whether `name` is pesto or passata that's fresh or the cook's: with no fruit in its name to say days, the shop's jar would answer.
     static func isMadeSauce(_ name: String) -> Bool {
         let words = IngredientWordMatcher.words(in: name)
-        return !madeWords.isDisjoint(with: words) && words.contains { [.pesto, .passata].contains(kinds[$0]) }
+        // "Raw cashews and pesto" is about the cashews.
+        return namesSauce(name) && !madeWords.union(chilledWords).subtracting(["cook", "cooked", "raw", "uncooked"]).isDisjoint(with: words)
+    }
+
+    private static func namesSauce(_ name: String) -> Bool {
+        IngredientWordMatcher.words(in: name).contains { [.pesto, .passata].contains(kinds[$0]) }
     }
 
     /// Whether `note` says the cook makes the preserve `food` names, so an import keeps it: "200g lemon curd", "(see recipe)".
@@ -54,15 +59,30 @@ enum JarredPreserve {
             case nil: false
             }
         }
-        return namesOne && !madeWords(in: IngredientWordMatcher.words(in: note), isNote: true).isEmpty
+        return namesOne && !madeWords(in: IngredientWordMatcher.words(in: note), isNote: true, ofSauce: namesSauce(food)).isEmpty
     }
 
-    /// The words of `words` that say the cook makes it; none when a bought one will do.
-    private static func madeWords(in words: [String], isNote: Bool) -> Set<String> {
-        guard Set(["or", "not", "bought"]).isDisjoint(with: words) else { return [] }
-        let made = madeWords.intersection(words)
+    /// The words of `words` that say the cook makes it, or for a sauce that it's sold chilled; none when a bought one will do.
+    private static func madeWords(in words: [String], isNote: Bool, ofSauce isSauce: Bool) -> Set<String> {
+        let made = isSauce ? madeWords.union(chilledWords) : madeWords
+        var words = words
+        if let not = words.firstIndex(of: "not") {
+            // "Not homemade" is the shop's; "homemade, not shop-bought" isn't.
+            guard made.isDisjoint(with: words[not...]) else { return [] }
+            words = Array(words[..<not])
+        }
+        guard boughtWords.isDisjoint(with: words) else { return [] }
+        // "Fresh basil pesto or red pesto" is fresh, but a note's "or" offers something else, unless it's "fresh or homemade".
+        if isNote, let or = words.firstIndex(of: "or"), made.isDisjoint(with: words[..<or]) || made.isDisjoint(with: words[or...]) { return [] }
+        var said = made.intersection(words)
+        guard isNote else { return said }
+        // "Cooked until thick" and "see notes" are about the recipe.
+        if words.contains("until") { said.subtract(["cook", "cooked"]) }
+        if !Set(["note", "notes", "tip", "tips"]).isDisjoint(with: words) { said.remove("see") }
         // "Plus fresh strawberries" is about the strawberries.
-        return isNote && words.count > 2 && made.isSubset(of: freshWords) ? [] : made
+        if said.isSubset(of: freshWords), let fresh = words.lastIndex(where: freshWords.contains), !words.contains("made"),
+           fresh + 1 < words.count, !wordsAfterFresh.contains(words[fresh + 1]) { return [] }
+        return said
     }
 
     // MARK: - Reading
@@ -94,12 +114,15 @@ enum JarredPreserve {
                 kind = own
                 flavours = []
                 found.insert(own)
-            } else if part.isEmpty || flavours.isEmpty || !flavours.isDisjoint(with: named) || named.contains("basil") {
-                // "Lemon and marmalade", "mango or mango chutney" and "basil and tomato passata" are two foods.
+            } else if part.isEmpty || flavours.isEmpty || !flavours.isDisjoint(with: named) || named.contains("basil")
+                        || (!flavours.isDisjoint(with: colours) && named.isDisjoint(with: colours)) {
+                // "Lemon and marmalade", "mango or mango chutney", "basil and tomato passata" and "tomato and red pesto" are two foods.
                 return []
             }
             // A plural is the fruit itself: "strawberries and raspberry jam".
             guard let kind, named.allSatisfy(kind.allows) else { return [] }
+            // "Tomato + basil pesto" is two foods too.
+            if [.pesto, .passata].contains(kind), text.contains(where: { "+/;|".contains($0) }) { return [] }
             flavours.formUnion(named)
         }
         return kind?.isFlavoured(by: flavours) == true ? found : []
@@ -178,6 +201,8 @@ enum JarredPreserve {
     private static let pestoFlavours: Set<String> = [
         "basil", "chili", "chilli", "genovese", "green", "red", "red pepper", "sun dried", "sundried", "tomato",
     ]
+    /// Which pesto it is, so what's joined to one is another food.
+    private static let colours: Set<String> = ["green", "red"]
     private static let passataFlavours: Set<String> = ["basil", "tomato"]
     /// What the jar's own label adds: "passata with basil". "With fresh basil" or "with basil leaves" is the herb too.
     private static let flavouredWith = #"\b(pesto|passata)\s+with\s+(?:basil|garlic|herbs)(?:\s+(?:and|&)\s+(?:basil|garlic|herbs))?$"#
@@ -198,8 +223,13 @@ enum JarredPreserve {
     ])
 
     private static let freshWords: Set<String> = ["fresh", "freshly", "raw"]
+    /// What may follow "fresh" in a note and still be about the preserve: "freshly made", "fresh from the deli".
+    private static let wordsAfterFresh: Set<String> = ["from", "if", "kind", "made", "one", "today", "version"]
+    /// How fresh pesto and passata are sold or kept; jam may be chilled by the cook.
+    private static let chilledWords: Set<String> = ["chilled", "defrosted", "fridge", "refrigerated", "thawed"]
+    private static let boughtWords: Set<String> = ["bought", "jarred"]
     /// The cook makes it, so it keeps for days.
     private static let madeWords = freshWords.union([
-        "cook", "cooked", "home", "homemade", "leftover", "leftovers", "own", "recipe", "scratch", "see", "uncooked",
+        "cook", "cooked", "handmade", "home", "homemade", "leftover", "leftovers", "own", "recipe", "scratch", "see", "step", "uncooked", "yourself",
     ])
 }

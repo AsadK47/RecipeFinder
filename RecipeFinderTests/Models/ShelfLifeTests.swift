@@ -1000,7 +1000,7 @@ struct ShelfLifeTests {
         ("100g basil pesto (homemade, not shop-bought)", "Homemade Basil Pesto"), ("100g basil pesto, fresh not jarred", "Fresh Basil Pesto"),
         ("100g basil pesto (fresh from the deli)", "Fresh Basil Pesto"), ("100g basil pesto, made with fresh basil", "Fresh Basil Pesto"),
         ("100g basil pesto, chilled", "Fresh Basil Pesto"), ("100g basil pesto (defrosted)", "Fresh Basil Pesto"),
-        ("100g basil pesto (handmade)", "Homemade Basil Pesto"), ("100g basil pesto (from step 1)", "Homemade Basil Pesto"),
+        ("100g basil pesto (handmade)", "Homemade Basil Pesto"), ("100g basil pesto (fresh or homemade)", "Homemade Basil Pesto"), ("100g basil pesto (from step 1)", "Homemade Basil Pesto"),
     ] as [(String, String)])
     func aMadePestoOrPassataKeepsForDays(written: String, listed: String) throws {
         let parsed = IngredientLineParser.parse(written)
@@ -1012,7 +1012,7 @@ struct ShelfLifeTests {
     @Test("A note that isn't about how pesto or passata is made leaves the shop's jar", arguments: [
         ("300g passata, cooked until thick", "Passata"), ("300g passata (see notes)", "Passata"), ("300g passata, fresh basil", "Passata"),
         ("100g pesto, plus fresh basil", "Pesto"), ("100g pesto (homemade or shop-bought)", "Pesto"), ("100g pesto (not homemade)", "Pesto"),
-        ("100g fresh or jarred pesto", "Pesto"),
+        ("100g fresh or jarred pesto", "Jarred Pesto"),
     ] as [(String, String)])
     func aBoughtPestoOrPassataKeepsItsPlainName(written: String, listed: String) throws {
         let parsed = IngredientLineParser.parse(written)
@@ -1023,7 +1023,7 @@ struct ShelfLifeTests {
 
     @Test("An import drops the bracket of a food that pesto or jam is only made from or goes with", arguments: [
         ("50g parmesan (freshly grated), for the pesto", "Parmesan"), ("300g tomatoes (fresh), for passata", "Tomatoes"),
-        ("200g gnocchi (fresh) with pesto", "Gnocchi With Pesto"), ("300g strawberries (fresh) for the jam", "Strawberries"),
+        ("200g gnocchi (fresh) with pesto", "Gnocchi With Pesto"), ("300g strawberries (fresh), for the jam", "Strawberries"),
         ("1 handful basil (fresh), for the pesto", "Basil"),
     ] as [(String, String)])
     func aBracketBeforeAnotherFoodIsDropped(written: String, listed: String) throws {

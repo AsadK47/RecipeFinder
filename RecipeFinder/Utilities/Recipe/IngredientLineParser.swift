@@ -192,8 +192,10 @@ enum IngredientLineParser {
         var searched = kept.startIndex..<kept.endIndex
         while let bracket = kept.range(of: #"\([^)]*\)"#, options: .regularExpression, range: searched) {
             let aside = String(kept[bracket])
-            let says = JarredPreserve.isMade(bare, saidBy: aside)
             let opens = !JarredPreserve.isMade(String(kept[..<bracket.lowerBound]), saidBy: aside)
+            // "Basil (fresh), for the pesto" is about the basil.
+            let startsAnother = kept[bracket.upperBound...].range(of: #"^\s*(?:[^\w\s(]|(?:and|as|for|if|in|or|to|with)\b)"#, options: [.regularExpression, .caseInsensitive]) != nil
+            let says = !(opens && startsAnother) && JarredPreserve.isMade(bare, saidBy: aside)
             let replacement = !says ? " " : opens ? String(aside.dropFirst().dropLast()) : aside
             isMade = isMade || says
             let done = kept.distance(from: kept.startIndex, to: bracket.lowerBound) + replacement.count

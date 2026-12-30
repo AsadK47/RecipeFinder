@@ -184,10 +184,10 @@ struct ShelfLife: Sendable {
         "Meat", "Poultry", "Seafood", "Dairy & Eggs", "Produce", "Vegetables", "Fruits", "Herbs & Fresh Spices",
     ]
 
-    /// Where a bought jam may be filed, by its name now or with its fruit or herb in rows from before. Not the dairy, where a cook who
-    /// makes lemon curd may keep it.
+    /// Where a bought jam may be filed, by its name now or with its fruit in rows from before. Not the dairy, where a cook who
+    /// makes lemon curd may keep it, nor the herbs, where basil pesto was put before the list said "homemade".
     private static let preserveCategories: Set<String> = [
-        "Sauces & Condiments", "Canned & Jarred", "Produce", "Fruits", "Vegetables", "Herbs & Fresh Spices", "Other",
+        "Sauces & Condiments", "Canned & Jarred", "Produce", "Fruits", "Vegetables", "Other",
     ]
 
     private static let shelfStableGroups = ["Shelf Stable Foods", "Condiments, Sauces & Canned Goods"]
