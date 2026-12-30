@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Golden syrup and Marmite find their aisle · 48366255
+- For you: golden syrup, treacle, Marmite, redcurrant jelly and tomato purée now go on Groceries in the right aisle with their jar beside them, a jar of salsa or pickles sits with the sauces, and each gets a use-by of about six months to a year At home.
+- Behind the build: we compared the old and new code on about 7,300 lines, and two reviews caught treacle-cured salmon being given a year's use-by before it shipped.
+
 ## 2026-12-30 · Basil pesto sits with the sauces · f1fd2645
 - For you: "1 jar basil pesto" or "passata with basil" now goes on Groceries as the food with its jar beside it, sits with the sauces and gets a use-by of six months to a year At home, while fresh and homemade ones say so and keep a short date.
 - Behind the build: we compared the old and new code on 10,812 lines, and three reviews caught homemade pesto already in the kitchen being given six months before it shipped.
