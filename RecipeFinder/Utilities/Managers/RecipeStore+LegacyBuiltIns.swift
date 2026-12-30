@@ -44,19 +44,20 @@ extension RecipeStore {
         }
 
         let edited = editedSampleIDs
-        let planned = await Task.detached(priority: .userInitiated) { () -> [LegacyBuiltIns.Move]? in
+        let planned = await Task.detached(priority: .userInitiated) { () -> (moves: [LegacyBuiltIns.Move], candidateCount: Int)? in
             let bundled = current()
             let fingerprints = seeded()
             // An unreadable bundle can't say which copies are legacy or edited; try again next launch.
             guard !bundled.isEmpty, !fingerprints.isEmpty else { return nil }
             let ids = Set((bundled + SeedRecipeProvider.recipes).map(\.id))
-            guard !LegacyBuiltIns.candidates(in: library, shippedIDs: ids, seeded: fingerprints).isEmpty else { return [] }
+            let count = LegacyBuiltIns.candidates(in: library, shippedIDs: ids, seeded: fingerprints).count
+            guard count > 0 else { return ([], 0) }
             let earlier = history()
             guard !earlier.isEmpty else { return nil }
-            return LegacyBuiltIns.moves(
-                library: library, shipped: .init(current: bundled, history: earlier, seeded: fingerprints), edited: edited)
+            let shipped = LegacyBuiltIns.Shipped(current: bundled, history: earlier, seeded: fingerprints)
+            return (LegacyBuiltIns.moves(library: library, shipped: shipped, edited: edited), count)
         }.value
-        guard let moves = planned else { return library }
+        guard let (moves, candidateCount) = planned else { return library }
 
         var movedIDs = Self.movedRecipeIDs(in: storage)
         guard !moves.isEmpty || !movedIDs.isEmpty else {
@@ -69,15 +70,23 @@ extension RecipeStore {
         Self.recordMovedRecipeIDs(movedIDs, in: storage)
 
         let snapshots = Dictionary(library.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        guard let written = await persistence.moveRecipes(moves, unlessChangedSince: snapshots) else { return library }
+        guard let written = await persistence.moveRecipes(moves, unlessChangedSince: snapshots) else {
+            // A load running beside this one may have moved them already.
+            return await persistence.readLibrary().map(RecipeCopyMerge.oneCopyEach) ?? library
+        }
         movedLegacyBuiltIns = true
         // Not before the save: a bundled recipe marked edited would refuse the edited copy on the next try.
-        recordEdited(moves.filter { $0.keepsEditedText && written.contains($0.recipe.id) }.map(\.recipe.id), in: storage)
+        recordEdited(moves.filter { $0.keepsOwnText && written.contains($0.recipe.id) }.map(\.recipe.id), in: storage)
         guard let stored = await persistence.readLibrary() else { return library }
         if followMovedRecipes(movedIDs.leaving(stored)), written.count == moves.count {
             storage.set(true, forKey: Self.legacyBuiltInsMovedKey)
         }
-        Self.logger.info("Moved \(written.count) of \(moves.count) legacy built-in recipes to their bundled ids")
+        let keptText = moves.filter(\.keepsOwnText).count
+        let left = candidateCount - moves.flatMap(\.legacyIDs).count
+        Self.logger.info("""
+            Moved \(written.count) of \(moves.count) legacy built-in recipes to their bundled ids; \
+            \(keptText) kept the cook's text, \(left) copies stay under their old id
+            """)
         return RecipeCopyMerge.oneCopyEach(stored)
     }
 
