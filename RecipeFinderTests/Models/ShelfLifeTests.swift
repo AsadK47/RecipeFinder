@@ -1202,6 +1202,12 @@ struct ShelfLifeTests {
         ("Apple Crumble With Brown Sugar", "Apple Crumble"), ("Lemon Cheesecake With Brown Sugar", "Lemon Cheesecake"), ("Banana Pancakes With Maple Syrup", "Banana Pancakes"),
         ("Apple Crumbles W/ Honey", "Apple Crumbles"), ("Blueberry Pancakes Drizzled With Honey", "Blueberry Pancakes"), ("Apple Crumble 500g With Brown Sugar", "Apple Crumble"),
         ("Strawberries And Rhubarb With Sugar", "Strawberries And Rhubarb"), ("Apples And Gooseberries With Sugar", "Apples And Gooseberries"),
+        ("Peach Cobbler With Brown Sugar", "Peach Cobbler"), ("Apple Cobbler, Brown Sugar", "Apple Cobbler"), ("Apple Cobbler And Honey", "Apple Cobbler"),
+        ("Apple Crisp With Brown Sugar", "Apple Crisp"), ("Apple Strudel With Brown Sugar", "Apple Strudel"), ("Apple Turnovers With Honey", "Apple Turnovers"),
+        ("Lemon Drizzle With Sugar", "Lemon Drizzle"), ("Apple Crumble Topping With Brown Sugar", "Apple Crumble Topping"),
+        ("Strawberry Shortcake With Sugar", "Strawberry Shortcake"), ("Lemon Mousse With Sugar", "Lemon Mousse"), ("Lemon Tiramisu With Sugar", "Lemon Tiramisu"),
+        ("Apple Crumble Made With Brown Sugar", "Apple Crumble"), ("Apple Crumble - With Brown Sugar", "Apple Crumble"), ("Apple Crumble, With Brown Sugar", "Apple Crumble"),
+        ("Bread - With Honey", "Bread"), ("Apple And Clementine With Honey", "Apple And Clementine"), ("Apple And Quince With Honey", "Apple And Quince"),
     ] as [(String, String)])
     func foodBeforeItsSweetenerFilesAsTheFood(name: String, food: String) throws {
         let aisle = CategoryClassifier.categorize(food)
@@ -1229,8 +1235,9 @@ struct ShelfLifeTests {
     }
 
     @Test("Every food known to have no aisle files as it does alone before its sugar", arguments: [
-        "Biscuits", "Brownies", "Challah", "Cheesecake", "Churros", "Crackers", "Crepes", "Crumble", "Dumplings", "Flapjacks", "Fritters", "Macaroons", "Muesli",
-        "Panettone", "Pikelets", "Pitta", "Popcorn", "Pudding", "Shortbread", "Teacakes", "Toast", "Trifle", "Wraps",
+        "Biscuits", "Blondies", "Brownies", "Challah", "Cheesecake", "Churros", "Clafoutis", "Cobbler", "Crackers", "Crepes", "Crumble", "Dumplings", "Flapjacks",
+        "Fool", "Fritters", "Galette", "Macaroons", "Mousse", "Muesli", "Panettone", "Parfait", "Pavlova", "Pikelets", "Pitta", "Popcorn", "Posset", "Pudding",
+        "Roulade", "Shortbread", "Shortcake", "Strudel", "Syllabub", "Teacakes", "Tiramisu", "Toast", "Trifle", "Turnovers", "Wraps",
         "Blackcurrants", "Damsons", "Passionfruits", "Quinces", "Redcurrants", "Satsumas",
     ])
     func everyFoodWithNoAisleFilesAsItDoesAlone(food: String) {
@@ -1259,6 +1266,7 @@ struct ShelfLifeTests {
         "Acacia - Honey", "Manuka, Honey", "Clementine - Honey", "Silver Spoon, Brown Sugar", "Vanilla And Sugar", "Cocoa And Sugar", "Pancake Mix, Sugar",
         "Waffle & Pancake Maple Syrup", "Porridge & Toast Honey", "Rhubarb & Ginger Honey", "Rhubarb And Vanilla Sugar",
         "For The Crumble: Demerara Sugar", "For The Pancakes - Maple Syrup", "For The Custard, Caster Sugar", "Crumble: 75g Brown Sugar",
+        "Lemon Drizzle - Honey", "Topping, Brown Sugar",
         "Honey: Orange Blossom", "Sugar; Brown", "Coconut: Brown Sugar", "Honey With Honeycomb", "Honeycomb With Honey",
         "Jam Sugar With Pectin", "Icing Sugar With Cornflour", "Brown Sugar With Molasses", "Erythritol With Monk Fruit", "Sweetener With Stevia", "Sweeteners With Stevia",
         "Sugar Substitute With Stevia", "Splenda With Stevia", "Canderel With Stevia", "Truvia With Stevia", "Fructose With Sugar", "Glucose With Sugar",
@@ -1284,7 +1292,7 @@ struct ShelfLifeTests {
 
     @Test("Cupboard food before its sweetener isn't filed with the fresh food in its name", arguments: [
         "Corn Flakes With Honey", "Milk Chocolate With Honey", "Tomato Soup With Reduced Sugar", "Apple Crumble Mix With Brown Sugar", "Lemon Pancake Mix With Sugar",
-        "Egg Noodles With Honey", "Cake Mix With Brown Sugar",
+        "Egg Noodles With Honey", "Cake Mix With Brown Sugar", "Apple Crisps With Brown Sugar",
     ])
     func cupboardFoodBeforeItsSweetenerIsNotFresh(name: String) {
         #expect(!["Produce", "Meat", "Poultry", "Seafood", "Dairy & Eggs", "Herbs & Fresh Spices", "Bakery"].contains(CategoryClassifier.categorize(name)))
