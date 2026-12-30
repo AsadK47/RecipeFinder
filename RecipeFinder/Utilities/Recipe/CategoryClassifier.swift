@@ -53,7 +53,7 @@ enum CategoryClassifier {
             "tenderloin", "ground beef", "chuck", "brisket", "short rib", "oxtail",
             "flank", "skirt steak", "rump", "topside", "mince", "minced beef",
             "pork", "bacon", "ham", "pork chop", "pork belly", "pancetta", "prosciutto",
-            "sausage", "meatball", "meat ball", "liver", "chorizo", "salami", "pepperoni", "guanciale",
+            "sausage", "chipolata", "pigs in blankets", "meatball", "meat ball", "liver", "chorizo", "salami", "pepperoni", "guanciale",
             "pork loin", "pork shoulder", "ground pork", "italian sausage",
             "gammon", "pork mince",
             "lamb", "mutton", "lamb chop", "lamb shank", "rack of lamb",
@@ -166,7 +166,7 @@ enum CategoryClassifier {
             "parmesan", "parmigiano reggiano", "pecorino", "grana padano",
             "blue cheese", "gorgonzola", "roquefort", "stilton",
             "goat cheese", "chèvre", "feta", "halloumi",
-            "yogurt", "greek yogurt", "kefir", "labneh",
+            "yogurt", "greek yogurt", "kefir", "labneh", "skyr", "quark", "fromage frais",
             "egg", "eggs", "egg white", "egg yolk"
         ],
         
@@ -342,7 +342,7 @@ enum CategoryClassifier {
     private static let categorizationRules: [(String, [String])] = [
         // "white bread" and "whole wheat bread" are also Grains & Pasta keywords (kitchen); listed here to tie and stay Bakery.
         ("Bakery",                    ["bread", "white bread", "whole wheat bread", "baguette", "croissant", "bagel",
-                                       "muffin", "donut", "pastry", "cake", "cookie", "pie", "tart", "scone"]),
+                                       "muffin", "donut", "pastry", "cake", "cookie", "pie", "tart", "scone", "crumpet"]),
         // Sold in tins (UK shoppers find them by the tinned tomatoes); ties with the kitchen's Sauces keyword and wins.
         ("Canned & Jarred",           ["coconut milk", "coconut cream"]),
         ("Sweeteners",                kitchenIngredientKeywords["Sweeteners"]               ?? []),
@@ -439,18 +439,26 @@ enum CategoryClassifier {
         // Its last word is asked too, because "black pepper sausages" are filed by their two-word pepper.
         let aisles = [mostSpecificCategory(in: named) ?? meatNamedLastAisle(named, in: named), mostSpecificCategory(in: Array(named.suffix(1)))]
         if let aisle = aisles.compactMap({ $0 }).first(where: freshMeatAndFishAisles.contains) { return aisle }
-        // "Lemon and honey dressing" and "honey, lemon and ginger tea" are the last word's food.
-        guard endsInSweetener || mostSpecificCategory(in: [last]).map(sweetenedAisles.contains) == true else { return nil }
         let isSugarFree = ["sugar free", "no added sugar"].contains { IngredientWordMatcher.matches(textWords: words, keyword: $0) }
+        // Filed with its vegetables, as plain "carrot soup" is. "Sugar free tomato soup" is as likely the tin.
+        if last == "coleslaw" || (last == "soup" && !isSugarFree) { return "Produce" }
+        // "Lemon and honey dressing" and "honey, lemon and ginger tea" are the last word's food.
+        guard endsInSweetener || matchNamedLast(in: named).map({ sweetenedAisles.contains($0.category) }) == true else { return nil }
         return zip(parts, unsweetened).lazy.compactMap { part, rest -> String? in
             // "Orange blossom honey" and "date molasses" end in the sweetener they name, and "date or maple syrup" is two syrups.
             guard let end = rest.last, end == part.last, !(endsInSweetener && rest.count == 1 && namedForSyrup.contains(end)),
-                  let match = mostSpecificMatch(in: rest), sweetenedAisles.contains(match.category),
+                  let match = matchNamedLast(in: rest), sweetenedAisles.contains(match.category),
                   // "Sugar free orange" is a drink.
-                  !isSugarFree || match.category != "Produce",
-                  IngredientWordMatcher.matches(textWords: [end], keyword: lastWord(of: match.keyword)) else { return nil }
+                  !isSugarFree || match.category != "Produce" else { return nil }
             return match.category
         }.first
+    }
+
+    /// The food the last word names: the "yogurt" of "strawberry yogurt", whose fruit wins the whole name, or "fromage frais".
+    private static func matchNamedLast(in words: [String]) -> (category: String, keyword: String, length: Int)? {
+        let last = Array(words.suffix(1))
+        return [words, last].lazy.compactMap { mostSpecificMatch(in: $0) }
+            .first { IngredientWordMatcher.matches(textWords: last, keyword: lastWord(of: $0.keyword)) }
     }
 
     /// Whether a sweetener in `name` only flavours fresh food, so a row put away under Sweeteners isn't one.
@@ -463,8 +471,11 @@ enum CategoryClassifier {
     /// Not the herbs: "sugar free mints" are sweets.
     private static let sweetenedAisles = freshMeatAndFishAisles.union(["Bakery", "Dairy & Eggs", "Produce"])
     private static let sweetenerUseWords: Set<String> = ["with", "in", "to", "over"]
-    /// Singular. What may stand after the food: "honey yogurt 500 g pot".
-    private static let soldByWords = weightUnits.union(["bag", "bunch", "pack", "pot", "punnet", "tub"])
+    /// Singular. What may stand after the food: "honey yogurt 500 g pot", "honey yogurt 4 x 100g", "honey mango chunks".
+    private static let soldByWords = weightUnits.union([
+        "bag", "bunch", "multipack", "pack", "pot", "punnet", "tub", "x", "l", "liter", "litre", "ml", "pint",
+        "chunk", "cube", "piece", "slice", "wedge",
+    ])
     /// Cupboard food that has a meat's name before it: "honey roast ham crisps".
     private static let namedForMeat: Set<String> = ["crisp", "glaze", "gravy", "jerky", "marinade", "rub", "seasoning"]
     /// Foods that syrup or sugar is made from.
