@@ -497,6 +497,18 @@ enum CategoryClassifier {
         return withoutSweeteners(words) != words && freshFoodInPackingAisles.contains(aisle) ? aisle : nil
     }
 
+    /// The "carrots" of "carrots with brown sugar" or "carrots, dark brown sugar"; nil when no part is a sweetener, or every part is.
+    static func withoutSweetenerParts(_ line: String) -> String? {
+        let signs = line.replacingOccurrences(of: SoldInTins.andSigns + "|[,;()]", with: " and ", options: .regularExpression)
+        let parts = IngredientWordMatcher.words(in: signs).split { $0 == "and" || $0 == "or" || sweetenerUseWords.contains($0) }
+        let food = parts.filter { part in
+            // "Honey yogurt" is food, and "brown sugar 500g" isn't.
+            let named = Array(withoutPack(part))
+            return named.isEmpty || withoutSweeteners(named).last == named.last
+        }
+        return food.isEmpty || food.count == parts.count ? nil : food.map { $0.joined(separator: " ") }.joined(separator: " and ")
+    }
+
     /// Not the herbs: "sugar free mints" are sweets.
     private static let sweetenedAisles = freshMeatAndFishAisles.union(["Bakery", "Dairy & Eggs", "Produce"])
     private static let sweetenerUseWords: Set<String> = ["with", "in", "to", "over"]
