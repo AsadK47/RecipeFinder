@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-30 · Broth sits with the stock · d4bdc8de
+- For you: chicken broth, beef broth, fish stock and more now sit with the sauces on Groceries and get a use-by of a week At home, and stock you made yourself gets 3 days.
+- Behind the build: we compared the old and new code on 11,707 names and lines, and a review caught prawns offered beside fish stock being given a week before it shipped.
+
 ## 2026-12-30 · Old backups find their built-in recipes · 21a120a6
 - For you: restore a backup from the app's early builds and its built-in recipes join the ones you have, bringing your cooks, favourites, ratings, plans and collections with them.
 - Behind the build: two reviews caught a recipe you had rewritten being dropped, and cooks being counted twice, before it shipped.
