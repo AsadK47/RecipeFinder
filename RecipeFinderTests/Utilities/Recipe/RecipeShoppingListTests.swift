@@ -1515,6 +1515,7 @@ import Foundation
         ("1 jar tahini", "Tahini 1jar"),
         ("1 carton chicken stock", "Chicken Stock 1carton"),
         ("1 carton double cream", "Double Cream 1carton"),
+        ("1 jar olive tapenade", "Olive Tapenade 1jar"),
         ("2 cartons milk", "Milk 2carton"),
         ("450g jar pasta sauce", "Pasta Sauce 450g"),
         ("2 400 grams jars passata", "Passata 800g"),
@@ -1531,14 +1532,18 @@ import Foundation
         "Carton Egg Yolks", "Carton Strawberries", "Jar Pesto And Olives", "Jar Mustard Greens", "Jar Chicken Stock", "Pouch Vegetable Broth", "Pouch Coconut Milk",
         "Jar Mayo", "Jar Hummus", "Pouch Houmous", "Jar Bean Curd", "Jar Brown Sugar Baked Beans", "Carton Broth", "Carton Stock", "Carton Cream",
         "Jar Artichokes In Olive Oil", "Jar Peppers In Olive Oil", "Jar Peppers With Olive Oil", "Jar Peppers Plus Olive Oil", "Jar Cream", "Carton Shredded Cheese",
+        "Jar White Bean Curd", "Jar Soybean Curd", "Jar Beef Stock Cubes", "Jar Peppers & Olive Oil", "Jar Peppers / Olive Oil",
+        "Jar Black Olive Slices", "Jar Kalamata", "Jar Duck Fat", "Jar Butter", "Jar Cheddar", "Jar Pesto Or Pasta Sauce",
     ])
     func aJarOfAnotherFoodStays(name: String) {
         #expect(listed(name.lowercased(), qty: 1) == ["\(name) 1"])
     }
 
-    @Test("Tomatoes that passata can stand in for stay with the vegetables")
-    func tomatoesOrPassataStayInProduce() {
-        #expect(CategoryClassifier.categorize("Chopped Tomatoes Or Passata") == "Produce")
+    @Test("Tomatoes that passata can stand in for stay with the vegetables", arguments: [
+        "Chopped Tomatoes Or Passata", "2 tomatoes / passata", "plum tomatoes & passata", "tomatoes/passata",
+    ])
+    func tomatoesOrPassataStayInProduce(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Produce")
     }
 
     @Test("Passata is with the sauces", arguments: ["passata", "tomato passata", "jar passata"])
