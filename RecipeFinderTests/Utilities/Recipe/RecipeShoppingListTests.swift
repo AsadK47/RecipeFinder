@@ -1534,13 +1534,21 @@ import Foundation
         "Jar Artichokes In Olive Oil", "Jar Peppers In Olive Oil", "Jar Peppers With Olive Oil", "Jar Peppers Plus Olive Oil", "Jar Cream", "Carton Shredded Cheese",
         "Jar White Bean Curd", "Jar Soybean Curd", "Jar Beef Stock Cubes", "Jar Peppers & Olive Oil", "Jar Peppers / Olive Oil",
         "Jar Black Olive Slices", "Jar Kalamata", "Jar Duck Fat", "Jar Butter", "Jar Cheddar", "Jar Pesto Or Pasta Sauce",
+        "Jar Mayonnaise", "Jar Goat's Curd", "Jar Paneer Curd",
     ])
     func aJarOfAnotherFoodStays(name: String) {
         #expect(listed(name.lowercased(), qty: 1) == ["\(name) 1"])
     }
 
+    @Test("A carton of something dried isn't the fresh one", arguments: ["carton dried milk", "carton dried egg", "carton of dried buttermilk"])
+    func aCartonOfDriedFoodStays(name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(name, qty: 1, unit: "")))
+        #expect(item.name.hasPrefix("Carton"))
+    }
+
     @Test("Tomatoes that passata can stand in for stay with the vegetables", arguments: [
         "Chopped Tomatoes Or Passata", "2 tomatoes / passata", "plum tomatoes & passata", "tomatoes/passata",
+        "tomatoes or tomato passata", "onion and tomato passata", "tomatoes & tomato passata", "tomatoes; passata",
     ])
     func tomatoesOrPassataStayInProduce(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Produce")
