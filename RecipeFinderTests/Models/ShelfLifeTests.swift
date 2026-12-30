@@ -1110,6 +1110,10 @@ struct ShelfLifeTests {
         ("Honey Mango Chunks", "Produce"), ("Honey Apple Slices", "Produce"), ("Honey Mustard Coleslaw", "Produce"),
         ("Honey Roast Carrot Soup", "Produce"), ("Honey Roast Parsnip Soup 600g", "Produce"), ("Honey Crumpets", "Bakery"),
         ("Honey Glazed Chipolatas", "Meat"), ("Honey Glazed Pigs In Blankets", "Meat"), ("Maple Syrup Pigs In Blankets", "Meat"),
+        ("Pigs In Blankets With Honey", "Meat"), ("Honey Pigs In Blankets 12 Pack", "Meat"), ("Honey Carrot Soups", "Produce"),
+        ("Maple Syrup Green Peppers", "Produce"), ("Honey Milk 2 Pints", "Dairy & Eggs"), ("Honey Milk 2 l", "Dairy & Eggs"),
+        ("Honey Milk 1 liter", "Dairy & Eggs"), ("Honey Apple Wedges", "Produce"), ("Honey Carrot Cubes", "Produce"),
+        ("Honey Orange Pieces", "Produce"), ("No-Sugar-Added Peaches", "Produce"), ("Honey Glazed Ribs To Share", "Meat"), ("Ham And Honey On Toast", "Meat"), ("Zero Sugar Strawberry Yogurt", "Dairy & Eggs"),
     ] as [(String, String)])
     func sweetenedFoodNamedAtLengthKeepsForDays(name: String, aisle: String) throws {
         #expect(CategoryClassifier.categorize(name) == aisle)
@@ -1132,6 +1136,8 @@ struct ShelfLifeTests {
         "Honey Drizzled Over Salmon", "Honey (for the carrots)",
         "Date Or Maple Syrup", "Pomegranate Or Date Molasses", "Beet Or Cane Sugar",
         "Honey 500 ml", "Honey 4 x 340g", "Maple Syrup 1 litre", "Sugar Cubes", "Honey Multipack",
+        "Honey To Go On Crumpets", "Maple Syrup On Crumpets", "Clear Honey To Drizzle Over The Crumpets", "Honey To Glaze The Pigs In Blankets",
+        "Honey To Stir Into The Fromage Frais", "Honey On Salmon",
     ])
     func aSweetenerStaysOne(name: String) throws {
         #expect(CategoryClassifier.categorize(name) == "Sweeteners")
@@ -1145,6 +1151,9 @@ struct ShelfLifeTests {
         "Lemon And Honey Dressing", "Fig And Honey Crackers", "Apple And Honey Granola", "Milk And Honey Soap", "Sugar Free Orange",
         "No Added Sugar Apple And Blackcurrant Squash", "Honey Garlic Chicken Sauce",
         "Honey Carrot Soup Mix", "Honey Coleslaw Dressing", "Sugar Free Tomato Soup", "Sugar Free Orange 1 litre", "Honey Milk Chocolate",
+        "Zero Sugar Orange 2 litre", "Low Sugar Orange 1 litre", "Coke Zero Sugar Cherry 4 x 330ml", "No Sugar Orange 1 litre", "Honey And Lemon 500 ml",
+        "Reduced Sugar Tomato Soup", "Honey Cup A Soup", "Instant Honey Carrot Soup", "Condensed Honey Tomato Soup", "Honey Pigs In Blankets Crisps",
+        "Pigs In Blankets Crisps", "Pigs In Blankets Mayo",
     ])
     func sweetenedCupboardFoodIsNotFresh(name: String) {
         #expect(!["Produce", "Meat", "Poultry", "Seafood", "Dairy & Eggs", "Herbs & Fresh Spices"].contains(CategoryClassifier.categorize(name)))
