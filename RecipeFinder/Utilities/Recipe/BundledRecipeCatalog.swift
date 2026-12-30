@@ -17,16 +17,25 @@ enum BundledRecipeCatalog {
         decode(resource: "recipes_seed_history", bundle: bundle)
     }
 
+    /// Fingerprints of the built-ins as the builds before 3 Nov 2026 seeded them (`LegacySeedText`).
+    static func loadLegacySeedFingerprints(bundle: Bundle = .main) -> Set<String> {
+        Set(decode(resource: "legacy_seed_fingerprints", bundle: bundle, as: [String].self) ?? [])
+    }
+
     private static func decode(resource: String, bundle: Bundle) -> [RecipeModel] {
+        decode(resource: resource, bundle: bundle, as: [RecipeModel].self) ?? []
+    }
+
+    private static func decode<T: Decodable>(resource: String, bundle: Bundle, as type: T.Type) -> T? {
         guard let url = bundle.url(forResource: resource, withExtension: "json") else {
             logger.error("❌ \(resource).json not found in bundle")
-            return []
+            return nil
         }
         do {
-            return try JSONDecoder().decode([RecipeModel].self, from: Data(contentsOf: url))
+            return try JSONDecoder().decode(type, from: Data(contentsOf: url))
         } catch {
             logger.error("❌ Failed to decode \(resource).json: \(error.localizedDescription)")
-            return []
+            return nil
         }
     }
 

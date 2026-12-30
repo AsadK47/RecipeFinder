@@ -12,32 +12,48 @@ enum LegacyBuiltIns {
         let recipe: RecipeModel
         /// The copies folded into it, which then go.
         let legacyIDs: [UUID]
-        /// Its text is one the cook edited, so the bundled id counts as edited from now on.
+        /// Its text is one the recipe editor saved here, so the bundled id counts as edited from now on.
         let keepsEditedText: Bool
     }
 
-    /// Built-ins whose id isn't one we ship: the only copies worth reading the shipped names for.
-    static func candidates(in library: [RecipeModel], shippedIDs: Set<UUID>) -> [RecipeModel] {
-        library.filter { $0.isSampleRecipe && !shippedIDs.contains($0.id) }
+    /// Copies that may be legacy: built-ins whose id isn't one we ship, and unflagged recipes that still read exactly as
+    /// an old build seeded them. The repair that flagged old copies knew the names of its own build alone, so 162 of
+    /// them never were. A recipe the cook wrote under a shipped name matches no fingerprint and isn't one.
+    static func candidates(in library: [RecipeModel], shippedIDs: Set<UUID>, seeded: Set<String>) -> [RecipeModel] {
+        library.filter { !shippedIDs.contains($0.id) && ($0.isSampleRecipe || LegacySeedText.isUntouched($0, seeded: seeded)) }
     }
 
-    /// The moves for `library`, whose recipes each have their own id. `current` and `history` are the bundled recipes
-    /// today and as shipped before; `edited` are the built-ins saved from the recipe editor on this device.
-    /// A copy whose name was never shipped stays as it is.
-    static func moves(
-        library: [RecipeModel], current: [RecipeModel], history: [RecipeModel], edited: Set<UUID>,
-        starterIDs: Set<UUID> = Set(SeedRecipeProvider.recipes.map(\.id))
-    ) -> [Move] {
-        let currentByID = Dictionary(current.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    /// What we have shipped: the bundled recipes today and before, the fingerprints of the text old builds seeded, and
+    /// the starters' ids.
+    struct Shipped: Sendable {
+        let current: [RecipeModel]
+        let history: [RecipeModel]
+        let seeded: Set<String>
+        var starterIDs = Set(SeedRecipeProvider.recipes.map(\.id))
+    }
+
+    /// The moves for `library`, whose recipes each have their own id. `edited` are the built-ins saved from the recipe
+    /// editor on this device. A copy whose name was never shipped stays as it is.
+    static func moves(library: [RecipeModel], shipped: Shipped, edited: Set<UUID>) -> [Move] {
+        let current = shipped.current
         let storedByID = Dictionary(library.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let bundledIDs = bundledIDsByName(current: current, history: history)
-        let legacy = candidates(in: library, shippedIDs: starterIDs.union(currentByID.keys))
+        let bundledIDs = bundledIDsByName(current: current, history: shipped.history)
+        let versions = Dictionary(grouping: current + shipped.history, by: \.id)
+        let legacy = candidates(
+            in: library, shippedIDs: shipped.starterIDs.union(current.map(\.id)), seeded: shipped.seeded)
         let copiesByID = Dictionary(grouping: legacy) { bundledIDs[$0.name.nameKey] }
         return current.compactMap { fresh in
             guard let copies = copiesByID[fresh.id] else { return nil }
+            // Text we shipped can be replaced. Any other is the cook's: edits were recorded from 16 Dec 2026 alone, and
+            // on the device that made them alone.
+            func isShippedText(_ recipe: RecipeModel) -> Bool {
+                guard !edited.contains(recipe.id) else { return false }
+                return LegacySeedText.isUntouched(recipe, seeded: shipped.seeded)
+                    || versions[fresh.id, default: []].contains { BundledRecipeCatalog.hasSameContent($0, recipe) }
+            }
             // By id, so two devices folding the same copies end up with the same recipe.
             return move(copies.sorted { $0.id.uuidString < $1.id.uuidString },
-                        into: storedByID[fresh.id], fresh: fresh, edited: edited)
+                        into: storedByID[fresh.id], fresh: fresh, edited: edited, isShippedText: isShippedText)
         }
     }
 
@@ -53,17 +69,17 @@ enum LegacyBuiltIns {
         return unique(current).merging(unique(history).filter { !currentNames.contains($0.key) }) { today, _ in today }
     }
 
-    /// Nil when every copy has text of the cook's own that the bundled id can't take, because it holds another edit.
+    /// Nil when every copy has text of the cook's own that the bundled id can't take, because it holds another.
     private static func move(
-        _ copies: [RecipeModel], into stored: RecipeModel?, fresh: RecipeModel, edited: Set<UUID>
+        _ copies: [RecipeModel], into stored: RecipeModel?, fresh: RecipeModel, edited: Set<UUID>,
+        isShippedText: (RecipeModel) -> Bool
     ) -> Move? {
-        let storedIsEdited = stored.map { edited.contains($0.id) } ?? false
-        let editedCopy = storedIsEdited ? nil : copies.first { edited.contains($0.id) }
-        // A recipe has room for one edited text; any other edited copy stays, so no edit is lost.
-        let folded = copies.filter { !edited.contains($0.id) || $0.id == editedCopy?.id }
+        // A recipe has room for one text of the cook's own; any other such copy stays, so none is lost.
+        let ownText = stored.map(isShippedText) ?? true ? copies.first { !isShippedText($0) } : nil
+        let folded = copies.filter { $0.id == ownText?.id || isShippedText($0) }
         guard let first = folded.first else { return nil }
 
-        var recipe = editedCopy ?? stored ?? fresh.keepingServings(of: first)
+        var recipe = ownText ?? stored ?? fresh.keepingServings(of: first)
         recipe.id = fresh.id
         recipe.isSampleRecipe = true
         let copiesOfIt = [stored].compactMap { $0 } + folded
@@ -78,6 +94,22 @@ enum LegacyBuiltIns {
         var seen = Set<String>()
         recipe.photoNames = (copiesOfIt.flatMap(\.photoNames) + heroes.dropFirst())
             .filter { $0 != heroes.first && seen.insert($0).inserted }
-        return Move(recipe: recipe, legacyIDs: folded.map(\.id), keepsEditedText: editedCopy != nil)
+        return Move(recipe: recipe, legacyIDs: folded.map(\.id), keepsEditedText: ownText.map { edited.contains($0.id) } ?? false)
+    }
+}
+
+extension LegacySeedText {
+    /// Whether `recipe` reads exactly as an old build seeded it, diet flags (none then) included.
+    static func isUntouched(_ recipe: RecipeModel, seeded: Set<String>) -> Bool {
+        recipe.dietaryInfo == DietaryInfo() && seeded.contains(fingerprint(of: recipe))
+    }
+
+    static func fingerprint(of recipe: RecipeModel) -> String {
+        fingerprint(
+            name: recipe.name, category: recipe.category, difficulty: recipe.difficulty,
+            prepTime: recipe.prepTime, cookingTime: recipe.cookingTime, servings: recipe.baseServings,
+            ingredients: recipe.ingredients.map { ($0.baseQuantity, $0.unit, $0.writtenName) },
+            prePrep: recipe.prePrepInstructions, steps: recipe.instructions, notes: recipe.notes,
+            cuisine: recipe.cuisine ?? "")
     }
 }

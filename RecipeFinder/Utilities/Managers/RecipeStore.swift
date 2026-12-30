@@ -119,6 +119,8 @@ final class RecipeStore: RecipeStoring {
     /// Bumped on each load so a slow earlier fetch can't overwrite a newer one's result.
     @ObservationIgnored private var loadGeneration = 0
     @ObservationIgnored private var didSeedStillGot = false
+    /// This launch moved legacy built-ins; internal for RecipeStore+LegacyBuiltIns.swift.
+    @ObservationIgnored var movedLegacyBuiltIns = false
     #if DEBUG
     /// `-seed-showcase` runs once per launch (`seedShowcaseIfRequested`, `ShowcaseSeed.swift`).
     @ObservationIgnored var didSeedShowcase = false
