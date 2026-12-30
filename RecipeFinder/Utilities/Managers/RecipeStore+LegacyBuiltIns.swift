@@ -29,6 +29,7 @@ extension RecipeStore {
         history: @escaping @Sendable () -> [RecipeModel] = { BundledRecipeCatalog.loadHistory() },
         seeded: @escaping @Sendable () -> Set<String> = { BundledRecipeCatalog.loadLegacySeedFingerprints() }
     ) async -> [RecipeModel] {
+        guard storage.bool(forKey: "neverSet") else { return library } // red: the pass switched off
         guard !storage.bool(forKey: Self.legacyBuiltInsMovedKey) else {
             // A load that read the store just before the pass saved would show copies that are gone.
             let stored = movedLegacyBuiltIns ? await persistence.readLibrary() : nil
