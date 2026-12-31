@@ -151,7 +151,7 @@ enum SeasoningLine {
     /// The "10g, " of "(10g, 4 cloves)": the cloves are how many to buy, whatever they weigh.
     private static let measureBeforeCloves = "(?:" + amountInBracket + #"(?:cloves?|\#(weightWords))\b"# + orInBracket
         + "(?=" + amountInBracket + #"(?:(?:small|medium|large|\#(cloveSizes.sorted().joined(separator: "|")))\s+)?cloves?\b))?"#
-    private static let orInBracket = #"\s*+(?:[,;/]|\bor\b)\s*+(?:\#(NumberText.about)\s*+)?"#
+    private static let orInBracket = #"\s*+(?:[,;/]\s*+(?:or\b)?|\bor\b)\s*+(?:\#(NumberText.about)\s*+)?"#
     private static let amountInBracket = lowerInBracket + #"\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ –-]*+"#
     /// Beside these, "cloves" may be the spice: "1 cinnamon stick, garlic, 2 cloves, 3 cardamom pods".
     private static let wholeSpices = ["cinnamon", "cardamom", "star anise", "allspice", "nutmeg", "mace", "peppercorn"]
@@ -354,7 +354,7 @@ enum SeasoningLine {
     static func sayingMeasureBeforeGinger(_ line: String) -> String {
         guard line.contains("("), line.localizedCaseInsensitiveContains(ginger), !sharesAmount(line) else { return line }
         // A few grams beside a ground spice are what the spoonful weighs: "1 tsp ground cinnamon, nutmeg and ginger (5g)".
-        let isJar = line.range(of: #"\bground\b.*\bginger\s*+\(\s*+(?:\d\s*+(?:to|or|[–-])\s*+)?[\d\#(NumberText.fractionGlyphString)](?:\.\d+)?\s*+g(?:rams?)?\s*+\)"#, options: [.regularExpression, .caseInsensitive]) != nil
+        let isJar = line.range(of: #"\bground\b.*\bginger\s*+\(\s*+(?:\d\s*+(?:to|or|[–-])\s*+)?[\d\#(NumberText.fractionGlyphString)](?:\.\d+)?\s*+g(?:rams?)?\b\#(secondMeasureInBracket)\s*+\)"#, options: [.regularExpression, .caseInsensitive]) != nil
         guard !isJar else { return line }
         return line.replacingOccurrences(of: gingerThenMeasure.inBrackets, with: "$1$3 $2", options: [.regularExpression, .caseInsensitive])
     }
