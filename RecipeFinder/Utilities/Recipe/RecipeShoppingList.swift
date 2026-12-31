@@ -273,8 +273,8 @@ enum SoldInPacks {
     private static let madeFromOlives: Set<String> = ["oil", "paste", "tapenade"]
     /// Signs that join foods, as `otherFoodOpeners` do; splitting into words would drop them.
     private static let joiningSigns = CharacterSet(charactersIn: "&/+")
-    /// Last words of foods whose plain name has an opened carton's date: days, where a jar or pouch of them keeps for months.
-    private static let onlyInCartons: Set<String> = ["broth", "milk", "stock"]
+    /// Last words of foods whose plain name has an opened carton's date: days, where a jar or pouch of them may be sold to keep.
+    private static let onlyInCartons: Set<String> = ["bouillon", "broth", "milk", "stock"]
     /// Words that lead to another food, or to what the food is packed in, whose aisle would answer for it ("artichokes in oil").
     private static let otherFoodOpeners: Set<String> = ["and", "or", "in", "with", "plus"]
 

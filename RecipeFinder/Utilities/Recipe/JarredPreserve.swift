@@ -33,20 +33,21 @@ enum JarredPreserve {
     }
 
     /// "Homemade Mango Chutney" for "mango chutney (see recipe)", whose `plainName` is the shop's jar; nil for any other food,
-    /// or when a bought one will do.
+    /// or when a bought one will do. Stock wished homemade is its `plainName`.
     static func madeName(of ingredient: Ingredient, plainName: String) -> String? {
         // Pasta sauce that says "homemade" already has said so.
         let isShopSauce = namesPastaSauce(IngredientWordMatcher.words(in: plainName)) && !isMadeSauce(plainName)
-        let isShopStock = LiquidStock.isNamed(in: plainName) && !isMadeSauce(plainName)
+        let isShopStock = LiquidStock.isAny(in: plainName) && !isMadeSauce(plainName)
         guard isShopSauce || isShopStock || DryStock.isNamed(in: plainName) || !named(in: plainName).isEmpty else { return nil }
+        let written = isShopStock ? LiquidStock.withoutWish(ingredient.name) : ingredient.name
         // In a use, only what ends it is about the jam: "if homemade", not "for homemade scones". "See recipe notes for how to make it" is.
-        let said = segments(of: ingredient.name).enumerated().reduce(into: Set<String>()) { said, part in
+        let said = segments(of: written).enumerated().reduce(into: Set<String>()) { said, part in
             said.formUnion(madeWords(in: part.element.words + part.element.use.filter { $0 == "how" } + part.element.use.suffix(1), isNote: part.offset > 0, ofSauce: namesSauce(plainName)))
         }
         if isShopStock, LiquidStock.isCooksOwn(saidBy: ingredient.name) { return "Homemade " + plainName }
         // "Cooked prawns in tomato sauce" is about the prawns.
         let isBesideFood = isShopSauce && !["and", "in", "with"].filter(IngredientWordMatcher.words(in: plainName).contains).isEmpty
-        guard !(isBesideFood ? said.subtracting(foodStateWords) : said).isEmpty else { return nil }
+        guard !(isBesideFood ? said.subtracting(foodStateWords) : said).isEmpty else { return written == ingredient.name ? nil : plainName }
         return (freshWords.union(chilledWords).isSuperset(of: said) ? "Fresh " : "Homemade ") + plainName
     }
 
@@ -58,13 +59,15 @@ enum JarredPreserve {
         let words = IngredientWordMatcher.words(in: withoutShopNames(name))
         // "Homemade or shop-bought pasta sauce" may be the shop's.
         if namesPastaSauce(words), name.range(of: #"\bhome-?made or (?:shop|store)[\s-]bought\b"#, options: [.regularExpression, .caseInsensitive]) != nil { return false }
+        if LiquidStock.isReserved(name) { return true }
+        if LiquidStock.isAny(in: name), case let withoutWish = LiquidStock.withoutWish(name), withoutWish != name { return isMadeSauce(withoutWish) }
         // "Raw cashews and pesto" is about the cashews.
         return namesSauce(name) && !madeWords.union(chilledWords).subtracting(foodStateWords).isDisjoint(with: words)
     }
 
     private static func namesSauce(_ name: String) -> Bool {
         let words = IngredientWordMatcher.words(in: name)
-        return namesPastaSauce(words) || DryStock.isMentioned(in: words) || LiquidStock.isNamed(in: name) || words.compactMap { kinds[$0] }.contains { kind in
+        return namesPastaSauce(words) || DryStock.isMentioned(in: words) || LiquidStock.isAny(in: name) || words.compactMap { kinds[$0] }.contains { kind in
             // Salsa and pickles in no jar have a fresh date of their own, and a purée may be of any food.
             sauces.contains(kind) && (!kind.needsItsJar || !jarWords.isDisjoint(with: words)) && (kind != .puree || words.contains("tomato"))
         }
@@ -77,8 +80,9 @@ enum JarredPreserve {
 
     /// Whether `note` says the cook makes the preserve `food` names, so an import keeps it: "200g lemon curd", "(see recipe)".
     static func isMade(_ food: String, saidBy note: String) -> Bool {
-        let isStock = LiquidStock.isNamed(in: food)
+        let isStock = LiquidStock.isAny(in: food)
         if isStock, LiquidStock.isCooksOwn(saidBy: note) { return true }
+        let note = isStock ? LiquidStock.withoutWish(note) : note
         let words = IngredientWordMatcher.words(in: food)
         let namesOne = namesPastaSauce(words) || DryStock.isNamed(in: food) || isStock || words.contains { word in
             switch kinds[word] {

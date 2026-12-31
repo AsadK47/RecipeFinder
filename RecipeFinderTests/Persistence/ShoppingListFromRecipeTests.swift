@@ -78,9 +78,10 @@ import Foundation
         #expect(manager.items.isEmpty)
     }
 
-    @Test("Jam the cook makes says so, and bought jam keeps its name", arguments: [
+    @Test("Jam or stock the cook makes says so, and the shop's keeps its name", arguments: [
         ("strawberry jam (homemade)", "Homemade Strawberry Jam"), ("mango chutney (see recipe)", "Homemade Mango Chutney"),
         ("fresh mango chutney", "Fresh Mango Chutney"), ("strawberry jam", "Strawberry Jam"),
+        ("chicken stock, preferably homemade", "Chicken Stock"), ("stock, preferably homemade", "Stock"), ("stock (homemade)", "Homemade Stock"),
     ] as [(String, String)])
     func addIngredients_madePreserve(written: String, listed: String) {
         let manager = makeManager()
