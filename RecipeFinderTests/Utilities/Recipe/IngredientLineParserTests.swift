@@ -505,6 +505,18 @@ import Foundation
         #expect(parsed.name == name)
     }
 
+    /// "1 scant 1/2 cup sugar" was 1 of "scant 1/2 cup sugar", twice the sugar and no cup to scale.
+    @Test("A scant half cup is half a cup", arguments: [
+        ("1 scant 1/2 cup sugar", 0.5, "1/2", "cup", "sugar, scant"), ("scant 1/2 cup sugar", 0.5, "1/2", "cup", "sugar, scant"),
+        ("a scant ½ cup of sugar", 0.5, "1/2", "cup", "sugar, scant"), ("Scant 1½ cups flour, sifted", 1.5, "1 1/2", "cup", "flour, sifted, scant"),
+        ("about 1 heaped 1/4 tsp. paprika", 0.25, "1/4", "tsp", "paprika, heaped"), ("very scant 2 tbsp honey", 2, "2", "tbsp", "honey, scant"),
+        ("scant 1-2 tsp cumin", 2, "2", "tsp", "cumin, scant"), ("scant 2 plates of chips", 0, "", "", "scant 2 plates of chips"),
+        ("salt, scant 1/2 cup sugar", 0, "", "", "salt, scant 1/2 cup sugar"),
+    ] as [(String, Double, String, String, String)])
+    func scantHalfCupIsHalfACup(line: String, quantity: Double, quantityText: String, unit: String, name: String) {
+        #expect(IngredientLineParser.parse(line) == .init(quantity: quantity, quantityText: quantityText, unit: unit, name: name))
+    }
+
     @Test("A bare name with no quantity or unit is preserved")
     func bareName() {
         let p = IngredientLineParser.parse("freshly ground pepper")

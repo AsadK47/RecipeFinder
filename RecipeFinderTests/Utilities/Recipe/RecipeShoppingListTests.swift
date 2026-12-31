@@ -2227,10 +2227,35 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    /// "Scant" before the number hid the second food and gave its cup to the first: "Salt 1 cup".
+    @Test("A scant half cup of a second food lists beside the first", arguments: [
+        ("salt, scant 1/2 cup sugar", "Salt 1, Sugar 1cup"), ("salt, 1 scant 1/2 cup sugar", "Salt 1, Sugar 1cup"),
+        ("salt, a scant ½ cup of sugar", "Salt 1, Sugar 1cup"), ("salt, scant half a cup of sugar", "Salt 1, Sugar 1cup"),
+        ("salt, scant 1 1/2 cups sugar", "Salt 1, Sugar 2cup"), ("salt, one very scant 1½ cups sugar", "Salt 1, Sugar 2cup"),
+        ("1 tsp cumin, scant 1/2 tsp paprika", "Cumin 1, Paprika 1"), ("1 tsp cumin, Heaped 1/4 tsp. paprika, salt", "Cumin 1, Paprika 1, Salt 1"),
+        ("scant 1/2 tsp cumin, scant 1/2 tsp paprika", "Cumin 1, Paprika 1"), ("salt and scant 1/2 tsp pepper", "Salt 1, Black Pepper 1"),
+        ("200g onions, 1 scant 1/2 cup sugar", "Onions 200g, Sugar 1cup"), ("2 onions, scant 1/2 tsp salt", "Onions 2, Salt 1"),
+        ("100g dried figs, scant 1/2 cup walnuts", "Dried Figs 100g, Walnuts 1cup"),
+    ] as [(String, String)])
+    func scantHalfCupOfASecondFoodIsListed(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    /// Imports once kept "scant 1/2 cup" in the name, with the 1 before it as the amount.
+    @Test("A saved scant half cup lists as that much of its food", arguments: [
+        ("scant 1/2 cup sugar", 1, "Sugar 1cup"), ("scant 1 1/2 cups flour, sifted", 1, "Flour 2cup"), ("scant 1/2 cups flour", 4, "Flour 2cup"),
+        ("scant 2 cups flour", 0, "Flour 2cup"), ("heaped ½ tsp cumin", 1, "Cumin 1"),
+    ] as [(String, Double, String)])
+    func savedScantHalfCupListsAsItsFood(name: String, quantity: Double, foods: String) {
+        #expect(listed(name, qty: quantity).joined(separator: ", ") == foods)
+    }
+
     /// Only a spoon, cup or handful is heaped: the words say something else of any other food, and a choice is still one line.
     @Test("A heap word that isn't a spoon's leaves the line whole", arguments: [
         "salt, 1 heaped plate paprika", "salt, 1 level paprika", "1 heaped tsp cumin or 1 heaped tsp paprika",
-        "1 heaped tsp cumin and 1 heaped tsp plain flour",
+        "1 heaped tsp cumin and 1 heaped tsp plain flour", "salt, scant 2 plates paprika", "salt, 1 scant 1/2 paprika",
+        "1 tsp cumin or scant 1/2 tsp paprika",
     ])
     func otherHeapWordsKeepTheLineWhole(line: String) {
         let parsed = IngredientLineParser.parse(line)
