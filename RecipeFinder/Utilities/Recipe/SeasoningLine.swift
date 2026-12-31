@@ -94,6 +94,8 @@ enum SeasoningLine {
                                                  "squeezed", "strained"]).union(IngredientDescriptors.packing)
     /// Cuts of the vegetable, not of peppercorns: "pepper, sliced".
     private static let vegetableCuts: Set<String> = ["sliced", "diced", "halved", "quartered", "peeled", "minced", "softened"]
+    /// Cuts of a fresh herb or root, not of the jar.
+    private static let freshCuts: Set<String> = ["chopped", "grated", "minced", "sliced", "crushed", "peeled"]
     private static let joiners: Set<String> = ["and", "plus"]
 
     private static func listedName(_ food: String) -> String? {
@@ -109,6 +111,8 @@ enum SeasoningLine {
         let lowercased = written.lowercased()
         let opensWithJuice = opensWithJuice(lowercased)
         guard opensWithJuice || lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
+        // A comma between the foods splits them without this, and the rest of the reading is slow.
+        guard !splittingMeasured || !hasCommaBetween(in: lowercased) else { return nil }
         let unnoted = withAmountsAsOneWord(IngredientLineParser.withoutHeapWords(SaltAndPepper.withoutUse(lowercased)))
             .replacingOccurrences(of: aboutAmount, with: "", options: .regularExpression)
             .replacingOccurrences(of: doubledMeasure, with: "$1", options: .regularExpression)
@@ -132,7 +136,9 @@ enum SeasoningLine {
         var places: [String: Int] = [:], seasonings: [Food] = []
         var lead: Lead?
         for part in parts where !noteWords.isSuperset(of: part) && part != ["freshly", ground] {
-            guard let food = food(in: part, after: lead), let name = listedName(food.written) else { return nil }
+            // "1 tsp dried oregano and 2 tbsp chopped parsley", "1 tsp ground cumin and 1 tbsp grated ginger": with its own amount it may be fresh.
+            let isFresh = splittingMeasured && (lead?.kind == .herb || !freshCuts.isDisjoint(with: part))
+            guard !(splittingMeasured && isPepperByWeight(part)), let food = food(in: part, after: isFresh ? nil : lead), let name = listedName(food.written) else { return nil }
             lead = food.lead ?? lead
             let key = IngredientNormalizer.sameFoodKey(name)
             guard let place = places[key] else {
@@ -153,13 +159,14 @@ enum SeasoningLine {
             return seasonings
         }
         // Prep words alone name no food: the line lists as written, not as nothing.
-        guard seasonings.count == 2 else { return seasonings.isEmpty ? nil : seasonings }
+        guard seasonings.count == 2 else { return seasonings.count > 2 ? seasonings : nil }
         let names = seasonings.map(\.name)
         guard !saysSameFood(names) else { return nil }
         if hasCommaBetween(in: unnoted) { return seasonings }
         // "Juice of 1 lemon and 1 lime" may be the juice of both, or of one beside the other.
         let measured = parts.filter { !noteWords.isSuperset(of: $0) }
-        return splittingMeasured && !opensWithJuice && areMeasuredEach(measured, hasAmount: hasAmount) ? seasonings : nil
+        // Two parts, or a food measured twice would lose an amount: "1 tbsp butter and 1 onion and 100g butter".
+        return splittingMeasured && !opensWithJuice && measured.count == 2 && areMeasuredEach(measured, hasAmount: hasAmount) ? seasonings : nil
     }
 
     /// Whether the amount between `opening` and `following` in `written` is a later food's, not the line's: "salt, 1.3kg onions",
@@ -204,6 +211,12 @@ enum SeasoningLine {
     private static func hasCommaBetween(in line: String) -> Bool {
         let opening = line.prefix { !",;".contains($0) }
         return !opening.contains(where: "&+".contains) && joiners.isDisjoint(with: IngredientWordMatcher.words(in: String(opening)))
+    }
+
+    /// "200g pepper" and "1 cup pepper" are the vegetable, unlike "1 tsp pepper" and "20g black pepper".
+    private static func isPepperByWeight(_ part: [String]) -> Bool {
+        part.contains("pepper") && part.contains(where: isAmount) && !part.contains("black")
+            && part.contains { word in measuredUnits.contains(RecipeShoppingList.canonicalUnitKey(String(word.drop { !$0.isLetter }))) }
     }
 
     /// Whether each food opens with an amount of its own, the first perhaps with the line's: not "1 tsp cumin and paprika".

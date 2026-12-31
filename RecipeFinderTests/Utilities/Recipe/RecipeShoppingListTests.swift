@@ -2279,7 +2279,9 @@ import Foundation
         ("50g butter and 2 tbsp sugar", "Butter 50g, Sugar 1"), ("100g butter and 100g sugar, melted", "Butter 100g, Sugar 100g"),
         ("2 lemons and 1 lime", "Lemons 2, Lime 1"), ("a pinch of salt and a pinch of sugar", "Salt 1, Sugar 1"),
         ("1 tsp ground cumin and 1 tsp coriander", "Ground Cumin 1, Ground Coriander 1"), ("1 tbsp olive oil and 1 onion, chopped", "Olive Oil 1, Onion 1"),
-        ("2 tbsp fresh mint plus 1 tsp dried thyme", "Mint 1, Dried Thyme 1"),
+        ("2 tbsp fresh mint plus 1 tsp dried thyme", "Mint 1, Dried Thyme 1"), ("1 tsp dried oregano and 2 tbsp chopped parsley", "Oregano 1, Parsley 1"),
+        ("1 tsp dried oregano and 1 tbsp basil", "Oregano 1, Basil 1"), ("1 tsp dried thyme and 1 tbsp basil", "Dried Thyme 1, Basil 1"),
+        ("1 tsp ground cumin and 2 tbsp chopped coriander", "Ground Cumin 1, Coriander 1"), ("1 tbsp olive oil and 1 tsp pepper", "Olive Oil 1, Black Pepper 1"),
     ] as [(String, String)])
     func twoMeasuredFoodsListApart(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -2290,6 +2292,8 @@ import Foundation
     @Test("Two foods that don't each have an amount stay one line", arguments: [
         "1 heaped tsp cumin and paprika", "cumin and 1 tsp paprika", "50g garlic and basil", "2 tbsp oil and 1 tbsp vegetable oil",
         "1 tbsp sugar and 1 tsp sugar", "1 tsp cumin or 1 tsp paprika", "1 tsp basil and 1 tsp thyme, dried",
+        "1 tsp cumin and 1 tsp paprika or chilli powder", "1 tbsp butter and 1 onion and 100g butter", "100g sugar and 1 tsp salt and 50g sugar",
+        "1 tbsp olive oil and 200g pepper", "1 tbsp olive oil and 1 cup pepper", "1 tsp ground cumin and 1 tbsp grated ginger",
         "chopped, sliced", "1 chopped and sliced",
     ])
     func twoFoodsSharingAnAmountStayOneLine(line: String) {
