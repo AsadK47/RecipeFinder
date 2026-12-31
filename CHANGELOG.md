@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Dried and fresh oregano, coriander and Thai chillies both make the list · d5a6fe7b
+- For you: "1 tsp dried oregano plus 1 tbsp fresh" now puts Dried Oregano and Oregano on Groceries, each with its own amount, and so do coriander, turmeric and named chillies such as Thai or bird's eye.
+- Behind the build: we compared the old and new code on 5,435 ingredient lines, and two reviews caught ground ginger being listed as fresh before it shipped.
+
 ## 2026-12-31 · Two measured foods on one line both make the list · 26b86b1d
 - For you: "2 tbsp olive oil and 1 tbsp butter" now puts Olive Oil and Butter on Groceries, each with its own amount, and so does "1 heaped tsp cumin and 1 heaped tsp paprika".
 - Behind the build: we compared the old and new code on 2,747 ingredient lines, and two reviews caught fresh parsley being listed as dried before it shipped.
