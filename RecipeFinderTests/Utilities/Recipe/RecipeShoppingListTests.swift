@@ -2489,6 +2489,30 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("Garlic and ginger keep their amount beside a cut, a size or a second measure in the bracket", arguments: [
+        ("1 tsp salt, garlic (2 cloves, finely chopped or crushed)", "Salt 1, Garlic 2clove"), ("1 tsp salt, garlic (2 cloves, 10g)", "Salt 1, Garlic 2clove"),
+        ("1 tsp salt, garlic (3 cloves / 15g)", "Salt 1, Garlic 3clove"), ("1 tsp salt, garlic (15g, about 3 cloves)", "Salt 1, Garlic 3clove"),
+        ("1 tsp salt, garlic (15g or 3 cloves)", "Salt 1, Garlic 3clove"), ("1 tsp salt, garlic (2 cloves, 10g, crushed)", "Salt 1, Garlic 2clove"),
+        ("1 tsp salt, garlic (2 fat cloves, sliced)", "Salt 1, Garlic 2clove"), ("1 tsp salt, garlic (2 plump cloves), 1 onion", "Salt 1, Garlic 2clove, Onion 1"),
+        ("1 tsp salt, garlic (crushed, 2 cloves)", "Salt 1, Garlic 2clove"), ("1 tsp salt, garlic (peeled and finely chopped, about 2 cloves)", "Salt 1, Garlic 2clove"),
+        ("garlic (crushed, 2 cloves), 1 onion", "Garlic 2clove, Onion 1"), ("1 TSP SALT, GARLIC (CRUSHED, 2 CLOVES)", "Salt 1, Garlic 2clove"),
+        ("1 tsp salt, 2 fat cloves garlic", "Salt 1, Garlic 2clove"), ("1 tsp salt, garlic, 2 fat cloves", "Salt 1, Garlic 2clove"), ("2 fat cloves garlic, 1 onion", "Garlic 2clove, Onion 1"),
+        ("1 tsp salt, ginger (15g, chopped or grated)", "Salt 1, Ginger 15g"), ("1 tsp salt, ginger (peeled, 2cm piece)", "Salt 1, Ginger 1"), ("1 tsp salt, ginger (2cm piece, 10g)", "Salt 1, Ginger 1"),
+    ] as [(String, String)])
+    func aBracketSayingMoreKeepsTheAmount(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A bracket that names a jar, or gives an amount to each food, keeps the line as it was", arguments: [
+        ("1 tsp salt, garlic (2 cloves, or 1 tsp powder)", "Salt 1, Garlic 1"), ("1 tsp salt, garlic (2 cloves, 10g each)", "Salt 1, Garlic 1"),
+        ("1 tsp salt, garlic (crushed)", "Salt 1, Garlic 1"), ("1 tsp salt, ginger (15g, chopped or ground)", "Salt 1"), ("1 tsp salt, ginger (ground, 5g)", "Salt 1"),
+    ] as [(String, String)])
+    func aBracketSayingAnotherFoodKeepsTheLine(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     @Test("Cloves after garlic that may be the spice, or an amount that is another food's, aren't the garlic's", arguments: [
         ("1 cinnamon stick, garlic, 2 cloves, 3 cardamom pods", "Cinnamon Stick 1"), ("1 tsp salt, garlic, cloves", "Salt 1"),
         ("1 tsp salt, garlic, 10g butter", "Salt 1, Garlic 1, Butter 10g"),
