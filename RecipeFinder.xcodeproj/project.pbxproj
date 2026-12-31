@@ -328,6 +328,7 @@
 		AADE3C51643F3844D3BDB723 /* DryStock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53D6CCBFD8B1A3257503A243 /* DryStock.swift */; };
 		F7A3C1E24A5B005B00D42810 /* JarredPreserve.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A3C1E14A5B005B00D42810 /* JarredPreserve.swift */; };
 		A1B7E0024C10005B00D42810 /* PlainFoodAisle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B7E0014C10005B00D42810 /* PlainFoodAisle.swift */; };
+		61DD9CB9A37B4177A2041057 /* NoLongerDry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3034493A1B4D4807BE92DF08 /* NoLongerDry.swift */; };
 		F3B7D8FE3070009200991908 /* RecipeShoppingListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D8FD3070009200991908 /* RecipeShoppingListTests.swift */; };
 		F3B7D9013070054400991908 /* CookingStreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D9003070054400991908 /* CookingStreak.swift */; };
 		F3B7D9033070055100991908 /* CookingStreakManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D9023070055100991908 /* CookingStreakManager.swift */; };
@@ -1077,6 +1078,7 @@
 		53D6CCBFD8B1A3257503A243 /* DryStock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DryStock.swift; sourceTree = "<group>"; };
 		F7A3C1E14A5B005B00D42810 /* JarredPreserve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JarredPreserve.swift; sourceTree = "<group>"; };
 		A1B7E0014C10005B00D42810 /* PlainFoodAisle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlainFoodAisle.swift; sourceTree = "<group>"; };
+		3034493A1B4D4807BE92DF08 /* NoLongerDry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoLongerDry.swift; sourceTree = "<group>"; };
 		F3B7D8FD3070009200991908 /* RecipeShoppingListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeShoppingListTests.swift; sourceTree = "<group>"; };
 		F3B7D9003070054400991908 /* CookingStreak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStreak.swift; sourceTree = "<group>"; };
 		F3B7D9023070055100991908 /* CookingStreakManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStreakManager.swift; sourceTree = "<group>"; };
@@ -2049,6 +2051,7 @@
 				53D6CCBFD8B1A3257503A243 /* DryStock.swift */,
 				F7A3C1E14A5B005B00D42810 /* JarredPreserve.swift */,
 				A1B7E0014C10005B00D42810 /* PlainFoodAisle.swift */,
+				3034493A1B4D4807BE92DF08 /* NoLongerDry.swift */,
 				F3B7D9243079DCA300991908 /* RecipeImportStore.swift */,
 				F3AEF8A4309A3AD200A9C5E0 /* BundledRecipeCatalog.swift */,
 				0B6E32D35901662C9A176A34 /* LegacyBuiltIns.swift */,
@@ -3085,6 +3088,7 @@
 				AADE3C51643F3844D3BDB723 /* DryStock.swift in Sources */,
 				F7A3C1E24A5B005B00D42810 /* JarredPreserve.swift in Sources */,
 				A1B7E0024C10005B00D42810 /* PlainFoodAisle.swift in Sources */,
+				61DD9CB9A37B4177A2041057 /* NoLongerDry.swift in Sources */,
 				F3E9D1BC30457DE4008BF231 /* PersistenceController+Database.swift in Sources */,
 				0941BE84B024D313914B4BB7 /* StoreBackup.swift in Sources */,
 				192C09692D9ACC566FEAED3E /* CloudSyncStore.swift in Sources */,

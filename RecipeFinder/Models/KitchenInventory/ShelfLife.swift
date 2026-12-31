@@ -74,12 +74,14 @@ struct ShelfLife: Sendable {
     /// frozen — by name or aisle (no use-by guess for the freezer).
     func days(name: String, category: String) -> Int? {
         cache.value(for: name.nameKey + "|" + category) { _ in
-            compute(name: CategoryClassifier.namingBeanCurdTofu(IngredientNameFormatter.withoutPercentage(name)), category: category)
+            let days = compute(name: CategoryClassifier.namingBeanCurdTofu(IngredientNameFormatter.withoutPercentage(name)), category: category)
+            guard !Self.isFrozen(name, category: category), let atMost = NoLongerDry.daysAtMost(name: name, category: category) else { return days }
+            return min(atMost, days ?? atMost)
         }
     }
 
     private func compute(name: String, category: String) -> Int? {
-        if category == "Frozen" || IngredientWordMatcher.words(in: name.nameKey).contains("frozen") { return nil }
+        if Self.isFrozen(name, category: category) { return nil }
         // Its size would hide the food in "thumb of ginger", and a chocolate chip muffin would answer for "chocolate chips".
         if let food = PlainFoodAisle.shelfLifeName(of: name) { return bestMatch(food, category: category) }
         // Its meat would answer for it, or the diced "beef cubes".
@@ -104,6 +106,10 @@ struct ShelfLife: Sendable {
               let others = CategoryClassifier.foodsBesideChilledTofu(name.nameKey) else { return days }
         let besides = others.map { estimate($0, category: CategoryClassifier.categorize($0)) }
         return ([days, estimate("tofu", category: category)] + besides).compactMap { $0 }.min()
+    }
+
+    private static func isFrozen(_ name: String, category: String) -> Bool {
+        category == "Frozen" || IngredientWordMatcher.words(in: name.nameKey).contains("frozen")
     }
 
     private func isTofu(_ name: String, category: String) -> Bool {

@@ -1655,4 +1655,49 @@ struct ShelfLifeTests {
     func frozenJamGetsNoDate() {
         #expect(shelfLife.days(name: "Frozen Strawberry Jam", category: "Frozen") == nil)
     }
+
+    // MARK: Rice, pasta, noodles and pulses that are no longer dry
+
+    @Test("Cooked rice keeps one day, as the FSA says", arguments: [
+        "Cooked Rice", "Boiled Rice", "Leftover Rice", "Rice, Cooked", "Cooked Brown Rice", "Cooked Basmati Rice", "Steamed Rice", "Fried Rice",
+        "Egg Fried Rice", "Rice (Leftover)", "Leftover Rice And Beans", "Slow-Cooked Rice", "Leftover Rice Pouch", "Home-Cooked Rice",
+    ])
+    func cookedRiceKeepsADay(name: String) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 1, "\(name)")
+    }
+
+    @Test("Cooked, leftover, fresh and homemade food from the dry aisles keeps for days, not months", arguments: [
+        ("Cooked Lentils", 3), ("Cooked Puy Lentils", 3), ("Leftover Lentils", 3), ("Cooked Chickpeas", 3), ("Chickpeas, Cooked", 3),
+        ("Boiled Chickpeas", 3), ("Cooked Kidney Beans", 3), ("Dried Beans, Cooked", 3), ("Leftover Baked Beans", 3),
+        ("Cooked Pasta", 3), ("Leftover Pasta", 3), ("Leftover Spaghetti", 3), ("Leftover Pasta Bake", 3), ("Leftover Lasagne", 3),
+        ("Cooked Noodles", 3), ("Cooked Rice Noodles", 3), ("Cooked Instant Noodles", 3), ("Fried Noodles", 3),
+        ("Cooked Quinoa", 3), ("Leftover Couscous", 3), ("Cooked Barley", 3),
+        ("Fresh Egg Noodles", 3), ("Fresh Rice Noodles", 3), ("Fresh Noodles", 3), ("Chilled Gnocchi", 3), ("Homemade Gnocchi", 3),
+        ("Homemade Noodles", 3), ("Fresh Lasagne Sheets", 3), ("Fresh Pappardelle", 3), ("Homemade Pasta", 3), ("Fresh Pasta", 1), ("Fresh Spaghetti", 1),
+    ] as [(String, Int)])
+    func cookedOrFreshDryAisleFoodKeepsForDays(name: String, days: Int) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days, "\(name)")
+    }
+
+    @Test("Dry and packed food keeps its months, whatever its name says of cooking", arguments: [
+        ("Rice", 365), ("Uncooked Rice", 180), ("Pre-Cooked Polenta", 180), ("Precooked Rice", 180), ("Parboiled Rice", 180), ("Par-Boiled Rice", 180), ("Easy Cook Rice", 180),
+        ("Un-Cooked Lentils", 180), ("Rice For Egg Fried Rice", 180), ("Noodles For Leftover Chicken", 180), ("Lentils, Not Cooked", 180),
+        ("Dried Or Fresh Noodles", 180), ("Fried Instant Noodles", 180), ("Refried Beans", 180), ("Homemade Granola", 180), ("Fresh Rice Flour", 180),
+        ("Lentils", 180), ("Spaghetti", 730), ("Canned Or Cooked Chickpeas", 360),
+    ] as [(String, Int)])
+    func dryFoodKeepsItsMonths(name: String, atLeast days: Int) throws {
+        let kept = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)), "\(name)")
+        #expect(kept >= days, "\(name)")
+    }
+
+    @Test("Tofu keeps its own week, fresh or fried", arguments: ["Fresh Tofu", "Fried Tofu", "200g bean curd (fresh)"])
+    func tofuKeepsItsWeek(name: String) {
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 7, "\(name)")
+    }
+
+    @Test("Cooked food in the freezer still gets no date")
+    func frozenCookedRiceGetsNoDate() {
+        #expect(shelfLife.days(name: "Cooked Rice", category: "Frozen") == nil)
+        #expect(shelfLife.days(name: "Frozen Cooked Rice", category: "Grains & Pasta") == nil)
+    }
 }
