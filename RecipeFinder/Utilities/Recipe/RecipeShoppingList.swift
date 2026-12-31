@@ -389,7 +389,7 @@ enum SoldDried {
         let isDriedByNote = parts.dropFirst().first == ["dried"]
         guard written.first(where: { !prepWords.contains($0) }) == "dried" || isDriedByNote else { return nil }
         let plain = IngredientNormalizer.normalize(ingredient.mainIngredientName)
-        return plain.hasPrefix("Dried ") ? plain : "Dried \(plain)"
+        return plain.hasPrefix("Dried") ? plain : "Dried \(plain)"
     }
 
     static let ginger = "ginger"
@@ -455,16 +455,31 @@ enum SoldDried {
         return "Dried " + herb.joined(separator: " ").capitalized
     }
 
-    /// What a note may say of the dried food itself; any other word may name another food, or a kind.
-    private static let sameFoodWords = noteWords.union(dryGingerNotes).union(prepWords)
-        .union(["drained", "fresh", "or", "rinsed", "soaked", "tablespoon", "tablespoons", "tbsp", "teaspoon", "teaspoons", "tsp"])
+    /// What a note may say of any dried food and leave it the same thing to buy.
+    private static let sameFoodWords = prepWords.union(pieces)
+        .union(["and", "dried", "drained", "dry", "liquid", "optional", "reserved", "rinsed", "soaked", "soaking", "water"])
+    /// "Or 1 tbsp fresh": the same food again, where "and 1 tbsp fresh" is one more to buy.
+    private static let orFreshWords: Set<String> = [
+        "dried", "fresh", "or", "tablespoon", "tablespoons", "tbsp", "teaspoon", "teaspoons", "tsp",
+    ]
+    /// Said of the food itself, these go on to its kind, or to a way it's sold that the dried name drops: "dried mushrooms such as porcini".
+    private static let kindWords: Set<String> = ["for", "from", "frozen", "in", "like", "pickled", "such", "with"]
 
-    /// `name(of:)`, or nil when a note may name another food, which that name would drop: "dried ginger, garlic powder".
+    /// `name(of:)`, or nil when that name would drop another food or a kind: "dried ginger, garlic powder", "dried chilli, crushed".
     static func nameOfOnlyFood(in ingredient: Ingredient) -> String? {
-        let notes = IngredientNameFormatter.withoutUseNotes(ingredient.name).split { ",()".contains($0) }.dropFirst()
-        let words = notes.flatMap { IngredientWordMatcher.words(in: String($0)) }
-        guard words.allSatisfy({ sameFoodWords.contains($0) || $0.allSatisfy(\.isNumber) }) else { return nil }
-        return name(of: ingredient)
+        guard let name = name(of: ingredient) else { return nil }
+        let parts = IngredientNameFormatter.withoutUseNotes(ingredient.name).split { ",()".contains($0) }
+            .map { IngredientWordMatcher.words(in: String($0)) }
+        guard let written = parts.first, kindWords.isDisjoint(with: written) else { return nil }
+        // Crushed or ground is the same jar only of a herb, or of ginger whose name says so.
+        let isHerb = !herbs.isDisjoint(with: written)
+        let isGroundGinger = name == "Ground Ginger" || name == "Ginger Powder"
+        let known = sameFoodWords.union(isHerb ? cutWords : []).union(isGroundGinger ? gingerJarWords : [])
+        let staysOneFood = parts.dropFirst().allSatisfy { note in
+            known.isSuperset(of: note)
+                || (note.first == "or" && note.allSatisfy { orFreshWords.contains($0) || $0.allSatisfy(\.isNumber) })
+        }
+        return staysOneFood ? name : nil
     }
 }
 

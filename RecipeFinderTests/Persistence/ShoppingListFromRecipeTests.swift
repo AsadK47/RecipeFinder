@@ -107,6 +107,14 @@ import Foundation
         // The page's name would drop the other food.
         ("dried ginger, garlic powder", "", "Dried Ginger, Garlic Powder"), ("thyme, dried, salt", "tsp", "Thyme, Dried, Salt"),
         ("dried ginger, cloves", "g", "Dried Ginger, Cloves"), ("dried apricots (or raisins)", "g", "Dried Apricots (Or Raisins)"),
+        ("dried mint, and 2 tbsp fresh", "tsp", "Dried Mint, And 2 Tbsp Fresh"), ("ground ginger, 1 tbsp fresh", "tsp", "Ground Ginger, 1 Tbsp Fresh"),
+        ("dried red chillies, 4", "", "Dried Red Chillies, 4"),
+        // Or its kind.
+        ("dried red chilli, crushed", "tsp", "Dried Red Chilli, Crushed"), ("dried chillies, flakes", "tsp", "Dried Chillies, Flakes"),
+        ("dried ginger, ground", "g", "Dried Ginger, Ground"), ("dried mushrooms such as porcini", "g", "Dried Mushrooms Such As Porcini"),
+        ("frozen figs, dried", "g", "Frozen Figs, Dried"),
+        ("parsley, dried, to garnish", "tsp", "Dried Parsley"), ("dried-porcini", "g", "Dried-Porcini"),
+        ("dried shiitake mushrooms, soaked, soaking water reserved", "g", "Dried Shiitake Mushrooms"),
     ] as [(String, String, String)])
     func addIngredients_driedFood(written: String, unit: String, listed: String) {
         let manager = makeManager()
