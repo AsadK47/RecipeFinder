@@ -29,7 +29,7 @@ enum SeasoningLine {
             (.other, ["salt", "pepper", "peppercorns", "coriander seeds", "fennel seeds", "mustard seeds", "cayenne",
                       "cayenne pepper", "garlic powder", "garlic granules", "onion powder", "onion granules", "mustard powder",
                       "chilli powder", "chili powder", "chilli flakes", "chili flakes", "red pepper flakes", "garlic salt",
-                      "garam masala", "curry powder", "mixed herbs", "mixed spice", "italian seasoning", "msg", garlic] + staples + produce),
+                      "garam masala", "curry powder", "mixed herbs", "mixed spice", "italian seasoning", "msg", garlic] + gingerRoots + staples + produce),
         ]
         // Longest first, so "garlic salt" isn't salt.
         return listed.flatMap { kind, names in names.map { (IngredientWordMatcher.words(in: $0), kind) } }
@@ -48,13 +48,14 @@ enum SeasoningLine {
     private static let onionWords: Set<String> = ["onion", "onions"]
     private static let produce = onions + ["lemon", "lemons", "lime", "limes"]
     /// Bought by the piece, so a number beside them is how many. Any other counted food may be the vegetable: "salt, paprika, 1 pepper".
-    private static let counted = Set(([garlic, "bay leaf", "bay leaves"] + produce).map { IngredientWordMatcher.words(in: $0) })
+    private static let counted = Set(([garlic, ginger, "bay leaf", "bay leaves"] + gingerRoots + produce).map { IngredientWordMatcher.words(in: $0) })
     /// What each food is bought in besides pieces and spoonfuls, by canonical token: "grams" and "pound" count too.
     private static let units: [[String]: Set<String>] = {
-        let listed = [(produce, produceUnits), (staples + herbs + herbLeaves + ["coriander"], measuredUnits)]
+        let listed = [(produce, produceUnits), ([ginger] + gingerRoots, gingerUnits), (staples + herbs + herbLeaves + ["coriander"], measuredUnits)]
         return Dictionary(listed.flatMap { names, units in names.map { (IngredientWordMatcher.words(in: $0), units) } }, uniquingKeysWith: { first, _ in first })
     }()
     private static let produceUnits: Set<String> = ["bunch", "g", "kg", "oz", "lbs"]
+    private static let gingerUnits: Set<String> = ["g", "kg", "oz", "lbs", "inch", "piece", "slice"]
     private static let measuredUnits = produceUnits.union(["cup", "ml", "cl", "dl", "l", "pt", "qt", "gal", "stick", "handful", "sprig"])
     /// One when no number says how many: "large bunch spring onions".
     private static let unitsOfOne: Set<String> = ["bunch", "handful"]
@@ -84,6 +85,22 @@ enum SeasoningLine {
         let measure = #"[\d\#(NumberText.fractionGlyphString)][\d\#(NumberText.fractionGlyphString)\#(decimalMark).,–-]*\s*(?:tbsp|tablespoons?|tsp|teaspoons?|ml|cups?|fl oz|\#(weightWords))\b\.?"#
         return "(" + measure + #")\s*/\s*"# + measure + #"(?:\s+\d+\s*(?:oz|ounces?)\b\.?)?"#
     }()
+    /// Ginger measured as only the root is, with "fresh" said for it, so it isn't taken for the jar. The size of a piece isn't how many
+    /// ("2cm piece ginger" is 1), as `PieceSize` reads it on a line of its own.
+    private static let rootMeasures: [(pattern: String, fresh: String)] = {
+        let number = #"[\d\#(NumberText.fractionGlyphString)][\d\#(NumberText.fractionGlyphString).]*"#
+        let size = #"(?:small|medium|large|big)"#, piece = #"(?:pieces?|knobs?|thumbs?|chunks?)"#
+        let root = #"\s+(?:of\s+)?(?:fresh\s+)?(?=(?:peeled\s+)?(?:root\s+)?ginger\b)"#
+        let start = #"(?<![\w.\#(NumberText.fractionGlyphString)])"#
+        let length = number + #"[\s-]*(?:[cm]m|in|inch(?:es)?|["”″])"#
+        return [
+            (start + #"(?:(?:1|an?)\s+)?(?:\#(size)\s+)?\#(length)(?:\s*/\s*\#(length))?[\s-]*\#(piece)\#(root)"#, "1 fresh "),
+            (start + #"\#(number)\s*[cm]m\#(root)"#, "1 fresh "),
+            (start + #"(?:\#(size)\s+)?(?:thumb|knob)(?:s|[\s-]*sized?)?(?:\s+\#(piece))?\#(root)"#, "fresh "),
+            (start + #"\#(size)\s+\#(piece)\#(root)"#, "fresh "),
+            (start + #"(\#(number)\s*(?:-\s*)?(?:inch(?:es)?|pieces?|slices?|\#(weightWords)))\#(root)"#, "$1 fresh "),
+        ]
+    }()
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
     private static let countingWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
@@ -99,6 +116,8 @@ enum SeasoningLine {
     /// The cuts nobody makes to what's in a jar. "Crushed" may be said of dried rosemary.
     private static let neverDriedCuts = freshCuts.subtracting(["crushed"])
     private static let ginger = "ginger"
+    /// By their own name, always the root.
+    private static let gingerRoots = ["root ginger", "ginger root"]
     private static let joiners: Set<String> = ["and", "plus"]
 
     private static func listedName(_ food: String) -> String? {
@@ -116,9 +135,9 @@ enum SeasoningLine {
         guard opensWithJuice || lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
         // A comma between the foods splits them without this, and the rest of the reading is slow.
         guard !splittingMeasured || !hasCommaBetween(in: lowercased) else { return nil }
-        let unnoted = withAmountsAsOneWord(IngredientLineParser.withoutHeapWords(SaltAndPepper.withoutUse(withCutsBesideFood(lowercased, hasAmount: hasAmount))))
+        let unnoted = withMeasuredRootAsFresh(withAmountsAsOneWord(IngredientLineParser.withoutHeapWords(SaltAndPepper.withoutUse(withCutsBesideFood(lowercased, hasAmount: hasAmount))))
             .replacingOccurrences(of: aboutAmount, with: "", options: .regularExpression)
-            .replacingOccurrences(of: doubledMeasure, with: "$1", options: .regularExpression)
+            .replacingOccurrences(of: doubledMeasure, with: "$1", options: .regularExpression))
             .replacingOccurrences(of: sharedPowder, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: sharedJuice, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: fruitForJuice, with: " \(juiceMark) ", options: .regularExpression)
@@ -257,6 +276,12 @@ enum SeasoningLine {
             clauses[index] += " " + cut
         }
         return clauses.joined(separator: ",")
+    }
+
+    /// `line` with "1 fresh ginger" for "2cm piece of ginger" and "15g fresh ginger" for "15g ginger".
+    private static func withMeasuredRootAsFresh(_ line: String) -> String {
+        guard line.contains(ginger) else { return line }
+        return rootMeasures.reduce(line) { $0.replacingOccurrences(of: $1.pattern, with: $1.fresh, options: .regularExpression) }
     }
 
     /// "2", "½", "a" or "two".
