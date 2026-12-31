@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · How full a spoon is goes before a line is split (pp, e0621d3c)
+`IngredientLineParser.withoutHeapWords` takes "heaped" and its kind out where `SeasoningLine` and the salt and pepper pair look for several foods, so a heaped line splits as a plain one does. That includes a plain line's gap: once it splits, "thyme (dried)" lists as Thyme (a test holds it for "salt, thyme (dried), pepper"); accepted, since the second food was lost before. Rejected: reading "scant 1/2 cup" too, as the import then stores such a line differently and a saved recipe could look changed (AGENT_LESSONS 124), Inbox (an).
+
 ## 2026-12-31 · Another food beside a dried one is its own line (6b248524)
 `SoldDried.foodsApart` runs after `SeasoningLine`, for the page and a collection, and splits a line only when a note is made of catalogue foods, amounts and a few known words; a word it can't place leaves the note as preparation. A kind or form isn't another food, so `nameKeepingKind` keeps the line's words ("dried mushrooms such as porcini"), and `ShelfLife` reads the name without the kind. A note after the second food is about that one. Replaces the entry below where a collection kept "dried ginger, garlic powder" as one name. Rejected: keeping the words for a second food too, which filed "Ground Ginger, 100ml Milk" under Dairy & Eggs; carrying "dried" over to a second fruit, since "dried apricots, strawberries" may mean fresh ones (Inbox (al)).
 

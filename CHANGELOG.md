@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Every heaped spoonful reaches the list · e0621d3c
+- For you: "1 heaped tsp cumin, 1 heaped tsp paprika" now puts both Cumin and Paprika on Groceries, and "salt and 1 heaped tsp pepper" lists the salt and the pepper.
+- Behind the build: the new checks failed on the old code first, and a second reviewer compared old and new on all 7,225 built-in ingredient lines without one changing.
+
 ## 2026-12-31 · Fresh mint beside dried mint makes the list · 6b248524
 - For you: when a recipe line names a second food beside a dried one, as in "2 tsp dried mint, and 2 tbsp fresh", Groceries now lists both, each in its own aisle, and dried mushrooms keep their kind, such as porcini.
 - Behind the build: we compared the old and new code on 9,549 ingredient lines along the way, and a review caught ground ginger being filed with the milk before it shipped.
