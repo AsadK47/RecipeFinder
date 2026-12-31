@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · An inch of ginger makes the list beside other foods · 164495e8
+- For you: "1 tsp ground cumin, 1 inch ginger, peeled and grated" now puts Ground Cumin and 1 inch of Ginger on Groceries, and so does ginger by the gram, piece, slice, thumb or centimetre, wherever it stands on the line.
+- Behind the build: we compared the old and new code on 4,195 ingredient lines, and a review caught dried ginger being listed as fresh before it shipped.
+
 ## 2026-12-31 · Chopped parsley and grated ginger list as fresh beside dried spices · 556937c9
 - For you: "1 tsp ground cumin, 1 tbsp grated ginger" now puts Ground Cumin and fresh Ginger on Groceries, and "1 tsp dried oregano, 2 tbsp chopped parsley" puts Oregano and fresh Parsley.
 - Behind the build: we compared the old and new code on more than 12,000 ingredient lines, and a review caught fresh herbs after ginger turning dried before it shipped.

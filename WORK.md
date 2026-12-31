@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-31 (19:35 run) Inbox 🟡 *Foods with no aisle* (ca), ginger by the inch, piece or gram after another food: `agent/ginger-by-the-inch`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -17,18 +16,13 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-**Done 2026-12-31 (18:35 run):** a chopped herb, or fresh, grated or crushed ginger, after a dried or ground food lists as fresh, landed 556937c9. Check main's Build & Test and TestFlight for 556937c9. Next free: (ca) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, ginger by the inch, piece or gram after another food is dropped. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+**Done 2026-12-31 (19:35 run):** ginger by the inch, piece, slice or weight lists beside other foods, landed 164495e8. Check main's Build & Test and TestFlight for 164495e8. Next free: (cn) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, two weighed foods where the second is dropped ("15g ginger, 15g garlic"). Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+
+**Done 2026-12-31 (18:35 run):** a chopped herb, or fresh, grated or crushed ginger, after a dried or ground food lists as fresh, landed 556937c9. Check main's Build & Test and TestFlight for 556937c9. (ca) is done, see above.
 
 **Done 2026-12-31 (17:35 run):** dried oregano, coriander, turmeric and named chillies list apart from the fresh ones on the same line, landed d5a6fe7b. Check main's Build & Test and TestFlight for d5a6fe7b. (bu) is done, see above.
 
-**Done 2026-12-31 (16:35 run):** two foods joined by "and", "&", "+" or "plus" list apart when each has an amount, landed 26b86b1d. Check main's Build & Test and TestFlight for 26b86b1d. (au) with (bl) of *Foods with no aisle* in `docs/INBOX-EDGES.md` is claimed by the 17:35 run and landed.
-
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Ginger by the inch** (2026-12-31, `agent/ginger-by-the-inch`): a measure only the root has (inch, piece, slice, weight, cm, thumb, knob) has "fresh" said
-  for it before the line splits, so the fresh-root rules of (bu) apply and no new rule tells root from jar. Amounts match what each lists as alone:
-  "1 inch piece" 1 inch, "1-inch piece" and "2cm piece" 1. Rejected: reading any uncut "ginger" as the root ("1 tsp cumin, ginger" may be the jar).
-  **Pre-mortem:** (1) paste, powder, biscuits or "or garlic" list as the root → `otherMeasuredGingerIsNotTheRoot`; (2) a line loses a food it listed →
-  old and new code over 1,422 ginger lines; (3) the amount goes to the food before → `measuredGingerAfterAnotherFoodListsAsTheRoot`, from `parse`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
