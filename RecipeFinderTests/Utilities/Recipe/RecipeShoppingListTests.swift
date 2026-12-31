@@ -1693,6 +1693,10 @@ import Foundation
         ("100g dried figs, 2 eggs", "Dried Figs 100g, Eggs 2"), ("100g dried figs, 2 to 3 tbsp honey", "Dried Figs 100g, Honey 1"),
         ("2 dried red chillies, 2 bay leaves", "Dried Red Chillies 2, Bay Leaves 2"), ("2 dried red chillies, 2 fresh chillies", "Dried Red Chillies 2, Chillies 2"),
         ("100g dried apricots, raisins", "Dried Apricots 100g, Raisins 1"), ("100g dried figs, toasted almonds", "Dried Figs 100g, Toasted Almonds 1"),
+        ("2 tsp dried mint, 2 tbsp chopped fresh", "Dried Mint 1, Mint 1"), ("1 tsp ground ginger, plus 1 tbsp grated fresh", "Ground Ginger 1, Ginger 1"),
+        ("2 tsp dried mint, plus a small bunch fresh", "Dried Mint 1, Mint 1bunch"), ("1 tsp dried mint, 4 fresh sprigs", "Dried Mint 1, Mint 4"),
+        ("100g dried figs, a large handful of walnuts", "Dried Figs 100g, Walnuts 1handful"), ("100g dried figs, 1 egg", "Dried Figs 100g, Egg 1"),
+        ("1 tsp dried red chilli, 2 cloves garlic, crushed", "Dried Red Chilli 1, Garlic 2clove"), ("50 g dried ginger, 1 tbsp cumin, ground", "Dried Ginger 50g, Cumin 1"),
         ("100g dried figs, a few walnuts", "Dried Figs 100g, Walnuts 1"), ("100g dried figs, 2 large eggs", "Dried Figs 100g, Large Eggs 2"),
     ] as [(String, String)])
     func foodsBesideADriedOneListApart(line: String, foods: String) {
@@ -1705,7 +1709,8 @@ import Foundation
         ("dried porcini, powdered", "tbsp", "Dried Porcini, Powdered"), ("dried mushrooms, porcini", "g", "Dried Mushrooms, Porcini"),
         ("dried mushrooms such as porcini", "g", "Dried Mushrooms Such As Porcini"), ("dried mushrooms, such as cep", "g", "Dried Mushrooms, Such As Cep"),
         ("dried red chillies such as kashmiri", "", "Dried Red Chillies Such As Kashmiri"), ("dried mushrooms (porcini)", "g", "Dried Mushrooms (Porcini)"),
-        ("dried fruit, apricots and figs", "g", "Dried Fruit, Apricots And Figs"),
+        ("dried fruit, apricots and figs", "g", "Dried Fruit, Apricots And Figs"), ("dried fruit, raisins and sultanas", "g", "Dried Fruit, Raisins And Sultanas"),
+        ("dried fruit, such as apricots, dates and figs", "g", "Dried Fruit, Such As Apricots, Dates And Figs"),
     ] as [(String, String, String)])
     func driedFoodKeepsItsKind(written: String, unit: String, name: String) {
         #expect(RecipeShoppingList.items(from: ing(written, qty: 2, unit: unit)).map(\.name) == [name])
@@ -1724,6 +1729,7 @@ import Foundation
         ("dried cranberries, or other dried fruit such as raisins", "g", "Dried Cranberries"), ("dried cherries, cranberries, or raisins", "g", "Dried Cherries"),
         ("dried porcini, ground", "g", "Dried Porcini"), ("dried chillies, whole or flakes", "", "Dried Chillies"),
         ("dried figs, walnuts and a bit of patience", "g", "Dried Figs"), ("dried ginger, ground", "slice", "Dried Ginger"),
+        ("dried basil, 1 tbsp fresh to replace", "tsp", "Dried Basil"), ("dried basil, 1 tbsp fresh for each tsp dried", "tsp", "Dried Basil"),
         ("dried chillies, whole", "", "Dried Chillies"), ("dried porcini, 1 cup hot water to soak", "g", "Dried Porcini"),
     ] as [(String, String, String)])
     func notesOnDriedFoodAreLeftOut(written: String, unit: String, name: String) {
