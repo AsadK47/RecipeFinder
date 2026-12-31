@@ -528,10 +528,29 @@ enum SoldDried {
         return !named.isEmpty && kinds.isSuperset(of: named)
     }
 
+    /// Where a line goes on to another food with no comma: "dried mint plus 2 tbsp fresh". "And" only before an amount, as "dried fruit and
+    /// nut mix" is one food; not at the start, where "plus 1 tsp dried mint" is the rest of the amount.
+    private static let joinedFood =
+        #"(?<=[\p{L})])\s*(?:;|\bplus\b|(?:\band\b|[&+])(?=\s*(?:\.?\d|[\#(NumberText.fractionGlyphString)]|(?:about|some|an?|one|two|three|four|five|six|half)\b)))\s*"#
+    private static let joinMark: Character = "•"
+
     /// The dried food and each other food its line goes on to, every one with its own amount, so each has its own aisle: "dried mint" and "fresh
     /// mint" for "dried mint, and 2 tbsp fresh". nil when the line names one food.
     static func foodsApart(in ingredient: Ingredient) -> [Ingredient]? {
-        let parts = ingredient.writtenName.split { ",()".contains($0) }.map { String($0).trimmed }.filter { !$0.isEmpty }
+        let written = clauses(of: ingredient.writtenName)
+        let joined = ingredient.writtenName.replacingOccurrences(of: joinedFood, with: ",\(joinMark)", options: [.regularExpression, .caseInsensitive])
+        // Apart, a joined food that isn't known would be lost: "plus 50g walnuts and 2 tbsp dukkah".
+        let isAllFood = clauses(of: joined).filter { $0.first == joinMark }.map { String($0.dropFirst()).trimmed }.allSatisfy {
+            namesAnotherFood($0) || ["extra", "more"].contains(IngredientWordMatcher.words(in: $0).first)
+        }
+        return foodsApart(isAllFood ? clauses(of: joined.replacingOccurrences(of: String(joinMark), with: " ")) : written, of: ingredient)
+    }
+
+    private static func clauses(of line: String) -> [String] {
+        line.split { ",()".contains($0) }.map { String($0).trimmed }.filter { !$0.isEmpty }
+    }
+
+    private static func foodsApart(_ parts: [String], of ingredient: Ingredient) -> [Ingredient]? {
         // The kinds may be a list: "dried fruit, such as apricots, dates and figs".
         guard parts.count > 1, withoutKind(ingredient.writtenName) == ingredient.writtenName, parts.contains(where: { !dryWords.union(groundWords).union(["powder"]).isDisjoint(with: IngredientWordMatcher.words(in: $0)) }) else { return nil }
         let first = IngredientWordMatcher.words(in: parts[0])

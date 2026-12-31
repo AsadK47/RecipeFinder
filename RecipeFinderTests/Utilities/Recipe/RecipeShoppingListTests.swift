@@ -1708,11 +1708,12 @@ import Foundation
         ("2 tsp dried mint plus 2 tbsp fresh", "Dried Mint 1, Mint 1"), ("2 tsp dried mint; 2 tbsp fresh", "Dried Mint 1, Mint 1"),
         ("2 tsp dried mint & 2 tbsp fresh", "Dried Mint 1, Mint 1"), ("2 tsp dried mint + 2 tbsp fresh", "Dried Mint 1, Mint 1"),
         ("2 tsp dried mint and 2 tbsp fresh", "Dried Mint 1, Mint 1"), ("2 tsp dried mint and about two tbsp fresh", "Dried Mint 1, Mint 1"),
-        ("1 tsp dried mint plus ½ cup fresh, chopped", "Dried Mint 1, Mint 1bunch"), ("2 tsp dried mint plus fresh to serve", "Dried Mint 1, Mint 1"),
+        ("1 tsp dried mint plus ½ cup fresh, chopped", "Dried Mint 1, Mint 1cup"), ("2 tsp dried mint plus fresh to serve", "Dried Mint 1, Mint 1"),
         ("2 tsp dried mint plus a handful of fresh leaves", "Dried Mint 1, Mint 1bunch"), ("2 tsp dried mint, crushed plus 2 tbsp fresh", "Dried Mint 1, Mint 1"),
         ("1 tsp thyme, dried plus 1 tbsp fresh", "Dried Thyme 1, Thyme 1"), ("1 tsp ground ginger plus 1 tbsp fresh", "Ground Ginger 1, Ginger 1"),
         ("1 tsp ground ginger and 1 tsp cinnamon", "Ground Ginger 1, Cinnamon 1"), ("1 tsp dried thyme plus 1 bay leaf", "Dried Thyme 1, Bay Leaf 1"),
         ("100g dried figs plus 50g walnuts and honey", "Dried Figs 100g, Walnuts 50g, Honey 1"), ("100g dried apricots; almonds", "Dried Apricots 100g, Almonds 1"),
+        ("2 tsp dried mint plus 2 tbsp fresh plus extra to serve", "Dried Mint 1, Mint 1"),
         ("2 dried red chillies plus 1 fresh chilli", "Dried Red Chillies 2, Chilli 1"),
     ] as [(String, String)])
     func foodsJoinedToADriedOneListApart(line: String, foods: String) {
@@ -1724,7 +1725,7 @@ import Foundation
     @Test("A line that joins no second food to buy stays one line", arguments: [
         "1 tsp dried rosemary and thyme", "100g dried fruit and nut mix", "1 tsp dried thyme or 1 tbsp fresh", "2 tsp dried mint plus extra to serve",
         "2 tsp dried mint plus more for sprinkling", "20g dried porcini and 500ml boiling water", "1 tbsp plus 1 tsp dried mint",
-        "2 dried figs and a bit of patience", "1 tsp dried basil plus 1 tbsp fresh to replace",
+        "2 dried figs and a bit of patience", "100g dried figs plus 50g walnuts and 2 tbsp dukkah", "1 tsp dried basil plus 1 tbsp fresh to replace",
     ])
     func driedFoodJoinedToNoOtherStaysOneLine(line: String) {
         let parsed = IngredientLineParser.parse(line)
