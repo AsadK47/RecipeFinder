@@ -12,16 +12,15 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Docs refresh: only (5b) left — website session adds `behind-the-build.html` with markers and runs `tools/website-behind-the-build.py` weekly; then tick.
 - Website session: `privacy.html` mirrors app Privacy 4.2/4.3 food preferences + Settings paths (Inbox 🔴).
 - Small open notes: Tester feedback 1 slice 5 is the Cook lane's; top Smell (times → Int minutes) waits on Needs owner.
-- 🚧 builder agent 2026-12-31 (18:35 run) (bu) of *Foods with no aisle*: `agent/fresh-after-comma`.
 - Smell Batch H (5) waits for `agent/recently-deleted-v2`. Owner #31 also needs the press page (website session) and the owner's look; owner #43 waits for pictures drawn on the owner's Mac.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-**Done 2026-12-31 (17:35 run):** dried oregano, coriander, turmeric and named chillies list apart from the fresh ones on the same line, landed d5a6fe7b. Check main's Build & Test and TestFlight for d5a6fe7b. Next free: (bu) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, a fresh herb or grated ginger after a comma listed as dried or ground. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+**Done 2026-12-31 (18:35 run):** a chopped herb, or fresh, grated or crushed ginger, after a dried or ground food lists as fresh, landed 556937c9. Check main's Build & Test and TestFlight for 556937c9. Next free: (ca) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, ginger by the inch, piece or gram after another food is dropped. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
-**Done 2026-12-31 (16:35 run):** two foods joined by "and", "&", "+" or "plus" list apart when each has an amount, landed 26b86b1d. Check main's Build & Test and TestFlight for 26b86b1d. (au) with (bl) of *Foods with no aisle* in `docs/INBOX-EDGES.md` is claimed by the 17:35 run; next free: (bu), a fresh herb or grated ginger after a comma listed as dried or ground. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+**Done 2026-12-31 (17:35 run):** dried oregano, coriander, turmeric and named chillies list apart from the fresh ones on the same line, landed d5a6fe7b. Check main's Build & Test and TestFlight for d5a6fe7b. (bu) is done, see above.
 
-**Done 2026-12-31 (15:35 run):** a dried food named after its fresh one lists on its own, landed 1016e5fb. Check main's Build & Test and TestFlight for 1016e5fb. Next: (ao) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, two heaped spoonfuls joined by "and", is claimed by a later run; next free: (au) with (bl), a dried food `SoldDried` doesn't name. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+**Done 2026-12-31 (16:35 run):** two foods joined by "and", "&", "+" or "plus" list apart when each has an amount, landed 26b86b1d. Check main's Build & Test and TestFlight for 26b86b1d. (au) with (bl) of *Foods with no aisle* in `docs/INBOX-EDGES.md` is claimed by the 17:35 run and landed.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
