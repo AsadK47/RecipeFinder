@@ -2190,6 +2190,10 @@ import Foundation
         ("fresh pasta, such as tagliatelle or linguine", "Fresh Pasta"), ("fresh yellow noodles, rinsed and patted dry", "Fresh Yellow Noodles"),
         ("fresh egg noodles, not dried", "Fresh Egg Noodles"), ("egg noodles, thin, fresh", "Fresh Egg Noodles"), ("fresh raw noodles", "Fresh Raw Noodles"),
         ("fresh penne rigate", "Fresh Penne Rigate"), ("fresh pasta shapes", "Fresh Pasta Shapes"), ("fresh tagliatelle nests", "Fresh Tagliatelle Nests"), ("fresh noodles for the soup", "Fresh Noodles For The Soup"),
+        ("300g egg noodles (fresh, not dried)", "Fresh Egg Noodles"), ("egg noodles (fresh not dry)", "Fresh Egg Noodles"), ("tagliatelle (not dried, fresh)", "Fresh Tagliatelle"),
+        ("fresh egg noodles (not dried)", "Fresh Egg Noodles"), ("fresh egg noodles or udon noodles", "Fresh Egg Noodles Or Udon Noodles"),
+        ("400g fresh tagliatelle or pappardelle", "Fresh Tagliatelle Or Pappardelle"), ("fresh udon noodles or fresh ramen", "Fresh Udon Noodles Or Fresh Ramen"),
+        ("300g fresh packet noodles", "Fresh Packet Noodles"),
     ] as [(String, String)])
     func freshPastaListsAsFresh(line: String, food: String) throws {
         let parsed = IngredientLineParser.parse(line)
@@ -2207,6 +2211,8 @@ import Foundation
         ("200g fresh egg noodles (or 100g dried)", "Egg Noodles"), ("fresh egg noodles, or spaghetti", "Egg Noodles"), ("fresh egg noodles, or 100g dried", "Egg Noodles"),
         ("fresh pasta, not frozen or dried", "Pasta"), ("fresh courgette noodles", "Courgette Noodles"),
         ("fresh noodles, dried", "Noodles"), ("fresh noodles, dry", "Noodles"), ("fresh noodles, instant", "Noodles"), ("fresh basil + pasta", "Basil + Pasta"), ("fresh basil with pasta", "Basil With Pasta"), ("200g (dry) pasta", "Pasta"), ("200g pasta (dry)", "Pasta"),
+        ("fresh egg noodles or dried udon noodles", "Egg Noodles Or Dried Udon Noodles"), ("egg noodles or fresh udon noodles", "Egg Noodles Or Udon Noodles"),
+        ("fresh basil or pasta", "Basil Or Pasta"), ("egg noodles (not fresh)", "Egg Noodles"), ("egg noodles (dried, not fresh)", "Egg Noodles"),
         ("fresh pasta sauce", "Fresh Pasta Sauce"), ("fresh green beans", "Green Beans"), ("fresh breadcrumbs", "Breadcrumbs"),
     ] as [(String, String)])
     func pastaThatMayBeDryKeepsItsName(line: String, food: String) throws {

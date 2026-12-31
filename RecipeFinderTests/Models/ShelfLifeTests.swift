@@ -1686,6 +1686,7 @@ struct ShelfLifeTests {
         ("Leftover Instant Noodles", 3), ("Leftover Tagliatelle", 3), ("Leftover Rice Noodles", 3),
         ("Fresh Egg Pasta", 3), ("Fresh Cheese Ravioli", 3), ("Fresh Farfalle", 1), ("Fresh Raw Noodles", 3), ("Fresh Uncooked Pasta", 3),
         ("Fresh Prawns For The Noodles", 1), ("Fresh Chicken For The Ramen", 1), ("Fresh Lobster Ravioli", 1),
+        ("Fresh Packet Noodles", 3), ("Fresh Noodles, 1 Packet", 3), ("Chilled Gnocchi Pouch", 3), ("Fresh Egg Noodles Or Udon Noodles", 3),
     ] as [(String, Int)])
     func cookedOrFreshDryAisleFoodKeepsForDays(name: String, days: Int) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days, "\(name)")
@@ -1701,6 +1702,7 @@ struct ShelfLifeTests {
         ("Rice To Be Cooked", 180), ("Partially Cooked Rice", 180), ("Part-Cooked Rice", 180), ("Never Cooked Rice", 180),
         ("Egg Fried Rice Sauce", 180), ("Fried Rice Seasoning", 180), ("Leftover Rice Vinegar", 180), ("Leftover Rice Wine", 180), ("Leftover Rice Paper", 180), ("Leftover Rice Crackers", 180),
         ("Cooked Rice Pouches", 4), ("Cooked Lentils In A Packet", 180), ("Cooked Lentils Jar", 180), ("Salt & Pepper Fried Rice", 180), ("Leftover Jasmine Tea", 180),
+        ("Packet Noodles", 180), ("Fresh Or Dried Packet Noodles", 180), ("Fresh Packet Instant Noodles", 180),
     ] as [(String, Int)])
     func dryFoodKeepsItsMonths(name: String, atLeast days: Int) throws {
         let kept = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)), "\(name)")
