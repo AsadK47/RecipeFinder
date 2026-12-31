@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Ginger powder and ground ginger are one spice · fe892280
+- For you: Ginger Powder At home now covers a recipe's ground ginger, a teaspoon of each lists once on Groceries, and searching for either name finds it.
+- Behind the build: tests failed on the old code for the plan and the list, and a second reviewer tried 34 ways of writing it without finding a blocker.
+
 ## 2026-12-31 · Ground ginger lists as the spice, not the root · de989fdd
 - For you: a teaspoon of dried ginger, or "ginger, ground", now lists as Ground Ginger with the spices on Groceries, beside fresh Ginger when a recipe needs both.
 - Behind the build: two reviews caught fresh ginger ground to a paste being listed as the jar before it shipped, and none of the built-in recipes' lines moved.

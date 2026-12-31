@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · Ginger powder is ground ginger by its key, not its name (fe892280)
+Closes the "Ginger Powder" left open in the entry below. "ground ginger" and "powdered ginger" are `FoodsList.synonyms` of the catalogue's "Ginger Powder", so both food keys fold them and each name still shows as written, as Courgette and Zucchini do. Rejected: renaming the catalogue's entry, which gains nothing the key doesn't; listing "ginger powder" as Ground Ginger, which changes a recipe's own words. Accepted: a cook who already holds a row of each keeps both until they remove one.
+
 ## 2026-12-31 · A spoonful of dried ginger is the ground jar (de989fdd)
 `SoldDried.gingerName` lists "ginger, ground" and a spoonful of "dried ginger" as Ground Ginger, since that is what the jar says, and slices or a weight as Dried Ginger. A note after the name counts only on a spoonful or no amount, and not when a later word (fresh, paste, peeled, piece, inch) or a cut before the name says it's the root: "50 g ginger, ground" is a paste. "Freshly ground ginger" stays as written, as it may be either. The import keeps "(ground)" for ginger alone, and only when it's the line's one bracket, or "cumin (ground), ginger, grated" turned the grated root into the jar. Rejected: "Dried Ginger" for every line, which wouldn't add up with "ground ginger"; folding in "Ginger Powder", a catalogue name of its own (Inbox (z)).
 
