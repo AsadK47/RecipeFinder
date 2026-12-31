@@ -277,6 +277,9 @@ struct FoodsList {
         "icing sugar":      "Powdered Sugar",
         "bicarbonate of soda": "Baking Soda",
         "bicarb":           "Baking Soda",
+        // Spices — recipes write either
+        "ground ginger":    "Ginger Powder",
+        "powdered ginger":  "Ginger Powder",
         // Meat — UK names
         "streaky bacon":    "Bacon",
         "back bacon":       "Canadian Bacon",
