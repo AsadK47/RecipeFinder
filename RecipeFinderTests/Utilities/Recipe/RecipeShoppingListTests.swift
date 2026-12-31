@@ -1754,7 +1754,7 @@ import Foundation
         "1 tbsp fresh basil, 1 tsp dried, to replace", "1 tbsp fresh basil, 1 tsp dried, if you can't get fresh", "1 tbsp fresh basil, sliced / 1 tsp dried",
         "2 tbsp fresh mint, or if unavailable, 1 tsp dried", "2 tbsp fresh mint, if you can't find it, 1 tsp dried", "2 tbsp fresh mint, alternatively, 1 tsp dried",
         "1 tbsp fresh thyme, 1 tsp dried, as an alternative", "1 tbsp fresh thyme, 1 tsp dried, not both", "1 tbsp fresh thyme, 1 tsp dried, whichever you have", "1 tbsp fresh thyme, 1 tsp dried, or to taste",
-        "2 tbsp fresh mint plus 1 tsp dried thyme", "2 tbsp fresh mint, 2 tbsp fresh parsley, 1 tsp dried",
+        "2 tbsp fresh mint, 2 tbsp fresh parsley, 1 tsp dried",
         "2 tbsp fresh mint plus 50g dukkah plus 1 tsp dried", "200g fresh figs plus 50g dried and dukkah", "200g fresh figs plus 50g dried plus dukkah",
     ])
     func driedSwapForAFreshFoodStaysOneLine(line: String) {
@@ -2277,7 +2277,9 @@ import Foundation
         ("1 tsp cumin and 1 heaped tsp paprika", "Cumin 1, Paprika 1"), ("1 heaped tsp cumin and scant 1/2 tsp paprika", "Cumin 1, Paprika 1"),
         ("1 tsp cumin and a pinch of paprika", "Cumin 1, Paprika 1"), ("2 tbsp olive oil and 1 tbsp butter", "Olive Oil 1, Butter 1"),
         ("50g butter and 2 tbsp sugar", "Butter 50g, Sugar 1"), ("100g butter and 100g sugar, melted", "Butter 100g, Sugar 100g"),
-        ("2 lemons and 1 lime", "Lemons 2, Lime 1"), ("juice of 1 lemon and 2 tbsp olive oil", "Lemon 1, Olive Oil 1"),
+        ("2 lemons and 1 lime", "Lemons 2, Lime 1"), ("a pinch of salt and a pinch of sugar", "Salt 1, Sugar 1"),
+        ("1 tsp ground cumin and 1 tsp coriander", "Ground Cumin 1, Ground Coriander 1"), ("1 tbsp olive oil and 1 onion, chopped", "Olive Oil 1, Onion 1"),
+        ("2 tbsp fresh mint plus 1 tsp dried thyme", "Mint 1, Dried Thyme 1"),
     ] as [(String, String)])
     func twoMeasuredFoodsListApart(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)

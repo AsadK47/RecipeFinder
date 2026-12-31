@@ -49,11 +49,15 @@ enum RecipeShoppingList {
         }
         // "2 pepper, salt and paprika": a pepper by count, size or weight is the vegetable unless it says black.
         let isCounted = written.baseQuantity > 0 && !cupboardUnits.contains(canonicalUnitKey(written.unit))
-        guard let foods = SeasoningLine.seasonings(in: written.name, hasAmount: written.baseQuantity > 0),
-              !(isCounted && foods.first?.name == "Black Pepper" && !written.name.localizedCaseInsensitiveContains("black")) else {
-            return SoldDried.foodsApart(in: written.renamed(unheaped))?.compactMap { item(from: $0, scaleFactor: scaleFactor) }
+        func seasonings(splittingMeasured: Bool) -> [SeasoningLine.Food]? {
+            let foods = SeasoningLine.seasonings(in: written.name, hasAmount: written.baseQuantity > 0, splittingMeasured: splittingMeasured)
+            return isCounted && foods?.first?.name == "Black Pepper" && !written.name.localizedCaseInsensitiveContains("black") ? nil : foods
         }
-        return foods.enumerated().compactMap { index, food in
+        let certain = seasonings(splittingMeasured: false)
+        if certain == nil, let foods = SoldDried.foodsApart(in: written.renamed(unheaped)) {
+            return foods.compactMap { item(from: $0, scaleFactor: scaleFactor) }
+        }
+        return (certain ?? seasonings(splittingMeasured: true))?.enumerated().compactMap { index, food in
             let amount = index == 0 ? firstAmount(of: food, in: written) : (food.count ?? 0, food.unit)
             return item(from: Ingredient(baseQuantity: amount.0, unit: amount.1, name: food.name), scaleFactor: scaleFactor)
         }

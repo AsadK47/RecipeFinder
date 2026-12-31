@@ -102,8 +102,9 @@ enum SeasoningLine {
 
     /// Each food by its own words ("light soy sauce"): three or more, two with a comma between them, or the one fruit of a juice
     /// ("juice of 1 lemon"); nil for any other line.
-    /// `hasAmount` when the recipe gives the line an amount of its own.
-    static func seasonings(in written: String, hasAmount: Bool = false) -> [Food]? {
+    /// `hasAmount` when the recipe gives the line an amount of its own. `splittingMeasured` to take two foods joined by "and" apart too, when
+    /// each has an amount: "1 tsp cumin and 1 tsp paprika".
+    static func seasonings(in written: String, hasAmount: Bool = false, splittingMeasured: Bool = false) -> [Food]? {
         // First, because every food comes through here and few name several.
         let lowercased = written.lowercased()
         let opensWithJuice = opensWithJuice(lowercased)
@@ -151,7 +152,13 @@ enum SeasoningLine {
                   unnoted.filter({ $0 == juiceMark }).count == fruits else { return nil }
             return seasonings
         }
-        return seasonings.count > 2 || (seasonings.count == 2 && areApart(seasonings.map(\.name), in: unnoted)) ? seasonings : nil
+        guard seasonings.count == 2 else { return seasonings }
+        let names = seasonings.map(\.name)
+        guard !saysSameFood(names) else { return nil }
+        if hasCommaBetween(in: unnoted) { return seasonings }
+        // "Juice of 1 lemon and 1 lime" may be the juice of both, or of one beside the other.
+        let measured = parts.filter { !noteWords.isSuperset(of: $0) }
+        return splittingMeasured && !opensWithJuice && areMeasuredEach(measured, hasAmount: hasAmount) ? seasonings : nil
     }
 
     /// Whether the amount between `opening` and `following` in `written` is a later food's, not the line's: "salt, 1.3kg onions",
@@ -186,14 +193,23 @@ enum SeasoningLine {
         return written.range(of: #"^\s*(?:(?:the|fresh|freshly|finely|grated|squeezed) )*(?:juice|zest)\b"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
-    /// Whether two foods are two things to buy. Joined by "and" alone they may be the flavours of one, and a buy name keeps both; one that
-    /// holds all the other's words says which to buy ("oil, vegetable oil").
-    private static func areApart(_ two: [String], in line: String) -> Bool {
-        let opening = line.prefix { !",;".contains($0) }
+    /// Whether one of `two` foods holds all the other's words, so it says which to buy: "oil, vegetable oil".
+    private static func saysSameFood(_ two: [String]) -> Bool {
         let words = two.map { Set(IngredientWordMatcher.words(in: $0.lowercased())) }
-        return !opening.contains(where: "&+".contains)
-            && joiners.isDisjoint(with: IngredientWordMatcher.words(in: String(opening)))
-            && !words[0].isSubset(of: words[1]) && !words[1].isSubset(of: words[0])
+        return words[0].isSubset(of: words[1]) || words[1].isSubset(of: words[0])
+    }
+
+    /// Whether a comma stands between two foods. Joined by "and" alone they may be the flavours of one, and a buy name keeps both.
+    private static func hasCommaBetween(in line: String) -> Bool {
+        let opening = line.prefix { !",;".contains($0) }
+        return !opening.contains(where: "&+".contains) && joiners.isDisjoint(with: IngredientWordMatcher.words(in: String(opening)))
+    }
+
+    /// Whether each food opens with an amount of its own, the first perhaps with the line's: not "1 tsp cumin and paprika".
+    private static func areMeasuredEach(_ parts: [[String]], hasAmount: Bool) -> Bool {
+        parts.enumerated().allSatisfy { index, part in
+            (index == 0 && hasAmount) || part.first.map { number($0) != nil || $0.first?.isNumber == true } == true
+        }
     }
 
     /// `parts` with "pepper" after a kind that leaves it to the next: "black and white pepper".
