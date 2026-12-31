@@ -2270,6 +2270,30 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    /// "And" may join the flavours of one food, so the two were one line, "Cumin And 1 Heaped Paprika"; an amount of its own makes each a food to buy.
+    @Test("Two foods with an amount each list apart, whatever joins them", arguments: [
+        ("1 heaped tsp cumin and 1 heaped tsp paprika", "Cumin 1, Paprika 1"), ("1 heaped tsp cumin & 1 heaped tsp paprika", "Cumin 1, Paprika 1"),
+        ("1 heaped tsp cumin + 1 heaped tsp paprika", "Cumin 1, Paprika 1"), ("1 heaped tsp cumin plus 1 heaped tsp paprika", "Cumin 1, Paprika 1"),
+        ("1 tsp cumin and 1 heaped tsp paprika", "Cumin 1, Paprika 1"), ("1 heaped tsp cumin and scant 1/2 tsp paprika", "Cumin 1, Paprika 1"),
+        ("1 tsp cumin and a pinch of paprika", "Cumin 1, Paprika 1"), ("2 tbsp olive oil and 1 tbsp butter", "Olive Oil 1, Butter 1"),
+        ("50g butter and 2 tbsp sugar", "Butter 50g, Sugar 1"), ("100g butter and 100g sugar, melted", "Butter 100g, Sugar 100g"),
+        ("2 lemons and 1 lime", "Lemons 2, Lime 1"), ("juice of 1 lemon and 2 tbsp olive oil", "Lemon 1, Olive Oil 1"),
+    ] as [(String, String)])
+    func twoMeasuredFoodsListApart(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    /// Without an amount each they may be one jar, a choice, or one food measured twice.
+    @Test("Two foods that don't each have an amount stay one line", arguments: [
+        "1 heaped tsp cumin and paprika", "cumin and 1 tsp paprika", "50g garlic and basil", "2 tbsp oil and 1 tbsp vegetable oil",
+        "1 tbsp sugar and 1 tsp sugar", "1 tsp cumin or 1 tsp paprika", "1 tsp basil and 1 tsp thyme, dried",
+    ])
+    func twoFoodsSharingAnAmountStayOneLine(line: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).count == 1)
+    }
+
     /// "Scant" before the number hid the second food and gave its cup to the first: "Salt 1 cup".
     @Test("A scant half cup of a second food lists beside the first", arguments: [
         ("salt, scant 1/2 cup sugar", "Salt 1, Sugar 1cup"), ("salt, 1 scant 1/2 cup sugar", "Salt 1, Sugar 1cup"),
