@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Dried herbs and fruit from a collection add up · 17d90631
+- For you: add a collection to Groceries and dried herbs, fruit, mushrooms and ginger now list by the same names as from a recipe page, so "thyme, dried" and "dried thyme" are one line with the spices.
+- Behind the build: we compared the old and new code on hundreds of dried foods, and a review caught fresh mint being dropped from "dried mint, and 2 tbsp fresh" before it shipped.
+
 ## 2026-12-31 · More ways of writing fresh noodles are understood · 0b7b66ee
 - For you: "egg noodles (fresh, not dried)", "fresh tagliatelle or pappardelle" and a fresh packet of noodles now list as Fresh on Groceries, and once they're At home their use-by is 1 to 3 days away.
 - Behind the build: we compared the old and new code on thousands of ingredient lines, and a review caught "packet or fresh noodles" being given 3 days before it shipped.

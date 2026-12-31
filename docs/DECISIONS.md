@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · A collection uses the page's dried name when it drops nothing (17d90631)
+A collection keeps a line's own words because the page's shorter names can drop a food. `SoldDried.nameOfOnlyFood` therefore gives the page's name only when every note is made of words known to be about the same food; an unknown word keeps the line as written, which lists it apart but loses nothing. "Or 1 tbsp fresh" is the same food again, "and 1 tbsp fresh" is one more to buy. Ground and crushed count only for a herb, or ginger already named as ground. Rejected: calling `SoldDried.name` as the page does, which lost "garlic powder" from "dried ginger, garlic powder"; one word list for every food, which lost "crushed" from a chilli.
+
 ## 2026-12-31 · "Fresh" covers a choice of pasta, and a packet only when it's the fresh one (0b7b66ee)
 `NoLongerDry.namesPasta` takes "X or Y" when both are pasta, and "fresh" before the first covers both: the name keeps the recipe's words, and a date that errs short is the safe side. "Egg noodles or fresh udon" gets no Fresh in front. `offersDryPack` tells "packet or fresh noodles", which may be the dry packet and keeps its months, from "fresh packet noodles". The import turns "(fresh, not dried)" into "(fresh)", which says the same, so the recipe page shows that. "Not frozen or dried" now means neither, where an older test row held it to plain Pasta. Rejected: letting "egg" or "thin" alone stand for a pasta in "fresh egg or rice noodles", as "egg" may be the egg (Inbox (xx)).
 
