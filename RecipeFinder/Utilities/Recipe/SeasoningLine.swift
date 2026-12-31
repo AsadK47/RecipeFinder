@@ -136,7 +136,7 @@ enum SeasoningLine {
         let end = #"(?="# + cutsInBracket + #"\s*(?:$|[,;&+]|(?:and|plus)\b))"#
         // "Salt, garlic, 2 cloves, pepper" may mean the spice: between commas they're the garlic's when a cut, an amount or nothing follows.
         let spice = #"(?![,;][^,;]*\bcloves?\s*[,;&+]\s*(?!\s|$|[\d\#(NumberText.fractionGlyphString)]|(?:\#(noteWords.sorted().joined(separator: "|")))\b))"#
-        return (named + #"\s*+\(\s*+\#(cutsOpeningBracket)(?:\#(NumberText.about)\s*+)?\#(lowerInBracket)"# + measure + secondMeasureInBracket + cutsInBracket + #"\s*+\)"# + end,
+        return (named + #"\s*+\(\s*+\#(cutsOpeningBracket)(?:\#(NumberText.about)\s*+)?\#(measureBeforeCloves)\#(lowerInBracket)"# + measure + secondMeasureInBracket + cutsInBracket + #"\s*+\)"# + end,
                 named + #"\s*+"# + spice + #"(?:[,:–—-]\s*+)?"# + measure + end)
     }()
     /// The "15 to " of "(15 to 20g)".
@@ -147,8 +147,12 @@ enum SeasoningLine {
     /// The "peeled and crushed, " of "(peeled and crushed, 2 cloves)".
     private static let cutsOpeningBracket = #"(?:\#(cutInBracket)\#(cutsInBracket)[\s,;]++)?"#
     /// The ", 10g" of "(2 cloves, 10g)": the same amount said again, so the first is enough.
-    private static let secondMeasureInBracket =
-        #"(?:\s*+(?:[,;/]|\bor\b)\s*+(?:\#(NumberText.about)\s*+)?\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ –-]*+(?:cloves?|\#(weightWords))\b)?"#
+    private static let secondMeasureInBracket = "(?:" + orInBracket + amountInBracket + #"(?:cloves?|\#(weightWords))\b)?"#
+    /// The "10g, " of "(10g, 4 cloves)": the cloves are how many to buy, whatever they weigh.
+    private static let measureBeforeCloves = "(?:" + amountInBracket + #"(?:cloves?|\#(weightWords))\b"# + orInBracket
+        + "(?=" + amountInBracket + #"(?:(?:small|medium|large|\#(cloveSizes.sorted().joined(separator: "|")))\s+)?cloves?\b))?"#
+    private static let orInBracket = #"\s*+(?:[,;/]|\bor\b)\s*+(?:\#(NumberText.about)\s*+)?"#
+    private static let amountInBracket = lowerInBracket + #"\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ –-]*+"#
     /// Beside these, "cloves" may be the spice: "1 cinnamon stick, garlic, 2 cloves, 3 cardamom pods".
     private static let wholeSpices = ["cinnamon", "cardamom", "star anise", "allspice", "nutmeg", "mace", "peppercorn"]
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
