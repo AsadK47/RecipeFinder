@@ -196,8 +196,10 @@ enum IngredientLineParser {
             .replacingOccurrences(of: #"\([^)]*\)(?!\s*(?:[,;]|[-–—:]?\s*\d|$))"#, with: " ", options: options)
         // A bracket alone names no food, and several foods are told apart only without brackets: "salt, thyme (dried), pepper".
         guard bare.contains(where: \.isLetter) else { return bare }
-        let isSplit = SeasoningLine.seasonings(in: bare) != nil
-        return isSplit ? withoutBrackets(GarlicClove.sayingKindBesideGarlic(SoldDried.sayingJarBeforeGinger(line))) : kept
+        let saying = GarlicClove.sayingKindBesideGarlic(SoldDried.sayingJarBeforeGinger(line))
+        // "10g salt and 5g garlic (powder)" splits later, on the name alone.
+        let isSplit = SeasoningLine.seasonings(in: bare) != nil || (saying != line && SeasoningLine.seasonings(in: bare, splittingMeasured: true) != nil)
+        return isSplit ? withoutBrackets(saying) : kept
     }
 
     /// The line with only the brackets that say the cook makes its jam: "lemon curd (homemade)" keeps for days, where the shop's jar

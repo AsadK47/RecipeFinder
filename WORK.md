@@ -25,8 +25,8 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Weighed garlic and spices beside another food** (cn, `agent/two-weighed-foods`): `SeasoningLine.units` had no weights for them, so the
-  whole line stayed one food. Garlic also takes the inch, as `GarlicClove` counts it. A weighed spice still takes "ground" from the one before
-  (it's only sold dry), unlike coriander and ginger. **Pre-mortem:** (1) garlic bread, paste or powder lists as garlic →
+  whole line stayed one food. Garlic also takes the inch, as `GarlicClove` counts it. A weighed spice lists as it does alone; rejected: passing
+  "ground" on to it, which made "5g cumin (whole)" Ground Cumin (challenger). **Pre-mortem:** (1) garlic bread, paste or powder lists as garlic →
   `weighedFoodOfAnotherKindIsNotThePlainOne`; (2) a split drops "(dried)" and buys fresh → same table; (3) a bundled line moves → snapshot.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already

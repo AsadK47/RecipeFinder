@@ -1094,12 +1094,16 @@ enum GarlicClove {
     }
 
     /// "5g garlic powder" for "5g garlic (powder)", so a line of several foods can lose its brackets and still say which garlic to buy.
+    /// By weight or the spoonful alone: cloves are fresh, however the cook cuts them ("3 cloves garlic (ground)").
     static func sayingKindBesideGarlic(_ line: String) -> String {
         guard line.contains("("), line.localizedCaseInsensitiveContains("garlic") else { return line }
+        let measure = #"g|gr|grams?|grammes?|kg|kilos?|oz|ounces?|lbs?|pounds?|tsp|teaspoons?|tbsp|tablespoons?"#
         let said = [("(?:finely )?(?:powder(?:ed)?|ground)", "garlic powder"), ("granul(?:es|ated)", "garlic granules"),
-                    ("dried|dry|dehydrated", "dried garlic"), ("black", "black garlic")]
+                    ("(?:dried|dry|dehydrated)(?:,? (?:minced|chopped|sliced|flakes))?", "dried garlic"),
+                    ("(black|frozen|pickled)", "$1 garlic")]
         return said.reduce(line) { line, kind in
-            line.replacingOccurrences(of: #"\bgarlic\s*\(\s*(?:\#(kind.0))\s*\)"#, with: kind.1, options: [.regularExpression, .caseInsensitive])
+            line.replacingOccurrences(of: #"(?<=[\d\s](?:\#(measure))\.?\s{1,3}(?:of\s{1,3})?)garlic\s*\(\s*\#(kind.0)\s*\)"#, with: kind.1,
+                                      options: [.regularExpression, .caseInsensitive])
         }
     }
 

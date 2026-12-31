@@ -2402,7 +2402,9 @@ import Foundation
         ("10g ginger, 5g ground cinnamon", "Ginger 10g, Ground Cinnamon 5g"), ("10g ginger and 5g ground cinnamon", "Ginger 10g, Ground Cinnamon 5g"),
         ("5g ground cumin, 5g paprika", "Ground Cumin 5g, Paprika 5g"), ("1 tsp salt, 5g chilli flakes", "Salt 1, Chilli Flakes 5g"),
         ("5g cumin seeds, 5g coriander seeds", "Cumin Seeds 5g, Coriander Seeds 5g"), ("10g garlic powder, 10g onion powder", "Garlic Powder 10g, Onion Powder 10g"),
-        ("100g butter, 5g ground cinnamon, 5g nutmeg", "Butter 100g, Ground Cinnamon 5g, Ground Nutmeg 5g"),
+        ("100g butter, 5g ground cinnamon, 5g nutmeg", "Butter 100g, Ground Cinnamon 5g, Nutmeg 5g"),
+        ("5g ground coriander, 5g cumin (whole)", "Ground Coriander 5g, Cumin 5g"),
+        ("10g ground cumin and 5g cayenne pepper", "Ground Cumin 10g, Cayenne 5g"), ("5g ground coriander, 5g cumin seeds", "Ground Coriander 5g, Cumin Seeds 5g"),
         ("salt, 100g garlic", "Salt 1, Garlic 20clove"), ("salt, 200 grams garlic", "Salt 1, Garlic 40clove"),
         ("salt, pepper and 100g garlic", "Salt 1, Black Pepper 1, Garlic 20clove"),
     ] as [(String, String)])
@@ -2416,7 +2418,12 @@ import Foundation
         ("1 tsp salt, 15g garlic or ginger", "Salt 1"), ("1 tsp salt, 2 cinnamon", "Salt 1"),
         ("1 tsp salt, 15g garlic (dried)", "Salt 1, Garlic 15g"), ("15g garlic (dried), 1 tsp salt", "Garlic 15g, Salt 1"),
         ("1 tsp salt, 5g garlic (powder)", "Salt 1, Garlic Powder 5g"), ("1 tsp garlic (granules), 1 tsp salt", "Garlic Granules 1, Salt 1"),
-        ("1 tsp salt, 15g garlic (black)", "Salt 1"), ("1 tsp salt, 15g garlic paste", "Salt 1"),
+        ("1 tsp salt, 5g garlic (ground)", "Salt 1, Garlic Powder 5g"), ("1 tsp salt, 15g garlic (dried, minced)", "Salt 1, Garlic 15g"),
+        ("3 cloves garlic (ground), 1 tsp salt", "Garlic 3clove, Salt 1"), ("1 tsp salt, 3 cloves garlic (ground)", "Salt 1, Garlic 3clove"),
+        ("3 cloves garlic (black), 1 tsp salt", "Garlic 3clove, Salt 1"), ("1 tsp salt, 15g garlic (frozen)", "Salt 1, Frozen Garlic 15g"),
+        ("20g garlic (frozen), 1 onion", "Frozen Garlic 20g, Onion 1"), ("30g garlic (black), 1 tsp salt", "Black Garlic 30g, Salt 1"),
+        ("10g salt and 5g garlic (powder)", "Salt 10g, Garlic Powder 5g"), ("1 onion, 2 cloves garlic (powdered), salt and pepper", "Onion 1, Garlic 2clove, Salt 1, Black Pepper 1"),
+        ("1 tsp salt, 15g garlic (black)", "Salt 1, Black Garlic 15g"), ("1 tsp salt, 15g garlic paste", "Salt 1"),
     ] as [(String, String)])
     func weighedFoodOfAnotherKindIsNotThePlainOne(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)

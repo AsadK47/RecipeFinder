@@ -17,13 +17,11 @@ enum SeasoningLine {
     private static let herbs = ["oregano", "basil", "thyme", "rosemary", "sage", "parsley", "dill", "tarragon", "marjoram", "mint"]
     /// Foods of their own beside the bare herb, as a line alone lists them: "Basil Leaves".
     private static let herbLeaves = (herbs + ["coriander"]).map { "\($0) leaves" }
-    /// Only sold dry, unlike coriander and ginger, so a weight of one is still the jar.
     private static let spices = ["cumin", "cumin seeds", "cinnamon", "nutmeg", "cardamom", "allspice", "cloves"]
     private static let soldGround = ["paprika", "turmeric"]
     private static let jars = ["coriander seeds", "fennel seeds", "mustard seeds", "cayenne", "cayenne pepper", "garlic powder", "garlic granules",
                                "onion powder", "onion granules", "mustard powder", "chilli powder", "chili powder", "chilli flakes", "chili flakes",
-                               "red pepper flakes", "garlic salt", "garam masala", "curry powder", "mixed herbs", "mixed spice", "italian seasoning", "msg"]
-    private static let drySpices = Set(spices.map { IngredientWordMatcher.words(in: $0) })
+                               "red pepper flakes", "garlic salt", "black garlic", "frozen garlic", "pickled garlic", "garam masala", "curry powder", "mixed herbs", "mixed spice", "italian seasoning", "msg"]
     /// Often the main amount of a line, so they keep a cup or a weight: "salt, 1/2 cup sugar".
     private static let staples = ["oil", "olive oil", "vegetable oil", "sunflower oil", "rapeseed oil", "canola oil", "sesame oil", "butter",
                                   "sugar", "brown sugar", "caster sugar", "golden caster sugar", "icing sugar", "demerara sugar", "muscovado sugar",
@@ -246,9 +244,9 @@ enum SeasoningLine {
         return !opening.contains(where: "&+".contains) && joiners.isDisjoint(with: IngredientWordMatcher.words(in: String(opening)))
     }
 
-    /// "200g pepper" and "1 cup pepper" are the vegetable, unlike "1 tsp pepper" and "20g black pepper".
+    /// "200g pepper" and "1 cup pepper" are the vegetable, unlike "1 tsp pepper", "20g black pepper" and "5g cayenne pepper".
     private static func isPepperByWeight(_ part: [String]) -> Bool {
-        part.contains("pepper") && part.contains(where: isAmount) && !part.contains("black")
+        part.contains("pepper") && part.contains(where: isAmount) && Set(["black", "cayenne", "flakes"]).isDisjoint(with: part)
             && part.contains { word in measuredUnits.contains(RecipeShoppingList.canonicalUnitKey(String(word.drop { !$0.isLetter }))) }
     }
 
@@ -380,7 +378,7 @@ enum SeasoningLine {
             var words = others.filter(describingWords.contains) + phrase + (isInCloves ? ["cloves"] : isInHeads ? ["head"] : [])
             var word = [dried, ground, "fresh"].first(where: others.contains)
             // "Dried thyme, 1 bunch mint": what has a bunch or weight of its own isn't the jar, nor are "basil leaves".
-            if word == nil, said == nil || drySpices.contains(phrase), !(kind == .herb && phrase.last == "leaves" && phrase != ["bay", "leaves"]), let lead, lead.kind == kind {
+            if word == nil, said == nil, !(kind == .herb && phrase.last == "leaves" && phrase != ["bay", "leaves"]), let lead, lead.kind == kind {
                 word = lead.word
                 words.insert(lead.word, at: 0)
             }
