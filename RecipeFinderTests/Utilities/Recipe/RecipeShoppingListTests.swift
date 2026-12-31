@@ -2365,6 +2365,23 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    /// Measured as only the root is, ginger lists as it does on a line of its own.
+    @Test("Ginger by the inch, piece or gram after another food lists as the fresh root", arguments: [
+        ("1 tsp ground cumin, 1 inch ginger, peeled and grated", "Ground Cumin 1, Ginger 1inch"), ("1 tsp paprika, 15g ginger, grated", "Paprika 1, Ginger 15g"),
+        ("1 tsp paprika, 15 g fresh ginger", "Paprika 1, Ginger 15g"), ("1 tsp salt, 2 inches ginger", "Salt 1, Ginger 2inch"),
+        ("1 tsp ground cumin, 15g ginger", "Ground Cumin 1, Ginger 15g"), ("1 tsp ground cumin, 1 inch ginger, 1 tsp coriander", "Ground Cumin 1, Ginger 1inch, Ground Coriander 1"),
+        ("1 tsp salt, 1 1/2 inch ginger, sliced", "Salt 1, Ginger 2inch"), ("1 tsp salt, 1oz ginger, minced", "Salt 1, Ginger 1oz"),
+        ("1 tsp ground cumin, 1-inch piece ginger, grated", "Ground Cumin 1, Ginger 1"), ("1 tsp ground cumin, 2cm piece of ginger", "Ground Cumin 1, Ginger 1"),
+        ("1 tsp ground cumin, 2.5cm piece fresh ginger, peeled", "Ground Cumin 1, Ginger 1"), ("1 tsp salt, thumb-sized piece of ginger, grated", "Salt 1, Ginger 1"),
+        ("1 tsp salt, a thumb of ginger", "Salt 1, Ginger 1"), ("1 tsp salt, 1 small knob ginger, sliced", "Salt 1, Ginger 1"),
+        ("1 tsp ground cumin and 1 inch ginger", "Ground Cumin 1, Ginger 1inch"), ("1 tsp paprika and 15g grated ginger", "Paprika 1, Ginger 15g"),
+        ("salt, 1 inch ginger, pepper", "Salt 1, Ginger 1inch, Black Pepper 1"), ("2 cloves garlic, 1 inch ginger, 1 onion", "Garlic 2clove, Ginger 1inch, Onion 1"),
+    ] as [(String, String)])
+    func measuredGingerAfterAnotherFoodListsAsTheRoot(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     @Test("A herb or spice that may come from the jar keeps the dried or ground before it", arguments: [
         ("1 tsp dried oregano, 1 tsp thyme", "Oregano 1, Dried Thyme 1"), ("1 tsp dried oregano, 1 tsp crushed rosemary", "Oregano 1, Dried Rosemary 1"),
         ("1 tsp dried basil, oregano and thyme, chopped", "Dried Basil 1, Oregano 1, Dried Thyme 1"),
