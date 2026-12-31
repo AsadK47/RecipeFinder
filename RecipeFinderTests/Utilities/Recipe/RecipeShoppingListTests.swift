@@ -1737,7 +1737,10 @@ import Foundation
         ("2 tbsp fresh mint plus 1 tsp dried plus extra to serve", "Mint 1, Dried Mint 1"), ("2 tbsp mint, fresh, plus 1 tsp dried", "Mint 1, Dried Mint 1"),
         ("250g chestnut mushrooms plus 20g dried mushrooms", "Chestnut Mushrooms 250g, Dried Mushrooms 20g"),
         ("200g fresh figs plus 50g dried and 50g walnuts", "Figs 200g, Dried Figs 50g, Walnuts 50g"),
-        ("2 tbsp peeled ginger plus 1 tsp ground", "Ginger 1, Ground Ginger 1"),
+        ("2 tbsp peeled ginger plus 1 tsp ground", "Ginger 1, Ground Ginger 1"), ("2 tbsp fresh mint plus 1/2 tsp dried", "Mint 1, Dried Mint 1"),
+        ("2 tbsp fresh mint, ½ tsp dried", "Mint 1, Dried Mint 1"), ("2 tbsp fresh mint plus 1 1/2 tsp dried", "Mint 1, Dried Mint 1"),
+        ("100g frozen raspberries plus 20g dried", "Frozen Raspberries 100g, Dried Raspberries 20g"),
+        ("1 thumb ginger plus 1 tsp ground", "Ginger 1, Ground Ginger 1"),
     ] as [(String, String)])
     func driedFormOfAFreshFoodListsApart(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -1749,6 +1752,9 @@ import Foundation
         "1 tbsp fresh mint, 1 tsp dried to replace", "1 tbsp fresh mint, 1 tsp dried instead", "1 tbsp fresh mint, 1 tsp if dried",
         "250g mushrooms, dried and sliced", "200g fresh figs, half dried", "20g mint leaves, washed and dried", "1 tbsp fresh ginger, ground",
         "1 tbsp fresh basil, 1 tsp dried, to replace", "1 tbsp fresh basil, 1 tsp dried, if you can't get fresh", "1 tbsp fresh basil, sliced / 1 tsp dried",
+        "2 tbsp fresh mint, or if unavailable, 1 tsp dried", "2 tbsp fresh mint, if you can't find it, 1 tsp dried", "2 tbsp fresh mint, alternatively, 1 tsp dried",
+        "1 tbsp fresh thyme, 1 tsp dried, as an alternative", "1 tbsp fresh thyme, 1 tsp dried, not both", "1 tbsp fresh thyme, 1 tsp dried, whichever you have", "1 tbsp fresh thyme, 1 tsp dried, or to taste",
+        "2 tbsp fresh mint plus 1 tsp dried thyme", "2 tbsp fresh mint, 2 tbsp fresh parsley, 1 tsp dried",
         "2 tbsp fresh mint plus 50g dukkah plus 1 tsp dried", "200g fresh figs plus 50g dried and dukkah", "200g fresh figs plus 50g dried plus dukkah",
     ])
     func driedSwapForAFreshFoodStaysOneLine(line: String) {

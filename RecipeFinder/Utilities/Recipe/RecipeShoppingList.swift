@@ -561,10 +561,12 @@ enum SoldDried {
 
     /// A dried amount in brackets is a swap for the fresh one: "1 tbsp fresh thyme (1 tsp dried)".
     private static let driedAside = #"\([^)]*\b(?:dried|dry|ground|powder(?:ed)?)\b"#
-    /// Said of a fresh food and not of its dried form: "1-inch piece peeled ginger", "flat-leaf parsley".
+    /// Said of a fresh food and not of its dried form: "1 thumb peeled ginger", "flat-leaf parsley".
     private static let undriedWords = pieceUnits.union(["fresh", "frozen", "canned", "tinned", "jarred", "peeled", "flat", "curly"])
-    /// Anywhere from the dried amount on, these make it a swap: "1 tsp dried, if you can't get fresh".
-    private static let swapWords = insteadWords.union(["or", "if"])
+    /// Anywhere after the fresh food, these make the dried one a swap: "1 tsp dried, if you can't get fresh", "or if unavailable, 1 tsp dried".
+    private static let swapWords = insteadWords.union(["or", "if", "alternative", "alternatively", "not", "whichever", "works"])
+    /// "Sliced / 1 tsp dried", not the one in "1/2 tsp dried".
+    private static let slashBetweenFoods = #"(?<![\d\s])\s*/|/\s*(?![\s\d])"#
 
     /// "Fresh mint", "dried mint" and each food after them for "fresh mint plus 1 tsp dried", where "dried" goes back to the food before it.
     /// nil when the dried one has no amount or stands in for the fresh, or a joined part would be lost.
@@ -572,7 +574,7 @@ enum SoldDried {
         let jarWords = dryWords.union(gingerJarWords), words = parts.map { IngredientWordMatcher.words(in: $0) }
         guard let index = words.firstIndex(where: { !jarWords.isDisjoint(with: $0) }), index > 0,
               ingredient.writtenName.range(of: driedAside, options: [.regularExpression, .caseInsensitive]) == nil,
-              swapWords.isDisjoint(with: words[index...].joined()), !parts[index].contains("/"),
+              swapWords.isDisjoint(with: words.dropFirst().joined()), parts[index].range(of: slashBetweenFoods, options: .regularExpression) == nil,
               zip(parts, words).prefix(index).dropFirst().allSatisfy({ part, said in
                   sameFoodWords.union(["fresh"]).isSuperset(of: said) || (part.first != joinMark && !namesAnotherFood(part))
               }) else { return nil }
@@ -588,7 +590,7 @@ enum SoldDried {
         let joined = said.dropFirst() + parts[(index + 1)...].filter { $0.first == joinMark }.map(withoutMark)
         guard name(of: food) != nil, joined.allSatisfy({ isPlaced($0, beside: dried + fresh) }) else { return nil }
         // What follows is read as it is after any dried food.
-        let rest = (said.dropFirst() + parts[(index + 1)...].map(withoutMark)).filter { !isMoreOfTheSame($0) }
+        let rest = said.dropFirst() + parts[(index + 1)...].map(withoutMark)
         let line = food.renamed(([food.name] + rest).joined(separator: ", "))
         return [ingredient.renamed(parts[..<index].map(withoutMark).joined(separator: ", "))] + (foodsApart(in: line) ?? [line])
     }
