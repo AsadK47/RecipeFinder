@@ -7,6 +7,11 @@ import Testing
 @Suite("GrocerySuggestions")
 struct GrocerySuggestionsTests {
 
+    @Test("Either name for ginger powder finds it first", arguments: ["ground ginger", "Powdered ginger", "ginger powder"])
+    func gingerPowderIsFoundByEitherName(query: String) {
+        #expect(FoodsList.searchFoods(query: query).first == "Ginger Powder")
+    }
+
     @Test(arguments: ["", "   "])
     func blankQueryShowsNothing(query: String) {
         #expect(GrocerySuggestions.make(query: query).rows.isEmpty)
