@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · A size isn't part of a food's name, a percentage and a tin are (23dc399e)
+`RecipeShoppingList.readingAsBought` reads them for Groceries alone; recipe pages keep the line as written. Ginger loses its "piece" so its lines add up; other cut food becomes "Piece Of …", because a piece of pumpkin named Pumpkin would keep 90 days, not 3. A percentage stays in the shown name (which milk to buy) but not in `sameFoodKey` or `ShelfLife`, so 1% milk at home still covers 2%. The import saves "5cm piece" as an amount of 5, so the number goes back in the name and one is bought. A line that opens with its tin says Canned where the plain name would file wrongly, else Tinned: "canned" is dropped from buy names, and plain Black Beans may be dried and plain Condensed Milk has an open tin's 7 days. Rejected: dropping the tin to add up with the plain food; reading a can of biscuits, rolls or dough as a tin, since they're chilled. Accepted: "Can Black Beans" already At home no longer covers the recipe's line.
+
 ## 2026-12-31 · Chocolate is known by its words, not a list of names (efafdf72)
 Replaces the chocolate names in the entry on common foods (70b67b8b). A name is chocolate when every word is a kind, a cut or a shape of it, and it is asked before the dairy, whose "milk" claimed milk chocolate. Only the food clause is read, so "milk, chocolate" stays milk. "Milk and dark chocolate" is two foods and takes the milk's shorter date; "milk or dark chocolate" is a choice of chocolate, unless a cut or "chocolate" itself follows the "or" ("milk or grated chocolate"). Rejected: adding each missing name to the list, which had missed 9 bundled lines.
 

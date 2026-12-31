@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Ginger by the piece is one line on Groceries · 23dc399e
+- For you: a "2cm piece" or "thumb-sized piece" of ginger now lists as Ginger and adds up across recipes, chocolate and milk keep their percentage, as in 70% Dark Chocolate, and tinned beans say they're tinned.
+- Behind the build: we compared the old and new code on 19,139 names along the way, and two reviews caught a 5cm piece of ginger being counted as five before it shipped.
+
 ## 2026-12-31 · Milk chocolate sits with the baking · efafdf72
 - For you: milk chocolate, chocolate chips or chunks, shaved chocolate and more now sit with the baking on Groceries, and chocolate you add At home gets a use-by of a year.
 - Behind the build: 10 ingredient lines in the built-in recipes changed aisle, and two reviews caught "milk, chocolate" giving fresh milk a year before it shipped.
