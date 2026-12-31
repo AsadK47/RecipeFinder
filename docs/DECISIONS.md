@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · A common food with no keyword is matched on its whole name (70b67b8b)
+`PlainFoodAisle` is asked last, after every keyword, so it can only move food out of Other. Rejected: adding "ginger" or "chocolate" as keywords, because each would claim food it flavours (ginger biscuits, chocolate mousse); Produce for ginger, because "fresh ginger" was already with the herbs; "piece" and "thumb" as `ShelfLife` stop words, because a piece of pumpkin then keeps as long as a whole one, so the measures are read for ginger alone. Left under Other: food whose list name may be the tin, the homemade or the fresh kind (sweetcorn, salsa, mixed herbs). Its tins keep "Canned" as before. Accepted: a cooked dal lists as the dry one, as cooked lentils do.
+
 ## 2026-12-31 · Meat bouillon takes the wet stock's week (1e816edb)
 Replaces "Bouillon stays out" in the 2026-12-30 broth entry. "Chicken bouillon" may be the powder or the liquid, and it was filed as chicken with 1 day; 7 days is the shorter of its two honest dates. Vegetable bouillon was already with the sauces at 365 and is mostly the powder, so it stays there. "Reserved" counts as the cook's own for stock alone: reserved jam may be the shop's. Only a slash between two stocks is read as "or", since "chicken/broth" may be the meat. "Preferably homemade" is taken out before the line is read, so "fresh beef stock, preferably homemade" is still fresh. Accepted: a jar of stock gets a carton's 7 days, though it keeps for months unopened.
 

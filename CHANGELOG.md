@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Ginger, dals and chocolate get their own aisle · 70b67b8b
+- For you: ginger, dals, chocolate, cornflour, breadcrumbs, matcha and more now sit in the aisle you'd find them in on Groceries, and chocolate chips get a use-by of a year At home.
+- Behind the build: 159 ingredient lines in the built-in recipes moved, and two reviews caught a cut piece of pumpkin being given 90 days before it shipped.
+
 ## 2026-12-31 · Jars of broth and bouillon sit with the stock · 1e816edb
 - For you: a jar of chicken broth, reserved broth and chicken bouillon now sit with the sauces on Groceries, and stock marked homemade in a recipe says so on your list and gets a 3-day use-by.
 - Behind the build: we compared the old and new code on 27,096 names, and a review caught stock simmered from a carcass being given a week before it shipped.
