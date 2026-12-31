@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Fresh pasta and noodles list as fresh · 34132b31
+- For you: a recipe's fresh egg noodles, tagliatelle or ravioli now say Fresh on Groceries, and once they're At home their use-by is 1 to 3 days away, to match the chilled pack.
+- Behind the build: two reviews ran hundreds of recipe lines through the change, and caught fresh egg pasta keeping a dry pack's 2 years and prawns "for the noodles" being filed as pasta before it shipped.
+
 ## 2026-12-31 · Ginger powder and ground ginger are one spice · fe892280
 - For you: Ginger Powder At home now covers a recipe's ground ginger, a teaspoon of each lists once on Groceries, and searching for either name finds it.
 - Behind the build: tests failed on the old code for the plan and the list, and a second reviewer tried 34 ways of writing it without finding a blocker.

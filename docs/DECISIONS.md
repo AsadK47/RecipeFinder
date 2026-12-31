@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · Fresh pasta is another thing to buy than dry (34132b31)
+`NoLongerDry.freshPastaName` puts "Fresh" back on a buy name when the food's last word is a known pasta or noodle, and the plain name stays when the line offers dried, dry, frozen or instant. The list of shapes is closed: an unlisted one lists as before. `CategoryClassifier` files fresh pasta with the pasta before its egg or cheese can claim it, but not when it names fish or poultry, which keep 1 day. Words after "for", "to", "in", "on" or "if" aren't read, or "prawns for the noodles" would be pasta. Vegetable noodles keep their plain name. Rejected: leaving "Fresh" on every food, since most is fresh already and would list twice.
+
 ## 2026-12-31 · Ginger powder is ground ginger by its key, not its name (fe892280)
 Closes the "Ginger Powder" left open in the entry below. "ground ginger" and "powdered ginger" are `FoodsList.synonyms` of the catalogue's "Ginger Powder", so both food keys fold them and each name still shows as written, as Courgette and Zucchini do. Rejected: renaming the catalogue's entry, which gains nothing the key doesn't; listing "ginger powder" as Ground Ginger, which changes a recipe's own words. Accepted: a cook who already holds a row of each keeps both until they remove one.
 
