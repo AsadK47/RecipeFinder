@@ -56,10 +56,10 @@ enum RecipeShoppingList {
         }
     }
 
-    /// `saved` read as something to buy: without the "about" of its amount or the size of a piece, "canned" or "tinned" for the
+    /// `saved` read as something to buy: without the "about" of its amount, a heaped spoon or the size of a piece, "canned" or "tinned" for the
     /// tin its name opens with, and counted in the pack it opens with.
     static func readingAsBought(_ saved: Ingredient) -> Ingredient {
-        SoldInPacks.counted(SoldInTins.readingTin(PieceSize.removed(from: readingAbout(saved))))
+        SoldInPacks.counted(SoldInTins.readingTin(PieceSize.removed(from: IngredientLineParser.readingHeaped(readingAbout(saved)))))
     }
 
     /// `saved` as the import reads its line now, when an older one left the "about" of its amount in the name: "about 2 onions" with no
@@ -394,7 +394,12 @@ enum SoldDried {
 
     static let ginger = "ginger"
     static let groundWords: Set<String> = ["ground", "powdered"]
-    private static let gingerWords = groundWords.union(pieces).union(["dried", ginger, "root"])
+    private static let dryWords: Set<String> = ["dried", "dry"]
+    /// Each says it's the jar, not the root.
+    static let gingerJarWords = groundWords.union(["dry", "powder"])
+    private static let gingerWords = gingerJarWords.union(pieces).union(["dried", ginger, "root"])
+    /// "500ml dry ginger" and "1 can dry ginger" are the mixer.
+    private static let pouredUnits: Set<String> = ["ml", "cl", "dl", "l", "fl oz", "pt", "can", "bottle"]
 
     /// What only the root is, said after its note.
     private static let rootWords: Set<String> = ["fresh", "inch", "paste", "peeled", "piece"]
@@ -405,21 +410,25 @@ enum SoldDried {
             && line.range(of: #"\bginger(?:\s+root)?\s*\(|\)\s*ginger\b"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
-    /// "Ground Ginger" for "ginger, ground" and a spoonful of "dried ginger", which is the same jar; "Dried Ginger" for slices of it or
-    /// a weight. nil for any other food, or when it may be fresh ("freshly ground ginger", "50 g ginger, ground" for a paste).
+    /// "Ground Ginger" for "ginger, ground" and a spoonful of "dried ginger", which is the same jar; "Ginger Powder" where the recipe
+    /// says so; "Dried Ginger" for slices of it or a weight. nil for any other food, or when it may be fresh ("freshly ground ginger", "50 g ginger, ground" for a paste).
     private static func gingerName(_ parts: [[String]], of ingredient: Ingredient) -> String? {
         // Named twice it's either: "ginger/ground ginger".
         guard let first = parts.first, first.filter({ $0 == ginger }).count == 1, !first.contains("freshly") else { return nil }
         let written = first.filter { !prepWords.contains($0) }
         guard gingerWords.isSuperset(of: written) else { return nil }
+        if written.contains("dry"), pouredUnits.contains(RecipeShoppingList.canonicalUnitKey(ingredient.unit)) || parts.joined().contains("top") { return nil }
+        if written.contains("powder") { return "Ginger Powder" }
         let note = parts.dropFirst().first ?? []
         let isCupboardMeasure = RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
         // A later note may still ask for the root: "ginger, ground, to a paste", "minced ginger, ground".
-        let isDriedByNote = isCupboardMeasure && groundWords.union(["dried", "and"]).isSuperset(of: note)
+        // By weight, "ground" alone may be that paste.
+        let isDriedByNote = (isCupboardMeasure || !dryWords.union(["powder"]).isDisjoint(with: note))
+            && gingerJarWords.union(["dried", "and"]).isSuperset(of: note)
             && Set(parts.dropFirst(2).joined()).isDisjoint(with: rootWords) && IngredientDescriptors.cuts.isDisjoint(with: first)
         let kind = Set(written).union(isDriedByNote ? note : [])
-        if !groundWords.isDisjoint(with: kind) { return "Ground Ginger" }
-        guard kind.contains("dried") else { return nil }
+        if !groundWords.union(["powder"]).isDisjoint(with: kind) { return "Ground Ginger" }
+        guard !dryWords.isDisjoint(with: kind) else { return nil }
         let isSpoonful = isCupboardMeasure && !ingredient.unit.trimmed.isEmpty
         let isCut = !pieces.union(IngredientDescriptors.cuts).isDisjoint(with: first + note)
         return isSpoonful && !isCut ? "Ground Ginger" : "Dried Ginger"

@@ -73,7 +73,7 @@ enum PlainFoodAisle {
             "Dried Spices & Seasonings": [
                 "all purpose seasoning", "amchoor", "amchoor powder", "amchur", "amchur powder", "asafoetida", "carom seed", "chaat masala",
                 "creole seasoning", "dried ginger", "fajita seasoning", "fajita spice", "five spice", "five spice powder", "ground ginger",
-                "jollof seasoning", "kalonji", "kasuri methi", "meat masala", "peri peri seasoning",
+                "jollof seasoning", "kalonji", "kasuri methi", "meat masala", "peri peri seasoning", "powdered ginger",
             ],
             "Legumes & Pulses": [
                 "chana daal", "chana dal", "maash dal", "masoor daal", "masoor dal", "moong daal", "moong dal", "mung dal", "split chana dal", "split moong dal",

@@ -108,7 +108,8 @@ enum IngredientLineParser {
         }
 
         // 7. Canonical unit, then drop a slash-separated second measure ("225g/8oz butter", "2 tbsp / 30 ml oil").
-        let (parsedUnit, writtenUnit, unitRemainder) = extractUnit(from: afterQuantity)
+        let heaped = heapedMeasure(in: afterQuantity)
+        let (parsedUnit, writtenUnit, unitRemainder) = extractUnit(from: heaped?.measure ?? afterQuantity)
         var unit = parsedUnit
         let afterUnit = unit.isEmpty ? unitRemainder : unitRemainder.replacingOccurrences(
             of: alternateMeasurePattern, with: "", options: [.regularExpression, .caseInsensitive])
@@ -124,6 +125,9 @@ enum IngredientLineParser {
         var name = withoutOf(afterUnit.trimmingCharacters(in: .whitespaces))
         // "3 cloves (minced)": nothing but the bracket follows the unit, which is then the food (step 9).
         name = name.replacingOccurrences(of: #"^\([^)]*\)\s*"#, with: "", options: .regularExpression)
+
+        // "1 heaped tsp cumin" is 1 tsp of "cumin, heaped".
+        if let heaped { name = noting(heaped.word, after: name) }
 
         // Name-first fallback: lines like "Minced chicken 500g", "Butter: 60g", "Sugar 3tsp" have no
         // LEADING amount, so lift the first embedded "<number><unit>" out and keep the rest as the name.
@@ -167,7 +171,7 @@ enum IngredientLineParser {
         // Any other food is minced by the cook.
         let minced = words.isDisjoint(with: SoldMinced.meats) ? [] : ["minced"]
         // A spice sold whole lists the same without it; ground ginger is another thing to buy than the root.
-        let ground = SoldDried.isGingerGroundByAside(line) ? SoldDried.groundWords.sorted() : []
+        let ground = SoldDried.isGingerGroundByAside(line) ? SoldDried.gingerJarWords.sorted() : []
         // Any other food is fresh already. "Fresh noodles (or 100g dried)" may be the dry pack, but "pasta (dry)" is plain pasta.
         let isFreshPasta = NoLongerDry.namesFreshPasta(bare)
         let fresh = isFreshPasta ? ["fresh", "dry"] : NoLongerDry.namesPasta(bare) ? ["fresh"] : []
@@ -475,6 +479,45 @@ enum IngredientLineParser {
         let measure = #"\s*/\s*(?:"# + NumberText.about + #"\s*)?"# + number + #"\s*(?:"# + unitAlternatives + #")\.?(?:\s+\d+\s*(?:oz|ounces?)\b\.?)?"#
         return #"^\.?(?:"# + measure + #")+(?:\s+|$|(?=[,;]))"#
     }()
+
+    // MARK: - Heaped spoons
+
+    private static let heapWords = ["heaped", "heaping", "rounded", "level", "scant"]
+
+    /// "heaped" and "tsp cumin" for "heaped tsp cumin": how full a spoon, cup or handful of some food is. nil for any other text.
+    private static func heapedMeasure(in text: String) -> (word: String, measure: String)? {
+        // Every line comes through here, and hardly any says it.
+        guard saysHeaped(text), let match = firstMatch(heapedPattern, in: text, caseInsensitive: true) else { return nil }
+        return (match.group(1).lowercased(), match.remainder)
+    }
+
+    private static let heapedPattern = #"^(?:very\s+)?("# + heapWords.joined(separator: "|") + #")\s+(?=(?:"#
+        + spellings { ["tsp", "tbsp", "cup", "handful"].contains($0) } + #")(?:\.?\s+|/)\S)"#
+
+    /// "plain flour, heaped, plus extra": straight after the food, where the built-in recipes say it.
+    private static func noting(_ word: String, after name: String) -> String {
+        let end = name.firstIndex { ",;(".contains($0) } ?? name.endIndex
+        let rest = name[end...]
+        return "\(String(name[..<end]).trimmed), \(word)" + (rest.hasPrefix("(") ? " " : "") + rest
+    }
+
+    /// `saved` without how full its spoon is, which would hide the pepper in "salt, heaped, 1 tsp pepper". It has its unit back when an
+    /// older import left the spoon in the name: 1 of "heaped tsp cumin" is 1 tsp of cumin.
+    static func readingHeaped(_ saved: Ingredient) -> Ingredient {
+        let name = saved.writtenName
+        if saved.unit.trimmed.isEmpty, let heaped = heapedMeasure(in: name) {
+            let read = parse(heaped.measure)
+            return saved.renamed(read.name).withAmount(saved.baseQuantity, unit: read.unit)
+        }
+        guard name.contains(","), saysHeaped(name) else { return saved }
+        return saved.renamed(name.replacingOccurrences(of: heapedNotePattern, with: "", options: [.regularExpression, .caseInsensitive]))
+    }
+
+    private static let heapedNotePattern = #"\s*,\s*(?:"# + heapWords.joined(separator: "|") + #")(?=\s*(?:[,;(]|$))"#
+
+    private static func saysHeaped(_ text: String) -> Bool {
+        heapWords.contains { text.range(of: $0, options: .caseInsensitive) != nil }
+    }
 
     // MARK: - Unicode fractions
 
