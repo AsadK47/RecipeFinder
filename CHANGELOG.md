@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · More ways of writing fresh noodles are understood · 0b7b66ee
+- For you: "egg noodles (fresh, not dried)", "fresh tagliatelle or pappardelle" and a fresh packet of noodles now list as Fresh on Groceries, and once they're At home their use-by is 1 to 3 days away.
+- Behind the build: we compared the old and new code on thousands of ingredient lines, and a review caught "packet or fresh noodles" being given 3 days before it shipped.
+
 ## 2026-12-31 · A heaped teaspoon is a teaspoon · 377780b2
 - For you: "1 heaped tsp cumin" now imports as 1 tsp, so it scales with your servings and lists as Cumin on Groceries, and dry ginger and ginger powder sit with the spices.
 - Behind the build: we compared the old and new code on 10,196 ingredient lines, and two reviews caught dry ginger the mixer being listed as the spice before it shipped.
