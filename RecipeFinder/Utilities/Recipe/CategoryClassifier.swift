@@ -419,7 +419,7 @@ enum CategoryClassifier {
             if let best { return best.category }
             let lineCategory = mostSpecificCategory(in: lineWords)
             if lineCategory == "Sweeteners", let food = aisleOfDishBeforeSweetener(withoutNotes(normalized)) { return food }
-            return lineCategory ?? meatNamedLastAisle(foodWords, in: lineWords) ?? "Other"
+            return lineCategory ?? meatNamedLastAisle(foodWords, in: lineWords) ?? PlainFoodAisle.aisle(of: foodWords) ?? "Other"
         }
     }
 

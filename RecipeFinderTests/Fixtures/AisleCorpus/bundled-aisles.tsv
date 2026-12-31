@@ -1,13 +1,13 @@
 1-inch piece fresh ginger, peeled and minced	Fresh Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
-1-inch piece ginger, crushed	Ginger	Other	Other
-1-inch piece ginger, minced	Ginger	Other	Other
-1/2-inch piece ginger, julienned	Ginger	Other	Other
+1-inch piece ginger, crushed	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+1-inch piece ginger, minced	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+1/2-inch piece ginger, julienned	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
 2% milk, warmed	% Milk	Dairy & Eggs	Dairy & Eggs
 2cm piece fresh ginger	Cm Fresh Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
-50% chocolate chips	% Chocolate Chips	Other	Other
+50% chocolate chips	% Chocolate Chips	Baking Supplies	Baking Supplies
 5cm piece fresh ginger, peeled and chopped	Cm Fresh Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
-60% bittersweet chocolate chips	% Bittersweet Chocolate Chips	Other	Other
-70% dark chocolate	% Dark Chocolate	Other	Other
+60% bittersweet chocolate chips	% Bittersweet Chocolate Chips	Baking Supplies	Baking Supplies
+70% dark chocolate	% Dark Chocolate	Baking Supplies	Baking Supplies
 active dry yeast	Active Dry Yeast	Baking Supplies	Baking Supplies
 active dry yeast, or 2 tsp instant yeast	Active Dry Yeast	Baking Supplies	Baking Supplies
 agar agar powder, for the coconut layer	Agar Agar Powder	Baking Supplies	Baking Supplies
@@ -15,7 +15,7 @@ agar agar powder, for the coffee layer	Agar Agar Powder	Baking Supplies	Baking S
 agar agar powder, for the lychee layer	Agar Agar Powder	Baking Supplies	Baking Supplies
 aged long-grain basmati rice	Aged Long-Grain Basmati Rice	Grains & Pasta	Grains & Pasta
 all purpose flour or cornstarch, for the glue	All Purpose Flour Or Cornstarch	Grains & Pasta	Grains & Pasta
-all purpose seasoning	All Purpose Seasoning	Other	Other
+all purpose seasoning	All Purpose Seasoning	Dried Spices & Seasonings	Dried Spices & Seasonings
 all-purpose flour	All-Purpose Flour	Grains & Pasta	Grains & Pasta
 all-purpose flour, for the filling	All-Purpose Flour	Grains & Pasta	Grains & Pasta
 all-purpose flour, for the levain	All-Purpose Flour	Grains & Pasta	Grains & Pasta
@@ -30,8 +30,8 @@ almond extract	Almond Extract	Nuts & Seeds	Nuts & Seeds
 almond flour	Almond Flour	Nuts & Seeds	Nuts & Seeds
 almonds or pistachios, finely chopped or slivered, optional	Almonds Or Pistachios	Nuts & Seeds	Nuts & Seeds
 almonds, roughly chopped	Almonds	Nuts & Seeds	Nuts & Seeds
-amchoor powder	Amchoor Powder	Other	Other
-amchur (dried mango powder)	Amchur	Other	Produce
+amchoor powder	Amchoor Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
+amchur (dried mango powder)	Amchur	Dried Spices & Seasonings	Produce
 american ginseng	American Ginseng	Other	Other
 american ginseng, optional	American Ginseng	Other	Other
 angelica root (dang gui)	Angelica Root	Other	Other
@@ -45,7 +45,7 @@ arabic pickled onions, to serve	Arabic Pickled Onions	Canned & Jarred	Canned & J
 arborio rice	Arborio Rice	Grains & Pasta	Grains & Pasta
 arrowroot flour	Arrowroot Flour	Grains & Pasta	Grains & Pasta
 arrowroot flour, for dusting	Arrowroot Flour	Grains & Pasta	Grains & Pasta
-asafoetida (hing), optional	Asafoetida	Other	Other
+asafoetida (hing), optional	Asafoetida	Dried Spices & Seasonings	Dried Spices & Seasonings
 asian-style chilli garlic sauce or sambal oelek	Asian-Style Chilli Garlic Sauce Or Sambal Oelek	Produce	Produce
 astragalus root (huang qi)	Astragalus Root	Other	Other
 astragalus root, optional	Astragalus Root	Other	Other
@@ -64,7 +64,7 @@ baby spinach	Baby Spinach	Produce	Produce
 baby spinach, chopped	Baby Spinach	Produce	Produce
 bacon, cooked and crumbled, optional	Bacon	Meat	Meat
 bag broad beans (or cauliflower, broccoli, peas or mushrooms)	Broad Beans	Legumes & Pulses	Legumes & Pulses
-bag lasagne sheets	Lasagne Sheets	Other	Other
+bag lasagne sheets	Lasagne Sheets	Grains & Pasta	Other
 bagels, split	Bagels	Bakery	Bakery
 baking powder	Baking Powder	Baking Supplies	Baking Supplies
 baking soda	Baking Soda	Baking Supplies	Baking Supplies
@@ -106,11 +106,11 @@ bell pepper, cubed	Bell Pepper	Produce	Produce
 bell pepper, cut into thin strips	Bell Pepper	Produce	Produce
 bell pepper, julienned	Bell Pepper	Produce	Produce
 bell peppers, sliced	Bell Peppers	Produce	Produce
-besan (chickpea flour), per cup of batter for dosa	Besan	Other	Legumes & Pulses
-besan (gram flour)	Besan	Other	Grains & Pasta
-bhindi (okra)	Bhindi	Other	Produce
+besan (chickpea flour), per cup of batter for dosa	Besan	Grains & Pasta	Legumes & Pulses
+besan (gram flour)	Besan	Grains & Pasta	Grains & Pasta
+bhindi (okra)	Bhindi	Produce	Produce
 bicarbonate of soda	Bicarbonate Of Soda	Beverages	Beverages
-bittersweet chocolate	Bittersweet Chocolate	Other	Other
+bittersweet chocolate	Bittersweet Chocolate	Baking Supplies	Baking Supplies
 black and white sesame seeds	Black And White Sesame Seeds	Nuts & Seeds	Nuts & Seeds
 black beans (15 oz)	Black Beans	Legumes & Pulses	Legumes & Pulses
 black cardamom	Black Cardamom	Dried Spices & Seasonings	Dried Spices & Seasonings
@@ -178,7 +178,7 @@ bread flour	Bread Flour	Grains & Pasta	Grains & Pasta
 bread flour, for dusting	Bread Flour	Grains & Pasta	Grains & Pasta
 bread flour, for the tangzhong	Bread Flour	Grains & Pasta	Grains & Pasta
 bread, soaked in water until soft, then torn	Bread	Bakery	Bakery
-breadcrumbs	Breadcrumbs	Other	Other
+breadcrumbs	Breadcrumbs	Grains & Pasta	Grains & Pasta
 brewed coffee, or 1.33 tbsp instant coffee in 120 ml hot water	Brewed Coffee	Beverages	Beverages
 brioche or thick white bread	Brioche Or Thick White Bread	Bakery	Bakery
 broad beans, a bag (or broccoli or peas)	Broad Beans	Legumes & Pulses	Legumes & Pulses
@@ -221,7 +221,7 @@ cabbage, cut into strips	Cabbage	Produce	Produce
 cabbage, grated	Cabbage	Produce	Produce
 cabbage, shredded	Cabbage	Produce	Produce
 cabbage, thinly sliced	Cabbage	Produce	Produce
-cacao powder	Cacao Powder	Other	Other
+cacao powder	Cacao Powder	Baking Supplies	Baking Supplies
 cajun seasoning	Cajun Seasoning	Dried Spices & Seasonings	Dried Spices & Seasonings
 cake flour	Cake Flour	Grains & Pasta	Grains & Pasta
 cake flour (low-gluten flour)	Cake Flour	Grains & Pasta	Grains & Pasta
@@ -252,8 +252,8 @@ cardamom pods, bashed	Cardamom Pods	Dried Spices & Seasonings	Dried Spices & Sea
 cardamom pods, seeds only	Cardamom Pods	Dried Spices & Seasonings	Dried Spices & Seasonings
 cardamom powder, levelled	Cardamom Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
 cardamom, for the marinade	Cardamom	Dried Spices & Seasonings	Dried Spices & Seasonings
-carom seeds (ajwain), optional	Carom Seeds	Other	Other
-carom seeds (ajwain), roughly crushed, optional	Carom Seeds	Other	Other
+carom seeds (ajwain), optional	Carom Seeds	Dried Spices & Seasonings	Dried Spices & Seasonings
+carom seeds (ajwain), roughly crushed, optional	Carom Seeds	Dried Spices & Seasonings	Dried Spices & Seasonings
 carrot	Carrot	Produce	Produce
 carrot, cut into thin strips	Carrot	Produce	Produce
 carrot, diced	Carrot	Produce	Produce
@@ -303,15 +303,15 @@ celery stalks, cut into 1-inch pieces	Celery Stalks	Produce	Produce
 celery stalks, diced	Celery Stalks	Produce	Produce
 celery stick	Celery Stick	Produce	Produce
 celery sticks	Celery Sticks	Produce	Produce
-chaat masala	Chaat Masala	Other	Other
-chaat masala, optional	Chaat Masala	Other	Other
+chaat masala	Chaat Masala	Dried Spices & Seasonings	Dried Spices & Seasonings
+chaat masala, optional	Chaat Masala	Dried Spices & Seasonings	Dried Spices & Seasonings
 chai tea bag	Chai Tea Bag	Beverages	Beverages
-chana dal	Chana Dal	Other	Other
-chana dal (or yellow split peas)	Chana Dal	Other	Legumes & Pulses
-chana dal (split chickpeas)	Chana Dal	Other	Legumes & Pulses
-chana dal (yellow split peas)	Chana Dal	Other	Legumes & Pulses
-chana dal (yellow split peas), washed, soaked and drained	Chana Dal	Other	Legumes & Pulses
-chana dal, rinsed and drained	Chana Dal	Other	Other
+chana dal	Chana Dal	Legumes & Pulses	Legumes & Pulses
+chana dal (or yellow split peas)	Chana Dal	Legumes & Pulses	Legumes & Pulses
+chana dal (split chickpeas)	Chana Dal	Legumes & Pulses	Legumes & Pulses
+chana dal (yellow split peas)	Chana Dal	Legumes & Pulses	Legumes & Pulses
+chana dal (yellow split peas), washed, soaked and drained	Chana Dal	Legumes & Pulses	Legumes & Pulses
+chana dal, rinsed and drained	Chana Dal	Legumes & Pulses	Legumes & Pulses
 cheddar, shredded, plus extra for topping	Cheddar	Dairy & Eggs	Dairy & Eggs
 cheese, grated	Cheese	Dairy & Eggs	Dairy & Eggs
 chestnut mushrooms, sliced	Chestnut Mushrooms	Nuts & Seeds	Nuts & Seeds
@@ -392,17 +392,17 @@ chinese sesame paste or natural peanut butter	Chinese Sesame Paste Or Natural Pe
 chinese yam, optional	Chinese Yam	Produce	Produce
 chives	Chives	Produce	Produce
 chives, chopped	Chives	Produce	Produce
-chocolate bar, chopped	Chocolate Bar	Other	Other
-chocolate chips	Chocolate Chips	Other	Other
+chocolate bar, chopped	Chocolate Bar	Baking Supplies	Baking Supplies
+chocolate chips	Chocolate Chips	Baking Supplies	Baking Supplies
 chocolate chips or chopped chocolate	Chocolate Chips Or Chopped Chocolate	Other	Other
 chocolate chips or chunks	Chocolate Chips Or Chunks	Other	Other
 chocolate hazelnut spread	Chocolate Hazelnut Spread	Nuts & Seeds	Nuts & Seeds
 chocolate sandwich cookies, such as oreos	Chocolate Sandwich Cookies	Bakery	Bakery
 chocolate sprinkles or chips, optional	Chocolate Sprinkles Or Chips	Other	Other
-chocolate sprinkles, to decorate	Chocolate Sprinkles	Other	Other
-chocolate, any kind	Chocolate	Other	Other
-chocolate, for the ganache	Chocolate	Other	Other
-chocolate, melted, for the buttercream	Chocolate	Other	Other
+chocolate sprinkles, to decorate	Chocolate Sprinkles	Baking Supplies	Baking Supplies
+chocolate, any kind	Chocolate	Baking Supplies	Baking Supplies
+chocolate, for the ganache	Chocolate	Baking Supplies	Baking Supplies
+chocolate, melted, for the buttercream	Chocolate	Baking Supplies	Baking Supplies
 chopped chives	Chives	Produce	Produce
 chopped coriander	Coriander	Dried Spices & Seasonings	Dried Spices & Seasonings
 chopped dill	Dill	Herbs & Fresh Spices	Herbs & Fresh Spices
@@ -543,9 +543,9 @@ corn oil	Corn Oil	Oils & Fats	Oils & Fats
 corn starch	Corn Starch	Baking Supplies	Baking Supplies
 corn starch, for the filling	Corn Starch	Baking Supplies	Baking Supplies
 corn, canned, frozen or fresh	Corn	Produce	Canned & Jarred
-cornflakes	Cornflakes	Other	Other
-cornflour	Cornflour	Other	Other
-cornflour, for thickening	Cornflour	Other	Other
+cornflakes	Cornflakes	Grains & Pasta	Grains & Pasta
+cornflour	Cornflour	Baking Supplies	Baking Supplies
+cornflour, for thickening	Cornflour	Baking Supplies	Baking Supplies
 cornstarch	Cornstarch	Baking Supplies	Baking Supplies
 cornstarch mixed with 1 tbsp cold water	Cornstarch Mixed With 1 Cold Water	Beverages	Beverages
 cornstarch or potato starch	Cornstarch Or Potato Starch	Produce	Produce
@@ -570,7 +570,7 @@ cream cheese, chilled	Cream Cheese	Dairy & Eggs	Dairy & Eggs
 cream cheese, room temperature	Cream Cheese	Dairy & Eggs	Dairy & Eggs
 cream of tartar	Cream Of Tartar	Dairy & Eggs	Dairy & Eggs
 cream, very cold	Cream	Dairy & Eggs	Dairy & Eggs
-creole seasoning	Creole Seasoning	Other	Other
+creole seasoning	Creole Seasoning	Dried Spices & Seasonings	Dried Spices & Seasonings
 crispy fried onions, optional	Crispy Fried Onions	Produce	Produce
 crispy fried onions, to garnish	Crispy Fried Onions	Produce	Produce
 crunchy peanut butter	Crunchy Peanut Butter	Legumes & Pulses	Legumes & Pulses
@@ -612,15 +612,15 @@ daikon radish, peeled and coarsely grated	Daikon Radish	Produce	Produce
 dairy-free sour cream, to serve, optional	Dairy-Free Sour Cream	Dairy & Eggs	Dairy & Eggs
 dark brown muscovado sugar	Dark Brown Muscovado Sugar	Sweeteners	Sweeteners
 dark brown sugar	Dark Brown Sugar	Sweeteners	Sweeteners
-dark chocolate	Dark Chocolate	Other	Other
-dark chocolate (70%), melted, or nutella	Dark Chocolate	Other	Nuts & Seeds
-dark chocolate chips	Dark Chocolate Chips	Other	Other
-dark chocolate pieces	Dark Chocolate Pieces	Other	Other
-dark chocolate, chopped	Dark Chocolate	Other	Other
-dark chocolate, chopped, for the glaze	Dark Chocolate	Other	Other
-dark chocolate, chopped, for the mousse	Dark Chocolate	Other	Other
+dark chocolate	Dark Chocolate	Baking Supplies	Baking Supplies
+dark chocolate (70%), melted, or nutella	Dark Chocolate	Baking Supplies	Nuts & Seeds
+dark chocolate chips	Dark Chocolate Chips	Baking Supplies	Baking Supplies
+dark chocolate pieces	Dark Chocolate Pieces	Baking Supplies	Baking Supplies
+dark chocolate, chopped	Dark Chocolate	Baking Supplies	Baking Supplies
+dark chocolate, chopped, for the glaze	Dark Chocolate	Baking Supplies	Baking Supplies
+dark chocolate, chopped, for the mousse	Dark Chocolate	Baking Supplies	Baking Supplies
 dark cocoa powder	Dark Cocoa Powder	Baking Supplies	Baking Supplies
-dark cooking chocolate (70-75%), finely chopped	Dark Cooking Chocolate	Other	Other
+dark cooking chocolate (70-75%), finely chopped	Dark Cooking Chocolate	Baking Supplies	Baking Supplies
 dark or semi-sweet chocolate	Dark Or Semi-Sweet Chocolate	Other	Other
 dark soy sauce	Dark Soy Sauce	Sauces & Condiments	Sauces & Condiments
 dark soy sauce, for the marinade	Dark Soy Sauce	Sauces & Condiments	Sauces & Condiments
@@ -638,7 +638,7 @@ diced tomatoes (14.5 oz)	Tomatoes	Produce	Produce
 diced tomatoes with chiles (400g)	Tomatoes With Chiles	Produce	Produce
 dijon mustard	Dijon Mustard	Sauces & Condiments	Sauces & Condiments
 dill weed, dried	Dill Weed	Herbs & Fresh Spices	Herbs & Fresh Spices
-doubanjiang	Doubanjiang	Other	Other
+doubanjiang	Doubanjiang	Sauces & Condiments	Sauces & Condiments
 double cream	Double Cream	Dairy & Eggs	Dairy & Eggs
 double cream, for the ganache	Double Cream	Dairy & Eggs	Dairy & Eggs
 dried basil	Dried Basil	Dried Spices & Seasonings	Dried Spices & Seasonings
@@ -716,7 +716,7 @@ english cucumber	English Cucumber	Produce	Produce
 english cucumber, cut into matchsticks	English Cucumber	Produce	Produce
 enoki mushrooms	Enoki Mushrooms	Produce	Produce
 espresso or strong coffee, cooled	Espresso Or Strong Coffee	Beverages	Beverages
-espresso powder, or 1 tsp coffee powder	Espresso Powder	Other	Beverages
+espresso powder, or 1 tsp coffee powder	Espresso Powder	Beverages	Beverages
 evaporated milk	Evaporated Milk	Dairy & Eggs	Dairy & Eggs
 evaporated milk, chilled	Evaporated Milk	Dairy & Eggs	Dairy & Eggs
 evaporated milk, or evaporated coconut milk	Evaporated Milk	Dairy & Eggs	Dairy & Eggs
@@ -728,7 +728,7 @@ extra virgin olive oil or avocado oil	Olive Oil	Oils & Fats	Oils & Fats
 extra virgin olive oil, for the dressing	Olive Oil	Oils & Fats	Oils & Fats
 extra-firm or firm tofu, diced	Extra-Firm Or Firm Tofu	Legumes & Pulses	Legumes & Pulses
 extra-firm tofu	Extra-Firm Tofu	Legumes & Pulses	Legumes & Pulses
-fajita spice	Fajita Spice	Other	Other
+fajita spice	Fajita Spice	Dried Spices & Seasonings	Dried Spices & Seasonings
 fast-action dried yeast	Fast-Action Dried Yeast	Baking Supplies	Baking Supplies
 fast-action dried yeast (2 sachets)	Fast-Action Dried Yeast	Baking Supplies	Baking Supplies
 fed liquid levain (from above)	Fed Liquid Levain	Other	Other
@@ -763,9 +763,9 @@ firm white fish (cod, halibut or tilapia), patted dry and cut into 2-3 inch piec
 fish pie mix (with smoked haddock)	Fish Pie Mix	Bakery	Bakery
 fish sauce	Fish Sauce	Sauces & Condiments	Sauces & Condiments
 fish sauce, plus more to taste	Fish Sauce	Sauces & Condiments	Sauces & Condiments
-five spice powder	Five Spice Powder	Other	Other
-five spice powder, for the meat	Five Spice Powder	Other	Other
-five spice powder, for the sauce	Five Spice Powder	Other	Other
+five spice powder	Five Spice Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
+five spice powder, for the meat	Five Spice Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
+five spice powder, for the sauce	Five Spice Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
 flaked almonds, lightly crushed and toasted	Flaked Almonds	Nuts & Seeds	Nuts & Seeds
 flaky salt	Flaky Salt	Dried Spices & Seasonings	Dried Spices & Seasonings
 flaky salt, optional	Flaky Salt	Dried Spices & Seasonings	Dried Spices & Seasonings
@@ -779,7 +779,7 @@ flavourless oil, for proving	Flavourless Oil	Oils & Fats	Oils & Fats
 flour	Flour	Grains & Pasta	Grains & Pasta
 flour tortillas	Flour Tortillas	Grains & Pasta	Grains & Pasta
 fresh basil leaves, torn, to garnish	Basil Leaves	Herbs & Fresh Spices	Herbs & Fresh Spices
-fresh berries, to serve	Berries	Other	Other
+fresh berries, to serve	Berries	Produce	Other
 fresh chilli or chilli sauce, sliced	Chilli Or Chilli Sauce	Sauces & Condiments	Sauces & Condiments
 fresh chilli peppers, cut into chunks	Chilli Peppers	Produce	Produce
 fresh chives, diced, optional	Chives	Produce	Produce
@@ -797,17 +797,17 @@ fresh coriander, to serve	Coriander	Dried Spices & Seasonings	Dried Spices & Sea
 fresh curry leaves, removed from stem	Curry Leaves	Herbs & Fresh Spices	Herbs & Fresh Spices
 fresh egg noodles	Egg Noodles	Grains & Pasta	Grains & Pasta
 fresh garlic, for the marinade	Garlic	Produce	Produce
-fresh ginger	Ginger	Other	Herbs & Fresh Spices
-fresh ginger, 1/4-inch piece, minced	Ginger	Other	Herbs & Fresh Spices
-fresh ginger, 5cm piece	Ginger	Other	Herbs & Fresh Spices
-fresh ginger, crushed or very finely chopped	Ginger	Other	Herbs & Fresh Spices
-fresh ginger, finely sliced	Ginger	Other	Herbs & Fresh Spices
-fresh ginger, grated	Ginger	Other	Herbs & Fresh Spices
-fresh ginger, grated (or 0.5 tsp dried ginger)	Ginger	Other	Herbs & Fresh Spices
-fresh ginger, peeled and grated	Ginger	Other	Herbs & Fresh Spices
-fresh ginger, peeled and minced	Ginger	Other	Herbs & Fresh Spices
-fresh ginger, peeled and thinly sliced	Ginger	Other	Herbs & Fresh Spices
-fresh ginger, piece, peeled and chopped	Ginger	Other	Herbs & Fresh Spices
+fresh ginger	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+fresh ginger, 1/4-inch piece, minced	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+fresh ginger, 5cm piece	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+fresh ginger, crushed or very finely chopped	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+fresh ginger, finely sliced	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+fresh ginger, grated	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+fresh ginger, grated (or 0.5 tsp dried ginger)	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+fresh ginger, peeled and grated	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+fresh ginger, peeled and minced	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+fresh ginger, peeled and thinly sliced	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+fresh ginger, piece, peeled and chopped	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
 fresh grapefruit juice	Grapefruit Juice	Beverages	Beverages
 fresh grated coconut	Coconut	Produce	Produce
 fresh green beans, cut in thirds	Green Beans	Produce	Produce
@@ -922,45 +922,45 @@ ghee	Ghee	Oils & Fats	Oils & Fats
 ghee or butter	Ghee Or Butter	Oils & Fats	Oils & Fats
 ghee or oil, for the tadka, optional	Ghee Or Oil	Oils & Fats	Oils & Fats
 ghee, to finish	Ghee	Oils & Fats	Oils & Fats
-ginger	Ginger	Other	Other
+ginger	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
 ginger garlic paste	Ginger Garlic Paste	Sauces & Condiments	Sauces & Condiments
 ginger paste	Ginger Paste	Sauces & Condiments	Sauces & Condiments
 ginger powder	Ginger Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
-ginger, 1 inch piece, julienned	Ginger	Other	Other
-ginger, 1-inch piece, chopped or julienned	Ginger	Other	Other
-ginger, 1-inch piece, finely chopped	Ginger	Other	Other
-ginger, 1/2 inch piece, grated	Ginger	Other	Other
-ginger, 1/2-inch piece	Ginger	Other	Other
-ginger, 1/2-inch piece, crushed	Ginger	Other	Other
-ginger, 1/2-inch piece, peeled	Ginger	Other	Other
-ginger, 2 inch piece, chopped	Ginger	Other	Other
-ginger, chopped	Ginger	Other	Other
-ginger, crushed	Ginger	Other	Other
-ginger, cut into pieces	Ginger	Other	Other
-ginger, cut into small triangles	Ginger	Other	Other
-ginger, finely chopped	Ginger	Other	Other
-ginger, finely grated	Ginger	Other	Other
-ginger, finely minced	Ginger	Other	Other
-ginger, freshly grated	Ginger	Other	Other
-ginger, grated	Ginger	Other	Other
-ginger, julienned	Ginger	Other	Other
-ginger, julienned, to garnish	Ginger	Other	Other
-ginger, minced	Ginger	Other	Other
-ginger, minced, heaped	Ginger	Other	Other
-ginger, minced, heaped, for the tarka	Ginger	Other	Other
-ginger, peeled	Ginger	Other	Other
-ginger, peeled and crushed	Ginger	Other	Other
-ginger, peeled and grated	Ginger	Other	Other
-ginger, peeled and minced	Ginger	Other	Other
-ginger, peeled and roughly chopped	Ginger	Other	Other
-ginger, peeled and roughly chopped (inch piece)	Ginger	Other	Other
-ginger, peeled and sliced	Ginger	Other	Other
-ginger, roughly chopped	Ginger	Other	Other
-ginger, shredded	Ginger	Other	Other
-ginger, sliced	Ginger	Other	Other
-ginger, sliced into strips	Ginger	Other	Other
-ginger, thinly sliced	Ginger	Other	Other
-ginger, unpeeled, cut into long strips	Ginger	Other	Other
+ginger, 1 inch piece, julienned	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, 1-inch piece, chopped or julienned	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, 1-inch piece, finely chopped	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, 1/2 inch piece, grated	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, 1/2-inch piece	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, 1/2-inch piece, crushed	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, 1/2-inch piece, peeled	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, 2 inch piece, chopped	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, chopped	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, crushed	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, cut into pieces	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, cut into small triangles	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, finely chopped	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, finely grated	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, finely minced	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, freshly grated	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, grated	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, julienned	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, julienned, to garnish	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, minced	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, minced, heaped	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, minced, heaped, for the tarka	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, peeled	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, peeled and crushed	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, peeled and grated	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, peeled and minced	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, peeled and roughly chopped	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, peeled and roughly chopped (inch piece)	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, peeled and sliced	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, roughly chopped	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, shredded	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, sliced	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, sliced into strips	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, thinly sliced	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+ginger, unpeeled, cut into long strips	Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
 ginger-garlic paste	Ginger-Garlic Paste	Sauces & Condiments	Sauces & Condiments
 glutinous rice flour	Glutinous Rice Flour	Grains & Pasta	Grains & Pasta
 glutinous rice flour, divided	Glutinous Rice Flour	Grains & Pasta	Grains & Pasta
@@ -1084,10 +1084,10 @@ ground cinnamon, for the curry spices	Ground Cinnamon	Dried Spices & Seasonings	
 ground cinnamon, optional	Ground Cinnamon	Dried Spices & Seasonings	Dried Spices & Seasonings
 ground coriander	Ground Coriander	Dried Spices & Seasonings	Dried Spices & Seasonings
 ground cumin	Ground Cumin	Dried Spices & Seasonings	Dried Spices & Seasonings
-ground flaxseed	Ground Flaxseed	Other	Other
-ground ginger	Ground Ginger	Other	Other
+ground flaxseed	Ground Flaxseed	Nuts & Seeds	Nuts & Seeds
+ground ginger	Ground Ginger	Dried Spices & Seasonings	Dried Spices & Seasonings
 ground lamb or ground beef	Ground Lamb Or Ground Beef	Meat	Meat
-ground meat	Ground Meat	Other	Other
+ground meat	Ground Meat	Meat	Meat
 ground nutmeg	Ground Nutmeg	Dried Spices & Seasonings	Dried Spices & Seasonings
 ground pistachios, to dust	Ground Pistachios	Nuts & Seeds	Nuts & Seeds
 ground pork (or chicken, turkey, beef or minced shrimp)	Ground Pork	Meat	Meat
@@ -1161,8 +1161,8 @@ instant coffee, optional	Instant Coffee	Beverages	Beverages
 instant coffee, such as nescafé	Instant Coffee	Beverages	Beverages
 instant dried yeast	Instant Dried Yeast	Baking Supplies	Baking Supplies
 instant dry yeast	Instant Dry Yeast	Baking Supplies	Baking Supplies
-instant espresso	Instant Espresso	Other	Other
-instant espresso powder	Instant Espresso Powder	Other	Other
+instant espresso	Instant Espresso	Beverages	Beverages
+instant espresso powder	Instant Espresso Powder	Beverages	Beverages
 instant yeast	Instant Yeast	Baking Supplies	Baking Supplies
 italian green pepper, diced	Italian Green Pepper	Produce	Produce
 italian seasoning	Italian Seasoning	Dried Spices & Seasonings	Dried Spices & Seasonings
@@ -1182,19 +1182,19 @@ jalapeños, sliced, to serve, optional	Jalapeños	Produce	Produce
 japanese curry powder	Japanese Curry Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
 jasmine rice	Jasmine Rice	Grains & Pasta	Grains & Pasta
 jasmine rice, to serve	Jasmine Rice	Grains & Pasta	Grains & Pasta
-jollof seasoning	Jollof Seasoning	Other	Other
-joshinko (rice flour)	Joshinko	Other	Grains & Pasta
+jollof seasoning	Jollof Seasoning	Dried Spices & Seasonings	Dried Spices & Seasonings
+joshinko (rice flour)	Joshinko	Grains & Pasta	Grains & Pasta
 jujube dates	Jujube Dates	Produce	Produce
 jumbo oats	Jumbo Oats	Grains & Pasta	Grains & Pasta
 jumbo shrimp	Shrimp	Seafood	Seafood
 jumbo shrimp or prawns, peeled, tail on (about 12)	Shrimp	Seafood	Seafood
-kalonji (nigella seeds)	Kalonji	Other	Dried Spices & Seasonings
+kalonji (nigella seeds)	Kalonji	Dried Spices & Seasonings	Dried Spices & Seasonings
 kansui, optional	Kansui	Other	Other
 kashmiri chili powder	Chili Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
 kashmiri chilli powder	Kashmiri Chilli Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
 kashmiri chilli powder or paprika	Kashmiri Chilli Powder Or Paprika	Dried Spices & Seasonings	Dried Spices & Seasonings
 kashmiri red chilli powder	Kashmiri Red Chilli Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
-kasuri methi (dried fenugreek leaves), optional	Kasuri Methi	Other	Dried Spices & Seasonings
+kasuri methi (dried fenugreek leaves), optional	Kasuri Methi	Dried Spices & Seasonings	Dried Spices & Seasonings
 katsuobushi (bonito flakes), about 4 loosely packed cups	Katsuobushi	Other	Other
 kaya jam	Kaya Jam	Other	Other
 ketchup	Ketchup	Sauces & Condiments	Sauces & Condiments
@@ -1277,9 +1277,9 @@ large white onion, finely chopped	White Onion	Produce	Produce
 large yellow bell pepper, cut into 1/2-inch slices	Large Yellow Bell Pepper	Produce	Produce
 large yellow onion, cut into eighths	Yellow Onion	Produce	Produce
 large yellow onions, thinly sliced	Yellow Onions	Produce	Produce
-lauki (approx. 1.5 lb), peeled and cut into 2-inch pieces	Lauki	Other	Other
+lauki (approx. 1.5 lb), peeled and cut into 2-inch pieces	Lauki	Produce	Produce
 laziza biryani mix packet	Laziza Biryani Mix Packet	Other	Other
-leafy greens (spinach, bok choy or choy sum)	Leafy Greens	Other	Produce
+leafy greens (spinach, bok choy or choy sum)	Leafy Greens	Produce	Produce
 lean ground beef	Lean Ground Beef	Meat	Meat
 lean minced beef	Ground Beef	Meat	Meat
 leek	Leek	Produce	Produce
@@ -1363,11 +1363,11 @@ lukewarm water, approximately	Lukewarm Water	Beverages	Beverages
 lukewarm water, for dipping the rice paper	Lukewarm Water	Beverages	Beverages
 lychee juice	Lychee Juice	Beverages	Beverages
 lye water (kansui)	Lye Water	Beverages	Beverages
-maash dal (split urad lentils)	Maash Dal	Other	Legumes & Pulses
+maash dal (split urad lentils)	Maash Dal	Legumes & Pulses	Legumes & Pulses
 macadamia nuts, roughly chopped (or hazelnuts or white chocolate chips)	Macadamia Nuts	Nuts & Seeds	Nuts & Seeds
 macaroni	Macaroni	Grains & Pasta	Grains & Pasta
 maggi cubes (or chicken powder)	Maggi Cubes	Other	Poultry
-maida (plain flour)	Maida	Other	Grains & Pasta
+maida (plain flour)	Maida	Grains & Pasta	Grains & Pasta
 makrut lime leaves	Makrut Lime Leaves	Produce	Produce
 mandarin juice, from the can	Mandarin Juice	Beverages	Beverages
 mango, peeled and diced	Mango	Produce	Produce
@@ -1377,18 +1377,18 @@ maple syrup, to serve	Maple Syrup	Sweeteners	Sweeteners
 maple syrup, to serve, optional	Maple Syrup	Sweeteners	Sweeteners
 margarine	Margarine	Oils & Fats	Oils & Fats
 mascarpone cheese, slightly cooler than room temperature	Mascarpone Cheese	Dairy & Eggs	Dairy & Eggs
-masoor dal (red lentils)	Masoor Dal	Other	Legumes & Pulses
-masoor dal (red split lentils)	Masoor Dal	Other	Legumes & Pulses
-matcha	Matcha	Other	Other
+masoor dal (red lentils)	Masoor Dal	Legumes & Pulses	Legumes & Pulses
+masoor dal (red split lentils)	Masoor Dal	Legumes & Pulses	Legumes & Pulses
+matcha	Matcha	Beverages	Beverages
 matcha green tea powder, heaped	Matcha Green Tea Powder	Beverages	Beverages
 matcha lil bucks (sprouted buckwheat), plus more for topping	Matcha Lil Bucks	Other	Other
-matcha powder	Matcha Powder	Other	Other
-matcha powder (3–5 g)	Matcha Powder	Other	Other
-matcha powder, for colouring, optional	Matcha Powder	Other	Other
-matcha, for dusting	Matcha	Other	Other
-matcha, sifted	Matcha	Other	Other
+matcha powder	Matcha Powder	Beverages	Beverages
+matcha powder (3–5 g)	Matcha Powder	Beverages	Beverages
+matcha powder, for colouring, optional	Matcha Powder	Beverages	Beverages
+matcha, for dusting	Matcha	Beverages	Beverages
+matcha, sifted	Matcha	Beverages	Beverages
 mayonnaise	Mayonnaise	Sauces & Condiments	Sauces & Condiments
-meat masala	Meat Masala	Other	Other
+meat masala	Meat Masala	Dried Spices & Seasonings	Dried Spices & Seasonings
 medium bay leaf	Bay Leaf	Herbs & Fresh Spices	Herbs & Fresh Spices
 medium carrot	Carrot	Produce	Produce
 medium carrot, cut into chunks	Carrot	Produce	Produce
@@ -1475,9 +1475,9 @@ minced garlic	Garlic	Produce	Produce
 minced lamb or beef	Ground Lamb Or Beef	Meat	Meat
 minced pork	Ground Pork	Meat	Meat
 mini bell peppers	Mini Bell Peppers	Produce	Produce
-mini chocolate chips	Mini Chocolate Chips	Other	Other
+mini chocolate chips	Mini Chocolate Chips	Baking Supplies	Baking Supplies
 mini corn on the cob, husks and silk removed, frozen	Mini Corn On The Cob	Produce	Frozen
-mini semi-sweet chocolate chips	Mini Semi-Sweet Chocolate Chips	Other	Other
+mini semi-sweet chocolate chips	Mini Semi-Sweet Chocolate Chips	Baking Supplies	Baking Supplies
 mint	Mint	Herbs & Fresh Spices	Herbs & Fresh Spices
 mint chutney, optional	Mint Chutney	Herbs & Fresh Spices	Herbs & Fresh Spices
 mint leaves	Mint Leaves	Herbs & Fresh Spices	Herbs & Fresh Spices
@@ -1491,20 +1491,20 @@ mint raita or tamarind chutney, to serve	Mint Raita Or Tamarind Chutney	Herbs & 
 mint sauce	Mint Sauce	Sauces & Condiments	Sauces & Condiments
 mint, optional	Mint	Herbs & Fresh Spices	Herbs & Fresh Spices
 mint-coriander chutney or yogurt	Mint-Coriander Chutney Or Yogurt	Herbs & Fresh Spices	Herbs & Fresh Spices
-mirin	Mirin	Other	Other
+mirin	Mirin	Sauces & Condiments	Sauces & Condiments
 mirin or apple cider vinegar	Mirin Or Apple Cider Vinegar	Sauces & Condiments	Sauces & Condiments
 miso paste (2–3 tbsp), white, yellow or red	Miso Paste	Sauces & Condiments	Sauces & Condiments
 mix masala	Mix Masala	Other	Other
-mixed berries	Mixed Berries	Other	Other
-mixed berries, to serve, optional	Mixed Berries	Other	Other
+mixed berries	Mixed Berries	Produce	Produce
+mixed berries, to serve, optional	Mixed Berries	Produce	Produce
 mixed herbs	Mixed Herbs	Other	Other
 mixed italian herbs, dried	Mixed Italian Herbs	Other	Other
 mixed mushrooms	Mixed Mushrooms	Produce	Produce
 mixed nuts and dried fruit	Mixed Nuts And Dried Fruit	Other	Other
-mixed nuts, roughly chopped	Mixed Nuts	Other	Other
-mixed nuts, such as hazelnuts, almonds and walnuts	Mixed Nuts	Other	Nuts & Seeds
-mixed seeds (pepitas, sunflower, sesame, poppy), up to	Mixed Seeds	Other	Nuts & Seeds
-mochiko (sweet rice flour)	Mochiko	Other	Grains & Pasta
+mixed nuts, roughly chopped	Mixed Nuts	Nuts & Seeds	Nuts & Seeds
+mixed nuts, such as hazelnuts, almonds and walnuts	Mixed Nuts	Nuts & Seeds	Nuts & Seeds
+mixed seeds (pepitas, sunflower, sesame, poppy), up to	Mixed Seeds	Nuts & Seeds	Nuts & Seeds
+mochiko (sweet rice flour)	Mochiko	Grains & Pasta	Grains & Pasta
 monin matcha concentrate	Monin Matcha Concentrate	Other	Other
 mozzarella or cheddar, grated	Mozzarella Or Cheddar	Dairy & Eggs	Dairy & Eggs
 mung bean sprouts, washed and drained	Mung Bean Sprouts	Legumes & Pulses	Legumes & Pulses
@@ -1639,13 +1639,13 @@ packs golden oatmeal, for the filling	Golden Oatmeal	Grains & Pasta	Grains & Pas
 palm sugar, finely chopped (or brown or coconut sugar)	Palm Sugar	Sweeteners	Sweeteners
 palm sugar, finely chopped, or light brown sugar	Palm Sugar	Sweeteners	Sweeteners
 panch phoron spice mix	Panch Phoron Spice Mix	Other	Other
-pandan leaf, broken into pieces	Pandan Leaf	Other	Other
-pandan leaves	Pandan Leaves	Other	Other
-pandan leaves, cut into 3 inch pieces	Pandan Leaves	Other	Other
+pandan leaf, broken into pieces	Pandan Leaf	Herbs & Fresh Spices	Herbs & Fresh Spices
+pandan leaves	Pandan Leaves	Herbs & Fresh Spices	Herbs & Fresh Spices
+pandan leaves, cut into 3 inch pieces	Pandan Leaves	Herbs & Fresh Spices	Herbs & Fresh Spices
 pandan or ube extract, cacao or black sesame powder, optional	Pandan Or Ube Extract	Other	Nuts & Seeds
-panko breadcrumbs	Panko Breadcrumbs	Other	Other
-panko breadcrumbs, unseasoned	Panko Breadcrumbs	Other	Other
-pappardelle, tagliatelle or polenta, to serve	Pappardelle	Other	Grains & Pasta
+panko breadcrumbs	Panko Breadcrumbs	Grains & Pasta	Grains & Pasta
+panko breadcrumbs, unseasoned	Panko Breadcrumbs	Grains & Pasta	Grains & Pasta
+pappardelle, tagliatelle or polenta, to serve	Pappardelle	Grains & Pasta	Grains & Pasta
 paprika	Paprika	Dried Spices & Seasonings	Dried Spices & Seasonings
 paprika or kashmiri chili powder, optional	Chili Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
 paprika, for the marinade	Paprika	Dried Spices & Seasonings	Dried Spices & Seasonings
@@ -1673,13 +1673,13 @@ peeled potatoes, diced	Potatoes	Produce	Produce
 peeled potatoes, roughly chopped	Potatoes	Produce	Produce
 penne, cooked (enough for 4)	Penne	Grains & Pasta	Grains & Pasta
 pepper	Pepper	Dried Spices & Seasonings	Dried Spices & Seasonings
-peri peri seasoning	Peri Peri Seasoning	Other	Other
+peri peri seasoning	Peri Peri Seasoning	Dried Spices & Seasonings	Dried Spices & Seasonings
 persian cucumbers, diced	Persian Cucumbers	Produce	Produce
 pickled gherkins, finely chopped, optional	Pickled Gherkins	Canned & Jarred	Canned & Jarred
 pickles, finely diced	Pickles	Produce	Produce
 pickles, to serve	Pickles	Produce	Produce
 piece cassia cinnamon	Piece Cassia Cinnamon	Dried Spices & Seasonings	Dried Spices & Seasonings
-piece ginger, 1 inch, finely chopped	Piece Ginger	Other	Other
+piece ginger, 1 inch, finely chopped	Piece Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
 pieces codonopsis root (dang shen)	Codonopsis Root	Other	Other
 pine nuts	Pine Nuts	Nuts & Seeds	Nuts & Seeds
 pistachio nuts, ground	Pistachio Nuts	Nuts & Seeds	Nuts & Seeds
@@ -1954,8 +1954,8 @@ self raising flour, plus 1 tsp for the raisins	Self Raising Flour	Grains & Pasta
 self-raising flour	Self-Raising Flour	Grains & Pasta	Grains & Pasta
 self-raising flour, plus 1 tsp for dusting	Self-Raising Flour	Grains & Pasta	Grains & Pasta
 semi-skimmed milk	Semi-Skimmed Milk	Dairy & Eggs	Dairy & Eggs
-semi-sweet chocolate chips	Semi-Sweet Chocolate Chips	Other	Other
-semisweet chocolate, chopped	Semisweet Chocolate	Other	Other
+semi-sweet chocolate chips	Semi-Sweet Chocolate Chips	Baking Supplies	Baking Supplies
+semisweet chocolate, chopped	Semisweet Chocolate	Baking Supplies	Baking Supplies
 serrano pepper or green chili, minced	Serrano Pepper Or Green Chili	Produce	Produce
 serrano pepper or green chilli, minced	Serrano Pepper Or Green Chilli	Produce	Produce
 serrano pepper, chopped or sliced lengthwise	Serrano Pepper	Produce	Produce
@@ -1990,7 +1990,7 @@ shaoxing wine, for the sauce	Shaoxing Wine	Beverages	Beverages
 shaved chocolate, to serve	Shaved Chocolate	Other	Other
 shiitake mushrooms	Shiitake Mushrooms	Produce	Produce
 shiitake or wood ear mushrooms, finely chopped	Shiitake Or Wood Ear Mushrooms	Produce	Produce
-shiratamako (glutinous rice flour)	Shiratamako	Other	Grains & Pasta
+shiratamako (glutinous rice flour)	Shiratamako	Grains & Pasta	Grains & Pasta
 shredded cheese, optional	Cheese	Dairy & Eggs	Dairy & Eggs
 shredded chicken, leftover curry chicken or rotisserie, heaped	Chicken	Poultry	Poultry
 shredded coconut	Coconut	Produce	Produce
@@ -2102,7 +2102,7 @@ spinach	Spinach	Produce	Produce
 spinach or peas, optional	Spinach Or Peas	Produce	Produce
 spinach, finely chopped	Spinach	Produce	Produce
 spinach, roughly chopped	Spinach	Produce	Produce
-split moong dal	Split Moong Dal	Other	Other
+split moong dal	Split Moong Dal	Legumes & Pulses	Legumes & Pulses
 split red lentils, rinsed	Split Red Lentils	Legumes & Pulses	Legumes & Pulses
 spring onion, chopped	Spring Onion	Produce	Produce
 spring onion, cut into sections, to garnish	Spring Onion	Produce	Produce
@@ -2127,7 +2127,7 @@ sriracha, optional	Sriracha	Sauces & Condiments	Sauces & Condiments
 sriracha, or to taste	Sriracha	Sauces & Condiments	Sauces & Condiments
 star anise	Star Anise	Dried Spices & Seasonings	Dried Spices & Seasonings
 steamed green beans, to serve	Steamed Green Beans	Produce	Produce
-stew meat	Stew Meat	Other	Other
+stew meat	Stew Meat	Meat	Meat
 stewing beef	Stewing Beef	Meat	Meat
 stock	Stock	Sauces & Condiments	Sauces & Condiments
 store-bought fish balls	Store-Bought Fish Balls	Seafood	Seafood
@@ -2170,7 +2170,7 @@ sumac	Sumac	Dried Spices & Seasonings	Dried Spices & Seasonings
 sunflower oil	Sunflower Oil	Oils & Fats	Oils & Fats
 sunflower or corn oil	Sunflower Or Corn Oil	Oils & Fats	Oils & Fats
 suryaa roasted curry powder	Suryaa Roasted Curry Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
-swede, cubed, optional	Swede	Other	Other
+swede, cubed, optional	Swede	Produce	Produce
 sweet bean sauce, or hoisin sauce	Sweet Bean Sauce	Sauces & Condiments	Sauces & Condiments
 sweet chilli sauce	Sweet Chilli Sauce	Sauces & Condiments	Sauces & Condiments
 sweet paprika	Sweet Paprika	Dried Spices & Seasonings	Dried Spices & Seasonings
@@ -2195,8 +2195,8 @@ tamarind water (from a lime-sized ball, soaked)	Tamarind Water	Beverages	Beverag
 tandoori masala powder	Tandoori Masala Powder	Dried Spices & Seasonings	Dried Spices & Seasonings
 tapioca flour	Tapioca Flour	Grains & Pasta	Grains & Pasta
 tapioca or corn starch, mixed with 3 tsp water	Tapioca Or Corn Starch	Baking Supplies	Baking Supplies
-tapioca pearls (boba)	Tapioca Pearls	Other	Other
-tapioca starch	Tapioca Starch	Other	Other
+tapioca pearls (boba)	Tapioca Pearls	Baking Supplies	Baking Supplies
+tapioca starch	Tapioca Starch	Baking Supplies	Baking Supplies
 tartar or remoulade sauce, optional	Tartar Or Remoulade Sauce	Sauces & Condiments	Sauces & Condiments
 thai basil leaves	Thai Basil Leaves	Herbs & Fresh Spices	Herbs & Fresh Spices
 thai basil, minced, to serve	Thai Basil	Herbs & Fresh Spices	Herbs & Fresh Spices
@@ -2208,12 +2208,12 @@ thai or serrano green chilli, thinly sliced	Thai Or Serrano Green Chilli	Produce
 thai tea leaves, or black tea leaves	Thai Tea Leaves	Beverages	Beverages
 thick chow mein noodles	Thick Chow Mein Noodles	Grains & Pasta	Grains & Pasta
 thick plain yoghurt or curd	Thick Plain Yoghurt Or Curd	Dairy & Eggs	Dairy & Eggs
-thick poha (flattened rice)	Thick Poha	Other	Grains & Pasta
+thick poha (flattened rice)	Thick Poha	Grains & Pasta	Grains & Pasta
 thin-cut minute steak, thinly sliced into strips	Thin-Cut Minute Steak	Meat	Meat
-thumb of ginger, minced	Thumb Of Ginger	Other	Other
-thumb-sized piece ginger, smashed	Thumb-Sized Ginger	Other	Other
-thumb-sized piece of ginger, peeled and cut into matchsticks	Thumb-Sized Of Ginger	Other	Other
-thumb-sized piece of ginger, peeled and finely grated	Thumb-Sized Of Ginger	Other	Other
+thumb of ginger, minced	Thumb Of Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+thumb-sized piece ginger, smashed	Thumb-Sized Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+thumb-sized piece of ginger, peeled and cut into matchsticks	Thumb-Sized Of Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
+thumb-sized piece of ginger, peeled and finely grated	Thumb-Sized Of Ginger	Herbs & Fresh Spices	Herbs & Fresh Spices
 thyme	Thyme	Herbs & Fresh Spices	Herbs & Fresh Spices
 tikka curry paste	Tikka Curry Paste	Sauces & Condiments	Sauces & Condiments
 tin chopped tomatoes	Tin Chopped Tomatoes	Canned & Jarred	Canned & Jarred
@@ -2284,9 +2284,9 @@ unsweetened corn kernels	Unsweetened Corn Kernels	Produce	Produce
 unsweetened hot coffee (1 tsp instant coffee in hot water or milk)	Unsweetened Hot Coffee	Beverages	Beverages
 unsweetened plant-based milk	Unsweetened Plant-Based Milk	Dairy & Eggs	Dairy & Eggs
 unsweetened soy milk	Unsweetened Soy Milk	Dairy & Eggs	Dairy & Eggs
-vanilla	Vanilla	Other	Other
+vanilla	Vanilla	Baking Supplies	Baking Supplies
 vanilla bean paste	Vanilla Bean Paste	Baking Supplies	Baking Supplies
-vanilla essence	Vanilla Essence	Other	Other
+vanilla essence	Vanilla Essence	Baking Supplies	Baking Supplies
 vanilla extract	Vanilla Extract	Baking Supplies	Baking Supplies
 vanilla extract or mashed banana, optional	Vanilla Extract Or Mashed Banana	Baking Supplies	Baking Supplies
 vanilla extract, for the cake	Vanilla Extract	Baking Supplies	Baking Supplies
@@ -2295,11 +2295,11 @@ vanilla extract, for the frosting	Vanilla Extract	Baking Supplies	Baking Supplie
 vanilla extract, for the glaze	Vanilla Extract	Baking Supplies	Baking Supplies
 vanilla extract, for the ice cream	Vanilla Extract	Baking Supplies	Baking Supplies
 vanilla extract, for the mousse	Vanilla Extract	Baking Supplies	Baking Supplies
-vanilla flavouring	Vanilla Flavouring	Other	Other
+vanilla flavouring	Vanilla Flavouring	Baking Supplies	Baking Supplies
 vanilla ice cream	Vanilla Ice Cream	Frozen	Frozen
 vanilla ice cream (scoops)	Vanilla Ice Cream	Frozen	Frozen
 vanilla paste or extract	Vanilla Paste Or Extract	Other	Other
-vanilla, for the glaze	Vanilla	Other	Other
+vanilla, for the glaze	Vanilla	Baking Supplies	Baking Supplies
 veg gelatin (agar agar), for the dark chocolate mousse	Veg Gelatin	Baking Supplies	Baking Supplies
 veg gelatin (agar agar), for the glaze	Veg Gelatin	Baking Supplies	Baking Supplies
 veg gelatin (agar agar), for the white chocolate mousse	Veg Gelatin	Baking Supplies	Baking Supplies
@@ -2386,8 +2386,8 @@ water, room temperature	Water	Beverages	Beverages
 water, room temperature, plus more as needed	Water	Beverages	Beverages
 water, to cook the vegetables	Water	Beverages	Beverages
 wheat flour, for dusting	Wheat Flour	Grains & Pasta	Grains & Pasta
-wheat starch (or cornstarch/tapioca starch), for the filling	Wheat Starch	Other	Baking Supplies
-wheat starch (or cornstarch/tapioca starch), for the skin	Wheat Starch	Other	Baking Supplies
+wheat starch (or cornstarch/tapioca starch), for the filling	Wheat Starch	Baking Supplies	Baking Supplies
+wheat starch (or cornstarch/tapioca starch), for the skin	Wheat Starch	Baking Supplies	Baking Supplies
 whipped cream from a can, to serve, optional	Whipped Cream From A Can	Dairy & Eggs	Dairy & Eggs
 whipped cream, to garnish	Whipped Cream	Dairy & Eggs	Dairy & Eggs
 whipped cream, to serve	Whipped Cream	Dairy & Eggs	Dairy & Eggs
@@ -2397,7 +2397,7 @@ whipping cream, for decorating	Whipping Cream	Dairy & Eggs	Dairy & Eggs
 whipping cream, for frosting	Whipping Cream	Dairy & Eggs	Dairy & Eggs
 whipping cream, for the strawberry cream	Whipping Cream	Dairy & Eggs	Dairy & Eggs
 white bread, soaked in some milk	White Bread	Bakery	Bakery
-white chocolate, chopped	White Chocolate	Other	Other
+white chocolate, chopped	White Chocolate	Baking Supplies	Baking Supplies
 white flour	White Flour	Grains & Pasta	Grains & Pasta
 white granulated sugar	White Granulated Sugar	Sweeteners	Sweeteners
 white granulated sugar, for the dipping sauce	White Granulated Sugar	Sweeteners	Sweeteners
@@ -2441,7 +2441,7 @@ whole milk, plus extra for glazing	Whole Milk	Dairy & Eggs	Dairy & Eggs
 whole milk, plus more as needed	Whole Milk	Dairy & Eggs	Dairy & Eggs
 whole milk, room temperature	Whole Milk	Dairy & Eggs	Dairy & Eggs
 whole or 2% milk	Whole Or 2% Milk	Dairy & Eggs	Dairy & Eggs
-whole skinless urad dal (black lentils)	Whole Skinless Urad Dal	Other	Legumes & Pulses
+whole skinless urad dal (black lentils)	Whole Skinless Urad Dal	Legumes & Pulses	Legumes & Pulses
 whole wheat flour	Whole Wheat Flour	Grains & Pasta	Grains & Pasta
 whole wheat flour (atta)	Whole Wheat Flour	Grains & Pasta	Grains & Pasta
 whole white fish (1-1.3kg), or 2 white fish fillets	Whole White Fish	Seafood	Seafood

@@ -327,6 +327,7 @@
 		A5C1E7E13101005B00D42810 /* SeasoningLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C1E7E03101005B00D42810 /* SeasoningLine.swift */; };
 		AADE3C51643F3844D3BDB723 /* DryStock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53D6CCBFD8B1A3257503A243 /* DryStock.swift */; };
 		F7A3C1E24A5B005B00D42810 /* JarredPreserve.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A3C1E14A5B005B00D42810 /* JarredPreserve.swift */; };
+		A1B7E0024C10005B00D42810 /* PlainFoodAisle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B7E0014C10005B00D42810 /* PlainFoodAisle.swift */; };
 		F3B7D8FE3070009200991908 /* RecipeShoppingListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D8FD3070009200991908 /* RecipeShoppingListTests.swift */; };
 		F3B7D9013070054400991908 /* CookingStreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D9003070054400991908 /* CookingStreak.swift */; };
 		F3B7D9033070055100991908 /* CookingStreakManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D9023070055100991908 /* CookingStreakManager.swift */; };
@@ -627,6 +628,7 @@
 		F3E9D268304CA252008BF231 /* IngredientWordMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D267304CA252008BF231 /* IngredientWordMatcher.swift */; };
 		E1A5F0010000000000000A02 /* EnglishPlural.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A5F0010000000000000A01 /* EnglishPlural.swift */; };
 		E1A5F0010000000000000A04 /* EnglishPluralTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A5F0010000000000000A03 /* EnglishPluralTests.swift */; };
+		A1B7E0044C10005B00D42810 /* PlainFoodAisleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B7E0034C10005B00D42810 /* PlainFoodAisleTests.swift */; };
 		F3E9D26A304CA25C008BF231 /* IngredientWordMatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D269304CA25C008BF231 /* IngredientWordMatcherTests.swift */; };
 		F3E9D26C304CA265008BF231 /* CategoryClassifierWordBoundaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D26B304CA265008BF231 /* CategoryClassifierWordBoundaryTests.swift */; };
 		F3E9D26E304CA269008BF231 /* UnitConversionSolidsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E9D26D304CA269008BF231 /* UnitConversionSolidsTests.swift */; };
@@ -1074,6 +1076,7 @@
 		A5C1E7E03101005B00D42810 /* SeasoningLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasoningLine.swift; sourceTree = "<group>"; };
 		53D6CCBFD8B1A3257503A243 /* DryStock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DryStock.swift; sourceTree = "<group>"; };
 		F7A3C1E14A5B005B00D42810 /* JarredPreserve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JarredPreserve.swift; sourceTree = "<group>"; };
+		A1B7E0014C10005B00D42810 /* PlainFoodAisle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlainFoodAisle.swift; sourceTree = "<group>"; };
 		F3B7D8FD3070009200991908 /* RecipeShoppingListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeShoppingListTests.swift; sourceTree = "<group>"; };
 		F3B7D9003070054400991908 /* CookingStreak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStreak.swift; sourceTree = "<group>"; };
 		F3B7D9023070055100991908 /* CookingStreakManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookingStreakManager.swift; sourceTree = "<group>"; };
@@ -1366,6 +1369,7 @@
 		F3E9D267304CA252008BF231 /* IngredientWordMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientWordMatcher.swift; sourceTree = "<group>"; };
 		E1A5F0010000000000000A01 /* EnglishPlural.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnglishPlural.swift; sourceTree = "<group>"; };
 		E1A5F0010000000000000A03 /* EnglishPluralTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnglishPluralTests.swift; sourceTree = "<group>"; };
+		A1B7E0034C10005B00D42810 /* PlainFoodAisleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlainFoodAisleTests.swift; sourceTree = "<group>"; };
 		F3E9D269304CA25C008BF231 /* IngredientWordMatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientWordMatcherTests.swift; sourceTree = "<group>"; };
 		F3E9D26B304CA265008BF231 /* CategoryClassifierWordBoundaryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryClassifierWordBoundaryTests.swift; sourceTree = "<group>"; };
 		F3E9D26D304CA269008BF231 /* UnitConversionSolidsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitConversionSolidsTests.swift; sourceTree = "<group>"; };
@@ -2044,6 +2048,7 @@
 				A5C1E7E03101005B00D42810 /* SeasoningLine.swift */,
 				53D6CCBFD8B1A3257503A243 /* DryStock.swift */,
 				F7A3C1E14A5B005B00D42810 /* JarredPreserve.swift */,
+				A1B7E0014C10005B00D42810 /* PlainFoodAisle.swift */,
 				F3B7D9243079DCA300991908 /* RecipeImportStore.swift */,
 				F3AEF8A4309A3AD200A9C5E0 /* BundledRecipeCatalog.swift */,
 				0B6E32D35901662C9A176A34 /* LegacyBuiltIns.swift */,
@@ -2351,6 +2356,7 @@
 				F3E9D24E30487E0A008BF231 /* OnDeviceRecipeImportStatusTests.swift */,
 				F3E9D269304CA25C008BF231 /* IngredientWordMatcherTests.swift */,
 				E1A5F0010000000000000A03 /* EnglishPluralTests.swift */,
+				A1B7E0034C10005B00D42810 /* PlainFoodAisleTests.swift */,
 				F3E9D26B304CA265008BF231 /* CategoryClassifierWordBoundaryTests.swift */,
 				F3E9D26D304CA269008BF231 /* UnitConversionSolidsTests.swift */,
 				F3E9D271304D75B9008BF231 /* ISO8601DurationTests.swift */,
@@ -3078,6 +3084,7 @@
 				A5C1E7E13101005B00D42810 /* SeasoningLine.swift in Sources */,
 				AADE3C51643F3844D3BDB723 /* DryStock.swift in Sources */,
 				F7A3C1E24A5B005B00D42810 /* JarredPreserve.swift in Sources */,
+				A1B7E0024C10005B00D42810 /* PlainFoodAisle.swift in Sources */,
 				F3E9D1BC30457DE4008BF231 /* PersistenceController+Database.swift in Sources */,
 				0941BE84B024D313914B4BB7 /* StoreBackup.swift in Sources */,
 				192C09692D9ACC566FEAED3E /* CloudSyncStore.swift in Sources */,
@@ -3601,6 +3608,7 @@
 				F3E9D26E304CA269008BF231 /* UnitConversionSolidsTests.swift in Sources */,
 				F3E9D26A304CA25C008BF231 /* IngredientWordMatcherTests.swift in Sources */,
 				E1A5F0010000000000000A04 /* EnglishPluralTests.swift in Sources */,
+				A1B7E0044C10005B00D42810 /* PlainFoodAisleTests.swift in Sources */,
 				F3D4055A3056439C0076834D /* SeedRecipeProviderTests.swift in Sources */,
 				F3D40562305855180076834D /* BadgeTriggerIntegrationTests.swift in Sources */,
 				F3D04F32306033FF005A930D /* TextRecipeParserOCRTests.swift in Sources */,

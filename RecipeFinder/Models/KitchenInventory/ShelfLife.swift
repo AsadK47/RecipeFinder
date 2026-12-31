@@ -195,6 +195,8 @@ struct ShelfLife: Sendable {
         "boneless", "skinless", "unsalted", "salted", "extra", "virgin", "baby", "red", "yellow", "bell",
         // Forms of the food, not the food: "garlic cloves", "coriander leaves", "salmon fillet", "lasagne sheets".
         "clove", "cloves", "leaf", "leaves", "fillet", "fillets", "sheet", "sheets",
+        // How much of it: "thumb of ginger", "2 cm piece ginger".
+        "cm", "inch", "knob", "piece", "sized", "thumb",
     ]
 
     /// Aisles of fresh food (`CategoryClassifier`).
