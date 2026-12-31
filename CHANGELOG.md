@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Garlic and spices by the gram make the list beside other foods · 0f41bb98
+- For you: "15g ginger, 15g garlic" now puts both on Groceries, each with its own amount, and so do spices by weight, as in "10g ginger, 5g ground cinnamon".
+- Behind the build: we compared the old and new code on more than 10,000 ingredient lines, and a review caught powdered and black garlic hiding the foods beside them before it shipped.
+
 ## 2026-12-31 · An inch of ginger makes the list beside other foods · 164495e8
 - For you: "1 tsp ground cumin, 1 inch ginger, peeled and grated" now puts Ground Cumin and 1 inch of Ginger on Groceries, and so does ginger by the gram, piece, slice, thumb or centimetre, wherever it stands on the line.
 - Behind the build: we compared the old and new code on 4,195 ingredient lines, and a review caught dried ginger being listed as fresh before it shipped.

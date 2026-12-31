@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-31 (20:35 run) Inbox 🟡 Foods with no aisle (cn), two weighed foods where the second is dropped: `agent/two-weighed-foods`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -17,17 +16,13 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
-**Done 2026-12-31 (19:35 run):** ginger by the inch, piece, slice or weight lists beside other foods, landed 164495e8. Check main's Build & Test and TestFlight for 164495e8. Next free: (cn) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, two weighed foods where the second is dropped ("15g ginger, 15g garlic"). Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+**Done 2026-12-31 (20:35 run):** garlic and spices by weight list beside other foods, landed 0f41bb98. Check main's Build & Test and TestFlight for 0f41bb98. Next free: (cs) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, amounts after the name ("garlic 15g, ginger 15g" lists the garlic alone), with (cl), its near twin. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+
+**Done 2026-12-31 (19:35 run):** ginger by the inch, piece, slice or weight lists beside other foods, landed 164495e8. Check main's Build & Test and TestFlight for 164495e8. (cn) is done, see above.
 
 **Done 2026-12-31 (18:35 run):** a chopped herb, or fresh, grated or crushed ginger, after a dried or ground food lists as fresh, landed 556937c9. Check main's Build & Test and TestFlight for 556937c9. (ca) is done, see above.
 
-**Done 2026-12-31 (17:35 run):** dried oregano, coriander, turmeric and named chillies list apart from the fresh ones on the same line, landed d5a6fe7b. Check main's Build & Test and TestFlight for d5a6fe7b. (bu) is done, see above.
-
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
-- **Weighed garlic and spices beside another food** (cn, `agent/two-weighed-foods`): `SeasoningLine.units` had no weights for them, so the
-  whole line stayed one food. Garlic also takes the inch, as `GarlicClove` counts it. A weighed spice lists as it does alone; rejected: passing
-  "ground" on to it, which made "5g cumin (whole)" Ground Cumin (challenger). **Pre-mortem:** (1) garlic bread, paste or powder lists as garlic →
-  `weighedFoodOfAnotherKindIsNotThePlainOne`; (2) a split drops "(dried)" and buys fresh → same table; (3) a bundled line moves → snapshot.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing
