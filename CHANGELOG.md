@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Two edits of one early recipe both count in a backup · 8529b1f5
+- For you: restore a backup from the app's early builds in which you had edited two copies of the same built-in recipe, and the cooks, favourite, rating, plans and collections of both come back together.
+- Behind the build: we compared the old and new code on 2,500 made-up backups, which caught cooks being counted twice and a rewritten recipe being dropped before it shipped.
+
 ## 2026-12-31 · Ginger, dals and chocolate get their own aisle · 70b67b8b
 - For you: ginger, dals, chocolate, cornflour, breadcrumbs, matcha and more now sit in the aisle you'd find them in on Groceries, and chocolate chips get a use-by of a year At home.
 - Behind the build: 159 ingredient lines in the built-in recipes moved, and two reviews caught a cut piece of pumpkin being given 90 days before it shipped.
