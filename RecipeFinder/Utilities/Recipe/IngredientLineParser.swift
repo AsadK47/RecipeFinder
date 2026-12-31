@@ -38,10 +38,8 @@ enum IngredientLineParser {
         // 2b. "About 2 onions" is 2 onions; "about 70% dark chocolate" says which to buy, and "about 5cm piece ginger" its size.
         working = working.replacingOccurrences(of: "^" + NumberText.about + #"\s*(?=[./]?\d)(?!"# + sizeOrPercentage + ")", with: "", options: [.regularExpression, .caseInsensitive])
 
-        // 2c. "1 scant 1/2 cup" and "a scant 1/2 cup" as "1/2 scant cup", for step 7 to read like "1 scant cup". Not "half", which no step reads.
-        if saysHeaped(working) {
-            working = working.replacingOccurrences(of: "^" + heapedAmount(heapedNumber), with: "$2 $1 ", options: [.regularExpression, .caseInsensitive])
-        }
+        // 2c. "1 scant 1/2 cup" and "a scant 1/2 cup" as "1/2 scant cup", for step 7 to read like "1 scant cup".
+        working = withHeapWordAtItsSpoon(working)
 
         // 3. OCR fix: Vision reads a leading "1" as "I" ("I tablespoon ...").
         working = working.replacingOccurrences(of: #"^I(?=\s)"#, with: "1", options: .regularExpression)
@@ -514,15 +512,24 @@ enum IngredientLineParser {
     private static let beforeSpoon = "(?=(?:" + spellings(where: heapedUnits.contains) + #")(?:\.?\s+|/)\S)"#
     private static let heapedNumber: String = {
         let part = #"[\d\#(NumberText.fractionGlyphString)][\d.,/\#(NumberText.fractionGlyphString)]*"#
-        return part + #"(?:\s*(?:\s|[–—-]|\bto\b|\bor\b)\s*"# + part + ")*"
+        // A space matches one way alone, or a row of numbers takes seconds.
+        return part + #"(?:(?:\s*(?:[–—&-]|\b(?:to|or|and)\b)\s*|\s+)"# + part + ")*"
     }()
     private static let heapedNumberOrHalf = heapedNumber + #"|half(?:\s+(?:of\s+)?an?)?"#
+
+    /// "1/2 scant cup sugar" for a line that opens "scant 1/2 cup sugar". Not for "scant half a cup", as no step of `parse` reads the half.
+    private static func withHeapWordAtItsSpoon(_ line: String) -> String {
+        guard saysHeaped(line), let match = firstMatch("^" + heapedAmount(heapedNumber), in: line, caseInsensitive: true) else { return line }
+        // "Scant 2 cups to 2 1/2 cups" is one range, which the word would cut.
+        let amount = AmountRange.takingLargest(opening: match.group(2) + " " + match.remainder)
+        return amount.replacingOccurrences(of: "^(" + heapedNumber + #")\s*"# + beforeSpoon, with: "$1 \(match.group(1)) ", options: [.regularExpression, .caseInsensitive])
+    }
 
     /// The word before the number of its spoon or cup: "scant 1/2 " and "1 scant 1/2 " in "1 scant 1/2 cup sugar". Not in "2 scant 1/2
     /// cups", which are two halves.
     private static func heapedAmount(_ number: String) -> String {
-        let digit = #"[\d\#(NumberText.fractionGlyphString)]"#
-        return #"\b(?:(?<!"# + digit + #"\s)(?<![./,])(?:1|an?|one)\s+|(?<!"# + digit + #"\s))(?:very\s+)?("# + heapWords.joined(separator: "|") + #")\s+("#
+        let counted = #"(?<!(?:[\d\#(NumberText.fractionGlyphString)]|\b(?:two|three|four|five|six))\s)"#
+        return #"\b"# + counted + #"(?:(?<![./,])(?:1|an?|one)\s+)?(?:very\s+)?("# + heapWords.joined(separator: "|") + #")\s+("#
             + number + #")\s*"# + beforeSpoon
     }
 

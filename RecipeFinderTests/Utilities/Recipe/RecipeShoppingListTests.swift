@@ -2256,7 +2256,7 @@ import Foundation
     /// Only a spoon, cup or handful is heaped: the words say something else of any other food, and a choice is still one line.
     @Test("A heap word that isn't a spoon's leaves the line whole", arguments: [
         "salt, 1 heaped plate paprika", "salt, 1 level paprika", "1 heaped tsp cumin or 1 heaped tsp paprika",
-        "1 heaped tsp cumin and 1 heaped tsp plain flour", "salt, scant 2 plates paprika", "salt, 1 scant 1/2 paprika", "salt, 2 scant 1/2 cups sugar",
+        "1 heaped tsp cumin and 1 heaped tsp plain flour", "salt, 2 scant 1/2 cups sugar", "salt, two scant 1/2 cups sugar",
         "1 tsp cumin or scant 1/2 tsp paprika",
     ])
     func otherHeapWordsKeepTheLineWhole(line: String) {

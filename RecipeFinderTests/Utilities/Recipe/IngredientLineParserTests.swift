@@ -514,9 +514,18 @@ import Foundation
         ("salt, scant 1/2 cup sugar", 0, "", "", "salt, scant 1/2 cup sugar"), ("scant half cup sugar", 0, "", "", "scant half cup sugar"),
         ("2 scant 1/2 cups sugar", 2, "2", "", "scant 1/2 cups sugar"), ("scant 1 to 2 tsp cumin", 2, "2", "tsp", "cumin, scant"),
         ("sugar, 1 scant 1/2 cup", 0.5, "1/2", "cup", "sugar, scant"), ("milk, level 200ml", 200, "200", "ml", "milk, level"),
+        ("scant 2 cups to 2 1/2 cups flour", 2.5, "2 1/2", "cup", "flour, scant"), ("rounded 1 tsp or 2 tsp cumin", 2, "2", "tsp", "cumin, rounded"),
+        ("scant 1 and 1/2 cups flour", 1.5, "1 1/2", "cup", "flour, scant"),
     ] as [(String, Double, String, String, String)])
     func scantHalfCupIsHalfACup(line: String, quantity: Double, quantityText: String, unit: String, name: String) {
         #expect(IngredientLineParser.parse(line) == .init(quantity: quantity, quantityText: quantityText, unit: unit, name: name))
+    }
+
+    /// Each space between two numbers once matched two ways, so 20 of them took 8 s and every one more doubled it.
+    @Test("A row of numbers after a heap word reads at once", arguments: ["½", "1  "])
+    func rowOfNumbersReadsAtOnce(number: String) {
+        let line = "scant " + String(repeating: number, count: 20) + " plates"
+        #expect(ContinuousClock().measure { _ = IngredientLineParser.parse(line) } < .seconds(2))
     }
 
     @Test("A bare name with no quantity or unit is preserved")
