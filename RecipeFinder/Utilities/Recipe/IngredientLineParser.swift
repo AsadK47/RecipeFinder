@@ -185,7 +185,8 @@ enum IngredientLineParser {
         let note = #"(?=[^)]*\b"# + telling + #"\b)\s*"# + word + #"(?:[\s,/&]+"# + word + #")*\s*"#
         let beforeFood = #"^(\s*(?:\d[\d\s.,/–-]*(?:(?:"# + unitAlternatives + #")\.?\s+)?)?(?:of\s+)?)\(\s*("# + form + #")\s*\)\s+"#
             + #"(?=\p{L})(?!(?:of|"# + unitAlternatives + #")\b)"#
-        let kept = line
+        let told = fresh.isEmpty ? line : line.replacingOccurrences(of: freshNotDry, with: "(fresh)", options: options)
+        let kept = told
             .replacingOccurrences(of: #"\((?!"# + note + #"\))[^)]*\)"#, with: " ", options: options)
             .replacingOccurrences(of: beforeFood, with: "$1$2 ", options: options)
             // In the middle of a name it would cut the food short: "chicken (frozen) breasts".
@@ -226,6 +227,12 @@ enum IngredientLineParser {
     static func comparableName(_ name: String) -> String {
         withoutBrackets(name).replacingOccurrences(of: #"\s+(?=[,;])"#, with: "", options: .regularExpression).spacingCollapsed
     }
+
+    /// "(fresh, not dried)", which says no more than "(fresh)".
+    private static let freshNotDry: String = {
+        let not = #"not\s+(?:dried|dry|frozen)(?:\s+or\s+(?:dried|dry|frozen))?"#
+        return #"\(\s*(?:fresh[\s,;–-]+(?:(?:and|but)\s+)?"# + not + "|" + not + #"[\s,;–-]+(?:but\s+)?fresh)\s*\)"#
+    }()
 
     private static let soldAs = ["frozen", "dried", "canned", "tinned", "pickled"]
     /// What a bracket may add and still say how the food is sold.

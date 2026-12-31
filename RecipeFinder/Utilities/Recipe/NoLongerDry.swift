@@ -21,9 +21,9 @@ enum NoLongerDry {
     /// when dried will do ("fresh or dried noodles").
     static func freshPastaName(of ingredient: Ingredient, plainName: String) -> String? {
         let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
-        guard let written = parts.first, namesPasta(ingredient.name), !parts.contains(where: offersAnotherKind),
-              written.contains("fresh") || parts.dropFirst().contains(["fresh"]),
-              !IngredientWordMatcher.words(in: plainName.lowercased()).contains("fresh") else { return nil }
+        guard namesPasta(ingredient.name), !parts.contains(where: offersAnotherKind),
+              namesFreshPasta(ingredient.name) || parts.dropFirst().contains(["fresh"]),
+              !IngredientWordMatcher.words(in: plainName.lowercased()).prefix(while: { $0 != "or" }).contains("fresh") else { return nil }
         return "Fresh \(plainName)"
     }
 
@@ -32,17 +32,19 @@ enum NoLongerDry {
         part.first == "or" || part.indices.contains { otherKinds.contains(part[$0]) && ($0 == 0 || !["not", "patted"].contains(part[$0 - 1])) }
     }
 
-    /// "Fresh egg pasta", said before the comma.
+    /// "Fresh egg pasta", said before the comma, and of the first of "fresh tagliatelle or pappardelle": "egg noodles or fresh udon" may be the dry pack.
     static func namesFreshPasta(_ line: String) -> Bool {
-        namesPasta(line) && IngredientWordMatcher.words(in: line.lowercased().prefix { !",(".contains($0) }.description).contains("fresh")
+        namesPasta(line) && IngredientWordMatcher.words(in: line.lowercased().prefix { !",(".contains($0) }.description).prefix { $0 != "or" }.contains("fresh")
     }
 
-    /// Whether the food `line` opens with is pasta or noodles alone: not "spinach and pasta", whose "fresh" may be the spinach's, nor "prawns for the noodles".
+    /// Whether the food `line` opens with is pasta or noodles alone, or a choice of them: not "spinach and pasta", whose "fresh" may be the spinach's, nor "prawns for the noodles".
     static func namesPasta(_ line: String) -> Bool {
         let food = line.lowercased().prefix { !",(".contains($0) }
         guard !food.contains(where: { "&+/".contains($0) }) else { return false }
         let words = IngredientWordMatcher.words(in: String(food)).map(EnglishPlural.singular).prefix { !useOpeners.contains($0) }
-        return joiners.union(vegetables).isDisjoint(with: words) && words.last { !pastaPieces.contains($0) }.map(pastaNames.contains) == true
+        return joiners.union(vegetables).isDisjoint(with: words) && words.split(separator: "or", omittingEmptySubsequences: false).allSatisfy { choice in
+            choice.last { !pastaPieces.contains($0) }.map(pastaNames.contains) == true
+        }
     }
 
     /// Singular. What "for" introduces is another dish: "rice for egg fried rice".
@@ -63,7 +65,8 @@ enum NoLongerDry {
     private static func isFresh(_ words: [String]) -> Bool {
         // "Fresh raw noodles" are only not cooked yet, but raw rice is the dry one.
         let dry = namesRice(words) ? stillDry : stillDry.subtracting(["raw", "uncooked"])
-        return !fresh.isDisjoint(with: words) && packs.union(dry).union(["instant"]).isDisjoint(with: words)
+        // A fresh packet is the chilled one, but nothing in a tin is fresh.
+        return !fresh.isDisjoint(with: words) && packs.subtracting(["packet", "pouch"]).union(dry).union(["instant"]).isDisjoint(with: words)
     }
 
     /// "Rice" or "basmati", but not "rice noodles" or "rice vinegar".
@@ -88,8 +91,8 @@ enum NoLongerDry {
         (#"\bleft[\s-]over"#, "leftover"), (#"\b(?:home|hand)[\s-]?made\b|\bfreshly[\s-]made\b"#, "homemade"),
     ]
     private static let otherKinds: Set<String> = ["dried", "dry", "frozen", "instant"]
-    private static let joiners: Set<String> = ["and", "or", "with"]
-    private static let pastaPieces: Set<String> = ["nest", "ribbon", "rigate", "shape", "sheet", "shell", "tube"]
+    private static let joiners: Set<String> = ["and", "with"]
+    private static let pastaPieces: Set<String> = ["nest", "packet", "pouch", "ribbon", "rigate", "shape", "sheet", "shell", "tube"]
     /// What comes after is another dish or a condition: "fresh pasta if possible".
     private static let useOpeners: Set<String> = ["for", "if", "in", "on", "to"]
     /// Cut into noodles, and fresh already.
