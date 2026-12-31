@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · Garlic's amount after its name is moved before it, unless the cloves may be the spice (cw, cx, 34847cd6)
+`SeasoningLine.garlicThenMeasure` puts the measure first, as `gingerThenMeasure` does, so the rules for "2 cloves garlic" do the rest. In a bracket the cloves are always the garlic's. Between commas they are when a cut, an amount, "and" or nothing follows, and no whole spice (cinnamon, cardamom, star anise) is in the line: "salt, garlic, 2 cloves, pepper" stays unsplit, as an older test holds. A cut after the measure counts only when the clause ends there, or it's the next food's: "garlic, 10g chopped parsley". Rejected: adding bay leaf to the whole spices, since garlic and bay are in many of the same dishes; and a cap on garlic's weight.
+
 ## 2026-12-31 · An amount after ginger's name is moved before it (cs, cl, 58c69f2c)
 Only the root is measured by the inch, piece or weight, and the rules for "15g ginger" already said so, so `SeasoningLine.gingerThenMeasure` puts the measure first and those rules do the rest. The measure must end its clause: in "ginger, 15g garlic" it's the garlic's. The import drops brackets once a line splits, so "ginger (15g)" is saved as "15g ginger" and "ginger 15g (ground)" as "15g ginger ground". "Each" gives the amount to every food, so such a line stays as it was. A bracket of 1 to 9 g after ground spices with no other number between is what the spoonful weighs ("1 tsp ground cinnamon, nutmeg and ginger (5g)"), so the jar stays. Rejected: moving the kind of a ginger that opens the line, as "ginger paste, 2 cloves garlic" then lists the paste alone.
 

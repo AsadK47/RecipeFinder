@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Garlic keeps its amount when it comes after the name · 34847cd6
+- For you: "1 tsp salt, garlic, 2 cloves" now puts both on Groceries, with 2 cloves of garlic, and "ginger (2cm piece, peeled)" lists beside other foods too.
+- Behind the build: two reviews caught garlic taking the weight of the food after it, as in "garlic, 10g chopped parsley", before it shipped.
+
 ## 2026-12-31 · Ginger lists beside other foods when its amount comes last · 58c69f2c
 - For you: "garlic 15g, ginger 15g" now puts both on Groceries, each with its own amount, and so do "ginger, 2cm piece" and "ginger (15g)" beside other foods.
 - Behind the build: we compared the old and new code on thousands of ingredient lines, and two reviews caught ground ginger being listed as fresh before it shipped.
