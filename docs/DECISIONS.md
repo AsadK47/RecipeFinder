@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · "Scant 1/2 cup" is read as "1/2 scant cup" (an, 01e36054)
+`IngredientLineParser.withHeapWordAtItsSpoon` moves the word to its spoon before the number is read, so the rule for "1 scant cup" does the rest, and `withoutHeapWords` drops it where a line is split. "2 scant 1/2 cups" is left alone: two halves, which the list multiplies (`readingHeaped`). Replaces the rejection in the entry below: `IngredientLineParser.comparable` now reads a saved line as today's import would, so `RecipeDiff` and `OtherAppImportPlanner.key` don't take the new reading for a change; the word stays in the comparison, since "level" for "heaped" is one. Rejected: hiding the change for "salt, scant 1/2 cup sugar" too, as the older copy gave the sugar's half cup to the salt and the review sheet corrects it; reading "scant half cup", since the import reads no "half".
+
 ## 2026-12-31 · A joined food is split off only when none would be lost (ah, 5247953b)
 `SoldDried.foodsApart` reads ";" and "plus" as a comma, and "and", "&" and "+" when an amount follows, since "dried fruit and nut mix" is one food. If any joined part isn't a food the catalogue knows, or is a kind of the dried one ("dried fruit; 50g walnuts; sultanas"), the line is read as before: a long name still shows every food, a split would drop one. "Extra to serve" and "chopped" don't count as parts. Rejected: splitting at every "and"; letting any part that opens with "extra" through, which lost "extra Parmesan".
 

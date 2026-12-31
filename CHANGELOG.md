@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · A scant half cup is read as half a cup · 01e36054
+- For you: "1 scant 1/2 cup sugar" now imports as ½ cup, so it scales with your servings, and "salt, scant 1/2 cup sugar" puts both the salt and the sugar on Groceries.
+- Behind the build: we compared scant and plain amounts on 856 made-up ingredient lines, and a review caught a pattern that could freeze an import on a long row of numbers before it shipped.
+
 ## 2026-12-31 · Dried and fresh mint both make the list · 5247953b
 - For you: "2 tsp dried mint plus 2 tbsp fresh" now puts Dried Mint and Mint on Groceries, each in its own aisle, and so does a line joined by "and", "&" or a semicolon.
 - Behind the build: we compared the old and new code on 7,602 ingredient lines, and two reviews caught sultanas and extra Parmesan being dropped before it shipped.
