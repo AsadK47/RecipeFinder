@@ -96,6 +96,10 @@ enum SeasoningLine {
     private static let vegetableCuts: Set<String> = ["sliced", "diced", "halved", "quartered", "peeled", "minced", "softened"]
     /// Cuts of a fresh herb or root, not of the jar.
     private static let freshCuts: Set<String> = ["chopped", "grated", "minced", "sliced", "crushed", "peeled"]
+    /// The cuts nobody makes to what's in a jar. "Crushed" may be said of dried rosemary.
+    private static let neverDriedCuts = freshCuts.subtracting(["crushed"])
+    private static let herbCuts: Set<String> = ["chopped", "minced", "sliced"]
+    private static let ginger = "ginger"
     private static let joiners: Set<String> = ["and", "plus"]
 
     private static func listedName(_ food: String) -> String? {
@@ -113,7 +117,7 @@ enum SeasoningLine {
         guard opensWithJuice || lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
         // A comma between the foods splits them without this, and the rest of the reading is slow.
         guard !splittingMeasured || !hasCommaBetween(in: lowercased) else { return nil }
-        let unnoted = withAmountsAsOneWord(IngredientLineParser.withoutHeapWords(SaltAndPepper.withoutUse(lowercased)))
+        let unnoted = withAmountsAsOneWord(IngredientLineParser.withoutHeapWords(SaltAndPepper.withoutUse(withCutsBesideFood(lowercased, hasAmount: hasAmount))))
             .replacingOccurrences(of: aboutAmount, with: "", options: .regularExpression)
             .replacingOccurrences(of: doubledMeasure, with: "$1", options: .regularExpression)
             .replacingOccurrences(of: sharedPowder, with: "$1 $3 and $2 $3", options: .regularExpression)
@@ -136,8 +140,8 @@ enum SeasoningLine {
         var places: [String: Int] = [:], seasonings: [Food] = []
         var lead: Lead?
         for part in parts where !noteWords.isSuperset(of: part) && part != ["freshly", ground] {
-            // "1 tsp dried oregano and 2 tbsp chopped parsley", "1 tsp ground cumin and 1 tbsp grated ginger": with its own amount it may be fresh.
-            let isFresh = splittingMeasured && (lead?.kind == .herb || !freshCuts.isDisjoint(with: part))
+            // "1 tsp dried oregano, 2 tbsp chopped parsley". Joined by "and", its own amount is enough: "1 tsp dried oregano and 1 tbsp basil".
+            let isFresh = !neverDriedCuts.isDisjoint(with: part) || (splittingMeasured && (lead?.kind == .herb || !freshCuts.isDisjoint(with: part)))
             guard !(splittingMeasured && isPepperByWeight(part)), let food = food(in: part, after: isFresh ? nil : lead), let name = listedName(food.written) else { return nil }
             lead = food.lead ?? lead
             let key = IngredientNormalizer.sameFoodKey(name)
@@ -234,6 +238,30 @@ enum SeasoningLine {
         }
     }
 
+    /// `line` with the cut that follows a measured herb or ginger said beside it: "2 tbsp parsley, chopped", whose last clause is dropped as a
+    /// note. Without an amount the cut may be of every food before it: "dried basil, oregano and thyme, chopped".
+    private static func withCutsBesideFood(_ line: String, hasAmount: Bool) -> String {
+        guard neverDriedCuts.contains(where: line.contains) else { return line }
+        var clauses = line.components(separatedBy: ",")
+        for index in clauses.indices.dropLast() {
+            let note = IngredientWordMatcher.words(in: clauses[index + 1])
+            guard !neverDriedCuts.isDisjoint(with: note), noteWords.union(joiners).isSuperset(of: note) else { continue }
+            let foods = clauses[index].split { ";&+".contains($0) }.flatMap { IngredientWordMatcher.words(in: String($0)).split { joiners.contains($0) } }
+            // What says already which it is needs no cut to tell: "2 tsp dried mint, chopped". Fresh ginger does, or it isn't read at all.
+            guard let food = foods.last, let name = food.last, name == ginger || name == "coriander" || herbs.contains(name),
+                  freshCuts.union([dried, ground] + (name == ginger ? [] : ["fresh"])).isDisjoint(with: food),
+                  let cut = note.first(where: (name == ginger ? neverDriedCuts : herbCuts).contains),
+                  (index == 0 && foods.count == 1 && hasAmount) || food.contains(where: saysAmount) else { continue }
+            clauses[index] += " " + cut
+        }
+        return clauses.joined(separator: ",")
+    }
+
+    /// "2", "½", "a" or "two".
+    private static func saysAmount(_ word: String) -> Bool {
+        number(word) != nil || word.first?.isNumber == true || word == "half" || countingWords.contains(word)
+    }
+
     /// `parts` with "onion" after a kind that leaves it to the next: "1 red and 1 white onion". Not when the two share an amount
     /// ("1 kg red and white onions"): how much of each isn't said.
     private static func withBothOnions(_ parts: [[String]], hasAmount: Bool) -> [[String]] {
@@ -321,8 +349,11 @@ enum SeasoningLine {
                 word = lead.word
                 words.insert(lead.word, at: 0)
             }
-            // Fresh ginger is a root to buy, not a seasoning.
-            guard phrase != ["ginger"] || word == ground else { return nil }
+            // Ginger alone may be the root, a jar or a flavour; cut, it's the root, whose "fresh" says nothing of the spices after it.
+            if phrase == [ginger], word != ground {
+                guard word != dried, !neverDriedCuts.isDisjoint(with: others) else { return nil }
+                word = nil
+            }
             return (words.joined(separator: " "), said?.count, said?.unit ?? "", !part[start...].contains(where: isAmount), kind == .other ? nil : word.map { (kind == .soldGround ? .spice : kind, $0) })
         }
         return nil
