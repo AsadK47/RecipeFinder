@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-31 (03:35 run) *Foods with no aisle* (e) milk chocolate under Dairy & Eggs, and the chocolate names left under Other in (a): `agent/chocolate-names`.
 - 🚧 builder agent 2026-12-31 (02:35 run) *Foods with no aisle* (c) and (d): "2cm piece fresh ginger" lists as "Cm Fresh Ginger", "70% dark chocolate" as "% Dark Chocolate": `agent/measured-food-names`.
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
@@ -18,11 +17,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+**Done 2026-12-31 (03:35 run):** milk chocolate and every cut of chocolate file with the baking, landed efafdf72. Check main's Build & Test and TestFlight for efafdf72. `agent/measured-food-names` (02:35 run) was still in CI at 04:20 (Build & Test 52892457396): it changes `ShelfLife.swift` and the snapshot too, so rebase it on efafdf72 and run `tools/aisle-snapshot.py` before it lands. Next: the next user-visible 🟡 in `docs/INBOX-EDGES.md`; (n) of *Moving old built-ins* is one a cook could meet. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+
 **Done 2026-12-31 (01:35 run):** a second edited copy of an old built-in leaves its cooks, favourite, rating and plans in a restore, landed 8529b1f5. Check main's Build & Test and TestFlight for 8529b1f5. Next: whatever the 02:35 run hasn't claimed; (c) and (d) of *Foods with no aisle* in `docs/INBOX-EDGES.md` look like its claim, so take (e) there or the next user-visible 🟡; (n) of *Moving old built-ins* is the one left there a cook could meet. For backup rules, compare old and new code on random backups after the last edit too: it caught a review's suggested fix losing plans. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
 **Done 2026-12-31 (00:35 run):** ginger, dals, chocolate and other common foods left Other, landed 70b67b8b. Check main's Build & Test and TestFlight for 70b67b8b (59d6c92c's run on main was cancelled; 1e816edb's, which contains it, is green). Next: (c) and (d) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, wrong names a cook sees in bundled recipes ("Cm Fresh Ginger", "% Dark Chocolate"), then (e); (j) of *Moving old built-ins* is the 01:35 run's. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
-
-**Done 2026-12-31 (23:35 run):** broth by the jar, reserved broth and bouillon file with the sauces, and plain stock marked homemade says so, landed 1e816edb. Check main's Build & Test and TestFlight for 59d6c92c and 1e816edb. Next: the next user-visible 🟡 in `docs/INBOX-EDGES.md`; of *Moving old built-ins*, (j) is the one a cook could meet; of *Seasoning lines*, (ffffffff) to (jjjjjjjj) are new. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
