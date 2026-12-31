@@ -124,6 +124,7 @@ import Foundation
         ("dried ginger, garlic powder", "", ["Dried Ginger", "Garlic Powder"]), ("thyme, dried, salt", "tsp", ["Dried Thyme", "Salt"]),
         ("dried ginger, cloves", "g", ["Dried Ginger", "Cloves"]), ("dried mint, and 2 tbsp fresh", "tsp", ["Dried Mint", "Mint"]),
         ("ground ginger, 1 tbsp fresh", "tsp", ["Ground Ginger", "Ginger"]),
+        ("dried mint plus 2 tbsp fresh", "tsp", ["Dried Mint", "Mint"]),
     ] as [(String, String, [String])])
     func addIngredients_foodBesideDried(written: String, unit: String, listed: [String]) {
         let manager = makeManager()
