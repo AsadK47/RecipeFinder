@@ -27,7 +27,7 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - **Ginger by the inch** (2026-12-31, `agent/ginger-by-the-inch`): a measure only the root has (inch, piece, slice, weight, cm, thumb, knob) has "fresh" said
   for it before the line splits, so the fresh-root rules of (bu) apply and no new rule tells root from jar. Amounts match what each lists as alone:
   "1 inch piece" 1 inch, "1-inch piece" and "2cm piece" 1. Rejected: reading any uncut "ginger" as the root ("1 tsp cumin, ginger" may be the jar).
-  **Pre-mortem:** (1) paste, powder, biscuits or "or garlic" list as the root → `otherMeasuredGingerKeepsTheLine`; (2) a line loses a food it listed →
+  **Pre-mortem:** (1) paste, powder, biscuits or "or garlic" list as the root → `otherMeasuredGingerIsNotTheRoot`; (2) a line loses a food it listed →
   old and new code over 1,422 ginger lines; (3) the amount goes to the food before → `measuredGingerAfterAnotherFoodListsAsTheRoot`, from `parse`.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already

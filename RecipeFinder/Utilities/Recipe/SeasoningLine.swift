@@ -88,18 +88,18 @@ enum SeasoningLine {
     /// Ginger measured as only the root is, with "fresh" said for it, so it isn't taken for the jar. The size of a piece isn't how many
     /// ("2cm piece ginger" is 1), as `PieceSize` reads it on a line of its own.
     private static let rootMeasures: [(pattern: String, fresh: String)] = {
-        let number = #"[\d\#(NumberText.fractionGlyphString)][\d\#(NumberText.fractionGlyphString).]*"#
+        let number = #"(?:[\d\#(NumberText.fractionGlyphString)][\d\#(NumberText.fractionGlyphString)\#(decimalMark).]*|an?\b)"#
         let size = #"(?:small|medium|large|big)"#, piece = #"(?:pieces?|knobs?|thumbs?|chunks?)"#
-        let root = #"\s+(?:of\s+)?(?:fresh\s+)?(?=(?:peeled\s+)?(?:root\s+)?ginger\b)"#
+        let root = #"\s+(?:of\s+)?(?:fresh\s+)?(?=(?:peeled\s+)?(?:root\s+)?ginger\b(?!\#(SoldDried.jarAside)))"#
         let start = #"(?<![\w.\#(NumberText.fractionGlyphString)])"#
         // "1 inch piece" is an inch, as the import reads it, and "1-inch piece" one piece.
         let length = number + #"(?:[\s-]*(?:[cm]m|in|["”″])|-\s*inch(?:es)?)"#
         return [
             (start + #"(?:(?:1|an?)\s+)?(?:\#(size)\s+)?\#(length)(?:\s*/\s*\#(length))?[\s-]*\#(piece)\#(root)"#, "1 fresh "),
-            (start + #"\#(number)\s*[cm]m\#(root)"#, "1 fresh "),
-            (start + #"(?:\#(size)\s+)?(?:thumb|knob)(?:s|[\s-]*sized?)?(?:\s+\#(piece))?\#(root)"#, "fresh "),
+            (start + #"\#(number)\s*(?:[cm]m|["”″])\#(root)"#, "1 fresh "),
+            (start + #"(?:\#(size)\s+)?(?:thumb|knob|chunk)(?:s|[\s-]*sized?)?(?:\s+\#(piece))?\#(root)"#, "fresh "),
             (start + #"\#(size)\s+\#(piece)\#(root)"#, "fresh "),
-            (start + #"(\#(number)\s*inch(?:es)?)\s+\#(piece)\#(root)"#, "$1 fresh "),
+            (start + #"(\#(number)\s*(?:inch(?:es)?|\#(weightWords)))\s+\#(piece)\#(root)"#, "$1 fresh "),
             (start + #"(\#(number)[\s-]*(?:inch(?:es)?|pieces?|slices?|\#(weightWords)))\#(root)"#, "$1 fresh "),
         ]
     }()

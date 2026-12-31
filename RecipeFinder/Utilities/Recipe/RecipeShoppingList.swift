@@ -423,6 +423,21 @@ enum SoldDried {
     /// What only the root is, said after its note.
     private static let rootWords: Set<String> = ["fresh", "inch", "paste", "peeled", "piece"]
 
+    /// A bracket after ginger that says it's the jar: "(dried)", "(finely ground)", "(dried and ground)".
+    static let jarAside = #"\s*\((?=[^)]*\b(?:dried|dry|ground|powder(?:ed)?)\b)(?:\s*\b(?:finely|and|dried|dry|ground|powder(?:ed)?)\b)+\s*\)"#
+
+    /// "5g dried ginger" for "5g ginger (dried)", so a line of several foods can lose its brackets and still say which ginger to buy.
+    /// A spoonful is ground, as `gingerName` reads it.
+    static func sayingJarBeforeGinger(_ line: String) -> String {
+        let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
+        guard line.range(of: #"\bginger"# + jarAside, options: options) != nil else { return line }
+        let ginger = #"(?<!\b(?:fresh|peeled|grated|chopped|minced|sliced|crushed)\s)\bginger"#
+        return line
+            .replacingOccurrences(of: ginger + #"(?=\s*\([^)]*\b(?:ground|powder))"# + jarAside, with: "ground ginger", options: options)
+            .replacingOccurrences(of: #"(\b(?:tsp|teaspoons?|tbsp|tablespoons?)\.?\s+(?:of\s+)?)ginger"# + jarAside, with: "$1ground ginger", options: options)
+            .replacingOccurrences(of: ginger + jarAside, with: "dried ginger", options: options)
+    }
+
     /// "Ginger (ground)" or "(ground) ginger", with no other bracket, which may be about another food: "cumin (ground), ginger".
     static func isGingerGroundByAside(_ line: String) -> Bool {
         line.filter { $0 == "(" }.count == 1
@@ -830,10 +845,10 @@ enum PieceSize {
         return ingredient.renamed("piece of " + name[size.upperBound...])
     }
 
-    /// Whether `written` opens with ginger measured as only the root is, by its unit or by the size `removed` took from `saved`: said to
-    /// be fresh, it can be told from the jar in a line of several foods.
+    /// Whether `written` opens with ginger measured as only the root is, by its unit or by the size `removed` took from `saved`: the
+    /// caller then says "fresh", so a line of several foods doesn't take it for the jar.
     static func isRootGinger(_ written: Ingredient, savedAs saved: Ingredient) -> Bool {
-        guard written.name.range(of: #"^(?:peeled\s+)?ginger\b"#, options: [.regularExpression, .caseInsensitive]) != nil else { return false }
+        guard written.name.range(of: #"^(?:peeled\s+)?ginger\b(?!\#(SoldDried.jarAside))"#, options: [.regularExpression, .caseInsensitive]) != nil else { return false }
         return SeasoningLine.gingerUnits.contains(RecipeShoppingList.canonicalUnitKey(written.unit))
             || withNumberInName(saved).writtenName.trimmed.range(of: ofGinger, options: [.regularExpression, .caseInsensitive]) != nil
     }
