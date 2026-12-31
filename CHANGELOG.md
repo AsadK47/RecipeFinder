@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Dried and fresh mint both make the list · 5247953b
+- For you: "2 tsp dried mint plus 2 tbsp fresh" now puts Dried Mint and Mint on Groceries, each in its own aisle, and so does a line joined by "and", "&" or a semicolon.
+- Behind the build: we compared the old and new code on 7,602 ingredient lines, and two reviews caught sultanas and extra Parmesan being dropped before it shipped.
+
 ## 2026-12-31 · Every heaped spoonful reaches the list · e0621d3c
 - For you: "1 heaped tsp cumin, 1 heaped tsp paprika" now puts both Cumin and Paprika on Groceries, and "salt and 1 heaped tsp pepper" lists the salt and the pepper.
 - Behind the build: the new checks failed on the old code first, and a second reviewer compared old and new on all 7,225 built-in ingredient lines without one changing.

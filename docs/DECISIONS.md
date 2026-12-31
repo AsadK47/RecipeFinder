@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · A joined food is split off only when none would be lost (ah, 5247953b)
+`SoldDried.foodsApart` reads ";" and "plus" as a comma, and "and", "&" and "+" when an amount follows, since "dried fruit and nut mix" is one food. If any joined part isn't a food the catalogue knows, or is a kind of the dried one ("dried fruit; 50g walnuts; sultanas"), the line is read as before: a long name still shows every food, a split would drop one. "Extra to serve" and "chopped" don't count as parts. Rejected: splitting at every "and"; letting any part that opens with "extra" through, which lost "extra Parmesan".
+
 ## 2026-12-31 · How full a spoon is goes before a line is split (pp, e0621d3c)
 `IngredientLineParser.withoutHeapWords` takes "heaped" and its kind out where `SeasoningLine` and the salt and pepper pair look for several foods, so a heaped line splits as a plain one does. That includes a plain line's gap: once it splits, "thyme (dried)" lists as Thyme (a test holds it for "salt, thyme (dried), pepper"); accepted, since the second food was lost before. Rejected: reading "scant 1/2 cup" too, as the import then stores such a line differently and a saved recipe could look changed (AGENT_LESSONS 124), Inbox (an).
 

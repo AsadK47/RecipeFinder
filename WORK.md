@@ -5,7 +5,6 @@ Short handoff only (20 KB cap, `tools/handoff-size.py`): done work lives in BACK
 up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 
 ## In progress (open threads only)
-- 🚧 builder agent 2026-12-31 13:35 run: *Foods with no aisle* (ah), dried and fresh joined by "plus", "&" or ";" with no comma → `agent/dried-plus-fresh`
 - 🚧 builder agent 2026-12-16 Data safety 4/4 Recently deleted: `agent/recently-deleted-v2` (87767506) **green** (Build & Test 49738663435, 3134 tests; Screenshots 49738669978 `41a-recently-deleted` looked at), 2 reviewers + fixes done. **Ready to land except the guardrail:** website `privacy.html` must mirror app Privacy 7.2/9.1 (Inbox 🔴, website session). When it has: rebase on `origin/main` (docs-only since → no re-run), fast-forward main, tick, Log, CHANGELOG, DECISIONS. Old `agent/recently-deleted` (6dcdf77) superseded — leftover.
 - Inbox 🟡 Reset store copies: ⏸ Needs owner (data-loss risk on `.corrupt-*`); branch `agent/reset-store-copies` (87f5737) unmerged, Decisions on that branch's WORK.md — rework per owner's answer.
 - Launch kit (owner #31): slices 1–5 landed (c11be8bb frames 2/3/4/6, b99aec8b frame 5, 37413d32 frame 1, 4a926473 13" iPad set via Screenshots `device=ipad` → `ipad-appstore-*`). iPad cooking layout landed f9f444f9, checklist type 10be72a2. Left: owner's look.
@@ -17,11 +16,11 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 - Leftover `agent/*` branches (197 on 2026-12-28, `git ls-remote --heads origin 'agent/*'`): merged ones auto-clean daily; `*-red`, drafts and cherry-picked ones need a hand delete (Inbox 🧹; proxy refuses remote deletes).
 
 ## Next action
+**Done 2026-12-31 (13:35 run):** a food joined to a dried one by "plus", "&", "and" or ";" lists on its own, landed 5247953b. Check main's Build & Test and TestFlight for 5247953b. Next: (an) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, a scant half cup; then (at), fresh mint named before the dried. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
+
 **Done 2026-12-31 (12:35 run):** a second food by the heaped spoonful lists beside the first, landed e0621d3c. Check main's Build & Test and TestFlight for e0621d3c. Next: (ah) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, dried and fresh mint joined by "plus" with no comma; then (an), a scant half cup. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
 **Done 2026-12-31 (11:35 run):** a second food or a kind named beside dried food is kept, landed 6b248524. Check main's Build & Test and TestFlight for 6b248524. Next: (pp) of *Foods with no aisle* in `docs/INBOX-EDGES.md` is claimed by the 12:35 run; then (ah), dried and fresh mint joined by "plus" with no comma. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
-
-**Done 2026-12-31 (10:35 run):** dried food from a collection lists by the recipe page's name, landed 17d90631. Check main's Build & Test and TestFlight for 17d90631. Next: (ad) of *Foods with no aisle* in `docs/INBOX-EDGES.md`, where the recipe page drops the fresh food beside a dried one (`SoldDried.nameOfOnlyFood` already tells them apart), with (ae), then (pp), a second heaped spoonful lost. Also re-check owner tickets first, and that no other run is pushing to the branch you take (AGENT_LESSONS 122).
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
