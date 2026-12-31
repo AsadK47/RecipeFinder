@@ -394,11 +394,11 @@ chives	Chives	Produce	Produce
 chives, chopped	Chives	Produce	Produce
 chocolate bar, chopped	Chocolate Bar	Baking Supplies	Baking Supplies
 chocolate chips	Chocolate Chips	Baking Supplies	Baking Supplies
-chocolate chips or chopped chocolate	Chocolate Chips Or Chopped Chocolate	Other	Other
-chocolate chips or chunks	Chocolate Chips Or Chunks	Other	Other
+chocolate chips or chopped chocolate	Chocolate Chips Or Chopped Chocolate	Baking Supplies	Baking Supplies
+chocolate chips or chunks	Chocolate Chips Or Chunks	Baking Supplies	Baking Supplies
 chocolate hazelnut spread	Chocolate Hazelnut Spread	Nuts & Seeds	Nuts & Seeds
 chocolate sandwich cookies, such as oreos	Chocolate Sandwich Cookies	Bakery	Bakery
-chocolate sprinkles or chips, optional	Chocolate Sprinkles Or Chips	Other	Other
+chocolate sprinkles or chips, optional	Chocolate Sprinkles Or Chips	Baking Supplies	Baking Supplies
 chocolate sprinkles, to decorate	Chocolate Sprinkles	Baking Supplies	Baking Supplies
 chocolate, any kind	Chocolate	Baking Supplies	Baking Supplies
 chocolate, for the ganache	Chocolate	Baking Supplies	Baking Supplies
@@ -613,7 +613,7 @@ dairy-free sour cream, to serve, optional	Dairy-Free Sour Cream	Dairy & Eggs	Dai
 dark brown muscovado sugar	Dark Brown Muscovado Sugar	Sweeteners	Sweeteners
 dark brown sugar	Dark Brown Sugar	Sweeteners	Sweeteners
 dark chocolate	Dark Chocolate	Baking Supplies	Baking Supplies
-dark chocolate (70%), melted, or nutella	Dark Chocolate	Baking Supplies	Nuts & Seeds
+dark chocolate (70%), melted, or nutella	Dark Chocolate	Baking Supplies	Baking Supplies
 dark chocolate chips	Dark Chocolate Chips	Baking Supplies	Baking Supplies
 dark chocolate pieces	Dark Chocolate Pieces	Baking Supplies	Baking Supplies
 dark chocolate, chopped	Dark Chocolate	Baking Supplies	Baking Supplies
@@ -621,7 +621,7 @@ dark chocolate, chopped, for the glaze	Dark Chocolate	Baking Supplies	Baking Sup
 dark chocolate, chopped, for the mousse	Dark Chocolate	Baking Supplies	Baking Supplies
 dark cocoa powder	Dark Cocoa Powder	Baking Supplies	Baking Supplies
 dark cooking chocolate (70-75%), finely chopped	Dark Cooking Chocolate	Baking Supplies	Baking Supplies
-dark or semi-sweet chocolate	Dark Or Semi-Sweet Chocolate	Other	Other
+dark or semi-sweet chocolate	Dark Or Semi-Sweet Chocolate	Baking Supplies	Baking Supplies
 dark soy sauce	Dark Soy Sauce	Sauces & Condiments	Sauces & Condiments
 dark soy sauce, for the marinade	Dark Soy Sauce	Sauces & Condiments	Sauces & Condiments
 dark soy sauce, optional, for colour	Dark Soy Sauce	Sauces & Condiments	Sauces & Condiments
@@ -1447,13 +1447,13 @@ mild red chilli powder, or to taste	Mild Red Chilli Powder	Dried Spices & Season
 mild white fish fillets, such as haddock or cod	Mild White Fish Fillets	Seafood	Seafood
 milk	Milk	Dairy & Eggs	Dairy & Eggs
 milk (or water)	Milk	Dairy & Eggs	Dairy & Eggs
-milk chocolate bar, chopped	Milk Chocolate Bar	Dairy & Eggs	Dairy & Eggs
-milk chocolate chips	Milk Chocolate Chips	Dairy & Eggs	Dairy & Eggs
-milk chocolate, chopped	Milk Chocolate	Dairy & Eggs	Dairy & Eggs
+milk chocolate bar, chopped	Milk Chocolate Bar	Baking Supplies	Baking Supplies
+milk chocolate chips	Milk Chocolate Chips	Baking Supplies	Baking Supplies
+milk chocolate, chopped	Milk Chocolate	Baking Supplies	Baking Supplies
 milk of choice	Milk Of Choice	Dairy & Eggs	Dairy & Eggs
 milk or buttermilk	Milk Or Buttermilk	Dairy & Eggs	Dairy & Eggs
 milk or coconut milk	Milk Or Coconut Milk	Canned & Jarred	Canned & Jarred
-milk or dark chocolate chips	Milk Or Dark Chocolate Chips	Dairy & Eggs	Dairy & Eggs
+milk or dark chocolate chips	Milk Or Dark Chocolate Chips	Baking Supplies	Baking Supplies
 milk or plant-based milk	Milk Or Plant-Based Milk	Dairy & Eggs	Dairy & Eggs
 milk powder	Milk Powder	Dairy & Eggs	Dairy & Eggs
 milk, dairy or non-dairy	Milk	Dairy & Eggs	Dairy & Eggs
@@ -1987,7 +1987,7 @@ shaoxing wine, for the broth	Shaoxing Wine	Beverages	Beverages
 shaoxing wine, for the marinade	Shaoxing Wine	Beverages	Beverages
 shaoxing wine, for the marinade, optional	Shaoxing Wine	Beverages	Beverages
 shaoxing wine, for the sauce	Shaoxing Wine	Beverages	Beverages
-shaved chocolate, to serve	Shaved Chocolate	Other	Other
+shaved chocolate, to serve	Shaved Chocolate	Baking Supplies	Baking Supplies
 shiitake mushrooms	Shiitake Mushrooms	Produce	Produce
 shiitake or wood ear mushrooms, finely chopped	Shiitake Or Wood Ear Mushrooms	Produce	Produce
 shiratamako (glutinous rice flour)	Shiratamako	Grains & Pasta	Grains & Pasta

@@ -98,4 +98,25 @@ struct PlainFoodAisleTests {
         #expect(item.name == name)
         #expect(CategoryClassifier.categorize(item.name) == "Canned & Jarred")
     }
+
+    @Test("Chocolate of any kind, cut or shape files with the baking", arguments: [
+        "Milk Chocolate", "Milk Chocolate Bar", "Milk Chocolate Chips", "milk chocolate, chopped", "Milk Or Dark Chocolate Chips", "Milk And White Chocolate",
+        "Chocolate Chips Or Chunks", "Chocolate Chips Or Chopped Chocolate", "Chocolate Sprinkles Or Chips", "Dark Or Semi-Sweet Chocolate",
+        "Shaved Chocolate", "Grated Dark Chocolate", "Chocolate Shavings", "White Chocolate Buttons", "34% milk chocolate", "Vegan Chocolate Chips",
+        "Unsweetened Chocolate", "Good Quality Milk Chocolate", "Baking Chocolate",
+    ])
+    func chocolateFilesWithTheBaking(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Baking Supplies")
+        #expect(ShelfLife.shared.days(name: name, category: "Baking Supplies") == 365)
+    }
+
+    @Test("Milk, or food chocolate flavours, isn't chocolate", arguments: [
+        ("Chocolate Milk", "Dairy & Eggs"), ("Milk", "Dairy & Eggs"), ("Milk Or Chocolate", "Dairy & Eggs"), ("Chocolate Or Milk", "Dairy & Eggs"),
+        ("Chocolate Milk Or Dark Chocolate", "Dairy & Eggs"), ("Dark Chocolate Milk", "Dairy & Eggs"),
+        ("Milk Chocolate Yogurt", "Dairy & Eggs"), ("White Chocolate Mousse", "Other"), ("Chocolate Chip Cookies", "Bakery"), ("Chocolate Chip", "Baking Supplies"),
+        ("Milk Chocolate Ice Cream", "Frozen"), ("Chocolate Sauce", "Sauces & Condiments"),
+    ] as [(String, String)])
+    func foodChocolateFlavoursKeepsItsAisle(name: String, aisle: String) {
+        #expect(CategoryClassifier.categorize(name) == aisle)
+    }
 }

@@ -399,6 +399,8 @@ enum CategoryClassifier {
             if let fresh = freshFoodInPacking(normalized) { return fresh.aisle }
             if saysWhatSweetenerIsFor(foodWords) { return "Sweeteners" }
             if namesPigsInBlankets(foodWords) { return "Meat" }
+            // Its milk would file it with the dairy.
+            if PlainFoodAisle.namesChocolate(foodWords) { return "Baking Supplies" }
             if namesFlavouredDairy(normalized) { return "Dairy & Eggs" }
             // A compound keyword ending in the food's last word ("vanilla bean paste") beats the last-word rule.
             let best = mostSpecificMatch(in: foodWords)
