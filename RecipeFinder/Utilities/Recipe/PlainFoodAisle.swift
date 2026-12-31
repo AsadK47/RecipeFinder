@@ -7,28 +7,43 @@ enum PlainFoodAisle {
     static func aisle(of words: [String]) -> String? { namesChocolate(words) ? "Baking Supplies" : aisles[food(in: words)] }
 
     /// The shelf-life table's name for a food its own words would date wrongly; nil for any other.
-    static func shelfLifeName(of words: [String]) -> String? {
-        let food = food(in: words)
+    static func shelfLifeName(of name: String) -> String? {
+        let food = food(in: IngredientWordMatcher.words(in: name))
         if food == ginger || food == "root ginger" { return ginger }
-        return namesChocolate(words) ? chocolate : nil
+        return namesChocolate(in: name) ? chocolate : nil
     }
 
-    /// Whether `words` name chocolate of any kind, cut or shape and nothing else: "milk chocolate bar", "chocolate chips or chunks". Not
-    /// "chocolate milk", nor "milk or chocolate", where the milk is the drink.
-    static func namesChocolate(_ words: [String]) -> Bool {
-        let named = words.filter { !$0.contains(where: \.isNumber) }.map(EnglishPlural.singular)
+    /// Whether `line`'s food is chocolate of any kind, cut or shape and nothing else: "milk chocolate bar", "chocolate chips or chunks". Its
+    /// notes and signs are read as such, or "milk, chocolate" and "milk/chocolate" would keep fresh milk for a year.
+    static func namesChocolate(in line: String) -> Bool {
+        let clause = CategoryClassifier.foodClause(of: line.lowercased()).replacingOccurrences(of: SoldInTins.andSigns + #"|\s[-–—]\s"#, with: " and ", options: .regularExpression)
+        return namesChocolate(IngredientWordMatcher.words(in: clause))
+    }
+
+    private static func namesChocolate(_ words: [String]) -> Bool {
+        let named = singularWords(words)
         guard let last = named.lastIndex(of: chocolate), named[(last + 1)...].allSatisfy(chocolateShapes.contains) else { return false }
         return named[..<last].indices.allSatisfy { index in
-            guard named[index] == "milk" else { return named[index] == chocolate || chocolateKinds.contains(named[index]) || chocolateShapes.contains(named[index]) }
-            // "Milk or dark chocolate" is milk chocolate; "milk or chocolate" and "dark chocolate milk" aren't.
-            let isDrink = joins.contains(named[index + 1]) && named[index + 2] == chocolate
-            return !isDrink && !named[..<index].contains(chocolate)
+            let word = named[index]
+            if word == "milk" { return isMilkChocolate(named, at: index) }
+            return word == chocolate || chocolateKinds.contains(word) || chocolateShapes.contains(word)
         }
+    }
+
+    /// "Milk chocolate" and "milk or dark chocolate", but not the drink of "chocolate milk", "milk or grated chocolate" or "milk and dark chocolate".
+    private static func isMilkChocolate(_ named: [String], at index: Int) -> Bool {
+        if index > 0, named[index - 1] == chocolate { return false }
+        guard joins.contains(named[index + 1]) else { return true }
+        return named[index + 1] == "or" && chocolateKinds.contains(named[index + 2])
+    }
+
+    private static func singularWords(_ words: [String]) -> [String] {
+        words.filter { !$0.contains(where: \.isNumber) }.map(EnglishPlural.singular)
     }
 
     /// Ginger alone is measured by the piece here: a piece of most fresh food is cut, and keeps less long than the whole.
     private static func food(in words: [String]) -> String {
-        let named = words.filter { !$0.contains(where: \.isNumber) }.map(EnglishPlural.singular)
+        let named = singularWords(words)
         let unmeasured = named.filter { !gingerMeasures.contains($0) }
         return (unmeasured == [ginger] ? unmeasured : named).joined(separator: " ")
     }
@@ -38,13 +53,13 @@ enum PlainFoodAisle {
     private static let joins: Set<String> = ["and", "or"]
     /// Singular. What may come before "chocolate".
     private static let chocolateKinds: Set<String> = [
-        "baking", "bittersweet", "cooking", "dairy", "dark", "free", "good", "plain", "quality", "ruby", "semi", "semisweet", "sweet", "unsweetened",
-        "vegan", "white",
+        "baking", "belgian", "bittersweet", "cooking", "couverture", "dairy", "dark", "extra", "free", "gluten", "good", "organic", "plain", "quality",
+        "semi", "semisweet", "sweet", "swiss", "unsweetened", "vegan", "white",
     ]
-    /// Singular. Cuts and shapes, before it or after, with the words that join two of them.
+    /// Singular. Cuts and shapes, before it or after, with the words that join them.
     private static let chocolateShapes: Set<String> = joins.union([
-        "bar", "block", "button", "chip", "chopped", "chunk", "curl", "flake", "grated", "melted", "mini", "piece", "shaved", "shaving", "sprinkle",
-        "square",
+        "bar", "block", "button", "chip", "chopped", "chunk", "coarsely", "drop", "finely", "grated", "melted", "mini", "morsel", "of", "piece",
+        "roughly", "shaved", "shaving", "sprinkle", "square",
     ])
     /// Singular. The rest of "thumb-sized piece of ginger" or "2 cm piece ginger".
     private static let gingerMeasures: Set<String> = ["cm", "inch", "knob", "of", "piece", "sized", "thumb"]

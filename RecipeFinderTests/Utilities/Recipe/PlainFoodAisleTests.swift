@@ -100,10 +100,12 @@ struct PlainFoodAisleTests {
     }
 
     @Test("Chocolate of any kind, cut or shape files with the baking", arguments: [
-        "Milk Chocolate", "Milk Chocolate Bar", "Milk Chocolate Chips", "milk chocolate, chopped", "Milk Or Dark Chocolate Chips", "Milk And White Chocolate",
+        "Milk Chocolate", "Milk Chocolate Bar", "Milk Chocolate Chips", "milk chocolate, chopped", "Milk Or Dark Chocolate Chips", "Dark Chocolate Or Milk Chocolate",
         "Chocolate Chips Or Chunks", "Chocolate Chips Or Chopped Chocolate", "Chocolate Sprinkles Or Chips", "Dark Or Semi-Sweet Chocolate",
         "Shaved Chocolate", "Grated Dark Chocolate", "Chocolate Shavings", "White Chocolate Buttons", "34% milk chocolate", "Vegan Chocolate Chips",
         "Unsweetened Chocolate", "Good Quality Milk Chocolate", "Baking Chocolate",
+        "White Chocolate And Milk Chocolate Chips", "Finely Chopped Milk Chocolate", "Bar Of Milk Chocolate", "Belgian Milk Chocolate", "Chocolate Drops",
+        "Semi-Sweet Chocolate Morsels", "Gluten-Free Chocolate Chips", "Dairy-Free Chocolate", "Squares Of Dark Chocolate", "Melted Dark Chocolate",
     ])
     func chocolateFilesWithTheBaking(name: String) {
         #expect(CategoryClassifier.categorize(name) == "Baking Supplies")
@@ -118,5 +120,14 @@ struct PlainFoodAisleTests {
     ] as [(String, String)])
     func foodChocolateFlavoursKeepsItsAisle(name: String, aisle: String) {
         #expect(CategoryClassifier.categorize(name) == aisle)
+    }
+
+    @Test("Milk beside chocolate keeps for days, not chocolate's year", arguments: [
+        "milk, chocolate", "milk (chocolate)", "milk (or dark chocolate)", "milk, dark and white chocolate chips", "milk - chocolate", "milk/chocolate",
+        "milk & dark chocolate", "milk and chocolate", "milk and dark chocolate", "milk or chopped chocolate", "milk and melted chocolate", "chocolate milk",
+    ])
+    func milkBesideChocolateKeepsForDays(name: String) throws {
+        #expect(CategoryClassifier.categorize(name) == "Dairy & Eggs")
+        #expect(try #require(ShelfLife.shared.days(name: name, category: "Dairy & Eggs")) <= 7)
     }
 }
