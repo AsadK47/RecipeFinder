@@ -61,6 +61,10 @@ import Foundation
         #expect(RecipeDiff.compute(stored: stored, upstream: recipe(ingredients: [ingredient("beans (frozen)", qty: 200, unit: "g"), ingredient("corn, warmed")])).hasChanges)
     }
 
+    @Test func aCapitalLetterAloneIsNotAChange() {
+        #expect(!RecipeDiff.compute(stored: recipe(ingredients: [ingredient("Plain flour")]), upstream: recipe(ingredients: [ingredient("plain flour")])).hasChanges)
+    }
+
     /// Imports once left the spoon in the name, or its word before the food, so an unchanged page now reads differently.
     @Test("A heaped spoon or scant half cup saved by an older import is not a change", arguments: [
         ("1 scant 1/2 cup sugar", 1, "", "scant 1/2 cup sugar"), ("scant 1/2 cup sugar", 0.5, "cup", "scant sugar"),

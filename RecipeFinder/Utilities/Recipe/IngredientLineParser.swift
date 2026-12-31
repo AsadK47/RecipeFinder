@@ -544,7 +544,7 @@ enum IngredientLineParser {
     /// The word before the number of its spoon or cup: "scant 1/2 " and "1 scant 1/2 " in "1 scant 1/2 cup sugar". Not in "2 scant 1/2
     /// cups", which are two halves.
     private static func heapedAmount(_ number: String) -> String {
-        let counted = #"(?<!(?:[\d\#(NumberText.fractionGlyphString)]|\b(?:two|three|four|five|six))\s)"#
+        let counted = #"(?<!(?:[\d\#(NumberText.fractionGlyphString)]|\b(?:two|three|four|five|six|seven|eight|nine|ten))\s)"#
         return #"\b"# + counted + #"(?:(?<![./,])(?:1|an?|one)\s+)?(?:very\s+)?("# + heapWords.joined(separator: "|") + #")\s+("#
             + number + #")\s*"# + beforeSpoon
     }

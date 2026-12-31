@@ -64,7 +64,7 @@ struct RecipeDiff: Identifiable {
         guard a.count == b.count else { return false }
         return zip(a, b).allSatisfy {
             let (stored, upstream) = (IngredientLineParser.comparable($0), IngredientLineParser.comparable($1))
-            return stored.baseQuantity == upstream.baseQuantity && stored.unit == upstream.unit && stored.writtenName == upstream.writtenName
+            return stored.baseQuantity == upstream.baseQuantity && stored.unit == upstream.unit && stored.name == upstream.name
         }
     }
 
