@@ -1680,6 +1680,36 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    /// The page's shorter name would leave the second food, or the kind, off the list.
+    @Test("Dried food whose line names another food or a kind keeps the line's words", arguments: [
+        ("dried mint, and 2 tbsp fresh", "tsp", "Dried Mint, And 2 Tbsp Fresh"), ("ground ginger, 1 tbsp fresh", "tsp", "Ground Ginger, 1 Tbsp Fresh"),
+        ("dried basil, plus a handful of fresh leaves", "tsp", "Dried Basil, Plus A Handful Of Fresh Leaves"),
+        ("dried apricots, strawberries", "g", "Dried Apricots, Strawberries"), ("dried apricots, chopped, almonds", "g", "Dried Apricots, Chopped, Almonds"),
+        ("dried ginger, garlic powder", "", "Dried Ginger, Garlic Powder"), ("thyme, dried, salt", "tsp", "Thyme, Dried, Salt"),
+        ("dried ginger, cloves", "g", "Dried Ginger, Cloves"), ("dried mint, 2 cloves garlic", "tsp", "Dried Mint, 2 Cloves Garlic"),
+        ("dried figs, 50 g walnuts and honey", "g", "Dried Figs, 50 G Walnuts And Honey"),
+        ("dried red chilli, crushed", "tsp", "Dried Red Chilli, Crushed"), ("dried chillies, flakes", "tsp", "Dried Chillies, Flakes"),
+        ("dried porcini, powdered", "tbsp", "Dried Porcini, Powdered"),
+        ("dried mushrooms such as porcini", "g", "Dried Mushrooms Such As Porcini"), ("dried mushrooms, such as cep", "g", "Dried Mushrooms, Such As Cep"),
+        ("dried red chillies such as kashmiri", "", "Dried Red Chillies Such As Kashmiri"), ("dried mushrooms (porcini)", "g", "Dried Mushrooms (Porcini)"),
+    ] as [(String, String, String)])
+    func driedFoodBesideAnotherKeepsTheLine(written: String, unit: String, name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 2, unit: unit)))
+        #expect(item.name == name)
+    }
+
+    @Test("A note on how dried food is prepared or used leaves its name alone", arguments: [
+        ("dried porcini, soaked in 500 ml boiling water", "g", "Dried Porcini"), ("dried porcini, soaked, water reserved", "g", "Dried Porcini"),
+        ("dried red chillies, crushed", "", "Dried Red Chillies"), ("dried red chillies, stalks removed", "", "Dried Red Chillies"),
+        ("dried apricots, cut into strips", "g", "Dried Apricots"), ("dried figs, if you like", "g", "Dried Figs"),
+        ("dried mint, or 2 tbsp fresh", "tsp", "Dried Mint"), ("dried mint, not fresh", "tsp", "Dried Mint"), ("dried thyme, crushed", "tsp", "Dried Thyme"),
+        ("dried mushrooms such as porcini, or fresh", "g", "Mushrooms"),
+    ] as [(String, String, String)])
+    func notesOnDriedFoodAreLeftOut(written: String, unit: String, name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 2, unit: unit)))
+        #expect(item.name == name)
+    }
+
     @Test("Every fruit and mushroom sold both ways lists as dried", arguments: [
         "apples", "apricots", "bananas", "blueberries", "cherries", "cranberries", "figs", "fruit", "mango", "peaches", "pears",
         "pineapple", "raspberries", "strawberries", "mushrooms", "porcini", "shiitake",
@@ -2062,7 +2092,7 @@ import Foundation
         ("1 tsp ginger, powder", "Ground Ginger 1"), ("1 tsp ginger (powder)", "Ground Ginger 1"), ("ginger, powder", "Ground Ginger 1"),
         ("1 tsp ginger powder", "Ginger Powder 1"), ("50 g ginger, dried", "Dried Ginger 50g"), ("50g ginger (dried)", "Dried Ginger 50g"),
         ("50 g ginger, dried and ground", "Ground Ginger 50g"), ("50 g ginger, powdered", "Ground Ginger 50g"), ("50 g ginger, powder", "Ground Ginger 50g"),
-        ("50 g ginger, dry", "Dried Ginger 50g"), ("dry ginger, ground", "Ground Ginger 1"), ("dry ginger, optional", "Dried Ginger 1"), ("heaped tsp ground ginger", "Ground Ginger 1"), ("1 heaped tsp dried ginger", "Ground Ginger 1"),
+        ("50 g ginger, dry", "Dried Ginger 50g"), ("dry ginger, ground", "Ground Ginger 1"), ("50 g dried ginger, ground", "Ground Ginger 50g"), ("50 g dried ginger, freshly ground", "Dried Ginger 50g"), ("dry ginger, optional", "Dried Ginger 1"), ("heaped tsp ground ginger", "Ground Ginger 1"), ("1 heaped tsp dried ginger", "Ground Ginger 1"),
     ] as [(String, String)])
     func driedGingerListsAsTheJar(line: String, food: String) throws {
         let parsed = IngredientLineParser.parse(line)
