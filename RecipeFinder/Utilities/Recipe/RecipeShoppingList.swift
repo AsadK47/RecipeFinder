@@ -469,18 +469,32 @@ enum SoldPickled {
 
 /// The size of a piece ("2cm piece fresh ginger", "thumb-sized piece of ginger"), which isn't part of the food's name.
 enum PieceSize {
-    /// Ginger goes without its "piece" too, so every recipe's adds up.
-    private static let ofGinger = #"^\s*(?:(?:cm|mm|inch(?:es)?|thumbs?|knobs?|pieces?|sized?|of|small|medium|large|big)\b|[\d./½¼¾⅓⅔\s"”″–-])+(?=(?:fresh\s+)?(?:root\s+)?ginger(?:\s+root)?\s*(?:[,(]|$))"#
-    /// Other food keeps "piece": a piece of pumpkin is cut, and keeps less long than the whole.
-    private static let ofOtherFood = #"^\s*[\d./½¼¾⅓⅔\s–-]+(?:cm|mm|inch(?:es)?)[\s-]+(?=pieces?\s+(?:of\s+)?\p{L})"#
+    /// Fresh ginger goes without its "piece" too, so its lines add up.
+    private static let ofGinger = #"^(?:(?:cm|mm|inch(?:es)?|thumbs?|knobs?|pieces?|sized?|of|small|medium|large|big)\b|[\d./½¼¾⅓⅔\s"”″–-])+(?=(?:(?:fresh|peeled)\s+)*(?:root\s+)?ginger(?:\s+root)?\s*(?:[,(]|$))"#
+    /// Other food is "piece of": cut pumpkin keeps less long than a whole one.
+    private static let ofCutFood = #"^[\d./½¼¾⅓⅔\s–-]+(?:cm|mm|inch(?:es)?)[\s-]+(?:(?:thick|long|wide)\s+)?(?:piece|slice|chunk|cube|strip|wedge|length|round)s?\s+(?:of\s+)?(?=\p{L})"#
+    /// "cm piece of ginger", or "cm/2in piece of ginger", as the import saves "5cm piece of ginger" with an amount of 5.
+    private static let withoutItsNumber = #"^[cm]m(?:\s*/\s*[\d./]+\s*in(?:ch(?:es)?)?)?\s+(?=\p{L})"#
 
-    static func removed(from ingredient: Ingredient) -> Ingredient {
-        let name = ingredient.writtenName
-        for size in [ofGinger, ofOtherFood] {
-            guard let measured = name.range(of: size, options: [.regularExpression, .caseInsensitive]) else { continue }
-            return ingredient.renamed(String(name[measured.upperBound...]))
+    static func removed(from saved: Ingredient) -> Ingredient {
+        let ingredient = withNumberInName(saved)
+        let name = ingredient.writtenName.trimmed
+        if let size = name.range(of: ofGinger, options: [.regularExpression, .caseInsensitive]) {
+            return ingredient.renamed(String(name[size.upperBound...]))
         }
-        return ingredient
+        guard let size = name.range(of: ofCutFood, options: [.regularExpression, .caseInsensitive]) else { return ingredient }
+        return ingredient.renamed("piece of " + name[size.upperBound...])
+    }
+
+    /// One "5cm piece of ginger" for 5 of "cm piece of ginger", and one "2% milk" for 2 of "% milk": the number is a size or a
+    /// percentage, not how many to buy.
+    private static func withNumberInName(_ saved: Ingredient) -> Ingredient {
+        let name = saved.writtenName.trimmed
+        guard saved.baseQuantity > 0, saved.unit.trimmed.isEmpty else { return saved }
+        let number = String(format: "%g", saved.baseQuantity)
+        if name.hasPrefix("%") { return saved.renamed(number + name).withAmount(1, unit: "") }
+        guard let size = name.range(of: withoutItsNumber, options: [.regularExpression, .caseInsensitive]) else { return saved }
+        return saved.renamed("\(number)cm \(name[size.upperBound...])").withAmount(1, unit: "")
     }
 }
 
@@ -509,12 +523,14 @@ enum SoldInTins {
     ]
 
     /// "can", "tin of" or "tins (400g)" before a food, but not before a tool, a verb or a second amount ("can opener", "tin or jar of").
-    private static let openingTin = #"^\s*(?:(?:small|medium|large|big)\s+)?(?:can|tin)s?\s++(?:of\s++)?+(?:\([^)\d]*\d[^)]*\)\s*+)?+(?!(?:foil|openers?|"#
-        + #"be|use|sub|substitute|or|and|each|per|plus|to|for|in|with|from|size|about|approx|approximately|x)\b)(?=\p{L})"#
+    private static let openingTin = #"^\s*(?:(?:small|medium|large|big)\s+)?(?:can|tin)s?\s++(?:of\s++)?+(?:\([^)\d]*\d[^)]*\)\s*+)?+(?!(?:foil|openers?|liners?|canned|tinned|"#
+        + #"be|add|also|use|sub|substitute|or|and|each|per|plus|to|for|in|with|from|size|about|approx|approximately|x)\b)(?=\p{L})"#
 
     /// Where "Can Beer" and "Can Whipped Cream" read right as written, and the milks sold there that only keep in a tin.
     private static let aislesLeftAsWritten: Set<String> = ["Beverages", "Dairy & Eggs", "Oils & Fats"]
     private static let tinnedMilks: Set<String> = ["condensed", "evaporated"]
+    /// Dough sold chilled in a can, which keeps for weeks at most, not a tin's year.
+    private static let chilledDoughs: Set<String> = ["biscuit", "croissant", "dough", "roll", "refrigerated"]
 
     /// "canned chopped tomatoes" for 400 g of "tin chopped tomatoes", what's left of a line whose amount was the tin's weight; any
     /// other line as it is. Food whose buy name drops "canned" is "tinned", which it keeps: plain "Black Beans" may be dried, and
@@ -524,6 +540,7 @@ enum SoldInTins {
         guard let tin = name.range(of: openingTin, options: [.regularExpression, .caseInsensitive]) else { return ingredient }
         let food = String(name[tin.upperBound...])
         let plain = IngredientNormalizer.normalize(IngredientNameFormatter.extractMainName(food))
+        guard chilledDoughs.isDisjoint(with: IngredientWordMatcher.words(in: plain).map(EnglishPlural.singular)) else { return ingredient }
         if filesInAWrongAisle(plain) || LiquidStock.isNamed(in: plain) { return ingredient.renamed("canned " + food) }
         guard !aislesLeftAsWritten.contains(CategoryClassifier.categorize(plain))
                 || !tinnedMilks.isDisjoint(with: IngredientWordMatcher.words(in: plain)) else { return ingredient }

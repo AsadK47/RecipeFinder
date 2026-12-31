@@ -79,9 +79,10 @@ struct IngredientNameFormatter {
     /// Brackets read per name; each pass rereads the name, so a damaged one with thousands must not stall a list.
     private static let maxBrackets = 5
 
-    // NSRegularExpression is expensive to construct — cache once instead of allocating per ingredient row.
     /// "70%", "1 1/2 %" or "70-75 per cent" at the start of a name: which kind to buy, not how many.
     static let leadingPercentage = #"^(?:\d+\s+\d+/\d+|\d+(?:[./,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)\s*(?:%|per\s?cent\b)"#
+
+    // NSRegularExpression is expensive to construct — cache once instead of allocating per ingredient row.
     private static let leadingRangeRegex = try? NSRegularExpression(pattern: #"^[-–]\s+"#, options: [])
     /// Every unit spelling (`UnitConversion.unitSynonyms`, the one home), longest first so "tablespoons" beats "tbsp"
     /// and "fl oz" beats "oz"; an abbreviation may end in a dot ("tbsp."). Needs whitespace after, so "l" never eats "lemons".

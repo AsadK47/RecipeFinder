@@ -2024,6 +2024,25 @@ import Foundation
         #expect(listed(line) == ["Ginger 1"])
     }
 
+    /// The import reads the size as the amount: 5 of "cm piece of ginger".
+    @Test("A size at the start of an imported line isn't how many to buy", arguments: [
+        ("5cm piece of ginger", "Ginger"), ("20mm piece ginger", "Ginger"), ("2.5 cm piece fresh ginger, grated", "Ginger"), ("5cm/2in piece ginger", "Ginger"),
+        ("thumb-sized piece of ginger", "Ginger"), ("20cm tortillas", "Tortillas"), ("5cm piece of pumpkin", "Piece Of Pumpkin"),
+        ("2cm slices pumpkin", "Piece Of Pumpkin"), ("2 % milk", "2% Milk"), ("70% dark chocolate", "70% Dark Chocolate"),
+    ] as [(String, String)])
+    func importedSizeIsntAnAmount(line: String, food: String) {
+        let parsed = IngredientLineParser.parse(line)
+        let imported = Ingredient(baseQuantity: parsed.quantity, unit: parsed.unit, name: parsed.name)
+        #expect(RecipeShoppingList.items(from: imported).map { "\($0.name) \($0.quantity)\($0.unit)" } == ["\(food) 1"])
+    }
+
+    @Test("A very long line lists without a stall", .timeLimit(.minutes(1)))
+    func longLineDoesntStall() {
+        for filler in [" ", "1", "- ", "cm "] {
+            _ = RecipeShoppingList.items(from: ing(String(repeating: filler, count: 20_000) + "x", qty: 1, unit: ""))
+        }
+    }
+
     @Test("Ginger that's another product, or shares its line, keeps its words", arguments: [
         ("ground ginger", ["Ground Ginger 1"]), ("ginger paste", ["Ginger Paste 1"]), ("ginger beer", ["Ginger Beer 1"]),
         ("thumb-sized piece ginger and garlic", ["Thumb-Sized Ginger And Garlic 1"]), ("piece of pumpkin", ["Piece Of Pumpkin 1"]),
@@ -2035,7 +2054,7 @@ import Foundation
     @Test("A size in centimetres is dropped, as one in inches is", arguments: [
         ("5cm cinnamon stick", "Cinnamon Stick"), ("20cm tortillas", "Tortillas"), ("20 cm tortillas", "Tortillas"), ("6-inch tortillas", "Tortillas"),
         ("5mm rice noodles", "Rice Noodles"), ("5cm piece of parmesan", "Piece Of Parmesan"),
-        ("2-inch piece of pumpkin", "Piece Of Pumpkin"), ("10cm piece cucumber", "Piece Cucumber"),
+        ("2cm pieces of pumpkin", "Piece Of Pumpkin"), ("2cm thick slices cheddar", "Piece Of Cheddar"), ("2-inch piece of pumpkin", "Piece Of Pumpkin"), ("10cm piece cucumber", "Piece Of Cucumber"),
     ] as [(String, String)])
     func centimetresAreDropped(line: String, food: String) {
         #expect(listed(line) == ["\(food) 1"])
@@ -2076,7 +2095,7 @@ import Foundation
     }
 
     @Test("Words that only open like a tin stay", arguments: [
-        ("tin foil", "Tin Foil"), ("can opener", "Can Opener"), ("candied ginger", "Candied Ginger"), ("tinned tomatoes", "Tinned Tomatoes"),
+        ("tin foil", "Tin Foil"), ("tin liners", "Tin Liners"), ("can refrigerated biscuits", "Can Refrigerated Biscuits"), ("can crescent rolls", "Can Crescent Rolls"), ("can opener", "Can Opener"), ("candied ginger", "Candied Ginger"), ("tinned tomatoes", "Tinned Tomatoes"),
         ("cannellini beans", "White Beans"), ("can whipped cream", "Can Whipped Cream"), ("tin cream", "Tin Cream"), ("can beer", "Can Beer"),
     ] as [(String, String)])
     func wordsThatOnlyOpenLikeATinStay(line: String, food: String) {
