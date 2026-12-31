@@ -152,7 +152,8 @@ enum SeasoningLine {
                   unnoted.filter({ $0 == juiceMark }).count == fruits else { return nil }
             return seasonings
         }
-        guard seasonings.count == 2 else { return seasonings }
+        // Prep words alone name no food: the line lists as written, not as nothing.
+        guard seasonings.count == 2 else { return seasonings.isEmpty ? nil : seasonings }
         let names = seasonings.map(\.name)
         guard !saysSameFood(names) else { return nil }
         if hasCommaBetween(in: unnoted) { return seasonings }

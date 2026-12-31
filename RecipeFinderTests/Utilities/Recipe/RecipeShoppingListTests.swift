@@ -2290,6 +2290,7 @@ import Foundation
     @Test("Two foods that don't each have an amount stay one line", arguments: [
         "1 heaped tsp cumin and paprika", "cumin and 1 tsp paprika", "50g garlic and basil", "2 tbsp oil and 1 tbsp vegetable oil",
         "1 tbsp sugar and 1 tsp sugar", "1 tsp cumin or 1 tsp paprika", "1 tsp basil and 1 tsp thyme, dried",
+        "chopped, sliced", "1 chopped and sliced",
     ])
     func twoFoodsSharingAnAmountStayOneLine(line: String) {
         let parsed = IngredientLineParser.parse(line)
