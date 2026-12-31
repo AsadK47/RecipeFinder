@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Cooked rice and fresh pasta get a fridge date · 654a6437
+- For you: add leftover rice At home and its use-by is the next day, as UK food safety advice says; cooked lentils, beans and noodles, and fresh or homemade pasta, get up to 3 days.
+- Behind the build: 43 checks failed on the old code, and two reviews caught leftover basmati being given 3 days and half a bag of dry rice being given 1 before it shipped.
+
 ## 2026-12-31 · Ginger by the piece is one line on Groceries · 23dc399e
 - For you: a "2cm piece" or "thumb-sized piece" of ginger now lists as Ginger and adds up across recipes, chocolate and milk keep their percentage, as in 70% Dark Chocolate, and tinned beans say they're tinned.
 - Behind the build: we compared the old and new code on 19,139 names along the way, and two reviews caught a 5cm piece of ginger being counted as five before it shipped.
