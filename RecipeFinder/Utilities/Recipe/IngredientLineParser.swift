@@ -165,7 +165,10 @@ enum IngredientLineParser {
         if let made = keepingMade(line, bare: bare) { return SeasoningLine.seasonings(in: bare) == nil ? made : bare }
         let words = Set(IngredientWordMatcher.words(in: bare))
         // Any other food is minced by the cook.
-        let forms = words.isDisjoint(with: SoldMinced.meats) ? soldAs : soldAs + ["minced"]
+        let minced = words.isDisjoint(with: SoldMinced.meats) ? [] : ["minced"]
+        // A spice sold whole lists the same without it; ground ginger is another thing to buy than the root.
+        let ground = words.contains(SoldDried.ginger) ? SoldDried.groundWords.sorted() : []
+        let forms = soldAs + minced + ground
         let form = "(?:" + forms.joined(separator: "|") + ")"
         let swaps = words.isDisjoint(with: forms) ? [] : ["fresh", "or"]
         let telling = "(?:" + (forms + swaps).joined(separator: "|") + ")"

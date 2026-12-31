@@ -2048,7 +2048,8 @@ import Foundation
     /// The jar on the spice shelf, which listed as the fresh root. A spoonful of it is the ground one, however the recipe says so.
     @Test("Dried and ground ginger list as the jar, not the fresh root", arguments: [
         ("1 tsp dried ginger", "Ground Ginger 1"), ("½ tsp Dried Ginger, optional", "Ground Ginger 1"), ("1 tsp ginger, ground", "Ground Ginger 1"),
-        ("1 tsp ginger (ground)", "Ground Ginger 1"), ("1 tsp ginger, dried", "Ground Ginger 1"), ("1 pinch ginger, ground", "Ground Ginger 1"),
+        ("1 tsp ginger (ground)", "Ground Ginger 1"), ("1 tsp (ground) ginger", "Ground Ginger 1"), ("1 tsp ginger (dried)", "Ground Ginger 1"),
+        ("1 tsp ginger, dried", "Ground Ginger 1"), ("1 pinch ginger, ground", "Ground Ginger 1"),
         ("ginger, ground", "Ground Ginger 1"), ("1 tsp ground dried ginger", "Ground Ginger 1"), ("1 tsp dried ground ginger", "Ground Ginger 1"),
         ("1 tsp powdered ginger", "Ground Ginger 1"), ("1 tsp ginger, powdered", "Ground Ginger 1"), ("1 tsp ginger, dried and ground", "Ground Ginger 1"),
         ("1 tsp ginger root, ground", "Ground Ginger 1"), ("1 tsp ground ginger root", "Ground Ginger 1"), ("1 tsp finely ground ginger", "Ground Ginger 1"),
@@ -2058,10 +2059,10 @@ import Foundation
         ("2cm piece dried ginger", "Dried Ginger 1"),
     ] as [(String, String)])
     func driedGingerListsAsTheJar(line: String, food: String) throws {
-        #expect(listed(line) == [food])
         let parsed = IngredientLineParser.parse(line)
-        let name = try #require(RecipeShoppingList.item(from: ing(parsed.name, qty: parsed.quantity, unit: parsed.unit))).name
-        #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
+        let item = try #require(RecipeShoppingList.item(from: ing(parsed.name, qty: parsed.quantity, unit: parsed.unit)))
+        #expect("\(item.name) \(item.quantity)\(item.unit)" == food)
+        #expect(CategoryClassifier.categorize(item.name) == "Dried Spices & Seasonings")
     }
 
     /// Fresh ginger the cook grinds or washes, or that will do as well.

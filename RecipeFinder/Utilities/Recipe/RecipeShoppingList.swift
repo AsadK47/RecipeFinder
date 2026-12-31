@@ -356,7 +356,7 @@ enum SoldFrozen {
     }
 }
 
-/// Herbs, chillies, fruit and mushrooms sold fresh and dried, on two shelves: the dried one keeps the "dried" that a buy name
+/// Herbs, chillies, ginger, fruit and mushrooms sold fresh and dried, on two shelves: the dried one keeps the "dried" that a buy name
 /// drops. Closed on purpose, with no oregano or Kashmiri chilli: recipes write the plain name for the dried one, so naming it
 /// would list it twice. A plain "thyme" may be either, so it stays apart from the dried.
 enum SoldDried {
@@ -391,11 +391,32 @@ enum SoldDried {
         return plain.hasPrefix("Dried ") ? plain : "Dried \(plain)"
     }
 
+    static let ginger = "ginger"
+    static let groundWords: Set<String> = ["ground", "powdered"]
+    private static let gingerWords = groundWords.union(pieces).union(["dried", ginger, "root"])
+
+    /// "Ground Ginger" for "ginger, ground" and a spoonful of "dried ginger", which is the same jar; "Dried Ginger" for slices of it or
+    /// a weight. nil for any other food, or when it may be fresh ("freshly ground ginger", "50 g ginger, ground" for a paste).
+    private static func gingerName(_ parts: [[String]], of ingredient: Ingredient) -> String? {
+        guard let first = parts.first, first.contains(ginger), !first.contains("freshly") else { return nil }
+        let written = first.filter { !prepWords.contains($0) }
+        guard gingerWords.isSuperset(of: written) else { return nil }
+        let note = parts.dropFirst().first ?? []
+        let isCupboardMeasure = RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
+        let isDriedByNote = isCupboardMeasure && !note.isEmpty && groundWords.union(["dried", "and"]).isSuperset(of: note)
+        let kind = Set(written).union(isDriedByNote ? note : [])
+        if !groundWords.isDisjoint(with: kind) { return "Ground Ginger" }
+        guard kind.contains("dried") else { return nil }
+        let isSpoonful = isCupboardMeasure && !ingredient.unit.trimmed.isEmpty
+        let isCut = !pieces.union(IngredientDescriptors.cuts).isDisjoint(with: first + note)
+        return isSpoonful && !isCut ? "Ground Ginger" : "Dried Ginger"
+    }
+
     /// "Dried Basil" for "dried basil leaves, crushed"; nil for any other food, or when it may be fresh.
     static func name(of ingredient: Ingredient) -> String? {
         let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard let written = parts.first else { return nil }
-        if let name = fruitOrMushroomName(parts, of: ingredient) { return name }
+        if let name = fruitOrMushroomName(parts, of: ingredient) ?? gingerName(parts, of: ingredient) { return name }
         let undried = written.filter { $0 != "dried" && !prepWords.contains($0) }
         let herb = undried.filter { !cutWords.contains($0) }
         let isHerb = herb.count == 1 && herbs.isSuperset(of: herb)
@@ -470,7 +491,7 @@ enum SoldPickled {
 /// The size of a piece ("2cm piece fresh ginger", "thumb-sized piece of ginger"), which isn't part of the food's name.
 enum PieceSize {
     /// Fresh ginger goes without its "piece" too, so its lines add up.
-    private static let ofGinger = #"^(?:(?:cm|mm|inch(?:es)?|thumbs?|knobs?|pieces?|sized?|of|small|medium|large|big)\b|[\d./½¼¾⅓⅔\s"”″–-])+(?=(?:(?:fresh|peeled)\s+)*(?:root\s+)?ginger(?:\s+root)?\s*(?:[,(]|$))"#
+    private static let ofGinger = #"^(?:(?:cm|mm|inch(?:es)?|thumbs?|knobs?|pieces?|sized?|of|small|medium|large|big)\b|[\d./½¼¾⅓⅔\s"”″–-])+(?=(?:(?:fresh|dried|peeled)\s+)*(?:root\s+)?ginger(?:\s+root)?\s*(?:[,(]|$))"#
     /// Other food is "piece of": cut pumpkin keeps less long than a whole one.
     private static let ofCutFood = #"^[\d./½¼¾⅓⅔\s–-]+(?:cm|mm|inch(?:es)?)[\s-]+(?:(?:thick|long|wide)\s+)?(?:piece|slice|chunk|cube|strip|wedge|length|round)s?\s+(?:of\s+)?(?=\p{L})"#
     /// "cm piece of ginger", or "cm/2in piece of ginger", as the import saves "5cm piece of ginger" with an amount of 5.
