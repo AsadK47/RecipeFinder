@@ -2376,8 +2376,25 @@ import Foundation
         ("1 tsp salt, a thumb of ginger", "Salt 1, Ginger 1"), ("1 tsp salt, 1 small knob ginger, sliced", "Salt 1, Ginger 1"),
         ("1 tsp ground cumin and 1 inch ginger", "Ground Cumin 1, Ginger 1inch"), ("1 tsp paprika and 15g grated ginger", "Paprika 1, Ginger 15g"),
         ("salt, 1 inch ginger, pepper", "Salt 1, Ginger 1inch, Black Pepper 1"), ("2 cloves garlic, 1 inch ginger, 1 onion", "Garlic 2clove, Ginger 1inch, Onion 1"),
+        ("1 tsp salt, 1 inch piece of ginger", "Salt 1, Ginger 1inch"), ("1 tsp salt, 1-2 inch piece ginger", "Salt 1, Ginger 2inch"),
+        ("1 tsp salt, 5cm/2in piece ginger", "Salt 1, Ginger 1"), ("1 tsp salt, 2 thumbs of ginger", "Salt 1, Ginger 2"),
+        ("1 tsp ground cumin, 2cm piece root ginger", "Ground Cumin 1, Root Ginger 1"), ("1 tsp ground cumin, 15g ginger root", "Ground Cumin 1, Ginger Root 15g"),
+        ("1 tsp dried thyme, 1 inch ginger, 2 tbsp parsley", "Dried Thyme 1, Ginger 1inch, Parsley 1"),
+        ("thumb-sized piece of ginger, peeled and grated, 1 tsp ground cumin", "Ginger 1, Ground Cumin 1"),
+        ("1-inch piece ginger, 1 tsp salt", "Ginger 1, Salt 1"), ("2cm piece ginger, 1 tsp salt", "Ginger 1, Salt 1"),
+        ("1 inch ginger, 1 tsp salt", "Ginger 1inch, Salt 1"), ("15g ginger, 2 cloves garlic", "Ginger 15g, Garlic 2clove"),
     ] as [(String, String)])
     func measuredGingerAfterAnotherFoodListsAsTheRoot(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Ginger that isn't the root, or may not be, keeps its line as it was", arguments: [
+        ("1 tsp salt, 15g ginger paste", "Salt 1"), ("1 tsp salt, 100g ginger biscuits", "Salt 1"), ("1 tsp salt, 200ml ginger beer", "Salt 1"),
+        ("1 tsp salt, 15g ginger or garlic", "Salt 1"), ("1 tsp salt, 15g ginger, ground", "Salt 1"), ("1 tsp salt, 15g ginger powder", "Salt 1"),
+        ("15g ginger paste, 1 tsp salt", "Ginger Paste 15g"), ("2cm piece dried ginger, 1 tsp salt", "Dried Ginger 1, Salt 1"),
+    ] as [(String, String)])
+    func otherMeasuredGingerKeepsTheLine(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }

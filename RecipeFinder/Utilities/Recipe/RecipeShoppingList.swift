@@ -49,8 +49,9 @@ enum RecipeShoppingList {
         }
         // "2 pepper, salt and paprika": a pepper by count, size or weight is the vegetable unless it says black.
         let isCounted = written.baseQuantity > 0 && !cupboardUnits.contains(canonicalUnitKey(written.unit))
+        let name = PieceSize.isRootGinger(written, savedAs: saved) ? "fresh \(written.name)" : written.name
         func seasonings(splittingMeasured: Bool) -> [SeasoningLine.Food]? {
-            let foods = SeasoningLine.seasonings(in: written.name, hasAmount: written.baseQuantity > 0, splittingMeasured: splittingMeasured)
+            let foods = SeasoningLine.seasonings(in: name, hasAmount: written.baseQuantity > 0, splittingMeasured: splittingMeasured)
             return isCounted && foods?.first?.name == "Black Pepper" && !written.name.localizedCaseInsensitiveContains("black") ? nil : foods
         }
         let certain = seasonings(splittingMeasured: false)
@@ -827,6 +828,14 @@ enum PieceSize {
         }
         guard let size = name.range(of: ofCutFood, options: [.regularExpression, .caseInsensitive]) else { return ingredient }
         return ingredient.renamed("piece of " + name[size.upperBound...])
+    }
+
+    /// Whether `written` opens with ginger measured as only the root is, by its unit or by the size `removed` took from `saved`: said to
+    /// be fresh, it can be told from the jar in a line of several foods.
+    static func isRootGinger(_ written: Ingredient, savedAs saved: Ingredient) -> Bool {
+        guard written.name.range(of: #"^(?:peeled\s+)?ginger\b"#, options: [.regularExpression, .caseInsensitive]) != nil else { return false }
+        return SeasoningLine.gingerUnits.contains(RecipeShoppingList.canonicalUnitKey(written.unit))
+            || withNumberInName(saved).writtenName.trimmed.range(of: ofGinger, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// One "5cm piece of ginger" for 5 of "cm piece of ginger", and one "2% milk" for 2 of "% milk": the number is a size or a

@@ -55,7 +55,7 @@ enum SeasoningLine {
         return Dictionary(listed.flatMap { names, units in names.map { (IngredientWordMatcher.words(in: $0), units) } }, uniquingKeysWith: { first, _ in first })
     }()
     private static let produceUnits: Set<String> = ["bunch", "g", "kg", "oz", "lbs"]
-    private static let gingerUnits: Set<String> = ["g", "kg", "oz", "lbs", "inch", "piece", "slice"]
+    static let gingerUnits: Set<String> = ["g", "kg", "oz", "lbs", "inch", "piece", "slice"]
     private static let measuredUnits = produceUnits.union(["cup", "ml", "cl", "dl", "l", "pt", "qt", "gal", "stick", "handful", "sprig"])
     /// One when no number says how many: "large bunch spring onions".
     private static let unitsOfOne: Set<String> = ["bunch", "handful"]
@@ -92,13 +92,15 @@ enum SeasoningLine {
         let size = #"(?:small|medium|large|big)"#, piece = #"(?:pieces?|knobs?|thumbs?|chunks?)"#
         let root = #"\s+(?:of\s+)?(?:fresh\s+)?(?=(?:peeled\s+)?(?:root\s+)?ginger\b)"#
         let start = #"(?<![\w.\#(NumberText.fractionGlyphString)])"#
-        let length = number + #"[\s-]*(?:[cm]m|in|inch(?:es)?|["”″])"#
+        // "1 inch piece" is an inch, as the import reads it, and "1-inch piece" one piece.
+        let length = number + #"(?:[\s-]*(?:[cm]m|in|["”″])|-\s*inch(?:es)?)"#
         return [
             (start + #"(?:(?:1|an?)\s+)?(?:\#(size)\s+)?\#(length)(?:\s*/\s*\#(length))?[\s-]*\#(piece)\#(root)"#, "1 fresh "),
             (start + #"\#(number)\s*[cm]m\#(root)"#, "1 fresh "),
             (start + #"(?:\#(size)\s+)?(?:thumb|knob)(?:s|[\s-]*sized?)?(?:\s+\#(piece))?\#(root)"#, "fresh "),
             (start + #"\#(size)\s+\#(piece)\#(root)"#, "fresh "),
-            (start + #"(\#(number)\s*(?:-\s*)?(?:inch(?:es)?|pieces?|slices?|\#(weightWords)))\#(root)"#, "$1 fresh "),
+            (start + #"(\#(number)\s*inch(?:es)?)\s+\#(piece)\#(root)"#, "$1 fresh "),
+            (start + #"(\#(number)[\s-]*(?:inch(?:es)?|pieces?|slices?|\#(weightWords)))\#(root)"#, "$1 fresh "),
         ]
     }()
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
