@@ -2061,7 +2061,8 @@ import Foundation
         ("10g dry ginger", "Dried Ginger 10g"), ("2 pieces dry ginger", "Dried Ginger 2piece"), ("1 tsp dry ginger powder", "Ginger Powder 1"),
         ("1 tsp ginger, powder", "Ground Ginger 1"), ("1 tsp ginger (powder)", "Ground Ginger 1"), ("ginger, powder", "Ground Ginger 1"),
         ("1 tsp ginger powder", "Ginger Powder 1"), ("50 g ginger, dried", "Dried Ginger 50g"), ("50g ginger (dried)", "Dried Ginger 50g"),
-        ("50 g ginger, dried and ground", "Ground Ginger 50g"), ("heaped tsp ground ginger", "Ground Ginger 1"), ("1 heaped tsp dried ginger", "Ground Ginger 1"),
+        ("50 g ginger, dried and ground", "Ground Ginger 50g"), ("50 g ginger, powdered", "Ground Ginger 50g"), ("50 g ginger, powder", "Ground Ginger 50g"),
+        ("50 g ginger, dry", "Dried Ginger 50g"), ("dry ginger, ground", "Ground Ginger 1"), ("dry ginger, optional", "Dried Ginger 1"), ("heaped tsp ground ginger", "Ground Ginger 1"), ("1 heaped tsp dried ginger", "Ground Ginger 1"),
     ] as [(String, String)])
     func driedGingerListsAsTheJar(line: String, food: String) throws {
         let parsed = IngredientLineParser.parse(line)
@@ -2104,7 +2105,7 @@ import Foundation
     }
 
     /// The mixer, sold beside the tonic.
-    @Test("Dry ginger poured by the glass isn't the spice", arguments: ["500ml dry ginger", "1 can dry ginger", "200 ml dry ginger ale", "dry ginger, to top up"])
+    @Test("Dry ginger poured by the glass isn't the spice", arguments: ["500ml dry ginger", "1 can dry ginger", "200 ml dry ginger ale", "dry ginger, to top up", "dry ginger, to serve", "1 cup dry ginger", "1 pint dry ginger", "50cl dry ginger"])
     func dryGingerTheMixerIsNotTheSpice(line: String) throws {
         let parsed = IngredientLineParser.parse(line)
         let item = try #require(RecipeShoppingList.item(from: ing(parsed.name, qty: parsed.quantity, unit: parsed.unit)))
@@ -2114,7 +2115,7 @@ import Foundation
     /// Imports once kept the spoon in the name, with no unit: 1 of "heaped tsp cumin".
     @Test("A saved heaped spoonful lists as its food", arguments: [
         ("heaped tsp cumin", 1, "Cumin 1"), ("heaped tsp ground ginger", 0, "Ground Ginger 1"), ("Heaping tablespoon sugar", 3, "Sugar 1"),
-        ("level tbsp cornflour", 2, "Cornflour 1"), ("scant cup flour, sifted", 1, "Flour 1cup"), ("heaped tsp salt and pepper", 1, "Salt 1, Black Pepper 1"),
+        ("level tbsp cornflour", 2, "Cornflour 1"), ("scant cup flour, sifted", 2, "Flour 2cup"), ("salt, heaped; for the pan", 1, "Salt; For The Pan 1"), ("jam, heaped (homemade)", 1, "Homemade Jam 1"), ("heaped tsp salt and pepper", 1, "Salt 1, Black Pepper 1"),
         ("salt and pepper, heaped", 1, "Salt 1, Black Pepper 1"), ("salt, heaped, 1 tsp paprika", 1, "Salt 1, Paprika 1"),
         ("salt, level, 200g onions", 1, "Salt 1, Onions 200g"), ("dried basil, heaped, oregano and thyme", 1, "Dried Basil 1, Oregano 1, Dried Thyme 1"),
     ] as [(String, Double, String)])

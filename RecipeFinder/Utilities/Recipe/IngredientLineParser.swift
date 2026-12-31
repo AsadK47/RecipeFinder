@@ -126,8 +126,8 @@ enum IngredientLineParser {
         // "3 cloves (minced)": nothing but the bracket follows the unit, which is then the food (step 9).
         name = name.replacingOccurrences(of: #"^\([^)]*\)\s*"#, with: "", options: .regularExpression)
 
-        // "1 heaped tsp cumin" is 1 tsp of "cumin, heaped".
-        if let heaped { name = noting(heaped.word, after: name) }
+        // "1 heaped tsp cumin" is 1 tsp of "cumin, heaped". Last, because a comma may come before the food: "chopped, toasted hazelnuts".
+        if let heaped { name += ", " + heaped.word }
 
         // Name-first fallback: lines like "Minced chicken 500g", "Butter: 60g", "Sugar 3tsp" have no
         // LEADING amount, so lift the first embedded "<number><unit>" out and keep the rest as the name.
@@ -494,13 +494,6 @@ enum IngredientLineParser {
     private static let heapedPattern = #"^(?:very\s+)?("# + heapWords.joined(separator: "|") + #")\s+(?=(?:"#
         + spellings { ["tsp", "tbsp", "cup", "handful"].contains($0) } + #")(?:\.?\s+|/)\S)"#
 
-    /// "plain flour, heaped, plus extra": straight after the food, where the built-in recipes say it.
-    private static func noting(_ word: String, after name: String) -> String {
-        let end = name.firstIndex { ",;(".contains($0) } ?? name.endIndex
-        let rest = name[end...]
-        return "\(String(name[..<end]).trimmed), \(word)" + (rest.hasPrefix("(") ? " " : "") + rest
-    }
-
     /// `saved` without how full its spoon is, which would hide the pepper in "salt, heaped, 1 tsp pepper". It has its unit back when an
     /// older import left the spoon in the name: 1 of "heaped tsp cumin" is 1 tsp of cumin.
     static func readingHeaped(_ saved: Ingredient) -> Ingredient {
@@ -509,11 +502,11 @@ enum IngredientLineParser {
             let read = parse(heaped.measure)
             return saved.renamed(read.name).withAmount(saved.baseQuantity, unit: read.unit)
         }
-        guard name.contains(","), saysHeaped(name) else { return saved }
+        guard saysHeaped(name) else { return saved }
         return saved.renamed(name.replacingOccurrences(of: heapedNotePattern, with: "", options: [.regularExpression, .caseInsensitive]))
     }
 
-    private static let heapedNotePattern = #"\s*,\s*(?:"# + heapWords.joined(separator: "|") + #")(?=\s*(?:[,;(]|$))"#
+    private static let heapedNotePattern = #"(?<!\s)\s*,\s*(?:"# + heapWords.joined(separator: "|") + #")(?=\s*(?:[,;(]|$))"#
 
     private static func saysHeaped(_ text: String) -> Bool {
         heapWords.contains { text.range(of: $0, options: .caseInsensitive) != nil }

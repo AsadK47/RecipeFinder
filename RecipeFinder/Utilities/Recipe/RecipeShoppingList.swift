@@ -398,8 +398,10 @@ enum SoldDried {
     /// Each says it's the jar, not the root.
     static let gingerJarWords = groundWords.union(["dry", "powder"])
     private static let gingerWords = gingerJarWords.union(pieces).union(["dried", ginger, "root"])
-    /// "500ml dry ginger" and "1 can dry ginger" are the mixer.
-    private static let pouredUnits: Set<String> = ["ml", "cl", "dl", "l", "fl oz", "pt", "can", "bottle"]
+    /// "500ml dry ginger", "1 can dry ginger" and, with no unit, "dry ginger, to top up" are the mixer.
+    private static let pouredUnits: Set<String> = ["cup", "ml", "cl", "dl", "l", "fl oz", "pt", "qt", "gal", "can", "bottle"]
+    /// What a note may say of dry ginger with no unit and leave it the spice.
+    private static let dryGingerNotes = gingerJarWords.union(["dried", "and", "optional"]).union(pieces).union(IngredientDescriptors.cuts)
 
     /// What only the root is, said after its note.
     private static let rootWords: Set<String> = ["fresh", "inch", "paste", "peeled", "piece"]
@@ -417,13 +419,14 @@ enum SoldDried {
         guard let first = parts.first, first.filter({ $0 == ginger }).count == 1, !first.contains("freshly") else { return nil }
         let written = first.filter { !prepWords.contains($0) }
         guard gingerWords.isSuperset(of: written) else { return nil }
-        if written.contains("dry"), pouredUnits.contains(RecipeShoppingList.canonicalUnitKey(ingredient.unit)) || parts.joined().contains("top") { return nil }
+        let unit = RecipeShoppingList.canonicalUnitKey(ingredient.unit)
+        if written.contains("dry"), pouredUnits.contains(unit) || (unit.isEmpty && !dryGingerNotes.isSuperset(of: parts.dropFirst().joined())) { return nil }
         if written.contains("powder") { return "Ginger Powder" }
         let note = parts.dropFirst().first ?? []
         let isCupboardMeasure = RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
         // A later note may still ask for the root: "ginger, ground, to a paste", "minced ginger, ground".
         // By weight, "ground" alone may be that paste.
-        let isDriedByNote = (isCupboardMeasure || !dryWords.union(["powder"]).isDisjoint(with: note))
+        let isDriedByNote = (isCupboardMeasure || !dryWords.union(["powder", "powdered"]).isDisjoint(with: note))
             && gingerJarWords.union(["dried", "and"]).isSuperset(of: note)
             && Set(parts.dropFirst(2).joined()).isDisjoint(with: rootWords) && IngredientDescriptors.cuts.isDisjoint(with: first)
         let kind = Set(written).union(isDriedByNote ? note : [])
