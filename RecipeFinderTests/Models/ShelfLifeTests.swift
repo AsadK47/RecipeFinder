@@ -1661,6 +1661,8 @@ struct ShelfLifeTests {
     @Test("Cooked rice keeps one day, as the FSA says", arguments: [
         "Cooked Rice", "Boiled Rice", "Leftover Rice", "Rice, Cooked", "Cooked Brown Rice", "Cooked Basmati Rice", "Steamed Rice", "Fried Rice",
         "Egg Fried Rice", "Rice (Leftover)", "Leftover Rice And Beans", "Slow-Cooked Rice", "Leftover Rice Pouch", "Home-Cooked Rice",
+        "Left Over Rice", "Left-over Rice", "Cooked Basmati", "Leftover Jasmine", "Cooked Arborio", "Homemade Rice", "Home-made Pilau Rice", "Chilled Rice",
+        "Black Pepper Fried Rice", "Fried Rice With Peppers",
     ])
     func cookedRiceKeepsADay(name: String) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == 1, "\(name)")
@@ -1674,6 +1676,8 @@ struct ShelfLifeTests {
         ("Cooked Quinoa", 3), ("Leftover Couscous", 3), ("Cooked Barley", 3),
         ("Fresh Egg Noodles", 3), ("Fresh Rice Noodles", 3), ("Fresh Noodles", 3), ("Chilled Gnocchi", 3), ("Homemade Gnocchi", 3),
         ("Homemade Noodles", 3), ("Fresh Lasagne Sheets", 3), ("Fresh Pappardelle", 3), ("Homemade Pasta", 3), ("Fresh Pasta", 1), ("Fresh Spaghetti", 1),
+        ("Left Over Pasta", 3), ("Left-over Lentils", 3), ("Home Made Pasta", 3), ("Home-made Gnocchi", 3), ("Handmade Pasta", 3), ("Freshly Made Noodles", 3),
+        ("Leftover Instant Noodles", 3), ("Leftover Tagliatelle", 3), ("Leftover Rice Noodles", 3),
     ] as [(String, Int)])
     func cookedOrFreshDryAisleFoodKeepsForDays(name: String, days: Int) {
         #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == days, "\(name)")
@@ -1684,10 +1688,20 @@ struct ShelfLifeTests {
         ("Un-Cooked Lentils", 180), ("Rice For Egg Fried Rice", 180), ("Noodles For Leftover Chicken", 180), ("Lentils, Not Cooked", 180),
         ("Dried Or Fresh Noodles", 180), ("Fried Instant Noodles", 180), ("Refried Beans", 180), ("Homemade Granola", 180), ("Fresh Rice Flour", 180),
         ("Lentils", 180), ("Spaghetti", 730), ("Canned Or Cooked Chickpeas", 360),
+        ("Leftover Uncooked Rice", 180), ("Leftover Dry Pasta", 180), ("Leftover Dried Lentils", 180), ("Leftover Raw Rice", 180), ("Leftover Rice Flour", 180),
+        ("Leftover Cereal", 180), ("Dry Or Fresh Noodles", 180),
+        ("Rice To Be Cooked", 180), ("Partially Cooked Rice", 180), ("Part-Cooked Rice", 180), ("Never Cooked Rice", 180),
+        ("Egg Fried Rice Sauce", 180), ("Fried Rice Seasoning", 180), ("Leftover Rice Vinegar", 180), ("Leftover Rice Wine", 180), ("Leftover Rice Paper", 180), ("Leftover Rice Crackers", 180),
+        ("Cooked Rice Pouches", 4), ("Cooked Lentils In A Packet", 180), ("Cooked Lentils Jar", 180), ("Salt & Pepper Fried Rice", 180), ("Leftover Jasmine Tea", 180),
     ] as [(String, Int)])
     func dryFoodKeepsItsMonths(name: String, atLeast days: Int) throws {
         let kept = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)), "\(name)")
         #expect(kept >= days, "\(name)")
+    }
+
+    @Test("Cooked rice the cook keeps with the tins has the tins' date")
+    func tinnedRiceKeepsItsMonths() throws {
+        #expect(try #require(shelfLife.days(name: "Cooked Rice", category: "Canned & Jarred")) > 1)
     }
 
     @Test("Tofu keeps its own week, fresh or fried", arguments: ["Fresh Tofu", "Fried Tofu", "200g bean curd (fresh)"])
