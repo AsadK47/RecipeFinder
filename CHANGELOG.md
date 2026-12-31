@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · A heaped teaspoon is a teaspoon · 377780b2
+- For you: "1 heaped tsp cumin" now imports as 1 tsp, so it scales with your servings and lists as Cumin on Groceries, and dry ginger and ginger powder sit with the spices.
+- Behind the build: we compared the old and new code on 10,196 ingredient lines, and two reviews caught dry ginger the mixer being listed as the spice before it shipped.
+
 ## 2026-12-31 · Fresh pasta and noodles list as fresh · 34132b31
 - For you: a recipe's fresh egg noodles, tagliatelle or ravioli now say Fresh on Groceries, and once they're At home their use-by is 1 to 3 days away, to match the chilled pack.
 - Behind the build: two reviews ran hundreds of recipe lines through the change, and caught fresh egg pasta keeping a dry pack's 2 years and prawns "for the noodles" being filed as pasta before it shipped.

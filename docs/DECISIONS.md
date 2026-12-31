@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · A heaped spoon is a unit and a note (377780b2)
+`IngredientLineParser.heapedMeasure` takes heaped, heaping, rounded, level or scant from before a tsp, tbsp, cup or handful, and puts it last in the name: "cumin, heaped". Last, because a comma may come before the food ("chopped, toasted hazelnuts") and a bracket must stay beside it ("ginger (ground)"). Groceries drops the note first (`readingHeaped`), or it hides the second food of "salt and pepper, heaped", and gives older saved lines their unit back. Rejected: dropping the word, since the cook needs it; "large" or "generous", as "basil, large" would read as the leaves. "Dry ginger" is the spice by the spoon, weight or piece and the mixer by the cup, ml, can or with a note such as "to serve"; typed alone it stays under Other, as it may be either.
+
 ## 2026-12-31 · Fresh pasta is another thing to buy than dry (34132b31)
 `NoLongerDry.freshPastaName` puts "Fresh" back on a buy name when the food's last word is a known pasta or noodle, and the plain name stays when the line offers dried, dry, frozen or instant. The list of shapes is closed: an unlisted one lists as before. `CategoryClassifier` files fresh pasta with the pasta before its egg or cheese can claim it, but not when it names fish or poultry, which keep 1 day. Words after "for", "to", "in", "on" or "if" aren't read, or "prawns for the noodles" would be pasta. Vegetable noodles keep their plain name. Rejected: leaving "Fresh" on every food, since most is fresh already and would list twice.
 
