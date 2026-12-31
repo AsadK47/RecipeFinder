@@ -829,7 +829,7 @@ enum SoldPickled {
 /// The size of a piece ("2cm piece fresh ginger", "thumb-sized piece of ginger"), which isn't part of the food's name.
 enum PieceSize {
     /// Fresh ginger goes without its "piece" too, so its lines add up.
-    private static let ofGinger = #"^(?:(?:cm|mm|inch(?:es)?|thumbs?|knobs?|pieces?|sized?|of|small|medium|large|big)\b|[\d./½¼¾⅓⅔\s"”″–-])+(?=(?:(?:fresh|dried|\#(SeasoningLine.cutsOfFresh))\s+)*(?:root\s+)?ginger(?:\s+root)?\s*(?:[,(]|$))"#
+    private static let ofGinger = #"^(?:(?:cm|mm|inch(?:es)?|thumbs?|knobs?|pieces?|sized?|of|small|medium|large|big)\b|[\d./½¼¾⅓⅔\s"”″–-])+(?=(?:(?:fresh|dried|\#(SeasoningLine.cutsOfFresh))\s+)*(?:root\s+)?ginger(?:\s+root)?\s*(?:[,;&+(]|$))"#
     /// Other food is "piece of": cut pumpkin keeps less long than a whole one.
     private static let ofCutFood = #"^[\d./½¼¾⅓⅔\s–-]+(?:cm|mm|inch(?:es)?)[\s-]+(?:(?:thick|long|wide)\s+)?(?:piece|slice|chunk|cube|strip|wedge|length|round)s?\s+(?:of\s+)?(?=\p{L})"#
     /// "cm piece of ginger", or "cm/2in piece of ginger", as the import saves "5cm piece of ginger" with an amount of 5.

@@ -109,13 +109,21 @@ enum SeasoningLine {
     }()
     /// Ginger with nothing before it but how it's cut, then a measure only the root has: "ginger 15g", "ginger, 2cm piece" and "ginger (1 inch)".
     /// The measure must end its clause, or it's the next food's: "ginger, 15g garlic".
-    private static let gingerThenMeasure: (inBrackets: String, inClause: String) = {
+    private static let gingerThenMeasure: (inBrackets: String, inClause: String, beforeKind: String, afterKind: String) = {
         let number = #"(?:\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ -]*+|[\#(NumberText.fractionGlyphString)]|an?\b)"#
         let unit = #"(?:[cm]m|in(?:ch(?:es)?)?|["”″]|slices?|\#(weightWords))"#
         let measure = #"(\#(number)[\s-]*\#(unit)(?:[\s-]*\#(piece))?|(?:(?:1|an?)\s+)?(?:\#(size)\s+)?\#(piece)(?:[\s-]*sized?)?(?:\s+\#(piece))?)"#
-        let ginger = #"(^\s*|[,;&+]\s*|\b(?:and|plus)\s+)((?:(?:fresh|\#(cutsOfFresh))\s+){0,2}(?:root\s+ginger|ginger(?:\s+root)?))"#
+        let joiner = #"[,;&+]\s*|\b(?:and|plus)\s+"#
+        let root = #"((?:(?:fresh|\#(cutsOfFresh))\s+){0,2}(?:root\s+ginger|ginger(?:\s+root)?))"#
+        let ginger = #"(^\s*|\#(joiner))"# + root
+        // Not at the start: "ginger 15g (paste), 2 cloves garlic" would list the paste alone.
+        let laterGinger = "(\(joiner))" + root
+        let end = #"(?=\s*(?:$|[,;&+]|(?:and|plus)\b))"#
+        let kind = #"\(([^)]*\b(?:dried|dry|ground|powder(?:ed)?|paste|stem|crystalli[sz]ed|candied|pickled|frozen|jar)\b[^)]*)\)"#
         return (ginger + #"\s*+\(\s*+(?:\#(NumberText.about)\s*+)?"# + measure + #"\s*+\)"#,
-                ginger + #"\s*+(?:[,:–—-]\s*+)?"# + measure + #"(?=\s*(?:$|[,;&+]|(?:and|plus)\b))"#)
+                ginger + #"\s*+(?:[,:–—-]\s*+)?"# + measure + end,
+                laterGinger + #"\s*+(?:[,:–—-]\s*+)?\(?"# + measure + #"\)?\s*+"# + kind,
+                laterGinger + #"\s*+"# + kind + #"\s*+(?:[,:–—-]\s*+)?\(?"# + measure + #"\)?"# + end)
     }()
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
@@ -155,7 +163,7 @@ enum SeasoningLine {
         guard !splittingMeasured || !hasCommaBetween(in: lowercased) else { return nil }
         let unnoted = withMeasuredRootAsFresh(withAmountsAsOneWord(IngredientLineParser.withoutHeapWords(SaltAndPepper.withoutUse(withCutsBesideFood(lowercased, hasAmount: hasAmount))))
             .replacingOccurrences(of: aboutAmount, with: "", options: .regularExpression)
-            .replacingOccurrences(of: doubledMeasure, with: "$1", options: .regularExpression), isShared: sharesAmount(lowercased))
+            .replacingOccurrences(of: doubledMeasure, with: "$1", options: .regularExpression), isShared: sharesAmount(lowercased) || (!hasAmount && endsInGroundGinger(lowercased)))
             .replacingOccurrences(of: sharedPowder, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: sharedJuice, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: fruitForJuice, with: " \(juiceMark) ", options: .regularExpression)
@@ -312,6 +320,19 @@ enum SeasoningLine {
         let isJar = line.range(of: #"\bground\b.*\bginger\s*+\(\s*+[\d\#(NumberText.fractionGlyphString)](?:\.\d+)?\s*+g(?:rams?)?\s*+\)"#, options: [.regularExpression, .caseInsensitive]) != nil
         guard !isJar else { return line }
         return line.replacingOccurrences(of: gingerThenMeasure.inBrackets, with: "$1$3 $2", options: [.regularExpression, .caseInsensitive])
+    }
+
+    /// "15g ginger ground" for "ginger 15g (ground)", so the line can lose its brackets and not list the root.
+    static func sayingKindOfMeasuredGinger(_ line: String) -> String {
+        guard line.contains("("), line.localizedCaseInsensitiveContains(ginger) else { return line }
+        return line
+            .replacingOccurrences(of: gingerThenMeasure.beforeKind, with: "$1$3 $2 $4", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: gingerThenMeasure.afterKind, with: "$1$4 $2 $3", options: [.regularExpression, .caseInsensitive])
+    }
+
+    /// "Ground cumin, coriander and ginger 5g", with no other amount: a few grams of the jar, as the spices before it are.
+    private static func endsInGroundGinger(_ line: String) -> Bool {
+        line.range(of: #"^\D*\bground\b\D*\bginger\s*+(?:[,:–—-]\s*+)?\d(?:\#(decimalMark)\d+)?\s*+g(?:rams?)?\b"#, options: .regularExpression) != nil
     }
 
     /// "Garlic, ginger, 15g each": the amount isn't the ginger's alone.

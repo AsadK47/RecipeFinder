@@ -2443,6 +2443,10 @@ import Foundation
         ("2 cloves garlic, ginger (2cm piece)", "Garlic 2clove, Ginger 1"), ("2 cloves garlic, ginger (1 inch piece), 1 onion", "Garlic 2clove, Ginger 1inch, Onion 1"),
         ("ginger (15g), 2 cloves garlic", "Ginger 15g, Garlic 2clove"),
         ("grated ginger (2cm piece), 2 cloves garlic", "Ginger 1, Garlic 2clove"), ("2cm piece grated ginger, 2 cloves garlic", "Ginger 1, Garlic 2clove"),
+        ("fresh ginger (2cm piece); 2 cloves garlic", "Ginger 1, Garlic 2clove"), ("2cm piece ginger & 2 cloves garlic", "Ginger 1, Garlic 2clove"),
+        ("grated ginger (2cm piece) & 2 cloves garlic & 1 onion", "Ginger 1, Garlic 2clove, Onion 1"), ("1 tsp salt; ginger 15g; 1 onion", "Salt 1, Ginger 15g, Onion 1"),
+        ("1 TSP SALT, GINGER (15G)", "Salt 1, Ginger 15g"), ("1 tsp salt, ginger – 2cm piece", "Salt 1, Ginger 1"), ("1 tsp salt, ginger ½ oz", "Salt 1, Ginger 1oz"),
+        ("1 tsp salt, ginger, 3 slices", "Salt 1, Ginger 3slice"), ("1 tsp salt, ginger 2\" piece", "Salt 1, Ginger 1"),
     ] as [(String, String)])
     func gingerMeasuredAfterItsNameLists(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
@@ -2456,6 +2460,9 @@ import Foundation
         ("1 tsp salt, 1 tbsp grated ginger (15g)", "Salt 1, Ginger 1"), ("1 tsp salt, garlic or ginger, 2cm piece", "Salt 1"),
         ("1 tsp ground cinnamon, nutmeg and ginger (5g)", "Ground Cinnamon 1, Ground Nutmeg 1, Ground Ginger 1"),
         ("ground cumin, coriander, ginger 5g each", "Ground Cumin 5g, Ground Coriander 1, Ground Ginger 1"), ("garlic, ginger, 15g each", "Garlic 15g"),
+        ("ground cumin, coriander and ginger 5g", "Ground Cumin 5g, Ground Coriander 1, Ground Ginger 1"),
+        ("1 tsp salt, ginger 15g (ground)", "Salt 1, Ground Ginger 15g"), ("1 tsp salt, ginger 15g (paste)", "Salt 1"), ("1 tsp salt, ginger (paste) 15g", "Salt 1"),
+        ("1 tsp salt, ginger 15g (from a jar)", "Salt 1"), ("ginger 15g (paste), 2 cloves garlic", "Ginger 15g, Garlic 2clove"),
     ] as [(String, String)])
     func anAmountAfterGingerThatIsntTheRootsKeepsTheLine(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)

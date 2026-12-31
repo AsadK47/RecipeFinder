@@ -196,7 +196,7 @@ enum IngredientLineParser {
             .replacingOccurrences(of: #"\([^)]*\)(?!\s*(?:[,;]|[-–—:]?\s*\d|$))"#, with: " ", options: options)
         // A bracket alone names no food, and several foods are told apart only without brackets: "salt, thyme (dried), pepper".
         guard bare.contains(where: \.isLetter) else { return bare }
-        let saying = GarlicClove.sayingKindBesideGarlic(SoldDried.sayingJarBeforeGinger(line))
+        let saying = GarlicClove.sayingKindBesideGarlic(SoldDried.sayingJarBeforeGinger(SeasoningLine.sayingKindOfMeasuredGinger(line)))
         // "10g salt and 5g garlic (powder)" splits later, on the name alone.
         let isSplit = SeasoningLine.seasonings(in: bare) != nil || (saying != line && SeasoningLine.seasonings(in: bare, splittingMeasured: true) != nil)
         // Measured, the ginger is the root, and a food of its own beside the others.
