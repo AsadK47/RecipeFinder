@@ -226,7 +226,7 @@ struct LegacyBackupCopiesTests {
         }
 
         let moved = LegacyBackupCopies().moved(
-            in: copies, library: WholeLibrary(recipes: [], unreadableCount: 0), movedBefore: [:], unreadableAmounts: [])
+            in: copies, library: WholeLibrary(recipes: [], unreadableCount: 0), textMovedBefore: [:], unreadableAmounts: [])
 
         #expect(moved.recipes.map(\.cookCount) == [Int(Int32.max)])
     }
@@ -353,6 +353,221 @@ struct LegacyBackupCopiesTests {
         #expect(recipes.map(\.cookCount) == [9])
     }
 
+    /// Two edits of one built-in, each cooked, planned and in a collection, as `areFlagged` or not.
+    private static func twoEdits(areFlagged: Bool) -> [RecipeModel] {
+        var first = unflaggedCopy(ingredients: ["gin"], cooks: 9)
+        first.isFavorite = false
+        first.rating = 0
+        var second = unflaggedCopy(ingredients: ["rum"], cooks: 2)
+        second.lastCookedAt = cooked.addingTimeInterval(86_400)
+        // Flagged copies go by id.
+        let ids = [UUID(), UUID()].sorted { $0.uuidString < $1.uuidString }
+        first.id = ids[0]
+        second.id = ids[1]
+        first.isSampleRecipe = areFlagged
+        second.isSampleRecipe = areFlagged
+        return [first, second]
+    }
+
+    @Test("the edited copy that gives way leaves its cooks, favourite, rating, plan and collection, once", arguments: [
+        (true, true), (true, false), (false, true)
+    ] as [(Bool, Bool)])
+    func secondEditLeavesItsMarks(isHeld: Bool, areFlagged: Bool) async throws {
+        let bundled = try Self.bundledMocktail()
+        let copies = Self.twoEdits(areFlagged: areFlagged)
+        let backup = try Self.backup(copies)
+        // Unflagged copies are only told apart from the cook's own when the library holds the bundled recipe.
+        let (library, _) = try await Self.library(isHeld ? [bundled] : [])
+
+        for _ in 1...2 {
+            try library.service.importData(backup)
+
+            let restored = try library.service.makeArchive()
+            #expect(restored.recipes.map(\.id) == [bundled.id])
+            let recipe = try #require(restored.recipes.first)
+            #expect(recipe.ingredients.map(\.name) == ["Gin"])
+            #expect(recipe.cookCount == 11)
+            #expect(recipe.lastCookedAt == copies.last?.lastCookedAt)
+            #expect(recipe.isFavorite)
+            #expect(recipe.rating == 4)
+            #expect(Set(restored.mealPlans.map(\.recipeId)) == [bundled.id])
+            #expect(restored.collections.map(\.recipeIDs) == [[bundled.id]])
+        }
+    }
+
+    @Test("an edited copy that wasn't flagged leaves its marks to one that was")
+    func unflaggedEditLeavesItsMarksToAFlaggedOne() async throws {
+        var copies = Self.twoEdits(areFlagged: false)
+        copies[1].isSampleRecipe = true
+
+        let recipes = try await Self.restored(copies, onto: try Self.bundledMocktail())
+
+        #expect(recipes.map { $0.ingredients.map(\.name) } == [["Rum"]])
+        #expect(recipes.map(\.cookCount) == [11])
+    }
+
+    /// One edited, flagged copy for each of `names`, in id order, cooked on days of their own.
+    private static func edits(_ names: [String]) -> [RecipeModel] {
+        let ids = names.map { _ in UUID() }.sorted { $0.uuidString < $1.uuidString }
+        return names.enumerated().map { index, name in
+            TestFixtures.recipe(
+                id: ids[index], name: name, instructions: ["Way \(index)."], isSampleRecipe: true, cookCount: index + 4,
+                lastCookedAt: cooked.addingTimeInterval(Double(index) * 86_400))
+        }
+    }
+
+    @Test("edited copies under today's name and a former one both keep their text, and a second restore adds no cooks", arguments: [
+        true, false
+    ])
+    func editsUnderTwoNames(todaysFirst: Bool) async throws {
+        let bundled = try #require(Self.bundled)
+        let former = Self.copy().name
+        let copies = Self.edits(todaysFirst ? [bundled.name, former] : [former, bundled.name])
+        let today = try #require(copies.first { $0.name == bundled.name })
+        let other = try #require(copies.first { $0.name == former })
+        let (library, persistence) = try await Self.library([bundled])
+
+        for _ in 1...2 {
+            try library.service.importData(try Self.backup(copies))
+
+            #expect(persistence.fetchRecipes().count == 2)
+            #expect(persistence.fetchRecipe(withId: bundled.id)?.instructions == today.instructions)
+            #expect(persistence.fetchRecipe(withId: bundled.id)?.cookCount == today.cookCount)
+            #expect(persistence.fetchRecipe(withId: other.id)?.instructions == other.instructions)
+            #expect(persistence.fetchRecipe(withId: other.id)?.cookCount == other.cookCount)
+        }
+    }
+
+    @Test("beside an edited copy that stays, another of its name leaves its marks to the bundled recipe", arguments: [true, false])
+    func editBesideOneThatStays(holdsOtherText: Bool) async throws {
+        let bundled = try #require(Self.bundled)
+        // Either the bundled recipe holds the cook's text already, or the first copy brings it.
+        let former = Self.copy().name
+        let copies = Self.edits([former, former, former])
+        let (library, persistence) = try await Self.library([holdsOtherText ? Self.edited(bundled, to: "Stored.") : bundled])
+
+        let backup = try Self.backup(copies)
+
+        for _ in 1...2 {
+            try library.service.importData(backup)
+
+            let recipes = persistence.fetchRecipes()
+            #expect(recipes.count == 2)
+            #expect(recipes.map(\.cookCount).reduce(0, +) == copies.map(\.cookCount).reduce(0, +))
+            #expect(recipes.first { $0.id == bundled.id }?.instructions == [holdsOtherText ? "Stored." : "Way 0."])
+            let plans = try library.service.makeArchive().mealPlans.map(\.recipeId)
+            #expect(plans.count == copies.count)
+            #expect(Set(plans).isSubset(of: Set(recipes.map(\.id))))
+        }
+    }
+
+    @Test("the cook's own recipe in the backup keeps its name over an edited copy, which leaves its marks", arguments: [true, false])
+    func ownRecipeKeepsItsNameOverACopy(copyIsFirst: Bool) async throws {
+        let bundled = try #require(Self.bundled)
+        let former = Self.copy().name
+        let copies = Self.edits([bundled.name, former])
+        let own = TestFixtures.recipe(name: former, instructions: ["Mine."], cookCount: 2)
+        let (library, persistence) = try await Self.library([bundled])
+
+        try library.service.importData(try Self.backup(copyIsFirst ? copies + [own] : [own] + copies))
+
+        #expect(persistence.fetchRecipes().count == 2)
+        #expect(persistence.fetchRecipe(withId: own.id)?.instructions == ["Mine."])
+        #expect(persistence.fetchRecipe(withId: own.id)?.cookCount == 2)
+        #expect(persistence.fetchRecipe(withId: bundled.id)?.instructions == ["Way 0."])
+        #expect(persistence.fetchRecipe(withId: bundled.id)?.cookCount == 9)
+    }
+
+    @Test("a former name is free for an edited copy when its other owner goes elsewhere", arguments: [true, false])
+    func copyStaysUnderANameNothingKeeps(ownerIsRenamed: Bool) async throws {
+        let bundled = try #require(Self.bundled)
+        let former = Self.copy().name
+        let copies = Self.edits([bundled.name, former])
+        // The cook's own recipe, renamed on this device since, or an untouched copy, which folds into the bundled recipe.
+        let id = UUID()
+        let owner = ownerIsRenamed ? TestFixtures.recipe(id: id, name: former, instructions: ["Mine."]) : Self.copy()
+        let renamed = TestFixtures.recipe(id: id, name: "My milkshake", instructions: ["Mine."])
+        let (library, persistence) = try await Self.library(ownerIsRenamed ? [bundled, renamed] : [bundled])
+
+        try library.service.importData(try Self.backup([owner] + copies))
+
+        #expect(persistence.fetchRecipe(withId: copies[1].id)?.instructions == ["Way 1."])
+        #expect(persistence.fetchRecipe(withId: bundled.id)?.instructions == ["Way 0."])
+        #expect(persistence.fetchRecipes().count == (ownerIsRenamed ? 3 : 2))
+    }
+
+    @Test("a bundled recipe the library lacks comes back under a free name when the cook's own recipe has the other", arguments: [true, false])
+    func missingBundledRecipeTakesAFreeName(todaysFirst: Bool) async throws {
+        let bundled = try #require(Self.bundled)
+        let former = Self.copy().name
+        let copies = Self.edits(todaysFirst ? [bundled.name, former] : [former, bundled.name])
+        let own = TestFixtures.recipe(name: former, instructions: ["Mine."])
+        let (library, persistence) = try await Self.library([])
+
+        try library.service.importData(try Self.backup([own] + copies))
+
+        #expect(Set(persistence.fetchRecipes().map(\.id)) == [own.id, bundled.id])
+        let today = try #require(copies.first { $0.name == bundled.name })
+        #expect(persistence.fetchRecipe(withId: bundled.id)?.instructions == today.instructions)
+        #expect(persistence.fetchRecipe(withId: bundled.id)?.cookCount == 9)
+    }
+
+    @Test("an edited bundled recipe in the backup keeps its text, and edited copies of its name leave it their marks")
+    func editedBundledRecipeInTheBackup() async throws {
+        let bundled = try Self.bundledMocktail()
+        let copies = Self.twoEdits(areFlagged: true)
+        let (library, persistence) = try await Self.library([])
+
+        try library.service.importData(try Self.backup(copies + [Self.edited(bundled, to: "Stored.")]))
+
+        #expect(persistence.fetchRecipes().map(\.instructions) == [["Stored."]])
+        #expect(persistence.fetchRecipes().map(\.cookCount) == [11])
+        #expect(Set(try library.service.makeArchive().mealPlans.map(\.recipeId)) == [bundled.id])
+    }
+
+    @Test("a copy that left its marks alone comes back with its text once its name is free", arguments: [true, false])
+    func marksAloneDontCountAsMoved(holdsOtherText: Bool) async throws {
+        let bundled = try Self.bundledMocktail()
+        let copies = Self.twoEdits(areFlagged: true)
+        let (library, persistence) = try await Self.library([holdsOtherText ? Self.edited(bundled, to: "Stored.") : bundled])
+        try library.service.importData(try Self.backup(copies))
+        let renamed = TestFixtures.recipe(id: bundled.id, name: "My kiwi", instructions: ["Mine."], isSampleRecipe: true)
+        let (later, laterRecipes) = try await Self.library([renamed])
+        // Kept for plans and collections that arrive later under an old id.
+        #expect(RecipeStore.movedRecipeIDs(in: library.storage) == [copies[0].id: bundled.id, copies[1].id: bundled.id])
+        RecipeStore.recordMovedRecipeIDs(RecipeStore.movedRecipeIDs(in: library.storage), in: later.storage)
+        RecipeStore.recordMarksOnlyRecipeIDs(RecipeStore.marksOnlyRecipeIDs(in: library.storage), in: later.storage)
+        let copy = copies[holdsOtherText ? 0 : 1]
+
+        try later.service.importData(try Self.backup([copy]))
+
+        #expect(persistence.fetchRecipes().count == 1)
+        #expect(laterRecipes.fetchRecipe(withId: copy.id)?.ingredients.map(\.name) == [holdsOtherText ? "Gin" : "Rum"])
+    }
+
+    @Test("a second edited copy whose name is free stays a recipe of its own, with its text")
+    func secondEditWithAFreeNameStays() async throws {
+        let bundled = try #require(Self.bundled)
+        let copies = [Self.edited(Self.copy(), to: "One."), Self.edited(Self.copy(), to: "Two.")]
+        let (library, persistence) = try await Self.library([bundled])
+
+        try library.service.importData(try Self.backup(copies))
+
+        #expect(Set(persistence.fetchRecipes().map(\.instructions)) == [["One."], ["Two."]])
+        #expect(persistence.fetchRecipes().map(\.cookCount) == [3, 3])
+    }
+
+    @Test("the cook's own recipe of a taken name leaves nothing to the edited copy")
+    func ownRecipeLeavesNoMarks() async throws {
+        let edit = Self.unflaggedCopy(ingredients: ["gin"], cooks: 1)
+        var own = Self.unflaggedCopy(steps: ["Mine."], ingredients: ["soda water"], cooks: 5)
+        own.lastCookedAt = Self.cooked.addingTimeInterval(86_400)
+
+        let recipes = try await Self.restored([edit, own], onto: try Self.bundledMocktail())
+
+        #expect(recipes.map(\.cookCount) == [1])
+    }
+
     @Test("an edited copy that was flagged keeps its place over one that wasn't", arguments: [true, false])
     func flaggedEditComesFirst(isFirst: Bool) async throws {
         let ids = [UUID(), UUID()].sorted { $0.uuidString < $1.uuidString }
@@ -450,7 +665,7 @@ struct LegacyBackupCopiesTests {
         let copy = Self.copy()
 
         let moved = copies.moved(
-            in: [copy], library: WholeLibrary(recipes: [], unreadableCount: 0), movedBefore: [:], unreadableAmounts: [])
+            in: [copy], library: WholeLibrary(recipes: [], unreadableCount: 0), textMovedBefore: [:], unreadableAmounts: [])
 
         #expect(moved.recipes == [copy])
         #expect(moved.ids.isEmpty)

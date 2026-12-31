@@ -14,6 +14,14 @@ enum LegacyBuiltIns {
         let legacyIDs: [UUID]
         /// Its text is the cook's own, so the bundled id counts as edited from now on and never hides for want of a picture.
         let keepsOwnText: Bool
+        /// Those of `legacyIDs` whose text is the cook's own and isn't in `recipe`, which took their marks alone.
+        let marksOnlyIDs: [UUID]
+    }
+
+    /// The names and recipes a library holds before a backup is restored into it, which adds one recipe a name.
+    struct Taken {
+        var names: Set<String>
+        let ids: Set<UUID>
     }
 
     /// Copies that may be legacy: built-ins whose id isn't one we ship, and unflagged recipes that still read exactly as
@@ -33,8 +41,12 @@ enum LegacyBuiltIns {
     }
 
     /// The moves for `library`, whose recipes each have their own id. `edited` are the built-ins saved from the recipe
-    /// editor on this device. A copy whose name was never shipped stays as it is.
-    static func moves(library: [RecipeModel], shipped: Shipped, edited: Set<UUID>) -> [Move] {
+    /// editor on this device. A copy whose name was never shipped stays as it is, and so does one whose own text has no
+    /// room. In a restore (`taken`) a copy can't stay under a taken name: it's the first to bring its text when the library
+    /// holds the bundled recipe, and without room its marks alone are folded in. The copy lowest in `ranks` (0 when it has none) goes before others.
+    static func moves(
+        library: [RecipeModel], shipped: Shipped, edited: Set<UUID>, ranks: [UUID: Int] = [:], taken: Taken? = nil
+    ) -> [Move] {
         let current = shipped.current
         let storedByID = Dictionary(library.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let bundledIDs = bundledIDsByName(current: current, history: shipped.history)
@@ -52,8 +64,13 @@ enum LegacyBuiltIns {
                     || versions[fresh.id, default: []].contains { BundledRecipeCatalog.hasSameContent($0, recipe) }
             }
             // By id, so two devices folding the same copies end up with the same recipe.
-            return move(copies.sorted { $0.id.uuidString < $1.id.uuidString },
-                        into: storedByID[fresh.id], fresh: fresh, isShippedText: isShippedText)
+            func order(_ copy: RecipeModel) -> (Int, Int, String) {
+                // A bundled recipe the library lacks is added under the copy's name, so that one must be free.
+                let goesFirst = taken.map { $0.names.contains(copy.name.nameKey) == $0.ids.contains(fresh.id) } ?? true
+                return (goesFirst ? 0 : 1, ranks[copy.id, default: 0], copy.id.uuidString)
+            }
+            let ordered = copies.sorted { order($0) < order($1) }
+            return move(ordered, into: storedByID[fresh.id], fresh: fresh, isShippedText: isShippedText, taken: taken)
         }
     }
 
@@ -72,14 +89,26 @@ enum LegacyBuiltIns {
     /// Nil when every copy has text of the cook's own that the bundled id can't take, because it holds another.
     private static func move(
         _ copies: [RecipeModel], into stored: RecipeModel?, fresh: RecipeModel,
-        isShippedText: (RecipeModel) -> Bool
+        isShippedText: (RecipeModel) -> Bool, taken: Taken?
     ) -> Move? {
-        // A recipe has room for one text of the cook's own; any other such copy stays, so none is lost.
+        // A recipe has room for one text of the cook's own; any other such copy stays where it can, so none is lost.
         let ownText = stored.map(isShippedText) ?? true ? copies.first { !isShippedText($0) } : nil
-        let folded = copies.filter { $0.id == ownText?.id || isShippedText($0) }
+        let kept = ownText ?? stored
+        var names = taken?.names ?? []
+        if let taken, let kept, !taken.ids.contains(fresh.id) { names.insert(kept.name.nameKey) }
+        var folded: [RecipeModel] = []
+        var marksOnlyIDs: [UUID] = []
+        for copy in copies {
+            if copy.id == ownText?.id || isShippedText(copy) {
+                folded.append(copy)
+            } else if taken != nil, !names.insert(copy.name.nameKey).inserted {
+                folded.append(copy)
+                marksOnlyIDs.append(copy.id)
+            }
+        }
         guard let first = folded.first else { return nil }
 
-        var recipe = ownText ?? stored ?? fresh.keepingServings(of: first)
+        var recipe = kept ?? fresh.keepingServings(of: first)
         recipe.id = fresh.id
         // A bundled recipe added to My recipes stays the cook's own.
         recipe.isSampleRecipe = stored?.isSampleRecipe ?? true
@@ -95,7 +124,7 @@ enum LegacyBuiltIns {
         var seen = Set<String>()
         recipe.photoNames = (copiesOfIt.flatMap(\.photoNames) + heroes.dropFirst())
             .filter { $0 != heroes.first && seen.insert($0).inserted }
-        return Move(recipe: recipe, legacyIDs: folded.map(\.id), keepsOwnText: ownText != nil)
+        return Move(recipe: recipe, legacyIDs: folded.map(\.id), keepsOwnText: ownText != nil, marksOnlyIDs: marksOnlyIDs)
     }
 
     /// Every cook of `copies`. Two last cooked at the same moment hold the same cooks: another device, or a restored

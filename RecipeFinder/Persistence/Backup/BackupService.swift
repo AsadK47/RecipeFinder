@@ -108,8 +108,10 @@ struct BackupService {
     /// recipe (`LegacyBackupCopies`), and the plans and collections of both the backup and this device follow.
     func restore(_ backup: BackupArchive, unreadableAmounts: Set<UUID> = []) throws {
         let movedBefore = RecipeStore.movedRecipeIDs(in: storage)
+        let marksOnly = RecipeStore.marksOnlyRecipeIDs(in: storage)
         let moved = legacyCopies.moved(
-            in: backup.recipes, library: try recipeStore.wholeLibrary(), movedBefore: movedBefore,
+            in: backup.recipes, library: try recipeStore.wholeLibrary(),
+            textMovedBefore: movedBefore.filter { !marksOnly.contains($0.key) },
             unreadableAmounts: unreadableAmounts)
         try recipeStore.mergeRecipes(moved.recipes, unreadableAmounts: unreadableAmounts)
         shopping.merge(backup.shoppingList)
@@ -120,6 +122,7 @@ struct BackupService {
         streak.merge(cookDates: backup.cookDates)
         guard !moved.ids.isEmpty else { return }
         // Kept as the launch pass keeps its own: a load follows it for lists that can't be read now or arrive later.
+        RecipeStore.recordMarksOnlyRecipeIDs(marksOnly.subtracting(moved.ids.keys).union(moved.marksOnlyIDs), in: storage)
         RecipeStore.recordMovedRecipeIDs(movedBefore.merging(moved.ids) { _, new in new }, in: storage)
         _ = mealPlans.followMovedRecipes(moved.ids)
         _ = collections.followMovedRecipes(moved.ids)

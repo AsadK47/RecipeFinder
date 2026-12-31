@@ -10,6 +10,9 @@ extension RecipeStore {
     /// later from another device under an old id.
     static let movedRecipeIDsKey = "movedLegacyBuiltInIDs"
 
+    /// Those of `movedRecipeIDsKey` that left a restore's bundled recipe their cooks and other marks, but not their text.
+    static let marksOnlyRecipeIDsKey = "movedLegacyBuiltInMarksOnlyIDs"
+
     /// Set with iCloud sync on once this device has held the whole library, so the next launch can run the pass.
     static let legacyBuiltInsDueKey = "legacyBuiltInsDue"
 
@@ -96,6 +99,14 @@ extension RecipeStore {
 
     static func movedRecipeIDs(in storage: LocalStore) -> [UUID: UUID] {
         storage.decodable([UUID: UUID].self, forKey: movedRecipeIDsKey) ?? [:]
+    }
+
+    static func recordMarksOnlyRecipeIDs(_ ids: Set<UUID>, in storage: LocalStore) {
+        storage.setEncodable(ids, forKey: marksOnlyRecipeIDsKey)
+    }
+
+    static func marksOnlyRecipeIDs(in storage: LocalStore) -> Set<UUID> {
+        storage.decodable(Set<UUID>.self, forKey: marksOnlyRecipeIDsKey) ?? []
     }
 }
 
