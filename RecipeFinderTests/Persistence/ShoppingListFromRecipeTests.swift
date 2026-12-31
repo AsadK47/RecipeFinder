@@ -105,9 +105,7 @@ import Foundation
         ("pickled ginger", "tbsp", "Pickled Ginger"), ("fresh or dried figs", "", "Fresh Or Dried Figs"),
         ("dried ginger (or 1 tbsp fresh)", "tsp", "Ground Ginger"), ("dried porcini, soaked and finely chopped", "g", "Dried Porcini"),
         // The page's name would drop the other food.
-        ("dried ginger, garlic powder", "", "Dried Ginger, Garlic Powder"), ("thyme, dried, salt", "tsp", "Thyme, Dried, Salt"),
-        ("dried ginger, cloves", "g", "Dried Ginger, Cloves"), ("dried apricots (or raisins)", "g", "Dried Apricots (Or Raisins)"),
-        ("dried mint, and 2 tbsp fresh", "tsp", "Dried Mint, And 2 Tbsp Fresh"), ("ground ginger, 1 tbsp fresh", "tsp", "Ground Ginger, 1 Tbsp Fresh"),
+        ("dried apricots (or raisins)", "g", "Dried Apricots (Or Raisins)"),
         ("dried red chillies, 4", "", "Dried Red Chillies, 4"),
         // Or its kind.
         ("dried red chilli, crushed", "tsp", "Dried Red Chilli, Crushed"), ("dried chillies, flakes", "tsp", "Dried Chillies, Flakes"),
@@ -120,6 +118,17 @@ import Foundation
         let manager = makeManager()
         manager.addIngredients(from: recipe(ingredients: [ing(written, qty: 2, unit: unit)]))
         #expect(manager.items.map(\.name) == [listed])
+    }
+
+    @Test("A second food beside a dried one is its own line in a collection, as on the page", arguments: [
+        ("dried ginger, garlic powder", "", ["Dried Ginger", "Garlic Powder"]), ("thyme, dried, salt", "tsp", ["Dried Thyme", "Salt"]),
+        ("dried ginger, cloves", "g", ["Dried Ginger", "Cloves"]), ("dried mint, and 2 tbsp fresh", "tsp", ["Dried Mint", "Mint"]),
+        ("ground ginger, 1 tbsp fresh", "tsp", ["Ground Ginger", "Ginger"]),
+    ] as [(String, String, [String])])
+    func addIngredients_foodBesideDried(written: String, unit: String, listed: [String]) {
+        let manager = makeManager()
+        manager.addIngredients(from: recipe(ingredients: [ing(written, qty: 2, unit: unit)]))
+        #expect(manager.items.map(\.name).sorted() == listed.sorted())
     }
 
     @Test("A dried herb written two ways in a collection is one line")

@@ -299,7 +299,9 @@ struct ShelfLife: Sendable {
     /// The table's general names for the dried fruit and mushrooms `name` says: it has no dried apples or porcini, which would
     /// keep as long as the fresh aisle's food. Empty when any part may be fresh or another food: "dried cranberries and
     /// strawberries", "apples and dried pears", "blueberries, washed and dried".
-    private static func driedFoods(in name: String) -> Set<String> {
+    private static func driedFoods(in written: String) -> Set<String> {
+        // Which mushrooms they are doesn't change how long they keep: "Dried Mushrooms Such As Porcini".
+        let name = SoldDried.withoutKind(written)
         func parts(_ text: String, splitBy joins: String) -> [String] {
             text.replacingOccurrences(of: joins, with: "\n", options: [.regularExpression, .caseInsensitive])
                 .components(separatedBy: "\n").filter { !IngredientWordMatcher.words(in: $0).isEmpty }

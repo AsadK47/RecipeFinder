@@ -1680,22 +1680,38 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
-    /// The page's shorter name would leave the second food, or the kind, off the list.
-    @Test("Dried food whose line names another food or a kind keeps the line's words", arguments: [
-        ("dried mint, and 2 tbsp fresh", "tsp", "Dried Mint, And 2 Tbsp Fresh"), ("ground ginger, 1 tbsp fresh", "tsp", "Ground Ginger, 1 Tbsp Fresh"),
-        ("dried basil, plus a handful of fresh leaves", "tsp", "Dried Basil, Plus A Handful Of Fresh Leaves"),
-        ("dried apricots, strawberries", "g", "Dried Apricots, Strawberries"), ("dried apricots, chopped, almonds", "g", "Dried Apricots, Chopped, Almonds"),
-        ("dried ginger, garlic powder", "", "Dried Ginger, Garlic Powder"), ("thyme, dried, salt", "tsp", "Thyme, Dried, Salt"),
-        ("dried ginger, cloves", "g", "Dried Ginger, Cloves"), ("dried mint, 2 cloves garlic", "tsp", "Dried Mint, 2 Cloves Garlic"),
-        ("dried figs, 50 g walnuts and honey", "g", "Dried Figs, 50 G Walnuts And Honey"),
+    /// The dried food's name alone would leave the second one off the list.
+    @Test("Each food named beside a dried one is its own line, in its own aisle", arguments: [
+        ("2 tsp dried mint, and 2 tbsp fresh", "Dried Mint 1, Mint 1"), ("2 tsp dried mint, plus 1 tbsp fresh to serve", "Dried Mint 1, Mint 1"),
+        ("2 tsp dried mint, and two tbsp fresh", "Dried Mint 1, Mint 1"), ("1 tsp dried basil, plus a handful of fresh leaves", "Dried Basil 1, Basil 1bunch"),
+        ("1 tsp ground ginger, 1 tbsp fresh", "Ground Ginger 1, Ginger 1"), ("1 tsp ground ginger, 1 tbsp fresh ginger, grated", "Ground Ginger 1, Ginger 1"),
+        ("1 tsp ground ginger, 100ml milk", "Ground Ginger 1, Milk 100ml"), ("50 g dried ginger, almonds", "Dried Ginger 50g, Almonds 1"),
+        ("100g dried apricots, strawberries", "Dried Apricots 100g, Strawberries 1"), ("100g dried apricots, chopped, almonds", "Dried Apricots 100g, Almonds 1"),
+        ("100g dried apricots (soaked), almonds", "Dried Apricots 100g, Almonds 1"), ("100g dried figs, 100g dried apricots", "Dried Figs 100g, Dried Apricots 100g"),
+        ("dried ginger, garlic powder", "Dried Ginger 1, Garlic Powder 1"), ("1 tsp thyme, dried, salt", "Dried Thyme 1, Salt 1"),
+        ("100g dried figs, 50 g walnuts and honey", "Dried Figs 100g, Walnuts 50g, Honey 1"), ("50g dried ginger, cloves", "Dried Ginger 50g, Cloves 1"),
+        ("100g dried figs, 2 eggs", "Dried Figs 100g, Eggs 2"), ("100g dried figs, 2 to 3 tbsp honey", "Dried Figs 100g, Honey 1"),
+        ("2 dried red chillies, 2 bay leaves", "Dried Red Chillies 2, Bay Leaves 2"), ("2 dried red chillies, 2 fresh chillies", "Dried Red Chillies 2, Chillies 2"),
+        ("100g dried apricots, raisins", "Dried Apricots 100g, Raisins 1"), ("100g dried figs, toasted almonds", "Dried Figs 100g, Toasted Almonds 1"),
+        ("100g dried figs, a few walnuts", "Dried Figs 100g, Walnuts 1"), ("100g dried figs, 2 large eggs", "Dried Figs 100g, Large Eggs 2"),
+    ] as [(String, String)])
+    func foodsBesideADriedOneListApart(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Dried food keeps the kind or form its line names, in the same aisle", arguments: [
         ("dried red chilli, crushed", "tsp", "Dried Red Chilli, Crushed"), ("dried chillies, flakes", "tsp", "Dried Chillies, Flakes"),
-        ("dried porcini, powdered", "tbsp", "Dried Porcini, Powdered"),
+        ("dried porcini, powdered", "tbsp", "Dried Porcini, Powdered"), ("dried mushrooms, porcini", "g", "Dried Mushrooms, Porcini"),
         ("dried mushrooms such as porcini", "g", "Dried Mushrooms Such As Porcini"), ("dried mushrooms, such as cep", "g", "Dried Mushrooms, Such As Cep"),
         ("dried red chillies such as kashmiri", "", "Dried Red Chillies Such As Kashmiri"), ("dried mushrooms (porcini)", "g", "Dried Mushrooms (Porcini)"),
+        ("dried fruit, apricots and figs", "g", "Dried Fruit, Apricots And Figs"),
     ] as [(String, String, String)])
-    func driedFoodBesideAnotherKeepsTheLine(written: String, unit: String, name: String) throws {
-        let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 2, unit: unit)))
-        #expect(item.name == name)
+    func driedFoodKeepsItsKind(written: String, unit: String, name: String) {
+        #expect(RecipeShoppingList.items(from: ing(written, qty: 2, unit: unit)).map(\.name) == [name])
+        // Plain "dried fruit" has no aisle; naming the apricots gives it theirs.
+        let plain = written.hasPrefix("dried fruit") ? "Dried Apricots" : written.split(separator: ",")[0].split(separator: "(")[0].components(separatedBy: " such")[0]
+        #expect(CategoryClassifier.categorize(name) == CategoryClassifier.categorize(plain))
     }
 
     @Test("A note on how dried food is prepared or used leaves its name alone", arguments: [
@@ -1703,11 +1719,15 @@ import Foundation
         ("dried red chillies, crushed", "", "Dried Red Chillies"), ("dried red chillies, stalks removed", "", "Dried Red Chillies"),
         ("dried apricots, cut into strips", "g", "Dried Apricots"), ("dried figs, if you like", "g", "Dried Figs"),
         ("dried mint, or 2 tbsp fresh", "tsp", "Dried Mint"), ("dried mint, not fresh", "tsp", "Dried Mint"), ("dried thyme, crushed", "tsp", "Dried Thyme"),
-        ("dried mushrooms such as porcini, or fresh", "g", "Mushrooms"),
+        ("dried porcini, soaked in liquid such as stock", "g", "Dried Porcini"), ("dried figs, if you'd like some", "g", "Dried Figs"),
+        ("dried chillies, omit if you don't like spicy food", "", "Dried Chillies"), ("dried chillies, more if you like heat", "", "Dried Chillies"),
+        ("dried cranberries, or other dried fruit such as raisins", "g", "Dried Cranberries"), ("dried cherries, cranberries, or raisins", "g", "Dried Cherries"),
+        ("dried porcini, ground", "g", "Dried Porcini"), ("dried chillies, whole or flakes", "", "Dried Chillies"),
+        ("dried figs, walnuts and a bit of patience", "g", "Dried Figs"), ("dried ginger, ground", "slice", "Dried Ginger"),
+        ("dried chillies, whole", "", "Dried Chillies"), ("dried porcini, 1 cup hot water to soak", "g", "Dried Porcini"),
     ] as [(String, String, String)])
-    func notesOnDriedFoodAreLeftOut(written: String, unit: String, name: String) throws {
-        let item = try #require(RecipeShoppingList.item(from: ing(written, qty: 2, unit: unit)))
-        #expect(item.name == name)
+    func notesOnDriedFoodAreLeftOut(written: String, unit: String, name: String) {
+        #expect(RecipeShoppingList.items(from: ing(written, qty: 2, unit: unit)).map(\.name) == [name])
     }
 
     @Test("Every fruit and mushroom sold both ways lists as dried", arguments: [
@@ -1721,7 +1741,7 @@ import Foundation
     @Test("Fruit and mushrooms that may be fresh, or another food made of them, keep their name", arguments: [
         ("100g fresh or dried figs", "Figs 100g"),
         ("100g dried or fresh figs", "Figs 100g"),
-        ("100g dried figs, or fresh", "Figs 100g"),
+        ("100g dried figs, or fresh", "Figs 100g"), ("20g dried mushrooms such as porcini, or fresh", "Mushrooms 20g"),
         ("200g mushrooms, dried well", "Mushrooms 200g"),
         ("250g mushrooms, dried and sliced", "Mushrooms 250g"),
         ("100g dried apricots or almonds", "Apricots Or Almonds 100g"),

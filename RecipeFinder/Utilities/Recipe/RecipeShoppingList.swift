@@ -49,7 +49,9 @@ enum RecipeShoppingList {
         // "2 pepper, salt and paprika": a pepper by count, size or weight is the vegetable unless it says black.
         let isCounted = written.baseQuantity > 0 && !cupboardUnits.contains(canonicalUnitKey(written.unit))
         guard let foods = SeasoningLine.seasonings(in: written.name, hasAmount: written.baseQuantity > 0),
-              !(isCounted && foods.first?.name == "Black Pepper" && !written.name.localizedCaseInsensitiveContains("black")) else { return nil }
+              !(isCounted && foods.first?.name == "Black Pepper" && !written.name.localizedCaseInsensitiveContains("black")) else {
+            return SoldDried.foodsApart(in: written)?.compactMap { item(from: $0, scaleFactor: scaleFactor) }
+        }
         return foods.enumerated().compactMap { index, food in
             let amount = index == 0 ? firstAmount(of: food, in: written) : (food.count ?? 0, food.unit)
             return item(from: Ingredient(baseQuantity: amount.0, unit: amount.1, name: food.name), scaleFactor: scaleFactor)
@@ -82,7 +84,7 @@ enum RecipeShoppingList {
     /// `scaleFactor` (current servings ÷ base). Returns nil when the ingredient has no usable name.
     static func item(from written: Ingredient, scaleFactor: Double = 1) -> Line? {
         let ingredient = GarlicSwap.removed(from: readingAsBought(written))
-        let plainName = SoldPickled.name(of: ingredient) ?? SoldDried.nameKeepingOthers(in: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
+        let plainName = SoldPickled.name(of: ingredient) ?? SoldDried.nameKeepingKind(of: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
             ?? SoldInTins.packedFishName(of: ingredient) ?? GarlicClove.name(of: ingredient)
             ?? SoldMinced.name(of: ingredient) ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
         let buyName = SoldFrozen.name(of: ingredient, plainName: plainName) ?? JarredPreserve.madeName(of: ingredient, plainName: plainName)
@@ -403,6 +405,9 @@ enum SoldDried {
     /// What a note may say of dry ginger with no unit and leave it the spice.
     private static let dryGingerNotes = gingerJarWords.union(["dried", "and", "optional"]).union(pieces).union(IngredientDescriptors.cuts)
 
+    /// Counted, the pieces are what's bought, and grinding them the cook's work: "6 slices dried ginger, ground".
+    private static let pieceUnits: Set<String> = ["slice", "piece", "inch", "knob", "thumb"]
+
     /// What only the root is, said after its note.
     private static let rootWords: Set<String> = ["fresh", "inch", "paste", "peeled", "piece"]
 
@@ -430,7 +435,7 @@ enum SoldDried {
             && gingerJarWords.union(["dried", "and"]).isSuperset(of: note)
             && Set(parts.dropFirst(2).joined()).isDisjoint(with: rootWords) && IngredientDescriptors.cuts.isDisjoint(with: first)
         // "50 g dried ginger, ground": dried already, so ground can't be a paste.
-        let isGroundJar = !dryWords.isDisjoint(with: written) && !note.isEmpty && gingerJarWords.union(["and"]).isSuperset(of: note)
+        let isGroundJar = !pieceUnits.contains(unit) && !dryWords.isDisjoint(with: written) && !note.isEmpty && gingerJarWords.union(["and"]).isSuperset(of: note)
         let kind = Set(written).union(isDriedByNote || isGroundJar ? note : [])
         if !groundWords.union(["powder"]).isDisjoint(with: kind) { return "Ground Ginger" }
         guard !dryWords.isDisjoint(with: kind) else { return nil }
@@ -488,35 +493,98 @@ enum SoldDried {
     private static let otherFormWords: Set<String> = ["flakes", "powder", "powdered"]
     /// A form by the spoonful, and the cook's work on whole ones: "1 tsp dried chilli, crushed", "2 dried chillies, crushed".
     private static let spoonfulFormWords: Set<String> = ["crushed", "ground"]
-    /// "Such as porcini", up to the next clause. Not "if you like them".
-    private static let kindClause = #"[,\s]*\b(?:such as|(?<!\byou )like)\s+\p{L}[^,;()]*"#
+    /// "Such as porcini" said of the food itself, up to the next clause. Not "if you like them", nor "soaked in liquid such as stock".
+    private static let kindClause = #"^([^,;()]*(?:[,(]\s*+)?)\b(?:such as|(?<!\b(?:you|you['’]d|would) )like)\s+\p{L}[^,;()]*"#
 
-    /// `name(of:)`, or the line's words where that name would leave another food or a kind off the list: "dried mint, and 2 tbsp fresh",
-    /// "dried mushrooms such as porcini". Unlike `nameOfOnlyFood`, a note it doesn't know is about how to prepare the food.
-    static func nameKeepingOthers(in ingredient: Ingredient) -> String? {
+    /// `name` without the kind it goes on to: "dried mushrooms" for "dried mushrooms such as porcini" and "dried mushrooms (porcini)".
+    static func withoutKind(_ name: String) -> String {
+        let bare = name.replacingOccurrences(of: kindClause, with: "$1", options: [.regularExpression, .caseInsensitive])
+        guard let aside = bare.range(of: #"\([^()]*\)"#, options: .regularExpression) else { return bare }
+        let words = IngredientWordMatcher.words(in: String(bare[aside])).map(EnglishPlural.singular)
+        guard !words.isEmpty, words.allSatisfy({ fruitAndMushrooms.contains($0) || ["and", "or"].contains($0) }) else { return bare }
+        return bare.replacingCharacters(in: aside, with: "")
+    }
+
+    /// `name(of:)`, or the line's words where that name would leave the kind or the form out: "dried mushrooms such as porcini",
+    /// "1 tsp dried chilli, crushed". Unlike `nameOfOnlyFood`, a note it doesn't know is about how to prepare the food.
+    static func nameKeepingKind(of ingredient: Ingredient) -> String? {
         let written = ingredient.writtenName
-        let withoutKind = written.replacingOccurrences(of: kindClause, with: "", options: [.regularExpression, .caseInsensitive])
+        let withoutKind = withoutKind(written)
         guard let name = name(of: ingredient.renamed(withoutKind)) else { return nil }
         let parts = withoutKind.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         let isHerbOrGinger = !herbs.union([ginger]).isDisjoint(with: parts.first ?? [])
         let isSpoonful = !ingredient.unit.trimmed.isEmpty && RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
         let forms = isHerbOrGinger ? [] : otherFormWords.union(isSpoonful ? spoonfulFormWords : [])
-        let namesMore = withoutKind != written || parts.dropFirst().contains { note in
-            (!forms.isDisjoint(with: note) && forms.union(sameFoodWords).isSuperset(of: note)) || namesAnotherFood(note)
+        let namesKind = withoutKind != written || parts.dropFirst().contains { note in
+            (!forms.isDisjoint(with: note) && forms.union(sameFoodWords).isSuperset(of: note)) || isKind(note, of: parts[0])
         }
-        return namesMore ? IngredientNameFormatter.withoutUseNotes(written).capitalized : name
+        return namesKind ? IngredientNameFormatter.withoutUseNotes(written).capitalized : name
     }
 
-    /// Whether a note is more to buy: "and 2 tbsp fresh", "50 g walnuts and honey". Any word it can't place makes it a note.
-    private static func namesAnotherFood(_ note: [String]) -> Bool {
-        let foods = note.split { ["and", "plus"].contains($0) }.map { part -> [String] in
-            let words = part.filter { !$0.contains(where: \.isNumber) && !["a", "of"].contains($0) && !sameFoodWords.contains($0) }
+    /// "Dried mushrooms, porcini" are one food, where "dried apricots, strawberries" are two.
+    private static func isKind(_ note: [String], of food: [String]) -> Bool {
+        let kinds = food.last.map(EnglishPlural.singular) == "fruit" ? fruit : food.contains { EnglishPlural.singular($0) == "mushroom" } ? mushrooms : []
+        let named = note.filter { !["and", "or"].contains($0) }.map(EnglishPlural.singular)
+        return !named.isEmpty && kinds.isSuperset(of: named)
+    }
+
+    /// The dried food and each other food its line goes on to, every one with its own amount, so each has its own aisle: "dried mint" and "fresh
+    /// mint" for "dried mint, and 2 tbsp fresh". nil when the line names one food.
+    static func foodsApart(in ingredient: Ingredient) -> [Ingredient]? {
+        let parts = ingredient.writtenName.split { ",()".contains($0) }.map { String($0).trimmed }.filter { !$0.isEmpty }
+        guard parts.count > 1, parts.contains(where: { !dryWords.union(groundWords).union(["powder"]).isDisjoint(with: IngredientWordMatcher.words(in: $0)) }) else { return nil }
+        let first = IngredientWordMatcher.words(in: parts[0])
+        let isMore = parts.enumerated().map { index, part in
+            index > 0 && !isKind(IngredientWordMatcher.words(in: part), of: first) && namesAnotherFood(part)
+        }
+        // "Cherries, cranberries, or raisins" is a choice of them all.
+        let isChoice = parts.indices.dropFirst(2).contains { isMore[$0 - 1] && IngredientWordMatcher.words(in: parts[$0]).first == "or" }
+        let dried = ingredient.renamed(parts.indices.filter { !isMore[$0] }.map { parts[$0] }.joined(separator: ", "))
+        guard isMore.contains(true), !isChoice, name(of: dried) != nil else { return nil }
+        let plain = first.filter { !dryWords.contains($0) && !gingerJarWords.contains($0) && !prepWords.contains($0) && !cutWords.contains($0) }
+        return [dried] + parts.indices.filter { isMore[$0] }.flatMap { chunks(of: parts[$0]) }.map { chunk in
+            let read = IngredientLineParser.parse(chunk)
+            let isSameFresh = IngredientWordMatcher.words(in: read.name).filter { !cutWords.contains($0) } == ["fresh"]
+            return Ingredient(baseQuantity: read.quantity, unit: read.unit, name: isSameFresh ? "fresh " + plain.joined(separator: " ") : read.name)
+        }
+    }
+
+    /// The foods of a note, without what they're for: "50 g walnuts" and "honey" for "50 g walnuts and honey, to serve".
+    private static func chunks(of note: String) -> [String] {
+        let split = note.replacingOccurrences(of: #"\s(?:to(?!\s*\d)|for)\s.*$"#, with: "", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: #"\b(?:and|plus)\b|&"#, with: "\n", options: [.regularExpression, .caseInsensitive])
+        return split.components(separatedBy: "\n").map { withPlainAmount($0.trimmed) }.filter { !$0.isEmpty }
+    }
+
+    /// Beside a second food, these say how much of it or how it's prepared: "plus two tbsp fresh", "toasted almonds".
+    private static let besideFoodWords: Set<String> = [
+        "of", "to",
+        "large", "medium", "small", "whole", "toasted", "roasted", "unsalted",
+    ]
+    /// Sold dried by their plain name, which the catalogue lacks.
+    private static let driedByName: Set<String> = ["currant", "prune", "raisin", "sultana"]
+
+    private static let numberWords = ["a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6]
+
+    /// "2 tbsp fresh" for "two tbsp fresh" and "walnuts" for "a few walnuts", as the parser reads an amount.
+    private static func withPlainAmount(_ food: String) -> String {
+        let said = food.replacingOccurrences(of: #"^(?:(?:about|some|extra|a few)\s+)+"#, with: "", options: [.regularExpression, .caseInsensitive])
+        let words = said.split(separator: " ", maxSplits: 1)
+        guard words.count == 2, let number = numberWords[words[0].lowercased()] else { return said }
+        return "\(number) \(words[1])"
+    }
+
+    /// Whether a note is more to buy: "and 2 tbsp fresh", "50 g walnuts and honey", "plus 1 tbsp fresh to serve". Any word it can't place
+    /// makes it a note.
+    private static func namesAnotherFood(_ note: String) -> Bool {
+        let foods = chunks(of: note).map { chunk -> [String] in
+            let words = IngredientWordMatcher.words(in: chunk).filter { !$0.contains(where: \.isNumber) && !besideFoodWords.contains($0) && !sameFoodWords.contains($0) }
             // Alone, "cloves" are the spice, not a unit.
             return words.count > 1 ? words.filter { !isUnit($0) } : words
-        }.filter { !$0.isEmpty }
+        }
         return !foods.isEmpty && foods.allSatisfy { words in
-            let food = words.filter { $0 != "fresh" && !cutWords.contains($0) }
-            return food.isEmpty ? words.contains("fresh") : isKnownFood(food)
+            let food = words.filter { $0 != "fresh" }
+            return isKnownFood(food) || (words.contains("fresh") && cutWords.union(chillies).isSuperset(of: food))
         }
     }
 
@@ -525,9 +593,9 @@ enum SoldDried {
     }
 
     private static func isKnownFood(_ words: [String]) -> Bool {
-        let singular = words.dropLast() + words.suffix(1).map(EnglishPlural.singular)
-        return FoodsList.categoryByFood[IngredientNormalizer.strictFoodKey(words.joined(separator: " "))] != nil
-            || (singular.count == 1 && fruitAndMushrooms.contains(singular[0]))
+        let joined = words.joined(separator: " "), singular = (words.dropLast() + words.suffix(1).map(EnglishPlural.singular)).joined(separator: " ")
+        return [IngredientNormalizer.strictFoodKey(joined), joined, singular].contains { FoodsList.categoryByFood[$0] != nil }
+            || fruitAndMushrooms.union(driedByName).contains(singular)
     }
 }
 
