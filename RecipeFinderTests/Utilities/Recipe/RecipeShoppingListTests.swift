@@ -2438,10 +2438,11 @@ import Foundation
         ("1 tsp salt, ginger, thumb-sized piece, grated", "Salt 1, Ginger 1"), ("1 tsp salt, ginger, a thumb-sized piece", "Salt 1, Ginger 1"),
         ("1 tsp ground cumin, ginger 1 inch", "Ground Cumin 1, Ginger 1inch"), ("1 tsp salt, root ginger, 2cm piece", "Salt 1, Root Ginger 1"),
         ("1 tsp salt, fresh ginger, 2cm piece", "Salt 1, Ginger 1"), ("1 tsp salt, grated ginger, 2cm piece", "Salt 1, Ginger 1"),
-        ("1 tsp salt, ginger, 1 inch, garlic, 2 cloves", "Salt 1, Ginger 1inch, Garlic 2clove"), ("ginger, 2cm piece, 1 tsp ground cumin", "Ginger 1, Ground Cumin 1"),
+        ("garlic, 15g, ginger, 15g", "Garlic 3clove, Ginger 15g"), ("ginger, 2cm piece, 1 tsp ground cumin", "Ginger 1, Ground Cumin 1"),
         ("1 tsp ground cumin, ginger (15g)", "Ground Cumin 1, Ginger 15g"), ("1 tsp ground cumin, ginger (about 15g), grated", "Ground Cumin 1, Ginger 15g"),
         ("2 cloves garlic, ginger (2cm piece)", "Garlic 2clove, Ginger 1"), ("2 cloves garlic, ginger (1 inch piece), 1 onion", "Garlic 2clove, Ginger 1inch, Onion 1"),
         ("ginger (15g), 2 cloves garlic", "Ginger 15g, Garlic 2clove"),
+        ("grated ginger (2cm piece), 2 cloves garlic", "Ginger 1, Garlic 2clove"), ("2cm piece grated ginger, 2 cloves garlic", "Ginger 1, Garlic 2clove"),
     ] as [(String, String)])
     func gingerMeasuredAfterItsNameLists(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
