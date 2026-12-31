@@ -2272,7 +2272,7 @@ import Foundation
 
     @Test("Ginger beside another food or form isn't taken for the jar", arguments: [
         ("1 tbsp ginger/ground ginger", "Ginger/Ground Ginger"), ("1 tbsp ginger & ground ginger", "Ginger & Ground Ginger"),
-        ("1 tsp cumin (ground), 1 tbsp ginger, grated", "Cumin"), ("1 tsp ginger and garlic, ground", "Ginger And Garlic"),
+        ("1 tsp cumin (ground), 1 tbsp ginger, grated", "Cumin + Ginger"), ("1 tsp ginger and garlic, ground", "Ginger And Garlic"),
         ("1 tsp freshly ground ginger", "Freshly Ground Ginger"),
     ] as [(String, String)])
     func gingerBesideAnotherFoodKeepsTheLine(line: String, foods: String) {
@@ -2341,12 +2341,44 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    /// "Dried" and "ground" go on to the foods after them, but nobody chops or grates what's in a jar.
+    @Test("A fresh herb or root after a dried or ground food lists as fresh", arguments: [
+        ("1 tsp dried oregano, 2 tbsp chopped parsley", "Oregano 1, Parsley 1"), ("1 tsp dried oregano, 2 tbsp parsley, chopped", "Oregano 1, Parsley 1"),
+        ("1 tsp dried oregano, 2 tbsp finely chopped parsley, 1 tsp salt", "Oregano 1, Parsley 1, Salt 1"),
+        ("1 tsp dried thyme, 1 tbsp minced rosemary", "Dried Thyme 1, Rosemary 1"), ("1 tsp dried thyme, chopped mint", "Dried Thyme 1, Mint 1"),
+        ("1 tsp ground cumin, 2 tbsp chopped coriander", "Ground Cumin 1, Coriander 1"),
+        ("1 tsp ground cumin, 2 tbsp coriander, finely chopped", "Ground Cumin 1, Coriander 1"),
+        ("1 tsp ground cumin, 1 tbsp grated ginger", "Ground Cumin 1, Ginger 1"), ("1 tsp ground cumin, 1 tbsp ginger, grated", "Ground Cumin 1, Ginger 1"),
+        ("1 tsp ground cumin, 1 tbsp minced fresh ginger", "Ground Cumin 1, Ginger 1"), ("1 tsp salt, 1 tbsp grated ginger", "Salt 1, Ginger 1"),
+        ("1 tbsp grated ginger, 1 tsp ground cumin, 1 tsp salt", "Ginger 1, Ground Cumin 1, Salt 1"),
+        ("1 tsp ground cumin and 1 tbsp grated ginger", "Ground Cumin 1, Ginger 1"), ("1 tsp ground cinnamon, 1/4 tsp grated nutmeg", "Ground Cinnamon 1, Nutmeg 1"),
+        ("1 tsp ground cumin, 1 tbsp fresh grated ginger, 1 tsp coriander", "Ground Cumin 1, Ginger 1, Ground Coriander 1"),
+    ] as [(String, String)])
+    func freshAfterDriedListsAsFresh(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("A herb or spice that may come from the jar keeps the dried or ground before it", arguments: [
+        ("1 tsp dried oregano, 1 tsp thyme", "Oregano 1, Dried Thyme 1"), ("1 tsp dried oregano, 1 tsp crushed rosemary", "Oregano 1, Dried Rosemary 1"),
+        ("1 tsp dried basil, oregano and thyme, chopped", "Dried Basil 1, Oregano 1, Dried Thyme 1"),
+        ("1 tbsp olive oil, 2 tsp dried mint, chopped", "Olive Oil 1, Dried Mint 1"), ("1 onion, 1 tsp dried rosemary, chopped", "Onion 1, Dried Rosemary 1"),
+        ("1 onion, 1 tsp ground coriander, chopped", "Onion 1, Ground Coriander 1"), ("1 lemon, a handful of fresh mint, chopped", "Lemon 1, Mint 1bunch"),
+        ("1 lemon, a handful of mint, chopped", "Lemon 1, Mint 1bunch"), ("1 tsp salt, 1 tsp crushed coriander, chopped", "Salt 1, Crushed Coriander 1"),
+        ("1 tsp ground cumin, 1 tbsp grated ginger or 1 tsp ground ginger", "Ground Cumin 1"),
+        ("1 tsp ground cumin, 1 tsp ginger", "Ground Cumin 1, Ground Ginger 1"), ("1 tsp ground cumin, 1 tsp coriander", "Ground Cumin 1, Ground Coriander 1"),
+    ] as [(String, String)])
+    func maybeDriedKeepsTheWord(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     /// Without an amount each they may be one jar, a choice, or one food measured twice.
     @Test("Two foods that don't each have an amount stay one line", arguments: [
         "1 heaped tsp cumin and paprika", "cumin and 1 tsp paprika", "50g garlic and basil", "2 tbsp oil and 1 tbsp vegetable oil",
         "1 tbsp sugar and 1 tsp sugar", "1 tsp cumin or 1 tsp paprika", "1 tsp basil and 1 tsp thyme, dried",
         "1 tsp cumin and 1 tsp paprika or chilli powder", "1 tbsp butter and 1 onion and 100g butter", "100g sugar and 1 tsp salt and 50g sugar",
-        "1 tbsp olive oil and 200g pepper", "1 tbsp olive oil and 1 cup pepper", "1 tsp ground cumin and 1 tbsp grated ginger",
+        "1 tbsp olive oil and 200g pepper", "1 tbsp olive oil and 1 cup pepper",
         "chopped, sliced", "1 chopped and sliced",
     ])
     func twoFoodsSharingAnAmountStayOneLine(line: String) {
