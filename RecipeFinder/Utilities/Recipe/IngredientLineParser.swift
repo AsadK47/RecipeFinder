@@ -230,8 +230,8 @@ enum IngredientLineParser {
 
     /// "(fresh, not dried)", which says no more than "(fresh)".
     private static let freshNotDry: String = {
-        let not = #"not\s+(?:dried|dry|frozen)(?:\s+or\s+(?:dried|dry|frozen))?"#
-        return #"\(\s*(?:fresh[\s,;–-]+(?:(?:and|but)\s+)?"# + not + "|" + not + #"[\s,;–-]+(?:but\s+)?fresh)\s*\)"#
+        let not = #"(?:not|never)\s+(?:dried|dry|frozen)(?:\s+or\s+(?:dried|dry|frozen))?"#
+        return #"\(\s*(?:fresh[\s,;/–—-]+(?:(?:and|but)\s+)?"# + not + "|" + not + #"[\s,;/–—-]+(?:but\s+)?fresh)\s*\)"#
     }()
 
     private static let soldAs = ["frozen", "dried", "canned", "tinned", "pickled"]

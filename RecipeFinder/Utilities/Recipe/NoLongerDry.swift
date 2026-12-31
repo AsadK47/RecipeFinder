@@ -3,7 +3,7 @@ import Foundation
 /// Rice, pasta, noodles, grains and pulses whose name says they're cooked or fresh: "Leftover Rice", "Cooked Lentils", "Fresh Egg
 /// Noodles". They're filed with the dry food, and would keep its months.
 enum NoLongerDry {
-    /// The most days `name` keeps in the fridge; nil for dry or packed food, and for food from another aisle.
+    /// The most days `name` keeps in the fridge; nil for dry food, packed food that isn't fresh, and for food from another aisle.
     static func daysAtMost(name: String, category: String) -> Int? {
         guard category != "Canned & Jarred" else { return nil }
         let words = ownWords(of: name)
@@ -22,14 +22,31 @@ enum NoLongerDry {
     static func freshPastaName(of ingredient: Ingredient, plainName: String) -> String? {
         let parts = ingredient.name.split { ",()".contains($0) }.map { IngredientWordMatcher.words(in: String($0)) }
         guard namesPasta(ingredient.name), !parts.contains(where: offersAnotherKind),
-              namesFreshPasta(ingredient.name) || parts.dropFirst().contains(["fresh"]),
+              namesFreshPasta(ingredient.name) || parts.dropFirst().contains(where: saysOnlyFresh),
               !IngredientWordMatcher.words(in: plainName.lowercased()).prefix(while: { $0 != "or" }).contains("fresh") else { return nil }
         return "Fresh \(plainName)"
     }
 
     /// "Or 100g dried" and "use dried if you can't find it", but not "not dried" or "patted dry".
     private static func offersAnotherKind(_ part: [String]) -> Bool {
-        part.first == "or" || part.indices.contains { otherKinds.contains(part[$0]) && ($0 == 0 || !["not", "patted"].contains(part[$0 - 1])) }
+        part.first == "or" || (part.contains("or") && offersDryPack(part.map(EnglishPlural.singular))) || part.indices.contains { index in
+            guard otherKinds.contains(part[index]) else { return false }
+            // "Not dried or frozen" is neither.
+            let before = part[..<index].last { !otherKinds.contains($0) && $0 != "or" }
+            return !["never", "not", "patted"].contains(before)
+        }
+    }
+
+    /// "Fresh" and "fresh not dried", but not "not fresh" or "fresh basil".
+    private static func saysOnlyFresh(_ part: [String]) -> Bool {
+        guard let index = part.firstIndex(of: "fresh"), index == 0 || part[index - 1] != "not" else { return false }
+        return otherKinds.union(["but", "fresh", "never", "not", "or"]).isSuperset(of: part)
+    }
+
+    /// "Packet or fresh noodles" and "lentil pouch with fresh tomato", whose packet isn't the fresh food; "fresh packet noodles" are.
+    private static func offersDryPack(_ words: [String]) -> Bool {
+        guard !chilledPacks.isDisjoint(with: words) else { return false }
+        return !joiners.isDisjoint(with: words) || words.split(separator: "or").contains { !chilledPacks.isDisjoint(with: $0) && fresh.isDisjoint(with: $0) }
     }
 
     /// "Fresh egg pasta", said before the comma, and of the first of "fresh tagliatelle or pappardelle": "egg noodles or fresh udon" may be the dry pack.
@@ -66,7 +83,7 @@ enum NoLongerDry {
         // "Fresh raw noodles" are only not cooked yet, but raw rice is the dry one.
         let dry = namesRice(words) ? stillDry : stillDry.subtracting(["raw", "uncooked"])
         // A fresh packet is the chilled one, but nothing in a tin is fresh.
-        return !fresh.isDisjoint(with: words) && packs.subtracting(["packet", "pouch"]).union(dry).union(["instant"]).isDisjoint(with: words)
+        return !fresh.isDisjoint(with: words) && !offersDryPack(words) && packs.subtracting(chilledPacks).union(dry).union(["instant"]).isDisjoint(with: words)
     }
 
     /// "Rice" or "basmati", but not "rice noodles" or "rice vinegar".
@@ -81,6 +98,8 @@ enum NoLongerDry {
     /// Before a cooked word: "pre-cooked polenta" and "par-boiled rice" are sold dry.
     private static let undoing: Set<String> = ["be", "never", "not", "par", "part", "partially", "partly", "pre", "un"]
     private static let packs: Set<String> = ["can", "canned", "jar", "jarred", "packet", "pouch", "tin", "tinned"]
+    /// Fresh pasta is sold in these too.
+    private static let chilledPacks: Set<String> = ["packet", "pouch"]
     /// Not cooked yet, or kept in the cupboard once it is.
     private static let stillDry: Set<String> = ["cereal", "cracker", "dried", "dry", "flour", "granola", "paper", "raw", "seasoning", "uncooked"]
     private static let riceNames: Set<String> = ["arborio", "basmati", "carnaroli", "jasmine", "rice"]

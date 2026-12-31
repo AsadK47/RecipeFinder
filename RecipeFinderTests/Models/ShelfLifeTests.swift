@@ -1702,7 +1702,7 @@ struct ShelfLifeTests {
         ("Rice To Be Cooked", 180), ("Partially Cooked Rice", 180), ("Part-Cooked Rice", 180), ("Never Cooked Rice", 180),
         ("Egg Fried Rice Sauce", 180), ("Fried Rice Seasoning", 180), ("Leftover Rice Vinegar", 180), ("Leftover Rice Wine", 180), ("Leftover Rice Paper", 180), ("Leftover Rice Crackers", 180),
         ("Cooked Rice Pouches", 4), ("Cooked Lentils In A Packet", 180), ("Cooked Lentils Jar", 180), ("Salt & Pepper Fried Rice", 180), ("Leftover Jasmine Tea", 180),
-        ("Packet Noodles", 180), ("Fresh Or Dried Packet Noodles", 180), ("Fresh Packet Instant Noodles", 180),
+        ("Packet Noodles", 180), ("Packet Or Fresh Noodles", 180), ("Homemade Or Packet Rice", 180), ("Lentil Pouch With Fresh Tomato", 180), ("Fresh Or Dried Packet Noodles", 180), ("Fresh Packet Instant Noodles", 180),
     ] as [(String, Int)])
     func dryFoodKeepsItsMonths(name: String, atLeast days: Int) throws {
         let kept = try #require(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)), "\(name)")

@@ -92,7 +92,7 @@ import Foundation
     @Test("Fresh pasta from a collection is the recipe page's line, however it's written")
     func addIngredients_freshPasta() {
         let manager = makeManager()
-        manager.addIngredients(from: recipe(ingredients: [ing("gnocchi (fresh)", qty: 100, unit: "g"), ing("gnocchi (fresh, not dried)", qty: 100, unit: "g"), ing("fresh gnocchi", qty: 300, unit: "g"), ing("gnocchi", qty: 100, unit: "g")]))
+        manager.addIngredients(from: recipe(ingredients: [ing("gnocchi (fresh)", qty: 100, unit: "g"), ing("gnocchi (fresh, not dried or frozen)", qty: 100, unit: "g"), ing("fresh gnocchi", qty: 300, unit: "g"), ing("gnocchi", qty: 100, unit: "g")]))
         #expect(manager.items.map(\.name).sorted() == ["Fresh Gnocchi", "Gnocchi"])
         #expect(manager.items.first { $0.name == "Fresh Gnocchi" }?.quantity == 500)
     }
