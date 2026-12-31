@@ -2453,6 +2453,47 @@ import Foundation
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
+    @Test("Ginger with more than its measure in a bracket lists beside another food", arguments: [
+        ("2 cloves garlic, ginger (2cm piece, peeled)", "Garlic 2clove, Ginger 1"), ("2 cloves garlic, ginger (a 2cm piece)", "Garlic 2clove, Ginger 1"),
+        ("1 tsp ground cumin, ginger (15 to 20g)", "Ground Cumin 1, Ginger 20g"), ("1 tsp salt, ginger (15g, peeled and finely grated)", "Salt 1, Ginger 15g"),
+        ("1 tsp salt, ginger (15g peeled), 1 onion", "Salt 1, Ginger 15g, Onion 1"), ("ginger (a thumb-sized piece, grated), 2 cloves garlic", "Ginger 1, Garlic 2clove"),
+        ("grated ginger (2cm piece) and 1 onion", "Ginger And 1 Onion 1"),
+        ("1 tsp ground cinnamon, nutmeg and ginger (3 to 5g)", "Ground Cinnamon 1, Ground Nutmeg 1, Ground Ginger 1"), ("1 tsp salt, ginger (2cm piece, ground)", "Salt 1"), ("1 tsp salt, ginger (15g, or 1 tsp ground)", "Salt 1"),
+    ] as [(String, String)])
+    func gingerWithAFullerBracketLists(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Garlic whose amount follows its name lists that much beside another food", arguments: [
+        ("1 tsp salt, garlic, 2 cloves", "Salt 1, Garlic 2clove"), ("1 tsp salt, garlic 2 cloves", "Salt 1, Garlic 2clove"),
+        ("1 tsp salt, garlic: 2 cloves", "Salt 1, Garlic 2clove"), ("1 tsp salt, garlic – 2 cloves", "Salt 1, Garlic 2clove"),
+        ("1 tsp salt, garlic (2 cloves)", "Salt 1, Garlic 2clove"), ("1 tsp salt, garlic (about 2 cloves, crushed)", "Salt 1, Garlic 2clove"),
+        ("1 tsp salt, garlic (10g)", "Salt 1, Garlic 2clove"), ("1 tsp salt, garlic, 10g", "Salt 1, Garlic 2clove"),
+        ("1 tsp salt, minced garlic, 2 cloves", "Salt 1, Garlic 2clove"), ("1 tsp salt, garlic, 2 large cloves", "Salt 1, Garlic 2clove"),
+        ("1 tsp salt, garlic, 2 cloves, crushed, 1 onion", "Salt 1, Garlic 2clove, Onion 1"), ("garlic (3 cloves), 1 onion", "Garlic 3clove, Onion 1"),
+        ("garlic, 3 cloves, 1 tsp salt", "Garlic 3clove, Salt 1"), ("salt, garlic, 2 cloves", "Salt 1, Garlic 2clove"), ("salt, garlic 2 cloves, 1 onion", "Salt 1, Garlic 2clove, Onion 1"),
+        ("salt, garlic, 10g, 1 onion", "Salt 1, Garlic 2clove, Onion 1"),
+        ("1 onion and garlic (2 to 3 cloves)", "Onion 1, Garlic 3clove"), ("1 tsp salt, garlic, two cloves", "Salt 1, Garlic 2clove"),
+        ("1 tsp salt, garlic, 1 head", "Salt 1, Garlic 1head"), ("1 TSP SALT, GARLIC (2 CLOVES)", "Salt 1, Garlic 2clove"),
+        ("garlic, 2 cloves, ginger, 2cm piece", "Garlic 2clove, Ginger 1"), ("1 tsp salt, garlic, 2 cloves, 1 onion", "Salt 1, Garlic 2clove, Onion 1"),
+        ("1 onion and ginger (2cm piece)", "Onion 1, Ginger 1"),
+    ] as [(String, String)])
+    func garlicMeasuredAfterItsNameLists(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
+    @Test("Cloves after garlic that may be the spice, or an amount that is another food's, aren't the garlic's", arguments: [
+        ("1 cinnamon stick, garlic, 2 cloves, 3 cardamom pods", "Cinnamon Stick 1"), ("1 tsp salt, garlic, cloves", "Salt 1"),
+        ("1 tsp salt, garlic, 10g butter", "Salt 1, Garlic 1, Butter 10g"), ("1 tsp salt, garlic powder, 5g", "Salt 1"),
+        ("1 tsp salt, 1 tbsp garlic (3 cloves)", "Salt 1, Garlic 1"), ("garlic, onion, 2 cloves each", "Garlic 2clove, Onion 1"),
+    ] as [(String, String)])
+    func anAmountAfterGarlicThatIsntItsKeepsTheLine(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
+    }
+
     @Test("An amount after ginger that is another food's, or of another ginger, isn't the root's", arguments: [
         ("1 tsp salt, ginger, 200g butter", "Salt 1"), ("1 tsp salt, ginger, 15g garlic", "Salt 1"), ("1 tsp salt, ginger biscuits 100g", "Salt 1"),
         ("1 tsp salt, dried ginger 15g", "Salt 1"), ("garlic 15g, ginger paste 15g", "Garlic 15g"), ("garlic 15g, ginger powder 5g", "Garlic 15g"),
