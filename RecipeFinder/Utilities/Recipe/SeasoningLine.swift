@@ -121,7 +121,7 @@ enum SeasoningLine {
         let end = #"(?=\s*(?:$|[,;&+]|(?:and|plus)\b))"#
         let kind = #"\(([^)]*\b(?:dried|dry|ground|powder(?:ed)?|paste|stem|crystalli[sz]ed|candied|pickled|frozen|jar)\b[^)]*)\)"#
         // "(a 2cm piece, peeled)" and "(15 to 20g)" say no more of what to buy than "(2cm piece)" and "(20g)".
-        let inBrackets = #"\s*+\(\s*+(?:\#(NumberText.about)\s*+)?(?:an?\s+(?=\d))?\#(lowerInBracket)"# + measure + cutsInBracket + #"\s*+\)"#
+        let inBrackets = #"\s*+\(\s*+\#(cutsOpeningBracket)(?:\#(NumberText.about)\s*+)?(?:an?\s+(?=\d))?\#(lowerInBracket)"# + measure + secondMeasureInBracket + cutsInBracket + #"\s*+\)"#
         return (ginger + inBrackets,
                 ginger + #"\s*+(?:[,:–—-]\s*+)?"# + measure + end,
                 laterGinger + #"\s*+(?:[,:–—-]\s*+)?\(?"# + measure + #"\)?\s*+"# + kind,
@@ -130,23 +130,31 @@ enum SeasoningLine {
     /// Garlic with nothing before it but how it's cut, then how much of it: "garlic, 2 cloves", "garlic 10g" and "garlic (2 cloves, crushed)".
     private static let garlicThenMeasure: (inBrackets: String, inClause: String) = {
         let number = #"(?:\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ –-]*+|[\#(NumberText.fractionGlyphString)]|(?:an?|\#(countingWords.joined(separator: "|")))\b)"#
-        let measure = #"(\#(number)\s*(?:(?:small|medium|large)\s+)?(?:cloves?|heads?|bulbs?|\#(weightWords)))\b"#
+        let measure = #"(\#(number)\s*(?:(?:small|medium|large|\#(cloveSizes.sorted().joined(separator: "|")))\s+)?(?:cloves?|heads?|bulbs?|\#(weightWords)))\b"#
         let named = #"(^\s*|[,;&+]\s*|\b(?:and|plus)\s+)((?:(?:fresh|\#(cutsOfFresh))\s+){0,2}garlic)"#
         // A cut may be the next food's: "garlic, 10g chopped parsley".
         let end = #"(?="# + cutsInBracket + #"\s*(?:$|[,;&+]|(?:and|plus)\b))"#
         // "Salt, garlic, 2 cloves, pepper" may mean the spice: between commas they're the garlic's when a cut, an amount or nothing follows.
         let spice = #"(?![,;][^,;]*\bcloves?\s*[,;&+]\s*(?!\s|$|[\d\#(NumberText.fractionGlyphString)]|(?:\#(noteWords.sorted().joined(separator: "|")))\b))"#
-        return (named + #"\s*+\(\s*+(?:\#(NumberText.about)\s*+)?\#(lowerInBracket)"# + measure + cutsInBracket + #"\s*+\)"# + end,
+        return (named + #"\s*+\(\s*+\#(cutsOpeningBracket)(?:\#(NumberText.about)\s*+)?\#(lowerInBracket)"# + measure + secondMeasureInBracket + cutsInBracket + #"\s*+\)"# + end,
                 named + #"\s*+"# + spice + #"(?:[,:–—-]\s*+)?"# + measure + end)
     }()
     /// The "15 to " of "(15 to 20g)".
     private static let lowerInBracket = #"(?:\d[\d.\#(NumberText.fractionGlyphString)]*+\s*+(?:to|or)\s+(?=\d))?"#
-    /// How the food is cut, after its measure: ", peeled and finely grated". An "and" before anything but a cut joins the next food.
-    private static let cutsInBracket = #"(?:[\s,;]++(?:(?:and\s++)?(?:finely|roughly|thinly|coarsely|freshly|\#(cutsOfFresh))\b))*+"#
+    private static let cutInBracket = #"(?:finely|roughly|thinly|coarsely|freshly|\#(cutsOfFresh))\b"#
+    /// How the food is cut, after its measure: ", peeled and finely grated". An "and" or "or" before anything but a cut brings another food.
+    private static let cutsInBracket = #"(?:[\s,;]++(?:(?:and|or)\s++)?\#(cutInBracket))*+"#
+    /// The "peeled and crushed, " of "(peeled and crushed, 2 cloves)".
+    private static let cutsOpeningBracket = #"(?:\#(cutInBracket)\#(cutsInBracket)[\s,;]++)?"#
+    /// The ", 10g" of "(2 cloves, 10g)": the same amount said again, so the first is enough.
+    private static let secondMeasureInBracket =
+        #"(?:\s*+(?:[,;/]|\bor\b)\s*+(?:\#(NumberText.about)\s*+)?\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ –-]*+(?:cloves?|\#(weightWords))\b)?"#
     /// Beside these, "cloves" may be the spice: "1 cinnamon stick, garlic, 2 cloves, 3 cardamom pods".
     private static let wholeSpices = ["cinnamon", "cardamom", "star anise", "allspice", "nutmeg", "mace", "peppercorn"]
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
+    /// Said of a clove, "2 fat cloves"; of any other food these may name another one.
+    private static let cloveSizes: Set<String> = ["fat", "plump", "big"]
     private static let countingWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
     private static let dried = "dried", ground = "ground"
     /// A note between commas on the food before it ("black pepper, freshly ground"). Not "dried" or "ground" alone: they say which to buy.
@@ -434,6 +442,7 @@ enum SeasoningLine {
             let isInHeads = phrase == [garlic] && !GarlicClove.headWords.isDisjoint(with: part)
             guard !(isInCloves && isInHeads) else { return nil }
             if phrase == [garlic] { others.removeAll(where: cloveWords.contains) }
+            if isInCloves { others.removeAll(where: cloveSizes.contains) }
             if isInHeads { others.removeAll { $0 == "whole" || GarlicClove.headWords.contains($0) } }
             var said: (count: Double, unit: String)?
             if counted.contains(phrase) {
