@@ -24,6 +24,10 @@ up to 2026-12-28 17:33 is `git show 79b248b8:WORK.md`.
 **Done 2026-12-31 (17:35 run):** dried oregano, coriander, turmeric and named chillies list apart from the fresh ones on the same line, landed d5a6fe7b. Check main's Build & Test and TestFlight for d5a6fe7b. (bu) is done, see above.
 
 ## Decisions (why) — active items only; move an entry to `docs/DECISIONS.md` when its item lands
+- **Weighed garlic and spices beside another food** (cn, `agent/two-weighed-foods`): `SeasoningLine.units` had no weights for them, so the
+  whole line stayed one food. Garlic also takes the inch, as `GarlicClove` counts it. A weighed spice still takes "ground" from the one before
+  (it's only sold dry), unlike coriander and ginger. **Pre-mortem:** (1) garlic bread, paste or powder lists as garlic →
+  `weighedFoodOfAnotherKindIsNotThePlainOne`; (2) a split drops "(dried)" and buys fresh → same table; (3) a bundled line moves → snapshot.
 - **Recently deleted port** (2026-12-16): re-applied the 15 Nov branch's diff onto main instead of rebasing 12 commits over
   1,971. Folded `syncStorage` into main's `storage`; dropped `iCloudImportFinished` — main's `iCloudImport(.ended)` already
   reloads, so a successful end just sets `finishedICloudImportThisLaunch` and that load purges. Purge gate is now "syncing

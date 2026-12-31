@@ -17,6 +17,13 @@ enum SeasoningLine {
     private static let herbs = ["oregano", "basil", "thyme", "rosemary", "sage", "parsley", "dill", "tarragon", "marjoram", "mint"]
     /// Foods of their own beside the bare herb, as a line alone lists them: "Basil Leaves".
     private static let herbLeaves = (herbs + ["coriander"]).map { "\($0) leaves" }
+    /// Only sold dry, unlike coriander and ginger, so a weight of one is still the jar.
+    private static let spices = ["cumin", "cumin seeds", "cinnamon", "nutmeg", "cardamom", "allspice", "cloves"]
+    private static let soldGround = ["paprika", "turmeric"]
+    private static let jars = ["coriander seeds", "fennel seeds", "mustard seeds", "cayenne", "cayenne pepper", "garlic powder", "garlic granules",
+                               "onion powder", "onion granules", "mustard powder", "chilli powder", "chili powder", "chilli flakes", "chili flakes",
+                               "red pepper flakes", "garlic salt", "garam masala", "curry powder", "mixed herbs", "mixed spice", "italian seasoning", "msg"]
+    private static let drySpices = Set(spices.map { IngredientWordMatcher.words(in: $0) })
     /// Often the main amount of a line, so they keep a cup or a weight: "salt, 1/2 cup sugar".
     private static let staples = ["oil", "olive oil", "vegetable oil", "sunflower oil", "rapeseed oil", "canola oil", "sesame oil", "butter",
                                   "sugar", "brown sugar", "caster sugar", "golden caster sugar", "icing sugar", "demerara sugar", "muscovado sugar",
@@ -24,12 +31,9 @@ enum SeasoningLine {
     private static let foods: [(phrase: [String], kind: Kind)] = {
         let listed: [(Kind, [String])] = [
             (.herb, herbs + herbLeaves + ["bay leaf", "bay leaves"]),
-            (.spice, ["cumin", "cumin seeds", "cinnamon", "nutmeg", "cardamom", "allspice", "cloves", "coriander", "ginger"]),
-            (.soldGround, ["paprika", "turmeric"]),
-            (.other, ["salt", "pepper", "peppercorns", "coriander seeds", "fennel seeds", "mustard seeds", "cayenne",
-                      "cayenne pepper", "garlic powder", "garlic granules", "onion powder", "onion granules", "mustard powder",
-                      "chilli powder", "chili powder", "chilli flakes", "chili flakes", "red pepper flakes", "garlic salt",
-                      "garam masala", "curry powder", "mixed herbs", "mixed spice", "italian seasoning", "msg", garlic] + gingerRoots + staples + produce),
+            (.spice, spices + ["coriander", ginger]),
+            (.soldGround, soldGround),
+            (.other, ["salt", "pepper", "peppercorns", garlic] + jars + gingerRoots + staples + produce),
         ]
         // Longest first, so "garlic salt" isn't salt.
         return listed.flatMap { kind, names in names.map { (IngredientWordMatcher.words(in: $0), kind) } }
@@ -51,11 +55,13 @@ enum SeasoningLine {
     private static let counted = Set(([garlic, ginger, "bay leaf", "bay leaves"] + gingerRoots + produce).map { IngredientWordMatcher.words(in: $0) })
     /// What each food is bought in besides pieces and spoonfuls, by canonical token: "grams" and "pound" count too.
     private static let units: [[String]: Set<String>] = {
-        let listed = [(produce, produceUnits), ([ginger] + gingerRoots, gingerUnits), (staples + herbs + herbLeaves + ["coriander"], measuredUnits)]
+        let listed = [(produce, produceUnits), ([ginger] + gingerRoots, gingerUnits), ([garlic], weights.union(["inch"])),
+                      (spices + soldGround + jars, weights), (staples + herbs + herbLeaves + ["coriander"], measuredUnits)]
         return Dictionary(listed.flatMap { names, units in names.map { (IngredientWordMatcher.words(in: $0), units) } }, uniquingKeysWith: { first, _ in first })
     }()
-    private static let produceUnits: Set<String> = ["bunch", "g", "kg", "oz", "lbs"]
-    static let gingerUnits: Set<String> = ["g", "kg", "oz", "lbs", "inch", "piece", "slice"]
+    private static let weights: Set<String> = ["g", "kg", "oz", "lbs"]
+    private static let produceUnits = weights.union(["bunch"])
+    static let gingerUnits = weights.union(["inch", "piece", "slice"])
     private static let measuredUnits = produceUnits.union(["cup", "ml", "cl", "dl", "l", "pt", "qt", "gal", "stick", "handful", "sprig"])
     /// One when no number says how many: "large bunch spring onions".
     private static let unitsOfOne: Set<String> = ["bunch", "handful"]
@@ -374,7 +380,7 @@ enum SeasoningLine {
             var words = others.filter(describingWords.contains) + phrase + (isInCloves ? ["cloves"] : isInHeads ? ["head"] : [])
             var word = [dried, ground, "fresh"].first(where: others.contains)
             // "Dried thyme, 1 bunch mint": what has a bunch or weight of its own isn't the jar, nor are "basil leaves".
-            if word == nil, said == nil, !(kind == .herb && phrase.last == "leaves" && phrase != ["bay", "leaves"]), let lead, lead.kind == kind {
+            if word == nil, said == nil || drySpices.contains(phrase), !(kind == .herb && phrase.last == "leaves" && phrase != ["bay", "leaves"]), let lead, lead.kind == kind {
                 word = lead.word
                 words.insert(lead.word, at: 0)
             }

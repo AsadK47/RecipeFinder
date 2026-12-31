@@ -1093,6 +1093,16 @@ enum GarlicClove {
         return measured && isFresh(ingredient) ? "Garlic" : nil
     }
 
+    /// "5g garlic powder" for "5g garlic (powder)", so a line of several foods can lose its brackets and still say which garlic to buy.
+    static func sayingKindBesideGarlic(_ line: String) -> String {
+        guard line.contains("("), line.localizedCaseInsensitiveContains("garlic") else { return line }
+        let said = [("(?:finely )?(?:powder(?:ed)?|ground)", "garlic powder"), ("granul(?:es|ated)", "garlic granules"),
+                    ("dried|dry|dehydrated", "dried garlic"), ("black", "black garlic")]
+        return said.reduce(line) { line, kind in
+            line.replacingOccurrences(of: #"\bgarlic\s*\(\s*(?:\#(kind.0))\s*\)"#, with: kind.1, options: [.regularExpression, .caseInsensitive])
+        }
+    }
+
     /// Not "1 jar" or "1 bag": that's cloves already peeled.
     private static func isFreshUnit(_ unit: String) -> Bool {
         let unitKey = RecipeShoppingList.canonicalUnitKey(unit)

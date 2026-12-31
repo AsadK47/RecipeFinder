@@ -847,7 +847,7 @@ import Foundation
         "ginger, salt, pepper and oil", "fresh/dried basil, oregano and thyme", "cumin, ground, coriander, salt", "basil, oregano and thyme, dried", "basil, oregano and thyme (dried)", "salt, paprika/cumin and pepper",
         "salt and paprika", "salt, salt", "salt, pepper and garlic bread", "salt, pepper and garlic paste", "salt, pepper and roasted garlic",
         "salt, pepper and 1 head of garlic cloves", "salt, pepper and 1-2-3 garlic cloves", "salt, pepper and 3/16 garlic clove", "salt, pepper, 11/2 garlic cloves", "salt, pepper and tone garlic cloves", "salt, pepper and 1-2 peppers", "salt, garlic, cloves and pepper", "salt, garlic, 2 cloves, pepper", "garlic and paprika",
-        "salt, white and red pepper, paprika", "salt, black and red pepper, paprika", "butter, garlic nan, coriander", "salt, pepper, 2 cloves of paprika", "salt, pepper and 0x10 garlic cloves", "salt, black and paprika", "salt, pepper and 100g garlic",
+        "salt, white and red pepper, paprika", "salt, black and red pepper, paprika", "butter, garlic nan, coriander", "salt, pepper, 2 cloves of paprika", "salt, pepper and 0x10 garlic cloves", "salt, black and paprika",
     ])
     func aLineWithAnotherFoodIsntSplit(line: String) {
         #expect(SeasoningLine.seasonings(in: line) == nil)
@@ -1101,7 +1101,7 @@ import Foundation
 
     @Test("A weight or bunch that isn't clear, or is of another food, lists as before", arguments: [
         "salt, 200g red and white onions", "salt, 1.3 onions",
-        "salt, 200 grams garlic", "salt, 1.3kg 2 onions", "salt, 1.3-2kg onions", "salt, 1.2.3kg onions", "salt, 1.200 g onions", "salt, 1.000 g onions",
+        "salt, 1.3kg 2 onions", "salt, 1.3-2kg onions", "salt, 1.2.3kg onions", "salt, 1.200 g onions", "salt, 1.000 g onions",
         "salt, 1 cup onions", "salt, grams onions",
     ])
     func anUnclearWeightIsntSplit(line: String) {
@@ -2138,7 +2138,7 @@ import Foundation
 
     @Test("An amount, juice or colour that isn't clear lists as before", arguments: [
         "salt, pepper and juice of lemon", "salt, juice of 1 orange", "salt, juice of 2 lemons or limes", "salt, red or white onion", "salt, 1 red, garlic",
-        "salt, pepper and 1 whole garlic", "salt, 200g 2 onions", "salt, kg onions", "salt, 100g garlic", "salt, 1.3 lemons", "lemon, juiced and zested",
+        "salt, pepper and 1 whole garlic", "salt, 200g 2 onions", "salt, kg onions", "salt, 1.3 lemons", "lemon, juiced and zested",
         "onion, peeled, sliced", "salt, pepper and lemon juice of 1 kind",
     ])
     func anUnclearMeasureIsntSplit(line: String) {
@@ -2403,17 +2403,22 @@ import Foundation
         ("5g ground cumin, 5g paprika", "Ground Cumin 5g, Paprika 5g"), ("1 tsp salt, 5g chilli flakes", "Salt 1, Chilli Flakes 5g"),
         ("5g cumin seeds, 5g coriander seeds", "Cumin Seeds 5g, Coriander Seeds 5g"), ("10g garlic powder, 10g onion powder", "Garlic Powder 10g, Onion Powder 10g"),
         ("100g butter, 5g ground cinnamon, 5g nutmeg", "Butter 100g, Ground Cinnamon 5g, Ground Nutmeg 5g"),
+        ("salt, 100g garlic", "Salt 1, Garlic 20clove"), ("salt, 200 grams garlic", "Salt 1, Garlic 40clove"),
+        ("salt, pepper and 100g garlic", "Salt 1, Black Pepper 1, Garlic 20clove"),
     ] as [(String, String)])
     func weighedGarlicOrSpiceBesideAnotherFoodLists(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
 
-    @Test("A weight of something made with garlic or a spice isn't listed as the garlic or the spice", arguments: [
+    @Test("A weight of another kind of garlic, or of food made with garlic or a spice, isn't listed as the plain one", arguments: [
         ("1 tsp salt, 100g garlic butter", "Salt 1"), ("1 tsp salt, 100g garlic bread", "Salt 1"), ("1 tsp salt, 200g cinnamon rolls", "Salt 1"),
         ("1 tsp salt, 15g garlic or ginger", "Salt 1"), ("1 tsp salt, 2 cinnamon", "Salt 1"),
+        ("1 tsp salt, 15g garlic (dried)", "Salt 1, Garlic 15g"), ("15g garlic (dried), 1 tsp salt", "Garlic 15g, Salt 1"),
+        ("1 tsp salt, 5g garlic (powder)", "Salt 1, Garlic Powder 5g"), ("1 tsp garlic (granules), 1 tsp salt", "Garlic Granules 1, Salt 1"),
+        ("1 tsp salt, 15g garlic (black)", "Salt 1"), ("1 tsp salt, 15g garlic paste", "Salt 1"),
     ] as [(String, String)])
-    func weighedFoodMadeWithGarlicOrSpiceKeepsTheLine(line: String, foods: String) {
+    func weighedFoodOfAnotherKindIsNotThePlainOne(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)
         #expect(listed(parsed.name, qty: parsed.quantity, unit: parsed.unit).joined(separator: ", ") == foods)
     }
