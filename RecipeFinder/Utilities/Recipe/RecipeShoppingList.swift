@@ -85,7 +85,8 @@ enum RecipeShoppingList {
         let plainName = SoldPickled.name(of: ingredient) ?? SoldDried.name(of: ingredient) ?? FreshHerb.name(of: ingredient) ?? SoldInTins.name(of: ingredient)
             ?? SoldInTins.packedFishName(of: ingredient) ?? GarlicClove.name(of: ingredient)
             ?? SoldMinced.name(of: ingredient) ?? IngredientNormalizer.normalize(ingredient.mainIngredientName)
-        let buyName = SoldFrozen.name(of: ingredient, plainName: plainName) ?? JarredPreserve.madeName(of: ingredient, plainName: plainName) ?? plainName
+        let buyName = SoldFrozen.name(of: ingredient, plainName: plainName) ?? JarredPreserve.madeName(of: ingredient, plainName: plainName)
+            ?? NoLongerDry.freshPastaName(of: ingredient, plainName: plainName) ?? plainName
         // Descriptors alone ("Frozen") leave no food; listing the words as written beats dropping the line unseen.
         let name = buyName.isEmpty ? ingredient.name.trimmed : buyName
         guard !name.isEmpty else { return nil }

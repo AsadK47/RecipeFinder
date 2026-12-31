@@ -4,7 +4,12 @@ import Foundation
 /// keyword each would claim food it only flavours: "ginger biscuits" and "chocolate mousse" keep for days, not a year.
 enum PlainFoodAisle {
     /// nil unless `words` name one of the foods and nothing else but its amount.
-    static func aisle(of words: [String]) -> String? { namesChocolate(words) ? "Baking Supplies" : aisles[food(in: words)] }
+    static func aisle(of words: [String]) -> String? {
+        if namesChocolate(words) { return "Baking Supplies" }
+        // Listed by `NoLongerDry.freshPastaName`: "Fresh Tagliatelle" is on the pasta shelf's row too.
+        let isFreshPasta = words.first == "fresh" && NoLongerDry.namesPasta(words.joined(separator: " "))
+        return aisles[food(in: isFreshPasta ? Array(words.dropFirst()) : words)]
+    }
 
     /// The shelf-life table's name for a food its own words would date wrongly; nil for any other.
     static func shelfLifeName(of name: String) -> String? {
