@@ -4,6 +4,9 @@ Durable record of choices made while building RecipeFinder: options rejected, tr
 discovered. Newest first. Each entry moves here from `WORK.md` Decisions when its item lands, so the reasoning
 survives after the handoff is cleared. Read the entry for an area before "fixing" something that looks odd there.
 
+## 2026-12-31 · Another food beside a dried one is its own line (6b248524)
+`SoldDried.foodsApart` runs after `SeasoningLine`, for the page and a collection, and splits a line only when a note is made of catalogue foods, amounts and a few known words; a word it can't place leaves the note as preparation. A kind or form isn't another food, so `nameKeepingKind` keeps the line's words ("dried mushrooms such as porcini"), and `ShelfLife` reads the name without the kind. A note after the second food is about that one. Replaces the entry below where a collection kept "dried ginger, garlic powder" as one name. Rejected: keeping the words for a second food too, which filed "Ground Ginger, 100ml Milk" under Dairy & Eggs; carrying "dried" over to a second fruit, since "dried apricots, strawberries" may mean fresh ones (Inbox (al)).
+
 ## 2026-12-31 · A collection uses the page's dried name when it drops nothing (17d90631)
 A collection keeps a line's own words because the page's shorter names can drop a food. `SoldDried.nameOfOnlyFood` therefore gives the page's name only when every note is made of words known to be about the same food; an unknown word keeps the line as written, which lists it apart but loses nothing. "Or 1 tbsp fresh" is the same food again, "and 1 tbsp fresh" is one more to buy. Ground and crushed count only for a herb, or ginger already named as ground. Rejected: calling `SoldDried.name` as the page does, which lost "garlic powder" from "dried ginger, garlic powder"; one word list for every food, which lost "crushed" from a chilli.
 

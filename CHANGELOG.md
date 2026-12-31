@@ -13,6 +13,10 @@ anything else between entries):
 - Behind the build: one sentence on how it was made or checked — tests, reviews, what was tricky.
 ```
 
+## 2026-12-31 · Fresh mint beside dried mint makes the list · 6b248524
+- For you: when a recipe line names a second food beside a dried one, as in "2 tsp dried mint, and 2 tbsp fresh", Groceries now lists both, each in its own aisle, and dried mushrooms keep their kind, such as porcini.
+- Behind the build: we compared the old and new code on 9,549 ingredient lines along the way, and a review caught ground ginger being filed with the milk before it shipped.
+
 ## 2026-12-31 · Dried herbs and fruit from a collection add up · 17d90631
 - For you: add a collection to Groceries and dried herbs, fruit, mushrooms and ginger now list by the same names as from a recipe page, so "thyme, dried" and "dried thyme" are one line with the spices.
 - Behind the build: we compared the old and new code on hundreds of dried foods, and a review caught fresh mint being dropped from "dried mint, and 2 tbsp fresh" before it shipped.
