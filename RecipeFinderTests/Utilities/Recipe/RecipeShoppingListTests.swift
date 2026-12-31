@@ -2454,6 +2454,8 @@ import Foundation
         ("1 tsp salt, dried ginger 15g", "Salt 1"), ("garlic 15g, ginger paste 15g", "Garlic 15g"), ("garlic 15g, ginger powder 5g", "Garlic 15g"),
         ("ground cumin 5g, ginger 5g, ground", "Ground Cumin 5g"), ("ground cumin 5g, ground ginger 5g", "Ground Cumin 5g, Ground Ginger 5g"),
         ("1 tsp salt, 1 tbsp grated ginger (15g)", "Salt 1, Ginger 1"), ("1 tsp salt, garlic or ginger, 2cm piece", "Salt 1"),
+        ("1 tsp ground cinnamon, nutmeg and ginger (5g)", "Ground Cinnamon 1, Ground Nutmeg 1, Ground Ginger 1"),
+        ("ground cumin, coriander, ginger 5g each", "Ground Cumin 5g, Ground Coriander 1, Ground Ginger 1"), ("garlic, ginger, 15g each", "Garlic 15g"),
     ] as [(String, String)])
     func anAmountAfterGingerThatIsntTheRootsKeepsTheLine(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)

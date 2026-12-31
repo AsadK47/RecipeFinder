@@ -89,11 +89,11 @@ enum SeasoningLine {
         let measure = #"[\d\#(NumberText.fractionGlyphString)][\d\#(NumberText.fractionGlyphString)\#(decimalMark).,–-]*\s*(?:tbsp|tablespoons?|tsp|teaspoons?|ml|cups?|fl oz|\#(weightWords))\b\.?"#
         return "(" + measure + #")\s*/\s*"# + measure + #"(?:\s+\d+\s*(?:oz|ounces?)\b\.?)?"#
     }()
+    private static let size = #"(?:small|medium|large|big)"#, piece = #"(?:pieces?|knobs?|thumbs?|chunks?)"#
     /// Ginger measured as only the root is, with "fresh" said for it, so it isn't taken for the jar. The size of a piece isn't how many
     /// ("2cm piece ginger" is 1), as `PieceSize` reads it on a line of its own.
     private static let rootMeasures: [(pattern: String, fresh: String)] = {
         let number = #"(?:[\d\#(NumberText.fractionGlyphString)][\d\#(NumberText.fractionGlyphString)\#(decimalMark).]*|an?\b)"#
-        let size = #"(?:small|medium|large|big)"#, piece = #"(?:pieces?|knobs?|thumbs?|chunks?)"#
         let root = #"\s+(?:of\s+)?(?:fresh\s+)?(?=(?:(?:\#(cutsOfFresh))\s+)?(?:root\s+)?ginger\b(?!\#(SoldDried.jarAside)))"#
         let start = #"(?<![\w.\#(NumberText.fractionGlyphString)])"#
         // "1 inch piece" is an inch, as the import reads it, and "1-inch piece" one piece.
@@ -110,13 +110,12 @@ enum SeasoningLine {
     /// Ginger with nothing before it but how it's cut, then a measure only the root has: "ginger 15g", "ginger, 2cm piece" and "ginger (1 inch)".
     /// The measure must end its clause, or it's the next food's: "ginger, 15g garlic".
     private static let gingerThenMeasure: (inBrackets: String, inClause: String) = {
-        let number = #"(?:\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ -]*|[\#(NumberText.fractionGlyphString)]|an?\b)"#
-        let size = #"(?:small|medium|large|big)"#, piece = #"(?:pieces?|knobs?|thumbs?|chunks?)"#
+        let number = #"(?:\d[\d\#(NumberText.fractionGlyphString)\#(decimalMark)./ -]*+|[\#(NumberText.fractionGlyphString)]|an?\b)"#
         let unit = #"(?:[cm]m|in(?:ch(?:es)?)?|["”″]|slices?|\#(weightWords))"#
         let measure = #"(\#(number)[\s-]*\#(unit)(?:[\s-]*\#(piece))?|(?:(?:1|an?)\s+)?(?:\#(size)\s+)?\#(piece)(?:[\s-]*sized?)?(?:\s+\#(piece))?)"#
         let ginger = #"(^\s*|[,;&+]\s*|\b(?:and|plus)\s+)((?:(?:fresh|\#(cutsOfFresh))\s+){0,2}(?:root\s+ginger|ginger(?:\s+root)?))"#
-        return (ginger + #"\s*\(\s*(?:\#(NumberText.about))?\s*"# + measure + #"\s*\)"#,
-                ginger + #"\s*[,:–—-]?\s*"# + measure + #"(?=\s*(?:$|[,;&+]|(?:and|plus)\b))"#)
+        return (ginger + #"\s*+\(\s*+(?:\#(NumberText.about)\s*+)?"# + measure + #"\s*+\)"#,
+                ginger + #"\s*+(?:[,:–—-]\s*+)?"# + measure + #"(?=\s*(?:$|[,;&+]|(?:and|plus)\b))"#)
     }()
     private static let dryGarlicWords: Set<String> = ["powder", "granules", "salt"]
     private static let cloveWords: Set<String> = ["clove", "cloves", "of"]
@@ -156,7 +155,7 @@ enum SeasoningLine {
         guard !splittingMeasured || !hasCommaBetween(in: lowercased) else { return nil }
         let unnoted = withMeasuredRootAsFresh(withAmountsAsOneWord(IngredientLineParser.withoutHeapWords(SaltAndPepper.withoutUse(withCutsBesideFood(lowercased, hasAmount: hasAmount))))
             .replacingOccurrences(of: aboutAmount, with: "", options: .regularExpression)
-            .replacingOccurrences(of: doubledMeasure, with: "$1", options: .regularExpression))
+            .replacingOccurrences(of: doubledMeasure, with: "$1", options: .regularExpression), isShared: sharesAmount(lowercased))
             .replacingOccurrences(of: sharedPowder, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: sharedJuice, with: "$1 $3 and $2 $3", options: .regularExpression)
             .replacingOccurrences(of: fruitForJuice, with: " \(juiceMark) ", options: .regularExpression)
@@ -297,18 +296,27 @@ enum SeasoningLine {
         return clauses.joined(separator: ",")
     }
 
-    /// `line` with "1 fresh ginger" for "2cm piece of ginger" and "15g fresh ginger" for "15g ginger".
-    private static func withMeasuredRootAsFresh(_ line: String) -> String {
+    /// `line` with "1 fresh ginger" for "2cm piece of ginger" and "15g fresh ginger" for "15g ginger". `isShared` when "each" gives the amount to every food, which
+    /// `withoutUse` has taken out of `line` by then.
+    private static func withMeasuredRootAsFresh(_ line: String, isShared: Bool) -> String {
         guard line.contains(ginger) else { return line }
-        let measuredFirst = sayingMeasureBeforeGinger(line)
+        let measuredFirst = isShared ? line : sayingMeasureBeforeGinger(line)
             .replacingOccurrences(of: gingerThenMeasure.inClause, with: "$1$3 $2", options: .regularExpression)
         return rootMeasures.reduce(measuredFirst) { $0.replacingOccurrences(of: $1.pattern, with: $1.fresh, options: .regularExpression) }
     }
 
     /// "15g ginger" for "ginger (15g)", so a line of several foods can lose its brackets and still say how much ginger to buy.
     static func sayingMeasureBeforeGinger(_ line: String) -> String {
-        guard line.contains("("), line.localizedCaseInsensitiveContains(ginger) else { return line }
+        guard line.contains("("), line.localizedCaseInsensitiveContains(ginger), !sharesAmount(line) else { return line }
+        // A few grams beside a ground spice are what the spoonful weighs: "1 tsp ground cinnamon, nutmeg and ginger (5g)".
+        let isJar = line.range(of: #"\bground\b.*\bginger\s*+\(\s*+[\d\#(NumberText.fractionGlyphString)](?:\.\d+)?\s*+g(?:rams?)?\s*+\)"#, options: [.regularExpression, .caseInsensitive]) != nil
+        guard !isJar else { return line }
         return line.replacingOccurrences(of: gingerThenMeasure.inBrackets, with: "$1$3 $2", options: [.regularExpression, .caseInsensitive])
+    }
+
+    /// "Garlic, ginger, 15g each": the amount isn't the ginger's alone.
+    private static func sharesAmount(_ line: String) -> Bool {
+        line.range(of: #"\beach\b"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// "2", "½", "a" or "two".
