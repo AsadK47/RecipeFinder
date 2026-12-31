@@ -2070,10 +2070,21 @@ import Foundation
         "1 tbsp fresh ginger, ground", "50g ginger, ground", "1 tbsp ginger, ground to a paste", "1 tbsp ginger, freshly ground",
         "2cm piece ginger, ground", "1 tsp ginger, ground or fresh", "1 tsp fresh or dried ginger", "1 tbsp ginger, washed and dried",
         "1 tbsp fresh ginger (or 1 tsp dried)", "1 tbsp fresh ginger, or 1 tsp ground ginger",
+        "1 tbsp ginger, ground, or fresh", "1 tbsp ginger (ground), or fresh", "1 tbsp ginger, dried, fresh", "1 tbsp ginger, ground, to a paste",
     ])
     func gingerThatMayBeFreshListsAsGinger(line: String) throws {
         let parsed = IngredientLineParser.parse(line)
         #expect(try #require(RecipeShoppingList.item(from: ing(parsed.name, qty: parsed.quantity, unit: parsed.unit))).name == "Ginger")
+    }
+
+    @Test("Ginger beside another food or form isn't taken for the jar", arguments: [
+        ("1 tbsp ginger/ground ginger", "Ginger/Ground Ginger"), ("1 tbsp ginger & ground ginger", "Ginger & Ground Ginger"),
+        ("1 tsp cumin (ground), 1 tbsp ginger, grated", "Cumin"), ("1 tsp ginger and garlic, ground", "Ginger And Garlic"),
+    ] as [(String, String)])
+    func gingerBesideAnotherFoodKeepsTheLine(line: String, foods: String) {
+        let parsed = IngredientLineParser.parse(line)
+        let items = RecipeShoppingList.items(from: ing(parsed.name, qty: parsed.quantity, unit: parsed.unit))
+        #expect(items.map(\.name).joined(separator: " + ") == foods)
     }
 
     @Test("Ginger that's another product, or shares its line, keeps its words", arguments: [

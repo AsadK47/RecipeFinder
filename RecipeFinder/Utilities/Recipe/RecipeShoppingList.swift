@@ -395,15 +395,24 @@ enum SoldDried {
     static let groundWords: Set<String> = ["ground", "powdered"]
     private static let gingerWords = groundWords.union(pieces).union(["dried", ginger, "root"])
 
+    /// "Ginger (ground)" or "(ground) ginger", with no other bracket, which may be about another food: "cumin (ground), ginger".
+    static func isGingerGroundByAside(_ line: String) -> Bool {
+        line.filter { $0 == "(" }.count == 1
+            && line.range(of: #"\bginger(?:\s+root)?\s*\(|\)\s*ginger\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
     /// "Ground Ginger" for "ginger, ground" and a spoonful of "dried ginger", which is the same jar; "Dried Ginger" for slices of it or
     /// a weight. nil for any other food, or when it may be fresh ("freshly ground ginger", "50 g ginger, ground" for a paste).
     private static func gingerName(_ parts: [[String]], of ingredient: Ingredient) -> String? {
-        guard let first = parts.first, first.contains(ginger), !first.contains("freshly") else { return nil }
+        // Named twice it's either: "ginger/ground ginger".
+        guard let first = parts.first, first.filter({ $0 == ginger }).count == 1, !first.contains("freshly") else { return nil }
         let written = first.filter { !prepWords.contains($0) }
         guard gingerWords.isSuperset(of: written) else { return nil }
         let note = parts.dropFirst().first ?? []
         let isCupboardMeasure = RecipeShoppingList.amount(of: ingredient).isCupboardMeasure
+        // A later note may still ask for the root: "ginger, ground, to a paste", "ginger, dried, or fresh".
         let isDriedByNote = isCupboardMeasure && !note.isEmpty && groundWords.union(["dried", "and"]).isSuperset(of: note)
+            && Set(parts.dropFirst(2).joined()).isDisjoint(with: ["fresh", "paste"])
         let kind = Set(written).union(isDriedByNote ? note : [])
         if !groundWords.isDisjoint(with: kind) { return "Ground Ginger" }
         guard kind.contains("dried") else { return nil }
