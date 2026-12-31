@@ -564,6 +564,17 @@ struct WeekGroceryPlanTests {
         #expect(plan.skippedInKitchen == 2)
     }
 
+    /// The catalogue offers "Ginger Powder"; recipes write "ground ginger". Fresh ginger is another thing to buy.
+    @Test("Ginger powder at home covers ground ginger, not the fresh root", arguments: [
+        ("Ginger Powder", "Ground Ginger"), ("Ground Ginger", "Ginger Powder"),
+    ])
+    func gingerPowderAtHomeCoversGroundGinger(kitchen: String, needed: String) {
+        let plan = WeekGroceryPlan(summary: summary([needed, "Ginger"]), kitchenNames: [kitchen])
+
+        #expect(plan.candidates.map(\.name) == ["Ginger"])
+        #expect(plan.skippedInKitchen == 1)
+    }
+
     @Test("A food at home counts once, however many ways the recipes write it", arguments: [
         ([("Bay Leaf", ""), ("Bay Leaves", "")], ["Bay leaves"]),
         ([("Bay Leaf", ""), ("Small Bay Leaves", ""), ("Medium Bay Leaf", "")], ["Bay Leaf"]),

@@ -218,6 +218,7 @@ struct IngredientNormalizerTests {
         ("spring onions", "Green Onions"), ("Chickpea", "Chickpeas"), ("garbanzo", "chickpea"),
         ("snow pea", "Snow Peas"), ("2 bay leaves", "Bay Leaf"), ("pandan leaf", "Pandan Leaves"),
         ("egg", "Eggs"), ("2 large eggs", "Large Egg"), ("chicken breasts", "Chicken Breast"), ("carrots", "Medium Carrot"),
+        ("ground ginger", "Ginger Powder"), ("powdered ginger", "Ground Ginger"),
     ])
     func sameFoodKeyFoldsNames(recipe: String, kitchen: String) {
         #expect(IngredientNormalizer.sameFoodKey(recipe) == IngredientNormalizer.sameFoodKey(kitchen))
@@ -229,6 +230,7 @@ struct IngredientNormalizerTests {
         ("Sea salt and vinegar crisps", "Salt"), ("Hot sauce and fish sauce", "Fish Sauce"),
         ("Smoked salmon fillet", "Salmon"), ("Dark soy sauce", "Light soy sauce"), ("Dark soy sauce", "Soy sauce"),
         ("Basil leaves", "Basil"), ("Garlic cloves", "Garlic"), ("Bay leaves", "Curry leaves"),
+        ("Ginger", "Ginger Powder"), ("Ginger", "Ground Ginger"), ("Dried Ginger", "Ginger Powder"), ("Ground cinnamon", "Ground ginger"),
     ])
     func sameFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.sameFoodKey(lhs) != IngredientNormalizer.sameFoodKey(rhs))
@@ -266,6 +268,7 @@ struct IngredientNormalizerTests {
         ("Red bell peppers", "Red bell pepper"), ("Serrano peppers", "Serrano pepper"),
         ("Celery stalks", "Celery stalk"), ("Celery stick", "Celery sticks"), ("Green cardamom pods", "Green cardamom pod"),
         ("Cinnamon sticks", "Cinnamon stick"), ("Chicken breasts", "Chicken breast"), ("Chicken thigh", "Chicken thighs"),
+        ("Ground Ginger", "Ginger Powder"), ("Powdered ginger", "Ground Ginger"),
     ])
     func strictFoodKeyFoldsNames(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.strictFoodKey(lhs) == IngredientNormalizer.strictFoodKey(rhs))
@@ -286,6 +289,7 @@ struct IngredientNormalizerTests {
         ("Ground bay leaf", "Bay Leaf"),
         ("Red onion", "Onion"), ("Small spring onion", "Small onion"), ("Small red onions", "Red onions"), ("Large potatoes", "Potatoes"), ("Cherry tomatoes", "Tomatoes"), ("Tomatoes", "Tomato"), ("Onion powder", "Onion"),
         ("Large eggs", "Medium eggs"), ("Large", "Small"),
+        ("Ginger", "Ginger Powder"), ("Ginger", "Ground Ginger"), ("Dried Ginger", "Ginger Powder"),
     ])
     func strictFoodKeyKeepsDifferentFoodsApart(lhs: String, rhs: String) {
         #expect(IngredientNormalizer.strictFoodKey(lhs) != IngredientNormalizer.strictFoodKey(rhs))

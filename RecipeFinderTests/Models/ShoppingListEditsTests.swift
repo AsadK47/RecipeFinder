@@ -553,6 +553,19 @@ import Foundation
         #expect(list.items.map(\.quantity) == [5, 1])
     }
 
+    @Test("Ginger powder and ground ginger list once, beside the fresh root", arguments: [
+        (["1 tsp ginger powder", "2 tsp ground ginger"], "Ginger Powder"), (["1 tsp ground ginger", "1 tsp ginger powder"], "Ground Ginger"),
+        (["1 tsp dried ginger", "1 tsp ginger powder"], "Ground Ginger"),
+    ] as [([String], String)])
+    func gingerPowderAndGroundGingerListOnce(written: [String], listed: String) throws {
+        let list = try makeList([])
+        let ingredients = (written + ["20g fresh ginger"]).map(IngredientLineParser.parse).map {
+            Ingredient(baseQuantity: $0.quantity, unit: $0.unit, name: $0.name)
+        }
+        #expect(RecipeShoppingList.add(ingredients, scaleFactor: 1, to: list) == .init(added: 2, alreadyListed: 1))
+        #expect(lines(list) == ["\(listed) 1 ", "Ginger 20 g"])
+    }
+
     @Test("A spoonful of a dried or frozen herb lists by its own name beside the fresh one", arguments: [
         ("dried mint", "mint", "g", "Dried Mint", "Mint"), ("dried mint, to garnish", "mint", "bunch", "Dried Mint", "Mint"),
         ("dried parsley", "fresh parsley", "cup", "Dried Parsley", "Parsley"),
