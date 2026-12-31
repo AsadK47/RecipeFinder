@@ -80,6 +80,8 @@ struct ShelfLife: Sendable {
 
     private func compute(name: String, category: String) -> Int? {
         if category == "Frozen" || IngredientWordMatcher.words(in: name.nameKey).contains("frozen") { return nil }
+        // Its size would hide the food in "thumb of ginger", and a chocolate chip muffin would answer for "chocolate chips".
+        if let food = PlainFoodAisle.shelfLifeName(of: IngredientWordMatcher.words(in: name)) { return bestMatch(food, category: category) }
         // Its meat would answer for it, or the diced "beef cubes".
         if DryStock.isNamed(in: name) { return bestMatch(DryStock.shelfLifeName, category: "Sauces & Condiments") }
         // Its meat would answer for it too, or nothing would and "bone broth" get the sauces' year. A tin of it keeps the tins' date.
@@ -195,8 +197,6 @@ struct ShelfLife: Sendable {
         "boneless", "skinless", "unsalted", "salted", "extra", "virgin", "baby", "red", "yellow", "bell",
         // Forms of the food, not the food: "garlic cloves", "coriander leaves", "salmon fillet", "lasagne sheets".
         "clove", "cloves", "leaf", "leaves", "fillet", "fillets", "sheet", "sheets",
-        // How much of it: "thumb of ginger", "2 cm piece ginger".
-        "cm", "inch", "knob", "piece", "sized", "thumb",
     ]
 
     /// Aisles of fresh food (`CategoryClassifier`).

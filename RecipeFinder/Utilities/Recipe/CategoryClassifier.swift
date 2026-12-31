@@ -419,7 +419,7 @@ enum CategoryClassifier {
             if let best { return best.category }
             let lineCategory = mostSpecificCategory(in: lineWords)
             if lineCategory == "Sweeteners", let food = aisleOfDishBeforeSweetener(withoutNotes(normalized)) { return food }
-            return lineCategory ?? meatNamedLastAisle(foodWords, in: lineWords) ?? PlainFoodAisle.aisle(of: foodWords) ?? "Other"
+            return lineCategory ?? meatNamedLastAisle(foodWords, in: lineWords) ?? plainFoodAisle(foodWords, in: normalized) ?? "Other"
         }
     }
 
@@ -723,6 +723,18 @@ enum CategoryClassifier {
               !notMeatWords.contains(where: { IngredientWordMatcher.matches(textWords: line, keyword: $0) }) else { return nil }
         return "Meat"
     }
+
+    /// The aisle of a food no keyword names, unless a note says it's another: "ground meat, vegan", "ginger, crystallised".
+    private static func plainFoodAisle(_ food: [String], in line: String) -> String? {
+        guard let aisle = PlainFoodAisle.aisle(of: food) else { return nil }
+        let words = IngredientWordMatcher.words(in: withoutNotes(line))
+        if aisle == "Meat", notMeatWords.contains(where: { IngredientWordMatcher.matches(textWords: words, keyword: $0) }) { return nil }
+        guard aisle == "Herbs & Fresh Spices" else { return aisle }
+        if !crystallisedWords.isDisjoint(with: words) { return nil }
+        return saysDriedChilli(food, in: line) ? "Dried Spices & Seasonings" : aisle
+    }
+
+    private static let crystallisedWords: Set<String> = ["candied", "crystallised", "crystallized"]
 
     /// The "burger" of "burger and sandwich sauce" or the "kidney" of "kidney and black beans": bought as food they'd be plural.
     private static func isHalfAName(_ food: [String]) -> Bool {

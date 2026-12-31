@@ -20,6 +20,21 @@ struct PlainFoodAisleTests {
         #expect(CategoryClassifier.categorize(name) == aisle)
     }
 
+    @Test("Other spellings and kinds file with them", arguments: [
+        ("Fresh Ginger", "Herbs & Fresh Spices"), ("Root Ginger", "Herbs & Fresh Spices"), ("Rutabaga", "Produce"),
+        ("Amchoor", "Dried Spices & Seasonings"), ("Amchur Powder", "Dried Spices & Seasonings"), ("Dried Ginger", "Dried Spices & Seasonings"),
+        ("Fajita Seasoning", "Dried Spices & Seasonings"), ("Five Spice", "Dried Spices & Seasonings"),
+        ("Moong Dal", "Legumes & Pulses"), ("Toor Dal", "Legumes & Pulses"), ("Urad Dal", "Legumes & Pulses"), ("Mung Dal", "Legumes & Pulses"),
+        ("Chana Daal", "Legumes & Pulses"), ("Split Chana Dal", "Legumes & Pulses"),
+        ("Cooking Chocolate", "Baking Supplies"), ("Semi-Sweet Chocolate", "Baking Supplies"), ("White Chocolate Chips", "Baking Supplies"),
+        ("Plain Chocolate", "Baking Supplies"), ("Dark Chocolate Chunks", "Baking Supplies"),
+        ("Panko", "Grains & Pasta"), ("Tagliatelle", "Grains & Pasta"), ("Lasagne", "Grains & Pasta"), ("White Breadcrumbs", "Grains & Pasta"),
+        ("Flaxseed", "Nuts & Seeds"), ("Knob Of Ginger", "Herbs & Fresh Spices"), ("1 inch ginger", "Herbs & Fresh Spices"),
+    ] as [(String, String)])
+    func otherSpellingFilesWithThem(name: String, aisle: String) {
+        #expect(CategoryClassifier.categorize(name) == aisle)
+    }
+
     @Test("A recipe's line lists under the food's aisle", arguments: [
         ("fresh ginger, peeled and grated", "Ginger", "Herbs & Fresh Spices"),
         ("thumb-sized piece ginger, smashed", "Thumb-Sized Ginger", "Herbs & Fresh Spices"),
@@ -51,8 +66,36 @@ struct PlainFoodAisleTests {
         #expect(days <= longest)
     }
 
-    @Test("Ginger by the piece keeps as long as ginger", arguments: ["Piece Ginger", "Thumb Of Ginger", "Thumb-Sized Of Ginger", "Cm Fresh Ginger"])
+    @Test("Ginger by the piece keeps as long as ginger", arguments: ["Piece Ginger", "Thumb Of Ginger", "Thumb-Sized Of Ginger", "2 cm piece ginger", "Ginger Pieces", "Root Ginger"])
     func gingerByThePieceKeepsAsGinger(name: String) {
         #expect(ShelfLife.shared.days(name: name, category: "Herbs & Fresh Spices") == ShelfLife.shared.days(name: "Ginger", category: "Herbs & Fresh Spices"))
+    }
+
+    @Test("A cut piece of another food doesn't keep as long as the whole", arguments: [
+        ("Piece Of Pumpkin", "Produce", 3), ("Piece Melon", "Produce", 3), ("Piece Of Ham", "Meat", 3), ("Piece Of Parmesan", "Dairy & Eggs", 7),
+    ] as [(String, String, Int)])
+    func cutPieceKeepsItsShortDate(name: String, category: String, days: Int) {
+        #expect(ShelfLife.shared.days(name: name, category: category) == days)
+    }
+
+    @Test("Chocolate keeps for months, chips too", arguments: ["Dark Chocolate", "Chocolate Chips", "Mini Semi-Sweet Chocolate Chips"])
+    func chocolateKeepsForMonths(name: String) {
+        #expect(ShelfLife.shared.days(name: name, category: "Baking Supplies") == 365)
+    }
+
+    @Test("A note that names another kind is read", arguments: [
+        ("ground meat, vegan", "Other"), ("ground meat (plant-based)", "Other"), ("ground meat, browned", "Meat"),
+        ("ginger, ground", "Dried Spices & Seasonings"), ("ginger (dried)", "Dried Spices & Seasonings"),
+        ("ginger, crystallised", "Other"), ("ginger, washed and dried", "Herbs & Fresh Spices"),
+    ] as [(String, String)])
+    func noteNamingAnotherKindIsRead(line: String, aisle: String) {
+        #expect(CategoryClassifier.categorize(line) == aisle)
+    }
+
+    @Test("A tin still says so", arguments: [("canned ginger", "Canned Ginger"), ("chana dal, canned", "Canned Chana Dal")] as [(String, String)])
+    func tinStillSaysSo(line: String, name: String) throws {
+        let item = try #require(RecipeShoppingList.item(from: Ingredient(baseQuantity: 1, unit: "", name: line)))
+        #expect(item.name == name)
+        #expect(CategoryClassifier.categorize(item.name) == "Canned & Jarred")
     }
 }
