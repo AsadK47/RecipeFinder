@@ -537,11 +537,15 @@ enum SoldDried {
     /// The dried food and each other food its line goes on to, every one with its own amount, so each has its own aisle: "dried mint" and "fresh
     /// mint" for "dried mint, and 2 tbsp fresh". nil when the line names one food.
     static func foodsApart(in ingredient: Ingredient) -> [Ingredient]? {
+        guard !dryWords.union(groundWords).union(["powder"]).isDisjoint(with: IngredientWordMatcher.words(in: ingredient.writtenName)) else { return nil }
         let written = clauses(of: ingredient.writtenName)
         let joined = ingredient.writtenName.replacingOccurrences(of: joinedFood, with: ",\(joinMark)", options: [.regularExpression, .caseInsensitive])
-        // Apart, a joined food that isn't known would be lost: "plus 50g walnuts and 2 tbsp dukkah".
-        let isAllFood = clauses(of: joined).filter { $0.first == joinMark }.map { String($0.dropFirst()).trimmed }.allSatisfy {
-            namesAnotherFood($0) || ["extra", "more"].contains(IngredientWordMatcher.words(in: $0).first)
+        let first = IngredientWordMatcher.words(in: clauses(of: joined).first ?? "")
+        // Apart, a joined food that isn't known, or is read as a kind of the dried one, would be lost: "plus 50g walnuts and 2 tbsp dukkah".
+        let isAllFood = clauses(of: joined).filter { $0.first == joinMark }.map { String($0.dropFirst()).trimmed }.allSatisfy { clause in
+            let words = IngredientWordMatcher.words(in: clause)
+            return (namesAnotherFood(clause) && !isKind(words, of: first)) || sameFoodWords.isSuperset(of: words)
+                || chunks(of: clause).allSatisfy { ["extra", "more"].contains($0.lowercased()) }
         }
         return foodsApart(isAllFood ? clauses(of: joined.replacingOccurrences(of: String(joinMark), with: " ")) : written, of: ingredient)
     }
@@ -552,7 +556,7 @@ enum SoldDried {
 
     private static func foodsApart(_ parts: [String], of ingredient: Ingredient) -> [Ingredient]? {
         // The kinds may be a list: "dried fruit, such as apricots, dates and figs".
-        guard parts.count > 1, withoutKind(ingredient.writtenName) == ingredient.writtenName, parts.contains(where: { !dryWords.union(groundWords).union(["powder"]).isDisjoint(with: IngredientWordMatcher.words(in: $0)) }) else { return nil }
+        guard parts.count > 1, withoutKind(ingredient.writtenName) == ingredient.writtenName else { return nil }
         let first = IngredientWordMatcher.words(in: parts[0])
         let isMore = parts.enumerated().map { index, part in
             index > 0 && !isKind(IngredientWordMatcher.words(in: part), of: first) && namesAnotherFood(part)
@@ -570,7 +574,7 @@ enum SoldDried {
         return [dried] + others.map { food in
             let read = IngredientLineParser.parse(food)
             let words = IngredientWordMatcher.words(in: String(read.name.prefix { $0 != "," }))
-            let isSameFresh = words.contains("fresh") && words.allSatisfy { freshHerbWords.contains($0) || isUnit($0) }
+            let isSameFresh = words.contains("fresh") && words.allSatisfy { freshHerbWords.contains($0) || pieceUnits.contains($0) || isUnit($0) || $0.allSatisfy(\.isNumber) }
             return Ingredient(baseQuantity: read.quantity, unit: read.unit, name: isSameFresh ? "fresh " + plain.joined(separator: " ") : read.name)
         }
     }
@@ -600,6 +604,7 @@ enum SoldDried {
     /// "2 tbsp fresh" for "two tbsp fresh" and "walnuts" for "a few walnuts", as the parser reads an amount.
     private static func withPlainAmount(_ food: String) -> String {
         let said = food.replacingOccurrences(of: #"^(?:(?:about|some|extra|a few)\s+)+"#, with: "", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: #"^half\s+(?:of\s+)?an?\s+"#, with: "½ ", options: [.regularExpression, .caseInsensitive])
         let words = said.split(separator: " ", maxSplits: 1)
         guard words.count == 2, let number = numberWords[words[0].lowercased()] else { return said }
         // "A large handful": the parser would leave "large" in the name.
