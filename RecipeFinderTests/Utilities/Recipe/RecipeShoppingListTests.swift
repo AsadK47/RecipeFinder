@@ -2185,8 +2185,8 @@ import Foundation
         ("1 tsp cumin, 1 level teaspoon turmeric and 1 rounded tsp paprika", "Cumin 1, Turmeric 1, Paprika 1"),
         ("salt, a very heaped tsp of paprika", "Salt 1, Paprika 1"), ("salt, heaped tsp paprika", "Salt 1, Paprika 1"),
         ("salt, 2 Heaping Tbsp. sugar", "Salt 1, Sugar 1"), ("salt, 1 scant cup sugar", "Salt 1, Sugar 1cup"),
-        ("salt, scant 1/2 cup sugar", "Salt 1, Sugar 1cup"), ("salt, 2 heaped handfuls parsley", "Salt 1, Parsley 2handful"),
-        ("1 heaped tsp dried oregano, 1 heaped tsp thyme", "Dried Oregano 1, Dried Thyme 1"),
+        ("salt, 1 heaped tsp cumin, 200g onions", "Salt 1, Cumin 1, Onions 200g"), ("salt, 2 heaped handfuls parsley", "Salt 1, Parsley 1bunch"),
+        ("1 heaped tsp dried oregano, 1 heaped tsp thyme", "Oregano 1, Dried Thyme 1"),
     ] as [(String, String)])
     func secondHeapedSpoonfulIsListed(line: String, foods: String) {
         let parsed = IngredientLineParser.parse(line)

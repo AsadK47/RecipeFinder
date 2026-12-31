@@ -498,7 +498,8 @@ enum IngredientLineParser {
         return (match.group(1).lowercased(), match.remainder)
     }
 
-    private static let heapedPattern = #"^(?:very\s+)?("# + heapWords.joined(separator: "|") + #")\s+(?=(?:"#
+    private static let heapedPattern = "^" + heapedAnywhere
+    private static let heapedAnywhere = #"\b(?:very\s+)?("# + heapWords.joined(separator: "|") + #")\s+(?=(?:"#
         + spellings { ["tsp", "tbsp", "cup", "handful"].contains($0) } + #")(?:\.?\s+|/)\S)"#
 
     /// `saved` without how full its spoon is, which would hide the pepper in "salt, heaped, 1 tsp pepper". It has its unit back when an
@@ -514,6 +515,12 @@ enum IngredientLineParser {
     }
 
     private static let heapedNotePattern = #"(?<!\s)\s*,\s*(?:"# + heapWords.joined(separator: "|") + #")(?=\s*(?:[,;(]|$))"#
+
+    /// `line` without how full its spoons, cups and handfuls are: "salt, 1 tsp paprika" for "salt, 1 heaped tsp paprika".
+    static func withoutHeapWords(_ line: String) -> String {
+        guard saysHeaped(line) else { return line }
+        return line.replacingOccurrences(of: heapedAnywhere, with: "", options: [.regularExpression, .caseInsensitive])
+    }
 
     private static func saysHeaped(_ text: String) -> Bool {
         heapWords.contains { text.range(of: $0, options: .caseInsensitive) != nil }

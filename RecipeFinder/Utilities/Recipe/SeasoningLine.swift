@@ -108,7 +108,7 @@ enum SeasoningLine {
         let lowercased = written.lowercased()
         let opensWithJuice = opensWithJuice(lowercased)
         guard opensWithJuice || lowercased.contains(where: ",;&+".contains) || joiners.contains(where: { lowercased.contains(" \($0) ") }) else { return nil }
-        let unnoted = withAmountsAsOneWord(SaltAndPepper.withoutUse(lowercased))
+        let unnoted = withAmountsAsOneWord(IngredientLineParser.withoutHeapWords(SaltAndPepper.withoutUse(lowercased)))
             .replacingOccurrences(of: aboutAmount, with: "", options: .regularExpression)
             .replacingOccurrences(of: doubledMeasure, with: "$1", options: .regularExpression)
             .replacingOccurrences(of: sharedPowder, with: "$1 $3 and $2 $3", options: .regularExpression)
