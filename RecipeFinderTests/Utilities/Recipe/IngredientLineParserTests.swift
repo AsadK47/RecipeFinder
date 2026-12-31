@@ -487,6 +487,22 @@ import Foundation
         #expect(parsed.name == "flour")
     }
 
+    /// It read "1 heaped tsp cumin" as 1 of "heaped tsp cumin", so the recipe had no teaspoon to scale. The word goes after the food, as in the built-in recipes.
+    @Test("A heaped, rounded, level or scant spoonful keeps its unit", arguments: [
+        ("1 heaped tsp cumin", 1.0, "tsp", "cumin, heaped"), ("2 heaped tbsp plain flour, plus extra", 2, "tbsp", "plain flour, heaped, plus extra"),
+        ("½ heaping teaspoon salt", 0.5, "tsp", "salt, heaping"), ("1-2 rounded tsp chilli powder", 2, "tsp", "chilli powder, rounded"),
+        ("1 level tbsp. cornflour", 1, "tbsp", "cornflour, level"), ("1 scant cup of milk", 1, "cup", "milk, scant"), ("1 very heaped tsp paprika", 1, "tsp", "paprika, heaped"),
+        ("1 heaped tbsp/20g sugar", 1, "tbsp", "sugar, heaped"), ("2 heaped handfuls spinach", 2, "handful", "spinach, heaped"),
+        ("heaped tsp cumin", 0, "tsp", "cumin, heaped"), ("Heaped tablespoon of honey", 0, "tbsp", "honey, heaped"),
+        ("1 heaped tbsp", 1, "", "heaped tbsp"), ("2 heaped plates of chips", 2, "", "heaped plates of chips"), ("1 rounded cupcake", 1, "", "rounded cupcake"),
+    ] as [(String, Double, String, String)])
+    func heapedSpoonfulKeepsItsUnit(line: String, quantity: Double, unit: String, name: String) {
+        let parsed = IngredientLineParser.parse(line)
+        #expect(parsed.quantity == quantity)
+        #expect(parsed.unit == unit)
+        #expect(parsed.name == name)
+    }
+
     @Test("A bare name with no quantity or unit is preserved")
     func bareName() {
         let p = IngredientLineParser.parse("freshly ground pepper")

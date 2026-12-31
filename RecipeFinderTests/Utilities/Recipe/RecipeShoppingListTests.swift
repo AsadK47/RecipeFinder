@@ -2057,6 +2057,11 @@ import Foundation
         ("dried ginger", "Dried Ginger 1"), ("10g dried ginger", "Dried Ginger 10g"), ("3 slices dried ginger", "Dried Ginger 3slice"),
         ("1 tbsp dried ginger slices", "Dried Ginger 1"), ("1 tbsp dried ginger, sliced", "Dried Ginger 1"), ("20g dried root ginger", "Dried Ginger 20g"),
         ("2cm piece dried ginger", "Dried Ginger 1"),
+        ("1 tsp dry ginger", "Ground Ginger 1"), ("1 tsp ginger, dry", "Ground Ginger 1"), ("1 tsp ginger (dry)", "Ground Ginger 1"), ("dry ginger", "Dried Ginger 1"),
+        ("10g dry ginger", "Dried Ginger 10g"), ("2 pieces dry ginger", "Dried Ginger 2piece"), ("1 tsp dry ginger powder", "Ginger Powder 1"),
+        ("1 tsp ginger, powder", "Ground Ginger 1"), ("1 tsp ginger (powder)", "Ground Ginger 1"), ("ginger, powder", "Ground Ginger 1"),
+        ("1 tsp ginger powder", "Ginger Powder 1"), ("50 g ginger, dried", "Dried Ginger 50g"), ("50g ginger (dried)", "Dried Ginger 50g"),
+        ("50 g ginger, dried and ground", "Ground Ginger 50g"), ("heaped tsp ground ginger", "Ground Ginger 1"), ("1 heaped tsp dried ginger", "Ground Ginger 1"),
     ] as [(String, String)])
     func driedGingerListsAsTheJar(line: String, food: String) throws {
         let parsed = IngredientLineParser.parse(line)
@@ -2072,6 +2077,7 @@ import Foundation
         "1 tbsp fresh ginger (or 1 tsp dried)", "1 tbsp fresh ginger, or 1 tsp ground ginger",
         "1 tbsp ginger, ground, or fresh", "1 tbsp ginger (ground), or fresh", "1 tbsp ginger, dried, fresh", "1 tbsp ginger, ground, to a paste",
         "1 tbsp ginger, ground, from a 2-inch piece", "1 tbsp ginger, ground, peeled", "1 tbsp minced ginger, ground", "1 tbsp grated ginger, ground",
+        "50 g ginger, washed and dried", "50 g ginger, dried or fresh", "50 g ginger, dried, peeled", "1 tbsp ginger, washed and dry",
     ])
     func gingerThatMayBeFreshListsAsGinger(line: String) throws {
         let parsed = IngredientLineParser.parse(line)
@@ -2095,6 +2101,25 @@ import Foundation
     ] as [(String, [String])])
     func otherGingerKeepsItsWords(line: String, foods: [String]) {
         #expect(listed(line) == foods)
+    }
+
+    /// The mixer, sold beside the tonic.
+    @Test("Dry ginger poured by the glass isn't the spice", arguments: ["500ml dry ginger", "1 can dry ginger", "200 ml dry ginger ale", "dry ginger, to top up"])
+    func dryGingerTheMixerIsNotTheSpice(line: String) throws {
+        let parsed = IngredientLineParser.parse(line)
+        let item = try #require(RecipeShoppingList.item(from: ing(parsed.name, qty: parsed.quantity, unit: parsed.unit)))
+        #expect(item.name.hasPrefix("Dry Ginger"))
+    }
+
+    /// Imports once kept the spoon in the name, with no unit: 1 of "heaped tsp cumin".
+    @Test("A saved heaped spoonful lists as its food", arguments: [
+        ("heaped tsp cumin", 1, "Cumin 1"), ("heaped tsp ground ginger", 0, "Ground Ginger 1"), ("Heaping tablespoon sugar", 3, "Sugar 1"),
+        ("level tbsp cornflour", 2, "Cornflour 1"), ("scant cup flour, sifted", 1, "Flour 1cup"), ("heaped tsp salt and pepper", 1, "Salt 1, Black Pepper 1"),
+        ("salt and pepper, heaped", 1, "Salt 1, Black Pepper 1"), ("salt, heaped, 1 tsp paprika", 1, "Salt 1, Paprika 1"),
+        ("salt, level, 200g onions", 1, "Salt 1, Onions 200g"), ("dried basil, heaped, oregano and thyme", 1, "Dried Basil 1, Oregano 1, Dried Thyme 1"),
+    ] as [(String, Double, String)])
+    func savedHeapedSpoonfulListsAsItsFood(name: String, quantity: Double, foods: String) {
+        #expect(listed(name, qty: quantity).joined(separator: ", ") == foods)
     }
 
     @Test("A size in centimetres is dropped, as one in inches is", arguments: [

@@ -719,6 +719,12 @@ struct ShelfLifeTests {
         #expect(shelfLife.days(name: item.name, category: CategoryClassifier.categorize(item.name)) == days)
     }
 
+    @Test("Powdered ginger typed At home is the spice, dated as ground ginger is", arguments: ["Powdered Ginger", "powdered ginger", "Powdered Ginger 50g"])
+    func powderedGingerKeepsAsGroundGingerDoes(name: String) {
+        #expect(CategoryClassifier.categorize(name) == "Dried Spices & Seasonings")
+        #expect(shelfLife.days(name: name, category: CategoryClassifier.categorize(name)) == shelfLife.days(name: "Ground Ginger", category: "Dried Spices & Seasonings"))
+    }
+
     @Test("Tofu bought by the can keeps the tin's year")
     func tofuByTheCanKeepsForMonths() {
         #expect(shelfLife.days(name: "Fried Tofu", category: "Canned & Jarred") == 360)
